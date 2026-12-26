@@ -69,7 +69,7 @@ pub struct ImportDxf {
     /// The drawing's revision the input was prepared against.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_revision: Option<String>,
-    /// The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
+    /// The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:
     /// the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
     /// project's takes its coordinates as they are.
     #[serde(default, skip_serializing_if = "Option::is_none")]

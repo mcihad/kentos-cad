@@ -48,7 +48,7 @@ fn independent_rotated_navigation_and_scope_have_one_model_and_reversible_paper_
         );
         assert!(Viewport::resolve(&book, "missing", "viewport").is_err());
         assert!(Viewport::resolve(&book, "page", "missing").is_err());
-        if let ItemKind::Map(m) = &mut book.sheets[0].items[0].kind {
+        if let ItemKind::Viewport(m) = &mut book.sheets[0].items[0].kind {
             m.view_locked = true;
         }
         assert_eq!(

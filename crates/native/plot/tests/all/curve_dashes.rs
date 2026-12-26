@@ -2,12 +2,12 @@
 //! curve at 1:1, 1:20 and 1:100 (arc, circle, ellipse, bulge path, NURBS), and a dotted wide polyline's dots as the
 //! band's cross-sections. Expected places are the curves' closed forms (r·θ, the band's width), not the output.
 use kentos_domain::Document;
-use kentos_plot::{book, maps::MapSource};
+use kentos_plot::{book, viewports::ViewportSource};
 use kentos_scene_query::Spatial;
 use kentos_sheet::{
     SheetBook,
     display::{self, Prim},
-    pdf::MapPath,
+    pdf::ViewportPath,
     project::project_sheets,
 };
 use serde_json::{Value, json};
@@ -28,19 +28,25 @@ fn document(raw: Value, page: Value) -> (Document, SheetBook) {
     (doc, book)
 }
 
-/// The first sheet's map as the PDF receives it (ground metres).
-fn vector_paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
+/// The first sheet's viewport as the PDF receives it (ground metres).
+fn vector_paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<ViewportPath> {
     let render = book::base_inputs(doc, "Test", "2026-11-06");
     let list = display::display_list(book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
     let library = book::library_of(doc);
-    let src = MapSource {
+    let src = ViewportSource {
         doc,
         store: spatial.store(),
         library: &library,
@@ -53,12 +59,12 @@ fn vector_paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
         mono: false,
         options: &[],
     };
-    let kentos_sheet::pdf::MapContent::Vector(v) = kentos_plot::maps::vector_content(
+    let kentos_sheet::pdf::ViewportContent::Vector(v) = kentos_plot::viewports::vector_content(
         &src,
-        &map.layers,
-        &map.layer_overrides,
+        &viewport.layers,
+        &viewport.layer_overrides,
         scale,
-        map.extent.unwrap(),
+        viewport.extent.unwrap(),
         &[],
     )
     .unwrap() else {

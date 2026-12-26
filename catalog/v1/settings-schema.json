@@ -355,7 +355,7 @@
       "version": 1,
       "group": "snap",
       "title": "Nokta",
-      "description": "Poligon, kot ve tekil noktalar.",
+      "description": "Kot ve tekil noktalar.",
       "sensitive": false,
       "apply": "live"
     },
@@ -507,8 +507,8 @@
       ],
       "version": 1,
       "group": "snap",
-      "title": "Karelaj aralığı Y",
-      "description": "Karelaj düğümleri arasındaki doğu (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
+      "title": "Karelaj aralığı X",
+      "description": "Karelaj düğümleri arasındaki doğu (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
       "sensitive": false,
       "apply": "live"
     },
@@ -525,8 +525,8 @@
       ],
       "version": 1,
       "group": "snap",
-      "title": "Karelaj aralığı X",
-      "description": "Karelaj düğümleri arasındaki kuzey (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
+      "title": "Karelaj aralığı Y",
+      "description": "Karelaj düğümleri arasındaki kuzey (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
       "sensitive": false,
       "apply": "live"
     },

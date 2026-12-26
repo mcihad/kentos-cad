@@ -3,10 +3,6 @@
 
 use super::*;
 
-/// A CBS project's file holds no drawing layer's objects: Python's and MCP's save refuses them as
-/// the desktop's does and says which layer and how (`cad.layers.migrate`); the structure alone saves. The desktop's
-/// test moves the layer and saves (tests/cbs_storage_tests.rs).
-
 #[test]
 fn a_polygon_is_made_measured_moved_to_a_layer_saved_and_read_back() {
     let mut s = new_drawing();

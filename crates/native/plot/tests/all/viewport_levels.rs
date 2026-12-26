@@ -1,4 +1,4 @@
-//! A map's level (docs/adr/0716): a map of 1. kat draws its objects and those on no level, not Zemin kat's; with Alt
+//! A viewport's level (docs/adr/0716): a viewport of 1. kat draws its objects and those on no level, not Zemin kat's; with Alt
 //! kat soluk, Zemin kat's too, faint; without a level, every level. A level the project no longer has is a preflight
 //! finding with its fix.
 
@@ -42,7 +42,7 @@ fn drawing() -> Document {
     Document::from_snapshot(snapshot).unwrap()
 }
 
-/// The sheet with its map at 1:50 round the rooms, `level` set as `setViewport` sets it.
+/// The sheet with its viewport at 1:50 round the rooms, `level` set as `setViewport` sets it.
 fn book(level: Value) -> SheetBook {
     let mut book = SheetBook::default();
     book.sheets
@@ -55,7 +55,7 @@ fn book(level: Value) -> SheetBook {
     ops::apply(&book, &op).unwrap().book
 }
 
-/// The words the map writes and their colours.
+/// The words the viewport writes and their colours.
 fn words(doc: &Document, level: Value) -> Vec<(String, String)> {
     let book = book(level);
     let list = display::display_list(&book, "page", &RenderInputs::default()).unwrap();
@@ -63,13 +63,13 @@ fn words(doc: &Document, level: Value) -> Vec<(String, String)> {
         .prims
         .iter()
         .find_map(|p| match p {
-            Prim::Map(m) => Some(m),
+            Prim::Viewport(m) => Some(m),
             _ => None,
         })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
-    kentos_plot::labels::map_labels(doc, &spatial, m)
+    kentos_plot::labels::viewport_labels(doc, &spatial, m)
         .into_iter()
         .filter(|l| ["ALT", "UST", "ORTAK"].contains(&l.text.as_str()))
         .map(|l| (l.text, l.color))
@@ -84,7 +84,7 @@ fn has(words: &[(String, String)], text: &str) -> Option<String> {
 }
 
 #[test]
-fn a_map_draws_its_level_and_the_one_below_faint() {
+fn a_viewport_draws_its_level_and_the_one_below_faint() {
     let doc = drawing();
     let all = words(&doc, json!({"type": "all"}));
     assert!(
@@ -120,7 +120,7 @@ fn a_map_draws_its_level_and_the_one_below_faint() {
 
 /// The roof plan (docs/adr/8044 §7): every level's objects out but its roofs; the words on no level stay.
 #[test]
-fn a_roof_plan_map_leaves_every_storey_s_inside_out() {
+fn a_roof_plan_viewport_leaves_every_storey_s_inside_out() {
     let doc = drawing();
     let roof = words(&doc, json!({"type": "level", "id": "kat-1", "roof": true}));
     assert!(
@@ -148,7 +148,7 @@ fn a_level_gone_from_the_project_is_a_finding_with_its_fix() {
             .unwrap();
     let f = found
         .iter()
-        .find(|f| f.code == "map_level_missing")
+        .find(|f| f.code == "viewport_level_missing")
         .expect("the finding");
     assert!(f.message.contains("kat-9"), "{}", f.message);
     assert_eq!(f.fixes.len(), 1);
@@ -156,5 +156,5 @@ fn a_level_gone_from_the_project_is_a_finding_with_its_fix() {
     let found =
         kentos_plot::preflight::inspect(&doc, &fixed, "page", &RenderInputs::default(), None)
             .unwrap();
-    assert!(found.iter().all(|f| f.code != "map_level_missing"));
+    assert!(found.iter().all(|f| f.code != "viewport_level_missing"));
 }

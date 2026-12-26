@@ -718,7 +718,7 @@ mod tests {
             fit: TextFit::ShrinkToFit,
             ..Layout::default()
         };
-        let line = "CK–MK manyetik sapma 6°19' D (WMM2025, 2026-10)";
+        let line = "Plan kuzeyi gerçek kuzeyden 6°19' doğuda (2026-10)";
         // 34 mm wide, room for two lines: wrapped at a space, the size kept.
         let b = layout_down_to(line, &s, &RectUm::new(0, 0, 34_000, 5_000), &l, LEGIBLE_MIN);
         assert!(

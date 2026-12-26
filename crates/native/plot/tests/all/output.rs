@@ -26,14 +26,20 @@ fn shared_output_cases_keep_text_size_font_coordinates_and_searchable_pdf() {
         doc.set_sheets(kentos_sheet::project::project_sheets(&book, |_| None).unwrap())
             .unwrap();
         let list = display::display_list(&book, "a", &RenderInputs::default()).unwrap();
-        let map = list
+        let viewport = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
         let mut spatial = Spatial::new();
         spatial.reload(&doc);
-        let labels = kentos_plot::labels::map_labels(&doc, &spatial, map);
+        let labels = kentos_plot::labels::viewport_labels(&doc, &spatial, viewport);
         let expected = &case["expected"];
         let text = labels
             .iter()
@@ -89,7 +95,7 @@ fn shared_output_cases_keep_text_size_font_coordinates_and_searchable_pdf() {
 }
 
 #[test]
-fn a_rich_map_prints_as_an_actual_picture_with_its_text_and_pattern() {
+fn a_rich_viewport_prints_as_an_actual_picture_with_its_text_and_pattern() {
     let data: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/headless-output.json"
     ))
@@ -161,7 +167,7 @@ fn a_rich_map_prints_as_an_actual_picture_with_its_text_and_pattern() {
         })
         .count();
     assert!(blue > 500, "pattern missing: {blue}");
-    assert!(black > 50, "map text missing: {black}");
+    assert!(black > 50, "viewport text missing: {black}");
 }
 
 #[test]
@@ -214,7 +220,7 @@ fn a_template_embeds_its_picture_bytes_and_reopens_with_the_same_output() {
 }
 
 #[test]
-fn an_unreadable_map_image_fails_instead_of_exporting_a_blank_frame() {
+fn an_unreadable_viewport_image_fails_instead_of_exporting_a_blank_frame() {
     let data: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/headless-output.json"
     ))

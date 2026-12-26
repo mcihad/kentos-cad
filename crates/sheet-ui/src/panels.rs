@@ -25,8 +25,7 @@ pub const WIDTH: f32 = 252.0;
 /// An item kind's icon.
 pub fn kind_icon(item: &Item) -> Icon {
     match profile::tool_of(item) {
-        "map" => icons::MAP,
-        "overviewMap" => icons::OVERVIEW,
+        "viewport" => icons::VIEWPORT,
         "text" => icons::TEXT,
         "scaleBar" => icons::SCALE_BAR,
         "northArrow" => icons::NORTH,

@@ -790,7 +790,6 @@ pub(crate) mod tests {
 
     /// A CAD drawing at 1:100 with two table styles and a table that follows CETVEL, in view; the table's slot.
     pub(crate) fn drawing(app: &mut App) -> kentos_domain::Slot {
-        crate::files_testing::make_cad(app);
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
         settings.plot_scale = 100.0;

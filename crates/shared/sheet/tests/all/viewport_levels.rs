@@ -1,10 +1,10 @@
-//! A map's level (docs/adr/0716): `setViewport`'s `level` sets it whole (a level without `below` is not faint), `all`
+//! A viewport's level (docs/adr/0716): `setViewport`'s `level` sets it whole (a level without `below` is not faint), `all`
 //! takes it off, an empty or overlong id is `bad_level`, the inverse puts the old one back; the display primitive and the
 //! model scope carry it.
 
 use kentos_sheet::{
     display::{self, Prim, RenderInputs},
-    kinds::{ItemKind, MapLevel},
+    kinds::{ItemKind, ViewportLevel},
     model_scope::Viewport,
     ops::{self, Op},
     *,
@@ -26,10 +26,10 @@ fn set(level: Value) -> Op {
     serde_json::from_value(json!({"op": "setViewport", "id": "viewport", "level": level})).unwrap()
 }
 
-fn level_of(book: &SheetBook) -> Option<MapLevel> {
+fn level_of(book: &SheetBook) -> Option<ViewportLevel> {
     match &book.sheets[0].items[0].kind {
-        ItemKind::Map(m) => m.level.clone(),
-        _ => panic!("a map"),
+        ItemKind::Viewport(m) => m.level.clone(),
+        _ => panic!("a viewport"),
     }
 }
 
@@ -43,7 +43,7 @@ fn a_level_is_set_whole_taken_off_and_undone() {
     .unwrap();
     assert_eq!(
         level_of(&a.book),
-        Some(MapLevel {
+        Some(ViewportLevel {
             id: "kat-1".into(),
             below: true,
             roof: false
@@ -53,7 +53,7 @@ fn a_level_is_set_whole_taken_off_and_undone() {
     let b = ops::apply(&a.book, &set(json!({"type": "level", "id": "zemin"}))).unwrap();
     assert_eq!(
         level_of(&b.book),
-        Some(MapLevel {
+        Some(ViewportLevel {
             id: "zemin".into(),
             below: false,
             roof: false
@@ -72,7 +72,7 @@ fn a_level_is_set_whole_taken_off_and_undone() {
     .unwrap();
     assert_eq!(
         level_of(&roof.book),
-        Some(MapLevel {
+        Some(ViewportLevel {
             id: "zemin".into(),
             below: false,
             roof: true
@@ -90,7 +90,7 @@ fn a_level_is_set_whole_taken_off_and_undone() {
         .prims
         .iter()
         .find_map(|p| match p {
-            Prim::Map(m) => Some(m),
+            Prim::Viewport(m) => Some(m),
             _ => None,
         })
         .unwrap();
@@ -118,8 +118,8 @@ fn an_empty_or_overlong_level_is_refused() {
     assert_eq!(e.code, "bad_level");
 }
 
-/// docs/adr/0718: one sheet per level from one template, every map on the same ground (the box's centre) at one
-/// scale, its level the sheet's; numbers count on past a number a sheet has; a level a map shows is left out unless
+/// docs/adr/0718: one sheet per level from one template, every viewport on the same ground (the box's centre) at one
+/// scale, its level the sheet's; numbers count on past a number a sheet has; a level a viewport shows is left out unless
 /// asked again, a sheet id taken gets `-2`.
 #[test]
 fn level_sheets_share_the_ground_and_number_on() {
@@ -151,7 +151,7 @@ fn level_sheets_share_the_ground_and_number_on() {
     let book = ops::apply_all(&SheetBook::default(), &made.ops)
         .expect("applies")
         .book;
-    // Each map's centre, scale and level.
+    // Each viewport's centre, scale and level.
     type Shown = (Option<(f64, f64)>, u32, Option<String>);
     let views: Vec<Shown> = book
         .sheets
@@ -161,13 +161,11 @@ fn level_sheets_share_the_ground_and_number_on() {
                 .items
                 .iter()
                 .find_map(|i| match &i.kind {
-                    ItemKind::Map(m) => Some(m),
+                    ItemKind::Viewport(m) => Some(m),
                     _ => None,
                 })
-                .expect("a map");
-            let MapView::Fixed(v) = &m.view else {
-                panic!("a fixed map")
-            };
+                .expect("a viewport");
+            let v = &m.view;
             (
                 v.center.map(|c| (c.x, c.y)),
                 v.scale,

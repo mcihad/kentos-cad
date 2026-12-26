@@ -10,8 +10,7 @@
 //!   bowing out of a ring or to the right of an open path;
 //! - a path's edge middle, also (docs/adr/0288): Yay… (the edge, straight or
 //!   an arc, becomes the arc through a point clicked or of a radius typed) and,
-//!   on a polyline, Kenar genişliği… (its start and end widths typed; not in a
-//!   program without a polyline's widths, KentOS GIS): both
+//!   on a polyline, Kenar genişliği… (its start and end widths typed): both
 //!   start Kenar düzenle (`segment_edit`) on the edge;
 //! - every grip: Esnet (the grip turns hot, the next click places it), then
 //!   Taşı, Döndür, Ölçekle and Aynala with the grip as their base point, on

@@ -54,7 +54,6 @@ fn twenty_physical_calibration_pages_match_model_and_paper_rulers() {
 fn the_calibration_template_keeps_100_mm_marks_and_a_bound_1_to_50_view_on_every_paper() {
     use kentos_sheet::{
         display::{self, Prim},
-        kinds::MapView,
         template::*,
     };
     let t = system_template("sys:baski-kalibrasyonu").unwrap();
@@ -131,16 +130,14 @@ fn the_calibration_template_keeps_100_mm_marks_and_a_bound_1_to_50_view_on_every
         assert!(
             list.prims
                 .iter()
-                .any(|p| matches!(p,Prim::Map(m) if (m.view.scale-50.).abs()<1e-9))
+                .any(|p| matches!(p,Prim::Viewport(m) if (m.view.scale-50.).abs()<1e-9))
         );
         let viewport = book.sheets[0]
             .items
             .iter()
             .find(|i| i.id == "model")
             .unwrap();
-        assert!(
-            matches!(&viewport.kind,kentos_sheet::ItemKind::Map(m) if m.view_locked&&matches!(m.view,MapView::Fixed(_)))
-        );
+        assert!(matches!(&viewport.kind,kentos_sheet::ItemKind::Viewport(m) if m.view_locked));
     }
 }
 

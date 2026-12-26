@@ -13,7 +13,7 @@ use kentos_ui::theme::typography::{self, Typography};
 
 use super::{CANCEL, Event, SAVE};
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad, offscreen};
+use crate::files_testing::{app_with_drawing, offscreen};
 
 struct RestoreTypography;
 impl Drop for RestoreTypography {
@@ -24,7 +24,6 @@ impl Drop for RestoreTypography {
 
 fn open(size: Size, text_size: u32, long: bool) -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app
         .settings
         .choose(&[("appearance.textSize", serde_json::json!(text_size))]);

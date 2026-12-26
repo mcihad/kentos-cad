@@ -1,23 +1,23 @@
-//! Rich map frames through the same CPU shaders as the desktop, with bundled-font text (CAD-SHEET-06).
+//! Rich viewports through the same CPU shaders as the desktop, with bundled-font text (CAD-SHEET-06).
 use crate::{
     images::Images,
-    maps::{MapLabel, MapSource, built_layers_profile},
+    viewports::{ViewportLabel, ViewportSource, built_layers_profile},
 };
 use kentos_native_style::cpu::{CpuView, paint};
 use kentos_sheet::{
-    display::MapPrim,
-    pdf::{RasterMap, TextAnchor},
+    display::ViewportPrim,
+    pdf::{RasterViewport, TextAnchor},
 };
 
-pub(crate) fn map(
-    src: &MapSource<'_>,
-    m: &MapPrim,
-    labels: &[MapLabel],
+pub(crate) fn viewport(
+    src: &ViewportSource<'_>,
+    m: &ViewportPrim,
+    labels: &[ViewportLabel],
     dpi: u16,
     drawing: Option<&str>,
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
     sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
-) -> Result<RasterMap, String> {
+) -> Result<RasterViewport, String> {
     let raw = [
         f64::from(m.clip.width) * f64::from(dpi) / 25400.,
         f64::from(m.clip.height) * f64::from(dpi) / 25400.,
@@ -36,47 +36,47 @@ pub(crate) fn map(
         );
     }
     let image = render_image_captured(src, m, labels, [w, h], drawing, profile, sources)?;
-    Ok(RasterMap {
+    Ok(RasterViewport {
         png: png(&image.rgba, image.width, image.height)?,
     })
 }
 
-/// A straight RGBA map image, using the output style engine and bundled fonts.
-pub struct MapImage {
+/// A straight RGBA viewport image, using the output style engine and bundled fonts.
+pub struct ViewportImage {
     pub width: u32,
     pub height: u32,
     pub rgba: Vec<u8>,
 }
 /// Shared by a polygon viewport's desktop preview and its headless raster output.
 pub fn render_image(
-    src: &MapSource<'_>,
-    m: &MapPrim,
-    labels: &[MapLabel],
+    src: &ViewportSource<'_>,
+    m: &ViewportPrim,
+    labels: &[ViewportLabel],
     size: [u32; 2],
     drawing: Option<&str>,
-) -> Result<MapImage, String> {
+) -> Result<ViewportImage, String> {
     render_image_profile(src, m, labels, size, drawing, None)
 }
 pub fn render_image_profile(
-    src: &MapSource<'_>,
-    m: &MapPrim,
-    labels: &[MapLabel],
+    src: &ViewportSource<'_>,
+    m: &ViewportPrim,
+    labels: &[ViewportLabel],
     size: [u32; 2],
     drawing: Option<&str>,
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
-) -> Result<MapImage, String> {
+) -> Result<ViewportImage, String> {
     let sources = crate::source_images::SourceImages::capture(src.doc, drawing)?;
     render_image_captured(src, m, labels, size, drawing, profile, Some(sources))
 }
 fn render_image_captured(
-    src: &MapSource<'_>,
-    m: &MapPrim,
-    labels: &[MapLabel],
+    src: &ViewportSource<'_>,
+    m: &ViewportPrim,
+    labels: &[ViewportLabel],
     size: [u32; 2],
     drawing: Option<&str>,
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
     sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
-) -> Result<MapImage, String> {
+) -> Result<ViewportImage, String> {
     let center = m.view.center.ok_or("Görünüm penceresinin merkezi yok.")?;
     let extent = m.extent.ok_or("Görünüm penceresinin kapsamı yok.")?;
     let [w, h] = size;
@@ -97,7 +97,7 @@ fn render_image_captured(
         m: matrix,
         t,
         px_per_m: ppm,
-        dpr: physical.paper_pixels_per_mm(ppm) * crate::maps::PX_MM,
+        dpr: physical.paper_pixels_per_mm(ppm) * crate::viewports::PX_MM,
         scale,
     };
     let mut built = built_layers_profile(
@@ -108,7 +108,7 @@ fn render_image_captured(
         extent,
         profile,
         labels,
-        crate::maps::ground_clip(m).as_deref(),
+        crate::viewports::ground_clip(m).as_deref(),
     )?;
     let images = match sources {
         Some(sources) => Images::captured(src.doc, drawing, sources),
@@ -172,7 +172,7 @@ fn render_image_captured(
     if !m.clip_shape.mask_rgba(&mut rgba, w, h) {
         return Err("Görünüm penceresini kırpma belleği geçersiz.".into());
     }
-    Ok(MapImage {
+    Ok(ViewportImage {
         width: w,
         height: h,
         rgba,
@@ -248,7 +248,7 @@ fn draw_labels(
     pixmap: &mut resvg::tiny_skia::Pixmap,
     view: &CpuView,
     origin: [f64; 2],
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     _images: &Images<'_>,
     scale: f64,
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
@@ -257,7 +257,7 @@ fn draw_labels(
         FillRule, LineCap, LineJoin, PathBuilder, Stroke, StrokeDash, Transform,
     };
     let styles = profile.map(kentos_sheet::plot_profile::apply::Resolved::new);
-    let px_mm = view.dpr / crate::maps::PX_MM;
+    let px_mm = view.dpr / crate::viewports::PX_MM;
     let pixel = |p: [f64; 2]| {
         let x = p[0] - origin[0];
         let y = p[1] - origin[1];
@@ -418,7 +418,7 @@ fn draw_labels(
         );
         for glyph in &outline.glyphs {
             if let Some(p) = kentos_native_style::raster::path_of(glyph) {
-                let halo = 0.75 * crate::maps::PX_MM * 100. / l.size.max(1e-12);
+                let halo = 0.75 * crate::viewports::PX_MM * 100. / l.size.max(1e-12);
                 pixmap.stroke_path(
                     &p,
                     &ink(&l.halo),
@@ -437,12 +437,12 @@ fn draw_labels(
 }
 
 /// CPU previews and raster fallback use the prepared model contours too.
-/// A raster map never silently switches the Unicode profile back to legacy shaping.
+/// A raster viewport never silently switches the Unicode profile back to legacy shaping.
 fn draw_unicode(
     pixmap: &mut resvg::tiny_skia::Pixmap,
     view: &CpuView,
     origin: [f64; 2],
-    label: &MapLabel,
+    label: &ViewportLabel,
     scale: f64,
 ) -> Result<(), String> {
     use kentos_geometry_core::text::shaping::OutlineOp;

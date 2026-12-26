@@ -7,22 +7,19 @@ fn the_tabs_open_a_sheet_and_go_back_to_the_model() {
     let mut d = designer();
     assert_eq!(d.book().sheets.len(), 1);
     assert_eq!(d.open_sheet().unwrap().page.paper, Paper::A3);
-    // The new map looks where the drawing area does, at the plot scale.
-    let map = item(&d, "Görünüm penceresi");
-    match &map.kind {
-        ItemKind::Map(m) => match &m.view {
-            kentos_sheet::kinds::MapView::Fixed(f) => {
-                assert_eq!(
-                    f.center,
-                    Some(GroundPoint {
-                        x: 500_000.0,
-                        y: 4_420_000.0
-                    })
-                );
-                assert_eq!(f.scale, 1000);
-            }
-            v => panic!("{v:?}"),
-        },
+    // The new viewport looks where the drawing area does, at the plot scale.
+    let viewport = item(&d, "Görünüm penceresi");
+    match &viewport.kind {
+        ItemKind::Viewport(m) => {
+            assert_eq!(
+                m.view.center,
+                Some(GroundPoint {
+                    x: 500_000.0,
+                    y: 4_420_000.0
+                })
+            );
+            assert_eq!(m.view.scale, 1000);
+        }
         k => panic!("{k:?}"),
     }
     assert_eq!(d.update(Message::Tab(0)), [Effect::ShowModel]);
@@ -83,10 +80,13 @@ fn a_press_chooses_and_a_drag_moves_with_snapping_and_one_undo_step() {
 #[test]
 fn a_handle_resizes_and_a_box_chooses_what_it_holds() {
     let mut d = designer();
-    let map = item(&d, "Görünüm penceresi").clone();
-    d.update(Message::Select(vec![map.id.clone()]));
+    let viewport = item(&d, "Görünüm penceresi").clone();
+    d.update(Message::Select(vec![viewport.id.clone()]));
     // The south-east corner dragged 20 mm in and up, snapping off.
-    let corner = [map.frame.right() as f64, map.frame.bottom() as f64];
+    let corner = [
+        viewport.frame.right() as f64,
+        viewport.frame.bottom() as f64,
+    ];
     drag(
         &mut d,
         corner,
@@ -96,9 +96,15 @@ fn a_handle_resizes_and_a_box_chooses_what_it_holds() {
     let after = item(&d, "Görünüm penceresi").frame;
     assert_eq!(
         (after.width, after.height),
-        (map.frame.width - 20_000, map.frame.height - 20_000)
+        (
+            viewport.frame.width - 20_000,
+            viewport.frame.height - 20_000
+        )
     );
-    assert_eq!((after.left, after.top), (map.frame.left, map.frame.top));
+    assert_eq!(
+        (after.left, after.top),
+        (viewport.frame.left, viewport.frame.top)
+    );
     // A box drawn to the right over the strip's top: the items wholly in it.
     d.update(Message::Select(Vec::new()));
     let title = item(&d, "Başlık").clone();
@@ -156,9 +162,9 @@ fn a_tool_draws_a_new_item_and_hands_back_the_choosing_tool() {
     match &bar.kind {
         ItemKind::ScaleBar(s) => {
             assert_eq!(s.style, kentos_sheet::kinds::ScaleBarStyle::Numeric);
-            // It reads the sheet's map.
+            // It reads the sheet's viewport.
             assert_eq!(
-                s.map.as_deref(),
+                s.viewport.as_deref(),
                 Some(item(&d, "Görünüm penceresi").id.as_str())
             );
         }
@@ -208,7 +214,11 @@ fn a_stage_drawn_at_a_new_size_says_so() {
     let mut update = |d: &mut Designer, m: Message| {
         let _ = d.update(m);
     };
-    snapshot.settle(&mut d, |d| d.stage(std::rc::Rc::new(DemoMaps)), &mut update);
+    snapshot.settle(
+        &mut d,
+        |d| d.stage(std::rc::Rc::new(DemoViewports)),
+        &mut update,
+    );
     let ruler = rulers::thickness();
     let page = d.open_sheet().unwrap().page.size;
     let (w, h) = (
@@ -560,13 +570,9 @@ fn the_preflight_lists_findings_and_a_fix_is_applied() {
 
 #[test]
 fn the_gallery_ranks_filters_and_uses_a_template_on_another_paper() {
-    let mut d = Designer::new(Context {
-        workspace: Some(kentos_contracts::Workspace::Cad),
-        project_type: Some(kentos_contracts::ProjectType::Architecture),
-        ..context()
-    });
+    let mut d = Designer::new(context());
     d.update(Message::Gallery(GalleryMessage::Open));
-    // An architectural project: its own templates first.
+    // The profile's default template first.
     assert_eq!(d.gallery_cards()[0].id, "sys:cad-mimari");
     d.update(Message::Gallery(GalleryMessage::Pick(
         "sys:cad-mimari".into(),
@@ -605,7 +611,6 @@ fn the_gallery_asks_for_what_the_project_lacks_until_the_host_says_it_has_it() {
     };
     let mut d = Designer::new(bare.clone());
     d.update(Message::Gallery(GalleryMessage::Open));
-    d.update(Message::Gallery(GalleryMessage::AllModes(true)));
     d.update(Message::Gallery(GalleryMessage::Pick(
         "sys:genel-a3-yatay".into(),
     )));
@@ -743,8 +748,8 @@ fn a_sheet_says_when_its_template_has_a_newer_revision() {
 #[test]
 fn exports_write_svg_png_and_a_kpafta_that_reads_back() {
     let mut d = designer();
-    // SVG: the core's writer, the map as the painter's PNG.
-    let svg = d.svg(&DemoMaps).unwrap();
+    // SVG: the core's writer, the viewport as the painter's PNG.
+    let svg = d.svg(&DemoViewports).unwrap();
     assert!(
         svg.starts_with("<svg") || svg.starts_with("<?xml"),
         "{}",
@@ -752,11 +757,11 @@ fn exports_write_svg_png_and_a_kpafta_that_reads_back() {
     );
     assert!(
         svg.contains("data:image/png;base64,"),
-        "the map's picture is in it"
+        "the viewport's picture is in it"
     );
     // PNG at 96 dpi: an A3 landscape is 1587 × 1123 pixels.
     let mut png = Vec::new();
-    let (w, h) = d.write_png(&DemoMaps, 96, &mut png).unwrap();
+    let (w, h) = d.write_png(&DemoViewports, 96, &mut png).unwrap();
     assert_eq!((w, h), (1587, 1123));
     let decoder = png::Decoder::new(std::io::Cursor::new(&png));
     let mut reader = decoder.read_info().unwrap();
@@ -765,11 +770,11 @@ fn exports_write_svg_png_and_a_kpafta_that_reads_back() {
     assert_eq!((info.width, info.height), (1587, 1123));
     // The paper is white where nothing is drawn (the frame's corner outside the border).
     assert_eq!(&buf[..4], &[255, 255, 255, 255]);
-    // The map's middle shows the painter's town, not the white paper.
-    let map = item(&d, "Görünüm penceresi").frame;
+    // The viewport's middle shows the painter's town, not the white paper.
+    let viewport = item(&d, "Görünüm penceresi").frame;
     let (mx, my) = (
-        (map.center()[0] / 25_400.0 * 96.0) as usize,
-        (map.center()[1] / 25_400.0 * 96.0) as usize,
+        (viewport.center()[0] / 25_400.0 * 96.0) as usize,
+        (viewport.center()[1] / 25_400.0 * 96.0) as usize,
     );
     let i = (my * 1587 + mx) * 4;
     assert_ne!(&buf[i..i + 3], &[255, 255, 255]);
@@ -787,7 +792,7 @@ fn exports_write_svg_png_and_a_kpafta_that_reads_back() {
             .any(|f| f.severity == kentos_sheet::preflight::Severity::Error)
     );
     assert!(d.update(Message::Export(ExportKind::Svg)).is_empty());
-    assert!(d.window(lend(&DemoMaps)).is_some());
+    assert!(d.window(lend(&DemoViewports)).is_some());
     match d.update(Message::ExportAnyway).as_slice() {
         [
             Effect::AskExportPath {
@@ -828,7 +833,7 @@ fn the_variables_window_fills_the_values_the_preflight_misses() {
     } else {
         d.update(Message::Variables(V::Open));
     }
-    assert!(d.window(lend(&DemoMaps)).is_some());
+    assert!(d.window(lend(&DemoViewports)).is_some());
     d.update(Message::Variables(V::AddMissing));
     // Every missing name now has a field: give each a value.
     for i in 0..10 {
@@ -850,7 +855,7 @@ fn the_variables_window_fills_the_values_the_preflight_misses() {
     )));
     d.update(Message::Variables(V::Add(Scope::Project)));
     d.update(Message::Variables(V::Save));
-    assert!(d.window(lend(&DemoMaps)).is_none());
+    assert!(d.window(lend(&DemoViewports)).is_none());
     assert_eq!(
         d.book()
             .variables
@@ -873,7 +878,7 @@ fn a_kpafta_is_imported_beside_or_in_place_of_the_sheets() {
     // Beside: the file's sheet with new ids, after a question.
     d.update(Message::ImportText("ada.kpafta".into(), file.clone()));
     assert!(
-        d.window(lend(&DemoMaps)).is_some(),
+        d.window(lend(&DemoViewports)).is_some(),
         "the project has sheets: beside or in place?"
     );
     let effects = d.update(Message::ImportChoose(false));
@@ -957,7 +962,7 @@ fn a_binding_is_written_checked_by_the_core_and_taken_off() {
         item: title.id.clone(),
         property: "frame.left".into(),
     }));
-    assert!(d.window(lend(&DemoMaps)).is_some());
+    assert!(d.window(lend(&DemoViewports)).is_some());
     // A broken expression is not saved.
     d.update(Message::Binding(B::Text("@olcek_payda /".into())));
     d.update(Message::Binding(B::Save));
@@ -965,7 +970,7 @@ fn a_binding_is_written_checked_by_the_core_and_taken_off() {
     d.update(Message::Binding(B::Text("20 + ".into())));
     d.update(Message::Binding(B::Insert("@sayfa".into())));
     d.update(Message::Binding(B::Save));
-    assert!(d.window(lend(&DemoMaps)).is_none());
+    assert!(d.window(lend(&DemoViewports)).is_none());
     let b = &item(&d, "Başlık").bindings;
     assert_eq!(
         b.iter()
@@ -985,8 +990,8 @@ fn a_binding_is_written_checked_by_the_core_and_taken_off() {
 }
 
 #[test]
-fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
-    // A sheet made with no drawing open: its map has no place.
+fn the_preflight_takes_a_viewport_s_place_from_the_drawing_area() {
+    // A sheet made with no drawing open: its viewport has no place.
     let mut d = Designer::new(Context {
         center: None,
         ..context()
@@ -999,14 +1004,14 @@ fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
         .find_map(|(i, f)| {
             f.fixes
                 .iter()
-                .position(|x| x.action.as_deref() == Some("map.placeFromView"))
+                .position(|x| x.action.as_deref() == Some("viewport.placeFromView"))
                 .map(|j| (i, j))
         })
-        .expect("map_unplaced with its fix");
+        .expect("viewport_unplaced with its fix");
     // Without a view to take it from, it says so.
     assert!(d.update(Message::Fix(at, fix)).is_empty());
     assert!(d.error().is_some());
-    // The drawing area looks somewhere now: “Görünümden al” puts the map's centre there, one step.
+    // The drawing area looks somewhere now: “Görünümden al” puts the viewport's centre there, one step.
     d.set_context(context());
     let (at, fix) = d
         .findings()
@@ -1015,7 +1020,7 @@ fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
         .find_map(|(i, f)| {
             f.fixes
                 .iter()
-                .position(|x| x.action.as_deref() == Some("map.placeFromView"))
+                .position(|x| x.action.as_deref() == Some("viewport.placeFromView"))
                 .map(|j| (i, j))
         })
         .expect("still unplaced");
@@ -1024,7 +1029,7 @@ fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
         d.undo_label(),
         Some("Görünüm penceresinin merkezi: görünümden")
     );
-    assert!(!d.findings().iter().any(|f| f.code == "map_unplaced"));
+    assert!(!d.findings().iter().any(|f| f.code == "viewport_unplaced"));
     // The project's coordinate system is the host's to choose.
     let crs = d.findings().iter().enumerate().find_map(|(i, f)| {
         f.fixes
@@ -1047,7 +1052,11 @@ fn a_template_s_questions_are_asked_before_its_sheet_is_made() {
     use kentos_sheet::model::VarValue;
     let mut d = Designer::new(context());
     // Yeni pafta: genel A3 yatay asks for the institution, the sheet's number and the checker.
-    assert!(d.update(Message::NewSheet).is_empty());
+    d.update(Message::Gallery(GalleryMessage::Open));
+    d.update(Message::Gallery(GalleryMessage::Pick(
+        "sys:genel-a3-yatay".into(),
+    )));
+    assert!(d.update(Message::Gallery(GalleryMessage::Use)).is_empty());
     let q = d.questions().expect("the questions");
     let names: Vec<&str> = q
         .template_variables()
@@ -1082,7 +1091,6 @@ fn a_template_s_questions_are_asked_before_its_sheet_is_made() {
     );
     // Kullan in the gallery: the questions over it; Vazgeç goes back to the gallery, no sheet.
     d.update(Message::Gallery(GalleryMessage::Open));
-    d.update(Message::Gallery(GalleryMessage::AllModes(true)));
     d.update(Message::Gallery(GalleryMessage::Pick(
         "sys:cad-teknik".into(),
     )));

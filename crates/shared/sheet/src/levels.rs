@@ -1,13 +1,13 @@
-//! Kat planı paftaları (docs/adr/0718): one sheet per level of the project from one template, each map drawing its
-//! level (docs/adr/0716), every map on the same ground (the levels' objects' box, so the plans lie over each other on
-//! paper as they do in the building), numbered on from a first sheet number. A level a sheet's map shows already is
+//! Kat planı paftaları (docs/adr/0718): one sheet per level of the project from one template, each viewport drawing its
+//! level (docs/adr/0716), every viewport on the same ground (the levels' objects' box, so the plans lie over each other on
+//! paper as they do in the building), numbered on from a first sheet number. A level a sheet's viewport shows already is
 //! left out unless asked again. The designer's Yeni ▾ and
 //! `cad.sheets.levels` make the same operations.
 
 use std::collections::BTreeSet;
 
 use crate::{
-    ItemKind, MapView, Result, SheetError, create,
+    ItemKind, Result, SheetError, create,
     model::SheetBook,
     ops::{Op, SetItemProps},
     template::{AssetWithBytes, InstanceIds, InstanceOptions, Template},
@@ -21,13 +21,13 @@ pub const SUBSET: [&str; 2] = ["Mimari", "Kat planları"];
 /// How the sheets are made.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LevelSheetsOptions {
-    /// Alt kat soluk on every map.
+    /// Alt kat soluk on every viewport.
     pub below: bool,
-    /// Levels a sheet's map shows already are made again.
+    /// Levels a sheet's viewport shows already are made again.
     pub again: bool,
     /// The first sheet's number; its last digits count on (`A-101`, `A-102` …); none: [`FIRST_NUMBER`].
     pub first: Option<String>,
-    /// The ground every map shows, metres (min east, min north, max east, max north): the levels' objects' box.
+    /// The ground every viewport shows, metres (min east, min north, max east, max north): the levels' objects' box.
     pub bounds: Option<[f64; 4]>,
 }
 
@@ -45,18 +45,18 @@ pub struct LevelSheets {
     pub ops: Vec<Op>,
     pub pictures: Vec<AssetWithBytes>,
     pub made: Vec<LevelSheet>,
-    /// The levels left out: a sheet's map shows them.
+    /// The levels left out: a sheet's viewport shows them.
     pub kept: Vec<String>,
 }
 
-/// The levels some map of `book` draws.
+/// The levels some viewport of `book` draws.
 pub fn shown_levels(book: &SheetBook) -> BTreeSet<String> {
     book.sheets
         .iter()
         .flat_map(|s| s.items.iter())
         .chain(book.masters.iter().flat_map(|m| m.items.iter()))
         .filter_map(|i| match &i.kind {
-            ItemKind::Map(m) => m.level.as_ref().map(|l| l.id.clone()),
+            ItemKind::Viewport(m) => m.level.as_ref().map(|l| l.id.clone()),
             _ => None,
         })
         .collect()
@@ -101,14 +101,14 @@ pub fn level_sheets(
             "Seçilen katların hepsinin planı bir paftada var; yeniden yapmak için “Yeniden” seçin.",
         ));
     }
-    let map_at = template
+    let viewport_at = template
         .sheet
         .items
         .iter()
-        .position(|i| matches!(i.kind, ItemKind::Map(_)))
+        .position(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .ok_or_else(|| {
             SheetError::at(
-                "not_fixed_map",
+                "not_fixed_viewport",
                 "source",
                 "Şablonun paftasında görünüm penceresi yok; kat planı görünüm penceresiz yerleşmez.",
             )
@@ -169,21 +169,19 @@ pub fn level_sheets(
                 out.pictures.push(p);
             }
         }
-        // The map: its level, and the ground every sheet shares at a standard scale when none is given.
+        // The viewport: its level, and the ground every sheet shares at a standard scale when none is given.
         let item = crate::template::instantiate(template, &ids, &own)?
             .sheet
             .items
-            .swap_remove(map_at);
+            .swap_remove(viewport_at);
         let level_patch = serde_json::json!({"id": level, "below": how.below});
         let fits = match &item.kind {
-            ItemKind::Map(m) => {
-                !item.locked && !m.view_locked && matches!(m.view, MapView::Fixed(_))
-            }
+            ItemKind::Viewport(m) => !item.locked && !m.view_locked,
             _ => false,
         };
         let mut patch = match how.bounds {
             Some(b) if fits && options.scale.is_none() && options.center.is_none() => {
-                match crate::fit::map(&item, b, 5, true)? {
+                match crate::fit::viewport(&item, b, 5, true)? {
                     Op::SetItemProps(p) => p.patch,
                     _ => serde_json::json!({"kind": {}}),
                 }

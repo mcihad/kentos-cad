@@ -53,7 +53,7 @@ fn full_sheet_read_returns_the_book_templates_and_opt_in_bytes_without_editing()
     let made = book.sheet("mimari").unwrap();
     assert_eq!(made.origin.as_ref().unwrap().template_id, "sys:cad-mimari");
     for item in &made.items {
-        if let Some(link) = item.kind.map_link() {
+        if let Some(link) = item.kind.viewport_link() {
             assert!(made.items.iter().any(|i| &i.id == link));
         }
     }
@@ -123,7 +123,7 @@ fn viewport_cases_use_the_real_command_and_report_exact_denominators_and_bounds(
             panic!("{result:?}")
         };
         assert!(
-            (output.sheets[0].maps[0].scale.unwrap()
+            (output.sheets[0].viewports[0].scale.unwrap()
                 - case["expected"]["denominator"].as_f64().unwrap())
             .abs()
                 < 1e-9

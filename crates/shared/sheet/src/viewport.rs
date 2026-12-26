@@ -1,6 +1,6 @@
 //! Explicit drawing, captured and live model sources with physical CAD viewport cameras.
 use crate::{
-    GroundPoint, Item, ItemKind, MapView, Result, SheetError,
+    GroundPoint, Item, ItemKind, Result, SheetError,
     ops::{Op, SetItemProps},
 };
 pub use kentos_contracts::{NamedView as NamedModelView, view_key};
@@ -132,13 +132,13 @@ pub fn valid_annotation_scale(scale: f64) -> bool {
     scale.is_finite() && scale > 0. && scale <= kentos_contracts::MAX_ANNOTATIVE_SCALE
 }
 
-/// A map's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the
+/// A viewport's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the
 /// roof plan with `roof` (docs/adr/8044 §7).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapLevelChoice"))]
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportLevelChoice"))]
 #[serde(tag = "type", rename_all = "camelCase", deny_unknown_fields)]
-pub enum MapLevelChoice {
+pub enum ViewportLevelChoice {
     #[default]
     All,
     Level {
@@ -158,12 +158,12 @@ pub struct SetViewport {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub annotation: Option<AnnotationScale>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub layers: Option<crate::MapLayers>,
+    pub layers: Option<crate::ViewportLayers>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layer_overrides: Option<Vec<crate::kinds::LayerOverride>>,
-    /// The level the map draws (docs/adr/0716).
+    /// The level the viewport draws (docs/adr/0716).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub level: Option<MapLevelChoice>,
+    pub level: Option<ViewportLevelChoice>,
 
     pub id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -197,18 +197,13 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
             "Görünüm penceresi kimliği uyuşmuyor.",
         ));
     }
-    let ItemKind::Map(map) = &item.kind else {
+    let ItemKind::Viewport(viewport) = &item.kind else {
         return Err(SheetError::new(
-            "not_fixed_map",
+            "not_fixed_viewport",
             "Öğe sabit görünüm penceresi olmalı.",
         ));
     };
-    let MapView::Fixed(old) = &map.view else {
-        return Err(SheetError::new(
-            "not_fixed_map",
-            "Atlas görünümü bu işlemle düzenlenemez.",
-        ));
-    };
+    let old = &viewport.view;
     if item.locked {
         return Err(SheetError::new(
             "item_locked",
@@ -221,13 +216,13 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
         || input.ratio.is_some()
         || input.scale.is_some()
         || input.rotation.is_some();
-    if map.source.is_link() && camera && input.source.is_none() {
+    if viewport.source.is_link() && camera && input.source.is_none() {
         return Err(SheetError::new(
             "linked_view",
             "Kamera adlı görünüme bağlı. Elle değiştirmek için kaynağı Bu çizim yapın.",
         ));
     }
-    if map.view_locked && input.locked != Some(false) && camera {
+    if viewport.view_locked && input.locked != Some(false) && camera {
         return Err(SheetError::new(
             "item_locked",
             "Görünüm kilitli; önce görünüm kilidini açın.",
@@ -247,9 +242,9 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
             "Kapsam ile merkez/ölçek aynı işlemde verilmez.",
         ));
     }
-    let mut changed = map.clone();
+    let mut changed = viewport.clone();
     let mut view = old.clone();
-    let frame = crate::display::map_content_rect(item, map);
+    let frame = crate::display::viewport_content_rect(item, viewport);
     if let Some(source) = &input.source {
         if let Some(source_view) = source.captured_view() {
             if !kentos_contracts::view_holds(source_view)
@@ -362,15 +357,15 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
     }
     if let Some(level) = &input.level {
         changed.level = match level {
-            MapLevelChoice::All => None,
-            MapLevelChoice::Level { id, below, roof } => {
+            ViewportLevelChoice::All => None,
+            ViewportLevelChoice::Level { id, below, roof } => {
                 if id.trim().is_empty() || id.chars().count() > 128 {
                     return Err(SheetError::new(
                         "bad_level",
                         "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
                     ));
                 }
-                Some(crate::kinds::MapLevel {
+                Some(crate::kinds::ViewportLevel {
                     id: id.clone(),
                     below: *below,
                     roof: *roof,
@@ -379,7 +374,7 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
         };
     }
     let ratio = view.ratio;
-    changed.view = MapView::Fixed(view);
+    changed.view = view;
     let mut patch = serde_json::json!({"kind":changed});
     patch["kind"]["source"] = serde_json::to_value(&changed.source)
         .map_err(|e| SheetError::json("Görünüm kaynağı", &e))?;
@@ -412,7 +407,7 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
 }
 
 pub(crate) fn guard(before: &Item, after: &Item) -> Result<()> {
-    if let (ItemKind::Map(a), ItemKind::Map(b)) = (&before.kind, &after.kind)
+    if let (ItemKind::Viewport(a), ItemKind::Viewport(b)) = (&before.kind, &after.kind)
         && a.source.is_link()
         && a.source == b.source
         && a.view != b.view
@@ -422,7 +417,7 @@ pub(crate) fn guard(before: &Item, after: &Item) -> Result<()> {
             "Kamera canlı adlı görünüme bağlı; önce kaynağı ayırın.",
         ));
     }
-    if let (ItemKind::Map(a), ItemKind::Map(b)) = (&before.kind, &after.kind)
+    if let (ItemKind::Viewport(a), ItemKind::Viewport(b)) = (&before.kind, &after.kind)
         && a.view_locked
         && b.view_locked
         && (a.view != b.view || a.source != b.source)
@@ -460,20 +455,15 @@ pub(crate) fn serialize_denominator<S: serde::Serializer>(
 pub fn effective_fixed_view(
     item: &Item,
     views: &[NamedModelView],
-) -> Result<crate::kinds::FixedView> {
-    let ItemKind::Map(map) = &item.kind else {
+) -> Result<crate::kinds::ViewportCamera> {
+    let ItemKind::Viewport(viewport) = &item.kind else {
         return Err(SheetError::new(
-            "not_fixed_map",
+            "not_fixed_viewport",
             "Öğe model görünümü değil.",
         ));
     };
-    let MapView::Fixed(stored) = &map.view else {
-        return Err(SheetError::new(
-            "not_fixed_map",
-            "Atlas görünümü sabit kamera değil.",
-        ));
-    };
-    let Source::ViewLink { view: link } = &map.source else {
+    let stored = &viewport.view;
+    let Source::ViewLink { view: link } = &viewport.source else {
         return Ok(stored.clone());
     };
     let view = views
@@ -488,8 +478,8 @@ pub fn effective_fixed_view(
     if !kentos_contracts::view_holds(view) {
         return Err(SheetError::new("bad_value", "Kaynak görünüm geçersiz."));
     }
-    let frame = crate::display::map_content_rect(item, map);
-    // A recipe's scale (docs/adr/0774 §3) is the map's: the view's middle kept, its box no longer fitted.
+    let frame = crate::display::viewport_content_rect(item, viewport);
+    // A recipe's scale (docs/adr/0774 §3) is the viewport's: the view's middle kept, its box no longer fitted.
     let denominator = match view.recipe.as_ref().and_then(|r| r.scale) {
         Some(n) => f64::from(n),
         None => crate::projection::fitting_denominator(view.width, view.height, &frame, 0),
@@ -514,22 +504,22 @@ pub fn effective_fixed_view(
     Ok(result)
 }
 
-/// The recipe of the named view a map is linked to (docs/adr/0774 §3): the current view's, found by its stable key;
-/// none for a map of its own camera, a snapshot, or a link whose view is gone (that one is refused elsewhere).
+/// The recipe of the named view a viewport is linked to (docs/adr/0774 §3): the current view's, found by its stable key;
+/// none for a viewport of its own camera, a snapshot, or a link whose view is gone (that one is refused elsewhere).
 pub fn linked_recipe<'a>(
-    map: &crate::kinds::MapItem,
+    viewport: &crate::kinds::ViewportItem,
     views: &'a [NamedModelView],
 ) -> Option<&'a kentos_contracts::ViewRecipe> {
-    linked_view(map, views).and_then(|v| v.recipe.as_ref())
+    linked_view(viewport, views).and_then(|v| v.recipe.as_ref())
 }
 
-/// The current named view a map is linked to, found by its stable key; none for a map of its own camera, a snapshot,
+/// The current named view a viewport is linked to, found by its stable key; none for a viewport of its own camera, a snapshot,
 /// or a link whose view is gone.
 pub fn linked_view<'a>(
-    map: &crate::kinds::MapItem,
+    viewport: &crate::kinds::ViewportItem,
     views: &'a [NamedModelView],
 ) -> Option<&'a NamedModelView> {
-    let Source::ViewLink { view: link } = &map.source else {
+    let Source::ViewLink { view: link } = &viewport.source else {
         return None;
     };
     views.iter().find(|v| view_key(v) == view_key(link))
@@ -560,7 +550,7 @@ pub fn prepare_source(
         && input.scale.is_none()
         && input.rotation.is_none()
         && let Some(item) = book.item(&input.id)
-        && matches!(&item.kind,ItemKind::Map(m) if m.source.is_link())
+        && matches!(&item.kind,ItemKind::Viewport(m) if m.source.is_link())
         && let Ok(view) = effective_fixed_view(item, views)
     {
         request.center = view.center;

@@ -60,9 +60,9 @@ fn an_arc_pocket_prints_at_1_50_with_its_cavity_along_the_arc() {
         "id": "yay", "name": "Yaylı cep 1:50",
         "page": { "paper": "a3", "orientation": "landscape", "size": { "width": 420000, "height": 297000 },
             "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
-        "items": [{ "id": "yay-harita", "name": "Harita",
+        "items": [{ "id": "yay-gorunum", "name": "Görünüm",
             "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
-            "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": at[0], "y": at[1] },
+            "kind": { "type": "viewport", "view": { "center": { "x": at[0], "y": at[1] },
                 "scale": 50, "rotation": 0 } } }]
     }});
     let done = session

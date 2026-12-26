@@ -1,4 +1,4 @@
-//! The Python console's head (the CBS review's 20th item, docs/adr/9336): which Python is chosen and where from, whether
+//! The Python console's head (docs/adr/9336): which Python is chosen and where from, whether
 //! it holds the kentos package (looked at when the tab is shown, nothing kept running), KentOS's managed environment and
 //! the user's own Python said apart, Python ortamını yapılandır shown when it holds none, Yeniden başlat open after a
 //! start that failed.

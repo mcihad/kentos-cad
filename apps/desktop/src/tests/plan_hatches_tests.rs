@@ -8,7 +8,7 @@ use kentos_ui::snapshot::{Input, Snapshot};
 use serde_json::json;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use crate::properties::Event as Properties;
 
 const X: f64 = 487_000.0;
@@ -17,7 +17,6 @@ const Y: f64 = 4_420_000.0;
 /// A drawing with three plots side by side hatched with three legends, their backgrounds the legends'.
 fn hatched() -> (App, Vec<kentos_domain::Slot>) {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let mut uids = Vec::new();
     for k in 0..3 {
         let x = X + 45.0 * f64::from(k);
@@ -62,7 +61,6 @@ fn hatched() -> (App, Vec<kentos_domain::Slot>) {
 #[test]
 fn desen_offers_the_plan_legends_with_their_samples() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app.update(Message::Run("tool.hatch"));
     let menu = app.session.option_choices("D");
     let headers: Vec<&str> = menu

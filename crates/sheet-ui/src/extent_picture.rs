@@ -1,6 +1,6 @@
-//! Yeni pafta's extent as a picture (docs/adr/9187): the page, the main map's frame on it, and the drawing's box with
-//! the chosen box (the drawing area's, the layer's) as the map would show them. A box past the frame is the part the
-//! map cuts; one inside it shows the room left round it.
+//! Yeni pafta's extent as a picture (docs/adr/9187): the page, the main viewport's frame on it, and the drawing's box with
+//! the chosen box (the drawing area's, the layer's) as the viewport would show them. A box past the frame is the part the
+//! viewport cuts; one inside it shows the room left round it.
 
 use iced::widget::canvas::{self, Frame, Path, Stroke};
 use iced::{Color, Element, Point, Rectangle, Renderer, Size, Theme, mouse};
@@ -86,7 +86,7 @@ impl canvas::Program<Message> for Program {
                 },
             );
         }
-        // The map's frame over them.
+        // The viewport's frame over them.
         let (at, size) = rect(p.frame);
         frame.stroke(
             &Path::rectangle(at, size),

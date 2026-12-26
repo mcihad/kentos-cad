@@ -4,7 +4,7 @@
 //! its new area; a corner moves two edges, an edge one, the opposite ones staying; the middle moves the whole frame. The
 //! view's twist turns the frame and its edges. A typed point while a grip is held goes there; `12x8` gives the width and
 //! height about the middle; Öznitelikler's Genişlik and Yükseklik do so too. Each change is one `cad.views.edit` `area`
-//! call, one undo step “Görünümün alanı”; the sheets' maps linked to the view follow. A click on another frame chooses
+//! call, one undo step “Görünümün alanı”; the sheets' viewports linked to the view follow. A click on another frame chooses
 //! that view. Esc lets a held grip go, then the view, then the tool; Ctrl+Z with no grip held takes back the last area.
 
 use kentos_commands::{NamedView, Vec2 as Wire, ViewsEdit, ViewsOp};

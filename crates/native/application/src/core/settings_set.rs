@@ -71,7 +71,7 @@ fn listed(items: &[String]) -> String {
     }
 }
 
-/// A level `arch` takes away that an object names by its own level or a sheet's map shows (docs/adr/0339 §3, 0720
+/// A level `arch` takes away that an object names by its own level or a sheet's viewport shows (docs/adr/0339 §3, 0720
 /// §3): the refusal, said by the level's name with how many of each kind name it, their ids given. The first such
 /// level of the project's order; a level the project lacked before is not looked at (Denetim says those). Proje
 /// ayarları asks it before Kaydet.
@@ -89,7 +89,7 @@ pub fn levels_in_use(
         .filter(|l| !arch.levels.iter().any(|k| k.id == l.id))
         .peekable();
     removed.peek()?;
-    // The levels the sheets' maps show (docs/adr/0716), one per map; an unreadable book names none.
+    // The levels the sheets' viewports show (docs/adr/0716), one per map; an unreadable book names none.
     let maps: Vec<String> = doc
         .sheets()
         .and_then(|s| kentos_sheet::project::read_project_sheets(s).ok())
@@ -101,7 +101,9 @@ pub fn levels_in_use(
                 .chain(book.masters.iter().flat_map(|m| &m.items));
             items
                 .filter_map(|it| match &it.kind {
-                    kentos_sheet::kinds::ItemKind::Map(m) => m.level.as_ref().map(|l| l.id.clone()),
+                    kentos_sheet::kinds::ItemKind::Viewport(m) => {
+                        m.level.as_ref().map(|l| l.id.clone())
+                    }
                     _ => None,
                 })
                 .collect()
@@ -448,7 +450,7 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
         s.drawing_font = Some(f);
     }
     if let Some(arch) = &input.arch {
-        // A level an object or a sheet's map names stays (docs/adr/0339 §3, 0720 §3).
+        // A level an object or a sheet's viewport names stays (docs/adr/0339 §3, 0720 §3).
         if let Some(e) = levels_in_use(doc, arch) {
             return Err(Stop::failed(e));
         }

@@ -1,6 +1,6 @@
 //! Sahneden seç: objects picked on the drawing for a window's field (the
 //! processing window's input objects, docs/adr/0088), as the KentOS UI
-//! inspector picks a referenced object on the map. While it runs, a click
+//! inspector picks a referenced object on the drawing. While it runs, a click
 //! turns the object under it over in the selection and a drag past 4 px adds
 //! what its box holds (left to right a window, right to left a crossing),
 //! only objects of the field's kinds (a click on a point where only areas
@@ -14,7 +14,7 @@
 //! shown layer, Otomatik seçim on or off, as the edge-picking steps take
 //! theirs (docs/adr/0622 §5); the selection filter still holds (docs/adr/0278
 //! §2). The field's own scopes (Görünen, Tümü, Katman) take every layer too;
-//! with Otomatik seçim off a parcel on Kadastro was not taken while Taslak
+//! with Otomatik seçim off a wall on Duvarlar was not taken while Taslak
 //! was active, and nothing said why (the owner, 19 November 2026). A click
 //! that takes nothing though an object lies under it says why.
 //!

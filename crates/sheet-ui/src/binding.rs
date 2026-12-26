@@ -21,9 +21,8 @@ use serde_json::json;
 use crate::designer::{Designer, Dialog as Window, Effect};
 use crate::message::Message;
 
-/// The ready names every expression of a sheet may read; the coordinate facts and the map's
-/// north last.
-pub const READY: [&str; 19] = [
+/// The ready names every expression of a sheet may read; the coordinate facts last.
+pub const READY: [&str; 16] = [
     "@proje_adi",
     "@pafta_adi",
     "@sayfa",
@@ -40,9 +39,6 @@ pub const READY: [&str; 19] = [
     "@projeksiyon",
     "@kot_sistemi",
     "@epok",
-    "@yakinsama",
-    "@manyetik_sapma",
-    "@grid_manyetik",
 ];
 
 #[derive(Clone, Debug, PartialEq)]

@@ -48,7 +48,7 @@ fn bind(value: &Value, names: &BTreeMap<String, String>) -> Value {
     }
 }
 
-/// The value at a dotted path (`sheets.0.maps.0.scale`).
+/// The value at a dotted path (`sheets.0.viewports.0.scale`).
 fn at_path<'a>(value: &'a Value, path: &str) -> &'a Value {
     path.split('.')
         .fold(value, |v, key| match key.parse::<usize>() {

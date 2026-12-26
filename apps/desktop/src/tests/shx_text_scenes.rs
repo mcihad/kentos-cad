@@ -100,7 +100,6 @@ fn drawing(app: &mut App) {
         ]);
         d["styles"]["items"] = resources();
     });
-    crate::files_testing::make_cad(app);
 }
 
 fn fit(app: &mut App, b: [f64; 4]) {

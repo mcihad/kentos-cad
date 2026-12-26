@@ -1,8 +1,8 @@
 //! A display list as SVG (design §9). The user unit is the micrometre, so
 //! every coordinate is a whole number; angles are written with at most three
 //! decimals and opacities with two, by the same rule everywhere: the same
-//! list gives the same bytes on every platform. A map's content is the
-//! host's (a picture it gives); without one a light grey “harita” box stands
+//! list gives the same bytes on every platform. A viewport's content is the
+//! host's (a picture it gives); without one a light grey “görünüm penceresi” box stands
 //! in. Typefaces are named, not embedded (embedding waits for the owner's
 //! decision, design “Açık sorular” 2); a character a text's face lacks is
 //! named with the drawing face that draws it (`text::runs`, a `<tspan>`),
@@ -18,10 +18,10 @@ use crate::style::{LineCap, LineJoin, Stroke, TextStyle, alpha};
 use crate::text;
 use crate::units::{Mdeg, PointUm, RectUm, sin_cos, thousandths_text};
 
-/// A picture for a map frame's content, or for an asset: a data URL or a path the SVG's reader can open.
+/// A picture for a viewport's content, or for an asset: a data URL or a path the SVG's reader can open.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapImage {
+pub struct ViewportImage {
     pub item: ItemId,
     pub href: String,
 }
@@ -37,10 +37,10 @@ pub struct AssetHref {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SvgOptions {
     #[serde(default)]
-    pub maps: Vec<MapImage>,
+    pub viewports: Vec<ViewportImage>,
     #[serde(default)]
     pub assets: Vec<AssetHref>,
-    /// A light grey box with “harita” where a map has no picture.
+    /// A light grey box with “görünüm” where a viewport has no picture.
     #[serde(default = "yes")]
     pub placeholders: bool,
     /// The document's `<title>`.
@@ -51,7 +51,7 @@ pub struct SvgOptions {
 impl Default for SvgOptions {
     fn default() -> Self {
         SvgOptions {
-            maps: Vec::new(),
+            viewports: Vec::new(),
             assets: Vec::new(),
             placeholders: true,
             title: None,
@@ -452,7 +452,7 @@ pub fn to_svg_plotted(
                     );
                 }
             },
-            Prim::Map(m) => {
+            Prim::Viewport(m) => {
                 let r = &m.clip;
                 if !m.clip_shape.is_frame() {
                     clip += 1;
@@ -469,7 +469,7 @@ pub fn to_svg_plotted(
                         rotation(m.rotation, r)
                     );
                 }
-                match options.maps.iter().find(|x| x.item == m.item) {
+                match options.viewports.iter().find(|x| x.item == m.item) {
                     Some(img) => {
                         let _ = writeln!(
                             out,

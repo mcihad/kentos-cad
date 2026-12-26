@@ -1,5 +1,5 @@
 //! Kapı 3's part that runs code, for the agents (docs/adr/8057 §37, §52):
-//! `extension.workshop.trial` runs an installed extension's audit rules, commands and map tools on a synthetic drawing
+//! `extension.workshop.trial` runs an installed extension's audit rules, commands and drawing tools on a synthetic drawing
 //! made of the objects the agent gives, never on the user's drawing, and gives back each rule's
 //! findings (by the object's place in the agent's list), what each step wrote and changed, or the extension's error
 //! with its traceback. The desktop runs it (`trial`, `trial_report`): an extension's code runs only where the user
@@ -12,7 +12,7 @@ use crate::HeadlessError;
 
 /// The most objects a synthetic drawing takes.
 pub const MOST_FEATURES: usize = 500;
-/// The most commands a trial runs, and the most map tool placements (docs/adr/8057 §52).
+/// The most commands a trial runs, and the most drawing tool placements (docs/adr/8057 §52).
 pub const MOST_COMMANDS: usize = 10;
 
 /// The answers to a step's dialogs, in the order its code asks them.
@@ -38,13 +38,13 @@ pub(super) fn tool() -> Tool {
     Tool {
         name: "extension.workshop.trial",
         title: "Sentetik çizimde dene",
-        description: "Kurulu eklentinin denetim kurallarını, komutlarını ve harita araçlarını \
+        description: "Kurulu eklentinin denetim kurallarını, komutlarını ve çizim araçlarını \
                       verdiğiniz nesnelerden kurulan sentetik bir çizimde çalıştırır; kullanıcının çizimine dokunmaz. \
-                      Sıra: kurallar, komutlar, harita araçları; her adım öncekilerin yazdığını görür. Her \
+                      Sıra: kurallar, komutlar, çizim araçları; her adım öncekilerin yazdığını görür. Her \
                       kuralın bulguları (nesnesi features'taki sırasıyla, düzeltmesi varsa komutu), her adımın yazdığı \
                       ve değiştirdiği nesneler, komutun sonucu, sorduğu pencereler ve KentOS'un geri çevirdiği \
                       istekleri ya da eklentinin hatası iz kaydıyla döner. Nesne: katman adı, GeoJSON şekli, \
-                      öznitelikler. Kural verilmezse eklentinin bütün denetimleri; komut ve harita aracı yalnız \
+                      öznitelikler. Kural verilmezse eklentinin bütün denetimleri; komut ve çizim aracı yalnız \
                       istenince. Komut şeritten (command) ya da panelin düğmesinden (panel ile button: params panelin \
                       alanlarına yazılır ve düğmenin denetiminden geçer) çalışır; eklentinin kullanıcıdan aldığı \
                       izinlerle; hata verirse ya da Durdur'la durursa yazdıkları geri alınır; açtığı ve doldurduğu \
@@ -62,7 +62,7 @@ pub(super) fn tool() -> Tool {
                 "features": {
                     "type": "array", "maxItems": MOST_FEATURES,
                     "description": "Sentetik çizimin nesneleri: gerçek kişi ya da yer verisi değil, örnek veri; \
-                                    yalnız komut ya da harita aracı denerken boş olabilir",
+                                    yalnız komut ya da çizim aracı denerken boş olabilir",
                     "items": object(json!({
                         "layer": { "type": "string", "description": "Katmanın adı (kimliği de olur)" },
                         "geometry": { "type": "object", "description": "GeoJSON: Point, LineString, Polygon ve çok parçalıları" },
@@ -91,12 +91,12 @@ pub(super) fn tool() -> Tool {
                                                                  sıraları" },
                                   "dialogs": dialogs()
                               }), &[]) },
-                "mapTools": { "type": "array", "maxItems": MOST_COMMANDS,
-                              "description": "Harita aracı yerleştirmeleri, sırayla (komutlardan sonra)",
+                "drawingTools": { "type": "array", "maxItems": MOST_COMMANDS,
+                              "description": "Çizim aracı yerleştirmeleri, sırayla (komutlardan sonra)",
                               "items": object(json!({
-                                  "mapTool": { "type": "string",
-                                               "description": "Harita aracının yerel kimliği \
-                                                               (entrypoints.mapTools[].id) ya da \
+                                  "drawingTool": { "type": "string",
+                                               "description": "Çizim aracının yerel kimliği \
+                                                               (entrypoints.drawingTools[].id) ya da \
                                                                ext.<eklenti>.<araç>" },
                                   "shape": { "type": "object",
                                              "description": "Kullanıcının çizeceği şekil, GeoJSON: nokta için Point, \
@@ -104,7 +104,7 @@ pub(super) fn tool() -> Tool {
                                                              köşeli) Polygon; daire için {\"center\": [x, y], \
                                                              \"radius\": r}" },
                                   "dialogs": dialogs()
-                              }), &["mapTool", "shape"]) },
+                              }), &["drawingTool", "shape"]) },
                 "auditAfter": { "type": "boolean",
                                 "description": "true: kurallar adımlardan sonra son çizimde yeniden çalışır \
                                                 (auditsAfter)" },
@@ -125,7 +125,7 @@ pub(super) fn trial(host: &mut dyn Host, args: &Value) -> Result<Value, Headless
         .get("features")
         .and_then(Value::as_array)
         .map_or(0, Vec::len);
-    // Its rules' own examples bring their objects (docs/adr/8057 §75); a command or a map tool may start on an empty
+    // Its rules' own examples bring their objects (docs/adr/8057 §75); a command or a drawing tool may start on an empty
     // drawing (one that sets up the layers, §52).
     let examples = args.get("examples") == Some(&Value::Bool(true));
     if count > MOST_FEATURES || (count == 0 && !examples && !steps_given(args)) {
@@ -133,7 +133,7 @@ pub(super) fn trial(host: &mut dyn Host, args: &Value) -> Result<Value, Headless
             "invalid_input",
             format!(
                 "features 1 ile {MOST_FEATURES} arasında nesne olmalı: sentetik çizimin nesneleri (yalnız komut ya da \
-                 harita aracı denerken boş olabilir)."
+                 çizim aracı denerken boş olabilir)."
             ),
         ));
     }
@@ -150,9 +150,9 @@ pub(super) fn trial(host: &mut dyn Host, args: &Value) -> Result<Value, Headless
     trial_outcome(host.trial_wait()?)
 }
 
-/// Whether `args` asks for a command or a map tool to be tried.
+/// Whether `args` asks for a command or a drawing tool to be tried.
 pub fn steps_given(args: &Value) -> bool {
-    ["commands", "mapTools"].iter().any(|k| {
+    ["commands", "drawingTools"].iter().any(|k| {
         args.get(k)
             .and_then(Value::as_array)
             .is_some_and(|l| !l.is_empty())

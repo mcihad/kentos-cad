@@ -218,7 +218,6 @@ impl App {
         rule::cards_moved(
             (camera.width, camera.height),
             f64::from(header()),
-            false,
             self.overview_shown(),
             at("overviewX", "overviewY"),
             at("magnifierX", "magnifierY"),
@@ -416,7 +415,6 @@ impl App {
                 let placed = rule::cards(
                     (self.viewport.camera.width, self.viewport.camera.height),
                     f64::from(header()),
-                    false,
                     self.overview_shown(),
                 );
                 let (shown, from) = match which {

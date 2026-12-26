@@ -18,10 +18,6 @@ const CATALOG_FILE: &str = include_str!("../../../../catalog/v1/desktop.json");
 /// catalog's (a tool's methods, a family's tools).
 const RIBBON: &str = include_str!("../../../../catalog/v1/ribbon.json");
 
-/// The product commands each desktop command and tool goes through (`via`, docs/adr/0244; hand-kept beside their
-/// levels): what an agent on the program's link may run (docs/adr/8056 §1).
-const OPERATIONS: &str = include_str!("../../../../catalog/v1/operations.json");
-
 /// The Python console's command (python/, docs/adr/0132).
 pub const PYTHON_CONSOLE: &str = "python.console";
 
@@ -310,55 +306,6 @@ impl Catalog {
     /// Quick access bar (Kaydet, Geri al, Yinele).
     pub fn quick(&self) -> &[&'static str] {
         &self.quick
-    }
-}
-
-/// A product command → the desktop commands that go through it, a tool as its button (`tool.<id>`).
-fn product_routes() -> &'static HashMap<String, Vec<String>> {
-    #[derive(Default, Deserialize)]
-    struct Operations {
-        #[serde(default)]
-        commands: HashMap<String, Operation>,
-        #[serde(default)]
-        tools: HashMap<String, Operation>,
-    }
-    #[derive(Deserialize)]
-    struct Operation {
-        #[serde(default)]
-        via: Vec<String>,
-    }
-    static ROUTES: OnceLock<HashMap<String, Vec<String>>> = OnceLock::new();
-    ROUTES.get_or_init(|| {
-        let operations: Operations = serde_json::from_str(OPERATIONS).unwrap_or_else(|error| {
-            // The embedded file is checked by a test; a broken build still opens, every product command offered.
-            eprintln!("{error}");
-            Operations::default()
-        });
-        let mut routes: HashMap<String, Vec<String>> = HashMap::new();
-        for (id, operation) in operations.commands {
-            for product in operation.via {
-                routes.entry(product).or_default().push(id.clone());
-            }
-        }
-        for (id, operation) in operations.tools {
-            for product in operation.via {
-                routes
-                    .entry(product)
-                    .or_default()
-                    .push(format!("tool.{id}"));
-            }
-        }
-        routes
-    })
-}
-
-impl Catalog {
-    /// Whether the interface goes through a product command (docs/adr/8056 §1): a desktop command or tool names it in
-    /// `via`.
-    pub fn routes_offer(&self, product: &str) -> bool {
-        product_routes()
-            .get(product)
-            .is_some_and(|routes| routes.iter().any(|id| self.get(id).is_some()))
     }
 }
 

@@ -1,7 +1,7 @@
 //! The pictures of docs/adr/0183 (Yazı ve ölçü stilleri) in a CAD project:
 //! a parcel drawn with the project's styles (its number bold in Arimo, the
 //! road's name in Barlow italic and slanted, a note in Courier Prime, its
-//! sides measured in Mimari (arrows, cm), Kadastro (ticks, the value centred,
+//! sides measured in Mimari (arrows, cm), Vaziyet (ticks, the value centred,
 //! “L=”), Noktalı (dots) and Açık (open arrows), one dimension in Standart);
 //! the Yazı stilleri and Ölçü stilleri windows over it; Yazı with a style
 //! chosen and its Stil menu; Öznitelikler's Yazı stili row. The web's are
@@ -23,7 +23,6 @@ use serde_json::json;
 
 use crate::annotation_styles::Event as StylesEvent;
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, forget, hover, open, run};
 use crate::tools_screens::{Pointed, Scene, press_caption};
 
@@ -31,7 +30,7 @@ const ADA: &str = "0192f1a0-0000-7000-8000-000000000001";
 const YOL: &str = "0192f1a0-0000-7000-8000-000000000002";
 const NOT: &str = "0192f1a0-0000-7000-8000-000000000003";
 const MIMARI: &str = "0192f1a0-0000-7000-8000-0000000000d1";
-const KADASTRO: &str = "0192f1a0-0000-7000-8000-0000000000d2";
+const VAZIYET: &str = "0192f1a0-0000-7000-8000-0000000000d2";
 const NOKTALI: &str = "0192f1a0-0000-7000-8000-0000000000d3";
 const ACIK: &str = "0192f1a0-0000-7000-8000-0000000000d4";
 
@@ -112,8 +111,8 @@ fn dimension_styles() -> Vec<DimensionStyleDef> {
             ..plain.clone()
         },
         DimensionStyleDef {
-            id: KADASTRO.into(),
-            name: "Kadastro".into(),
+            id: VAZIYET.into(),
+            name: "Vaziyet".into(),
             height: 3.0,
             arrow_size: Some(2.0),
             text_place: Some(DimensionTextPlace::Centre),
@@ -209,7 +208,6 @@ fn ground() -> Objects {
 /// tab (Yazı ▾ and Ölçü ▾ open the windows), the parcel and the road in view.
 fn styled(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     let doc = app.document.as_mut().expect("a drawing");
     let mut settings = doc.settings().clone();
     settings.plot_scale = SCALE;

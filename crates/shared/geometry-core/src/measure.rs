@@ -23,7 +23,7 @@ pub fn polygon_area(outer: &Ring, holes: &[Ring]) -> f64 {
             .sum::<f64>()
 }
 
-/// Perimeter of a polygon, holes included (as in GIS).
+/// Perimeter of a polygon, holes included.
 pub fn polygon_perimeter(outer: &Ring, holes: &[Ring]) -> f64 {
     bulge_path_length(&outer.pts, outer.bulges.as_deref(), true)
         + holes

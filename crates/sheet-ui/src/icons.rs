@@ -68,9 +68,6 @@ pub const IMPORT_KPAFTA: Icon = Icon::Svg(
 pub const MODEL: Icon = Icon::Svg(
     r#"<path d="M3.5 16.5V8M3.5 16.5H12" stroke-width="1.1"/><path d="m2 9.6 1.5-2 1.5 2M10.4 15l2 1.5-2 1.5" stroke-width="1.1"/><path d="m6.8 12.6 3-5.2 3.4 3 3.6-6"/><rect x="5.3" y="11.1" width="3" height="3" fill="currentColor" stroke="none"/><rect x="15.3" y="2.9" width="3" height="3" fill="currentColor" stroke="none"/>"#,
 );
-pub const MAP: Icon = Icon::Svg(
-    r#"<rect x="2.5" y="3.5" width="15" height="13" rx=".6"/><path d="m2.5 13.3 4-3.4 3 2.1 4.3-4.8 3.7 2.7"/><path d="M9.3 3.5 7.6 9.4" stroke-dasharray="1.6 1.4"/>"#,
-);
 pub const SCALE_BAR: Icon = Icon::Svg(
     r#"<rect x="2.5" y="8.5" width="15" height="3"/><path d="M6.25 8.5v3M10 8.5v3M13.75 8.5v3"/><path d="M2.5 8.5h3.75v3H2.5zM10 8.5h3.75v3H10z" fill="currentColor" fill-opacity=".35" stroke="none"/><path d="M2.5 14v1.6M10 14v1.6M17.5 14v1.6"/>"#,
 );
@@ -219,7 +216,7 @@ pub const SELECT_TOGGLE: Icon = Icon::Svg(
     r#"<path d="M4 3.2 13 8.7l-4 1.1-2.1 3.9z"/><path d="M15 10.8v4M13 12.8h4M13 16.8h4" stroke-width="1.2"/>"#,
 );
 
-/// A map's scale and centre from the drawing (docs/adr/0206 §1): the app's
+/// A viewport's scale and centre from the drawing (docs/adr/0206 §1): the app's
 /// `plotScale`, `zoomExtents` and `target`.
 pub const PLOT_SCALE: Icon = Icon::Svg(
     r#"<rect x="2.5" y="7.5" width="15" height="5"/><path d="M2.5 7.5h3.75v5H2.5zM10 7.5h3.75v5H10z" fill="currentColor" stroke="none"/><path d="M2.5 15v1.5M10 15v1.5M17.5 15v1.5" stroke-width="1.2"/>"#,
@@ -242,7 +239,7 @@ mod tests {
             serde_json::from_str(include_str!("../../../catalog/v1/desktop.json"))
                 .expect("the catalog reads");
         let icons = &inventory["icons"];
-        let pairs: [(Icon, &str); 76] = [
+        let pairs: [(Icon, &str); 75] = [
             (LAYOUT, "sheetLayout"),
             (NEW, "sheetNew"),
             (TEMPLATE, "sheetTemplate"),
@@ -265,7 +262,6 @@ mod tests {
             (EXPORT_KPAFTA, "exportKpafta"),
             (IMPORT_KPAFTA, "importKpafta"),
             (MODEL, "sheetModel"),
-            (MAP, "sheetMap"),
             (SCALE_BAR, "sheetScaleBar"),
             (NORTH, "sheetNorth"),
             (COORDINATES, "sheetCoordinates"),

@@ -63,7 +63,7 @@ fn found(value: &Value) -> Vec<(&'static str, String)> {
 }
 
 /// The warnings of what this KentOS leaves out: the golden manifests are of an older one.
-const LEFT_OUT: [&str; 2] = ["contribution_left_out", "manifest_modules_left_out"];
+const LEFT_OUT: [&str; 1] = ["contribution_left_out"];
 
 /// Exactly one problem, this one.
 #[track_caller]
@@ -92,7 +92,7 @@ fn the_golden_manifests_pass_and_round_trip() {
     }
     let m = Manifest::parse(MEBIS).unwrap();
     assert_eq!(m.kind, ExtensionKind::Vertical);
-    // init-schema, search (its panel's button, docs/adr/8057 §24), the map tool, the audit.
+    // init-schema, search (its panel's button, docs/adr/8057 §24), the drawing tool, the audit.
     assert_eq!(m.handlers().len(), 4);
     assert!(!m.is_preview());
     assert_eq!(m.capabilities().len(), 10);
@@ -147,18 +147,6 @@ fn what_kentos_does_not_run_is_left_out_with_a_warning() {
         found[0].1,
         "Bu KentOS'ta İşlemler aracı desteklenmiyor: paket açılır, bu katkı yok sayılır."
     );
-    // Another program's name still reads; a package for others alone is said to be, Mimari among them ends that.
-    let elsewhere = with(mebis(), "/contributions/ribbonTabs/0/module", json!("cbs"));
-    let elsewhere = with(elsewhere, "/modules", json!(["harita", "cbs"]));
-    let places: Vec<String> = said(&elsewhere).into_iter().map(|(at, _)| at).collect();
-    assert_eq!(places.len(), 7, "{places:?}");
-    assert_eq!(places[6], "/modules");
-    let everywhere = with(
-        mebis(),
-        "/modules",
-        json!(["harita", "cbs", "yol", "mimari"]),
-    );
-    assert_eq!(said(&everywhere).len(), 6);
     let odd = with(
         mebis(),
         "/entrypoints/forms/0/definition",
@@ -170,7 +158,9 @@ fn what_kentos_does_not_run_is_left_out_with_a_warning() {
         json!("https://tiles.example.org/wmts"),
     );
     assert_eq!(said(&odd).len(), 6);
-    assert!(!Capability::ProcessingProvider.is_supported() && Capability::MapTool.is_supported());
+    assert!(
+        !Capability::ProcessingProvider.is_supported() && Capability::DrawingTool.is_supported()
+    );
 }
 
 #[test]
@@ -262,9 +252,9 @@ fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
         "/kind",
     );
     refused(
-        &with(mebis(), "/modules/1", json!("kadastro")),
+        &with(mebis(), "/modules/0", json!("peyzaj")),
         "manifest_bad_value",
-        "/modules/1",
+        "/modules/0",
     );
     refused(
         &with(
@@ -582,11 +572,6 @@ fn contributions_point_at_what_exists() {
         "/entrypoints/expressions/1/id",
     );
     refused(
-        &with(mebis(), "/contributions/ribbonTabs/0/module", json!("yol")),
-        "manifest_tab_module",
-        "/contributions/ribbonTabs/0/module",
-    );
-    refused(
         &with(mebis(), "/kind", json!("utility")),
         "manifest_utility_tab",
         "/contributions/ribbonTabs",
@@ -603,11 +588,11 @@ fn contributions_point_at_what_exists() {
     refused(
         &with(
             mebis(),
-            "/entrypoints/mapTools/0/templateLengthM",
+            "/entrypoints/drawingTools/0/templateLengthM",
             json!(-2),
         ),
-        "manifest_map_tool",
-        "/entrypoints/mapTools/0",
+        "manifest_drawing_tool",
+        "/entrypoints/drawingTools/0",
     );
     refused(
         &with(
@@ -668,7 +653,7 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
         "manifest_capability_network",
         "/requestedCapabilities/9/sendsDataToAi",
     );
-    let schemed = json!(["https://harita.ornek.bel.tr", "harita.ornek.bel.tr"]);
+    let schemed = json!(["https://dosya.ornek.bel.tr", "dosya.ornek.bel.tr"]);
     refused(
         &with(mebis(), &format!("{r}/9/hosts"), schemed),
         "manifest_capability_network",

@@ -13,12 +13,11 @@
 use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::line_types_window::Event;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run};
 use crate::tools_screens::Scene;
 
-/// A LIN file in metres as a surveyor's office keeps one: dashes, a text and a shape in a pattern, a line it cannot read.
+/// A LIN file in metres as an office keeps one: dashes, a text and a shape in a pattern, a line it cannot read.
 const LIN: &str = "\
 ;; KentOS örnek çizgi tipleri, metre
 *EKSEN,Eksen ____ _ ____ _
@@ -96,7 +95,6 @@ fn drawn(app: &mut App, loaded: bool, own: bool) {
             edge["color"] = json!("#30A46C");
         }
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 14.0,

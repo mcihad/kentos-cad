@@ -19,7 +19,6 @@ use serde_json::json;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -87,7 +86,6 @@ fn fit(app: &mut App) {
 /// The drawing: three NURBS curves and the old curve.
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     fit(app);
     hover(app, [30.0, -1.0]);
 }

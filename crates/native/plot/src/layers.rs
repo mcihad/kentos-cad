@@ -1,8 +1,8 @@
 //! A layer of the drawing through the style engine whole (docs/STYLE.md §6,
-//! docs/adr/0090), as the drawing area's scene and a sheet's map frame build
+//! docs/adr/0090), as the drawing area's scene and a sheet's viewport build
 //! it:
 //! the look every layer's build depends on, the shown layers bottom first,
-//! and one layer built at a map's scale on a palette. The desktop's scene
+//! and one layer built at a viewport's scale on a palette. The desktop's scene
 //! keeps its cache over these; the headless host's PDF builds the same
 //! (docs/adr/0252).
 
@@ -28,7 +28,7 @@ pub struct Look {
     /// Line weights hidden (Kalınlık off).
     pub hairlines: bool,
     /// The model screen: a paper width zoomed in past the drawing scale keeps its paper width (docs/adr/0793 §1).
-    /// Paper (a sheet's map, the PDF) leaves every width in the world.
+    /// Paper (a sheet's viewport, the PDF) leaves every width in the world.
     pub hold_weights: bool,
     /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.
     pub fixed_weights: bool,
@@ -45,7 +45,7 @@ pub struct Look {
 }
 
 /// [`phasing_of`] for paper: the inserts of a PDF underlay set not to plot (Yazdır off, docs/adr/0351 §2) left out
-/// too. The sheet's maps and the headless PDF draw with it; the drawing area with [`phasing_of`].
+/// too. The sheet's viewports and the headless PDF draw with it; the drawing area with [`phasing_of`].
 pub fn plot_phasing_of(doc: &kentos_domain::Document) -> kentos_native_style::phases::Phasing {
     let mut out = phasing_of(doc);
     hide_unplotted(doc, &mut out);
@@ -88,19 +88,19 @@ fn hide_unplotted(doc: &kentos_domain::Document, out: &mut kentos_native_style::
     }
 }
 
-/// [`plot_phasing_of`] for a map drawn by a view's recipe (docs/adr/0774 §3): its own phase view instead of the
+/// [`plot_phasing_of`] for a viewport drawn by a view's recipe (docs/adr/0774 §3): its own phase view instead of the
 /// project's, and the categories it leaves out hidden; the model untouched.
-pub fn map_phasing_of(
+pub fn viewport_phasing_of(
     doc: &kentos_domain::Document,
     phase: Option<kentos_contracts::PhaseView>,
     hidden: &[kentos_contracts::ViewCategory],
     options: &[kentos_contracts::OptionChoice],
 ) -> kentos_native_style::phases::Phasing {
-    map_drawing_of(doc, phase, hidden, &[], false, options)
+    viewport_drawing_of(doc, phase, hidden, &[], false, options)
 }
 
-/// [`map_phasing_of`] with a recipe's pens and black and white (docs/adr/0783 §1).
-pub fn map_drawing_of(
+/// [`viewport_phasing_of`] with a recipe's pens and black and white (docs/adr/0783 §1).
+pub fn viewport_drawing_of(
     doc: &kentos_domain::Document,
     phase: Option<kentos_contracts::PhaseView>,
     hidden: &[kentos_contracts::ViewCategory],
@@ -138,9 +138,9 @@ pub fn map_drawing_of(
     out.with_pens(pens, mono)
 }
 
-/// Kat görünümü as a map of `level` shows it (docs/adr/0716): Etkin kat ve alt kat with `below`, else Yalnız etkin kat.
+/// Kat görünümü as a viewport of `level` shows it (docs/adr/0716): Etkin kat ve alt kat with `below`, else Yalnız etkin kat.
 pub fn level_view(
-    level: &kentos_sheet::kinds::MapLevel,
+    level: &kentos_sheet::kinds::ViewportLevel,
 ) -> kentos_scene_query::level_view::LevelView {
     use kentos_scene_query::level_view::LevelView;
     if level.below {
@@ -150,12 +150,12 @@ pub fn level_view(
     }
 }
 
-/// What a map of `level` leaves out and draws faint (docs/adr/0716): Kat görünümü's rule (docs/adr/0715) for that level,
+/// What a viewport of `level` leaves out and draws faint (docs/adr/0716): Kat görünümü's rule (docs/adr/0715) for that level,
 /// the level under it faint with `below`. The stairs under it seen from above (docs/adr/0724 §4) are neither: a store
-/// of the map's own holds them so ([`shows_from_above`]).
+/// of the viewport's own holds them so ([`shows_from_above`]).
 pub fn level_looks(
     doc: &kentos_domain::Document,
-    level: &kentos_sheet::kinds::MapLevel,
+    level: &kentos_sheet::kinds::ViewportLevel,
 ) -> (
     std::collections::HashSet<u32>,
     std::collections::HashSet<u32>,
@@ -172,12 +172,12 @@ pub fn level_looks(
     )
 }
 
-/// Whether a map of `level` shows a stair of the level under it from above (docs/adr/0724 §4), a slab of the level
+/// Whether a viewport of `level` shows a stair of the level under it from above (docs/adr/0724 §4), a slab of the level
 /// over it dashed (docs/adr/8012, step 3) or a roof of its own over its cut dashed (docs/adr/8044 §3): then it draws
-/// from a store whose level view is the map's.
+/// from a store whose level view is the viewport's.
 pub fn shows_from_above(
     doc: &kentos_domain::Document,
-    level: &kentos_sheet::kinds::MapLevel,
+    level: &kentos_sheet::kinds::ViewportLevel,
 ) -> bool {
     // The roof plan draws its roofs as the drawing's own store does: whole.
     if level.roof {
@@ -252,11 +252,11 @@ pub fn printed_layers(nodes: &[LayerNode]) -> Vec<&LayerNode> {
     out
 }
 
-/// The layers one map of a sheet prints, bottom first (docs/adr/0314 §1): the map's layer state (`MapLayers::Theme`,
+/// The layers one viewport of a sheet prints, bottom first (docs/adr/0314 §1): the viewport's layer state (`ViewportLayers::Theme`,
 /// by name) in place of the drawing's visibility, freezing, printing and, when the state kept them, looks; then the
-/// map's overrides (frozen, printed or not, a colour, a line type or pattern, a weight). The drawing's layers stay as
-/// they are; a layer drawn otherwise is a copy. `MapLayers::List` is filtered here too, including labels and their obstacles.
-pub use kentos_sheet::layers::map_layers;
+/// viewport's overrides (frozen, printed or not, a colour, a line type or pattern, a weight). The drawing's layers stay as
+/// they are; a layer drawn otherwise is a copy. `ViewportLayers::List` is filtered here too, including labels and their obstacles.
+pub use kentos_sheet::layers::viewport_layers;
 
 /// A layer's objects in its drawing order (docs/adr/0260 §5): by their
 /// order, absent 0, equals in the document's order.
@@ -310,8 +310,8 @@ pub struct LayerTables<'a> {
     pub text: Option<&'a dyn kentos_native_style::picture::ImageSource>,
 }
 
-/// One layer through the style engine whole, as a sheet's map frame draws it (the web's
-/// app/sheet/mapFrames.ts `styleAt` and `buildStyledLayer`): its objects' symbols at `look`'s
+/// One layer through the style engine whole, as a sheet's viewport draws it (the web's
+/// app/sheet/viewportFrames.ts `styleAt` and `buildStyledLayer`): its objects' symbols at `look`'s
 /// scale and palette, its construction lines clipped to `clip`; empty where the engine refuses it.
 pub fn build_whole(
     store: &Store,
@@ -330,7 +330,7 @@ pub fn build_whole(
         screen: look.screen,
         hairlines: look.hairlines,
         // A data layer's lines keep their paper width on the model screen at every scale; paper (a
-        // sheet's map, the PDF) leaves them in the world.
+        // sheet's viewport, the PDF) leaves them in the world.
         screen_widths: look.hold_weights && node.data.is_some(),
         clip: Some(clip),
         library,

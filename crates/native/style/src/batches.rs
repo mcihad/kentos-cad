@@ -565,7 +565,7 @@ pub struct DecodeOptions<'a> {
     pub library: &'a StyleLibrary,
     /// Görünüm kipleri's colours (docs/adr/0195 §2).
     pub view: ViewColors,
-    /// The model screen: paper widths held to their size at the drawing scale (docs/adr/0793 §1); a sheet's map and
+    /// The model screen: paper widths held to their size at the drawing scale (docs/adr/0793 §1); a sheet's viewport and
     /// a picture leave them in the world.
     pub hold_weights: bool,
     /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.

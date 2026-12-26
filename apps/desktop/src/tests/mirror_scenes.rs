@@ -1,4 +1,4 @@
-//! The pictures of docs/adr/0292 (Aynala's Yazılar, AutoCAD's MIRRTEXT): a door block with its number attribute and
+//! The pictures of docs/adr/0292 (Aynala's Yazılar): a door block with its number attribute and
 //! a room's name mirrored across a level axis: the door's swing turns over, its number and the name read upright;
 //! the same across a vertical axis; the same with Yazılar aynalı, the texts turning with the drawing; Aynala's
 //! prompt with Yazılar while the axis is shown. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
@@ -12,7 +12,6 @@
 use serde_json::json;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open_with_blocks, run, typed};
 use crate::tools_screens::Scene;
 
@@ -38,7 +37,6 @@ fn ground(app: &mut App) {
         "attributes": [{ "tag": "NO", "p": { "x": 0.5, "y": 0.4 }, "height": 0.35, "rotation": 0.0, "value": "?" }]
     }]);
     open_with_blocks(app, o, blocks);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,

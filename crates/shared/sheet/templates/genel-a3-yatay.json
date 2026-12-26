@@ -12,8 +12,6 @@
       { "paper": "a2", "orientation": "landscape" },
       { "paper": "a1", "orientation": "landscape" }
     ],
-    "workspaces": ["cad", "gis"],
-    "projectTypes": [],
     "created": "2026-10-02T00:00:00Z",
     "updated": "2026-10-02T00:00:00Z",
     "author": "KentOS"
@@ -37,13 +35,13 @@
         "kind": { "type": "border", "style": "single", "stroke": { "width": 500 } }
       },
       {
-        "id": "harita",
+        "id": "gorunum",
         "name": "Görünüm penceresi",
         "frame": { "left": 24000, "top": 14000, "width": 292000, "height": 269000 },
         "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
         "kind": {
-          "type": "map",
-          "view": { "type": "fixed", "scale": 1000 },
+          "type": "viewport",
+          "view": { "scale": 1000 },
           "labelBand": 7000,
           "grids": [
             {
@@ -100,7 +98,7 @@
         "name": "Kuzey oku",
         "frame": { "left": 330000, "top": 53000, "width": 30000, "height": 34000 },
         "constraints": { "h": "right", "v": "top", "relativeTo": "margins" },
-        "kind": { "type": "northArrow", "map": "harita", "note": true, "text": { "size": 3500, "weight": 600 } }
+        "kind": { "type": "northArrow", "viewport": "gorunum", "note": true, "text": { "size": 3500, "weight": 600 } }
       },
       {
         "id": "olcek",
@@ -109,7 +107,7 @@
         "constraints": { "h": "right", "v": "top", "relativeTo": "margins" },
         "kind": {
           "type": "scaleBar",
-          "map": "harita",
+          "viewport": "gorunum",
           "segments": 3,
           "height": 1300,
           "showScale": true,
@@ -130,7 +128,7 @@
         "constraints": { "h": "right", "v": "topBottom", "relativeTo": "margins" },
         "kind": {
           "type": "legend",
-          "map": "harita",
+          "viewport": "gorunum",
           "title": "LEJANT",
           "titleStyle": { "size": 3000, "weight": 600 },
           "groupStyle": { "size": 2300, "weight": 600 },
@@ -216,7 +214,7 @@
             "hidden": false
           },
           {
-            "item": "harita",
+            "item": "gorunum",
             "frame": { "left": 24000, "top": 14000, "width": 183000, "height": 182000 },
             "rotation": 0,
             "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
@@ -301,7 +299,7 @@
             "hidden": false
           },
           {
-            "item": "harita",
+            "item": "gorunum",
             "frame": { "left": 24000, "top": 14000, "width": 292000, "height": 269000 },
             "rotation": 0,
             "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
@@ -386,7 +384,7 @@
             "hidden": false
           },
           {
-            "item": "harita",
+            "item": "gorunum",
             "frame": { "left": 24000, "top": 14000, "width": 172000, "height": 159000 },
             "rotation": 0,
             "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },

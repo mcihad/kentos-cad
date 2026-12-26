@@ -246,7 +246,6 @@ fn ribbon_scenes() -> Vec<Scene> {
         ("serit-belge", |app| app.tab = "archDocs"),
         // docs/adr/0165's 12 Oct addendum: a CAD project's axes stay at the bottom left with 0,0 in the view's middle.
         ("cad-eksen-simgesi", |app| {
-            crate::files_testing::make_cad(app);
             app.viewport.camera.fit(
                 &kentos_render_wgpu::Bounds {
                     min_x: -60.0,
@@ -274,7 +273,6 @@ fn ribbon_scenes() -> Vec<Scene> {
 /// their layer labelled with `$alan`, the first selected; its label and
 /// Öznitelikler both read mm² (docs/adr/0165 §2, the 12 Ekim addendum).
 fn mm_labels(app: &mut App) {
-    crate::files_testing::make_cad(app);
     let doc = app.document.as_mut().expect("a drawing");
     let settings = kentos_commands::ProjectSettings {
         srid: 0,

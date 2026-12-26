@@ -107,7 +107,7 @@ impl std::fmt::Debug for Runner {
 }
 
 /// What a run of a contribution needs, found from the manifest, the grants and the environment, ready to start.
-/// A map tool drawing: whose, which, its title and what the user draws.
+/// A drawing tool drawing: whose, which, its title and what the user draws.
 #[derive(Clone, Debug)]
 pub(crate) struct Capturing {
     pub ext: String,
@@ -294,9 +294,9 @@ impl App {
                 .iter()
                 .find(|c| c.id == local)
                 .map(|c| (c.handler.clone(), c.title.clone())),
-            "mapTool" => manifest
+            "drawingTool" => manifest
                 .entrypoints
-                .map_tools
+                .drawing_tools
                 .iter()
                 .find(|t| t.id == local)
                 .map(|t| (t.handler.clone(), t.title.clone())),
@@ -320,8 +320,8 @@ impl App {
         };
         Ok(Plan {
             launch: Launch {
-                kind: if kind == "mapTool" {
-                    "mapTool"
+                kind: if kind == "drawingTool" {
+                    "drawingTool"
                 } else {
                     "command"
                 },
@@ -352,8 +352,8 @@ impl App {
             return self.ext_audit_run(ext, local);
         }
         let name = self.extension_name(ext);
-        // A map tool draws first (capture.rs): its run comes with the shape drawn (`ext_capture_tasks`).
-        if kind == "mapTool" && self.extensions.capture_shape.is_none() {
+        // A drawing tool draws first (capture.rs): its run comes with the shape drawn (`ext_capture_tasks`).
+        if kind == "drawingTool" && self.extensions.capture_shape.is_none() {
             return self.ext_capture_start(ext, local);
         }
         if let Some(run) = self
@@ -540,7 +540,7 @@ impl App {
                 .action("Durdur", msg(Event::StopRun(ext.to_owned())))
                 .sticky(),
         );
-        // A map tool's run gives its code the shape drawn (`ext.Shape`); a panel's button, the panel's values.
+        // A drawing tool's run gives its code the shape drawn (`ext.Shape`); a panel's button, the panel's values.
         let panel = (call.kind == "command")
             .then(|| self.ext_panel_take(ext, local))
             .flatten();
@@ -554,7 +554,7 @@ impl App {
             .take_if(|(e, l, _)| e == ext && l == local)
             .map(|(_, _, params)| params);
         let params = match (call.kind, self.extensions.capture_shape.take()) {
-            ("mapTool", Some(shape)) => json!({ "shape": shape }),
+            ("drawingTool", Some(shape)) => json!({ "shape": shape }),
             _ => panel
                 .as_ref()
                 .map(|p| p.params.clone())
@@ -1179,19 +1179,19 @@ impl App {
             }
             self.failure_notice(ext, &run.title, body);
         }
-        // A map tool goes on placing after a placement that went in; a failure or Durdur ends it.
-        if run.kind == "mapTool" {
+        // A drawing tool goes on placing after a placement that went in; a failure or Durdur ends it.
+        if run.kind == "drawingTool" {
             self.ext_capture_next(ext, ok);
         }
     }
 
-    /// A map tool pressed: the shape it asks for is drawn on the map (capture.rs); why not, said, when its code cannot
+    /// A drawing tool pressed: the shape it asks for is drawn on the drawing (capture.rs); why not, said, when its code cannot
     /// run now (Python, its environment, its grant).
     fn ext_capture_start(&mut self, ext: &str, local: &str) -> Task<Message> {
         use kentos_extensions::manifest::Capture as Asked;
         use kentos_interaction::capture::{Capture, Kind};
         let name = self.extension_name(ext);
-        if let Err(why) = self.ext_plan(ext, "mapTool", local) {
+        if let Err(why) = self.ext_plan(ext, "drawingTool", local) {
             self.toast(Toast::warning(format!("{name}: çalıştırılamadı")).body(why));
             return Task::none();
         }
@@ -1202,7 +1202,7 @@ impl App {
             .and_then(|r| r.manifest(ext))
             .and_then(|m| {
                 m.entrypoints
-                    .map_tools
+                    .drawing_tools
                     .iter()
                     .find(|t| t.id == local)
                     .cloned()
@@ -1235,12 +1235,12 @@ impl App {
         Task::none()
     }
 
-    /// The map tool drawing again for the next placement, or left (a failure, Durdur, another tool since).
+    /// The drawing tool drawing again for the next placement, or left (a failure, Durdur, another tool since).
     fn ext_capture_next(&mut self, ext: &str, ok: bool) {
         let Some(c) = self.extensions.capturing.clone().filter(|c| c.ext == ext) else {
             return;
         };
-        // Another tool started meanwhile (the user moved on): the map tool is not taken up again over it.
+        // Another tool started meanwhile (the user moved on): the drawing tool is not taken up again over it.
         if ok && !self.session.is_running() {
             self.session.run(Box::new(
                 kentos_interaction::capture::Capture::new(c.title, c.kind)
@@ -1251,12 +1251,12 @@ impl App {
         }
     }
 
-    /// The shape drawn (after the update): the map tool's code run with it; Esc ends the map tool.
+    /// The shape drawn (after the update): the drawing tool's code run with it; Esc ends the drawing tool.
     pub(crate) fn ext_capture_tasks(&mut self) -> Task<Message> {
         let Some(captured) = self.extensions.captured.take() else {
             return Task::none();
         };
-        // A panel's shape picker asked for it (panel_points.rs, docs/adr/8057 §62), not a map tool.
+        // A panel's shape picker asked for it (panel_points.rs, docs/adr/8057 §62), not a drawing tool.
         if self.extensions.shape_pick.is_some() {
             return self
                 .ext_panel_shape_drawn(captured)
@@ -1270,7 +1270,7 @@ impl App {
                 // The launch finds the extension's environment in the background first; the shape waits for it in
                 // `capture_shape` and goes with the run's call.
                 self.extensions.capture_shape = Some(shape_json(&shape));
-                self.ext_run(&c.ext, "mapTool", &c.local)
+                self.ext_run(&c.ext, "drawingTool", &c.local)
             }
             None => {
                 self.extensions.capturing = None;

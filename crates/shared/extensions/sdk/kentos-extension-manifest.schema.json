@@ -48,7 +48,7 @@
             "processing.provider",
             "audit.provider",
             "expression.provider",
-            "mapTool",
+            "drawingTool",
             "dataSource",
             "files.userSelected",
             "network"
@@ -63,7 +63,7 @@
       ]
     },
     "Capture": {
-      "description": "What a map tool asks the user to draw.",
+      "description": "What a drawing tool asks the user to draw.",
       "enum": [
         "point",
         "line",
@@ -160,6 +160,12 @@
             "null"
           ]
         },
+        "drawingTool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "form": {
           "type": [
             "string",
@@ -173,12 +179,6 @@
           ]
         },
         "label": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "mapTool": {
           "type": [
             "string",
             "null"
@@ -343,6 +343,58 @@
       ],
       "type": "object"
     },
+    "DrawingToolEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "capture": {
+          "$ref": "#/$defs/Capture"
+        },
+        "handler": {
+          "type": "string"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "snapLayers": {
+          "description": "The layers (by schema name) the tool snaps to.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "templateLengthM": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "templateWidthM": {
+          "description": "A rectangle's template, in metres: both or neither.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "capture",
+        "handler"
+      ],
+      "type": "object"
+    },
     "Entrypoints": {
       "additionalProperties": false,
       "description": "What the extension's code answers. Ids are the package's own (`init-schema`); the host names them\n`ext.<extension>.<id>`. The process starts when one is first called; v1 has no \"run at start-up\" (D6).",
@@ -359,6 +411,12 @@
           },
           "type": "array"
         },
+        "drawingTools": {
+          "items": {
+            "$ref": "#/$defs/DrawingToolEntry"
+          },
+          "type": "array"
+        },
         "expressions": {
           "items": {
             "$ref": "#/$defs/ExpressionEntry"
@@ -368,12 +426,6 @@
         "forms": {
           "items": {
             "$ref": "#/$defs/FormEntry"
-          },
-          "type": "array"
-        },
-        "mapTools": {
-          "items": {
-            "$ref": "#/$defs/MapToolEntry"
           },
           "type": "array"
         },
@@ -582,58 +634,6 @@
       },
       "type": "object"
     },
-    "MapToolEntry": {
-      "additionalProperties": false,
-      "properties": {
-        "capture": {
-          "$ref": "#/$defs/Capture"
-        },
-        "handler": {
-          "type": "string"
-        },
-        "icon": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "id": {
-          "type": "string"
-        },
-        "snapLayers": {
-          "description": "The layers (by schema name) the tool snaps to.",
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "templateLengthM": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "templateWidthM": {
-          "description": "A rectangle's template, in metres: both or neither.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "capture",
-        "handler"
-      ],
-      "type": "object"
-    },
     "MenuTarget": {
       "description": "Which right-click menu: the drawing's (what is going on there, the selection's edits) or a layer's in Katmanlar.",
       "enum": [
@@ -645,10 +645,7 @@
     "Module": {
       "description": "A KentOS program an extension adds to.",
       "enum": [
-        "mimari",
-        "harita",
-        "cbs",
-        "yol"
+        "mimari"
       ],
       "type": "string"
     },
@@ -841,6 +838,12 @@
             "null"
           ]
         },
+        "drawingTool": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "form": {
           "type": [
             "string",
@@ -855,12 +858,6 @@
         },
         "label": {
           "description": "The target's own title and icon unless given.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "mapTool": {
           "type": [
             "string",
             "null"

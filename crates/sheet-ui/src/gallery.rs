@@ -1,10 +1,8 @@
 //! The template gallery, “Pafta şablonları” (docs/sheet/design.md §11, §11a, §12, §13): the sections on the left,
 //! Sistem · Benim; in the middle the cards, each the template's own plan drawn small as Kullan would make it, on this
-//! project's drawing (the host's [`MapPainter`](crate::MapPainter)), with its badge, searched and filtered by paper
-//! and kind; on the right the chosen template: its picture, how it stands with the project, its actions, what it needs
-//! that the project lacks, and what it is. The order is the core's for the project (`rank_templates`: its type's
-//! templates first, then its mode's, then the common ones); “Bütün türlerin şablonları” shows the others too, badged
-//! with their type.
+//! project's drawing (the host's [`ViewportPainter`](crate::ViewportPainter)), with its badge, searched and filtered by paper
+//! and kind; on the right the chosen template: its picture, its actions, what it needs
+//! that the project lacks, and what it is. The order is the core's (`gallery_order`).
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
@@ -12,13 +10,10 @@ use std::rc::Rc;
 
 use iced::widget::{button, canvas, column, container, responsive, row, scrollable, space, stack};
 use iced::{Center, Element, Fill, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
-use kentos_contracts::{ProjectType, Workspace};
 use kentos_sheet::display::{self, DisplayList, Prim, RenderMode};
 use kentos_sheet::model::{Orientation, Paper, SheetBook};
 use kentos_sheet::preflight::Finding;
-use kentos_sheet::profile::{
-    RankedTemplate, TemplateFit, rank_templates, rank_templates_for_types,
-};
+use kentos_sheet::profile::gallery_order;
 use kentos_sheet::template::{
     InstanceIds, InstanceOptions, PaperChoice, Template, instantiate, system_templates,
 };
@@ -26,12 +21,12 @@ use kentos_ui::icon::{Icon, icon};
 use kentos_ui::label;
 use kentos_ui::style;
 use kentos_ui::theme::{Tokens, typography};
-use kentos_ui::widget::{Choice, Confirm, Dialog, InputField, Select, Switch, Tip, overlay, tip};
+use kentos_ui::widget::{Choice, Confirm, Dialog, InputField, Select, Tip, overlay, tip};
 
 use crate::designer::{Designer, Effect, Say};
 use crate::library::{CardSource, TemplateAction};
 use crate::message::Message;
-use crate::paint::{self, Maps, Options, Xf};
+use crate::paint::{self, Options, Viewports, Xf};
 use crate::painter::Painter;
 use crate::pictures::{self, Raster};
 use crate::store::StoredTemplate;
@@ -83,7 +78,6 @@ pub enum GalleryMessage {
     Query(String),
     Paper(Option<Paper>),
     Kind(Option<String>),
-    AllModes(bool),
     Pick(String),
     /// The paper Kullan lays the template out on; none: its recommended one.
     UsePaper(Option<PaperChoice>),
@@ -109,13 +103,13 @@ pub enum Asking {
 /// A card's picture: the template laid out as Kullan would make it, its pictures decoded.
 #[derive(Debug)]
 pub(crate) struct Thumb {
-    /// What it was made from: the template's id, revision and date, and where its maps look.
+    /// What it was made from: the template's id, revision and date, and where its viewports look.
     key: String,
     pub list: Option<DisplayList>,
-    /// The list cut at its maps and pictures (`paint::plan`): a canvas each, in order, so a
+    /// The list cut at its viewports and pictures (`paint::plan`): a canvas each, in order, so a
     /// picture keeps its place (a renderer draws a canvas's pictures over its shapes).
     plan: paint::Plan,
-    /// A cache a canvas: the layers and the maps and pictures between them, in order.
+    /// A cache a canvas: the layers and the viewports and pictures between them, in order.
     caches: Vec<canvas::Cache>,
     /// The same for the details' picture of the selected card. The card and the details draw
     /// the template in one frame, and a canvas cache drawn twice in a frame has its text made
@@ -136,7 +130,6 @@ pub struct Gallery {
     pub query: String,
     pub paper: Option<Paper>,
     pub kind: Option<String>,
-    pub all_modes: bool,
     pub selected: Option<String>,
     pub use_paper: Option<PaperChoice>,
     pub asking: Option<Asking>,
@@ -148,14 +141,9 @@ pub(crate) struct Card<'a> {
     pub id: &'a str,
     pub template: &'a Template,
     pub source: CardSource,
-    /// Another type's or mode's badge (“İmar planı şablonu”), from the core.
-    pub mode: Option<String>,
-    pub fit: TemplateFit,
-    /// Shown without “Bütün türlerin şablonları”.
-    pub matches: bool,
 }
 
-/// Text in the warning tone (a template file that does not read, a declination not known).
+/// Text in the warning tone (a template file that does not read).
 pub(crate) fn warning(theme: &Theme) -> iced::widget::text::Style {
     iced::widget::text::Style {
         color: Some(Tokens::of(theme).warning),
@@ -168,16 +156,6 @@ pub struct CardView {
     pub id: String,
     pub name: String,
     pub source: CardSource,
-}
-
-/// How a card stands with the project.
-fn fit_label(f: TemplateFit) -> &'static str {
-    match f {
-        TemplateFit::ProjectType => "İşin türüne uygun",
-        TemplateFit::Workspace => "Proje türüne uygun",
-        TemplateFit::Common => "Ortak: her proje türünde",
-        TemplateFit::Other => "Başka bir proje türü için",
-    }
 }
 
 pub(crate) fn paper_name(p: Paper) -> &'static str {
@@ -216,34 +194,13 @@ fn paper_mm(c: &PaperChoice) -> Option<(f64, f64)> {
     Some((f64::from(s.width) / 1000.0, f64::from(s.height) / 1000.0))
 }
 
-/// A category as the gallery writes it: “teknik” → “Teknik”, “imar” → “İmar”.
+/// A category as the gallery writes it: “teknik” → “Teknik”.
 pub(crate) fn category_label(c: &str) -> String {
     let mut chars = c.chars();
     match chars.next() {
         Some('i') => format!("İ{}", chars.as_str()),
         Some(first) => first.to_uppercase().chain(chars).collect(),
         None => String::new(),
-    }
-}
-
-/// A project's mode by name (an older project's or template's may be CBS).
-fn mode_label(w: Option<Workspace>) -> &'static str {
-    match w {
-        None | Some(Workspace::Cad) => "CAD",
-        Some(_) => "CBS",
-    }
-}
-
-/// A project type's name (an older template's among them).
-pub(crate) fn type_label(t: ProjectType) -> &'static str {
-    match t {
-        ProjectType::Cad => "Genel CAD",
-        ProjectType::Gis => "CBS",
-        ProjectType::LandReadjustment => "18 uygulaması",
-        ProjectType::ZoningPlan => "İmar planı",
-        ProjectType::Subdivision => "İfraz / tevhit",
-        ProjectType::Road => "Yol",
-        ProjectType::Architecture => "Mimari",
     }
 }
 
@@ -314,7 +271,7 @@ fn series(p: Paper) -> u32 {
     }
 }
 
-/// The ids of a preview's sheet, fixed (its maps' pictures keep their place from one opening to the next).
+/// The ids of a preview's sheet, fixed (its viewports' pictures keep their place from one opening to the next).
 fn preview_ids(t: &Template) -> InstanceIds {
     InstanceIds {
         sheet: "onizleme".into(),
@@ -373,7 +330,7 @@ impl Designer {
             .map(|(l, _)| l);
         if let Some(list) = &thumb.list {
             thumb.plan = paint::plan(list);
-            let canvases = thumb.plan.layers.len() + thumb.plan.maps.len();
+            let canvases = thumb.plan.layers.len() + thumb.plan.viewports.len();
             thumb.caches = (0..canvases).map(|_| canvas::Cache::new()).collect();
             thumb.preview = (0..canvases).map(|_| canvas::Cache::new()).collect();
         }
@@ -394,9 +351,6 @@ impl Designer {
                 id,
                 template,
                 source,
-                mode: None,
-                fit: TemplateFit::Common,
-                matches: true,
             })
         };
         let mut cards: Vec<Option<Card<'_>>> = system_templates()
@@ -417,23 +371,12 @@ impl Designer {
                 m
             })
             .collect();
-        // A program of some types ranks by them; one of every type by the project's.
-        let ranked: Vec<RankedTemplate> = if self.ctx.project_types.is_empty() {
-            rank_templates(&metas, self.ctx.workspace, self.ctx.project_type)
-        } else {
-            rank_templates_for_types(&metas, self.ctx.workspace, &self.ctx.project_types)
-        };
         let mut out = Vec::with_capacity(cards.len());
-        for r in ranked {
+        for id in gallery_order(&metas) {
             let slot = cards
                 .iter_mut()
-                .find(|c| c.as_ref().is_some_and(|c| c.id == r.id));
-            if let Some(mut c) = slot.and_then(Option::take) {
-                c.fit = r.fit;
-                c.matches = r.matches;
-                c.mode = r.badge;
-                out.push(c);
-            }
+                .find(|c| c.as_ref().is_some_and(|c| c.id == id));
+            out.extend(slot.and_then(Option::take));
         }
         out
     }
@@ -447,7 +390,6 @@ impl Designer {
         self.every_card()
             .into_iter()
             .filter(|c| Source::of(c.source) == g.source)
-            .filter(|c| g.all_modes || c.matches)
             .filter(|c| {
                 g.paper
                     .is_none_or(|p| c.template.meta.papers.iter().any(|x| x.paper == p))
@@ -516,20 +458,19 @@ impl Designer {
         self.picked_card().map(|c| c.template)
     }
 
-    /// The key of a card's picture: the template's revision, where Kullan would place its maps
+    /// The key of a card's picture: the template's revision, where Kullan would place its viewports
     /// and what the project has (what the template needs that it lacks).
     fn thumb_key(&self, t: &Template) -> String {
         let m = &t.meta;
         let caps = &self.ctx.capabilities;
         format!(
-            "{}|{}|{}|{:?}|{:?}|{}|{}",
+            "{}|{}|{}|{:?}|{:?}|{}",
             m.id,
             m.revision,
             m.updated,
             self.ctx.center.map(|c| (c.x.to_bits(), c.y.to_bits())),
             caps.plot_scale,
-            caps.georeferenced,
-            caps.attribute_layers
+            caps.georeferenced
         )
     }
 
@@ -606,11 +547,6 @@ impl Designer {
                     g.kind = k;
                 }
             }
-            GalleryMessage::AllModes(on) => {
-                if let Some(g) = &mut self.gallery {
-                    g.all_modes = on;
-                }
-            }
             GalleryMessage::Pick(id) => {
                 if let Some(g) = &mut self.gallery {
                     g.selected = Some(id);
@@ -643,14 +579,14 @@ impl Designer {
 // ── The window ───────────────────────────────────────────────────────────
 
 /// What one canvas of a card's picture draws: the paper with its shadow and the first layer, a
-/// later layer, or the map or picture between two layers (the plan's order).
+/// later layer, or the viewport or picture between two layers (the plan's order).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ThumbPart {
     Layer(usize),
     Between(usize),
 }
 
-/// A card's picture, one canvas of it: the paper with its shadow, fitted in the box, its maps the
+/// A card's picture, one canvas of it: the paper with its shadow, fitted in the box, its viewports the
 /// host's; every canvas of the picture fits it alike.
 struct ThumbProgram<'a> {
     thumb: Option<&'a Thumb>,
@@ -661,7 +597,7 @@ struct ThumbProgram<'a> {
 }
 
 impl ThumbProgram<'_> {
-    /// The canvas's cache: the layers first, then the maps and pictures between them.
+    /// The canvas's cache: the layers first, then the viewports and pictures between them.
     fn cache(thumb: &Thumb, part: ThumbPart, preview: bool) -> Option<&canvas::Cache> {
         let at = match part {
             ThumbPart::Layer(i) => i,
@@ -740,15 +676,15 @@ impl canvas::Program<Message> for ThumbProgram<'_> {
                     }
                 }
                 ThumbPart::Between(i) => {
-                    let Some(e) = thumb.plan.maps.get(i) else {
+                    let Some(e) = thumb.plan.viewports.get(i) else {
                         return;
                     };
                     match list.prims.get(e.prim) {
-                        Some(Prim::Map(m)) => paint::paint_map_in_place(
+                        Some(Prim::Viewport(m)) => paint::paint_viewport_in_place(
                             frame,
                             m,
                             &xf,
-                            Maps::Painter(&*self.painter, false),
+                            Viewports::Painter(&*self.painter, false),
                             e.alpha,
                         ),
                         Some(Prim::Image(_)) => paint::paint_entries(
@@ -768,7 +704,7 @@ impl canvas::Program<Message> for ThumbProgram<'_> {
     }
 }
 
-/// A card's picture as its canvases stacked in the plan's order (a picture and a map's content
+/// A card's picture as its canvases stacked in the plan's order (a picture and a viewport's content
 /// keep their place among the shapes, as on the stage).
 fn thumb_stack<'a>(
     g: &'a Gallery,
@@ -784,7 +720,7 @@ fn thumb_stack<'a>(
             let mut parts = Vec::new();
             for i in 0..t.plan.layers.len() {
                 parts.push(ThumbPart::Layer(i));
-                if i < t.plan.maps.len() {
+                if i < t.plan.viewports.len() {
                     parts.push(ThumbPart::Between(i));
                 }
             }
@@ -867,7 +803,7 @@ fn thumb_fill<'a>(
 
 fn badges<'a>(c: &Card<'_>) -> Element<'a, Message> {
     let b = c.source.badge();
-    let mut r = row![tip(
+    let r = row![tip(
         container(label::caption(b.label()).style(style::text::muted))
             .padding([1, 6])
             .style(style::container::badge),
@@ -875,13 +811,6 @@ fn badges<'a>(c: &Card<'_>) -> Element<'a, Message> {
         iced::widget::tooltip::Position::Top,
     )]
     .spacing(4);
-    if let Some(m) = &c.mode {
-        r = r.push(
-            container(label::caption(m.clone()).style(style::text::muted))
-                .padding([1, 6])
-                .style(style::container::badge),
-        );
-    }
     r.wrap().into()
 }
 
@@ -954,10 +883,7 @@ impl Designer {
         // The sections, each with its count.
         let mut nav = column![].spacing(2).width(214);
         for s in Source::ALL {
-            let shown = every
-                .iter()
-                .filter(|c| Source::of(c.source) == s && (g.all_modes || c.matches))
-                .count();
+            let shown = every.iter().filter(|c| Source::of(c.source) == s).count();
             let line = row![
                 icon(s.glyph()).size(15.0),
                 label::body(s.to_string()).width(Fill),
@@ -973,19 +899,6 @@ impl Designer {
                     .style(style::button::navigation(g.source == s)),
             );
         }
-        nav = nav.push(space().height(8));
-        nav = nav.push(
-            label::caption(format!(
-                "Sıra: önce işin türüne, sonra proje türüne ({}) uyanlar, sonra ortak şablonlar.{}",
-                mode_label(self.ctx.workspace),
-                if g.all_modes {
-                    " Başka türlerinkiler en sonda, tür rozetiyle."
-                } else {
-                    ""
-                }
-            ))
-            .style(style::text::muted),
-        );
         if g.source == Source::Mine {
             for r in &self.refused {
                 nav = nav.push(
@@ -1061,48 +974,24 @@ impl Designer {
                 .searchable(false)
             )
             .width(170),
-            tip(
-                Switch::new(g.all_modes, move |on| gm(GalleryMessage::AllModes(on)))
-                    .label("Bütün türlerin şablonları"),
-                Tip::new("Bütün türlerin şablonları").body(
-                    "Başka proje türlerinin şablonlarını da gösterir; tür rozetiyle. Veri türden bağımsızdır: her şablon kullanılabilir."
-                ),
-                iced::widget::tooltip::Position::Bottom,
-            ),
         ]
         .spacing(10)
         .align_y(Center);
 
         // The cards, three a row.
         let cards = self.cards(g);
-        let hidden = if g.all_modes {
-            0
-        } else {
-            every
-                .iter()
-                .filter(|c| Source::of(c.source) == g.source && !c.matches)
-                .count()
-        };
-        let mut head = row![label::caption(format!(
+        let head = row![label::caption(format!(
             "{}: {} şablon",
             g.source,
             cards.len()
         ))]
         .spacing(6);
-        if hidden > 0 {
-            head = head.push(
-                label::caption(format!(
-                    "· {hidden} şablon başka türlerin (“Bütün türlerin şablonları” ile görünür)"
-                ))
-                .style(style::text::muted),
-            );
-        }
         let searching = !g.query.trim().is_empty() || g.paper.is_some() || g.kind.is_some();
         let body: Element<'a, Message> = if cards.is_empty() {
             let (title, sub) = match g.source {
                 _ if searching => (
                     "Eşleşen şablon yok",
-                    "Aramayı ya da kâğıt ve tür süzgeçlerini değiştirin; başka türlerin şablonları için “Bütün türlerin şablonları”nı açın.",
+                    "Aramayı ya da kâğıt ve tür süzgeçlerini değiştirin.",
                 ),
                 Source::System => ("Sistem şablonu yok", "Sistem şablonları uygulamayla gelir."),
                 Source::Mine => (
@@ -1298,17 +1187,6 @@ impl Designer {
             container(thumb(g, c.id, painter, 280.0, 182.0)).style(style::container::bordered),
             label::heading(m.name.clone()),
             badges(&c),
-            row![
-                icon(if c.fit == TemplateFit::Other {
-                    Icon::Info
-                } else {
-                    Icon::Check
-                })
-                .size(14.0),
-                label::caption(fit_label(c.fit))
-            ]
-            .spacing(6)
-            .align_y(Center),
             actions.wrap(),
         ]
         .spacing(8);
@@ -1358,30 +1236,6 @@ impl Designer {
         }
         fields = fields.push(field("Yerleşim düzenleri", layouts_of(c.template)));
         fields = fields.push(field("Tür", category_label(&m.category)));
-        let common = m.workspaces.is_empty()
-            || (m.workspaces.contains(&Workspace::Cad) && m.workspaces.contains(&Workspace::Gis));
-        fields = fields.push(field(
-            "Proje türü",
-            if common {
-                "Ortak (bütün türler)".to_owned()
-            } else {
-                m.workspaces
-                    .iter()
-                    .map(|w| mode_label(Some(*w)))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            },
-        ));
-        if !m.project_types.is_empty() {
-            fields = fields.push(field(
-                "İş türleri",
-                m.project_types
-                    .iter()
-                    .map(|t| type_label(*t))
-                    .collect::<Vec<_>>()
-                    .join(", "),
-            ));
-        }
         fields = fields.push(field(
             "Sürüm",
             if m.updated.is_empty() {
@@ -1481,8 +1335,8 @@ mod tests {
         let d = Designer::new(crate::designer::Context::default());
         let mut g = Gallery::default();
         g.thumbs.insert("t".into(), d.thumb_of(&t, "t".into()));
-        let maps = crate::painter::NoMaps;
-        let painter = crate::painter::lend(&maps);
+        let viewports = crate::painter::NoViewports;
+        let painter = crate::painter::lend(&viewports);
         let (w, h) = (200.0, 280.0);
         let image = kentos_ui::snapshot::Snapshot::software(Size::new(w, h))
             .expect("a renderer")
@@ -1532,7 +1386,7 @@ mod tests {
                     list,
                     &Xf::new(k, origin),
                     &pictures,
-                    Maps::Skip,
+                    Viewports::Skip,
                     Options::SCREEN,
                 );
                 vec![f.into_geometry()]
@@ -1564,7 +1418,7 @@ mod tests {
         assert_eq!(thumb.preview.len(), thumb.caches.len());
         let parts = (0..thumb.plan.layers.len())
             .map(ThumbPart::Layer)
-            .chain((0..thumb.plan.maps.len()).map(ThumbPart::Between));
+            .chain((0..thumb.plan.viewports.len()).map(ThumbPart::Between));
         for part in parts {
             let card = ThumbProgram::cache(&thumb, part, false).expect("the card's");
             let details = ThumbProgram::cache(&thumb, part, true).expect("the details'");

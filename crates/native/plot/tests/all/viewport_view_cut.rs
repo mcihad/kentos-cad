@@ -1,5 +1,5 @@
-//! A linked view whose recipe fixes the scale (docs/adr/0794): when its area does not fit the map's frame at that scale,
-//! the sheet's preflight says so (`map_view_cut`), with how far it runs past; a view that fits, or one without a scale (its box
+//! A linked view whose recipe fixes the scale (docs/adr/0794): when its area does not fit the viewport's frame at that scale,
+//! the sheet's preflight says so (`viewport_view_cut`), with how far it runs past; a view that fits, or one without a scale (its box
 //! fitted to the frame), says nothing.
 
 use kentos_contracts::{NamedView, Vec2, ViewRecipe};
@@ -33,7 +33,7 @@ fn view(width: f64, height: f64, scale: Option<u32>) -> NamedView {
     }
 }
 
-/// The page's map linked to `v`, and the findings.
+/// The page's viewport linked to `v`, and the findings.
 fn findings(v: NamedView) -> Vec<kentos_sheet::preflight::Finding> {
     let mut book = SheetBook::default();
     book.sheets
@@ -56,7 +56,7 @@ fn a_view_larger_than_its_frame_at_its_scale_is_a_finding() {
     let found = findings(view(400.0, 300.0, Some(20)));
     let f = found
         .iter()
-        .find(|f| f.code == "map_view_cut")
+        .find(|f| f.code == "viewport_view_cut")
         .expect("the finding");
     assert!(
         f.message.contains("“Detay”") && f.message.contains("1:20"),
@@ -71,12 +71,12 @@ fn a_view_that_fits_or_is_fitted_says_nothing() {
     assert!(
         findings(view(0.5, 0.4, Some(20)))
             .iter()
-            .all(|f| f.code != "map_view_cut")
+            .all(|f| f.code != "viewport_view_cut")
     );
     // No scale: the view's box is fitted to the frame, never cut.
     assert!(
         findings(view(400.0, 300.0, None))
             .iter()
-            .all(|f| f.code != "map_view_cut")
+            .all(|f| f.code != "viewport_view_cut")
     );
 }

@@ -1,4 +1,4 @@
-//! Alan böl's Hedef alan (H, docs/adr/1069) in a Harita CAD project: a four-cornered area, its south edge clicked, 450 m² typed; the cut
+//! Alan böl's Hedef alan (H, docs/adr/1069) over a four-cornered area, its south edge clicked, 450 m² typed; the cut
 //! parallel to the edge, the piece asked for filled and both sizes shown; Enter cuts it. With `KENTOS_SHOTS=1` the
 //! pictures go to `.run/gui-evidence/ur2-052/`. Test code only.
 
@@ -17,8 +17,6 @@ fn opened(app: &mut App, shot: &mut kentos_ui::snapshot::Snapshot) {
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(kentos_commands::Workspace::Cad);
-        settings.cad_work = Some(kentos_commands::CadWork::Map);
         settings.plot_scale = 500.0;
         doc.model.set_settings(settings);
     }

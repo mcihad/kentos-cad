@@ -47,7 +47,6 @@ use serde_json::json;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -68,7 +67,6 @@ pub fn opened(app: &mut App, objects: Objects, scale: f64) {
     open_edited(app, objects, |d| {
         d["settings"]["plotScale"] = json!(scale);
     });
-    make_cad(app);
 }
 
 /// Duvar with KentOS's Dış duvar 25 chosen by name.
@@ -785,7 +783,6 @@ fn curved(app: &mut App) {
         d["activeLayer"] = json!("duvar");
         d["settings"]["plotScale"] = json!(100.0);
     });
-    make_cad(app);
     fit(app, 10.0, 10.0);
     app.tab = "arch";
     app.command_expanded = true;

@@ -173,13 +173,13 @@ fn a_kitchen_with_two_options_draws_counts_and_accepts_one() {
         set: "mutfak".into(),
         option: "a".into(),
     }];
-    let map = kentos_plot::layers::map_phasing_of(&doc, None, &[], &a);
+    let phasing = kentos_plot::layers::viewport_phasing_of(&doc, None, &[], &a);
     assert_eq!(
-        map.look(slot(&doc, &uid(5)).0),
+        phasing.look(slot(&doc, &uid(5)).0),
         kentos_commands::PhaseLook::Shown
     );
     assert_eq!(
-        map.look(slot(&doc, &b[0]).0),
+        phasing.look(slot(&doc, &b[0]).0),
         kentos_commands::PhaseLook::Hidden
     );
     // KCAD keeps the sets.
@@ -275,7 +275,7 @@ fn views(doc: &mut Document, edit: Value) {
 }
 
 /// Combinations (docs/adr/0808): the kitchen's and the note's options saved as two proposals; a view's recipe showing
-/// the second draws its choices on the map, under the recipe's own; applying it makes them primary in one undo step;
+/// the second draws its choices in the view, under the recipe's own; applying it makes them primary in one undo step;
 /// KCAD keeps the combinations (schema 154); accepting the kitchen drops its choice from them.
 #[test]
 fn proposals_combine_the_sets_and_a_view_draws_one() {
@@ -340,21 +340,21 @@ fn proposals_combine_the_sets_and_a_view_draws_one() {
         shown,
         [("not".into(), "a".into()), ("mutfak".into(), "b".into())]
     );
-    let map = kentos_plot::layers::map_phasing_of(&doc, None, &[], &recipe.options);
+    let phasing = kentos_plot::layers::viewport_phasing_of(&doc, None, &[], &recipe.options);
     assert_eq!(
-        map.look(slot(&doc, &uid(5)).0),
+        phasing.look(slot(&doc, &uid(5)).0),
         kentos_commands::PhaseLook::Hidden
     );
     assert_eq!(
-        map.look(slot(&doc, &b[0]).0),
+        phasing.look(slot(&doc, &b[0]).0),
         kentos_commands::PhaseLook::Shown
     );
     assert_eq!(
-        map.look(slot(&doc, &uid(13)).0),
+        phasing.look(slot(&doc, &uid(13)).0),
         kentos_commands::PhaseLook::Shown
     );
     assert_eq!(
-        map.look(slot(&doc, &nb[0]).0),
+        phasing.look(slot(&doc, &nb[0]).0),
         kentos_commands::PhaseLook::Hidden
     );
     // The read: the first is what the drawing shows now, the second is not.

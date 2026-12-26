@@ -16,7 +16,7 @@
 //!   preference `drafting.hoverInfo` is off.
 //! - Its rows are the web's, in its order: Ada, Mahalle, Nitelik; the deed
 //!   area as the deed says it beside the computed one (“Hesaplanan alan”),
-//!   since their difference is what a surveyor checks; holes; perimeter or
+//!   since their difference is what is checked; holes; perimeter or
 //!   length, and beside it the length in space (docs/adr/0142) when every
 //!   vertex has an elevation; radius; a text's text; a point's elevation.
 //! - A building object says what an architect asks of it first (docs/adr/8017):

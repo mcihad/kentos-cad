@@ -89,7 +89,7 @@ mod tests {
         assert_eq!(
             s.result.as_ref().unwrap().unit.as_ref().unwrap().factor,
             0.001,
-            "GIS also honours declared source mm"
+            "the declared source mm is honoured"
         );
         send_scale(&mut app, Event::ReferenceSource("4000".into()));
         // Switching an unrelated read option must not apply the unfinished reference.

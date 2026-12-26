@@ -24,7 +24,6 @@ use std::f64::consts::{FRAC_PI_2, PI};
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -122,7 +121,6 @@ pub(crate) fn flat(app: &mut App) {
         d["blocks"] = library();
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 0.8,
@@ -175,7 +173,6 @@ fn kitchen(app: &mut App) {
         ]);
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     if let Some(doc) = app.document.as_mut() {
         doc.model.set_active_layer("mutfak");
     }
@@ -317,7 +314,6 @@ pub(crate) fn families_plan(app: &mut App) {
         d["blocks"] = library();
         d["settings"]["plotScale"] = json!(100);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds { min_x: E - 1.0, min_y: N - 8.0, max_x: E + 25.5, max_y: N + 7.5 },
         24.0,

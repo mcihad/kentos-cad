@@ -1,10 +1,11 @@
 //! Yeni pafta's extent (docs/adr/9147), as the desktop drives it: the window of the sheet's questions offers where
-//! the main map looks. The fixed scale (what a new sheet did before) says the scale the whole drawing needs and keeps
+//! the main viewport looks. The fixed scale (what a new sheet did before) says the scale the whole drawing needs and keeps
 //! the cut; Çizimin tamamı and Katman fit their box at the next standard scale, Görünüm the drawing area; the sheet is
 //! made with the view the window said.
 
-use kentos_sheet::kinds::{GroundPoint, ItemKind, MapView};
+use kentos_sheet::kinds::{GroundPoint, ItemKind};
 use kentos_sheet::profile::Capabilities;
+use kentos_sheet_ui::gallery::GalleryMessage;
 use kentos_sheet_ui::new_extent::{Extent, scale_words};
 use kentos_sheet_ui::questions::QuestionsMessage;
 use kentos_sheet_ui::{Context, Designer, Effect, Message};
@@ -15,7 +16,6 @@ fn context() -> Context {
     Context {
         capabilities: Capabilities {
             georeferenced: true,
-            attribute_layers: true,
             plot_scale: Some(1000),
         },
         center: Some(GroundPoint {
@@ -25,7 +25,7 @@ fn context() -> Context {
         view_size: Some([200.0, 120.0]),
         drawing_bounds: Some([500_000.0, 4_420_000.0, 500_600.0, 4_420_300.0]),
         layers: vec![
-            ("parsel".into(), "Kadastro / Parsel".into()),
+            ("parsel".into(), "Arsa / Parsel".into()),
             ("yol".into(), "Yol".into()),
         ],
         layer_bounds: vec![(
@@ -36,24 +36,32 @@ fn context() -> Context {
     }
 }
 
+/// Yeni pafta from the general A3 sheet: picked in the gallery, its questions asked.
+fn new_a3(d: &mut Designer) -> Vec<Effect> {
+    let _ = d.update(Message::Gallery(GalleryMessage::Open));
+    let _ = d.update(Message::Gallery(GalleryMessage::Pick(
+        "sys:genel-a3-yatay".into(),
+    )));
+    d.update(Message::Gallery(GalleryMessage::Use))
+}
+
 fn words(d: &Designer) -> String {
     d.questions().expect("the questions").placed.1.clone()
 }
 
-/// The new sheet's main map: its centre and scale.
+/// The new sheet's main viewport: its centre and scale.
 fn main_view(d: &Designer) -> (GroundPoint, u32) {
     let sheet = d.open_sheet().expect("a sheet");
     sheet
         .items
         .iter()
         .find_map(|it| match &it.kind {
-            ItemKind::Map(m) if m.overview_of.is_none() && m.source.is_drawing() => match &m.view {
-                MapView::Fixed(v) => v.center.map(|c| (c, v.scale)),
-                _ => None,
-            },
+            ItemKind::Viewport(m) if m.source.is_drawing() => {
+                m.view.center.map(|c| (c, m.view.scale))
+            }
             _ => None,
         })
-        .expect("a main map")
+        .expect("a main viewport")
 }
 
 fn ask(d: &mut Designer, m: QuestionsMessage) {
@@ -63,10 +71,7 @@ fn ask(d: &mut Designer, m: QuestionsMessage) {
 #[test]
 fn the_fixed_scale_says_the_cut_and_what_the_whole_drawing_needs() {
     let mut d = Designer::new(context());
-    assert!(
-        d.update(Message::NewSheet).is_empty(),
-        "the questions first"
-    );
+    assert!(new_a3(&mut d).is_empty(), "the questions first");
     let q = d.questions().expect("the questions");
     assert_eq!(
         q.extent,
@@ -95,7 +100,7 @@ fn the_fixed_scale_says_the_cut_and_what_the_whole_drawing_needs() {
 #[test]
 fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
     let mut d = Designer::new(context());
-    let _ = d.update(Message::NewSheet);
+    let _ = new_a3(&mut d);
     // The whole drawing.
     ask(&mut d, QuestionsMessage::Extent(Extent::Drawing));
     let (placed, said) = d.questions().expect("the questions").placed.clone();
@@ -126,7 +131,7 @@ fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
     let (layer, said) = d.questions().expect("the questions").placed.clone();
     assert!(
         said.starts_with(
-            "Kadastro / Parsel katmanının nesneleri %5 payla sığar: ana görünüm penceresi 1:"
+            "Arsa / Parsel katmanının nesneleri %5 payla sığar: ana görünüm penceresi 1:"
         ),
         "{said}"
     );
@@ -149,7 +154,7 @@ fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
         view.center.map(|c| (c.x, c.y)),
         Some((500_300.0, 4_420_150.0))
     );
-    // Made with the whole drawing: the main map is what the window said.
+    // Made with the whole drawing: the main viewport is what the window said.
     ask(&mut d, QuestionsMessage::Extent(Extent::Drawing));
     assert_eq!(
         d.update(Message::Questions(QuestionsMessage::Make)),
@@ -166,7 +171,7 @@ fn a_choice_with_nothing_to_fit_keeps_the_fixed_placement_and_says_why() {
         drawing_bounds: None,
         ..context()
     });
-    let _ = d.update(Message::NewSheet);
+    let _ = new_a3(&mut d);
     ask(&mut d, QuestionsMessage::Extent(Extent::Layer));
     assert_eq!(words(&d), "Bir katman seçin.");
     ask(&mut d, QuestionsMessage::Extent(Extent::Drawing));

@@ -4,7 +4,7 @@
     "id": "sys:mimari-ruhsat",
     "revision": 1,
     "name": "Mimari pafta (MO anteti)",
-    "description": "Mimarlar Odası çizim ve sunuş esaslarına göre mimari pafta: sağda 180 mm'lik sütunda kuzey oku, açıklamalar, aşağıdan yukarı dolan revizyon tablosu ve sağ alt köşede pafta başlığı (müellif, sicil ve BTB no, iş, pafta, ölçek, tarih, pafta ve blok no, tasarlayan, çizen, kontrol eden, M harfi). Antet bilgileri paftaya sorulmaz, çizimin değişkenlerinden ve kendisinden okunur (docs/adr/8037).",
+    "description": "Mimarlar Odası çizim ve sunuş esaslarına göre mimari pafta: sağda 180 mm'lik sütunda kuzey oku, açıklamalar, aşağıdan yukarı dolan revizyon tablosu ve sağ alt köşede pafta başlığı (müellif, sicil ve BTB no, iş, pafta, ölçek, tarih, pafta ve blok no, tasarlayan, çizen, kontrol eden, M harfi). Antet bilgileri paftaya sorulmaz, çizimin değişkenlerinden ve kendisinden okunur.",
     "category": "mimari",
     "tags": [
       "mimari",
@@ -30,12 +30,6 @@
         "paper": "a3",
         "orientation": "landscape"
       }
-    ],
-    "workspaces": [
-      "cad"
-    ],
-    "projectTypes": [
-      "architecture"
     ],
     "created": "2026-11-09T00:00:00Z",
     "updated": "2026-11-09T00:00:00Z",
@@ -98,9 +92,8 @@
           "relativeTo": "margins"
         },
         "kind": {
-          "type": "map",
+          "type": "viewport",
           "view": {
-            "type": "fixed",
             "scale": 100
           }
         }
@@ -153,7 +146,7 @@
         },
         "kind": {
           "type": "northArrow",
-          "map": "gorunum",
+          "viewport": "gorunum",
           "text": {
             "size": 3000,
             "weight": 600

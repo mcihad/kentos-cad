@@ -1,13 +1,12 @@
 //! Templates, `kentos.sheet.template/1` (design §12): a sheet with its master
 //! page, its pictures' bytes and the questions it asks when used. A template's
-//! maps keep a scale, never a place. System templates come with the program
+//! viewports keep a scale, never a place. System templates come with the program
 //! (`templates/*.json`, the same files on every platform); a user's are made
 //! from a sheet (`extract`) and kept by the host.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
-use kentos_contracts::{ProjectType, Workspace};
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Result, SheetError};
@@ -45,7 +44,7 @@ pub struct TemplateMeta {
     pub name: String,
     #[serde(default)]
     pub description: String,
-    /// The gallery's kind filter: “genel”, “kadastro”, “imar”, “teknik”, “mimari”, “rapor” …
+    /// The gallery's kind filter: “genel”, “teknik”, “mimari”, “rapor” …
     #[serde(default)]
     pub category: String,
     #[serde(default)]
@@ -53,12 +52,6 @@ pub struct TemplateMeta {
     /// The papers it suits, the recommended one first.
     #[serde(default)]
     pub papers: Vec<PaperChoice>,
-    /// The work modes it is for (design §11a); both cad and gis: common.
-    #[serde(default)]
-    pub workspaces: Vec<Workspace>,
-    /// The project types it is for; empty: any.
-    #[serde(default)]
-    pub project_types: Vec<ProjectType>,
     /// RFC 3339.
     #[serde(default)]
     pub created: String,
@@ -87,7 +80,7 @@ pub struct Template {
     /// `kentos.sheet.template/1`.
     pub schema: String,
     pub meta: TemplateMeta,
-    /// Its maps have a scale and no centre; its own `variables` are empty (the questions are below).
+    /// Its viewports have a scale and no centre; its own `variables` are empty (the questions are below).
     pub sheet: Sheet,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub master: Option<Master>,
@@ -138,10 +131,10 @@ pub struct InstanceOptions {
     /// The sheet's name; none: the template's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    /// Where the maps look (the drawing area's centre, say).
+    /// Where the viewports look (the drawing area's centre, say).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub center: Option<GroundPoint>,
-    /// The maps' scale (the project's plot scale); none: the template's.
+    /// The viewports' scale (the project's plot scale); none: the template's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<u32>,
@@ -316,13 +309,6 @@ pub fn validate_template(t: &Template, system: bool) -> Result<()> {
             "Şablonun en çok 20 etiketi olabilir; her biri 1 ile 32 karakter.",
         ));
     }
-    if m.workspaces.is_empty() {
-        return Err(SheetError::at(
-            "out_of_range",
-            "meta.workspaces",
-            "Şablonun hangi kip için olduğu yazılmalı (ortak şablon için cad ve gis).",
-        ));
-    }
     if !t.sheet.variables.is_empty() {
         return Err(SheetError::at(
             "bad_template",
@@ -359,9 +345,8 @@ pub fn validate_template(t: &Template, system: bool) -> Result<()> {
         .iter()
         .chain(t.master.iter().flat_map(|m| m.items.iter()));
     for it in items {
-        if let ItemKind::Map(map) = &it.kind
-            && let MapView::Fixed(f) = &map.view
-            && f.center.is_some()
+        if let ItemKind::Viewport(viewport) = &it.kind
+            && viewport.view.center.is_some()
         {
             return Err(SheetError::at(
                 "template_has_place",
@@ -454,37 +439,27 @@ pub(crate) fn remap_items(items: &mut [Item], ids: &BTreeMap<String, String>) {
             re(g);
         }
         match &mut it.kind {
-            ItemKind::Map(m) => {
-                if let Some(o) = &mut m.overview_of {
-                    re(o);
-                }
-            }
             ItemKind::ScaleBar(s) => {
-                if let Some(m) = &mut s.map {
+                if let Some(m) = &mut s.viewport {
                     re(m);
                 }
             }
             ItemKind::NorthArrow(n) => {
-                if let Some(m) = &mut n.map {
+                if let Some(m) = &mut n.viewport {
                     re(m);
                 }
             }
             ItemKind::Legend(l) => {
-                if let Some(m) = &mut l.map {
+                if let Some(m) = &mut l.viewport {
                     re(m);
                 }
             }
             ItemKind::Text(t) => {
-                if let Some(m) = &mut t.map {
+                if let Some(m) = &mut t.viewport {
                     re(m);
                 }
             }
             ItemKind::Table(t) => {
-                if let TableSource::Layer(l) = &mut t.source
-                    && let Some(m) = &mut l.only_in_map
-                {
-                    re(m);
-                }
                 if let Overflow::ContinueIn(c) = &mut t.overflow {
                     c.items.iter_mut().for_each(re);
                 }
@@ -582,16 +557,13 @@ pub fn instantiate(t: &Template, ids: &InstanceIds, options: &InstanceOptions) -
     );
     sheet.page = to;
     for it in &mut sheet.items {
-        if let ItemKind::Map(m) = &mut it.kind
-            && let MapView::Fixed(f) = &mut m.view
-            && m.overview_of.is_none()
-        {
+        if let ItemKind::Viewport(m) = &mut it.kind {
             if let Some(c) = options.center {
-                f.center = Some(c);
+                m.view.center = Some(c);
             }
             if let Some(s) = options.scale {
-                f.scale = s;
-                f.ratio = None;
+                m.view.scale = s;
+                m.view.ratio = None;
             }
         }
     }
@@ -631,7 +603,7 @@ pub fn instantiate(t: &Template, ids: &InstanceIds, options: &InstanceOptions) -
     })
 }
 
-/// A template from a sheet (“Şablon olarak kaydet”): the maps' places
+/// A template from a sheet (“Şablon olarak kaydet”): the viewports' places
 /// dropped (their scales kept), the pictures gathered with the bytes the
 /// host gives, the sheet's variables turned into questions without answers.
 pub fn extract(
@@ -661,10 +633,8 @@ pub fn extract(
         .cloned();
     let strip = |items: &mut Vec<Item>| {
         for it in items {
-            if let ItemKind::Map(m) = &mut it.kind
-                && let MapView::Fixed(f) = &mut m.view
-            {
-                f.center = None;
+            if let ItemKind::Viewport(m) = &mut it.kind {
+                m.view.center = None;
             }
         }
     };

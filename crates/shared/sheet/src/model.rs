@@ -11,7 +11,7 @@ use crate::units::{Margins, Mdeg, RectUm, SizeUm, Um};
 
 pub const BOOK_SCHEMA: &str = "kentos.sheet/1";
 
-/// An item's persistent key: links (a scale bar's map, a table's continuation) hold it. Unique in a book.
+/// An item's persistent key: links (a scale bar's viewport, a table's continuation) hold it. Unique in a book.
 pub type ItemId = String;
 pub type SheetId = String;
 pub type MasterId = String;
@@ -224,8 +224,6 @@ pub struct Sheet {
     pub guides: Vec<Guide>,
     #[serde(default)]
     pub snap_grid: SnapGrid,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub atlas: Option<Atlas>,
     #[serde(default)]
     pub export: ExportDefaults,
     /// The template and revision it was made from.
@@ -607,7 +605,7 @@ pub enum ConstraintBox {
     Group,
 }
 
-/// A property whose value an expression gives (design §7): `frame.left`, `text.content`, `map.scale` …
+/// A property whose value an expression gives (design §7): `frame.left`, `text.content`, `viewport.scale` …
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -668,40 +666,6 @@ impl Default for SnapGrid {
             enabled: false,
         }
     }
-}
-
-/// A sort key: an expression and its direction.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperSortKey"))]
-pub struct SortKey {
-    pub expression: String,
-    #[serde(default)]
-    pub descending: bool,
-}
-
-fn atlas_page_name() -> String {
-    "@atlas_kimlik".to_owned()
-}
-
-/// An older book's atlas: a page for each object of a layer. It is read and kept as it is; the sheet is drawn once,
-/// without it, and the preflight says so.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperAtlas"))]
-pub struct Atlas {
-    /// The coverage layer.
-    pub layer: String,
-    /// Which objects make pages (an expression; empty: all).
-    #[serde(default)]
-    pub filter: String,
-    #[serde(default)]
-    pub sort: Vec<SortKey>,
-    /// The page's name (an expression).
-    #[serde(default = "atlas_page_name")]
-    pub page_name: String,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

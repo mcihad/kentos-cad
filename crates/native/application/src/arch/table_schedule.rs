@@ -14,7 +14,6 @@ use crate::geometry::shape;
 /// The project's settings a schedule writes its numbers by.
 pub fn units(f: &Format) -> Units {
     Units {
-        cad: true,
         unit: match f.unit {
             DrawingUnit::Mm => rules::Unit::Mm,
             DrawingUnit::Cm => rules::Unit::Cm,

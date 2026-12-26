@@ -404,7 +404,7 @@ fn plan_of(
     })
 }
 
-/// How a file's layers are sent to the drawing's, the DXF's and the GIS files' alike (docs/adr/0257 §3).
+/// How a file's layers are sent to the drawing's, for every format alike (docs/adr/0257 §3).
 pub(crate) struct Routing<'a> {
     /// The file's layers (their names in the file) left out.
     pub skip_layers: &'a [String],
@@ -983,7 +983,7 @@ pub fn warnings_of_move(z: Option<&ZsMoved>) -> Vec<CommandWarning> {
     import_zs::dropped(z).into_iter().collect()
 }
 
-/// The file's coordinates moved into the project's system (GIS-052, docs/adr/1109): from `asked.srid`, else the system
+/// The file's coordinates moved into the project's system (docs/adr/1109): from `asked.srid`, else the system
 /// the file declares; exactly, points and straight-edged paths only, the rest left out and said in the report. The Zs
 /// go by the rule of docs/adr/9407 decision 32 ([`import_zs`]): what became of them, none when no object moved had one.
 pub(crate) fn move_into_project(

@@ -523,7 +523,7 @@ pub(crate) fn pages(
             .collect();
         (all, found)
     });
-    // The layers that hold nothing but sections' placements (docs/adr/8042 §6): the site plan's and the plans' maps do
+    // The layers that hold nothing but sections' placements (docs/adr/8042 §6): the site plan's and the plans' viewports do
     // not draw them, or a section placed beside the building printed on the site plan at 1/500.
     let freeze = section_layers(doc);
     let mut site_page = Page::site(Some(ground.0.id.clone()), Some(centre(site)), site_scale);
@@ -885,7 +885,7 @@ pub(crate) fn write(cx: &mut ExecutionContext<'_>, input: &PermitSet) -> Result<
     }
 }
 
-/// Each section's mark pointed at its sheet's map (docs/adr/0345 §2, 8042 §6): its bubble then writes the sheet's
+/// Each section's mark pointed at its sheet's viewport (docs/adr/0345 §2, 8042 §6): its bubble then writes the sheet's
 /// number below its letter, and renumbering the set renumbers it.
 fn point_marks(doc: &mut Document, pages: &[Page], made: &[permit::Made]) {
     let mut changed = Vec::new();

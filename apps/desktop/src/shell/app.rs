@@ -681,7 +681,6 @@ pub struct App {
     pub sheet_store: Option<kentos_sheet_ui::Store>,
     pub(crate) sheet_session: Option<u64>,
     pub(crate) sheet_generation: Option<(u64, u64)>,
-    pub(crate) sheet_attributes: std::cell::Cell<bool>,
     pub(crate) sheet_extent: std::cell::Cell<Option<[f64; 4]>>,
     /// The box of the objects on the project's levels, the ground of Kat planı paftaları (docs/adr/0718).
     pub(crate) sheet_level_extent: std::cell::Cell<Option<[f64; 4]>>,

@@ -57,20 +57,20 @@ pub struct SheetsEdit {
     pub expected_revision: Option<String>,
 }
 
-/// A map frame of a sheet as the answer lists it.
+/// A viewport of a sheet as the answer lists it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
-pub struct SheetMapInfo {
+pub struct SheetViewportInfo {
     /// The item's id.
     pub item: String,
     /// The item's name, unique in its sheet.
     pub name: String,
-    /// The map's scale denominator (1:N); none for a map that follows something else (an atlas).
+    /// The viewport's scale denominator (1:N); none for a viewport that is not placed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<f64>,
-    /// The level the map draws (docs/adr/0716), by its id; none: every level.
+    /// The level the viewport draws (docs/adr/0716), by its id; none: every level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<String>,
     /// With a level: the level under it drawn faint too.
@@ -95,8 +95,8 @@ pub struct SheetInfo {
     /// Its items, how many.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub items: u32,
-    /// Its map frames, in drawing order.
-    pub maps: Vec<SheetMapInfo>,
+    /// Its viewports, in drawing order.
+    pub viewports: Vec<SheetViewportInfo>,
 }
 
 /// Output of `cad.sheets.edit` v1.

@@ -12,7 +12,6 @@
 use serde_json::Value;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::run;
 
 /// The cases' drawing's corner (style_impact_cases.py's X, Y).
@@ -32,7 +31,6 @@ fn opened(app: &mut App) {
         kentos_commands::DocumentSnapshotV1::from_json(&file["setup"].to_string()).expect("reads");
     let doc = crate::document::Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: X - 5.0,

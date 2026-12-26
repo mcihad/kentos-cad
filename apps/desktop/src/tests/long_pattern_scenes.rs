@@ -56,7 +56,6 @@ fn opened(app: &mut App) {
     // The app's own open: the reader's report (the cut 300-element pattern) goes to Komut geçmişi.
     let task = app.update(Message::Opening(crate::opening::Event::Picked(Some(drawing_file()))));
     crate::files_testing::drive(app, task);
-    crate::files_testing::make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds { min_x: -2.0, min_y: 0.0, max_x: 62.0, max_y: 12.0 },
         24.0,
@@ -90,7 +89,6 @@ fn edited(app: &mut App) {
         d["activeLayer"] = serde_json::json!("uzun");
         d["settings"]["lineTypes"] = serde_json::to_value(&read.line_types).expect("the types");
     });
-    crate::files_testing::make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: crate::tools_scenes::E - 2.0,

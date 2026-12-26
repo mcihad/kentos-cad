@@ -6,8 +6,7 @@
 //! objects follow it: they keep their look, without the link). The form is a
 //! draft: Kaydet writes the table to the project and the objects that follow
 //! the styles in one undo step (`kentos_interaction::style_tables`); Vazgeç,
-//! Esc and × leave it. A CAD project's window: the commands are hidden in a
-//! CBS project's interface.
+//! Esc and × leave it.
 
 use std::collections::HashMap;
 

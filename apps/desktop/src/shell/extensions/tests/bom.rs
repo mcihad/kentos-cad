@@ -6,9 +6,9 @@ use super::*;
 #[test]
 fn an_installed_extensions_bill_of_materials_lists_its_locked_packages() {
     let dir = temp("malzeme");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", super::demo::vitrin_package());
-    let (text, file) = gis.extension_bom("tr.ornek.vitrin").expect("a list");
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", super::demo::vitrin_package());
+    let (text, file) = app.extension_bom("tr.ornek.vitrin").expect("a list");
     assert!(
         file.starts_with("tr.ornek.vitrin-") && file.ends_with(".cdx.json"),
         "{file}"
@@ -23,7 +23,7 @@ fn an_installed_extensions_bill_of_materials_lists_its_locked_packages() {
         .collect();
     assert_eq!(names, ["numpy", "shapely"]);
     // Not installed, said so.
-    assert!(gis.extension_bom("tr.ornek.yok").is_err());
+    assert!(app.extension_bom("tr.ornek.yok").is_err());
 }
 
 /// A prepared environment's distributions say their licences: the declared expression, else the field.

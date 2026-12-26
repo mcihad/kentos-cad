@@ -215,10 +215,6 @@ impl App {
         self.scoped_reply(task, Some(self.session.runs()))
     }
 
-    pub fn document_reply(&self, task: Task<Message>) -> Task<Message> {
-        self.scoped_reply(task, None)
-    }
-
     fn scoped_reply(&self, task: Task<Message>, run: Option<u64>) -> Task<Message> {
         let Some(document) = self.document.as_ref().map(|d| d.session) else {
             return Task::none();
@@ -406,7 +402,7 @@ impl App {
                         || self.module_picked(p)
                         || self.ext_panel_point_picked(p);
                 }
-                // An extension's map tool: what was drawn goes to its code after the update (extensions/runner.rs).
+                // An extension's drawing tool: what was drawn goes to its code after the update (extensions/runner.rs).
                 ViewChange::Captured(shape) => self.extensions.captured = Some(shape),
                 // Sahneden seç's objects: the window that asked opens again.
                 ViewChange::PickedObjects(keep) => {

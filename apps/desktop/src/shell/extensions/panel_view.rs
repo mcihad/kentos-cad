@@ -569,7 +569,7 @@ impl App {
                     );
                     form = form.field(words.clone(), pick);
                 }
-                // A point typed as `x, y` or picked on the map (panel_points.rs, docs/adr/8057 §57).
+                // A point typed as `x, y` or picked on the drawing (panel_points.rs, docs/adr/8057 §57).
                 Component::PointPicker {
                     id, label: words, ..
                 } => {
@@ -598,7 +598,7 @@ impl App {
                         ),
                     );
                 }
-                // A line or an area drawn on the map (panel_points.rs, docs/adr/8057 §62).
+                // A line or an area drawn in the drawing (panel_points.rs, docs/adr/8057 §62).
                 Component::ShapePicker {
                     id, label: words, ..
                 } => {

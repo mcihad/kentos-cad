@@ -113,7 +113,7 @@ fn b_b_through_the_stair_is_drawn_into_its_block() {
     for id in &l {
         assert!(doc.layers().get(id).is_some(), "{id} is a layer");
     }
-    // Its placement on a layer of its own, which a set's plan and site maps leave out.
+    // Its placement on a layer of its own, which a set's plan and site viewports leave out.
     let insert = doc
         .entities()
         .find(|e| matches!(e, Entity::Insert(i) if i.block == sections::block_id(b)))
@@ -344,7 +344,7 @@ fn the_building_with_its_sections_is_written_when_asked() {
 }
 
 /// Ruhsat takımı (docs/adr/8042 §6): B-B drawn and placed gets a sheet of its own after the plans, EK-2's KS and MMC
-/// with its place "BBX", at the scale it is drawn for; its mark then points at the sheet's map and writes the sheet's
+/// with its place "BBX", at the scale it is drawn for; its mark then points at the sheet's viewport and writes the sheet's
 /// number below its letter. A section stale when the set is made, and drawn for 1/50 in a 1/100 set, is said.
 #[test]
 fn the_permit_set_gives_the_drawn_section_a_sheet_and_its_mark_the_sheet_s_number() {
@@ -395,7 +395,7 @@ fn the_permit_set_gives_the_drawn_section_a_sheet_and_its_mark_the_sheet_s_numbe
     assert_eq!(var("dosya_tipi"), text("MMC"));
     // Three letters or digits (EK-2 Tablo 2.1; docs/adr/8066): its letter twice, filled with X.
     assert_eq!(var("kat_konum"), text("BBX"));
-    // The site plan's and the plans' maps leave the sections placed beside the building out (they printed on the site
+    // The site plan's and the plans' viewports leave the sections placed beside the building out (they printed on the site
     // plan at 1/500).
     let plans: Vec<&kentos_sheet::Sheet> = book
         .sheets
@@ -409,12 +409,12 @@ fn the_permit_set_gives_the_drawn_section_a_sheet_and_its_mark_the_sheet_s_numbe
     assert_eq!(plans.len(), 3, "site plan and two storeys");
     for s in plans {
         let frozen = s.items.iter().any(|i| {
-            matches!(&i.kind, kentos_sheet::ItemKind::Map(m)
+            matches!(&i.kind, kentos_sheet::ItemKind::Viewport(m)
                 if m.layer_overrides.iter().any(|o| o.layer == "mm-xxxx-kesit" && o.frozen))
         });
         assert!(frozen, "{}", s.name);
     }
-    // The mark points at the sheet's map and writes the sheet's number below its letter.
+    // The mark points at the sheet's viewport and writes the sheet's number below its letter.
     let Some(Entity::ViewMark(v)) = doc.slot_of(b).and_then(|s| doc.get(s)) else {
         panic!()
     };

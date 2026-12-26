@@ -9,7 +9,7 @@ use kentos_ui::snapshot::{Input, Snapshot};
 use serde_json::Value;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 fn update(app: &mut App, message: Message) {
     let _ = app.update(message);
@@ -42,7 +42,6 @@ fn opened(snapshot: &mut Snapshot, theme: &str) -> App {
         (crate::python::echo::SETTING, Value::Bool(true)),
     ]);
     app.apply_settings();
-    make_cad(&mut app);
     update(&mut app, Message::DialogClosed);
     snapshot.settle(&mut app, App::view, &mut update);
     app

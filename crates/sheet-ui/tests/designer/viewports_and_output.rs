@@ -1,138 +1,18 @@
-//! Maps, scales, viewports, page setups, plot profiles and inks, failed outputs and the lists (designer.rs holds their helpers.)
+//! Viewports, scales, viewports, page setups, plot profiles and inks, failed outputs and the lists (designer.rs holds their helpers.)
 
 use super::*;
 
-/// A north arrow's declination in the inspector (design §8a): what the
-/// paper writes and from what (the core's `north_info`), the date it is for and where that comes
-/// from; “Sapmayı elle gir” starts from the model's value to the minute when nothing was typed,
-/// and then the value and its year are fields of their own.
-#[test]
-fn the_inspector_shows_the_north_arrow_s_declination_and_types_it_by_hand() {
-    use kentos_sheet::display::{CrsInfo, DateSource, DeclinationSource};
-    use kentos_sheet::geodesy::TmParams;
-    use kentos_sheet::kinds::{ItemKind, NorthKind};
-    use kentos_sheet::ops::{Op, SetItemProps};
-    use kentos_sheet_ui::message::NorthMessage;
-    let mut ctx = context();
-    ctx.crs = Some(CrsInfo {
-        name: "TUREF / TM33".into(),
-        tm: Some(TmParams {
-            central_meridian: 33.0,
-            scale_factor: 1.0,
-            false_easting: 500_000.0,
-            false_northing: 0.0,
-            semi_major: 6_378_137.0,
-            inverse_flattening: 298.257_222_101,
-        }),
-    });
-    ctx.center = Some(GroundPoint {
-        x: 487_150.0,
-        y: 4_417_820.0,
-    });
-    ctx.project.date = "2026-10-03".into();
-    let mut d = Designer::new(ctx);
-    new_sheet(&mut d);
-    let arrow = d
-        .open_sheet()
-        .unwrap()
-        .items
-        .iter()
-        .find(|i| matches!(i.kind, ItemKind::NorthArrow(_)))
-        .map(|i| i.id.clone())
-        .expect("the template's north arrow");
-    let kind = |d: &Designer| match &d.book().item(&arrow).unwrap().kind {
-        ItemKind::NorthArrow(k) => k.clone(),
-        _ => unreachable!(),
-    };
-    d.update(Message::Select(vec![arrow.clone()]));
-    // Grid north: nothing of the declination.
-    assert!(kind(&d).north != NorthKind::Magnetic && d.north_info().is_none());
-    assert!(d.apply(
-        vec![Op::SetItemProps(SetItemProps {
-            id: arrow.clone(),
-            patch: serde_json::json!({ "kind": { "type": "northArrow", "north": "magnetic" } }),
-        })],
-        "Kuzey",
-    ));
-    let info = d.north_info().expect("what it shows").clone();
-    assert_eq!(
-        (
-            info.source,
-            info.date_source,
-            info.date.as_deref(),
-            info.in_model
-        ),
-        (
-            Some(DeclinationSource::Model),
-            Some(DateSource::Today),
-            Some("2026-10-03"),
-            Some(true)
-        )
-    );
-    let model = info.declination.expect("the model's value");
-    assert!((4.0..7.0).contains(&model), "Çankaya, 2026: {model}");
-    // The value typed and its year are not fields while it comes from the model.
-    assert_eq!(
-        d.kind_field_names(),
-        [
-            "Görünüm penceresi",
-            "Kuzey",
-            "Biçim",
-            "Yakınsama notu",
-            "Renk"
-        ]
-    );
-    // By hand: from the model's value to the minute (nothing was typed), then its fields.
-    d.update(Message::North(NorthMessage::Hand(true)));
-    let k = kind(&d);
-    assert_eq!(k.declination_hand, Some(true));
-    assert_eq!(
-        k.declination,
-        ((model * 60.0).round() / 60.0 * 1000.0).round() as i32
-    );
-    assert_eq!(
-        d.kind_field_names(),
-        [
-            "Görünüm penceresi",
-            "Kuzey",
-            "Biçim",
-            "Elle sapma",
-            "Sapmanın yılı",
-            "Yakınsama notu",
-            "Renk"
-        ]
-    );
-    assert_eq!(
-        d.north_info().map(|i| i.source),
-        Some(Some(DeclinationSource::Hand))
-    );
-    d.update(Message::North(NorthMessage::Declination(-2.17)));
-    d.update(Message::North(NorthMessage::Year(2024.0)));
-    let k = kind(&d);
-    assert_eq!((k.declination, k.declination_year), (-2170, Some(2024)));
-    assert_eq!(d.north_info().and_then(|i| i.hand_year), Some(2024));
-    // Off and on again: what was typed is kept.
-    d.update(Message::North(NorthMessage::Hand(false)));
-    assert_eq!(kind(&d).declination_hand, Some(false));
-    d.update(Message::North(NorthMessage::Hand(true)));
-    assert_eq!(kind(&d).declination, -2170);
-}
-
-/// A fixed map's scale and centre from the drawing (docs/adr/0206 §1): Çizim
+/// A fixed viewport's scale and centre from the drawing (docs/adr/0206 §1): Çizim
 /// ölçeğini al gives the project's plot scale, Görünüme sığdır the drawing
 /// area's centre and the largest standard scale its view fits at (each in one
 /// step), Görünümden al the centre alone; the scale typed stays the user's.
 #[test]
-fn a_map_takes_its_scale_and_place_from_the_drawing() {
-    use kentos_sheet::kinds::MapView;
+fn a_viewport_takes_its_scale_and_place_from_the_drawing() {
     let view = |d: &Designer| match &item(d, "Görünüm penceresi").kind {
-        ItemKind::Map(m) => match &m.view {
-            MapView::Fixed(v) => (v.scale, v.center),
-            MapView::Atlas(_) => panic!("a fixed map"),
-        },
+        ItemKind::Viewport(m) => (m.view.scale, m.view.center),
         other => panic!("{other:?}"),
     };
-    // The map made at 1/1000; the project's scale is 1/2500 since.
+    // The viewport made at 1/1000; the project's scale is 1/2500 since.
     let mut d = Designer::new(context());
     new_sheet(&mut d);
     assert_eq!(view(&d).0, 1000);
@@ -149,9 +29,9 @@ fn a_map_takes_its_scale_and_place_from_the_drawing() {
         view_size: Some([1_200.0, 600.0]),
         ..context()
     });
-    let map = item(&d, "Görünüm penceresi").clone();
-    d.update(Message::Select(vec![map.id.clone()]));
-    d.update(Message::MapScaleFromDrawing);
+    let viewport = item(&d, "Görünüm penceresi").clone();
+    d.update(Message::Select(vec![viewport.id.clone()]));
+    d.update(Message::ViewportScaleFromDrawing);
     assert_eq!(view(&d).0, 2500);
     assert_eq!(
         view(&d).1.map(|c| (c.x, c.y)),
@@ -160,8 +40,8 @@ fn a_map_takes_its_scale_and_place_from_the_drawing() {
     );
     // The frame's width and height in metres of paper, and the scale the view needs.
     let (fw, fh) = (
-        f64::from(map.frame.width) / 1e6,
-        f64::from(map.frame.height) / 1e6,
+        f64::from(viewport.frame.width) / 1e6,
+        f64::from(viewport.frame.height) / 1e6,
     );
     let need = (1_200.0 / fw).max(600.0 / fh);
     let want = [
@@ -170,7 +50,7 @@ fn a_map_takes_its_scale_and_place_from_the_drawing() {
     .into_iter()
     .find(|s| f64::from(*s) >= need)
     .expect("a standard scale");
-    d.update(Message::MapFitView);
+    d.update(Message::ViewportFitView);
     let (scale, centre) = view(&d);
     assert_eq!(scale, want, "{need}");
     assert_eq!(centre.map(|c| (c.x, c.y)), Some((500_300.0, 4_420_150.0)));
@@ -184,7 +64,7 @@ fn a_map_takes_its_scale_and_place_from_the_drawing() {
         }),
         ..d.context().clone()
     });
-    d.update(Message::MapCentreFromView);
+    d.update(Message::ViewportCentreFromView);
     let (scale, centre) = view(&d);
     assert_eq!(scale, 2500);
     assert_eq!(centre.map(|c| (c.x, c.y)), Some((500_010.0, 4_420_020.0)));
@@ -332,7 +212,7 @@ fn fit_drawing_and_selection_match_the_shared_command_cases_and_undo() {
             .get("bounds")
             .map(|v| serde_json::from_value(v.clone()).unwrap())
             .unwrap_or([0., 0., 5., 0.]);
-        for message in [Message::MapFitDrawing, Message::MapFitSelection] {
+        for message in [Message::ViewportFitDrawing, Message::ViewportFitSelection] {
             let mut d = Designer::new(Context {
                 drawing_bounds: Some(bounds),
                 selection_bounds: Some(bounds),
@@ -347,15 +227,13 @@ fn fit_drawing_and_selection_match_the_shared_command_cases_and_undo() {
             d.update(Message::Select(vec![source.id.clone()]));
             d.update(message);
             assert!(d.error().is_none(), "{}: {:?}", case["name"], d.error());
-            let ItemKind::Map(m) = &d.book().sheets[0].items[0].kind else {
+            let ItemKind::Viewport(m) = &d.book().sheets[0].items[0].kind else {
                 panic!()
             };
-            let kentos_sheet::MapView::Fixed(v) = &m.view else {
-                panic!()
-            };
+            let v = &m.view;
             assert_eq!(
                 v.scale,
-                step["result"]["output"]["sheets"][0]["maps"][0]["scale"]
+                step["result"]["output"]["sheets"][0]["viewports"][0]["scale"]
                     .as_u64()
                     .unwrap() as u32,
                 "{}",
@@ -381,7 +259,7 @@ fn fit_drawing_and_selection_match_the_shared_command_cases_and_undo() {
 
 #[test]
 fn common_viewport_cases_replay_through_the_designer_and_undo() {
-    use kentos_sheet::{MapView, SheetBook};
+    use kentos_sheet::SheetBook;
     let data: serde_json::Value =
         serde_json::from_str(include_str!("../../../../fixtures/sheet/v1/viewports.json")).unwrap();
     for case in data["cases"].as_array().unwrap() {
@@ -393,7 +271,7 @@ fn common_viewport_cases_replay_through_the_designer_and_undo() {
         d.update(Message::Tab(1));
         let mut operation = case["operation"].clone();
         operation.as_object_mut().unwrap().remove("op");
-        d.update(Message::MapConfigure(Box::new(
+        d.update(Message::ViewportConfigure(Box::new(
             serde_json::from_value(operation).unwrap(),
         )));
         if case["expected"]["error"].is_string() {
@@ -402,12 +280,10 @@ fn common_viewport_cases_replay_through_the_designer_and_undo() {
             continue;
         }
         assert!(d.error().is_none(), "{}: {:?}", case["name"], d.error());
-        let ItemKind::Map(map) = &d.book().sheets[0].items[0].kind else {
+        let ItemKind::Viewport(viewport) = &d.book().sheets[0].items[0].kind else {
             panic!()
         };
-        let MapView::Fixed(view) = &map.view else {
-            panic!()
-        };
+        let view = &viewport.view;
         assert!(
             (view.denominator() - case["expected"]["denominator"].as_f64().unwrap()).abs() < 1e-9
         );
@@ -426,19 +302,17 @@ fn drawing_scale_button_keeps_the_exact_fractional_project_denominator() {
     let id = d.book().sheets[0]
         .items
         .iter()
-        .find(|i| matches!(i.kind, ItemKind::Map(_)))
+        .find(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .unwrap()
         .id
         .clone();
     d.update(Message::Select(vec![id.clone()]));
-    d.update(Message::MapScaleFromDrawing);
+    d.update(Message::ViewportScaleFromDrawing);
     assert!(d.error().is_none(), "{:?}", d.error());
-    let ItemKind::Map(map) = &d.book().item(&id).unwrap().kind else {
+    let ItemKind::Viewport(viewport) = &d.book().item(&id).unwrap().kind else {
         panic!()
     };
-    let kentos_sheet::MapView::Fixed(view) = &map.view else {
-        panic!()
-    };
+    let view = &viewport.view;
     assert_eq!(view.denominator(), 37.5);
 }
 
@@ -475,22 +349,18 @@ fn exact_scale_text_and_presets_keep_the_pair_and_unrelated_changes_do_not_round
             value: Value::Text(n.to_string()),
         }));
         assert!(d.error().is_none(), "{:?}", d.error());
-        let ItemKind::Map(map) = &d.book().sheets[0].items[0].kind else {
+        let ItemKind::Viewport(viewport) = &d.book().sheets[0].items[0].kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &map.view else {
-            panic!()
-        };
+        let v = &viewport.view;
         assert_eq!(v.denominator(), n);
         d.update(Message::Undo);
         assert_eq!(d.book(), &book);
         d.update(Message::Opacity(73.));
-        let ItemKind::Map(map) = &d.book().sheets[0].items[0].kind else {
+        let ItemKind::Viewport(viewport) = &d.book().sheets[0].items[0].kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &map.view else {
-            panic!()
-        };
+        let v = &viewport.view;
         assert_eq!(
             serde_json::to_value(v.ratio).unwrap()["paper"].as_f64(),
             case["expected"]["ratio"]["paper"].as_f64()
@@ -500,17 +370,15 @@ fn exact_scale_text_and_presets_keep_the_pair_and_unrelated_changes_do_not_round
     for ratio in kentos_sheet::viewport::standard_ratios() {
         let mut d = designer();
         let id = item(&d, "Görünüm penceresi").id.clone();
-        d.update(Message::MapConfigure(Box::new(SetViewport {
+        d.update(Message::ViewportConfigure(Box::new(SetViewport {
             id: id.clone(),
             ratio: Some(*ratio),
             ..Default::default()
         })));
-        let ItemKind::Map(map) = &d.book().item(&id).unwrap().kind else {
+        let ItemKind::Viewport(viewport) = &d.book().item(&id).unwrap().kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &map.view else {
-            panic!()
-        };
+        let v = &viewport.view;
         assert_eq!(v.ratio, Some(*ratio));
     }
 }
@@ -530,7 +398,7 @@ fn clipping_cases_replay_in_the_designer_without_changing_camera_or_bypassing_it
         d.update(Message::Tab(1));
         let mut raw = case["operation"].clone();
         raw.as_object_mut().unwrap().remove("op");
-        d.update(Message::MapConfigure(Box::new(
+        d.update(Message::ViewportConfigure(Box::new(
             serde_json::from_value(raw).unwrap(),
         )));
         if case["expected"]["error"].is_string() {
@@ -539,15 +407,15 @@ fn clipping_cases_replay_in_the_designer_without_changing_camera_or_bypassing_it
             continue;
         }
         assert!(d.error().is_none(), "{}: {:?}", case["name"], d.error());
-        let ItemKind::Map(map) = &d.book().sheets[0].items[0].kind else {
+        let ItemKind::Viewport(viewport) = &d.book().sheets[0].items[0].kind else {
             panic!()
         };
         assert_eq!(
-            serde_json::to_value(&map.clip).unwrap(),
+            serde_json::to_value(&viewport.clip).unwrap(),
             case["expected"]["clip"]
         );
         assert_eq!(
-            map.frame_plot,
+            viewport.frame_plot,
             case["expected"]["framePlot"].as_bool().unwrap()
         );
         let changed = d.book() != &book;
@@ -627,7 +495,7 @@ fn twenty_live_view_links_follow_context_and_inspector_but_keep_the_capture() {
         d.update(Message::Tab(1));
         let mut raw = c["operation"].clone();
         raw.as_object_mut().unwrap().remove("op");
-        d.update(Message::MapConfigure(Box::new(
+        d.update(Message::ViewportConfigure(Box::new(
             serde_json::from_value(raw).unwrap(),
         )));
         let saved = d.book().clone();
@@ -635,17 +503,17 @@ fn twenty_live_view_links_follow_context_and_inspector_but_keep_the_capture() {
         let mut ctx = context();
         ctx.named_views = serde_json::from_value(c["views"].clone()).unwrap();
         d.set_context(ctx);
-        let map = d
+        let viewport = d
             .display_list()
             .unwrap()
             .prims
             .iter()
             .find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .unwrap();
-        assert!((map.view.scale - c["expected"]["scale"].as_f64().unwrap()).abs() < 1e-10);
+        assert!((viewport.view.scale - c["expected"]["scale"].as_f64().unwrap()).abs() < 1e-10);
         assert_eq!(d.book(), &saved);
         assert!(!d.findings().iter().any(|f| f.code == "missing_named_view"));
         d.update(Message::Select(vec!["viewport".into()]));
@@ -659,7 +527,7 @@ fn twenty_live_view_links_follow_context_and_inspector_but_keep_the_capture() {
                 < 1e-10
         );
         d.update(Message::ReturnPaper);
-        d.update(Message::MapConfigure(Box::new(
+        d.update(Message::ViewportConfigure(Box::new(
             kentos_sheet::viewport::SetViewport {
                 id: "viewport".into(),
                 source: Some(kentos_sheet::viewport::Source::Drawing),
@@ -667,7 +535,7 @@ fn twenty_live_view_links_follow_context_and_inspector_but_keep_the_capture() {
             },
         )));
         assert!(
-            !matches!(&d.book().item("viewport").unwrap().kind,ItemKind::Map(m) if m.source.is_link())
+            !matches!(&d.book().item("viewport").unwrap().kind,ItemKind::Viewport(m) if m.source.is_link())
         );
     }
 }
@@ -688,7 +556,7 @@ fn twenty_annotation_choices_and_layer_overrides_work_with_locked_camera_and_und
         d.update(Message::Select(vec!["viewport".into()]));
         let mut raw = c["operation"].clone();
         raw.as_object_mut().unwrap().remove("op");
-        d.update(Message::MapConfigure(Box::new(
+        d.update(Message::ViewportConfigure(Box::new(
             serde_json::from_value(raw).unwrap(),
         )));
         let m = d
@@ -697,7 +565,7 @@ fn twenty_annotation_choices_and_layer_overrides_work_with_locked_camera_and_und
             .prims
             .iter()
             .find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .unwrap();
@@ -707,7 +575,7 @@ fn twenty_annotation_choices_and_layer_overrides_work_with_locked_camera_and_und
         );
         assert_eq!(m.view.scale, c["expected"]["physical"].as_f64().unwrap());
         assert!(
-            matches!(&d.book().item("viewport").unwrap().kind,ItemKind::Map(m) if m.view_locked)
+            matches!(&d.book().item("viewport").unwrap().kind,ItemKind::Viewport(m) if m.view_locked)
         );
         d.update(Message::Undo);
         assert_eq!(d.book(), &book);
@@ -955,27 +823,26 @@ fn twenty_plot_ink_drafts_use_the_same_fields_assignments_capture_and_single_und
 }
 
 #[test]
-fn a_failed_map_calculation_refuses_pdf_and_svg_instead_of_printing_a_placeholder() {
+fn a_failed_viewport_calculation_refuses_pdf_and_svg_instead_of_printing_a_placeholder() {
     struct Refused;
-    impl kentos_sheet_ui::MapPainter for Refused {
+    impl kentos_sheet_ui::ViewportPainter for Refused {
         fn paint(
             &self,
-            _: &kentos_sheet_ui::MapRequest<'_>,
+            _: &kentos_sheet_ui::ViewportRequest<'_>,
             _: &mut iced::widget::canvas::Frame,
         ) -> bool {
             panic!("invalid geometry must not reach the raster fallback")
         }
         fn export_content(
             &self,
-            _: &kentos_sheet_ui::MapRequest<'_>,
-        ) -> Result<Option<kentos_sheet::pdf::MapContent>, String> {
+            _: &kentos_sheet_ui::ViewportRequest<'_>,
+        ) -> Result<Option<kentos_sheet::pdf::ViewportContent>, String> {
             Err("plot_curve_too_complex: bölün".into())
         }
     }
     let d = designer();
     let host = kentos_sheet_ui::export::PdfHost {
         fonts: vec![],
-        crs: None,
         render: d.export_inputs(),
     };
     assert!(
@@ -991,12 +858,12 @@ fn a_failed_map_calculation_refuses_pdf_and_svg_instead_of_printing_a_placeholde
 }
 
 #[test]
-fn an_unpaintable_raster_map_refuses_pdf_and_svg_instead_of_succeeding_with_gray_ink() {
+fn an_unpaintable_raster_viewport_refuses_pdf_and_svg_instead_of_succeeding_with_gray_ink() {
     struct Missing;
-    impl kentos_sheet_ui::MapPainter for Missing {
+    impl kentos_sheet_ui::ViewportPainter for Missing {
         fn paint(
             &self,
-            _: &kentos_sheet_ui::MapRequest<'_>,
+            _: &kentos_sheet_ui::ViewportRequest<'_>,
             _: &mut iced::widget::canvas::Frame,
         ) -> bool {
             false
@@ -1005,24 +872,23 @@ fn an_unpaintable_raster_map_refuses_pdf_and_svg_instead_of_succeeding_with_gray
     let d = designer();
     let host = kentos_sheet_ui::export::PdfHost {
         fonts: vec![],
-        crs: None,
         render: d.export_inputs(),
     };
     assert!(d.pdf(&Missing, host).unwrap_err().contains("çizilemedi"));
     assert!(d.svg(&Missing).unwrap_err().contains("çizilemedi"));
 }
 
-/// A map's level (docs/adr/0716): Kat writes the level whole (a patch's object merges key by key), Alt kat soluk keeps
+/// A viewport's level (docs/adr/0716): Kat writes the level whole (a patch's object merges key by key), Alt kat soluk keeps
 /// it, Bütün katlar takes it away, each one step; Alt kat soluk with no level is no step.
 #[test]
-fn a_map_draws_a_level() {
-    use kentos_sheet::kinds::MapLevel;
+fn a_viewport_draws_a_level() {
+    use kentos_sheet::kinds::ViewportLevel;
     let level = |d: &Designer| match &item(d, "Görünüm penceresi").kind {
-        ItemKind::Map(m) => m.level.clone(),
+        ItemKind::Viewport(m) => m.level.clone(),
         other => panic!("{other:?}"),
     };
     let on = |id: &str, below: bool| {
-        Some(MapLevel {
+        Some(ViewportLevel {
             id: id.to_owned(),
             below,
             roof: false,
@@ -1036,18 +902,18 @@ fn a_map_draws_a_level() {
         ..context()
     });
     new_sheet(&mut d);
-    let map = item(&d, "Görünüm penceresi").id.clone();
-    d.update(Message::Select(vec![map]));
-    assert_eq!(level(&d), None, "a new map draws every level");
-    d.update(Message::MapLevelBelow(true));
+    let viewport = item(&d, "Görünüm penceresi").id.clone();
+    d.update(Message::Select(vec![viewport]));
+    assert_eq!(level(&d), None, "a new viewport draws every level");
+    d.update(Message::ViewportLevelBelow(true));
     assert_eq!(level(&d), None);
-    d.update(Message::MapLevel(Some("kat-1".into())));
+    d.update(Message::ViewportLevel(Some("kat-1".into())));
     assert_eq!(level(&d), on("kat-1", false));
-    d.update(Message::MapLevelBelow(true));
+    d.update(Message::ViewportLevelBelow(true));
     assert_eq!(level(&d), on("kat-1", true));
-    d.update(Message::MapLevel(Some("zemin".into())));
+    d.update(Message::ViewportLevel(Some("zemin".into())));
     assert_eq!(level(&d), on("zemin", true), "Alt kat soluk is kept");
-    d.update(Message::MapLevel(None));
+    d.update(Message::ViewportLevel(None));
     assert_eq!(level(&d), None);
     d.update(Message::Undo);
     assert_eq!(level(&d), on("zemin", true), "one step each");
@@ -1058,17 +924,17 @@ fn a_map_draws_a_level() {
     assert_eq!(level(&d), None);
     // A step would drop what Yinele brings back.
     assert!(d.can_redo());
-    d.update(Message::MapLevelBelow(true));
+    d.update(Message::ViewportLevelBelow(true));
     assert!(d.can_redo(), "Alt kat soluk with no level is no step");
     d.update(Message::Redo);
     assert_eq!(level(&d), on("kat-1", false));
 }
 
 /// docs/adr/0718: Yeni ▾'s Kat planı paftaları asks the default template's questions once, then makes a sheet per
-/// level, each map drawing its level on the levels' box at the project's scale, in one step that Geri al takes back.
+/// level, each viewport drawing its level on the levels' box at the project's scale, in one step that Geri al takes back.
 #[test]
 fn kat_plani_paftalari_make_a_sheet_per_level() {
-    use kentos_sheet::kinds::{MapLevel, MapView};
+    use kentos_sheet::kinds::ViewportLevel;
     let mut d = Designer::new(Context {
         levels: vec![
             ("zemin".into(), "Zemin kat".into()),
@@ -1089,25 +955,23 @@ fn kat_plani_paftalari_make_a_sheet_per_level() {
     let names: Vec<&str> = book.sheets.iter().map(|s| s.name.as_str()).collect();
     assert_eq!(names, ["A-101 Zemin kat planı", "A-102 1. kat planı"]);
     for (sheet, level) in book.sheets.iter().zip(["zemin", "kat-1"]) {
-        let map = sheet
+        let viewport = sheet
             .items
             .iter()
             .find_map(|i| match &i.kind {
-                ItemKind::Map(m) => Some(m),
+                ItemKind::Viewport(m) => Some(m),
                 _ => None,
             })
-            .expect("a map");
+            .expect("a viewport");
         assert_eq!(
-            map.level,
-            Some(MapLevel {
+            viewport.level,
+            Some(ViewportLevel {
                 id: level.into(),
                 below: false,
                 roof: false
             })
         );
-        let MapView::Fixed(v) = &map.view else {
-            panic!("a fixed map")
-        };
+        let v = &viewport.view;
         assert_eq!(v.scale, 1000, "the project's scale");
         assert_eq!(
             v.center.map(|c| (c.x, c.y)),
@@ -1121,40 +985,6 @@ fn kat_plani_paftalari_make_a_sheet_per_level() {
     );
     d.update(Message::Undo);
     assert!(d.book().sheets.is_empty(), "one step");
-}
-
-/// a program whose projects have some catalog types starts Yeni pafta with its own template, the
-/// gallery opening on it; without types with the mode's.
-#[test]
-fn yeni_pafta_starts_with_the_programs_own_template() {
-    use kentos_contracts::ProjectType::*;
-    for (types, made) in [
-        (Vec::new(), "Teknik çizim paftası"),
-        (vec![Architecture], "Mimari pafta"),
-        (vec![Cad], "Teknik çizim paftası"),
-    ] {
-        let mut d = Designer::new(Context {
-            workspace: Some(kentos_contracts::Workspace::Cad),
-            project_types: types.clone(),
-            ..context()
-        });
-        let _ = d.update(Message::NewSheet);
-        if d.questions().is_some() {
-            let _ = d.update(Message::Questions(QuestionsMessage::Make));
-        }
-        assert_eq!(
-            d.undo_label(),
-            Some(format!("Şablondan pafta: {made}").as_str()),
-            "{types:?}"
-        );
-        // The gallery opens on it, and shows no template made for another type alone.
-        d.update(Message::Gallery(GalleryMessage::Open));
-        let shown: Vec<String> = d.gallery_cards().into_iter().map(|c| c.id).collect();
-        assert!(!shown.is_empty());
-        if types == [Architecture] {
-            assert!(!shown.iter().any(|s| s == "sys:cad-teknik"), "{shown:?}");
-        }
-    }
 }
 
 #[test]
@@ -1190,9 +1020,9 @@ fn a_failed_host_output_reopens_options_without_losing_scope_or_changing_the_boo
     let before = d.book().clone();
     let options = d.output_pdf_options();
     d.update(Message::Pdf(PdfMessage::Save));
-    assert!(d.window(lend(&DemoMaps)).is_none());
+    assert!(d.window(lend(&DemoViewports)).is_none());
     d.output_failed(ExportKind::Pdf, false, "P · Çizgi tipi eksik.");
-    assert!(d.window(lend(&DemoMaps)).is_some());
+    assert!(d.window(lend(&DemoViewports)).is_some());
     assert_eq!(d.error(), Some("Dışa aktarılamadı: P · Çizgi tipi eksik."));
     assert_eq!(d.output_pdf_options(), options);
     assert_eq!(d.book(), &before);
@@ -1238,13 +1068,13 @@ fn a_text_written_and_not_applied_is_kept_when_another_item_is_chosen() {
     assert_eq!(t.content, "Ada 101 vaziyet planı", "applied, not lost");
 }
 
-/// UR-028: a small shape over the map, chosen, its bottom-right handle dragged: the shape grows and stays chosen; the
-/// map under the handle is not chosen instead.
+/// UR-028: a small shape over the viewport, chosen, its bottom-right handle dragged: the shape grows and stays chosen; the
+/// viewport under the handle is not chosen instead.
 #[test]
 fn a_chosen_items_handle_wins_over_the_item_under_it() {
     let mut d = designer();
-    let map = item(&d, "Görünüm penceresi").clone();
-    let at = center(&map);
+    let viewport = item(&d, "Görünüm penceresi").clone();
+    let at = center(&viewport);
     d.update(Message::Tool(Tool::Add {
         tool: "shape".into(),
         preset: Some("ellipse".into()),
@@ -1336,4 +1166,17 @@ fn a_second_sheet_of_one_template_takes_a_name_of_its_own_and_lists_show_its_num
         "QA-001 Kat planı",
         "a name that starts with its number is not said twice"
     );
+}
+
+/// Yeni pafta starts with the program's own template, the gallery opening on it.
+#[test]
+fn yeni_pafta_starts_with_the_programs_own_template() {
+    let mut d = Designer::new(context());
+    let _ = d.update(Message::NewSheet);
+    if d.questions().is_some() {
+        let _ = d.update(Message::Questions(QuestionsMessage::Make));
+    }
+    assert_eq!(d.undo_label(), Some("Şablondan pafta: Mimari pafta"));
+    d.update(Message::Gallery(GalleryMessage::Open));
+    assert_eq!(d.gallery_cards()[0].id, "sys:cad-mimari");
 }

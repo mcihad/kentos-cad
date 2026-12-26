@@ -8,14 +8,13 @@ use kentos_domain::Slot;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, command, make_cad};
+use crate::files_testing::{app_with_drawing, command};
 use crate::hatch_patterns_window::Event as PatternsEvent;
 
 /// A 2 × 1 m tile beside the drawing's parcel: its box, a course line, a head joint below it and one above at the
 /// box's edge (a brick bond), all selected.
 fn drawn_tile() -> (App, [f64; 2]) {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     // Beside the drawing's parcel (its first corner), so a picture shows both.
     let model = &app.document.as_ref().expect("a drawing").model;
     let corner = model

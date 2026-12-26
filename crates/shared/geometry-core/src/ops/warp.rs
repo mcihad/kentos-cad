@@ -1418,7 +1418,7 @@ mod tests {
     }
 
     /// The reference's sheets (scripts/fixtures/rubber_warp_cases.py; the
-    /// sheet's map from the mpmath reference): every shape, its elevations,
+    /// sheet's viewport from the mpmath reference): every shape, its elevations,
     /// the counts and the largest bend, or the same refusal.
     #[test]
     fn every_case_on_a_sheet_is_as_the_reference_puts_it() {

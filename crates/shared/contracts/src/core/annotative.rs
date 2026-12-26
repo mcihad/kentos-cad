@@ -5,8 +5,8 @@
 //! its `scales` it is drawn `scale / at` times as high, with what that scale
 //! sets apart (a text's or a note's place and direction, a dimension's line
 //! and value); at a scale it does not take part in it is not drawn. A sheet's
-//! map draws each object as its own scale says (`at_scale`); the drawing area
-//! draws the object itself. Overrides are absolute values, so a map's
+//! viewport draws each object as its own scale says (`at_scale`); the drawing area
+//! draws the object itself. Overrides are absolute values, so a viewport's
 //! representation changes only when its own scale's entry does.
 //!
 //! The independent reference is `scripts/fixtures/annotative_cases.py`.

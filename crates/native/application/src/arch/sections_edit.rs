@@ -441,7 +441,7 @@ fn write_execute(
                 return refused(doc, group, r.to_string());
             }
             // Its placement on a layer of its own (EK-4's form, the general element: MM-XXXX-KESIT, an elevation's
-            // MM-XXXX-GORUNUS), so a set's plan and site maps leave the sections and elevations drawn beside the
+            // MM-XXXX-GORUNUS), so a set's plan and site viewports leave the sections and elevations drawn beside the
             // building out (docs/adr/8042 §6, 8043).
             let name = if facade {
                 "MM-XXXX-GORUNUS"

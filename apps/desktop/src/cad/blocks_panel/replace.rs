@@ -412,12 +412,11 @@ mod tests {
     #[test]
     fn publication_review_keeps_source_frozen_labels_release_separately_and_upgrades_only_the_selection()
      {
-        let mut snapshot = kentos_kcad::decode(include_bytes!(
+        let snapshot = kentos_kcad::decode(include_bytes!(
             "../../../../../fixtures/kcad/v2/block-publication.kcad"
         ))
         .unwrap();
         let from = snapshot.blocks[0].id;
-        snapshot.settings.cad_work = Some(kentos_commands::CadWork::Architecture);
         let mut next = snapshot.blocks[0].clone();
         next.card
             .as_mut()

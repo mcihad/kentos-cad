@@ -125,7 +125,6 @@ pub(crate) fn rest(app: &mut App, at: [f64; 2]) {
 fn missing_check(app: &mut App) {
     use crate::cad_inspection::Event as C;
     open(app, elevation_ground());
-    crate::files_testing::make_cad(app);
     let task = app.update(Message::Run("cad.inspect"));
     crate::files_testing::drive(app, task);
     for e in [
@@ -272,7 +271,6 @@ pub(crate) fn pointed() -> Vec<crate::tools_screens::Pointed> {
         "kot-ver-yazi-duzenle",
         |app| {
             open(app, plane_ground());
-            crate::files_testing::make_cad(app);
             select(app, &[PLAIN_TEXT]);
             let _ = app.update(Message::RibbonTab("ctx.text"));
         },

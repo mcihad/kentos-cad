@@ -560,7 +560,7 @@ fn the_assistants_workshop_opens_its_package_for_review() {
         &mut host,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": id, "name": "Mezarlık bilgi", "contributions": ["command", "mapTool"] }),
+        &json!({ "id": id, "name": "Mezarlık bilgi", "contributions": ["command", "drawingTool"] }),
     )
     .unwrap();
     agent_tools::call(
@@ -583,7 +583,7 @@ fn the_assistants_workshop_opens_its_package_for_review() {
     assert!(
         verified["dryRun"]["registered"]
             .as_array()
-            .is_some_and(|r| r.iter().any(|c| c["kind"] == "mapTool")),
+            .is_some_and(|r| r.iter().any(|c| c["kind"] == "drawingTool")),
         "{verified:#}"
     );
     let review = agent_tools::call(
@@ -712,14 +712,14 @@ fn the_agent_runs_an_extensions_audit_rule_and_applies_its_fix() {
     std::fs::create_dir_all(&extensions).unwrap();
     app.extensions = crate::extensions::Extensions::open(&extensions, false).0;
     app.extensions_changed();
-    // The extension made in the workshop and installed by the user (Kur), its audit and a map tool (it may write).
+    // The extension made in the workshop and installed by the user (Kur), its audit and a drawing tool (it may write).
     let mut guard = Guard::new();
     let mut host = super::host::AppHost(&mut app);
     let blueprint = agent_tools::call(
         &mut host,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": ID, "name": "Adsız denetimi", "contributions": ["audit", "mapTool"] }),
+        &json!({ "id": ID, "name": "Adsız denetimi", "contributions": ["audit", "drawingTool"] }),
     )
     .unwrap();
     for (name, args) in [

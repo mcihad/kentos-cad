@@ -7085,7 +7085,7 @@
       "id": "cad.annotations.scales",
       "version": 1,
       "title": "Açıklamanın ölçekleri",
-      "summary": "Kalıcı kimlikleriyle verilen yazı, ölçü ve kılavuzları ölçekli yapar ve ölçeklerini düzenler; tek geri alma adımıdır. Ölçekli nesne katıldığı her ölçekte kâğıtta aynı yükseklikte çizilir: kendi geometrisi annotative.at ölçeğindeki (yapıldığında projenin çizim ölçeği) temsilidir, diğer ölçeklerde ölçek/at kadar büyür, o ölçeğin ayrı değerleriyle (yazının ve notun yeri ve doğrultusu, ölçünün çizgisinin uzaklığı ve değerinin yeri); katılmadığı ölçekte çizilmez. Paftanın haritası her nesneyi kendi ölçeğinde çizer. make (Ölçekli yap; scales eklenir), unmake (tek yükseklik, nesnenin kendisi), add ve remove (scales; kendi ölçeği kaldırılmaz: own_scale), set (scale ölçeğinde point, rotation; ölçüde offset, textShift), reset (scales ya da bütün diğer ölçeklerde ayrı değer kalmaz). Ölçekli olmayan ya da olamayan nesne (eğri boyunca yazı, bağlı yazı, diğer türler) not_annotative uyarısıyla atlanır, hiçbiri kalmazsa ret; kilitli katmandakiler layer_locked uyarısıyla atlanır. Çizim ölçeği değişince ölçekli nesnenin kendi geometrisi yeni ölçeğin temsili olur, eski ölçeği diğer ölçeklerine geçer; ölçekli olmayan nesneler eskisi gibi izler. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Kalıcı kimlikleriyle verilen yazı, ölçü ve kılavuzları ölçekli yapar ve ölçeklerini düzenler; tek geri alma adımıdır. Ölçekli nesne katıldığı her ölçekte kâğıtta aynı yükseklikte çizilir: kendi geometrisi annotative.at ölçeğindeki (yapıldığında projenin çizim ölçeği) temsilidir, diğer ölçeklerde ölçek/at kadar büyür, o ölçeğin ayrı değerleriyle (yazının ve notun yeri ve doğrultusu, ölçünün çizgisinin uzaklığı ve değerinin yeri); katılmadığı ölçekte çizilmez. Paftanın penceresi her nesneyi kendi ölçeğinde çizer. make (Ölçekli yap; scales eklenir), unmake (tek yükseklik, nesnenin kendisi), add ve remove (scales; kendi ölçeği kaldırılmaz: own_scale), set (scale ölçeğinde point, rotation; ölçüde offset, textShift), reset (scales ya da bütün diğer ölçeklerde ayrı değer kalmaz). Ölçekli olmayan ya da olamayan nesne (eğri boyunca yazı, bağlı yazı, diğer türler) not_annotative uyarısıyla atlanır, hiçbiri kalmazsa ret; kilitli katmandakiler layer_locked uyarısıyla atlanır. Çizim ölçeği değişince ölçekli nesnenin kendi geometrisi yeni ölçeğin temsili olur, eski ölçeği diğer ölçeklerine geçer; ölçekli olmayan nesneler eskisi gibi izler. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -13511,7 +13511,7 @@
             "type": "string"
           },
           "targets": {
-            "description": "The named views in the project's order, then the sheets' map frames in the book's order.",
+            "description": "The named views in the project's order, then the sheets' viewports in the book's order.",
             "items": {
               "$ref": "#/$defs/TargetReference"
             },
@@ -13542,7 +13542,7 @@
             "type": "string"
           },
           "targets": {
-            "description": "The named views in the project's order, then the sheets' map frames in the book's order.",
+            "description": "The named views in the project's order, then the sheets' viewports in the book's order.",
             "items": {
               "$ref": "#/$defs/TargetReference"
             },
@@ -13988,7 +13988,7 @@
           "bad_drawing_info",
           "duplicate_sheet_number",
           "bad_drawing_index",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "ambiguous_source",
           "invalid_extent",
           "bad_curve",
@@ -13996,7 +13996,6 @@
           "asset_in_use",
           "asset_too_large",
           "bad_asset",
-          "bad_atlas",
           "bad_binding",
           "bad_color",
           "bad_constraint",
@@ -14072,7 +14071,7 @@
       "id": "cad.sheets.set",
       "version": 1,
       "title": "Pafta seti",
-      "summary": "Projenin pafta kitabını pafta seti olarak listeler; çizimi ve kitabı değiştirmez. details=true tam kitap, sistem şablonları, standardRatios ve güncel namedViews listesini verir; pictures=true gömülü resim baytlarını ekler. Canlı adlı görünümün çerçeve ölçeği ve köşeleri güncel kaynaktan hesaplanır; book içindeki capture değişmez. Paftalar kitabın sırasıyla, adlarının numarasıyla serilere ayrılır (A-101 → A-1 Planlar; A-2 Görünüşler, A-3 Kesitler, A-5 Detaylar; numarasız Diğer, en sonda). Her harita çerçevesi: kimliği, adı, ölçeği, gösterdiği zemin (dört köşesi doğu ve kuzey, metre; kutusu) ve ona bakan görünüm işaretleri; atlas gibi sabit görünümü olmayan çerçevenin zemini yoktur. uids verilince etkilenen çerçeveler: nesnelerden birinin kutusu çerçevenin zemin kutusuyla kesişen (shows), nesnelerden bir görünüm işaretinin hedefi olan (marked) ve zemini bilinmeyen (unknown) çerçeveler, kitabın sırasıyla; paftaları yeniden basılacaklardır. Kutu kesişimidir: fazladan pafta listelenebilir, eksik listelenmez.",
+      "summary": "Projenin pafta kitabını pafta seti olarak listeler; çizimi ve kitabı değiştirmez. details=true tam kitap, sistem şablonları, standardRatios ve güncel namedViews listesini verir; pictures=true gömülü resim baytlarını ekler. Canlı adlı görünümün çerçeve ölçeği ve köşeleri güncel kaynaktan hesaplanır; book içindeki capture değişmez. Paftalar kitabın sırasıyla, adlarının numarasıyla serilere ayrılır (A-101 → A-1 Planlar; A-2 Görünüşler, A-3 Kesitler, A-5 Detaylar; numarasız Diğer, en sonda). Her pencere çerçevesi: kimliği, adı, ölçeği, gösterdiği zemin (dört köşesi doğu ve kuzey, metre; kutusu) ve ona bakan görünüm işaretleri; yerleşmemiş çerçevenin zemini yoktur. uids verilince etkilenen çerçeveler: nesnelerden birinin kutusu çerçevenin zemin kutusuyla kesişen (shows), nesnelerden bir görünüm işaretinin hedefi olan (marked) ve zemini bilinmeyen (unknown) çerçeveler, kitabın sırasıyla; paftaları yeniden basılacaklardır. Kutu kesişimidir: fazladan pafta listelenebilir, eksik listelenmez.",
       "aliases": [],
       "effect": "query",
       "hosts": [
@@ -14363,7 +14362,7 @@
       "id": "cad.navigator.read",
       "version": 1,
       "title": "Proje gezgini",
-      "summary": "Projenin katlarını, adlı görünümlerini, paftalarını ve çizelgelerini aralarındaki bağlarla listeler; çizimi ve kitabı değiştirmez. Her kat: kimliği, adı, kotu, üzerindeki nesnelerin sayısı (açıklık duvarının, etiket nesnesinin katında), tarifi o katı çizen görünümler ve o katı çizen pafta haritaları. Her görünüm: tarifinin katı, sürümü ve ölçeği, ona bağlı haritalar. Her pafta: serisi ve haritaları (bağlı görünüm, kayıp görünüm, kat, ölçek; cad.sheets.set'inkiler). Her çizelge: tablonun kimliği, neyi listelediği, başlığı ve listelediği nesne sayısı. unleveled katsız nesnelerin sayısıdır. uid verilince nesnenin nerede göründüğü: katı, onu çizen görünümler (alanının kutusu nesnenin kutusuyla kesişen, tarifi katını, tadilat durumunu ve türünü dışarıda bırakmayan), onu çizen haritalar (cad.sheets.set'in shows'u), onu listeleyen çizelgeler ve onu adlandıran etiketler. Kutu kesişimidir: fazladan listelenebilir, eksik listelenmez.",
+      "summary": "Projenin katlarını, adlı görünümlerini, paftalarını ve çizelgelerini aralarındaki bağlarla listeler; çizimi ve kitabı değiştirmez. Her kat: kimliği, adı, kotu, üzerindeki nesnelerin sayısı (açıklık duvarının, etiket nesnesinin katında), tarifi o katı çizen görünümler ve o katı çizen pafta pencereleri. Her görünüm: tarifinin katı, sürümü ve ölçeği, ona bağlı pencereler. Her pafta: serisi ve pencereleri (bağlı görünüm, kayıp görünüm, kat, ölçek; cad.sheets.set'inkiler). Her çizelge: tablonun kimliği, neyi listelediği, başlığı ve listelediği nesne sayısı. unleveled katsız nesnelerin sayısıdır. uid verilince nesnenin nerede göründüğü: katı, onu çizen görünümler (alanının kutusu nesnenin kutusuyla kesişen, tarifi katını, tadilat durumunu ve türünü dışarıda bırakmayan), onu çizen pencereler (cad.sheets.set'in shows'u), onu listeleyen çizelgeler ve onu adlandıran etiketler. Kutu kesişimidir: fazladan listelenebilir, eksik listelenmez.",
       "aliases": [],
       "effect": "query",
       "hosts": [
@@ -14879,7 +14878,7 @@
       "id": "cad.xrefs.list",
       "version": 1,
       "title": "Dış başvurular",
-      "summary": "Çizimin dış başvurularını blok sırasıyla listeler; çizimi değiştirmez. Her biri: adı, blok kimliği, türü, bulunduğu yol (yolunda yoksa drawing'in klasöründen göreli yolu), durumu (loaded, unloaded, missing: dosya yok, changed: dosyanın özeti yüklenenden başka, Yeniden yükle alır), onu getiren, yerleştirme ve nesne sayısı, katman grubu, nasıl bulunduğu (path, relative, searchPath, none) ve bulunamadıysa denenen yollar; affected: true her birinin yerleştirmelerini gösteren paftaları ve adlı görünümleri de verir. review: true kaynak ağını inceler: kullanılan revizyon (digest, değiştiyse dosyanınki current), ağdaki derinlik (depth), çizimin gösterdiği (content: source kaynağın kendisi, cached kaynak yok ya da başka revizyon, son yüklenen kopya; none boşaltılmış), getirdikleri (brings), katmanlarını adlandıran katman durumları (layerStates), pafta pencerelerinin katmanları için kendi ezmeleri (viewportOverrides: pafta, harita öğesinin kimliği ve adı, katmanın ağaçtaki yolu, dondurma, yazdırma, renk, çizgi tipi, desen, kalınlık µm; hiçbir dış başvuru işlemi, Katmanları kaynağa döndür de, onlara dokunmaz) ve bulunamayan ya da değişen için izinli yerlerdeki (kayıtlı yolun, göreli yolun ve çizimin klasörü, arama yolları; alt klasörlere inilmez, en çok 512 dosya, dosya başına 512 MB) adaylar: içerik özeti aynı olan (match content: taşınmış ya da yeniden adlandırılmış) önce, aynı adlı başka içerik (match name) sonra. Aday kendiliğinden bağlanmaz; Yolu değiştir (repath) ile bağlanır. Kayıtlı mutlak yolu olmayan kaynağın yedekleri (göreli yol, arama yolları, sonunda çizimin klasöründe dosyanın adı) yalnız son yüklenen baytlarsa kaynaktır.",
+      "summary": "Çizimin dış başvurularını blok sırasıyla listeler; çizimi değiştirmez. Her biri: adı, blok kimliği, türü, bulunduğu yol (yolunda yoksa drawing'in klasöründen göreli yolu), durumu (loaded, unloaded, missing: dosya yok, changed: dosyanın özeti yüklenenden başka, Yeniden yükle alır), onu getiren, yerleştirme ve nesne sayısı, katman grubu, nasıl bulunduğu (path, relative, searchPath, none) ve bulunamadıysa denenen yollar; affected: true her birinin yerleştirmelerini gösteren paftaları ve adlı görünümleri de verir. review: true kaynak ağını inceler: kullanılan revizyon (digest, değiştiyse dosyanınki current), ağdaki derinlik (depth), çizimin gösterdiği (content: source kaynağın kendisi, cached kaynak yok ya da başka revizyon, son yüklenen kopya; none boşaltılmış), getirdikleri (brings), katmanlarını adlandıran katman durumları (layerStates), pafta pencerelerinin katmanları için kendi ezmeleri (viewportOverrides: pafta, pencere öğesinin kimliği ve adı, katmanın ağaçtaki yolu, dondurma, yazdırma, renk, çizgi tipi, desen, kalınlık µm; hiçbir dış başvuru işlemi, Katmanları kaynağa döndür de, onlara dokunmaz) ve bulunamayan ya da değişen için izinli yerlerdeki (kayıtlı yolun, göreli yolun ve çizimin klasörü, arama yolları; alt klasörlere inilmez, en çok 512 dosya, dosya başına 512 MB) adaylar: içerik özeti aynı olan (match content: taşınmış ya da yeniden adlandırılmış) önce, aynı adlı başka içerik (match name) sonra. Aday kendiliğinden bağlanmaz; Yolu değiştir (repath) ile bağlanır. Kayıtlı mutlak yolu olmayan kaynağın yedekleri (göreli yol, arama yolları, sonunda çizimin klasöründe dosyanın adı) yalnız son yüklenen baytlarsa kaynaktır.",
       "aliases": [],
       "effect": "query",
       "hosts": [
@@ -35873,7 +35872,7 @@
       "id": "cad.styles.impact",
       "version": 1,
       "title": "Stil değişikliğinin etkisi",
-      "summary": "Bir katmanın görünüşü, bir yazı ya da ölçü stili ya da bir çizgi tipi değişince neye ulaşacağını söyler (target: layer, textStyle, dimensionStyle, lineType; id katmanın ya da stilin kimliği, çizgi tipinin adı): değişikliği alan nesneler (follow, ilk 1000'inin kimlikleri uids'te), kendi değerini koruyanlar özelliklerine göre (own: color, lineType, lineWeight, transparency; yazıda font, bold, italic, oblique, widthFactor, height; ölçüde görünüşün alanları), kilitli katmanda kalanlar (stil değişince olduğu gibi kalır; katmanın görünüşü onlara da yansır), deseni kullanan katmanlar, onu izleyen blok parçaları ve onları gösteren yerleştirmeler (iç içe olanlar da), kendi görünüşünü saklayan katman durumları, onu geçersiz kılan pafta haritaları ve dış başvurular (KentOS dış başvuru taşımaz: hep 0); notes Türkçe özettir. Çizimi değiştirmez; plan aynı cevabı verir.",
+      "summary": "Bir katmanın görünüşü, bir yazı ya da ölçü stili ya da bir çizgi tipi değişince neye ulaşacağını söyler (target: layer, textStyle, dimensionStyle, lineType; id katmanın ya da stilin kimliği, çizgi tipinin adı): değişikliği alan nesneler (follow, ilk 1000'inin kimlikleri uids'te), kendi değerini koruyanlar özelliklerine göre (own: color, lineType, lineWeight, transparency; yazıda font, bold, italic, oblique, widthFactor, height; ölçüde görünüşün alanları), kilitli katmanda kalanlar (stil değişince olduğu gibi kalır; katmanın görünüşü onlara da yansır), deseni kullanan katmanlar, onu izleyen blok parçaları ve onları gösteren yerleştirmeler (iç içe olanlar da), kendi görünüşünü saklayan katman durumları, onu geçersiz kılan pafta pencereleri ve dış başvurular (KentOS dış başvuru taşımaz: hep 0); notes Türkçe özettir. Çizimi değiştirmez; plan aynı cevabı verir.",
       "aliases": [
         "styleimpact"
       ],
@@ -35988,8 +35987,8 @@
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
           },
-          "sheetMaps": {
-            "description": "The sheet maps that draw it otherwise (docs/adr/0314 §1), by item id.",
+          "sheetViewports": {
+            "description": "The sheet viewports that draw it otherwise (docs/adr/0314 §1), by item id.",
             "items": {
               "type": "string"
             },
@@ -36014,7 +36013,7 @@
           "blockPieces",
           "inserts",
           "layerStates",
-          "sheetMaps",
+          "sheetViewports",
           "externalReferences",
           "notes",
           "revision"
@@ -36104,8 +36103,8 @@
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
           },
-          "sheetMaps": {
-            "description": "The sheet maps that draw it otherwise (docs/adr/0314 §1), by item id.",
+          "sheetViewports": {
+            "description": "The sheet viewports that draw it otherwise (docs/adr/0314 §1), by item id.",
             "items": {
               "type": "string"
             },
@@ -36130,7 +36129,7 @@
           "blockPieces",
           "inserts",
           "layerStates",
-          "sheetMaps",
+          "sheetViewports",
           "externalReferences",
           "notes",
           "revision"
@@ -37607,7 +37606,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's viewport shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -39497,7 +39496,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -39809,7 +39808,7 @@
               "feature": "layoutViewport",
               "read": "native2d",
               "write": "native2d",
-              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma, atlas ve ileri pafta öğeleri kayıp raporunda."
+              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma ve ileri pafta öğeleri kayıp raporunda."
             },
             {
               "feature": "dynamicBlock",
@@ -40030,7 +40029,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -40344,7 +40343,7 @@
               "feature": "layoutViewport",
               "read": "native2d",
               "write": "native2d",
-              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma, atlas ve ileri pafta öğeleri kayıp raporunda."
+              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma ve ileri pafta öğeleri kayıp raporunda."
             },
             {
               "feature": "dynamicBlock",
@@ -40563,7 +40562,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -41051,7 +41050,7 @@
           "bad_drawing_info",
           "duplicate_sheet_number",
           "bad_drawing_index",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "ambiguous_source",
           "invalid_extent",
           "bad_curve",
@@ -41059,7 +41058,6 @@
           "asset_in_use",
           "asset_too_large",
           "bad_asset",
-          "bad_atlas",
           "bad_binding",
           "bad_color",
           "bad_constraint",
@@ -41141,7 +41139,7 @@
       "id": "cad.sheets.fit",
       "version": 1,
       "title": "Görünüm penceresini nesnelere sığdır",
-      "summary": "Sabit görünüm penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas görünüm penceresi reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.",
+      "summary": "Görünüm penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -41308,7 +41306,7 @@
           "ambiguous_source",
           "no_entities",
           "invalid_extent",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "entity_not_found",
           "out_of_range",
           "item_locked",
@@ -41336,7 +41334,7 @@
       "id": "cad.sheets.levels",
       "version": 1,
       "title": "Kat planı paftaları",
-      "summary": "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info.",
+      "summary": "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_viewport, rakamla bitmeyen first bad_drawing_info.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -41351,14 +41349,14 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.sheets.levels` v1 (“Kat planı paftaları”, docs/adr/0718): one sheet per level from one template, each\nmap drawing its level (docs/adr/0716), every map on the same ground: the chosen levels' objects' box (none: the\ndrawing's), at `options.scale` or, without one, the standard scale it fits at. The sheets are numbered on from\n`first` and named “A-101 Zemin kat planı”; a level some map shows already is left out unless `again`.\n\nRefusals, in this order: `invalid_revision`, `revision_conflict`, `level_not_found` (a level the project lacks, an\nempty list, a project without levels), `unknown_template`, `invalid_options` (options that do not read, a `name`:\nthe sheets' names are the levels'), `levels_have_sheets`, `not_fixed_map` (a template without a map),\n`bad_drawing_info` (a `first` that ends in no digits), then the sheet core's own.",
+        "description": "Input of `cad.sheets.levels` v1 (“Kat planı paftaları”, docs/adr/0718): one sheet per level from one template, each\nviewport drawing its level (docs/adr/0716), every viewport on the same ground: the chosen levels' objects' box (none: the\ndrawing's), at `options.scale` or, without one, the standard scale it fits at. The sheets are numbered on from\n`first` and named “A-101 Zemin kat planı”; a level some viewport shows already is left out unless `again`.\n\nRefusals, in this order: `invalid_revision`, `revision_conflict`, `level_not_found` (a level the project lacks, an\nempty list, a project without levels), `unknown_template`, `invalid_options` (options that do not read, a `name`:\nthe sheets' names are the levels'), `levels_have_sheets`, `not_fixed_viewport` (a template without a viewport),\n`bad_drawing_info` (a `first` that ends in no digits), then the sheet core's own.",
         "properties": {
           "again": {
-            "description": "Make a sheet for a level some map shows already too.",
+            "description": "Make a sheet for a level some viewport shows already too.",
             "type": "boolean"
           },
           "below": {
-            "description": "Alt kat soluk on every map: the level under it faint.",
+            "description": "Alt kat soluk on every viewport: the level under it faint.",
             "type": "boolean"
           },
           "expectedRevision": {
@@ -41501,7 +41499,7 @@
           "bad_drawing_info",
           "duplicate_sheet_number",
           "bad_drawing_index",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "ambiguous_source",
           "invalid_extent",
           "bad_curve",
@@ -41509,7 +41507,6 @@
           "asset_in_use",
           "asset_too_large",
           "bad_asset",
-          "bad_atlas",
           "bad_binding",
           "bad_color",
           "bad_constraint",
@@ -41597,7 +41594,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed map frame, row\nby row, running on to further sheets of the set; the sheets numbered on from `first` (D-501) and titled `title`.\n\nRefusals, in this order: `invalid_revision`, `revision_conflict`, `entity_not_found` (a table part's table),\n`not_a_table`, `table_part_missing`, `ambiguous_source` (both or neither of bounds and table), `unknown_template`,\n`invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_map`,\n`bad_drawing_info`, `detail_does_not_fit`, then the sheet core's own.",
+        "description": "Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed viewport, row\nby row, running on to further sheets of the set; the sheets numbered on from `first` (D-501) and titled `title`.\n\nRefusals, in this order: `invalid_revision`, `revision_conflict`, `entity_not_found` (a table part's table),\n`not_a_table`, `table_part_missing`, `ambiguous_source` (both or neither of bounds and table), `unknown_template`,\n`invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_viewport`,\n`bad_drawing_info`, `detail_does_not_fit`, then the sheet core's own.",
         "properties": {
           "details": {
             "items": {
@@ -41777,7 +41774,7 @@
           "bad_drawing_info",
           "duplicate_sheet_number",
           "bad_drawing_index",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "ambiguous_source",
           "invalid_extent",
           "bad_curve",
@@ -41785,7 +41782,6 @@
           "asset_in_use",
           "asset_too_large",
           "bad_asset",
-          "bad_atlas",
           "bad_binding",
           "bad_color",
           "bad_constraint",
@@ -42359,7 +42355,7 @@
           "bad_drawing_info",
           "duplicate_sheet_number",
           "bad_drawing_index",
-          "not_fixed_map",
+          "not_fixed_viewport",
           "ambiguous_source",
           "invalid_extent",
           "bad_curve",
@@ -42367,7 +42363,6 @@
           "asset_in_use",
           "asset_too_large",
           "bad_asset",
-          "bad_atlas",
           "bad_binding",
           "bad_color",
           "bad_constraint",
@@ -42440,17 +42435,16 @@
                         "top": 10000,
                         "width": 390000
                       },
-                      "id": "harita",
+                      "id": "gorunum",
                       "kind": {
-                        "type": "map",
+                        "type": "viewport",
                         "view": {
                           "center": {
                             "x": 2.0,
                             "y": 1.5
                           },
                           "rotation": 0,
-                          "scale": 50,
-                          "type": "fixed"
+                          "scale": 50
                         }
                       },
                       "name": "Görünüm penceresi"
@@ -42489,14 +42483,14 @@
                 "height": 297.0,
                 "id": "kat-plani",
                 "items": 1,
-                "maps": [
+                "name": "Kat planı",
+                "viewports": [
                   {
-                    "item": "harita",
+                    "item": "gorunum",
                     "name": "Görünüm penceresi",
                     "scale": 50
                   }
                 ],
-                "name": "Kat planı",
                 "width": 420.0
               }
             ]
@@ -47672,7 +47666,7 @@
               "feature": "layoutViewport",
               "read": "native2d",
               "write": "native2d",
-              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma, atlas ve ileri pafta öğeleri kayıp raporunda."
+              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma ve ileri pafta öğeleri kayıp raporunda."
             },
             {
               "feature": "dynamicBlock",
@@ -47958,7 +47952,7 @@
               "feature": "layoutViewport",
               "read": "native2d",
               "write": "native2d",
-              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma, atlas ve ileri pafta öğeleri kayıp raporunda."
+              "note": "Gerçek pafta kitabı, 2B ortografik VIEWPORT ve temel kâğıt öğeleri; 3B/perspektif, kırpma ve ileri pafta öğeleri kayıp raporunda."
             },
             {
               "feature": "dynamicBlock",
@@ -48529,7 +48523,7 @@
       "id": "file.export.pdf",
       "version": 1,
       "title": "PDF olarak yazdır",
-      "summary": "Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa; projenin sistemi transverse Mercator ise GeoPDF. Vektör haritaların yazıları aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz.",
+      "summary": "Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. Vektör görünümlerin yazıları aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz.",
       "aliases": [
         "pdf",
         "yazdir"
@@ -48880,10 +48874,6 @@
               "string",
               "null"
             ]
-          },
-          "geo": {
-            "default": true,
-            "type": "boolean"
           },
           "layers": {
             "default": true,
@@ -52331,12 +52321,6 @@
       "meaning": "Pafta resim kaynağı, özeti veya baytları geçersiz."
     },
     {
-      "code": "bad_atlas",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Atlas tanımı geçersiz."
-    },
-    {
       "code": "bad_binding",
       "kind": "failed",
       "retryable": false,
@@ -52517,7 +52501,7 @@
       "meaning": "Sığdırmak için ya kapsam ya nesne kimlikleri verilmeli."
     },
     {
-      "code": "not_fixed_map",
+      "code": "not_fixed_viewport",
       "kind": "failed",
       "retryable": false,
       "meaning": "Bu işlem sabit görünüm penceresi gerektiriyor."
@@ -69458,7 +69442,7 @@
         "layers": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PaperMapLayers"
+              "$ref": "#/$defs/PaperViewportLayers"
             },
             {
               "type": "null"
@@ -76583,7 +76567,7 @@
       "type": "object"
     },
     "ExchangeNumeric": {
-      "description": "The numeric differences, the greatest over the objects matched (metres, square metres; none: nothing to measure),\nthe object of the greatest offset, and how many lie farther than the tolerance. Each of the curves' shape, the\nlength and the area is decided apart (gis-usage-report GIS-039, docs/adr/1096): the curve's points between its\nvertices against the original within the tolerance; the length within 2·n·tolerance (n vertices); the area within\nthe perimeter × tolerance. How many objects break each, and the worst one's id; absent when none.",
+      "description": "The numeric differences, the greatest over the objects matched (metres, square metres; none: nothing to measure),\nthe object of the greatest offset, and how many lie farther than the tolerance. Each of the curves' shape, the\nlength and the area is decided apart (docs/adr/1096): the curve's points between its\nvertices against the original within the tolerance; the length within 2·n·tolerance (n vertices); the area within\nthe perimeter × tolerance. How many objects break each, and the worst one's id; absent when none.",
       "properties": {
         "above": {
           "format": "uint32",
@@ -90904,7 +90888,7 @@
               "type": "null"
             }
           ],
-          "description": "Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's map\nlinked to it draws with; none: the map's own."
+          "description": "Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's viewport\nlinked to it draws with; none: the viewport's own."
         },
         "twist": {
           "description": "The screen's x axis from east, counter-clockwise; 0 shows the north up.",
@@ -90939,13 +90923,6 @@
         "id": {
           "type": "string"
         },
-        "maps": {
-          "description": "The maps that draw it (their view's recipe's level, else their own), in the book's order.",
-          "items": {
-            "$ref": "#/$defs/NavMap"
-          },
-          "type": "array"
-        },
         "name": {
           "type": "string"
         },
@@ -90955,6 +90932,13 @@
           "minimum": 0,
           "type": "integer",
           "x-unit": "count"
+        },
+        "viewports": {
+          "description": "The viewports that draw it (their view's recipe's level, else their own), in the book's order.",
+          "items": {
+            "$ref": "#/$defs/NavViewport"
+          },
+          "type": "array"
         },
         "views": {
           "description": "The named views whose recipe draws it, by stable id, in the views' order.",
@@ -90970,23 +90954,7 @@
         "elevation",
         "objects",
         "views",
-        "maps"
-      ],
-      "type": "object"
-    },
-    "NavMap": {
-      "description": "A sheet's map, by the sheet's and the item's ids.",
-      "properties": {
-        "item": {
-          "type": "string"
-        },
-        "sheet": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "sheet",
-        "item"
+        "viewports"
       ],
       "type": "object"
     },
@@ -91003,13 +90971,6 @@
             "string",
             "null"
           ]
-        },
-        "maps": {
-          "description": "The maps that draw it (`cad.sheets.set`'s `shows`), in the book's order.",
-          "items": {
-            "$ref": "#/$defs/NavMap"
-          },
-          "type": "array"
         },
         "schedules": {
           "description": "The schedules that list it, by persistent id, in the drawing's order.",
@@ -91028,6 +90989,13 @@
         "uid": {
           "type": "string"
         },
+        "viewports": {
+          "description": "The viewports that draw it (`cad.sheets.set`'s `shows`), in the book's order.",
+          "items": {
+            "$ref": "#/$defs/NavViewport"
+          },
+          "type": "array"
+        },
         "views": {
           "description": "The named views that draw it (inside their box, on their recipe's level or every level, its category and phase\nnot left out), in the views' order.",
           "items": {
@@ -91040,7 +91008,7 @@
         "uid",
         "kind",
         "views",
-        "maps",
+        "viewports",
         "schedules",
         "tags"
       ],
@@ -91078,30 +91046,30 @@
         "id": {
           "type": "string"
         },
-        "maps": {
-          "items": {
-            "$ref": "#/$defs/NavSheetMap"
-          },
-          "type": "array"
-        },
         "name": {
           "type": "string"
         },
         "series": {
           "description": "`A-1` … or `Diğer` (`cad.sheets.set`'s rule).",
           "type": "string"
+        },
+        "viewports": {
+          "items": {
+            "$ref": "#/$defs/NavSheetViewport"
+          },
+          "type": "array"
         }
       },
       "required": [
         "id",
         "name",
         "series",
-        "maps"
+        "viewports"
       ],
       "type": "object"
     },
-    "NavSheetMap": {
-      "description": "A map of a sheet.",
+    "NavSheetViewport": {
+      "description": "A viewport of a sheet.",
       "properties": {
         "item": {
           "type": "string"
@@ -91121,7 +91089,7 @@
           "type": "string"
         },
         "scale": {
-          "description": "Its scale (1:N); none for a map without a fixed view.",
+          "description": "Its scale (1:N); none for a viewport without a fixed view.",
           "format": "double",
           "type": [
             "number",
@@ -91157,13 +91125,6 @@
             "null"
           ]
         },
-        "maps": {
-          "description": "The maps linked to it, in the book's order.",
-          "items": {
-            "$ref": "#/$defs/NavMap"
-          },
-          "type": "array"
-        },
         "name": {
           "type": "string"
         },
@@ -91186,12 +91147,35 @@
             "null"
           ],
           "x-unit": "scale"
+        },
+        "viewports": {
+          "description": "The viewports linked to it, in the book's order.",
+          "items": {
+            "$ref": "#/$defs/NavViewport"
+          },
+          "type": "array"
         }
       },
       "required": [
         "id",
         "name",
-        "maps"
+        "viewports"
+      ],
+      "type": "object"
+    },
+    "NavViewport": {
+      "description": "A sheet's viewport, by the sheet's and the item's ids.",
+      "properties": {
+        "item": {
+          "type": "string"
+        },
+        "sheet": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet",
+        "item"
       ],
       "type": "object"
     },
@@ -98354,112 +98338,6 @@
       ],
       "type": "object"
     },
-    "PaperAtlas": {
-      "additionalProperties": false,
-      "description": "An older book's atlas: a page for each object of a layer. It is read and kept as it is; the sheet is drawn once,\nwithout it, and the preflight says so.",
-      "properties": {
-        "filter": {
-          "default": "",
-          "description": "Which objects make pages (an expression; empty: all).",
-          "type": "string"
-        },
-        "layer": {
-          "description": "The coverage layer.",
-          "type": "string"
-        },
-        "pageName": {
-          "default": "@atlas_kimlik",
-          "description": "The page's name (an expression).",
-          "type": "string"
-        },
-        "sort": {
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/PaperSortKey"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "layer"
-      ],
-      "type": "object"
-    },
-    "PaperAtlasScale": {
-      "description": "How an atlas map chose its scale.",
-      "oneOf": [
-        {
-          "additionalProperties": false,
-          "description": "The object with a margin around it, at the largest standard scale it fits (or the exact scale).",
-          "properties": {
-            "marginPct": {
-              "default": 0,
-              "description": "Margin around the object, percent of its size on each side.",
-              "format": "uint16",
-              "maximum": 65535,
-              "minimum": 0,
-              "type": "integer",
-              "x-unit": "percent"
-            },
-            "standardScales": {
-              "default": true,
-              "type": "boolean"
-            },
-            "type": {
-              "const": "fit",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "properties": {
-            "scale": {
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer",
-              "x-unit": "scale"
-            },
-            "type": {
-              "const": "fixed",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "scale"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "properties": {
-            "scales": {
-              "items": {
-                "format": "uint32",
-                "minimum": 0,
-                "type": "integer"
-              },
-              "type": "array",
-              "x-unit": "scale"
-            },
-            "type": {
-              "const": "predefined",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "scales"
-          ],
-          "type": "object"
-        }
-      ]
-    },
     "PaperAxis": {
       "description": "Which coordinate a guide fixes: `x` is an upright line at `left = at`, `y` a level line at `top = at`.",
       "enum": [
@@ -98490,7 +98368,7 @@
     },
     "PaperBinding": {
       "additionalProperties": false,
-      "description": "A property whose value an expression gives (design §7): `frame.left`, `text.content`, `map.scale` …",
+      "description": "A property whose value an expression gives (design §7): `frame.left`, `text.content`, `viewport.scale` …",
       "properties": {
         "expression": {
           "type": "string"
@@ -99292,27 +99170,6 @@
         },
         {
           "additionalProperties": false,
-          "properties": {
-            "secondsDecimals": {
-              "default": 0,
-              "format": "uint8",
-              "maximum": 255,
-              "minimum": 0,
-              "type": "integer",
-              "x-unit": "count"
-            },
-            "type": {
-              "const": "dms",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
           "description": "An expression over `@deger` (the line's value) and `@eksen` (“Y” or “X”).",
           "properties": {
             "expression": {
@@ -99413,7 +99270,7 @@
     },
     "PaperGroundPoint": {
       "additionalProperties": false,
-      "description": "A point on the ground in the project's coordinate system, metres: `x` east (Y in the surveyor's words), `y` north (X).",
+      "description": "A point on the ground in the project's coordinate system, metres: `x` east, `y` north.",
       "properties": {
         "x": {
           "format": "double",
@@ -99561,7 +99418,7 @@
               "type": "null"
             }
           ],
-          "description": "Where the maps look (the drawing area's centre, say)."
+          "description": "Where the viewports look (the drawing area's centre, say)."
         },
         "name": {
           "description": "The sheet's name; none: the template's.",
@@ -99582,7 +99439,7 @@
           "description": "Another paper: the items follow their constraints there."
         },
         "scale": {
-          "description": "The maps' scale (the project's plot scale); none: the template's.",
+          "description": "The viewports' scale (the project's plot scale); none: the template's.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -99742,7 +99599,7 @@
       "oneOf": [
         {
           "additionalProperties": false,
-          "description": "A map frame: in CAD the “Görünüm penceresi” (profiles name it).",
+          "description": "A viewport: in CAD the “Görünüm penceresi” (profiles name it).",
           "properties": {
             "annotationScale": {
               "description": "None: the physical viewport scale; Some: explicitly choose this annotation representation.",
@@ -99764,18 +99621,6 @@
               ],
               "description": "Boundary in content-frame coordinates, independent of camera scale."
             },
-            "clipToAtlasFeature": {
-              "default": false,
-              "description": "An older book's: the content was cut to the atlas object. Kept, not read.",
-              "type": "boolean"
-            },
-            "crs": {
-              "description": "Another coordinate system for the map (EPSG code text); none: the project's.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "framePlot": {
               "type": [
                 "boolean",
@@ -99786,7 +99631,7 @@
               "default": [],
               "description": "Coordinate grids (karelaj).",
               "items": {
-                "$ref": "#/$defs/PaperMapGrid"
+                "$ref": "#/$defs/PaperViewportGrid"
               },
               "type": "array"
             },
@@ -99798,14 +99643,14 @@
               "x-unit": "paper-um"
             },
             "layerOverrides": {
-              "description": "Layers drawn otherwise in this map (docs/adr/0314 §1), at most one per layer.",
+              "description": "Layers drawn otherwise in this viewport (docs/adr/0314 §1), at most one per layer.",
               "items": {
                 "$ref": "#/$defs/PaperLayerOverride"
               },
               "type": "array"
             },
             "layers": {
-              "$ref": "#/$defs/PaperMapLayers",
+              "$ref": "#/$defs/PaperViewportLayers",
               "default": {
                 "type": "all"
               }
@@ -99813,31 +99658,13 @@
             "level": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/PaperMapLevel"
+                  "$ref": "#/$defs/PaperViewportLevel"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "The project's level this map draws (docs/adr/0716): a level's plan. None: every level."
-            },
-            "overviewFrame": {
-              "$ref": "#/$defs/PaperStroke",
-              "default": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "description": "How the overview draws the other map's frame."
-            },
-            "overviewOf": {
-              "description": "An overview: this map shows where that map's frame is.",
-              "type": [
-                "string",
-                "null"
-              ]
+              "description": "The project's level this viewport draws (docs/adr/0716): a level's plan. None: every level."
             },
             "source": {
               "anyOf": [
@@ -99850,11 +99677,11 @@
               ]
             },
             "type": {
-              "const": "map",
+              "const": "viewport",
               "type": "string"
             },
             "view": {
-              "$ref": "#/$defs/PaperMapView"
+              "$ref": "#/$defs/PaperViewportView"
             },
             "viewLocked": {
               "type": [
@@ -99893,13 +99720,6 @@
               "type": "integer",
               "x-unit": "percent"
             },
-            "map": {
-              "description": "The map `@olcek` reads; none: the sheet's first map.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "style": {
               "$ref": "#/$defs/PaperTextStyle",
               "default": {
@@ -99917,6 +99737,13 @@
             "valign": {
               "$ref": "#/$defs/PaperVAlign",
               "default": "top"
+            },
+            "viewport": {
+              "description": "The viewport `@olcek` reads; none: the sheet's first viewport.",
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "wrap": {
               "default": true,
@@ -99963,12 +99790,6 @@
               "format": "int32",
               "type": "integer",
               "x-unit": "paper-um"
-            },
-            "map": {
-              "type": [
-                "string",
-                "null"
-              ]
             },
             "secondary": {
               "default": "#ffffff",
@@ -100018,6 +99839,12 @@
             "unit": {
               "$ref": "#/$defs/PaperScaleUnit",
               "default": "auto"
+            },
+            "viewport": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -100032,44 +99859,13 @@
               "default": "#000000",
               "type": "string"
             },
-            "declination": {
-              "default": 0,
-              "description": "Magnetic declination typed by hand, east positive: used instead of the model's when\n[`declination_hand`](Self::declination_hand) says so.",
-              "format": "int32",
-              "type": "integer",
-              "x-unit": "mdeg"
-            },
-            "declinationHand": {
-              "description": "The declination is the one typed by hand (written “elle”); otherwise the magnetic model's\n(WMM2025) at the map's centre on the sheet's date (design §8a). Absent (a book of before\nthe model): by hand when a declination was typed, else the model.",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "declinationYear": {
-              "description": "The year a declination typed by hand is for, written in the note.",
-              "format": "uint16",
-              "maximum": 65535,
-              "minimum": 0,
-              "type": [
-                "integer",
-                "null"
-              ],
-              "x-unit": "year"
-            },
-            "map": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "north": {
               "$ref": "#/$defs/PaperNorthKind",
               "default": "grid"
             },
             "note": {
               "default": false,
-              "description": "A note under the arrow: the meridian convergence (and the declination).",
+              "description": "A note under the arrow: the meridian convergence.",
               "type": "boolean"
             },
             "style": {
@@ -100089,6 +99885,12 @@
             "type": {
               "const": "northArrow",
               "type": "string"
+            },
+            "viewport": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           },
           "required": [
@@ -100137,12 +99939,6 @@
                 "weight": 400
               }
             },
-            "map": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "spacing": {
               "$ref": "#/$defs/PaperLegendSpacing",
               "default": {
@@ -100177,6 +99973,12 @@
             "type": {
               "const": "legend",
               "type": "string"
+            },
+            "viewport": {
+              "type": [
+                "string",
+                "null"
+              ]
             },
             "wrapWidth": {
               "default": 0,
@@ -100744,7 +100546,7 @@
     },
     "PaperLayerOverride": {
       "additionalProperties": false,
-      "description": "One layer drawn otherwise in one map (docs/adr/0314 §1; the map's own layer overrides and freezes): the model's\nlayer stays as it is. Absent fields keep the layer's own.",
+      "description": "One layer drawn otherwise in one viewport (docs/adr/0314 §1; the viewport's own layer overrides and freezes): the model's\nlayer stays as it is. Absent fields keep the layer's own.",
       "properties": {
         "color": {
           "description": "A colour (`#RRGGBB` or a theme's name) for the layer's own.",
@@ -100754,7 +100556,7 @@
           ]
         },
         "frozen": {
-          "description": "Not drawn in this map.",
+          "description": "Not drawn in this viewport.",
           "type": "boolean"
         },
         "layer": {
@@ -100785,7 +100587,7 @@
           "x-unit": "paper-um"
         },
         "plot": {
-          "description": "Printed in this map or not, whatever the layer's own Yazdır.",
+          "description": "Printed in this viewport or not, whatever the layer's own Yazdır.",
           "type": [
             "boolean",
             "null"
@@ -100897,8 +100699,7 @@
     "PaperLegendFilter": {
       "enum": [
         "all",
-        "visibleInMap",
-        "atlasFeature"
+        "visibleInViewport"
       ],
       "type": "string"
     },
@@ -100964,320 +100765,6 @@
         "bevel"
       ],
       "type": "string"
-    },
-    "PaperMapGrid": {
-      "additionalProperties": false,
-      "description": "A coordinate grid on a map (karelaj, design §3.1).",
-      "properties": {
-        "crossSize": {
-          "default": 2500,
-          "description": "A cross's arm from its centre.",
-          "format": "int32",
-          "type": "integer",
-          "x-unit": "paper-um"
-        },
-        "crs": {
-          "description": "A grid in another coordinate system (EPSG code text); none: the map's.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "enabled": {
-          "default": true,
-          "type": "boolean"
-        },
-        "frame": {
-          "$ref": "#/$defs/PaperGridFrame",
-          "default": "line"
-        },
-        "frameWidth": {
-          "default": 1500,
-          "format": "int32",
-          "type": "integer",
-          "x-unit": "paper-um"
-        },
-        "interval": {
-          "default": [
-            0.0,
-            0.0
-          ],
-          "description": "Metres between lines, `[east (Y), north (X)]`; 0: chosen from the scale (10 cm on paper).",
-          "items": {
-            "format": "double",
-            "type": "number"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array",
-          "x-unit": "system"
-        },
-        "kind": {
-          "$ref": "#/$defs/PaperGridKind",
-          "default": "cross"
-        },
-        "labels": {
-          "$ref": "#/$defs/PaperGridLabels",
-          "default": {
-            "axisPrefix": true,
-            "direction": "alongEdge",
-            "format": {
-              "decimals": 0,
-              "groupThousands": false,
-              "type": "metres"
-            },
-            "gap": 1000,
-            "position": "outside",
-            "show": true,
-            "sides": {
-              "bottom": true,
-              "left": true,
-              "right": true,
-              "top": true
-            },
-            "style": {
-              "color": "#000000",
-              "font": "barlow",
-              "italic": false,
-              "size": 1800,
-              "weight": 400
-            }
-          }
-        },
-        "name": {
-          "default": "",
-          "type": "string"
-        },
-        "offset": {
-          "default": [
-            0.0,
-            0.0
-          ],
-          "items": {
-            "format": "double",
-            "type": "number"
-          },
-          "maxItems": 2,
-          "minItems": 2,
-          "type": "array",
-          "x-unit": "system"
-        },
-        "stroke": {
-          "$ref": "#/$defs/PaperStroke",
-          "default": {
-            "cap": "butt",
-            "color": "#000000",
-            "dash": [],
-            "join": "miter",
-            "width": 180
-          }
-        }
-      },
-      "type": "object"
-    },
-    "PaperMapLayers": {
-      "description": "Which layers a map shows.",
-      "oneOf": [
-        {
-          "additionalProperties": false,
-          "description": "The layers visible in the drawing.",
-          "properties": {
-            "type": {
-              "const": "all",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "description": "A layer state of the project by its name, in this map only (docs/adr/0314 §1): the layers' visibility,\nfreezing, printing and, when the state kept them, their looks; the drawing stays as it is.",
-          "properties": {
-            "name": {
-              "type": "string"
-            },
-            "type": {
-              "const": "theme",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "name"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "properties": {
-            "layers": {
-              "items": {
-                "type": "string"
-              },
-              "type": "array"
-            },
-            "type": {
-              "const": "list",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "layers"
-          ],
-          "type": "object"
-        }
-      ]
-    },
-    "PaperMapLevel": {
-      "additionalProperties": false,
-      "description": "A map's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on\nno level; `below`, the level under it faint as well. Objects on the other levels are left out of the map. With\n`roof` the map is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its\nchimneys and windows, and the objects on no level; nothing else of any level.",
-      "properties": {
-        "below": {
-          "description": "The level under it drawn faint too. Null is false: an inverse writes null for a field the old level left out.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "id": {
-          "description": "The level's id among the project's levels.",
-          "type": "string"
-        },
-        "roof": {
-          "description": "The roof plan (docs/adr/8044 §7): the roofs whole, the levels' other objects out. Null is false, as `below`.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "type": "object"
-    },
-    "PaperMapLevelChoice": {
-      "description": "A map's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the\nroof plan with `roof` (docs/adr/8044 §7).",
-      "oneOf": [
-        {
-          "additionalProperties": false,
-          "properties": {
-            "type": {
-              "const": "all",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "properties": {
-            "below": {
-              "type": "boolean"
-            },
-            "id": {
-              "type": "string"
-            },
-            "roof": {
-              "type": "boolean"
-            },
-            "type": {
-              "const": "level",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "id"
-          ],
-          "type": "object"
-        }
-      ]
-    },
-    "PaperMapView": {
-      "oneOf": [
-        {
-          "additionalProperties": false,
-          "description": "A map at a fixed place and scale. A template's map has no centre: it keeps its scale, not a place.",
-          "properties": {
-            "center": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/PaperGroundPoint"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "ratio": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/PaperScaleRatio"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact paper:model ratio; overrides the legacy 1:scale denominator."
-            },
-            "rotation": {
-              "default": 0,
-              "description": "The map's content turned clockwise on the paper.",
-              "format": "int32",
-              "type": "integer",
-              "x-unit": "mdeg"
-            },
-            "scale": {
-              "description": "Denominator: 1000 is 1/1000.",
-              "format": "uint32",
-              "minimum": 0,
-              "type": "integer",
-              "x-unit": "scale"
-            },
-            "type": {
-              "const": "fixed",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "scale"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "description": "A map that followed an older book's atlas ([`crate::model::Atlas`]): kept as it is, drawn empty.",
-          "properties": {
-            "policy": {
-              "$ref": "#/$defs/PaperAtlasScale"
-            },
-            "rotation": {
-              "default": 0,
-              "format": "int32",
-              "type": "integer",
-              "x-unit": "mdeg"
-            },
-            "type": {
-              "const": "atlas",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "policy"
-          ],
-          "type": "object"
-        }
-      ]
     },
     "PaperMargins": {
       "additionalProperties": false,
@@ -101432,11 +100919,6 @@
           "const": "compass",
           "description": "A four-pointed star with K, D, G, B.",
           "type": "string"
-        },
-        {
-          "const": "diagram",
-          "description": "The Turkish topographic sheets' north diagram (design §8a): grid, true and magnetic\nnorth from one point, the angles between them written under it.",
-          "type": "string"
         }
       ]
     },
@@ -101444,17 +100926,12 @@
       "oneOf": [
         {
           "const": "grid",
-          "description": "The grid's north (the map's up).",
+          "description": "The grid's north (the viewport's up).",
           "type": "string"
         },
         {
           "const": "true",
           "description": "Geographic north: the grid's turned by the meridian convergence.",
-          "type": "string"
-        },
-        {
-          "const": "magnetic",
-          "description": "Magnetic north: the geographic turned by the declination.",
           "type": "string"
         }
       ]
@@ -102183,7 +101660,7 @@
             "layers": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/PaperMapLayers"
+                  "$ref": "#/$defs/PaperViewportLayers"
                 },
                 {
                   "type": "null"
@@ -102193,13 +101670,13 @@
             "level": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/PaperMapLevelChoice"
+                  "$ref": "#/$defs/PaperViewportLevelChoice"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "The level the map draws (docs/adr/0716)."
+              "description": "The level the viewport draws (docs/adr/0716)."
             },
             "locked": {
               "type": [
@@ -102690,33 +102167,6 @@
             "op",
             "sheet",
             "grid"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
-          "properties": {
-            "atlas": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/PaperAtlas"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "op": {
-              "const": "setAtlas",
-              "type": "string"
-            },
-            "sheet": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "op",
-            "sheet"
           ],
           "type": "object"
         },
@@ -104024,16 +103474,6 @@
             "null"
           ]
         },
-        "atlas": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PaperAtlas"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "baseLayout": {
           "anyOf": [
             {
@@ -104241,7 +103681,7 @@
         "layers": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PaperMapLayers"
+              "$ref": "#/$defs/PaperViewportLayers"
             },
             {
               "type": "null"
@@ -104320,23 +103760,6 @@
       },
       "type": "object"
     },
-    "PaperSortKey": {
-      "additionalProperties": false,
-      "description": "A sort key: an expression and its direction.",
-      "properties": {
-        "descending": {
-          "default": false,
-          "type": "boolean"
-        },
-        "expression": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "expression"
-      ],
-      "type": "object"
-    },
     "PaperStroke": {
       "additionalProperties": false,
       "description": "A line's look: colour, width on paper, dash pattern (empty: solid), ends and corners.",
@@ -104382,23 +103805,7 @@
           "$ref": "#/$defs/PaperHAlign",
           "default": "left"
         },
-        "decimals": {
-          "description": "Numbers with this many decimals (the display rule).",
-          "format": "uint8",
-          "maximum": 255,
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "count"
-        },
         "heading": {
-          "type": "string"
-        },
-        "value": {
-          "default": "",
-          "description": "An expression over the object (layer tables).",
           "type": "string"
         },
         "width": {
@@ -104545,48 +103952,6 @@
         },
         {
           "additionalProperties": false,
-          "description": "An attribute table: the host gives the layer's objects, the core filters, sorts and writes them.",
-          "properties": {
-            "atlasFilter": {
-              "default": false,
-              "description": "An older book's: only objects of the atlas page's object. Kept, not read.",
-              "type": "boolean"
-            },
-            "filter": {
-              "default": "",
-              "description": "An expression; empty: every object.",
-              "type": "string"
-            },
-            "layer": {
-              "type": "string"
-            },
-            "onlyInMap": {
-              "description": "Only objects inside this map's frame.",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "sort": {
-              "default": [],
-              "items": {
-                "$ref": "#/$defs/PaperSortKey"
-              },
-              "type": "array"
-            },
-            "type": {
-              "const": "layer",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "layer"
-          ],
-          "type": "object"
-        },
-        {
-          "additionalProperties": false,
           "description": "A frame another table continues in (its `overflow`).",
           "properties": {
             "type": {
@@ -104630,7 +103995,7 @@
         },
         "sheet": {
           "$ref": "#/$defs/PaperSheet",
-          "description": "Its maps have a scale and no centre; its own `variables` are empty (the questions are below)."
+          "description": "Its viewports have a scale and no centre; its own `variables` are empty (the questions are below)."
         },
         "variables": {
           "default": [],
@@ -104657,7 +104022,7 @@
         },
         "category": {
           "default": "",
-          "description": "The gallery's kind filter: “genel”, “kadastro”, “imar”, “teknik”, “mimari”, “rapor” …",
+          "description": "The gallery's kind filter: “genel”, “teknik”, “mimari”, “rapor” …",
           "type": "string"
         },
         "created": {
@@ -104684,14 +104049,6 @@
           },
           "type": "array"
         },
-        "projectTypes": {
-          "default": [],
-          "description": "The project types it is for; empty: any.",
-          "items": {
-            "$ref": "#/$defs/ProjectType"
-          },
-          "type": "array"
-        },
         "revision": {
           "format": "uint32",
           "minimum": 0,
@@ -104708,14 +104065,6 @@
         "updated": {
           "default": "",
           "type": "string"
-        },
-        "workspaces": {
-          "default": [],
-          "description": "The work modes it is for (design §11a); both cad and gis: common.",
-          "items": {
-            "$ref": "#/$defs/Workspace"
-          },
-          "type": "array"
         }
       },
       "required": [
@@ -105142,6 +104491,235 @@
         }
       ]
     },
+    "PaperViewportGrid": {
+      "additionalProperties": false,
+      "description": "A coordinate grid on a viewport (karelaj, design §3.1).",
+      "properties": {
+        "crossSize": {
+          "default": 2500,
+          "description": "A cross's arm from its centre.",
+          "format": "int32",
+          "type": "integer",
+          "x-unit": "paper-um"
+        },
+        "enabled": {
+          "default": true,
+          "type": "boolean"
+        },
+        "frame": {
+          "$ref": "#/$defs/PaperGridFrame",
+          "default": "line"
+        },
+        "frameWidth": {
+          "default": 1500,
+          "format": "int32",
+          "type": "integer",
+          "x-unit": "paper-um"
+        },
+        "interval": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "description": "Metres between lines, `[east (Y), north (X)]`; 0: chosen from the scale (10 cm on paper).",
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "x-unit": "system"
+        },
+        "kind": {
+          "$ref": "#/$defs/PaperGridKind",
+          "default": "cross"
+        },
+        "labels": {
+          "$ref": "#/$defs/PaperGridLabels",
+          "default": {
+            "axisPrefix": true,
+            "direction": "alongEdge",
+            "format": {
+              "decimals": 0,
+              "groupThousands": false,
+              "type": "metres"
+            },
+            "gap": 1000,
+            "position": "outside",
+            "show": true,
+            "sides": {
+              "bottom": true,
+              "left": true,
+              "right": true,
+              "top": true
+            },
+            "style": {
+              "color": "#000000",
+              "font": "barlow",
+              "italic": false,
+              "size": 1800,
+              "weight": 400
+            }
+          }
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "offset": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "x-unit": "system"
+        },
+        "stroke": {
+          "$ref": "#/$defs/PaperStroke",
+          "default": {
+            "cap": "butt",
+            "color": "#000000",
+            "dash": [],
+            "join": "miter",
+            "width": 180
+          }
+        }
+      },
+      "type": "object"
+    },
+    "PaperViewportLayers": {
+      "description": "Which layers a viewport shows.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The layers visible in the drawing.",
+          "properties": {
+            "type": {
+              "const": "all",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A layer state of the project by its name, in this viewport only (docs/adr/0314 §1): the layers' visibility,\nfreezing, printing and, when the state kept them, their looks; the drawing stays as it is.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "const": "theme",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "list",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "layers"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "PaperViewportLevel": {
+      "additionalProperties": false,
+      "description": "A viewport's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on\nno level; `below`, the level under it faint as well. Objects on the other levels are left out of the viewport. With\n`roof` the viewport is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its\nchimneys and windows, and the objects on no level; nothing else of any level.",
+      "properties": {
+        "below": {
+          "description": "The level under it drawn faint too. Null is false: an inverse writes null for a field the old level left out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "The level's id among the project's levels.",
+          "type": "string"
+        },
+        "roof": {
+          "description": "The roof plan (docs/adr/8044 §7): the roofs whole, the levels' other objects out. Null is false, as `below`.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "PaperViewportLevelChoice": {
+      "description": "A viewport's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the\nroof plan with `roof` (docs/adr/8044 §7).",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "all",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "below": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string"
+            },
+            "roof": {
+              "type": "boolean"
+            },
+            "type": {
+              "const": "level",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "PaperViewportSource": {
       "oneOf": [
         {
@@ -105194,6 +104772,51 @@
           "type": "object"
         }
       ]
+    },
+    "PaperViewportView": {
+      "additionalProperties": false,
+      "description": "A viewport at a fixed place and scale. A template's viewport has no centre: it keeps its scale, not a place.",
+      "properties": {
+        "center": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaperGroundPoint"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaperScaleRatio"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact paper:model ratio; overrides the legacy 1:scale denominator."
+        },
+        "rotation": {
+          "default": 0,
+          "description": "The viewport's content turned clockwise on the paper.",
+          "format": "int32",
+          "type": "integer",
+          "x-unit": "mdeg"
+        },
+        "scale": {
+          "description": "Denominator: 1000 is 1/1000.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "scale"
+        }
+      },
+      "required": [
+        "scale"
+      ],
+      "type": "object"
     },
     "PaperZoneMarks": {
       "additionalProperties": false,
@@ -110246,46 +109869,6 @@
       ],
       "type": "object"
     },
-    "ProjectType": {
-      "description": "What kind of work a project is. A label only.",
-      "oneOf": [
-        {
-          "const": "cad",
-          "description": "General CAD work; also every project made before types existed.",
-          "type": "string"
-        },
-        {
-          "const": "gis",
-          "description": "GIS work.",
-          "type": "string"
-        },
-        {
-          "const": "landReadjustment",
-          "description": "A land readjustment under article 18 of the Zoning Law (18 uygulaması).",
-          "type": "string"
-        },
-        {
-          "const": "zoningPlan",
-          "description": "A zoning plan (imar planı).",
-          "type": "string"
-        },
-        {
-          "const": "subdivision",
-          "description": "Dividing and merging parcels (ifraz and tevhit).",
-          "type": "string"
-        },
-        {
-          "const": "road",
-          "description": "Road design.",
-          "type": "string"
-        },
-        {
-          "const": "architecture",
-          "description": "Architecture.",
-          "type": "string"
-        }
-      ]
-    },
     "ProjectValue": {
       "description": "The project's value a field writes.",
       "oneOf": [
@@ -112051,7 +111634,7 @@
     },
     "RecipeLevel": {
       "additionalProperties": false,
-      "description": "The level a recipe draws (docs/adr/0716's map level): its id, the level under it faint with `below`.",
+      "description": "The level a recipe draws (docs/adr/0716's viewport level): its id, the level under it faint with `below`.",
       "properties": {
         "below": {
           "type": "boolean"
@@ -115827,7 +115410,7 @@
           "x-unit": "index"
         },
         "displayedColor": {
-          "description": "CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.",
+          "description": "CAD paint after layer inheritance, before theme palette conversion.",
           "type": [
             "string",
             "null"
@@ -116416,7 +115999,7 @@
       "type": "object"
     },
     "SetFrame": {
-      "description": "A map frame of the set.",
+      "description": "A viewport of the set.",
       "properties": {
         "bounds": {
           "description": "The corners' box: west, south, east, north (metres); none with no corners.",
@@ -116433,7 +116016,7 @@
           "x-unit": "length"
         },
         "corners": {
-          "description": "The ground its content shows, its four corners clockwise from the content's top left (east, north, metres); empty\nfor a map without a fixed view and centre (`unknown`).",
+          "description": "The ground its content shows, its four corners clockwise from the content's top left (east, north, metres); empty\nfor a viewport without a fixed view and centre (`unknown`).",
           "items": {
             "$ref": "#/$defs/Vec2"
           },
@@ -116491,7 +116074,7 @@
           "x-unit": "version"
         },
         "scale": {
-          "description": "Its scale (1:N); none for a map that follows something else (an atlas).",
+          "description": "Its scale (1:N); none for a viewport that is not placed.",
           "format": "double",
           "type": [
             "number",
@@ -116518,7 +116101,7 @@
       "description": "A sheet of the set.",
       "properties": {
         "frames": {
-          "description": "Its map frames, in its drawing order.",
+          "description": "Its viewports, in its drawing order.",
           "items": {
             "$ref": "#/$defs/SetFrame"
           },
@@ -117053,15 +116636,15 @@
           "type": "integer",
           "x-unit": "count"
         },
-        "maps": {
-          "description": "Its map frames, in drawing order.",
-          "items": {
-            "$ref": "#/$defs/SheetMapInfo"
-          },
-          "type": "array"
-        },
         "name": {
           "type": "string"
+        },
+        "viewports": {
+          "description": "Its viewports, in drawing order.",
+          "items": {
+            "$ref": "#/$defs/SheetViewportInfo"
+          },
+          "type": "array"
         },
         "width": {
           "description": "The page's width and height, millimetres.",
@@ -117076,48 +116659,7 @@
         "width",
         "height",
         "items",
-        "maps"
-      ],
-      "type": "object"
-    },
-    "SheetMapInfo": {
-      "description": "A map frame of a sheet as the answer lists it.",
-      "properties": {
-        "below": {
-          "description": "With a level: the level under it drawn faint too.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "item": {
-          "description": "The item's id.",
-          "type": "string"
-        },
-        "level": {
-          "description": "The level the map draws (docs/adr/0716), by its id; none: every level.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "name": {
-          "description": "The item's name, unique in its sheet.",
-          "type": "string"
-        },
-        "scale": {
-          "description": "The map's scale denominator (1:N); none for a map that follows something else (an atlas).",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "scale"
-        }
-      },
-      "required": [
-        "item",
-        "name"
+        "viewports"
       ],
       "type": "object"
     },
@@ -117169,7 +116711,7 @@
           "x-unit": "scale"
         },
         "denominator": {
-          "description": "model / paper; none for an atlas frame.",
+          "description": "model / paper; none for a viewport not placed.",
           "format": "double",
           "type": [
             "number",
@@ -117372,7 +116914,7 @@
               "type": "null"
             }
           ],
-          "description": "What changed in its sources since the delivery (docs/adr/1320 §2); none when the delivery did not list them\n(made before, or a page with an atlas or unplaced viewport) or the sheet is gone."
+          "description": "What changed in its sources since the delivery (docs/adr/1320 §2); none when the delivery did not list them\n(made before, or a page with an unplaced viewport) or the sheet is gone."
         },
         "date": {
           "description": "The date its delivered page was made with.",
@@ -117532,7 +117074,7 @@
           "type": "integer",
           "x-unit": "count"
         },
-        "rasterMaps": {
+        "rasterViewports": {
           "format": "uint32",
           "minimum": 0,
           "type": "integer",
@@ -117580,7 +117122,7 @@
         "clips",
         "transparent",
         "images",
-        "rasterMaps",
+        "rasterViewports",
         "placeholders",
         "findings"
       ],
@@ -117703,6 +117245,47 @@
           "type": "object"
         }
       ]
+    },
+    "SheetViewportInfo": {
+      "description": "A viewport of a sheet as the answer lists it.",
+      "properties": {
+        "below": {
+          "description": "With a level: the level under it drawn faint too.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "item": {
+          "description": "The item's id.",
+          "type": "string"
+        },
+        "level": {
+          "description": "The level the viewport draws (docs/adr/0716), by its id; none: every level.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The item's name, unique in its sheet.",
+          "type": "string"
+        },
+        "scale": {
+          "description": "The viewport's scale denominator (1:N); none for a viewport that is not placed.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "scale"
+        }
+      },
+      "required": [
+        "item",
+        "name"
+      ],
+      "type": "object"
     },
     "ShiftReference": {
       "additionalProperties": false,
@@ -126932,7 +126515,7 @@
       "type": "string"
     },
     "TargetReference": {
-      "description": "A target as `cad.viewmarks.references` lists it: a named view, or a map frame on a sheet.",
+      "description": "A target as `cad.viewmarks.references` lists it: a named view, or a viewport on a sheet.",
       "properties": {
         "marks": {
           "description": "The marks pointing at it, in the drawing's order.",
@@ -130804,7 +130387,7 @@
     },
     "ViewRecipe": {
       "additionalProperties": false,
-      "description": "A named view's architectural recipe (docs/adr/0774 §1): what a\nsheet's map linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the\nscreen's level view, theme and layer panel stay theirs). `version` counts its changes: written by `cad.views.edit`.",
+      "description": "A named view's architectural recipe (docs/adr/0774 §1): what a\nsheet's viewport linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the\nscreen's level view, theme and layer panel stay theirs). `version` counts its changes: written by `cad.views.edit`.",
       "properties": {
         "ceiling": {
           "anyOf": [
@@ -130825,7 +130408,7 @@
           ]
         },
         "crop": {
-          "description": "The map draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).",
+          "description": "The viewport draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).",
           "type": "boolean"
         },
         "detail": {
@@ -130837,7 +130420,7 @@
               "type": "null"
             }
           ],
-          "description": "The walls' detail the map draws (docs/adr/0781 §1);\nnone: its scale's, or the project's when it fixes one."
+          "description": "The walls' detail the viewport draws (docs/adr/0781 §1);\nnone: its scale's, or the project's when it fixes one."
         },
         "hidden": {
           "description": "The categories left out, in their order.",
@@ -130847,7 +130430,7 @@
           "type": "array"
         },
         "layerState": {
-          "description": "A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the map's layers.",
+          "description": "A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the viewport's layers.",
           "type": [
             "string",
             "null"
@@ -130862,7 +130445,7 @@
               "type": "null"
             }
           ],
-          "description": "The level the map draws; none: the map's own."
+          "description": "The level the viewport draws; none: the viewport's own."
         },
         "mono": {
           "description": "Every line black, hatches grey (docs/adr/0783 §1); a pen's colour still wins.",
@@ -130876,7 +130459,7 @@
           "type": "array"
         },
         "pens": {
-          "description": "The pens the map draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a\nview), each category once, in their order.",
+          "description": "The pens the viewport draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a\nview), each category once, in their order.",
           "items": {
             "$ref": "#/$defs/RecipePen"
           },
@@ -130894,7 +130477,7 @@
           "description": "The phases it shows (docs/adr/0346 §2); none: the project's phase view."
         },
         "scale": {
-          "description": "The scale's denominator a linked map draws at (1:N), the view's middle kept; none: the view's box fitted.",
+          "description": "The scale's denominator a linked viewport draws at (1:N), the view's middle kept; none: the view's box fitted.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -131054,7 +130637,7 @@
           "type": "object"
         },
         {
-          "description": "Alanı değiştir (docs/adr/0789 §1; its area's grips and size): the view's area moved, resized or\nturned, its id, name, place in the list and recipe kept. The maps linked to it follow; one undo step.",
+          "description": "Alanı değiştir (docs/adr/0789 §1; its area's grips and size): the view's area moved, resized or\nturned, its id, name, place in the list and recipe kept. The viewports linked to it follow; one undo step.",
           "properties": {
             "center": {
               "$ref": "#/$defs/Vec2",
@@ -131097,7 +130680,7 @@
           "type": "object"
         },
         {
-          "description": "Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the maps\nlinked to the view draw with it from then on.",
+          "description": "Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the viewports\nlinked to the view draw with it from then on.",
           "properties": {
             "kind": {
               "const": "recipe",

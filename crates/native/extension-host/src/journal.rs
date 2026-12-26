@@ -492,16 +492,16 @@ mod tests {
     fn secrets_never_reach_a_log() {
         let cases = [
             (
-                "https://harita.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=abc123&layer=orto",
-                "https://harita.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=***&layer=orto",
+                "https://dosya.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=abc123&layer=orto",
+                "https://dosya.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=***&layer=orto",
             ),
             (
-                "postgresql://kentos:gizli-parola@db.ornek.bel.tr:5432/cbs",
-                "postgresql://kentos:***@db.ornek.bel.tr:5432/cbs",
+                "postgresql://kentos:gizli-parola@db.ornek.bel.tr:5432/veri",
+                "postgresql://kentos:***@db.ornek.bel.tr:5432/veri",
             ),
             (
-                "host=db.ornek.bel.tr user=kentos password=s3cr3t dbname=cbs",
-                "host=db.ornek.bel.tr user=kentos password=*** dbname=cbs",
+                "host=db.ornek.bel.tr user=kentos password=s3cr3t dbname=veri",
+                "host=db.ornek.bel.tr user=kentos password=*** dbname=veri",
             ),
             (
                 r#"{"apiKey": "AIza-xyz", "katman": "orto"}"#,

@@ -14,7 +14,6 @@ use kentos_domain::Slot;
 use kentos_native_application::ExecutionContext;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited};
 use crate::tools_screens::Scene;
 
@@ -45,7 +44,6 @@ fn drawing(app: &mut App) {
             { "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d0102", "name": "Yol adı", "font": "overpass", "italic": true },
         ]);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 2.0,

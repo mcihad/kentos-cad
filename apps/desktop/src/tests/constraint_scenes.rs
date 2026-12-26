@@ -22,7 +22,6 @@ use kentos_domain::Slot;
 use kentos_native_application::{ExecutionContext, constraints_edit};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, method, open, typed};
 use crate::tools_screens::Scene;
 
@@ -40,7 +39,6 @@ fn ground() -> Objects {
 
 pub(crate) fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 3.0,

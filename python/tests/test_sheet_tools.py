@@ -12,7 +12,7 @@ class SheetTools(unittest.TestCase):
             cad.sheets.create(doc,id="plan",source=cad.SystemSheetTemplateSource(id="sys:cad-mimari"),options={"name":"A-101 Zemin kat","scale":50,"center":{"x":2.5,"y":1.5}})
             read=cad.sheets.set(doc,details=True)
             book=read.book.to_json()
-            item=next(i for i in book["sheets"][0]["items"] if i["kind"]["type"]=="map")
+            item=next(i for i in book["sheets"][0]["items"] if i["kind"]["type"]=="viewport")
             cad.sheets.fit(doc,item=item["id"],uids=[line.uid])
         self.assertEqual(doc.entity(line.uid).entity.to_json(),model)
         after=cad.sheets.set(doc,details=True).book.to_json()

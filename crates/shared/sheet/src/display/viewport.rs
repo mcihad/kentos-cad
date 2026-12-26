@@ -1,11 +1,11 @@
-//! A map frame: its view (centre, scale, the content's turn), the content
+//! A viewport: its view (centre, scale, the content's turn), the content
 //! the host paints, coordinate grids and their labels, and an overview's
-//! frame of another map. Turkish surveying conventions: Y is east, X north;
+//! frame of another viewport. On paper Y is east and X north;
 //! labels are whole metres, Y on the top and bottom edges, X on the left and
 //! right ones along the edge, and the outside labels stay in the frame's
 //! label band, never in the next item.
 
-use super::{Ctx, MapPrim, MapViewPrim, Note, Pen, Prim};
+use super::{CameraPrim, Ctx, Note, Pen, Prim, ViewportPrim};
 use crate::display::RenderInputs;
 use crate::expr::{Eval, Scope};
 use crate::kinds::*;
@@ -14,9 +14,9 @@ use crate::style::Stroke;
 use crate::text;
 use crate::units::*;
 
-/// A map as it is drawn: where its content is and what it shows.
+/// A viewport as it is drawn: where its content is and what it shows.
 #[derive(Clone, Debug)]
-pub(crate) struct MapFrame {
+pub(crate) struct ViewportFrame {
     /// The content's rectangle in the item's own (unturned) coordinates.
     pub content: RectUm,
     pub center: Option<GroundPoint>,
@@ -27,7 +27,7 @@ pub(crate) struct MapFrame {
     pub item_rot: Mdeg,
 }
 
-impl MapFrame {
+impl ViewportFrame {
     fn transform(&self) -> Option<crate::projection::Transform> {
         Some(crate::projection::Transform::paper(
             &self.content,
@@ -39,6 +39,7 @@ impl MapFrame {
     pub fn to_local(&self, g: [f64; 2]) -> Option<[f64; 2]> {
         Some(self.transform()?.point(g))
     }
+    #[cfg(test)]
     pub fn to_ground(&self, p: [f64; 2]) -> Option<[f64; 2]> {
         Some(self.transform()?.inverse(p))
     }
@@ -51,23 +52,21 @@ impl MapFrame {
         norm_mdeg(i64::from(self.item_rot) + i64::from(self.view_rot))
     }
 
-    /// The content's corners on the ground, in order (an overview draws them).
+    /// The content's corners on the ground, in order.
     pub fn ground_corners(&self) -> Option<[[f64; 2]; 4]> {
         Some(self.transform()?.ground_corners(&self.content))
     }
 }
 
-/// A map item's content corners on the ground (east, north, metres), clockwise from the content's top left, for a map
+/// A viewport item's content corners on the ground (east, north, metres), clockwise from the content's top left, for a viewport
 /// with a fixed view and a centre; none for any other item.
 /// Pafta seti finds the sheets a change affects with them (docs/adr/0347 §1).
 pub fn fixed_corners(item: &Item) -> Option<[[f64; 2]; 4]> {
-    let ItemKind::Map(m) = &item.kind else {
+    let ItemKind::Viewport(m) = &item.kind else {
         return None;
     };
-    let MapView::Fixed(f) = &m.view else {
-        return None;
-    };
-    MapFrame {
+    let f = &m.view;
+    ViewportFrame {
         content: content_rect(item, m),
         center: f.center,
         scale: f.denominator(),
@@ -78,25 +77,23 @@ pub fn fixed_corners(item: &Item) -> Option<[[f64; 2]; 4]> {
 }
 
 /// The content's rectangle: the frame less its padding and its label band.
-pub fn content_rect(item: &Item, m: &MapItem) -> RectUm {
+pub fn content_rect(item: &Item, m: &ViewportItem) -> RectUm {
     let r = item.content_rect().inset(m.label_band);
     RectUm::new(r.left, r.top, r.width.max(1), r.height.max(1))
 }
 
-/// A map's frame as drawn: its view. One that followed an older book's atlas has a scale and no place.
-pub(crate) fn frame_of(item: &Item, m: &MapItem, inputs: &RenderInputs) -> Option<MapFrame> {
-    let (center, scale, view_rot) = match &m.view {
-        MapView::Fixed(_) => {
-            let f = crate::viewport::effective_fixed_view(item, &inputs.named_views).ok()?;
-            (f.center, f.denominator(), f.rotation)
-        }
-        MapView::Atlas(a) => (None, f64::from(a.policy.denominator()), a.rotation),
-    };
-    Some(MapFrame {
+/// A viewport's frame as drawn: its view.
+pub(crate) fn frame_of(
+    item: &Item,
+    m: &ViewportItem,
+    inputs: &RenderInputs,
+) -> Option<ViewportFrame> {
+    let f = crate::viewport::effective_fixed_view(item, &inputs.named_views).ok()?;
+    Some(ViewportFrame {
         content: content_rect(item, m),
-        center,
-        scale: scale.max(1e-6),
-        view_rot,
+        center: f.center,
+        scale: f.denominator().max(1e-6),
+        view_rot: f.rotation,
         item_rot: item.rotation,
     })
 }
@@ -171,7 +168,7 @@ pub(crate) fn clip_segment(a: [f64; 2], b: [f64; 2], r: &RectUm) -> Option<([f64
     })
 }
 
-/// Drawing left for after the map's clip is closed: the labels outside the content.
+/// Drawing left for after the viewport's clip is closed: the labels outside the content.
 type Deferred = Vec<Box<dyn FnOnce(&mut Pen)>>;
 
 /// Grid line values from `lo` to `hi` (with `offset`), at most `limit` of them.
@@ -213,14 +210,6 @@ fn label_text(
     };
     match &labels.format {
         GridLabelFormat::Metres(f) => metres(f),
-        GridLabelFormat::Dms(_) => {
-            notes.push(Note {
-                item: item.to_owned(),
-                code: "grid_format_unsupported",
-                detail: "dms".to_owned(),
-            });
-            metres(&MetresFormat::default())
-        }
         GridLabelFormat::Expression(e) => {
             let mut s = scope.clone();
             s.extra = vec![
@@ -296,10 +285,10 @@ fn crossing(p: [f64; 2], d: [f64; 2], r: &RectUm, side: Side) -> Option<f64> {
 /// The most corners a clip has (`Clip::validate`).
 const CLIP_CORNERS: usize = 256;
 
-/// A ring on the map's ground as its clip: in the content frame's millionths, cut to the frame,
+/// A ring on the viewport's ground as its clip: in the content frame's millionths, cut to the frame,
 /// thinned (Douglas–Peucker, the tolerance doubled from a thousandth of the frame) to at most 256 corners. None when
 /// the ring has no ground, misses the frame or does not make a simple ring.
-pub(crate) fn feature_clip(mf: &MapFrame, ring: &[[f64; 2]]) -> Option<crate::clip::Clip> {
+pub(crate) fn feature_clip(mf: &ViewportFrame, ring: &[[f64; 2]]) -> Option<crate::clip::Clip> {
     let full = f64::from(crate::clip::FULL);
     let c = &mf.content;
     let (w, h) = (f64::from(c.width), f64::from(c.height));
@@ -417,8 +406,8 @@ fn thinned(ring: &[[f64; 2]], tol: f64) -> Vec<[f64; 2]> {
         .collect()
 }
 
-pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut Vec<Note>) {
-    let Some(mf) = ctx.maps.get(&it.id) else {
+pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &ViewportItem, pen: &mut Pen, notes: &mut Vec<Note>) {
+    let Some(mf) = ctx.viewports.get(&it.id) else {
         return;
     };
     let r = mf.content;
@@ -432,11 +421,7 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
     if mf.center.is_none() {
         notes.push(Note {
             item: it.id.clone(),
-            code: if matches!(m.view, MapView::Atlas(_)) {
-                "map_atlas"
-            } else {
-                "map_unplaced"
-            },
+            code: "viewport_unplaced",
             detail: String::new(),
         });
     }
@@ -460,25 +445,25 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
             )
         }
     };
-    pen.prims.push(Prim::Map(MapPrim {
+    pen.prims.push(Prim::Viewport(ViewportPrim {
         item: it.id.clone(),
         clip_shape,
         clip,
         rotation: pen.rot,
-        view: MapViewPrim {
+        view: CameraPrim {
             annotation_scale: m.annotation_scale,
             center: mf.center,
             scale: mf.scale,
             rotation: mf.view_rot,
         },
-        // A linked view's recipe draws over the map's own level and layers (docs/adr/0774 §3).
+        // A linked view's recipe draws over the viewport's own level and layers (docs/adr/0774 §3).
         layers: recipe.and_then(|r| r.layer_state.as_ref()).map_or_else(
             || m.layers.clone(),
-            |name| MapLayers::Theme(crate::kinds::ThemeRef { name: name.clone() }),
+            |name| ViewportLayers::Theme(crate::kinds::ThemeRef { name: name.clone() }),
         ),
         layer_overrides: m.layer_overrides.clone(),
         level: match recipe.and_then(|r| r.level.as_ref()) {
-            Some(l) => Some(crate::kinds::MapLevel {
+            Some(l) => Some(crate::kinds::ViewportLevel {
                 id: l.id.clone(),
                 below: l.below,
                 roof: false,
@@ -495,24 +480,12 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
             .map(|r| r.options.clone())
             .unwrap_or_default()
             .into_boxed_slice(),
-        crs: m.crs.clone(),
         extent: mf.extent(),
     }));
     pen.push_clip(r);
-    if let Some(other) = &m.overview_of {
-        overview(ctx, it, mf, other, &m.overview_frame, pen, notes);
-    }
     let scope = ctx.scope_for(it);
     let mut outside: Deferred = Vec::new();
     for grid in m.grids.iter().filter(|g| g.enabled) {
-        if grid.crs.is_some() {
-            notes.push(Note {
-                item: it.id.clone(),
-                code: "grid_crs_unsupported",
-                detail: grid.crs.clone().unwrap_or_default(),
-            });
-            continue;
-        }
         if mf.center.is_none() {
             continue;
         }
@@ -539,38 +512,12 @@ pub(crate) fn draw(ctx: &Ctx, it: &Item, m: &MapItem, pen: &mut Pen, notes: &mut
     }
 }
 
-fn overview(
-    ctx: &Ctx,
-    it: &Item,
-    mf: &MapFrame,
-    other: &str,
-    stroke: &Stroke,
-    pen: &mut Pen,
-    notes: &mut Vec<Note>,
-) {
-    let Some(of) = ctx.maps.get(other) else {
-        notes.push(Note {
-            item: it.id.clone(),
-            code: "broken_link",
-            detail: other.to_owned(),
-        });
-        return;
-    };
-    let Some(corners) = of.ground_corners() else {
-        return;
-    };
-    let pts: Option<Vec<[f64; 2]>> = corners.iter().map(|g| mf.to_local(*g)).collect();
-    if let Some(pts) = pts {
-        pen.path(&pts, true, None, Some(stroke));
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn draw_grid(
     it: &Item,
-    m: &MapItem,
-    mf: &MapFrame,
-    grid: &MapGrid,
+    m: &ViewportItem,
+    mf: &ViewportFrame,
+    grid: &ViewportGrid,
     scope: &Scope,
     pen: &mut Pen,
     notes: &mut Vec<Note>,
@@ -916,7 +863,7 @@ mod tests {
 
     /// The clip `ring` makes in a 200 × 150 mm frame at 1/5000 about 500 000, 4 400 000.
     fn clip_of(ring: &[[f64; 2]]) -> Vec<[i32; 2]> {
-        let mf = MapFrame {
+        let mf = ViewportFrame {
             content: RectUm::new(20_000, 20_000, 200_000, 150_000),
             center: Some(GroundPoint {
                 x: 500_000.0,
@@ -935,7 +882,7 @@ mod tests {
     }
 
     #[test]
-    fn a_ring_on_the_ground_is_the_map_s_clip() {
+    fn a_ring_on_the_ground_is_the_viewport_s_clip() {
         // The frame shows 1000 × 750 m: 100 m is a tenth across and 2/15 down, north up.
         assert_eq!(
             clip_of(&[
@@ -1003,7 +950,7 @@ mod tests {
 
     #[test]
     fn the_view_goes_both_ways() {
-        let mf = MapFrame {
+        let mf = ViewportFrame {
             content: RectUm::new(0, 0, 200_000, 100_000),
             center: Some(GroundPoint {
                 x: 485_000.0,
@@ -1017,7 +964,7 @@ mod tests {
         let g = mf.to_ground(p).unwrap();
         assert!((g[0] - 485_050.0).abs() < 1e-6 && (g[1] - 4_512_020.0).abs() < 1e-6);
         // Unturned: 1 m east is 1 mm to the right at 1/1000; north is up.
-        let flat = MapFrame { view_rot: 0, ..mf };
+        let flat = ViewportFrame { view_rot: 0, ..mf };
         assert_eq!(
             flat.to_local([485_001.0, 4_512_000.0]).unwrap(),
             [101_000.0, 50_000.0]

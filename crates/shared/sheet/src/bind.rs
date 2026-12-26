@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::kinds::{ItemKind, MapView};
+use crate::kinds::ItemKind;
 use crate::model::{Item, VarValue};
 use crate::units::{Um, norm_mdeg, round_i64, round_um};
 
@@ -40,31 +40,37 @@ const TABLE: &[(&str, &[&str], BindType, &str, &str)] = &[
     ("hidden", &[], BindType::Bool, "Gizli", ""),
     ("opacity", &[], BindType::Number, "Saydamlık", "%"),
     ("text.content", &["text"], BindType::Text, "Metin", ""),
-    ("map.scale", &["map"], BindType::Number, "Ölçek", ""),
     (
-        "map.center.x",
-        &["map"],
+        "viewport.scale",
+        &["viewport"],
+        BindType::Number,
+        "Ölçek",
+        "",
+    ),
+    (
+        "viewport.center.x",
+        &["viewport"],
         BindType::Number,
         "Merkez Y (doğu)",
         "m",
     ),
     (
-        "map.center.y",
-        &["map"],
+        "viewport.center.y",
+        &["viewport"],
         BindType::Number,
         "Merkez X (kuzey)",
         "m",
     ),
     (
-        "map.rotation",
-        &["map"],
+        "viewport.rotation",
+        &["viewport"],
         BindType::Number,
         "Görünüm penceresi dönüşü",
         "°",
     ),
     (
-        "map.grid.interval",
-        &["map"],
+        "viewport.grid.interval",
+        &["viewport"],
         BindType::Number,
         "Karelaj aralığı",
         "m",
@@ -179,48 +185,36 @@ pub fn apply(item: &mut Item, property: &str, value: &VarValue) -> bool {
             }
             _ => false,
         },
-        "map.scale" => match (&mut item.kind, number(value)) {
-            (ItemKind::Map(m), Some(x)) if (1.0..=100_000_000.0).contains(&x) => {
-                match &mut m.view {
-                    MapView::Fixed(f) => {
-                        f.scale = round_i64(x) as u32;
-                        f.ratio = None;
-                        true
-                    }
-                    MapView::Atlas(_) => false,
-                }
-            }
-            _ => false,
-        },
-        "map.center.x" | "map.center.y" => match (&mut item.kind, number(value)) {
-            (ItemKind::Map(m), Some(x)) => match &mut m.view {
-                MapView::Fixed(f) => {
-                    let mut c = f.center.unwrap_or_default();
-                    if property == "map.center.x" {
-                        c.x = x;
-                    } else {
-                        c.y = x;
-                    }
-                    f.center = Some(c);
-                    true
-                }
-                MapView::Atlas(_) => false,
-            },
-            _ => false,
-        },
-        "map.rotation" => match (&mut item.kind, number(value)) {
-            (ItemKind::Map(m), Some(x)) => {
-                let r = norm_mdeg(round_i64(x * 1000.0));
-                match &mut m.view {
-                    MapView::Fixed(f) => f.rotation = r,
-                    MapView::Atlas(a) => a.rotation = r,
-                }
+        "viewport.scale" => match (&mut item.kind, number(value)) {
+            (ItemKind::Viewport(m), Some(x)) if (1.0..=100_000_000.0).contains(&x) => {
+                m.view.scale = round_i64(x) as u32;
+                m.view.ratio = None;
                 true
             }
             _ => false,
         },
-        "map.grid.interval" => match (&mut item.kind, number(value)) {
-            (ItemKind::Map(m), Some(x)) if x > 0.0 => {
+        "viewport.center.x" | "viewport.center.y" => match (&mut item.kind, number(value)) {
+            (ItemKind::Viewport(m), Some(x)) => {
+                let mut c = m.view.center.unwrap_or_default();
+                if property == "viewport.center.x" {
+                    c.x = x;
+                } else {
+                    c.y = x;
+                }
+                m.view.center = Some(c);
+                true
+            }
+            _ => false,
+        },
+        "viewport.rotation" => match (&mut item.kind, number(value)) {
+            (ItemKind::Viewport(m), Some(x)) => {
+                m.view.rotation = norm_mdeg(round_i64(x * 1000.0));
+                true
+            }
+            _ => false,
+        },
+        "viewport.grid.interval" => match (&mut item.kind, number(value)) {
+            (ItemKind::Viewport(m), Some(x)) if x > 0.0 => {
                 for g in &mut m.grids {
                     g.interval = [x, x];
                 }
@@ -233,16 +227,6 @@ pub fn apply(item: &mut Item, property: &str, value: &VarValue) -> bool {
                 l.title = s;
                 true
             }
-            _ => false,
-        },
-        "table.filter" => match (&mut item.kind, text(value)) {
-            (ItemKind::Table(t), Some(s)) => match &mut t.source {
-                crate::kinds::TableSource::Layer(l) => {
-                    l.filter = s;
-                    true
-                }
-                _ => false,
-            },
             _ => false,
         },
         _ => false,

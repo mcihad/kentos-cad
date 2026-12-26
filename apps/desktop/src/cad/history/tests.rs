@@ -173,7 +173,10 @@ fn the_replay_input_is_saved_where_asked_and_cleared_with_the_history() {
 #[test]
 fn an_edit_without_a_command_has_no_buttons() {
     let mut app = drawing();
-    crate::files_testing::make_cad(&mut app);
+    let doc = app.document.as_mut().expect("a drawing");
+    let mut settings = doc.settings().clone();
+    settings.plot_scale = 750.0;
+    doc.model.set_settings(settings);
     circle_drawn(&mut app);
     let edit = app
         .cad

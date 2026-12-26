@@ -55,7 +55,7 @@ __all__ = [
     "GisAuditFacts",
     "InvalidGeometry",
     "LayerFacts",
-    "MapToolContext",
+    "DrawingToolContext",
     "NotAvailable",
     "Overlap",
     "PanelSession",
@@ -72,7 +72,7 @@ __all__ = [
     "audit",
     "command",
     "expr",
-    "map_tool",
+    "drawing_tool",
     "marked",
     "point",
     "polygon",
@@ -83,7 +83,7 @@ __all__ = [
 F = TypeVar("F", bound=Callable[..., Any])
 
 #: The kinds a function can be marked with, as the manifest names its entry points.
-KINDS = ("command", "processing", "audit", "mapTool", "expression")
+KINDS = ("command", "processing", "audit", "drawingTool", "expression")
 
 
 def _mark(kind: str, local: str) -> Callable[[F], F]:
@@ -112,9 +112,9 @@ def audit(local: str) -> Callable[[F], F]:
     return _mark("audit", local)
 
 
-def map_tool(local: str) -> Callable[[F], F]:
-    """A map tool (``entrypoints.mapTools``)."""
-    return _mark("mapTool", local)
+def drawing_tool(local: str) -> Callable[[F], F]:
+    """A drawing tool (``entrypoints.drawingTools``)."""
+    return _mark("drawingTool", local)
 
 
 def expr(local: str) -> Callable[[F], F]:
@@ -670,7 +670,7 @@ FeatureInput = NewFeature = ProcessingContext = ToolAnswer = _NoTool
 
 
 class Shape:
-    """A shape the user drew with an extension's map tool, as GeoJSON (``__geo_interface__``,
+    """A shape the user drew with an extension's drawing tool, as GeoJSON (``__geo_interface__``,
     RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords,
     with ``circle`` its centre and radius), in the project's plane: x east, y north, metres. shapely reads it as it is:
     ``shapely.geometry.shape(shape)``."""
@@ -707,8 +707,8 @@ class Shape:
         return f"Shape({self.type}, {len(self.points)} köşe)"
 
 
-class MapToolContext(CommandContext):
-    """A map tool's context: a command's, and the writes of what the user drew. A placement
+class DrawingToolContext(CommandContext):
+    """A drawing tool's context: a command's, and the writes of what the user drew. A placement
     is one undo step; one that raises is taken back."""
 
     def add_feature(self, layer: str, shape: Any, attrs: dict[str, Any] | None = None) -> CommandResult:

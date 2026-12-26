@@ -42,9 +42,9 @@ Konusu İşlemler araçlarıydı; işlem motoru kaldırıldı ([9500](9500-only-
 
 Konusu ifade işleviydi; ifade motoru kaldırıldı ([9500](9500-only-mimari.md)). Eski manifestin bu katkısı okunur.
 
-## §9. Harita aracı: Rust şekli çizer, eklentinin kodu yerleştirir
+## §9. Çizim aracı: Rust şekli çizer, eklentinin kodu yerleştirir
 
-Harita aracının şeklini Rust çizer (kenetlenme, Enter, Esc); eklentinin kodu biten şekli alıp nesneyi yerleştirir.
+Çizim aracının şeklini Rust çizer (kenetlenme, Enter, Esc); eklentinin kodu biten şekli alıp nesneyi yerleştirir.
 
 ## §10. İşlemler aracının tanımı kurulumdan önce denetlenir
 
@@ -243,9 +243,9 @@ Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.
 Mevzuat kuralları `catalog/standards/` altında kaynak klasördür ve öbür eklentilerle aynı yoldan çalışır; ayrı bir
 yerleşik kural yolu yoktur.
 
-## §52. Denemede komutlar ve harita araçları
+## §52. Denemede komutlar ve çizim araçları
 
-Denemede komut, panelin düğmesi ve harita aracı da çalıştırılır; sonuç ve hatalar yazıyla döner.
+Denemede komut, panelin düğmesi ve çizim aracı da çalıştırılır; sonuç ve hatalar yazıyla döner.
 
 ## §53. Mimari olgular, üçüncü dilim: mahalin türü ve dar kenarı, yağmurlama, merdivene açılan kapı
 

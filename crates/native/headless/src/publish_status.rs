@@ -91,7 +91,6 @@ fn work(
             serde_json::from_value(m["files"].clone()).unwrap_or_default();
         let pages: Vec<SheetPublishedPage> =
             serde_json::from_value(m["pages"].clone()).unwrap_or_default();
-        let geo = m["options"]["geo"].as_bool().unwrap_or(true);
         let layers = m["options"]["layers"].as_bool().unwrap_or(true);
         let present: Vec<String> = ids
             .iter()
@@ -101,7 +100,7 @@ fn work(
         let now = if present.is_empty() {
             Vec::new()
         } else {
-            digests(&captured, &present, geo, layers, progress)?
+            digests(&captured, &present, layers, progress)?
         };
         // What each page's sources did since the delivery (docs/adr/1320 §2).
         let resources = published.as_ref().is_some_and(|p| {

@@ -265,14 +265,13 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use crate::files_testing::{app_with_drawing, make_cad};
+    use crate::files_testing::app_with_drawing;
 
     /// 1:100 → 1:50 → undo → redo: the scale and the text that follows it go together, and the status bar's scale
     /// with them.
     #[test]
     fn undo_gives_back_the_scale_with_the_annotations_that_followed_it() {
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         app.set_plot_scale(100.0);
         let model = &mut app.document.as_mut().expect("a drawing").model;
         let layer = model.layers().active().to_owned();

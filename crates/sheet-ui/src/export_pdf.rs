@@ -1,7 +1,6 @@
 //! The export window's PDF part (design §9a): which sheets go (this one, those chosen, all;
-//! a page each), GeoPDF (on where the project has a transverse Mercator
-//! system, else off and why), the drawing's layers as the viewer's layer
-//! list, how the maps go, the file's name; Kaydet or Yazdır.
+//! a page each), the drawing's layers as the viewer's layer
+//! list, how the viewports go, the file's name; Kaydet or Yazdır.
 
 use std::collections::BTreeSet;
 
@@ -15,21 +14,9 @@ use kentos_ui::widget::{Dialog as Window, Segmented, Switch};
 
 use crate::designer::Designer;
 use crate::message::{Message, PdfMessage, PdfScope};
-use crate::painter::{MapPainter, MapRequest};
+use crate::painter::{ViewportPainter, ViewportRequest};
 
 pub mod texts {
-    pub const NO_CRS: &str =
-        "Projenin koordinat sistemi yok: GeoPDF yazılamaz. Proje ayarlarından sistemi seçin.";
-    pub fn not_tm(name: &str) -> String {
-        format!(
-            "Projenin sistemi ({name}) enine Merkatör değil: GeoPDF bu sürümde TM ve UTM sistemleri için yazılır."
-        )
-    }
-    pub fn geo(name: &str) -> String {
-        format!(
-            "Konumlu her görünüm penceresi koordinat taşır ({name}): GeoPDF okuyan programlar görünüm penceresinden koordinat okur."
-        )
-    }
     pub const LAYERS: &str =
         "Görüntüleyicinin katman listesinden her çizim katmanı açılıp kapatılır.";
     pub fn all_vector(n: usize) -> String {
@@ -75,16 +62,16 @@ impl std::fmt::Display for Scope {
     }
 }
 
-/// How a map frame goes into the PDF.
+/// How a viewport goes into the PDF.
 #[derive(Clone, Debug, PartialEq)]
-pub struct MapWay {
+pub struct ViewportWay {
     pub name: String,
     pub vector: bool,
     /// Why not as vectors (empty for a painter that writes none).
     pub why: String,
 }
 
-/// The PNG resolutions a map's picture may take.
+/// The PNG resolutions a viewport's picture may take.
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Dpi(u16);
 
@@ -95,9 +82,9 @@ impl std::fmt::Display for Dpi {
 }
 
 impl Designer {
-    /// How each map frame of the sheets going goes into the PDF, each once
+    /// How each viewport of the sheets going goes into the PDF, each once
     /// (a master page's on every sheet that uses it): as vectors, or as a picture and why.
-    pub fn pdf_ways(&self, painter: &dyn MapPainter) -> Vec<MapWay> {
+    pub fn pdf_ways(&self, painter: &dyn ViewportPainter) -> Vec<ViewportWay> {
         let inputs = self.export_inputs();
         let mut seen = BTreeSet::new();
         let mut out = Vec::new();
@@ -106,7 +93,7 @@ impl Designer {
                 continue;
             };
             for p in &list.prims {
-                let Prim::Map(m) = p else {
+                let Prim::Viewport(m) = p else {
                     continue;
                 };
                 if !seen.insert(m.item.clone()) {
@@ -116,7 +103,7 @@ impl Designer {
                     .book
                     .item(&m.item)
                     .map_or_else(|| "Görünüm penceresi".to_owned(), |i| i.name.clone());
-                // The paper's CSS pixels: what a vector map's text is laid out at.
+                // The paper's CSS pixels: what a vector viewport's text is laid out at.
                 let k = 96.0 / 25_400.0;
                 let size = Size::new(
                     (f64::from(m.clip.width) * k) as f32,
@@ -127,24 +114,25 @@ impl Designer {
                 } else if m.view.center.is_none() {
                     (false, texts::UNPLACED.to_owned())
                 } else {
-                    match painter.no_vectors(&MapRequest::of(m, size, k, true).for_sheet(&id)) {
+                    match painter.no_vectors(&ViewportRequest::of(m, size, k, true).for_sheet(&id))
+                    {
                         None => (true, String::new()),
                         Some(why) => (false, why),
                     }
                 };
-                out.push(MapWay { name, vector, why });
+                out.push(ViewportWay { name, vector, why });
             }
         }
         out
     }
 
-    /// The window: the sheets, GeoPDF, layers, the maps' way, the file; Kaydet and Yazdır.
+    /// The window: the sheets, layers, the viewports' way, the file; Kaydet and Yazdır.
     pub(crate) fn pdf_view(
         &self,
         dpi: u16,
         errors: usize,
         print: bool,
-        ways: &[MapWay],
+        ways: &[ViewportWay],
     ) -> Element<'_, Message> {
         let pm = Message::Pdf;
         let count = self.book.sheets.len();
@@ -180,35 +168,15 @@ impl Designer {
             }
             body = body.push(container(list).padding([2, 4]));
         }
-        // GeoPDF: on where the project's system is a transverse Mercator one.
-        let crs = self.ctx.crs.as_ref();
-        let geo_why = match crs {
-            None => Some(texts::NO_CRS.to_owned()),
-            Some(c) if c.tm.is_none() => Some(texts::not_tm(&c.name)),
-            Some(_) => None,
-        };
-        let geo: Element<'_, Message> = if geo_why.is_some() {
-            Switch::disabled(false).label("GeoPDF").into()
-        } else {
-            Switch::new(self.pdf.geo, move |on| pm(PdfMessage::Geo(on)))
-                .label("GeoPDF")
-                .into()
-        };
-        body = body.push(geo).push(
-            label::caption(
-                geo_why.unwrap_or_else(|| texts::geo(crs.map_or("", |c| c.name.as_str()))),
-            )
-            .style(style::text::muted),
-        );
         body = body
             .push(
                 Switch::new(self.pdf.layers, move |on| pm(PdfMessage::Layers(on)))
                     .label("Çizim katmanları PDF katmanı olsun"),
             )
             .push(label::caption(texts::LAYERS).style(style::text::muted));
-        // How the maps go: vectors where the host writes them; each one that goes as a picture
+        // How the viewports go: vectors where the host writes them; each one that goes as a picture
         // at the resolution, with why.
-        let pictures: Vec<&MapWay> = ways.iter().filter(|w| !w.vector).collect();
+        let pictures: Vec<&ViewportWay> = ways.iter().filter(|w| !w.vector).collect();
         let mut way = column![].spacing(4);
         if ways.is_empty() {
             way = way.push(label::body(texts::NO_MAPS));
@@ -268,7 +236,7 @@ impl Designer {
                 .style(style::container::bordered),
             );
         }
-        // A map that leaves part of the drawing out (UR-011): said here too, the file not held back for it.
+        // A viewport that leaves part of the drawing out (UR-011): said here too, the file not held back for it.
         for f in self.findings.iter().filter(|f| f.code == "drawing_cut") {
             body = body.push(
                 container(label::body(f.message.as_str()))

@@ -1,4 +1,4 @@
-//! Çizim standardı (docs/adr/0312 §7; AutoCAD's CAD Standards): a window
+//! Çizim standardı (docs/adr/0312 §7): a window
 //! with the standard, what the drawing breaks of it (`cad.standards.check`,
 //! read again after every write), the four parts of the fix and its preview
 //! (`cad.standards.apply`'s plan). Uygula writes it: the layers as one undo

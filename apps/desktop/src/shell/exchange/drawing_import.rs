@@ -344,7 +344,7 @@ pub enum Event {
     /// Z'ler's answer.
     Z(ZMove),
     Crs(u32),
-    /// “Projenin sistemine çevir” ticked or not (GIS-052): the command moves the coordinates.
+    /// “Projenin sistemine çevir” ticked or not: the command moves the coordinates.
     Convert(bool),
     Another,
     /// İçe aktar: what the read takes only approximately is not accepted by it (docs/adr/0588).
@@ -485,7 +485,7 @@ impl App {
             Some(Window::DrawingImport(s)) if s.source == source && source.cad().is_some() => {
                 (s.crs.clone(), s.explode, s.closed)
             }
-            // A drawing's coordinates can be moved into the project's system (GIS-052), on asking.
+            // A drawing's coordinates can be moved into the project's system, on asking.
             _ => (CrsQuestion::convertible(srid), false, None),
         };
         if let Some(Window::DrawingImport(s)) = &self.exchange {
@@ -736,7 +736,7 @@ impl App {
         self.drawing_hold(s).is_none()
     }
 
-    /// Whether the window's import moves the coordinates into the project's system (GIS-052): asked, and a way there.
+    /// Whether the window's import moves the coordinates into the project's system: asked, and a way there.
     fn drawing_moves(&self, s: &State) -> bool {
         let own = self.project_system();
         s.crs.convert && !s.crs.matches(&own) && s.crs.move_between(&own).is_some()
@@ -810,7 +810,7 @@ impl App {
         let Some(doc) = &mut self.document else {
             return Task::none();
         };
-        // A large import is written a frame at a time from the result: moved here first when asked (GIS-052), its
+        // A large import is written a frame at a time from the result: moved here first when asked, its
         // Zs by the heights' rule; their drop is said after the read's warnings, as the command says it.
         let mut moved_said = Vec::new();
         let result = if input.reproject && result.entities.len() > AT_ONCE {

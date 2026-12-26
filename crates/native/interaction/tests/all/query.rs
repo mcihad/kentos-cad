@@ -205,7 +205,7 @@ fn islands_are_holes_of_the_area_and_count_in_the_perimeter() {
     let mut b = bench("area");
     b.type_text("i");
     // Parcel 8 with its 4 × 4 m hole: 100 − 16 m² net; the perimeter is its outer
-    // ring's 40 m and the hole's 16 m, as a polygon's (holes included, as in GIS).
+    // ring's 40 m and the hole's 16 m, as a polygon's (holes included).
     b.move_to(19.0, -10.0);
     assert_eq!(
         tag(&b),

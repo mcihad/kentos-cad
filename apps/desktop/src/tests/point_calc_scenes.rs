@@ -1,10 +1,10 @@
-//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) in a CBS
-//! project at 1:500, the shared trace's ground (`point-calc-extras.kcad`): a
+//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) at
+//! 1:500, the shared trace's ground (`point-calc-extras.kcad`): a
 //! route with a straight and a quarter-turn arc, a line, the point named 101
 //! and an angle's corner and arms. Çizgi runs and the calculator over it:
 //! Obje üzerinde nokta with the cursor beside the arc, Km ve sapma from
 //! 1+000, Mesafe ve eğim, Açıortay, and the command line's chip with its
-//! eleven constructions. The web's are `shots.mjs pointcalc`. `tools_screens`
+//! eleven constructions. `tools_screens`
 //! takes them in the dark and the light theme at 1440×900 and 1100×650:
 //!
 //! ```text
@@ -38,13 +38,12 @@ fn ground() -> Objects {
     o
 }
 
-/// The drawing in a CBS project at 1:500, Çizgi started at its first point.
+/// The drawing at 1:500, Çizgi started at its first point.
 fn shown(app: &mut App) {
     open(app, ground());
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(kentos_commands::Workspace::Gis);
         settings.plot_scale = 500.0;
         doc.model.set_settings(settings);
     }

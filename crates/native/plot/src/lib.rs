@@ -2,10 +2,10 @@
 //! drawing, shared by the desktop's sheet mode and the headless command host
 //! (Python, MCP), so a script, an agent and the window print the same.
 //!
-//! - [`layers`]: a layer through the style engine whole, at a map's scale on
+//! - [`layers`]: a layer through the style engine whole, at a viewport's scale on
 //!   the paper's palette.
 //! - [`vectors`]: the engine's batches as the PDF's paths.
-//! - [`maps`]: a map frame's content: the shown layers' paths, the texts the
+//! - [`viewports`]: a viewport's content: the shown layers' paths, the texts the
 //!   host laid out.
 //! - [`inputs`]: what a sheet reads of the drawing (its system, the layer
 //!   tables' rows, the coordinate lists, the legends).
@@ -24,17 +24,17 @@ mod images;
 pub mod inputs;
 pub mod labels;
 pub mod layers;
-pub mod maps;
 mod plot_ink;
 pub mod preflight;
 pub mod preview;
 pub mod provenance;
 mod raster;
 mod source_images;
-/// Each map's own survey quality.
 mod svg_source;
+pub mod viewports;
 pub use raster::{
-    MapImage, render_image as render_map_image, render_image_profile as render_map_image_profile,
+    ViewportImage, render_image as render_viewport_image,
+    render_image_profile as render_viewport_image_profile,
 };
 pub mod vectors;
 

@@ -1,6 +1,6 @@
 //! The pictures and the acceptance of docs/adr/0774 (Görünüş tarifi): the 2+1 plan of docs/adr/0773, two named views of
 //! its ground floor — Zemin uygulama (1:50, every category) and Zemin mobilya (1:100, its tags and dimensions left out) —
-//! each linked into a sheet's map, so one model draws two sheets that differ only by the view's recipe; the Görünümler
+//! each linked into a sheet's viewport, so one model draws two sheets that differ only by the view's recipe; the Görünümler
 //! window with the chosen view's recipe; one door made wider and both sheets following.
 //!
 //!     KENTOS_SHOTS_ONLY=gorunus-tarifi-pencere,gorunus-tarifi-uygulama,gorunus-tarifi-mobilya cargo test -p kentos-desktop --lib tools_screens::screens -- --ignored --nocapture
@@ -64,14 +64,14 @@ pub(crate) fn linked_sheet(app: &mut App, name: &str) {
     let map = app.sheets.open_sheet().and_then(|s| {
         s.items
             .iter()
-            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_)))
             .map(|i| i.id.clone())
     });
     if let Some(id) = map {
         sheet(app, Sheet::Select(vec![id.clone()]));
         sheet(
             app,
-            Sheet::MapConfigure(Box::new(kentos_sheet::viewport::SetViewport {
+            Sheet::ViewportConfigure(Box::new(kentos_sheet::viewport::SetViewport {
                 id,
                 source: Some(kentos_sheet::viewport::Source::ViewLink { view }),
                 ..Default::default()
@@ -127,7 +127,7 @@ mod tests {
     use crate::views::Event;
 
     /// The model's side of a map's paper:model ratio (its scale's denominator).
-    fn ratio(v: kentos_sheet::kinds::FixedView) -> f64 {
+    fn ratio(v: kentos_sheet::kinds::ViewportCamera) -> f64 {
         let r = v.ratio.expect("a linked map's ratio");
         r.model / r.paper
     }
@@ -198,7 +198,7 @@ mod tests {
         );
     }
 
-    /// docs/adr/0774 §3: each linked map draws at its view's recipe scale, on its level, with its categories left out;
+    /// docs/adr/0774 §3: each linked viewport draws at its view's recipe scale, on its level, with its categories left out;
     /// a recipe changed after linking is the map's at once.
     #[test]
     fn linked_maps_draw_with_their_view_s_recipe() {
@@ -210,7 +210,7 @@ mod tests {
             .sheets
             .iter()
             .flat_map(|s| s.items.iter())
-            .filter(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Map(_)))
+            .filter(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_)))
             .cloned()
             .collect();
         assert!(maps.len() >= 2, "two linked maps");
@@ -224,7 +224,7 @@ mod tests {
             .collect();
         assert_eq!(scales, vec![100.0, 50.0]);
         let last = maps.last().expect("the second");
-        let kentos_sheet::kinds::ItemKind::Map(last_map) = &last.kind else {
+        let kentos_sheet::kinds::ItemKind::Viewport(last_map) = &last.kind else {
             unreachable!()
         };
         let recipe =
@@ -252,22 +252,18 @@ mod tests {
     }
 }
 
-/// GIS-029: a CBS project without storeys offers no building options in Görünümler's recipe (Kat, Alt kat soluk,
-/// Yansıtılmış tavan planı, Tadilat görünümü, Duvar ayrıntısı); the map's own (Katman durumu, Ölçek) stay.
+/// A project without storeys offers no building options in Görünümler's recipe (Kat, Alt kat soluk, Yansıtılmış
+/// tavan planı, Tadilat görünümü, Duvar ayrıntısı); Katman durumu and Ölçek stay.
 #[test]
-fn a_map_projects_view_offers_no_building_options() {
+fn a_view_of_a_project_without_storeys_offers_no_building_options() {
     let mut app = crate::files_testing::app_with_drawing();
-    let doc = app.document.as_mut().expect("open");
-    let mut settings = doc.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Gis);
-    doc.model.set_settings(settings);
     command(
         &mut app,
         "cad.views.edit",
-        json!({"edit": {"kind": "save", "name": "Bütün parklar", "center": {"x": E, "y": N}, "width": 100.0, "height": 80.0}}),
+        json!({"edit": {"kind": "save", "name": "Bütün bahçeler", "center": {"x": E, "y": N}, "width": 100.0, "height": 80.0}}),
     );
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Bütün parklar".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Bütün bahçeler".into())));
     let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| drop(app.update(m)));
     for gone in ["Alt kat soluk", "Yansıtılmış tavan planı", "Tadilat görünümü", "Duvar ayrıntısı"] {
@@ -276,5 +272,5 @@ fn a_map_projects_view_offers_no_building_options() {
     for kept in ["Katman durumu", "Ölçek"] {
         assert!(crate::files_testing::find_text(&mut shot, &app, kept).is_some(), "{kept} missing");
     }
-    crate::files_testing::evidence(&mut shot, &app, "gis-029", "cbs-gorunum");
+    crate::files_testing::evidence(&mut shot, &app, "gorunum-tarifi", "katsiz-proje");
 }

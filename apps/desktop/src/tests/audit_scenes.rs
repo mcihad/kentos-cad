@@ -16,7 +16,6 @@
 use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -122,7 +121,6 @@ fn drawn(app: &mut App) {
               "entities": [{ "kind": "circle", "id": 1, "layerId": "0", "attrs": {}, "c": { "x": 0, "y": 0 }, "r": 1.5 }] },
         ]);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,

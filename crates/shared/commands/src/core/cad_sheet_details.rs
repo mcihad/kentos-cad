@@ -44,7 +44,7 @@ pub struct DetailRequest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(
         feature = "schema",
-        schemars(with = "Option<kentos_sheet::kinds::MapLayers>")
+        schemars(with = "Option<kentos_sheet::kinds::ViewportLayers>")
     )]
     pub layers: Option<serde_json::Value>,
     /// Layers drawn otherwise in this viewport only.
@@ -66,12 +66,12 @@ pub struct DetailRequest {
     pub locked: Option<bool>,
 }
 
-/// Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed map frame, row
+/// Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed viewport, row
 /// by row, running on to further sheets of the set; the sheets numbered on from `first` (D-501) and titled `title`.
 ///
 /// Refusals, in this order: `invalid_revision`, `revision_conflict`, `entity_not_found` (a table part's table),
 /// `not_a_table`, `table_part_missing`, `ambiguous_source` (both or neither of bounds and table), `unknown_template`,
-/// `invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_map`,
+/// `invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_viewport`,
 /// `bad_drawing_info`, `detail_does_not_fit`, then the sheet core's own.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

@@ -1,7 +1,7 @@
 //! A real widget scroll survives edits, but must not hide the next tool's controls.
 use super::*;
 use crate::app::Panel;
-use crate::files_testing::{app_with_drawing, make_cad, offscreen};
+use crate::files_testing::{app_with_drawing, offscreen};
 use iced::advanced::widget::{Id, Operation, operation::Scrollable};
 use iced::{Rectangle, Size, Vector};
 use kentos_ui::snapshot::Snapshot;
@@ -60,7 +60,6 @@ fn offset(shot: &mut Snapshot, app: &App, down: bool) -> f32 {
 fn a_new_tool_reveals_defaults_without_resetting_scroll_on_setting_edits() {
     let _guard = crate::appearance::tests::TYPOGRAPHY.lock();
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     app.selection.set([kentos_domain::Slot(1)]);
     let _ = app
         .settings

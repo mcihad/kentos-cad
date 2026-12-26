@@ -192,7 +192,7 @@ fn a_click_takes_the_active_levels_wall_where_walls_lie_over_each_other() {
     assert_eq!(b.spatial.pick(at, 0.2), Some(walls[0]), "Zemin kat's now");
 }
 
-/// docs/adr/0716: a sheet's map edited in place picks and snaps as the map draws: its level and what is on no level;
+/// docs/adr/0716: a sheet's viewport edited in place picks and snaps as the map draws: its level and what is on no level;
 /// with Alt kat soluk the level under it is snapped to, not picked. The session's Kat görünümü does not count there.
 #[test]
 fn a_sheet_maps_level_is_what_its_model_edit_picks() {
@@ -214,12 +214,11 @@ fn a_sheet_maps_level_is_what_its_model_edit_picks() {
             "export": {"dpi": 300, "fileName": "plan", "format": "svg"}, "guides": [], "id": "page",
             "items": [{"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
                 "frame": {"height": 230000, "left": 20000, "top": 10000, "width": 390000}, "hidden": false,
-                "id": "viewport", "kind": {"clipToAtlasFeature": false, "grids": [], "labelBand": 0,
+                "id": "viewport", "kind": {"grids": [], "labelBand": 0,
                     "layers": {"type": "all"},
-                    "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                    "type": "map", "level": {"id": "kat-1"},
-                    "view": {"center": {"x": E + 5.0, "y": N + 6.0}, "rotation": 0, "scale": 100, "type": "fixed"}},
-                "locked": false, "name": "Harita", "opacity": 100, "padding": 0, "printable": true, "rotation": 0}],
+                    "type": "viewport", "level": {"id": "kat-1"},
+                    "view": {"center": {"x": E + 5.0, "y": N + 6.0}, "rotation": 0, "scale": 100}},
+                "locked": false, "name": "Görünüm", "opacity": 100, "padding": 0, "printable": true, "rotation": 0}],
             "name": "1. kat planı",
             "page": {"margins": {"bottom": 10000, "left": 20000, "right": 10000, "top": 10000},
                 "orientation": "landscape", "paper": "a3", "size": {"height": 297000, "width": 420000}},
@@ -281,7 +280,7 @@ fn a_sheet_maps_level_is_what_its_model_edit_picks() {
     );
     assert_eq!(snapped(&b, 0.05, 0.05), Some(ground), "but snapped to");
     assert_ne!(snapped(&b, 0.05, 8.05), Some(second));
-    // Bütün katlar on the map: every wall.
+    // Bütün katlar on the drawing: every wall.
     edit(
         &mut b,
         json!([{"op": "setViewport", "id": "viewport", "level": {"type": "all"}}]),

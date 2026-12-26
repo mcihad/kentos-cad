@@ -58,7 +58,7 @@ impl PoolJob {
         self.run_in(&key, invoke, false, flow)
     }
 
-    /// A trial's command or map tool (trial/steps.rs, docs/adr/8057 §52), the drawing given when `document`: run in a
+    /// A trial's command or drawing tool (trial/steps.rs, docs/adr/8057 §52), the drawing given when `document`: run in a
     /// process of the version's own kept for trials, not the pool's (its audit rules' runs), what its code asks answered by `answer` and what it says `heard`.
     pub(crate) fn run_step(
         &self,

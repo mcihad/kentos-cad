@@ -13,7 +13,6 @@ use kentos_interaction::grip_menu::GripAction;
 
 use crate::app::{App, Message};
 use crate::drawing_menus::Event;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -27,7 +26,6 @@ fn ground(app: &mut App) {
         true,
     );
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,

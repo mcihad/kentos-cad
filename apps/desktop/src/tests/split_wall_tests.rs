@@ -8,7 +8,7 @@ use kentos_native_style::batches::{BatchKind, FillPaintBatch};
 use serde_json::json;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use crate::tools_scenes::{Objects, open};
 use crate::viewport::{Event, Viewport};
 
@@ -33,7 +33,6 @@ fn split_on_walls() -> App {
         );
     }
     open(&mut app, o);
-    make_cad(&mut app);
     {
         let model = &mut app.document.as_mut().expect("a drawing").model;
         let mut settings = model.settings().clone();

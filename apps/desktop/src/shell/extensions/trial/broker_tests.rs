@@ -40,7 +40,7 @@ fn rights(capabilities: &[Capability]) -> Rights {
 fn spec(dialogs: Vec<Value>) -> Spec {
     Spec {
         id: "ext.tr.ornek.x.numarala".into(),
-        map_tool: false,
+        drawing_tool: false,
         title: "Yapıları numarala".into(),
         params: json!({}),
         panel: None,

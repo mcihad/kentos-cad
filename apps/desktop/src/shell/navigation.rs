@@ -297,7 +297,6 @@ mod tests {
         use kentos_geometry_core::geom::wall::Detail;
         for plot in [100., 200.] {
             let mut app = app_with_drawing();
-            crate::files_testing::make_cad(&mut app);
             let model = &mut app.document.as_mut().unwrap().model;
             let mut settings = model.settings().clone();
             settings.plot_scale = plot;

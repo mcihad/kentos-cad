@@ -2,7 +2,7 @@
 //! window as the desktop shows it (the ribbon with its contextual Pafta tab,
 //! the sheets and items, the paper, the inspector, the tabs and the status
 //! bar), in the Pafta (light) and Grafit (dark) themes, 1440 and 1100 pixels
-//! wide. Maps are the made-up town of `DemoMaps`. Not a test of correctness
+//! wide. Viewports are the made-up town of `DemoViewports`. Not a test of correctness
 //! and not run by default; writes PNGs to `.run/shots/sheet-desktop/`:
 //!
 //! ```text
@@ -17,7 +17,7 @@ use kentos_sheet::kinds::GroundPoint;
 use kentos_sheet::profile::Capabilities;
 use kentos_sheet_ui::gallery::GalleryMessage;
 use kentos_sheet_ui::message::FrameField;
-use kentos_sheet_ui::{Context, DemoMaps, Designer, InspectorTab, Message, StageEvent};
+use kentos_sheet_ui::{Context, DemoViewports, Designer, InspectorTab, Message, StageEvent};
 use kentos_ui::theme::{self, Accent, Mode};
 use kentos_ui::widget::StatusBar;
 use kentos_ui::widget::ribbon::{AppButton, Ribbon};
@@ -59,13 +59,13 @@ impl Window {
         }
         let base = column![
             ribbon,
-            self.d.body(std::rc::Rc::new(DemoMaps)),
+            self.d.body(std::rc::Rc::new(DemoViewports)),
             self.d.tabs(),
             status
         ]
         .width(Fill)
         .height(Fill);
-        match self.d.window(std::rc::Rc::new(DemoMaps)) {
+        match self.d.window(std::rc::Rc::new(DemoViewports)) {
             Some(w) => Stack::with_children([base.into(), w]).into(),
             None => base.into(),
         }
@@ -93,12 +93,10 @@ fn shot(w: &mut Window, size: Size, out: &Path, name: &str) {
     println!("{}", file.display());
 }
 
-fn context(workspace: Option<kentos_contracts::Workspace>) -> Context {
+fn context() -> Context {
     Context {
-        workspace,
         capabilities: Capabilities {
             georeferenced: true,
-            attribute_layers: true,
             plot_scale: Some(1000),
         },
         project: kentos_sheet::display::ProjectInfo {
@@ -118,12 +116,8 @@ fn context(workspace: Option<kentos_contracts::Workspace>) -> Context {
 }
 
 /// A designer with a sheet of `template` in front, the item named `chosen` chosen.
-fn with(
-    template: &str,
-    workspace: Option<kentos_contracts::Workspace>,
-    chosen: Option<&str>,
-) -> Designer {
-    let mut d = Designer::new(context(workspace));
+fn with(template: &str, chosen: Option<&str>) -> Designer {
+    let mut d = Designer::new(context());
     let t = kentos_sheet::template::system_template(template)
         .expect("a system template")
         .clone();
@@ -166,7 +160,7 @@ fn screens() {
             let px = width as u32;
             // 1. The general sheet, its title chosen: handles, the inspector's Öğe tab.
             let mut w = Window {
-                d: with("sys:genel-a3-yatay", None, Some("Başlık")),
+                d: with("sys:genel-a3-yatay", Some("Başlık")),
                 mode,
             };
             shot(&mut w, size, &out, &format!("{tag}-{px}-1-pafta"));
@@ -205,31 +199,27 @@ fn screens() {
             shot(&mut w, size, &out, &format!("{tag}-{px}-2-surukle"));
             // 3. The page: paper, margins, the layout variant in force.
             let mut w = Window {
-                d: with("sys:genel-a3-yatay", None, None),
+                d: with("sys:genel-a3-yatay", None),
                 mode,
             };
             w.d.update(Message::InspectorTab(InspectorTab::Page));
             shot(&mut w, size, &out, &format!("{tag}-{px}-3-sayfa"));
             // 4. The permit sheet on its A1, the preflight's findings.
             let mut w = Window {
-                d: with("sys:mimari-ruhsat", None, None),
+                d: with("sys:mimari-ruhsat", None),
                 mode,
             };
             w.d.update(Message::InspectorTab(InspectorTab::Preflight));
             shot(&mut w, size, &out, &format!("{tag}-{px}-4-on-denetim"));
-            // 5. A CAD project: the technical sheet, the mode's own names and tools; the map chosen.
+            // 5. The technical sheet, its viewport chosen.
             let mut w = Window {
-                d: with(
-                    "sys:cad-teknik",
-                    Some(kentos_contracts::Workspace::Cad),
-                    Some("Görünüm penceresi"),
-                ),
+                d: with("sys:cad-teknik", Some("Görünüm penceresi")),
                 mode,
             };
             shot(&mut w, size, &out, &format!("{tag}-{px}-5-cad"));
             // 6. The template gallery.
             let mut w = Window {
-                d: with("sys:genel-a3-yatay", None, None),
+                d: with("sys:genel-a3-yatay", None),
                 mode,
             };
             w.d.update(Message::Gallery(GalleryMessage::Open));
@@ -237,19 +227,19 @@ fn screens() {
                 "sys:mimari-ruhsat".into(),
             )));
             shot(&mut w, size, &out, &format!("{tag}-{px}-6-galeri"));
-            // 7. A turned map frame: its town, its karelaj and its frame cut to the turned box.
+            // 7. A turned viewport: its town, its karelaj and its frame cut to the turned box.
             let mut w = Window {
-                d: with("sys:genel-a3-yatay", None, Some("Görünüm penceresi")),
+                d: with("sys:genel-a3-yatay", Some("Görünüm penceresi")),
                 mode,
             };
             w.d.update(Message::Frame(FrameField::Rotation, 20.0));
-            shot(&mut w, size, &out, &format!("{tag}-{px}-7-donuk-harita"));
+            shot(&mut w, size, &out, &format!("{tag}-{px}-7-donuk-gorunum"));
         }
     }
 }
 
-/// docs/adr/0206: a map's Çizim ölçeğini al, Görünüme sığdır and Görünümden
-/// al (the project at 1:2500, the map at 1:1000); a sheet's coordinate
+/// docs/adr/0206: a viewport's Çizim ölçeğini al, Görünüme sığdır and Görünümden
+/// al (the project at 1:2500, the viewport at 1:1000); a sheet's coordinate
 /// list reading a boundary taken from the drawing's choice, what it
 /// gives said, its headings given and drawn so. Tall windows, so that the
 /// inspector shows them; `.run/shots/sheet-desktop/*-0206-*`:
@@ -267,25 +257,25 @@ fn adr_0206_screens() {
     let out = out_dir();
     for (mode, tag) in [(Mode::Light, "pafta"), (Mode::Dark, "grafit")] {
         let size = Size::new(1440.0, 1300.0);
-        // The map at 1:1000 in a project now at 1:2500, the drawing area 1 200 × 600 m.
-        let mut d = with("sys:genel-a3-yatay", None, Some("Görünüm penceresi"));
+        // The viewport at 1:1000 in a project now at 1:2500, the drawing area 1 200 × 600 m.
+        let mut d = with("sys:genel-a3-yatay", Some("Görünüm penceresi"));
         d.set_context(Context {
             capabilities: Capabilities {
                 plot_scale: Some(2500),
-                ..context(None).capabilities
+                ..context().capabilities
             },
             view_size: Some([1_200.0, 600.0]),
-            ..context(None)
+            ..context()
         });
         let mut w = Window { d, mode };
-        shot(&mut w, size, &out, &format!("{tag}-0206-1-harita-olcek"));
+        shot(&mut w, size, &out, &format!("{tag}-0206-1-gorunum-olcek"));
         // The coordinate list: a boundary's four corners, its area, its headings.
         let mut d = Designer::new(Context {
             layers: vec![
                 ("sinir".into(), "Sınır".into()),
                 ("bina".into(), "Bina".into()),
             ],
-            ..context(Some(kentos_contracts::Workspace::Cad))
+            ..context()
         });
         let t = kentos_sheet::template::system_template("sys:genel-a3-yatay")
             .expect("a system template")
@@ -370,15 +360,15 @@ fn rename_screens() {
     for (mode, tag) in [(Mode::Light, "pafta"), (Mode::Dark, "grafit")] {
         for (w, h) in [(1440.0, 900.0), (1100.0, 650.0)] {
             let size = Size::new(w, h);
-            let mut d = with("sys:genel-a3-yatay", None, None);
+            let mut d = with("sys:genel-a3-yatay", None);
             let sheet = d.open_sheet().unwrap().id.clone();
             d.update(Message::StartRenameSheet(sheet));
             d.update(Message::RenameText("Vaziyet planı 1:500".into()));
             let mut win = Window { d, mode };
             shot(&mut win, size, &out, &format!("{tag}-ad-ver-pafta-{w}"));
-            let mut d = with("sys:genel-a3-yatay", None, Some("Görünüm penceresi"));
-            let map = d.selection()[0].clone();
-            d.update(Message::StartRenameItem(map));
+            let mut d = with("sys:genel-a3-yatay", Some("Görünüm penceresi"));
+            let viewport = d.selection()[0].clone();
+            d.update(Message::StartRenameItem(viewport));
             d.update(Message::RenameText("Vaziyet görünüm penceresi".into()));
             let mut win = Window { d, mode };
             shot(&mut win, size, &out, &format!("{tag}-ad-ver-oge-{w}"));
@@ -386,7 +376,7 @@ fn rename_screens() {
     }
 }
 
-/// A map's own layers (docs/adr/0314 §1): the map shows the project's “Sunum” layer state and draws two layers
+/// A viewport's own layers (docs/adr/0314 §1): the viewport shows the project's “Sunum” layer state and draws two layers
 /// otherwise (Duvar red and 0.50 mm, Aks frozen); the inspector's Katman durumu and the override cards;
 /// `.run/shots/sheet-desktop/*-0314-*`:
 ///
@@ -403,7 +393,7 @@ fn adr_0314_screens() {
     let out = out_dir();
     for (mode, tag) in [(Mode::Light, "pafta"), (Mode::Dark, "grafit")] {
         let size = Size::new(1440.0, 1300.0);
-        let mut d = with("sys:genel-a3-yatay", None, None);
+        let mut d = with("sys:genel-a3-yatay", None);
         d.set_context(Context {
             layers: vec![
                 ("duvar".into(), "Duvar".into()),
@@ -412,32 +402,43 @@ fn adr_0314_screens() {
             ],
             layer_states: vec!["Sunum".into(), "Uygulama".into()],
             line_types: vec!["EKSEN".into(), "SINIR".into()],
-            ..context(None)
+            ..context()
         });
-        let map = d
+        let viewport = d
             .open_sheet()
             .unwrap()
             .items
             .iter()
             .find(|i| i.name == "Görünüm penceresi")
             .map(|i| i.id.clone())
-            .expect("the map");
-        d.update(Message::Select(vec![map]));
-        d.update(Message::MapLayerState(Some("Sunum".into())));
-        d.update(Message::MapOverrideAdd("duvar".into()));
-        d.update(Message::MapOverride(
+            .expect("the viewport");
+        d.update(Message::Select(vec![viewport]));
+        d.update(Message::ViewportLayerState(Some("Sunum".into())));
+        d.update(Message::ViewportOverrideAdd("duvar".into()));
+        d.update(Message::ViewportOverride(
             0,
             OverrideEdit::Color(Some("#E5484D".into())),
         ));
-        d.update(Message::MapOverride(0, OverrideEdit::Weight(Some(500))));
-        d.update(Message::MapOverride(
+        d.update(Message::ViewportOverride(
+            0,
+            OverrideEdit::Weight(Some(500)),
+        ));
+        d.update(Message::ViewportOverride(
             0,
             OverrideEdit::Line(Some("pattern:SINIR".into())),
         ));
-        d.update(Message::MapOverrideAdd("aks".into()));
-        d.update(Message::MapOverride(1, OverrideEdit::Frozen(true)));
-        d.update(Message::MapOverride(1, OverrideEdit::Plot(Some(false))));
+        d.update(Message::ViewportOverrideAdd("aks".into()));
+        d.update(Message::ViewportOverride(1, OverrideEdit::Frozen(true)));
+        d.update(Message::ViewportOverride(
+            1,
+            OverrideEdit::Plot(Some(false)),
+        ));
         let mut w = Window { d, mode };
-        shot(&mut w, size, &out, &format!("{tag}-0314-harita-katmanlari"));
+        shot(
+            &mut w,
+            size,
+            &out,
+            &format!("{tag}-0314-gorunum-katmanlari"),
+        );
     }
 }

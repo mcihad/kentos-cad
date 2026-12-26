@@ -6,7 +6,7 @@
 use serde_json::json;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, command, make_cad};
+use crate::files_testing::{app_with_drawing, command};
 use crate::hatch_pattern_editor::{Edit, Kind};
 use crate::hatch_patterns_window::Event as PatternsEvent;
 
@@ -19,7 +19,6 @@ fn send(app: &mut App, e: PatternsEvent) {
 /// The designer open on a new SVG tile pattern of trees, 4 mm on paper, 8 × 7 mm apart, staggered.
 fn designing() -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app.update(Message::Run("hatchPatterns.manage"));
     send(&mut app, PatternsEvent::NewPattern);
     for e in [

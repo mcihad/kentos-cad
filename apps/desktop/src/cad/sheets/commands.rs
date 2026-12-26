@@ -2,7 +2,7 @@
 //! Pafta tab, the sheets' list, the item tree and the designer's keys send, so a command that says “Sola hizala” does
 //! what Hizala ▾ › Sola does. A command on the paper needs a sheet in front whose paper is not given over to the model;
 //! without one it is off and Komut ara says what to do. Karelaj (`sheet.grid`) waits: the designer cannot put a grid
-//! on a map yet.
+//! on a viewport yet.
 
 use iced::Task;
 use iced::keyboard::{Key, Modifiers, key::Named};
@@ -88,7 +88,7 @@ const NO_DRAWING: &str = "Açık çizim yok.";
 const NO_SHEETS: &str = "Projede pafta yok: Çıktı › Yeni pafta ile bir pafta açın.";
 /// With the drawing in front: the sheets' tabs are under it.
 const NOT_IN_FRONT: &str = "Önde pafta yok: alttaki sekmelerden bir paftayı açın.";
-/// While a map's paper is given over to the model.
+/// While a viewport's paper is given over to the model.
 const MODEL_SCOPE: &str = "Model düzenleniyor: önce Kâğıda dön'e basın.";
 const ONE: &str = "Önce paftada bir öğe seçin.";
 const TWO: &str = "En az iki öğe seçin.";
@@ -139,9 +139,9 @@ impl App {
             return Task::none();
         }
         self.update(Message::Sheet(if id == "sheet.fitDrawing" {
-            kentos_sheet_ui::Message::MapFitDrawing
+            kentos_sheet_ui::Message::ViewportFitDrawing
         } else {
-            kentos_sheet_ui::Message::MapFitSelection
+            kentos_sheet_ui::Message::ViewportFitSelection
         }))
     }
 
@@ -267,7 +267,7 @@ impl App {
             value: !all,
         };
         let op = if lock { Op::Lock(flag) } else { Op::Hide(flag) };
-        // The step named as the core names the tree's eye and lock (“Gizle: Harita”, “Kilidi aç: 3 öğe”).
+        // The step named as the core names the tree's eye and lock (“Gizle: Görünüm”, “Kilidi aç: 3 öğe”).
         let label = kentos_sheet::ops::describe(book, &op);
         if !self.sheets.apply(vec![op], &label) {
             let why = self

@@ -1,5 +1,5 @@
-//! A curve as straight chords with a stated deviation: what a GIS dataset made
-//! from the drawing holds of an analytic arc, circle, bulged edge, ellipse, fit-point curve or NURBS. The chords are
+//! A curve as straight chords with a stated deviation: what a format
+//! without curves (GeoJSON) holds of an analytic arc, circle, bulged edge, ellipse, fit-point curve or NURBS. The chords are
 //! a derivative: the curve stays the source, and each run says how far its chords come from it.
 //!
 //! The algorithm is [`ALGORITHM`] `kentos.chords/1`:

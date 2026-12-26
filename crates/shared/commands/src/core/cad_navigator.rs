@@ -1,6 +1,6 @@
 //! Proje gezgini (docs/adr/0778): the project's levels, named views and
-//! their recipes, sheets and their maps, schedules, and how they link — and, given one object, where it shows: its level,
-//! the views that draw it, the sheets' maps that draw it, the schedules that list it and the tags that name it.
+//! their recipes, sheets and their viewports, schedules, and how they link — and, given one object, where it shows: its level,
+//! the views that draw it, the sheets' viewports that draw it, the schedules that list it and the tags that name it.
 //! `cad.navigator.read` reads; it writes nothing.
 
 use serde::{Deserialize, Serialize};
@@ -24,11 +24,11 @@ pub struct NavigatorRead {
     pub uid: Option<String>,
 }
 
-/// A sheet's map, by the sheet's and the item's ids.
+/// A sheet's viewport, by the sheet's and the item's ids.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
-pub struct NavMap {
+pub struct NavViewport {
     pub sheet: String,
     pub item: String,
 }
@@ -47,8 +47,8 @@ pub struct NavLevel {
     pub objects: u32,
     /// The named views whose recipe draws it, by stable id, in the views' order.
     pub views: Vec<String>,
-    /// The maps that draw it (their view's recipe's level, else their own), in the book's order.
-    pub maps: Vec<NavMap>,
+    /// The viewports that draw it (their view's recipe's level, else their own), in the book's order.
+    pub viewports: Vec<NavViewport>,
 }
 
 /// A named view of the project.
@@ -70,15 +70,15 @@ pub struct NavView {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<u32>,
-    /// The maps linked to it, in the book's order.
-    pub maps: Vec<NavMap>,
+    /// The viewports linked to it, in the book's order.
+    pub viewports: Vec<NavViewport>,
 }
 
-/// A map of a sheet.
+/// A viewport of a sheet.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
-pub struct NavSheetMap {
+pub struct NavSheetViewport {
     pub item: String,
     pub name: String,
     /// Its linked view, by stable id; none: its own camera.
@@ -90,7 +90,7 @@ pub struct NavSheetMap {
     /// The level it draws, by id; none: every level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<String>,
-    /// Its scale (1:N); none for a map without a fixed view.
+    /// Its scale (1:N); none for a viewport without a fixed view.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<f64>,
@@ -105,7 +105,7 @@ pub struct NavSheet {
     pub name: String,
     /// `A-1` … or `Diğer` (`cad.sheets.set`'s rule).
     pub series: String,
-    pub maps: Vec<NavSheetMap>,
+    pub viewports: Vec<NavSheetViewport>,
 }
 
 /// A schedule (a table reading the model) of the project.
@@ -136,8 +136,8 @@ pub struct NavObject {
     /// The named views that draw it (inside their box, on their recipe's level or every level, its category and phase
     /// not left out), in the views' order.
     pub views: Vec<String>,
-    /// The maps that draw it (`cad.sheets.set`'s `shows`), in the book's order.
-    pub maps: Vec<NavMap>,
+    /// The viewports that draw it (`cad.sheets.set`'s `shows`), in the book's order.
+    pub viewports: Vec<NavViewport>,
     /// The schedules that list it, by persistent id, in the drawing's order.
     pub schedules: Vec<String>,
     /// The tags that name it, by persistent id, in the drawing's order.

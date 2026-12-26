@@ -1447,7 +1447,7 @@ pub fn entity_length(e: &Shape) -> Option<f64> {
         | Shape::Polygon {
             pts, bulges, holes, ..
         } => {
-            // A polygon's perimeter includes its holes (as in GIS); a closed polyline's
+            // A polygon's perimeter includes its holes; a closed polyline's
             // length its closing edge (docs/adr/0258 §1).
             let closed = is_closed_path(e);
             let holes = holes.iter().flatten().fold(0.0, |s, h| {

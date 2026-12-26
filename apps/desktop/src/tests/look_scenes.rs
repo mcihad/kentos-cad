@@ -17,7 +17,6 @@ use serde_json::json;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, open, run};
 use crate::tools_screens::Scene;
 
@@ -68,7 +67,6 @@ fn fit(app: &mut App) {
 
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     fit(app);
     hover(app, [33.0, -1.5]);
 }

@@ -64,7 +64,7 @@ fn app() -> App {
     snapshot["settings"]["relations"] = json!([{ "id": "malikler", "name": "Malikler", "parent": "bina",
         "child": "malik", "field": "Bina" }]);
     snapshot["entities"][0]["attachments"] =
-        json!([{ "name": "Kat planı", "url": "https://harita.ornek.bel.tr/a-blok" }]);
+        json!([{ "name": "Kat planı", "url": "https://dosya.ornek.bel.tr/a-blok" }]);
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a drawing");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");

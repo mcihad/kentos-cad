@@ -6,12 +6,11 @@
 //! the settings do.
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 /// A CAD drawing with two long lines, 0.35 and 0.70 mm, side by side.
 fn two_weights() -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let layer = app
         .document
         .as_ref()

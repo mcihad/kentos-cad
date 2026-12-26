@@ -268,7 +268,7 @@ pub fn read_page(bytes: &[u8], number: u32) -> Result<PdfPage, PdfError> {
         }
     }
     let mut run = Run::new(&file, off);
-    // The page's box as it shows: what is outside it is not on the page (GIS-053).
+    // The page's box as it shows: what is outside it is not on the page.
     run.page_box = Some([0.0, 0.0, width, height]);
     let contents = file.field(&page.dict, "Contents");
     let streams: Vec<Obj> = match &contents {
@@ -376,12 +376,12 @@ mod tests {
         assert_eq!(read_page(&bytes, 2), Err(PdfError::NoPage { count: 1 }));
     }
 
-    /// GIS-053 (docs/adr/1113): an atlas page's map frame clips its map: a path drawn past the frame keeps only its
+    /// docs/adr/1113: a page's viewport frame clips its drawing: a path drawn past the frame keeps only its
     /// piece inside; `Q` gives the page back its whole box (the legend's line outside the frame stays); two frames
     /// keep a line's two pieces; an even-odd frame's hole is cut out; nested clips narrow; what is past the page's own
     /// box is not on the page; a text outside the frame is left out.
     #[test]
-    fn a_map_frame_clips_what_is_drawn_past_it() {
+    fn a_viewport_frame_clips_what_is_drawn_past_it() {
         let content = "q 100 100 200 200 re W n 1 w 50 150 m 400 150 l S BT /F1 10 Tf 1 0 0 1 20 20 Tm (Disarida) Tj ET Q \
                        10 50 m 90 50 l S \
                        q 100 400 m 200 400 l 200 500 l 100 500 l h 300 400 m 400 400 l 400 500 l 300 500 l h W n 50 450 m 450 450 l S Q \

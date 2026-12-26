@@ -1,4 +1,4 @@
-//! A probe for the owner's report of 23 October: after importing an AutoCAD drawing, Mesafe ölç froze while
+//! A probe for the owner's report of 23 October: after importing a DWG drawing, Mesafe ölç froze while
 //! measuring a length. The drawing is imported as the window imports it (`file.import.dwg` / `.dxf`), the view fitted,
 //! Mesafe ölç started and the pointer moved and pressed through the widgets, each step timed. Run by hand:
 //!

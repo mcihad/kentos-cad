@@ -1004,7 +1004,6 @@ mod tests {
 
     fn inspected() -> App {
         let mut app = crate::files_testing::app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         let doc = app.document.as_ref().unwrap();
         app.cad.cad_inspection.session = doc.session;
         app.cad.cad_inspection.generation = doc.model.generation();

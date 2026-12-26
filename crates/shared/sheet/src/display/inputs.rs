@@ -1,12 +1,10 @@
 //! What the host gives the display list (design §8 `RenderInputs`): the
 //! values only it knows — the project's name, the user, the date, the
-//! coordinate system — and the data of legends, tables and coordinate
-//! lists. The core lays it out; the host only paints.
+//! coordinate system — and the data of legends and coordinate lists. The core lays it out; the host only paints.
 
 use serde::{Deserialize, Serialize};
 
-use crate::geodesy::TmParams;
-use crate::model::{ItemId, VarValue, Variable, yes};
+use crate::model::{ItemId, Variable, yes};
 use crate::profile::Capabilities;
 use crate::style::Stroke;
 use crate::units::Um;
@@ -32,7 +30,7 @@ pub struct ProjectInfo {
     /// `@tarih`: today, ISO (the core never reads a clock).
     #[serde(default)]
     pub date: String,
-    /// `@koordinat_sistemi` when `crs` is not given.
+    /// `@koordinat_sistemi`: the name of the project's coordinate system (“TUREF / TM36”).
     #[serde(default)]
     pub crs_name: String,
     /// The project's coordinate facts, each `@` value none when empty: `@datum`, `@elipsoit`,
@@ -57,21 +55,10 @@ pub struct ProjectInfo {
     pub variables: Vec<Variable>,
 }
 
-/// The project's coordinate system.
+/// The meridian convergence at a viewport's centre, from the host.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct CrsInfo {
-    /// “TUREF / TM36”.
-    pub name: String,
-    /// A transverse Mercator's parameters: the core works the meridian convergence out from them.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tm: Option<TmParams>,
-}
-
-/// A map's convergence from the host, when the core cannot work it out (no TM parameters).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapInput {
+pub struct ViewportInput {
     pub item: ItemId,
     /// Degrees; positive where grid north is east of true north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -163,9 +150,9 @@ pub struct LegendEntryInput {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub group: Option<String>,
     pub symbol: LegendSymbol,
-    /// Something of it is inside the map's frame.
+    /// Something of it is inside the viewport's frame.
     #[serde(default = "yes")]
-    pub in_map: bool,
+    pub in_viewport: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -173,37 +160,6 @@ pub struct LegendEntryInput {
 pub struct LegendInput {
     pub item: ItemId,
     pub entries: Vec<LegendEntryInput>,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct Attribute {
-    pub name: String,
-    pub value: VarValue,
-}
-
-/// An object of a layer, for an attribute table: its fields and measures; the core filters, sorts and writes it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FeatureInput {
-    pub id: String,
-    #[serde(default)]
-    pub attributes: Vec<Attribute>,
-    /// `$alan`, m².
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub area: Option<f64>,
-    /// `$uzunluk`, m.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub length: Option<f64>,
-    #[serde(default = "yes")]
-    pub in_map: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct TableInput {
-    pub item: ItemId,
-    pub features: Vec<FeatureInput>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -257,14 +213,10 @@ pub struct RenderInputs {
     pub project: ProjectInfo,
     #[serde(default)]
     pub capabilities: Capabilities,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<CrsInfo>,
     #[serde(default)]
-    pub maps: Vec<MapInput>,
+    pub viewports: Vec<ViewportInput>,
     #[serde(default)]
     pub legends: Vec<LegendInput>,
-    #[serde(default)]
-    pub tables: Vec<TableInput>,
     #[serde(default)]
     pub coordinates: Vec<CoordinateInput>,
     /// `@sayfa` and `@sayfa_sayisi`; none: the sheet's place in the book.
@@ -279,18 +231,4 @@ pub struct RenderInputs {
     /// The export's resolution (the preflight's pictures); none: the sheet's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dpi: Option<u16>,
-    /// The layers the drawing's maps would draw that the host cannot reach now (docs/adr/9187): a map service
-    /// offline, a data layer's source gone. The preflight says each; the sheet prints without them.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub unreachable: Vec<UnreachableLayer>,
-}
-
-/// A layer a map would draw that cannot be reached now (docs/adr/9187).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct UnreachableLayer {
-    /// The layer's name as the layer tree says it.
-    pub name: String,
-    /// Why, in words: “harita servisi yanıt vermiyor (…)”, “kaynağına ulaşılamıyor (…)”.
-    pub why: String,
 }

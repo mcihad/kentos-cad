@@ -27,13 +27,11 @@ pub(crate) enum Conv {
     Mm,
     /// Thousandths of a degree shown as degrees.
     Deg,
-    /// Thousandths of a degree shown as degrees to the hundredth (a declination).
-    Deg2,
     Bool,
     /// One of these JSON strings or numbers, shown by their names.
     Choice(&'static [(&'static str, &'static str)]),
-    /// One of the sheet's maps (the item a scale bar, north arrow or legend reads); none: the first.
-    Map,
+    /// One of the sheet's viewports (the item a scale bar, north arrow or legend reads); none: the first.
+    Viewport,
 }
 
 /// A property of the kind: where it is and what it is.
@@ -78,16 +76,11 @@ const UNIT: &[(&str, &str)] = &[
     ("m", "Metre"),
     ("km", "Kilometre"),
 ];
-const NORTH: &[(&str, &str)] = &[
-    ("grid", "Grid kuzeyi"),
-    ("true", "Coğrafi kuzey"),
-    ("magnetic", "Manyetik kuzey"),
-];
+const NORTH: &[(&str, &str)] = &[("grid", "Plan kuzeyi"), ("true", "Coğrafi kuzey")];
 const NORTH_STYLE: &[(&str, &str)] = &[
     ("kentosK", "KentOS"),
     ("simple", "Basit ok"),
     ("compass", "Pusula"),
-    ("diagram", "Kuzey çizelgesi"),
 ];
 const PICTURE_FIT: &[(&str, &str)] = &[
     ("contain", "İçine sığdır"),
@@ -119,7 +112,7 @@ fn font_choices() -> &'static [(&'static str, &'static str)] {
 /// The properties of a kind (its `type`).
 pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
     match kind {
-        "map" => vec![
+        "viewport" => vec![
             prop(&["kind", "view", "scale"], "Ölçek (1:…)", Conv::Scale),
             prop(
                 &["kind", "annotationScale"],
@@ -167,27 +160,22 @@ pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
             prop(&["kind", "fit"], "Sığdırma", Conv::Choice(FIT)),
         ],
         "scaleBar" => vec![
-            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
+            prop(&["kind", "viewport"], "Görünüm penceresi", Conv::Viewport),
             prop(&["kind", "style"], "Biçim", Conv::Choice(BAR_STYLE)),
             prop(&["kind", "segments"], "Bölüm", Conv::Int),
             prop(&["kind", "unit"], "Birim", Conv::Choice(UNIT)),
             prop(&["kind", "showScale"], "Ölçeği yaz", Conv::Bool),
             prop(&["kind", "height"], "Yükseklik", Conv::Mm),
         ],
-        // After “Biçim” the inspector's own part: what the paper writes and from what, the date,
-        // “Sapmayı elle gir” (inspector_view.rs `north_part`); the value typed and its year only
-        // when typed by hand (`refresh_fields`).
         "northArrow" => vec![
-            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
+            prop(&["kind", "viewport"], "Görünüm penceresi", Conv::Viewport),
             prop(&["kind", "north"], "Kuzey", Conv::Choice(NORTH)),
             prop(&["kind", "style"], "Biçim", Conv::Choice(NORTH_STYLE)),
-            prop(&["kind", "declination"], "Elle sapma", Conv::Deg2),
-            prop(&["kind", "declinationYear"], "Sapmanın yılı", Conv::Int),
             prop(&["kind", "note"], "Yakınsama notu", Conv::Bool),
             prop(&["kind", "color"], "Renk", Conv::Text),
         ],
         "legend" => vec![
-            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
+            prop(&["kind", "viewport"], "Görünüm penceresi", Conv::Viewport),
             prop(&["kind", "title"], "Başlık", Conv::Text),
             prop(&["kind", "columns"], "Sütun", Conv::Int),
         ],
@@ -264,19 +252,16 @@ fn at<'a>(v: &'a Json, path: &[&str]) -> Option<&'a Json> {
     path.iter().try_fold(v, |v, k| v.get(*k))
 }
 
-/// A map's fixed view; none for another item or an atlas map (docs/adr/0206 §1).
-pub(crate) fn fixed_map(i: &Item) -> Option<&kentos_sheet::kinds::FixedView> {
+/// A viewport's own view; none for another item (docs/adr/0206 §1).
+pub(crate) fn fixed_viewport(i: &Item) -> Option<&kentos_sheet::kinds::ViewportCamera> {
     match &i.kind {
-        kentos_sheet::kinds::ItemKind::Map(m) => match &m.view {
-            kentos_sheet::kinds::MapView::Fixed(v) => Some(v),
-            kentos_sheet::kinds::MapView::Atlas(_) => None,
-        },
+        kentos_sheet::kinds::ItemKind::Viewport(m) => Some(&m.view),
         _ => None,
     }
 }
 
 /// The item's value of a property, as the inspector shows it.
-pub(crate) fn read(item_json: &Json, p: &Prop, maps: &[(String, String)]) -> Value {
+pub(crate) fn read(item_json: &Json, p: &Prop, viewports: &[(String, String)]) -> Value {
     if p.path == ["kind", "viewLocked"] {
         return Value::Bool(
             at(item_json, p.path)
@@ -305,7 +290,7 @@ pub(crate) fn read(item_json: &Json, p: &Prop, maps: &[(String, String)]) -> Val
         Conv::Real => v.as_f64().map_or(Value::Null, Value::Real),
         Conv::Int => v.as_i64().map_or(Value::Null, Value::Integer),
         Conv::Mm => v.as_f64().map_or(Value::Null, |x| Value::Real(x / 1000.0)),
-        Conv::Deg | Conv::Deg2 => v.as_f64().map_or(Value::Null, |x| Value::Real(x / 1000.0)),
+        Conv::Deg => v.as_f64().map_or(Value::Null, |x| Value::Real(x / 1000.0)),
         Conv::Bool => v.as_bool().map_or(Value::Null, Value::Bool),
         Conv::Choice(options) => {
             let raw = match v {
@@ -319,10 +304,11 @@ pub(crate) fn read(item_json: &Json, p: &Prop, maps: &[(String, String)]) -> Val
                     .map_or(raw.clone(), |(_, label)| (*label).to_owned()),
             )
         }
-        Conv::Map => {
+        Conv::Viewport => {
             let id = v.as_str().unwrap_or_default();
             Value::Text(
-                maps.iter()
+                viewports
+                    .iter()
                     .find(|(m, _)| m == id)
                     .map_or_else(|| id.to_owned(), |(_, n)| n.clone()),
             )
@@ -331,7 +317,7 @@ pub(crate) fn read(item_json: &Json, p: &Prop, maps: &[(String, String)]) -> Val
 }
 
 /// The JSON written for a value the inspector gave; none when it cannot be written (an empty number).
-pub(crate) fn write(p: &Prop, value: &Value, maps: &[(String, String)]) -> Option<Json> {
+pub(crate) fn write(p: &Prop, value: &Value, viewports: &[(String, String)]) -> Option<Json> {
     let leaf = match (p.conv, value) {
         (Conv::Text, Value::Text(s)) => json!(s),
         (Conv::Text, Value::Null) => json!(""),
@@ -346,14 +332,15 @@ pub(crate) fn write(p: &Prop, value: &Value, maps: &[(String, String)]) -> Optio
         }
         (Conv::Scale | Conv::ExactReal | Conv::Real, v) => json!(v.as_f64()?),
         (Conv::Int, v) => json!(v.as_f64()?.round() as i64),
-        (Conv::Mm | Conv::Deg | Conv::Deg2, v) => json!((v.as_f64()? * 1000.0).round() as i64),
+        (Conv::Mm | Conv::Deg, v) => json!((v.as_f64()? * 1000.0).round() as i64),
         (Conv::Bool, Value::Bool(b)) => json!(b),
         (Conv::Choice(options), Value::Text(label)) => {
             let raw = options.iter().find(|(_, l)| l == label).map(|(k, _)| *k)?;
             raw.parse::<i64>().map_or_else(|_| json!(raw), |n| json!(n))
         }
-        (Conv::Map, Value::Text(name)) => json!(
-            maps.iter()
+        (Conv::Viewport, Value::Text(name)) => json!(
+            viewports
+                .iter()
                 .find(|(_, n)| n == name)
                 .map(|(id, _)| id.clone())?
         ),
@@ -374,7 +361,7 @@ pub(crate) fn write(p: &Prop, value: &Value, maps: &[(String, String)]) -> Optio
 }
 
 /// The inspector field of a property.
-pub(crate) fn field_of(p: &Prop, maps: &[(String, String)]) -> Field {
+pub(crate) fn field_of(p: &Prop, viewports: &[(String, String)]) -> Field {
     let mut f = match p.conv {
         Conv::Text | Conv::Optional => Field::text(p.label),
         Conv::Scale | Conv::ExactReal => Field::text(p.label),
@@ -383,10 +370,9 @@ pub(crate) fn field_of(p: &Prop, maps: &[(String, String)]) -> Field {
         // The display rule (ADR 0149): a point, never a comma.
         Conv::Mm => Field::real(p.label, 1).unit("mm").point(),
         Conv::Deg => Field::real(p.label, 1).unit("°").point(),
-        Conv::Deg2 => Field::real(p.label, 2).unit("°").point(),
         Conv::Bool => Field::boolean(p.label),
         Conv::Choice(options) => Field::choice(p.label, options.iter().map(|(_, l)| *l)),
-        Conv::Map => Field::choice(p.label, maps.iter().map(|(_, n)| n.clone())),
+        Conv::Viewport => Field::choice(p.label, viewports.iter().map(|(_, n)| n.clone())),
     };
     if p.multiline {
         f = f.multiline();
@@ -407,18 +393,17 @@ pub struct KindField {
     pub varies: bool,
 }
 
-/// The sheet's maps by id and name, for the fields that name one.
-pub(crate) fn maps_of(items: &[Item]) -> Vec<(String, String)> {
+/// The sheet's viewports by id and name, for the fields that name one.
+pub(crate) fn viewports_of(items: &[Item]) -> Vec<(String, String)> {
     items
         .iter()
-        .filter(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Map(_)))
+        .filter(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_)))
         .map(|i| (i.id.clone(), i.name.clone()))
         .collect()
 }
 
 /// The kind fields of the chosen items: those of their kind when they are all one kind.
 pub(crate) fn refresh_fields(d: &mut Designer) {
-    d.north_info = north_info_of(d);
     let chosen = d.chosen();
     let constraints = chosen.iter().map(|i| i.constraints).collect();
     let kind = chosen.first().map(|i| i.kind.type_name());
@@ -427,25 +412,19 @@ pub(crate) fn refresh_fields(d: &mut Designer) {
         d.chosen_constraints = constraints;
         return;
     }
-    let maps = maps_of(d.items());
+    let viewports = viewports_of(d.items());
     let jsons: Vec<Json> = chosen
         .iter()
         .filter_map(|i| {
             let mut item = (**i).clone();
             if let Ok(view) = kentos_sheet::viewport::effective_fixed_view(i, &d.ctx.named_views)
-                && let kentos_sheet::ItemKind::Map(m) = &mut item.kind
+                && let kentos_sheet::ItemKind::Viewport(m) = &mut item.kind
             {
-                m.view = kentos_sheet::MapView::Fixed(view);
+                m.view = view;
             }
             serde_json::to_value(item).ok()
         })
         .collect();
-    // A north arrow's typed declination and its year: only while it is typed by hand (the year
-    // then shown empty when there is none, to be typed).
-    let hand = chosen.iter().all(|i| match &i.kind {
-        kentos_sheet::kinds::ItemKind::NorthArrow(k) => by_hand(k),
-        _ => false,
-    });
     let mut out = Vec::new();
     for p in props_of(kind.unwrap_or_default()) {
         if p.path == ["kind", "viewLocked"] && chosen.len() == 1 {
@@ -454,41 +433,32 @@ pub(crate) fn refresh_fields(d: &mut Designer) {
         if p.path.starts_with(&["kind", "view", "ratio"])
             && !chosen
                 .iter()
-                .all(|i| fixed_map(i).is_some_and(|v| v.ratio.is_some()))
+                .all(|i| fixed_viewport(i).is_some_and(|v| v.ratio.is_some()))
         {
             continue;
         }
         if p.path.starts_with(&["kind", "view", "center"])
             && !chosen
                 .iter()
-                .all(|i| fixed_map(i).is_some_and(|v| v.center.is_some()))
+                .all(|i| fixed_viewport(i).is_some_and(|v| v.center.is_some()))
         {
             continue;
         }
-
-        let typed = matches!(
-            p.path,
-            ["kind", "declination"] | ["kind", "declinationYear"]
-        ) && kind == Some("northArrow");
-        if typed && !hand {
-            continue;
-        }
-        let values: Vec<Value> = jsons.iter().map(|j| read(j, &p, &maps)).collect();
-        // A property none of the items has (a map without a fixed view's scale) is not shown.
+        let values: Vec<Value> = jsons.iter().map(|j| read(j, &p, &viewports)).collect();
+        // A property none of the items has (a viewport's centre before it is placed) is not shown.
         if values.iter().all(Value::is_null)
-            && !matches!(p.conv, Conv::Text | Conv::Optional | Conv::Map)
-            && !typed
+            && !matches!(p.conv, Conv::Text | Conv::Optional | Conv::Viewport)
         {
             continue;
         }
         let varies = values.windows(2).any(|w| w[0] != w[1]);
         out.push(KindField {
         field: {
-            let field = field_of(&p, &maps);
+            let field = field_of(&p, &viewports);
             if p.path.starts_with(&["kind", "view"])
                 && chosen
                     .iter()
-                    .any(|i| matches!(&i.kind,kentos_sheet::ItemKind::Map(m)if m.view_locked||m.source.is_link()))
+                    .any(|i| matches!(&i.kind,kentos_sheet::ItemKind::Viewport(m)if m.view_locked||m.source.is_link()))
             {
                 field.read_only()
             } else {
@@ -508,195 +478,9 @@ pub(crate) fn refresh_fields(d: &mut Designer) {
     d.chosen_constraints = constraints;
 }
 
-/// Whether a north arrow shows magnetic north (the diagram always does).
-pub(crate) fn shows_magnetic(k: &kentos_sheet::kinds::NorthArrowItem) -> bool {
-    use kentos_sheet::kinds::{NorthArrowStyle, NorthKind};
-    k.north == NorthKind::Magnetic || k.style == NorthArrowStyle::Diagram
-}
-
-/// Whether its declination is typed by hand (a book of before the model: when one was typed).
-pub(crate) fn by_hand(k: &kentos_sheet::kinds::NorthArrowItem) -> bool {
-    k.declination_hand.unwrap_or(k.declination != 0)
-}
-
-/// What the north arrow chosen alone shows, from the core (worked out when the choice or the
-/// sheet changes, not every frame).
-fn north_info_of(d: &Designer) -> Option<(String, Option<kentos_sheet::display::NorthInfo>)> {
-    let chosen = d.chosen();
-    let [one] = chosen.as_slice() else {
-        return None;
-    };
-    let kentos_sheet::kinds::ItemKind::NorthArrow(k) = &one.kind else {
-        return None;
-    };
-    if !shows_magnetic(k) {
-        return None;
-    }
-    let sheet = d.open.clone()?;
-    let inputs = d.inputs(kentos_sheet::display::RenderMode::Design);
-    Some((
-        one.id.clone(),
-        kentos_sheet::display::north_info(&d.book, &sheet, &one.id, &inputs).ok(),
-    ))
-}
-
-/// The model's declination at the arrow's place on its date, when the core gave both (for a value
-/// typed by hand, what the model would write there and then).
-pub(crate) fn model_declination(info: &kentos_sheet::display::NorthInfo) -> Option<f64> {
-    kentos_sheet::wmm::declination(info.lat?, info.lon?, info.year?)
-}
-
-/// An angle in degrees as the paper writes it: “6°19' D”, “2°10' B” (east positive).
-pub(crate) fn degrees_text(deg: f64) -> String {
-    let total = (deg.abs() * 60.0).round() as i64;
-    format!(
-        "{}°{:02}' {}",
-        total / 60,
-        total % 60,
-        if deg < 0.0 { "B" } else { "D" }
-    )
-}
-
-/// The declination as the inspector writes it: “6°19' D · WMM2025 · 2026-10”, “2°10' B · elle ·
-/// 2024”, or why it is not known.
-pub(crate) fn declination_text(info: &kentos_sheet::display::NorthInfo) -> String {
-    use kentos_sheet::display::{DeclinationSource, NorthMissing};
-    match (info.missing, info.declination) {
-        (Some(NorthMissing::NoPlace), _) => {
-            "Hesaplanamıyor: görünüm penceresinin konumu yok (koordinat sistemi TM ya da UTM değil)"
-                .into()
-        }
-        (Some(NorthMissing::NoDate), _) | (_, None) => "Hesaplanamıyor: paftanın tarihi yok".into(),
-        (None, Some(d)) if info.source == Some(DeclinationSource::Hand) => format!(
-            "{} · elle{}",
-            degrees_text(d),
-            info.hand_year
-                .map_or_else(String::new, |y| format!(" · {y}"))
-        ),
-        (None, Some(d)) => format!(
-            "{} · {} · {}",
-            degrees_text(d),
-            info.model,
-            info.date
-                .as_deref()
-                .and_then(|d| d.get(..7))
-                .unwrap_or_default()
-        ),
-    }
-}
-
-/// Where the date the declination is for comes from, and whether it is outside
-/// the model's years.
-pub(crate) fn date_hint(info: &kentos_sheet::display::NorthInfo) -> String {
-    use kentos_sheet::display::DateSource;
-    let from = match info.date_source {
-        Some(DateSource::Sheet) => "paftanın “tarih” değişkeni",
-        Some(DateSource::Project) => "projenin “tarih” değişkeni",
-        Some(DateSource::Today) => "bugün: paftada ve projede “tarih” değişkeni yok",
-        None => "tarih yok",
-    };
-    format!(
-        "{from}.{}",
-        if info.in_model == Some(false) {
-            " Tarih modelin geçerlilik döneminin dışında: değer yaklaşıktır."
-        } else {
-            ""
-        }
-    )
-}
-
-/// What the declination's value is from, under it.
-pub(crate) fn value_hint(info: &kentos_sheet::display::NorthInfo, hand: bool) -> String {
-    if hand {
-        return match model_declination(info) {
-            Some(m) => format!(
-                "Modelin değeri: {} · {}{}.",
-                degrees_text(m),
-                info.model,
-                info.date
-                    .as_deref()
-                    .and_then(|d| d.get(..7))
-                    .map_or_else(String::new, |d| format!(" · {d}"))
-            ),
-            None => "Elle girilen değer yazılır.".into(),
-        };
-    }
-    let place = match (info.lat, info.lon) {
-        (Some(lat), Some(lon)) => format!(
-            " ({}° K, {}° D)",
-            kentos_geometry_core::display::fixed(lat, 4),
-            kentos_geometry_core::display::fixed(lon, 4)
-        ),
-        _ => String::new(),
-    };
-    format!(
-        "Görünüm penceresinin merkezinde{place}, paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli ({}: {}–{}).",
-        info.model, info.valid_from, info.valid_until
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_declination_is_written_in_words() {
-        use kentos_sheet::display::{DateSource, DeclinationSource, NorthInfo, NorthMissing};
-        assert_eq!(degrees_text(6.3167), "6°19' D");
-        assert_eq!(degrees_text(-2.1667), "2°10' B");
-        let info = NorthInfo {
-            map: Some("harita".into()),
-            lat: Some(39.75),
-            lon: Some(35.85),
-            convergence: Some(-0.1),
-            declination: Some(6.3167),
-            source: Some(DeclinationSource::Model),
-            hand_year: None,
-            missing: None,
-            model: "WMM2025".into(),
-            valid_from: 2025.0,
-            valid_until: 2030.0,
-            date: Some("2026-10-03".into()),
-            date_source: Some(DateSource::Today),
-            year: Some(2026.75),
-            in_model: Some(true),
-        };
-        assert_eq!(declination_text(&info), "6°19' D · WMM2025 · 2026-10");
-        assert_eq!(
-            value_hint(&info, false),
-            "Görünüm penceresinin merkezinde (39.7500° K, 35.8500° D), paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli (WMM2025: 2025–2030)."
-        );
-        assert_eq!(
-            date_hint(&info),
-            "bugün: paftada ve projede “tarih” değişkeni yok."
-        );
-        let hand = NorthInfo {
-            source: Some(DeclinationSource::Hand),
-            declination: Some(-2.1667),
-            hand_year: Some(2024),
-            ..info.clone()
-        };
-        assert_eq!(declination_text(&hand), "2°10' B · elle · 2024");
-        assert!(value_hint(&hand, true).starts_with("Modelin değeri: "));
-        let old = NorthInfo {
-            date_source: Some(DateSource::Sheet),
-            in_model: Some(false),
-            ..info.clone()
-        };
-        assert_eq!(
-            date_hint(&old),
-            "paftanın “tarih” değişkeni. Tarih modelin geçerlilik döneminin dışında: değer yaklaşıktır."
-        );
-        let nowhere = NorthInfo {
-            missing: Some(NorthMissing::NoPlace),
-            declination: None,
-            ..info
-        };
-        assert_eq!(
-            declination_text(&nowhere),
-            "Hesaplanamıyor: görünüm penceresinin konumu yok (koordinat sistemi TM ya da UTM değil)"
-        );
-    }
 
     #[test]
     fn a_property_is_read_and_written_as_a_merge_of_its_path() {
@@ -725,15 +509,15 @@ mod tests {
             write(&a, &Value::Text("Sağ".into()), &[]),
             Some(json!({ "kind": { "align": "right" } }))
         );
-        let m = prop(&["kind", "map"], "Görünüm penceresi", Conv::Map);
-        let maps = vec![("m1".to_owned(), "Görünüm penceresi".to_owned())];
+        let m = prop(&["kind", "viewport"], "Görünüm penceresi", Conv::Viewport);
+        let viewports = vec![("m1".to_owned(), "Görünüm penceresi".to_owned())];
         assert_eq!(
-            read(&json!({ "kind": { "map": "m1" } }), &m, &maps),
+            read(&json!({ "kind": { "viewport": "m1" } }), &m, &viewports),
             Value::Text("Görünüm penceresi".into())
         );
         assert_eq!(
-            write(&m, &Value::Text("Görünüm penceresi".into()), &maps),
-            Some(json!({ "kind": { "map": "m1" } }))
+            write(&m, &Value::Text("Görünüm penceresi".into()), &viewports),
+            Some(json!({ "kind": { "viewport": "m1" } }))
         );
         assert_eq!(
             write(
@@ -759,7 +543,7 @@ mod tests {
             let ratio = &case["expected"]["ratio"];
             let mut item = case["sheet"]["items"][0].clone();
             item["kind"]["view"]["ratio"] = ratio.clone();
-            let props = props_of("map");
+            let props = props_of("viewport");
             for key in ["paper", "model"] {
                 let p = props
                     .iter()
@@ -792,7 +576,7 @@ mod tests {
     fn every_kind_s_properties_are_its_own() {
         // Each path exists in the kind's defaults (a typo would never show).
         for kind in [
-            "map",
+            "viewport",
             "text",
             "scaleBar",
             "northArrow",
@@ -812,12 +596,11 @@ mod tests {
             );
             let j = serde_json::to_value(&item).unwrap();
             for p in props_of(kind) {
-                // Optional fields of the defaults (a map's link, a shape's fill, a typed
-                // declination's year) may be absent.
-                let optional = matches!(p.conv, Conv::Map | Conv::Optional)
+                // Optional fields of the defaults (a viewport's link, a shape's fill) may
+                // be absent.
+                let optional = matches!(p.conv, Conv::Viewport | Conv::Optional)
                     || p.path.last() == Some(&"fill")
                     || p.path.last() == Some(&"zebra")
-                    || p.path.last() == Some(&"declinationYear")
                     || p.path.starts_with(&["kind", "view", "ratio"])
                     || p.path.starts_with(&["kind", "view", "center"])
                     || p.path == ["kind", "viewLocked"]

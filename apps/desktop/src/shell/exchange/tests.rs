@@ -1318,7 +1318,7 @@ fn import_scale_framing_keeps_a_four_millimetre_part_visible_within_camera_limit
     assert!((view.center.x - 10.002).abs() < 1e-9 && (view.center.y - 20.0015).abs() < 1e-9);
 }
 
-/// GIS-052 (docs/adr/1109): the TM39 NCZ in the TM36 project goes in moved when “Projenin sistemine çevir” is asked:
+/// docs/adr/1109: the TM39 NCZ in the TM36 project goes in moved when “Projenin sistemine çevir” is asked:
 /// the points land where an independent transform puts them (pyproj,
 /// TUREF / TM39 → TUREF / TM36), the objects that do not move exactly are left out and said; one undo step.
 #[test]
@@ -1349,7 +1349,7 @@ fn an_ncz_in_another_zone_goes_in_moved_when_asked() {
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| {
         drop(app.update(m))
     });
-    crate::files_testing::evidence(&mut shot, &app, "cbs-kullanim", "gis-052-ncz-cevir");
+    crate::files_testing::evidence(&mut shot, &app, "ncz-cevir", "projenin-sistemine");
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     let added = count(&app) - before;
     assert!(

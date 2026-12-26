@@ -127,10 +127,10 @@ impl Designer {
             ClipMessage::Open(id) => {
                 if let Some(i) = self.book.item(&id)
                     && !i.locked
-                    && let kentos_sheet::ItemKind::Map(map) = &i.kind
+                    && let kentos_sheet::ItemKind::Viewport(viewport) = &i.kind
                 {
-                    self.dialog = Some(Window::ViewportClip(ClipDialog::of(id, &map.clip, {
-                        let r = kentos_sheet::display::map_content_rect(i, map);
+                    self.dialog = Some(Window::ViewportClip(ClipDialog::of(id, &viewport.clip, {
+                        let r = kentos_sheet::display::viewport_content_rect(i, viewport);
                         r.width as f32 / r.height.max(1) as f32
                     })));
                     self.error = None;

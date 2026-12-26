@@ -6,12 +6,11 @@ use iced::Size;
 use kentos_ui::snapshot::{Input, Snapshot};
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use crate::hatch_patterns_window::Event as PatternsEvent;
 
 fn hatching() -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app.update(Message::Run("tool.hatch"));
     app
 }

@@ -19,7 +19,6 @@ use kentos_domain::Slot;
 use serde_json::json;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::furniture_scenes::{id_of, library, wall, xy};
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run};
 use crate::tools_screens::Scene;
@@ -112,7 +111,6 @@ fn rooms(app: &mut App) {
         d["settings"]["plotScale"] = json!(50);
         d["settings"]["arch"] = json!({ "levels": [{ "id": "zemin", "name": "Zemin kat", "elevation": 0.0, "height": 3.0 }] });
     });
-    make_cad(app);
     view(app, 21.5);
 }
 

@@ -9,7 +9,6 @@
 use kentos_domain::Slot;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, at, open, typed};
 use crate::viewport::Event;
 
@@ -33,7 +32,6 @@ fn app() -> App {
     let size = iced::Size::new(1440.0, 900.0);
     let _ = app.update(Message::WindowResized(size));
     open(&mut app, ground());
-    make_cad(&mut app);
     app.tab = "home";
     app.command_expanded = false;
     app.draft.snap = false;

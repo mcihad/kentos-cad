@@ -17,14 +17,12 @@
 use kentos_commands::DrawingUnit;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, open_with_blocks, run, typed};
 use crate::tools_screens::Scene;
 
 /// A millimetre drawing; Çizgi from the origin with three typed segments; the cursor up to the north-west.
 fn units(app: &mut App) {
     open(app, Objects::new());
-    make_cad(app);
     let doc = app.document.as_mut().expect("a drawing");
     let mut s = doc.settings().clone();
     s.srid = 0;
@@ -53,7 +51,6 @@ fn units(app: &mut App) {
 /// Polar tracking on, ortho off; Shift held: Orto lit for the moment, Kutupsal out of use, the preview square.
 fn priority(app: &mut App) {
     open(app, Objects::new());
-    make_cad(app);
     let _ = app.settings.choose(&[
         ("drafting.polar", serde_json::Value::Bool(true)),
         ("drafting.snap", serde_json::Value::Bool(false)),
@@ -83,7 +80,6 @@ fn snap_ground(app: &mut App) {
     o.arc("cizim", [10.0, 4.0], 8.0, 0.35, 1.2);
     o.text("cizim", [24.0, 8.0], "Bina A", 1.5, 0.0);
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,
@@ -124,7 +120,6 @@ fn cycling(app: &mut App) {
     );
     o.line("cizim", [-3.0, 0.5], [8.0, 0.5]);
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 14.0,
@@ -149,7 +144,6 @@ fn reading(app: &mut App) {
         true,
     );
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 6.0,
@@ -220,7 +214,6 @@ fn in_blocks(app: &mut App) {
         true,
     );
     open_with_blocks(app, o, room_blocks());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 6.0,
@@ -254,7 +247,6 @@ fn sub_ground(app: &mut App) {
     );
     o.line("cizim", [8.0, 9.1], [16.0, 9.1]);
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 6.0,
@@ -350,7 +342,6 @@ fn many_selected(app: &mut App) {
     o.data(c, &[("Tür", "Duvar")], None);
     o.data(d, &[("Tür", "Duvar"), ("Kat", "1")], None);
     open(app, o);
-    make_cad(app);
     if let Some(doc) = app.document.as_mut() {
         doc.model.toggle_layer_locked("yol");
     }
@@ -372,7 +363,6 @@ fn many_attributes(app: &mut App) {
 /// the call with its Python open.
 fn rectangle_command(app: &mut App) {
     open(app, Objects::new());
-    make_cad(app);
     app.command_expanded = true;
     app.bottom_log = Some(300.0);
     app.cad.history = Default::default();
@@ -424,7 +414,6 @@ fn offset_region(app: &mut App) {
         false,
     );
     open(app, o);
-    make_cad(app);
     app.command_expanded = true;
     run(app, "tool.offset");
     typed(app, "1");
@@ -463,7 +452,6 @@ fn corner_lines(app: &mut App) {
     ];
     slots.extend((0..4).map(|i| o.line("cizim", stair[i], stair[i + 1])));
     open(app, o);
-    make_cad(app);
     app.command_expanded = true;
     app.selection.set(
         slots
@@ -503,7 +491,6 @@ fn corner_path_end(app: &mut App) {
         false,
     );
     open(app, o);
-    make_cad(app);
     app.command_expanded = true;
     run(app, "tool.fillet");
     click(app, [30.0, 9.0]);
@@ -527,7 +514,6 @@ fn corner_path_end(app: &mut App) {
 /// The shortcuts window, opened from Yardım.
 fn shortcut_list(app: &mut App) {
     open(app, Objects::new());
-    make_cad(app);
     let _ = app.run("help.shortcuts");
 }
 
@@ -546,7 +532,6 @@ fn transparent_window(app: &mut App) {
         true,
     );
     open(app, o);
-    make_cad(app);
     let _ = app
         .settings
         .choose(&[("drafting.snap", serde_json::Value::Bool(false))]);

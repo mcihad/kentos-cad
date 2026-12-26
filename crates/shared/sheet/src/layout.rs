@@ -2,7 +2,7 @@
 //! margins change, every item moves to its new place by its constraints.
 //! The box is the page, the margins or the item's group; each axis keeps
 //! what its constraint says. Results are whole micrometres (a half away from
-//! zero) and never smaller than 1 mm. A stretched map keeps its scale and
+//! zero) and never smaller than 1 mm. A stretched viewport keeps its scale and
 //! shows more: its view is a centre and a scale, never an extent.
 
 use crate::model::{ConstraintBox, Constraints, HConstraint, Item, Page, VConstraint};

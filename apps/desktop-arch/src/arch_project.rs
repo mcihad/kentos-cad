@@ -163,7 +163,6 @@ mod tests {
     #[test]
     fn the_view_says_what_new_objects_take() {
         let mut app = crate::files_testing::app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         for (id, said) in [
             (
                 "arch.phase.proposed",
@@ -194,7 +193,6 @@ mod tests {
         use super::{ArchProjectApp, scheme_name};
         use kentos_commands::ColorScheme;
         let mut app = crate::files_testing::app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         assert_eq!(scheme_name(app.color_plan()), "off");
         let _ = app.update(Message::Run("arch.colorPlan.usage"));
         assert_eq!(app.color_plan(), Some(ColorScheme::Usage));

@@ -81,7 +81,7 @@ fn book(doc: &Document) -> kentos_sheet::SheetBook {
         .0
 }
 
-fn map_of<'a>(b: &'a kentos_sheet::SheetBook, name: &str) -> &'a kentos_sheet::Item {
+fn viewport_of<'a>(b: &'a kentos_sheet::SheetBook, name: &str) -> &'a kentos_sheet::Item {
     b.sheets
         .iter()
         .flat_map(|s| s.items.iter())
@@ -114,8 +114,8 @@ fn four_scales_publish_with_physical_vectors_searchable_text_and_kept_representa
     assert_eq!(made["made"][0]["sheet"], "detay-5", "{made}");
     // Two viewports of one place: changing one's representation keeps the other's.
     let before = book(&doc);
-    let kept = serde_json::to_value(map_of(&before, "Ölçülü")).unwrap();
-    let id = map_of(&before, "Ölçüsüz").id.clone();
+    let kept = serde_json::to_value(viewport_of(&before, "Ölçülü")).unwrap();
+    let id = viewport_of(&before, "Ölçüsüz").id.clone();
     run(
         &mut doc,
         "cad.sheets.edit",
@@ -124,12 +124,12 @@ fn four_scales_publish_with_physical_vectors_searchable_text_and_kept_representa
     );
     let after = book(&doc);
     assert_eq!(
-        serde_json::to_value(map_of(&after, "Ölçülü")).unwrap(),
+        serde_json::to_value(viewport_of(&after, "Ölçülü")).unwrap(),
         kept
     );
     assert_ne!(
-        serde_json::to_value(map_of(&after, "Ölçüsüz")).unwrap(),
-        serde_json::to_value(map_of(&before, "Ölçüsüz")).unwrap()
+        serde_json::to_value(viewport_of(&after, "Ölçüsüz")).unwrap(),
+        serde_json::to_value(viewport_of(&before, "Ölçüsüz")).unwrap()
     );
     // The set's recipe reads back and makes the same viewports in a fresh drawing.
     let set_now = kentos_native_application::call::call(
@@ -153,17 +153,14 @@ fn four_scales_publish_with_physical_vectors_searchable_text_and_kept_representa
     );
     let (a, b) = (book(&doc), book(&fresh));
     for name in ["Bulon", "Levha", "Bağlantı", "Genel"] {
-        let (x, y) = (map_of(&a, name), map_of(&b, name));
+        let (x, y) = (viewport_of(&a, name), viewport_of(&b, name));
         assert_eq!(x.frame, y.frame, "{name}");
-        let (kentos_sheet::ItemKind::Map(mx), kentos_sheet::ItemKind::Map(my)) = (&x.kind, &y.kind)
+        let (kentos_sheet::ItemKind::Viewport(mx), kentos_sheet::ItemKind::Viewport(my)) =
+            (&x.kind, &y.kind)
         else {
             panic!()
         };
-        let (kentos_sheet::MapView::Fixed(vx), kentos_sheet::MapView::Fixed(vy)) =
-            (&mx.view, &my.view)
-        else {
-            panic!()
-        };
+        let (vx, vy) = (&mx.view, &my.view);
         assert_eq!(vx.ratio, vy.ratio, "{name}");
         let (cx, cy) = (vx.center.unwrap(), vy.center.unwrap());
         assert!(
@@ -197,7 +194,7 @@ fn four_scales_publish_with_physical_vectors_searchable_text_and_kept_representa
             !p["fonts"].as_array().unwrap().is_empty() && p["clips"].as_u64().unwrap() >= 1,
             "{p}"
         );
-        assert_eq!(p["rasterMaps"], 0);
+        assert_eq!(p["rasterViewports"], 0);
         assert_eq!(p["digest"].as_str().unwrap().len(), 64);
         // The drawing's own layer visibility is followed: said on every page.
         assert!(
@@ -329,8 +326,8 @@ fn only_the_sheet_a_change_affects_goes_stale_and_is_made_again_alone() {
         .map(|f| f["item"].as_str().unwrap())
         .collect();
     assert!(
-        items.contains(&map_of(&b, "Ölçülü").id.as_str())
-            && !items.contains(&map_of(&b, "Ölçüsüz").id.as_str()),
+        items.contains(&viewport_of(&b, "Ölçülü").id.as_str())
+            && !items.contains(&viewport_of(&b, "Ölçüsüz").id.as_str()),
         "{a}"
     );
     run(

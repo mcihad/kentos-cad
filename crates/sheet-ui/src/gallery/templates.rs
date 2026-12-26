@@ -196,7 +196,7 @@ impl Designer {
         self.use_template_placed(t, paper, label, values, None)
     }
 
-    /// The same, the maps placed as Yeni pafta's extent chose (docs/adr/9147); none: at the drawing area's centre,
+    /// The same, the viewports placed as Yeni pafta's extent chose (docs/adr/9147); none: at the drawing area's centre,
     /// at the project's plot scale.
     pub(crate) fn use_template_placed(
         &mut self,

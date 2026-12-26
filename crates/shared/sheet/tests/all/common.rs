@@ -1,19 +1,18 @@
 //! Shared test data: the sample answers, the host's inputs a sheet is drawn
 //! with in the fixtures and the renders (a project in TUREF / TM33, a
-//! legend, parcels for tables, a parcel's corners), and a made-up map
+//! legend, a parcel's corners), and a made-up viewport
 //! content for the renders (blocks and parcels, so a reviewer sees a sheet
 //! rather than grey boxes). Nothing here is the core's: the core never
-//! draws a map's content.
+//! draws a viewport's content.
 #![allow(dead_code)]
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use kentos_sheet::display::*;
-use kentos_sheet::geodesy::TmParams;
 use kentos_sheet::profile::Capabilities;
-use kentos_sheet::svg::MapImage;
-use kentos_sheet::template::VariableValue;
+use kentos_sheet::svg::ViewportImage;
+use kentos_sheet::template::*;
 use kentos_sheet::*;
 
 pub fn root() -> PathBuf {
@@ -24,18 +23,38 @@ pub fn fixtures() -> PathBuf {
     root().join("fixtures/sheet/v1")
 }
 
-/// A user's atlas sheet of an older version: a map that turned to each object of a layer.
-pub fn atlas_template() -> kentos_sheet::template::Template {
-    kentos_sheet::template::read_template(include_str!("../data/atlas-sheet.json"))
-        .expect("the atlas template")
+/// The book the golden PDF is of: the general A3 sheet with the sample answers, its viewport at [`CENTER`].
+pub fn general_book() -> SheetBook {
+    let t = system_template("sys:genel-a3-yatay").expect("a system template");
+    instance(t, None, true)
 }
 
-/// The book the golden PDF is of: a parcel's sheet of an older version (its template is no longer shipped), with a
-/// table of a layer's objects, a map and a north arrow, at [`CENTER`].
-pub fn parcel_book() -> SheetBook {
-    let path = fixtures().join("pdf/ifraz-book.json");
-    kentos_sheet::validate::read_book(&std::fs::read_to_string(path).expect("the book"))
-        .expect("an older book reads")
+/// A sheet from a template, as a host makes it: ids from the template's, the sample answers, the sample place.
+pub fn instance(t: &Template, paper: Option<PaperChoice>, answers: bool) -> SheetBook {
+    let ids = InstanceIds {
+        sheet: "s1".into(),
+        master: t.master.as_ref().map(|_| "m1".into()),
+        items: t.sheet.items.iter().map(|i| i.id.clone()).collect(),
+        master_items: t
+            .master
+            .iter()
+            .flat_map(|m| m.items.iter().map(|i| format!("m-{}", i.id)))
+            .collect(),
+    };
+    let options = InstanceOptions {
+        paper,
+        name: None,
+        center: answers.then_some(CENTER),
+        scale: None,
+        values: if answers { sample_values() } else { Vec::new() },
+    };
+    let inst = instantiate(t, &ids, &options).expect("instantiate");
+    SheetBook {
+        sheets: vec![inst.sheet],
+        masters: inst.master.into_iter().collect(),
+        assets: inst.assets,
+        ..SheetBook::default()
+    }
 }
 
 /// Whether the golden files are rewritten (`KENTOS_WRITE_SHEET=1`).
@@ -43,22 +62,14 @@ pub fn writing() -> bool {
     std::env::var("KENTOS_WRITE_SHEET").is_ok_and(|v| v == "1")
 }
 
-pub fn tm33() -> TmParams {
-    TmParams {
-        central_meridian: 33.0,
-        scale_factor: 1.0,
-        false_easting: 500_000.0,
-        false_northing: 0.0,
-        semi_major: 6_378_137.0,
-        inverse_flattening: 298.257_222_101,
-    }
-}
-
-/// Where the sample maps look: Çankaya, Ankara, in TUREF / TM33.
+/// Where the sample viewports look: Çankaya, Ankara, in TUREF / TM33.
 pub const CENTER: GroundPoint = GroundPoint {
     x: 487_150.0,
     y: 4_417_820.0,
 };
+
+/// The meridian convergence at [`CENTER`] in degrees (PROJ's `get_factors`).
+pub const CONVERGENCE: f64 = -0.096_365_545;
 
 fn text(s: &str) -> VarValue {
     VarValue::Text(s.to_owned())
@@ -76,8 +87,6 @@ pub fn sample_values() -> Vec<VariableValue> {
         ("pafta_no", "J29-c-23-b"),
         ("kontrol_eden", "A. Kaya"),
         ("il", "Ankara"),
-        ("kontrol_kesim", "16-02"),
-        ("dosya_no", "2026/37"),
         ("ilce", "Çankaya"),
         ("mahalle", "Kızılay"),
         ("ada", "1234"),
@@ -104,19 +113,6 @@ pub fn sample_values() -> Vec<VariableValue> {
         ("revizyon_no", "000"),
         ("tasarlayan", "E. Yıldız"),
         ("cizen", "M. Demir"),
-        ("plan_adi", "Kızılay Kentsel Yenileme Alanı"),
-        ("hazirlayan", "Şehir Plancısı Z. Er"),
-        ("meclis_tarihi", "2026-09-04"),
-        ("meclis_karar_no", "2026/412"),
-        ("onay_makami", "Ankara Büyükşehir Belediyesi"),
-        ("onay_tarihi", "2026-09-25"),
-        ("harita_basligi", "Kızılay ve çevresi: arazi kullanımı"),
-        ("alt_baslik", "Parsel bazında mevcut kullanım, 2026"),
-        ("kaynak", "Çankaya Belediyesi CBS, 2026"),
-        (
-            "plan_notlari",
-            "1. Plan onama sınırı içinde kalan alanlarda bu notlar geçerlidir.\n2. Planda gösterilmeyen konularda ilgili mevzuat uygulanır.\n3. Yapı yaklaşma mesafeleri, parsel sınırlarına göre plan lejantında gösterildiği gibidir.\n4. Parsellerin cephe aldığı yolların kotları uygulama projesiyle belirlenir.\n5. Bu notlar örnek metindir; bir yönetmeliğe uygunluk iddiası taşımaz.",
-        ),
     ]
     .iter()
     .map(|(n, v)| VariableValue {
@@ -135,7 +131,7 @@ fn patch(fill: &str) -> LegendSymbol {
     })
 }
 
-/// The land uses the sample map colours blocks with (also its legend).
+/// The land uses the sample viewport colours blocks with (also its legend).
 pub const USES: [(&str, &str); 6] = [
     ("Konut", "#f3d9a4"),
     ("Ticaret", "#e9a3a0"),
@@ -153,35 +149,35 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
             label: (*l).to_owned(),
             group: Some("Arazi kullanımı".to_owned()),
             symbol: patch(c),
-            in_map: true,
+            in_viewport: true,
         })
         .collect();
     out.push(LegendEntryInput {
         layer: "parsel".into(),
         label: "Parsel sınırı".into(),
-        group: Some("Kadastro".into()),
+        group: Some("Arsa".into()),
         symbol: LegendSymbol::Line(LineSymbol {
             stroke: Stroke::solid("#1f1f1f", 250),
         }),
-        in_map: true,
+        in_viewport: true,
     });
     out.push(LegendEntryInput {
         layer: "bina".into(),
         label: "Bina".into(),
-        group: Some("Kadastro".into()),
+        group: Some("Arsa".into()),
         symbol: patch("#9a9a9a"),
-        in_map: true,
+        in_viewport: true,
     });
     out.push(LegendEntryInput {
         layer: "yol".into(),
         label: "Yol".into(),
         group: Some("Ulaşım".into()),
         symbol: patch("#ffffff"),
-        in_map: true,
+        in_viewport: true,
     });
     out.push(LegendEntryInput {
-        layer: "nirengi".into(),
-        label: "Poligon noktası".into(),
+        layer: "roper".into(),
+        label: "Röper noktası".into(),
         group: Some("Ulaşım".into()),
         symbol: LegendSymbol::Marker(MarkerSymbol {
             shape: MarkerShape::Triangle,
@@ -189,49 +185,9 @@ pub fn legend_entries() -> Vec<LegendEntryInput> {
             fill: None,
             stroke: Some(Stroke::solid("#1f1f1f", 200)),
         }),
-        in_map: true,
+        in_viewport: true,
     });
     out
-}
-
-/// Parcels for an attribute table.
-pub fn parcels() -> Vec<FeatureInput> {
-    let rows: [(&str, &str, f64, f64); 8] = [
-        ("1", "Konut", 612.48, 612.50),
-        ("2", "Konut", 587.11, 587.00),
-        ("3", "Konut + ticaret", 645.92, 646.00),
-        ("4", "Ticaret", 702.35, 702.40),
-        ("5", "Konut", 598.77, 598.80),
-        ("6", "Park ve yeşil alan", 1_210.05, 1_210.00),
-        ("7", "Konut", 633.60, 633.60),
-        ("8", "Eğitim", 2_045.18, 2_045.20),
-    ];
-    rows.iter()
-        .map(|(no, n, area, tapu)| FeatureInput {
-            id: format!("p{no}"),
-            attributes: vec![
-                Attribute {
-                    name: "parsel_no".into(),
-                    value: VarValue::Number(no.parse().unwrap_or(0.0)),
-                },
-                Attribute {
-                    name: "nitelik".into(),
-                    value: text(n),
-                },
-                Attribute {
-                    name: "tapu_alani".into(),
-                    value: VarValue::Number(*tapu),
-                },
-                Attribute {
-                    name: "ad".into(),
-                    value: text(&format!("1234/{no}")),
-                },
-            ],
-            area: Some(*area),
-            length: None,
-            in_map: true,
-        })
-        .collect()
 }
 
 /// A parcel's corners (1234 ada 7 parsel).
@@ -263,19 +219,18 @@ pub fn sample_inputs(book: &SheetBook, sheet_id: &str, georeferenced: bool) -> R
             name: "Kızılay 1234 ada düzenlemesi".into(),
             user: "M. Demir".into(),
             date: "2026-10-02".into(),
-            crs_name: String::new(),
+            crs_name: if georeferenced {
+                "TUREF / TM33".into()
+            } else {
+                String::new()
+            },
             variables: Vec::new(),
             ..ProjectInfo::default()
         },
         capabilities: Capabilities {
             georeferenced,
-            attribute_layers: true,
             plot_scale: None,
         },
-        crs: georeferenced.then(|| CrsInfo {
-            name: "TUREF / TM33".into(),
-            tm: Some(tm33()),
-        }),
         ..RenderInputs::default()
     };
     for it in &sheet.items {
@@ -284,12 +239,11 @@ pub fn sample_inputs(book: &SheetBook, sheet_id: &str, georeferenced: bool) -> R
                 item: it.id.clone(),
                 entries: legend_entries(),
             }),
-            ItemKind::Table(t) if matches!(t.source, TableSource::Layer(_)) => {
-                inputs.tables.push(TableInput {
-                    item: it.id.clone(),
-                    features: parcels(),
-                })
-            }
+            // At [`CENTER`], as PROJ's `get_factors` gives it.
+            ItemKind::Viewport(_) if georeferenced => inputs.viewports.push(ViewportInput {
+                item: it.id.clone(),
+                convergence: Some(CONVERGENCE),
+            }),
             ItemKind::CoordinateList(_) => inputs.coordinates.push(CoordinateInput {
                 item: it.id.clone(),
                 points: corners(),
@@ -304,7 +258,7 @@ pub fn sample_inputs(book: &SheetBook, sheet_id: &str, georeferenced: bool) -> R
     inputs
 }
 
-// ── A made-up map content for the renders ────────────────────────────────
+// ── A made-up viewport content for the renders ────────────────────────────────
 
 /// Blocks 90 × 60 m with 14 m roads, each in six parcels with a building, coloured by a land use.
 fn block_use(i: i64, j: i64) -> usize {
@@ -324,8 +278,8 @@ const BLOCK_H: f64 = 60.0;
 const ROAD: f64 = 14.0;
 const BASE: [f64; 2] = [487_000.0, 4_417_700.0];
 
-/// The map's content as an SVG picture of its clip, from its view.
-pub fn map_svg(m: &MapPrim) -> Option<String> {
+/// The viewport's content as an SVG picture of its clip, from its view.
+pub fn viewport_svg(m: &ViewportPrim) -> Option<String> {
     let c = m.view.center?;
     let (w, h) = (f64::from(m.clip.width), f64::from(m.clip.height));
     let k = 1_000_000.0 / m.view.scale.max(1e-6);
@@ -464,10 +418,10 @@ pub fn map_svg(m: &MapPrim) -> Option<String> {
     Some(out)
 }
 
-/// The same made-up content as vectors for the PDF (`MapContent::Vector`): blocks and parcels,
+/// The same made-up content as vectors for the PDF (`ViewportContent::Vector`): blocks and parcels,
 /// buildings, the parcels' numbers and the blocks' names, and the sample parcel with its corners,
 /// a layer each, on the ground.
-pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
+pub fn viewport_vector(m: &ViewportPrim) -> Option<kentos_sheet::pdf::ViewportContent> {
     use kentos_sheet::pdf::*;
     m.view.center?;
     let ext = m.extent?;
@@ -479,7 +433,7 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
     if (i1 - i0) * (j1 - j0) > 40_000 {
         return None;
     }
-    let stroke = |color: &str, width: f64| MapStroke {
+    let stroke = |color: &str, width: f64| ViewportStroke {
         color: color.into(),
         width,
         dash: Vec::new(),
@@ -488,8 +442,8 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
         join: LineJoin::Round,
     };
     let rect = |a: f64, b: f64, c: f64, d: f64| vec![[a, b], [c, b], [c, d], [a, d]];
-    let label =
-        |at: [f64; 2], text: String, size: f64, weight: u16, italic: bool, color: &str| MapText {
+    let label = |at: [f64; 2], text: String, size: f64, weight: u16, italic: bool, color: &str| {
+        ViewportText {
             glyphs: None,
             at,
             text,
@@ -503,8 +457,9 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
             halo: Some("#ffffff".into()),
             width_factor: None,
             lean: None,
-        };
-    let layer = |id: &str, name: &str| MapLayerContent {
+        }
+    };
+    let layer = |id: &str, name: &str| ViewportLayerContent {
         id: id.into(),
         name: name.into(),
         paths: Vec::new(),
@@ -526,7 +481,7 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
                 for pj in 0..2 {
                     let a = x0 + f64::from(pi) * pw;
                     let b = y0 + f64::from(pj) * ph;
-                    parcels.paths.push(MapPath {
+                    parcels.paths.push(ViewportPath {
                         points: rect(a, b, a + pw, b + ph),
                         closed: true,
                         holes: Vec::new(),
@@ -535,7 +490,7 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
                     });
                     if block_use(i, j) != 4 {
                         let (ia, ib) = (a + 4.0, if pj == 0 { b + 5.0 } else { b + 9.0 });
-                        buildings.paths.push(MapPath {
+                        buildings.paths.push(ViewportPath {
                             points: rect(ia, ib, a + pw - 4.0, ib + ph - 14.0),
                             closed: true,
                             holes: Vec::new(),
@@ -563,9 +518,9 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
             ));
         }
     }
-    let mut corners_layer = layer("nirengi", "Parsel köşeleri");
+    let mut corners_layer = layer("koseler", "Parsel köşeleri");
     let pts = corners();
-    corners_layer.paths.push(MapPath {
+    corners_layer.paths.push(ViewportPath {
         points: pts.iter().map(|p| [p.x, p.y]).collect(),
         closed: true,
         holes: Vec::new(),
@@ -584,7 +539,7 @@ pub fn map_vector(m: &MapPrim) -> Option<kentos_sheet::pdf::MapContent> {
         t.anchor = TextAnchor::LeftBaseline;
         corners_layer.texts.push(t);
     }
-    Some(MapContent::Vector(VectorMap {
+    Some(ViewportContent::Vector(VectorViewport {
         layers: vec![parcels, buildings, numbers, names, corners_layer],
     }))
 }
@@ -636,12 +591,12 @@ fn b64(bytes: &[u8]) -> String {
     kentos_sheet::template::base64_encode(bytes)
 }
 
-/// The made-up content of every map frame, as data URLs.
-pub fn map_images(list: &DisplayList) -> Vec<MapImage> {
+/// The made-up content of every viewport, as data URLs.
+pub fn viewport_images(list: &DisplayList) -> Vec<ViewportImage> {
     list.prims
         .iter()
         .filter_map(|p| match p {
-            Prim::Map(m) => map_svg(m).map(|s| MapImage {
+            Prim::Viewport(m) => viewport_svg(m).map(|s| ViewportImage {
                 item: m.item.clone(),
                 href: format!("data:image/svg+xml;base64,{}", b64(s.as_bytes())),
             }),

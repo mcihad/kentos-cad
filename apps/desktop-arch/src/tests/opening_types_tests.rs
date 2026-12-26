@@ -1,7 +1,7 @@
 use super::*;
 use crate::arch;
 use crate::arch::ArchState;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 const TYPES: &str = include_str!("../../../../fixtures/commands/v1/cad.openingtypes.edit.json");
 
@@ -13,7 +13,6 @@ fn app() -> App {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app
 }
 
@@ -251,7 +250,6 @@ fn a_types_operation_shows_its_own_fields_and_a_switch_reads_evet() {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     let _ = app.update(Message::Run("arch.openingTypes"));
     let fields = |app: &App| -> Vec<OpeningTypeField> {
         app.modules

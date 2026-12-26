@@ -1,10 +1,10 @@
 //! The pictures of docs/adr/0308 (Patlat on curves, as dense as asked): in a CAD project a tree's circle and a kerb's
 //! arc selected and Patlat started (the polylines to come and their vertices at the session's 0.01 m deviation), then
-//! at 12 pieces each, and what Enter wrote; in a CBS project an ellipse at a 2 m step. `tools_screens` takes them in
+//! at 12 pieces each, and what Enter wrote. `tools_screens` takes them in
 //! the dark and the light theme at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=patlat-egri,patlat-sayi,patlat-yazildi,patlat-cbs cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=patlat-egri,patlat-sayi,patlat-yazildi cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! docs/adr/1008: “Eğri yol” (a half circle and a straight edge; a wide straight path) inserted at 1 × 1 and at
@@ -17,7 +17,6 @@
 use kentos_domain::Slot;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -36,11 +35,8 @@ fn ground() -> Objects {
     o
 }
 
-fn drawn(app: &mut App, cad: bool) {
+fn drawn(app: &mut App) {
     open(app, ground());
-    if cad {
-        make_cad(app);
-    }
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 2.0,
@@ -54,7 +50,7 @@ fn drawn(app: &mut App, cad: bool) {
 
 /// The circle and the arc selected, Patlat started: the default density shown.
 fn curves(app: &mut App) {
-    drawn(app, true);
+    drawn(app);
     app.selection.set([Slot(1), Slot(2)]);
     run(app, "tool.explode");
     hover(app, [50.0, -1.0]);
@@ -75,16 +71,6 @@ fn written(app: &mut App) {
     hover(app, [50.0, -1.0]);
 }
 
-/// A CBS project: the ellipse at a 2 m step.
-fn gis(app: &mut App) {
-    drawn(app, false);
-    app.selection.set([Slot(3)]);
-    run(app, "tool.explode");
-    typed(app, "A");
-    typed(app, "2");
-    hover(app, [50.0, -1.0]);
-}
-
 const CURVED: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e02";
 
 fn warped(app: &mut App) {
@@ -100,7 +86,6 @@ fn warped(app: &mut App) {
          "widths": [[0.4, 0.4], [0.6, 0.3], [0.0, 0.0]]},
     ]}]);
     crate::tools_scenes::open_with_blocks(app, o, blocks);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds { min_x: E - 3.0, min_y: N - 2.0, max_x: E + 40.0, max_y: N + 24.0 },
         24.0,
@@ -123,7 +108,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("patlat-egri", curves),
         ("patlat-sayi", counted),
         ("patlat-yazildi", written),
-        ("patlat-cbs", gis),
         ("patlat-esitsiz", warped),
         ("patlat-esitsiz-yazildi", warped_written),
     ]

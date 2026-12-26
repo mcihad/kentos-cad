@@ -1,5 +1,5 @@
 //! A panel's point picker (docs/adr/8057 §57): its field takes a
-//! point typed as `x, y`, or Çizimden seç picks one on the map as the processing window's point parameters do
+//! point typed as `x, y`, or Çizimden seç picks one on the drawing as the processing window's point parameters do
 //! (`PickPoint`: snaps apply, the command line says for which field, Esc leaves the field as it was). The point
 //! picked is the field's words to the millimetre and a change: its `onChange` command runs.
 //!
@@ -153,7 +153,7 @@ pub(crate) fn shape_words(shape: &serde_json::Value) -> String {
 }
 
 impl App {
-    /// Çizimden seç on panel `at`'s point picker `id`: a point is picked on the map, snaps applying; the command line
+    /// Çizimden seç on panel `at`'s point picker `id`: a point is picked on the drawing, snaps applying; the command line
     /// names the panel and the field.
     pub(super) fn ext_panel_pick_point(&mut self, at: usize, id: &str) -> Task<Message> {
         let Some(panel) = self.extensions.panels.get(at) else {
@@ -183,8 +183,8 @@ impl App {
         Task::none()
     }
 
-    /// Çizimde çiz on panel `at`'s shape picker `id`: the shape its definition asks for drawn on the map with KentOS's
-    /// capture (a map tool's), snaps applying; the command line names the panel and the field.
+    /// Çizimde çiz on panel `at`'s shape picker `id`: the shape its definition asks for drawn in the drawing with KentOS's
+    /// capture (a drawing tool's), snaps applying; the command line names the panel and the field.
     pub(super) fn ext_panel_draw_shape(&mut self, at: usize, id: &str) -> Task<Message> {
         use kentos_extensions::ui_panel::PickShape;
         use kentos_interaction::capture::{Capture, Kind};
@@ -221,7 +221,7 @@ impl App {
     }
 
     /// The shape drawn (or Esc) while a panel's field asked for one (`ext_capture_tasks`): the field's shape and its
-    /// `onChange` command; none when no panel asked (a map tool's capture).
+    /// `onChange` command; none when no panel asked (a drawing tool's capture).
     pub(crate) fn ext_panel_shape_drawn(
         &mut self,
         shape: Option<kentos_interaction::capture::Shape>,
@@ -275,7 +275,7 @@ impl App {
     }
 
     /// After the update: the `onChange` command of the field a point was picked for (the window's update asks, as
-    /// for a map tool's shape). A pick held in `later` waited for the extension's process to speak and never ran
+    /// for a drawing tool's shape). A pick held in `later` waited for the extension's process to speak and never ran
     /// (real window, 16 November 2026: the button stayed pressed, nothing listed).
     pub(crate) fn ext_point_tasks(&mut self) -> Task<Message> {
         match self.extensions.point_changed.take() {

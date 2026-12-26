@@ -69,7 +69,7 @@ fn files(
         "licenseFile": "LICENSE",
         "changelogFile": "CHANGELOG.md",
         "kind": "utility",
-        "modules": ["harita"],
+        "modules": ["mimari"],
         "runtimes": ["desktop"],
         "compatibility": { "sdkProtocol": { "min": 1, "max": 1 } },
         "contributions": { "dataSources": [{

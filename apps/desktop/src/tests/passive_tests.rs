@@ -1,20 +1,13 @@
 //! Passive buttons (usage review G30-47, docs/adr/9393): in an empty project no tab shows more than half of its buttons
 //! off, every button that is off says why and how to turn it on, and a group whose every button is off stands narrow.
 
-use kentos_commands::{CadWork, Workspace};
-
 use crate::app::{App, Message};
 use crate::catalog::Item;
 
-/// A module's empty project (no object drawn, nothing selected, the clipboard empty).
-pub(crate) fn empty(workspace: Workspace, work: Option<CadWork>) -> App {
+/// An empty project (no object drawn, nothing selected, the clipboard empty).
+pub(crate) fn empty() -> App {
     let (mut app, _) = App::boot(None);
     let _ = app.update(Message::Opened(Some(Ok(Box::new(crate::files_testing::empty_drawing())))));
-    let doc = app.document.as_mut().expect("a drawing");
-    let mut settings = doc.settings().clone();
-    settings.workspace = Some(workspace);
-    settings.cad_work = work;
-    doc.model.set_settings(settings);
     app
 }
 
@@ -51,39 +44,33 @@ fn passive(app: &App) -> Vec<(&'static str, usize, usize, Vec<&'static str>)> {
         .collect()
 }
 
-/// The table for the docs: each module's tabs and their buttons off in an empty project.
+/// The table for the docs: the tabs and their buttons off in an empty project.
 #[test]
 #[ignore = "a table: cargo test -p kentos-desktop --lib passive_tests::report -- --ignored --nocapture"]
 fn report() {
-    for (name, workspace, work) in crate::ribbon_grid_tests::MODULES {
-        let app = empty(workspace, work);
-        for (tab, off, all, silent) in passive(&app) {
-            println!("{name:7} {tab:16} {off:2}/{all:2}  {silent:?}");
-        }
+    let app = empty();
+    for (tab, off, all, silent) in passive(&app) {
+        println!("{tab:16} {off:2}/{all:2}  {silent:?}");
     }
 }
 
-/// In an empty project of every module no tab shows more than half of its buttons off (G30-47's acceptance).
+/// In an empty project no tab shows more than half of its buttons off (G30-47's acceptance).
 #[test]
 fn no_tab_of_an_empty_project_has_more_than_half_its_buttons_off() {
-    for (name, workspace, work) in crate::ribbon_grid_tests::MODULES {
-        let app = empty(workspace, work);
-        for (tab, off, all, _) in passive(&app) {
-            assert!(off * 2 <= all, "{name} › {tab}: {off} of {all} buttons off");
-        }
+    let app = empty();
+    for (tab, off, all, _) in passive(&app) {
+        assert!(off * 2 <= all, "{tab}: {off} of {all} buttons off");
     }
 }
 
 /// Every button off in an empty project says why and how it comes on (its tip).
 #[test]
 fn every_button_off_in_an_empty_project_says_why() {
-    for (name, workspace, work) in crate::ribbon_grid_tests::MODULES {
-        let app = empty(workspace, work);
-        for (tab, _, _, silent) in passive(&app) {
-            assert!(silent.is_empty(), "{name} › {tab}: {silent:?} say no why");
-        }
+    let app = empty();
+    for (tab, _, _, silent) in passive(&app) {
+        assert!(silent.is_empty(), "{tab}: {silent:?} say no why");
     }
-    let app = empty(Workspace::Cad, Some(CadWork::Architecture));
+    let app = empty();
     assert_eq!(
         app.why_disabled("edit.paste").as_deref(),
         Some("Pano boş: önce Kes ya da Panoya kopyala ile nesne alın.")
@@ -100,7 +87,7 @@ fn screens() {
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/gui-evidence/kullanim-9393");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let size = iced::Size::new(1372.0, 300.0);
-    let mut app = empty(Workspace::Cad, Some(CadWork::Architecture));
+    let mut app = empty();
     app.tab = "extras";
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");

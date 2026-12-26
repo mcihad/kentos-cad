@@ -13,7 +13,6 @@ use kentos_domain::Slot;
 use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run};
 use crate::tools_screens::Scene;
 
@@ -86,7 +85,6 @@ fn drawing(app: &mut App) -> Plan {
         d["activeLayer"] = json!("yazi");
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     for (label, room) in labels.iter().zip([salon, mutfak, banyo]) {
         let at = if *label == labels[1] { 7 } else { 6 };
         let room_uid = uid(app, room);

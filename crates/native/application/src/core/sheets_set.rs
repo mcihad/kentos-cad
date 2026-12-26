@@ -1,5 +1,5 @@
 //! `cad.sheets.set` v1 (docs/adr/0347 §1): the project's sheet book as a drawing set — the
-//! sheets by series from their names' numbers, each map frame's ground (the sheet core's fixed view, `fixed_corners`) and
+//! sheets by series from their names' numbers, each viewport's ground (the sheet core's fixed view, `fixed_corners`) and
 //! the view marks pointing at it — and, given objects, the frames their change affects: an object's box meeting the frame's
 //! ground box (`shows`), a view mark among them pointing at it (`marked`), a frame whose ground is not known (`unknown`).
 //! Read-only. The shared cases are `fixtures/commands/v1/cad.sheets.set.json`.
@@ -12,7 +12,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::arrange::object_bounds;
-use kentos_sheet::kinds::{ItemKind, MapView};
+use kentos_sheet::kinds::ItemKind;
 use kentos_sheet::project::read_project_sheets;
 
 use crate::ExecutionContext;
@@ -34,25 +34,25 @@ pub(crate) fn meets(a: &Bounds, b: &[f64; 4]) -> bool {
     a.min_x <= b[2] && b[0] <= a.max_x && a.min_y <= b[3] && b[1] <= a.max_y
 }
 
-/// Whether the map `item` of sheet `sheet` draws the object of persistent id `uid` (docs/adr/0774 §4): on the map's
+/// Whether the viewport `item` of sheet `sheet` draws the object of persistent id `uid` (docs/adr/0774 §4): on the viewport's
 /// level or on none (an opening on its wall's, a tag on its object's: Kat görünümü's rule), its category and phase not
 /// left out by its linked view's recipe; when that recipe crops (docs/adr/0781 §2), its box also meets the view's
-/// area's. The map frame's box test is the caller's.
+/// area's. The viewport's box test is the caller's.
 pub(crate) fn drawn_by<'a>(
     doc: &'a Document,
     sheet: &str,
     item: &str,
     book: Option<&'a kentos_sheet::model::SheetBook>,
 ) -> impl Fn(&String, &Bounds) -> bool + 'a {
-    let map = book
+    let viewport = book
         .and_then(|b| b.sheets.iter().find(|s| s.id == sheet))
         .and_then(|s| s.items.iter().find(|i| i.id == item))
         .and_then(|i| match &i.kind {
-            ItemKind::Map(m) => Some(m.clone()),
+            ItemKind::Viewport(m) => Some(m.clone()),
             _ => None,
         });
     let views = &doc.settings().drawn_views();
-    let recipe = map
+    let recipe = viewport
         .as_ref()
         .and_then(|m| kentos_sheet::viewport::linked_recipe(m, views))
         .cloned();
@@ -60,7 +60,8 @@ pub(crate) fn drawn_by<'a>(
         .as_ref()
         .and_then(|r| r.level.as_ref().map(|l| l.id.clone()))
         .or_else(|| {
-            map.as_ref()
+            viewport
+                .as_ref()
                 .and_then(|m| m.level.as_ref().map(|l| l.id.clone()))
         });
     let phase = recipe.as_ref().and_then(|r| r.phase);
@@ -77,7 +78,7 @@ pub(crate) fn drawn_by<'a>(
     let crop = recipe
         .as_ref()
         .filter(|r| r.crop)
-        .and(map.as_ref())
+        .and(viewport.as_ref())
         .and_then(|m| kentos_sheet::viewport::linked_view(m, views))
         .map(|v| {
             kentos_sheet::viewport::view_ring(v).iter().fold(
@@ -100,8 +101,8 @@ pub(crate) fn drawn_by<'a>(
     let hidden = recipe.map(|r| r.hidden).unwrap_or_default();
     let draws = recipe_draws(doc, level, phase, hidden);
     // The layers the frame prints: its layer state, list and overrides over the drawing's (docs/adr/1090 §6).
-    let printed: Option<std::collections::HashSet<String>> = map.as_ref().map(|m| {
-        kentos_sheet::layers::map_layers(
+    let printed: Option<std::collections::HashSet<String>> = viewport.as_ref().map(|m| {
+        kentos_sheet::layers::viewport_layers(
             doc.layers().nodes(),
             &doc.settings().layer_states,
             &m.layers,
@@ -154,7 +155,7 @@ pub(crate) fn recipe_draws<'a>(
                 .and_then(|s| doc.get(s))
         };
         let on_level = match (&level, e.level(by_uid)) {
-            (Some(map), Some(own)) => own == map.as_str() || !known(own),
+            (Some(viewport), Some(own)) => own == viewport.as_str() || !known(own),
             _ => true,
         };
         let phased =
@@ -207,7 +208,7 @@ pub(crate) fn set_of(doc: &Document, input: &SheetsSet) -> Result<SheetsSetResul
             .items
             .iter()
             .filter_map(|item| {
-                let ItemKind::Map(m) = &item.kind else {
+                let ItemKind::Viewport(m) = &item.kind else {
                     return None;
                 };
                 let camera = kentos_sheet::model_scope::Viewport::of_with_views(
@@ -252,15 +253,12 @@ pub(crate) fn set_of(doc: &Document, input: &SheetsSet) -> Result<SheetsSetResul
                     recipe: recipe.map(|r| r.version),
                     item: item.id.clone(),
                     name: item.name.clone(),
-                    scale: match &m.view {
-                        MapView::Fixed(_) => kentos_sheet::viewport::effective_fixed_view(
-                            item,
-                            &doc.settings().drawn_views(),
-                        )
-                        .ok()
-                        .map(|v| v.denominator()),
-                        MapView::Atlas(_) => None,
-                    },
+                    scale: kentos_sheet::viewport::effective_fixed_view(
+                        item,
+                        &doc.settings().drawn_views(),
+                    )
+                    .ok()
+                    .map(|v| v.denominator()),
                     bounds: corners_box(&corners),
                     corners,
                     marks: marks

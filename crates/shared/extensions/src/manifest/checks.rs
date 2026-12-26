@@ -131,7 +131,7 @@ impl Manifest {
             c.add(
                 "manifest_modules",
                 "/modules",
-                "Program listesi boş; mimari, harita, cbs ya da yol yazın.",
+                "Program listesi boş; “mimari” yazın.",
             );
         }
         if m.modules.iter().collect::<BTreeSet<_>>().len() != m.modules.len() {
@@ -211,14 +211,6 @@ impl Manifest {
                 "contribution_left_out",
                 at,
                 format!("Bu KentOS'ta {what} desteklenmiyor: paket açılır, bu katkı yok sayılır."),
-            );
-        }
-        if !m.modules.is_empty() && !m.modules.contains(&Module::Mimari) {
-            c.warn(
-                "manifest_modules_left_out",
-                "/modules",
-                "Eklenti Mimari için yazılmamış: bu KentOS'ta yalnız Mimari vardır, eklentinin öbür programlara \
-                 eklediği sekme ve denetimler görünmez.",
             );
         }
         self.check_python(&mut c);
@@ -372,9 +364,9 @@ impl Manifest {
             }
             c.handler(&format!("{at}/handler"), &entry.handler);
         }
-        for (i, entry) in e.map_tools.iter().enumerate() {
-            let at = format!("/entrypoints/mapTools/{i}");
-            claim(c, at.clone(), &entry.id, Kind::MapTool);
+        for (i, entry) in e.drawing_tools.iter().enumerate() {
+            let at = format!("/entrypoints/drawingTools/{i}");
+            claim(c, at.clone(), &entry.id, Kind::DrawingTool);
             c.line(&format!("{at}/title"), "Başlık", &entry.title, 80);
             if let Some(icon) = &entry.icon {
                 c.icon(&format!("{at}/icon"), icon);
@@ -388,7 +380,7 @@ impl Manifest {
                         Capture::Rectangle | Capture::OrientedRectangle
                     ) {
                         c.add(
-                            "manifest_map_tool",
+                            "manifest_drawing_tool",
                             &at,
                             "Şablon ölçüsü yalnız dikdörtgen yakalamada (rectangle, orientedRectangle) olur.",
                         );
@@ -401,14 +393,14 @@ impl Manifest {
                         && l <= 1000.0)
                     {
                         c.add(
-                            "manifest_map_tool",
+                            "manifest_drawing_tool",
                             &at,
                             "Şablon ölçüleri metre cinsinden 0'dan büyük ve en çok 1000 olur.",
                         );
                     }
                 }
                 _ => c.add(
-                    "manifest_map_tool",
+                    "manifest_drawing_tool",
                     &at,
                     "Şablonun eni ile boyu birlikte yazılır (templateWidthM ve templateLengthM).",
                 ),
@@ -416,7 +408,7 @@ impl Manifest {
             for (j, layer) in entry.snap_layers.iter().enumerate() {
                 if !is_schema_name(layer) {
                     c.add(
-                        "manifest_map_tool",
+                        "manifest_drawing_tool",
                         format!("{at}/snapLayers/{j}"),
                         format!(
                             "“{layer}” bir katman şeması adı değil: küçük harf, rakam ve alt çizgi."
@@ -577,7 +569,7 @@ impl Manifest {
                     let at = format!("{at}/items/{k}");
                     let found = targets(
                         &item.command,
-                        &item.map_tool,
+                        &item.drawing_tool,
                         &item.processing,
                         &item.audit,
                         &item.panel,
@@ -608,7 +600,7 @@ impl Manifest {
             let at = format!("/contributions/contextMenus/{i}");
             let found = targets(
                 &item.command,
-                &item.map_tool,
+                &item.drawing_tool,
                 &item.processing,
                 &item.audit,
                 &item.panel,
@@ -679,7 +671,7 @@ impl Manifest {
                     c.add(
                         "manifest_capability_network",
                         format!("{at}/hosts"),
-                        "“network” hangi sunuculara bağlanacağını “hosts” ile söyler (ör. harita.ornek.bel.tr).",
+                        "“network” hangi sunuculara bağlanacağını “hosts” ile söyler (ör. dosya.ornek.bel.tr).",
                     );
                 }
                 let mut hosts = BTreeSet::new();
@@ -769,7 +761,11 @@ impl Manifest {
             ),
             (!e.panels.is_empty(), Capability::UiPanel, "panel"),
             (!e.audits.is_empty(), Capability::AuditProvider, "denetim"),
-            (!e.map_tools.is_empty(), Capability::MapTool, "harita aracı"),
+            (
+                !e.drawing_tools.is_empty(),
+                Capability::DrawingTool,
+                "çizim aracı",
+            ),
         ] {
             if yes {
                 needed.insert(capability, why);

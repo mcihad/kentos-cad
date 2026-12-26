@@ -5,7 +5,7 @@ use kentos_sheet::{
     *,
 };
 #[test]
-fn twenty_ink_profiles_apply_to_paper_and_map_without_touching_the_source() {
+fn twenty_ink_profiles_apply_to_paper_and_viewport_without_touching_the_source() {
     let data: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/plot-ink.json"
     ))
@@ -79,16 +79,16 @@ fn twenty_ink_profiles_apply_to_paper_and_map_without_touching_the_source() {
             "#ffffff"
         );
         assert_eq!(apply::color("#😊aa", &profile.entries[0].style), "#😊aa");
-        let mut content = pdf::MapContent::Vector(pdf::VectorMap {
-            layers: vec![pdf::MapLayerContent {
+        let mut content = pdf::ViewportContent::Vector(pdf::VectorViewport {
+            layers: vec![pdf::ViewportLayerContent {
                 id: "cizim".into(),
                 name: "Çizim".into(),
-                paths: vec![pdf::MapPath {
+                paths: vec![pdf::ViewportPath {
                     points: vec![[0., 0.], [5., 0.]],
                     closed: false,
                     holes: vec![],
                     fill: None,
-                    stroke: Some(pdf::MapStroke {
+                    stroke: Some(pdf::ViewportStroke {
                         color: "#000000".into(),
                         width: 0.25,
                         dash: vec![],
@@ -100,8 +100,8 @@ fn twenty_ink_profiles_apply_to_paper_and_map_without_touching_the_source() {
                 texts: vec![],
             }],
         });
-        apply::map(&mut content, &profile);
-        let pdf::MapContent::Vector(v) = content else {
+        apply::viewport(&mut content, &profile);
+        let pdf::ViewportContent::Vector(v) = content else {
             panic!()
         };
         let pen = v.layers[0].paths[0].stroke.as_ref().unwrap();

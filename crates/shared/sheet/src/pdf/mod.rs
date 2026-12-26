@@ -1,13 +1,12 @@
-//! PDF and GeoPDF (design §9a): the sheets of a book as one PDF file, one
+//! PDF (design §9a): the sheets of a book as one PDF file, one
 //! page a sheet at the paper's exact size, everything the core draws as
 //! vectors, the drawing's TrueType faces embedded as subsets with a
-//! `ToUnicode` map (Turkish text is selectable and searchable), pictures
+//! `ToUnicode` viewport (Turkish text is selectable and searchable), pictures
 //! as they are (JPEG) or Flate with a soft mask (PNG), an SVG picture as the
 //! PNG the host draws of it (the core draws no SVG; [`svg_sizes`] says at
-//! what size, [`findings`] says it was done), each map's content from the
+//! what size, [`findings`] says it was done), each viewport's content from the
 //! host (the drawing's vectors, one optional content group a layer, or a
-//! picture), and a geographic viewport per map frame (PDF and map readers
-//! read coordinates off the map).
+//! picture).
 //!
 //! The same inputs give the same bytes on every target: no clock is read
 //! (the date is the project's), the file's id is a digest of its content,
@@ -18,16 +17,13 @@ pub mod archive;
 mod content;
 pub mod dots;
 mod fonts;
-mod geo;
 mod glyphs;
 mod images;
-mod maps;
-pub use maps::includes_text_anchor;
+mod viewports;
+pub use viewports::includes_text_anchor;
 mod write;
 
 use serde::{Deserialize, Serialize};
-
-pub use geo::{TmCrs, tm_wkt};
 
 use crate::display::{Prim, RenderInputs};
 use crate::error::{Result, SheetError};
@@ -35,7 +31,7 @@ use crate::model::{AssetKind, ItemId, SheetBook, SheetId};
 use crate::preflight::{Finding, Severity};
 use crate::style::{LineCap, LineJoin};
 
-/// Bytes crossing JSON as base64 (fonts, pictures, a map's PNG).
+/// Bytes crossing JSON as base64 (fonts, pictures, a viewport's PNG).
 pub(crate) mod b64 {
     use serde::{Deserialize, Deserializer, Serializer};
 
@@ -118,10 +114,10 @@ pub struct PdfSvgSize {
     pub height: u32,
 }
 
-/// A line of the drawing on a map: its colour, its width and dashes on the paper (millimetres).
+/// A line of the drawing on a viewport: its colour, its width and dashes on the paper (millimetres).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapStroke {
+pub struct ViewportStroke {
     /// `#rrggbb` or `#rrggbbaa`.
     pub color: String,
     /// On the paper, millimetres; 0: the thinnest line the device draws.
@@ -146,10 +142,10 @@ fn round_join() -> LineJoin {
     LineJoin::Round
 }
 
-/// A path of the drawing: ground points `[east (Y), north (X)]` in metres, the map's own system.
+/// A path of the drawing: ground points `[east (Y), north (X)]` in metres, the viewport's own system.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapPath {
+pub struct ViewportPath {
     pub points: Vec<[f64; 2]>,
     /// A ring (the last point joins the first).
     #[serde(default)]
@@ -158,13 +154,13 @@ pub struct MapPath {
     #[serde(default)]
     pub holes: Vec<Vec<[f64; 2]>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub stroke: Option<MapStroke>,
+    pub stroke: Option<ViewportStroke>,
     /// A closed path's fill, `#rrggbb` or `#rrggbbaa`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill: Option<String>,
 }
 
-/// Where a map text's point is on its line.
+/// Where a viewport text's point is on its line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum TextAnchor {
@@ -177,11 +173,11 @@ pub enum TextAnchor {
     RightMiddle,
 }
 
-/// A text of the drawing on a map (a parcel number, an ada's name, a label): its point on the
+/// A text of the drawing on a viewport (a parcel number, an ada's name, a label): its point on the
 /// ground, its size on the paper.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapText {
+pub struct ViewportText {
     /// Frozen Unicode glyphs in paper millimetres, relative to `at`, y up.
     /// No further font lookup, shaping or anchor adjustment is permitted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -191,8 +187,8 @@ pub struct MapText {
     pub text: String,
     /// The letters' size (the em) on the paper, millimetres.
     pub size: f64,
-    /// Degrees counter-clockwise from the map's east: 0 reads along the map's own x axis; the
-    /// map's turn and the frame's are added.
+    /// Degrees counter-clockwise from the viewport's east: 0 reads along the viewport's own x axis; the
+    /// viewport's turn and the frame's are added.
     #[serde(default)]
     pub rotation: f64,
     #[serde(default = "black")]
@@ -258,77 +254,60 @@ fn regular() -> u16 {
     400
 }
 
-/// A layer of the drawing on a map: one optional content group of the PDF (its name in the
-/// viewer's layer list), shared by every map and page that shows it.
+/// A layer of the drawing on a viewport: one optional content group of the PDF (its name in the
+/// viewer's layer list), shared by every viewport and page that shows it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapLayerContent {
+pub struct ViewportLayerContent {
     pub id: String,
     pub name: String,
     #[serde(default)]
-    pub paths: Vec<MapPath>,
+    pub paths: Vec<ViewportPath>,
     #[serde(default)]
-    pub texts: Vec<MapText>,
+    pub texts: Vec<ViewportText>,
 }
 
-/// A map frame's content, drawn in its frame, cut to it.
+/// A viewport's content, drawn in its frame, cut to it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
-pub enum MapContent {
-    /// The drawing as vectors: the core turns the ground into the paper by the map's view.
-    Vector(VectorMap),
+pub enum ViewportContent {
+    /// The drawing as vectors: the core turns the ground into the paper by the viewport's view.
+    Vector(VectorViewport),
     /// The fallback: a PNG of the frame's content box (unturned, north of the view up), drawn
     /// over it; base64 in JSON.
-    Raster(RasterMap),
+    Raster(RasterViewport),
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct VectorMap {
+pub struct VectorViewport {
     /// Bottom first: the drawing order.
-    pub layers: Vec<MapLayerContent>,
+    pub layers: Vec<ViewportLayerContent>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct RasterMap {
+pub struct RasterViewport {
     #[serde(with = "b64")]
     pub png: Vec<u8>,
 }
 
-/// A map frame's content and, for GeoPDF in a system the core cannot invert, its corners.
+/// A viewport's content.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct PdfMap {
-    /// A page-specific rendering of a master map; absent is the legacy shared fallback.
+pub struct PdfViewport {
+    /// A page-specific rendering of a master viewport; absent is the legacy shared fallback.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheet: Option<SheetId>,
     pub item: ItemId,
-    pub content: MapContent,
-    /// Latitude and longitude (degrees) of the content box's corners: top left, top right,
-    /// bottom right, bottom left. Only where `RenderInputs.crs.tm` is none (the core works them
-    /// out for a transverse Mercator system itself).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub corners: Option<[[f64; 2]; 4]>,
-}
-
-/// The maps' coordinate system for GeoPDF: the measure's `GCS`.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct PdfCrs {
-    /// WKT 1 of the system (`PROJCS[…]`, or `GEOGCS[…]` for a geographic one); `tmWkt` builds
-    /// it for a transverse Mercator system from the registry's values.
-    pub wkt: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub epsg: Option<u32>,
+    pub content: ViewportContent,
 }
 
 /// What a PDF is made of besides the book.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PdfInputs {
-    /// What the display lists are built with (variables, tables, legends, the project, its
-    /// system with its TM values …): the same as for the screen.
+    /// What the display lists are built with (variables, legends, the project …): the same as for the screen.
     #[serde(default)]
     pub render: RenderInputs,
     /// The faces the sheets write with (`pdfFonts` lists them).
@@ -337,12 +316,9 @@ pub struct PdfInputs {
     /// The pictures' bytes; a picture without them is drawn as a missing one (the preflight says so).
     #[serde(default)]
     pub assets: Vec<PdfAsset>,
-    /// Each map frame's content; a map without it is the light “harita” box.
+    /// Each viewport's content; a viewport without it is the light placeholder box.
     #[serde(default)]
-    pub maps: Vec<PdfMap>,
-    /// For GeoPDF; none: no geographic viewport is written.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<PdfCrs>,
+    pub viewports: Vec<PdfViewport>,
     /// The file's keywords (its information dictionary): where an output says what it was made from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keywords: Option<String>,
@@ -355,10 +331,7 @@ pub struct PdfOptions {
     /// The sheets, in this order, a page each; empty: every sheet in the book's order.
     #[serde(default)]
     pub sheets: Vec<SheetId>,
-    /// A geographic viewport (GeoPDF) for every placed map frame, when the inputs have a system.
-    #[serde(default = "yes")]
-    pub geo: bool,
-    /// A vector map's layers as optional content groups (the viewer's layer list).
+    /// A vector viewport's layers as optional content groups (the viewer's layer list).
     #[serde(default = "yes")]
     pub layers: bool,
     /// PDF/A-2b (ISO 19005-2; docs/adr/8037): XMP metadata, an sRGB output intent and no device CMYK, the file the
@@ -375,7 +348,6 @@ impl Default for PdfOptions {
     fn default() -> Self {
         PdfOptions {
             sheets: Vec::new(),
-            geo: true,
             layers: true,
             pdfa: false,
         }
@@ -405,7 +377,7 @@ fn chosen_sheets(book: &SheetBook, options: &PdfOptions) -> Result<Vec<SheetId>>
     Ok(options.sheets.clone())
 }
 
-/// The faces the chosen sheets (and the maps' texts) write with: the TrueType files the host
+/// The faces the chosen sheets (and the viewports' texts) write with: the TrueType files the host
 /// passes in `PdfInputs.fonts`. Sorted, each once.
 pub fn fonts_needed(
     book: &SheetBook,
@@ -452,9 +424,9 @@ pub struct PageAudit {
     pub transparent: u32,
     /// Placed pictures.
     pub images: u32,
-    /// Map frames drawn as a picture instead of vectors (lines and hatches are no longer vectors there).
-    pub raster_maps: u32,
-    /// Map frames drawn as the empty “harita” box (no content).
+    /// Viewports drawn as a picture instead of vectors (lines and hatches are no longer vectors there).
+    pub raster_viewports: u32,
+    /// Viewports drawn as the empty “görünüm penceresi” box (no content).
     pub placeholders: u32,
 }
 

@@ -299,11 +299,6 @@ mod tests {
             Eval::Value(VarValue::Text("1/1000".into()))
         );
         assert_eq!(
-            evaluate("@atlas_mahalle", &s),
-            Eval::Missing("atlas_mahalle".into()),
-            "an older book's atlas is not read"
-        );
-        assert_eq!(
             evaluate("Nitelik = 'Arsa'", &s),
             Eval::Value(VarValue::Bool(true))
         );

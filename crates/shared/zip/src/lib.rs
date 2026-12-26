@@ -1,5 +1,5 @@
-//! Zip archives in: the files of a zipped Shapefile, a `.kek` extension package (docs/adr/8057 §1). Only
-//! what GIS programs write is read: stored and deflated entries in one
+//! Zip archives in: a `.kek` extension package (docs/adr/8057 §1). Only
+//! what programs commonly write is read: stored and deflated entries in one
 //! archive, no encryption, no ZIP64. The central directory is the index;
 //! each entry's local header is checked against it and its bytes against
 //! its CRC-32. A hostile archive cannot fill memory: the entries, the bytes

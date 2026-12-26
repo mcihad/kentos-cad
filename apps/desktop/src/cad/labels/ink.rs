@@ -17,7 +17,7 @@ pub(super) trait Ink {
         }
     }
     /// Grid north and the scale bar, or a CAD project's coordinate axes.
-    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks);
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::drawing_marks::Marks);
     /// A ring of the screen filled, and a line drawn: a grown leader's arrowhead (docs/adr/0205 §5),
     /// a placed label's background, shadow and callout. A list of pieces takes
     /// those of an object (`of`), on its layer.
@@ -58,8 +58,8 @@ impl Ink for Frame {
         self.stroke(&path, Stroke::default().with_color(color).with_width(width));
     }
 
-    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
-        crate::map_marks::paint(self, camera, colors, marks);
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::drawing_marks::Marks) {
+        crate::drawing_marks::paint(self, camera, colors, marks);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, _of: Option<Slot>) {
@@ -102,7 +102,7 @@ impl Collect<'_> {
         pts: &[Point],
         color: Color,
         of: Option<Slot>,
-    ) -> Option<(Vec<[f64; 2]>, MapLabel)> {
+    ) -> Option<(Vec<[f64; 2]>, ViewportLabel)> {
         let layer = self.doc.get(of?)?.base().layer_id.clone();
         let ground: Vec<[f64; 2]> = pts
             .iter()
@@ -115,7 +115,7 @@ impl Collect<'_> {
         let ink = crate::sheet_pdf::hex_of(color);
         Some((
             ground,
-            MapLabel {
+            ViewportLabel {
                 shx: None,
                 unicode: None,
                 layer,
@@ -183,7 +183,7 @@ impl Ink for Collect<'_> {
             .map(|[u, t]| [at.x + u * c - t * s, at.y + u * s + t * c])
             .collect()
         });
-        self.labels.push(MapLabel {
+        self.labels.push(ViewportLabel {
             shx: None,
             unicode: None,
             layer,
@@ -240,7 +240,7 @@ impl Ink for Collect<'_> {
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>) {
         if let Some(label) = self.shape(ring, color, of) {
-            self.labels.push(MapLabel {
+            self.labels.push(ViewportLabel {
                 shx: None,
                 fill: Some(label.0),
                 ..label.1
@@ -250,7 +250,7 @@ impl Ink for Collect<'_> {
 
     fn stroke_line(&mut self, pts: &[Point], closed: bool, color: Color, of: Option<Slot>) {
         if let Some(label) = self.shape(pts, color, of) {
-            self.labels.push(MapLabel {
+            self.labels.push(ViewportLabel {
                 shx: None,
                 stroke: Some((label.0, closed)),
                 ..label.1
@@ -275,7 +275,7 @@ impl Ink for Collect<'_> {
             .camera
             .screen_to_world(f64::from(quad[0].x), f64::from(quad[0].y));
         // A mask without words: the PDF fills it in the paper's colour, under the layer's texts.
-        self.labels.push(MapLabel {
+        self.labels.push(ViewportLabel {
             shx: None,
             unicode: None,
             layer,
@@ -298,5 +298,5 @@ impl Ink for Collect<'_> {
         });
     }
 
-    fn marks(&mut self, _camera: &Camera, _colors: &Colors, _marks: &crate::map_marks::Marks) {}
+    fn marks(&mut self, _camera: &Camera, _colors: &Colors, _marks: &crate::drawing_marks::Marks) {}
 }

@@ -1,7 +1,7 @@
 //! What changing a look's source would reach (docs/adr/0314 §4): the read-only
 //! `cad.styles.impact` names, for a layer, a text or dimension style or a line type, the objects that take it
 //! and those that keep values of their own (and which), those a locked layer keeps as they are, the block pieces that
-//! take it and the inserts that show them, the layer states that keep a look of their own for it, the sheet maps
+//! take it and the inserts that show them, the layer states that keep a look of their own for it, the sheet viewports
 //! that draw the layer otherwise, and the external references (none: KentOS keeps no xref). The Katmanlar, Yazı ve
 //! ölçü stilleri and Çizgi tipleri windows say it before a change.
 
@@ -82,8 +82,8 @@ pub struct StyleImpact {
     pub inserts: u32,
     /// The layer states that keep a look of their own for it (applying them brings that back), by name.
     pub layer_states: Vec<String>,
-    /// The sheet maps that draw it otherwise (docs/adr/0314 §1), by item id.
-    pub sheet_maps: Vec<String>,
+    /// The sheet viewports that draw it otherwise (docs/adr/0314 §1), by item id.
+    pub sheet_viewports: Vec<String>,
     /// External references holding it: KentOS keeps none, always 0.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub external_references: u32,

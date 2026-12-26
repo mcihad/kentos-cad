@@ -1286,7 +1286,7 @@ fn sheet_snapshot_source_report_screens() {
 
 #[test]
 fn a_host_pdf_refusal_reopens_output_options_and_never_creates_the_chosen_file() {
-    use kentos_sheet_ui::{DemoMaps, ExportKind, message::PdfMessage, painter::lend};
+    use kentos_sheet_ui::{DemoViewports, ExportKind, message::PdfMessage, painter::lend};
     let mut app = sheet_preflight_app("light", 13);
     sheet(&mut app, Sheet::Print);
     let options = app.sheets.output_pdf_options();
@@ -1302,7 +1302,7 @@ fn a_host_pdf_refusal_reopens_output_options_and_never_creates_the_chosen_file()
             .error()
             .is_some_and(|e| e.starts_with("Dışa aktarılamadı:"))
     );
-    assert!(app.sheets.window(lend(&DemoMaps)).is_some());
+    assert!(app.sheets.window(lend(&DemoViewports)).is_some());
     assert_eq!(app.sheets.output_pdf_options(), options);
     assert_eq!(
         app.document.as_ref().unwrap().model.to_snapshot_v2(),

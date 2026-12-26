@@ -1,4 +1,4 @@
-//! docs/adr/9317: a map's layer that draws with a symbol neither the project nor the system has (one of Kitaplığım the
+//! docs/adr/9317: a viewport's layer that draws with a symbol neither the project nor the system has (one of Kitaplığım the
 //! project was not saved with) prints its plain look, and Ön denetim says which, once a symbol; a symbol the project
 //! holds prints and is not said.
 use kentos_domain::Document;
@@ -6,7 +6,7 @@ use kentos_plot::book;
 use kentos_sheet::project::project_sheets;
 use serde_json::{Value, json};
 
-/// The fixture's map over a polygon of “Çizim” drawn with `u-deneme`, the project holding that symbol or not.
+/// The fixture's viewport over a polygon of “Çizim” drawn with `u-deneme`, the project holding that symbol or not.
 fn drawing(held: bool) -> Document {
     let fx: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/native-preflight.json"

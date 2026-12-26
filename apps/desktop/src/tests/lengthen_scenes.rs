@@ -17,7 +17,6 @@
 use std::f64::consts::{FRAC_PI_2, PI};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -38,7 +37,6 @@ fn ground() -> Objects {
 /// The drawing in a CAD project, Uzat-kısalt running.
 fn opened(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 2.0,

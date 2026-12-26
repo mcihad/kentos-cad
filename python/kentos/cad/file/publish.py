@@ -69,7 +69,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
         bim: BimPackage | None | Unset = UNSET,
         dpi: int | None | Unset = UNSET,
         drawing: str | None | Unset = UNSET,
-        geo: bool = True,
         layers: bool = True,
         mode: SheetPublishMode | SheetPublishModeName = SheetPublishMode.SINGLE,
         name: str | None | Unset = UNSET,
@@ -117,7 +116,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
                 publication. PDF/A and separate PDFs only.
             dpi: None preserves each page's own physical raster setting. Unit: dpi.
             drawing:
-            geo:
             layers:
             mode:
             name: One PDF's leaf name; .pdf is appended when missing.
@@ -155,7 +153,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
             bim=bim,
             dpi=dpi,
             drawing=drawing,
-            geo=geo,
             layers=layers,
             mode=mode,
             name=name,
@@ -178,7 +175,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
         bim: BimPackage | None | Unset = UNSET,
         dpi: int | None | Unset = UNSET,
         drawing: str | None | Unset = UNSET,
-        geo: bool = True,
         layers: bool = True,
         mode: SheetPublishMode | SheetPublishModeName = SheetPublishMode.SINGLE,
         name: str | None | Unset = UNSET,
@@ -199,7 +195,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
             bim=bim,
             dpi=dpi,
             drawing=drawing,
-            geo=geo,
             layers=layers,
             mode=mode,
             name=name,
@@ -222,7 +217,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
         bim: BimPackage | None | Unset = UNSET,
         dpi: int | None | Unset = UNSET,
         drawing: str | None | Unset = UNSET,
-        geo: bool = True,
         layers: bool = True,
         mode: SheetPublishMode | SheetPublishModeName = SheetPublishMode.SINGLE,
         name: str | None | Unset = UNSET,
@@ -243,7 +237,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
             bim=bim,
             dpi=dpi,
             drawing=drawing,
-            geo=geo,
             layers=layers,
             mode=mode,
             name=name,
@@ -266,7 +259,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
         bim: BimPackage | None | Unset = UNSET,
         dpi: int | None | Unset = UNSET,
         drawing: str | None | Unset = UNSET,
-        geo: bool = True,
         layers: bool = True,
         mode: SheetPublishMode | SheetPublishModeName = SheetPublishMode.SINGLE,
         name: str | None | Unset = UNSET,
@@ -292,7 +284,6 @@ class _FilePublishSheets(LocalCommand[PublishSheets, SheetsPublished, SheetsPubl
             bim=bim,
             dpi=dpi,
             drawing=drawing,
-            geo=geo,
             layers=layers,
             mode=mode,
             name=name,

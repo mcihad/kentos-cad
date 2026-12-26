@@ -1,17 +1,17 @@
-//! Yeni pafta's extent (docs/adr/9147): where the template's main map looks and at what scale, chosen in the window
+//! Yeni pafta's extent (docs/adr/9147): where the template's main viewport looks and at what scale, chosen in the window
 //! of the sheet's questions before the sheet is made — the drawing area as it shows now, one layer's objects, the
 //! whole drawing, or the project's plot scale at the drawing area's centre. A fitting choice fits its box with a 5 %
-//! margin at the next standard scale, the preflight's own fix (`kentos_sheet::fit::map`); the fixed scale says the
-//! scale the whole drawing would need and keeps the cut, deliberately. The main map is the template's first fixed map
-//! of the drawing that is no overview; the others follow it as the template has them.
+//! margin at the next standard scale, the preflight's own fix (`kentos_sheet::fit::viewport`); the fixed scale says the
+//! scale the whole drawing would need and keeps the cut, deliberately. The main viewport is the template's first viewport
+//! of the drawing; the others follow it as the template has them.
 
 use kentos_sheet::ops::Op;
 use kentos_sheet::template::{InstanceIds, InstanceOptions, PaperChoice, Template};
-use kentos_sheet::{GroundPoint, Item, ItemKind, MapView};
+use kentos_sheet::{GroundPoint, Item, ItemKind};
 
 use crate::designer::Context;
 
-/// The four ways a new sheet's main map is placed, in the window's order.
+/// The four ways a new sheet's main viewport is placed, in the window's order.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Extent {
     /// What the drawing area shows now, fitted.
@@ -33,7 +33,7 @@ pub const EXTENTS: [(Extent, &str); 4] = [
     (Extent::Fixed, "Sabit ölçek"),
 ];
 
-/// Where the main map looks and its scale; none of either: the template's own.
+/// Where the main viewport looks and its scale; none of either: the template's own.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Placement {
     pub center: Option<GroundPoint>,
@@ -53,8 +53,8 @@ pub fn scale_words(scale: u32) -> String {
     out
 }
 
-/// What the window's picture shows (docs/adr/9187), in millimetres from the page's top left: the page, the main map's
-/// frame on it, and the drawing's box and the chosen box (the drawing area's or the layer's) as the map would show
+/// What the window's picture shows (docs/adr/9187), in millimetres from the page's top left: the page, the main viewport's
+/// frame on it, and the drawing's box and the chosen box (the drawing area's or the layer's) as the viewport would show
 /// them: a box past the frame is the cut.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Picture {
@@ -65,7 +65,7 @@ pub struct Picture {
     pub chosen: Option<[f64; 4]>,
 }
 
-/// The picture of `placement` (docs/adr/9187): the template's main map at `paper` looking where the placement says.
+/// The picture of `placement` (docs/adr/9187): the template's main viewport at `paper` looking where the placement says.
 pub fn picture(
     t: &Template,
     paper: Option<PaperChoice>,
@@ -74,12 +74,9 @@ pub fn picture(
     layer: Option<usize>,
     placement: Placement,
 ) -> Option<Picture> {
-    let (item, page) = made_main_map(t, paper, placement)?;
+    let (item, page) = made_main_viewport(t, paper, placement)?;
     let (center, scale) = match &item.kind {
-        ItemKind::Map(m) => match &m.view {
-            MapView::Fixed(v) => (v.center?, v.scale),
-            _ => return None,
-        },
+        ItemKind::Viewport(m) => (m.view.center?, m.view.scale),
         _ => return None,
     };
     if scale == 0 {
@@ -111,14 +108,14 @@ pub fn picture(
     })
 }
 
-/// The template's main map as the sheet would have it at `paper`, looking at `center` at `scale` (none: the
-/// template's): its first fixed map of the drawing that is no overview.
-fn main_map(t: &Template, paper: Option<PaperChoice>, place: Placement) -> Option<Item> {
-    made_main_map(t, paper, place).map(|(item, _)| item)
+/// The template's main viewport as the sheet would have it at `paper`, looking at `center` at `scale` (none: the
+/// template's): its first viewport of the drawing.
+fn main_viewport(t: &Template, paper: Option<PaperChoice>, place: Placement) -> Option<Item> {
+    made_main_viewport(t, paper, place).map(|(item, _)| item)
 }
 
-/// [`main_map`] and the page it is on.
-fn made_main_map(
+/// [`main_viewport`] and the page it is on.
+fn made_main_viewport(
     t: &Template,
     paper: Option<PaperChoice>,
     place: Placement,
@@ -147,21 +144,18 @@ fn made_main_map(
     made.sheet
         .items
         .into_iter()
-        .find(|it| {
-            matches!(&it.kind, ItemKind::Map(m)
-                if matches!(m.view, MapView::Fixed(_)) && m.overview_of.is_none() && m.source.is_drawing())
-        })
+        .find(|it| matches!(&it.kind, ItemKind::Viewport(m) if m.source.is_drawing()))
         .map(|item| (item, page))
 }
 
-/// Whether the template has a main map to place.
-pub fn has_main_map(t: &Template) -> bool {
-    main_map(t, None, Placement::default()).is_some()
+/// Whether the template has a main viewport to place.
+pub fn has_main_viewport(t: &Template) -> bool {
+    main_viewport(t, None, Placement::default()).is_some()
 }
 
 /// The centre and scale `item` takes to hold `bounds`: the preflight's fit.
 fn fitted(item: &Item, bounds: [f64; 4]) -> Option<(GroundPoint, u32)> {
-    match kentos_sheet::fit::map(item, bounds, 5, true).ok()? {
+    match kentos_sheet::fit::viewport(item, bounds, 5, true).ok()? {
         Op::SetItemProps(p) => {
             let view = &p.patch["kind"]["view"];
             let center: GroundPoint = serde_json::from_value(view["center"].clone()).ok()?;
@@ -208,7 +202,7 @@ pub fn place(
         center: ctx.center,
         scale: ctx.capabilities.plot_scale,
     };
-    let Some(item) = main_map(t, paper, fixed) else {
+    let Some(item) = main_viewport(t, paper, fixed) else {
         return (
             fixed,
             "Şablonun yerleştirilecek bir görünüm penceresi yok.".to_owned(),
@@ -216,10 +210,7 @@ pub fn place(
     };
     if extent == Extent::Fixed {
         let at = match item.kind {
-            ItemKind::Map(ref m) => match &m.view {
-                MapView::Fixed(v) => v.scale,
-                _ => 0,
-            },
+            ItemKind::Viewport(ref m) => m.view.scale,
             _ => 0,
         };
         let mut words = format!(

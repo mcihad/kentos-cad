@@ -1,30 +1,30 @@
-//! A map frame's content in the PDF (design §9a): the drawing's vectors
-//! turned from the ground into the paper by the map's view (centre, scale,
+//! A viewport's content in the PDF (design §9a): the drawing's vectors
+//! turned from the ground into the paper by the viewport's view (centre, scale,
 //! turn) and the frame's own turn, cut to the frame by a clip path, each
 //! drawing layer in an optional content group; or the host's picture of the
-//! frame; or, without either, the light “harita” box the SVG draws too.
+//! frame; or, without either, the light “görünüm penceresi” box the SVG draws too.
 
 use std::collections::BTreeMap;
 
 use pdf_writer::{Name, Ref};
 
 use super::content::{Page, color, rad};
-use super::{MapPath, MapStroke, MapText, TextAnchor, VectorMap};
-use crate::display::{MapFrame, MapPrim};
+use super::{TextAnchor, VectorViewport, ViewportPath, ViewportStroke, ViewportText};
+use crate::display::{ViewportFrame, ViewportPrim};
 use crate::units::{corners, rotate};
 
-/// The map's frame: its own coordinates from the ground, then the frame's turn on the paper.
+/// The viewport's frame: its own coordinates from the ground, then the frame's turn on the paper.
 pub(super) struct Frame {
-    view: MapFrame,
+    view: ViewportFrame,
     clip: crate::units::RectUm,
     turn: crate::units::Mdeg,
     shape: crate::clip::Clip,
 }
 
 impl Frame {
-    pub fn of(m: &MapPrim) -> Frame {
+    pub fn of(m: &ViewportPrim) -> Frame {
         Frame {
-            view: MapFrame {
+            view: ViewportFrame {
                 content: m.clip,
                 center: m.view.center,
                 scale: m.view.scale.max(1e-6),
@@ -37,13 +37,14 @@ impl Frame {
         }
     }
 
-    /// A ground point (east, north) on the paper (µm); none for a map with no place.
+    /// A ground point (east, north) on the paper (µm); none for a viewport with no place.
     pub fn paper(&self, g: [f64; 2]) -> Option<[f64; 2]> {
         let local = self.view.to_local(g)?;
         Some(rotate(local, self.clip.center(), self.turn))
     }
 
     /// A paper point (µm) on the ground.
+    #[cfg(test)]
     pub fn ground(&self, p: [f64; 2]) -> Option<[f64; 2]> {
         let local = rotate(p, self.clip.center(), -self.turn);
         self.view.to_ground(local)
@@ -54,7 +55,7 @@ impl Frame {
         corners(&self.clip, self.turn)
     }
 
-    /// Whether a ground point is inside the content box (its turn taken back) and, for a cut map, inside its clip
+    /// Whether a ground point is inside the content box (its turn taken back) and, for a cut viewport, inside its clip
     /// shape (docs/adr/0789 §3: a text cut away is not in the file either, so a reader of its words does not find it).
     fn holds(&self, g: [f64; 2]) -> bool {
         let Some(local) = self.view.to_local(g) else {
@@ -85,10 +86,10 @@ impl Frame {
     }
 }
 
-/// Whether a map text's anchor is written by the PDF painter, including
+/// Whether a viewport text's anchor is written by the PDF painter, including
 /// rotated/custom viewport clipping. Preflight must use this same rule.
-pub fn includes_text_anchor(map: &MapPrim, at: [f64; 2]) -> bool {
-    Frame::of(map).holds(at)
+pub fn includes_text_anchor(viewport: &ViewportPrim, at: [f64; 2]) -> bool {
+    Frame::of(viewport).holds(at)
 }
 
 /// The frame's clip (until the matching `restore`).
@@ -110,11 +111,11 @@ fn clip_to(page: &mut Page<'_>, frame: &Frame) {
     page.c.end_path();
 }
 
-/// A vector map: each layer (its optional content group, when `groups` has it) bottom first.
+/// A vector viewport: each layer (its optional content group, when `groups` has it) bottom first.
 pub(super) fn vector(
     page: &mut Page<'_>,
-    m: &MapPrim,
-    map: &VectorMap,
+    m: &ViewportPrim,
+    viewport: &VectorViewport,
     groups: Option<&BTreeMap<String, (String, Ref)>>,
     profile: Option<&crate::plot_profile::PlotProfile>,
 ) {
@@ -124,7 +125,7 @@ pub(super) fn vector(
     };
     clip_to(page, &frame);
     let resolved = profile.map(crate::plot_profile::apply::Resolved::new);
-    for layer in &map.layers {
+    for layer in &viewport.layers {
         let style = resolved.as_ref().and_then(|p| p.model(&layer.id));
         let group = groups.and_then(|g| g.get(&layer.id));
         if let Some((name, r)) = group {
@@ -167,7 +168,7 @@ fn path(
     page: &mut Page<'_>,
     frame: &Frame,
     extent: &[f64; 4],
-    p: &MapPath,
+    p: &ViewportPath,
     style: Option<&crate::plot_profile::PlotStyle>,
 ) {
     if p.points.len() < 2 && !(p.closed && p.points.len() >= 3) {
@@ -175,7 +176,7 @@ fn path(
     }
     let mut pen = p.stroke.clone();
     if let (Some(stroke), Some(style)) = (&mut pen, style) {
-        crate::plot_profile::apply::map_stroke(stroke, style);
+        crate::plot_profile::apply::viewport_stroke(stroke, style);
     }
     let fill_source = p.fill.as_deref().map(|c| {
         style.map_or(std::borrow::Cow::Borrowed(c), |s| {
@@ -284,7 +285,7 @@ fn mm(v: f64) -> f64 {
     v * 72.0 / 25.4
 }
 
-fn stroke_style(page: &mut Page<'_>, s: &MapStroke) {
+fn stroke_style(page: &mut Page<'_>, s: &ViewportStroke) {
     let dash: Vec<f64> = s.dash.iter().map(|d| mm(*d)).collect();
     page.line_style_phase(
         mm(s.width),
@@ -298,7 +299,7 @@ fn stroke_style(page: &mut Page<'_>, s: &MapStroke) {
 fn text(
     page: &mut Page<'_>,
     frame: &Frame,
-    t: &MapText,
+    t: &ViewportText,
     style: Option<&crate::plot_profile::PlotStyle>,
 ) {
     if t.text.trim().is_empty() || t.size <= 0.0 {
@@ -357,9 +358,9 @@ fn text(
     );
 }
 
-/// A map's picture (the host's PNG of the content box) over the box, turned with the frame.
-pub(super) fn raster(page: &mut Page<'_>, m: &MapPrim, image: (&str, Ref)) {
-    page.audit.raster_maps += 1;
+/// A viewport's picture (the host's PNG of the content box) over the box, turned with the frame.
+pub(super) fn raster(page: &mut Page<'_>, m: &ViewportPrim, image: (&str, Ref)) {
+    page.audit.raster_viewports += 1;
     page.xobjects.insert(image.0.to_owned(), image.1);
     let frame = Frame::of(m);
     clip_to(page, &frame);
@@ -368,11 +369,11 @@ pub(super) fn raster(page: &mut Page<'_>, m: &MapPrim, image: (&str, Ref)) {
     page.restore();
 }
 
-/// The text the light “harita” box writes, and its face (what the document must embed).
+/// The text the light “görünüm penceresi” box writes, and its face (what the document must embed).
 pub(super) const PLACEHOLDER: (&str, &str, u16) = ("görünüm penceresi", "barlow", 400);
 
-/// A map without content: a light grey box with “harita”, as the SVG writer draws it.
-pub(super) fn placeholder(page: &mut Page<'_>, m: &MapPrim) {
+/// A viewport without content: a light grey box with “görünüm”, as the SVG writer draws it.
+pub(super) fn placeholder(page: &mut Page<'_>, m: &ViewportPrim) {
     page.audit.placeholders += 1;
     if m.clip_shape.is_frame() {
         placeholder_body(page, m);
@@ -382,7 +383,7 @@ pub(super) fn placeholder(page: &mut Page<'_>, m: &MapPrim) {
         page.restore();
     }
 }
-fn placeholder_body(page: &mut Page<'_>, m: &MapPrim) {
+fn placeholder_body(page: &mut Page<'_>, m: &ViewportPrim) {
     let r = &m.clip;
     page.rect(r, m.rotation, 0);
     page.paint(Some("#ececec"), None, false);
@@ -414,12 +415,12 @@ fn placeholder_body(page: &mut Page<'_>, m: &MapPrim) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::display::MapViewPrim;
-    use crate::kinds::{GroundPoint, MapLayers};
+    use crate::display::CameraPrim;
+    use crate::kinds::{GroundPoint, ViewportLayers};
     use crate::units::RectUm;
 
-    fn prim(rotation: i32, view_rot: i32) -> MapPrim {
-        MapPrim {
+    fn prim(rotation: i32, view_rot: i32) -> ViewportPrim {
+        ViewportPrim {
             clip_shape: Default::default(),
             layer_overrides: Vec::new(),
             phase: None,
@@ -432,7 +433,7 @@ mod tests {
             item: "m".into(),
             clip: RectUm::new(20_000, 10_000, 200_000, 100_000),
             rotation,
-            view: MapViewPrim {
+            view: CameraPrim {
                 annotation_scale: None,
                 center: Some(GroundPoint {
                     x: 500_000.0,
@@ -441,9 +442,8 @@ mod tests {
                 scale: 1000.0,
                 rotation: view_rot,
             },
-            layers: MapLayers::default(),
+            layers: ViewportLayers::default(),
             level: None,
-            crs: None,
             extent: None,
         }
     }
@@ -477,7 +477,7 @@ mod tests {
             let f = Frame::of(&prim(turn, view));
             assert!(f.holds([500_000.0, 4_420_000.0]), "the middle");
             // The box is 200 × 100 mm at 1/1000: 100 m east of the middle is its edge.
-            // Along the frame's own axes on the ground: the view's turn (display::MapFrame).
+            // Along the frame's own axes on the ground: the view's turn (display::ViewportFrame).
             let (s, c) = crate::units::sin_cos(view);
             let at = |e: f64, n: f64| [500_000.0 + e * c - n * s, 4_420_000.0 + e * s + n * c];
             assert!(
@@ -492,7 +492,7 @@ mod tests {
         }
     }
 
-    /// A cut map (docs/adr/0789 §3): a text anchored in the box but outside the clip shape is not written, so the
+    /// A cut viewport (docs/adr/0789 §3): a text anchored in the box but outside the clip shape is not written, so the
     /// PDF's words are only what shows.
     #[test]
     fn a_text_cut_away_is_not_written() {

@@ -1,5 +1,4 @@
-//! Şablonlar, the object templates every module draws with (docs/adr/0176; CBS keeps them too, as
-//! its feature templates): the panel, drawing with a template, the editor and Şablonu kaldır. They are the core's, not a
+//! Şablonlar, the object templates (docs/adr/0176): the panel, drawing with a template, the editor and Şablonu kaldır. They are the core's, not a
 //! module's (docs/adr/9199 §4.8): their state is `App::cad.template_work`, their messages
 //! `Message::Cad(Event::TemplateWork)`, their windows `Dialog::Cad(CadDialogKind::TemplateWork)`.
 

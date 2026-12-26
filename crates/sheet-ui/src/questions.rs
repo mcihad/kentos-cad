@@ -29,7 +29,7 @@ pub mod texts {
             "“{name}” şablonu bunları soruyor. Boş bıraktıklarınız paftada ‹ad?› diye yazılır ve ön denetim hatırlatır; sonra Değişkenler'den doldurabilirsiniz."
         )
     }
-    /// A template that asks nothing: only where its main map looks (docs/adr/9187).
+    /// A template that asks nothing: only where its main viewport looks (docs/adr/9187).
     pub fn intro_extent(name: &str) -> String {
         format!(
             "“{name}” şablonu bir şey sormuyor; ana görünüm penceresinin nereye bakacağını seçin."
@@ -39,7 +39,7 @@ pub mod texts {
     pub const CANCEL: &str = "Vazgeç";
     pub const EMPTY: &str = "boş";
     pub const DATE: &str = "yyyy-aa-gg";
-    /// Where the main map looks (docs/adr/9147).
+    /// Where the main viewport looks (docs/adr/9147).
     pub const EXTENT: &str = "Kapsam";
     pub const LAYER: &str = "Katman seçin";
 }
@@ -59,12 +59,12 @@ pub struct QuestionsDialog {
     pub problem: Option<String>,
     /// The answers make a sheet per level (Kat planı paftaları, docs/adr/0718), not one sheet.
     pub(crate) levels: bool,
-    /// Where the main map looks (docs/adr/9147): the choice, the layer of a Katman choice (its place in the context's
-    /// layer boxes), and what the choice gives with its sentence. None of it without a main map to place.
+    /// Where the main viewport looks (docs/adr/9147): the choice, the layer of a Katman choice (its place in the context's
+    /// layer boxes), and what the choice gives with its sentence. None of it without a main viewport to place.
     pub extent: Option<crate::new_extent::Extent>,
     pub layer: Option<usize>,
     pub placed: (crate::new_extent::Placement, String),
-    /// The placement's picture: the page, the main map's frame and the boxes it shows (docs/adr/9187).
+    /// The placement's picture: the page, the main viewport's frame and the boxes it shows (docs/adr/9187).
     pub picture: Option<crate::new_extent::Picture>,
 }
 
@@ -74,7 +74,7 @@ pub enum QuestionsMessage {
     /// A question of several lines edited.
     Edit(usize, text_editor::Action),
     Bool(usize, bool),
-    /// Kapsam: where the main map looks (docs/adr/9147).
+    /// Kapsam: where the main viewport looks (docs/adr/9147).
     Extent(crate::new_extent::Extent),
     /// Kapsam's layer, by its place in the context's layer boxes.
     Layer(usize),
@@ -114,16 +114,16 @@ impl Designer {
         }
     }
 
-    /// Kullan and Yeni pafta: the template's questions first, with where its main map looks; a template that asks
-    /// nothing and has no main map to place (a print calibration sheet) makes its sheet straight away (the gallery
-    /// closes once it is made). One that asks nothing but has a main map asks Kapsam alone (docs/adr/9187).
+    /// Kullan and Yeni pafta: the template's questions first, with where its main viewport looks; a template that asks
+    /// nothing and has no main viewport to place (a print calibration sheet) makes its sheet straight away (the gallery
+    /// closes once it is made). One that asks nothing but has a main viewport asks Kapsam alone (docs/adr/9187).
     pub(crate) fn ask_then_use(
         &mut self,
         t: &Template,
         paper: Option<PaperChoice>,
         label: String,
     ) -> Vec<Effect> {
-        if t.variables.is_empty() && !crate::new_extent::has_main_map(t) {
+        if t.variables.is_empty() && !crate::new_extent::has_main_viewport(t) {
             if self.use_template_with(t, paper, &label, Vec::new()) {
                 self.gallery = None;
                 return vec![Effect::ShowSheet];
@@ -153,7 +153,8 @@ impl Designer {
                 .collect(),
             problem: None,
             levels: false,
-            extent: crate::new_extent::has_main_map(t).then_some(crate::new_extent::Extent::Fixed),
+            extent: crate::new_extent::has_main_viewport(t)
+                .then_some(crate::new_extent::Extent::Fixed),
             layer: None,
             placed: (crate::new_extent::Placement::default(), String::new()),
             picture: None,
@@ -401,7 +402,7 @@ impl Designer {
             texts::intro(&d.template.meta.name)
         };
         let mut body = column![label::body(intro).style(style::text::muted)].spacing(12);
-        // Kapsam: where the main map looks, with what it gives (docs/adr/9147).
+        // Kapsam: where the main viewport looks, with what it gives (docs/adr/9147).
         if let Some(extent) = d.extent {
             body = body.push(self.extent_view(d, extent));
         }

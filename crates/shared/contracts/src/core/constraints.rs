@@ -614,7 +614,7 @@ fn map_problem(rule: &ConstraintRule, kinds: &[Shape]) -> Option<String> {
     };
     (!fits).then(|| {
         format!(
-            "{} kısıtı sınır kenarı almaz; harita bağı bir düz kenardan (çizgi, yolun düz kenarı ya da başka bir sınır kenarı) sınır kenarına uzaklıktır",
+            "{} kısıtı sınır kenarı almaz; sınır bağı bir düz kenardan (çizgi, yolun düz kenarı ya da başka bir sınır kenarı) sınır kenarına uzaklıktır",
             rule_label(rule)
         )
     })

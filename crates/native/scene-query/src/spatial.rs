@@ -61,11 +61,11 @@ pub struct Spatial {
     store: Store,
     isolation_version: u64,
     isolation_ignored: bool,
-    /// The scale a sheet's map draws the walls at, none: the drawing's (docs/adr/0339 §4).
+    /// The scale a sheet's viewport draws the walls at, none: the drawing's (docs/adr/0339 §4).
     wall_scale: Option<f64>,
-    /// The detail a sheet's map draws the walls at whatever its scale (docs/adr/0781 §1): its view's recipe's.
+    /// The detail a sheet's viewport draws the walls at whatever its scale (docs/adr/0781 §1): its view's recipe's.
     wall_detail: Option<kentos_commands::WallDetail>,
-    /// The design options a sheet's map shows (docs/adr/0788 §3: its view's recipe's); empty: each set's primary.
+    /// The design options a sheet's viewport shows (docs/adr/0788 §3: its view's recipe's); empty: each set's primary.
     option_view: Vec<kentos_commands::OptionChoice>,
     /// Ephemeral model view denominator; never changes the project's paper scale.
     screen_wall_scale: Option<f64>,
@@ -127,19 +127,19 @@ impl Spatial {
         spatial
     }
 
-    /// Draws the walls as a sheet's map at 1:`scale` does (docs/adr/0339 §4), none: at the drawing's scale. Set
+    /// Draws the walls as a sheet's viewport at 1:`scale` does (docs/adr/0339 §4), none: at the drawing's scale. Set
     /// before [`Spatial::reload`].
     pub fn set_wall_scale(&mut self, scale: Option<f64>) {
         self.wall_scale = scale;
     }
 
-    /// Draws the walls at `detail` whatever the scale (docs/adr/0781 §1: a sheet's map linked to a view whose recipe
+    /// Draws the walls at `detail` whatever the scale (docs/adr/0781 §1: a sheet's viewport linked to a view whose recipe
     /// says so); with [`Spatial::set_wall_scale`], before [`Spatial::reload`].
     pub fn set_wall_detail(&mut self, detail: Option<kentos_commands::WallDetail>) {
         self.wall_detail = detail;
     }
 
-    /// Shows the design options `choices` name instead of their sets' primaries (docs/adr/0788 §3: a sheet's map
+    /// Shows the design options `choices` name instead of their sets' primaries (docs/adr/0788 §3: a sheet's viewport
     /// linked to a view whose recipe says so); before [`Spatial::reload`].
     pub fn set_option_view(&mut self, choices: Vec<kentos_commands::OptionChoice>) {
         self.option_view = choices;
@@ -225,9 +225,9 @@ impl Spatial {
         (self.level_version, Arc::clone(&self.level_looks))
     }
 
-    /// Whether the store draws some objects otherwise than the drawing's own plan does: a sheet's map edited in place
+    /// Whether the store draws some objects otherwise than the drawing's own plan does: a sheet's viewport edited in place
     /// (docs/adr/0716), the stairs under the active level drawn from above (docs/adr/0724 §4) or the slabs over it
-    /// dashed (docs/adr/8012, step 3). A sheet's map then wants a store of its own.
+    /// dashed (docs/adr/8012, step 3). A sheet's viewport then wants a store of its own.
     pub fn draws_otherwise(&self) -> bool {
         self.sheet_view.is_some()
             || self.ceiling.is_some()
@@ -278,7 +278,7 @@ impl Spatial {
             self.store.set_scope_visible(None);
         }
     }
-    /// Whether a sheet's map at 1:`scale` draws `doc`'s walls otherwise than the drawing does (docs/adr/0339 §4):
+    /// Whether a sheet's viewport at 1:`scale` draws `doc`'s walls otherwise than the drawing does (docs/adr/0339 §4):
     /// then the map wants a store of its own.
     pub fn walls_differ_at(doc: &Document, scale: f64) -> bool {
         Self::walls_differ_with(doc, scale, None)

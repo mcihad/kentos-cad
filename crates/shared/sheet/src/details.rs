@@ -1,7 +1,7 @@
 //! Detay paftaları (docs/adr/1090 §2): general 2D detail sheets from one template, each detail a locked model viewport
 //! of a model extent at an exact paper:model ratio, with its own layer state, viewport overrides and annotation
 //! representation, and a title text that reads the viewport's own scale. No architectural level is needed. Details
-//! are packed into the template's first fixed map frame in their order, row by row, and run on to further sheets of
+//! are packed into the template's first fixed viewport in their order, row by row, and run on to further sheets of
 //! the set when a sheet is full. The same operations come from `cad.sheets.details`, Python and MCP.
 
 use std::collections::BTreeSet;
@@ -9,8 +9,8 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    GroundPoint, Item, ItemKind, MapView, Result, SheetError, create,
-    kinds::{LayerOverride, MapLayers},
+    GroundPoint, Item, ItemKind, Result, SheetError, create,
+    kinds::{LayerOverride, ViewportLayers},
     model::{Owner, SheetBook},
     ops::{AddItems, ItemIds, Op},
     template::{AssetWithBytes, InstanceIds, InstanceOptions, Template},
@@ -58,7 +58,7 @@ pub struct SheetDetail {
     /// Which layers it draws; absent: the drawing's (a layer state keeps the print from following anyone's
     /// layer switching, docs/adr/1090 §5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub layers: Option<MapLayers>,
+    pub layers: Option<ViewportLayers>,
     /// Layers drawn otherwise in this viewport only.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layer_overrides: Vec<LayerOverride>,
@@ -181,13 +181,13 @@ pub fn validate_detail(d: &SheetDetail, path: &str) -> Result<()> {
     Ok(())
 }
 
-/// The template's first fixed map item: where details go.
+/// The template's first viewport: where details go.
 pub fn region_index(template: &Template) -> Option<usize> {
     template
         .sheet
         .items
         .iter()
-        .position(|i| matches!(&i.kind, ItemKind::Map(m) if matches!(m.view, MapView::Fixed(_))))
+        .position(|i| matches!(i.kind, ItemKind::Viewport(_)))
 }
 
 /// The placement of `sizes` (width, height of each viewport, µm) into `region`: each detail's frame and the index of
@@ -249,9 +249,8 @@ pub fn detail_items(d: &SheetDetail, id: &str, frame: RectUm) -> Result<(Item, I
     };
     let denominator = d.ratio.denominator();
     let mut kind = serde_json::json!({
-        "type": "map",
+        "type": "viewport",
         "view": {
-            "type": "fixed",
             "center": center,
             "scale": (denominator.round().clamp(1., f64::from(u32::MAX))) as u32,
             "ratio": d.ratio,
@@ -269,7 +268,7 @@ pub fn detail_items(d: &SheetDetail, id: &str, frame: RectUm) -> Result<(Item, I
     if let Some(AnnotationScale::Fixed { scale }) = d.annotation {
         kind["annotationScale"] = scale.into();
     }
-    let map: Item = serde_json::from_value(serde_json::json!({
+    let viewport: Item = serde_json::from_value(serde_json::json!({
         "id": id,
         "name": d.name,
         "frame": frame,
@@ -287,24 +286,22 @@ pub fn detail_items(d: &SheetDetail, id: &str, frame: RectUm) -> Result<(Item, I
             "content": format!("{} — Ölçek [% @olcek %]", d.name),
             "style": {"size": TITLE_SIZE_UM, "weight": 600},
             "wrap": false,
-            "map": id,
+            "viewport": id,
         },
     }))
     .map_err(|e| SheetError::new("bad_value", format!("Detay başlığı kurulamadı: {e}")))?;
-    Ok((map, title))
+    Ok((viewport, title))
 }
 
 /// The detail of a placed viewport, read back from the book (docs/adr/1090 §2): its extent from its centre and its
-/// content's size at its ratio, its layers, overrides, annotation choice and lock. None for a map that is not a fixed,
+/// content's size at its ratio, its layers, overrides, annotation choice and lock. None for a viewport that is not a fixed,
 /// placed model viewport of the drawing.
 pub fn detail_of(item: &Item) -> Option<SheetDetail> {
-    let ItemKind::Map(m) = &item.kind else {
+    let ItemKind::Viewport(m) = &item.kind else {
         return None;
     };
-    let MapView::Fixed(v) = &m.view else {
-        return None;
-    };
-    if !m.source.is_drawing() || m.overview_of.is_some() || v.rotation != 0 {
+    let v = &m.view;
+    if !m.source.is_drawing() || v.rotation != 0 {
         return None;
     }
     let center = v.center.as_ref()?;
@@ -312,7 +309,7 @@ pub fn detail_of(item: &Item) -> Option<SheetDetail> {
         paper: 1.,
         model: f64::from(v.scale.max(1)),
     });
-    let content = crate::display::map_content_rect(item, m);
+    let content = crate::display::viewport_content_rect(item, m);
     let k = ratio.model / ratio.paper / 1e6;
     let (hw, hh) = (
         f64::from(content.width) * k / 2.,
@@ -322,7 +319,7 @@ pub fn detail_of(item: &Item) -> Option<SheetDetail> {
         name: item.name.clone(),
         bounds: [center.x - hw, center.y - hh, center.x + hw, center.y + hh],
         ratio,
-        layers: (m.layers != MapLayers::default()).then(|| m.layers.clone()),
+        layers: (m.layers != ViewportLayers::default()).then(|| m.layers.clone()),
         layer_overrides: m.layer_overrides.clone(),
         annotation: m
             .annotation_scale
@@ -364,7 +361,7 @@ pub fn detail_sheets(
     }
     let at = region_index(template).ok_or_else(|| {
         SheetError::at(
-            "not_fixed_map",
+            "not_fixed_viewport",
             "source",
             "Şablonun paftasında sabit görünüm penceresi yok; detaylar onun alanına yerleşir.",
         )
@@ -385,7 +382,7 @@ pub fn detail_sheets(
             format!("“{first}” bir sayıyla bitmiyor; ilk pafta numarası D-501 gibi olmalı."),
         )
     })?;
-    // The region on this paper: the template's map frame as the instance lays it out.
+    // The region on this paper: the template's viewport as the instance lays it out.
     let probe = crate::template::instantiate(template, &ids("detay-yerlesim"), options)?;
     let region = probe.sheet.items[at].content_rect();
     let sizes: Vec<(f64, f64)> = details.iter().map(viewport_size).collect();
@@ -436,10 +433,10 @@ pub fn detail_sheets(
                 out.pictures.push(p);
             }
         }
-        // The template's own map gives way to the details.
-        if let Some(map) = ids.items.get(at) {
+        // The template's own viewport gives way to the details.
+        if let Some(viewport) = ids.items.get(at) {
             out.ops.push(Op::RemoveItems(ItemIds {
-                ids: vec![map.clone()],
+                ids: vec![viewport.clone()],
             }));
         }
         let mut items = Vec::new();
@@ -448,16 +445,16 @@ pub fn detail_sheets(
                 continue;
             }
             let id = format!("{}-detay-{}", ids.sheet, i + 1);
-            let (map, label) = detail_items(d, &id, *frame)?;
+            let (viewport, label) = detail_items(d, &id, *frame)?;
             out.details.push(DetailPlaced {
                 name: d.name.clone(),
                 sheet: ids.sheet.clone(),
-                item: map.id.clone(),
+                item: viewport.id.clone(),
                 title: label.id.clone(),
                 frame: *frame,
                 denominator: d.ratio.denominator(),
             });
-            items.push(map);
+            items.push(viewport);
             items.push(label);
         }
         out.ops.push(Op::AddItems(AddItems {
@@ -537,8 +534,9 @@ mod tests {
     #[test]
     fn a_detail_reads_back_from_its_viewport() {
         let one = d("Ankraj", 0.5, 0.25, 5.);
-        let (map, title) = detail_items(&one, "v", RectUm::new(0, 0, 100_000, 50_000)).unwrap();
-        let back = detail_of(&map).unwrap();
+        let (viewport, title) =
+            detail_items(&one, "v", RectUm::new(0, 0, 100_000, 50_000)).unwrap();
+        let back = detail_of(&viewport).unwrap();
         assert_eq!(back.ratio, one.ratio);
         for (a, b) in back.bounds.iter().zip(one.bounds) {
             assert!((a - b).abs() < 1e-12, "{a} {b}");
@@ -547,7 +545,7 @@ mod tests {
         let ItemKind::Text(t) = &title.kind else {
             panic!()
         };
-        assert_eq!(t.map.as_deref(), Some("v"));
+        assert_eq!(t.viewport.as_deref(), Some("v"));
         assert!(t.content.contains("@olcek"));
     }
 }

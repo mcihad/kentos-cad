@@ -13,10 +13,7 @@ use crate::app::{App, Message};
 #[test]
 fn a_groups_corner_says_diger() {
     let size = Size::new(1372.0, 420.0);
-    let mut app = crate::ribbon_grid_tests::module_app(
-        kentos_commands::Workspace::Cad,
-        Some(kentos_commands::CadWork::Architecture),
-    );
+    let mut app = crate::ribbon_grid_tests::light_app();
     app.tab = "home";
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
@@ -46,12 +43,7 @@ fn screens() {
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes the picture");
         println!("{}", file.display());
     };
-    let mimari = || {
-        crate::ribbon_grid_tests::module_app(
-            kentos_commands::Workspace::Cad,
-            Some(kentos_commands::CadWork::Architecture),
-        )
-    };
+    let mimari = crate::ribbon_grid_tests::light_app;
     let mut app = mimari();
     app.tab = "home";
     let _ = app.update(Message::WindowResized(size));

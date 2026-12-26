@@ -1,6 +1,6 @@
 //! The pictures and the acceptance of docs/adr/0781 (tarifin duvar ayrıntısı ve kırpması): the 2+1 plan of
 //! docs/adr/0773 and its two recipe views of docs/adr/0774, and a third, Banyo detay, round the bathroom: 1:50, the
-//! walls detailed whatever the scale, its linked map cut to the view's area. The Görünümler window with its recipe, then
+//! walls detailed whatever the scale, its linked viewport cut to the view's area. The Görünümler window with its recipe, then
 //! its sheet.
 //!
 //!     KENTOS_SHOTS_ONLY=gorunus-ayrinti-pencere,gorunus-ayrinti-pafta cargo test -p kentos-desktop --lib tools_screens::screens -- --ignored --nocapture
@@ -63,8 +63,8 @@ mod tests {
     use super::*;
     use crate::views::Event;
 
-    /// The front sheet's (only) linked map as the display list draws it.
-    fn the_map(app: &mut App) -> kentos_sheet::display::MapPrim {
+    /// The front sheet's (only) linked viewport as the display list draws it.
+    fn the_map(app: &mut App) -> kentos_sheet::display::ViewportPrim {
         // The sheet reads the views from its context; a command run outside the update loop does not refresh it.
         let ctx = app.sheet_context();
         app.sheets.set_context(ctx);
@@ -74,21 +74,21 @@ mod tests {
             .prims
             .into_iter()
             .find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .expect("its map")
     }
 
-    /// The map's vectors as the PDF writes them.
-    fn vectors(app: &App, map: &kentos_sheet::display::MapPrim) -> String {
-        use kentos_sheet_ui::MapPainter;
-        let request = kentos_sheet_ui::MapRequest::of(map, iced::Size::new(1000., 600.), 0.003, true);
+    /// The viewport's vectors as the PDF writes them.
+    fn vectors(app: &App, map: &kentos_sheet::display::ViewportPrim) -> String {
+        use kentos_sheet_ui::ViewportPainter;
+        let request = kentos_sheet_ui::ViewportRequest::of(map, iced::Size::new(1000., 600.), 0.003, true);
         let content = app.sheet_painter().vector(&request).expect("vector content");
         serde_json::to_string(&content).expect("its JSON")
     }
 
-    /// docs/adr/0781 §1, §2: the linked map carries its view's detail and is cut to the view's area; Ayrıntılı draws more
+    /// docs/adr/0781 §1, §2: the linked viewport carries its view's detail and is cut to the view's area; Ayrıntılı draws more
     /// wall lines than Şematik at the same 1:50; the crop taken away, the map draws its whole frame again.
     #[test]
     fn a_linked_map_draws_its_view_s_detail_and_crop() {

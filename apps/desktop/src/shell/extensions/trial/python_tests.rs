@@ -1,4 +1,4 @@
-//! A trial's commands and map tool run by real Python through `kentos.ext_host` (docs/adr/8057 §52), as the trial
+//! A trial's commands and drawing tool run by real Python through `kentos.ext_host` (docs/adr/8057 §52), as the trial
 //! runs them, on the synthetic drawing: a small package of the test's own, written to a folder. Without a Python
 //! (`KENTOS_TEST_PYTHON`, else the repository's `.run/py`) the test says so and passes.
 
@@ -48,7 +48,7 @@ def bozuk(ctx):
     raise ValueError("bilerek")
 
 
-@ext.map_tool("yerlestir")
+@ext.drawing_tool("yerlestir")
 def yerlestir(ctx, sekil):
     return ctx.add_feature("yapi", sekil, {"kaynak": "deneme"})
 "#;
@@ -66,10 +66,10 @@ fn building(x: f64) -> Value {
             "coordinates": [[[x, 0.0], [x + 10.0, 0.0], [x + 10.0, 12.0], [x, 12.0], [x, 0.0]]] } })
 }
 
-fn spec(local: &str, map_tool: bool, params: Value, dialogs: Vec<Value>) -> Spec {
+fn spec(local: &str, drawing_tool: bool, params: Value, dialogs: Vec<Value>) -> Spec {
     Spec {
         id: format!("ext.tr.ornek.deneme.{local}"),
-        map_tool,
+        drawing_tool,
         title: local.to_owned(),
         params,
         panel: None,
@@ -80,9 +80,9 @@ fn spec(local: &str, map_tool: bool, params: Value, dialogs: Vec<Value>) -> Spec
 
 /// A command asks its dialog and is answered with the agent's values, writes the synthetic drawing in one step, opens
 /// its panel and fills it, and prints; one that fails after writing has its write taken back and its traceback said;
-/// a map tool writes the shape it is given.
+/// a drawing tool writes the shape it is given.
 #[test]
-fn a_trials_commands_and_map_tool_run_in_real_python() {
+fn a_trials_commands_and_drawing_tool_run_in_real_python() {
     let Some(python) = python() else {
         eprintln!("Python yok: denemenin komut sınaması atlandı.");
         return;
@@ -201,7 +201,7 @@ fn a_trials_commands_and_map_tool_run_in_real_python() {
         "{broken}"
     );
     assert!(broken.get("changed").is_none(), "{broken}");
-    // The map tool writes the rectangle it is given.
+    // The drawing tool writes the rectangle it is given.
     let square = json!({ "type": "Polygon", "coordinates": [[[100.0, 100.0], [110.0, 100.0], [110.0, 112.0],
                                                              [100.0, 112.0], [100.0, 100.0]]] });
     let placed = step(

@@ -113,7 +113,7 @@ fn a_sheet_scale_draws_each_row_as_far_out_on_paper() {
             d.offset + delta
         );
     }
-    // The sheet's map draws them twice as large and as far.
+    // The sheet's viewport draws them twice as large and as far.
     let sheet = doc.at_scale(own * 2.0).expect("another representation");
     let m = &set.members[0];
     let mine = dimension(&doc, m.uid);

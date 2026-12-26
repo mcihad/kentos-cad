@@ -6,7 +6,6 @@ use super::*;
 #[test]
 fn cad_inspector_explains_inherited_and_own_model_appearance_without_writing() {
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let slot = add(
         &mut app,
         Entity::Line(LineEntity {
@@ -48,7 +47,6 @@ fn cad_inspector_explains_inherited_and_own_model_appearance_without_writing() {
 #[test]
 fn the_value_origin_section_names_the_level_and_the_reset_scope() {
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let slot = add(
         &mut app,
         Entity::Line(LineEntity {
@@ -115,7 +113,6 @@ pub(super) fn scoped_text(app: &mut App, layer: &str, height: f64) -> Slot {
 #[test]
 fn type_scope_preserves_selection_counts_locked_targets_and_edits_only_its_texts() {
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let a = scoped_text(&mut app, "cizim", 0.2);
     let b = scoped_text(&mut app, "cizim", 0.3);
     let locked = scoped_text(&mut app, "kilitli", 0.4);

@@ -106,12 +106,11 @@ pub(crate) fn read(input: &PublishSheets, target: &Path) -> Result<Option<Previo
 
 impl Previous {
     /// Whether its pages may be carried into a publication with `input`'s options from `source`: a page digest
-    /// covers the content stream and the names of its faces and pictures, not the page's geo-reference, its pictures'
+    /// covers the content stream and the names of its faces and pictures, not its pictures'
     /// pixels or a resolution, so those must be the earlier delivery's (docs/adr/1320 §3).
     pub(crate) fn same_output(&self, input: &PublishSheets, source: &SheetPublishPin) -> bool {
         let o = &self.options;
-        o["geo"].as_bool().unwrap_or(true) == input.geo
-            && o["layers"].as_bool().unwrap_or(true) == input.layers
+        o["layers"].as_bool().unwrap_or(true) == input.layers
             // An archival file has its own metadata and output intent (docs/adr/8037).
             && o["pdfa"].as_bool().unwrap_or(false) == input.pdfa
             && o["dpi"] == serde_json::json!(input.dpi)

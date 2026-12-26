@@ -359,9 +359,9 @@ mod pdf {
             "id": id, "name": format!("Söve {scale}"),
             "page": { "paper": "a3", "orientation": "landscape", "size": { "width": 420000, "height": 297000 },
                 "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
-            "items": [{ "id": format!("{id}-harita"), "name": "Harita",
+            "items": [{ "id": format!("{id}-gorunum"), "name": "Görünüm",
                 "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
-                "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": 3.0, "y": 0.2 },
+                "kind": { "type": "viewport", "view": { "center": { "x": 3.0, "y": 0.2 },
                     "scale": scale as u32, "rotation": 0 } } }]
         }})
     }

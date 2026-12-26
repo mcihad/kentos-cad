@@ -105,8 +105,7 @@ pub struct Marks {
     pub found: Option<(Vec2, String)>,
     /// Kapsamı göster's frame (docs/adr/0599 §9): a table's declared box in the project's system, and its name.
     pub extent: Option<([f64; 4], String)>,
-    /// The modules' marks left on the drawing, in their order (docs/adr/9199 §3.3): Harita's road overlaps, baseline,
-    /// pipe crossings and boundary graph.
+    /// The modules' marks left on the drawing, in their order (docs/adr/9199 §3.3).
     pub module: Vec<std::sync::Arc<dyn crate::module_parts::ModuleMarks>>,
     /// The points of associative dimensions whose reference broke (docs/adr/0249 §3).
     pub broken: Vec<Vec2>,

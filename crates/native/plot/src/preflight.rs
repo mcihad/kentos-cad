@@ -1,4 +1,4 @@
-//! Native print checks: the same visible map layers and source resources as the PDF/CPU painter.
+//! Native print checks: the same visible viewport layers and source resources as the PDF/CPU painter.
 use crate::{book::PlotError, images::Images};
 use kentos_contracts::Entity;
 use kentos_domain::Document;
@@ -65,7 +65,7 @@ fn epsg_codes(text: &str) -> Vec<u32> {
 
 /// A sheet's texts that name a coordinate system other than the project's
 /// (the grid, datum and epoch from the same project information): an EPSG code that is not the project's own, its
-/// second or its map's; a datum family the project's system is not on, in a text that names none of the project's.
+/// second or its viewport's; a datum family the project's system is not on, in a text that names none of the project's.
 /// The `@` values (`@epsg_kodu`, `@datum`, `@koordinat_sistemi`) say it from the project.
 pub(crate) fn crs_texts(
     settings: &kentos_contracts::ProjectSettings,
@@ -140,11 +140,10 @@ pub(crate) fn inspect_captured(
     let mut spatial = Spatial::new();
     spatial.ignore_object_isolation();
     spatial.reload(doc);
-    // The sheet's legends, tables and coordinate lists as its output reads them (UR2-023: a legend the PDF printed
+    // The sheet's legends and coordinate lists as its output reads them (UR2-023: a legend the PDF printed
     // with four rows was said empty), when the caller gave none.
     let mut owned;
     let render = if render.legends.is_empty()
-        && render.tables.is_empty()
         && render.coordinates.is_empty()
         && let Some(page) = book.sheet(sheet)
     {
@@ -153,7 +152,7 @@ pub(crate) fn inspect_captured(
         let first = display::display_list(book, sheet, &owned).ok();
         let data =
             crate::inputs::sheet_data(doc, &spatial, &library, &[], book, page, first.as_ref());
-        owned.tables.extend(data.tables);
+        owned.viewports.extend(data.viewports);
         owned.coordinates.extend(data.coordinates);
         owned.legends.extend(data.legends);
         &owned
@@ -178,7 +177,7 @@ pub(crate) fn inspect_captured(
         .map_err(|e| PlotError::new(&e.code, e.message))?;
     out.extend(crs_texts(doc.settings(), &scene));
     let library = crate::book::library_of(doc);
-    let mut line_type_drawer = crate::book::MapDrawer::new(doc, &spatial, &library);
+    let mut line_type_drawer = crate::book::ViewportDrawer::new(doc, &spatial, &library);
     for prim in &list.prims {
         if let Prim::Image(i) = prim
             && let Some(a) = book
@@ -201,12 +200,12 @@ pub(crate) fn inspect_captured(
             }
         }
 
-        let Prim::Map(m) = prim else {
+        let Prim::Viewport(m) = prim else {
             continue;
         };
         if let Some(it) = scene.item(&m.item)
-            && let kentos_sheet::kinds::ItemKind::Map(map) = &it.kind
-            && !map.view_locked
+            && let kentos_sheet::kinds::ItemKind::Viewport(viewport) = &it.kind
+            && !viewport.view_locked
             && !it.locked
         {
             let mut f = finding(
@@ -225,13 +224,13 @@ pub(crate) fn inspect_captured(
                 ops: vec![kentos_sheet::ops::Op::SetItemProps(
                     kentos_sheet::ops::SetItemProps {
                         id: it.id.clone(),
-                        patch: serde_json::json!({"kind":{"type":"map","viewLocked":true}}),
+                        patch: serde_json::json!({"kind":{"type":"viewport","viewLocked":true}}),
                     },
                 )],
             });
             out.push(f);
         }
-        // A map's level the project no longer has (docs/adr/0716): it draws the objects on no level only.
+        // A viewport's level the project no longer has (docs/adr/0716): it draws the objects on no level only.
         if let Some(level) = &m.level
             && !doc
                 .settings()
@@ -244,7 +243,7 @@ pub(crate) fn inspect_captured(
                 .map_or_else(|| m.item.clone(), |it| it.name.clone());
             let mut f = finding(
                 &m.item,
-                "map_level_missing",
+                "viewport_level_missing",
                 format!(
                     "“{name}” görünüm penceresinin katı (“{}”) projede yok: görünüm penceresi yalnız katsız nesneleri çizer.",
                     level.id
@@ -258,7 +257,7 @@ pub(crate) fn inspect_captured(
                 ops: vec![kentos_sheet::ops::Op::SetItemProps(
                     kentos_sheet::ops::SetItemProps {
                         id: m.item.clone(),
-                        patch: serde_json::json!({"kind":{"type":"map","level":null}}),
+                        patch: serde_json::json!({"kind":{"type":"viewport","level":null}}),
                     },
                 )],
             });
@@ -267,8 +266,8 @@ pub(crate) fn inspect_captured(
         let Some(extent) = m.extent else {
             continue;
         };
-        out.extend(map_text_coverage(doc, m));
-        let losses = if crate::maps::line_type_check_needed(doc, m, &library) {
+        out.extend(viewport_text_coverage(doc, m));
+        let losses = if crate::viewports::line_type_check_needed(doc, m, &library) {
             line_type_drawer
                 .inspect_line_types(book, m, sheet)
                 .map_err(|message| PlotError::new("style_compile_failed", message))?
@@ -280,7 +279,7 @@ pub(crate) fn inspect_captured(
                 "Çizgi tipinin kaynak ve görünüş sorununu giderin veya desteklenen deseni açıkça seçin; eksik desen teslim edilmez.",
                 Severity::Error));
         }
-        let shown = crate::layers::map_layers(
+        let shown = crate::layers::viewport_layers(
             doc.layers().nodes(),
             &doc.settings().layer_states,
             &m.layers,
@@ -288,7 +287,7 @@ pub(crate) fn inspect_captured(
         );
         let shown_ids: std::collections::HashSet<_> = shown.iter().map(|l| l.id.as_str()).collect();
         // A symbol the print's library has not (docs/adr/9317): one of Kitaplığım the project was not saved with, say. The
-        // map prints that layer's plain look; said once a symbol.
+        // viewport prints that layer's plain look; said once a symbol.
         let mut missing = std::collections::BTreeMap::new();
         for layer in &shown {
             for id in kentos_native_application::library_refs::layer_refs(doc, layer) {
@@ -507,23 +506,26 @@ pub(crate) fn inspect_captured(
     Ok(out)
 }
 
-/// Inspect actual map label pieces, including block text and generated values.
-/// Sheet-only preflight does not see the map's text and cannot detect its `?` substitutions.
-fn map_text_coverage(doc: &Document, map: &kentos_sheet::display::MapPrim) -> Vec<Finding> {
+/// Inspect actual viewport label pieces, including block text and generated values.
+/// Sheet-only preflight does not see the viewport's text and cannot detect its `?` substitutions.
+fn viewport_text_coverage(
+    doc: &Document,
+    viewport: &kentos_sheet::display::ViewportPrim,
+) -> Vec<Finding> {
     use kentos_sheet::{
         style::TextStyle,
         text::{self, Glyph},
     };
     use std::collections::{BTreeMap, BTreeSet};
-    let scaled = doc.at_scale(map.view.annotation_denominator());
+    let scaled = doc.at_scale(viewport.view.annotation_denominator());
     let source = scaled.as_ref().unwrap_or(doc);
     let mut spatial = Spatial::new();
     spatial.ignore_object_isolation();
     spatial.reload(source);
     let mut out = Vec::new();
     let mut missing: BTreeMap<(String, u16, bool), BTreeSet<char>> = BTreeMap::new();
-    for label in crate::labels::map_labels(source, &spatial, map) {
-        if !kentos_sheet::pdf::includes_text_anchor(map, [label.at.x, label.at.y]) {
+    for label in crate::labels::viewport_labels(source, &spatial, viewport) {
+        if !kentos_sheet::pdf::includes_text_anchor(viewport, [label.at.x, label.at.y]) {
             continue;
         }
         // An SHX text's letters are its font's strokes (ADR 1125); its fonts were checked as the text was laid out.
@@ -532,7 +534,7 @@ fn map_text_coverage(doc: &Document, map: &kentos_sheet::display::MapPrim) -> Ve
         }
         if let Some(unicode) = &label.unicode {
             if let Err(error) = &unicode.text.plan {
-                out.push(finding(&map.item,"text_layout_unsupported",error.message(&unicode.text.source),
+                out.push(finding(&viewport.item,"text_layout_unsupported",error.message(&unicode.text.source),
                     "Yazı denetimindeki harf ve biçim sorununu giderin; kısmi metin teslim edilmez.",Severity::Error));
             }
             continue;
@@ -562,7 +564,7 @@ fn map_text_coverage(doc: &Document, map: &kentos_sheet::display::MapPrim) -> Ve
     }
     out.extend(missing.into_iter().map(|((font, weight, italic), chars)| {
         let chars = chars.into_iter().take(32).map(|c| format!("U+{:04X} ({c})", c as u32)).collect::<Vec<_>>().join(", ");
-        finding(&map.item, "map_text_unsupported", format!(
+        finding(&viewport.item, "viewport_text_unsupported", format!(
             "Viewport yazısı {font} {weight}{} ile PDF'ye eksiksiz yazılamıyor: {chars}. Bu karakterler soru işaretine dönüştürülemez.",
             if italic { " eğik" } else { "" }),
             "Desteklenen ortak metin yerleşimini kullanın; kaynak yazıyı silerek veya sessiz karakter değiştirerek teslim etmeyin.", Severity::Error)
@@ -588,7 +590,7 @@ pub fn page_inputs(
     let list =
         display::display_list(book, id, &render).map_err(|e| PlotError::new(&e.code, e.message))?;
     let data = crate::inputs::sheet_data(doc, &spatial, &library, &[], book, sheet, Some(&list));
-    render.tables.extend(data.tables);
+    render.viewports.extend(data.viewports);
     render.coordinates.extend(data.coordinates);
     render.legends.extend(data.legends);
     Ok(render)
@@ -606,15 +608,15 @@ pub(crate) fn raster_resolution(
         .map_or(1., |p| p.factor);
     let mut out = Vec::new();
     for prim in list.prims {
-        let Prim::Map(m) = prim else { continue };
-        let Some(map) = inputs
-            .maps
+        let Prim::Viewport(m) = prim else { continue };
+        let Some(viewport) = inputs
+            .viewports
             .iter()
             .find(|x| x.item == m.item && x.sheet.as_deref().is_none_or(|s| s == id))
         else {
             continue;
         };
-        let kentos_sheet::pdf::MapContent::Raster(r) = &map.content else {
+        let kentos_sheet::pdf::ViewportContent::Raster(r) = &viewport.content else {
             continue;
         };
         let Some(header) = r.png.get(16..24) else {
@@ -636,7 +638,7 @@ mod tests {
     use super::*;
     use serde_json::{Value, json};
     #[test]
-    fn sheet_preflight_provider_guard_also_protects_direct_cpu_and_atlas_map_drawers() {
+    fn sheet_preflight_provider_guard_also_protects_direct_cpu_drawers() {
         let fx: Value = serde_json::from_str(include_str!(
             "../../../../fixtures/sheet/v1/native-preflight.json"
         ))
@@ -644,7 +646,7 @@ mod tests {
         for name in [
             "raster-visible-refused",
             "cloud-visible-refused",
-            "visible-map-service-refused",
+            "visible-viewport-service-refused",
         ] {
             let c = fx["cases"]
                 .as_array()
@@ -668,33 +670,39 @@ mod tests {
             let book: SheetBook = serde_json::from_value(book).unwrap();
             let render = crate::book::base_inputs(&doc, "Test", "2026-10-23");
             let list = display::display_list(&book, "ground", &render).unwrap();
-            let map = list
+            let viewport = list
                 .prims
                 .iter()
-                .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+                .find_map(|p| {
+                    if let Prim::Viewport(m) = p {
+                        Some(m)
+                    } else {
+                        None
+                    }
+                })
                 .unwrap();
             let mut spatial = Spatial::new();
             spatial.ignore_object_isolation();
             spatial.reload(&doc);
             let library = crate::book::library_of(&doc);
-            let center = map.view.center.unwrap();
-            let src = crate::maps::MapSource {
-                level: map.level.as_ref(),
-                phase: map.phase,
-                ceiling: map.ceiling,
-                hidden: &map.hidden,
-                pens: &map.pens,
-                mono: map.mono,
-                options: &map.options,
+            let center = viewport.view.center.unwrap();
+            let src = crate::viewports::ViewportSource {
+                level: viewport.level.as_ref(),
+                phase: viewport.phase,
+                ceiling: viewport.ceiling,
+                hidden: &viewport.hidden,
+                pens: &viewport.pens,
+                mono: viewport.mono,
+                options: &viewport.options,
                 doc: &doc,
                 store: spatial.store(),
                 library: &library,
                 origin: kentos_geometry_core::Vec2::new(center.x, center.y),
             };
-            let result = crate::render_map_image(&src, map, &[], [64, 64], None);
+            let result = crate::render_viewport_image(&src, viewport, &[], [64, 64], None);
             assert!(
                 result.is_err(),
-                "{name}: unsupported data must not become a successful blank map"
+                "{name}: unsupported data must not become a successful blank viewport"
             );
         }
     }

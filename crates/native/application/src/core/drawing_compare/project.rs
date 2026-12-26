@@ -55,7 +55,7 @@ fn records(doc: &Document) -> Records {
                         .map(str::to_owned)
                         .unwrap_or_else(|| format!("@{item_index}"));
                     item_order.push(item_id.clone());
-                    if item.pointer("/kind/type").and_then(Value::as_str) == Some("map") {
+                    if item.pointer("/kind/type").and_then(Value::as_str) == Some("viewport") {
                         let item_name =
                             item.get("name").and_then(Value::as_str).unwrap_or(&item_id);
                         out.insert(
@@ -171,7 +171,7 @@ mod tests {
         let changes = diff(&old, &new);
         assert_eq!(changes.len(), 1);
         assert_eq!(changes[0].kind, "viewport");
-        assert_eq!(changes[0].id, "pafta-1/harita");
+        assert_eq!(changes[0].id, "pafta-1/gorunum");
         assert_eq!(changes[0].fields, ["kind.view.scale"]);
         assert!(super::super::diff(&old, &new, 0.001).changed.is_empty());
     }

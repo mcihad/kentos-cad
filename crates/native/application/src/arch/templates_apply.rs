@@ -62,7 +62,7 @@ fn check(doc: &Document, input: &TemplatesApply) -> Result<WorkTemplate, Stop> {
     Ok(t)
 }
 
-/// A template's sheet as the sheet core keeps it: A3 landscape, one map frame filling its margins at its scale, its
+/// A template's sheet as the sheet core keeps it: A3 landscape, one viewport frame filling its margins at its scale, its
 /// output a 300 dpi picture named after the sheet (printed to PDF by `file.export.pdf`).
 pub fn sheet_json(s: &TemplateSheet) -> Value {
     json!({
@@ -72,10 +72,9 @@ pub fn sheet_json(s: &TemplateSheet) -> Value {
         "items": [{
             "bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
             "frame": {"height": 277000, "left": 20000, "top": 10000, "width": 390000},
-            "hidden": false, "id": format!("{}-harita", s.id),
-            "kind": {"clipToAtlasFeature": false, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-                     "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                     "type": "map", "view": {"center": {"x": 0.0, "y": 0.0}, "rotation": 0, "scale": s.scale, "type": "fixed"}},
+            "hidden": false, "id": format!("{}-gorunum", s.id),
+            "kind": {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+                     "type": "viewport", "view": {"center": {"x": 0.0, "y": 0.0}, "rotation": 0, "scale": s.scale}},
             "locked": false, "name": s.frame, "opacity": 100, "padding": 0, "printable": true, "rotation": 0
         }],
         "name": s.name,

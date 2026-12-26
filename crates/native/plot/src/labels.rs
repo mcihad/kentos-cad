@@ -1,4 +1,4 @@
-//! Map text from the shared spatial/paragraph layout, without a window or UI font system (CAD-SHEET-06).
+//! Viewport text from the shared spatial/paragraph layout, without a window or UI font system (CAD-SHEET-06).
 use kentos_contracts::{DrawingFont, Entity, TextFace};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::{
@@ -8,9 +8,9 @@ use kentos_geometry_core::{
 use kentos_project::format::Format;
 use kentos_scene_query::Spatial;
 use kentos_scene_query::spatial::LabelSpot;
-use kentos_sheet::{display::MapPrim, pdf::TextAnchor};
+use kentos_sheet::{display::ViewportPrim, pdf::TextAnchor};
 
-use crate::maps::{MapLabel, PX_MM};
+use crate::viewports::{PX_MM, ViewportLabel};
 
 /// The object a label spot is written for.
 pub fn spot_slot(s: &LabelSpot) -> Slot {
@@ -61,8 +61,8 @@ fn piece_color<'a>(
     )
 }
 
-fn label(layer: &str, font: DrawingFont) -> MapLabel {
-    MapLabel {
+fn label(layer: &str, font: DrawingFont) -> ViewportLabel {
+    ViewportLabel {
         unicode: None,
         layer: layer.into(),
         text: String::new(),
@@ -87,7 +87,7 @@ fn label(layer: &str, font: DrawingFont) -> MapLabel {
 
 /// A text's face on the sheet (docs/adr/0183 §2): its own typeface, weight, italic and slant; without one the
 /// project's, upright (docs/adr/9313 §6: a text of one line was italic before).
-fn face(l: &mut MapLabel, f: &TextFace) {
+fn face(l: &mut ViewportLabel, f: &TextFace) {
     if let Some(font) = f.font {
         l.font = Some(font);
         l.weight = if f.bold { 600 } else { 400 };
@@ -112,7 +112,7 @@ fn weight_of(entity: &Entity, layer: f64) -> f64 {
 
 /// `l` as its SHX strokes: its words are these lines (ADR 1125); its mask, when it has one, the text's box.
 fn shx(
-    l: &mut MapLabel,
+    l: &mut ViewportLabel,
     p: &kentos_native_application::shx_text::Placed,
     weight: f64,
     masked: bool,
@@ -137,7 +137,7 @@ fn ring(at: Vec2, rotation: f64, width: f64, height: f64, lean: f64) -> Vec<[f64
         .to_vec()
 }
 
-fn width(l: &MapLabel, height: f64) -> f64 {
+fn width(l: &ViewportLabel, height: f64) -> f64 {
     let style = kentos_sheet::style::TextStyle {
         font: l.font.map_or("barlow", crate::fonts::sheet_font).into(),
         size: 1_000_000,
@@ -148,7 +148,7 @@ fn width(l: &MapLabel, height: f64) -> f64 {
     kentos_sheet::text::text_width(&l.text, &style) as f64 / 1_000_000. * height * l.width_factor
 }
 
-fn mask(l: &mut MapLabel, ground_height: f64, ground_width: f64, centered: bool) {
+fn mask(l: &mut ViewportLabel, ground_height: f64, ground_width: f64, centered: bool) {
     let w = if ground_width > 0. {
         ground_width
     } else {
@@ -170,8 +170,8 @@ fn mask(l: &mut MapLabel, ground_height: f64, ground_width: f64, centered: bool)
     ));
 }
 
-/// The map's text at its physical print size; layer selection/freeze/plot overrides are shared with vector paths.
-pub fn map_labels(doc: &Document, spatial: &Spatial, m: &MapPrim) -> Vec<MapLabel> {
+/// The viewport's text at its physical print size; layer selection/freeze/plot overrides are shared with vector paths.
+pub fn viewport_labels(doc: &Document, spatial: &Spatial, m: &ViewportPrim) -> Vec<ViewportLabel> {
     labels_in_view(
         doc,
         spatial,
@@ -184,16 +184,16 @@ pub fn map_labels(doc: &Document, spatial: &Spatial, m: &MapPrim) -> Vec<MapLabe
     )
 }
 
-/// Text collector shared by the desktop PDF and headless map export.
+/// Text collector shared by the desktop PDF and headless viewport export.
 #[allow(clippy::too_many_arguments)]
 #[allow(clippy::type_complexity)]
 pub fn labels_in_view(
     doc: &Document,
     spatial: &Spatial,
-    view: &kentos_sheet::display::MapViewPrim,
-    layers: &kentos_sheet::kinds::MapLayers,
+    view: &kentos_sheet::display::CameraPrim,
+    layers: &kentos_sheet::kinds::ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
-    level: Option<&kentos_sheet::kinds::MapLevel>,
+    level: Option<&kentos_sheet::kinds::ViewportLevel>,
     recipe: (
         Option<kentos_contracts::PhaseView>,
         &[kentos_contracts::ViewCategory],
@@ -203,14 +203,14 @@ pub fn labels_in_view(
         Option<kentos_contracts::CeilingRange>,
     ),
     extent: Option<[f64; 4]>,
-) -> Vec<MapLabel> {
+) -> Vec<ViewportLabel> {
     let Some(bounds) = extent else {
         return Vec::new();
     };
     // A linked view's recipe (docs/adr/0774 §3): the words of the objects its phase or categories leave out, out too.
     let mut recipe_out: std::collections::HashSet<u32> =
         if recipe.0.is_some() || !recipe.1.is_empty() || !recipe.4.is_empty() {
-            crate::layers::map_phasing_of(doc, recipe.0, recipe.1, recipe.4)
+            crate::layers::viewport_phasing_of(doc, recipe.0, recipe.1, recipe.4)
                 .hidden()
                 .collect()
         } else {
@@ -230,7 +230,7 @@ pub fn labels_in_view(
     let scale = view.scale.max(1e-6);
     let pixels = kentos_sheet::projection::Scale::for_rendering(scale)
         .pixels_per_metre(1. / (PX_MM * 1000.));
-    let shown = crate::layers::map_layers(
+    let shown = crate::layers::viewport_layers(
         doc.layers().nodes(),
         &doc.settings().layer_states,
         layers,
@@ -255,7 +255,7 @@ pub fn labels_in_view(
     let mut drawn_table: Option<(Slot, kentos_geometry_core::entity::Shape)> = None;
     // Where the words of an object drawn faint start: made faint when the next object's begin, and at the end.
     let mut faint_from: Option<usize> = None;
-    let fade = |out: &mut [MapLabel]| {
+    let fade = |out: &mut [ViewportLabel]| {
         for l in out {
             l.color = crate::layers::faint_on_paper(&l.color);
             if let Some(u) = &mut l.unicode {
@@ -277,7 +277,7 @@ pub fn labels_in_view(
             .and_then(|p| p.color.clone())
             .or_else(|| recipe.3.then(|| kentos_contracts::MONO_LINE.to_owned()))
     };
-    let recolor = |out: &mut [MapLabel], c: &str| {
+    let recolor = |out: &mut [ViewportLabel], c: &str| {
         for l in out {
             l.color = c.to_owned();
             if let Some(u) = &mut l.unicode {
@@ -543,7 +543,7 @@ pub fn labels_in_view(
                 l.at = *at;
                 l.text = text.source.clone();
                 ground_height = *height;
-                l.unicode = Some(crate::maps::UnicodeLabel {
+                l.unicode = Some(crate::viewports::UnicodeLabel {
                     text: text.clone(),
                     scale: 1.,
                     rotation: 0.,
@@ -745,14 +745,14 @@ pub fn labels_in_view(
 }
 
 fn line(
-    base: MapLabel,
+    base: ViewportLabel,
     text: &str,
     runs: &[Run],
     start: usize,
     end: usize,
     height: f64,
     scale: f64,
-) -> Vec<MapLabel> {
+) -> Vec<ViewportLabel> {
     let chars: Vec<char> = text.chars().collect();
     let end = end.min(chars.len());
     let mut i = start.min(end);

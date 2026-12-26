@@ -120,7 +120,7 @@ pub struct ExchangeLoss {
 
 /// The numeric differences, the greatest over the objects matched (metres, square metres; none: nothing to measure),
 /// the object of the greatest offset, and how many lie farther than the tolerance. Each of the curves' shape, the
-/// length and the area is decided apart (gis-usage-report GIS-039, docs/adr/1096): the curve's points between its
+/// length and the area is decided apart (docs/adr/1096): the curve's points between its
 /// vertices against the original within the tolerance; the length within 2·n·tolerance (n vertices); the area within
 /// the perimeter × tolerance. How many objects break each, and the worst one's id; absent when none.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -196,8 +196,7 @@ pub const FILE_EXCHANGE_MATRIX: &str = "file.exchange.matrix";
 pub const FILE_EXCHANGE_MATRIX_VERSION: u32 = 1;
 
 /// A support matrix's rows (docs/adr/1880), in order: the objects written, their kinds, curves, heights, measures,
-/// attributes, style, persistent ids, the vertices' places, the curves' shape, the length and the area (GIS-039,
-/// docs/adr/1096), objects read back that match none, and (docs/adr/2380) the blocks, the tables and the project's
+/// attributes, style, persistent ids, the vertices' places, the curves' shape, the length and the area (/// docs/adr/1096), objects read back that match none, and (docs/adr/2380) the blocks, the tables and the project's
 /// relations.
 pub const EXCHANGE_ASPECTS: [&str; 16] = [
     "objects",

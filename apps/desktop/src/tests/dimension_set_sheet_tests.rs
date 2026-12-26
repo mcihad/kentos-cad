@@ -1,4 +1,4 @@
-//! A dimension recipe on a sheet's maps (docs/adr/0730 §1, §7): the acceptance room's two A3 sheets
+//! A dimension recipe on a sheet's viewports (docs/adr/0730 §1, §7): the acceptance room's two A3 sheets
 //! (fixtures/acceptance/v1/room.json: a 1:50 and a 1:100 map over the same ground) printed through the sheet mode's
 //! Dışa aktar › PDF, the members' values measured on each page by poppler's `pdftotext -bbox`. A wall's recipe drawn
 //! for the drawing's 1:50 only is half as high and its rows half as far apart at 1:100; with the sheet scale 1:100 too,

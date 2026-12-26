@@ -3,7 +3,6 @@
 //! `.run/gui-evidence/kullanim-9390/<KENTOS_SHOT_STAGE or sonra>/`.
 
 use iced::Size;
-use kentos_commands::{CadWork, Workspace};
 use kentos_ui::theme::typography::{self, Typography};
 use kentos_ui::widget::ribbon::{self, Group};
 
@@ -13,22 +12,13 @@ use crate::files_testing::app_with_drawing;
 /// The three widths the review measured at.
 pub(crate) const WIDTHS: [f32; 3] = [1024.0, 1372.0, 1920.0];
 
-/// The program: its picture name, workspace and CAD work.
-pub(crate) const MODULES: [(&str, Workspace, Option<CadWork>); 1] =
-    [("mimari", Workspace::Cad, Some(CadWork::Architecture))];
-
-/// A drawing of the module, in the light theme.
-pub(crate) fn module_app(workspace: Workspace, work: Option<CadWork>) -> App {
+/// The sample drawing, in the light theme.
+pub(crate) fn light_app() -> App {
     let mut app = app_with_drawing();
     let _ = app
         .settings
         .choose(&[("appearance.theme", serde_json::Value::from("light"))]);
     app.apply_settings();
-    let doc = app.document.as_mut().expect("a drawing");
-    let mut settings = doc.settings().clone();
-    settings.workspace = Some(workspace);
-    settings.cad_work = work;
-    doc.model.set_settings(settings);
     app
 }
 
@@ -49,27 +39,25 @@ fn every_tab_fits_the_three_widths() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
     typography::set(Typography::DEFAULT);
     typography::load();
-    for (name, workspace, work) in MODULES {
-        let app = module_app(workspace, work);
-        let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
-        for tab in tabs {
-            let groups = groups(&app, tab);
-            let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
-            let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
-            let mut folded = usize::MAX;
-            for width in WIDTHS {
-                let (levels, overflow) = ribbon::fit(&widths, &keep, width);
-                assert!(
-                    !overflow,
-                    "{name} {tab}: does not fit {width} px ({levels:?})"
-                );
-                let now = levels.iter().filter(|l| **l == 3).count();
-                assert!(
-                    now <= folded,
-                    "{name} {tab}: {width} px folds more than a narrower window"
-                );
-                folded = now;
-            }
+    let app = light_app();
+    let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
+    for tab in tabs {
+        let groups = groups(&app, tab);
+        let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
+        let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
+        let mut folded = usize::MAX;
+        for width in WIDTHS {
+            let (levels, overflow) = ribbon::fit(&widths, &keep, width);
+            assert!(
+                !overflow,
+                "{tab}: does not fit {width} px ({levels:?})"
+            );
+            let now = levels.iter().filter(|l| **l == 3).count();
+            assert!(
+                now <= folded,
+                "{tab}: {width} px folds more than a narrower window"
+            );
+            folded = now;
         }
     }
 }
@@ -80,7 +68,7 @@ fn every_tab_fits_the_three_widths() {
 /// cargo test -p kentos-desktop --lib ribbon_grid_tests::screens -- --ignored --nocapture
 /// ```
 ///
-/// `KENTOS_SHOT_MODULE` (`mimari`) and `KENTOS_SHOT_TAB` (`arch`) draw only those.
+/// `KENTOS_SHOT_TAB` (`arch`) draws only that one.
 #[test]
 #[ignore = "pictures: cargo test -p kentos-desktop --lib ribbon_grid_tests::screens -- --ignored --nocapture"]
 fn screens() {
@@ -90,38 +78,32 @@ fn screens() {
     typography::set(Typography::DEFAULT);
     typography::load();
     let stage = std::env::var("KENTOS_SHOT_STAGE").unwrap_or_else(|_| "sonra".to_owned());
-    let only_module = std::env::var("KENTOS_SHOT_MODULE").ok();
     let only_tab = std::env::var("KENTOS_SHOT_TAB").ok();
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../.run/gui-evidence/kullanim-9390")
         .join(stage);
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
-    for (name, workspace, work) in MODULES {
-        if only_module.as_deref().is_some_and(|m| m != name) {
+    let mut app = light_app();
+    let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
+    for (at, tab) in tabs.iter().enumerate() {
+        if only_tab.as_deref().is_some_and(|t| t != *tab) {
             continue;
         }
-        let mut app = module_app(workspace, work);
-        let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
-        for (at, tab) in tabs.iter().enumerate() {
-            if only_tab.as_deref().is_some_and(|t| t != *tab) {
-                continue;
-            }
-            app.tab = tab;
-            for width in WIDTHS {
-                let size = Size::new(width, 200.0);
-                let _ = app.update(Message::WindowResized(size));
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                let mut update = |app: &mut App, message| {
-                    let _ = app.update(message);
-                };
-                snapshot.settle(&mut app, App::view, &mut update);
-                let file = out.join(format!("{name}-{at:02}-{tab}-{width}.png"));
-                snapshot
-                    .render(app.view(), &app.theme())
-                    .save(&file)
-                    .expect("writes the picture");
-                println!("{}", file.display());
-            }
+        app.tab = tab;
+        for width in WIDTHS {
+            let size = Size::new(width, 200.0);
+            let _ = app.update(Message::WindowResized(size));
+            let mut snapshot = Snapshot::new(size).expect("a renderer");
+            let mut update = |app: &mut App, message| {
+                let _ = app.update(message);
+            };
+            snapshot.settle(&mut app, App::view, &mut update);
+            let file = out.join(format!("{at:02}-{tab}-{width}.png"));
+            snapshot
+                .render(app.view(), &app.theme())
+                .save(&file)
+                .expect("writes the picture");
+            println!("{}", file.display());
         }
     }
     typography::set(Typography::DEFAULT);
@@ -135,25 +117,23 @@ fn widths() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
     typography::set(Typography::DEFAULT);
     typography::load();
-    for (name, workspace, work) in MODULES {
-        let app = module_app(workspace, work);
-        let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
-        for tab in tabs {
-            let groups = groups(&app, tab);
-            let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
-            let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
-            let full: f32 = widths.iter().map(|w| w[0]).sum();
-            let levels: Vec<String> = [1024.0, 1372.0, 1440.0, 1920.0]
-                .iter()
-                .map(|w| format!("{:?}", ribbon::fit(&widths, &keep, *w).0))
-                .collect();
-            println!("{name:7} {tab:10} {full:6.0} px  {}", levels.join("  "));
-            for ((label, _), w) in groups.iter().zip(&widths) {
-                println!(
-                    "            {label:24} {:5.0} {:5.0} {:5.0}",
-                    w[0], w[1], w[3]
-                );
-            }
+    let app = light_app();
+    let tabs: Vec<&'static str> = app.ribbon_tabs().map(|t| t.id).collect();
+    for tab in tabs {
+        let groups = groups(&app, tab);
+        let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
+        let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
+        let full: f32 = widths.iter().map(|w| w[0]).sum();
+        let levels: Vec<String> = [1024.0, 1372.0, 1440.0, 1920.0]
+            .iter()
+            .map(|w| format!("{:?}", ribbon::fit(&widths, &keep, *w).0))
+            .collect();
+        println!("{tab:10} {full:6.0} px  {}", levels.join("  "));
+        for ((label, _), w) in groups.iter().zip(&widths) {
+            println!(
+                "            {label:24} {:5.0} {:5.0} {:5.0}",
+                w[0], w[1], w[3]
+            );
         }
     }
 }

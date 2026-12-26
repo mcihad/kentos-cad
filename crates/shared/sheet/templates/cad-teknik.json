@@ -13,8 +13,6 @@
       { "paper": "a1", "orientation": "landscape" },
       { "paper": "a0", "orientation": "landscape" }
     ],
-    "workspaces": ["cad"],
-    "projectTypes": ["cad"],
     "created": "2026-10-02T00:00:00Z",
     "updated": "2026-10-02T00:00:00Z",
     "author": "KentOS"
@@ -50,7 +48,7 @@
         "name": "Görünüm penceresi",
         "frame": { "left": 30000, "top": 20000, "width": 370000, "height": 208000 },
         "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
-        "kind": { "type": "map", "view": { "type": "fixed", "scale": 500 } }
+        "kind": { "type": "viewport", "view": { "scale": 500 } }
       },
       {
         "id": "notlar-baslik",

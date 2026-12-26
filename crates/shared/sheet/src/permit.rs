@@ -3,7 +3,7 @@
 //! (Planlı Alanlar İmar Yönetmeliği 57(10)'s table and the set's live list), the site plan, then the storeys' plans from
 //! the lowest up. Each sheet is numbered on its phase's code (`UP-01` …) and answers the digital project regulation's
 //! file name fields (RG 5.8.2026/33331 EK-2: its type, kind, storey or place and sequence); the title block reads the
-//! rest from the drawing (its variables and what it says of itself), never asked again sheet by sheet. A plan's map may
+//! rest from the drawing (its variables and what it says of itself), never asked again sheet by sheet. A plan's viewport may
 //! be linked to a named view (docs/adr/8039 §6): a tadilat set's storey drawn as it stands, with the Mimarlar Odası's
 //! three techniques and as it will stand, each by its view's recipe.
 
@@ -16,7 +16,7 @@ use crate::ops::{AddAssets, AddMaster, AddSheet, Op};
 use crate::template::{
     AssetWithBytes, InstanceIds, InstanceOptions, PaperChoice, Template, VariableValue,
 };
-use crate::{GroundPoint, ItemKind, MapLevel, Result, SheetError};
+use crate::{GroundPoint, ItemKind, Result, SheetError, ViewportLevel};
 
 /// The template a set is made from.
 pub const TEMPLATE: &str = "sys:mimari-ruhsat";
@@ -70,16 +70,16 @@ impl Phase {
 /// What a sheet of the set shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PageKind {
-    /// The first sheet: PAİY 57(10)'s table and the set's list; no map.
+    /// The first sheet: PAİY 57(10)'s table and the set's list; no viewport.
     Info,
     /// Vaziyet planı: the ground storey and the parcel.
     Site,
     /// A storey's plan.
     Plan,
-    /// The calculation tables (EK-2 2.8.1, “Mimari hesap raporu”): a locked map on each, at the plot scale. A list
+    /// The calculation tables (EK-2 2.8.1, “Mimari hesap raporu”): a locked viewport on each, at the plot scale. A list
     /// sheet (Mahal listesi, docs/adr/8038) is one too: its table, uncaptioned, on a paper of its own.
     Tables,
-    /// A building section (EK-2 Tablo 2.12 Kesit, docs/adr/8042 §6): as a list, its drawing's box in a locked map on a
+    /// A building section (EK-2 Tablo 2.12 Kesit, docs/adr/8042 §6): as a list, its drawing's box in a locked viewport on a
     /// paper of its own, at the scale it is drawn for; no north arrow.
     Section,
 }
@@ -89,7 +89,7 @@ pub enum PageKind {
 pub struct Page {
     pub kind: PageKind,
     pub title: String,
-    /// The storey its map draws (with the objects on none, docs/adr/0716).
+    /// The storey its viewport draws (with the objects on none, docs/adr/0716).
     pub level: Option<String>,
     pub center: Option<GroundPoint>,
     pub scale: Option<u32>,
@@ -106,16 +106,16 @@ pub struct Page {
     pub captioned: bool,
     /// A list drawn to scale (the joinery list's elevations at 1/50, docs/adr/8038): its title block says its scale.
     pub scaled: bool,
-    /// The named view its map is linked to (docs/adr/8039 §6): the view's recipe gives the map its tadilat view and its
-    /// scale, the map keeps its storey; none: the map draws the drawing as it is shown.
+    /// The named view its viewport is linked to (docs/adr/8039 §6): the view's recipe gives the viewport its tadilat view and its
+    /// scale, the viewport keeps its storey; none: the viewport draws the drawing as it is shown.
     pub link: Option<kentos_contracts::NamedView>,
     /// The drawing's object the page shows, by the host's id (a section's mark, docs/adr/8042 §6): the host points it
-    /// at the page's map, so its bubble writes the sheet's number.
+    /// at the page's viewport, so its bubble writes the sheet's number.
     pub source: Option<String>,
-    /// Layers its map does not draw (the map's VPFREEZE, docs/adr/0314 §1): the sections placed beside the building
-    /// on a plan's or the site plan's map (docs/adr/8042 §6).
+    /// Layers its viewport does not draw (the viewport's VPFREEZE, docs/adr/0314 §1): the sections placed beside the building
+    /// on a plan's or the site plan's viewport (docs/adr/8042 §6).
     pub freeze: Vec<String>,
-    /// The roof plan's map (docs/adr/8044 §7): the roofs whole, the storeys' other objects out.
+    /// The roof plan's viewport (docs/adr/8044 §7): the roofs whole, the storeys' other objects out.
     pub roof: bool,
     /// Variables its sheet holds of its own (name, text), read before the drawing's: a building's set's EK-2 building
     /// code and block (docs/adr/8072 §4).
@@ -220,8 +220,8 @@ impl Page {
         }
     }
 
-    /// This page with its map linked to `view` (docs/adr/8039 §6): the named view's recipe gives the map its tadilat
-    /// view and its scale; the map keeps its storey.
+    /// This page with its viewport linked to `view` (docs/adr/8039 §6): the named view's recipe gives the viewport its tadilat
+    /// view and its scale; the viewport keeps its storey.
     pub fn linked(self, view: kentos_contracts::NamedView) -> Page {
         Page {
             link: Some(view),
@@ -321,22 +321,23 @@ impl Page {
     }
 }
 
-/// A table's box `b` (metres) with 1.5 mm of paper around it at 1/`scale` (docs/adr/8038): a map exactly the table's
+/// A table's box `b` (metres) with 1.5 mm of paper around it at 1/`scale` (docs/adr/8038): a viewport exactly the table's
 /// box clipped its outer lines (the room list's right edge was not printed).
 pub fn padded(b: [f64; 4], scale: u32) -> [f64; 4] {
     let pad = 1.5 * f64::from(scale) / 1000.0;
     [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad]
 }
 
-/// Whether `sizes` (paper mm) each fit the map's room on landscape `paper`, a tenth to spare.
+/// Whether `sizes` (paper mm) each fit the viewport's room on landscape `paper`, a tenth to spare.
 pub fn fits(paper: Paper, sizes: &[[f64; 2]]) -> bool {
-    map_room(paper).is_some_and(|[w, h]| sizes.iter().all(|s| s[0] * 1.1 <= w && s[1] * 1.1 <= h))
+    viewport_room(paper)
+        .is_some_and(|[w, h]| sizes.iter().all(|s| s[0] * 1.1 <= w && s[1] * 1.1 <= h))
 }
 
-/// Where each of `sizes` (paper mm) goes in the map's room on `paper` (left, top, mm from the page's corner): from the
+/// Where each of `sizes` (paper mm) goes in the viewport's room on `paper` (left, top, mm from the page's corner): from the
 /// left in the given order, a row while the width holds, a 6 mm caption over each; none when they do not fit.
 pub fn shelf(paper: Paper, sizes: &[[f64; 2]]) -> Option<Vec<[f64; 2]>> {
-    let [w, h] = map_room(paper)?;
+    let [w, h] = viewport_room(paper)?;
     let (left, top, gap, caption) = (30.0, 20.0, 8.0, 6.0);
     let (mut x, mut y, mut row) = (0.0f64, 0.0f64, 0.0f64);
     let mut out = Vec::with_capacity(sizes.len());
@@ -439,9 +440,9 @@ pub fn level_codes(levels: &[(String, f64)]) -> Vec<(String, String)> {
     out
 }
 
-/// The map's room on a landscape paper of the MO sheet, mm: its width less the margins and the 180 mm column, its height
+/// The viewport's room on a landscape paper of the MO sheet, mm: its width less the margins and the 180 mm column, its height
 /// less the margins (the template's base layout).
-fn map_room(paper: Paper) -> Option<[f64; 2]> {
+fn viewport_room(paper: Paper) -> Option<[f64; 2]> {
     let (w, h) = match paper {
         Paper::A3 => (420.0, 297.0),
         Paper::A2 => (594.0, 420.0),
@@ -455,7 +456,7 @@ fn map_room(paper: Paper) -> Option<[f64; 2]> {
 /// The papers a set is put on, the smallest first.
 pub const PAPERS: [Paper; 4] = [Paper::A3, Paper::A2, Paper::A1, Paper::A0];
 
-/// The smallest landscape A paper (A3 to A0) whose map holds every one of `sizes` (paper mm, a tenth to spare); none
+/// The smallest landscape A paper (A3 to A0) whose viewport holds every one of `sizes` (paper mm, a tenth to spare); none
 /// when A0's does not.
 pub fn paper_for(sizes: &[[f64; 2]]) -> Option<PaperChoice> {
     PAPERS
@@ -473,7 +474,7 @@ pub struct Made {
     pub sheet: String,
     pub number: String,
     pub title: String,
-    /// A section's page: its map's item id (its mark points at it, docs/adr/8042 §6).
+    /// A section's page: its viewport's item id (its mark points at it, docs/adr/8042 §6).
     pub frame: Option<String>,
 }
 
@@ -486,9 +487,9 @@ pub struct PermitSheets {
 }
 
 /// The first sheet's items (docs/adr/8037): PAİY 57(10)'s table (with 57(3)'s floor area ratio, footprint and units) and
-/// the set's live list, in the map's place on `paper`.
+/// the set's live list, in the viewport's place on `paper`.
 fn info_items(paper: &PaperChoice, subset: &[String], sheets: usize) -> Result<Vec<Item>> {
-    let [w, h] = map_room(paper.paper).unwrap_or([190.0, 257.0]);
+    let [w, h] = viewport_room(paper.paper).unwrap_or([190.0, 257.0]);
     let width = w.min(200.0);
     let table_h = (h * 0.62).min(175.0);
     let list_top = 20.0 + table_h + 8.0;
@@ -609,19 +610,19 @@ pub fn permit_sheets(
             "Takımda pafta yok: projede kat ya da çizim yok.",
         ));
     }
-    let map_at = template
+    let viewport_at = template
         .sheet
         .items
         .iter()
-        .position(|i| matches!(i.kind, ItemKind::Map(_)))
+        .position(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .ok_or_else(|| {
             SheetError::at(
-                "not_fixed_map",
+                "not_fixed_viewport",
                 "source",
                 "Şablonun paftasında görünüm penceresi yok.",
             )
         })?;
-    // The north arrow reads the map: the first sheet, which has none, has none either.
+    // The north arrow reads the viewport: the first sheet, which has none, has none either.
     let north_at = template
         .sheet
         .items
@@ -715,7 +716,7 @@ pub fn permit_sheets(
             subset: subset.clone(),
         });
         // The template's items are the instance's by their place (`create::ids_for`).
-        let map_item = ids.items.get(map_at).cloned().unwrap_or_default();
+        let viewport_item = ids.items.get(viewport_at).cloned().unwrap_or_default();
         let north_item = north_at.and_then(|k| ids.items.get(k).cloned());
         if !north
             || matches!(
@@ -727,8 +728,8 @@ pub fn permit_sheets(
         }
         match page.kind {
             PageKind::Info => {
-                drop_items(sheet, &|id: &String| *id == map_item);
-                // A sheet without a map has no scale: its title block says so.
+                drop_items(sheet, &|id: &String| *id == viewport_item);
+                // A sheet without a viewport has no scale: its title block says so.
                 sheet.variables.push(crate::model::Variable {
                     name: "olcek".into(),
                     label: "Ölçek".into(),
@@ -741,9 +742,9 @@ pub fn permit_sheets(
                 }
             }
             PageKind::Tables | PageKind::Section => {
-                // The template's map, cloned for each table: locked at the plot scale on the table's box.
-                let template_map = sheet.items.iter().find(|i| i.id == map_item).cloned();
-                drop_items(sheet, &|id: &String| *id == map_item);
+                // The template's viewport, cloned for each table: locked at the plot scale on the table's box.
+                let template_viewport = sheet.items.iter().find(|i| i.id == viewport_item).cloned();
+                drop_items(sheet, &|id: &String| *id == viewport_item);
                 if !page.captioned && !page.scaled {
                     // A list has no scale (docs/adr/8038): its title block says so.
                     sheet.variables.push(crate::model::Variable {
@@ -780,29 +781,27 @@ pub fn permit_sheets(
                 for (n, ((name, b), (at, size))) in
                     page.views.iter().zip(places.iter().zip(&sizes)).enumerate()
                 {
-                    if let Some(mut map) = template_map.clone() {
-                        map.id = if page.kind == PageKind::Section {
+                    if let Some(mut viewport) = template_viewport.clone() {
+                        viewport.id = if page.kind == PageKind::Section {
                             format!("{}-kesit-{}", ids.sheet, n + 1)
                         } else {
                             format!("{}-tablo-{}", ids.sheet, n + 1)
                         };
-                        map.name = name.clone();
-                        map.frame =
+                        viewport.name = name.clone();
+                        viewport.frame =
                             crate::RectUm::new(um(at[0]), um(at[1]), um(size[0]), um(size[1]));
-                        map.constraints = Default::default();
-                        if let ItemKind::Map(m) = &mut map.kind {
-                            if let crate::MapView::Fixed(f) = &mut m.view {
-                                f.center = Some(crate::GroundPoint {
-                                    x: b[0] + (b[2] - b[0]) / 2.,
-                                    y: b[1] + (b[3] - b[1]) / 2.,
-                                });
-                                f.scale = scale;
-                                f.ratio = None;
-                            }
+                        viewport.constraints = Default::default();
+                        if let ItemKind::Viewport(m) = &mut viewport.kind {
+                            m.view.center = Some(crate::GroundPoint {
+                                x: b[0] + (b[2] - b[0]) / 2.,
+                                y: b[1] + (b[3] - b[1]) / 2.,
+                            });
+                            m.view.scale = scale;
+                            m.view.ratio = None;
                             m.level = None;
                             m.view_locked = true;
                         }
-                        sheet.items.push(map);
+                        sheet.items.push(viewport);
                     }
                     if !page.captioned {
                         continue;
@@ -818,11 +817,11 @@ pub fn permit_sheets(
                 }
             }
             PageKind::Site | PageKind::Plan => {
-                if let Some(item) = sheet.items.iter_mut().find(|i| i.id == map_item)
-                    && let ItemKind::Map(m) = &mut item.kind
+                if let Some(item) = sheet.items.iter_mut().find(|i| i.id == viewport_item)
+                    && let ItemKind::Viewport(m) = &mut item.kind
                 {
                     if let Some(level) = &page.level {
-                        m.level = Some(MapLevel {
+                        m.level = Some(ViewportLevel {
                             id: level.clone(),
                             below: false,
                             roof: page.roof,
@@ -844,7 +843,7 @@ pub fn permit_sheets(
                         }
                     }
                     // A tadilat set's plan shows its view's state (docs/adr/8039 §6): the camera and the scale the
-                    // view's, the storey the map's.
+                    // view's, the storey the viewport's.
                     if let Some(view) = &page.link {
                         m.source = crate::viewport::Source::ViewLink { view: view.clone() };
                     }

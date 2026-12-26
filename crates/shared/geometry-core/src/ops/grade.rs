@@ -1,10 +1,10 @@
 //! Eğimle kot ver: the elevations of a path's vertices from `from` to `to`
-//! set along a constant grade, as Civil 3D's Set Grade/Slope Between Points: the start's elevation, then either the
+//! set along a constant grade: the start's elevation, then either the
 //! end's (the grade between them follows) or the grade (rise over run; the end follows). Each vertex between takes the
 //! start's elevation plus the grade times its horizontal distance along the path from the start: an arc edge measured
 //! along its arc. Vertices outside the range keep theirs.
 //!
-//! docs/adr/3380 adds the high or low point (`peak`), as Civil 3D's Insert High/Low Elevation Point: the grade ahead
+//! docs/adr/3380 adds the high or low point (`peak`): the grade ahead
 //! from the start and the grade back from the end (each from its own vertex into the range, rising positive) meet at
 //! s = (end − start + back·L) / (ahead + back) along the path; a vertex goes there, an arc's halves keeping its circle,
 //! unless an existing vertex of the range lies there (within Köşe ekle's 10⁻⁹ of the edge, `ops::vertex`); the

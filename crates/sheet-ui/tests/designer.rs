@@ -15,16 +15,16 @@ use kentos_sheet_ui::message::{FrameField, Side};
 use kentos_sheet_ui::questions::QuestionsMessage;
 use kentos_sheet_ui::save_template::SaveMessage;
 use kentos_sheet_ui::{
-    Context, DemoMaps, Designer, Effect, ExportKind, InspectorTab, Message, Say, StageEvent, Store,
-    Tool, lend,
+    Context, DemoViewports, Designer, Effect, ExportKind, InspectorTab, Message, Say, StageEvent,
+    Store, Tool, lend,
 };
 use kentos_ui::widget::rulers;
 
 // The tests by topic.
 #[path = "designer/editing.rs"]
 mod editing;
-#[path = "designer/maps_and_output.rs"]
-mod maps_and_output;
+#[path = "designer/viewports_and_output.rs"]
+mod viewports_and_output;
 
 const STAGE: Size = Size::new(1000.0, 700.0);
 
@@ -32,7 +32,6 @@ fn context() -> Context {
     Context {
         capabilities: Capabilities {
             georeferenced: true,
-            attribute_layers: true,
             plot_scale: Some(1000),
         },
         center: Some(GroundPoint {
@@ -43,7 +42,7 @@ fn context() -> Context {
     }
 }
 
-/// A designer with a sheet of the mode's default template (genel A3 yatay) in front.
+/// A designer with a sheet of the general A3 template in front.
 fn designer() -> Designer {
     let mut d = Designer::new(context());
     let effects = new_sheet(&mut d);
@@ -52,10 +51,14 @@ fn designer() -> Designer {
     d
 }
 
-/// Yeni pafta: the template's questions are asked first; answered with its own values.
+/// A sheet of the general A3 template: its questions are asked first; answered with its own values.
 fn new_sheet(d: &mut Designer) -> Vec<Effect> {
+    d.update(Message::Gallery(GalleryMessage::Open));
+    d.update(Message::Gallery(GalleryMessage::Pick(
+        "sys:genel-a3-yatay".into(),
+    )));
     assert!(
-        d.update(Message::NewSheet).is_empty(),
+        d.update(Message::Gallery(GalleryMessage::Use)).is_empty(),
         "the questions first"
     );
     assert!(d.questions().is_some());

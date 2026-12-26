@@ -19,7 +19,6 @@ use kentos_render_wgpu::Vec2;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tool_settings::Commit;
 use crate::tools_scenes::run;
 use crate::tools_screens::Scene;
@@ -31,7 +30,6 @@ fn open(app: &mut App, b: [f64; 4]) {
         serde_json::from_str(MODEL).expect("the sample");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(app);
     app.draft.snap = false;
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {

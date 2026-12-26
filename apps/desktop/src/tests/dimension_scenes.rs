@@ -29,7 +29,6 @@ use std::f64::consts::PI;
 use serde_json::json;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, click, forget, hover, method, open, typed};
 use crate::tools_screens::{Pointed, Scene, open_split};
 use kentos_ui::widget::docking;
@@ -324,7 +323,6 @@ pub(crate) fn pointed() -> Vec<Pointed> {
     vec![(
         "olcu-yontemleri",
         |app| {
-            make_cad(app);
             app.tab = "annotate";
         },
         |s, app| open_split(s, app, "dimension"),
@@ -334,7 +332,6 @@ pub(crate) fn pointed() -> Vec<Pointed> {
 /// Ölçülendirme with Açı chosen from its list: the button's face shows
 /// Açı's icon; the tool stopped again.
 pub(crate) fn chosen(app: &mut App) {
-    make_cad(app);
     app.tab = "annotate";
     let _ = app.update(Message::SplitChosen {
         key: "dimension",

@@ -13,7 +13,6 @@ use kentos_domain::Slot;
 use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run};
 use crate::tools_screens::Scene;
 
@@ -92,7 +91,6 @@ fn drawing(app: &mut App) -> Plan {
             "entities": [{ "kind": "circle", "id": 1, "layerId": "", "attrs": {}, "c": { "x": 0, "y": 0 }, "r": 0.45 }],
             "attributes": [{ "tag": "NO", "value": "K-?", "p": { "x": 0, "y": 0 }, "height": 0.25, "rotation": 0, "align": "middleCenter" }] }]);
     });
-    make_cad(app);
     // Two more arms to the other pipes' ends, each tip bound to its end; the first arm's tip too.
     let end = |app: &App, pipe: u32| json!({ "uid": uid(app, pipe), "place": { "kind": "end" } });
     for (i, p) in pipes.iter().enumerate().take(2) {

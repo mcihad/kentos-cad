@@ -8,7 +8,7 @@ fn core(p: Vec2) -> CoreVec2 {
     CoreVec2::new(p.x, p.y)
 }
 
-/// How far a chord of a tessellated arc may come from its arc, metres: a millimetre, below what a cadastral plan
+/// How far a chord of a tessellated arc may come from its arc, metres: a millimetre, below what a site plan
 /// draws. A parcel's curve of chord 30 m and bulge 0.3 (r = 27.25 m) is cut into 69 chords and its area comes 0.02 m²
 /// short of the arc's 991.60 m²; the drawing's own 5° tessellation (`DEFAULT_STEP`) came 0.50 m² short (991.10 m²,
 /// measured in the real window, 14 November 2026).

@@ -15,7 +15,6 @@ use kentos_domain::Slot;
 use kentos_native_application::ExecutionContext;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -45,7 +44,6 @@ fn drawing(app: &mut App) {
         d["activeLayer"] = serde_json::json!("olcu");
         d["settings"]["plotScale"] = serde_json::json!(100);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 1.0,

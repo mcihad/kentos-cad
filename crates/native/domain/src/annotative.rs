@@ -1,4 +1,4 @@
-//! The drawing as a sheet's map at one scale draws it (docs/adr/0323 §2): every
+//! The drawing as a sheet's viewport at one scale draws it (docs/adr/0323 §2): every
 //! annotative text, dimension and leader as its scale says (`at_scale`), those
 //! not taking part in it left out; every other object as it is. A reading copy:
 //! no undo history, the same revision and generation.

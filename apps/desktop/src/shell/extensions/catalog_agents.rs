@@ -19,7 +19,9 @@ pub(crate) fn kind_words(kind: ContributionKind) -> Option<(&'static str, &'stat
         ContributionKind::Command => ("command", "Eklenti komutu: kullanıcı şeritten çalıştırır."),
         ContributionKind::Panel => ("panel", "Panel: kullanıcının ekranında açılır."),
         ContributionKind::Form => ("form", "Form: kullanıcı nesnenin formunda doldurur."),
-        ContributionKind::MapTool => ("mapTool", "Çizim aracı: kullanıcı çizimde kullanır."),
+        ContributionKind::DrawingTool => {
+            ("drawingTool", "Çizim aracı: kullanıcı çizimde kullanır.")
+        }
         ContributionKind::DataSource => (
             "dataSource",
             "Veri kaynağı: kullanıcı Veri ekle'den bağlar.",

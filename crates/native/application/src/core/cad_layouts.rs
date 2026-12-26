@@ -4,7 +4,7 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Uuid};
 use kentos_sheet::{
-    kinds::{self, GroundPoint, ItemKind, MapView, ShapeKind},
+    kinds::{self, GroundPoint, ItemKind, ShapeKind},
     model::{Item, Sheet, SheetBook},
     style::{Stroke, TextStyle},
     units::RectUm,
@@ -208,12 +208,13 @@ pub fn merge_with_source(
                         )
                     })?
                     .denominator();
-            let mut kind = kinds::default_kind("map").ok_or("Pafta görünüm türü bulunamadı")?;
-            if let ItemKind::Map(map) = &mut kind {
-                map.view_locked = view.locked;
-                map.frame_plot = view.frame_plot;
+            let mut kind =
+                kinds::default_kind("viewport").ok_or("Pafta görünüm türü bulunamadı")?;
+            if let ItemKind::Viewport(viewport) = &mut kind {
+                viewport.view_locked = view.locked;
+                viewport.frame_plot = view.frame_plot;
                 if !view.paper_clip_mm.is_empty() {
-                    map.clip = kentos_sheet::clip::Clip::Polygon {
+                    viewport.clip = kentos_sheet::clip::Clip::Polygon {
                         points: view
                             .paper_clip_mm
                             .iter()
@@ -231,11 +232,12 @@ pub fn merge_with_source(
                             })
                             .collect(),
                     };
-                    map.clip
+                    viewport
+                        .clip
                         .validate()
                         .map_err(|e| format!("{}: {}", layout.name, e.message))?;
                 }
-                map.view = MapView::Fixed(kinds::FixedView {
+                viewport.view = kinds::ViewportCamera {
                     center: Some(GroundPoint {
                         x: view.view_center.x,
                         y: view.view_center.y,
@@ -246,7 +248,7 @@ pub fn merge_with_source(
                         model: scale,
                     }),
                     rotation: (view.twist.to_degrees() * 1000.).round() as i32,
-                });
+                };
             }
             let frame = RectUm::new(
                 ((view.paper_center_mm.x - view.width_mm / 2.) * 1000.).round() as i32,
@@ -409,9 +411,6 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
         if sheet.master.is_some() {
             omitted += 1;
         }
-        if sheet.atlas.is_some() {
-            omitted += 1;
-        }
         for item in &sheet.items {
             let mut at = Some(item);
             let mut printable = true;
@@ -441,9 +440,9 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
             }
             let mut base = json!({"id": layout.entities.len() + 1, "layerId": "0", "attrs": {}});
             let raw = match &item.kind {
-                ItemKind::Map(map) => {
-                    if !matches!(map.layers, kinds::MapLayers::All(_))
-                        || !map.layer_overrides.is_empty()
+                ItemKind::Viewport(viewport) => {
+                    if !matches!(viewport.layers, kinds::ViewportLayers::All(_))
+                        || !viewport.layer_overrides.is_empty()
                     {
                         omitted += 1;
                     }
@@ -452,7 +451,7 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                         &doc.settings().drawn_views(),
                     ) && let Some(center) = &view.center
                     {
-                        let rect = kentos_sheet::display::map_content_rect(item, map);
+                        let rect = kentos_sheet::display::viewport_content_rect(item, viewport);
                         let c = world_point(item, rect.center(), layout.height_mm);
                         let angled = item.rotation.rem_euclid(90000) != 0;
                         let (width, height) = if angled {
@@ -469,10 +468,11 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                             (f64::from(rect.width), f64::from(rect.height))
                         };
                         layout.viewports.push(CadViewport {
-                            paper_clip_mm: if map.clip.is_frame() && !angled {
+                            paper_clip_mm: if viewport.clip.is_frame() && !angled {
                                 Vec::new()
                             } else {
-                                map.clip
+                                viewport
+                                    .clip
                                     .paper_points(&rect)
                                     .iter()
                                     .map(|p| {
@@ -484,8 +484,8 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                                     })
                                     .collect()
                             },
-                            frame_plot: map.frame_plot && item.border.is_some(),
-                            locked: map.view_locked,
+                            frame_plot: viewport.frame_plot && item.border.is_some(),
+                            locked: viewport.view_locked,
                             paper_center_mm: Vec2 {
                                 x: c.x * 1000.,
                                 y: c.y * 1000.,
@@ -654,7 +654,7 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
         Vec::new()
     } else {
         vec![ReportItem { severity: Some(ReportSeverity::Warning), details: Vec::new(), what: "Pafta dışa aktarımı".into(), count: omitted,
-        reason: "Desteklenmeyen pafta öğesi/özelliği (ana pafta, atlas, grup, dolgu, kenarlık, opaklık, veri bağlama, iç boşluk, görünüm katman ezmesi) aktarılmadı; desteklenen metin, çizgi, çokgen ve sabit görünüm aktarıldı.".into(), lines: Vec::new() }]
+        reason: "Desteklenmeyen pafta öğesi/özelliği (ana pafta, grup, dolgu, kenarlık, opaklık, veri bağlama, iç boşluk, görünüm katman ezmesi) aktarılmadı; desteklenen metin, çizgi, çokgen ve sabit görünüm aktarıldı.".into(), lines: Vec::new() }]
     };
     (result, notes)
 }

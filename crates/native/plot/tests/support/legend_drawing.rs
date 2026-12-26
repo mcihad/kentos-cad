@@ -1,5 +1,5 @@
 //! A drawing with a legend to check: walls and doors on two shown layers, and a sheet of the system's A4 template,
-//! whose map shows them.
+//! whose viewport shows them.
 
 use kentos_contracts::DocumentSnapshotV1;
 use kentos_domain::Document;

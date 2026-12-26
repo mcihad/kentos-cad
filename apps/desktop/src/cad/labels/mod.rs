@@ -406,7 +406,7 @@ fn build<'a>(
     let layered = true_size && turned.is_none();
     let labels = Labels {
         doc,
-        map_layer_colors: None,
+        viewport_layer_colors: None,
         own_colors: true,
         spots,
         view: *camera,
@@ -451,7 +451,7 @@ fn build<'a>(
     canvas::Canvas::new(labels).width(Fill).height(Fill).into()
 }
 
-/// Labels as one part (a sheet's map's, a measurement's).
+/// Labels as one part (a sheet's viewport's, a measurement's).
 pub(crate) fn parts_of(spots: Vec<(LabelSpot, Grow)>) -> Shown {
     Rc::new(LabelParts {
         parts: vec![spots.into()],
@@ -528,7 +528,7 @@ fn color(c: Rgba8) -> Color {
     Color::from_rgba8(c.0[0], c.0[1], c.0[2], f32::from(c.0[3]) / 255.0)
 }
 
-/// The paper's colours for the drawing's text on a sheet's map, on the screen and in its PDF:
+/// The paper's colours for the drawing's text on a sheet's viewport, on the screen and in its PDF:
 /// the core's (`kentos_sheet::display::paper`): #111111 letters on
 /// white, whatever the theme; a dimension in a colour of its own keeps it.
 pub fn paper_colors() -> Colors {
@@ -572,7 +572,7 @@ pub fn colors(canvas: Canvas, palette: &Palette) -> Colors {
 
 struct Labels<'a> {
     doc: &'a Document,
-    map_layer_colors: Option<&'a HashMap<String, String>>,
+    viewport_layer_colors: Option<&'a HashMap<String, String>>,
     /// A CAD drawing's texts in their own colours, else their layers' (the owner's choice, docs/adr/8053 §14);
     /// elsewhere in the label colour, a map's words over its imagery.
     own_colors: bool,
@@ -587,7 +587,7 @@ struct Labels<'a> {
     format: Format,
     /// What the picture depends on: while it holds, the cached picture stays.
     key: u64,
-    /// A sheet's map frame: only what is anchored inside it is drawn (sheets.rs).
+    /// A sheet's viewport frame: only what is anchored inside it is drawn (sheets.rs).
     fence: Option<Fence>,
     /// The object whose label is being drawn (a sheet PDF puts it in its layer).
     current: Cell<Option<Slot>>,
@@ -629,7 +629,7 @@ struct Labels<'a> {
     marks: Option<GlyphSlot>,
 }
 
-/// A sheet's map frame as the labels see it: the camera's picture turned by
+/// A sheet's viewport frame as the labels see it: the camera's picture turned by
 /// the map's own turn about the frame's middle; a text is drawn when its
 /// anchor is inside the frame, and cut at the frame's edge (design §9a, the
 /// PDF's rule; a turned frame's text is cut to its upright box on the screen).
@@ -661,14 +661,13 @@ impl Fence {
     }
 }
 
-/// The drawing's text in a sheet's map frame (sheets.rs; the web draws the
-/// drawing area's own labels into a map's picture): the same pieces the
-/// drawing area draws, with `camera` on the map's view (north up), the
-/// frame already turned by the map's turn about its middle, in the paper's
+/// The drawing's text in a sheet's viewport (sheets/mod.rs): the same pieces the
+/// drawing area draws, with `camera` on the viewport's view (north up), the
+/// frame already turned by the viewport's turn about its middle, in the paper's
 /// colours; a text anchored outside the frame is left out. No north arrow or
 /// scale bar.
 #[allow(clippy::too_many_arguments)]
-pub fn paint_in_map(
+pub fn paint_in_viewport(
     frame: &mut Frame,
     doc: &Document,
     spots: Vec<LabelSpot>,
@@ -677,12 +676,12 @@ pub fn paint_in_map(
     font: DrawingFont,
     format: Format,
     fence: Fence,
-    map_layer_colors: Option<&HashMap<String, String>>,
+    viewport_layer_colors: Option<&HashMap<String, String>>,
     faded: Rc<std::collections::HashSet<u32>>,
 ) {
     Labels {
         doc,
-        map_layer_colors,
+        viewport_layer_colors,
         own_colors: false,
         spots: parts_of(spots.into_iter().map(|s| (s, Grow::NONE)).collect()),
         view: camera,
@@ -712,15 +711,15 @@ pub fn paint_in_map(
     .paint(frame);
 }
 
-// A label of a sheet's map as the PDF writes it is the plotter's (docs/adr/0252): laid out here.
+// A label of a sheet viewport as the PDF writes it is the plotter's (docs/adr/0252): laid out here.
 #[cfg(test)]
-pub use kentos_plot::maps::MapLabel;
+pub use kentos_plot::viewports::ViewportLabel;
 
-/// The drawing's text in a sheet's map as [`paint_in_map`] lays it out (the same pieces, the
+/// The drawing's text in a sheet's viewport as [`paint_in_viewport`] lays it out (the same pieces, the
 /// same room between them, the same fence), as a list rather than a picture.
 #[allow(clippy::too_many_arguments)]
 #[cfg(test)]
-pub fn texts_in_map(
+pub fn texts_in_viewport(
     doc: &Document,
     spots: Vec<LabelSpot>,
     camera: Camera,
@@ -728,7 +727,7 @@ pub fn texts_in_map(
     font: DrawingFont,
     format: Format,
     fence: Fence,
-) -> Vec<MapLabel> {
+) -> Vec<ViewportLabel> {
     collect(doc, spots, camera, colors, font, format, Some(fence), false)
 }
 
@@ -740,7 +739,7 @@ pub fn texts_on_screen(
     spots: Vec<LabelSpot>,
     camera: Camera,
     colors: Colors,
-) -> Vec<MapLabel> {
+) -> Vec<ViewportLabel> {
     collect(
         doc,
         spots,
@@ -764,7 +763,7 @@ fn collect(
     format: Format,
     fence: Option<Fence>,
     own_colors: bool,
-) -> Vec<MapLabel> {
+) -> Vec<ViewportLabel> {
     let mut list = Collect {
         doc,
         camera,
@@ -772,7 +771,7 @@ fn collect(
     };
     Labels {
         doc,
-        map_layer_colors: None,
+        viewport_layer_colors: None,
         own_colors,
         spots: parts_of(spots.into_iter().map(|s| (s, Grow::NONE)).collect()),
         view: camera,
@@ -857,7 +856,7 @@ fn held_grown(view: Camera, g: Grow, (placed, clamp): (f64, bool)) -> Camera {
 struct Collect<'a> {
     doc: &'a Document,
     camera: Camera,
-    labels: Vec<MapLabel>,
+    labels: Vec<ViewportLabel>,
 }
 
 #[derive(Default)]
@@ -997,7 +996,7 @@ fn contract_face(face: &kentos_geometry_core::text::face::Face) -> kentos_comman
 impl Labels<'_> {
     fn layer_color<'s>(&'s self, layer: Option<&'s kentos_commands::LayerNode>) -> Option<&'s str> {
         let layer = layer?;
-        self.map_layer_colors
+        self.viewport_layer_colors
             .and_then(|colors| colors.get(&layer.id))
             .map(String::as_str)
             .or(Some(layer.style.color.as_str()))
@@ -1113,10 +1112,10 @@ impl Labels<'_> {
         }
     }
 
-    /// A text's colour (docs/adr/8053 §14): in a CAD drawing and in a sheet's map its own, else its layer's (the
+    /// A text's colour (docs/adr/8053 §14): in a CAD drawing and in a sheet's viewport its own, else its layer's (the
     /// theme's ink the label colour); elsewhere the label colour.
     fn text_ink(&self, own: Option<&str>, layer: Option<&kentos_commands::LayerNode>) -> Color {
-        if self.own_colors || self.map_layer_colors.is_some() {
+        if self.own_colors || self.viewport_layer_colors.is_some() {
             self.ink_of(own.or(self.layer_color(layer)))
         } else {
             self.colors.label
@@ -1125,7 +1124,7 @@ impl Labels<'_> {
 
     /// A block's text's colour (docs/adr/8053 §14): the piece's own, else the layer it follows (`followed`: the
     /// insert's on the block's layer), else the insert's own, else the insert's layer's. Before, a block's text took
-    /// the insert's even in a sheet's map: a definition's green words came out in the insert's colour.
+    /// the insert's even in a sheet's viewport: a definition's green words came out in the insert's colour.
     fn piece_ink(
         &self,
         ink: &kentos_interaction::spatial::PieceInk,
@@ -1302,7 +1301,7 @@ impl<I: Ink> Ink for Counted<'_, I> {
         self.ink.stroke_segments(segments, color, width);
     }
 
-    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::drawing_marks::Marks) {
         self.ops += 1;
         self.ink.marks(camera, colors, marks);
     }

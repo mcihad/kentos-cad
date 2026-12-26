@@ -1,6 +1,6 @@
 //! The sheet designer's work from the catalog (docs/adr/9305): every sheet command of the catalog runs here but
 //! Karelaj, each as the designer's own message; while no sheet is in front it is off, Komut ara says what to do, and
-//! each module's program offers them, Atlas only where maps are.
+//! each module's program offers them, Atlas only where viewports are.
 
 use kentos_sheet::kinds::ItemKind;
 use kentos_sheet_ui::questions::QuestionsMessage;
@@ -12,7 +12,7 @@ use crate::catalog::{Standing, catalog};
 use crate::files_testing::{app_with_drawing, last_said};
 
 /// The sheet commands the shell's own command runner takes (app/commands.rs), not the designer's list: the model and
-/// the book's windows, a new sheet, fitting a map to the drawing or the selection, the storeys' sheets, a sheet's
+/// the book's windows, a new sheet, fitting a viewport to the drawing or the selection, the storeys' sheets, a sheet's
 /// details and the plot styles.
 const BEFORE: [&str; 9] = [
     "sheet.model",
@@ -25,7 +25,7 @@ const BEFORE: [&str; 9] = [
     "sheet.levels",
     "sheet.plotStyles",
 ];
-/// The sheet commands the designer cannot do yet: Karelaj puts a coordinate grid on the chosen map, and the
+/// The sheet commands the designer cannot do yet: Karelaj puts a coordinate grid on the chosen viewport, and the
 /// designer's Karelaj button has nothing behind it.
 const WAITING: [&str; 1] = ["sheet.grid"];
 
@@ -124,7 +124,7 @@ fn every_sheet_command_runs_here_but_karelaj() {
     }
 }
 
-/// Off while the project has no sheet, while the drawing is in front and while a map's paper is given over to the
+/// Off while the project has no sheet, while the drawing is in front and while a viewport's paper is given over to the
 /// model, each time saying what to do; the book's own commands (PAFTA, .kpafta, the paper's undo) do not need one in
 /// front.
 #[test]
@@ -156,14 +156,18 @@ fn a_command_on_the_paper_needs_a_sheet_in_front_and_says_how() {
     assert!(app.sheets.is_active());
     assert_eq!(app.why_disabled("sheet.zoomIn"), None);
 
-    // A map's paper given over to the model: its paper's commands wait for Kâğıda dön.
-    let map = app
+    // A viewport's paper given over to the model: its paper's commands wait for Kâğıda dön.
+    let viewport = app
         .sheets
         .open_sheet()
-        .and_then(|s| s.items.iter().find(|i| matches!(i.kind, ItemKind::Map(_))))
+        .and_then(|s| {
+            s.items
+                .iter()
+                .find(|i| matches!(i.kind, ItemKind::Viewport(_)))
+        })
         .map(|i| i.id.clone())
-        .expect("the template's map");
-    let _ = app.update(Message::Sheet(Sheet::EnterModel(map)));
+        .expect("the template's viewport");
+    let _ = app.update(Message::Sheet(Sheet::EnterModel(viewport)));
     assert!(app.sheets.model_scope().is_some());
     let scope = app.why_disabled("sheet.zoomPage").expect("off");
     assert!(scope.contains("Kâğıda dön"), "{scope}");
@@ -467,7 +471,7 @@ fn screens() {
             .choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
         let _ = app.update(Message::WindowResized(size));
-        // The sheet's map looks at the drawing: a sheet is made where the drawing area looks.
+        // The sheet's viewport looks at the drawing: a sheet is made where the drawing area looks.
         if let Some(b) = app
             .document
             .as_ref()

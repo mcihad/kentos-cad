@@ -1,8 +1,8 @@
 //! Numbers as the windows read and write them: a typed number with
-//! its first comma a decimal point, a small angle with its fine unit and a small length in millimetres. The core's:
-//! CBS's calculators and Harita's windows both use them (docs/adr/9199 §4.3).
+//! its first comma a decimal point, a small length in millimetres. Every
+//! window that asks a number uses them.
 
-use kentos_interaction::{Format, fixed, trim_white};
+use kentos_interaction::{fixed, trim_white};
 
 /// A number as typed: the first comma is a decimal
 /// point; empty is none; anything else not a number is NaN.
@@ -70,24 +70,6 @@ fn is_number(t: &str) -> bool {
         i += 1 + sign + exponent;
     }
     i == b.len()
-}
-
-/// A small angle (a misclosure) with its fine unit: grad with cc (10⁻⁴ g),
-/// degrees with seconds.
-pub fn small_angle_text(format: &Format, v: f64) -> String {
-    if format.angle_unit_label() == "°" {
-        format!(
-            "{}° ({}″)",
-            unsigned(fixed(v, 5)),
-            unsigned(fixed(v * 3600.0, 1))
-        )
-    } else {
-        format!(
-            "{} g ({} cc)",
-            unsigned(fixed(v, 5)),
-            unsigned(fixed(v * 10_000.0, 1))
-        )
-    }
 }
 
 /// A small length (a misclosure) in millimetres.

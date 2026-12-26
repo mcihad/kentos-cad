@@ -40,7 +40,7 @@ use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // İşareti kaldır: every mark on the map goes, whichever feature made it.
+    // İşareti kaldır: every mark on the drawing goes, whichever feature made it.
     command_row!("data.unmark", |app, _id| {
         if let Some(parts) = crate::module_parts::parts() {
             parts.unmark(app);

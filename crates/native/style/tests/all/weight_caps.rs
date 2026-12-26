@@ -1,6 +1,6 @@
 //! docs/adr/0793 §1: the model screen holds a paper width (a stroke's or a hatch's world width, paper mm drawn at the
 //! plot scale) to 1/(METRES_PER_PX × plot scale) px a world unit; a width on the ground, in px, a marker, and every
-//! width on paper (a sheet's map, `hold_weights` off) hold nothing.
+//! width on paper (a sheet's viewport, `hold_weights` off) hold nothing.
 
 use kentos_native_style::StylePalette;
 use kentos_native_style::batches::{DecodeOptions, decode};

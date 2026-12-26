@@ -1,5 +1,5 @@
 //! `cad.sheets.levels` (“Kat planı paftaları”, docs/adr/0718): one sheet per level from one template through the sheet
-//! core's own operations (`kentos_sheet::levels`), the designer's Yeni ▾ making the same; the maps share the chosen
+//! core's own operations (`kentos_sheet::levels`), the designer's Yeni ▾ making the same; the viewports share the chosen
 //! levels' objects' box. One change of the book, as `cad.sheets.create`. The shared cases are
 //! `fixtures/commands/v1/cad.sheets.levels.json`.
 

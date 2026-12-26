@@ -21,8 +21,7 @@ pub fn px_per_metre(denominator: f64) -> f64 {
 /// end however the two were worked out.
 pub const PRECISION: f64 = 1e-9;
 
-/// Whether a view at 1:`n` is in a visibility range as GIS styles read one (its "Minimum (exclusive)" and "Maximum
-/// (inclusive)"): `farthest` the most zoomed-out scale's denominator, itself not shown (1:10 000: shown from 1:9 999
+/// Whether a view at 1:`n` is in a visibility range, its far end exclusive and its near end inclusive: `farthest` the most zoomed-out scale's denominator, itself not shown (1:10 000: shown from 1:9 999
 /// in); `nearest` the most zoomed-in, itself shown (1:500: shown down to 1:500, not at 1:499). Either may be absent.
 /// A scale within [`PRECISION`] of an end is at it.
 pub fn visible_at(n: f64, farthest: Option<f64>, nearest: Option<f64>) -> bool {
@@ -43,7 +42,7 @@ mod tests {
     }
 
     #[test]
-    fn the_range_reads_as_qgis_reads_it() {
+    fn the_far_end_is_exclusive_and_the_near_end_inclusive() {
         let (farthest, nearest) = (Some(10_000.0), Some(500.0));
         assert!(
             !visible_at(10_000.0, farthest, nearest),

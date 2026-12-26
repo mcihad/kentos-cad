@@ -1,5 +1,5 @@
 //! View marks read their targets (docs/adr/0345 §2). A mark's bubble writes its number on top and its target's number
-//! below: a named view's name, or the drawing number of the sheet its map frame is on (`drawingInfo.number`, “A-301”;
+//! below: a named view's name, or the drawing number of the sheet its viewport frame is on (`drawingInfo.number`, “A-301”;
 //! its name while it has none, docs/adr/0721 §1), so renumbering the set renumbers the marks. The targets are project
 //! settings and the
 //! sheet book, neither an undo step, so the words are derived: written again
@@ -25,7 +25,7 @@ use crate::history::Op;
 use crate::identity::Uuid;
 use crate::store::Stored;
 
-/// A sheet of the book as the marks read it: its id, name and drawing number and its map frames' ids and names, in
+/// A sheet of the book as the marks read it: its id, name and drawing number and its viewport frames' ids and names, in
 /// order.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SheetFrames {
@@ -47,7 +47,7 @@ impl SheetFrames {
     }
 }
 
-/// The book's sheets and their map frames, in the book's order (the sheet core's `kentos.sheet/1` JSON, read as a
+/// The book's sheets and their viewport frames, in the book's order (the sheet core's `kentos.sheet/1` JSON, read as a
 /// JSON value: `sheets[].{id, name, drawingInfo.number, items[].{id, name, kind.type}}`).
 pub fn sheet_frames(sheets: Option<&ProjectSheets>) -> Vec<SheetFrames> {
     let Some(list) = sheets
@@ -81,7 +81,7 @@ pub fn sheet_frames(sheets: Option<&ProjectSheets>) -> Vec<SheetFrames> {
                     i.get("kind")
                         .and_then(|k| k.get("type"))
                         .and_then(|t| t.as_str())
-                        == Some("map")
+                        == Some("viewport")
                 })
                 .map(|i| (text(i, "id"), text(i, "name")))
                 .collect(),

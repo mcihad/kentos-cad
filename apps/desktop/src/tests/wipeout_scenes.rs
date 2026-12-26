@@ -1,10 +1,10 @@
 //! The pictures of docs/adr/0310 (draw order and masks): a parcel with a hatch and the lines across it, a framed mask
 //! and a frameless one over them, Maske drawing a third (its options and the ring under the cursor); a mask selected
-//! with Öznitelikler's Maske row; a line put right above the mask by Nesnenin üstüne, drawn over it again; a CBS
-//! project's Düzenle with the new buttons. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
+//! with Öznitelikler's Maske row; a line put right above the mask by Nesnenin üstüne, drawn over it
+//! again. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=maske-ciz,maske-oznitelikler,maske-ustune,maske-cbs cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=maske-ciz,maske-oznitelikler,maske-ustune cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -15,7 +15,6 @@ use serde_json::json;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run};
 use crate::tools_screens::Scene;
 
@@ -61,17 +60,14 @@ fn fit(app: &mut App) {
     );
 }
 
-fn drawn(app: &mut App, cad: bool) {
+fn drawn(app: &mut App) {
     open(app, ground());
-    if cad {
-        make_cad(app);
-    }
     fit(app);
 }
 
 /// Maske drawing a third mask: two corners clicked, the cursor at the third.
 fn drawing(app: &mut App) {
-    drawn(app, true);
+    drawn(app);
     app.command_expanded = true;
     run(app, "tool.wipeout");
     click(app, [26.0, 15.0]);
@@ -81,7 +77,7 @@ fn drawing(app: &mut App) {
 
 /// The framed mask selected: Öznitelikler's Maske row.
 fn props(app: &mut App) {
-    drawn(app, true);
+    drawn(app);
     app.selection.set([Slot(6)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
@@ -90,7 +86,7 @@ fn props(app: &mut App) {
 
 /// The thick line put right above the framed mask: drawn over it again.
 fn above(app: &mut App) {
-    drawn(app, true);
+    drawn(app);
     app.command_expanded = true;
     app.selection.set([Slot(3)]);
     run(app, "tool.drawOrderAbove");
@@ -99,18 +95,10 @@ fn above(app: &mut App) {
     hover(app, [34.0, -2.5]);
 }
 
-/// A CBS project's Düzenle: Maske and the drawing order's buttons in Nesne.
-fn gis(app: &mut App) {
-    drawn(app, false);
-    app.tab = "annotate";
-    hover(app, [34.0, -2.5]);
-}
-
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("maske-ciz", drawing),
         ("maske-oznitelikler", props),
         ("maske-ustune", above),
-        ("maske-cbs", gis),
     ]
 }

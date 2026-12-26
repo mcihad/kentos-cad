@@ -8,7 +8,7 @@ use kentos_commands::Pen;
 use kentos_domain::Slot;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, find_texts, make_cad};
+use crate::files_testing::{app_with_drawing, find_texts};
 use crate::project::settings::Section;
 use crate::project::settings::pens::Edit as PenEdit;
 use crate::project::{SettingsEvent, settings_message};
@@ -17,7 +17,6 @@ use crate::weight_ask::{Event as AskEvent, Target};
 /// A CAD drawing with two lines, 0.35 and 0.70 mm, and the slots they took.
 fn two_lines() -> (App, Vec<Slot>) {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let doc = app.document.as_mut().expect("a drawing");
     let layer = doc.model.layers().active().to_owned();
     let mut slots = Vec::new();

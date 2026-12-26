@@ -13,7 +13,6 @@
 //! Test code only.
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run};
 use crate::tools_screens::Scene;
 
@@ -38,7 +37,6 @@ fn block(app: &mut App) {
     o.line("yol", [-8.0, -12.0], [48.0, -12.0]);
     o.text("cizim", [8.0, -10.0], "Atatürk Caddesi", 2.0, 0.0);
     open(app, o);
-    make_cad(app);
     let _ = app
         .settings
         .choose(&[("drafting.snap", serde_json::Value::Bool(false))]);
@@ -126,7 +124,7 @@ fn split(app: &mut App) {
     hover(app, [30.0, 22.0]);
 }
 
-/// Two layer states of the block (docs/adr/0523 §1): Kadastro (the parcels in blue and thick, the road hidden)
+/// Two layer states of the block (docs/adr/0523 §1): Arsa (the parcels in blue and thick, the road hidden)
 /// and Yol (the road alone).
 pub(crate) fn themes(app: &mut App) {
     let Some(doc) = app.document.as_mut() else {
@@ -137,9 +135,9 @@ pub(crate) fn themes(app: &mut App) {
         styles: true,
     };
     let tree = doc.model.layers().nodes().to_vec();
-    let mut cadastre = kentos_domain::layer_states::capture(&tree, "durum-1", "Kadastro", parts);
+    let mut site = kentos_domain::layer_states::capture(&tree, "durum-1", "Arsa", parts);
     let mut road = kentos_domain::layer_states::capture(&tree, "durum-2", "Yol", parts);
-    for n in &mut cadastre.nodes {
+    for n in &mut site.nodes {
         if n.node == "yol" {
             n.visible = false;
         }
@@ -156,7 +154,7 @@ pub(crate) fn themes(app: &mut App) {
         }
     }
     let mut settings = doc.model.settings().clone();
-    settings.layer_states = vec![cadastre, road];
+    settings.layer_states = vec![site, road];
     doc.model.set_settings(settings);
 }
 
@@ -175,7 +173,7 @@ fn halves(app: &mut App) {
     )));
 }
 
-/// Linked views with themes: Kadastro on the left, active; Yol on the right, at the same place.
+/// Linked views with themes: Arsa on the left, active; Yol on the right, at the same place.
 fn themed(app: &mut App) {
     block(app);
     themes(app);
@@ -192,7 +190,7 @@ fn themed(app: &mut App) {
     let _ = app.update(theme(false, 1));
 }
 
-/// Kaydırmalı karşılaştır: Kadastro left of the divider, Yol right of it, at 45 %.
+/// Kaydırmalı karşılaştır: Arsa left of the divider, Yol right of it, at 45 %.
 fn swiped(app: &mut App) {
     block(app);
     themes(app);

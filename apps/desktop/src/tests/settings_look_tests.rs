@@ -232,7 +232,7 @@ fn screens() {
     }
 }
 
-/// Yeni projeler with a new CBS project's start: the scale, then Y and X in the system above (docs/adr/0886 §4).
+/// Yeni projeler with a new project's start: the scale, then X and Y (docs/adr/0886 §4).
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn new_projects_screens() {

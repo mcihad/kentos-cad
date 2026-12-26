@@ -268,7 +268,7 @@ pub(crate) const JOURNAL_FORMAT: &str = "kentos.publish-resume/1";
 /// The options `yayin.json` records: what an update compares before it carries a page (docs/adr/1320 §3); `pdfa` only
 /// when on (docs/adr/8037).
 fn published_options(input: &PublishSheets) -> serde_json::Value {
-    let mut o = serde_json::json!({"mode":input.mode,"naming":input.naming,"dpi":input.dpi,"geo":input.geo,"layers":input.layers});
+    let mut o = serde_json::json!({"mode":input.mode,"naming":input.naming,"dpi":input.dpi,"layers":input.layers});
     if input.pdfa {
         o["pdfa"] = serde_json::Value::Bool(true);
     }
@@ -277,7 +277,7 @@ fn published_options(input: &PublishSheets) -> serde_json::Value {
 
 /// The options a resumed publication must share with the one it goes on from.
 fn journal_options(input: &PublishSheets) -> serde_json::Value {
-    let mut o = serde_json::json!({"mode":input.mode,"naming":input.naming,"name":input.name,"dpi":input.dpi,"geo":input.geo,"layers":input.layers,"resources":input.resources,"drawing":input.drawing});
+    let mut o = serde_json::json!({"mode":input.mode,"naming":input.naming,"name":input.name,"dpi":input.dpi,"layers":input.layers,"resources":input.resources,"drawing":input.drawing});
     // Written only when on, so a journal from before PDF/A (docs/adr/8037) still goes on.
     if input.pdfa {
         o["pdfa"] = serde_json::Value::Bool(true);
@@ -300,29 +300,22 @@ pub(crate) fn scope_of(
                 .items
                 .iter()
                 .filter_map(|item| match &item.kind {
-                    kentos_sheet::ItemKind::Map(m) if m.overview_of.is_none() => {
-                        Some(SheetPublishFrame {
-                            item: item.id.clone(),
-                            name: item.name.clone(),
-                            denominator: match &m.view {
-                                kentos_sheet::MapView::Fixed(_) => {
-                                    kentos_sheet::viewport::effective_fixed_view(item, views)
-                                        .ok()
-                                        .map(|v| v.denominator())
-                                }
-                                kentos_sheet::MapView::Atlas(_) => None,
-                            },
-                            locked: m.view_locked,
-                            layers: match &m.layers {
-                                kentos_sheet::kinds::MapLayers::All(_) => "drawing".into(),
-                                kentos_sheet::kinds::MapLayers::List(_) => "list".into(),
-                                kentos_sheet::kinds::MapLayers::Theme(t) => {
-                                    format!("theme:{}", t.name)
-                                }
-                            },
-                            annotation: m.annotation_scale,
-                        })
-                    }
+                    kentos_sheet::ItemKind::Viewport(m) => Some(SheetPublishFrame {
+                        item: item.id.clone(),
+                        name: item.name.clone(),
+                        denominator: kentos_sheet::viewport::effective_fixed_view(item, views)
+                            .ok()
+                            .map(|v| v.denominator()),
+                        locked: m.view_locked,
+                        layers: match &m.layers {
+                            kentos_sheet::kinds::ViewportLayers::All(_) => "drawing".into(),
+                            kentos_sheet::kinds::ViewportLayers::List(_) => "list".into(),
+                            kentos_sheet::kinds::ViewportLayers::Theme(t) => {
+                                format!("theme:{}", t.name)
+                            }
+                        },
+                        annotation: m.annotation_scale,
+                    }),
                     _ => None,
                 })
                 .collect();
@@ -395,12 +388,12 @@ pub(crate) fn page_of(
             "Baskı önizlemesiyle denetleyin; gerekirse saydamlığı kaldırın.",
         );
     }
-    if a.raster_maps > 0 {
+    if a.raster_viewports > 0 {
         note(
             "pdf_rasterized_view",
             format!(
                 "{} görünüm penceresi resim olarak yazıldı: çizgileri ve taramaları vektör değil, yazıları aranamaz.",
-                a.raster_maps
+                a.raster_viewports
             ),
             "Resme dönmeyi gerektiren kaynağı (raster, nokta bulutu, servis) denetleyin ya da çözünürlüğü artırın.",
         );
@@ -445,7 +438,7 @@ pub(crate) fn page_of(
         clips: a.clips,
         transparent: a.transparent,
         images: a.images,
-        raster_maps: a.raster_maps,
+        raster_viewports: a.raster_viewports,
         placeholders: a.placeholders,
         findings,
     }
@@ -457,7 +450,6 @@ pub(crate) fn page_of(
 pub(crate) fn digests(
     captured: &kentos_plot::provenance::Capture,
     chosen: &[String],
-    geo: bool,
     layers: bool,
     progress: Option<&Progress>,
 ) -> Result<Vec<(String, Result<String, (String, String)>)>, Refused> {
@@ -468,7 +460,6 @@ pub(crate) fn digests(
         // A page's digest is its content's, archival or not (docs/adr/8037).
         let opts = kentos_sheet::pdf::PdfOptions {
             sheets: vec![id.clone()],
-            geo,
             layers,
             pdfa: false,
         };
@@ -772,7 +763,6 @@ fn work(
     let digest_of = digests(
         &captured,
         &chosen,
-        input.geo,
         input.layers,
         progress
             .map(|p| p.span(0, chosen.len() as u64, total_work))
@@ -844,7 +834,6 @@ fn work(
         }
         let opts = kentos_sheet::pdf::PdfOptions {
             sheets: sheets.clone(),
-            geo: input.geo,
             layers: input.layers,
             pdfa: input.pdfa,
         };
@@ -898,7 +887,7 @@ fn work(
                         &f.code,
                         f.message,
                         f.severity == kentos_sheet::preflight::Severity::Error
-                            || f.code == "map_unplaced",
+                            || f.code == "viewport_unplaced",
                         f.fix,
                     ));
                 }

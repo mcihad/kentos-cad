@@ -617,8 +617,7 @@ class Document:
 
     def export_pdf(self, path: str | os.PathLike[str], sheets: Sequence[str] | None = None) -> Printed:
         """The project's sheet book as a PDF: the sheets named (by id) or all, a page each, as the
-        desktop's Dışa aktar › PDF writes them (each map at its scale, GeoPDF where the system is a
-        transverse Mercator one). Sheets are made with ``kentos.cad.sheets.edit``. The native
+        desktop's Dışa aktar › PDF writes them (each viewport at its scale). Sheets are made with ``kentos.cad.sheets.edit``. The native
         renderer runs without a window or printer and preserves searchable Unicode text.
         ``notes`` reports rasterization choices and limits; PDF metadata identifies the source snapshot."""
         raw = json.loads(_host(self._session.export_pdf, os.fspath(path), None if sheets is None else list(sheets)))
@@ -653,7 +652,7 @@ class Document:
         )
 
     def sheets(self) -> list[SheetInfo]:
-        """The project's sheet book's sheets, in its order: page size in millimetres, map frames
+        """The project's sheet book's sheets, in its order: page size in millimetres, viewports
         with their scales (``kentos.cad.sheets.edit`` changes the book). Empty without a book."""
         raw = json.loads(self._session.summary()).get("sheets")
         if raw is None:

@@ -89,7 +89,6 @@ fn picture(g: &Golden) -> (usize, usize, Vec<u8>) {
     let doc = Document::from_v2(snapshot, None).expect("the fixture opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app.dialog = None;
-    crate::files_testing::make_cad(&mut app);
     still(&mut app, &mut h);
     run(&mut app, "view.zoomExtents");
     still(&mut app, &mut h);

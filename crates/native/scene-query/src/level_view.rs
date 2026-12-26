@@ -105,7 +105,7 @@ pub fn above<'a>(settings: &'a ProjectSettings, active: &str) -> Option<&'a Arch
 /// The roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above (none dashed, whatever its storey),
 /// with its chimneys and windows, and the objects on no level; everything else on a level of the project left out.
 /// A roof plan is the plan of the level over the roof; a building's top roof has none, so a sheet
-/// asks for this rule by name (`MapLevel::roof`).
+/// asks for this rule by name (`ViewportLevel::roof`).
 pub fn roof_plan(doc: &Document) -> LevelLooks {
     let mut out = LevelLooks::default();
     let all = levels(doc.settings());

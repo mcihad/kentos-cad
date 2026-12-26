@@ -45,7 +45,7 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
     let base = temp("eklentiye-ekle");
     let root = base.join("eklentiler");
     std::fs::create_dir_all(&root).unwrap();
-    let mut gis = app(&root);
+    let mut app = app(&root);
     // Vitrin's source in a workshop folder, installed from it.
     let folder = base.join("atolye").join(VITRIN);
     let source =
@@ -67,9 +67,9 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
             .bytes,
     )
     .unwrap();
-    gis.review_workshop_package(&package, &folder, "Asistan");
-    let _ = gis.extensions_event(Event::Install);
-    let developed: Vec<String> = gis
+    app.review_workshop_package(&package, &folder, "Asistan");
+    let _ = app.extensions_event(Event::Install);
+    let developed: Vec<String> = app
         .developed_extensions()
         .into_iter()
         .map(|d| d.id)
@@ -77,11 +77,11 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
     assert_eq!(developed, [VITRIN]);
     // KentOS's Python ready, uv a fake one; the personal environment holds numpy and tasli.
     let python_root = base.join("python");
-    gis.python_setup.root = Some(python_root.clone());
+    app.python_setup.root = Some(python_root.clone());
     let log = base.join("uv.log");
     let uv = fake_uv(&base.join("araclar"), &log);
-    let _ = gis.python_edit(PythonEdit::Enable(true));
-    let _ = gis.python_edit(PythonEdit::Detected(UvStatus::Found {
+    let _ = app.python_edit(PythonEdit::Enable(true));
+    let _ = app.python_edit(PythonEdit::Detected(UvStatus::Found {
         path: uv,
         version: "0.11.26".into(),
         bundled: true,
@@ -90,7 +90,7 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
         version: "3.12.13".into(),
         path: python_root.join("bin/python3.12"),
     };
-    let _ = gis.python_edit(PythonEdit::Found(Ok((Some(python), 0))));
+    let _ = app.python_edit(PythonEdit::Found(Ok((Some(python), 0))));
     let package = |name: &str, version: &str| Package {
         name: name.into(),
         version: version.into(),
@@ -106,23 +106,23 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
         let task = app.python_edit(PythonEdit::Personal(e));
         crate::files_testing::drive(app, task);
     };
-    edit(&mut gis, PersonalEdit::Found(Ok((Some(personal), 0))));
+    edit(&mut app, PersonalEdit::Found(Ok((Some(personal), 0))));
     // numpy is one of Vitrin's: said, nothing run.
     edit(
-        &mut gis,
+        &mut app,
         PersonalEdit::AddTo("numpy".into(), "2.5.4".into()),
     );
-    edit(&mut gis, PersonalEdit::AddToConfirm);
-    let note = gis.python_setup.personal.note.clone().unwrap_or_default();
+    edit(&mut app, PersonalEdit::AddToConfirm);
+    let note = app.python_setup.personal.note.clone().unwrap_or_default();
     assert!(
         note.contains("zaten “Eklenti Vitrini” eklentisinin bağımlılığı (kilitte 2.5.4)"),
         "{note}"
     );
     assert!(!log.exists(), "uv not run");
     // tasli is not: the chooser drawn, then added, locked and the extension loaded again.
-    edit(&mut gis, PersonalEdit::AddTo("tasli".into(), "0.3".into()));
-    let _ = gis.python_section();
-    edit(&mut gis, PersonalEdit::AddToConfirm);
+    edit(&mut app, PersonalEdit::AddTo("tasli".into(), "0.3".into()));
+    let _ = app.python_section();
+    edit(&mut app, PersonalEdit::AddToConfirm);
     let said = std::fs::read_to_string(&log).unwrap();
     assert!(
         said.starts_with("add --no-sync") && said.contains("tasli>=0.3,<0.4"),
@@ -134,9 +134,9 @@ fn a_personal_package_is_added_to_an_extension_being_developed() {
             .unwrap()
             .ends_with("# eklendi: tasli>=0.3,<0.4\n")
     );
-    assert_eq!(gis.python_setup.personal.add_to, None);
-    assert_eq!(gis.python_setup.personal.note, None);
-    let toast = gis
+    assert_eq!(app.python_setup.personal.add_to, None);
+    assert_eq!(app.python_setup.personal.note, None);
+    let toast = app
         .toasts
         .iter()
         .map(|(_, t, _)| t)

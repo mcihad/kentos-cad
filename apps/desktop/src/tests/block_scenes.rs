@@ -22,7 +22,6 @@ use kentos_domain::Slot;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
 use kentos_ui::widget::docking;
@@ -112,7 +111,6 @@ pub(crate) fn drawn(app: &mut App) {
         // A plan's scale: its line weights on paper, not metres wide.
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 1.0,

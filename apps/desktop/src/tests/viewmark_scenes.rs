@@ -25,7 +25,7 @@ fn p(x: f64, y: f64) -> kentos_commands::Vec2 {
     }
 }
 
-/// A sheet of the book with its map frames, as the sheet core keeps it.
+/// A sheet of the book with its viewport frames, as the sheet core keeps it.
 fn sheet(id: &str, name: &str, frames: &[(&str, &str)]) -> serde_json::Value {
     let items: Vec<serde_json::Value> = frames
         .iter()
@@ -35,9 +35,8 @@ fn sheet(id: &str, name: &str, frames: &[(&str, &str)]) -> serde_json::Value {
                 "bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
                 "frame": {"height": 120000, "left": 20000 + 190000 * k, "top": 10000, "width": 180000},
                 "hidden": false, "id": item,
-                "kind": {"clipToAtlasFeature": false, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-                         "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                         "type": "map", "view": {"center": {"x": 4.0, "y": 2.5}, "rotation": 0, "scale": 50, "type": "fixed"}},
+                "kind": {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+                         "type": "viewport", "view": {"center": {"x": 4.0, "y": 2.5}, "rotation": 0, "scale": 50}},
                 "locked": false, "name": title, "opacity": 100, "padding": 0, "printable": true, "rotation": 0
             })
         })
@@ -70,7 +69,7 @@ fn targets(app: &mut App) {
     fit(app, 7.0, 5.0);
     sheets_edit(
         app,
-        serde_json::json!([{ "op": "addSheet", "sheet": sheet("pafta-1", "A-301", &[("harita-1", "Kesitler"), ("harita-2", "Detaylar")]) }]),
+        serde_json::json!([{ "op": "addSheet", "sheet": sheet("pafta-1", "A-301", &[("gorunum-1", "Kesitler"), ("gorunum-2", "Detaylar")]) }]),
     );
     let _ = app.edit_views(ViewsOp::Save {
         name: "Kesit A-A".into(),
@@ -102,7 +101,7 @@ fn marked(app: &mut App) {
         size: None,
     };
     let marks = vec![
-        mark(ViewMarkForm::Section, vec![p(-1.6, 2.2), p(8.6, 2.2)], "A", ViewTarget::sheet("pafta-1", "harita-1")),
+        mark(ViewMarkForm::Section, vec![p(-1.6, 2.2), p(8.6, 2.2)], "A", ViewTarget::sheet("pafta-1", "gorunum-1")),
         NewViewMark {
             angle: Some(90.0),
             ..mark(ViewMarkForm::Elevation, vec![p(3.0, -1.4)], "1", ViewTarget::view(&view))
@@ -110,7 +109,7 @@ fn marked(app: &mut App) {
         NewViewMark {
             radius: Some(0.9),
             at: Some(p(8.9, 6.2)),
-            ..mark(ViewMarkForm::Detail, vec![p(6.6, 4.3)], "", ViewTarget::sheet("pafta-1", "harita-2"))
+            ..mark(ViewMarkForm::Detail, vec![p(6.6, 4.3)], "", ViewTarget::sheet("pafta-1", "gorunum-2"))
         },
     ];
     if let Some(doc) = app.document.as_mut() {

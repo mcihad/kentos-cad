@@ -12,7 +12,6 @@ use std::f64::consts::PI;
 use kentos_domain::Slot;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, open};
 
 /// A circle (1), a full ellipse (2), a half ellipse (3), a closed area (4), a point (5) and a dimension (6).
@@ -26,7 +25,6 @@ fn drawing() -> App {
     o.point("cizim", [40.0, 0.0], None);
     o.dimension("cizim", None, [[50.0, 0.0], [54.0, 0.0]], None, 1.0, serde_json::json!({}));
     open(&mut app, o);
-    make_cad(&mut app);
     app
 }
 
@@ -132,8 +130,7 @@ fn selection_fit_screens() {
     }
 }
 
-/// UR-009: the linear dimension's words in the menu and the command's description name no axis (a CBS project's
-/// ΔY is a CAD project's ΔX).
+/// UR-009: the linear dimension's words in the menu and the command's description name no axis.
 #[test]
 fn the_linear_dimensions_menu_words_name_no_axis() {
     let catalog = crate::catalog::catalog();

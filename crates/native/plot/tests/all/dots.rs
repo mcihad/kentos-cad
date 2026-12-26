@@ -1,4 +1,4 @@
-//! ADR 1124: a CAD line type's zero-length dash (a dot) prints as AutoCAD plots it, a round dot of the line's weight,
+//! ADR 1124: a CAD line type's zero-length dash (a dot) prints as a round dot of the line's weight,
 //! in the PDF (measured in Poppler's independent picture of it) and in the CPU preview, at 1:1, 1:20 and 1:100. The
 //! line's dashes keep their butt ends. Expected sizes are the pattern's and the weight's, not the output's.
 use kentos_domain::Document;
@@ -6,7 +6,7 @@ use kentos_plot::book;
 use kentos_sheet::project::project_sheets;
 use serde_json::{Value, json};
 
-/// A 40 mm line (paper) through the map's centre, dash 2 mm, gap 1, dot, gap 1, weight 0.5 mm, at 1:`scale`.
+/// A 40 mm line (paper) through the viewport's centre, dash 2 mm, gap 1, dot, gap 1, weight 0.5 mm, at 1:`scale`.
 fn dotted(scale: u32) -> Document {
     let fx: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/native-preflight.json"

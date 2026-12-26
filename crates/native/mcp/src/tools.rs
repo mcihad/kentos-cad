@@ -123,8 +123,8 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "drawing.exportPdf",
             "Paftaları PDF olarak yaz",
             "Projenin pafta kitabını PDF olarak yazar: verilen paftalar (yoksa hepsi, kitabın sırasıyla), her biri \
-             bir sayfa; öğeleriyle, haritalar ölçeklerinde katmanların çizgileri, alanları ve taramalarıyla; \
-             sistemi TM olan projede GeoPDF. Resme dönüştürülen haritalar ve kaynak sınırları cevabın \
+             bir sayfa; öğeleriyle, görünüm pencereleri ölçeklerinde katmanların çizgileri, alanları ve taramalarıyla. \
+             Resme dönüştürülen görünümler ve kaynak sınırları cevabın \
              notes'unda, ön denetim bulguları findings'tedir. Pafta cad.sheets.edit ile eklenir.",
             object(
                 json!({

@@ -19,8 +19,8 @@ fn rows<'a>(ctx: &'a Ctx, it: &Item, l: &LegendItem) -> Vec<(&'a LegendEntryInpu
         return Vec::new();
     };
     let keep = |e: &LegendEntryInput| match l.filter {
-        LegendFilter::All | LegendFilter::AtlasFeature => true,
-        LegendFilter::VisibleInMap => e.in_map,
+        LegendFilter::All => true,
+        LegendFilter::VisibleInViewport => e.in_viewport,
     };
     match &l.entries {
         LegendEntries::Auto(_) => input

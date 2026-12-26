@@ -55,7 +55,7 @@ pub fn paint(
     let twist = camera.twist;
     let ucs = marks.ucs;
     // Places on the drawing: they move with it while the view moves (docs/adr/9214).
-    frame.on_map_of(camera, |frame| {
+    frame.on_drawing_of(camera, |frame| {
         origin_marks(frame, camera, colors, ucs, marks.ghost.then_some(NAMES));
     });
     let angle = ucs.map(|u| u[2]);
@@ -468,7 +468,7 @@ mod tests {
     /// a rectangle in the negative quarter, Tümünü göster, in both themes:
     ///
     /// ```text
-    /// RUST_MIN_STACK=67108864 cargo test -p kentos-desktop --lib map_marks::tests::origin_screens -- --ignored --nocapture
+    /// RUST_MIN_STACK=67108864 cargo test -p kentos-desktop --lib drawing_marks::tests::origin_screens -- --ignored --nocapture
     /// ```
     #[test]
     #[ignore = "pictures for the owner, run by hand"]

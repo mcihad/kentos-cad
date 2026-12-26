@@ -284,7 +284,7 @@ mod tests {
             .iter()
             .map(|t| (*t).to_owned())
             .collect();
-        let tips = assign_key_tips(&["Kent Rehberi", "Harita Ek", "Mezarlık"], &kentos);
+        let tips = assign_key_tips(&["Kent Rehberi", "Hazır Çizim", "Mezarlık"], &kentos);
         assert_eq!(tips[2], "M", "a free first letter is a single");
         for tip in &tips {
             assert!(!kentos.contains(tip), "{tips:?}");

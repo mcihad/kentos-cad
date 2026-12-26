@@ -779,7 +779,7 @@ pub fn tools() -> Vec<Tool> {
         title: "Eklenti iskeleti",
         description: "Yeni bir eklentinin çalışma klasörünü verir (dosya yolu → içerik): manifest, Python projesi ve \
                       kilidi, ikon, lisans ve istenen her katkının küçük, çalışan bir örneği (command, audit, \
-                      mapTool; panel: aramayı panelin değeriyle çalıştıran düğmeli panel). \
+                      drawingTool; panel: aramayı panelin değeriyle çalıştıran düğmeli panel). \
                       İskelet extension.verify'dan sorunsuz geçer. Hiçbir şey yazmaz: dosyaları siz yazar, örnekleri \
                       isteğe göre değiştirip doğrularsınız."
             .into(),
@@ -791,7 +791,7 @@ pub fn tools() -> Vec<Tool> {
                 "kind": { "type": "string", "enum": ["vertical", "utility"], "default": "vertical",
                           "description": "vertical kendi şerit sekmesini açar, utility KentOS'unkilere araç ekler" },
                 "contributions": { "type": "array", "items": { "type": "string",
-                    "enum": ["command", "audit", "mapTool", "panel"] } }
+                    "enum": ["command", "audit", "drawingTool", "panel"] } }
             }),
             &["id", "name", "contributions"],
         ),

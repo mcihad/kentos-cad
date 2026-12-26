@@ -8,7 +8,7 @@
 use crate::api::Op;
 use crate::geom::intersect::{Edge, on_edge_arc, point_at};
 use crate::op;
-use crate::tools::point_input::{AngleFrom, Angles, Constrained, constrain_cursor};
+use crate::tools::point_input::{Angles, Constrained, constrain_cursor};
 use crate::tools::point_text::{is_white, trim_white};
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, hypot, sin};
@@ -161,21 +161,14 @@ fn radians(angle: f64, angles: Angles) -> f64 {
     (angle * PI) / if angles.grads { 200.0 } else { 180.0 }
 }
 
-/// The unit direction of a typed angle in a project's way (ADR 0165 §4): a
-/// CAD project's from east counter-clockwise, a CBS project's semt from
-/// north clockwise; in degrees or grads.
+/// The unit direction of a typed angle (ADR 0165 §4): from east counter-clockwise, in degrees or grads.
 pub fn direction_of(angle: f64, angles: Angles) -> Vec2 {
     let a = radians(angle, angles);
-    match angles.from {
-        AngleFrom::East => Vec2::new(cos(a), sin(a)),
-        AngleFrom::North => Vec2::new(sin(a), cos(a)),
-    }
+    Vec2::new(cos(a), sin(a))
 }
 
 /// Sapma: the unit direction turned by `angle` from the previous edge's
-/// (`prev` to `from`), the way the project's angles run: counter-clockwise
-/// (to the left) in a CAD project, clockwise (to the right) in a CBS
-/// project. None when the previous edge has no length.
+/// (`prev` to `from`), counter-clockwise (to the left). None when the previous edge has no length.
 pub fn deflected(prev: Vec2, from: Vec2, angle: f64, angles: Angles) -> Option<Vec2> {
     let dx = from.x - prev.x;
     let dy = from.y - prev.y;
@@ -186,10 +179,7 @@ pub fn deflected(prev: Vec2, from: Vec2, angle: f64, angles: Angles) -> Option<V
     let (ux, uy) = (dx / n, dy / n);
     let a = radians(angle, angles);
     let (c, s) = (cos(a), sin(a));
-    Some(match angles.from {
-        AngleFrom::East => Vec2::new(ux * c - uy * s, ux * s + uy * c),
-        AngleFrom::North => Vec2::new(ux * c + uy * s, uy * c - ux * s),
-    })
+    Some(Vec2::new(ux * c - uy * s, ux * s + uy * c))
 }
 
 /// Dik kapat (§4): the corner that closes a right-angled shape, where the
@@ -295,17 +285,14 @@ pub(crate) static OPS: &[Op] = &[
             },
         )
     }),
-    op!("lockDirection", |angle: f64,
-                          from_north: bool,
-                          grads: bool| {
-        direction_of(angle, angles(from_north, grads))
+    op!("lockDirection", |angle: f64, grads: bool| {
+        direction_of(angle, Angles { grads })
     }),
     op!("lockDeflected", |prev: Vec2,
                           from: Vec2,
                           angle: f64,
-                          from_north: bool,
                           grads: bool| {
-        deflected(prev, from, angle, angles(from_north, grads))
+        deflected(prev, from, angle, Angles { grads })
     }),
     op!("squareCorner", |first: Vec2,
                          second: Vec2,
@@ -317,17 +304,6 @@ pub(crate) static OPS: &[Op] = &[
         edge_direction(&e, p)
     }),
 ];
-
-fn angles(from_north: bool, grads: bool) -> Angles {
-    Angles {
-        from: if from_north {
-            AngleFrom::North
-        } else {
-            AngleFrom::East
-        },
-        grads,
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -385,19 +361,14 @@ mod tests {
     }
 
     #[test]
-    fn deflection_turns_left_in_cad_and_right_in_cbs() {
+    fn deflection_turns_left() {
         let east = Vec2::new(10.0, 0.0);
-        let cad = deflected(O, east, 90.0, angles(false, false)).expect("a direction");
+        let turned = deflected(O, east, 90.0, Angles { grads: false }).expect("a direction");
         assert!(
-            (cad.x).abs() < 1e-15 && (cad.y - 1.0).abs() < 1e-15,
-            "{cad:?}"
+            (turned.x).abs() < 1e-15 && (turned.y - 1.0).abs() < 1e-15,
+            "{turned:?}"
         );
-        let cbs = deflected(O, east, 100.0, angles(true, true)).expect("a direction");
-        assert!(
-            (cbs.x).abs() < 1e-15 && (cbs.y + 1.0).abs() < 1e-15,
-            "{cbs:?}"
-        );
-        assert_eq!(deflected(O, O, 90.0, angles(false, false)), None);
+        assert_eq!(deflected(O, O, 90.0, Angles { grads: false }), None);
     }
 
     #[test]

@@ -2,7 +2,7 @@ use kentos_domain::Document;
 use kentos_sheet::{SheetBook, project::project_sheets};
 use serde_json::Value;
 #[test]
-fn twenty_six_page_sets_keep_each_master_map_and_architectural_view_in_its_own_page() {
+fn twenty_six_page_sets_keep_each_master_viewport_and_architectural_view_in_its_own_page() {
     let data: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/multipage-sets.json"
     ))

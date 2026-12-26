@@ -1,6 +1,6 @@
 //! Yeni ▾'s Kat planı paftaları (docs/adr/0718): a sheet per level of the project from the mode's default template,
 //! its questions asked once for all of them, through the sheet core's `levels::level_sheets` (`cad.sheets.levels`
-//! makes the same): every map on the levels' objects' box at the project's scale, its level the sheet's. One undo
+//! makes the same): every viewport on the levels' objects' box at the project's scale, its level the sheet's. One undo
 //! step of the sheet mode.
 
 use kentos_sheet::levels::{LevelSheetsOptions, level_sheets};

@@ -164,7 +164,7 @@ pub struct SelectProperties {
     /// Own CAD colour (hex or palette token), or "byLayer" for no explicit colour.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub assigned_color: Option<String>,
-    /// CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.
+    /// CAD paint after layer inheritance, before theme palette conversion.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub displayed_color: Option<String>,
 }

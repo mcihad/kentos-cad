@@ -1,10 +1,8 @@
 //! What the extensions add to the ribbon (docs/adr/8057 §3).
 //!
-//! A vertical extension's tab, registered under its lease when the user granted `ui.ribbonTab`, joins the ribbon of
-//! its own program only: KentOS GIS's tab is not offered in KentOS Mimari (kentos-cad, which runs every program's
-//! commands, shows it in the work mode of its program). Its buttons do what needs no extension code: a KentOS command
-//! (`builtin`), the extension's data source (opened as Kaynaklar's services are) and its form (imported as Formu içe
-//! aktar does). A button that runs the extension's Python is shown, not pressable, with the reason, until its
+//! A vertical extension's tab, registered under its lease when the user granted `ui.ribbonTab`, joins the
+//! ribbon when it is made for KentOS Mimari. Its buttons do what needs no extension code: a KentOS command
+//! (`builtin`). A button that runs the extension's Python is shown, not pressable, with the reason, until its
 //! environment is ready (ADIM 18A, 19). The tabs are rebuilt from the registry whenever it changes, so a disabled or
 //! removed extension leaves no tab and no button behind.
 
@@ -22,8 +20,7 @@ use crate::app::{App, Message};
 use crate::catalog::catalog;
 
 /// Why an extension's button for a part this program has not is off.
-pub(super) const NO_SOURCES: &str =
-    "Mimari harita servisi ve veri tablosu açmaz; bu veri kaynağı burada kullanılmaz.";
+pub(super) const NO_SOURCES: &str = "Bu veri kaynağı KentOS Mimari'de açılmaz.";
 pub(super) const NO_FORMS: &str = "Mimari'de veri formu yok; bu form burada kullanılmaz.";
 pub(super) const NO_TOOLS: &str =
     "Mimari'de İşlemler araç kutusu yok; eklentinin işlem aracı burada çalışmaz.";
@@ -90,12 +87,7 @@ pub(crate) struct ExtTab {
 pub(crate) struct ExtMenuItem {
     pub(crate) target: MenuTarget,
     pub(crate) item: ExtItem,
-    /// Its extension is for this program.
-    pub(crate) here: bool,
 }
-
-/// The only program there is, as a manifest names it: what another one's says is left out.
-const HERE: kentos_extensions::manifest::Module = kentos_extensions::manifest::Module::Mimari;
 
 /// An icon a manifest names: a built-in one by its name, or a 20×20 SVG file in the package, checked when the package
 /// was installed (kentos_extensions::icon) and with the package's files before it ran; drawn in the theme's colour.
@@ -183,10 +175,10 @@ fn item_of(
                 c.map(|c| c.title.clone()),
                 c.and_then(|c| c.icon.clone()),
             )
-        } else if let Some(local) = &item.map_tool {
-            let t = e.map_tools.iter().find(|t| t.id == *local);
+        } else if let Some(local) = &item.drawing_tool {
+            let t = e.drawing_tools.iter().find(|t| t.id == *local);
             (
-                ContributionKind::MapTool,
+                ContributionKind::DrawingTool,
                 local,
                 t.map(|t| t.title.clone()),
                 t.and_then(|t| t.icon.clone()),
@@ -232,9 +224,9 @@ fn item_of(
             (true, None) if kind == ContributionKind::Command => {
                 Action::Python(ext.to_owned(), "command".to_owned(), local.clone())
             }
-            // A map tool draws the shape it asks for, then its code places it (runner.rs, capture.rs).
-            (true, None) if kind == ContributionKind::MapTool => {
-                Action::Python(ext.to_owned(), "mapTool".to_owned(), local.clone())
+            // A drawing tool draws the shape it asks for, then its code places it (runner.rs, capture.rs).
+            (true, None) if kind == ContributionKind::DrawingTool => {
+                Action::Python(ext.to_owned(), "drawingTool".to_owned(), local.clone())
             }
             // An audit rule reads the layers as data; its findings go to Eklenti denetimi (audits.rs).
             (true, None) if kind == ContributionKind::Audit => {
@@ -317,9 +309,6 @@ impl App {
                 else {
                     continue;
                 };
-                if tab.module != HERE {
-                    continue;
-                }
                 tabs.push(ExtTab {
                     id: intern(&tab_contribution.id),
                     label: tab.label.clone(),
@@ -371,7 +360,7 @@ impl App {
                 // The menu item points as a ribbon button does.
                 let as_button = RibbonItem {
                     command: entry.command.clone(),
-                    map_tool: entry.map_tool.clone(),
+                    drawing_tool: entry.drawing_tool.clone(),
                     processing: entry.processing.clone(),
                     audit: entry.audit.clone(),
                     panel: entry.panel.clone(),
@@ -386,7 +375,6 @@ impl App {
                 menus.push(ExtMenuItem {
                     target: entry.target,
                     item: item_of(registry, manifest, &as_button, &registered, python_of(ext)),
-                    here: manifest.modules.contains(&HERE),
                 });
             }
         }
@@ -405,7 +393,7 @@ impl App {
             .extensions
             .menus
             .iter()
-            .filter(|m| m.target == target && m.here)
+            .filter(|m| m.target == target)
             .collect();
         if items.is_empty() {
             return menu;

@@ -35,8 +35,7 @@ fn typed(app: &mut App, text: &str) {
 #[test]
 fn giris_has_the_webs_katmanlar_sablonlar_and_ozellikler_which_step_down_to_one_button() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
-    let mut app = app_with_drawing();
-    crate::files_testing::make_cad(&mut app);
+    let app = app_with_drawing();
     // CAD's Giriş has Katmanlar and Özellikler, Ekle Şablonlar (docs/adr/0622 §3).
     for (tab, label) in [
         ("home", "Katmanlar"),
@@ -449,7 +448,6 @@ fn ozellikler_offers_the_webs_values() {
 fn look_panel_screens() {
     crate::files_testing::usage_shots("076", "secimle-yeni-nesneler", || {
         let mut app = app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         app.selection.set([Slot(1)]);
         app.ribbon_context = false;
         let tab = app

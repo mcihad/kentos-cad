@@ -246,7 +246,7 @@ fn open_file_screens() {
 }
 
 /// A package written by hand in `folder`: the sample drawing with its heights on a geoid model of its own (TG-20 with
-/// its last node moved three millimetres: no other test, nor the device's library, holds it) as `harita.dxf`, the
+/// its last node moved three millimetres: no other test, nor the device's library, holds it) as `proje.dxf`, the
 /// model in `izgaralar/` under its SHA-256. Answers the project file and the model's SHA-256.
 fn package_with_own_geoid(folder: &std::path::Path) -> (PathBuf, String) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -264,7 +264,7 @@ fn package_with_own_geoid(folder: &std::path::Path) -> (PathBuf, String) {
     drawing["settings"]["heights"] = serde_json::json!({ "kind": "orthometric", "verticalSrid": 5775, "geoid": { "name": "TG-20 (paket)", "sha256": sha } });
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(drawing).expect("reads");
-    let path = folder.join("harita.dxf");
+    let path = folder.join("proje.dxf");
     crate::document::write(&snapshot, &path).expect("writes");
     (path, sha)
 }
@@ -337,7 +337,7 @@ fn found_grid_screens() {
     }
 }
 
-/// GIS-046 (docs/adr/1103): a package with a parcel's document not found says it is not whole: no “finds its
+/// docs/adr/1103: a package with a parcel's document not found says it is not whole: no “finds its
 /// sources”, the missing file by its path with the object that keeps it and how to bind it again; one without a missing
 /// file says the sources are found.
 #[test]

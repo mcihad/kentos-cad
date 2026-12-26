@@ -3,7 +3,7 @@
 //! oldest one with UTF-8 text (every Turkish letter as it is, no code page
 //! to guess); upright complex linetypes raise only that export to R2013
 //! (AC1027). It has true colours (the app's hex colours exactly) and
-//! line weights; the CAD and GIS programs that read DXF 2007 and later
+//! line weights; the programs that read DXF 2007 and later
 //! read it. The file has what a reader needs of a 2000+ drawing (handles,
 //! owners, the symbol tables, the model and paper space blocks, the root
 //! dictionary and layouts) and units in metres ($INSUNITS 6), or in a local

@@ -14,7 +14,6 @@ use kentos_domain::Slot;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited};
 use crate::tools_screens::Scene;
 
@@ -73,7 +72,6 @@ fn site(app: &mut App) {
         ]);
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     app.draft.snap = false;
     // The tests run with no window laid out: the area the size the pictures give it, so that the temporary
     // dimensions' pixel offsets are what they are on screen.

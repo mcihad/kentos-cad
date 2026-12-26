@@ -9,7 +9,6 @@ mod fixtures;
 mod ops;
 mod pdf;
 mod templates;
-mod wmm;
 
 mod viewports;
 
@@ -17,10 +16,8 @@ mod projection;
 
 mod clips;
 
-mod old_atlas;
-
-mod map_levels;
 mod permit;
+mod viewport_levels;
 
 mod model_scope;
 

@@ -13,8 +13,8 @@ const VITRIN: &str = "tr.ornek.vitrin";
 #[test]
 fn the_report_says_the_environment_and_hides_the_keys() {
     let root = temp("rapor-vitrin");
-    let mut gis = app(&root);
-    install(&mut gis, "vitrin.kek", vitrin_package());
+    let mut app = app(&root);
+    install(&mut app, "vitrin.kek", vitrin_package());
     // A failure whose words carry a key and whose traceback the user's home folder, as a request's may.
     let key = format!("{}{}", "sk-p", "roj-") + &"aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1x".repeat(2);
     let home = std::env::home_dir().expect("a home folder");
@@ -23,14 +23,14 @@ fn the_report_says_the_environment_and_hides_the_keys() {
          RuntimeError: 401",
         home.display()
     );
-    gis.extension_failed(
+    app.extension_failed(
         VITRIN,
         "veri kaynağı “Örnek Belediyesi altlığı”",
         "source_unreachable",
         &format!("Sunucu anahtarı reddetti: {key}"),
         Some(&traceback),
     );
-    let report = gis.extension_report(VITRIN).expect("a report");
+    let report = app.extension_report(VITRIN).expect("a report");
     for part in [
         "# Eklenti raporu: Eklenti Vitrini",
         "- Paket özeti: `sha256:",
@@ -49,7 +49,7 @@ fn the_report_says_the_environment_and_hides_the_keys() {
     assert!(!report.contains(home.to_str().unwrap()), "{report}");
     // An agent reads it through Asistan's door, as the manager copies it.
     let mut guard = Guard::new();
-    let mut host = crate::assistant::host::AppHost(&mut gis);
+    let mut host = crate::assistant::host::AppHost(&mut app);
     let read = agent_tools::call(
         &mut host,
         &mut guard,

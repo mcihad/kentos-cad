@@ -1,18 +1,18 @@
 //! One fit-to-objects calculation for the designer, Python and AI (ADR 0592).
 use crate::{
-    GroundPoint, Item, ItemKind, MapView, Mdeg, RectUm, Result, SheetError,
+    GroundPoint, Item, ItemKind, Mdeg, RectUm, Result, SheetError,
     ops::{Op, SetItemProps},
     paper,
 };
 
-/// The denominator a map's frame needs to show `w` × `h` metres of ground.
+/// The denominator a viewport's frame needs to show `w` × `h` metres of ground.
 fn needed(w: f64, h: f64, frame: &RectUm) -> f64 {
     let fw = f64::from(frame.width.max(1)) / 1_000_000.0;
     let fh = f64::from(frame.height.max(1)) / 1_000_000.0;
     (w / fw).max(h / fh)
 }
 
-/// The scale a fixed map's `frame` needs to show `w` × `h` metres of ground
+/// The scale a fixed viewport's `frame` needs to show `w` × `h` metres of ground
 /// (the drawing area's view) with its content turned `rotation` in it
 /// (Görünüme sığdır, docs/adr/0206 §1): the view's box turned grows to
 /// `w·|cos θ| + h·|sin θ|` by `w·|sin θ| + h·|cos θ|`; the largest standard
@@ -38,8 +38,13 @@ pub fn fit_view_scale(w: f64, h: f64, rotation: Mdeg, frame: &RectUm) -> Option<
 }
 
 /// A ground rectangle in canonical metres. The margin is a percentage of its size on each side.
-/// Uses the map's content (padding and label band excluded), preserves rotation, and never edits the source.
-pub fn map(item: &Item, bounds: [f64; 4], margin_pct: u8, standard_scales: bool) -> Result<Op> {
+/// Uses the viewport's content (padding and label band excluded), preserves rotation, and never edits the source.
+pub fn viewport(
+    item: &Item,
+    bounds: [f64; 4],
+    margin_pct: u8,
+    standard_scales: bool,
+) -> Result<Op> {
     if bounds.iter().any(|x| !x.is_finite()) || bounds[2] < bounds[0] || bounds[3] < bounds[1] {
         return Err(SheetError::at(
             "invalid_extent",
@@ -60,9 +65,9 @@ pub fn map(item: &Item, bounds: [f64; 4], margin_pct: u8, standard_scales: bool)
             "Kilitli görünüm penceresi değiştirilemez.",
         ));
     }
-    let ItemKind::Map(m) = &item.kind else {
+    let ItemKind::Viewport(m) = &item.kind else {
         return Err(SheetError::new(
-            "not_fixed_map",
+            "not_fixed_viewport",
             "Öğe sabit bir görünüm penceresi olmalı.",
         ));
     };
@@ -72,13 +77,8 @@ pub fn map(item: &Item, bounds: [f64; 4], margin_pct: u8, standard_scales: bool)
             "Görünüm kilitli; önce görünüm kilidini açın.",
         ));
     }
-    let MapView::Fixed(view) = &m.view else {
-        return Err(SheetError::new(
-            "not_fixed_map",
-            "Atlas görünümü nesneye sığdırılamaz; sabit görünüm seçin.",
-        ));
-    };
-    let frame = crate::display::map_content_rect(item, m);
+    let view = &m.view;
+    let frame = crate::display::viewport_content_rect(item, m);
     let w = bounds[2] - bounds[0];
     let h = bounds[3] - bounds[1];
     let factor = 1. + 2. * f64::from(margin_pct) / 100.;

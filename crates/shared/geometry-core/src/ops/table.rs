@@ -237,11 +237,9 @@ pub enum AreaUnit {
 }
 
 /// The project's settings a schedule writes numbers by (the platforms'
-/// `Format`): its axes, unit, area unit and decimals.
+/// `Format`): its unit, area unit and decimals.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Units {
-    /// A CAD project's X east and Y north; else a CBS project's Y and X.
-    pub cad: bool,
     pub unit: Unit,
     pub area_unit: AreaUnit,
     pub length_decimals: usize,
@@ -250,7 +248,6 @@ pub struct Units {
 
 impl FromJson for Units {
     fn from_json(v: &Json) -> Result<Units, String> {
-        let axes: String = read_field(v, "axes")?;
         let unit: String = read_field(v, "unit")?;
         let area: String = read_field(v, "areaUnit")?;
         let decimals = |k: &str| -> Result<usize, String> {
@@ -262,7 +259,6 @@ impl FromJson for Units {
             })
         };
         Ok(Units {
-            cad: axes == "cad",
             unit: match unit.as_str() {
                 "cm" => Unit::Cm,
                 "mm" => Unit::Mm,
@@ -344,14 +340,6 @@ impl Units {
             (Unit::M, AreaUnit::Ha) => "ha",
         }
     }
-
-    fn east(&self) -> &'static str {
-        if self.cad { "X" } else { "Y" }
-    }
-
-    fn north(&self) -> &'static str {
-        if self.cad { "Y" } else { "X" }
-    }
 }
 
 /// An object a schedule reads: its shape, its paths with their elevations
@@ -416,7 +404,7 @@ fn coordinates(objects: &[Listed], u: &Units) -> Cells {
     }
     let elevated = places.iter().any(|p| p.z.is_some());
     let mut rows = vec![
-        ["Nokta", u.east(), u.north()]
+        ["Nokta", "X", "Y"]
             .into_iter()
             .chain(elevated.then_some("Z"))
             .map(str::to_owned)

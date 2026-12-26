@@ -165,16 +165,16 @@ fn the_cpu_print_picture_has_the_same_stroke_ink_and_keeps_large_coordinate_came
         let before = doc.to_snapshot_v2();
         let inputs = kentos_sheet::display::RenderInputs::default();
         let list = display::display_list(&b, "page", &inputs).unwrap();
-        let display::Prim::Map(m) = list
+        let display::Prim::Viewport(m) = list
             .prims
             .iter()
-            .find(|p| matches!(p, display::Prim::Map(_)))
+            .find(|p| matches!(p, display::Prim::Viewport(_)))
             .unwrap()
         else {
             panic!()
         };
         let library = kentos_plot::book::library_of(&doc);
-        let source = kentos_plot::maps::MapSource {
+        let source = kentos_plot::viewports::ViewportSource {
             level: m.level.as_ref(),
             phase: None,
             ceiling: None,
@@ -191,7 +191,7 @@ fn the_cpu_print_picture_has_the_same_stroke_ink_and_keeps_large_coordinate_came
             ),
         };
         let profile: PlotProfile = serde_json::from_value(c["profile"].clone()).unwrap();
-        let image = kentos_plot::render_map_image_profile(
+        let image = kentos_plot::render_viewport_image_profile(
             &source,
             m,
             &[],
@@ -238,7 +238,7 @@ fn the_cpu_print_picture_has_the_same_stroke_ink_and_keeps_large_coordinate_came
 }
 
 #[test]
-fn a_shared_master_raster_map_uses_each_pages_own_captured_ink() {
+fn a_shared_master_raster_viewport_uses_each_pages_own_captured_ink() {
     use serde_json::json;
     let data = cases();
     let c = &data["cases"][0];
@@ -252,7 +252,7 @@ fn a_shared_master_raster_map_uses_each_pages_own_captured_ink() {
     doc.set_layer_style("cizim", style, "Desen");
     doc.add(serde_json::from_value(json!({"kind":"polygon","id":0,"layerId":"cizim","attrs":{},"pts":[{"x":0,"y":-1},{"x":5,"y":-1},{"x":5,"y":1},{"x":0,"y":1}]})).unwrap()).unwrap();
     let mut b = book(c);
-    let map = b.sheets[0].items.pop().unwrap();
+    let viewport = b.sheets[0].items.pop().unwrap();
     b.sheets[0].master = Some("master".into());
     b.sheets[0].export.dpi = 96;
     b.sheets[0].id = "red".into();
@@ -262,7 +262,7 @@ fn a_shared_master_raster_map_uses_each_pages_own_captured_ink() {
         item.id = format!("blue-{}", item.id);
     }
     b.sheets.push(blue);
-    b.masters.push(serde_json::from_value(json!({"id":"master","name":"Ortak harita","page":b.sheets[0].page,"items":[map],"guides":[]})).unwrap());
+    b.masters.push(serde_json::from_value(json!({"id":"master","name":"Ortak pencere","page":b.sheets[0].page,"items":[viewport],"guides":[]})).unwrap());
     b.plot_profiles.clear();
     for (id, color) in [("red", "#dd2222"), ("blue", "#2244dd")] {
         b.plot_profiles.push(serde_json::from_value(json!({"id":id,"name":id,"kind":"named","entries":[{"key":{"type":"named","name":"Ink"},"style":{"color":{"type":"color","value":color},"screening":100}}],"assignments":[],"defaultStyle":"Ink"})).unwrap());
@@ -332,10 +332,10 @@ fn a_wide_plot_pen_collects_geometry_outside_the_unstyled_view_box() {
             .unwrap();
     let b = book(c);
     let list = display::display_list(&b, "page", &display::RenderInputs::default()).unwrap();
-    let display::Prim::Map(m) = list
+    let display::Prim::Viewport(m) = list
         .prims
         .iter()
-        .find(|p| matches!(p, display::Prim::Map(_)))
+        .find(|p| matches!(p, display::Prim::Viewport(_)))
         .unwrap()
     else {
         panic!()
@@ -352,7 +352,7 @@ fn a_wide_plot_pen_collects_geometry_outside_the_unstyled_view_box() {
         let mut spatial = kentos_scene_query::Spatial::new();
         spatial.reload(doc);
         let library = kentos_plot::book::library_of(doc);
-        let src = kentos_plot::maps::MapSource {
+        let src = kentos_plot::viewports::ViewportSource {
             level: m.level.as_ref(),
             phase: None,
             ceiling: None,
@@ -365,7 +365,7 @@ fn a_wide_plot_pen_collects_geometry_outside_the_unstyled_view_box() {
             library: &library,
             origin: kentos_geometry_core::Vec2::new(2.5, 1.25),
         };
-        kentos_plot::render_map_image_profile(&src, m, &[], [2000, 1000], None, Some(&profile))
+        kentos_plot::render_viewport_image_profile(&src, m, &[], [2000, 1000], None, Some(&profile))
             .unwrap()
     };
     let before = draw(&doc);

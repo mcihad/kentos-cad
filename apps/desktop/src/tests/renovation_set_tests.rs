@@ -29,7 +29,7 @@ fn model(app: &App) -> &kentos_domain::Document {
 }
 
 /// The map a sheet draws: the state and the scale its linked view gives, the storey its own.
-fn map_of(app: &App, sheet: &str) -> kentos_sheet::display::MapPrim {
+fn viewport_of(app: &App, sheet: &str) -> kentos_sheet::display::ViewportPrim {
     let doc = model(app);
     let (book, _) =
         kentos_sheet::project::read_project_sheets(doc.sheets().expect("a book")).expect("reads");
@@ -38,7 +38,7 @@ fn map_of(app: &App, sheet: &str) -> kentos_sheet::display::MapPrim {
     list.prims
         .into_iter()
         .find_map(|p| match p {
-            kentos_sheet::display::Prim::Map(m) => Some(m),
+            kentos_sheet::display::Prim::Viewport(m) => Some(m),
             _ => None,
         })
         .expect("its map")
@@ -182,7 +182,7 @@ fn a_tadilat_set_draws_each_storey_as_it_stands_with_its_changes_and_as_it_will(
         PhaseView::Proposed,
     ];
     for (k, m) in made.iter().enumerate().skip(1) {
-        let map = map_of(&app, &m.sheet);
+        let map = viewport_of(&app, &m.sheet);
         let (phase, level, scale) = match k {
             1 => (PhaseView::Renovation, "zemin", None),
             2..=4 => (states[k - 2], "zemin", Some(100.0)),
@@ -276,7 +276,7 @@ fn a_tadilat_set_draws_each_storey_as_it_stands_with_its_changes_and_as_it_will(
     assert_eq!(again[0].number, "UP-09");
     assert_eq!(view_names(&app).len(), 4);
     assert_eq!(
-        map_of(&app, &again[3].sheet).phase,
+        viewport_of(&app, &again[3].sheet).phase,
         Some(PhaseView::Renovation)
     );
     // The set's views gone: the maps draw nothing rather than the drawing as it is shown (a link fails closed).
@@ -292,7 +292,7 @@ fn a_tadilat_set_draws_each_storey_as_it_stands_with_its_changes_and_as_it_will(
         !list
             .prims
             .iter()
-            .any(|p| matches!(p, kentos_sheet::display::Prim::Map(_)))
+            .any(|p| matches!(p, kentos_sheet::display::Prim::Viewport(_)))
     );
 }
 

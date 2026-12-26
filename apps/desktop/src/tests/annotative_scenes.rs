@@ -15,7 +15,6 @@ use kentos_native_application::ExecutionContext;
 use serde_json::json;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run};
 use crate::tools_screens::Scene;
 
@@ -68,7 +67,6 @@ fn drawing(app: &mut App) -> (u32, u32) {
         d["activeLayer"] = json!("yazi");
         d["settings"]["plotScale"] = json!(100);
     });
-    make_cad(app);
     let (n, w) = (uid(app, name), uid(app, width));
     scales(
         app,

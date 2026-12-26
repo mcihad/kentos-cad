@@ -27,10 +27,8 @@ fn drawing_set_title_fields_and_live_index_follow_a_revision_in_the_real_pdf() {
         .into_iter()
         .map(|v| TableColumn {
             heading: v.into(),
-            value: String::new(),
             width: 0,
             align: Default::default(),
-            decimals: None,
         })
         .collect();
     book.sheets[0].items.push(Item::new(

@@ -1,7 +1,7 @@
 //! Görünüş tarifi (docs/adr/0774 §2): the chosen named view's recipe in the Görünümler window: its level (and the one
 //! under it faint), phase, layer state, scale, the categories it leaves out, the walls' detail and the crop to the
 //! view's area (docs/adr/0781), the template it follows, black and white and the categories' pen weights (docs/adr/0783).
-//! A sheet's map linked to the view draws
+//! A sheet's viewport linked to the view draws
 //! with it; the model and the screen stay as they are. Hazır ▾ fills the draft from a preset (Uygulama planı 1:50, Mobilya
 //! planı 1:100 …), the level kept; Tarifi uygula writes it with `cad.views.edit`'s `recipe` (its version one more),
 //! Tarifi kaldır takes it away.
@@ -736,9 +736,9 @@ impl App {
             |title: &'static str, e: Element<'static, Message>| -> Element<'static, Message> {
                 container(words::field(title, e, None)).width(Fill).into()
             };
-        // A project without storeys (a CBS project's map): the building's options — Kat, Alt kat soluk, Yansıtılmış
-        // tavan planı, Tadilat görünümü, Duvar ayrıntısı, the building's pens — are not offered (GIS-029); the map's
-        // own, Katman durumu, Ölçek, the crop and what is hidden, stay.
+        // A project without storeys: the building's options — Kat, Alt kat soluk, Yansıtılmış
+        // tavan planı, Tadilat görünümü, Duvar ayrıntısı, the building's pens — are not offered;
+        // Katman durumu, Ölçek, the crop and what is hidden, stay.
         let building = !levels.is_empty();
         let mut body =
             Column::new()

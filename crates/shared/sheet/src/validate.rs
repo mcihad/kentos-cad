@@ -3,7 +3,7 @@
 //! Validation refuses what no operation can make: duplicate ids or names, a
 //! group cycle, a value out of its range, a link to an item of the wrong
 //! kind where only one kind can stand. A link that points nowhere (a scale
-//! bar whose map was removed) is not refused: the preflight reports it, and
+//! bar whose viewport was removed) is not refused: the preflight reports it, and
 //! nothing ever relinks it silently (PiriCAD's lesson).
 //!
 //! Normalisation lowers colours to lowercase and makes every group's frame
@@ -58,9 +58,9 @@ fn color(path: &str, c: &str) -> Result<()> {
     }
 }
 
-/// A map's layer overrides (docs/adr/0314 §1): a layer once, a colour that is one (a theme's name too), a built-in
+/// A viewport's layer overrides (docs/adr/0314 §1): a layer once, a colour that is one (a theme's name too), a built-in
 /// line type, a pattern's name, a weight from 0 to 20 mm. Whether the layer and the pattern are the project's is the
-/// host's to say: a map of a layer the drawing no longer has draws nothing of it.
+/// host's to say: a viewport of a layer the drawing no longer has draws nothing of it.
 fn layer_overrides(path: &str, list: &[crate::kinds::LayerOverride]) -> Result<()> {
     for (i, o) in list.iter().enumerate() {
         let at = format!("{path}[{i}]");
@@ -523,7 +523,7 @@ fn frame_points(path: &str, pts: &[[i32; 2]]) -> Result<()> {
 fn kind(path: &str, item: &Item) -> Result<()> {
     let p = format!("{path}.kind");
     match &item.kind {
-        ItemKind::Map(m) => {
+        ItemKind::Viewport(m) => {
             if m.annotation_scale
                 .is_some_and(|v| !crate::viewport::valid_annotation_scale(v))
             {
@@ -554,9 +554,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                     "Kaynak görünüm geçersiz.",
                 ));
             }
-            if let MapView::Fixed(v) = &m.view
-                && v.ratio.is_some_and(|r| !r.valid())
-            {
+            if m.view.ratio.is_some_and(|r| !r.valid()) {
                 return Err(err(
                     "out_of_range",
                     &format!("{p}.view.ratio"),
@@ -564,79 +562,29 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                 ));
             }
 
-            match &m.view {
-                MapView::Fixed(f) => {
-                    range(
-                        &format!("{p}.view.scale"),
-                        f.scale,
-                        1,
-                        100_000_000,
-                        "Ölçek paydası",
-                    )?;
-                    range(
-                        &format!("{p}.view.rotation"),
-                        f.rotation,
-                        0,
-                        FULL_TURN - 1,
-                        "Dönüş",
-                    )?;
-                    if let Some(c) = &f.center
-                        && !(c.x.is_finite() && c.y.is_finite())
-                    {
-                        return Err(err(
-                            "out_of_range",
-                            &format!("{p}.view.center"),
-                            "Görünüm penceresinin merkezi sayı olmalı.",
-                        ));
-                    }
-                }
-                MapView::Atlas(a) => {
-                    range(
-                        &format!("{p}.view.rotation"),
-                        a.rotation,
-                        0,
-                        FULL_TURN - 1,
-                        "Dönüş",
-                    )?;
-                    match &a.policy {
-                        AtlasScale::Fit(f) => range(
-                            &format!("{p}.view.policy.marginPct"),
-                            f.margin_pct,
-                            0,
-                            200,
-                            "Kenar payı (%)",
-                        )?,
-                        AtlasScale::Fixed(f) => range(
-                            &format!("{p}.view.policy.scale"),
-                            f.scale,
-                            1,
-                            100_000_000,
-                            "Ölçek paydası",
-                        )?,
-                        AtlasScale::Predefined(s) => {
-                            if s.scales.is_empty()
-                                || s.scales.iter().any(|x| *x == 0 || *x > 100_000_000)
-                            {
-                                return Err(err(
-                                    "out_of_range",
-                                    &format!("{p}.view.policy.scales"),
-                                    "Önceden tanımlı ölçekler boş olamaz; her biri 1 ile 100 000 000 arasında olmalı.",
-                                ));
-                            }
-                        }
-                    }
-                }
-            }
-            if let Some(o) = &m.overview_of
-                && *o == item.id
+            range(
+                &format!("{p}.view.scale"),
+                m.view.scale,
+                1,
+                100_000_000,
+                "Ölçek paydası",
+            )?;
+            range(
+                &format!("{p}.view.rotation"),
+                m.view.rotation,
+                0,
+                FULL_TURN - 1,
+                "Dönüş",
+            )?;
+            if let Some(c) = &m.view.center
+                && !(c.x.is_finite() && c.y.is_finite())
             {
                 return Err(err(
-                    "bad_link",
-                    &format!("{p}.overviewOf"),
-                    "Görünüm penceresi kendisinin genel bakışı olamaz.",
+                    "out_of_range",
+                    &format!("{p}.view.center"),
+                    "Görünüm penceresinin merkezi sayı olmalı.",
                 ));
             }
-            stroke(&format!("{p}.overviewFrame"), &m.overview_frame)?;
             let half = item.frame.width.min(item.frame.height) / 2;
             range(
                 &format!("{p}.labelBand"),
@@ -645,7 +593,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                 half.max(0),
                 "Yazı bandı (µm)",
             )?;
-            if let crate::kinds::MapLayers::Theme(t) = &m.layers
+            if let crate::kinds::ViewportLayers::Theme(t) = &m.layers
                 && t.name.trim().is_empty()
             {
                 return Err(err(
@@ -763,13 +711,6 @@ fn kind(path: &str, item: &Item) -> Result<()> {
             }
         }
         ItemKind::NorthArrow(n) => {
-            range(
-                &format!("{p}.declination"),
-                n.declination,
-                -180_000,
-                180_000,
-                "Manyetik sapma",
-            )?;
             color(&format!("{p}.color"), &n.color)?;
             text_style(&format!("{p}.text"), &n.text)?;
         }
@@ -866,9 +807,6 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                     FRAME_LIMIT,
                     "Sütun genişliği (µm)",
                 )?;
-                if let Some(d) = col.decimals {
-                    range(&format!("{p}.columns[{c}].decimals"), d, 0, 9, "Ondalık")?;
-                }
             }
             if let TableSource::DrawingSet(index) = &t.source {
                 crate::drawing_set::validate_subset(&index.subset, &p)?;
@@ -1408,15 +1346,6 @@ pub fn validate_book(book: &SheetBook) -> Result<()> {
             2400,
             "Çözünürlük (dpi)",
         )?;
-        if let Some(a) = &s.atlas
-            && a.page_name.trim().is_empty()
-        {
-            return Err(err(
-                "bad_atlas",
-                &format!("{p}.atlas.pageName"),
-                "Atlas sayfa adı ifadesi boş olamaz.",
-            ));
-        }
         validate_variables(&format!("{p}.variables"), &s.variables)?;
         for (j, it) in s.items.iter().enumerate() {
             if !item_ids.insert(it.id.as_str()) {
@@ -1530,8 +1459,7 @@ fn normalize_item_colors(it: &mut Item) {
         lower(f);
     }
     match &mut it.kind {
-        ItemKind::Map(m) => {
-            lower_stroke(&mut m.overview_frame);
+        ItemKind::Viewport(m) => {
             for g in &mut m.grids {
                 lower_stroke(&mut g.stroke);
                 lower_text(&mut g.labels.style);

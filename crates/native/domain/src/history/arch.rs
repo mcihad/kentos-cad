@@ -25,7 +25,7 @@ pub(crate) enum ArchOp {
         before: Arc<kentos_contracts::BuildingProgram>,
         after: Arc<kentos_contracts::BuildingProgram>,
     },
-    /// A named view's area (docs/adr/0789 §1), by the view's key, before and after: the crop region its linked maps cut
+    /// A named view's area (docs/adr/0789 §1), by the view's key, before and after: the crop region its linked viewports cut
     /// to, its own undo step.
     ViewArea {
         key: String,

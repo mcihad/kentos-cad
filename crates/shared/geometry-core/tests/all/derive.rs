@@ -1,5 +1,5 @@
 //! The chords of arcs, circles and bulged edges against the independent reference in
-//! `fixtures/gis-derivation/v1/chords.json` (`scripts/fixtures/cad_gis_derivation_cases.py`: the count and the
+//! `fixtures/chords/v1/chords.json` (`scripts/fixtures/chord_cases.py`: the count and the
 //! sagitta at 50 digits with mpmath, no KentOS code).
 
 use kentos_geometry_core::ops::derive::{
@@ -11,7 +11,7 @@ use serde_json::Value;
 
 fn cases() -> Value {
     let path = format!(
-        "{}/../../../fixtures/gis-derivation/v1/chords.json",
+        "{}/../../../fixtures/chords/v1/chords.json",
         env!("CARGO_MANIFEST_DIR")
     );
     serde_json::from_str(&std::fs::read_to_string(path).expect("the cases")).expect("JSON")

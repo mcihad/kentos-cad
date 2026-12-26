@@ -395,15 +395,15 @@ fn sheet_of_level(app: &mut App, below: bool) {
     let map = app.sheets.open_sheet().and_then(|s| {
         s.items
             .iter()
-            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_)))
             .map(|i| i.id.clone())
     });
     if let Some(id) = map {
         sheet(app, Sheet::Select(vec![id]));
-        sheet(app, Sheet::MapFitDrawing);
-        sheet(app, Sheet::MapLevel(Some("kat-1".into())));
+        sheet(app, Sheet::ViewportFitDrawing);
+        sheet(app, Sheet::ViewportLevel(Some("kat-1".into())));
         if below {
-            sheet(app, Sheet::MapLevelBelow(true));
+            sheet(app, Sheet::ViewportLevelBelow(true));
         }
     }
 }
@@ -458,7 +458,7 @@ pub(crate) fn pointed() -> Vec<Pointed> {
             };
             s.input(app, App::view, &mut update, kentos_ui::snapshot::Input::Click(at));
         }),
-        // docs/adr/0716: the map's inspector scrolled to its Kat and Alt kat soluk.
+        // docs/adr/0716: the viewport's inspector scrolled to its Kat and Alt kat soluk.
         ("pafta-kat-denetci", sheet_upper_over_ground, |s, app| {
             let mut update = |app: &mut App, message: Message| {
                 let _ = app.update(message);

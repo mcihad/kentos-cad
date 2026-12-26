@@ -528,14 +528,6 @@ pub(super) fn run(b: &mut SheetBook, op: &Op) -> Result<Vec<Op>> {
                 grid: old,
             })])
         }
-        Op::SetAtlas(s) => {
-            let sheet = sheet_mut(b, &s.sheet)?;
-            let old = std::mem::replace(&mut sheet.atlas, s.atlas.clone());
-            Ok(vec![Op::SetAtlas(SetAtlas {
-                sheet: s.sheet.clone(),
-                atlas: old,
-            })])
-        }
         Op::SetExport(s) => {
             let sheet = sheet_mut(b, &s.sheet)?;
             let old = std::mem::replace(&mut sheet.export, s.export.clone());
@@ -1419,7 +1411,6 @@ pub fn describe(b: &SheetBook, op: &Op) -> String {
         Op::MoveGuide(_) => "Kılavuzu taşı".to_owned(),
         Op::RemoveGuide(_) => "Kılavuzu sil".to_owned(),
         Op::SetSnapGrid(_) => "Izgara".to_owned(),
-        Op::SetAtlas(_) => "Atlas".to_owned(),
         Op::SetExport(_) => "Dışa aktarma ayarları".to_owned(),
         Op::ApplyTemplate(a) => format!("Şablon uygula: {}", a.template.meta.name),
         Op::SetDrawingInfo(_) | Op::SetDrawingSet(_) => "Pafta seti bilgileri".into(),

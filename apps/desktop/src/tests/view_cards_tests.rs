@@ -9,7 +9,7 @@ use iced::{Point, Rectangle, Size};
 use kentos_ui::snapshot::{Input, Snapshot};
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, find_texts, make_cad};
+use crate::files_testing::{app_with_drawing, find_texts};
 use crate::navigation_cards::{Event as NavEvent, Which};
 use crate::viewport::Event as ViewEvent;
 
@@ -28,7 +28,6 @@ fn nav(app: &mut App, e: NavEvent) {
 #[test]
 fn every_view_has_the_same_header_with_named_choices() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let size = Size::new(1440.0, 900.0);
     sized(&mut app, size);
     let _ = app.update(Message::Run("view.split"));
@@ -47,7 +46,6 @@ fn every_view_has_the_same_header_with_named_choices() {
 #[test]
 fn the_cards_are_dragged_kept_and_keep_out_of_the_way() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     sized(&mut app, Size::new(1440.0, 900.0));
     let _ = app.update(Message::Run("view.overview"));
     let _ = app.update(Message::Run("view.magnifier"));
@@ -96,7 +94,6 @@ fn screens() {
             println!("{}", file.display());
         };
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         crate::files_testing::themed(&mut app, theme);
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.split"));
@@ -108,7 +105,6 @@ fn screens() {
         }
         save(&mut snapshot, &app, "01-bolunmus-gorunum-basliklari");
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         crate::files_testing::themed(&mut app, theme);
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.overview"));

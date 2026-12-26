@@ -1,4 +1,4 @@
-//! Writing a sheet out (design §9): SVG by the core's writer, its maps as PNG pictures the host painted and its
+//! Writing a sheet out (design §9): SVG by the core's writer, its viewports as PNG pictures the host painted and its
 //! pictures as they are; PNG drawn by the desktop's own renderer (Iced's software one, the same paint as the stage) in
 //! strips, at the dpi chosen; `.kpafta`, the book and its pictures' bytes, by the core's one codec
 //! (`kentos_sheet::kpafta`). What is drawn is the core's export list: only what prints.
@@ -8,17 +8,17 @@ use std::io::{BufWriter, Write};
 use iced::widget::canvas as canvas_widget;
 use iced::widget::canvas::{self, Frame};
 use iced::{Element, Fill, Point, Rectangle, Renderer, Size, Theme, mouse};
-use kentos_sheet::display::{self, DisplayList, MapPrim, Prim, RenderMode};
+use kentos_sheet::display::{self, DisplayList, Prim, RenderMode, ViewportPrim};
 use kentos_sheet::model::SheetBook;
 use kentos_sheet::ops::{AddAssets, AddMaster, AddSheet, IdRef, Op, SaveVariables};
-use kentos_sheet::svg::{AssetHref, MapImage, SvgOptions, to_svg};
+use kentos_sheet::svg::{AssetHref, SvgOptions, ViewportImage, to_svg};
 use kentos_sheet::template::{AssetWithBytes, base64_encode};
 use kentos_ui::snapshot::Snapshot;
 
 use crate::designer::Designer;
 use crate::message::ExportKind;
 use crate::paint::{self, Xf};
-use crate::painter::MapPainter;
+use crate::painter::ViewportPainter;
 
 /// A `.kpafta` file's book and pictures, read by the core's one codec (`kentos_sheet::kpafta`).
 pub fn read_file(text: &str) -> Result<(SheetBook, Vec<AssetWithBytes>), String> {
@@ -32,19 +32,19 @@ pub const PNG_MAX_SIDE: u32 = 16_384;
 pub const PNG_MAX_PIXELS: u64 = 120_000_000;
 /// The rows drawn at once.
 const STRIP: u32 = 1024;
-/// A map's picture in an SVG, dots per inch.
+/// A viewport's picture in an SVG, dots per inch.
 const SVG_MAP_DPI: f64 = 200.0;
 
-/// One map's content, alone, for an SVG.
-struct MapOnly<'a> {
+/// One viewport's content, alone, for an SVG.
+struct ViewportOnly<'a> {
     sheet: Option<&'a str>,
     failed: &'a std::cell::Cell<bool>,
-    prim: &'a MapPrim,
+    prim: &'a ViewportPrim,
     k: f64,
-    painter: &'a dyn MapPainter,
+    painter: &'a dyn ViewportPainter,
 }
 
-impl<'a, M> canvas::Program<M> for MapOnly<'a> {
+impl<'a, M> canvas::Program<M> for ViewportOnly<'a> {
     type State = ();
 
     fn draw(
@@ -56,7 +56,8 @@ impl<'a, M> canvas::Program<M> for MapOnly<'a> {
         _: mouse::Cursor,
     ) -> Vec<canvas::Geometry> {
         let mut f = Frame::new(renderer, bounds.size());
-        let mut request = crate::painter::MapRequest::of(self.prim, bounds.size(), self.k, true);
+        let mut request =
+            crate::painter::ViewportRequest::of(self.prim, bounds.size(), self.k, true);
         request.sheet = self.sheet;
         if !self.painter.paint(&request, &mut f) {
             self.failed.set(true);
@@ -104,8 +105,8 @@ fn snapshot<'a, M>(size: Size, view: Element<'a, M>) -> Result<kentos_ui::snapsh
     Ok(s.render(view, &theme))
 }
 
-/// A map's content as a picture on a clear background, straight alpha: it lies over what the
-/// sheet draws under the map (the paper, the frame's fill), as the map's vectors do (a snapshot
+/// A viewport's content as a picture on a clear background, straight alpha: it lies over what the
+/// sheet draws under the viewport (the paper, the frame's fill), as the viewport's vectors do (a snapshot
 /// clears with the theme's background, and gives premultiplied pixels).
 fn clear_snapshot<'a, M>(
     size: Size,
@@ -136,15 +137,14 @@ fn clear_snapshot<'a, M>(
 }
 
 /// What the host gives a PDF that the sheet mode does not have: the drawing's faces (its
-/// TrueType files), the system for GeoPDF, and the inputs every sheet going is drawn with (the
+/// TrueType files) and the inputs every sheet going is drawn with (the
 /// screen's data is the sheet in front's; `export_inputs` is where they start).
 pub struct PdfHost {
     pub fonts: Vec<kentos_sheet::pdf::PdfFont>,
-    pub crs: Option<kentos_sheet::pdf::PdfCrs>,
     pub render: kentos_sheet::display::RenderInputs,
 }
 
-/// CSS pixels per paper millimetre: a map's request for its vectors lays its labels out at the
+/// CSS pixels per paper millimetre: a viewport's request for its vectors lays its labels out at the
 /// paper's own size.
 const CSS_PX_PER_MM: f64 = 96.0 / 25.4;
 
@@ -155,7 +155,6 @@ impl Designer {
     pub fn output_pdf_options(&self) -> kentos_sheet::pdf::PdfOptions {
         kentos_sheet::pdf::PdfOptions {
             sheets: self.pdf_sheets(),
-            geo: self.pdf.geo && self.pdf_geo_ready(),
             layers: self.pdf.layers,
             pdfa: false,
         }
@@ -209,14 +208,9 @@ impl Designer {
         self.ask_path_name(ExportKind::Pdf)
     }
 
-    /// Whether GeoPDF can be written: the project's system is a transverse Mercator one.
-    pub fn pdf_geo_ready(&self) -> bool {
-        self.ctx.crs.as_ref().is_some_and(|c| c.tm.is_some())
-    }
-
     /// The PDF of the sheets chosen in the export window (the core's writer, design §9a): every
-    /// placed map as the painter's vectors, else as its picture at the window's resolution.
-    pub fn pdf(&self, painter: &dyn MapPainter, host: PdfHost) -> Result<Vec<u8>, String> {
+    /// placed viewport as the painter's vectors, else as its picture at the window's resolution.
+    pub fn pdf(&self, painter: &dyn ViewportPainter, host: PdfHost) -> Result<Vec<u8>, String> {
         self.pdf_and_findings(painter, host).map(|(bytes, _)| bytes)
     }
 
@@ -224,24 +218,26 @@ impl Designer {
     /// SVG picture embedded as the PNG drawn of it here at the window's resolution.
     pub fn pdf_and_findings(
         &self,
-        painter: &dyn MapPainter,
+        painter: &dyn ViewportPainter,
         host: PdfHost,
     ) -> Result<(Vec<u8>, Vec<kentos_sheet::preflight::Finding>), String> {
-        use kentos_sheet::pdf::{MapContent, PdfAsset, PdfInputs, PdfMap, PdfOptions, RasterMap};
+        use kentos_sheet::pdf::{
+            PdfAsset, PdfInputs, PdfOptions, PdfViewport, RasterViewport, ViewportContent,
+        };
         let sheets = self.pdf_sheets();
         if sheets.is_empty() {
             return Err("PDF'e yazılacak pafta seçilmedi: pencerede en az bir pafta seçin.".into());
         }
-        let mut maps: Vec<PdfMap> = Vec::new();
+        let mut viewports: Vec<PdfViewport> = Vec::new();
         for id in &sheets {
             let list =
                 display::display_list(&self.book, id, &host.render).map_err(|e| e.message)?;
             for p in &list.prims {
-                let Prim::Map(m) = p else {
+                let Prim::Viewport(m) = p else {
                     continue;
                 };
                 if m.view.center.is_none()
-                    || maps
+                    || viewports
                         .iter()
                         .any(|x| x.item == m.item && x.sheet.as_ref() == Some(id))
                 {
@@ -253,18 +249,17 @@ impl Designer {
                     (f64::from(m.clip.width) * k) as f32,
                     (f64::from(m.clip.height) * k) as f32,
                 );
-                let request = crate::painter::MapRequest::of(m, size, k, true).for_sheet(id);
+                let request = crate::painter::ViewportRequest::of(m, size, k, true).for_sheet(id);
                 let content = match painter.export_content(&request)? {
                     Some(v) => v,
-                    None => MapContent::Raster(RasterMap {
-                        png: self.map_png_for_sheet(painter, m, self.export_dpi, Some(id))?,
+                    None => ViewportContent::Raster(RasterViewport {
+                        png: self.viewport_png_for_sheet(painter, m, self.export_dpi, Some(id))?,
                     }),
                 };
-                maps.push(PdfMap {
+                viewports.push(PdfViewport {
                     sheet: Some(id.clone()),
                     item: m.item.clone(),
                     content,
-                    corners: None,
                 });
             }
         }
@@ -280,18 +275,15 @@ impl Designer {
                 })
             })
             .collect();
-        let geo = self.pdf.geo && host.crs.is_some();
         let mut inputs = PdfInputs {
             render: host.render,
             fonts: host.fonts,
             assets,
-            maps,
-            crs: host.crs,
+            viewports,
             keywords: None,
         };
         let options = PdfOptions {
             sheets,
-            geo,
             layers: self.pdf.layers,
             pdfa: false,
         };
@@ -314,7 +306,7 @@ impl Designer {
     /// screen (the host says it); what went wrong is kept for the mode to show too.
     pub fn export_pdf(
         &mut self,
-        painter: &dyn MapPainter,
+        painter: &dyn ViewportPainter,
         host: PdfHost,
     ) -> Result<(Vec<u8>, Vec<kentos_sheet::preflight::Finding>), String> {
         let result = self.pdf_and_findings(painter, host);
@@ -324,11 +316,11 @@ impl Designer {
         result
     }
 
-    /// One map's content for its owner page; a shared master may have different plot profiles on each page.
-    fn map_png_for_sheet(
+    /// One viewport's content for its owner page; a shared master may have different plot profiles on each page.
+    fn viewport_png_for_sheet(
         &self,
-        painter: &dyn MapPainter,
-        m: &MapPrim,
+        painter: &dyn ViewportPainter,
+        m: &ViewportPrim,
         dpi: u16,
         sheet: Option<&str>,
     ) -> Result<Vec<u8>, String> {
@@ -341,7 +333,7 @@ impl Designer {
             ));
         }
         let failed = std::cell::Cell::new(false);
-        let view: Element<'_, ()> = canvas_widget(MapOnly {
+        let view: Element<'_, ()> = canvas_widget(ViewportOnly {
             failed: &failed,
             sheet,
             prim: m,
@@ -369,12 +361,12 @@ impl Designer {
     }
 
     /// The sheet in front as SVG.
-    pub fn svg(&self, painter: &dyn MapPainter) -> Result<String, String> {
+    pub fn svg(&self, painter: &dyn ViewportPainter) -> Result<String, String> {
         let list = self.export_list()?;
-        let mut maps = Vec::new();
+        let mut viewports = Vec::new();
         let k = SVG_MAP_DPI / 25_400.0;
         for p in &list.prims {
-            if let Prim::Map(m) = p
+            if let Prim::Viewport(m) = p
                 && m.view.center.is_some()
             {
                 let w = (f64::from(m.clip.width) * k).round().max(1.0) as u32;
@@ -387,7 +379,7 @@ impl Designer {
                 }
                 let size = Size::new(w as f32, h as f32);
                 let failed = std::cell::Cell::new(false);
-                let view: Element<'_, ()> = canvas_widget(MapOnly {
+                let view: Element<'_, ()> = canvas_widget(ViewportOnly {
                     failed: &failed,
                     sheet: Some(&list.sheet),
                     prim: m,
@@ -398,7 +390,7 @@ impl Designer {
                 .height(Fill)
                 .into();
                 let request =
-                    crate::painter::MapRequest::of(m, Size::new(w as f32, h as f32), k, true)
+                    crate::painter::ViewportRequest::of(m, Size::new(w as f32, h as f32), k, true)
                         .for_sheet(&list.sheet);
                 let _ = painter.export_content(&request)?;
                 let img = clear_snapshot(size, view)?;
@@ -409,7 +401,7 @@ impl Designer {
                         m.item
                     ));
                 }
-                maps.push(MapImage {
+                viewports.push(ViewportImage {
                     item: m.item.clone(),
                     href: format!("data:image/png;base64,{}", base64_encode(&png)),
                 });
@@ -430,7 +422,7 @@ impl Designer {
         Ok(to_svg(
             &list,
             &SvgOptions {
-                maps,
+                viewports,
                 assets,
                 placeholders: true,
                 title,
@@ -448,7 +440,7 @@ impl Designer {
     /// Writes the sheet in front as a PNG at `dpi`, in strips (a large sheet never needs its whole picture in memory).
     pub fn write_png(
         &self,
-        painter: &dyn MapPainter,
+        painter: &dyn ViewportPainter,
         dpi: u16,
         out: &mut dyn Write,
     ) -> Result<(u32, u32), String> {
@@ -477,7 +469,7 @@ impl Designer {
         while y < h {
             let rows = STRIP.min(h - y);
             let xf = Xf::new(k, Point::new(0.0, -(y as f32)));
-            // The stage's own layers, each map clipped to its box, with nothing of the design's aids.
+            // The stage's own layers, each viewport clipped to its box, with nothing of the design's aids.
             let layers = crate::stage::paper_layers::<()>(
                 self,
                 &list,
@@ -649,7 +641,7 @@ impl Designer {
     pub fn export_bytes(
         &mut self,
         kind: ExportKind,
-        painter: &dyn MapPainter,
+        painter: &dyn ViewportPainter,
     ) -> Result<Vec<u8>, String> {
         let result = match kind {
             // The faces and the system are the host's: `export_pdf`.

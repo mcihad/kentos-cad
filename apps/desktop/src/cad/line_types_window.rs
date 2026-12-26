@@ -1,4 +1,4 @@
-//! Çizgi tipleri (docs/adr/0313 §7; AutoCAD's LINETYPE manager): the project's line types with patterns, each with its
+//! Çizgi tipleri (docs/adr/0313 §7): the project's line types with patterns, each with its
 //! name, unit, source and its pattern drawn as the drawing draws it (paper millimetres, a text or a shape as the room
 //! it leaves), what it cannot draw said; LIN'den yükle… and Dışa aktar… (a LIN file), Sil, and the project's line type
 //! scale. Previews share the drawing renderer and cached frozen glyphs (ADR 0930). Every write goes through `cad.linetypes.edit`: the table is a project setting, no undo step.

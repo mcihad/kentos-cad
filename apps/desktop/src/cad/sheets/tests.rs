@@ -31,14 +31,15 @@ fn paper_style_cache_preserves_drawing_pattern_lengths_at_each_viewport_scale() 
         let before = doc.model.to_snapshot_v2();
         let spatial = Spatial::of(&doc.model);
         let library = kentos_plot::book::library_of(&doc.model);
-        let maps = SheetMaps::default();
-        let layers: MapLayers = serde_json::from_value(serde_json::json!({"type":"all"})).unwrap();
+        let viewports = SheetViewports::default();
+        let layers: ViewportLayers =
+            serde_json::from_value(serde_json::json!({"type":"all"})).unwrap();
         let mut previous = None;
         for scale in [1., 20., 100.] {
             let view =
                 serde_json::from_value(serde_json::json!({"scale":scale,"rotation":0})).unwrap();
             let build = || {
-                maps.styled_at(
+                viewports.styled_at(
                     &doc,
                     spatial.store(),
                     &library,
@@ -87,7 +88,6 @@ fn paper_style_cache_preserves_drawing_pattern_lengths_at_each_viewport_scale() 
 fn paper_at_the_project_scale_never_reuses_a_more_detailed_model_camera_index() {
     use kentos_geometry_core::geom::wall::Detail;
     let mut app = app_with_drawing();
-    crate::files_testing::make_cad(&mut app);
     let model = &mut app.document.as_mut().unwrap().model;
     let mut settings = model.settings().clone();
     settings.plot_scale = 100.;
@@ -110,17 +110,17 @@ fn paper_at_the_project_scale_never_reuses_a_more_detailed_model_camera_index() 
     let mut main = Spatial::of(&doc.model);
     main.set_screen_wall_scale(&doc.model, Some(20.));
     assert_eq!(main.store().wall_view().detail, Detail::Detailed);
-    let view: kentos_sheet::display::MapViewPrim =
+    let view: kentos_sheet::display::CameraPrim =
         serde_json::from_value(serde_json::json!({"scale":100.,"rotation":0})).unwrap();
-    let maps = SheetMaps::default();
-    let copied = maps
+    let viewports = SheetViewports::default();
+    let copied = viewports
         .scaled(doc, &view, None, None, &[], None, &main)
         .expect("separate paper index despite equal project scale");
     let (_, paper) = copied.view.as_ref().unwrap();
     assert_eq!(paper.store().wall_view().detail, Detail::Schematic);
     assert_eq!(paper.store().wall_view().scale, 100.);
     main.set_screen_wall_scale(&doc.model, Some(10.));
-    let again = maps
+    let again = viewports
         .scaled(doc, &view, None, None, &[], None, &main)
         .unwrap();
     assert!(
@@ -130,16 +130,17 @@ fn paper_at_the_project_scale_never_reuses_a_more_detailed_model_camera_index() 
     assert_eq!(doc.model.to_snapshot_v2(), before);
     main.set_screen_wall_scale(&doc.model, None);
     assert!(
-        maps.scaled(doc, &view, None, None, &[], None, &main)
+        viewports
+            .scaled(doc, &view, None, None, &[], None, &main)
             .is_none(),
         "matching ordinary paper index may still be shared"
     );
 }
 
-/// docs/adr/8039 §2: a map on the screen showing a phase other than the drawing's draws from a copy whose walls
+/// docs/adr/8039 §2: a viewport on the screen showing a phase other than the drawing's draws from a copy whose walls
 /// are cut as that phase stands; the drawing (Mevcut durum: the window's hole, not the new door's) stays as it is.
 #[test]
-fn a_map_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
+fn a_viewport_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
     use kentos_geometry_core::entity::Shape;
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_str(include_str!(
         "../../../../../fixtures/kcad/v2/opening-phases.json"
@@ -173,11 +174,11 @@ fn a_map_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
             .collect()
     };
     assert_eq!(holes(&main), vec![(3.4, 4.6), (5.1, 5.7)]);
-    let view: kentos_sheet::display::MapViewPrim =
+    let view: kentos_sheet::display::CameraPrim =
         serde_json::from_value(serde_json::json!({"scale": 50.0, "rotation": 0})).expect("a view");
-    let maps = SheetMaps::default();
+    let viewports = SheetViewports::default();
     let proposed = Some(kentos_commands::PhaseView::Proposed);
-    let copy = maps
+    let copy = viewports
         .scaled(&doc, &view, None, None, &[], proposed, &main)
         .expect("a copy of its own");
     let (_, spatial) = copy.view.as_ref().expect("its drawing");
@@ -189,7 +190,8 @@ fn a_map_with_its_own_phase_draws_a_copy_cut_as_it_stands() {
     // The drawing's own phase: no copy for it.
     let existing = Some(kentos_commands::PhaseView::Existing);
     assert!(
-        maps.scaled(&doc, &view, None, None, &[], existing, &main)
+        viewports
+            .scaled(&doc, &view, None, None, &[], existing, &main)
             .is_none()
     );
     assert_eq!(holes(&main), vec![(3.4, 4.6), (5.1, 5.7)]);
@@ -202,7 +204,7 @@ fn a_sheet_opens_over_the_drawing_and_the_model_comes_back() {
     new_sheet(&mut app);
     assert!(app.sheets.is_active());
     assert!(app.sheet_tab, "the contextual Pafta tab is open");
-    // The new sheet's map looks where the drawing area does, and the project's values are the drawing's.
+    // The new sheet's viewport looks where the drawing area does, and the project's values are the drawing's.
     let ctx = app.sheets.context().clone();
     assert_eq!(
         ctx.center.map(|c| (c.x, c.y)),
@@ -265,13 +267,13 @@ fn the_model_command_returns_from_a_sheet() {
 }
 
 /// Dışa aktar → PDF olarak…: the window asks which sheets and how, Kaydet asks where
-/// (the file window), and the file is the core's PDF with the drawing's faces, its map as
+/// (the file window), and the file is the core's PDF with the drawing's faces, its viewport as
 /// the drawing's vectors in layers and its text.
 #[test]
 fn a_sheet_s_pdf_is_written_with_the_drawing_s_vectors_and_faces() {
     use kentos_sheet_ui::message::{PdfMessage, PdfScope};
     let mut app = app_with_drawing();
-    // The sheet's map looks at the drawing (a parcel and a building).
+    // The sheet's viewport looks at the drawing (a parcel and a building).
     app.viewport.camera.center = Vec2::new(486_530.0, 4_420_200.0);
     new_sheet(&mut app);
     let _ = app.update(Message::Sheet(Sheet::Export(
@@ -299,7 +301,7 @@ fn a_sheet_s_pdf_is_written_with_the_drawing_s_vectors_and_faces() {
         text.contains("/OCProperties"),
         "the drawing's layers as the viewer's"
     );
-    // The map's layers are the drawing's shown ones (Çizim is hidden).
+    // The viewport's layers are the drawing's shown ones (Çizim is hidden).
     assert!(
         text.contains("/Name (Parsel)") && text.contains("/Name (Bina)"),
         "the layers"
@@ -312,9 +314,9 @@ fn a_sheet_s_pdf_is_written_with_the_drawing_s_vectors_and_faces() {
 }
 
 /// A layer with no vector form here (a pattern fill): the PDF window
-/// names it and why, and its map goes to the PDF as a picture at the window's resolution.
+/// names it and why, and its viewport goes to the PDF as a picture at the window's resolution.
 #[test]
-fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
+fn a_viewport_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     use kentos_sheet_ui::message::PdfMessage;
     let mut app = app_with_drawing();
     app.viewport.camera.center = Vec2::new(486_530.0, 4_420_200.0);
@@ -355,7 +357,10 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     app.sheet_export_to(kentos_sheet_ui::ExportKind::Pdf, Some(file.clone()));
     let pdf = std::fs::read(&file).expect("written");
     let text = String::from_utf8_lossy(&pdf);
-    assert!(text.contains("/Subtype /Image"), "the map as a picture");
+    assert!(
+        text.contains("/Subtype /Image"),
+        "the viewport as a picture"
+    );
     assert!(
         text.contains("/SMask"),
         "a clear picture over the paper, not the theme's background"
@@ -369,17 +374,17 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
         .display_list()
         .and_then(|l| {
             l.prims.iter().find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m.clone()),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m.clone()),
                 _ => None,
             })
         })
-        .expect("the sheet's map");
-    struct MapShot<'a> {
+        .expect("the sheet's viewport");
+    struct ViewportShot<'a> {
         painter: SheetPainter<'a>,
-        m: &'a kentos_sheet::display::MapPrim,
+        m: &'a kentos_sheet::display::ViewportPrim,
         k: f64,
     }
-    impl canvas::Program<Message> for MapShot<'_> {
+    impl canvas::Program<Message> for ViewportShot<'_> {
         type State = ();
         fn draw(
             &self,
@@ -391,8 +396,8 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
         ) -> Vec<canvas::Geometry> {
             let mut f = Frame::new(renderer, bounds.size());
             f.fill_rectangle(iced::Point::ORIGIN, bounds.size(), iced::Color::WHITE);
-            let r = MapRequest::of(self.m, bounds.size(), self.k, true);
-            assert!(self.painter.paint(&r, &mut f), "the map is painted");
+            let r = ViewportRequest::of(self.m, bounds.size(), self.k, true);
+            assert!(self.painter.paint(&r, &mut f), "the viewport is painted");
             vec![f.into_geometry()]
         }
     }
@@ -402,7 +407,7 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
         (f64::from(m.clip.width) * k) as f32,
         (f64::from(m.clip.height) * k) as f32,
     );
-    let shot = MapShot {
+    let shot = ViewportShot {
         painter: app.sheet_painter(),
         m: &m,
         k,
@@ -414,8 +419,8 @@ fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {
     let image = kentos_ui::snapshot::Snapshot::software(size)
         .expect("a renderer")
         .render(view, &iced::Theme::Light);
-    // The building is north-east of the map's middle: 10 m on the ground, 10 mm on the paper.
-    let request = MapRequest::of(&m, size, k, true);
+    // The building is north-east of the viewport's middle: 10 m on the ground, 10 mm on the paper.
+    let request = ViewportRequest::of(&m, size, k, true);
     let (w, h) = (image.width as usize, image.height as usize);
     let (mut blue, mut paper) = (0, 0);
     // Inside it, a metre from its outline, every quarter metre.
@@ -545,21 +550,21 @@ fn the_preflight_s_coordinate_system_fix_opens_the_project_s_settings() {
     assert!(crate::files_testing::last_said(&app).contains("sheet.nothing"));
 }
 
-/// The map's content keeps inside its box, its view turned or not (a turned
+/// The viewport's content keeps inside its box, its view turned or not (a turned
 /// frame turns the box, so nothing spills past the frame), and the drawing's
 /// text is written in it as the drawing area writes it.
 #[test]
-fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
+fn a_viewport_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
     let mut app = app_with_drawing();
     // Its texts and dimensions are on Çizim, hidden in the file.
     let _ = app.update(Message::Run("layer.showAll"));
     app.spatial.reload(&app.document.as_ref().unwrap().model);
-    app.cad.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_viewports.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
     let b = scene::extents(doc).expect("the drawing has objects");
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
     let picture = |rotation: i32, labels: bool| {
-        let view = kentos_sheet::display::MapViewPrim {
+        let view = kentos_sheet::display::CameraPrim {
             annotation_scale: None,
             // On the drawing's text (Çınar sokağı), large enough to read at the paper's own size.
             center: Some(GroundPoint {
@@ -569,17 +574,16 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
             scale: 250.0,
             rotation,
         };
-        let layers = MapLayers::default();
-        let r = MapRequest {
+        let layers = ViewportLayers::default();
+        let r = ViewportRequest {
             sheet: None,
             primitive: None,
             overrides: &[],
             item: "m",
-            // As large as a map's picture is drawn (no shrinking: the text at its own size).
+            // As large as a viewport's picture is drawn (no shrinking: the text at its own size).
             size: Size::new(640.0, 480.0),
             view: &view,
             layers: &layers,
-            crs: None,
             extent: Some([
                 b.min_x - span,
                 b.min_y - span,
@@ -589,7 +593,7 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
             pixels_per_metre: 960.0 / span,
             export: false,
         };
-        struct One<'a>(SheetPainter<'a>, MapRequest<'a>, bool);
+        struct One<'a>(SheetPainter<'a>, ViewportRequest<'a>, bool);
         impl canvas::Program<()> for One<'_> {
             type State = ();
             fn draw(
@@ -605,7 +609,7 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
                 if self.2 {
                     assert!(self.0.paint(&self.1, &mut f));
                 } else {
-                    assert!(self.0.maps.paint_scene(&self.1, &mut f));
+                    assert!(self.0.viewports.paint_scene(&self.1, &mut f));
                 }
                 vec![f.into_geometry()]
             }
@@ -644,20 +648,20 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
     }
 }
 
-/// A sheet's map at one scale is laid out the same on the screen and in the PDF whatever size the map is
+/// A sheet's viewport at one scale is laid out the same on the screen and in the PDF whatever size the viewport is
 /// drawn at: the same window on the ground, the same spots, the same texts; the PDF writes
 /// what the screen shows.
 #[test]
-fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
+fn a_viewport_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
     let mut app = app_with_drawing();
     // Its texts and dimensions are on Çizim, hidden in the file.
     let _ = app.update(Message::Run("layer.showAll"));
     app.spatial.reload(&app.document.as_ref().unwrap().model);
-    app.cad.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_viewports.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
     let b = scene::extents(doc).expect("the drawing has objects");
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
-    let view = kentos_sheet::display::MapViewPrim {
+    let view = kentos_sheet::display::CameraPrim {
         annotation_scale: None,
         // On the drawing's text (Çınar sokağı).
         center: Some(GroundPoint {
@@ -667,8 +671,8 @@ fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
         scale: 250.0,
         rotation: 0,
     };
-    let layers = MapLayers::default();
-    let request = |k: f64| MapRequest {
+    let layers = ViewportLayers::default();
+    let request = |k: f64| ViewportRequest {
         sheet: None,
         primitive: None,
         overrides: &[],
@@ -677,7 +681,6 @@ fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
         size: Size::new((160_000.0 * k) as f32, (120_000.0 * k) as f32),
         view: &view,
         layers: &layers,
-        crs: None,
         extent: Some([
             b.min_x - span,
             b.min_y - span,
@@ -695,8 +698,8 @@ fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
         let model = &drawing.expect("a drawing").model;
         let (camera, spots, fence) = painter
             .label_layout(model, spatial, &r)
-            .expect("the map has a place");
-        let texts = crate::labels::texts_in_map(
+            .expect("the viewport has a place");
+        let texts = crate::labels::texts_in_viewport(
             model,
             spots.clone(),
             camera,
@@ -708,7 +711,7 @@ fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
         (camera, spots, texts)
     };
     let (screen, pdf, odd) = (lay(0.0007), lay(0.0035), lay(0.00123456789));
-    assert!(!screen.1.is_empty(), "the map has its text");
+    assert!(!screen.1.is_empty(), "the viewport has its text");
     for (what, got) in [("the PDF's size", &pdf), ("an odd zoom", &odd)] {
         assert_eq!(screen.0.width, got.0.width, "{what}: the window's width");
         assert_eq!(screen.0.height, got.0.height, "{what}: the window's height");
@@ -719,46 +722,46 @@ fn a_map_s_texts_are_placed_the_same_on_the_screen_and_in_the_pdf() {
 }
 
 #[test]
-fn a_map_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
+fn a_viewport_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
     let mut app = app_with_drawing();
     new_sheet(&mut app);
     let list = app.sheets.display_list().expect("a list").clone();
-    let map = list
+    let viewport = list
         .prims
         .iter()
         .find_map(|p| match p {
-            kentos_sheet::display::Prim::Map(m) => Some(m.clone()),
+            kentos_sheet::display::Prim::Viewport(m) => Some(m.clone()),
             _ => None,
         })
-        .expect("the sheet has a map");
-    // Fit the map on the drawing: its centre and a scale that shows it all.
+        .expect("the sheet has a viewport");
+    // Fit the viewport on the drawing: its centre and a scale that shows it all.
     let doc = app.document.as_ref().unwrap();
     let b = scene::extents(doc).expect("the drawing has objects");
-    let view = kentos_sheet::display::MapViewPrim {
+    let view = kentos_sheet::display::CameraPrim {
         annotation_scale: None,
         center: Some(GroundPoint {
             x: (b.min_x + b.max_x) / 2.0,
             y: (b.min_y + b.max_y) / 2.0,
         }),
-        ..map.view.clone()
+        ..viewport.view.clone()
     };
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
     let size = Size::new(400.0, 300.0);
-    let k = 300.0 / (span * 1.2) / 1_000_000.0 * map.view.scale;
+    let k = 300.0 / (span * 1.2) / 1_000_000.0 * viewport.view.scale;
     let extent = Some([
         b.min_x - span,
         b.min_y - span,
         b.max_x + span,
         b.max_y + span,
     ]);
-    let prim = kentos_sheet::display::MapPrim {
+    let prim = kentos_sheet::display::ViewportPrim {
         view,
         extent,
-        ..map
+        ..viewport
     };
-    let request = MapRequest::of(&prim, size, k, false);
-    app.cad.sheet_maps.sync(app.document.as_ref());
-    struct One<'a>(SheetPainter<'a>, MapRequest<'a>);
+    let request = ViewportRequest::of(&prim, size, k, false);
+    app.cad.sheet_viewports.sync(app.document.as_ref());
+    struct One<'a>(SheetPainter<'a>, ViewportRequest<'a>);
     impl canvas::Program<()> for One<'_> {
         type State = ();
         fn draw(
@@ -791,13 +794,13 @@ fn a_map_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
         .count();
     assert!(
         inked > 50,
-        "the drawing's lines are on the map: {inked} pixels"
+        "the drawing's lines are on the viewport: {inked} pixels"
     );
-    // A changed drawing is a new revision: the stage paints its maps again.
-    let before = app.cad.sheet_maps.revision();
-    app.cad.sheet_maps.sync(app.document.as_ref());
+    // A changed drawing is a new revision: the stage paints its viewports again.
+    let before = app.cad.sheet_viewports.revision();
+    app.cad.sheet_viewports.sync(app.document.as_ref());
     assert_eq!(
-        app.cad.sheet_maps.revision(),
+        app.cad.sheet_viewports.revision(),
         before,
         "nothing changed, nothing built"
     );
@@ -825,11 +828,11 @@ fn a_new_sheet_is_the_architectural_one() {
 
 mod screens;
 
-/// UR-011: a new sheet's map looks where the drawing area does; zoomed in on one parcel, it leaves the rest of the
+/// UR-011: a new sheet's viewport looks where the drawing area does; zoomed in on one parcel, it leaves the rest of the
 /// drawing out, and the preflight says so with a fix that fits the whole drawing; zoomed out to all of it, nothing
 /// is said.
 #[test]
-fn a_map_that_leaves_part_of_the_drawing_out_is_said_and_fitted() {
+fn a_viewport_that_leaves_part_of_the_drawing_out_is_said_and_fitted() {
     let cut = |app: &App| {
         app.sheets
             .findings()
@@ -863,7 +866,7 @@ fn a_map_that_leaves_part_of_the_drawing_out_is_said_and_fitted() {
         app.sheets.findings()
     );
 
-    // At 1:100, zoomed in on a corner of it: the map at the project's scale leaves the rest out.
+    // At 1:100, zoomed in on a corner of it: the viewport at the project's scale leaves the rest out.
     let mut app = app_with_drawing();
     let doc = app.document.as_mut().expect("open");
     let mut settings = doc.settings().clone();

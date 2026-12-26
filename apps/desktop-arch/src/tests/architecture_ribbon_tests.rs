@@ -4,7 +4,7 @@
 use crate::app::Panel;
 use crate::app::{App, Message};
 use crate::catalog::catalog;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use kentos_ui::theme::typography::{self, Typography};
 use kentos_ui::widget::ribbon::{self, Group};
 
@@ -13,7 +13,6 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
     let _guard = crate::appearance::TYPOGRAPHY.lock();
     typography::load();
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let names: Vec<_> = catalog()
         .tabs()
         .find(|t| t.id == "arch")
@@ -128,7 +127,6 @@ fn mimari_s_tab_shows_at_most_thirty_buttons_and_its_main_tools_large() {
 #[test]
 fn opening_properties_twice_preserves_selection_document_and_running_draft() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app.update(Message::Run("tool.wallRectangle"));
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     let selected = app.selection.ids().to_vec();
@@ -149,7 +147,6 @@ fn opening_properties_twice_preserves_selection_document_and_running_draft() {
 #[test]
 fn compact_aids_keep_all_switches_and_their_detailed_options() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let text = format!("{:?}", app.compact_aids_menu());
     for (_, label) in crate::view::STATUS_AIDS {
         assert!(text.contains(label), "{label}: {text}");
@@ -176,7 +173,6 @@ fn a_folded_architecture_group_opens_and_runs_its_named_tool() {
     use kentos_ui::snapshot::{Input, Snapshot};
     let _guard = crate::appearance::TYPOGRAPHY.lock();
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app
         .settings
         .choose(&[("appearance.textSize", serde_json::json!(18))]);
@@ -236,7 +232,6 @@ fn narrow_large_text_status_keeps_scale_visible_and_toggles_without_ending_the_t
     use kentos_ui::snapshot::{Input, Snapshot};
     let _guard = crate::appearance::TYPOGRAPHY.lock();
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let _ = app
         .settings
         .choose(&[("appearance.textSize", serde_json::json!(18))]);

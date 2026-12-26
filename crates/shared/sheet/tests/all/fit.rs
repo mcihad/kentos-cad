@@ -1,4 +1,4 @@
-//! Görünüme sığdır (docs/adr/0206 §1): the scale a fixed map's frame needs
+//! Görünüme sığdır (docs/adr/0206 §1): the scale a fixed viewport's frame needs
 //! to show the drawing area's view, worked out by hand: a frame 200 × 150 mm
 //! shows 0.2 × 0.15 m of paper.
 

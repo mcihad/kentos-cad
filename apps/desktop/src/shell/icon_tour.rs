@@ -104,7 +104,7 @@ const SCENES: [Scene; 52] = [
     scene("mod", None, "CAD", Open::Caption),
     on_sheet("pafta-yeni", "Yeni", Open::Caption),
     on_sheet("pafta-sekil", "Şekil", Open::Arrow),
-    on_sheet("pafta-harita", "Görünüm penceresi", Open::Arrow),
+    on_sheet("pafta-gorunum", "Görünüm penceresi", Open::Arrow),
     on_sheet("pafta-lejant", "Lejant", Open::Arrow),
     on_sheet("pafta-olcek", "Ölçek çubuğu", Open::Arrow),
     on_sheet("pafta-kuzey", "Kuzey oku", Open::Arrow),
@@ -151,7 +151,7 @@ fn press(snapshot: &mut Snapshot, app: &mut App, at: Point, button: mouse::Butto
 }
 
 /// Where a caption is: the ribbon's (the highest below `top`: the tab row
-/// has a Harita of its own) for a list, the first below the ribbon for a row.
+/// may have one of its own) for a list, the first below the ribbon for a row.
 fn caption_at(
     snapshot: &mut Snapshot,
     app: &App,

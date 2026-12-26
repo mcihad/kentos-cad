@@ -1,9 +1,8 @@
-//! Navigation's names and the two scales (docs/adr/9343; the CBS review of 27 November 2026, items 4 and 8).
+//! Navigation's names and the two scales (docs/adr/9343).
 //!
 //! - Seçime yakınlaştır is Seçime sığdır; Katmana sığdır frames the layer chosen in Katmanlar (else the active one),
 //!   and Önceki görünüm and Sonraki görünüm bring back the centre and the scale exactly.
 //! - The inspector says the view's scale beside the drawing's, each by its name.
-//! - A CBS import into the project says where its tables go.
 
 use crate::app::{App, Message};
 use crate::files_testing::{app_with_drawing, drive};
@@ -84,9 +83,6 @@ fn screens() {
     for theme in ["light", "dark"] {
         let mut app = app_with_drawing();
         crate::files_testing::themed(&mut app, theme);
-        let mut settings = app.document.as_ref().expect("a drawing").model.settings().clone();
-        settings.workspace = Some(kentos_commands::Workspace::Gis);
-        app.document.as_mut().expect("a drawing").model.set_settings(settings);
         let _ = app.update(Message::RibbonTab("view"));
         let mut shot = crate::files_testing::pictured(iced::Size::new(1440.0, 900.0));
         let mut update = |app: &mut App, m: Message| {

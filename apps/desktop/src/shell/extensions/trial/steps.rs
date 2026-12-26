@@ -1,9 +1,9 @@
-//! The trial's commands and map tools as the agent asks for them (docs/adr/8057 §52): read
+//! The trial's commands and drawing tools as the agent asks for them (docs/adr/8057 §52): read
 //! from the call and checked against the installed manifest before anything runs; broker.rs runs them.
 //!
 //! - **As the user starts them:** a command as from the ribbon (`params` is its `ctx.params`, empty when not given),
 //!   or as a panel's button or changed input (`panel`, `button`: the panel opened, the agent's values set in it and
-//!   checked as the button checks them, its answer put on the panel as the user would see it); a map tool with the
+//!   checked as the button checks them, its answer put on the panel as the user would see it); a drawing tool with the
 //!   shape the user would draw, checked against the one its manifest asks for and given as the drawing gives a drawn
 //!   one (runner.rs `shape_json`).
 //! - **With what the user granted:** the rights are the installed extension's (`Rights`), its panels' definitions read
@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use kentos_extensions::manifest::{Capability, Capture, Manifest, MapToolEntry};
+use kentos_extensions::manifest::{Capability, Capture, DrawingToolEntry, Manifest};
 use kentos_extensions::ui_panel::{Component, PanelDefinition};
 use serde_json::{Value, json};
 
@@ -25,11 +25,11 @@ const MOST_DIALOGS: usize = 10;
 /// A step as the agent asked for it, checked.
 #[derive(Clone, Debug)]
 pub(crate) struct Spec {
-    /// `ext.<eklenti>.<komut>` (or the map tool's), as the report names it.
+    /// `ext.<eklenti>.<komut>` (or the drawing tool's), as the report names it.
     pub(crate) id: String,
-    pub(crate) map_tool: bool,
+    pub(crate) drawing_tool: bool,
     pub(crate) title: String,
-    /// What its code is given (`ctx.params`; a map tool's `{"shape": …}`); for a panel's button, the values set in the
+    /// What its code is given (`ctx.params`; a drawing tool's `{"shape": …}`); for a panel's button, the values set in the
     /// panel before they are checked.
     pub(crate) params: Value,
     /// Started from a panel: which, by which button (or changed input), and the button's own output.
@@ -80,7 +80,7 @@ fn invalid(words: String) -> Refusal {
 }
 
 impl App {
-    /// The commands and map tools `params` asks for (`commands`, `mapTools`), checked against `manifest` (`ext`'s, as
+    /// The commands and drawing tools `params` asks for (`commands`, `drawingTools`), checked against `manifest` (`ext`'s, as
     /// installed) for a drawing of `objects` objects, and the rights they run with; why not, the call's refusal.
     pub(crate) fn trial_steps(
         &self,
@@ -97,7 +97,7 @@ impl App {
                 "{key}: en çok {most} adımlık bir liste olmalı."
             ))),
         };
-        let (commands, map_tools) = (list("commands")?, list("mapTools")?);
+        let (commands, drawing_tools) = (list("commands")?, list("drawingTools")?);
         let registry = self
             .extensions
             .registry
@@ -111,7 +111,7 @@ impl App {
             capabilities: grant.capabilities.clone(),
             panels: BTreeMap::new(),
         };
-        if commands.is_empty() && map_tools.is_empty() {
+        if commands.is_empty() && drawing_tools.is_empty() {
             return Ok((Vec::new(), rights));
         }
         if !grant.python {
@@ -154,7 +154,7 @@ impl App {
                 .map_err(|why| ("not_ready", why))?;
             let spec = Spec {
                 id: format!("ext.{ext}.{local}"),
-                map_tool: false,
+                drawing_tool: false,
                 title: entry.title.clone(),
                 params,
                 panel,
@@ -163,23 +163,23 @@ impl App {
             };
             steps.push(Step { spec, job });
         }
-        for (i, given) in map_tools.iter().enumerate() {
-            let at = format!("mapTools[{i}]");
+        for (i, given) in drawing_tools.iter().enumerate() {
+            let at = format!("drawingTools[{i}]");
             let local = given
-                .get("mapTool")
+                .get("drawingTool")
                 .and_then(Value::as_str)
                 .map(&local_of)
                 .ok_or_else(|| {
-                    invalid(format!("{at}.mapTool: harita aracının kimliği gerekli."))
+                    invalid(format!("{at}.drawingTool: çizim aracının kimliği gerekli."))
                 })?;
             let entry = manifest
                 .entrypoints
-                .map_tools
+                .drawing_tools
                 .iter()
                 .find(|t| t.id == local)
                 .ok_or_else(|| {
                     invalid(format!(
-                        "{at}: “{local}” bu eklentinin bir harita aracı değil (entrypoints.mapTools)."
+                        "{at}: “{local}” bu eklentinin bir çizim aracı değil (entrypoints.drawingTools)."
                     ))
                 })?;
             let shape = shape_of(entry, given.get("shape").unwrap_or(&Value::Null))
@@ -189,7 +189,7 @@ impl App {
                 .map_err(|why| ("not_ready", why))?;
             let spec = Spec {
                 id: format!("ext.{ext}.{local}"),
-                map_tool: true,
+                drawing_tool: true,
                 title: entry.title.clone(),
                 params: json!({ "shape": shape }),
                 panel: None,
@@ -314,9 +314,9 @@ fn answers(given: &Value, at: &str) -> Result<Vec<Value>, Refusal> {
     }
 }
 
-/// The shape a map tool is given for `given` (GeoJSON; a circle's `center` and `radius`), as the drawing gives the
+/// The shape a drawing tool is given for `given` (GeoJSON; a circle's `center` and `radius`), as the drawing gives the
 /// shape the user drew; why not, when it is not the shape the tool asks for (`entry.capture`).
-fn shape_of(entry: &MapToolEntry, given: &Value) -> Result<Value, String> {
+fn shape_of(entry: &DrawingToolEntry, given: &Value) -> Result<Value, String> {
     use kentos_interaction::Vec2;
     use kentos_interaction::capture::Shape;
     let point = |v: &Value| -> Option<Vec2> {
@@ -379,8 +379,8 @@ fn shape_of(entry: &MapToolEntry, given: &Value) -> Result<Value, String> {
 mod tests {
     use super::*;
 
-    fn tool(capture: Capture) -> MapToolEntry {
-        MapToolEntry {
+    fn tool(capture: Capture) -> DrawingToolEntry {
+        DrawingToolEntry {
             id: "yerlestir".into(),
             title: "Yerleştir".into(),
             icon: None,
@@ -392,10 +392,10 @@ mod tests {
         }
     }
 
-    /// A map tool is given the shape the user would draw, as the drawing gives it (a polygon's ring closed, a circle as
+    /// A drawing tool is given the shape the user would draw, as the drawing gives it (a polygon's ring closed, a circle as
     /// its outline with its centre and radius); a shape that is not the one it asks for is said in its words.
     #[test]
-    fn a_map_tool_is_given_the_shape_it_asks_for() {
+    fn a_drawing_tool_is_given_the_shape_it_asks_for() {
         let point = shape_of(
             &tool(Capture::Point),
             &json!({ "type": "Point", "coordinates": [3.0, 4.0] }),

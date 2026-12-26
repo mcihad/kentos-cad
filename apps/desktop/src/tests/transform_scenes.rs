@@ -1,22 +1,20 @@
-//! The pictures of docs/adr/0291 (Taşı, Kopyala, Döndür, Ölçekle with AutoCAD's rules): Kopyala's Dizi with five
+//! The pictures of docs/adr/0291 (Taşı, Kopyala, Döndür, Ölçekle): Kopyala's Dizi with five
 //! places along the displacement, the copies' ghosts; the same with Sığdır, the last on the pointer; Taşı's Yer
-//! değiştirme after Enter at the base point, the last displacement offered; Döndür in a CBS project, the turn in
-//! grads clockwise beside the pointer; Döndür's Referans with Noktalar, the new direction shown by two points;
+//! değiştirme after Enter at the base point, the last displacement offered; Döndür's Referans with Noktalar, the new direction shown by two points;
 //! Kopyala's Kip in its prompt. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=donusum-dizi,donusum-sigdir,donusum-yer-degistirme,donusum-dondur-cbs,donusum-noktalar,donusum-kip cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=donusum-dizi,donusum-sigdir,donusum-yer-degistirme,donusum-noktalar,donusum-kip cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
 /// A building and a tree by a road, the view on them; the building selected.
-fn ground(app: &mut App, cad: bool) {
+fn ground(app: &mut App) {
     let mut o = Objects::new();
     o.path(
         "parsel",
@@ -26,9 +24,6 @@ fn ground(app: &mut App, cad: bool) {
     o.circle("cizim", [12.0, 3.0], 1.0);
     o.line("yol", [-4.0, -4.0], [40.0, -4.0]);
     open(app, o);
-    if cad {
-        make_cad(app);
-    }
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 6.0,
@@ -46,7 +41,7 @@ fn select_building(app: &mut App) {
 
 /// Kopyala, Dizi: five places along the displacement, the ghosts of the copies.
 fn array(app: &mut App) {
-    ground(app, true);
+    ground(app);
     select_building(app);
     run(app, "tool.copy");
     click(app, [0.0, 0.0]);
@@ -57,7 +52,7 @@ fn array(app: &mut App) {
 
 /// The same with Sığdır: the last copy on the pointer, the others sharing the way.
 fn fitted(app: &mut App) {
-    ground(app, true);
+    ground(app);
     select_building(app);
     run(app, "tool.copy");
     click(app, [0.0, 0.0]);
@@ -69,7 +64,7 @@ fn fitted(app: &mut App) {
 
 /// Taşı: a move typed, then Enter at the base point offers it again.
 fn displacement(app: &mut App) {
-    ground(app, true);
+    ground(app);
     select_building(app);
     run(app, "tool.move");
     typed(app, "Y");
@@ -80,18 +75,9 @@ fn displacement(app: &mut App) {
     hover(app, [20.0, 10.0]);
 }
 
-/// Döndür in a CBS project: the turn shown in grads, clockwise.
-fn rotate_cbs(app: &mut App) {
-    ground(app, false);
-    select_building(app);
-    run(app, "tool.rotate");
-    click(app, [0.0, 0.0]);
-    hover(app, [6.0, -6.0]);
-}
-
 /// Döndür, Referans, Noktalar: the building's edge as the reference, the road's way shown by two points.
 fn new_points(app: &mut App) {
-    ground(app, true);
+    ground(app);
     select_building(app);
     run(app, "tool.rotate");
     click(app, [0.0, 0.0]);
@@ -105,7 +91,7 @@ fn new_points(app: &mut App) {
 
 /// Kopyala: Kip in its prompt, Tek chosen.
 fn mode(app: &mut App) {
-    ground(app, true);
+    ground(app);
     select_building(app);
     run(app, "tool.copy");
     typed(app, "P");
@@ -117,7 +103,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("donusum-dizi", array),
         ("donusum-sigdir", fitted),
         ("donusum-yer-degistirme", displacement),
-        ("donusum-dondur-cbs", rotate_cbs),
         ("donusum-noktalar", new_points),
         ("donusum-kip", mode),
     ]

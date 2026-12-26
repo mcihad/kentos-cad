@@ -1,11 +1,10 @@
 use super::*;
 use crate::arch;
 use crate::arch::ArchState;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use kentos_ui::snapshot::{Input, Snapshot};
 fn app() -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let mut settings = app.document.as_ref().unwrap().settings().clone();
     settings.srid = 0;
     settings.drawing_unit = Some(kentos_commands::DrawingUnit::M);
@@ -124,7 +123,6 @@ fn changed_revisions_refresh_the_review_without_applying_and_old_documents_canno
     );
     let old = apply_event(&app);
     let mut next = app_with_drawing();
-    make_cad(&mut next);
     app.document = next.document.take();
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     let _ = app.update(old);

@@ -97,7 +97,7 @@ pub fn store_for_viewport(
             .map(|s| f64::from(s.0))
             .collect::<Vec<_>>(),
     );
-    // The colour plan's fills (docs/adr/8176): a sheet's map draws them as the plan does.
+    // The colour plan's fills (docs/adr/8176): a sheet's viewport draws them as the plan does.
     let fills: Vec<(f64, String)> = doc
         .space_fills()
         .into_iter()
@@ -123,7 +123,7 @@ pub fn store_for_viewport(
     }
     store.set_layers(rows.iter().map(|(id, flags)| (id.as_str(), *flags)));
     // The design options not shown (docs/adr/0788 §4): neither drawn, picked nor snapped to; their walls join
-    // nothing and their openings cut nothing. A paper map's phase view hides walls and openings so too
+    // nothing and their openings cut nothing. A paper viewport's phase view hides walls and openings so too
     // (docs/adr/8039 §2).
     let options: Vec<f64> = doc
         .option_out()

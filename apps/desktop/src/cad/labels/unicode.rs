@@ -91,7 +91,7 @@ pub(super) fn collect(target: &mut Collect<'_>, piece: &Piece<'_>) {
     };
     label.text = piece.text.source.clone();
     label.size = piece.text.height * piece.camera.scale * crate::sheet_pdf::PX_MM;
-    label.unicode = Some(kentos_plot::maps::UnicodeLabel {
+    label.unicode = Some(kentos_plot::viewports::UnicodeLabel {
         text: piece.text.clone(),
         scale: piece.camera.scale / target.camera.scale,
         rotation: 0.,

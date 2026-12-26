@@ -240,7 +240,7 @@ pub(super) fn not_duplicate(
     Ok(())
 }
 
-/// Validate the target before presenting a plan; a typed GIS layer cannot
+/// Validate the target before presenting a plan; a layer of one geometry cannot
 /// silently receive architectural objects, even when it held the contour.
 pub(super) fn target(doc: &Document, layer: &str, path: &str) -> Result<(), Stop> {
     if let Some(node) = doc.layers().get(layer)

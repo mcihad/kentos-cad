@@ -11,15 +11,15 @@ use crate::{ArchLevel, DrawingUnit, SpaceMethod};
 pub const CAD_TEMPLATES_APPLY: &str = "cad.templates.apply";
 pub const CAD_TEMPLATES_APPLY_VERSION: u32 = 1;
 
-/// A sheet a template brings: A3 landscape, one map frame filling its margins at `scale`, its output 300 dpi.
+/// A sheet a template brings: A3 landscape, one viewport filling its margins at `scale`, its output 300 dpi.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TemplateSheet {
     pub id: String,
     pub name: String,
-    /// The map frame's name.
+    /// The viewport's name.
     pub frame: String,
-    /// The map frame's scale, 1:N.
+    /// The viewport's scale, 1:N.
     pub scale: u32,
 }
 

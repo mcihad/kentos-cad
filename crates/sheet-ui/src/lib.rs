@@ -11,8 +11,8 @@
 //!   bar, [`Designer::ribbon_groups`] as the contextual Pafta tab and
 //!   [`Designer::window`] over everything; it routes the keys no field took
 //!   to [`Designer::key`].
-//! - [`MapPainter`]: the host paints the maps' content; the stage keeps what
-//!   it painted while a map's view stays the same.
+//! - [`ViewportPainter`]: the host paints the viewports' content; the stage keeps what
+//!   it painted while a viewport's view stays the same.
 //! - [`Effect`]s are what the host does after a message: show the drawing,
 //!   ask where to write an export, run one of its own actions.
 #![cfg_attr(
@@ -63,5 +63,5 @@ pub mod viewport_clip;
 
 pub use designer::{Context, Designer, Effect, Say, empty_inputs};
 pub use message::{ExportKind, InspectorTab, Message, OverrideEdit, StageEvent, Tool};
-pub use painter::{DemoMaps, MapPainter, MapRequest, NoMaps, Painter, lend};
+pub use painter::{DemoViewports, NoViewports, Painter, ViewportPainter, ViewportRequest, lend};
 pub use store::{ProjectKey, Store, StoredTemplate, project_key};

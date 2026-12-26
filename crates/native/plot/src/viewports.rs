@@ -1,7 +1,7 @@
-//! A sheet's map frame as vectors for its PDF (docs/sheet/design.md §9a,
-//! `MapContent::Vector`): the shown layers through the style engine at the
-//! map's scale on the paper's palette, turned into paths ([`crate::vectors`]),
-//! and the drawing's texts as the host laid them out ([`MapLabel`]). The
+//! A sheet's viewport as vectors for its PDF (docs/sheet/design.md §9a,
+//! `ViewportContent::Vector`): the shown layers through the style engine at the
+//! viewport's scale on the paper's palette, turned into paths ([`crate::vectors`]),
+//! and the drawing's texts as the host laid them out ([`ViewportLabel`]). The
 //! desktop's sheet PDF and the headless host's give the core the same paths
 //! (docs/adr/0252).
 
@@ -13,19 +13,21 @@ use kentos_geometry_core::store::Store;
 use kentos_native_style::StylePalette;
 use kentos_native_style::library::StyleLibrary;
 use kentos_sheet::display::paper;
-use kentos_sheet::kinds::MapLayers;
-use kentos_sheet::pdf::{MapContent, MapLayerContent, MapPath, MapText, TextAnchor, VectorMap};
+use kentos_sheet::kinds::ViewportLayers;
+use kentos_sheet::pdf::{
+    TextAnchor, VectorViewport, ViewportContent, ViewportLayerContent, ViewportPath, ViewportText,
+};
 
 use crate::fonts::sheet_font;
 use crate::layers::{Look, build_whole, in_order};
 use crate::vectors::{VectorScale, layer_paths};
 
-/// A CSS pixel on the paper, millimetres: the unit the maps' labels are laid out in (the web's
-/// `PX_MM`, app/sheet/mapLabels.ts), so a label is the same size on the screen's sheet and in
+/// A CSS pixel on the paper, millimetres: the unit the viewports' labels are laid out in (the web's
+/// `PX_MM`, app/sheet/viewportLabels.ts), so a label is the same size on the screen's sheet and in
 /// the PDF.
 pub const PX_MM: f64 = 25.4 / 96.0;
 
-/// A label of a sheet's map as the PDF writes it: its text
+/// A label of a sheet's viewport as the PDF writes it: its text
 /// anchored on the ground as the drawing area anchors it (the middle of a centred label, a text's
 /// baseline start, a dimension value's baseline middle), its turn (degrees, counter-clockwise on
 /// the paper), its size in paper mm (the screen's pixels at 100 % are the paper's CSS pixels), its
@@ -40,7 +42,7 @@ pub struct UnicodeLabel {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct MapLabel {
+pub struct ViewportLabel {
     /// The exact glyph plan; absent for legacy scalar text.
     pub unicode: Option<UnicodeLabel>,
     /// The layer of the object it is written for.
@@ -72,8 +74,8 @@ pub struct MapLabel {
 }
 
 /// A label as the PDF writes it.
-fn text_of(l: &MapLabel, font: &str) -> MapText {
-    MapText {
+fn text_of(l: &ViewportLabel, font: &str) -> ViewportText {
+    ViewportText {
         glyphs: glyphs_of(l),
         at: [l.at.x, l.at.y],
         text: pdf_text(l),
@@ -92,7 +94,7 @@ fn text_of(l: &MapLabel, font: &str) -> MapText {
 }
 
 /// Stack separators are authoring syntax, not visible PDF characters.
-fn pdf_text(l: &MapLabel) -> String {
+fn pdf_text(l: &ViewportLabel) -> String {
     let Some(u) = &l.unicode else {
         return l.text.clone();
     };
@@ -119,7 +121,7 @@ fn pdf_text(l: &MapLabel) -> String {
 
 /// Convert the prepared model-relative plan to paper-relative em matrices.
 /// The world anchor never participates in these small-coordinate calculations.
-fn glyphs_of(l: &MapLabel) -> Option<kentos_sheet::pdf::GlyphText> {
+fn glyphs_of(l: &ViewportLabel) -> Option<kentos_sheet::pdf::GlyphText> {
     use kentos_geometry_core::geom::affine;
     use kentos_sheet::pdf::{GlyphText, PdfGlyph, PdfGlyphRule};
     let u = l.unicode.as_ref()?;
@@ -267,8 +269,8 @@ mod glyph_owner_tests {
 }
 
 /// A masked text's paper-coloured box.
-fn mask_of(points: &[[f64; 2]]) -> MapPath {
-    MapPath {
+fn mask_of(points: &[[f64; 2]]) -> ViewportPath {
+    ViewportPath {
         points: points.to_vec(),
         closed: true,
         holes: Vec::new(),
@@ -287,16 +289,16 @@ pub fn paper_style() -> StylePalette {
     }
 }
 
-/// What a map's vectors are built from: the drawing, its geometry store, the style library and
+/// What a viewport's vectors are built from: the drawing, its geometry store, the style library and
 /// the local origin the style engine's numbers are taken from (the drawing area's own).
-pub struct MapSource<'a> {
+pub struct ViewportSource<'a> {
     pub doc: &'a kentos_domain::Document,
     pub store: &'a Store,
     pub library: &'a StyleLibrary,
     pub origin: Vec2,
-    /// The level the map draws (docs/adr/0716): the other levels' objects left out, the one under it faint with
+    /// The level the viewport draws (docs/adr/0716): the other levels' objects left out, the one under it faint with
     /// `below`. None: every level.
-    pub level: Option<&'a kentos_sheet::kinds::MapLevel>,
+    pub level: Option<&'a kentos_sheet::kinds::ViewportLevel>,
     pub ceiling: Option<kentos_contracts::CeilingRange>,
     /// A linked view's recipe (docs/adr/0774 §3): its phase view (none: the project's) and the categories left out.
     pub phase: Option<kentos_contracts::PhaseView>,
@@ -311,13 +313,13 @@ pub struct MapSource<'a> {
 /// Styled layers shared by vector PDF and the headless/desktop CPU painter.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn built_layers_profile(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     clip: Option<&[[f64; 2]]>,
 ) -> Result<Vec<(String, String, kentos_native_style::StyledLayer)>, String> {
     let built =
@@ -335,28 +337,28 @@ pub(crate) fn built_layers_profile(
 /// Uses the same resolved primitives as delivery, including BYBLOCK, layer
 /// overrides, custom symbols, filters and hidden expanded pieces.
 pub(crate) fn line_type_losses(
-    src: &MapSource<'_>,
-    map: &kentos_sheet::display::MapPrim,
+    src: &ViewportSource<'_>,
+    viewport: &kentos_sheet::display::ViewportPrim,
 ) -> Result<Vec<String>, String> {
-    let Some(extent) = map.extent else {
+    let Some(extent) = viewport.extent else {
         return Ok(Vec::new());
     };
-    if !line_type_check_needed(src.doc, map, src.library) {
+    if !line_type_check_needed(src.doc, viewport, src.library) {
         return Ok(Vec::new());
     }
     let built = built_layers_profile_unchecked(
         src,
-        &map.layers,
-        &map.layer_overrides,
-        map.view.scale,
+        &viewport.layers,
+        &viewport.layer_overrides,
+        viewport.view.scale,
         extent,
         None,
         &[],
     )?;
-    let clip = ground_clip(map);
+    let clip = ground_clip(viewport);
     Ok(emitted_line_type_losses(
         &built,
-        map.view.scale,
+        viewport.view.scale,
         extent,
         src.origin,
         clip.as_deref(),
@@ -364,10 +366,10 @@ pub(crate) fn line_type_losses(
 }
 
 /// Cheap source gate, not the finding itself. The ordinary built-in/short
-/// pattern project must not compile its map a second time for this check.
+/// pattern project must not compile its viewport a second time for this check.
 pub(crate) fn line_type_check_needed(
     doc: &kentos_domain::Document,
-    map: &kentos_sheet::display::MapPrim,
+    viewport: &kentos_sheet::display::ViewportPrim,
     library: &StyleLibrary,
 ) -> bool {
     let types =
@@ -426,7 +428,7 @@ pub(crate) fn line_type_check_needed(
                     bad(s.line_pattern.as_deref()) || s.renderer.as_ref().is_some_and(long_dash)
                 })
             })
-        || map
+        || viewport
             .layer_overrides
             .iter()
             .any(|o| bad(o.line_pattern.as_deref()))
@@ -436,19 +438,20 @@ pub(crate) fn line_type_check_needed(
             .any(|(item, _)| item.symbol().is_some_and(long_dash))
 }
 
-/// The map's visible ground (docs/adr/1007): its clip shape (the frame, a rectangle or a polygon) on its turned
-/// content, in world coordinates. None for a map with no centre.
-pub fn ground_clip(map: &kentos_sheet::display::MapPrim) -> Option<Vec<[f64; 2]>> {
-    let center = map.view.center?;
+/// The viewport's visible ground (docs/adr/1007): its clip shape (the frame, a rectangle or a polygon) on its turned
+/// content, in world coordinates. None for a viewport with no centre.
+pub fn ground_clip(viewport: &kentos_sheet::display::ViewportPrim) -> Option<Vec<[f64; 2]>> {
+    let center = viewport.view.center?;
     let t = kentos_sheet::projection::Transform::paper(
-        &map.clip,
+        &viewport.clip,
         center,
-        map.view.scale.max(1e-6),
-        map.view.rotation,
+        viewport.view.scale.max(1e-6),
+        viewport.view.rotation,
     );
     Some(
-        map.clip_shape
-            .paper_points(&map.clip)
+        viewport
+            .clip_shape
+            .paper_points(&viewport.clip)
             .into_iter()
             .map(|p| t.inverse(p))
             .collect(),
@@ -534,13 +537,13 @@ fn emitted_line_type_losses(
 }
 
 fn built_layers_profile_unchecked(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
 ) -> Result<Vec<(String, String, kentos_native_style::StyledLayer)>, String> {
     let doc = src.doc;
     let scale = scale.max(1e-6);
@@ -563,8 +566,14 @@ fn built_layers_profile_unchecked(
         .level
         .map(|l| crate::layers::level_looks(doc, l))
         .unwrap_or_default();
-    let mut phasing =
-        crate::layers::map_drawing_of(doc, src.phase, src.hidden, src.pens, src.mono, src.options);
+    let mut phasing = crate::layers::viewport_drawing_of(
+        doc,
+        src.phase,
+        src.hidden,
+        src.pens,
+        src.mono,
+        src.options,
+    );
     if let Some(range) = src.ceiling {
         for id in
             kentos_scene_query::ceiling_plan::hidden(doc, src.level.map(|l| l.id.as_str()), range)
@@ -607,7 +616,7 @@ fn built_layers_profile_unchecked(
         max_y: reach[3],
     };
     let only = match layers {
-        MapLayers::List(l) => Some(&l.layers),
+        ViewportLayers::List(l) => Some(&l.layers),
         _ => None,
     };
     let mut layer_styles = HashMap::new();
@@ -627,8 +636,8 @@ fn built_layers_profile_unchecked(
         }
     }
     let mut built = Vec::new();
-    // The map's layer state and overrides (docs/adr/0314 §1): its own layers, the drawing's untouched.
-    for node in crate::layers::map_layers(
+    // The viewport's layer state and overrides (docs/adr/0314 §1): its own layers, the drawing's untouched.
+    for node in crate::layers::viewport_layers(
         doc.layers().nodes(),
         &doc.settings().layer_states,
         layers,
@@ -645,7 +654,7 @@ fn built_layers_profile_unchecked(
             ));
         }
         // Only what the view shows: an object its layer's filter or the time leaves out is on
-        // no map and no paper, and a layer with none of them has no content group in the file.
+        // no viewport and no paper, and a layer with none of them has no content group in the file.
         let objects: Vec<&kentos_contracts::Entity> =
             in_order(reaching.remove(node.id.as_str()).unwrap_or_default());
         if objects.iter().any(|e| {
@@ -687,45 +696,45 @@ fn built_layers_profile_unchecked(
     Ok(built)
 }
 
-/// The map's content as vectors (the web's app/sheet/mapContent.ts `vectorMap` and pdfExport.ts
+/// The viewport's content as vectors (the web's app/sheet/viewportContent.ts `vectorViewport` and pdfExport.ts
 /// `coreLayers`): the shown layers bottom first (only those a layer list names), each through
-/// the style engine at the map's scale on the paper's palette, what reaches the map's box with
+/// the style engine at the viewport's scale on the paper's palette, what reaches the viewport's box with
 /// a margin of 20 paper mm; then every layer's text masks and texts over all of them. A layer
-/// that draws something with no vector form is named with what (the map then goes as a picture).
+/// that draws something with no vector form is named with what (the viewport then goes as a picture).
 pub fn vector_content(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
-    labels: &[MapLabel],
-) -> Result<MapContent, Vec<(String, Vec<&'static str>)>> {
+    labels: &[ViewportLabel],
+) -> Result<ViewportContent, Vec<(String, Vec<&'static str>)>> {
     vector_content_profile(src, layers, overrides, scale, extent, labels, None)
 }
 pub fn vector_content_profile(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
-) -> Result<MapContent, Vec<(String, Vec<&'static str>)>> {
+) -> Result<ViewportContent, Vec<(String, Vec<&'static str>)>> {
     vector_content_clipped(src, layers, overrides, scale, extent, labels, profile, None)
 }
 
-/// [`vector_content_profile`] with the map's visible ground (docs/adr/1007).
+/// [`vector_content_profile`] with the viewport's visible ground (docs/adr/1007).
 #[allow(clippy::too_many_arguments)]
 pub fn vector_content_clipped(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
     clip: Option<&[[f64; 2]]>,
-) -> Result<MapContent, Vec<(String, Vec<&'static str>)>> {
+) -> Result<ViewportContent, Vec<(String, Vec<&'static str>)>> {
     collect_vector_clipped(src, layers, overrides, scale, extent, labels, profile, clip).map_err(
         |e| match e {
             VectorIssue::Unsupported(why) => why,
@@ -742,30 +751,30 @@ pub enum VectorIssue {
     Invalid(String),
 }
 pub fn collect_vector_profile(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
-) -> Result<MapContent, VectorIssue> {
+) -> Result<ViewportContent, VectorIssue> {
     collect_vector_clipped(src, layers, overrides, scale, extent, labels, profile, None)
 }
 
-/// [`collect_vector_profile`] with the map's visible ground (docs/adr/1007): a line type loss outside it does not
+/// [`collect_vector_profile`] with the viewport's visible ground (docs/adr/1007): a line type loss outside it does not
 /// refuse the delivery.
 #[allow(clippy::too_many_arguments)]
 pub fn collect_vector_clipped(
-    src: &MapSource<'_>,
-    layers: &MapLayers,
+    src: &ViewportSource<'_>,
+    layers: &ViewportLayers,
     overrides: &[kentos_sheet::kinds::LayerOverride],
     scale: f64,
     extent: [f64; 4],
-    labels: &[MapLabel],
+    labels: &[ViewportLabel],
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
     clip: Option<&[[f64; 2]]>,
-) -> Result<MapContent, VectorIssue> {
+) -> Result<ViewportContent, VectorIssue> {
     for l in labels {
         if let Some(u) = &l.unicode
             && let Err(error) = &u.text.plan
@@ -808,7 +817,7 @@ pub fn collect_vector_clipped(
         if !missing.is_empty() {
             unsupported.push((name.clone(), missing));
         }
-        shapes.push(MapLayerContent {
+        shapes.push(ViewportLayerContent {
             id,
             name,
             paths,
@@ -819,14 +828,14 @@ pub fn collect_vector_clipped(
         return Err(VectorIssue::Unsupported(unsupported));
     }
     // The texts and their masks, by layer, over every layer's drawing.
-    let writing: Vec<MapLayerContent> = shapes
+    let writing: Vec<ViewportLayerContent> = shapes
         .iter()
         .filter_map(|l| {
-            let mine: Vec<&MapLabel> = labels.iter().filter(|t| t.layer == l.id).collect();
+            let mine: Vec<&ViewportLabel> = labels.iter().filter(|t| t.layer == l.id).collect();
             if mine.is_empty() {
                 return None;
             }
-            Some(MapLayerContent {
+            Some(ViewportLayerContent {
                 id: l.id.clone(),
                 name: l.name.clone(),
                 // Placed labels' shadows and backgrounds, then the texts' masks, the underlines and
@@ -834,7 +843,7 @@ pub fn collect_vector_clipped(
                 paths: mine
                     .iter()
                     .filter_map(|t| {
-                        t.fill.as_deref().map(|ring| MapPath {
+                        t.fill.as_deref().map(|ring| ViewportPath {
                             points: ring.to_vec(),
                             closed: true,
                             holes: Vec::new(),
@@ -844,11 +853,11 @@ pub fn collect_vector_clipped(
                     })
                     .chain(mine.iter().filter_map(|t| t.mask.as_deref().map(mask_of)))
                     .chain(mine.iter().filter_map(|t| {
-                        t.stroke.as_ref().map(|(line, closed)| MapPath {
+                        t.stroke.as_ref().map(|(line, closed)| ViewportPath {
                             points: line.clone(),
                             closed: *closed,
                             holes: Vec::new(),
-                            stroke: Some(kentos_sheet::pdf::MapStroke {
+                            stroke: Some(kentos_sheet::pdf::ViewportStroke {
                                 color: t.color.clone(),
                                 width: PX_MM,
                                 dash: Vec::new(),
@@ -862,11 +871,11 @@ pub fn collect_vector_clipped(
                     // An SHX text's strokes (ADR 1125), round-ended as Autodesk advises for SHX text.
                     .chain(mine.iter().flat_map(|t| {
                         t.shx.iter().flat_map(move |(lines, weight)| {
-                            lines.iter().map(move |line| MapPath {
+                            lines.iter().map(move |line| ViewportPath {
                                 points: line.clone(),
                                 closed: false,
                                 holes: Vec::new(),
-                                stroke: Some(kentos_sheet::pdf::MapStroke {
+                                stroke: Some(kentos_sheet::pdf::ViewportStroke {
                                     color: t.color.clone(),
                                     width: *weight,
                                     dash: Vec::new(),
@@ -879,7 +888,7 @@ pub fn collect_vector_clipped(
                         })
                     }))
                     .chain(mine.iter().filter_map(|t| {
-                        t.underline.as_deref().map(|bar| MapPath {
+                        t.underline.as_deref().map(|bar| ViewportPath {
                             points: bar.to_vec(),
                             closed: true,
                             holes: Vec::new(),
@@ -897,11 +906,11 @@ pub fn collect_vector_clipped(
             })
         })
         .collect();
-    let shown: Vec<MapLayerContent> = shapes
+    let shown: Vec<ViewportLayerContent> = shapes
         .into_iter()
         .filter(|l| !l.paths.is_empty() || writing.iter().any(|w| w.id == l.id))
         .collect();
-    Ok(MapContent::Vector(VectorMap {
+    Ok(ViewportContent::Vector(VectorViewport {
         layers: shown.into_iter().chain(writing).collect(),
     }))
 }

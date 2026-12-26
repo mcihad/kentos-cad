@@ -1,5 +1,5 @@
 //! The document: a page a sheet with its content and resources, the faces,
-//! pictures and maps' layers shared by every page, the geographic
+//! pictures and viewports' layers shared by every page, the geographic
 //! viewports, the catalog, the information dictionary and the file's id.
 //! Objects are numbered in the order they are made, from the inputs only,
 //! so the same inputs give the same file.
@@ -7,13 +7,13 @@
 use std::collections::BTreeMap;
 
 use pdf_writer::types::{OutputIntentSubtype, PageMode};
-use pdf_writer::{Chunk, Date, Filter, Finish, Name, Pdf, Rect, Ref, Str, TextStr};
+use pdf_writer::{Chunk, Date, Filter, Finish, Name, Pdf, Rect, Ref, TextStr};
 use sha2::{Digest, Sha256};
 
 use super::content::{PT, Page};
 use super::fonts::{Fonts, Usage};
 use super::images::{Picture, PictureKind, deflate, picture};
-use super::{MapContent, PdfFace, PdfInputs, PdfOptions, geo, maps};
+use super::{PdfFace, PdfInputs, PdfOptions, ViewportContent, viewports};
 use crate::display::{self, DisplayList, Prim, RenderMode};
 use crate::error::{Result, SheetError};
 use crate::model::{SheetBook, SheetId, VarValue};
@@ -64,7 +64,6 @@ struct Built<'a> {
     xobjects: BTreeMap<String, Ref>,
     page_states: BTreeMap<String, (f32, f32)>,
     properties: BTreeMap<String, Ref>,
-    viewports: Vec<geo::Viewport>,
 }
 
 /// The pages' contents compressed on up to `workers` threads, in their order.
@@ -90,33 +89,37 @@ fn deflate_side_by_side(pages: &[Built<'_>], workers: usize) -> Vec<Vec<u8>> {
     })
 }
 
-/// A map item's content: its sheet's own, then the file's.
-fn map_of<'a>(inputs: &'a PdfInputs, sheet: &str, item: &str) -> Option<&'a super::PdfMap> {
+/// A viewport item's content: its sheet's own, then the file's.
+fn viewport_of<'a>(
+    inputs: &'a PdfInputs,
+    sheet: &str,
+    item: &str,
+) -> Option<&'a super::PdfViewport> {
     inputs
-        .maps
+        .viewports
         .iter()
         .find(|m| m.item == item && m.sheet.as_deref() == Some(sheet))
         .or_else(|| {
             inputs
-                .maps
+                .viewports
                 .iter()
                 .find(|m| m.item == item && m.sheet.is_none())
         })
 }
 
-fn content_of<'a>(inputs: &'a PdfInputs, sheet: &str, item: &str) -> Option<&'a MapContent> {
-    map_of(inputs, sheet, item).map(|m| &m.content)
+fn content_of<'a>(inputs: &'a PdfInputs, sheet: &str, item: &str) -> Option<&'a ViewportContent> {
+    viewport_of(inputs, sheet, item).map(|m| &m.content)
 }
 
-/// The text every page writes, by face: the sheets', the maps' and the empty maps' “harita”.
+/// The text every page writes, by face: the sheets', the viewports' and the empty viewports' “görünüm”.
 fn usage_of(lists: &[DisplayList], inputs: &PdfInputs) -> Result<Usage> {
     let mut u = Usage::default();
     for l in lists {
         for p in &l.prims {
             match p {
                 Prim::Text(t) => u.add(&t.font, t.weight, t.italic, &t.text),
-                Prim::Map(m) => match content_of(inputs, &l.sheet, &m.item) {
-                    Some(MapContent::Vector(v)) if m.view.center.is_some() => {
+                Prim::Viewport(m) => match content_of(inputs, &l.sheet, &m.item) {
+                    Some(ViewportContent::Vector(v)) if m.view.center.is_some() => {
                         for layer in &v.layers {
                             for t in &layer.texts {
                                 if let Some(glyphs) = &t.glyphs {
@@ -133,9 +136,9 @@ fn usage_of(lists: &[DisplayList], inputs: &PdfInputs) -> Result<Usage> {
                             }
                         }
                     }
-                    Some(MapContent::Raster(_)) => {}
+                    Some(ViewportContent::Raster(_)) => {}
                     _ => {
-                        let (text, font, weight) = maps::PLACEHOLDER;
+                        let (text, font, weight) = viewports::PLACEHOLDER;
                         u.add(font, weight, false, text);
                     }
                 },
@@ -320,13 +323,13 @@ pub(super) fn document_audited(
                     });
                     images.insert(i.asset.clone(), named);
                 }
-                Prim::Map(m) => match content_of(inputs, &l.sheet, &m.item) {
-                    Some(MapContent::Raster(r))
+                Prim::Viewport(m) => match content_of(inputs, &l.sheet, &m.item) {
+                    Some(ViewportContent::Raster(r))
                         if !rasters.contains_key(&(l.sheet.clone(), m.item.clone())) =>
                     {
                         let pic = picture(&r.png).ok_or_else(|| {
                     SheetError::at(
-                        "pdf_map_bad",
+                        "pdf_viewport_bad",
                         m.item.clone(),
                         "Görünüm penceresinin resmi PNG değil ya da bozuk: görünüm penceresini yeniden çizdirip aktarın.",
                     )
@@ -338,7 +341,7 @@ pub(super) fn document_audited(
                             (format!("Im{}", images.len() + rasters.len() + 1), id),
                         );
                     }
-                    Some(MapContent::Vector(v)) if options.layers => {
+                    Some(ViewportContent::Vector(v)) if options.layers => {
                         for layer in &v.layers {
                             if !layers.contains_key(&layer.id) {
                                 let r = doc.alloc();
@@ -362,10 +365,8 @@ pub(super) fn document_audited(
         d.pair(Name(b"Name"), TextStr(name));
     }
 
-    let tm = inputs.render.crs.as_ref().and_then(|c| c.tm.as_ref());
     let mut gstates: BTreeMap<String, Ref> = BTreeMap::new();
     let mut page_refs = Vec::new();
-    let mut gpts: Vec<String> = Vec::new();
     // The pages a few at a time: each built, their contents compressed side by side, then written in order, so the
     // file is the one a page-by-page writer makes.
     let workers = std::thread::available_parallelism()
@@ -395,7 +396,6 @@ pub(super) fn document_audited(
                 page.rect(&plot.source, 0, 0);
                 page.c.clip_nonzero().end_path();
             }
-            let mut viewports = Vec::new();
             for p in &l.prims {
                 match p {
                     Prim::Rect(r) => page.paint_built(
@@ -415,35 +415,24 @@ pub(super) fn document_audited(
                         let named = images.get(&i.asset).and_then(|n| n.as_ref());
                         page.image(i, named.map(|(n, r)| (n.as_str(), *r)));
                     }
-                    Prim::Map(m) => {
-                        match content_of(inputs, &l.sheet, &m.item) {
-                            Some(MapContent::Vector(v)) => {
-                                maps::vector(
-                                    &mut page,
-                                    m,
-                                    v,
-                                    options.layers.then_some(&layers),
-                                    crate::plot_profile::for_sheet(book, &l.sheet)?,
-                                );
-                            }
-                            Some(MapContent::Raster(_)) => {
-                                match rasters.get(&(l.sheet.clone(), m.item.clone())) {
-                                    Some((n, r)) => maps::raster(&mut page, m, (n.as_str(), *r)),
-                                    None => maps::placeholder(&mut page, m),
-                                }
-                            }
-                            None => maps::placeholder(&mut page, m),
+                    Prim::Viewport(m) => match content_of(inputs, &l.sheet, &m.item) {
+                        Some(ViewportContent::Vector(v)) => {
+                            viewports::vector(
+                                &mut page,
+                                m,
+                                v,
+                                options.layers.then_some(&layers),
+                                crate::plot_profile::for_sheet(book, &l.sheet)?,
+                            );
                         }
-                        if options.geo && inputs.crs.is_some() {
-                            let host =
-                                map_of(inputs, &l.sheet, &m.item).and_then(|x| x.corners.as_ref());
-                            if let Some(v) =
-                                geo::viewport_plotted(l.size.height, m, tm, host, plot.as_ref())
-                            {
-                                viewports.push(v);
+                        Some(ViewportContent::Raster(_)) => {
+                            match rasters.get(&(l.sheet.clone(), m.item.clone())) {
+                                Some((n, r)) => viewports::raster(&mut page, m, (n.as_str(), *r)),
+                                None => viewports::placeholder(&mut page, m),
                             }
                         }
-                    }
+                        None => viewports::placeholder(&mut page, m),
+                    },
                     Prim::PushClip(c) => page.clip(c),
                     Prim::PopClip(_) | Prim::PopGroup(_) => page.restore(),
                     Prim::PushGroup(g) => page.group(g.opacity),
@@ -475,7 +464,6 @@ pub(super) fn document_audited(
                 xobjects,
                 page_states,
                 properties,
-                viewports,
             });
         }
         let streams = deflate_side_by_side(&built, workers);
@@ -486,7 +474,6 @@ pub(super) fn document_audited(
                 xobjects,
                 page_states,
                 properties,
-                viewports,
                 ..
             } = b;
             let page_ref = doc.alloc();
@@ -545,50 +532,6 @@ pub(super) fn document_audited(
                     }
                 }
             }
-            if let Some(crs) = inputs.crs.as_ref().filter(|_| !viewports.is_empty()) {
-                let mut vps = pg.insert(Name(b"VP")).array();
-                for v in &viewports {
-                    let n = gpts.len();
-                    gpts.push(geo::gpts_text(v));
-                    let placeholder = geo::placeholder(n);
-                    let mut d = vps.push().dict();
-                    d.pair(Name(b"Type"), Name(b"Viewport"));
-                    d.pair(
-                        Name(b"BBox"),
-                        Rect::new(v.bbox[0], v.bbox[1], v.bbox[2], v.bbox[3]),
-                    );
-                    d.pair(Name(b"Name"), TextStr("Görünüm penceresi"));
-                    let mut m = d.insert(Name(b"Measure")).dict();
-                    m.pair(Name(b"Type"), Name(b"Measure"));
-                    m.pair(Name(b"Subtype"), Name(b"GEO"));
-                    m.insert(Name(b"Bounds"))
-                        .array()
-                        .items(v.lpts.iter().flat_map(|p| [p[0], p[1]]));
-                    m.pair(Name(b"GPTS"), Str(placeholder.as_bytes()));
-                    m.insert(Name(b"LPTS"))
-                        .array()
-                        .items(v.lpts.iter().flat_map(|p| [p[0], p[1]]));
-                    {
-                        let mut g = m.insert(Name(b"GCS")).dict();
-                        let geographic = crs.wkt.trim_start().starts_with("GEOGCS");
-                        g.pair(
-                            Name(b"Type"),
-                            Name(if geographic {
-                                b"GEOGCS".as_slice()
-                            } else {
-                                b"PROJCS".as_slice()
-                            }),
-                        );
-                        if let Some(code) = crs.epsg {
-                            g.pair(Name(b"EPSG"), code as i32);
-                        }
-                        g.pair(Name(b"WKT"), Str(crs.wkt.as_bytes()));
-                    }
-                    m.insert(Name(b"PDU"))
-                        .array()
-                        .items([Name(b"M"), Name(b"SQM"), Name(b"DEG")]);
-                }
-            }
             pg.finish();
             page_refs.push(page_ref);
         }
@@ -621,12 +564,9 @@ pub(super) fn document_audited(
         (metadata, profile)
     });
 
-    // The file's id: the digest of its objects (and the coordinates set into them).
+    // The file's id: the digest of its objects.
     let mut digest = Sha256::new();
     digest.update(doc.chunk.as_bytes());
-    for g in &gpts {
-        digest.update(g.as_bytes());
-    }
     let id = digest.finalize()[..16].to_vec();
 
     let meta = meta_of(book, inputs, sheets);
@@ -698,5 +638,5 @@ pub(super) fn document_audited(
             di.modified_date(d);
         }
     }
-    Ok((geo::patch(pdf.finish(), &gpts), audits))
+    Ok((pdf.finish(), audits))
 }

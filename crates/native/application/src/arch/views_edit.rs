@@ -2,7 +2,7 @@
 //! project setting (`Document::set_settings`: an edit, no undo step); no
 //! object moves, and going to a view is the host's camera. A view's area
 //! (`area`, docs/adr/0789 §1) is the one undo step: the crop region the
-//! sheets' linked maps cut to. The shared cases are
+//! sheets' linked viewports cut to. The shared cases are
 //! `fixtures/commands/v1/cad.views.edit.json` and `cad.views.edit.area.json`.
 
 use kentos_commands::{

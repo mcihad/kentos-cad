@@ -1,5 +1,5 @@
 //! A panel's relation components on the desktop (docs/adr/8057 §67): a relation picker's records and a relation
-//! list's rows, read from the open drawing's model as a form's related box reads them (gis/forms/entry/related.rs):
+//! list's rows, read from the open drawing's model:
 //! no Python, no command, drawn from the drawing as it is, so a record the panel's code adds shows at once. A record's
 //! words are its `display` field, else its label, else its first field with a value, as the form's box names one.
 

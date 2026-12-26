@@ -46,7 +46,6 @@ fn the_cards_stand_where_the_reference_puts_them() {
         let laid = cards(
             (area[0], area[1]),
             num(&c["header"]),
-            c["cbs"].as_bool().unwrap_or_default(),
             c["overview"].as_bool().unwrap_or_default(),
         );
         let want = &c["layout"];
@@ -359,8 +358,8 @@ fn the_overview_draws_the_data_layers_outlines_under_the_drawing() {
 #[test]
 fn moved_cards_stay_inside_and_mirror() {
     let area = (1000.0, 700.0);
-    let placed = cards(area, 24.0, false, true);
-    let still = cards_moved(area, 24.0, false, true, (0.0, 0.0), (0.0, 0.0));
+    let placed = cards(area, 24.0, true);
+    let still = cards_moved(area, 24.0, true, (0.0, 0.0), (0.0, 0.0));
     assert_eq!(still, placed);
     let c = moved(placed.right, (-100.0, 50.0), area);
     assert_eq!(c.card[0], placed.right.card[0] - 100.0);
@@ -375,7 +374,7 @@ fn moved_cards_stay_inside_and_mirror() {
     assert_eq!(far.card[1] + far.card[3], area.1);
     let m = mirrored(c, area.0);
     assert_eq!(m.card[0], area.0 - c.card[0] - c.card[2]);
-    let both = cards_moved(area, 24.0, false, true, (30.0, 40.0), (-100.0, 50.0));
+    let both = cards_moved(area, 24.0, true, (30.0, 40.0), (-100.0, 50.0));
     assert_eq!(both.left, m);
     assert_eq!(
         both.overview.map(|o| (o.card[0], o.card[1])),
@@ -395,7 +394,7 @@ fn moved_cards_stay_inside_and_mirror() {
 /// row, where it is dragged.
 #[test]
 fn the_magnifier_stays_under_a_pointer_on_its_title_row() {
-    let c = cards((1000.0, 700.0), 24.0, false, false);
+    let c = cards((1000.0, 700.0), 24.0, false);
     let r = c.right;
     let on_title = (r.card[0] + 40.0, r.card[1] + 10.0);
     let on_picture = (r.content[0] + 40.0, r.content[1] + 40.0);

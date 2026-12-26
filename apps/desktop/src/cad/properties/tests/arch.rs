@@ -7,7 +7,7 @@ use super::*;
 #[test]
 fn cad_element_lengths_keep_physical_units_and_nonlength_fields() {
     use super::super::ArchField as A;
-    use kentos_commands::{DrawingUnit, Workspace};
+    use kentos_commands::DrawingUnit;
     use serde_json::json;
     for unit in [
         DrawingUnit::Mm,
@@ -19,7 +19,6 @@ fn cad_element_lengths_keep_physical_units_and_nonlength_fields() {
         let mut app = objects();
         let doc = &mut app.document.as_mut().unwrap().model;
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(Workspace::Cad);
         settings.srid = 0;
         settings.drawing_unit = Some(unit);
         doc.set_settings(settings);
@@ -186,10 +185,6 @@ fn cad_element_lengths_keep_physical_units_and_nonlength_fields() {
 #[test]
 fn virtual_separator_property_role_phase_lock_and_single_undo_use_the_semantic_command() {
     let mut app = objects();
-    let doc = &mut app.document.as_mut().unwrap().model;
-    let mut settings = doc.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Cad);
-    doc.set_settings(settings);
     let id = path_z(&mut app, None);
     select(&mut app, &[id]);
     assert_eq!(value(&app, "Geometri", "Mahal ayırıcı"), "Hayır");
@@ -242,7 +237,6 @@ fn virtual_separator_property_role_phase_lock_and_single_undo_use_the_semantic_c
 fn a_kots_rows_bind_it_to_a_level_and_set_its_offset() {
     use kentos_commands::DimensionStyle::Elevation;
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     {
         let doc = &mut app.document.as_mut().expect("open").model;
         let mut s = doc.settings().clone();
@@ -327,7 +321,6 @@ fn a_kots_rows_bind_it_to_a_level_and_set_its_offset() {
 fn object_isolation_updates_drawing_picking_and_output_without_layer_or_history_changes() {
     use serde_json::json;
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let model = &mut app.document.as_mut().unwrap().model;
     let all: Vec<_> = model.entities().map(|e| Slot(e.base().id)).collect();
     let before = model.to_snapshot_v2();
@@ -387,7 +380,6 @@ fn object_isolation_updates_drawing_picking_and_output_without_layer_or_history_
 #[test]
 fn single_cad_text_height_uses_the_same_physical_units_and_atomic_validation_as_bulk() {
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let slot = scoped_text(&mut app, "cizim", 0.5);
     app.selection.set([slot]);
     for (input, metres) in [("77 cm", 0.77), ("250 mm", 0.25), ("1 ft", 0.3048)] {
@@ -541,12 +533,10 @@ fn a_wall_turns_into_a_curtain_wall_and_its_grid_is_typed() {
 /// number: its storey's, else under the slab over it; a slab of the storey above drawn, 15 cm thick, it is 2.850.
 #[test]
 fn a_wall_s_height_row_says_it_stops_under_the_slab_over_it() {
-    use kentos_commands::Workspace;
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     settings.arch = Some(
         serde_json::from_value(json!({"levels": [
@@ -606,12 +596,10 @@ pub(super) fn noted(app: &App, label: &str) -> (String, Option<String>) {
 /// as its inside height then moves the asma tavan; taken away, the slab again.
 #[test]
 fn a_room_s_floor_asma_tavan_and_inside_height_are_its_rows() {
-    use kentos_commands::Workspace;
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     settings.arch = Some(
         serde_json::from_value(json!({"levels": [
@@ -696,12 +684,11 @@ fn a_room_s_floor_asma_tavan_and_inside_height_are_its_rows() {
 /// concrete, sıva 2 under), each layer's thickness is typed in its row, 0 takes it away; Toplam kalınlık adds them.
 #[test]
 fn a_slab_s_layers_are_picked_whole_and_typed_one_by_one() {
-    use kentos_commands::{SlabLayerKind, Workspace};
+    use kentos_commands::SlabLayerKind;
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let slab = add(
@@ -788,7 +775,6 @@ fn a_roofs_slope_eaves_and_parts_are_edited_in_its_properties() {
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let roof = add(
@@ -910,7 +896,6 @@ fn a_roofs_layers_are_edited_in_their_section() {
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(kentos_commands::Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let roof = add(
@@ -1101,12 +1086,11 @@ fn roof_properties_screens() {
 #[test]
 fn a_column_becomes_a_post_and_a_beam_a_rail() {
     use super::super::ArchField as A;
-    use kentos_commands::{ArchChange, ArchOperation, Member, Workspace};
+    use kentos_commands::{ArchChange, ArchOperation, Member};
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let column = add(&mut app, serde_json::from_value(json!({
@@ -1256,12 +1240,11 @@ fn a_column_becomes_a_post_and_a_beam_a_rail() {
 /// slab again.
 #[test]
 fn a_slab_becomes_a_covering_and_back() {
-    use kentos_commands::{Covering, SlabChange, SlabsOperation, Workspace};
+    use kentos_commands::{Covering, SlabChange, SlabsOperation};
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let slab = add(&mut app, serde_json::from_value(json!({
@@ -1335,12 +1318,10 @@ fn a_slab_becomes_a_covering_and_back() {
 /// it level again. A slab with a hole has no slope row.
 #[test]
 fn a_slab_s_slope_is_typed_in_percent_and_turned_by_its_direction() {
-    use kentos_commands::Workspace;
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     // Directions typed in degrees (the project's angle unit).
     settings.angle_unit = kentos_commands::AngleUnit::Deg;

@@ -201,7 +201,7 @@ mod tests {
             .expect("child insert");
         assert_eq!(
             insert.scale, 10.0,
-            "cm selection was applied; ignoring it in this GIS drawing gives 1000"
+            "cm selection was applied; ignoring it in this drawing gives 1000"
         );
     }
 

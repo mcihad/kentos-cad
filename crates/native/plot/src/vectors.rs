@@ -1,7 +1,7 @@
-//! A map frame's drawing as vectors for the PDF (docs/sheet/design.md §9a,
-//! `MapContent::Vector`), from the same styled layers the web's map frames
-//! draw (the style engine at the map's scale on the paper's palette): the web's
-//! app/sheet/mapVectors.ts and the paths' part of its pdfExport.ts `corePaths`,
+//! A viewport's drawing as vectors for the PDF (docs/sheet/design.md §9a,
+//! `ViewportContent::Vector`), from the same styled layers the web's viewports
+//! draw (the style engine at the viewport's scale on the paper's palette): the web's
+//! app/sheet/viewportVectors.ts and the paths' part of its pdfExport.ts `corePaths`,
 //! line for line, so both platforms give the core the same paths:
 //!
 //! - a stroke batch's segments joined into its paths (the batch marks where a
@@ -16,8 +16,8 @@
 //!   shader places it; a ring with its dot.
 //!
 //! What has no vector form here (a pattern or picture fill, a picture or text
-//! marker, a soft-edged line) is named: the map then goes to the PDF as a
-//! picture (`MapContent::Raster`).
+//! marker, a soft-edged line) is named: the viewport then goes to the PDF as a
+//! picture (`ViewportContent::Raster`).
 
 use std::collections::BTreeMap;
 
@@ -26,10 +26,10 @@ mod gradient;
 use kentos_native_style::batches::{
     BatchKind, Cap, FillPaintBatch, MarkerLook, StyledBatch, StyledLayer, Unit,
 };
-use kentos_sheet::pdf::{MapPath, MapStroke};
+use kentos_sheet::pdf::{ViewportPath, ViewportStroke};
 use kentos_sheet::style::{LineCap, LineJoin};
 
-/// The map's scale and the numbers' origin.
+/// The viewport's scale and the numbers' origin.
 #[derive(Clone, Copy, Debug)]
 pub struct VectorScale {
     /// The scale's denominator (1/N): metres of ground per metre of paper.
@@ -50,7 +50,7 @@ fn color(c: [f64; 4], opacity: f64) -> String {
     }
 }
 
-/// Paper mm of a length in a batch's unit: metres of ground at the map's scale, or CSS px.
+/// Paper mm of a length in a batch's unit: metres of ground at the viewport's scale, or CSS px.
 pub fn paper_mm(v: f64, unit: Unit, scale: f64) -> f64 {
     match unit {
         Unit::World => kentos_sheet::projection::Scale::for_rendering(scale).paper_mm(v),
@@ -88,7 +88,7 @@ enum Rule {
 /// One look's parts: the web's `VecPath`.
 struct Shape {
     parts: Vec<Part>,
-    stroke: Option<MapStroke>,
+    stroke: Option<ViewportStroke>,
     fill: Option<(String, Rule)>,
 }
 
@@ -103,12 +103,12 @@ fn signed(p: &[[f64; 2]]) -> f64 {
 
 /// A look's parts as the core's paths: a filled one as rings with their
 /// holes, a line as it is.
-fn core_paths(s: Shape) -> Vec<MapPath> {
+fn core_paths(s: Shape) -> Vec<ViewportPath> {
     let Some((fill, rule)) = s.fill else {
         return s
             .parts
             .into_iter()
-            .map(|p| MapPath {
+            .map(|p| ViewportPath {
                 points: p.points,
                 closed: p.closed,
                 holes: Vec::new(),
@@ -122,9 +122,9 @@ fn core_paths(s: Shape) -> Vec<MapPath> {
         Rule::NonZero => closed.iter().partition(|p| signed(&p.points) > 0.0),
         Rule::EvenOdd => (closed.clone(), Vec::new()),
     };
-    let mut out: Vec<MapPath> = outers
+    let mut out: Vec<ViewportPath> = outers
         .iter()
-        .map(|p| MapPath {
+        .map(|p| ViewportPath {
             points: p.points.clone(),
             closed: true,
             holes: Vec::new(),
@@ -145,7 +145,7 @@ fn core_paths(s: Shape) -> Vec<MapPath> {
     // Lines among a filled look's parts are drawn as lines.
     if s.stroke.is_some() {
         for p in s.parts.iter().filter(|p| !p.closed) {
-            out.push(MapPath {
+            out.push(ViewportPath {
                 points: p.points.clone(),
                 closed: false,
                 holes: Vec::new(),
@@ -208,7 +208,7 @@ fn stroke_paths(layer: &StyledLayer, b: &StyledBatch, o: &VectorScale) -> Option
     }
     Some(Shape {
         parts,
-        stroke: Some(MapStroke {
+        stroke: Some(ViewportStroke {
             color: color(*c, c[3]),
             width: paper_mm(*width, *unit, o.scale),
             dash: dash
@@ -462,7 +462,7 @@ fn fill_paths(
                 }
                 j += 1.0;
             }
-            let stroke = |width: f64, cap: LineCap| MapStroke {
+            let stroke = |width: f64, cap: LineCap| ViewportStroke {
                 color: color(*c, c[3]),
                 width,
                 dash: Vec::new(),
@@ -611,7 +611,7 @@ fn marker_paths(
             }
         }
     }
-    let line = |c: [f64; 4]| MapStroke {
+    let line = |c: [f64; 4]| ViewportStroke {
         color: color(c, c[3] * opacity),
         width: paper_mm(stroke_width.max(0.0), *unit, o.scale),
         dash: Vec::new(),
@@ -696,7 +696,7 @@ fn why_not(layer: &StyledLayer, b: &StyledBatch) -> Option<&'static str> {
 }
 
 /// What of a built layer has no vector form where it reaches the ground box (each said once, in
-/// the order met): what keeps a map that shows it from going to a PDF as vectors.
+/// the order met): what keeps a viewport that shows it from going to a PDF as vectors.
 pub fn unsupported_in(
     layer: &StyledLayer,
     o: &VectorScale,
@@ -716,7 +716,7 @@ pub fn unsupported_in(
 
 /// Whether a batch's geometry reaches the ground box. Its box is from the document's origin, as
 /// every batch's (the style core's `batch.rs`), not from its tile: the tile moves only its numbers
-/// (docs/adr/0157). With the tile added, a drawing a tile or more from the anchor lost its map.
+/// (docs/adr/0157). With the tile added, a drawing a tile or more from the anchor lost its viewport.
 fn batch_reaches(b: &StyledBatch, o: &VectorScale, within: Option<[f64; 4]>) -> bool {
     let Some(w) = within else {
         return true;
@@ -749,7 +749,7 @@ pub fn layer_paths(
     layer: &StyledLayer,
     o: &VectorScale,
     within: Option<[f64; 4]>,
-) -> (Vec<MapPath>, Vec<&'static str>) {
+) -> (Vec<ViewportPath>, Vec<&'static str>) {
     let mut shapes: Vec<Shape> = Vec::new();
     let mut unsupported: Vec<&'static str> = Vec::new();
     let mut say = |why: &'static str| {

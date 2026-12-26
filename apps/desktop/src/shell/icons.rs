@@ -92,9 +92,7 @@ fn closest(name: &str) -> Icon {
         "legend" => Icon::Legend,
         "table" => Icon::Table,
         "processing" => Icon::Hash,
-        "contours" | "profile" | "slope" | "volume" => Icon::Cube,
-        "crs" | "crsQuery" | "crsTransform" | "cloud" | "server" => Icon::Globe,
-        "projectType" => Icon::Layout,
+        "crs" | "crsQuery" => Icon::Globe,
         // Help and settings
         "info" => Icon::Info,
         "keyboard" | "terminal" => Icon::Terminal,
@@ -222,7 +220,7 @@ mod screens {
 
     const WEB: [&str; 12] = [
         "sector",
-        "geoBuffer",
+        "hatch",
         "regularPolygon",
         "snapCentroid",
         "rotate",

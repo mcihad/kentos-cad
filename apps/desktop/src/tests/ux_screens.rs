@@ -17,7 +17,7 @@ use kentos_ui::snapshot::{Input, Snapshot};
 use serde_json::Value;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 fn update(app: &mut App, message: Message) {
     let _ = app.update(message);
@@ -28,7 +28,7 @@ fn update(app: &mut App, message: Message) {
 fn cad_open_and_property_input() {
     use iced::keyboard::key::Named;
     for (theme, suffix, size) in [("dark", "koyu", 13), ("light", "acik", 13), ("dark", "buyuk", 18)] {
-        let mut app = booted(theme, true);
+        let mut app = booted(theme);
         let _ = app.settings.choose(&[("appearance.textSize", Value::from(size))]);
         app.apply_settings();
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/formats/v1/dxf-units/mm.dxf");
@@ -41,7 +41,7 @@ fn cad_open_and_property_input() {
         if size > 13 { continue; }
 
         // The actual properties cell: draft typing changes no geometry; Enter commits once, Escape cancels.
-        app = booted(theme, true);
+        app = booted(theme);
         app.selection.set([kentos_domain::Slot(11)]);
         update(&mut app, Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("general"))));
         snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("renderer");
@@ -95,16 +95,13 @@ fn save(snapshot: &mut Snapshot, app: &App, out: &Path, name: &str) {
     println!("{}", file.display());
 }
 
-/// The sample drawing in a theme, as a CAD or a CBS project.
-fn booted(theme: &str, cad: bool) -> App {
+/// The sample drawing in a theme.
+fn booted(theme: &str) -> App {
     let mut app = app_with_drawing();
     let _ = app
         .settings
         .choose(&[("appearance.theme", Value::from(theme))]);
     app.apply_settings();
-    if cad {
-        make_cad(&mut app);
-    }
     app
 }
 
@@ -126,66 +123,62 @@ fn leak(text: String) -> &'static str {
     Box::leak(text.into_boxed_str())
 }
 
-/// Every tab of each type's ribbon, one picture each: `duzen-serit-<tür>-<sekme>`.
+/// Every tab of the ribbon, one picture each: `duzen-serit-<sekme>`.
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn ribbon_tabs() {
     let out = out();
     for (size, theme, suffix) in frames() {
-        for (cad, kind) in [(true, "cad"), (false, "cbs")] {
-            let probe = booted(theme, cad);
-            let tabs: Vec<&'static str> = probe.ribbon_tabs().map(|t| t.id).collect();
-            for tab in tabs {
-                let name = format!("duzen-serit-{kind}-{tab}{suffix}");
-                if !wanted(&name) {
-                    continue;
-                }
-                let mut app = booted(theme, cad);
-                app.choose_tab(tab);
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                save(&mut snapshot, &app, &out, &name);
+        let probe = booted(theme);
+        let tabs: Vec<&'static str> = probe.ribbon_tabs().map(|t| t.id).collect();
+        for tab in tabs {
+            let name = format!("duzen-serit-{tab}{suffix}");
+            if !wanted(&name) {
+                continue;
             }
+            let mut app = booted(theme);
+            app.choose_tab(tab);
+            let mut snapshot = Snapshot::new(size).expect("a renderer");
+            snapshot.settle(&mut app, App::view, &mut update);
+            save(&mut snapshot, &app, &out, &name);
         }
     }
 }
 
 /// A selection and its contextual tab, and the drawing area's right-click
-/// menu with and without a selection: `duzen-secim-*`, `duzen-sagtik-*`.
+/// menu with and without a selection: `duzen-secim*`, `duzen-sagtik-*`.
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn selection_and_menus() {
     let out = out();
     for (size, theme, suffix) in frames() {
-        for (cad, kind) in [(true, "cad"), (false, "cbs")] {
-            let name = format!("duzen-secim-{kind}{suffix}");
-            if wanted(&name) {
-                let mut app = booted(theme, cad);
+        let name = format!("duzen-secim{suffix}");
+        if wanted(&name) {
+            let mut app = booted(theme);
+            select_first_area(&mut app);
+            let tab = app.contextual_tabs().next().map(|t| t.id);
+            if let Some(tab) = tab {
+                app.choose_tab(tab);
+            }
+            let mut snapshot = Snapshot::new(size).expect("a renderer");
+            snapshot.settle(&mut app, App::view, &mut update);
+            save(&mut snapshot, &app, &out, &name);
+        }
+        for (selected, word) in [(false, "bos"), (true, "secili")] {
+            let name = format!("duzen-sagtik-{word}{suffix}");
+            if !wanted(&name) {
+                continue;
+            }
+            let mut app = booted(theme);
+            if selected {
                 select_first_area(&mut app);
-                let tab = app.contextual_tabs().next().map(|t| t.id);
-                if let Some(tab) = tab {
-                    app.choose_tab(tab);
-                }
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                save(&mut snapshot, &app, &out, &name);
             }
-            for (selected, word) in [(false, "bos"), (true, "secili")] {
-                let name = format!("duzen-sagtik-{kind}-{word}{suffix}");
-                if !wanted(&name) {
-                    continue;
-                }
-                let mut app = booted(theme, cad);
-                if selected {
-                    select_first_area(&mut app);
-                }
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                let area = app.viewport.bounds;
-                let at = Point::new(area.x + area.width * 0.45, area.y + area.height * 0.35);
-                snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
-                save(&mut snapshot, &app, &out, &name);
-            }
+            let mut snapshot = Snapshot::new(size).expect("a renderer");
+            snapshot.settle(&mut app, App::view, &mut update);
+            let area = app.viewport.bounds;
+            let at = Point::new(area.x + area.width * 0.45, area.y + area.height * 0.35);
+            snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
+            save(&mut snapshot, &app, &out, &name);
         }
     }
 }
@@ -213,44 +206,41 @@ fn ribbon_widths() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
     kentos_ui::theme::typography::set(kentos_ui::theme::typography::Typography::DEFAULT);
     kentos_ui::theme::typography::load();
-    for (cad, kind) in [(true, "CAD"), (false, "CBS")] {
-        let app = booted("dark", cad);
-        let tabs: Vec<&'static crate::catalog::Tab> = app
-            .ribbon_tabs()
-            .chain(app.contextual_tabs())
+    let app = booted("dark");
+    let tabs: Vec<&'static crate::catalog::Tab> = app
+        .ribbon_tabs()
+        .chain(app.contextual_tabs())
+        .collect();
+    for tab in tabs {
+        let groups: Vec<_> = tab
+            .panels
+            .iter()
+            .filter_map(|p| app.ribbon_group(tab.id, p).map(|g| (p.label, g)))
             .collect();
-        for tab in tabs {
-            let groups: Vec<_> = tab
-                .panels
-                .iter()
-                .filter_map(|p| app.ribbon_group(tab.id, p).map(|g| (p.label, g)))
-                .collect();
-            let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
-            let total = |level: usize| widths.iter().map(|w| w[level]).sum::<f32>();
-            let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
-            let (l1440, _) = kentos_ui::widget::ribbon::fit(&widths, &keep, 1440.0);
-            let (l1100, over) = kentos_ui::widget::ribbon::fit(&widths, &keep, 1100.0);
-            println!(
-                "{kind} {:<14} L0 {:>5.0} L1 {:>5.0} L2 {:>5.0} L3 {:>5.0} | 1440 {:?} | 1100 {:?}{}",
-                tab.id,
-                total(0),
-                total(1),
-                total(2),
-                total(3),
-                l1440,
-                l1100,
-                if over { " TAŞAR" } else { "" }
-            );
-            for ((label, _), w) in groups.iter().zip(&widths) {
-                println!("      {label:<22} {:>5.0} {:>5.0} {:>5.0} {:>5.0}", w[0], w[1], w[2], w[3]);
-            }
+        let widths: Vec<[f32; 4]> = groups.iter().map(|(_, g)| g.widths()).collect();
+        let total = |level: usize| widths.iter().map(|w| w[level]).sum::<f32>();
+        let keep: Vec<bool> = groups.iter().map(|(_, g)| g.keeps()).collect();
+        let (l1440, _) = kentos_ui::widget::ribbon::fit(&widths, &keep, 1440.0);
+        let (l1100, over) = kentos_ui::widget::ribbon::fit(&widths, &keep, 1100.0);
+        println!(
+            "{:<14} L0 {:>5.0} L1 {:>5.0} L2 {:>5.0} L3 {:>5.0} | 1440 {:?} | 1100 {:?}{}",
+            tab.id,
+            total(0),
+            total(1),
+            total(2),
+            total(3),
+            l1440,
+            l1100,
+            if over { " TAŞAR" } else { "" }
+        );
+        for ((label, _), w) in groups.iter().zip(&widths) {
+            println!("      {label:<22} {:>5.0} {:>5.0} {:>5.0} {:>5.0}", w[0], w[1], w[2], w[3]);
         }
     }
 }
 
 /// The tab a selection opens, by its objects' kind (docs/adr/0622 §4): a
-/// line, an area, a point, a text, a mixed selection, a raster and a point
-/// cloud selected, the tab in front: `duzen-baglam-<tür>-*`.
+/// line, an area, a point, a text and a mixed selection, the tab in front: `duzen-baglam-<tür>-*`.
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn contextual_tabs() {
@@ -258,40 +248,35 @@ fn contextual_tabs() {
 
     let out = out();
     for (size, theme, suffix) in frames() {
-        for (cad, kind) in [(true, "cad"), (false, "cbs")] {
-            let scene = |app: &mut App| {
-                let mut o = Objects::new();
-                o.path(
-                    "parsel",
-                    &[[0.0, 0.0], [40.0, 0.0], [44.0, 32.0], [2.0, 30.0]],
-                    true,
-                );
-                o.path("yol", &[[-20.0, -10.0], [30.0, -12.0], [70.0, 5.0]], false);
-                o.point("cizim", [50.0, 20.0], Some(101.5));
-                o.text("cizim", [8.0, 12.0], "101/7", 2.5, 0.0);
-                open(app, o);
-                if cad {
-                    make_cad(app);
-                }
-            };
-            for (word, picked) in [
-                ("alan", vec![1u32]),
-                ("cizgi", vec![2]),
-                ("nokta", vec![3]),
-                ("yazi", vec![4]),
-                ("karisik", vec![1, 2, 3]),
-            ] {
-                let name = format!("duzen-baglam-{kind}-{word}{suffix}");
-                if !wanted(&name) {
-                    continue;
-                }
-                let mut app = booted(theme, cad);
-                scene(&mut app);
-                select_ids(&mut app, &picked);
-                let mut snapshot = Snapshot::new(size).expect("a renderer");
-                snapshot.settle(&mut app, App::view, &mut update);
-                save(&mut snapshot, &app, &out, &name);
+        let scene = |app: &mut App| {
+            let mut o = Objects::new();
+            o.path(
+                "parsel",
+                &[[0.0, 0.0], [40.0, 0.0], [44.0, 32.0], [2.0, 30.0]],
+                true,
+            );
+            o.path("yol", &[[-20.0, -10.0], [30.0, -12.0], [70.0, 5.0]], false);
+            o.point("cizim", [50.0, 20.0], Some(101.5));
+            o.text("cizim", [8.0, 12.0], "101/7", 2.5, 0.0);
+            open(app, o);
+        };
+        for (word, picked) in [
+            ("alan", vec![1u32]),
+            ("cizgi", vec![2]),
+            ("nokta", vec![3]),
+            ("yazi", vec![4]),
+            ("karisik", vec![1, 2, 3]),
+        ] {
+            let name = format!("duzen-baglam-{word}{suffix}");
+            if !wanted(&name) {
+                continue;
             }
+            let mut app = booted(theme);
+            scene(&mut app);
+            select_ids(&mut app, &picked);
+            let mut snapshot = Snapshot::new(size).expect("a renderer");
+            snapshot.settle(&mut app, App::view, &mut update);
+            save(&mut snapshot, &app, &out, &name);
         }
     }
 }
@@ -303,7 +288,7 @@ fn select_ids(app: &mut App, ids: &[u32]) {
     app.follow_selection_tab();
 }
 
-/// The right button as AutoCAD's (docs/adr/0622 §6): the menu with nothing
+/// The right button (docs/adr/0622 §6): the menu with nothing
 /// selected, with a selection, while a line is drawn and while a grip is
 /// moved (never dropped where the pointer is): `duzen-sagtik2-*`.
 #[test]
@@ -324,7 +309,7 @@ fn right_click_menus() {
             if !wanted(&name) {
                 continue;
             }
-            let mut app = booted(theme, true);
+            let mut app = booted(theme);
             let mut snapshot = Snapshot::new(size).expect("a renderer");
             snapshot.settle(&mut app, App::view, &mut update);
             let area = app.viewport.bounds;
@@ -376,7 +361,7 @@ fn python_echo() {
         if !wanted(&name) {
             continue;
         }
-        let mut app = booted(theme, true);
+        let mut app = booted(theme);
         let _ = app
             .settings
             .choose(&[(crate::python::echo::SETTING, Value::Bool(true))]);
@@ -439,7 +424,7 @@ fn donut_command_and_echo() {
         ("dark", 13, "duzen-halka-koyu"),
         ("dark", 18, "duzen-halka-buyuk"),
     ] {
-        let mut app = booted(theme, true);
+        let mut app = booted(theme);
         let _ = app.settings.choose(&[
             (crate::python::echo::SETTING, Value::Bool(true)),
             ("appearance.textSize", Value::from(text_size)),

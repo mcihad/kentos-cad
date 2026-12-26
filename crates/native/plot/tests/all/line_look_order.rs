@@ -6,12 +6,12 @@
 //! paper's white over A only, B is the device's thinnest line in the paper palette's ink, C's ink is half opaque, and A's dashes are
 //! the same paper millimetres in both; the CPU picture shows the same at the mask (A gone, B there).
 use kentos_domain::Document;
-use kentos_plot::{book, maps::MapSource};
+use kentos_plot::{book, viewports::ViewportSource};
 use kentos_scene_query::Spatial;
 use kentos_sheet::{
     SheetBook,
     display::{self, Prim},
-    pdf::MapPath,
+    pdf::ViewportPath,
     project::project_sheets,
 };
 use serde_json::{Value, json};
@@ -47,19 +47,25 @@ fn drawing(scale: u32) -> (Document, SheetBook) {
     (doc, book)
 }
 
-/// The first sheet's map paths, bottom first, as the PDF receives them.
-fn paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
+/// The first sheet's viewport paths, bottom first, as the PDF receives them.
+fn paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<ViewportPath> {
     let render = book::base_inputs(doc, "Test", "2026-11-06");
     let list = display::display_list(book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
     let library = book::library_of(doc);
-    let src = MapSource {
+    let src = ViewportSource {
         doc,
         store: spatial.store(),
         library: &library,
@@ -72,13 +78,13 @@ fn paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
         mono: false,
         options: &[],
     };
-    let labels = kentos_plot::labels::map_labels(doc, &spatial, map);
-    let kentos_sheet::pdf::MapContent::Vector(v) = kentos_plot::maps::vector_content(
+    let labels = kentos_plot::labels::viewport_labels(doc, &spatial, viewport);
+    let kentos_sheet::pdf::ViewportContent::Vector(v) = kentos_plot::viewports::vector_content(
         &src,
-        &map.layers,
-        &map.layer_overrides,
+        &viewport.layers,
+        &viewport.layer_overrides,
         scale,
-        map.extent.unwrap(),
+        viewport.extent.unwrap(),
         &labels,
     )
     .unwrap() else {
@@ -87,7 +93,7 @@ fn paths(doc: &Document, book: &SheetBook, scale: f64) -> Vec<MapPath> {
     v.layers.into_iter().flat_map(|l| l.paths).collect()
 }
 
-fn stroke_color(p: &MapPath) -> Option<&str> {
+fn stroke_color(p: &ViewportPath) -> Option<&str> {
     p.stroke.as_ref().map(|s| s.color.as_str())
 }
 
@@ -98,7 +104,7 @@ fn order_mask_transparency_and_hairline_print_the_same_through_two_viewports() {
         let (doc, b) = drawing(scale);
         let before = doc.to_snapshot_v2();
         let got = paths(&doc, &b, f64::from(scale));
-        let first = |f: &dyn Fn(&MapPath) -> bool| {
+        let first = |f: &dyn Fn(&ViewportPath) -> bool| {
             got.iter()
                 .position(f)
                 .unwrap_or_else(|| panic!("1:{scale}: {got:#?}"))
@@ -121,7 +127,7 @@ fn order_mask_transparency_and_hairline_print_the_same_through_two_viewports() {
             m.stroke.is_none(),
             "1:{scale}: a mask without its frame draws no edge"
         );
-        // The theme's `fg` prints in the paper palette's fixed ink (`maps.rs`), whatever the
+        // The theme's `fg` prints in the paper palette's fixed ink (`viewports.rs`), whatever the
         // screen's theme: no screen colour reaches the paper.
         assert_eq!(
             stroke_color(&got[hair]),
@@ -154,7 +160,7 @@ fn the_cpu_picture_keeps_the_order_and_the_mask() {
     let (doc, _) = drawing(20);
     let image =
         kentos_plot::preview::page(&doc, "ground", "Test", "2026-11-06", None, 200).unwrap();
-    // The map's centre (2.5, 1.0) is the paper's (215, 125) mm (frame 20…410 × 10…240); at 1:20 a metre is 50 mm.
+    // The viewport's centre (2.5, 1.0) is the paper's (215, 125) mm (frame 20…410 × 10…240); at 1:20 a metre is 50 mm.
     let k = 200. / 25.4;
     let rgba = |x: f64, y: f64| {
         let (mx, my) = (215. + (x - 2.5) * 50., 125. - (y - 1.0) * 50.);

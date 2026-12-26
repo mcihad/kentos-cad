@@ -18,7 +18,6 @@ pub mod drawing_set;
 pub mod error;
 pub mod expr;
 pub mod fit;
-pub mod geodesy;
 pub mod hit;
 pub mod info;
 pub mod json;
@@ -49,7 +48,6 @@ pub mod units;
 pub mod validate;
 pub mod variants;
 pub mod viewport;
-pub mod wmm;
 
 pub use error::{Result, SheetError};
 pub use kinds::*;
@@ -63,14 +61,15 @@ mod serde_tests {
 
     #[test]
     fn an_item_reads_its_kind_and_refuses_unknown_fields() {
-        let ok = r#"{"id":"a","name":"Harita","frame":{"left":0,"top":0,"width":100,"height":100},
-            "kind":{"type":"map","view":{"type":"fixed","scale":1000}}}"#;
+        let ok = r#"{"id":"a","name":"Görünüm","frame":{"left":0,"top":0,"width":100,"height":100},
+            "kind":{"type":"viewport","view":{"scale":1000}}}"#;
         let item: Item = serde_json::from_str(ok).unwrap();
-        assert!(matches!(item.kind, ItemKind::Map(_)));
+        assert!(matches!(item.kind, ItemKind::Viewport(_)));
         let bad_kind_field = ok.replace(r#""scale":1000"#, r#""scale":1000,"zoom":2"#);
         assert!(serde_json::from_str::<Item>(&bad_kind_field).is_err());
-        let bad_map_field = ok.replace(r#""type":"map","#, r#""type":"map","extra":1,"#);
-        assert!(serde_json::from_str::<Item>(&bad_map_field).is_err());
+        let bad_viewport_field =
+            ok.replace(r#""type":"viewport","#, r#""type":"viewport","extra":1,"#);
+        assert!(serde_json::from_str::<Item>(&bad_viewport_field).is_err());
         let bad_item_field = ok.replace(r#""id":"a","#, r#""id":"a","x":1,"#);
         assert!(serde_json::from_str::<Item>(&bad_item_field).is_err());
         let group = r#"{"id":"g","name":"G","frame":{"left":0,"top":0,"width":1,"height":1},"kind":{"type":"group"}}"#;

@@ -1,7 +1,7 @@
 use super::*;
 use crate::arch;
 use crate::arch::ArchState;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 const CASES: &str = include_str!("../../../../fixtures/commands/v1/cad.modules.edit.json");
 
@@ -13,7 +13,6 @@ fn app() -> App {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app
 }
 
@@ -153,7 +152,6 @@ fn flat_app() -> App {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app.selection.set((1..=13).map(kentos_domain::Slot));
     let _ = app.update(Message::Run("arch.modules"));
     let _ = app.update(Message::from(arch::Event::RoomModules(Event::Name(
@@ -288,7 +286,6 @@ fn duplex_app() -> App {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app.selection.set((1..=11).map(kentos_domain::Slot));
     let _ = app.update(Message::Run("arch.modules"));
     let _ = app.update(Message::from(arch::Event::RoomModules(Event::Name(
@@ -385,7 +382,6 @@ fn a_module_without_walls_has_its_base_at_its_objects_lower_left() {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app.selection
         .set([2, 5, 6].into_iter().map(kentos_domain::Slot));
     let _ = app.update(Message::Run("arch.modules"));

@@ -23,7 +23,6 @@ fn wall_dimension_set() -> (App, Slot, Slot) {
     use kentos_native_application::{ExecutionContext, registry};
     use serde_json::json;
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let model = &mut app.document.as_mut().unwrap().model;
     let mut settings = model.settings().clone();
     settings.drawing_unit = Some(DrawingUnit::Mm);

@@ -1,5 +1,5 @@
 //! The pictures and the acceptance of docs/adr/0789 (kırpma çerçevesi): the 2+1 plan of docs/adr/0773 with Banyo detay
-//! of docs/adr/0781 (1:50, detailed, its linked map cut to its area). Görünümler with Alanı düzenle; Kırpma çerçevesi on
+//! of docs/adr/0781 (1:50, detailed, its linked viewport cut to its area). Görünümler with Alanı düzenle; Kırpma çerçevesi on
 //! the model with the views' frames and the chosen one's grips, its right edge being dragged; the area written and its
 //! sheet following; the 1:20 sheet printed and read back.
 //!
@@ -84,7 +84,7 @@ fn sheet(app: &mut App) {
     crate::files_testing::drive(app, task);
 }
 
-/// Banyo detay at 1:20: its area runs past the map's frame; the sheet's Ön denetim says so (docs/adr/0794).
+/// Banyo detay at 1:20: its area runs past the viewport's frame; the sheet's Ön denetim says so (docs/adr/0794).
 fn cut(app: &mut App) {
     crate::view_detail_scenes::bath(app);
     let mut r = crate::view_detail_scenes::bath_recipe("detailed", true);
@@ -118,8 +118,8 @@ mod tests {
         (a - b).abs() < 1e-6
     }
 
-    /// The front sheet's (only) linked map as the display list draws it.
-    fn the_map(app: &mut App) -> kentos_sheet::display::MapPrim {
+    /// The front sheet's (only) linked viewport as the display list draws it.
+    fn the_map(app: &mut App) -> kentos_sheet::display::ViewportPrim {
         let ctx = app.sheet_context();
         app.sheets.set_context(ctx);
         app.sheets
@@ -128,14 +128,14 @@ mod tests {
             .prims
             .into_iter()
             .find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .expect("its map")
     }
 
     /// docs/adr/0789 §1, §2: the right edge dragged 1.5 m east widens the view by 1.5 m and moves its middle 0.75 m, its
-    /// left edge, height and recipe kept; one undo step gives the area back, redo the new one; the linked map follows.
+    /// left edge, height and recipe kept; one undo step gives the area back, redo the new one; the linked viewport follows.
     #[test]
     fn dragging_an_edge_writes_the_area_in_one_step() {
         let mut app = crate::files_testing::app_with_drawing();
@@ -156,7 +156,7 @@ mod tests {
         assert_eq!(area(&app), before, "undo gives the area back");
         let _ = app.update(Message::Run("edit.redo"));
         assert!(near(area(&app).2, before.2 + 1.5), "redo the new one");
-        // The linked sheet's map follows the view: its middle is the view's.
+        // The linked sheet's viewport follows the view: its middle is the view's.
         let _ = app.update(Message::Run("tool.cancel"));
         let task = app.update(Message::Sheet(kentos_sheet_ui::Message::Tab(3)));
         crate::files_testing::drive(&mut app, task);

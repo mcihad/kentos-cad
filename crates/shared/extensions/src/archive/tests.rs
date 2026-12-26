@@ -71,12 +71,12 @@ fn the_demo_extension_packs_and_passes_its_check() {
             e.commands.len(),
             e.processing.len(),
             e.expressions.len(),
-            e.map_tools.len(),
+            e.drawing_tools.len(),
             e.panels.len()
         ),
         (16, 2, 1, 1, 6),
         "commands (one sets up its layer schema, eight answer its panels, three run from a layer's menu, one runs \
-         KentOS's Tampon), two İşlemler tools (TAKS, the setback check), an expression function, a map tool and six \
+         KentOS's Tampon), two İşlemler tools (TAKS, the setback check), an expression function, a drawing tool and six \
          panels"
     );
     let c = &manifest.contributions;
@@ -96,7 +96,7 @@ fn warned(warnings: &[Problem]) -> Vec<&'static str> {
     warnings
         .iter()
         .map(|w| w.code)
-        .filter(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"))
+        .filter(|c| *c != "contribution_left_out")
         .collect()
 }
 
@@ -183,7 +183,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
         mebis.digest,
-        "sha256:d11338f3277f028cb4f74c66ce627360f5e56f734ee4eec9a81491dcaeb927ad"
+        "sha256:7e73c511d76d66a16262a9e407c2118b1d5aec6d21cc58c9fb622724fae1f890"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
     assert_eq!(
@@ -193,7 +193,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     );
     assert_eq!(
         altlik.digest,
-        "sha256:4bc65045c06ff1340f7147962d6176f1f71efcef2cc3649c23226ded02878441"
+        "sha256:00ee10906392d949ae20660b5f15e801e31a2546d9b1232425a08f78a0828154"
     );
 }
 
@@ -450,7 +450,7 @@ fn the_manifest_and_everything_it_names_are_judged() {
             "manifest_utility_tab",
         ),
         (
-            mebis_with(|m| m["modules"][0] = json!("kadastro")),
+            mebis_with(|m| m["modules"][0] = json!("peyzaj")),
             "manifest_bad_value",
         ),
         (

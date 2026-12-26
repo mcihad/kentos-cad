@@ -22,7 +22,7 @@ use kentos_ui::widget::docking;
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::{find_text, make_cad};
+use crate::files_testing::find_text;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::{Pointed, Scene, press_caption};
 
@@ -59,7 +59,6 @@ fn view(app: &mut App, min: [f64; 2], max: [f64; 2]) {
 /// A drawing in a CAD project at 1:500, Açıklama's tab open.
 fn cad(app: &mut App, objects: Objects, min: [f64; 2], max: [f64; 2]) {
     open(app, objects);
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();

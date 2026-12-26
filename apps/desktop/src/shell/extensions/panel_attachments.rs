@@ -147,7 +147,7 @@ mod tests {
         let (mut app, _) = App::boot(None);
         let mut snapshot: serde_json::Value = serde_json::from_str(RECORDS).expect("reads");
         snapshot["entities"][0]["attachments"] =
-            json!([{ "name": "Kat planı", "url": "https://harita.ornek.bel.tr/a-blok" }]);
+            json!([{ "name": "Kat planı", "url": "https://dosya.ornek.bel.tr/a-blok" }]);
         let snapshot: kentos_commands::DocumentSnapshotV2 =
             serde_json::from_value(snapshot).expect("a drawing");
         let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");

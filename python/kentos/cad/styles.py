@@ -287,7 +287,7 @@ class _StylesImpact(LocalCommand[StylesImpact, StyleImpact, StyleImpact]):
     height; ölçüde görünüşün alanları), kilitli katmanda kalanlar (stil değişince olduğu
     gibi kalır; katmanın görünüşü onlara da yansır), deseni kullanan katmanlar, onu
     izleyen blok parçaları ve onları gösteren yerleştirmeler (iç içe olanlar da), kendi
-    görünüşünü saklayan katman durumları, onu geçersiz kılan pafta haritaları ve dış
+    görünüşünü saklayan katman durumları, onu geçersiz kılan pafta pencereleri ve dış
     başvurular (KentOS dış başvuru taşımaz: hep 0); notes Türkçe özettir. Çizimi
     değiştirmez; plan aynı cevabı verir.
     """
@@ -319,8 +319,9 @@ class _StylesImpact(LocalCommand[StylesImpact, StyleImpact, StyleImpact]):
         kilitli katmanda kalanlar (stil değişince olduğu gibi kalır; katmanın görünüşü
         onlara da yansır), deseni kullanan katmanlar, onu izleyen blok parçaları ve onları
         gösteren yerleştirmeler (iç içe olanlar da), kendi görünüşünü saklayan katman
-        durumları, onu geçersiz kılan pafta haritaları ve dış başvurular (KentOS dış başvuru
-        taşımaz: hep 0); notes Türkçe özettir. Çizimi değiştirmez; plan aynı cevabı verir.
+        durumları, onu geçersiz kılan pafta pencereleri ve dış başvurular (KentOS dış
+        başvuru taşımaz: hep 0); notes Türkçe özettir. Çizimi değiştirmez; plan aynı cevabı
+        verir.
 
         Args:
             doc: The drawing it works on.

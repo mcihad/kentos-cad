@@ -1,4 +1,4 @@
-//! What the sheet mode is told: the host maps these into its own messages
+//! What the sheet mode is told: the host viewports these into its own messages
 //! (`Message::Sheet(..)`) and gives them back to [`Designer::update`](crate::Designer::update).
 
 use iced::{Point, Size};
@@ -154,7 +154,6 @@ pub enum PdfScope {
 pub enum PdfMessage {
     Scope(PdfScope),
     Sheet(kentos_sheet::model::SheetId, bool),
-    Geo(bool),
     Layers(bool),
     /// Kaydet: where the file goes (the host's file window).
     Save,
@@ -265,8 +264,6 @@ pub enum Message {
 
     // ── Windows ──
     Gallery(GalleryMessage),
-    /// The chosen north arrows' declination (the inspector's “Manyetik sapma” part).
-    North(NorthMessage),
     SaveTemplate(SaveMessage),
     Variables(crate::variables::VariablesMessage),
     /// The template's questions, asked before its sheet is made.
@@ -277,30 +274,30 @@ pub enum Message {
     Pdf(PdfMessage),
     /// “Resim seç…”: the host asks which picture file the chosen picture frames show.
     ChoosePicture,
-    /// The chosen fixed maps (docs/adr/0206 §1): Çizim ölçeğini al (the project's plot scale),
+    /// The chosen fixed viewports (docs/adr/0206 §1): Çizim ölçeğini al (the project's plot scale),
     /// Görünüme sığdır (the scale and centre that show the drawing area's view), Görünümden al
     /// (the drawing area's centre).
-    MapScaleFromDrawing,
-    MapConfigure(Box<kentos_sheet::viewport::SetViewport>),
+    ViewportScaleFromDrawing,
+    ViewportConfigure(Box<kentos_sheet::viewport::SetViewport>),
     ViewportClip(crate::viewport_clip::ClipMessage),
-    MapFitView,
-    MapFitDrawing,
+    ViewportFitView,
+    ViewportFitDrawing,
     EnterModel(String),
     ReturnPaper,
-    MapFitSelection,
-    MapCentreFromView,
-    /// The chosen map's own layers (docs/adr/0314 §1): a layer state of the project by its name (none: the
+    ViewportFitSelection,
+    ViewportCentreFromView,
+    /// The chosen viewport's own layers (docs/adr/0314 §1): a layer state of the project by its name (none: the
     /// drawing's), a layer overridden, one override's change, one taken away.
-    MapLayerState(Option<String>),
-    /// The chosen map's level (docs/adr/0716): a level by its id (none: every level), and whether the level under it
+    ViewportLayerState(Option<String>),
+    /// The chosen viewport's level (docs/adr/0716): a level by its id (none: every level), and whether the level under it
     /// is drawn faint.
-    MapLevel(Option<String>),
-    MapLevelBelow(bool),
+    ViewportLevel(Option<String>),
+    ViewportLevelBelow(bool),
     /// Yeni ▾'s Kat planı paftaları (docs/adr/0718): a sheet per level from the project's default template.
     LevelSheets,
-    MapOverrideAdd(String),
-    MapOverride(usize, OverrideEdit),
-    MapOverrideRemove(usize),
+    ViewportOverrideAdd(String),
+    ViewportOverride(usize, OverrideEdit),
+    ViewportOverrideRemove(usize),
     /// The chosen coordinate lists (docs/adr/0206 §2, §3): the drawing's
     /// choice now as their source (live), a layer (its id), or the objects
     /// taken by their ids; “Seçimi al” (the host answers with
@@ -330,19 +327,7 @@ pub enum Message {
     CloseDialog,
 }
 
-/// The inspector's declination part of a north arrow (design §8a).
-#[derive(Clone, Debug, PartialEq)]
-pub enum NorthMessage {
-    /// “Sapmayı elle gir”: on, it starts from the model's value to the minute when nothing was
-    /// typed yet.
-    Hand(bool),
-    /// “Elle sapma”, degrees (east positive).
-    Declination(f64),
-    /// “Sapmanın yılı”.
-    Year(f64),
-}
-
-/// One field of a map's layer override (docs/adr/0314 §1); none: the layer's own.
+/// One field of a viewport's layer override (docs/adr/0314 §1); none: the layer's own.
 #[derive(Clone, Debug, PartialEq)]
 pub enum OverrideEdit {
     Frozen(bool),

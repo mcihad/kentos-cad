@@ -26,12 +26,10 @@ fn independent_viewport_cases_and_inverse_keep_the_camera_and_source_exact() {
         }
         let done = result.unwrap_or_else(|e| panic!("{}: {e}", case["name"]));
         let item = &done.book.sheets[0].items[0];
-        let ItemKind::Map(map) = &item.kind else {
+        let ItemKind::Viewport(viewport) = &item.kind else {
             panic!()
         };
-        let MapView::Fixed(view) = &map.view else {
-            panic!()
-        };
+        let view = &viewport.view;
         let expected = &case["expected"];
         if let Some(pair) = expected.get("ratio") {
             for (got, key) in [
@@ -56,9 +54,9 @@ fn independent_viewport_cases_and_inverse_keep_the_camera_and_source_exact() {
             case["name"]
         );
         assert_eq!(view.rotation, expected["rotation"].as_i64().unwrap() as i32);
-        assert_eq!(map.view_locked, expected["locked"].as_bool().unwrap());
+        assert_eq!(viewport.view_locked, expected["locked"].as_bool().unwrap());
         assert_eq!(
-            map.source,
+            viewport.source,
             serde_json::from_value::<Source>(expected["source"].clone()).unwrap()
         );
         let c = view.center.unwrap();
@@ -71,13 +69,19 @@ fn independent_viewport_cases_and_inverse_keep_the_camera_and_source_exact() {
             }
         }
         let list = display::display_list(&done.book, "page", &RenderInputs::default()).unwrap();
-        let map = list
+        let viewport = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
-        assert_eq!(map.clip.width, 380000);
-        assert_eq!(map.clip.height, 220000);
+        assert_eq!(viewport.clip.width, 380000);
+        assert_eq!(viewport.clip.height, 220000);
         assert_eq!(
             ops::apply_all(&done.book, &done.inverse).unwrap().book,
             before
@@ -134,7 +138,7 @@ fn a_property_patch_cannot_bypass_the_view_lock_but_can_move_the_paper_frame() {
 }
 
 #[test]
-fn cad_presets_do_not_trigger_the_gis_only_nonstandard_scale_warning() {
+fn standard_scales_do_not_trigger_the_nonstandard_scale_warning() {
     let data: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/viewports.json"
     ))

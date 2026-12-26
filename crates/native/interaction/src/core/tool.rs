@@ -141,7 +141,7 @@ pub enum ViewChange {
     /// screen's x axis from the world's x, counter-clockwise, radians; the
     /// view turns about its middle.
     Twist(f64),
-    /// The shape an extension's map tool asked for ([`crate::capture::Capture`]), or none
+    /// The shape an extension's drawing tool asked for ([`crate::capture::Capture`]), or none
     /// when the user left without one.
     Captured(Option<crate::capture::Shape>),
     /// A selecting step left objects of other layers out while Otomatik seçim is off (docs/adr/0622 §5): the host
@@ -931,7 +931,7 @@ pub trait Tool {
     fn snap_from(&self) -> Option<Vec2> {
         None
     }
-    /// The only layers (ids) its points snap to: an extension's map tool's `snapLayers` (docs/adr/8057 §9); none:
+    /// The only layers (ids) its points snap to: an extension's drawing tool's `snapLayers` (docs/adr/8057 §9); none:
     /// every layer.
     fn snap_layers(&self) -> Option<Vec<String>> {
         None

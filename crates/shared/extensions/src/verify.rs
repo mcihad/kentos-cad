@@ -116,10 +116,10 @@ fn entries(m: &Manifest) -> Vec<Entry<'_>> {
     );
     add(
         &mut out,
-        "map_tool",
-        "harita aracı",
-        "mapTools",
-        e.map_tools
+        "drawing_tool",
+        "çizim aracı",
+        "drawingTools",
+        e.drawing_tools
             .iter()
             .map(|c| (c.id.as_str(), c.handler.as_str())),
     );
@@ -331,7 +331,7 @@ mod tests {
     /// The warnings but those of what this KentOS leaves out: the demo extension is of an older one.
     fn warned(v: &Verification) -> Vec<&'static str> {
         let mut found = codes(&v.warnings);
-        found.retain(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"));
+        found.retain(|c| *c != "contribution_left_out");
         found
     }
 

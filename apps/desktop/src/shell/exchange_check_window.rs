@@ -150,7 +150,7 @@ impl App {
                     return Task::none();
                 };
                 let n = &r.numeric;
-                // The numeric differences' worst objects too (GIS-039).
+                // The numeric differences' worst objects too.
                 let numeric = [
                     n.offset_uid.as_ref().filter(|_| n.above > 0),
                     n.shape_uid.as_ref(),
@@ -246,7 +246,7 @@ impl App {
                         }
                     ),
                 ));
-                // Each difference named and decided apart (GIS-039): the vertices, the curves between them, the length
+                // Each difference named and decided apart: the vertices, the curves between them, the length
                 // and the area, each against what the tolerance allows; the worst object by its name and layer.
                 let n = &r.numeric;
                 let opt = |v: Option<f64>| v.map_or("—".to_owned(), small);

@@ -9,7 +9,7 @@ use kentos_commands::{Entity, Vec2, ViewTarget, encoding::sha256_hex};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::arrange::object_bounds;
-use kentos_sheet::kinds::{ItemKind, TableSource};
+use kentos_sheet::kinds::ItemKind;
 use kentos_sheet::model::SheetBook;
 
 use crate::geometry::{drawing_font, shape};
@@ -99,17 +99,13 @@ fn listed(doc: &Document) -> Listed<'_> {
         .collect()
 }
 
-/// The objects a page of `sheet` draws or reads, by their place in `objects` (ADR 1320 §2's rule): each map's ground
-/// met and printed, the model tables it shows read, the view marks pointing at it, a paper attribute table's layer.
-/// On an atlas page (`atlas`) each map's ground is the one the page draws it at, and a map the page
-/// does not draw shows nothing; on a sheet's page an atlas map, like an unplaced one, has no ground. None when a
-/// ground is not known.
+/// The objects a page of `sheet` draws or reads, by their place in `objects` (ADR 1320 §2's rule): each viewport's ground
+/// met and printed, the model tables it shows read, the view marks pointing at it. An unplaced viewport has no ground: None.
 fn sheet_uses(
     doc: &Document,
     book: &SheetBook,
     sheet: &kentos_sheet::model::Sheet,
     objects: &Listed<'_>,
-    atlas: Option<&[(String, [f64; 4])]>,
 ) -> Option<HashSet<usize>> {
     let named: Vec<(usize, Slot, &Entity, &String)> = objects
         .iter()
@@ -124,52 +120,34 @@ fn sheet_uses(
     let views = doc.settings().drawn_views();
     let mut uses: HashSet<usize> = HashSet::new();
     for item in &sheet.items {
-        match &item.kind {
-            ItemKind::Map(_) => {
-                let ground = match atlas {
-                    Some(page) => match page.iter().find(|(id, _)| *id == item.id) {
-                        Some((_, b)) => *b,
-                        None => continue,
-                    },
-                    None => kentos_sheet::model_scope::Viewport::of_with_views(item, &views)
-                        .ok()
-                        .and_then(|v| {
-                            let corners: Vec<Vec2> = v
-                                .transform()
-                                .ground_corners(&v.content)
-                                .map(|p| Vec2 { x: p[0], y: p[1] })
-                                .to_vec();
-                            sheets_set::corners_box(&corners)
-                        })?,
-                };
-                let draws = sheets_set::drawn_by(doc, &sheet.id, &item.id, Some(book));
-                let target = ViewTarget::sheet(&sheet.id, &item.id);
-                for (i, (u, b, _, e)) in objects.iter().enumerate() {
-                    if sheets_set::meets(b, &ground) && draws(u, b) {
-                        uses.insert(i);
-                        if matches!(e, Entity::Table(_)) {
-                            for r in sheets_set::reads_of(doc, e, &named) {
-                                if let Some(j) = index.get(r.as_str()) {
-                                    uses.insert(*j);
-                                }
+        if matches!(item.kind, ItemKind::Viewport(_)) {
+            let ground = kentos_sheet::model_scope::Viewport::of_with_views(item, &views)
+                .ok()
+                .and_then(|v| {
+                    let corners: Vec<Vec2> = v
+                        .transform()
+                        .ground_corners(&v.content)
+                        .map(|p| Vec2 { x: p[0], y: p[1] })
+                        .to_vec();
+                    sheets_set::corners_box(&corners)
+                })?;
+            let draws = sheets_set::drawn_by(doc, &sheet.id, &item.id, Some(book));
+            let target = ViewTarget::sheet(&sheet.id, &item.id);
+            for (i, (u, b, _, e)) in objects.iter().enumerate() {
+                if sheets_set::meets(b, &ground) && draws(u, b) {
+                    uses.insert(i);
+                    if matches!(e, Entity::Table(_)) {
+                        for r in sheets_set::reads_of(doc, e, &named) {
+                            if let Some(j) = index.get(r.as_str()) {
+                                uses.insert(*j);
                             }
                         }
                     }
-                    if matches!(e, Entity::ViewMark(m) if m.mark.target.as_ref() == Some(&target)) {
-                        uses.insert(i);
-                    }
+                }
+                if matches!(e, Entity::ViewMark(m) if m.mark.target.as_ref() == Some(&target)) {
+                    uses.insert(i);
                 }
             }
-            ItemKind::Table(t) => {
-                if let TableSource::Layer(l) = &t.source {
-                    for (i, (.., e)) in objects.iter().enumerate() {
-                        if e.base().layer_id == l.layer {
-                            uses.insert(i);
-                        }
-                    }
-                }
-            }
-            _ => {}
         }
     }
     Some(uses)
@@ -177,9 +155,8 @@ fn sheet_uses(
 
 /// The sources of each of `chosen`'s pages, in drawing order: the objects whose box meets a viewport's ground and that
 /// the viewport prints (its level, phase, categories, layer state; `cad.sheets.set`'s `shows`), the objects the model
-/// tables it shows read (`table`), the view marks pointing at it (`marked`), and every object on a layer a paper
-/// attribute table lists. A box test lists more objects than a page draws, never fewer. None for a page with a
-/// viewport whose ground is not known (an atlas viewport, an unplaced one): its sources cannot be listed.
+/// tables it shows read (`table`) and the view marks pointing at it (`marked`). A box test lists more objects than a page draws, never fewer. None for a page with a
+/// viewport whose ground is not known (an unplaced one): its sources cannot be listed.
 #[allow(clippy::type_complexity)]
 pub fn page_sources(
     doc: &Document,
@@ -203,7 +180,7 @@ pub fn page_sources(
             out.push((id.clone(), Some(Vec::new())));
             continue;
         };
-        let listed = sheet_uses(doc, &book, sheet, &objects, None).map(|uses| {
+        let listed = sheet_uses(doc, &book, sheet, &objects).map(|uses| {
             let mut order: Vec<usize> = uses.into_iter().collect();
             order.sort_unstable();
             order.into_iter().map(|i| objects[i].0.clone()).collect()
@@ -211,45 +188,6 @@ pub fn page_sources(
         out.push((id.clone(), listed));
     }
     Ok(out)
-}
-
-/// The sources of each page of `sheet`'s atlas (ADR 1320 §2's rule a page at a time): each page is its
-/// own object (`feature`, first) and the maps it draws with the ground each shows on the project's ground (its atlas
-/// maps where it puts them, an overview where it follows them, the maps that stand still); the objects those grounds
-/// meet that the map prints, the tables and marks as on a sheet's page, in drawing order after the page's object.
-#[allow(clippy::type_complexity)]
-pub fn atlas_page_sources(
-    doc: &Document,
-    sheet: &str,
-    pages: &[(Vec<(String, [f64; 4])>, String)],
-) -> Result<Vec<Option<Vec<String>>>, (String, String)> {
-    let Some(kept) = doc.sheets() else {
-        return Ok(pages.iter().map(|_| None).collect());
-    };
-    let book = kentos_sheet::project::read_project_sheets(kept)
-        .map_err(|e| ("book_unreadable".to_owned(), e.message))?
-        .0;
-    let Some(sheet) = book.sheet(sheet) else {
-        return Ok(pages.iter().map(|_| None).collect());
-    };
-    let objects = listed(doc);
-    Ok(pages
-        .iter()
-        .map(|(grounds, feature)| {
-            sheet_uses(doc, &book, sheet, &objects, Some(grounds)).map(|uses| {
-                let mut order: Vec<usize> = uses.into_iter().collect();
-                order.sort_unstable();
-                std::iter::once(feature.clone())
-                    .chain(
-                        order
-                            .into_iter()
-                            .map(|i| objects[i].0.clone())
-                            .filter(|u| u != feature),
-                    )
-                    .collect()
-            })
-        })
-        .collect())
 }
 
 /// The digests of the objects named by `uids` that are in the drawing, by persistent id.

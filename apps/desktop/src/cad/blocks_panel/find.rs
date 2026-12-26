@@ -756,7 +756,6 @@ mod tests {
         let mut app = crate::files_testing::app_with_drawing();
         app.document =
             Some(crate::document::Document::from_v2(model.to_snapshot_v2(), None).unwrap());
-        crate::files_testing::make_cad(&mut app);
         app.selection.set([Slot(1)]);
         app
     }

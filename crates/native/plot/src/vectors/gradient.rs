@@ -6,7 +6,7 @@
 //! the shader's at any of its points by at most half a band's step (1/128 of the two colours' difference; a cylinder has
 //! twice the stripes, its parameter running twice as fast).
 
-use kentos_sheet::pdf::MapStroke;
+use kentos_sheet::pdf::ViewportStroke;
 use kentos_sheet::style::{LineCap, LineJoin};
 
 use super::{Part, Rule, Shape, color};
@@ -124,7 +124,7 @@ pub(super) fn bands(t: &[f64], g: &Gradient, bx: f64, by: f64) -> Vec<Shape> {
     };
     // Only an opaque band takes its seam edge: a see-through one would be darker along it.
     let seam = |fill: &(String, Rule)| {
-        (g.color[3] >= 0.999 && g.color2[3] >= 0.999).then(|| MapStroke {
+        (g.color[3] >= 0.999 && g.color2[3] >= 0.999).then(|| ViewportStroke {
             color: fill.0.clone(),
             width: SEAM_MM,
             dash: Vec::new(),

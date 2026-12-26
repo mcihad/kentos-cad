@@ -1,9 +1,9 @@
-//! A map's own layers (docs/adr/0314 §1): a layer state by name in place of the drawing's visibility, freezing,
-//! printing and kept looks, then the map's overrides; the drawing's layers stay as they are.
+//! A viewport's own layers (docs/adr/0314 §1): a layer state by name in place of the drawing's visibility, freezing,
+//! printing and kept looks, then the viewport's overrides; the drawing's layers stay as they are.
 
 use kentos_contracts::{LayerNode, LayerState};
-use kentos_plot::layers::map_layers;
-use kentos_sheet::kinds::{Empty, LayerOverride, MapLayers, ThemeRef};
+use kentos_plot::layers::viewport_layers;
+use kentos_sheet::kinds::{Empty, LayerOverride, ThemeRef, ViewportLayers};
 use serde_json::json;
 
 fn layer(id: &str, visible: bool, color: &str) -> LayerNode {
@@ -36,10 +36,10 @@ fn state() -> LayerState {
 
 fn shown(
     nodes: &[LayerNode],
-    layers: &MapLayers,
+    layers: &ViewportLayers,
     overrides: &[LayerOverride],
 ) -> Vec<(String, String, f64)> {
-    map_layers(nodes, &[state()], layers, overrides)
+    viewport_layers(nodes, &[state()], layers, overrides)
         .into_iter()
         .map(|n| (n.id.clone(), n.style.color.clone(), n.style.line_weight))
         .collect()
@@ -58,9 +58,9 @@ fn over(layer: &str) -> LayerOverride {
 }
 
 #[test]
-fn without_a_state_or_overrides_the_map_prints_the_drawing_s_layers() {
+fn without_a_state_or_overrides_the_viewport_prints_the_drawing_s_layers() {
     let nodes = tree();
-    let all = MapLayers::All(Empty {});
+    let all = ViewportLayers::All(Empty {});
     // Bottom first: the tree's last layer first; the hidden axis left out.
     assert_eq!(
         shown(&nodes, &all, &[]),
@@ -74,7 +74,7 @@ fn without_a_state_or_overrides_the_map_prints_the_drawing_s_layers() {
 #[test]
 fn a_state_shows_and_hides_and_gives_the_looks_it_kept() {
     let nodes = tree();
-    let theme = MapLayers::Theme(ThemeRef {
+    let theme = ViewportLayers::Theme(ThemeRef {
         name: " Sunum ".into(),
     });
     assert_eq!(
@@ -85,16 +85,16 @@ fn a_state_shows_and_hides_and_gives_the_looks_it_kept() {
         ]
     );
     // A state the project does not have: the drawing's own.
-    let missing = MapLayers::Theme(ThemeRef { name: "Yok".into() });
+    let missing = ViewportLayers::Theme(ThemeRef { name: "Yok".into() });
     assert_eq!(shown(&nodes, &missing, &[]).len(), 2);
     // The drawing stays as it is.
     assert_eq!(nodes, tree());
 }
 
 #[test]
-fn overrides_freeze_print_and_draw_a_layer_otherwise_in_this_map_only() {
+fn overrides_freeze_print_and_draw_a_layer_otherwise_in_this_viewport_only() {
     let nodes = tree();
-    let all = MapLayers::All(Empty {});
+    let all = ViewportLayers::All(Empty {});
     let frozen = LayerOverride {
         frozen: true,
         ..over("duvar")
@@ -105,13 +105,13 @@ fn overrides_freeze_print_and_draw_a_layer_otherwise_in_this_map_only() {
         line_pattern: Some("EKSEN".into()),
         ..over("mobilya")
     };
-    let out = map_layers(&nodes, &[], &all, &[frozen, red]);
+    let out = viewport_layers(&nodes, &[], &all, &[frozen, red]);
     assert_eq!(out.len(), 1);
     assert_eq!(out[0].id, "mobilya");
     assert_eq!(out[0].style.color, "#E5484D");
     assert_eq!(out[0].style.line_weight, 0.7);
     assert_eq!(out[0].style.line_pattern.as_deref(), Some("EKSEN"));
-    // A layer not printed in the drawing is printed in a map that says so; a built-in line type clears a pattern.
+    // A layer not printed in the drawing is printed in a viewport that says so; a built-in line type clears a pattern.
     let mut quiet = tree();
     quiet[0].plot = Some(false);
     quiet[0].style.line_pattern = Some("SINIR".into());
@@ -120,7 +120,7 @@ fn overrides_freeze_print_and_draw_a_layer_otherwise_in_this_map_only() {
         line_type: Some("dashed".into()),
         ..over("duvar")
     };
-    let out = map_layers(&quiet, &[], &all, &[printed]);
+    let out = viewport_layers(&quiet, &[], &all, &[printed]);
     assert_eq!(
         out.iter().map(|n| n.id.as_str()).collect::<Vec<_>>(),
         ["mobilya", "duvar"]

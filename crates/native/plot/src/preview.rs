@@ -3,8 +3,8 @@ use crate::book::PlotError;
 use kentos_domain::Document;
 use kentos_sheet::{
     display::{self, Prim},
-    pdf::MapContent,
-    svg::{AssetHref, MapImage, SvgOptions},
+    pdf::ViewportContent,
+    svg::{AssetHref, SvgOptions, ViewportImage},
     template::base64_encode,
 };
 
@@ -47,10 +47,10 @@ pub fn page_captured(
         placeholders: true,
         ..Default::default()
     };
-    for map in inputs.maps {
-        if let MapContent::Raster(r) = map.content {
-            options.maps.push(MapImage {
-                item: map.item,
+    for viewport in inputs.viewports {
+        if let ViewportContent::Raster(r) = viewport.content {
+            options.viewports.push(ViewportImage {
+                item: viewport.item,
                 href: format!("data:image/png;base64,{}", base64_encode(&r.png)),
             });
         }

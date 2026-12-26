@@ -1,4 +1,4 @@
-//! Asistan in a narrow panel (the CBS review's ninth item, docs/adr/9337): the box is as tall as its placeholder wraps
+//! Asistan in a narrow panel (docs/adr/9337): the box is as tall as its placeholder wraps
 //! in the panel's width, not cut in the middle of a line; the chat scrolls above it, the box and Gönder stay in reach.
 
 use kentos_agent::{AgentProfile, KeySource, ProviderKind};

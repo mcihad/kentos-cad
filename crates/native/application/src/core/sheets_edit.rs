@@ -9,9 +9,9 @@
 //! also available. The
 //! shared cases are in `fixtures/commands/v1/cad.sheets.edit.json`.
 
-use kentos_commands::{CommandResult, SheetInfo, SheetMapInfo, SheetsEdit, SheetsEdited};
+use kentos_commands::{CommandResult, SheetInfo, SheetViewportInfo, SheetsEdit, SheetsEdited};
 use kentos_domain::Document;
-use kentos_sheet::kinds::{ItemKind, MapView};
+use kentos_sheet::kinds::ItemKind;
 use kentos_sheet::model::SheetBook;
 use kentos_sheet::ops::{self, Op};
 use kentos_sheet::project::{Pictures, project_sheets, read_project_sheets};
@@ -75,7 +75,7 @@ fn check(doc: &Document, input: &SheetsEdit) -> Result<Next, Stop> {
     // One by one, so a refusal names its operation; the inverse undoes them all, last first.
     let mut inverse: Vec<Op> = Vec::new();
     let mut labels = Vec::new();
-    // A map's level (docs/adr/0716) is one of the project's.
+    // A viewport's level (docs/adr/0716) is one of the project's.
     let levels = doc
         .settings()
         .arch
@@ -83,7 +83,7 @@ fn check(doc: &Document, input: &SheetsEdit) -> Result<Next, Stop> {
         .map_or(&[][..], |a| a.levels.as_slice());
     for (i, op) in parsed.iter().enumerate() {
         if let Op::SetViewport(v) = op
-            && let Some(kentos_sheet::viewport::MapLevelChoice::Level { id, .. }) = &v.level
+            && let Some(kentos_sheet::viewport::ViewportLevelChoice::Level { id, .. }) = &v.level
             && !id.trim().is_empty()
             && !levels.iter().any(|l| l.id == *id)
         {
@@ -166,7 +166,7 @@ fn put_picture(pictures: &mut Pictures, sha: String, bytes: Vec<u8>) {
     }
 }
 
-/// The book's sheets as the answer lists them: page size in millimetres, map frames with their scales.
+/// The book's sheets as the answer lists them: page size in millimetres, viewports with their scales.
 pub fn sheets_of(book: &SheetBook) -> Vec<SheetInfo> {
     sheets_of_with_views(book, &[])
 }
@@ -183,21 +183,16 @@ pub fn sheets_of_with_views(
             width: f64::from(s.page.size.width) / 1000.0,
             height: f64::from(s.page.size.height) / 1000.0,
             items: u32::try_from(s.items.len()).unwrap_or(u32::MAX),
-            maps: s
+            viewports: s
                 .items
                 .iter()
                 .filter_map(|item| match &item.kind {
-                    ItemKind::Map(m) => Some(SheetMapInfo {
+                    ItemKind::Viewport(m) => Some(SheetViewportInfo {
                         item: item.id.clone(),
                         name: item.name.clone(),
-                        scale: match &m.view {
-                            MapView::Fixed(_) => {
-                                kentos_sheet::viewport::effective_fixed_view(item, views)
-                                    .ok()
-                                    .map(|f| f.denominator())
-                            }
-                            MapView::Atlas(_) => None,
-                        },
+                        scale: kentos_sheet::viewport::effective_fixed_view(item, views)
+                            .ok()
+                            .map(|f| f.denominator()),
                         level: m.level.as_ref().map(|l| l.id.clone()),
                         below: m.level.as_ref().filter(|l| l.below).map(|_| true),
                     }),

@@ -143,15 +143,14 @@ fn proposed(app: &mut App) {
     run(app, "arch.phase.proposed");
 }
 
-/// A sheet's map frame looking at `(x, y)` of the room at `scale`, through `cad.sheets.edit`.
+/// A sheet's viewport frame looking at `(x, y)` of the room at `scale`, through `cad.sheets.edit`.
 fn look_at(app: &mut App, item: &str, x: f64, y: f64, scale: u32) {
     let Some(doc) = app.document.as_mut() else {
         return;
     };
-    let kind = serde_json::json!({"clipToAtlasFeature": false, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-        "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-        "type": "map", "view": {"center": {"x": crate::tools_scenes::E + x, "y": crate::tools_scenes::N + y},
-        "rotation": 0, "scale": scale, "type": "fixed"}});
+    let kind = serde_json::json!({"grids": [], "labelBand": 0, "layers": {"type": "all"},
+        "type": "viewport", "view": {"center": {"x": crate::tools_scenes::E + x, "y": crate::tools_scenes::N + y},
+        "rotation": 0, "scale": scale}});
     if let Ok(input) = serde_json::from_value(serde_json::json!({
         "ops": [{"op": "setItemProps", "id": item, "patch": {"kind": kind}}]
     })) {
@@ -169,9 +168,9 @@ fn sheet_set(app: &mut App) {
     fit(app, 7.0, 5.0);
     run(app, "arch.template");
     approve_template(app);
-    look_at(app, "a-101-harita", 3.5, 2.5, 50);
-    look_at(app, "a-301-harita", 3.5, 2.5, 50);
-    look_at(app, "a-501-harita", 5.6, 1.0, 20);
+    look_at(app, "a-101-gorunum", 3.5, 2.5, 50);
+    look_at(app, "a-301-gorunum", 3.5, 2.5, 50);
+    look_at(app, "a-501-gorunum", 5.6, 1.0, 20);
     if let Some(doc) = app.document.as_mut() {
         let layer = doc.model.layers().active().to_owned();
         let at = |x: f64, y: f64| kentos_commands::Vec2 {
@@ -190,7 +189,7 @@ fn sheet_set(app: &mut App) {
                     angle: None,
                     flip: false,
                     mark: "A".into(),
-                    target: Some(kentos_commands::ViewTarget::sheet("a-301", "a-301-harita")),
+                    target: Some(kentos_commands::ViewTarget::sheet("a-301", "a-301-gorunum")),
                     size: None,
                 }],
                 color: None,

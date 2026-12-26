@@ -11,7 +11,6 @@
 //! Test code only.
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -21,7 +20,6 @@ fn ground(app: &mut App) {
     o.line("yol", [-4.0, 0.0], [36.0, 0.0]);
     o.line("yol", [-4.0, 10.0], [36.0, 10.0]);
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 6.0,

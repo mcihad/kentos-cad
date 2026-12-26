@@ -305,16 +305,6 @@ pub struct Col<'a> {
     pub number: bool,
 }
 
-/// A command's words on heights not shown to rest on one vertical system as a window says them: its
-/// own choice (`choice`, “Kotlar › Aynı say”) where the command names its field `assumeHeights`.
-pub fn heights_words(text: &str, choice: &str) -> String {
-    text.replace(
-        "aynı saymak için assumeHeights verin",
-        &format!("aynı saymak için {choice} seçin"),
-    )
-    .replace(" (assumeHeights)", &format!(" ({choice})"))
-}
-
 pub fn col(title: &str, width: f32) -> Col<'_> {
     Col {
         title,
@@ -423,38 +413,6 @@ pub fn sheet_chosen<'a>(
     kentos_ui::widget::grow::Held::natural(table, height).into()
 }
 
-/// A sheet beside a picture that grows (İstinat duvarı's rows by km): it fills the height and is as wide as its
-/// columns, the picture taking the rest of the row.
-pub fn sheet_fill<'a>(
-    cols: Vec<Col<'a>>,
-    rows: Vec<Vec<String>>,
-    empty: &'a str,
-) -> Element<'a, Message> {
-    // As the kit counts it: each column's text width grown with the text, and its cell's pads.
-    let count = cols.len();
-    let natural: f32 = cols
-        .iter()
-        .enumerate()
-        .map(|(i, c)| {
-            let (left, right) = kentos_ui::widget::table::cell_pads(i, count);
-            typography::scaled(c.width.unwrap_or(120.0)) + left + right
-        })
-        .sum();
-    container(sheet_in(cols, rows, empty, Length::Fill))
-        .width(natural.ceil() + 1.0)
-        .height(Fill)
-        .into()
-}
-
-/// A sheet that fills the room it is given both ways (Aplikasyon's points beside their plan, two thirds of the row).
-pub fn sheet_room<'a>(
-    cols: Vec<Col<'a>>,
-    rows: Vec<Vec<String>>,
-    empty: &'a str,
-) -> Element<'a, Message> {
-    sheet_in(cols, rows, empty, Length::Fill)
-}
-
 fn sheet_in<'a>(
     cols: Vec<Col<'a>>,
     rows: Vec<Vec<String>>,
@@ -528,16 +486,6 @@ pub fn edit_table<'a>(
     empty: &'a str,
 ) -> Element<'a, Message> {
     edited(cols, count, cell, chosen, Some(Box::new(on_choose)), empty)
-}
-
-/// An edited table whose rows are not chosen (each has its own Sil, say): [`edit_table`] without the choice.
-pub fn grid_table<'a>(
-    cols: Vec<Col<'a>>,
-    count: usize,
-    cell: impl Fn(usize, usize) -> Element<'a, Message> + 'a,
-    empty: &'a str,
-) -> Element<'a, Message> {
-    edited(cols, count, cell, None, None, empty)
 }
 
 type Choose<'a> = Box<dyn Fn(usize) -> Message + 'a>;
@@ -628,23 +576,6 @@ pub fn percent_text(grade: f64) -> String {
     clippy::result_unit_err,
     reason = "the window says what could not be read in its own field's words"
 )]
-pub fn grade_of(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
-        .map(|v| Some(v / 100.0))
-        .ok_or(())
-}
-
-/// A single number typed in a window: the decimal comma Turkish writes, or a point (UR2-011: `0,5` was refused
-/// where `0.5` went). Empty: none; otherwise why it is not a number, under the field's name.
-pub fn decimal_of(text: &str, what: &str) -> Result<Option<f64>, String> {
-    crate::numbers::field_number_named(text, what)
-}
 
 /// A number in Turkish for a table: thousands with points, the fraction after a comma (1.289.851,02).
 pub fn grouped(v: f64, digits: usize) -> String {

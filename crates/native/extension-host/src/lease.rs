@@ -1,7 +1,7 @@
 //! Leases and what an active extension adds.
 //!
 //! Every activation takes an [`ExtensionLease`]: the extension, its version and a generation no other activation in
-//! this process shares. Everything it adds (a ribbon tab, a menu item, a data source, a form, a command, a map tool, an
+//! this process shares. Everything it adds (a ribbon tab, a menu item, a data source, a form, a command, a drawing tool, an
 //! audit, a panel) is registered under the lease, so revoking the lease
 //! removes all of it at once and leaves nothing. A late callback that comes with an older generation is not applied.
 
@@ -31,7 +31,7 @@ pub enum ContributionKind {
     DataSource,
     Form,
     Command,
-    MapTool,
+    DrawingTool,
     Audit,
     Panel,
 }
@@ -160,9 +160,9 @@ pub fn contributions(
                     .find(|x| x.id == *c)
                     .map(|x| x.title.clone());
             }
-            if let Some(t) = &item.map_tool {
+            if let Some(t) = &item.drawing_tool {
                 return e
-                    .map_tools
+                    .drawing_tools
                     .iter()
                     .find(|x| x.id == *t)
                     .map(|x| x.title.clone());
@@ -218,12 +218,12 @@ pub fn contributions(
             true,
         );
     }
-    for tool in &e.map_tools {
+    for tool in &e.drawing_tools {
         add(
-            ContributionKind::MapTool,
+            ContributionKind::DrawingTool,
             name(&tool.id),
             &tool.title,
-            &[Capability::MapTool],
+            &[Capability::DrawingTool],
             true,
         );
     }

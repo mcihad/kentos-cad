@@ -1,4 +1,4 @@
-//! An extension's map tool (the manifest's `entrypoints.mapTools`): the user draws the shape
+//! An extension's drawing tool (the manifest's `entrypoints.drawingTools`): the user draws the shape
 //! the tool asks for and the host gives it to the extension's code ([`ViewChange::Captured`]). Snaps and typed
 //! coordinates work as in any command. A point is one click; a line and an area their corners, Enter ending them; a
 //! rectangle two corners; an oriented rectangle with a template (MEBİS's 1,10 × 2,20 m grave) its middle and the
@@ -12,9 +12,9 @@ use crate::prompt::Prompt;
 use crate::tool::{Context, Flow, Pointer, Preview, Tool, ViewChange};
 
 /// The tool's id, as the traces would read it.
-pub const ID: &str = "extensionMapTool";
+pub const ID: &str = "extensionDrawingTool";
 
-/// What the map tool asks the user to draw (the manifest's `capture`).
+/// What the drawing tool asks the user to draw (the manifest's `capture`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Kind {
     Point,
@@ -39,7 +39,7 @@ pub enum Shape {
     },
 }
 
-/// Draws one shape for an extension's map tool.
+/// Draws one shape for an extension's drawing tool.
 #[derive(Clone, Debug)]
 pub struct Capture {
     /// The tool's title (“Tekli mezar”), the prompt's name.

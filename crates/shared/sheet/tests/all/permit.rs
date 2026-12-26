@@ -1,10 +1,10 @@
 //! Ruhsat takımı (docs/adr/8037): a phase's set from the MO sheet in MO's order, numbered on its code, each sheet
 //! answering the digital project regulation's file name fields; the first sheet holds PAİY 57(10)'s table and the set's
-//! live list instead of a map; the storeys' codes and the paper follow EK-2 and the maps' sizes.
+//! live list instead of a viewport; the storeys' codes and the paper follow EK-2 and the viewports' sizes.
 
 use kentos_sheet::permit::{self, Page, Phase};
 use kentos_sheet::template::{PaperChoice, system_template};
-use kentos_sheet::{ItemKind, MapLevel, Orientation, Paper, SheetBook, VarValue, create, ops};
+use kentos_sheet::{ItemKind, Orientation, Paper, SheetBook, VarValue, ViewportLevel, create, ops};
 
 fn answer<'a>(sheet: &'a kentos_sheet::Sheet, name: &str) -> Option<&'a VarValue> {
     sheet
@@ -15,7 +15,7 @@ fn answer<'a>(sheet: &'a kentos_sheet::Sheet, name: &str) -> Option<&'a VarValue
 }
 
 #[test]
-fn storeys_codes_and_papers_follow_ek_2_and_the_maps() {
+fn storeys_codes_and_papers_follow_ek_2_and_the_viewports() {
     let levels = [
         ("zemin".to_owned(), 0.0),
         ("bodrum".to_owned(), -3.0),
@@ -46,7 +46,7 @@ fn storeys_codes_and_papers_follow_ek_2_and_the_maps() {
         orientation: Orientation::Landscape,
     };
     assert_eq!(permit::paper_for(&[[110.0, 80.0]]), Some(a3));
-    // 400 mm wide does not fit A2's 364 mm map: A1's 611.
+    // 400 mm wide does not fit A2's 364 mm viewport: A1's 611.
     assert_eq!(
         permit::paper_for(&[[110.0, 80.0], [400.0, 300.0]]).map(|p| p.paper),
         Some(Paper::A1)
@@ -128,7 +128,7 @@ fn a_permit_set_is_made_in_mo_s_order_with_its_file_names_fields() {
             .iter()
             .all(|s| answer(s, "sira_no") == text("01").as_ref())
     );
-    // The first sheet: no map, no north arrow; PAİY 57(10)'s table and the set's list.
+    // The first sheet: no viewport, no north arrow; PAİY 57(10)'s table and the set's list.
     let kinds = |i: usize| -> Vec<&'static str> {
         book.sheets[i]
             .items
@@ -137,7 +137,7 @@ fn a_permit_set_is_made_in_mo_s_order_with_its_file_names_fields() {
             .collect()
     };
     assert!(
-        !kinds(0).contains(&"map") && !kinds(0).contains(&"northArrow"),
+        !kinds(0).contains(&"viewport") && !kinds(0).contains(&"northArrow"),
         "{:?}",
         kinds(0)
     );
@@ -146,40 +146,37 @@ fn a_permit_set_is_made_in_mo_s_order_with_its_file_names_fields() {
         kinds(1).contains(&"northArrow"),
         "a georeferenced project's site plan has its north"
     );
-    // The plans' maps draw their storeys at the phase's scale; the site plan the ground storey at 1/500.
-    let map = |i: usize| {
+    // The plans' viewports draw their storeys at the phase's scale; the site plan the ground storey at 1/500.
+    let viewport = |i: usize| {
         book.sheets[i]
             .items
             .iter()
             .find_map(|it| match &it.kind {
-                ItemKind::Map(m) => Some(m.clone()),
+                ItemKind::Viewport(m) => Some(m.clone()),
                 _ => None,
             })
             .unwrap()
     };
     assert_eq!(
-        map(1).level,
-        Some(MapLevel {
+        viewport(1).level,
+        Some(ViewportLevel {
             id: "zemin".into(),
             below: false,
             roof: false
         })
     );
     assert_eq!(
-        map(3).level,
-        Some(MapLevel {
+        viewport(3).level,
+        Some(ViewportLevel {
             id: "k1".into(),
             below: false,
             roof: false
         })
     );
-    let scale = |i: usize| match &map(i).view {
-        kentos_sheet::MapView::Fixed(f) => f.scale,
-        other => panic!("{other:?}"),
-    };
+    let scale = |i: usize| viewport(i).view.scale;
     assert_eq!((scale(1), scale(2)), (500, 100));
     assert!(
-        map(1).view_locked && map(3).view_locked,
+        viewport(1).view_locked && viewport(3).view_locked,
         "the phase's scale is locked"
     );
     // Made again over the first set: the numbers go on, the ids do not clash.
@@ -216,7 +213,7 @@ fn a_permit_set_is_made_in_mo_s_order_with_its_file_names_fields() {
     );
 }
 
-/// The calculation sheet (EK-2 2.8.1, “Mimari hesap raporu”): a locked map on each table at the plot scale, its size the
+/// The calculation sheet (EK-2 2.8.1, “Mimari hesap raporu”): a locked viewport on each table at the plot scale, its size the
 /// table's on paper, a caption over it, from the left in rows; EK-2's HS, MIR, NNN.
 #[test]
 fn the_calculation_sheet_shows_each_table_at_the_plot_scale() {
@@ -269,22 +266,24 @@ fn the_calculation_sheet_shows_each_table_at_the_plot_scale() {
         ),
         (text("HS"), text("MIR"), text("NNN"))
     );
-    let maps: Vec<&kentos_sheet::Item> = s
+    let viewports: Vec<&kentos_sheet::Item> = s
         .items
         .iter()
-        .filter(|i| matches!(i.kind, ItemKind::Map(_)))
+        .filter(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .collect();
-    assert_eq!(maps.len(), 2, "a map a table, the template's own gone");
-    for (m, centre) in maps.iter().zip([[24.0, 2.5], [24.0, -4.5]]) {
+    assert_eq!(
+        viewports.len(),
+        2,
+        "a viewport a table, the template's own gone"
+    );
+    for (m, centre) in viewports.iter().zip([[24.0, 2.5], [24.0, -4.5]]) {
         // 8 × 5 m at 1/100: 80 × 50 mm, 1.5 mm around it (its outer lines are not clipped, docs/adr/8038).
         assert_eq!((m.frame.width, m.frame.height), (83_000, 53_000));
-        let ItemKind::Map(map) = &m.kind else {
+        let ItemKind::Viewport(viewport) = &m.kind else {
             unreachable!()
         };
-        assert!(map.view_locked && map.level.is_none());
-        let kentos_sheet::MapView::Fixed(f) = &map.view else {
-            panic!("fixed")
-        };
+        assert!(viewport.view_locked && viewport.level.is_none());
+        let f = &viewport.view;
         assert_eq!(f.scale, 100);
         let c = f.center.unwrap();
         assert_eq!([c.x, c.y], centre);
@@ -348,15 +347,15 @@ fn a_list_is_a_sheet_of_its_own_paper_without_a_caption_or_a_scale() {
         (text("LS"), text("MHL"), text("—")),
         "a list has no scale"
     );
-    let maps: Vec<&kentos_sheet::Item> = list
+    let viewports: Vec<&kentos_sheet::Item> = list
         .items
         .iter()
-        .filter(|i| matches!(i.kind, ItemKind::Map(_)))
+        .filter(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .collect();
-    assert_eq!(maps.len(), 1);
+    assert_eq!(viewports.len(), 1);
     // 15 × 10 m at 1/100: 150 × 100 mm, 1.5 mm around it.
     assert_eq!(
-        (maps[0].frame.width, maps[0].frame.height),
+        (viewports[0].frame.width, viewports[0].frame.height),
         (153_000, 103_000)
     );
     assert!(
@@ -368,9 +367,9 @@ fn a_list_is_a_sheet_of_its_own_paper_without_a_caption_or_a_scale() {
     );
 }
 
-/// A tadilat set (docs/adr/8039 §6): a storey's plan three times, each map linked to the named view of its state; the
-/// view gives the map its state, camera and scale, the map keeps its storey; EK-2's sequence counts the three on; a view
-/// gone, the map is not drawn.
+/// A tadilat set (docs/adr/8039 §6): a storey's plan three times, each viewport linked to the named view of its state; the
+/// view gives the viewport its state, camera and scale, the viewport keeps its storey; EK-2's sequence counts the three on; a view
+/// gone, the viewport is not drawn.
 #[test]
 fn a_tadilat_plan_draws_its_view_s_state_on_its_own_storey() {
     use kentos_contracts::{NamedView, PhaseView, Vec2, ViewRecipe};
@@ -448,43 +447,43 @@ fn a_tadilat_plan_draws_its_view_s_state_on_its_own_storey() {
         ..Default::default()
     };
     for (s, (v, (_, phase))) in book.sheets.iter().zip(views.iter().zip(states)) {
-        let map = s
+        let viewport = s
             .items
             .iter()
             .find_map(|it| match &it.kind {
-                ItemKind::Map(m) => Some(m),
+                ItemKind::Viewport(m) => Some(m),
                 _ => None,
             })
             .unwrap();
         assert_eq!(
-            map.source,
+            viewport.source,
             kentos_sheet::viewport::Source::ViewLink { view: v.clone() }
         );
-        assert!(map.view_locked, "the phase's scale is locked");
+        assert!(viewport.view_locked, "the phase's scale is locked");
         let list = display_list(&book, &s.id, &inputs).unwrap();
         let drawn = list
             .prims
             .iter()
             .find_map(|p| match p {
-                Prim::Map(m) => Some(m),
+                Prim::Viewport(m) => Some(m),
                 _ => None,
             })
-            .expect("the map drawn");
+            .expect("the viewport drawn");
         assert_eq!(drawn.phase, Some(phase), "{}", s.name);
         assert_eq!(
             drawn.level,
-            Some(MapLevel {
+            Some(ViewportLevel {
                 id: "zemin".into(),
                 below: false,
                 roof: false
             }),
-            "the storey the map's"
+            "the storey the viewport's"
         );
         assert!((drawn.view.scale - 100.0).abs() < 1e-9, "the view's scale");
     }
-    // The view gone: the map is not drawn (a link fails closed).
+    // The view gone: the viewport is not drawn (a link fails closed).
     let none = display_list(&book, &book.sheets[0].id, &RenderInputs::default()).unwrap();
-    assert!(!none.prims.iter().any(|p| matches!(p, Prim::Map(_))));
+    assert!(!none.prims.iter().any(|p| matches!(p, Prim::Viewport(_))));
 }
 
 /// The künye's personal particulars a cloud project cuts for whoever does not work on its objects are

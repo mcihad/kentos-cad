@@ -59,7 +59,7 @@ struct Gs {
     leading: f64,
     rise: f64,
     render: i64,
-    /// The clipping paths in force (GIS-053): the page's box, then each `W`/`W*` of this state and the outer ones.
+    /// The clipping paths in force: the page's box, then each `W`/`W*` of this state and the outer ones.
     clips: Rc<Vec<super::clip::Clip>>,
 }
 
@@ -98,7 +98,7 @@ pub struct Run<'f, 'a> {
     fonts: HashMap<String, Rc<Font>>,
     operators: usize,
     layer_of_group: HashMap<u32, usize>,
-    /// The page's box in device space, the first clip (GIS-053); none: nothing clipped by it.
+    /// The page's box in device space, the first clip; none: nothing clipped by it.
     pub page_box: Option<[f64; 4]>,
 }
 
@@ -391,7 +391,7 @@ impl<'f, 'a> Run<'f, 'a> {
                     cur_curves.clear();
                     let painted = std::mem::take(&mut parts);
                     let painted_curves = std::mem::take(&mut curves);
-                    // The clipping path this operator ends (GIS-053): its rings, closed, become a clip after it.
+                    // The clipping path this operator ends: its rings, closed, become a clip after it.
                     if let Some(mut c) = clip_next.take() {
                         c.rings = painted
                             .iter()
@@ -655,7 +655,7 @@ impl<'f, 'a> Run<'f, 'a> {
         if !(height > 0.0 && height.is_finite()) {
             return;
         }
-        // A text whose start is outside the clips is not on the printed page (GIS-053).
+        // A text whose start is outside the clips is not on the printed page.
         if !super::clip::inside(&gs.clips, p) {
             return;
         }
@@ -669,7 +669,7 @@ impl<'f, 'a> Run<'f, 'a> {
         });
     }
 
-    /// A painted path cut by `clips` (GIS-053): its parts' pieces inside them; a cut part's curves are dropped (its points
+    /// A painted path cut by `clips`: its parts' pieces inside them; a cut part's curves are dropped (its points
     /// stay within the flatness), an untouched part keeps them.
     fn paint(
         &mut self,

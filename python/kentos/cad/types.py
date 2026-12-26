@@ -4219,11 +4219,10 @@ PaperLabelPositionName = Literal["inside", "outside"]
 
 class PaperLegendFilter(_StrEnum):
     ALL = "all"
-    VISIBLE_IN_MAP = "visibleInMap"
-    ATLAS_FEATURE = "atlasFeature"
+    VISIBLE_IN_VIEWPORT = "visibleInViewport"
 
 
-PaperLegendFilterName = Literal["all", "visibleInMap", "atlasFeature"]
+PaperLegendFilterName = Literal["all", "visibleInViewport"]
 """The names of :class:`PaperLegendFilter`, for a plain string."""
 
 
@@ -4262,29 +4261,25 @@ class PaperNorthArrowStyle(_StrEnum):
     """- ``simple``
     - ``kentosK``: Half filled, half outlined, “K” above (ADR 0110).
     - ``compass``: A four-pointed star with K, D, G, B.
-    - ``diagram``: The Turkish topographic sheets' north diagram (design §8a): grid, true and magnetic
     """
     SIMPLE = "simple"
     KENTOS_K = "kentosK"
     COMPASS = "compass"
-    DIAGRAM = "diagram"
 
 
-PaperNorthArrowStyleName = Literal["simple", "kentosK", "compass", "diagram"]
+PaperNorthArrowStyleName = Literal["simple", "kentosK", "compass"]
 """The names of :class:`PaperNorthArrowStyle`, for a plain string."""
 
 
 class PaperNorthKind(_StrEnum):
-    """- ``grid``: The grid's north (the map's up).
+    """- ``grid``: The grid's north (the viewport's up).
     - ``true``: Geographic north: the grid's turned by the meridian convergence.
-    - ``magnetic``: Magnetic north: the geographic turned by the declination.
     """
     GRID = "grid"
     TRUE = "true"
-    MAGNETIC = "magnetic"
 
 
-PaperNorthKindName = Literal["grid", "true", "magnetic"]
+PaperNorthKindName = Literal["grid", "true"]
 """The names of :class:`PaperNorthKind`, for a plain string."""
 
 
@@ -4912,30 +4907,6 @@ class ProfileFileKind(_StrEnum):
 
 ProfileFileKindName = Literal["profile", "mapping"]
 """The names of :class:`ProfileFileKind`, for a plain string."""
-
-
-class ProjectType(_StrEnum):
-    """What kind of work a project is. A label only.
-
-    - ``cad``: General CAD work; also every project made before types existed.
-    - ``gis``: GIS work.
-    - ``landReadjustment``: A land readjustment under article 18 of the Zoning Law (18 uygulaması).
-    - ``zoningPlan``: A zoning plan (imar planı).
-    - ``subdivision``: Dividing and merging parcels (ifraz and tevhit).
-    - ``road``: Road design.
-    - ``architecture``: Architecture.
-    """
-    CAD = "cad"
-    GIS = "gis"
-    LAND_READJUSTMENT = "landReadjustment"
-    ZONING_PLAN = "zoningPlan"
-    SUBDIVISION = "subdivision"
-    ROAD = "road"
-    ARCHITECTURE = "architecture"
-
-
-ProjectTypeName = Literal["cad", "gis", "landReadjustment", "zoningPlan", "subdivision", "road", "architecture"]
-"""The names of :class:`ProjectType`, for a plain string."""
 
 
 class ProjectValue(_StrEnum):
@@ -9105,28 +9076,6 @@ class PaperAnnotationScale(_Union):
         return _variant(_PAPER_ANNOTATION_SCALE, "PaperAnnotationScale", "type", data).from_json(data)
 
 
-class PaperAtlasScale(_Union):
-    """How an atlas map chose its scale.
-
-    One of:
-
-    - :class:`FitPaperAtlasScale` (``type: fit``)
-    - :class:`FixedPaperAtlasScale` (``type: fixed``)
-    - :class:`PredefinedPaperAtlasScale` (``type: predefined``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "type"
-
-    @property
-    def type(self) -> str:
-        """The name of the variant (``type`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperAtlasScale:
-        return _variant(_PAPER_ATLAS_SCALE, "PaperAtlasScale", "type", data).from_json(data)
-
-
 class PaperCadGeometry(_Union):
     """One of:
 
@@ -9198,7 +9147,6 @@ class PaperGridLabelFormat(_Union):
     """One of:
 
     - :class:`MetresPaperGridLabelFormat` (``type: metres``)
-    - :class:`DmsPaperGridLabelFormat` (``type: dms``)
     - :class:`ExpressionPaperGridLabelFormat` (``type: expression``)
     """
     __slots__ = ()
@@ -9217,7 +9165,7 @@ class PaperGridLabelFormat(_Union):
 class PaperItemKind(_Union):
     """One of:
 
-    - :class:`MapPaperItemKind` (``type: map``)
+    - :class:`ViewportPaperItemKind` (``type: viewport``)
     - :class:`TextPaperItemKind` (``type: text``)
     - :class:`ScaleBarPaperItemKind` (``type: scaleBar``)
     - :class:`NorthArrowPaperItemKind` (``type: northArrow``)
@@ -9261,73 +9209,6 @@ class PaperLegendEntries(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PaperLegendEntries:
         return _variant(_PAPER_LEGEND_ENTRIES, "PaperLegendEntries", "type", data).from_json(data)
-
-
-class PaperMapLayers(_Union):
-    """Which layers a map shows.
-
-    One of:
-
-    - :class:`AllPaperMapLayers` (``type: all``)
-    - :class:`ThemePaperMapLayers` (``type: theme``)
-    - :class:`ListPaperMapLayers` (``type: list``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "type"
-
-    @property
-    def type(self) -> str:
-        """The name of the variant (``type`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperMapLayers:
-        return _variant(_PAPER_MAP_LAYERS, "PaperMapLayers", "type", data).from_json(data)
-
-
-class PaperMapLevelChoice(_Union):
-    """A map's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the
-    roof plan with `roof` (docs/adr/8044 §7).
-
-    One of:
-
-    - :class:`AllPaperMapLevelChoice` (``type: all``)
-    - :class:`LevelPaperMapLevelChoice` (``type: level``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "type"
-
-    @property
-    def type(self) -> str:
-        """The name of the variant (``type`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperMapLevelChoice:
-        return _variant(_PAPER_MAP_LEVEL_CHOICE, "PaperMapLevelChoice", "type", data).from_json(data)
-
-
-class PaperMapView(_Union):
-    """One of:
-
-    - :class:`FixedPaperMapView` (``type: fixed``)
-    - :class:`AtlasPaperMapView` (``type: atlas``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "type"
-
-    if TYPE_CHECKING:
-        # Every variant has these.
-        rotation: int
-
-    @property
-    def type(self) -> str:
-        """The name of the variant (``type`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperMapView:
-        return _variant(_PAPER_MAP_VIEW, "PaperMapView", "type", data).from_json(data)
 
 
 class PaperOp(_Union):
@@ -9376,7 +9257,6 @@ class PaperOp(_Union):
     - :class:`MoveGuidePaperOp` (``op: moveGuide``)
     - :class:`RemoveGuidePaperOp` (``op: removeGuide``)
     - :class:`SetSnapGridPaperOp` (``op: setSnapGrid``)
-    - :class:`SetAtlasPaperOp` (``op: setAtlas``)
     - :class:`SetExportPaperOp` (``op: setExport``)
     - :class:`ApplyTemplatePaperOp` (``op: applyTemplate``)
     - :class:`SaveVariablesPaperOp` (``op: saveVariables``)
@@ -9608,7 +9488,6 @@ class PaperTableSource(_Union):
 
     - :class:`DrawingSetPaperTableSource` (``type: drawingSet``)
     - :class:`FixedPaperTableSource` (``type: fixed``)
-    - :class:`LayerPaperTableSource` (``type: layer``)
     - :class:`ContinuedPaperTableSource` (``type: continued``)
     """
     __slots__ = ()
@@ -9645,6 +9524,50 @@ class PaperViewportClip(_Union):
         if data == "frame":
             return FramePaperViewportClip()
         return _variant(_PAPER_VIEWPORT_CLIP, "PaperViewportClip", "type", data).from_json(data)
+
+
+class PaperViewportLayers(_Union):
+    """Which layers a viewport shows.
+
+    One of:
+
+    - :class:`AllPaperViewportLayers` (``type: all``)
+    - :class:`ThemePaperViewportLayers` (``type: theme``)
+    - :class:`ListPaperViewportLayers` (``type: list``)
+    """
+    __slots__ = ()
+    TAG: ClassVar[str] = "type"
+
+    @property
+    def type(self) -> str:
+        """The name of the variant (``type`` on the wire)."""
+        return self.TAG_VALUE
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PaperViewportLayers:
+        return _variant(_PAPER_VIEWPORT_LAYERS, "PaperViewportLayers", "type", data).from_json(data)
+
+
+class PaperViewportLevelChoice(_Union):
+    """A viewport's level set (docs/adr/0716): every level, or one level's plan, the level under it faint with `below`; the
+    roof plan with `roof` (docs/adr/8044 §7).
+
+    One of:
+
+    - :class:`AllPaperViewportLevelChoice` (``type: all``)
+    - :class:`LevelPaperViewportLevelChoice` (``type: level``)
+    """
+    __slots__ = ()
+    TAG: ClassVar[str] = "type"
+
+    @property
+    def type(self) -> str:
+        """The name of the variant (``type`` on the wire)."""
+        return self.TAG_VALUE
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PaperViewportLevelChoice:
+        return _variant(_PAPER_VIEWPORT_LEVEL_CHOICE, "PaperViewportLevelChoice", "type", data).from_json(data)
 
 
 class PaperViewportSource(_Union):
@@ -21449,7 +21372,7 @@ class DetailRequest(_Model):
     annotation: PaperAnnotationScale | None | Unset = UNSET
     bounds: list[float] | None | Unset = UNSET
     layer_overrides: list[PaperLayerOverride] | None | Unset = UNSET
-    layers: PaperMapLayers | None | Unset = UNSET
+    layers: PaperViewportLayers | None | Unset = UNSET
     locked: bool | None | Unset = UNSET
     table: DetailTablePart | None | Unset = UNSET
 
@@ -21479,7 +21402,7 @@ class DetailRequest(_Model):
             annotation=UNSET if "annotation" not in data else None if data["annotation"] is None else PaperAnnotationScale.from_json(data["annotation"]),
             bounds=UNSET if "bounds" not in data else None if data["bounds"] is None else [float(e0) for e0 in data["bounds"]],
             layer_overrides=UNSET if "layerOverrides" not in data else None if data["layerOverrides"] is None else [PaperLayerOverride.from_json(e0) for e0 in data["layerOverrides"]],
-            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperMapLayers.from_json(data["layers"]),
+            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperViewportLayers.from_json(data["layers"]),
             locked=data.get("locked", UNSET),
             table=UNSET if "table" not in data else None if data["table"] is None else DetailTablePart.from_json(data["table"]),
         )
@@ -28616,7 +28539,7 @@ class ExchangeMatrixed(_Model):
 class ExchangeNumeric(_Model):
     """The numeric differences, the greatest over the objects matched (metres, square metres; none: nothing to measure),
     the object of the greatest offset, and how many lie farther than the tolerance. Each of the curves' shape, the
-    length and the area is decided apart (gis-usage-report GIS-039, docs/adr/1096): the curve's points between its
+    length and the area is decided apart (docs/adr/1096): the curve's points between its
     vertices against the original within the tolerance; the length within 2·n·tolerance (n vertices); the area within
     the perimeter × tolerance. How many objects break each, and the worst one's id; absent when none.
     Attributes:
@@ -33758,7 +33681,7 @@ class ImportDxf(_Model):
             a system the transforms do not read.
         scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
-        srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
+        srid: The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:
             the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
             project's takes its coordinates as they are. Unit: epsg.
         z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
@@ -39954,8 +39877,8 @@ class NamedView(_Model):
         height: The world height the area shows, along the screen's y. Unit: length.
         twist: The screen's x axis from east, counter-clockwise; 0 shows the north up. Unit: rad.
         id: Its stable id, which a view mark points at (docs/adr/0345 §2); empty: the one its name gives (`view_key`).
-        recipe: Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's map
-            linked to it draws with; none: the map's own.
+        recipe: Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's viewport
+            linked to it draws with; none: the viewport's own.
     """
     name: str
     center: Vec2
@@ -39998,14 +39921,14 @@ class NavLevel(_Model):
         elevation: Unit: elevation.
         objects: The objects on it (an opening on its wall's, a tag on its object's). Unit: count.
         views: The named views whose recipe draws it, by stable id, in the views' order.
-        maps: The maps that draw it (their view's recipe's level, else their own), in the book's order.
+        viewports: The viewports that draw it (their view's recipe's level, else their own), in the book's order.
     """
     id: str
     name: str
     elevation: float
     objects: int
     views: list[str]
-    maps: list[NavMap]
+    viewports: list[NavViewport]
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -40014,7 +39937,7 @@ class NavLevel(_Model):
         out["elevation"] = float(self.elevation)
         out["objects"] = self.objects
         out["views"] = list(self.views)
-        out["maps"] = [e0.to_json() for e0 in self.maps]
+        out["viewports"] = [e0.to_json() for e0 in self.viewports]
         return out
 
     @classmethod
@@ -40025,27 +39948,7 @@ class NavLevel(_Model):
             elevation=float(data["elevation"]),
             objects=data["objects"],
             views=list(data["views"]),
-            maps=[NavMap.from_json(e0) for e0 in data["maps"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NavMap(_Model):
-    """A sheet's map, by the sheet's and the item's ids."""
-    sheet: str
-    item: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["sheet"] = self.sheet
-        out["item"] = self.item
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NavMap:
-        return cls(
-            sheet=data["sheet"],
-            item=data["item"],
+            viewports=[NavViewport.from_json(e0) for e0 in data["viewports"]],
         )
 
 
@@ -40056,7 +39959,7 @@ class NavObject(_Model):
         kind: Its kind (`wall`, `opening` …).
         views: The named views that draw it (inside their box, on their recipe's level or every level, its category and phase
             not left out), in the views' order.
-        maps: The maps that draw it (`cad.sheets.set`'s `shows`), in the book's order.
+        viewports: The viewports that draw it (`cad.sheets.set`'s `shows`), in the book's order.
         schedules: The schedules that list it, by persistent id, in the drawing's order.
         tags: The tags that name it, by persistent id, in the drawing's order.
         level: Its level, by id; none: on no level.
@@ -40064,7 +39967,7 @@ class NavObject(_Model):
     uid: str
     kind: str
     views: list[str]
-    maps: list[NavMap]
+    viewports: list[NavViewport]
     schedules: list[str]
     tags: list[str]
     level: str | None | Unset = UNSET
@@ -40074,7 +39977,7 @@ class NavObject(_Model):
         out["uid"] = self.uid
         out["kind"] = self.kind
         out["views"] = list(self.views)
-        out["maps"] = [e0.to_json() for e0 in self.maps]
+        out["viewports"] = [e0.to_json() for e0 in self.viewports]
         out["schedules"] = list(self.schedules)
         out["tags"] = list(self.tags)
         if self.level is not UNSET:
@@ -40087,7 +39990,7 @@ class NavObject(_Model):
             uid=data["uid"],
             kind=data["kind"],
             views=list(data["views"]),
-            maps=[NavMap.from_json(e0) for e0 in data["maps"]],
+            viewports=[NavViewport.from_json(e0) for e0 in data["viewports"]],
             schedules=list(data["schedules"]),
             tags=list(data["tags"]),
             level=data.get("level", UNSET),
@@ -40131,14 +40034,14 @@ class NavSheet(_Model):
     id: str
     name: str
     series: str
-    maps: list[NavSheetMap]
+    viewports: list[NavSheetViewport]
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["id"] = self.id
         out["name"] = self.name
         out["series"] = self.series
-        out["maps"] = [e0.to_json() for e0 in self.maps]
+        out["viewports"] = [e0.to_json() for e0 in self.viewports]
         return out
 
     @classmethod
@@ -40147,17 +40050,17 @@ class NavSheet(_Model):
             id=data["id"],
             name=data["name"],
             series=data["series"],
-            maps=[NavSheetMap.from_json(e0) for e0 in data["maps"]],
+            viewports=[NavSheetViewport.from_json(e0) for e0 in data["viewports"]],
         )
 
 
 @dataclass(kw_only=True, slots=True)
-class NavSheetMap(_Model):
-    """A map of a sheet.
+class NavSheetViewport(_Model):
+    """A viewport of a sheet.
     Attributes:
         level: The level it draws, by id; none: every level.
         missing: Its linked view is gone.
-        scale: Its scale (1:N); none for a map without a fixed view. Unit: scale.
+        scale: Its scale (1:N); none for a viewport without a fixed view. Unit: scale.
         view: Its linked view, by stable id; none: its own camera.
     """
     item: str
@@ -40182,7 +40085,7 @@ class NavSheetMap(_Model):
         return out
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NavSheetMap:
+    def from_json(cls, data: Mapping[str, Any]) -> NavSheetViewport:
         return cls(
             item=data["item"],
             name=data["name"],
@@ -40198,14 +40101,14 @@ class NavView(_Model):
     """A named view of the project.
     Attributes:
         id: Its stable id (docs/adr/0345 §2).
-        maps: The maps linked to it, in the book's order.
+        viewports: The viewports linked to it, in the book's order.
         level: Its recipe's level, by id; none: every level.
         recipe: Its recipe's version; none without a recipe. Unit: version.
         scale: Its recipe's scale (1:N); none: the view's box fitted. Unit: scale.
     """
     id: str
     name: str
-    maps: list[NavMap]
+    viewports: list[NavViewport]
     level: str | None | Unset = UNSET
     recipe: int | None | Unset = UNSET
     scale: int | None | Unset = UNSET
@@ -40214,7 +40117,7 @@ class NavView(_Model):
         out: dict[str, Any] = {}
         out["id"] = self.id
         out["name"] = self.name
-        out["maps"] = [e0.to_json() for e0 in self.maps]
+        out["viewports"] = [e0.to_json() for e0 in self.viewports]
         if self.level is not UNSET:
             out["level"] = self.level
         if self.recipe is not UNSET:
@@ -40228,10 +40131,30 @@ class NavView(_Model):
         return cls(
             id=data["id"],
             name=data["name"],
-            maps=[NavMap.from_json(e0) for e0 in data["maps"]],
+            viewports=[NavViewport.from_json(e0) for e0 in data["viewports"]],
             level=data.get("level", UNSET),
             recipe=data.get("recipe", UNSET),
             scale=data.get("scale", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class NavViewport(_Model):
+    """A sheet's viewport, by the sheet's and the item's ids."""
+    sheet: str
+    item: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["sheet"] = self.sheet
+        out["item"] = self.item
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> NavViewport:
+        return cls(
+            sheet=data["sheet"],
+            item=data["item"],
         )
 
 
@@ -45135,38 +45058,6 @@ class PaperAssetWithBytes(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PaperAtlas(_Model):
-    """An older book's atlas: a page for each object of a layer. It is read and kept as it is; the sheet is drawn once,
-    without it, and the preflight says so.
-    Attributes:
-        layer: The coverage layer.
-        filter: Which objects make pages (an expression; empty: all).
-        page_name: The page's name (an expression).
-    """
-    layer: str
-    filter: str = ""
-    page_name: str = "@atlas_kimlik"
-    sort: list[PaperSortKey] = field(default_factory=list)
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["filter"] = self.filter
-        out["pageName"] = self.page_name
-        out["sort"] = [e0.to_json() for e0 in self.sort]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperAtlas:
-        return cls(
-            layer=data["layer"],
-            filter=data["filter"] if "filter" in data else "",
-            page_name=data["pageName"] if "pageName" in data else "@atlas_kimlik",
-            sort=[PaperSortKey.from_json(e0) for e0 in data["sort"]] if "sort" in data else list(),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PaperBaseLayout(_Model):
     """The base layout set aside while a variant is in force: every item's place on the paper it had."""
     reference: PaperSizeUm
@@ -45188,7 +45079,7 @@ class PaperBaseLayout(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PaperBinding(_Model):
-    """A property whose value an expression gives (design §7): `frame.left`, `text.content`, `map.scale` …"""
+    """A property whose value an expression gives (design §7): `frame.left`, `text.content`, `viewport.scale` …"""
     property: str
     expression: str
 
@@ -45560,7 +45451,7 @@ class PaperGridSides(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PaperGroundPoint(_Model):
-    """A point on the ground in the project's coordinate system, metres: `x` east (Y in the surveyor's words), `y` north (X).
+    """A point on the ground in the project's coordinate system, metres: `x` east, `y` north.
     Attributes:
         x: Unit: m.
         y: Unit: m.
@@ -45670,10 +45561,10 @@ class PaperInstanceIds(_Model):
 class PaperInstanceOptions(_Model):
     """How a template is used.
     Attributes:
-        center: Where the maps look (the drawing area's centre, say).
+        center: Where the viewports look (the drawing area's centre, say).
         name: The sheet's name; none: the template's.
         paper: Another paper: the items follow their constraints there.
-        scale: The maps' scale (the project's plot scale); none: the template's. Unit: scale.
+        scale: The viewports' scale (the project's plot scale); none: the template's. Unit: scale.
     """
     center: PaperGroundPoint | None | Unset = UNSET
     name: str | None | Unset = UNSET
@@ -45812,16 +45703,16 @@ class PaperItemFrame(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class PaperLayerOverride(_Model):
-    """One layer drawn otherwise in one map (docs/adr/0314 §1; the map's own layer overrides and freezes): the model's
+    """One layer drawn otherwise in one viewport (docs/adr/0314 §1; the viewport's own layer overrides and freezes): the model's
     layer stays as it is. Absent fields keep the layer's own.
     Attributes:
         layer: The layer's id.
         color: A colour (`#RRGGBB` or a theme's name) for the layer's own.
-        frozen: Not drawn in this map.
+        frozen: Not drawn in this viewport.
         line_pattern: A project line type by its name (docs/adr/0313).
         line_type: A built-in line type (`continuous`, `dashed`, `dashdot`, `dotted`).
         line_weight: A line weight on the paper, micrometres. Unit: paper-um.
-        plot: Printed in this map or not, whatever the layer's own Yazdır.
+        plot: Printed in this viewport or not, whatever the layer's own Yazdır.
     """
     layer: str
     color: str | None | Unset = UNSET
@@ -45954,94 +45845,6 @@ class PaperLegendSpacing(_Model):
             row_gap=data["rowGap"] if "rowGap" in data else 1200,
             symbol_gap=data["symbolGap"] if "symbolGap" in data else 2000,
             title_gap=data["titleGap"] if "titleGap" in data else 2000,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PaperMapGrid(_Model):
-    """A coordinate grid on a map (karelaj, design §3.1).
-    Attributes:
-        cross_size: A cross's arm from its centre. Unit: paper-um.
-        crs: A grid in another coordinate system (EPSG code text); none: the map's.
-        frame_width: Unit: paper-um.
-        interval: Metres between lines, `[east (Y), north (X)]`; 0: chosen from the scale (10 cm on paper). Unit: system.
-        offset: Unit: system.
-    """
-    cross_size: int = 2500
-    crs: str | None | Unset = UNSET
-    enabled: bool = True
-    frame: PaperGridFrame | PaperGridFrameName = PaperGridFrame.LINE
-    frame_width: int = 1500
-    interval: list[float] = field(default_factory=(lambda: [float(e0) for e0 in [0.0, 0.0]]))
-    kind: PaperGridKind | PaperGridKindName = PaperGridKind.CROSS
-    labels: PaperGridLabels = field(default_factory=(lambda: PaperGridLabels.from_json({'axisPrefix': True, 'direction': 'alongEdge', 'format': {'decimals': 0, 'groupThousands': False, 'type': 'metres'}, 'gap': 1000, 'position': 'outside', 'show': True, 'sides': {'bottom': True, 'left': True, 'right': True, 'top': True}, 'style': {'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 1800, 'weight': 400}})))
-    name: str = ""
-    offset: list[float] = field(default_factory=(lambda: [float(e0) for e0 in [0.0, 0.0]]))
-    stroke: PaperStroke = field(default_factory=(lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#000000', 'dash': [], 'join': 'miter', 'width': 180})))
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["crossSize"] = self.cross_size
-        if self.crs is not UNSET:
-            out["crs"] = self.crs
-        out["enabled"] = self.enabled
-        out["frame"] = _enum_out(self.frame)
-        out["frameWidth"] = self.frame_width
-        out["interval"] = [float(e0) for e0 in self.interval]
-        out["kind"] = _enum_out(self.kind)
-        out["labels"] = self.labels.to_json()
-        out["name"] = self.name
-        out["offset"] = [float(e0) for e0 in self.offset]
-        out["stroke"] = self.stroke.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperMapGrid:
-        return cls(
-            cross_size=data["crossSize"] if "crossSize" in data else 2500,
-            crs=data.get("crs", UNSET),
-            enabled=data["enabled"] if "enabled" in data else True,
-            frame=_enum_in(PaperGridFrame, data["frame"]) if "frame" in data else PaperGridFrame.LINE,
-            frame_width=data["frameWidth"] if "frameWidth" in data else 1500,
-            interval=[float(e0) for e0 in data["interval"]] if "interval" in data else (lambda: [float(e0) for e0 in [0.0, 0.0]])(),
-            kind=_enum_in(PaperGridKind, data["kind"]) if "kind" in data else PaperGridKind.CROSS,
-            labels=PaperGridLabels.from_json(data["labels"]) if "labels" in data else (lambda: PaperGridLabels.from_json({'axisPrefix': True, 'direction': 'alongEdge', 'format': {'decimals': 0, 'groupThousands': False, 'type': 'metres'}, 'gap': 1000, 'position': 'outside', 'show': True, 'sides': {'bottom': True, 'left': True, 'right': True, 'top': True}, 'style': {'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 1800, 'weight': 400}}))(),
-            name=data["name"] if "name" in data else "",
-            offset=[float(e0) for e0 in data["offset"]] if "offset" in data else (lambda: [float(e0) for e0 in [0.0, 0.0]])(),
-            stroke=PaperStroke.from_json(data["stroke"]) if "stroke" in data else (lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#000000', 'dash': [], 'join': 'miter', 'width': 180}))(),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PaperMapLevel(_Model):
-    """A map's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on
-    no level; `below`, the level under it faint as well. Objects on the other levels are left out of the map. With
-    `roof` the map is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its
-    chimneys and windows, and the objects on no level; nothing else of any level.
-    Attributes:
-        id: The level's id among the project's levels.
-        below: The level under it drawn faint too. Null is false: an inverse writes null for a field the old level left out.
-        roof: The roof plan (docs/adr/8044 §7): the roofs whole, the levels' other objects out. Null is false, as `below`.
-    """
-    id: str
-    below: bool | None | Unset = UNSET
-    roof: bool | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        if self.below is not UNSET:
-            out["below"] = self.below
-        if self.roof is not UNSET:
-            out["roof"] = self.roof
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperMapLevel:
-        return cls(
-            id=data["id"],
-            below=data.get("below", UNSET),
-            roof=data.get("roof", UNSET),
         )
 
 
@@ -46539,7 +46342,6 @@ class PaperSheet(_Model):
     name: str
     page: PaperPage
     active_variant: str | None | Unset = UNSET
-    atlas: PaperAtlas | None | Unset = UNSET
     base_layout: PaperBaseLayout | None | Unset = UNSET
     drawing_info: PaperDrawingInfo | None | Unset = UNSET
     export: PaperExportDefaults = field(default_factory=(lambda: PaperExportDefaults.from_json({'dpi': 300, 'fileName': '[% @pafta_adi %]', 'format': 'svg'})))
@@ -46559,8 +46361,6 @@ class PaperSheet(_Model):
         out["page"] = self.page.to_json()
         if self.active_variant is not UNSET:
             out["activeVariant"] = self.active_variant
-        if self.atlas is not UNSET:
-            out["atlas"] = None if self.atlas is None else self.atlas.to_json()
         if self.base_layout is not UNSET:
             out["baseLayout"] = None if self.base_layout is None else self.base_layout.to_json()
         if self.drawing_info is not UNSET:
@@ -46586,7 +46386,6 @@ class PaperSheet(_Model):
             name=data["name"],
             page=PaperPage.from_json(data["page"]),
             active_variant=data.get("activeVariant", UNSET),
-            atlas=UNSET if "atlas" not in data else None if data["atlas"] is None else PaperAtlas.from_json(data["atlas"]),
             base_layout=UNSET if "baseLayout" not in data else None if data["baseLayout"] is None else PaperBaseLayout.from_json(data["baseLayout"]),
             drawing_info=UNSET if "drawingInfo" not in data else None if data["drawingInfo"] is None else PaperDrawingInfo.from_json(data["drawingInfo"]),
             export=PaperExportDefaults.from_json(data["export"]) if "export" in data else (lambda: PaperExportDefaults.from_json({'dpi': 300, 'fileName': '[% @pafta_adi %]', 'format': 'svg'}))(),
@@ -46662,7 +46461,7 @@ class PaperSheetDetail(_Model):
     ratio: PaperScaleRatio
     annotation: PaperAnnotationScale | None | Unset = UNSET
     layer_overrides: list[PaperLayerOverride] | Unset = UNSET
-    layers: PaperMapLayers | None | Unset = UNSET
+    layers: PaperViewportLayers | None | Unset = UNSET
     locked: bool = True
 
     def to_json(self) -> dict[str, Any]:
@@ -46687,7 +46486,7 @@ class PaperSheetDetail(_Model):
             ratio=PaperScaleRatio.from_json(data["ratio"]),
             annotation=UNSET if "annotation" not in data else None if data["annotation"] is None else PaperAnnotationScale.from_json(data["annotation"]),
             layer_overrides=[PaperLayerOverride.from_json(e0) for e0 in data["layerOverrides"]] if "layerOverrides" in data else UNSET,
-            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperMapLayers.from_json(data["layers"]),
+            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperViewportLayers.from_json(data["layers"]),
             locked=data["locked"] if "locked" in data else True,
         )
 
@@ -46743,26 +46542,6 @@ class PaperSnapGrid(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PaperSortKey(_Model):
-    """A sort key: an expression and its direction."""
-    expression: str
-    descending: bool = False
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["expression"] = self.expression
-        out["descending"] = self.descending
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PaperSortKey:
-        return cls(
-            expression=data["expression"],
-            descending=data["descending"] if "descending" in data else False,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PaperStroke(_Model):
     """A line's look: colour, width on paper, dash pattern (empty: solid), ends and corners.
     Attributes:
@@ -46799,23 +46578,16 @@ class PaperStroke(_Model):
 class PaperTableColumn(_Model):
     """
     Attributes:
-        decimals: Numbers with this many decimals (the display rule). Unit: count.
-        value: An expression over the object (layer tables).
         width: 0: from the content. Unit: paper-um.
     """
     heading: str
     align: PaperHAlign | PaperHAlignName = PaperHAlign.LEFT
-    decimals: int | None | Unset = UNSET
-    value: str = ""
     width: int = 0
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["heading"] = self.heading
         out["align"] = _enum_out(self.align)
-        if self.decimals is not UNSET:
-            out["decimals"] = self.decimals
-        out["value"] = self.value
         out["width"] = self.width
         return out
 
@@ -46824,8 +46596,6 @@ class PaperTableColumn(_Model):
         return cls(
             heading=data["heading"],
             align=_enum_in(PaperHAlign, data["align"]) if "align" in data else PaperHAlign.LEFT,
-            decimals=data.get("decimals", UNSET),
-            value=data["value"] if "value" in data else "",
             width=data["width"] if "width" in data else 0,
         )
 
@@ -46864,7 +46634,7 @@ class PaperTemplate(_Model):
     """
     Attributes:
         schema: `kentos.sheet.template/1`.
-        sheet: Its maps have a scale and no centre; its own `variables` are empty (the questions are below).
+        sheet: Its viewports have a scale and no centre; its own `variables` are empty (the questions are below).
         variables: What using it asks (ada, parsel, mahalle …), with default values.
     """
     schema: str
@@ -46903,11 +46673,9 @@ class PaperTemplateMeta(_Model):
     Attributes:
         id: `sys:…` for the program's own (read-only); anything else for a user's.
         revision: Unit: version.
-        category: The gallery's kind filter: “genel”, “kadastro”, “imar”, “teknik”, “mimari”, “rapor” …
+        category: The gallery's kind filter: “genel”, “teknik”, “mimari”, “rapor” …
         created: RFC 3339.
         papers: The papers it suits, the recommended one first.
-        project_types: The project types it is for; empty: any.
-        workspaces: The work modes it is for (design §11a); both cad and gis: common.
     """
     id: str
     revision: int
@@ -46917,10 +46685,8 @@ class PaperTemplateMeta(_Model):
     created: str = ""
     description: str = ""
     papers: list[PaperPaperChoice] = field(default_factory=list)
-    project_types: list[ProjectType | ProjectTypeName] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
     updated: str = ""
-    workspaces: list[Workspace | WorkspaceName] = field(default_factory=list)
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -46932,10 +46698,8 @@ class PaperTemplateMeta(_Model):
         out["created"] = self.created
         out["description"] = self.description
         out["papers"] = [e0.to_json() for e0 in self.papers]
-        out["projectTypes"] = [_enum_out(e0) for e0 in self.project_types]
         out["tags"] = list(self.tags)
         out["updated"] = self.updated
-        out["workspaces"] = [_enum_out(e0) for e0 in self.workspaces]
         return out
 
     @classmethod
@@ -46949,10 +46713,8 @@ class PaperTemplateMeta(_Model):
             created=data["created"] if "created" in data else "",
             description=data["description"] if "description" in data else "",
             papers=[PaperPaperChoice.from_json(e0) for e0 in data["papers"]] if "papers" in data else list(),
-            project_types=[_enum_in(ProjectType, e0) for e0 in data["projectTypes"]] if "projectTypes" in data else list(),
             tags=list(data["tags"]) if "tags" in data else list(),
             updated=data["updated"] if "updated" in data else "",
-            workspaces=[_enum_in(Workspace, e0) for e0 in data["workspaces"]] if "workspaces" in data else list(),
         )
 
 
@@ -47210,6 +46972,122 @@ class PaperVariantFrame(_Model):
             frame=PaperRectUm.from_json(data["frame"]),
             constraints=PaperConstraints.from_json(data["constraints"]) if "constraints" in data else (lambda: PaperConstraints.from_json({'h': 'left', 'relativeTo': 'margins', 'v': 'top'}))(),
             hidden=data["hidden"] if "hidden" in data else False,
+            rotation=data["rotation"] if "rotation" in data else 0,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PaperViewportGrid(_Model):
+    """A coordinate grid on a viewport (karelaj, design §3.1).
+    Attributes:
+        cross_size: A cross's arm from its centre. Unit: paper-um.
+        frame_width: Unit: paper-um.
+        interval: Metres between lines, `[east (Y), north (X)]`; 0: chosen from the scale (10 cm on paper). Unit: system.
+        offset: Unit: system.
+    """
+    cross_size: int = 2500
+    enabled: bool = True
+    frame: PaperGridFrame | PaperGridFrameName = PaperGridFrame.LINE
+    frame_width: int = 1500
+    interval: list[float] = field(default_factory=(lambda: [float(e0) for e0 in [0.0, 0.0]]))
+    kind: PaperGridKind | PaperGridKindName = PaperGridKind.CROSS
+    labels: PaperGridLabels = field(default_factory=(lambda: PaperGridLabels.from_json({'axisPrefix': True, 'direction': 'alongEdge', 'format': {'decimals': 0, 'groupThousands': False, 'type': 'metres'}, 'gap': 1000, 'position': 'outside', 'show': True, 'sides': {'bottom': True, 'left': True, 'right': True, 'top': True}, 'style': {'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 1800, 'weight': 400}})))
+    name: str = ""
+    offset: list[float] = field(default_factory=(lambda: [float(e0) for e0 in [0.0, 0.0]]))
+    stroke: PaperStroke = field(default_factory=(lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#000000', 'dash': [], 'join': 'miter', 'width': 180})))
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["crossSize"] = self.cross_size
+        out["enabled"] = self.enabled
+        out["frame"] = _enum_out(self.frame)
+        out["frameWidth"] = self.frame_width
+        out["interval"] = [float(e0) for e0 in self.interval]
+        out["kind"] = _enum_out(self.kind)
+        out["labels"] = self.labels.to_json()
+        out["name"] = self.name
+        out["offset"] = [float(e0) for e0 in self.offset]
+        out["stroke"] = self.stroke.to_json()
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PaperViewportGrid:
+        return cls(
+            cross_size=data["crossSize"] if "crossSize" in data else 2500,
+            enabled=data["enabled"] if "enabled" in data else True,
+            frame=_enum_in(PaperGridFrame, data["frame"]) if "frame" in data else PaperGridFrame.LINE,
+            frame_width=data["frameWidth"] if "frameWidth" in data else 1500,
+            interval=[float(e0) for e0 in data["interval"]] if "interval" in data else (lambda: [float(e0) for e0 in [0.0, 0.0]])(),
+            kind=_enum_in(PaperGridKind, data["kind"]) if "kind" in data else PaperGridKind.CROSS,
+            labels=PaperGridLabels.from_json(data["labels"]) if "labels" in data else (lambda: PaperGridLabels.from_json({'axisPrefix': True, 'direction': 'alongEdge', 'format': {'decimals': 0, 'groupThousands': False, 'type': 'metres'}, 'gap': 1000, 'position': 'outside', 'show': True, 'sides': {'bottom': True, 'left': True, 'right': True, 'top': True}, 'style': {'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 1800, 'weight': 400}}))(),
+            name=data["name"] if "name" in data else "",
+            offset=[float(e0) for e0 in data["offset"]] if "offset" in data else (lambda: [float(e0) for e0 in [0.0, 0.0]])(),
+            stroke=PaperStroke.from_json(data["stroke"]) if "stroke" in data else (lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#000000', 'dash': [], 'join': 'miter', 'width': 180}))(),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PaperViewportLevel(_Model):
+    """A viewport's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on
+    no level; `below`, the level under it faint as well. Objects on the other levels are left out of the viewport. With
+    `roof` the viewport is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its
+    chimneys and windows, and the objects on no level; nothing else of any level.
+    Attributes:
+        id: The level's id among the project's levels.
+        below: The level under it drawn faint too. Null is false: an inverse writes null for a field the old level left out.
+        roof: The roof plan (docs/adr/8044 §7): the roofs whole, the levels' other objects out. Null is false, as `below`.
+    """
+    id: str
+    below: bool | None | Unset = UNSET
+    roof: bool | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["id"] = self.id
+        if self.below is not UNSET:
+            out["below"] = self.below
+        if self.roof is not UNSET:
+            out["roof"] = self.roof
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PaperViewportLevel:
+        return cls(
+            id=data["id"],
+            below=data.get("below", UNSET),
+            roof=data.get("roof", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PaperViewportView(_Model):
+    """A viewport at a fixed place and scale. A template's viewport has no centre: it keeps its scale, not a place.
+    Attributes:
+        scale: Denominator: 1000 is 1/1000. Unit: scale.
+        ratio: Exact paper:model ratio; overrides the legacy 1:scale denominator.
+        rotation: The viewport's content turned clockwise on the paper. Unit: mdeg.
+    """
+    scale: int
+    center: PaperGroundPoint | None | Unset = UNSET
+    ratio: PaperScaleRatio | None | Unset = UNSET
+    rotation: int = 0
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["scale"] = self.scale
+        if self.center is not UNSET:
+            out["center"] = None if self.center is None else self.center.to_json()
+        if self.ratio is not UNSET:
+            out["ratio"] = None if self.ratio is None else self.ratio.to_json()
+        out["rotation"] = self.rotation
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PaperViewportView:
+        return cls(
+            scale=data["scale"],
+            center=UNSET if "center" not in data else None if data["center"] is None else PaperGroundPoint.from_json(data["center"]),
+            ratio=UNSET if "ratio" not in data else None if data["ratio"] is None else PaperScaleRatio.from_json(data["ratio"]),
             rotation=data["rotation"] if "rotation" in data else 0,
         )
 
@@ -51757,7 +51635,6 @@ class PublishSheets(_Model):
     bim: BimPackage | None | Unset = UNSET
     dpi: int | None | Unset = UNSET
     drawing: str | None | Unset = UNSET
-    geo: bool = True
     layers: bool = True
     mode: SheetPublishMode | SheetPublishModeName = SheetPublishMode.SINGLE
     name: str | None | Unset = UNSET
@@ -51779,7 +51656,6 @@ class PublishSheets(_Model):
             out["dpi"] = self.dpi
         if self.drawing is not UNSET:
             out["drawing"] = self.drawing
-        out["geo"] = self.geo
         out["layers"] = self.layers
         out["mode"] = _enum_out(self.mode)
         if self.name is not UNSET:
@@ -51807,7 +51683,6 @@ class PublishSheets(_Model):
             bim=UNSET if "bim" not in data else None if data["bim"] is None else BimPackage.from_json(data["bim"]),
             dpi=data.get("dpi", UNSET),
             drawing=data.get("drawing", UNSET),
-            geo=data["geo"] if "geo" in data else True,
             layers=data["layers"] if "layers" in data else True,
             mode=_enum_in(SheetPublishMode, data["mode"]) if "mode" in data else SheetPublishMode.SINGLE,
             name=data.get("name", UNSET),
@@ -53167,7 +53042,7 @@ class RasterTiles(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class RecipeLevel(_Model):
-    """The level a recipe draws (docs/adr/0716's map level): its id, the level under it faint with `below`."""
+    """The level a recipe draws (docs/adr/0716's viewport level): its id, the level under it faint with `below`."""
     id: str
     below: bool | Unset = UNSET
 
@@ -56137,7 +56012,7 @@ class SelectProperties(_Model):
         block_path: Optional picked block-piece path (zero-based definition indexes, as cad.entities.pick returns).
             Colour criteria inspect that piece through each placement; the result is the owning insert UID.
             Never edits a definition. Height criteria cannot be combined with this path. Unit: index.
-        displayed_color: CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.
+        displayed_color: CAD paint after layer inheritance, before theme palette conversion.
         text_height_max: Unit: length.
         text_height_min: Unit: length.
     """
@@ -56368,13 +56243,13 @@ class ServiceParam(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SetFrame(_Model):
-    """A map frame of the set.
+    """A viewport of the set.
     Attributes:
         item: The item's id.
         marks: The view marks that point at it, by persistent id, in the drawing's order.
         bounds: The corners' box: west, south, east, north (metres); none with no corners. Unit: length.
         corners: The ground its content shows, its four corners clockwise from the content's top left (east, north, metres); empty
-            for a map without a fixed view and centre (`unknown`). Unit: length.
+            for a viewport without a fixed view and centre (`unknown`). Unit: length.
         detail: With `recipes`: the frame as a detail of `cad.sheets.details` (docs/adr/1090 §2): its extent, ratio, layers, overrides,
             annotation choice and lock, which make it again; none for a frame that is not a placed, unturned viewport of
             the drawing.
@@ -56382,7 +56257,7 @@ class SetFrame(_Model):
         locked: With `recipes`: its camera is locked, zooming on the screen leaves its print scale (docs/adr/0594).
         missing: Its linked view is gone (`missing_named_view`): it draws nothing until linked again or detached.
         recipe: Its view's recipe's version (docs/adr/0774 §1); none without a recipe. Unit: version.
-        scale: Its scale (1:N); none for a map that follows something else (an atlas). Unit: scale.
+        scale: Its scale (1:N); none for a viewport that is not placed. Unit: scale.
         view: The named view it is linked to, by its stable id (docs/adr/0599); none: its own camera or a snapshot.
     """
     item: str
@@ -56445,7 +56320,7 @@ class SetFrame(_Model):
 class SetSheet(_Model):
     """A sheet of the set.
     Attributes:
-        frames: Its map frames, in its drawing order.
+        frames: Its viewports, in its drawing order.
     """
     id: str
     name: str
@@ -56599,7 +56474,7 @@ class SettingsSet(_Model):
     (a unit other than metres for a project with a system),
     `style_needs_imperial` (a feet-and-inches style for a metric unit),
     `level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a
-    sheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),
+    sheet's viewport shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),
     `heights_need_system` (ellipsoidal heights or an epoch for a project without a system).
     Attributes:
         arch: Whole architectural project preferences, including optional room name/usage lists and level prefixes, and the
@@ -57038,14 +56913,14 @@ class SheetInfo(_Model):
         width: The page's width and height, millimetres. Unit: paper-mm.
         height: Unit: paper-mm.
         items: Its items, how many. Unit: count.
-        maps: Its map frames, in drawing order.
+        viewports: Its viewports, in drawing order.
     """
     id: str
     name: str
     width: float
     height: float
     items: int
-    maps: list[SheetMapInfo]
+    viewports: list[SheetViewportInfo]
     drawing_info: PaperDrawingInfo | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -57055,7 +56930,7 @@ class SheetInfo(_Model):
         out["width"] = float(self.width)
         out["height"] = float(self.height)
         out["items"] = self.items
-        out["maps"] = [e0.to_json() for e0 in self.maps]
+        out["viewports"] = [e0.to_json() for e0 in self.viewports]
         if self.drawing_info is not UNSET:
             out["drawingInfo"] = None if self.drawing_info is None else self.drawing_info.to_json()
         return out
@@ -57068,47 +56943,8 @@ class SheetInfo(_Model):
             width=float(data["width"]),
             height=float(data["height"]),
             items=data["items"],
-            maps=[SheetMapInfo.from_json(e0) for e0 in data["maps"]],
+            viewports=[SheetViewportInfo.from_json(e0) for e0 in data["viewports"]],
             drawing_info=UNSET if "drawingInfo" not in data else None if data["drawingInfo"] is None else PaperDrawingInfo.from_json(data["drawingInfo"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SheetMapInfo(_Model):
-    """A map frame of a sheet as the answer lists it.
-    Attributes:
-        item: The item's id.
-        name: The item's name, unique in its sheet.
-        below: With a level: the level under it drawn faint too.
-        level: The level the map draws (docs/adr/0716), by its id; none: every level.
-        scale: The map's scale denominator (1:N); none for a map that follows something else (an atlas). Unit: scale.
-    """
-    item: str
-    name: str
-    below: bool | None | Unset = UNSET
-    level: str | None | Unset = UNSET
-    scale: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["item"] = self.item
-        out["name"] = self.name
-        if self.below is not UNSET:
-            out["below"] = self.below
-        if self.level is not UNSET:
-            out["level"] = self.level
-        if self.scale is not UNSET:
-            out["scale"] = None if self.scale is None else float(self.scale)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SheetMapInfo:
-        return cls(
-            item=data["item"],
-            name=data["name"],
-            below=data.get("below", UNSET),
-            level=data.get("level", UNSET),
-            scale=UNSET if "scale" not in data else None if data["scale"] is None else float(data["scale"]),
         )
 
 
@@ -57163,7 +56999,7 @@ class SheetPublishFrame(_Model):
         layers: `drawing` (the drawing's own visibility, which anyone's layer switching changes), `list`, or
             `theme:<layer state>`.
         annotation: The annotation representation chosen; none: the viewport's scale. Unit: scale.
-        denominator: model / paper; none for an atlas frame. Unit: scale.
+        denominator: model / paper; none for a viewport not placed. Unit: scale.
     """
     item: str
     name: str
@@ -57305,7 +57141,7 @@ class SheetPublishStatus(_Model):
     """
     Attributes:
         changes: What changed in its sources since the delivery (docs/adr/1320 §2); none when the delivery did not list them
-            (made before, or a page with an atlas or unplaced viewport) or the sheet is gone.
+            (made before, or a page with an unplaced viewport) or the sheet is gone.
         date: The date its delivered page was made with.
         digest: The digest now.
         published: The digest published.
@@ -57398,7 +57234,7 @@ class SheetPublishedPage(_Model):
         clips: Unit: count.
         transparent: Unit: count.
         images: Unit: count.
-        raster_maps: Unit: count.
+        raster_viewports: Unit: count.
         placeholders: Unit: count.
         findings: The page's audit findings (none an error by itself: the preflight's errors block publication).
         date: The date its bytes were made with (the title context's): an update's carried page keeps its earlier one
@@ -57418,7 +57254,7 @@ class SheetPublishedPage(_Model):
     clips: int
     transparent: int
     images: int
-    raster_maps: int
+    raster_viewports: int
     placeholders: int
     findings: list[SheetPublishIssue]
     date: str | None | Unset = UNSET
@@ -57439,7 +57275,7 @@ class SheetPublishedPage(_Model):
         out["clips"] = self.clips
         out["transparent"] = self.transparent
         out["images"] = self.images
-        out["rasterMaps"] = self.raster_maps
+        out["rasterViewports"] = self.raster_viewports
         out["placeholders"] = self.placeholders
         out["findings"] = [e0.to_json() for e0 in self.findings]
         if self.date is not UNSET:
@@ -57464,7 +57300,7 @@ class SheetPublishedPage(_Model):
             clips=data["clips"],
             transparent=data["transparent"],
             images=data["images"],
-            raster_maps=data["rasterMaps"],
+            raster_viewports=data["rasterViewports"],
             placeholders=data["placeholders"],
             findings=[SheetPublishIssue.from_json(e0) for e0 in data["findings"]],
             date=data.get("date", UNSET),
@@ -57535,6 +57371,45 @@ class SheetSourceChanges(_Model):
             removed=list(data["removed"]),
             sheet=data["sheet"],
             parts=list(data["parts"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SheetViewportInfo(_Model):
+    """A viewport of a sheet as the answer lists it.
+    Attributes:
+        item: The item's id.
+        name: The item's name, unique in its sheet.
+        below: With a level: the level under it drawn faint too.
+        level: The level the viewport draws (docs/adr/0716), by its id; none: every level.
+        scale: The viewport's scale denominator (1:N); none for a viewport that is not placed. Unit: scale.
+    """
+    item: str
+    name: str
+    below: bool | None | Unset = UNSET
+    level: str | None | Unset = UNSET
+    scale: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["item"] = self.item
+        out["name"] = self.name
+        if self.below is not UNSET:
+            out["below"] = self.below
+        if self.level is not UNSET:
+            out["level"] = self.level
+        if self.scale is not UNSET:
+            out["scale"] = None if self.scale is None else float(self.scale)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SheetViewportInfo:
+        return cls(
+            item=data["item"],
+            name=data["name"],
+            below=data.get("below", UNSET),
+            level=data.get("level", UNSET),
+            scale=UNSET if "scale" not in data else None if data["scale"] is None else float(data["scale"]),
         )
 
 
@@ -57623,12 +57498,12 @@ class SheetsDetailed(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class SheetsDetails(_Model):
-    """Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed map frame, row
+    """Input of `cad.sheets.details` v1: the details packed in their order into the template's first fixed viewport, row
     by row, running on to further sheets of the set; the sheets numbered on from `first` (D-501) and titled `title`.
 
     Refusals, in this order: `invalid_revision`, `revision_conflict`, `entity_not_found` (a table part's table),
     `not_a_table`, `table_part_missing`, `ambiguous_source` (both or neither of bounds and table), `unknown_template`,
-    `invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_map`,
+    `invalid_options`, `bad_value`, `invalid_extent`, `invalid_ratio`, `detail_too_small`, `not_fixed_viewport`,
     `bad_drawing_info`, `detail_does_not_fit`, then the sheet core's own.
     Attributes:
         first: The first sheet's number; absent: D-501.
@@ -57804,17 +57679,17 @@ class SheetsFit(_Model):
 @dataclass(kw_only=True, slots=True)
 class SheetsLevels(_Model):
     """Input of `cad.sheets.levels` v1 (“Kat planı paftaları”, docs/adr/0718): one sheet per level from one template, each
-    map drawing its level (docs/adr/0716), every map on the same ground: the chosen levels' objects' box (none: the
+    viewport drawing its level (docs/adr/0716), every viewport on the same ground: the chosen levels' objects' box (none: the
     drawing's), at `options.scale` or, without one, the standard scale it fits at. The sheets are numbered on from
-    `first` and named “A-101 Zemin kat planı”; a level some map shows already is left out unless `again`.
+    `first` and named “A-101 Zemin kat planı”; a level some viewport shows already is left out unless `again`.
 
     Refusals, in this order: `invalid_revision`, `revision_conflict`, `level_not_found` (a level the project lacks, an
     empty list, a project without levels), `unknown_template`, `invalid_options` (options that do not read, a `name`:
-    the sheets' names are the levels'), `levels_have_sheets`, `not_fixed_map` (a template without a map),
+    the sheets' names are the levels'), `levels_have_sheets`, `not_fixed_viewport` (a template without a viewport),
     `bad_drawing_info` (a `first` that ends in no digits), then the sheet core's own.
     Attributes:
-        again: Make a sheet for a level some map shows already too.
-        below: Alt kat soluk on every map: the level under it faint.
+        again: Make a sheet for a level some viewport shows already too.
+        below: Alt kat soluk on every viewport: the level under it faint.
         first: The first sheet's number, its last digits counting on and numbers taken skipped; absent: A-101.
         levels: The levels, by their ids, in the order wanted; absent: every level of the project in its order.
         options: The template's paper, scale, centre and answers, every sheet's alike (cad.sheets.create's options but the name).
@@ -62591,7 +62466,7 @@ class StyleImpact(_Model):
         block_pieces: Unit: count.
         inserts: The drawing's inserts that show those definitions, nested ones too. Unit: count.
         layer_states: The layer states that keep a look of their own for it (applying them brings that back), by name.
-        sheet_maps: The sheet maps that draw it otherwise (docs/adr/0314 §1), by item id.
+        sheet_viewports: The sheet viewports that draw it otherwise (docs/adr/0314 §1), by item id.
         external_references: External references holding it: KentOS keeps none, always 0. Unit: count.
         notes: What it means, Turkish sentences.
         revision: The document's revision it was read at, as decimal text.
@@ -62606,7 +62481,7 @@ class StyleImpact(_Model):
     block_pieces: int
     inserts: int
     layer_states: list[str]
-    sheet_maps: list[str]
+    sheet_viewports: list[str]
     external_references: int
     notes: list[str]
     revision: str
@@ -62623,7 +62498,7 @@ class StyleImpact(_Model):
         out["blockPieces"] = self.block_pieces
         out["inserts"] = self.inserts
         out["layerStates"] = list(self.layer_states)
-        out["sheetMaps"] = list(self.sheet_maps)
+        out["sheetViewports"] = list(self.sheet_viewports)
         out["externalReferences"] = self.external_references
         out["notes"] = list(self.notes)
         out["revision"] = self.revision
@@ -62642,7 +62517,7 @@ class StyleImpact(_Model):
             block_pieces=data["blockPieces"],
             inserts=data["inserts"],
             layer_states=list(data["layerStates"]),
-            sheet_maps=list(data["sheetMaps"]),
+            sheet_viewports=list(data["sheetViewports"]),
             external_references=data["externalReferences"],
             notes=list(data["notes"]),
             revision=data["revision"],
@@ -65484,7 +65359,7 @@ class TagsPlan(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class TargetReference(_Model):
-    """A target as `cad.viewmarks.references` lists it: a named view, or a map frame on a sheet.
+    """A target as `cad.viewmarks.references` lists it: a named view, or a viewport on a sheet.
     Attributes:
         name: The named view's name, or the sheet's name and the frame's name joined by “ › ”.
         number: What a mark pointing at it writes in its bottom half.
@@ -68282,7 +68157,7 @@ class ViewMarksReferenced(_Model):
     """Output of `cad.viewmarks.references` v1 (its plan's too).
     Attributes:
         marks: In the drawing's order.
-        targets: The named views in the project's order, then the sheets' map frames in the book's order.
+        targets: The named views in the project's order, then the sheets' viewports in the book's order.
     """
     marks: list[MarkReference]
     targets: list[TargetReference]
@@ -68320,23 +68195,23 @@ class ViewMarksReferences(_Model):
 @dataclass(kw_only=True, slots=True)
 class ViewRecipe(_Model):
     """A named view's architectural recipe (docs/adr/0774 §1): what a
-    sheet's map linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the
+    sheet's viewport linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the
     screen's level view, theme and layer panel stay theirs). `version` counts its changes: written by `cad.views.edit`.
     Attributes:
         ceiling: Upward view; the regular plan is used when absent.
         combo: The combination of design options it shows by its id (docs/adr/0808): its choices, under the recipe's own.
-        crop: The map draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).
-        detail: The walls' detail the map draws (docs/adr/0781 §1);
+        crop: The viewport draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).
+        detail: The walls' detail the viewport draws (docs/adr/0781 §1);
             none: its scale's, or the project's when it fixes one.
         hidden: The categories left out, in their order.
-        layer_state: A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the map's layers.
-        level: The level the map draws; none: the map's own.
+        layer_state: A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the viewport's layers.
+        level: The level the viewport draws; none: the viewport's own.
         mono: Every line black, hatches grey (docs/adr/0783 §1); a pen's colour still wins.
         options: The design options it shows (docs/adr/0788 §3), a set's choice each; a set not named shows its primary.
-        pens: The pens the map draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a
+        pens: The pens the viewport draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a
             view), each category once, in their order.
         phase: The phases it shows (docs/adr/0346 §2); none: the project's phase view.
-        scale: The scale's denominator a linked map draws at (1:N), the view's middle kept; none: the view's box fitted. Unit: scale.
+        scale: The scale's denominator a linked viewport draws at (1:N), the view's middle kept; none: the view's box fitted. Unit: scale.
         template: The view template it follows by its id (docs/adr/0783 §2): the template gives
             everything but the level and the crop, which stay the view's. An input may name it.
         version: 1 for a new recipe, one more at each change; given in an input, it is ignored. Unit: version.
@@ -81671,72 +81546,6 @@ class FixedPaperAnnotationScale(PaperAnnotationScale):
 
 
 @dataclass(kw_only=True, slots=True)
-class FitPaperAtlasScale(PaperAtlasScale):
-    """The object with a margin around it, at the largest standard scale it fits (or the exact scale).
-    Attributes:
-        margin_pct: Margin around the object, percent of its size on each side. Unit: percent.
-    """
-    TAG_VALUE: ClassVar[str] = "fit"
-    margin_pct: int = 0
-    standard_scales: bool = True
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "fit"}
-        out["marginPct"] = self.margin_pct
-        out["standardScales"] = self.standard_scales
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FitPaperAtlasScale:
-        return cls(
-            margin_pct=data["marginPct"] if "marginPct" in data else 0,
-            standard_scales=data["standardScales"] if "standardScales" in data else True,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FixedPaperAtlasScale(PaperAtlasScale):
-    """
-    Attributes:
-        scale: Unit: scale.
-    """
-    TAG_VALUE: ClassVar[str] = "fixed"
-    scale: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "fixed"}
-        out["scale"] = self.scale
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FixedPaperAtlasScale:
-        return cls(
-            scale=data["scale"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PredefinedPaperAtlasScale(PaperAtlasScale):
-    """
-    Attributes:
-        scales: Unit: scale.
-    """
-    TAG_VALUE: ClassVar[str] = "predefined"
-    scales: list[int]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "predefined"}
-        out["scales"] = list(self.scales)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PredefinedPaperAtlasScale:
-        return cls(
-            scales=list(data["scales"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PolylinePaperCadGeometry(PaperCadGeometry):
     TAG_VALUE: ClassVar[str] = "polyline"
     paths: list[PaperCadPolyline]
@@ -82048,27 +81857,6 @@ class MetresPaperGridLabelFormat(PaperGridLabelFormat):
 
 
 @dataclass(kw_only=True, slots=True)
-class DmsPaperGridLabelFormat(PaperGridLabelFormat):
-    """
-    Attributes:
-        seconds_decimals: Unit: count.
-    """
-    TAG_VALUE: ClassVar[str] = "dms"
-    seconds_decimals: int = 0
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "dms"}
-        out["secondsDecimals"] = self.seconds_decimals
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DmsPaperGridLabelFormat:
-        return cls(
-            seconds_decimals=data["secondsDecimals"] if "secondsDecimals" in data else 0,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ExpressionPaperGridLabelFormat(PaperGridLabelFormat):
     """An expression over `@deger` (the line's value) and `@eksen` (“Y” or “X”)."""
     TAG_VALUE: ClassVar[str] = "expression"
@@ -82087,47 +81875,36 @@ class ExpressionPaperGridLabelFormat(PaperGridLabelFormat):
 
 
 @dataclass(kw_only=True, slots=True)
-class MapPaperItemKind(PaperItemKind):
-    """A map frame: in CAD the “Görünüm penceresi” (profiles name it).
+class ViewportPaperItemKind(PaperItemKind):
+    """A viewport: in CAD the “Görünüm penceresi” (profiles name it).
     Attributes:
         annotation_scale: None: the physical viewport scale; Some: explicitly choose this annotation representation. Unit: scale.
         clip: Boundary in content-frame coordinates, independent of camera scale.
-        clip_to_atlas_feature: An older book's: the content was cut to the atlas object. Kept, not read.
-        crs: Another coordinate system for the map (EPSG code text); none: the project's.
         grids: Coordinate grids (karelaj).
         label_band: A band inside the frame and around the content for the grid's outside labels: the frame holds them (design §3.1). Unit: paper-um.
-        layer_overrides: Layers drawn otherwise in this map (docs/adr/0314 §1), at most one per layer.
-        level: The project's level this map draws (docs/adr/0716): a level's plan. None: every level.
-        overview_frame: How the overview draws the other map's frame.
-        overview_of: An overview: this map shows where that map's frame is.
+        layer_overrides: Layers drawn otherwise in this viewport (docs/adr/0314 §1), at most one per layer.
+        level: The project's level this viewport draws (docs/adr/0716): a level's plan. None: every level.
     """
-    TAG_VALUE: ClassVar[str] = "map"
-    view: PaperMapView
+    TAG_VALUE: ClassVar[str] = "viewport"
+    view: PaperViewportView
     annotation_scale: float | None | Unset = UNSET
     clip: PaperViewportClip | PaperViewportClipName | None | Unset = UNSET
-    clip_to_atlas_feature: bool = False
-    crs: str | None | Unset = UNSET
     frame_plot: bool | None | Unset = UNSET
-    grids: list[PaperMapGrid] = field(default_factory=list)
+    grids: list[PaperViewportGrid] = field(default_factory=list)
     label_band: int = 0
     layer_overrides: list[PaperLayerOverride] | Unset = UNSET
-    layers: PaperMapLayers = field(default_factory=(lambda: PaperMapLayers.from_json({'type': 'all'})))
-    level: PaperMapLevel | None | Unset = UNSET
-    overview_frame: PaperStroke = field(default_factory=(lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#d0021b', 'dash': [], 'join': 'miter', 'width': 500})))
-    overview_of: str | None | Unset = UNSET
+    layers: PaperViewportLayers = field(default_factory=(lambda: PaperViewportLayers.from_json({'type': 'all'})))
+    level: PaperViewportLevel | None | Unset = UNSET
     source: PaperViewportSource | None | Unset = UNSET
     view_locked: bool | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "map"}
+        out: dict[str, Any] = {"type": "viewport"}
         out["view"] = self.view.to_json()
         if self.annotation_scale is not UNSET:
             out["annotationScale"] = None if self.annotation_scale is None else float(self.annotation_scale)
         if self.clip is not UNSET:
             out["clip"] = None if self.clip is None else (self.clip if isinstance(self.clip, str) else self.clip.to_json())
-        out["clipToAtlasFeature"] = self.clip_to_atlas_feature
-        if self.crs is not UNSET:
-            out["crs"] = self.crs
         if self.frame_plot is not UNSET:
             out["framePlot"] = self.frame_plot
         out["grids"] = [e0.to_json() for e0 in self.grids]
@@ -82137,9 +81914,6 @@ class MapPaperItemKind(PaperItemKind):
         out["layers"] = self.layers.to_json()
         if self.level is not UNSET:
             out["level"] = None if self.level is None else self.level.to_json()
-        out["overviewFrame"] = self.overview_frame.to_json()
-        if self.overview_of is not UNSET:
-            out["overviewOf"] = self.overview_of
         if self.source is not UNSET:
             out["source"] = None if self.source is None else self.source.to_json()
         if self.view_locked is not UNSET:
@@ -82147,21 +81921,17 @@ class MapPaperItemKind(PaperItemKind):
         return out
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> MapPaperItemKind:
+    def from_json(cls, data: Mapping[str, Any]) -> ViewportPaperItemKind:
         return cls(
-            view=PaperMapView.from_json(data["view"]),
+            view=PaperViewportView.from_json(data["view"]),
             annotation_scale=UNSET if "annotationScale" not in data else None if data["annotationScale"] is None else float(data["annotationScale"]),
             clip=UNSET if "clip" not in data else None if data["clip"] is None else PaperViewportClip.from_json(data["clip"]),
-            clip_to_atlas_feature=data["clipToAtlasFeature"] if "clipToAtlasFeature" in data else False,
-            crs=data.get("crs", UNSET),
             frame_plot=data.get("framePlot", UNSET),
-            grids=[PaperMapGrid.from_json(e0) for e0 in data["grids"]] if "grids" in data else list(),
+            grids=[PaperViewportGrid.from_json(e0) for e0 in data["grids"]] if "grids" in data else list(),
             label_band=data["labelBand"] if "labelBand" in data else 0,
             layer_overrides=[PaperLayerOverride.from_json(e0) for e0 in data["layerOverrides"]] if "layerOverrides" in data else UNSET,
-            layers=PaperMapLayers.from_json(data["layers"]) if "layers" in data else (lambda: PaperMapLayers.from_json({'type': 'all'}))(),
-            level=UNSET if "level" not in data else None if data["level"] is None else PaperMapLevel.from_json(data["level"]),
-            overview_frame=PaperStroke.from_json(data["overviewFrame"]) if "overviewFrame" in data else (lambda: PaperStroke.from_json({'cap': 'butt', 'color': '#d0021b', 'dash': [], 'join': 'miter', 'width': 500}))(),
-            overview_of=data.get("overviewOf", UNSET),
+            layers=PaperViewportLayers.from_json(data["layers"]) if "layers" in data else (lambda: PaperViewportLayers.from_json({'type': 'all'}))(),
+            level=UNSET if "level" not in data else None if data["level"] is None else PaperViewportLevel.from_json(data["level"]),
             source=UNSET if "source" not in data else None if data["source"] is None else PaperViewportSource.from_json(data["source"]),
             view_locked=data.get("viewLocked", UNSET),
         )
@@ -82173,16 +81943,16 @@ class TextPaperItemKind(PaperItemKind):
     Attributes:
         content: Text with `[% expression %]` parts.
         line_height: Percent of the letter size. Unit: percent.
-        map: The map `@olcek` reads; none: the sheet's first map.
+        viewport: The viewport `@olcek` reads; none: the sheet's first viewport.
     """
     TAG_VALUE: ClassVar[str] = "text"
     content: str
     align: PaperHAlign | PaperHAlignName = PaperHAlign.LEFT
     fit: PaperTextFit | PaperTextFitName = PaperTextFit.NONE
     line_height: int = 120
-    map: str | None | Unset = UNSET
     style: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2000, 'weight': 400})))
     valign: PaperVAlign | PaperVAlignName = PaperVAlign.TOP
+    viewport: str | None | Unset = UNSET
     wrap: bool = True
 
     def to_json(self) -> dict[str, Any]:
@@ -82191,10 +81961,10 @@ class TextPaperItemKind(PaperItemKind):
         out["align"] = _enum_out(self.align)
         out["fit"] = _enum_out(self.fit)
         out["lineHeight"] = self.line_height
-        if self.map is not UNSET:
-            out["map"] = self.map
         out["style"] = self.style.to_json()
         out["valign"] = _enum_out(self.valign)
+        if self.viewport is not UNSET:
+            out["viewport"] = self.viewport
         out["wrap"] = self.wrap
         return out
 
@@ -82205,9 +81975,9 @@ class TextPaperItemKind(PaperItemKind):
             align=_enum_in(PaperHAlign, data["align"]) if "align" in data else PaperHAlign.LEFT,
             fit=_enum_in(PaperTextFit, data["fit"]) if "fit" in data else PaperTextFit.NONE,
             line_height=data["lineHeight"] if "lineHeight" in data else 120,
-            map=data.get("map", UNSET),
             style=PaperTextStyle.from_json(data["style"]) if "style" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2000, 'weight': 400}))(),
             valign=_enum_in(PaperVAlign, data["valign"]) if "valign" in data else PaperVAlign.TOP,
+            viewport=data.get("viewport", UNSET),
             wrap=data["wrap"] if "wrap" in data else True,
         )
 
@@ -82229,7 +81999,6 @@ class ScaleBarPaperItemKind(PaperItemKind):
     left_segments: int = 0
     length: PaperScaleBarLength = field(default_factory=(lambda: PaperScaleBarLength.from_json({'type': 'auto'})))
     line_width: int = 250
-    map: str | None | Unset = UNSET
     secondary: str = "#ffffff"
     segments: int = 4
     show_scale: bool = False
@@ -82237,6 +82006,7 @@ class ScaleBarPaperItemKind(PaperItemKind):
     subdivisions: int = 0
     text: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2000, 'weight': 500})))
     unit: PaperScaleUnit | PaperScaleUnitName = PaperScaleUnit.AUTO
+    viewport: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"type": "scaleBar"}
@@ -82245,8 +82015,6 @@ class ScaleBarPaperItemKind(PaperItemKind):
         out["leftSegments"] = self.left_segments
         out["length"] = self.length.to_json()
         out["lineWidth"] = self.line_width
-        if self.map is not UNSET:
-            out["map"] = self.map
         out["secondary"] = self.secondary
         out["segments"] = self.segments
         out["showScale"] = self.show_scale
@@ -82254,6 +82022,8 @@ class ScaleBarPaperItemKind(PaperItemKind):
         out["subdivisions"] = self.subdivisions
         out["text"] = self.text.to_json()
         out["unit"] = _enum_out(self.unit)
+        if self.viewport is not UNSET:
+            out["viewport"] = self.viewport
         return out
 
     @classmethod
@@ -82264,7 +82034,6 @@ class ScaleBarPaperItemKind(PaperItemKind):
             left_segments=data["leftSegments"] if "leftSegments" in data else 0,
             length=PaperScaleBarLength.from_json(data["length"]) if "length" in data else (lambda: PaperScaleBarLength.from_json({'type': 'auto'}))(),
             line_width=data["lineWidth"] if "lineWidth" in data else 250,
-            map=data.get("map", UNSET),
             secondary=data["secondary"] if "secondary" in data else "#ffffff",
             segments=data["segments"] if "segments" in data else 4,
             show_scale=data["showScale"] if "showScale" in data else False,
@@ -82272,6 +82041,7 @@ class ScaleBarPaperItemKind(PaperItemKind):
             subdivisions=data["subdivisions"] if "subdivisions" in data else 0,
             text=PaperTextStyle.from_json(data["text"]) if "text" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2000, 'weight': 500}))(),
             unit=_enum_in(PaperScaleUnit, data["unit"]) if "unit" in data else PaperScaleUnit.AUTO,
+            viewport=data.get("viewport", UNSET),
         )
 
 
@@ -82279,53 +82049,36 @@ class ScaleBarPaperItemKind(PaperItemKind):
 class NorthArrowPaperItemKind(PaperItemKind):
     """
     Attributes:
-        declination: Magnetic declination typed by hand, east positive: used instead of the model's when
-            [`declination_hand`](Self::declination_hand) says so. Unit: mdeg.
-        declination_hand: The declination is the one typed by hand (written “elle”); otherwise the magnetic model's
-            (WMM2025) at the map's centre on the sheet's date (design §8a). Absent (a book of before
-            the model): by hand when a declination was typed, else the model.
-        declination_year: The year a declination typed by hand is for, written in the note. Unit: year.
-        note: A note under the arrow: the meridian convergence (and the declination).
+        note: A note under the arrow: the meridian convergence.
     """
     TAG_VALUE: ClassVar[str] = "northArrow"
     color: str = "#000000"
-    declination: int = 0
-    declination_hand: bool | None | Unset = UNSET
-    declination_year: int | None | Unset = UNSET
-    map: str | None | Unset = UNSET
     north: PaperNorthKind | PaperNorthKindName = PaperNorthKind.GRID
     note: bool = False
     style: PaperNorthArrowStyle | PaperNorthArrowStyleName = PaperNorthArrowStyle.KENTOS_K
     text: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 3500, 'weight': 600})))
+    viewport: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"type": "northArrow"}
         out["color"] = self.color
-        out["declination"] = self.declination
-        if self.declination_hand is not UNSET:
-            out["declinationHand"] = self.declination_hand
-        if self.declination_year is not UNSET:
-            out["declinationYear"] = self.declination_year
-        if self.map is not UNSET:
-            out["map"] = self.map
         out["north"] = _enum_out(self.north)
         out["note"] = self.note
         out["style"] = _enum_out(self.style)
         out["text"] = self.text.to_json()
+        if self.viewport is not UNSET:
+            out["viewport"] = self.viewport
         return out
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> NorthArrowPaperItemKind:
         return cls(
             color=data["color"] if "color" in data else "#000000",
-            declination=data["declination"] if "declination" in data else 0,
-            declination_hand=data.get("declinationHand", UNSET),
-            declination_year=data.get("declinationYear", UNSET),
-            map=data.get("map", UNSET),
             north=_enum_in(PaperNorthKind, data["north"]) if "north" in data else PaperNorthKind.GRID,
             note=data["note"] if "note" in data else False,
             style=_enum_in(PaperNorthArrowStyle, data["style"]) if "style" in data else PaperNorthArrowStyle.KENTOS_K,
             text=PaperTextStyle.from_json(data["text"]) if "text" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 3500, 'weight': 600}))(),
+            viewport=data.get("viewport", UNSET),
         )
 
 
@@ -82342,11 +82095,11 @@ class LegendPaperItemKind(PaperItemKind):
     filter: PaperLegendFilter | PaperLegendFilterName = PaperLegendFilter.ALL
     group_style: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2200, 'weight': 600})))
     label_style: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2200, 'weight': 400})))
-    map: str | None | Unset = UNSET
     spacing: PaperLegendSpacing = field(default_factory=(lambda: PaperLegendSpacing.from_json({'columnGap': 5000, 'groupGap': 2000, 'rowGap': 1200, 'symbolGap': 2000, 'titleGap': 2000})))
     symbol: PaperSizeUm = field(default_factory=(lambda: PaperSizeUm.from_json({'height': 4000, 'width': 8000})))
     title: str = ""
     title_style: PaperTextStyle = field(default_factory=(lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 3000, 'weight': 600})))
+    viewport: str | None | Unset = UNSET
     wrap_width: int = 0
 
     def to_json(self) -> dict[str, Any]:
@@ -82356,12 +82109,12 @@ class LegendPaperItemKind(PaperItemKind):
         out["filter"] = _enum_out(self.filter)
         out["groupStyle"] = self.group_style.to_json()
         out["labelStyle"] = self.label_style.to_json()
-        if self.map is not UNSET:
-            out["map"] = self.map
         out["spacing"] = self.spacing.to_json()
         out["symbol"] = self.symbol.to_json()
         out["title"] = self.title
         out["titleStyle"] = self.title_style.to_json()
+        if self.viewport is not UNSET:
+            out["viewport"] = self.viewport
         out["wrapWidth"] = self.wrap_width
         return out
 
@@ -82373,11 +82126,11 @@ class LegendPaperItemKind(PaperItemKind):
             filter=_enum_in(PaperLegendFilter, data["filter"]) if "filter" in data else PaperLegendFilter.ALL,
             group_style=PaperTextStyle.from_json(data["groupStyle"]) if "groupStyle" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2200, 'weight': 600}))(),
             label_style=PaperTextStyle.from_json(data["labelStyle"]) if "labelStyle" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 2200, 'weight': 400}))(),
-            map=data.get("map", UNSET),
             spacing=PaperLegendSpacing.from_json(data["spacing"]) if "spacing" in data else (lambda: PaperLegendSpacing.from_json({'columnGap': 5000, 'groupGap': 2000, 'rowGap': 1200, 'symbolGap': 2000, 'titleGap': 2000}))(),
             symbol=PaperSizeUm.from_json(data["symbol"]) if "symbol" in data else (lambda: PaperSizeUm.from_json({'height': 4000, 'width': 8000}))(),
             title=data["title"] if "title" in data else "",
             title_style=PaperTextStyle.from_json(data["titleStyle"]) if "titleStyle" in data else (lambda: PaperTextStyle.from_json({'color': '#000000', 'font': 'barlow', 'italic': False, 'size': 3000, 'weight': 600}))(),
+            viewport=data.get("viewport", UNSET),
             wrap_width=data["wrapWidth"] if "wrapWidth" in data else 0,
         )
 
@@ -82707,153 +82460,6 @@ class CustomPaperLegendEntries(PaperLegendEntries):
     def from_json(cls, data: Mapping[str, Any]) -> CustomPaperLegendEntries:
         return cls(
             entries=[PaperLegendEntryOverride.from_json(e0) for e0 in data["entries"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AllPaperMapLayers(PaperMapLayers):
-    """The layers visible in the drawing."""
-    TAG_VALUE: ClassVar[str] = "all"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "all"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AllPaperMapLayers:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class ThemePaperMapLayers(PaperMapLayers):
-    """A layer state of the project by its name, in this map only (docs/adr/0314 §1): the layers' visibility,
-    freezing, printing and, when the state kept them, their looks; the drawing stays as it is.
-    """
-    TAG_VALUE: ClassVar[str] = "theme"
-    name: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "theme"}
-        out["name"] = self.name
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ThemePaperMapLayers:
-        return cls(
-            name=data["name"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ListPaperMapLayers(PaperMapLayers):
-    TAG_VALUE: ClassVar[str] = "list"
-    layers: list[str]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "list"}
-        out["layers"] = list(self.layers)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ListPaperMapLayers:
-        return cls(
-            layers=list(data["layers"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AllPaperMapLevelChoice(PaperMapLevelChoice):
-    TAG_VALUE: ClassVar[str] = "all"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "all"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AllPaperMapLevelChoice:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class LevelPaperMapLevelChoice(PaperMapLevelChoice):
-    TAG_VALUE: ClassVar[str] = "level"
-    id: str
-    below: bool | Unset = UNSET
-    roof: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "level"}
-        out["id"] = self.id
-        if self.below is not UNSET:
-            out["below"] = self.below
-        if self.roof is not UNSET:
-            out["roof"] = self.roof
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LevelPaperMapLevelChoice:
-        return cls(
-            id=data["id"],
-            below=data.get("below", UNSET),
-            roof=data.get("roof", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FixedPaperMapView(PaperMapView):
-    """A map at a fixed place and scale. A template's map has no centre: it keeps its scale, not a place.
-    Attributes:
-        scale: Denominator: 1000 is 1/1000. Unit: scale.
-        ratio: Exact paper:model ratio; overrides the legacy 1:scale denominator.
-        rotation: The map's content turned clockwise on the paper. Unit: mdeg.
-    """
-    TAG_VALUE: ClassVar[str] = "fixed"
-    scale: int
-    center: PaperGroundPoint | None | Unset = UNSET
-    ratio: PaperScaleRatio | None | Unset = UNSET
-    rotation: int = 0
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "fixed"}
-        out["scale"] = self.scale
-        if self.center is not UNSET:
-            out["center"] = None if self.center is None else self.center.to_json()
-        if self.ratio is not UNSET:
-            out["ratio"] = None if self.ratio is None else self.ratio.to_json()
-        out["rotation"] = self.rotation
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FixedPaperMapView:
-        return cls(
-            scale=data["scale"],
-            center=UNSET if "center" not in data else None if data["center"] is None else PaperGroundPoint.from_json(data["center"]),
-            ratio=UNSET if "ratio" not in data else None if data["ratio"] is None else PaperScaleRatio.from_json(data["ratio"]),
-            rotation=data["rotation"] if "rotation" in data else 0,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AtlasPaperMapView(PaperMapView):
-    """A map that followed an older book's atlas ([`crate::model::Atlas`]): kept as it is, drawn empty.
-    Attributes:
-        rotation: Unit: mdeg.
-    """
-    TAG_VALUE: ClassVar[str] = "atlas"
-    policy: PaperAtlasScale
-    rotation: int = 0
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "atlas"}
-        out["policy"] = self.policy.to_json()
-        out["rotation"] = self.rotation
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AtlasPaperMapView:
-        return cls(
-            policy=PaperAtlasScale.from_json(data["policy"]),
-            rotation=data["rotation"] if "rotation" in data else 0,
         )
 
 
@@ -83438,7 +83044,7 @@ class SetViewportPaperOp(PaperOp):
     """
     Attributes:
         bounds: Canonical metres; an unrotated model-space rectangle to fit exactly. Unit: length.
-        level: The level the map draws (docs/adr/0716).
+        level: The level the viewport draws (docs/adr/0716).
         rotation: Unit: mdeg.
         scale: Unit: scale.
     """
@@ -83450,8 +83056,8 @@ class SetViewportPaperOp(PaperOp):
     clip: PaperViewportClip | PaperViewportClipName | None | Unset = UNSET
     frame_plot: bool | None | Unset = UNSET
     layer_overrides: list[PaperLayerOverride] | None | Unset = UNSET
-    layers: PaperMapLayers | None | Unset = UNSET
-    level: PaperMapLevelChoice | None | Unset = UNSET
+    layers: PaperViewportLayers | None | Unset = UNSET
+    level: PaperViewportLevelChoice | None | Unset = UNSET
     locked: bool | None | Unset = UNSET
     ratio: PaperScaleRatio | None | Unset = UNSET
     rotation: int | None | Unset = UNSET
@@ -83499,8 +83105,8 @@ class SetViewportPaperOp(PaperOp):
             clip=UNSET if "clip" not in data else None if data["clip"] is None else PaperViewportClip.from_json(data["clip"]),
             frame_plot=data.get("framePlot", UNSET),
             layer_overrides=UNSET if "layerOverrides" not in data else None if data["layerOverrides"] is None else [PaperLayerOverride.from_json(e0) for e0 in data["layerOverrides"]],
-            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperMapLayers.from_json(data["layers"]),
-            level=UNSET if "level" not in data else None if data["level"] is None else PaperMapLevelChoice.from_json(data["level"]),
+            layers=UNSET if "layers" not in data else None if data["layers"] is None else PaperViewportLayers.from_json(data["layers"]),
+            level=UNSET if "level" not in data else None if data["level"] is None else PaperViewportLevelChoice.from_json(data["level"]),
             locked=data.get("locked", UNSET),
             ratio=UNSET if "ratio" not in data else None if data["ratio"] is None else PaperScaleRatio.from_json(data["ratio"]),
             rotation=data.get("rotation", UNSET),
@@ -83886,27 +83492,6 @@ class SetSnapGridPaperOp(PaperOp):
         return cls(
             sheet=data["sheet"],
             grid=PaperSnapGrid.from_json(data["grid"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SetAtlasPaperOp(PaperOp):
-    TAG_VALUE: ClassVar[str] = "setAtlas"
-    sheet: str
-    atlas: PaperAtlas | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "setAtlas"}
-        out["sheet"] = self.sheet
-        if self.atlas is not UNSET:
-            out["atlas"] = None if self.atlas is None else self.atlas.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SetAtlasPaperOp:
-        return cls(
-            sheet=data["sheet"],
-            atlas=UNSET if "atlas" not in data else None if data["atlas"] is None else PaperAtlas.from_json(data["atlas"]),
         )
 
 
@@ -84594,42 +84179,6 @@ class FixedPaperTableSource(PaperTableSource):
 
 
 @dataclass(kw_only=True, slots=True)
-class LayerPaperTableSource(PaperTableSource):
-    """An attribute table: the host gives the layer's objects, the core filters, sorts and writes them.
-    Attributes:
-        atlas_filter: An older book's: only objects of the atlas page's object. Kept, not read.
-        filter: An expression; empty: every object.
-        only_in_map: Only objects inside this map's frame.
-    """
-    TAG_VALUE: ClassVar[str] = "layer"
-    layer: str
-    atlas_filter: bool = False
-    filter: str = ""
-    only_in_map: str | None | Unset = UNSET
-    sort: list[PaperSortKey] = field(default_factory=list)
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "layer"}
-        out["layer"] = self.layer
-        out["atlasFilter"] = self.atlas_filter
-        out["filter"] = self.filter
-        if self.only_in_map is not UNSET:
-            out["onlyInMap"] = self.only_in_map
-        out["sort"] = [e0.to_json() for e0 in self.sort]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerPaperTableSource:
-        return cls(
-            layer=data["layer"],
-            atlas_filter=data["atlasFilter"] if "atlasFilter" in data else False,
-            filter=data["filter"] if "filter" in data else "",
-            only_in_map=data.get("onlyInMap", UNSET),
-            sort=[PaperSortKey.from_json(e0) for e0 in data["sort"]] if "sort" in data else list(),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ContinuedPaperTableSource(PaperTableSource):
     """A frame another table continues in (its `overflow`)."""
     TAG_VALUE: ClassVar[str] = "continued"
@@ -84695,6 +84244,95 @@ class PolygonPaperViewportClip(PaperViewportClip):
     def from_json(cls, data: Mapping[str, Any]) -> PolygonPaperViewportClip:
         return cls(
             points=[list(e0) for e0 in data["points"]],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AllPaperViewportLayers(PaperViewportLayers):
+    """The layers visible in the drawing."""
+    TAG_VALUE: ClassVar[str] = "all"
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"type": "all"}
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AllPaperViewportLayers:
+        return cls()
+
+
+@dataclass(kw_only=True, slots=True)
+class ThemePaperViewportLayers(PaperViewportLayers):
+    """A layer state of the project by its name, in this viewport only (docs/adr/0314 §1): the layers' visibility,
+    freezing, printing and, when the state kept them, their looks; the drawing stays as it is.
+    """
+    TAG_VALUE: ClassVar[str] = "theme"
+    name: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"type": "theme"}
+        out["name"] = self.name
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ThemePaperViewportLayers:
+        return cls(
+            name=data["name"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ListPaperViewportLayers(PaperViewportLayers):
+    TAG_VALUE: ClassVar[str] = "list"
+    layers: list[str]
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"type": "list"}
+        out["layers"] = list(self.layers)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ListPaperViewportLayers:
+        return cls(
+            layers=list(data["layers"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AllPaperViewportLevelChoice(PaperViewportLevelChoice):
+    TAG_VALUE: ClassVar[str] = "all"
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"type": "all"}
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AllPaperViewportLevelChoice:
+        return cls()
+
+
+@dataclass(kw_only=True, slots=True)
+class LevelPaperViewportLevelChoice(PaperViewportLevelChoice):
+    TAG_VALUE: ClassVar[str] = "level"
+    id: str
+    below: bool | Unset = UNSET
+    roof: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"type": "level"}
+        out["id"] = self.id
+        if self.below is not UNSET:
+            out["below"] = self.below
+        if self.roof is not UNSET:
+            out["roof"] = self.roof
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> LevelPaperViewportLevelChoice:
+        return cls(
+            id=data["id"],
+            below=data.get("below", UNSET),
+            roof=data.get("roof", UNSET),
         )
 
 
@@ -89699,7 +89337,7 @@ class DeleteViewsOp(ViewsOp):
 @dataclass(kw_only=True, slots=True)
 class AreaViewsOp(ViewsOp):
     """Alanı değiştir (docs/adr/0789 §1; its area's grips and size): the view's area moved, resized or
-    turned, its id, name, place in the list and recipe kept. The maps linked to it follow; one undo step.
+    turned, its id, name, place in the list and recipe kept. The viewports linked to it follow; one undo step.
     Attributes:
         center: Unit: length.
         width: Unit: length.
@@ -89736,7 +89374,7 @@ class AreaViewsOp(ViewsOp):
 
 @dataclass(kw_only=True, slots=True)
 class RecipeViewsOp(ViewsOp):
-    """Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the maps
+    """Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the viewports
     linked to the view draw with it from then on.
     """
     TAG_VALUE: ClassVar[str] = "recipe"
@@ -90596,9 +90234,6 @@ _OPTIONS_OPERATION: dict[str, type[OptionsOperation]] = {"define": DefineOptions
 _PAPER_ANNOTATION_SCALE: dict[str, type[PaperAnnotationScale]] = {"auto": AutoPaperAnnotationScale, "fixed": FixedPaperAnnotationScale}
 
 
-_PAPER_ATLAS_SCALE: dict[str, type[PaperAtlasScale]] = {"fit": FitPaperAtlasScale, "fixed": FixedPaperAtlasScale, "predefined": PredefinedPaperAtlasScale}
-
-
 _PAPER_CAD_GEOMETRY: dict[str, type[PaperCadGeometry]] = {"polyline": PolylinePaperCadGeometry, "circle": CirclePaperCadGeometry, "arc": ArcPaperCadGeometry, "ellipse": EllipsePaperCadGeometry, "bezier": BezierPaperCadGeometry, "nurbs": NurbsPaperCadGeometry}
 
 
@@ -90608,25 +90243,16 @@ _PAPER_COORD_SOURCE: dict[str, type[PaperCoordSource]] = {"selection": Selection
 _PAPER_EMPTY_TABLE: dict[str, type[PaperEmptyTable]] = {"showHeader": ShowHeaderPaperEmptyTable, "hide": HidePaperEmptyTable, "message": MessagePaperEmptyTable}
 
 
-_PAPER_GRID_LABEL_FORMAT: dict[str, type[PaperGridLabelFormat]] = {"metres": MetresPaperGridLabelFormat, "dms": DmsPaperGridLabelFormat, "expression": ExpressionPaperGridLabelFormat}
+_PAPER_GRID_LABEL_FORMAT: dict[str, type[PaperGridLabelFormat]] = {"metres": MetresPaperGridLabelFormat, "expression": ExpressionPaperGridLabelFormat}
 
 
-_PAPER_ITEM_KIND: dict[str, type[PaperItemKind]] = {"map": MapPaperItemKind, "text": TextPaperItemKind, "scaleBar": ScaleBarPaperItemKind, "northArrow": NorthArrowPaperItemKind, "legend": LegendPaperItemKind, "picture": PicturePaperItemKind, "shape": ShapePaperItemKind, "line": LinePaperItemKind, "table": TablePaperItemKind, "coordinateList": CoordinateListPaperItemKind, "titleBlock": TitleBlockPaperItemKind, "border": BorderPaperItemKind, "group": GroupPaperItemKind}
+_PAPER_ITEM_KIND: dict[str, type[PaperItemKind]] = {"viewport": ViewportPaperItemKind, "text": TextPaperItemKind, "scaleBar": ScaleBarPaperItemKind, "northArrow": NorthArrowPaperItemKind, "legend": LegendPaperItemKind, "picture": PicturePaperItemKind, "shape": ShapePaperItemKind, "line": LinePaperItemKind, "table": TablePaperItemKind, "coordinateList": CoordinateListPaperItemKind, "titleBlock": TitleBlockPaperItemKind, "border": BorderPaperItemKind, "group": GroupPaperItemKind}
 
 
 _PAPER_LEGEND_ENTRIES: dict[str, type[PaperLegendEntries]] = {"auto": AutoPaperLegendEntries, "custom": CustomPaperLegendEntries}
 
 
-_PAPER_MAP_LAYERS: dict[str, type[PaperMapLayers]] = {"all": AllPaperMapLayers, "theme": ThemePaperMapLayers, "list": ListPaperMapLayers}
-
-
-_PAPER_MAP_LEVEL_CHOICE: dict[str, type[PaperMapLevelChoice]] = {"all": AllPaperMapLevelChoice, "level": LevelPaperMapLevelChoice}
-
-
-_PAPER_MAP_VIEW: dict[str, type[PaperMapView]] = {"fixed": FixedPaperMapView, "atlas": AtlasPaperMapView}
-
-
-_PAPER_OP: dict[str, type[PaperOp]] = {"setDrawingInfo": SetDrawingInfoPaperOp, "setDrawingSet": SetDrawingSetPaperOp, "savePlotProfiles": SavePlotProfilesPaperOp, "savePageSetups": SavePageSetupsPaperOp, "applyPageSetup": ApplyPageSetupPaperOp, "setSheetPlot": SetSheetPlotPaperOp, "addSheet": AddSheetPaperOp, "removeSheet": RemoveSheetPaperOp, "renameSheet": RenameSheetPaperOp, "moveSheet": MoveSheetPaperOp, "duplicateSheet": DuplicateSheetPaperOp, "replaceSheet": ReplaceSheetPaperOp, "setPage": SetPagePaperOp, "addMaster": AddMasterPaperOp, "removeMaster": RemoveMasterPaperOp, "replaceMaster": ReplaceMasterPaperOp, "setSheetMaster": SetSheetMasterPaperOp, "detachMaster": DetachMasterPaperOp, "addItems": AddItemsPaperOp, "insertItems": InsertItemsPaperOp, "removeItems": RemoveItemsPaperOp, "moveItems": MoveItemsPaperOp, "resizeItem": ResizeItemPaperOp, "rotateItems": RotateItemsPaperOp, "setFrames": SetFramesPaperOp, "setItemProps": SetItemPropsPaperOp, "setViewport": SetViewportPaperOp, "navigateViewport": NavigateViewportPaperOp, "renameItem": RenameItemPaperOp, "reorder": ReorderPaperOp, "setOrder": SetOrderPaperOp, "group": GroupPaperOp, "ungroup": UngroupPaperOp, "setItems": SetItemsPaperOp, "lock": LockPaperOp, "hide": HidePaperOp, "align": AlignPaperOp, "distribute": DistributePaperOp, "matchSize": MatchSizePaperOp, "addGuide": AddGuidePaperOp, "moveGuide": MoveGuidePaperOp, "removeGuide": RemoveGuidePaperOp, "setSnapGrid": SetSnapGridPaperOp, "setAtlas": SetAtlasPaperOp, "setExport": SetExportPaperOp, "applyTemplate": ApplyTemplatePaperOp, "saveVariables": SaveVariablesPaperOp, "addAssets": AddAssetsPaperOp, "removeAssets": RemoveAssetsPaperOp, "addVariant": AddVariantPaperOp, "removeVariant": RemoveVariantPaperOp, "setVariant": SetVariantPaperOp}
+_PAPER_OP: dict[str, type[PaperOp]] = {"setDrawingInfo": SetDrawingInfoPaperOp, "setDrawingSet": SetDrawingSetPaperOp, "savePlotProfiles": SavePlotProfilesPaperOp, "savePageSetups": SavePageSetupsPaperOp, "applyPageSetup": ApplyPageSetupPaperOp, "setSheetPlot": SetSheetPlotPaperOp, "addSheet": AddSheetPaperOp, "removeSheet": RemoveSheetPaperOp, "renameSheet": RenameSheetPaperOp, "moveSheet": MoveSheetPaperOp, "duplicateSheet": DuplicateSheetPaperOp, "replaceSheet": ReplaceSheetPaperOp, "setPage": SetPagePaperOp, "addMaster": AddMasterPaperOp, "removeMaster": RemoveMasterPaperOp, "replaceMaster": ReplaceMasterPaperOp, "setSheetMaster": SetSheetMasterPaperOp, "detachMaster": DetachMasterPaperOp, "addItems": AddItemsPaperOp, "insertItems": InsertItemsPaperOp, "removeItems": RemoveItemsPaperOp, "moveItems": MoveItemsPaperOp, "resizeItem": ResizeItemPaperOp, "rotateItems": RotateItemsPaperOp, "setFrames": SetFramesPaperOp, "setItemProps": SetItemPropsPaperOp, "setViewport": SetViewportPaperOp, "navigateViewport": NavigateViewportPaperOp, "renameItem": RenameItemPaperOp, "reorder": ReorderPaperOp, "setOrder": SetOrderPaperOp, "group": GroupPaperOp, "ungroup": UngroupPaperOp, "setItems": SetItemsPaperOp, "lock": LockPaperOp, "hide": HidePaperOp, "align": AlignPaperOp, "distribute": DistributePaperOp, "matchSize": MatchSizePaperOp, "addGuide": AddGuidePaperOp, "moveGuide": MoveGuidePaperOp, "removeGuide": RemoveGuidePaperOp, "setSnapGrid": SetSnapGridPaperOp, "setExport": SetExportPaperOp, "applyTemplate": ApplyTemplatePaperOp, "saveVariables": SaveVariablesPaperOp, "addAssets": AddAssetsPaperOp, "removeAssets": RemoveAssetsPaperOp, "addVariant": AddVariantPaperOp, "removeVariant": RemoveVariantPaperOp, "setVariant": SetVariantPaperOp}
 
 
 _PAPER_OVERFLOW: dict[str, type[PaperOverflow]] = {"clip": ClipPaperOverflow, "continueIn": ContinueInPaperOverflow}
@@ -90659,10 +90285,16 @@ _PAPER_SCALE_BAR_LENGTH: dict[str, type[PaperScaleBarLength]] = {"auto": AutoPap
 _PAPER_SHAPE_KIND: dict[str, type[PaperShapeKind]] = {"rect": RectPaperShapeKind, "ellipse": EllipsePaperShapeKind, "triangle": TrianglePaperShapeKind, "polygon": PolygonPaperShapeKind, "cad": CadPaperShapeKind}
 
 
-_PAPER_TABLE_SOURCE: dict[str, type[PaperTableSource]] = {"drawingSet": DrawingSetPaperTableSource, "fixed": FixedPaperTableSource, "layer": LayerPaperTableSource, "continued": ContinuedPaperTableSource}
+_PAPER_TABLE_SOURCE: dict[str, type[PaperTableSource]] = {"drawingSet": DrawingSetPaperTableSource, "fixed": FixedPaperTableSource, "continued": ContinuedPaperTableSource}
 
 
 _PAPER_VIEWPORT_CLIP: dict[str, type[PaperViewportClip]] = {"frame": FramePaperViewportClip, "rectangle": RectanglePaperViewportClip, "polygon": PolygonPaperViewportClip}
+
+
+_PAPER_VIEWPORT_LAYERS: dict[str, type[PaperViewportLayers]] = {"all": AllPaperViewportLayers, "theme": ThemePaperViewportLayers, "list": ListPaperViewportLayers}
+
+
+_PAPER_VIEWPORT_LEVEL_CHOICE: dict[str, type[PaperViewportLevelChoice]] = {"all": AllPaperViewportLevelChoice, "level": LevelPaperViewportLevelChoice}
 
 
 _PAPER_VIEWPORT_SOURCE: dict[str, type[PaperViewportSource]] = {"drawing": DrawingPaperViewportSource, "viewSnapshot": ViewSnapshotPaperViewportSource, "viewLink": ViewLinkPaperViewportSource}
@@ -90833,8 +90465,8 @@ __all__ = [
     "AlignmentPi",
     "AlignmentStationing",
     "AllCornerPick",
-    "AllPaperMapLayers",
-    "AllPaperMapLevelChoice",
+    "AllPaperViewportLayers",
+    "AllPaperViewportLevelChoice",
     "AllSelectRegion",
     "AllTrimBoundaries",
     "AlongAnnotationWork",
@@ -90988,7 +90620,6 @@ __all__ = [
     "AssignMaterialsOperation",
     "AssocArray",
     "AtMeasuredPoint",
-    "AtlasPaperMapView",
     "AttachArchOperation",
     "AttachXrefsOperation",
     "Attachment",
@@ -91504,7 +91135,6 @@ __all__ = [
     "DivideEndsName",
     "DividerFormItem",
     "Division",
-    "DmsPaperGridLabelFormat",
     "DocumentDeclaredBasis",
     "DonutCreate",
     "DoorApproachProfile",
@@ -91756,14 +91386,11 @@ __all__ = [
     "FinishSurfaceName",
     "FitNurbsBy",
     "FitOpeningArrayLayout",
-    "FitPaperAtlasScale",
     "FitPaperPlotScale",
     "FitTableEdit",
     "FitTextEdit",
     "FixConstraintRule",
     "FixedPaperAnnotationScale",
-    "FixedPaperAtlasScale",
-    "FixedPaperMapView",
     "FixedPaperScaleBarLength",
     "FixedPaperTableSource",
     "FixtureClearance",
@@ -92057,7 +91684,6 @@ __all__ = [
     "LayerNodeTypeName",
     "LayerOrigin",
     "LayerPaperCoordSource",
-    "LayerPaperTableSource",
     "LayerRule",
     "LayerSetOperation",
     "LayerSetOperationName",
@@ -92112,7 +91738,7 @@ __all__ = [
     "LengthenEndName",
     "LevelAssigned",
     "LevelDimensionEdit",
-    "LevelPaperMapLevelChoice",
+    "LevelPaperViewportLevelChoice",
     "LevelView",
     "LevelViewName",
     "LevelsAssign",
@@ -92155,7 +91781,7 @@ __all__ = [
     "LinesSectionStations",
     "LinkTablesOperation",
     "ListIfcValue",
-    "ListPaperMapLayers",
+    "ListPaperViewportLayers",
     "ListedConstraint",
     "LocalCrsSystem",
     "LocalDefinition",
@@ -92177,7 +91803,6 @@ __all__ = [
     "LookupRow",
     "LookupSort",
     "LookupSpatial",
-    "MapPaperItemKind",
     "MapSurvey",
     "MapWork",
     "MarkReference",
@@ -92272,12 +91897,12 @@ __all__ = [
     "NamedUcsTo",
     "NamedView",
     "NavLevel",
-    "NavMap",
     "NavObject",
     "NavSchedule",
     "NavSheet",
-    "NavSheetMap",
+    "NavSheetViewport",
     "NavView",
+    "NavViewport",
     "NavigateViewportPaperOp",
     "NavigatorRead",
     "NavigatorReadResult",
@@ -92477,8 +92102,6 @@ __all__ = [
     "PaperAssetKindName",
     "PaperAssetMeta",
     "PaperAssetWithBytes",
-    "PaperAtlas",
-    "PaperAtlasScale",
     "PaperAxis",
     "PaperAxisName",
     "PaperBaseLayout",
@@ -92542,11 +92165,6 @@ __all__ = [
     "PaperLineEndName",
     "PaperLineJoin",
     "PaperLineJoinName",
-    "PaperMapGrid",
-    "PaperMapLayers",
-    "PaperMapLevel",
-    "PaperMapLevelChoice",
-    "PaperMapView",
     "PaperMargins",
     "PaperMaster",
     "PaperNamedPageSetup",
@@ -92607,7 +92225,6 @@ __all__ = [
     "PaperSizeDimensionName",
     "PaperSizeUm",
     "PaperSnapGrid",
-    "PaperSortKey",
     "PaperStroke",
     "PaperTableColumn",
     "PaperTableLines",
@@ -92633,7 +92250,12 @@ __all__ = [
     "PaperVariantFrame",
     "PaperViewportClip",
     "PaperViewportClipName",
+    "PaperViewportGrid",
+    "PaperViewportLayers",
+    "PaperViewportLevel",
+    "PaperViewportLevelChoice",
     "PaperViewportSource",
+    "PaperViewportView",
     "PaperZoneMarks",
     "ParagraphLayout",
     "ParallelConstraintRule",
@@ -92802,7 +92424,6 @@ __all__ = [
     "PolylineEntityGeometry",
     "PolylinePaperCadGeometry",
     "PolylinePlan",
-    "PredefinedPaperAtlasScale",
     "PreflightSheets",
     "PreviousPublication",
     "PrimaryOptionsOperation",
@@ -92837,8 +92458,6 @@ __all__ = [
     "ProjectSettings",
     "ProjectStandardDocument",
     "ProjectStyles",
-    "ProjectType",
-    "ProjectTypeName",
     "ProjectValue",
     "ProjectValueName",
     "ProjectVariable",
@@ -93131,7 +92750,6 @@ __all__ = [
     "ServiceLayer",
     "ServiceParam",
     "SetArchOperation",
-    "SetAtlasPaperOp",
     "SetCellTableEdit",
     "SetDimensionSetEdit",
     "SetDrawingInfoPaperOp",
@@ -93181,7 +92799,6 @@ __all__ = [
     "SheetDependencyState",
     "SheetDependencyStateName",
     "SheetInfo",
-    "SheetMapInfo",
     "SheetModelScope",
     "SheetPicture",
     "SheetPublishFrame",
@@ -93200,6 +92817,7 @@ __all__ = [
     "SheetSeries",
     "SheetSourceChanges",
     "SheetTemplateSource",
+    "SheetViewportInfo",
     "SheetsCreate",
     "SheetsDetailed",
     "SheetsDetails",
@@ -93554,7 +93172,7 @@ __all__ = [
     "TextsEdit",
     "TextsEdited",
     "TextsPlan",
-    "ThemePaperMapLayers",
+    "ThemePaperViewportLayers",
     "ThroughOffsetBy",
     "TileBox",
     "TileGrid",
@@ -93683,6 +93301,7 @@ __all__ = [
     "ViewTarget",
     "ViewTemplate",
     "ViewmarkEntity",
+    "ViewportPaperItemKind",
     "ViewsEdit",
     "ViewsEdited",
     "ViewsOp",

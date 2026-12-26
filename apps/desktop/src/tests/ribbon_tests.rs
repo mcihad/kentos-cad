@@ -106,9 +106,8 @@ fn no_ribbon_button_is_an_icon_alone() {
 fn panels_step_down_from_the_right_and_giris_keeps_its_drawing_tools() {
     let _typography = crate::appearance::tests::TYPOGRAPHY.lock();
     typography::set(Typography::DEFAULT);
-    let mut app = app_with_drawing();
+    let app = app_with_drawing();
     // CAD's Giriş (docs/adr/0622 §3): Çizim and Değiştir kept.
-    crate::files_testing::make_cad(&mut app);
     let groups = groups(&app, "home");
     assert!(groups.len() > 2);
     let widths: Vec<[f32; 4]> = groups.iter().map(Group::widths).collect();
@@ -342,7 +341,6 @@ fn tip_screens() {
     let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let mut app = app_with_drawing();
-    crate::files_testing::make_cad(&mut app);
     app.tab = "extras";
     let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
     let mut update = |app: &mut App, message| {

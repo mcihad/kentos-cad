@@ -1396,12 +1396,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "37bfe73dc8ec21f54d181e5a60554327ec3f1c600c455a75ccbfc65d2106a6c4"
 
 [[package]]
-name = "glam"
-version = "0.34.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "627003914c6057c9c8f0832ee4f870b5a4f599d0cfa83f4072675114860cd0ff"
-
-[[package]]
 name = "glow"
 version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2923,8 +2917,6 @@ dependencies = [
 name = "kentos-ui"
 version = "0.1.0"
 dependencies = [
- "bytemuck",
- "glam 0.34.3",
  "iced",
  "iced_runtime",
  "png 0.18.1",

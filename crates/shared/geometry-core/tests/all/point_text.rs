@@ -4,7 +4,7 @@
 //! cannot drift (docs/adr/0021).
 
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::tools::point_input::{AngleFrom, Angles};
+use kentos_geometry_core::tools::point_input::Angles;
 use kentos_geometry_core::tools::point_text::{looks_like_coordinate, parse_number, point_name};
 use kentos_geometry_core::tools::ucs::{Frame, point_from_text_framed};
 use serde_json::Value;
@@ -40,13 +40,8 @@ fn every_shared_case_reads_as_the_web_reads_it() {
                     Some("ft") => (3048.0, 10_000.0),
                     Some(other) => panic!("{name}: bilinmeyen birim {other}"),
                 };
-                // A polar angle in the project's way and unit (docs/adr/0165 §4); CAD's and degrees by default.
+                // A polar angle in the project's unit (docs/adr/0165 §4); degrees by default.
                 let angles = Angles {
-                    from: match case["convention"].as_str() {
-                        None | Some("cad") => AngleFrom::East,
-                        Some("gis") => AngleFrom::North,
-                        Some(other) => panic!("{name}: bilinmeyen düzen {other}"),
-                    },
                     grads: match case["angleUnit"].as_str() {
                         None | Some("deg") => false,
                         Some("grad") => true,

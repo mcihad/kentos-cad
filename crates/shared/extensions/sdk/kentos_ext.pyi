@@ -18,8 +18,8 @@ def audit(local: str) -> Callable[[F], F]:
     """An audit rule (``entrypoints.audits``)."""
 
 
-def map_tool(local: str) -> Callable[[F], F]:
-    """A map tool (``entrypoints.mapTools``)."""
+def drawing_tool(local: str) -> Callable[[F], F]:
+    """A drawing tool (``entrypoints.drawingTools``)."""
 
 
 def expr(local: str) -> Callable[[F], F]:
@@ -134,7 +134,7 @@ def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str
 
 
 class Shape:
-    """A shape the user drew with an extension's map tool, as GeoJSON (``__geo_interface__``, RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords, with ``circle`` its centre and radius), in the project's plane: x east, y north, metres."""
+    """A shape the user drew with an extension's drawing tool, as GeoJSON (``__geo_interface__``, RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords, with ``circle`` its centre and radius), in the project's plane: x east, y north, metres."""
     type: str
     coordinates: Any
     #: A circle's centre ``(x, y)`` and radius, when the tool drew a circle; none otherwise.
@@ -147,8 +147,8 @@ class Shape:
         """Its corners in order: a point's one, a line's, an area's outer ring without its closing repeat."""
 
 
-class MapToolContext(CommandContext):
-    """A map tool's context: a command's, and the writes of what the user drew."""
+class DrawingToolContext(CommandContext):
+    """A drawing tool's context: a command's, and the writes of what the user drew."""
     def add_feature(self, layer: str, shape: Any, attrs: dict[str, Any] | None = None) -> CommandResult:
         """Writes ``shape`` (a :class:`Shape`, any GeoJSON geometry or anything with ``__geo_interface__``) as a new object of ``layer`` (its id, or its name when only one layer has it) with ``attrs``, and says what it wrote: an area for a polygon, a line for a line string, a point for a point."""
 

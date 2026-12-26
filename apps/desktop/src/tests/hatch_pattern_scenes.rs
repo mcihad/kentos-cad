@@ -16,7 +16,6 @@ use kentos_ui::snapshot::Input;
 use kentos_ui::widget::docking;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::hatch_patterns_window::Event;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run};
 use crate::tools_screens::{Pointed, Scene, caption_at, press_caption};
@@ -42,7 +41,6 @@ fn rooms(app: &mut App) {
         ]);
         d["activeLayer"] = serde_json::json!("tarama");
     });
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
