@@ -256,7 +256,7 @@ impl Stages for LayerMove {
 
     /// The copies stay selected.
     fn keeps_selection(&self) -> bool {
-        self.copy
+        self.act == Act::Copy
     }
 
     fn label(&self) -> &'static str {
