@@ -22,6 +22,7 @@
     { "text": "e" },
     {"key": "Enter", "note": "Etkin katman: Parsel", "expect": {"tool": "select", "logged": ["2 nesne “Parsel” katmanına geçti."], "objects": [{"id": 1, "kind": "polygon", "layer": "Parsel"}, {"id": 2, "kind": "line", "layer": "Parsel"}]}},
     {"key": "Ctrl+Z", "expect": {"objects": [{"id": 1, "kind": "polygon", "layer": "Bina"}, {"id": 2, "kind": "line", "layer": "Duvar"}]}},
+    { "run": "edit.previousSelection", "expect": { "selected": [2, 1] } },
     {"run": "tool.layerCurrent", "note": "Seçim varken hedef sorulmaz: etkin katmana taşınır, araç biter", "expect": {"tool": "select", "logged": ["2 nesne “Parsel” katmanına geçti."], "objects": [{"id": 1, "kind": "polygon", "layer": "Parsel"}, {"id": 2, "kind": "line", "layer": "Parsel"}]}},
     {"key": "Ctrl+Z", "expect": {"objects": [{"id": 1, "kind": "polygon", "layer": "Bina"}, {"id": 2, "kind": "line", "layer": "Duvar"}]}},
     {"key": "Esc", "expect": {"selected": []}},

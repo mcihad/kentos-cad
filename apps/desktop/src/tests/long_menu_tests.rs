@@ -224,7 +224,7 @@ fn the_row_under_the_pointer_lights() {
     let area = app.viewport.bounds;
     let at = iced::Point::new(area.x + area.width * 0.3, area.y + area.height * 0.2);
     snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
-    each_lights(&mut snapshot, &mut app, &["Taşı", "Öne getir", "Seçime sığdır", "Koordinat listesi"]);
+    each_lights(&mut snapshot, &mut app, &["Taşı", "Seçime sığdır", "Bul ve değiştir", "Koordinat listesi"]);
     // A click runs the row under it, not the one above (Benzerini seç would keep the selection).
     assert!(!app.selection.is_empty());
     let row = crate::files_testing::find_texts(&mut snapshot, &app, "Seçimi kaldır")

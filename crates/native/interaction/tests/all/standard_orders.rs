@@ -77,6 +77,8 @@ fn the_first_point_is_the_displacement_at_enter() {
     assert!(!b.session.is_running());
     assert!(near(&line(&b, slot), &[[3.0, -4.0], [13.0, -4.0]]));
 
+    // The edit let go of what was selected before it.
+    b.selection.set([slot]);
     b.start("copy");
     assert!(b.type_text("0,5"));
     b.confirm();
@@ -391,6 +393,8 @@ fn a_rotation_repeats_the_last_angle_at_enter() {
     assert!(!b.session.prompt().text().contains("Enter"));
     assert!(b.type_text("100"), "a quarter turn in grads");
     assert!(near(&line(&b, slot), &[[0.0, 0.0], [0.0, 10.0]]));
+    // The edit let go of what was selected before it.
+    b.selection.set([slot]);
     b.start("rotate");
     b.click(0.0, 0.0);
     assert!(b.session.prompt().text().contains("(Enter: 100.0000g)"));

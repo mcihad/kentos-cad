@@ -62,6 +62,8 @@ fn the_selection_follows_its_layer_at_once_as_one_step() {
         b.last_text(),
         Some("1 nesne katmanının rengini, çizgi tipini, kalınlığını ve saydamlığını aldı.")
     );
+    // The edit let go of what was selected before it.
+    b.selection.set(vec![line]);
     b.start("setByLayer");
     assert_eq!(b.last_level(), Some(Level::Info), "already so");
     assert!(b.doc.undo().is_some());

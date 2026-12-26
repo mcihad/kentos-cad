@@ -1,10 +1,10 @@
-//! Öznitelikler's two parts (docs/adr/9254) over the objects of the shared samples: what can be changed stays first and
-//! in its order, what can only be read is under Bilgiler, and no row is lost between them.
+//! Where Özellikler's rows stand (docs/adr/9509), over the objects of the shared samples: Genel first in its usual
+//! order, the kind's own values under their headings, what can only be read in its place, and no row lost.
 
 use kentos_commands::DocumentSnapshotV2;
 use kentos_commands::capabilities::KINDS;
 
-use super::super::arrange::{FACTS, arrange, changes, main_measures};
+use super::super::arrange::{FOLDED, KIND, arrange};
 use super::super::rows::{Panel, Section, panel};
 use super::*;
 use crate::document::Document;
@@ -100,183 +100,135 @@ fn read(rows: &[Row]) -> Vec<Vec<(String, String)>> {
     out
 }
 
-/// The sections whose rows keep their own order, read or changed: the layer's fields, the form's, the block's, and the
-/// states that offer what to do about them.
-const WHOLE: [&str; 10] = [
-    "picked-piece",
-    "fields",
-    "attrs",
-    "sharedAttrs",
-    "blockAttrs",
-    "casework",
-    "dimension-set",
-    "elevation",
-    "module",
-    "section",
-];
-
-fn whole(id: &str) -> bool {
-    WHOLE.contains(&id) || (id.starts_with("blockParams") && id != "blockParams")
+/// What the sections hold, each row with its notes, in the order they are shown.
+fn all(sections: &[Section]) -> Vec<Vec<(String, String)>> {
+    sections.iter().flat_map(|s| read(&s.rows)).collect()
 }
 
-/// Among what changes a row that is not changed says why it is not, or warns of what the rows over it put right; under
-/// Bilgiler nothing is changed. Every row is in one of the two, once, with the notes it had.
-fn parted(at: &str, panel: &Panel) {
-    let parts = arrange(panel.sections.clone());
-    for s in parts.change.iter().filter(|s| !whole(&s.id)) {
-        for (k, r) in s.rows.iter().enumerate() {
-            let warns = s.rows[k + 1..]
-                .iter()
-                .take_while(|n| n.note)
-                .any(|n| n.warn);
-            assert!(
-                r.note || changes(r) || r.source.is_some() || r.warn || warns,
-                "{at}: {} / {} is only read",
-                s.title,
-                r.label
-            );
-        }
+/// Every row is shown once, with the notes it had; only what the object is, is said by the list over the grid instead.
+fn whole(at: &str, panel: &Panel) {
+    let sorted = |sections: &[Section]| {
+        let mut all: Vec<_> = all(sections)
+            .into_iter()
+            .filter(|g| g[0].0 != KIND)
+            .collect();
+        all.sort();
+        all
+    };
+    let shown = arrange(panel.sections.clone(), panel.kind);
+    assert_eq!(sorted(&panel.sections), sorted(&shown), "{at}");
+    for s in &shown {
         assert!(
             s.rows.iter().any(|r| !r.note),
             "{at}: {} has no row",
             s.title
         );
     }
-    let told = || parts.told.iter().flat_map(|s| &s.rows);
-    for r in parts.facts.iter().chain(told()) {
-        assert!(!changes(r), "{at}: {} is changed here", r.label);
-    }
-    let sorted = |mut all: Vec<Vec<(String, String)>>| {
-        all.sort();
-        all
-    };
-    let of = |sections: &[Section]| sections.iter().flat_map(|s| read(&s.rows)).collect();
-    let after: Vec<_> = [of(&parts.change), read(&parts.facts), of(&parts.told)].concat();
-    assert_eq!(sorted(of(&panel.sections)), sorted(after), "{at}");
+    // A heading is met once: a section is folded by its id.
+    let mut ids: Vec<&str> = shown.iter().map(|s| s.id.as_ref()).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), shown.len(), "{at}: a heading twice");
 }
 
 #[test]
-fn what_is_only_read_is_not_between_what_changes_and_no_row_is_lost() {
+fn every_row_stands_under_one_heading() {
     let mut met = std::collections::BTreeSet::new();
     every_object(|file, e, panel| {
-        let at = format!("{file} {} #{}", e.kind(), e.base().id);
         met.insert(e.kind());
-        assert!(
-            arrange(panel.sections.clone()).tells(),
-            "{at}: what it is can only be read"
-        );
-        parted(&at, panel);
+        whole(&format!("{file} {} #{}", e.kind(), e.base().id), panel);
     });
     assert!(
         KINDS.iter().all(|k| met.contains(k)),
         "every kind was met: {met:?}"
     );
-    every_several(|at, panel| parted(&at, panel));
+    every_several(|at, panel| whole(&at, panel));
 }
 
-/// The rows keep the order they had: a section's among what changes, and under Bilgiler the object's own first.
-fn in_order(at: &str, panel: &Panel) {
-    /// Whether `some` is `all` with rows left out.
-    fn within(some: &[Vec<(String, String)>], all: &[Vec<(String, String)>]) -> bool {
-        let mut rest = all.iter();
-        some.iter().all(|g| rest.any(|h| h == g))
-    }
-    let parts = arrange(panel.sections.clone());
-    // What is read of some of the objects selected is a section of its own under Bilgiler, folded on its own.
-    let of = |s: &Section| s.id.trim_end_matches(":facts").to_owned();
-    let all: Vec<String> = panel.sections.iter().map(of).collect();
-    for part in [&parts.change, &parts.told] {
-        let mut rest = all.iter();
-        for s in part {
-            assert!(rest.any(|id| *id == of(s)), "{at}: {} of {all:?}", s.id);
-            let was = panel.sections.iter().find(|a| of(a) == of(s));
-            let was = was.expect("its section");
-            assert_eq!(s.title, was.title, "{at}");
-            assert!(
-                within(&read(&s.rows), &read(&was.rows)),
-                "{at}: {}",
-                s.title
-            );
+/// Genel holds the general properties in their usual order, for one object and for several; what explains the values
+/// comes last.
+#[test]
+fn the_general_properties_come_in_their_usual_order() {
+    const ORDER: [&str; 6] = [
+        "Renk",
+        "Katman",
+        "Çizgi tipi",
+        "Çizgi tipi ölçeği",
+        "Çizgi kalınlığı",
+        "Saydamlık",
+    ];
+    let look = |at: &str, panel: &Panel| {
+        let shown = arrange(panel.sections.clone(), panel.kind);
+        let general = shown.iter().find(|s| s.id == "general").expect("Genel");
+        assert_eq!(general.title, "Genel", "{at}");
+        let labels: Vec<&str> = general.rows.iter().map(|r| r.label.as_ref()).collect();
+        assert_eq!(labels[..2], ORDER[..2], "{at}");
+        let mut rest = ORDER.iter();
+        for label in labels.iter().filter(|l| ORDER.contains(l)) {
+            assert!(rest.any(|o| o == label), "{at}: {labels:?}");
         }
-    }
-    let (own, others): (Vec<&Section>, Vec<&Section>) =
-        panel.sections.iter().partition(|s| s.id == "general");
-    let rows: Vec<Vec<(String, String)>> = own
-        .into_iter()
-        .chain(others)
-        .flat_map(|s| read(&s.rows))
-        .collect();
-    assert!(within(&read(&parts.facts), &rows), "{at}: Bilgiler");
-}
-
-#[test]
-fn both_parts_keep_the_rows_in_their_order() {
-    every_object(|file, e, panel| {
-        let at = format!("{file} {} #{}", e.kind(), e.base().id);
-        in_order(&at, panel);
-        let parts = arrange(panel.sections.clone());
-        assert_eq!(
-            parts.facts[0].label, "Nesne türü",
-            "{at}: what it is, first"
-        );
-    });
-    every_several(|at, panel| in_order(&at, panel));
-}
-
-/// No name of the program's stands for two things: a row right under Bilgiler is not named as one that changes (a wall's
-/// Tür is Duvar or Giydirme cephe; what the object is, is its Nesne türü). The names of attributes, fields and a block's
-/// parameters are their owner's.
-#[test]
-fn nothing_read_has_the_name_of_something_that_changes() {
-    let mut twice = std::collections::BTreeSet::new();
-    let mut look = |kind: &str, panel: &Panel| {
-        let parts = arrange(panel.sections.clone());
-        let owners = |id: &str| {
-            matches!(id, "attrs" | "blockAttrs" | "fields" | "sharedAttrs")
-                || id.starts_with("blockParams")
-        };
-        let names: Vec<&str> = parts
-            .change
+        let last = shown
             .iter()
-            .filter(|s| !owners(&s.id))
-            .flat_map(|s| &s.rows)
-            .filter(|r| !r.note)
-            .map(|r| r.label.as_ref())
-            .collect();
-        for r in parts.facts.iter().filter(|r| !r.note) {
-            if names.contains(&r.label.as_ref()) {
-                twice.insert(format!("{kind}: {}", r.label));
-            }
-        }
+            .position(|s| FOLDED.contains(&s.id.as_ref()))
+            .unwrap_or(shown.len());
+        assert!(
+            shown[last..]
+                .iter()
+                .all(|s| FOLDED.contains(&s.id.as_ref())),
+            "{at}"
+        );
     };
-    every_object(|_, e, panel| look(e.kind(), panel));
+    every_object(|file, e, panel| look(&format!("{file} {}", e.kind()), panel));
     every_several(|at, panel| look(&at, panel));
-    assert!(twice.is_empty(), "{twice:#?}");
 }
 
-/// Of several objects, what can only be read of some of them keeps their section's name under Bilgiler: “Kırmalar” is
-/// the three dimensions', not the whole selection's. The totals are the selection's and need no name.
+/// The headings of the kinds drawn most, as their values are looked for: worked out by hand.
 #[test]
-fn what_is_read_of_some_of_the_objects_keeps_their_name_under_bilgiler() {
-    let mut met = std::collections::BTreeSet::new();
-    every_several(|at, panel| {
-        let parts = arrange(panel.sections.clone());
-        for r in parts.facts.iter().filter(|r| !r.note) {
-            assert!(
-                r.label.starts_with("Toplam "),
-                "{at}: {} is of some, and is not said of whom",
-                r.label
-            );
-        }
-        met.extend(parts.told.into_iter().map(|s| s.title.to_string()));
+fn each_kind_has_its_own_headings_after_genel() {
+    let mut seen: BTreeMap<&'static str, Vec<(String, Vec<String>)>> = BTreeMap::new();
+    every_object(|_, e, panel| {
+        seen.entry(e.kind()).or_insert_with(|| {
+            arrange(panel.sections.clone(), panel.kind)
+                .iter()
+                .map(|s| {
+                    let labels = s.rows.iter().map(|r| r.label.to_string()).collect();
+                    (s.title.to_string(), labels)
+                })
+                .collect()
+        });
     });
-    for name in [
-        "Ölçüler (3)",
-        "Kılavuzlar (1)",
-        "Yazılar (2)",
-        "Ölçekli açıklama",
+    let titles = |kind: &str| -> Vec<&str> { seen[kind].iter().map(|(t, _)| t.as_str()).collect() };
+    let has = |kind: &str, title: &str, label: &str| {
+        seen[kind]
+            .iter()
+            .any(|(t, rows)| t == title && rows.iter().any(|r| r == label))
+    };
+    assert_eq!(titles("line")[..2], ["Genel", "Geometri"]);
+    assert_eq!(titles("text")[..3], ["Genel", "Metin", "Geometri"]);
+    assert_eq!(titles("hatch")[..3], ["Genel", "Desen", "Geometri"]);
+    assert_eq!(titles("polyline")[..3], ["Genel", "Geometri", "Çeşitli"]);
+    assert_eq!(titles("insert")[..3], ["Genel", "Geometri", "Çeşitli"]);
+    assert_eq!(titles("dimension")[..2], ["Genel", "Çeşitli"]);
+    for (kind, title, label) in [
+        ("text", "Metin", "Metin"),
+        ("text", "Metin", "Yükseklik"),
+        ("text", "Geometri", "Konum X"),
+        ("hatch", "Desen", "Desen"),
+        ("hatch", "Geometri", "Alan"),
+        ("polyline", "Çeşitli", "Kapalı"),
+        ("insert", "Geometri", "Konum X"),
+        ("insert", "Çeşitli", "Blok"),
+        ("dimension", "Metin", "Yazı"),
+        ("dimension", "Çeşitli", "Ölçü türü"),
+        ("dimension", "Toleranslar", "Tolerans"),
+        ("leader", "Metin", "Not"),
+        ("table", "Tablo", "Satır sayısı"),
     ] {
-        assert!(met.contains(name), "{name}: {met:?}");
+        assert!(
+            has(kind, title, label),
+            "{kind}: {title} › {label}: {:?}",
+            seen[kind]
+        );
     }
 }
 
@@ -301,14 +253,14 @@ fn styled_wall(app: &mut App) -> u32 {
     add(app, serde_json::from_value(wall).expect("a wall"))
 }
 
-/// A value that its style, its level, its editor or its being a room separator sets keeps its row among what changes and
+/// A value that its style, its level, its editor or its being a room separator sets keeps its row and
 /// says which; one under which a note says it, the note.
 #[test]
 fn a_value_set_elsewhere_keeps_its_place_and_says_by_what() {
     use serde_json::json;
     let mut said = std::collections::BTreeSet::new();
     let mut hear = |kind: &'static str, panel: &Panel| {
-        for s in arrange(panel.sections.clone()).change {
+        for s in arrange(panel.sections.clone(), panel.kind) {
             for (k, r) in s.rows.iter().enumerate().filter(|(_, r)| r.held) {
                 assert!(r.editor.is_none(), "{kind} {}: held, yet edited", r.label);
                 let note = s
@@ -387,10 +339,8 @@ fn a_locked_object_keeps_its_rows_where_they_were() {
             "{kind}: says why and how"
         );
         let places = |panel: &Panel| -> Vec<(String, String)> {
-            arrange(panel.sections.clone())
-                .change
+            arrange(panel.sections.clone(), panel.kind)
                 .iter()
-                .filter(|s| !whole(&s.id))
                 .flat_map(|s| {
                     let rows = s.rows.iter().filter(|r| !r.note && !r.warn);
                     rows.map(|r| (s.id.to_string(), r.label.to_string()))
@@ -415,35 +365,9 @@ fn a_locked_object_keeps_its_rows_where_they_were() {
     }
 }
 
-/// The main measures of what is selected: an area and its perimeter, a line's length and direction, several objects'
-/// totals; nothing for a point.
-#[test]
-fn the_main_measures_are_one_or_two_figures_with_their_units() {
-    let mut app = objects();
-    let mut said = |slots: &[u32]| -> Vec<String> {
-        select(&mut app, slots);
-        let doc = app.document.as_ref().expect("open");
-        main_measures(&arrange(app.properties_panel(doc).sections))
-            .iter()
-            .map(|r| {
-                format!(
-                    "{} {} {}",
-                    r.label,
-                    r.value,
-                    r.unit.as_deref().unwrap_or("")
-                )
-            })
-            .collect()
-    };
-    assert_eq!(said(&[4]), ["Alan 120.00 m²", "Çevre 44.000 m"]);
-    assert_eq!(said(&[1]).len(), 2);
-    assert!(said(&[1])[0].starts_with("Uzunluk "));
-    assert_eq!(said(&[]), [""; 0]);
-}
-
 const WINDOW: iced::Size = iced::Size::new(1440.0, 1500.0);
 
-/// The window with Öznitelikler over most of its right dock.
+/// The window with Özellikler over most of its right dock.
 fn tall(app: &mut App) -> kentos_ui::snapshot::Snapshot {
     use kentos_ui::widget::docking::{Event, Side};
     app.docks
@@ -470,20 +394,18 @@ fn shown(
         .find(|r| r.x >= left && r.y > RIBBON)
 }
 
-/// In the window: the main measures, then the sections that change, then Bilgiler and what is under it; its head folds
-/// that and opens it again, and the measures stay in sight.
+/// In the window: Genel, then Geometri with what is measured in its place, then what explains the values, folded until
+/// its head is pressed.
 #[test]
-fn bilgiler_is_under_what_changes_and_folds_by_its_head() {
+fn the_headings_fold_and_the_explanations_start_folded() {
     let mut app = objects();
     select(&mut app, &[4]);
     let mut snapshot = tall(&mut app);
     let order = [
-        "Alan",
         "Genel",
+        "Renk",
         "Katman",
         "Geometri",
-        FACTS,
-        "Nesne türü",
         "Köşe sayısı",
         "Bu değer nereden geliyor?",
     ];
@@ -493,33 +415,48 @@ fn bilgiler_is_under_what_changes_and_folds_by_its_head() {
             .y
     });
     assert!(tops.is_sorted_by(|a, b| a < b), "{order:?}: {tops:?}");
-    let press = |snapshot: &mut kentos_ui::snapshot::Snapshot, app: &mut App| {
-        let head = shown(snapshot, app, FACTS).expect("its head");
-        let click = kentos_ui::snapshot::Input::Click(head.center());
-        snapshot.input(
-            app,
-            App::view,
-            &mut |app: &mut App, message| {
-                let _ = app.update(message);
-            },
-            click,
-        );
-    };
-    press(&mut snapshot, &mut app);
-    for words in ["Nesne türü", "Köşe sayısı", "Bu değer nereden geliyor?"] {
-        assert!(
-            shown(&mut snapshot, &app, words).is_none(),
-            "{words}, folded"
-        );
-    }
-    for words in ["Alan", "Genel", "Geometri", FACTS] {
-        assert!(shown(&mut snapshot, &app, words).is_some(), "{words} stays");
-    }
-    press(&mut snapshot, &mut app);
-    assert!(
-        shown(&mut snapshot, &app, "Köşe sayısı").is_some(),
-        "open again"
+    assert!(app.props_closed.contains("valueOrigin"));
+    let head = shown(&mut snapshot, &app, "Geometri").expect("its head");
+    let click = kentos_ui::snapshot::Input::Click(head.center());
+    snapshot.input(
+        &mut app,
+        App::view,
+        &mut |app: &mut App, message| {
+            let _ = app.update(message);
+        },
+        click,
     );
+    assert!(
+        shown(&mut snapshot, &app, "Köşe sayısı").is_none(),
+        "folded with its heading"
+    );
+    assert!(
+        shown(&mut snapshot, &app, "Katman").is_some(),
+        "Genel stays"
+    );
+}
+
+/// Nothing selected: Genel says what new objects take, and a choice there sets it, as the ribbon's lists do.
+#[test]
+fn with_nothing_selected_the_current_values_are_shown_and_set() {
+    let mut app = objects();
+    select(&mut app, &[]);
+    assert_eq!(value(&app, "Genel", "Renk"), "Katmana göre");
+    assert_eq!(value(&app, "Genel", "Çizgi tipi"), "Katmana göre");
+    event(&mut app, Event::Color(Vec::new(), Some("#E5484D".into())));
+    event(
+        &mut app,
+        Event::LineType(Vec::new(), Some(kentos_commands::LineType::Dashed)),
+    );
+    event(&mut app, Event::Weight(Vec::new(), Some(0.35)));
+    event(&mut app, Event::Layer(Vec::new(), "nokta".to_owned()));
+    assert_eq!(value(&app, "Genel", "Renk"), "Kırmızı");
+    assert_eq!(value(&app, "Genel", "Çizgi tipi"), "Kesikli");
+    assert_eq!(value(&app, "Genel", "Çizgi kalınlığı"), "0.35 mm");
+    assert_eq!(app.draft.color_text().as_deref(), Some("#E5484D"));
+    assert_eq!(app.draft.line_weight, Some(0.35));
+    let model = &app.document.as_ref().expect("open").model;
+    assert_eq!(model.layers().active(), "nokta");
 }
 
 /// In the window: a locked object's values are where they were, and over them why they do not change.
@@ -540,9 +477,8 @@ fn a_locked_object_says_so_over_its_values() {
         let _ = app.update(message);
     });
     let said = shown(&mut snapshot, &app, notice).expect("the notice").y;
-    let facts = shown(&mut snapshot, &app, FACTS).expect("Bilgiler").y;
     let after = shown(&mut snapshot, &app, "Katman").expect("its layer").y;
-    assert!(said < after && after < facts, "{said} {after} {facts}");
+    assert!(said < after, "{said} {after}");
     assert!(after > before, "the notice took its line over them");
 }
 
@@ -569,69 +505,15 @@ fn listing() {
     };
     for (kind, app) in every_kind() {
         let doc = app.document.as_ref().expect("open");
-        let parts = arrange(app.properties_panel(doc).sections);
-        let main: Vec<String> = main_measures(&parts)
-            .iter()
-            .map(|r| format!("{} {}", r.label, r.value))
-            .collect();
-        println!("== {kind} ({})", main.join(", "));
-        for s in &parts.change {
+        let panel = app.properties_panel(doc);
+        println!("== {kind}");
+        for s in arrange(panel.sections, panel.kind) {
             println!("  [{}] {}: {}", s.id, s.title, words(&s.rows));
         }
-        println!("  {FACTS}: {}", words(&parts.facts));
-        for s in &parts.told {
-            println!("  {FACTS} [{}] {}: {}", s.id, s.title, words(&s.rows));
-        }
     }
 }
 
-/// How often the eye goes from a row that changes to one that does not and back, over the samples' objects on open
-/// layers, before and after the two parts (docs/adr/9254).
-#[test]
-#[ignore = "a count, run by hand"]
-fn turns() {
-    let turns = |rows: &mut dyn Iterator<Item = &Row>| {
-        let kinds: Vec<bool> = rows
-            .filter(|r| !r.note)
-            .map(|r| r.editor.is_some())
-            .collect();
-        kinds.windows(2).filter(|w| w[0] != w[1]).count()
-    };
-    let mut kinds: BTreeMap<&'static str, (usize, usize, usize)> = BTreeMap::new();
-    every_object(|_, e, panel| {
-        if panel.notice.is_some() {
-            return;
-        }
-        let before = turns(&mut panel.sections.iter().flat_map(|s| &s.rows));
-        let parts = arrange(panel.sections.clone());
-        let after = turns(
-            &mut parts
-                .change
-                .iter()
-                .flat_map(|s| &s.rows)
-                .chain(&parts.facts)
-                .chain(parts.told.iter().flat_map(|s| &s.rows)),
-        );
-        let all = kinds.entry(e.kind()).or_default();
-        *all = (all.0 + 1, all.1 + before, all.2 + after);
-    });
-    let (mut objects, mut before, mut after) = (0, 0, 0);
-    for (kind, (n, b, a)) in &kinds {
-        println!(
-            "{kind}: {n} nesne, {:.1} → {:.1}",
-            *b as f64 / *n as f64,
-            *a as f64 / *n as f64
-        );
-        (objects, before, after) = (objects + n, before + b, after + a);
-    }
-    println!(
-        "toplam: {objects} nesne, {:.2} → {:.2}",
-        before as f64 / objects as f64,
-        after as f64 / objects as f64
-    );
-}
-
-/// The right dock of the window, Öznitelikler over most of its height: the kinds whose rows mixed the most, a locked
+/// The right dock of the window, Özellikler over most of its height: the kinds whose rows mixed the most, a locked
 /// object, a wall whose style sets its thickness, several objects one of them locked, and a narrow dock; the dark and
 /// the light theme; in `.run/gui-evidence/denetci/`.
 ///
@@ -677,7 +559,7 @@ fn screens() {
     let mut several = drawing();
     select(&mut several, &[4, 1, 6]);
     scenes.push(("coklu-biri-kilitli".into(), several));
-    // Dimensions and leaders together, the sections of what changes folded: Bilgiler, with what is read of each.
+    // Dimensions and leaders together, some of their sections folded.
     let (_, notes) = samples()
         .find(|(name, _)| name == "annotation")
         .expect("the sample of dimensions and leaders");

@@ -123,9 +123,12 @@ impl App {
         self.ribbon_tabs().next().map_or("home", |t| t.id)
     }
 
-    /// The tab shown: the selection's contextual tab while it is open and
+    /// The tab shown: the going work's own (cad/activity.rs), else the selection's contextual tab while it is open and
     /// something is selected, else the chosen tab ([`App::regular_tab`]).
     pub(crate) fn shown_tab(&self) -> &'static str {
+        if let Some(activity) = self.activity_shown() {
+            return activity.tab();
+        }
         if self.ribbon_context
             && let Some(tab) = self.selection_tab()
         {
@@ -138,6 +141,9 @@ impl App {
     /// the chosen one, which stays for when the selection is gone; another
     /// becomes the chosen one.
     pub(crate) fn choose_tab(&mut self, id: &'static str) {
+        if self.choose_activity(id) {
+            return;
+        }
         if self.contextual_tabs().any(|t| t.id == id) {
             self.ribbon_context = self.selection_tab().is_some_and(|t| t.id == id);
         } else {

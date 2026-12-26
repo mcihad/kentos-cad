@@ -52,7 +52,8 @@ impl App {
             Then::OpenRecent => self.open_recent_ready(),
             Then::CloseTab => {
                 self.close_tab_now();
-                Task::none()
+                // Tümünü kapat goes on with the next one.
+                self.close_the_rest()
             }
             Then::CloseAll => {
                 self.close_tab_now();
@@ -81,6 +82,9 @@ impl App {
     pub(crate) fn unsaved_declined(&mut self, then: Then) {
         // Aç's file chosen: the drawing stays, the file is not opened later by another Aç.
         self.open_after_leave = None;
+        if then == Then::CloseTab {
+            self.stop_closing_tabs();
+        }
         if then == Then::OpenRecent {
             self.opening_recent = None
         }

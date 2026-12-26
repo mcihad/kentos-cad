@@ -137,7 +137,7 @@ impl App {
                     );
                     self.say(
                         kentos_interaction::Level::Info,
-                        "İmar sembolünün bağlı nesnesi seçildi: değerlerini Öznitelikler'de değiştirin; bağlı bütün semboller aynı adımda değişir.",
+                        "İmar sembolünün bağlı nesnesi seçildi: değerlerini Özellikler'de değiştirin; bağlı bütün semboller aynı adımda değişir.",
                     );
                 }
                 None => self.warn(

@@ -60,7 +60,7 @@ pub(super) fn many_sections(
         .iter()
         .all(|e| e.base().line_weight == lined[0].base().line_weight)
         .then(|| lined.first().and_then(|e| e.base().line_weight));
-    let layer_text = layer.map_or_else(|| "Çeşitli".to_owned(), |l| layer_path(layers, l));
+    let layer_text = layer.map_or_else(|| VARIES.to_owned(), |l| layer_path(layers, l));
     let mut rows = vec![
         Row::text("Katman", layer_text).editor(edit(layer_editor(doc, &ids, layer))),
         Row::text("Renk", color_text(color)).editor(edit(color_editor(&ids, color))),
@@ -72,7 +72,7 @@ pub(super) fn many_sections(
                 weight_editor(&doc.settings().pens, &lined_ids, weight),
             )),
         );
-        // The look's parts (docs/adr/0260): the shared value, else Çeşitli. Compared as their written forms were: the
+        // The look's parts (docs/adr/0260): the shared value, else *DEĞİŞİK*. Compared as their written forms were: the
         // line type and its pattern by value (no number in them), the scale by its bits, a value's written form being
         // its bits' (docs/adr/1066 §3: a million objects were each written out three times).
         let looks: Vec<_> = lined.iter().map(|e| &e.base().look).collect();
@@ -136,7 +136,7 @@ pub(super) fn many_sections(
         let shown = if shared {
             first.map_or_else(|| "Yok".to_owned(), name)
         } else {
-            "Çeşitli".to_owned()
+            VARIES.to_owned()
         };
         let items = levels
             .iter()
@@ -161,7 +161,7 @@ pub(super) fn many_sections(
     let f = Format::of(doc.settings());
     // The elevations of every object that takes one (docs/adr/0142; a curve's points and a kind in a plane its
     // plane's, docs/adr/9407 decision 20), all together as one list: the value when every one has the same, `kot
-    // yok` when none has one, else Çeşitli. What takes no elevation is left out.
+    // yok` when none has one, else *DEĞİŞİK*. What takes no elevation is left out.
     let takers: Vec<Slot> = objects
         .iter()
         .filter(|e| elevation::takes(e) && open.contains(&e.base().id))
@@ -174,12 +174,12 @@ pub(super) fn many_sections(
             Elevations::Value(_) | Elevations::None => {
                 rows.extend(elevation_row("Z", summary, &f, editor));
             }
-            _ => rows.push(Row::text("Z", "Çeşitli").editor(editor)),
+            _ => rows.push(Row::text("Z", VARIES).editor(editor)),
         }
     }
     let mut sections = vec![Section {
         id: "general".into(),
-        title: "Ortak özellikler".into(),
+        title: "Genel".into(),
         rows,
     }];
     if let Some(attrs) = shared_attributes(objects, &ids, all_locked) {
@@ -211,7 +211,7 @@ pub(super) fn many_sections(
             });
         }
     }
-    // The selection's texts: their Hiza, Genişlik çarpanı and Zemin, common or Çeşitli (docs/adr/0145 §6).
+    // The selection's texts: their Hiza, Genişlik çarpanı and Zemin, common or *DEĞİŞİK* (docs/adr/0145 §6).
     let texts: Vec<&kentos_commands::TextEntity> = objects
         .iter()
         .filter_map(|e| match e {
@@ -228,14 +228,14 @@ pub(super) fn many_sections(
         let height = if texts.iter().all(|t| t.height == texts[0].height) {
             Row::figure("Yükseklik", f.length_bare(texts[0].height))
         } else {
-            Row::text("Yükseklik", "Çeşitli")
+            Row::text("Yükseklik", VARIES)
         }
         .unit(f.length_unit_label())
         .editor(edit(Editor::Number(Field::TextHeights(slots.clone()))));
         sections.push(Section {
             id: "texts".into(),
             title: if texts.len() == objects.len() {
-                "Yazı".into()
+                "Metin".into()
             } else {
                 format!("Yazılar ({})", texts.len()).into()
             },
@@ -265,7 +265,7 @@ pub(super) fn many_sections(
             .concat(),
         });
     }
-    // The selection's leaders: their note, height, turn, arrowhead and mask, common or “Çeşitli” (docs/adr/0146 §7).
+    // The selection's leaders: their note, height, turn, arrowhead and mask, common or “*DEĞİŞİK*” (docs/adr/0146 §7).
     let leaders: Vec<&kentos_commands::LeaderEntity> = objects
         .iter()
         .filter_map(|e| match e {
@@ -293,7 +293,7 @@ pub(super) fn many_sections(
             .concat(),
         });
     }
-    // The selection's dimensions: their Zemin, and an ordinate's axis, a slope's elevations, common or “Çeşitli” (docs/adr/0147 §7).
+    // The selection's dimensions: their Zemin, and an ordinate's axis, a slope's elevations, common or “*DEĞİŞİK*” (docs/adr/0147 §7).
     let dims: Vec<&kentos_commands::DimensionEntity> = objects
         .iter()
         .filter_map(|e| match e {
@@ -388,7 +388,7 @@ pub(super) fn many_sections(
 }
 
 /// Ortak öznitelikler of several objects (docs/adr/0286): every key any of them has, in the order first met, its
-/// value when every object has that same value, else “Çeşitli” with how many have it; a cell writes the value to
+/// value when every object has that same value, else “*DEĞİŞİK*” with how many have it; a cell writes the value to
 /// them all through `cad.entities.set` (the locked ones skipped and counted). At most 200 keys; none, `None`.
 pub(super) fn shared_attributes(
     objects: &[&Entity],
@@ -425,9 +425,9 @@ pub(super) fn shared_attributes(
             let shown = if same && count == n {
                 value.to_owned()
             } else if same {
-                format!("Çeşitli ({count}/{n} nesnede {value})")
+                format!("{VARIES} ({count}/{n} nesnede {value})")
             } else {
-                format!("Çeşitli ({count}/{n} nesnede)")
+                format!("{VARIES} ({count}/{n} nesnede)")
             };
             Row {
                 label: Cow::Owned(key.to_owned()),

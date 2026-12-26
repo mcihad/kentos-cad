@@ -34,6 +34,7 @@ use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{container, scrollable};
 use iced::{Center, Color, Element, Fill, Length, Padding, Point, Theme};
 
+use crate::icon::Icon;
 use crate::label;
 use crate::style;
 use crate::theme::{Tokens, metrics, typography};
@@ -76,6 +77,7 @@ impl SortOrder {
 /// Tablo sütunu.
 pub struct Column<'a, Message> {
     title: Fragment<'a>,
+    icon: Option<Icon>,
     width: Length,
     align: Horizontal,
     sort: Option<(Option<SortOrder>, Message)>,
@@ -87,6 +89,7 @@ impl<'a, Message> Column<'a, Message> {
     pub fn new(title: impl IntoFragment<'a>) -> Self {
         Self {
             title: title.into_fragment(),
+            icon: None,
             width: Length::Shrink,
             align: Horizontal::Left,
             sort: None,
@@ -105,6 +108,13 @@ impl<'a, Message> Column<'a, Message> {
     /// Sayısal sütunlar için sağa hizalama.
     pub fn align_right(mut self) -> Self {
         self.align = Horizontal::Right;
+        self
+    }
+
+    /// A column of icons headed by one: the title is read in its tip. Sorted, the icon takes the accent in the arrow's
+    /// place.
+    pub fn icon(mut self, icon: Icon) -> Self {
+        self.icon = Some(icon);
         self
     }
 

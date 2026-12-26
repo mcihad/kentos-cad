@@ -72,7 +72,7 @@ fn places() -> Vec<(String, &'static str)> {
 }
 
 /// The building's own tools and commands: on its tabs and on no other tab (Taşı and Kopyala are
-/// every tab's; Duvar ölçüleri and Açıklık dağıt are Mimari's; Nesne özellikleri is a panel, not a tool).
+/// every tab's; Duvar ölçüleri and Açıklık dağıt are Mimari's; Özellikler is a panel, not a tool).
 fn own() -> BTreeSet<&'static str> {
     let elsewhere: BTreeSet<&str> = catalog()
         .tabs()

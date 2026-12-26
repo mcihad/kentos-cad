@@ -3,7 +3,7 @@
 //! lines' colours, weights and types and its value's colour (docs/adr/0205
 //! §6); an ordinate's Koordinat (Y or X); a slope's two elevations; an arc
 //! length's radius and angle, shown only. Each row is the dimensions' common
-//! value, or “Çeşitli”; a change writes them in one step “Değiştir”, those
+//! value, or “*DEĞİŞİK*”; a change writes them in one step “Değiştir”, those
 //! that already have the value left out. On a locked layer the rows only show.
 
 use kentos_commands::{DimensionEntity, DimensionStyle, Entity, LineType};
@@ -15,7 +15,7 @@ use crate::app::Message;
 use crate::properties::{DimensionOp, Event, Field, Part};
 use crate::ribbon_panels::{LINE_TYPES, line_colors, weight_text};
 
-const MIXED: &str = "Çeşitli";
+const MIXED: &str = kentos_ui::widget::property_grid::VARIES;
 /// A line's colour when its look names none: the object's.
 const OBJECT_COLOR: &str = "Nesnenin rengi";
 /// A line's weight when its look names none.
@@ -453,7 +453,7 @@ pub(super) fn relation(d: &DimensionEntity) -> Option<String> {
     })
 }
 
-/// The dimensions' common İlişki, “Çeşitli” when they differ; none when one binds nothing.
+/// The dimensions' common İlişki, “*DEĞİŞİK*” when they differ; none when one binds nothing.
 fn common_relation(dims: &[&DimensionEntity]) -> Option<String> {
     let all: Vec<String> = dims.iter().map(|d| relation(d)).collect::<Option<_>>()?;
     let first = all.first()?.clone();

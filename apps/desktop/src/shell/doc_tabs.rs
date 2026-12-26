@@ -13,7 +13,7 @@ use iced::Element;
 use iced::widget::container;
 use kentos_render_wgpu::Camera;
 use kentos_ui::icon::Icon;
-use kentos_ui::widget::{Tab, Tabs};
+use kentos_ui::widget::{Menu, Tab, Tabs};
 
 use kentos_interaction::{Level, Selection, ViewHistory};
 
@@ -42,6 +42,8 @@ pub struct DocTabs {
     pub parked: Vec<Parked>,
     /// The drawing on screen's place in the strip: `parked[..at]` before it, the others after.
     pub at: usize,
+    /// Tümünü kapat or Bu dışındakileri kapat goes on after each question: the session of the one kept, if any.
+    closing: Option<Option<u64>>,
 }
 
 #[derive(Debug, Clone)]
@@ -52,6 +54,18 @@ pub enum Event {
     Close(usize),
     /// The strip's +: Yeni sekmede aç.
     New,
+    /// A tab's menu: its drawing saved, by its place among all.
+    Save(usize),
+    /// Every drawing with changes saved to its file.
+    SaveAll,
+    /// Every drawing closed, each with changes asked about.
+    CloseAll,
+    /// Every drawing closed but this one.
+    CloseOthers(usize),
+    /// The drawing's file's place to the clipboard.
+    CopyPath(usize),
+    /// The drawing's folder in the system's file manager.
+    OpenFolder(usize),
 }
 
 pub const COMMANDS: [&str; 5] = [
@@ -381,18 +395,191 @@ impl App {
                 self.show_tab(k);
                 iced::Task::none()
             }
-            Event::Close(k) => self.close_tab(k),
+            Event::Close(k) => {
+                self.doc_tabs.closing = None;
+                self.close_tab(k)
+            }
             Event::New => self.doc_tabs_command("file.openTab"),
+            Event::Save(k) => {
+                self.show_tab(k);
+                if k == self.doc_tabs.at {
+                    self.run("file.save")
+                } else {
+                    iced::Task::none()
+                }
+            }
+            Event::SaveAll => self.save_every_tab(),
+            Event::CloseAll => {
+                self.doc_tabs.closing = Some(None);
+                self.close_the_rest()
+            }
+            Event::CloseOthers(k) => {
+                self.doc_tabs.closing = self.tab_document(k).map(|d| Some(d.session));
+                self.close_the_rest()
+            }
+            Event::CopyPath(k) => match self.tab_document(k).and_then(|d| d.path.clone()) {
+                Some(path) => {
+                    self.output("Dosyanın yolu panoya kopyalandı.");
+                    iced::clipboard::write(path.to_string_lossy().into_owned())
+                }
+                None => iced::Task::none(),
+            },
+            Event::OpenFolder(k) => {
+                let folder = self.tab_document(k).and_then(|d| {
+                    d.path
+                        .as_deref()?
+                        .parent()
+                        .map(std::path::Path::to_path_buf)
+                });
+                if let Some(folder) = folder
+                    && let Err(e) = crate::sheet_pdf::open_with_viewer(&folder)
+                {
+                    self.warn(format!(
+                        "Klasör açılamadı: {}. Dosya yöneticisinde kendiniz açın: {}",
+                        e,
+                        folder.display()
+                    ));
+                }
+                iced::Task::none()
+            }
         }
     }
 
-    /// The strip over the drawing while more than one drawing is open: each drawing's name, a dot where it has
-    /// unsaved work, × and +.
+    /// The drawing of the `k`th tab.
+    fn tab_document(&self, k: usize) -> Option<&Document> {
+        let front = self.document.as_ref()?;
+        match k.cmp(&self.doc_tabs.at) {
+            std::cmp::Ordering::Less => self.doc_tabs.parked.get(k).map(|p| &p.document),
+            std::cmp::Ordering::Equal => Some(front),
+            std::cmp::Ordering::Greater => self.doc_tabs.parked.get(k - 1).map(|p| &p.document),
+        }
+    }
+
+    /// Tümünü kapat and Bu dışındakileri kapat: the tabs go one by one, those behind first; at one with changes the
+    /// question stops them, its answer goes on (`Then::CloseTab`), Vazgeç ends it.
+    pub(crate) fn close_the_rest(&mut self) -> iced::Task<Message> {
+        let mut tasks = Vec::new();
+        while let Some(kept) = self.doc_tabs.closing {
+            let all = self.doc_tabs.count(self.document.is_some());
+            let at = self.doc_tabs.at;
+            let goes = |k: &usize| {
+                self.tab_document(*k)
+                    .is_some_and(|d| Some(d.session) != kept)
+            };
+            let Some(k) = (0..all)
+                .filter(|k| *k != at)
+                .find(goes)
+                .or(Some(at).filter(goes))
+            else {
+                self.doc_tabs.closing = None;
+                break;
+            };
+            tasks.push(self.close_tab(k));
+            if self.doc_tabs.count(self.document.is_some()) == all {
+                // Asked about; anything else that held the tab was said.
+                if self.dialog.is_none() {
+                    self.doc_tabs.closing = None;
+                }
+                break;
+            }
+        }
+        iced::Task::batch(tasks)
+    }
+
+    /// Vazgeç on a drawing's question ends the closing of the others too.
+    pub(crate) fn stop_closing_tabs(&mut self) {
+        self.doc_tabs.closing = None;
+    }
+
+    /// Tümünü kaydet: every drawing with changes written to its own file, the tab in front staying there. A drawing
+    /// without a file is named instead: its place is asked in its own tab.
+    fn save_every_tab(&mut self) -> iced::Task<Message> {
+        if let Some(why) = self.tabs_held() {
+            self.warn(why);
+            return iced::Task::none();
+        }
+        let all = self.doc_tabs.count(self.document.is_some());
+        let changed: Vec<(usize, bool, String)> = (0..all)
+            .filter_map(|k| {
+                let d = self.tab_document(k)?;
+                d.dirty()
+                    .then(|| (k, d.path.is_some(), d.display_name().into_owned()))
+            })
+            .collect();
+        if changed.is_empty() {
+            self.output("Kaydedilecek değişiklik yok.");
+            return iced::Task::none();
+        }
+        let front = self.doc_tabs.at;
+        if self.session.is_running() && changed.iter().any(|(k, _, _)| *k != front) {
+            let running = self.session.prompt().tool.unwrap_or("Komut");
+            self.warn(format!(
+                "{running} sürüyor: bitirin ya da Esc'ye basın, sonra Tümünü kaydet'i yeniden seçin."
+            ));
+            return iced::Task::none();
+        }
+        let mut tasks = Vec::new();
+        for (k, _, _) in changed.iter().filter(|(_, file, _)| *file) {
+            self.show_tab(*k);
+            if self.doc_tabs.at != *k {
+                return iced::Task::batch(tasks);
+            }
+            tasks.push(self.run("file.save"));
+            // A question about this drawing's file: answered over it.
+            if self.dialog.is_some() {
+                return iced::Task::batch(tasks);
+            }
+        }
+        self.show_tab(front);
+        let unnamed: Vec<String> = changed
+            .into_iter()
+            .filter(|(_, file, _)| !file)
+            .map(|(_, _, name)| format!("“{name}”"))
+            .collect();
+        if !unnamed.is_empty() {
+            self.warn(format!(
+                "Henüz dosyası olmayan çizim kaydedilmedi: {}. Sekmesinde Kaydet'e basıp yerini seçin.",
+                unnamed.join(", ")
+            ));
+        }
+        iced::Task::batch(tasks)
+    }
+
+    /// The menu of the `k`th tab.
+    fn tab_menu(&self, k: usize) -> Menu<Message> {
+        let Some(doc) = self.tab_document(k) else {
+            return Menu::new();
+        };
+        let several = !self.doc_tabs.parked.is_empty();
+        let file = doc.path.is_some();
+        let menu = self.command_item(Menu::new(), "file.new");
+        let menu = self.command_item(menu, "file.openTab").separator();
+        menu.item("Kaydet", msg(Event::Save(k)))
+            .icon(crate::icons::from_web(Some("save")))
+            .item("Tümünü kaydet", several.then(|| msg(Event::SaveAll)))
+            .separator()
+            .item("Kapat", msg(Event::Close(k)))
+            .icon(Icon::Close)
+            .item("Tümünü kapat", several.then(|| msg(Event::CloseAll)))
+            .item(
+                "Bu dışındakileri kapat",
+                several.then(|| msg(Event::CloseOthers(k))),
+            )
+            .separator()
+            .item(
+                "Dosyanın yolunu kopyala",
+                file.then(|| msg(Event::CopyPath(k))),
+            )
+            .item(
+                "Dosyanın klasörünü aç",
+                file.then(|| msg(Event::OpenFolder(k))),
+            )
+    }
+
+    /// The strip over the drawing, with one drawing too (its name and + are where the next drawing is opened): each
+    /// drawing's name, a dot where it has unsaved work, ×, + and a right click's menu.
     pub(crate) fn doc_tabs_view(&self) -> Option<Element<'_, Message>> {
         let doc = self.document.as_ref()?;
-        if self.doc_tabs.parked.is_empty() {
-            return None;
-        }
         let (before, after) = self
             .doc_tabs
             .parked
@@ -413,7 +600,8 @@ impl App {
             container(
                 Tabs::new(tabs, self.doc_tabs.at, |k| msg(Event::Show(k)))
                     .on_close(|k| msg(Event::Close(k)))
-                    .on_new(msg(Event::New)),
+                    .on_new(msg(Event::New))
+                    .menu(|k| self.tab_menu(k)),
             )
             .width(iced::Fill)
             .into(),
@@ -980,9 +1168,49 @@ mod tests {
         app.close_tab_now();
         assert!(app.document.is_some());
         assert!(app.doc_tabs.parked.is_empty());
-        assert!(app.doc_tabs_view().is_none(), "one drawing: no strip");
+        assert!(app.doc_tabs_view().is_some(), "one drawing keeps its tab");
         app.close_tab_now();
         assert!(app.document.is_none());
+        assert!(app.doc_tabs_view().is_none(), "no drawing: no strip");
+    }
+
+    /// Bu dışındakileri kapat takes the clean ones at once, stops at the question of the one with changes and goes on
+    /// with its answer; Vazgeç ends it, the drawings left as they are.
+    #[test]
+    fn closing_the_others_asks_about_each_with_changes_and_keeps_the_one_chosen() {
+        use crate::app::{Dialog, Then};
+        let open = || {
+            let mut app = app_with_drawing();
+            for _ in 0..3 {
+                assert!(app.park_active());
+                let _ = app.update(Message::Opened(Some(Ok(Box::new(drawing(2))))));
+            }
+            app
+        };
+        let mut app = open();
+        assert_eq!(app.doc_tabs.count(true), 4);
+        let kept = app.tab_document(1).expect("a tab").session;
+        let layer = app.doc_tabs.parked[2].document.layers()[0].id.clone();
+        app.show_tab(2);
+        let _ = app.update(Message::LayerLocked(layer));
+        assert!(app.document.as_ref().expect("in front").dirty());
+        let _ = app.update(Message::DocTabs(Event::CloseOthers(1)));
+        assert_eq!(app.dialog, Some(Dialog::Unsaved(Then::CloseTab)));
+        assert_eq!(app.doc_tabs.count(true), 2, "the two without changes went");
+        // Vazgeç: nothing more goes, and a later close is of one drawing.
+        app.close_dialog();
+        assert_eq!(app.doc_tabs.count(true), 2);
+        let _ = app.update(Message::DocTabs(Event::CloseOthers(usize::from(
+            app.doc_tabs.at == 0,
+        ))));
+        let _ = app.proceed(Then::CloseTab);
+        assert_eq!(app.doc_tabs.count(true), 1);
+        assert_eq!(front(&app), kept);
+        // Tümünü kapat empties the window.
+        let mut app = open();
+        let _ = app.update(Message::DocTabs(Event::CloseAll));
+        assert!(app.document.is_none());
+        assert!(app.doc_tabs.parked.is_empty());
     }
 }
 

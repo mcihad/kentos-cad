@@ -23,6 +23,10 @@ pub enum Pane {
     Overview,
     Import,
     Export,
+    /// Yayınla: the sheets in one job, the drawing with the files it needs.
+    Publish,
+    /// Çizim araçları: what checks, cleans and sets the drawing up.
+    Tools,
 }
 
 /// A row of the left column: a command, or a pane to show.
@@ -40,7 +44,7 @@ enum Target {
 }
 
 /// The left column.
-const NAV: [Nav; 12] = [
+const NAV: [Nav; 13] = [
     Nav {
         label: "Yeni",
         icon: Some(Icon::DocumentNew),
@@ -77,14 +81,19 @@ const NAV: [Nav; 12] = [
         target: Target::Pane(Pane::Export),
     },
     Nav {
-        label: "Yazdır ve pafta",
+        label: "Yazdır",
         icon: Some(Icon::Print),
         target: Target::Command("file.print"),
     },
     Nav {
-        label: "Paketle",
+        label: "Yayınla",
         icon: None,
-        target: Target::Command("file.package"),
+        target: Target::Pane(Pane::Publish),
+    },
+    Nav {
+        label: "Çizim araçları",
+        icon: None,
+        target: Target::Pane(Pane::Tools),
     },
     Nav {
         label: "Proje ayarları",
@@ -106,10 +115,12 @@ const NAV: [Nav; 12] = [
 /// The commands the menu's left column runs (the catalog's test of places reads them).
 #[cfg(test)]
 pub(crate) fn commands() -> impl Iterator<Item = &'static str> {
-    NAV.iter().filter_map(|n| match n.target {
-        Target::Command(id) => Some(id),
-        Target::Pane(_) => None,
-    })
+    NAV.iter()
+        .filter_map(|n| match n.target {
+            Target::Command(id) => Some(id),
+            Target::Pane(_) => None,
+        })
+        .chain(PUBLISHES.iter().map(|f| f.id))
 }
 
 /// A format of İçe aktar or Dışa aktar: its command and what it takes or gives.
@@ -169,6 +180,62 @@ const EXPORTS: [Format; 3] = [
     },
 ];
 
+/// Yayınla's rows.
+const PUBLISHES: [Format; 2] = [
+    Format {
+        id: "file.publish.sheets",
+        label: "Paftaları yayınla",
+        detail: "Seçilen paftalar tek işte PDF'e ya da yazıcıya",
+        badge: "PDF",
+    },
+    Format {
+        id: "file.package",
+        label: "Paketle",
+        detail: "Çizim ve bağlı dosyaları tek pakette, göndermek için",
+        badge: "ZIP",
+    },
+];
+
+/// Çizim araçları' rows: set up, check, clean.
+const TOOLS: [Format; 6] = [
+    Format {
+        id: "file.settings",
+        label: "Birimler ve proje ayarları",
+        detail: "Çizim birimi, gösterim basamakları, ölçek, koordinat sistemi",
+        badge: "BRM",
+    },
+    Format {
+        id: "tool.audit",
+        label: "Denetle",
+        detail: "Kopan bağları ve bozuk nesneleri bulur, düzeltilebilenleri düzeltir",
+        badge: "DNT",
+    },
+    Format {
+        id: "layer.purge",
+        label: "Kullanılmayanları temizle",
+        detail: "Boş katmanlar, kullanılmayan bloklar ve stiller",
+        badge: "TMZ",
+    },
+    Format {
+        id: "tool.cleanup",
+        label: "Yinelenenleri sil",
+        detail: "Üst üste binen nesneler, sıfır uzunluklar, yinelenen köşeler",
+        badge: "YNL",
+    },
+    Format {
+        id: "file.exchangeCheck",
+        label: "Dışa aktarma kaybı denetimi",
+        detail: "Dosyaya yazılınca neyin değişeceğini önceden söyler",
+        badge: "KYP",
+    },
+    Format {
+        id: "file.openReport",
+        label: "Açılış raporu",
+        detail: "Dosyadan alınmayan ve değiştirilen nesneler",
+        badge: "RPR",
+    },
+];
+
 /// The quick starts under the drawing.
 const TILES: [(&str, Icon, &str); 3] = [
     ("file.new", Icon::DocumentNew, "Yeni proje"),
@@ -179,7 +246,12 @@ const TILES: [(&str, Icon, &str); 3] = [
 /// The recent files the menu lists (the start screen lists them all).
 const RECENT: usize = 5;
 /// Commands that need a drawing on screen.
-const NEEDS_DRAWING: [&str; 9] = [
+const NEEDS_DRAWING: [&str; 14] = [
+    "file.publish.sheets",
+    "tool.audit",
+    "layer.purge",
+    "tool.cleanup",
+    "file.exchangeCheck",
     "file.saveSelection",
     "file.package",
     "file.closeTab",

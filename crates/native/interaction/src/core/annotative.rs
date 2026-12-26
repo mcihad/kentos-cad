@@ -354,7 +354,7 @@ impl Tool for AnnotativePlace {
         let Some(slot) = pick(p, cx) else {
             cx.say(
                 Level::Warn,
-                "Başka ölçeği olan ölçekli bir yazıya, ölçüye ya da kılavuza tıklayın (Öznitelikler › Ölçekler).",
+                "Başka ölçeği olan ölçekli bir yazıya, ölçüye ya da kılavuza tıklayın (Özellikler › Ölçekler).",
             );
             return;
         };
