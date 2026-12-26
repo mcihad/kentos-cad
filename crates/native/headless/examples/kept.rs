@@ -2,14 +2,15 @@
 //! file's records compared with the source's, kind by kind. `scripts/cad/kept.py` runs it over the fixtures.
 //!
 //! ```text
-//! cargo run -p kentos-headless --example kept -- [--whole] [--edit] [--out DIR] FILE...
+//! cargo run -p kentos-headless --example kept -- [--whole] [--edit] [--as VERSION] [--out DIR] FILE...
 //! ```
 //!
-//! `--whole` writes the file from the drawing alone, as a save does when the file cannot be kept. One line of JSON a
-//! file: its name, the time, what was lost by kind, or why it did not open or save.
+//! `--whole` writes the file from the drawing alone, as a save does when the file cannot be kept. `--as AC1015` makes
+//! a DWG of that version of each DXF first and measures that one: `made` says what the DWG codec lost making it. One
+//! line of JSON a file: its name, the time, what was lost by kind, or why it did not open or save.
 use std::path::{Path, PathBuf};
 
-use kentos_commands::Entity;
+use kentos_commands::{DwgVersion, Entity};
 use kentos_domain::Document;
 use kentos_formats::dxf::keep::compare::{Rows, lost, rows};
 use kentos_formats::watch::Quiet;
@@ -44,6 +45,26 @@ fn text(bytes: &[u8], format: Format) -> Result<Vec<u8>, String> {
             .to_vec()),
         _ => Ok(bytes.to_vec()),
     }
+}
+
+/// A DWG of `version` made of the DXF at `path`, in `dir`, and what of the DXF is not in it.
+fn made(path: &Path, version: DwgVersion, dir: &Path) -> Result<(PathBuf, Rows), String> {
+    let dxf = std::fs::read(path).map_err(|e| e.to_string())?;
+    let dwg = kentos_dwg::encode(&dxf, version).map_err(|e| e.message)?;
+    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    let to = dir.join(format!("{name}-{version:?}.dwg"));
+    std::fs::write(&to, &dwg[..]).map_err(|e| e.to_string())?;
+    let rows = rows(&dxf, &text(&dwg, Format::Dwg)?)?;
+    Ok((to, rows))
+}
+
+/// What is not as it was, by kind: the source's count, the other file's, and those the same.
+fn said(rows: &Rows) -> serde_json::Value {
+    lost(rows)
+        .iter()
+        .map(|(k, r)| (k.clone(), serde_json::json!([r.source, r.other, r.same])))
+        .collect::<serde_json::Map<_, _>>()
+        .into()
 }
 
 /// `out`: where the saved file is written, if anywhere.
@@ -87,7 +108,7 @@ fn one(
 }
 
 fn main() {
-    let (mut whole, mut change, mut out) = (false, false, None);
+    let (mut whole, mut change, mut out, mut version) = (false, false, None, None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
@@ -95,10 +116,33 @@ fn main() {
             "--whole" => whole = true,
             "--edit" => change = true,
             "--out" => out = args.next().map(PathBuf::from),
+            "--as" => {
+                let name = args.next().unwrap_or_default();
+                version = Some(
+                    serde_json::from_value::<DwgVersion>(name.clone().into())
+                        .unwrap_or_else(|_| panic!("{name} is not a DWG version")),
+                );
+            }
             _ => files.push(PathBuf::from(a)),
         }
     }
-    for (i, path) in files.into_iter().enumerate() {
+    for (i, mut path) in files.into_iter().enumerate() {
+        let mut codec = None;
+        if let (Some(version), Some(dir)) = (version, &out) {
+            match made(&path, version, dir) {
+                Ok((dwg, rows)) => {
+                    path = dwg;
+                    codec = Some(said(&rows));
+                }
+                Err(why) => {
+                    println!(
+                        "{}",
+                        serde_json::json!({"file": path.display().to_string(), "refused": why})
+                    );
+                    continue;
+                }
+            }
+        }
         let started = std::time::Instant::now();
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         let saved = out.as_ref().map(|dir| dir.join(format!("{i}-{name}")));
@@ -116,13 +160,17 @@ fn main() {
                 line["objects"] = objects.into();
                 line["records"] = total.into();
                 line["same"] = same.into();
-                line["lost"] = lost(&rows)
+                line["kinds"] = rows
                     .iter()
                     .map(|(k, r)| (k.clone(), serde_json::json!([r.source, r.other, r.same])))
                     .collect::<serde_json::Map<_, _>>()
                     .into();
+                line["lost"] = said(&rows);
             }
             Err(why) => line["refused"] = why.into(),
+        }
+        if let Some(codec) = codec {
+            line["made"] = codec;
         }
         println!("{line}");
     }

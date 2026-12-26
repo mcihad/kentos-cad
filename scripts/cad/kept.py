@@ -7,9 +7,13 @@ file's records are compared with the source's by their handles. The tables say, 
 has, how many the save has and how many are there as they were. A DXF saved is also read by ezdxf, whose audit must
 find nothing the source does not have.
 
-    python3 scripts/cad/kept.py [--whole] [--files FILE...] [--json OUT]
+    python3 scripts/cad/kept.py [--whole] [--as VERSION] [--files FILE...] [--json OUT] [--against BEFORE]
 
 `--whole` measures the file written from the drawing alone, which is what a save did before.
+`--as AC1015` makes a DWG of that version of each DXF first and measures that one: how a version keeps every kind of
+object (`scripts/fixtures/dxf_kinds_drawing.py`). The DWG is made and read by the one codec, so what it reads and
+writes wrong alike is not seen here.
+`--against` compares with an earlier `--json`, file by file: records lost or won, audit findings more or fewer.
 Run it with a Python that has ezdxf for the audit; without one the audit is left out and said.
 """
 
@@ -45,7 +49,7 @@ def run(files: list[pathlib.Path], out: pathlib.Path, *flags: str) -> list[dict]
     return [json.loads(line) for line in done.stdout.splitlines() if line.startswith("{")]
 
 
-def audit(path: pathlib.Path) -> set[str] | None:
+def audit(path: pathlib.Path) -> dict[str, int] | None:
     try:
         import ezdxf
         from ezdxf import recover
@@ -55,8 +59,8 @@ def audit(path: pathlib.Path) -> set[str] | None:
         doc, first = recover.readfile(str(path))
         found = doc.audit()
     except Exception as e:  # What the audit itself stumbles on is a finding too: the source's is compared with it.
-        return {f"unreadable: {type(e).__name__}: {e}"}
-    return {f"{e.code}" for e in [*first.errors, *first.fixes, *found.errors, *found.fixes]}
+        return {f"unreadable: {type(e).__name__}: {e}": 1}
+    return dict(collections.Counter(f"{e.code}" for e in [*first.errors, *first.fixes, *found.errors, *found.fixes]))
 
 
 def table(rows: list[dict]) -> None:
@@ -69,18 +73,48 @@ def table(rows: list[dict]) -> None:
         print(f"  {kind:40} {was:8} {now:8} {same:8}")
 
 
+def told(r: dict) -> str:
+    """A file's result in a few words."""
+    if "refused" in r:
+        return f"refused: {r['refused']}"
+    found = sum(r["audit"]["saved"].values()) if "audit" in r else "-"
+    return f"{r['same']}/{r['records']} records, audit {found}"
+
+
+def against(before: dict, now: dict) -> None:
+    for name in now:
+        old = {pathlib.Path(r["file"]).name: r for r in before.get(name, [])}
+        moved = 0
+        for r in now[name]:
+            file = pathlib.Path(r["file"]).name
+            was = old.get(file)
+            if was is None:
+                print(f"  {name} {file}: new, {told(r)}")
+            elif told(was) != told(r):
+                moved += 1
+                print(f"  {name} {file}: {told(was)} → {told(r)}")
+                if "lost" in was and "lost" in r:
+                    for kind in sorted({*was["lost"], *r["lost"]}):
+                        a, b = was["lost"].get(kind), r["lost"].get(kind)
+                        if a != b:
+                            print(f"      {kind}: {a or 'kept'} → {b or 'kept'}")
+        print(f"{name}: {moved} files moved")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--whole", action="store_true")
     parser.add_argument("--files", nargs="*", type=pathlib.Path)
+    parser.add_argument("--as", dest="version")
     parser.add_argument("--json", type=pathlib.Path)
+    parser.add_argument("--against", type=pathlib.Path)
     args = parser.parse_args()
     files = [f.resolve() for f in args.files] if args.files else drawings()
-    flags = ["--whole"] if args.whole else []
+    flags = [*(["--whole"] if args.whole else []), *(["--as", args.version] if args.version else [])]
     everything = {}
-    for name, more in (("untouched", []), ("edited", ["--edit"])):
+    for name, change in (("untouched", []), ("edited", ["--edit"])):
         with tempfile.TemporaryDirectory() as out:
-            rows = run(files, pathlib.Path(out), *flags, *more)
+            rows = run(files, pathlib.Path(out), *flags, *change)
             worse = []
             for r in rows:
                 made = pathlib.Path(r.get("saved") or "-")
@@ -89,8 +123,10 @@ def main() -> None:
                     if was is None or now is None:
                         worse = None
                         break
-                    if now - was:
-                        worse.append((r["file"], sorted(now - was)))
+                    r["audit"] = {"source": was, "saved": now}
+                    more = sorted(code for code, n in now.items() if n > was.get(code, 0))
+                    if more:
+                        worse.append((r["file"], more))
         everything[name] = rows
         kept = [r for r in rows if "refused" not in r]
         records, same = sum(r["records"] for r in kept), sum(r["same"] for r in kept)
@@ -106,6 +142,8 @@ def main() -> None:
             print(f"  ezdxf audit: {len(worse)} files worse than their source")
             for file, codes in worse:
                 print(f"    {pathlib.Path(file).name}: {', '.join(codes)}")
+    if args.against:
+        against(json.loads(args.against.read_text(encoding="utf-8")), everything)
     if args.json:
         args.json.write_text(json.dumps(everything, ensure_ascii=False, indent=1), encoding="utf-8")
 
