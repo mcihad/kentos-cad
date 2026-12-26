@@ -7,7 +7,7 @@ eklentinin kendi sürecinde ve kendi Python ortamında çalıştırır. Her biri
 - ``yapilari_numarala``: çizime yazan komut; ilerleme, Durdur ve geri alma (bir çalıştırma tek geri alma adımı).
 - ``hata_ornegi``: hata veren komut; KentOS hatayı, eklentinin günlüğünü ve Python iz kaydını açıkça gösterir.
 - ``taks``: İşlemler aracı; shapely 2.0 ve NumPy ile hesaplar, yeni katman, tablo ve sayı döndürür.
-- ``ada_parsel``: ifade işlevi; etiket metni, stil kuralı, katman süzgeci, İşlemler ve form hesabı çağırır.
+- ``ada_parsel``: ifade işlevi; katman süzgeci, İşlemler ve form hesabı çağırır.
 - ``yapi_yerlestir``: harita aracı; manifestteki 10 × 12 m şablonu kullanıcının gösterdiği yere yazar.
 - ``yapi_no``: denetim kuralı; numarasız yapıları bulur, her birine sıradaki numarayı yazan bir düzeltme önerir.
 - ``parsel_cakisma``: KentOS'un ölçtüğü olgularla denetim (``facts.project``); çakışan ve arası boş parseller.
