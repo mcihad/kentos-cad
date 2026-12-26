@@ -7,7 +7,7 @@
 //!   the pointer (picked as the select tool picks), which is hovered as the
 //!   pointer moves, until Esc.
 //!
-//! The selection becomes the command's explicit input (TODOS.md CMD-07): the
+//! The selection becomes the command's explicit input: the
 //! persistent ids of the selected objects. Objects on a locked layer stay,
 //! with the command's warning; when every one is locked the command refuses
 //! and nothing is deleted. One undo step, “Sil”. The messages are the web's.

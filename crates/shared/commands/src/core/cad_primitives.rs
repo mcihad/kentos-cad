@@ -25,7 +25,7 @@ pub const CAD_POINT_CREATE_VERSION: u32 = 1;
 
 /// Input of `cad.point.create` v1: one point object on a named layer, written
 /// as one undo step. The point tool calls it once per point it places.
-/// Everything the command depends on is here (TODOS.md CMD-07): the tool fills
+/// Everything the command depends on is here: the tool fills
 /// `layerId` from the active layer (or its own layer, as the spot elevation
 /// tool does) and `color` from the current colour; the command reads neither.
 ///
@@ -126,8 +126,7 @@ pub const CAD_CIRCLE_CREATE_VERSION: u32 = 1;
 /// named layer, written as one undo step. The circle tool computes the circle
 /// of each of its methods (centre and radius or diameter, two points, three
 /// points, tangent-tangent-radius, three tangents) through the shared core
-/// and gives it here. Everything the command depends on is here (TODOS.md
-/// CMD-07): the tool fills `layerId` from the active layer and `color` from
+/// and gives it here. Everything the command depends on is here: the tool fills `layerId` from the active layer and `color` from
 /// the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
@@ -225,7 +224,7 @@ pub const CAD_ARC_CREATE_VERSION: u32 = 1;
 /// of its methods (three points; start, centre and end, angle or chord; start,
 /// end and centre, angle, direction or radius; centre first; continuing the
 /// last object) through the shared core and gives it here. Everything the
-/// command depends on is here (TODOS.md CMD-07): the tool fills `layerId`
+/// command depends on is here: the tool fills `layerId`
 /// from the active layer and `color` from the current colour.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,

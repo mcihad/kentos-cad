@@ -340,7 +340,7 @@ impl Viewport {
     /// selection and the hovered object highlighted in `accent` (docs/adr/0029)
     /// and the pointer looking as the running tool asks (docs/adr/0056).
     /// A change of either value reaches the next frame: new targets on the
-    /// same device, nothing reopened (TODOS.md AA-02).
+    /// same device, nothing reopened.
     #[allow(clippy::too_many_arguments)]
     pub fn view<'a>(
         &'a self,

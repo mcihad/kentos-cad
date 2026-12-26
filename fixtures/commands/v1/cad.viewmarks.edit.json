@@ -5995,7 +5995,7 @@
             "status": "failed",
             "error": {
               "code": "target_not_found",
-              "message": "“pafta-9” paftasında “harita-1” kimlikli görünüm penceresi yok. Pafta kitabındaki bir harita çerçevesini verin.",
+              "message": "“pafta-9” paftasında “harita-1” kimlikli görünüm penceresi yok. Pafta kitabındaki bir görünüm penceresini verin.",
               "path": "operation.target"
             }
           },

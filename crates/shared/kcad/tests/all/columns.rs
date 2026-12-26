@@ -1,5 +1,4 @@
-//! The browser's typed boundary and the watched read and write (docs/adr/0030;
-//! TODOS.md FILE-15, FILE-20): the fixtures cross the columns to the bytes the
+//! The browser's typed boundary and the watched read and write (docs/adr/0030): the fixtures cross the columns to the bytes the
 //! codec writes from the drawing itself; a read reports the project before its
 //! objects and the objects as they come, and stops without a drawing when the
 //! watcher says so; a write stops without bytes.

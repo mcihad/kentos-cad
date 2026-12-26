@@ -1,5 +1,5 @@
 //! What a long read or write of a drawing reports while it works, and how it
-//! is stopped (docs/adr/0030, TODOS.md FILE-20): the desktop reads and writes
+//! is stopped (docs/adr/0030): the desktop reads and writes
 //! on a thread of its own and the browser in its formats worker; both show the
 //! stages and let the user cancel. A cancelled read returns no drawing, so
 //! half a file never becomes the document; a cancelled write returns no bytes.

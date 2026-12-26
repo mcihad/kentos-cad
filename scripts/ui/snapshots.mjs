@@ -1,5 +1,5 @@
 // Renders every KentOS UI showcase scenario without a window and compares
-// the images with a recorded set (TODOS.md UI-01; docs/baseline/2026-09-25).
+// the images with a recorded set (docs/baseline/2026-09-25).
 // Rendering uses the software rasterizer (tiny-skia), which gives the same
 // bytes for the same code, fonts and dependencies, so a match proves that a
 // move, rename or dependency change left the interface as it was. A mismatch

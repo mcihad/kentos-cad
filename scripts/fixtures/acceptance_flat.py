@@ -237,7 +237,7 @@ def scenario() -> dict:
     return {
         "format": "kentos.acceptance", "version": 1, "id": "flat",
         "title": "2+1 daire: kontur, bölmeler, tipli açıklıklar, mahal, donatı, ölçü, döşeme, değişiklik, çizelge, pafta",
-        "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776",
+        "source": "docs/adr/0776",
         "project": {"name": "Daire", "srid": 0, "drawingUnit": "m", "plotScale": 100},
         "tolerance": 1e-9,
         "steps": steps,
@@ -341,7 +341,7 @@ def trace() -> dict:
     return {
         "format": "kentos.interaction-trace", "version": 1, "id": "acceptance-flat",
         "title": "2+1 daire fareyle ve klavyeyle: kontur, bölmeler, açıklıklar, mahaller, donatı, ölçü, döşeme, değişiklik, çizelge, pafta",
-        "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776 (fixtures/acceptance/v1/flat.json'un fareyle ve klavyeyle yolu)",
+        "source": "docs/adr/0776 (fixtures/acceptance/v1/flat.json'un fareyle ve klavyeyle yolu)",
         "covers": ["ADV-07"],
         "document": SCENE.name,
         "view": {"center": list(CENTRE), "metresPerPixel": 0.03},

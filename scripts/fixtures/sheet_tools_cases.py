@@ -62,7 +62,7 @@ def create_cases():
         t=template();t["meta"][field]=value
         error_case(name,{"id":"a","source":{"type":"custom","template":t}},code,message,path)
     t=template();t["sheet"]["items"][0]["kind"]["view"]["center"]={"x":0,"y":0}
-    error_case("Şablon modelde bir yer taşımaz",{"id":"a","source":{"type":"custom","template":t}},"template_has_place","Şablondaki harita bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.","source.template.item kat-plani-harita")
+    error_case("Şablon modelde bir yer taşımaz",{"id":"a","source":{"type":"custom","template":t}},"template_has_place","Şablondaki görünüm penceresi bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.","source.template.item kat-plani-harita")
     error_case("Bilinmeyen şablon sorusu sessizce atılmaz",{**basic,"options":{"values":[{"name":"olmayan","value":"P-02"}]}},"unknown_variable","“olmayan” şablon sorusu yok; şablonun variables listesindeki adı kullanın.","options.values[0].name")
     return out
 

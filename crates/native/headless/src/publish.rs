@@ -409,7 +409,7 @@ pub(crate) fn page_of(
         note(
             "pdf_empty_view",
             format!(
-                "{} görünüm penceresi boş “harita” kutusu olarak yazıldı.",
+                "{} görünüm penceresi boş “görünüm penceresi” kutusu olarak yazıldı.",
                 a.placeholders
             ),
             "Görünüm penceresinin kaynağını ve yerleşimini denetleyin.",

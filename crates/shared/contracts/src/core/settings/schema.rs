@@ -4,8 +4,7 @@
 //!
 //! Scopes follow the web's stores as they were (docs/adr/0023): what the web
 //! kept in `kentos.prefs.v1` is `user`, its status bar toggles are `session`,
-//! the project's are `project`. The graphics settings are `device` (TODOS.md
-//! §7: GPU backend and MSAA belong to the device).
+//! the project's are `project`. The graphics settings are `device` (GPU backend and MSAA belong to the device).
 
 use serde_json::{Value, json};
 
@@ -620,7 +619,7 @@ fn settings() -> Vec<SettingDescriptor> {
             .hosts(&[Desktop])
             .text(
                 "Eksenler",
-                "Koordinat eksenleri sıfır noktasından geçen soluk çizgilerle çizilir: artı yönleri düz, eksi yönleri noktalı, adları artı uçlarında. Kullanıcı koordinat sistemi varsa onun eksenleri çizilir; derece birimli haritada çizilmez.",
+                "Koordinat eksenleri sıfır noktasından geçen soluk çizgilerle çizilir: artı yönleri düz, eksi yönleri noktalı, adları artı uçlarında. Kullanıcı koordinat sistemi varsa onun eksenleri çizilir; derece birimli çizimde çizilmez.",
             ),
         boolean("graphics.transparency", true)
             .hosts(&[Desktop])
@@ -754,7 +753,7 @@ fn presets() -> Vec<SettingsPreset> {
             .into_iter()
             .collect(),
         };
-    // Display only: no preset changes what is saved or how precisely (TODOS.md §8.2).
+    // Display only: no preset changes what is saved or how precisely.
     vec![
         preset(
             "fast",

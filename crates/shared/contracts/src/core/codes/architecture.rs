@@ -68,7 +68,7 @@ codes! {
     /// Project levels that do not hold: two of one id or name, an elevation or a height.
     INVALID_ARCH = "invalid_arch", Failed, false, "Katlar geçersiz: iki katın kimliği ya da adı aynı, ya da bir katın kotu ya da yüksekliği sayı değil.";
     /// A level a wall names, not taken away.
-    LEVEL_IN_USE = "level_in_use", Failed, false, "Katı bir mimari nesne ya da pafta haritası anıyor; kaldırılmadı. Önce onlara başka kat verin.";
+    LEVEL_IN_USE = "level_in_use", Failed, false, "Katı bir mimari nesne ya da pafta penceresi anıyor; kaldırılmadı. Önce onlara başka kat verin.";
     /// True north asked where the project's system has no meridian (docs/adr/0721 §3).
     NO_TRUE_NORTH = "no_true_north", Failed, false, "Projenin koordinat sisteminde meridyen yok (yerel proje ya da sistemin dışında bir nokta): coğrafi kuzey bulunamaz. Plan kuzeyini ya da bir açı verin.";
     /// A revision's number, date or description against their rules (docs/adr/0721 §4).

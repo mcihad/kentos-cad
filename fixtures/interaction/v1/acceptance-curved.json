@@ -3,7 +3,7 @@
  "version": 1,
  "id": "acceptance-curved",
  "title": "Eğrisel ve şaftlı örnek fareyle ve klavyeyle: teğet yaylı kontur, çizgiden duvar, şaft, döner merdiven",
- "source": "plan/architecture-advanced.md ADV-07; docs/adr/0798 (fixtures/acceptance/v1/curved.json'un fareyle ve klavyeyle yolu)",
+ "source": "docs/adr/0798 (fixtures/acceptance/v1/curved.json'un fareyle ve klavyeyle yolu)",
  "covers": [
   "ADV-07"
  ],

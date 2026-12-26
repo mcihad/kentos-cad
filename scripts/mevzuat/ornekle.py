@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Twenty rows of the rule catalog drawn at random (seed 8062) for reading against the annexes PDF's pages (docs/adr/8062
-§8; plan/bim-plan.md BIM-01's acceptance: “rastgele seçilen 20 satır sayfa görüntüsüyle birebir”). Every row of both
+§8; acceptance: “rastgele seçilen 20 satır sayfa görüntüsüyle birebir”). Every row of both
 catalogs is a candidate: a code, a template, a clause, a class, a requirement, a form question. It prints each row's id,
 page and words; the reading's result is the ADR's.
 

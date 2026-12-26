@@ -3659,7 +3659,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“1. kat” katını 1 pafta haritası gösteriyor; kaldırılmadı. Önce haritanın katını değiştirin (paftada Harita › Kat) ya da katı bırakın.",
+              "message": "“1. kat” katını 1 pafta penceresi gösteriyor; kaldırılmadı. Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın.",
               "path": "arch.levels"
             }
           },
@@ -3985,7 +3985,7 @@
             "status": "failed",
             "error": {
               "code": "level_in_use",
-              "message": "“1. kat” katını 1 duvar anıyor, 1 pafta haritası gösteriyor; kaldırılmadı. Önce nesnelere ve haritalara başka kat verin ya da katı bırakın.",
+              "message": "“1. kat” katını 1 duvar anıyor, 1 pafta penceresi gösteriyor; kaldırılmadı. Önce nesnelere ve görünüm pencerelerine başka kat verin ya da katı bırakın.",
               "path": "arch.levels",
               "uids": [
                 "$uidOf:5"

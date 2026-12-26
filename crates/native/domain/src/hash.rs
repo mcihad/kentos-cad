@@ -1,4 +1,4 @@
-//! Tables keyed by slot (TODOS.md PERF-08). Slots are small numbers given in turn; the document looks them up for
+//! Tables keyed by slot. Slots are small numbers given in turn; the document looks them up for
 //! every object a sync, a scene or a run touches, hundreds of thousands at once, by the geometry's one quick hash
 //! (`kentos_geometry_core::store::quick`).
 

@@ -1247,7 +1247,7 @@ impl Designer {
                                     id,
                                     patch: json!({ "kind": { "view": { "center": { "x": c.x, "y": c.y } } } }),
                                 })],
-                                Some("Harita merkezi: görünümden"),
+                                Some("Görünüm penceresinin merkezi: görünümden"),
                             );
                         }
                         _ => {

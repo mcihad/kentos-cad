@@ -770,10 +770,10 @@ impl Designer {
         let said = match &m.level {
             None => "Bütün katların nesneleri çizilir.".to_owned(),
             Some(l) if l.below => {
-                "Katın ve katsız nesneler; altındaki kat soluk. Öbür katlar haritada yok."
+                "Katın ve katsız nesneler; altındaki kat soluk. Öbür katlar görünüm penceresinde yok."
                     .to_owned()
             }
-            Some(_) => "Katın ve katsız nesneler çizilir; öbür katlar haritada yok.".to_owned(),
+            Some(_) => "Katın ve katsız nesneler çizilir; öbür katlar görünüm penceresinde yok.".to_owned(),
         };
         let mut col = column![labelled("Kat", choose.into(), said)].spacing(6);
         if m.level.is_some() {
@@ -818,8 +818,8 @@ impl Designer {
         })
         .searchable(false);
         let said = match &m.layers {
-            MapLayers::Theme(_) => "Durumun görünürlüğü, dondurması, yazdırması ve sakladığı görünüşler yalnız bu haritada.".to_owned(),
-            MapLayers::List(_) => "Harita seçilen katmanları gösterir.".to_owned(),
+            MapLayers::Theme(_) => "Durumun görünürlüğü, dondurması, yazdırması ve sakladığı görünüşler yalnız bu görünüm penceresinde.".to_owned(),
+            MapLayers::List(_) => "Görünüm penceresi seçilen katmanları gösterir.".to_owned(),
             MapLayers::All(_) => "Çizimin katmanları olduğu gibi.".to_owned(),
         };
         let mut col = column![labelled("Katman durumu", state.into(), said)].spacing(6);
@@ -990,7 +990,7 @@ impl Designer {
                     )
                 },
             )
-            .placeholder("Katmanı bu haritada geçersiz kıl…");
+            .placeholder("Katmanı bu görünüm penceresinde geçersiz kıl…");
             col = col.push(container(small(add)).padding([0, 12]));
         }
         Some(container(col).padding([4, 4]).into())

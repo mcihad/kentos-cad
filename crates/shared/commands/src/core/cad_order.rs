@@ -35,8 +35,7 @@ pub enum OrderTo {
 /// counting 0; the objects take the next orders past it, in their own
 /// drawing order (order, then the document's). A layer whose objects
 /// already are all in front of (or behind) its others does not change; when
-/// nothing changes, nothing is written. The command reads no selection
-/// (TODOS.md CMD-07): Sırala ▾ gives the selection's ids.
+/// nothing changes, nothing is written. The command reads no selection: Sırala ▾ gives the selection's ids.
 ///
 /// Above and under (docs/adr/0310 §3) take the `reference` object, on the
 /// objects' layer: the objects take the orders right after (before) the

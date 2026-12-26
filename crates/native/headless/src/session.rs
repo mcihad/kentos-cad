@@ -482,7 +482,7 @@ impl Session {
     }
 
     /// Opens a group: every command until [`end_group`](Self::end_group) is
-    /// one undo step named `label` (TODOS.md PY-14); [`cancel_group`](Self::cancel_group)
+    /// one undo step named `label`; [`cancel_group`](Self::cancel_group)
     /// takes all of it back.
     pub fn begin_group(&mut self, label: &str) -> Result<(), HeadlessError> {
         if self.group.is_some() {

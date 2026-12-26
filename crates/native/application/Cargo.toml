@@ -11,7 +11,7 @@ publish.workspace = true
 [lints.rust]
 linker_messages = "allow"
 
-# Pure Rust, native only (TODOS.md §2.1 `native/application`): no UI, GPU, database,
+# Pure Rust, native only: no UI, GPU, database,
 # async runtime or network (scripts/arch/deps.mjs, group `application`). The web runs
 # its own TypeScript handlers; this crate is never built for the
 # browser. The package is not `kentos-application`: that name is the server's use cases.

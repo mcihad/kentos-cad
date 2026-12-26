@@ -1,4 +1,4 @@
-//! What a product command runs against (TODOS.md CMD-06).
+//! What a product command runs against.
 
 use kentos_domain::Document;
 use kentos_geometry_core::store::Store;

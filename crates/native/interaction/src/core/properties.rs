@@ -1,7 +1,6 @@
 //! How Öznitelikler and the text field over the drawing write (the web's
 //! `ui/properties/write.ts`, docs/adr/0066): through product commands, with
-//! the objects by persistent id and the value explicit in the input
-//! (TODOS.md CMD-07). A layer, colour, symbol, attribute or label goes
+//! the objects by persistent id and the value explicit in the input. A layer, colour, symbol, attribute or label goes
 //! through `cad.entities.set`; a value of the geometry (a point's Y, a text,
 //! a hatch's spacing) through `cad.entities.edit`, operation `properties`,
 //! the step “Değiştir”. The command's refusal or warnings are what the host

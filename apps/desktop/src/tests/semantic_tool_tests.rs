@@ -1,4 +1,4 @@
-//! The drawing tools brought to their own semantic commands (docs/adr/0622 §9, TODOS.md `UX-14`: Daire dilimi,
+//! The drawing tools brought to their own semantic commands (docs/adr/0622 §9: Daire dilimi,
 //! Revizyon bulutu), driven through the
 //! widgets with real mouse events: the tool writes through its command (the journal's last call names it, with the
 //! user's input, not a ready-made ring), a right click places nothing, and the Python echo carries the same call.

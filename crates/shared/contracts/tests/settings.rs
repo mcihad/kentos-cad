@@ -428,7 +428,7 @@ fn every_setting_is_described_completely() {
             assert!(d.validate(value).is_ok(), "{}: {key} = {value}", p.id);
         }
     }
-    // The graphics settings are the device's (TODOS.md §7), the project's stay in the project.
+    // The graphics settings are the device's, the project's stay in the project.
     for key in ["graphics.msaa", "graphics.hiDpi", "graphics.scene3dQuality"] {
         assert_eq!(schema.get(key).map(|d| d.scope), Some(SettingScope::Device));
     }

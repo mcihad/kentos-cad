@@ -31,7 +31,9 @@ pub(crate) fn map(
         (raw[1] * cap).ceil().max(1.) as u32,
     );
     if u64::from(w) * u64::from(h) > 32_100_000 {
-        return Err("Harita resmi 32 milyon pikseli aşıyor; paftanın dpi değerini düşürün.".into());
+        return Err(
+            "Görünüm resmi 32 milyon pikseli aşıyor; paftanın dpi değerini düşürün.".into(),
+        );
     }
     let image = render_image_captured(src, m, labels, [w, h], drawing, profile, sources)?;
     Ok(RasterMap {
@@ -75,11 +77,11 @@ fn render_image_captured(
     profile: Option<&kentos_sheet::plot_profile::PlotProfile>,
     sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
 ) -> Result<MapImage, String> {
-    let center = m.view.center.ok_or("Haritanın merkezi yok.")?;
-    let extent = m.extent.ok_or("Haritanın kapsamı yok.")?;
+    let center = m.view.center.ok_or("Görünüm penceresinin merkezi yok.")?;
+    let extent = m.extent.ok_or("Görünüm penceresinin kapsamı yok.")?;
     let [w, h] = size;
     if w == 0 || h == 0 || w > 8192 || h > 8192 || u64::from(w) * u64::from(h) > 32_100_000 {
-        return Err("Harita resmi en çok 8192 px/32 MP olabilir.".into());
+        return Err("Görünüm resmi en çok 8192 px/32 MP olabilir.".into());
     }
     let scale = m.view.scale.max(1e-6);
     let physical = kentos_sheet::projection::Scale::for_rendering(scale);
@@ -125,13 +127,13 @@ fn render_image_captured(
     } else {
         let layers: Vec<_> = built.iter().map(|(_, _, l)| l).collect();
         let rgba =
-            paint(w, h, &view, &layers, &images).ok_or("Harita resmi için bellek ayrılamadı.")?;
-        tiny(&rgba, w, h).ok_or("Harita resmi açılamadı.")?
+            paint(w, h, &view, &layers, &images).ok_or("Görünüm resmi için bellek ayrılamadı.")?;
+        tiny(&rgba, w, h).ok_or("Görünüm resmi açılamadı.")?
     };
     let missing: Vec<_> = images.missing.borrow().iter().cloned().collect();
     if !missing.is_empty() {
         return Err(format!(
-            "Haritanın resimleri okunamadı: {}. Bağlantıları düzeltin veya resimleri projeye gömün.",
+            "Görünüm penceresinin resimleri okunamadı: {}. Bağlantıları düzeltin veya resimleri projeye gömün.",
             missing.join(", ")
         ));
     }
@@ -168,7 +170,7 @@ fn render_image_captured(
         .collect();
     let mut rgba = straight;
     if !m.clip_shape.mask_rgba(&mut rgba, w, h) {
-        return Err("Harita kırpma belleği geçersiz.".into());
+        return Err("Görünüm penceresini kırpma belleği geçersiz.".into());
     }
     Ok(MapImage {
         width: w,

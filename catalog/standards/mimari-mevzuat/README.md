@@ -1,6 +1,6 @@
 # Mimari mevzuat denetimi
 
-KentOS'un standart kural paketi (`tr.kentos.mimari-mevzuat`; plan/bim-plan.md K10, BIM-13; docs/adr/8078). Türkiye imar
+KentOS'un standart kural paketi (`tr.kentos.mimari-mevzuat`; docs/adr/8078). Türkiye imar
 mevzuatının mimari çizimdeki kuralları, projenin başvuru gününde yürürlükte olan hâlleriyle.
 
 - **Kural seti başvuru gününe göre** (`yururluk`): maddelerin hâlleri `src/mimari_mevzuat/data/surumler.json`'da, metni,

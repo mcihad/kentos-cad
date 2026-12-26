@@ -1447,7 +1447,7 @@ mod tests {
         assert_eq!(app.extensions.panels[0].split, None);
     }
 
-    /// plan/eklenti.md ADIM 22's paging: a page's rows and the page clamped when the rows became fewer; counts written
+    /// Paging: a page's rows and the page clamped when the rows became fewer; counts written
     /// as Turkish writes them.
     #[test]
     fn pages_go_through_every_row_and_counts_read_as_turkish() {

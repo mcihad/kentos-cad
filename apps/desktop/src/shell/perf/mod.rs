@@ -1,5 +1,4 @@
-//! Saving and opening a large drawing on the desktop, measured (TODOS.md
-//! FILE-24; docs/adr/0025, 0030): the app's own save (`saving::write_shared`: the
+//! Saving and opening a large drawing on the desktop, measured (docs/adr/0025, 0030): the app's own save (`saving::write_shared`: the
 //! verified KCAD v2 bytes through a temporary file, flushed and read back)
 //! and open (`Document::read`: the file read, decoded and made the
 //! document), for drawings of parcels with 20 vertices, three attributes and
@@ -379,8 +378,7 @@ fn run_child(op: &str, n: usize, file: &Path) -> Value {
     serde_json::from_str(line).expect("JSON")
 }
 
-/// The machine, the build and the tree a measurement ran on (TODOS.md
-/// PERF-01): `machine`, `commit`, `dirtyTree`, `date`, and `machineText`
+/// The machine, the build and the tree a measurement ran on: `machine`, `commit`, `dirtyTree`, `date`, and `machineText`
 /// for a report's first line.
 fn environment(root: &Path) -> Value {
     let text = |cmd: &str, args: &[&str]| {

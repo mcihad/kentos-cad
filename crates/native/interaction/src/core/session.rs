@@ -1,4 +1,4 @@
-//! The tool session (ADR 0018, TODOS.md UX-01): the web's `ToolManager`
+//! The tool session (ADR 0018): the web's `ToolManager`
 //! without the DOM.
 //!
 //! | State | Here |

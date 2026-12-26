@@ -1,7 +1,7 @@
 {
  "format": "kentos.regulationCases",
  "version": 1,
- "about": "Asansör kuralının bağımsız durumları (docs/adr/8078, plan/bim-plan.md BIM-13): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 34/1 ve 34/8'in 28.7.2018, 11.7.2021 ve 1.7.2026 hâllerinden, Geçici 3/11'den ve Sivas İmar Yönetmeliği 34/1 ve 34/8'den elle çıkarıldı; kuralın kodundan üretilmedi. Kat: [kimlik, ad, kot, sayılar] (verilmeyen sayı 0). Bir durum bulguların kodunu, durumunu ve iletilerinde geçmesi gerekenleri ('has'), maddelerin özet satırlarının sonucunu ve hâlinin gününü sınar. Planın kat adedi plan notundan (docs/adr/8098): künyenin kat_adedi'sinin önünde.",
+ "about": "Asansör kuralının bağımsız durumları (docs/adr/8078): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 34/1 ve 34/8'in 28.7.2018, 11.7.2021 ve 1.7.2026 hâllerinden, Geçici 3/11'den ve Sivas İmar Yönetmeliği 34/1 ve 34/8'den elle çıkarıldı; kuralın kodundan üretilmedi. Kat: [kimlik, ad, kot, sayılar] (verilmeyen sayı 0). Bir durum bulguların kodunu, durumunu ve iletilerinde geçmesi gerekenleri ('has'), maddelerin özet satırlarının sonucunu ve hâlinin gününü sınar. Planın kat adedi plan notundan (docs/adr/8098): künyenin kat_adedi'sinin önünde.",
  "cases": [
   {
    "id": "a-30-06-2026",

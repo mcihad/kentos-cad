@@ -1,4 +1,4 @@
-//! Resmi kırp as a product command (docs/adr/0192 §5, 0622 §9, TODOS.md `UX-14`). The caller gives the picture by its
+//! Resmi kırp as a product command (docs/adr/0192 §5, 0622 §9). The caller gives the picture by its
 //! persistent id and the boundary drawn in the drawing, a rectangle by two corners or a polygon by its corners, or
 //! asks the clip taken away; the command cuts the boundary to the picture in the picture's own fractions with the
 //! shared core (`ops::image::clip_of`) and writes it as `cad.entities.edit`'s `imageClip` writes, one undo step “Resmi

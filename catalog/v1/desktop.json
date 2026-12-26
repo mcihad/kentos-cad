@@ -1358,7 +1358,7 @@
    "id": "sheet.export.pdf",
    "title": "PDF olarak…",
    "icon": "exportPdf",
-   "description": "Seçilen paftalar tek PDF’te, her biri bir sayfa: yazılar seçilebilir, haritalar vektör, konumlu haritalar GeoPDF.",
+   "description": "Seçilen paftalar tek PDF’te, her biri bir sayfa: yazılar seçilebilir, görünüm pencereleri vektör, konumlu görünüm pencereleri GeoPDF.",
    "aliases": [],
    "shortcuts": [],
    "category": "Pafta",
@@ -1400,7 +1400,7 @@
    "id": "sheet.grid",
    "title": "Karelaj",
    "icon": "sheetGrid",
-   "description": "Seçili haritaya koordinat karelajı ekler: aralık ölçekten seçilir, yazılar çerçevenin yazı bandına yazılır.",
+   "description": "Seçili görünüm penceresine koordinat karelajı ekler: aralık ölçekten seçilir, yazılar çerçevenin yazı bandına yazılır.",
    "aliases": [],
    "shortcuts": [],
    "category": "Pafta",
@@ -1632,7 +1632,7 @@
    "title": "Şablon olarak kaydet",
    "short": "Şablon olarak kaydet",
    "icon": "sheetSaveTemplate",
-   "description": "Paftadan bir şablon çıkarır: haritaların yeri atılır, ölçeği kalır; önce bu cihazda saklanır.",
+   "description": "Paftadan bir şablon çıkarır: görünüm pencerelerinin yeri atılır, ölçeği kalır; önce bu cihazda saklanır.",
    "aliases": [],
    "shortcuts": [],
    "category": "Pafta",
@@ -4865,7 +4865,7 @@
    "title": "Değişikliğin etkisi",
    "short": "Etkisi",
    "icon": "styleImpact",
-   "description": "Etkin katmanın görünüşü değişince neye ulaşacağını söyler: değişikliği alan ve kendi değerini koruyan nesneler, blok parçaları ve onları gösteren yerleştirmeler, eski görünüşü saklayan katman durumları, geçersiz kılan pafta haritaları; dış başvuru yok. cad.styles.impact ile; Katmanlar'ın sağ tıkında her katman, Çizgi tipleri'nde seçilen tip için.",
+   "description": "Etkin katmanın görünüşü değişince neye ulaşacağını söyler: değişikliği alan ve kendi değerini koruyan nesneler, blok parçaları ve onları gösteren yerleştirmeler, eski görünüşü saklayan katman durumları, geçersiz kılan pafta pencereleri; dış başvuru yok. cad.styles.impact ile; Katmanlar'ın sağ tıkında her katman, Çizgi tipleri'nde seçilen tip için.",
    "aliases": [
     "ETKI",
     "STYLEIMPACT"
@@ -5027,7 +5027,7 @@
    "title": "Ölçekli yap",
    "short": "Ölçekli",
    "icon": "annotationMake",
-   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Öznitelikler › Diğer ölçekler'den eklenir; paftanın haritası her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
+   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Öznitelikler › Diğer ölçekler'den eklenir; paftanın görünüm penceresi her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
    "aliases": [
     "ANNOTATIVE",
     "OLCEKLIYAP"
@@ -7101,7 +7101,7 @@
    "id": "arch.navigator",
    "title": "Gezgin",
    "icon": "navigator",
-   "description": "Proje gezginini açar: katlar (nesne sayısı, onları çizen görünümler ve haritalar), adlı görünümler ve tarifleri, paftalar ve haritaları, çizelgeler; tek nesne seçiliyse onu çizen görünümler, paftalar, onu listeleyen çizelgeler ve etiketleri. Kata basmak onu etkin kat yapar, görünüme basmak onu gösterir, paftaya basmak onu açar.",
+   "description": "Proje gezginini açar: katlar (nesne sayısı, onları çizen görünümler ve görünüm pencereleri), adlı görünümler ve tarifleri, paftalar ve görünüm pencereleri, çizelgeler; tek nesne seçiliyse onu çizen görünümler, paftalar, onu listeleyen çizelgeler ve etiketleri. Kata basmak onu etkin kat yapar, görünüme basmak onu gösterir, paftaya basmak onu açar.",
    "aliases": [
     "GEZGIN",
     "GEZGİN",
@@ -7118,7 +7118,7 @@
    "title": "Ruhsat takımı",
    "short": "Ruhsat takımı",
    "icon": "permitSet",
-   "description": "Projenin künyesini bir kez sorar (il, ilçe, mahalle, ada, parsel, yapı sahibi, müellif mimar, sicil ve BTB no, taşıyıcı sistem, proje kodu …) ve çizimin değişkenlerine yazar; seçilen aşamanın pafta takımını Mimarlar Odası'nın sırasıyla tek geri alma adımında kurar: proje bilgileri (PAİY 57/10 bilgi tablosu ve canlı pafta listesi), vaziyet planı, en alttan en üste kat planları. Paftalar MO antetlidir (sys:mimari-ruhsat), UP-01… numaralıdır, hepsinin haritasının sığdığı en küçük A kâğıdındadır. Ardından Paftaları toplu yayınla'yı takım seçili, her pafta ayrı PDF/A-2 dosyası ve dijital proje yönetmeliğinin EK-2 dosya adlarıyla denetlenmiş açar.",
+   "description": "Projenin künyesini bir kez sorar (il, ilçe, mahalle, ada, parsel, yapı sahibi, müellif mimar, sicil ve BTB no, taşıyıcı sistem, proje kodu …) ve çizimin değişkenlerine yazar; seçilen aşamanın pafta takımını Mimarlar Odası'nın sırasıyla tek geri alma adımında kurar: proje bilgileri (PAİY 57/10 bilgi tablosu ve canlı pafta listesi), vaziyet planı, en alttan en üste kat planları. Paftalar MO antetlidir (sys:mimari-ruhsat), UP-01… numaralıdır, hepsinin görünüm penceresinin sığdığı en küçük A kâğıdındadır. Ardından Paftaları toplu yayınla'yı takım seçili, her pafta ayrı PDF/A-2 dosyası ve dijital proje yönetmeliğinin EK-2 dosya adlarıyla denetlenmiş açar.",
    "aliases": [
     "RUHSAT",
     "RUHSATTAKIMI",
@@ -7134,7 +7134,7 @@
    "id": "arch.sheetSet",
    "title": "Pafta seti",
    "icon": "sheetSet",
-   "description": "Projenin paftalarını pafta seti olarak gösterir: numaralarına göre seriler (A-1 Planlar, A-3 Kesitler, A-5 Detaylar …), her paftanın harita çerçeveleri ve ölçekleri, onlara bakan görünüm işaretleri. Çizimde nesne seçiliyse onların değişikliğinin etkilediği paftalar yeniden basılacak diye işaretlenir. Paftaya git paftayı açar.",
+   "description": "Projenin paftalarını pafta seti olarak gösterir: numaralarına göre seriler (A-1 Planlar, A-3 Kesitler, A-5 Detaylar …), her paftanın görünüm pencereleri ve ölçekleri, onlara bakan görünüm işaretleri. Çizimde nesne seçiliyse onların değişikliğinin etkilediği paftalar yeniden basılacak diye işaretlenir. Paftaya git paftayı açar.",
    "aliases": [
     "PAFTASETI",
     "PAFTASETİ",
@@ -7624,7 +7624,7 @@
    "title": "Kat planı paftaları",
    "short": "Kat planları",
    "icon": "levelSheets",
-   "description": "Projenin her katı için bir pafta: haritası o katı çizer, bütün planlar aynı zeminde ve proje ölçeğinde; A-101'den numaralanır. Paftası olan kat atlanır; tek geri alma adımı.",
+   "description": "Projenin her katı için bir pafta: görünüm penceresi o katı çizer, bütün planlar aynı zeminde ve proje ölçeğinde; A-101'den numaralanır. Paftası olan kat atlanır; tek geri alma adımı.",
    "aliases": [
     "KATPLANLARI"
    ],
@@ -7834,7 +7834,7 @@
    "title": "Kırpma çerçevesi",
    "short": "Kırpma",
    "icon": "viewCrop",
-   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Öznitelikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta haritaları izler, kırpan tarif yeni alana kırpar.",
+   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Öznitelikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta pencereleri izler, kırpan tarif yeni alana kırpar.",
    "aliases": [
     "KIRPMACERCEVESI",
     "KIRPMAÇERÇEVESİ",

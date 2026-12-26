@@ -3,7 +3,7 @@
  "version": 1,
  "id": "acceptance-flat",
  "title": "2+1 daire fareyle ve klavyeyle: kontur, bölmeler, açıklıklar, mahaller, donatı, ölçü, döşeme, değişiklik, çizelge, pafta",
- "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776 (fixtures/acceptance/v1/flat.json'un fareyle ve klavyeyle yolu)",
+ "source": "docs/adr/0776 (fixtures/acceptance/v1/flat.json'un fareyle ve klavyeyle yolu)",
  "covers": [
   "ADV-07"
  ],

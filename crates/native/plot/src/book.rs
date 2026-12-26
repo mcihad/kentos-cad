@@ -342,7 +342,7 @@ impl<'a> MapDrawer<'a> {
                     self.sources.clone(),
                 ) {
                     Ok(png) => {
-                        self.notes.push(format!("“{}” haritası {} dpi hedefiyle resim olarak yazıldı (en çok 8192 px/32 MP): {}.",book.item(&m.item).map_or(m.item.as_str(),|i|i.name.as_str()),dpi,
+                        self.notes.push(format!("“{}” görünüm penceresi {} dpi hedefiyle resim olarak yazıldı (en çok 8192 px/32 MP): {}.",book.item(&m.item).map_or(m.item.as_str(),|i|i.name.as_str()),dpi,
                             unsupported.iter().map(|(name,why)|format!("{name} ({})",why.join(", "))).collect::<Vec<_>>().join("; ")));
                         kentos_sheet::pdf::MapContent::Raster(png)
                     }

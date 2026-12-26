@@ -38,8 +38,7 @@ pub const CAD_BLOCKS_INSERT_VERSION: u32 = 1;
 /// Input of `cad.blocks.define` v1: a new definition made of the objects
 /// named by their persistent ids, copied as they are (their coordinates,
 /// layers, colours and data; local ids 1, 2, … in the input's order), with
-/// the base point given. Everything the command depends on is here (TODOS.md
-/// CMD-07): Blok oluştur fills `layerId` from the active layer.
+/// the base point given. Everything the command depends on is here: Blok oluştur fills `layerId` from the active layer.
 ///
 /// With `replace` the objects are deleted and an insert of the new block
 /// takes their place at the base point (scale 1, no turn) on `layerId`, in
@@ -456,7 +455,7 @@ pub struct BlocksEditPlan {
 }
 
 /// Input of `cad.blocks.insert` v1 (docs/adr/0315 §4): an insert of a block, named by its id or its name, at `at`
-/// on `layerId`. Everything it depends on is here (TODOS.md CMD-07): Blok ekle gives the active layer, the current
+/// on `layerId`. Everything it depends on is here: Blok ekle gives the active layer, the current
 /// colour, its scale, turn and mirror, the values asked.
 ///
 /// The insert's factors: `scale` (absent: 1) and `yScale` (absent: `scale`), times the unit's factor: a unitless

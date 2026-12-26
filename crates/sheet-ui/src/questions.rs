@@ -31,7 +31,9 @@ pub mod texts {
     }
     /// A template that asks nothing: only where its main map looks (docs/adr/9187).
     pub fn intro_extent(name: &str) -> String {
-        format!("“{name}” şablonu bir şey sormuyor; ana haritasının nereye bakacağını seçin.")
+        format!(
+            "“{name}” şablonu bir şey sormuyor; ana görünüm penceresinin nereye bakacağını seçin."
+        )
     }
     pub const MAKE: &str = "Paftayı oluştur";
     pub const CANCEL: &str = "Vazgeç";

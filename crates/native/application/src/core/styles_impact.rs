@@ -496,7 +496,7 @@ fn notes(o: &StyleImpact, target: ImpactTarget) -> Vec<String> {
     }
     if !o.sheet_maps.is_empty() {
         n.push(format!(
-            "{} pafta haritası onu kendi geçersiz kılmasıyla çizer.",
+            "{} pafta penceresi onu kendi geçersiz kılmasıyla çizer.",
             o.sheet_maps.len()
         ));
     }

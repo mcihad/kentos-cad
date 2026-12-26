@@ -1,5 +1,4 @@
-//! Float64 world → float32 GPU at large Turkish TM coordinates (TODOS.md
-//! REN-07). The GPU side is measured with the shader's own float32 steps
+//! Float64 world → float32 GPU at large Turkish TM coordinates. The GPU side is measured with the shader's own float32 steps
 //! (`precision::world_px`, `line_corners`), the reference is the camera's
 //! float64 arithmetic. `tests/gpu.rs` repeats the pan test on a real device.
 //!

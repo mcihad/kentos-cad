@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "SettingsFile",
-  "description": "The stored settings (TODOS.md SET-04): the layers a host keeps, and the\nmigrations that filled them. Session values are never stored; project\nvalues live in the project.",
+  "description": "The stored settings: the layers a host keeps, and the\nmigrations that filled them. Session values are never stored; project\nvalues live in the project.",
   "type": "object",
   "properties": {
     "device": {
@@ -113,7 +113,7 @@
       ]
     },
     "SettingScope": {
-      "description": "Where a setting lives and who may change it: the scope table of TODOS.md §7.",
+      "description": "Where a setting lives and who may change it.",
       "oneOf": [
         {
           "description": "Fixed by this version of the app: only the schema's default.",
@@ -148,7 +148,7 @@
       ]
     },
     "SettingsMigration": {
-      "description": "One migration from an older store into the typed one (TODOS.md SET-04).",
+      "description": "One migration from an older store into the typed one.",
       "type": "object",
       "properties": {
         "at": {

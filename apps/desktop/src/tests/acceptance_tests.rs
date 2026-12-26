@@ -1,5 +1,4 @@
-//! The first end-to-end acceptance drawing on the desktop
-//! (TODOS.md CADP-12): the shared scenario
+//! The first end-to-end acceptance drawing on the desktop: the shared scenario
 //! (fixtures/acceptance/v1/room.json, worked out by
 //! scripts/fixtures/acceptance_room.py without KentOS code) replayed in the
 //! app, its commands through the agent link an MCP client attaches to

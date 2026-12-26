@@ -1,4 +1,4 @@
-//! The shared WGSL (`shaders/wgsl`, TODOS.md REN-04/05) as this crate compiles
+//! The shared WGSL (`shaders/wgsl`) as this crate compiles
 //! it. WGSL has no includes: a module is its source files joined in the order
 //! the layout file lists them (`cad2d.layout.json` → `sources`). The common
 //! parts (frame, colour, marks) come first, the pipelines' entry points after.

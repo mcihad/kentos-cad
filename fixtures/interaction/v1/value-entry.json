@@ -3,7 +3,7 @@
   "version": 1,
   "id": "value-entry",
   "title": "Değer alanı: ilk karakter, parantezli toplam, metrik birim, eksi değer, Tab ile kilit, Enter, Boşluk ve Esc",
-  "source": "plan/cad.md CAD-INPUT-01, CAD-INPUT-02; docs/adr/0266; ADR 0018 (tuş anlamları), 0166 §6 (Tab)",
+  "source": "docs/adr/0266; ADR 0018 (tuş anlamları), 0166 §6 (Tab)",
   "covers": ["UX-04", "UX-06"],
   "document": "empty.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.125 },

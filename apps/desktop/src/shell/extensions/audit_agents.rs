@@ -1,4 +1,4 @@
-//! An extension's audit rules for the agents (plan/eklenti.md ADIM 20's AI/MCP `audit.run`, docs/adr/8057 §27):
+//! An extension's audit rules for the agents (the AI's and MCP's `audit.run`, docs/adr/8057 §27):
 //! listed among the checks, run as the ribbon's button runs them, read back as a report, and a finding marked fixed
 //! once the agent's write of its fix completed. The agents' tools (`kentos_headless::agent_tools`) ask these by name
 //! (`audits`, `audit`, `audit_report`, `audit_fixed`), whether they come from Asistan or over the agents' link.

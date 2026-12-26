@@ -273,7 +273,7 @@ def gone(t, path):
     if "view" in t:
         words = f"“{t['view']}” kimlikli adlı görünüm projede yok. Görünümler penceresindeki bir görünümün kimliğini verin."
     else:
-        words = f"“{t['sheet']}” paftasında “{t['item']}” kimlikli görünüm penceresi yok. Pafta kitabındaki bir harita çerçevesini verin."
+        words = f"“{t['sheet']}” paftasında “{t['item']}” kimlikli görünüm penceresi yok. Pafta kitabındaki bir görünüm penceresini verin."
     return refusal("target_not_found", words, path)
 
 

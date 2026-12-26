@@ -865,7 +865,7 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// plan/eklenti.md, Referans eklenti: an extension disabled leaves nothing behind: its open panel and its dock tab go,
+/// An extension disabled leaves nothing behind: its open panel and its dock tab go,
 /// a fix its audit offered is refused (both stayed: the panel's buttons pressable, Düzelt writing for a stopped
 /// extension).
 #[test]
@@ -1046,7 +1046,7 @@ fn an_items_when_holds_it_back_until_its_layer_is_there() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// docs/adr/8057 §22, plan/eklenti.md ADIM 21's hot_reload and preview_render: a workshop's extension, reviewed from
+/// docs/adr/8057 §22, hot_reload and preview_render: a workshop's extension, reviewed from
 /// its folder and installed by the user, takes the agent's changes without the app closing (the same version, a new
 /// lease) with the capabilities the user granted; one asking for more goes back to the review; one not installed is
 /// refused. The preview tells its tab, panels and tools as the app lays them out.

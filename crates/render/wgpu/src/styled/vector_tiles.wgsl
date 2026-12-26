@@ -1,4 +1,4 @@
-// Native extension only (plan/render.md RM-11, docs/adr/9239): a pattern tile's SVG marks drawn from their triangles
+// Native extension only (docs/adr/9239): a pattern tile's SVG marks drawn from their triangles
 // where the atlas's bitmap would be magnified. The program (kentos_native_style::vector_tiles, whose `covers` is this
 // shader's reading on the CPU) sits in the layer's long-pattern page at flags.z, flags.w numbers long. The tile as
 // `tileFs` takes it: a = (tile.x, tile.y, cos, sin), b = (shift.x, shift.y, opacity, 0). The area's own triangles

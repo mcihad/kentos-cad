@@ -151,7 +151,7 @@ pub(crate) fn line_weight(weight: Option<f64>, path: &str) -> Result<(), Stop> {
 
 /// A new object's attributes on `layer`: the values given in their canonical
 /// text by [`field_values`] (refused as it refuses), and the fields' defaults where none is given;
-/// none when it has none. Every drawing command writes what this gives (FORM-O).
+/// none when it has none. Every drawing command writes what this gives.
 pub(crate) fn object_attrs(
     doc: &Document,
     layer: &str,

@@ -4,7 +4,7 @@
 <rect width="210000" height="297000" fill="#ffffff"/>
 <rect x="20000" y="10000" width="180000" height="277000" fill="none" stroke="#000000" stroke-width="500"/>
 <rect x="31000" y="21000" width="158000" height="211000" fill="#ececec"/>
-<text x="110000" y="130500" font-family="Barlow, sans-serif" font-size="12000" fill="#a0a0a0" text-anchor="middle">harita</text>
+<text x="110000" y="130500" font-family="Barlow, sans-serif" font-size="12000" fill="#a0a0a0" text-anchor="middle">görünüm penceresi</text>
 <clipPath id="k1"><rect x="31000" y="21000" width="158000" height="211000"/></clipPath><g clip-path="url(#k1)">
 <path d="M57500 146500L62500 146500M60000 149000L60000 144000M57500 46500L62500 46500M60000 49000L60000 44000M157500 146500L162500 146500M160000 149000L160000 144000M157500 46500L162500 46500M160000 49000L160000 44000" fill="none" stroke="#000000" stroke-width="180"/>
 </g>

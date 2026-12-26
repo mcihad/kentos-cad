@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 /// master pages and pictures go, the plot profiles, page setups and pictures of `to` come before its master pages and
 /// sheets that use them, and its project variables last. Applied together (`ops::apply_all`) they leave a book equal to
 /// `to`, and their inverse gives `from` back: a whole book (a `.kpafta` file's, one kept on this device) can go into a
-/// project through `cad.sheets.edit` like every other change of its sheets (todos-new.md A8b).
+/// project through `cad.sheets.edit` like every other change of its sheets.
 pub fn replace_ops(from: &SheetBook, to: &SheetBook) -> Vec<Op> {
     let mut ops: Vec<Op> = Vec::new();
     ops.extend(

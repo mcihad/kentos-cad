@@ -1,5 +1,5 @@
 //! KentOS native application: the desktop's product commands (docs/adr/0013,
-//! 0022; TODOS.md CMD-04..07, §2.1 `native/application`), and later the
+//! 0022), and later the
 //! server's local ones.
 //!
 //! A product command is a typed, versioned operation from the catalog

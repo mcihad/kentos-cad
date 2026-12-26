@@ -75,7 +75,7 @@ fn the_fixed_scale_says_the_cut_and_what_the_whole_drawing_needs() {
     );
     let said = words(&d);
     assert!(
-        said.starts_with("Ana harita 1:1.000, çizim alanının ortasında."),
+        said.starts_with("Ana görünüm penceresi 1:1.000, çizim alanının ortasında."),
         "{said}"
     );
     assert!(
@@ -108,7 +108,7 @@ fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
     assert_eq!(
         said,
         format!(
-            "Çizimin tamamı %5 payla sığar: ana harita {}.",
+            "Çizimin tamamı %5 payla sığar: ana görünüm penceresi {}.",
             scale_words(scale)
         )
     );
@@ -125,7 +125,9 @@ fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
     );
     let (layer, said) = d.questions().expect("the questions").placed.clone();
     assert!(
-        said.starts_with("Kadastro / Parsel katmanının nesneleri %5 payla sığar: ana harita 1:"),
+        said.starts_with(
+            "Kadastro / Parsel katmanının nesneleri %5 payla sığar: ana görünüm penceresi 1:"
+        ),
         "{said}"
     );
     assert_eq!(
@@ -140,7 +142,7 @@ fn the_whole_drawing_a_layer_and_the_view_are_fitted_at_a_standard_scale() {
     ask(&mut d, QuestionsMessage::Extent(Extent::View));
     let (view, said) = d.questions().expect("the questions").placed.clone();
     assert!(
-        said.starts_with("Görünümdeki alan %5 payla sığar: ana harita 1:"),
+        said.starts_with("Görünümdeki alan %5 payla sığar: ana görünüm penceresi 1:"),
         "{said}"
     );
     assert_eq!(

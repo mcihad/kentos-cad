@@ -1,5 +1,4 @@
-//! KentOS CAD's native drawing pipeline on wgpu (docs/adr/0019; TODOS.md
-//! REN-01..07). The desktop app draws the open drawing with it; the web keeps
+//! KentOS CAD's native drawing pipeline on wgpu (docs/adr/0019). The desktop app draws the open drawing with it; the web keeps
 //! its own WebGPU and WebGL2 renderers and shares only the WGSL
 //! (`shaders/wgsl`, ADR 0010).
 //!
@@ -20,7 +19,7 @@
 //!   (docs/adr/0910 §5).
 //! - [`targets`]: a view's own multisampled or scaled targets and their
 //!   composition into the host's frame, and the sample counts the device
-//!   takes (TODOS.md AA-01, AA-02; docs/adr/0023).
+//!   takes (docs/adr/0023).
 //!
 //! It knows no Iced. A host hands it the device, queue and render pass it
 //! draws with; the desktop app does that from Iced's shader widget, so the

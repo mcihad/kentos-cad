@@ -1,4 +1,4 @@
-//! Saving a drawing on the desktop (TODOS.md FILE-16, FILE-18, docs/adr/0025,
+//! Saving a drawing on the desktop (docs/adr/0025,
 //! 0030): off the UI thread, with its stages shown in a small panel and a way
 //! to stop it, and every way it can fail said with what to do.
 //!

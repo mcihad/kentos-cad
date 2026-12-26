@@ -3,7 +3,7 @@
  "version": 1,
  "id": "curved",
  "title": "Eğrisel ve şaftlı zor örnek: yarım daire cumba, tesisat şaftı, döner merdiven, yaydaki pencere",
- "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798",
+ "source": "docs/adr/0798",
  "project": {
   "name": "Cumba",
   "srid": 0,

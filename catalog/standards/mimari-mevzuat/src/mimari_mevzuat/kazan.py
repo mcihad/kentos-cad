@@ -1,5 +1,5 @@
 """Kazan dairesi ve yakıt deposu: Binaların Yangından Korunması Hakkında Yönetmelik 54/2, 54/4, 54/5 ve 56/1
-(docs/adr/8113; plan/bim-plan.md BIM-13'ün yangın kuralları).
+(docs/adr/8113).
 
 - **Kazan dairesi** adı Kazan (Kazan dairesi, Kazan odası), Kalorifer ya da Isı merkezi olan mahaldir.
 - **54/2 (19.12.2007):** kazan dairesi binanın öbür kısımlarından en az 120 dakika yangına dayanıklı bölmelerle ayrılır.

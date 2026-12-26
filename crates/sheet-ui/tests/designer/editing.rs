@@ -8,7 +8,7 @@ fn the_tabs_open_a_sheet_and_go_back_to_the_model() {
     assert_eq!(d.book().sheets.len(), 1);
     assert_eq!(d.open_sheet().unwrap().page.paper, Paper::A3);
     // The new map looks where the drawing area does, at the plot scale.
-    let map = item(&d, "Harita");
+    let map = item(&d, "Görünüm penceresi");
     match &map.kind {
         ItemKind::Map(m) => match &m.view {
             kentos_sheet::kinds::MapView::Fixed(f) => {
@@ -83,7 +83,7 @@ fn a_press_chooses_and_a_drag_moves_with_snapping_and_one_undo_step() {
 #[test]
 fn a_handle_resizes_and_a_box_chooses_what_it_holds() {
     let mut d = designer();
-    let map = item(&d, "Harita").clone();
+    let map = item(&d, "Görünüm penceresi").clone();
     d.update(Message::Select(vec![map.id.clone()]));
     // The south-east corner dragged 20 mm in and up, snapping off.
     let corner = [map.frame.right() as f64, map.frame.bottom() as f64];
@@ -93,7 +93,7 @@ fn a_handle_resizes_and_a_box_chooses_what_it_holds() {
         [corner[0] - 20_000.0, corner[1] - 20_000.0],
         true,
     );
-    let after = item(&d, "Harita").frame;
+    let after = item(&d, "Görünüm penceresi").frame;
     assert_eq!(
         (after.width, after.height),
         (map.frame.width - 20_000, map.frame.height - 20_000)
@@ -157,7 +157,10 @@ fn a_tool_draws_a_new_item_and_hands_back_the_choosing_tool() {
         ItemKind::ScaleBar(s) => {
             assert_eq!(s.style, kentos_sheet::kinds::ScaleBarStyle::Numeric);
             // It reads the sheet's map.
-            assert_eq!(s.map.as_deref(), Some(item(&d, "Harita").id.as_str()));
+            assert_eq!(
+                s.map.as_deref(),
+                Some(item(&d, "Görünüm penceresi").id.as_str())
+            );
         }
         k => panic!("{k:?}"),
     }
@@ -763,7 +766,7 @@ fn exports_write_svg_png_and_a_kpafta_that_reads_back() {
     // The paper is white where nothing is drawn (the frame's corner outside the border).
     assert_eq!(&buf[..4], &[255, 255, 255, 255]);
     // The map's middle shows the painter's town, not the white paper.
-    let map = item(&d, "Harita").frame;
+    let map = item(&d, "Görünüm penceresi").frame;
     let (mx, my) = (
         (map.center()[0] / 25_400.0 * 96.0) as usize,
         (map.center()[1] / 25_400.0 * 96.0) as usize,
@@ -1017,7 +1020,10 @@ fn the_preflight_takes_a_map_s_place_from_the_drawing_area() {
         })
         .expect("still unplaced");
     assert!(d.update(Message::Fix(at, fix)).is_empty());
-    assert_eq!(d.undo_label(), Some("Harita merkezi: görünümden"));
+    assert_eq!(
+        d.undo_label(),
+        Some("Görünüm penceresinin merkezi: görünümden")
+    );
     assert!(!d.findings().iter().any(|f| f.code == "map_unplaced"));
     // The project's coordinate system is the host's to choose.
     let crs = d.findings().iter().enumerate().find_map(|(i, f)| {

@@ -1,4 +1,4 @@
-//! The shape edits as one product command (docs/adr/0622 §9, TODOS.md `UX-14`): Biçim değiştir, Sürdür, Paralel
+//! The shape edits as one product command (docs/adr/0622 §9): Biçim değiştir, Sürdür, Paralel
 //! kaydır, Sadeleştir, Kot ver and Okunur yap. The caller gives the objects by persistent id and what the user gives (a
 //! sketched line, the drawn continuation, an edge and a distance or a target area, a tolerance, an elevation); the
 //! command computes the shapes with the shared core and writes them as `cad.entities.edit` writes, one undo step named

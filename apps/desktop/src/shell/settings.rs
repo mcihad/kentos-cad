@@ -1,4 +1,4 @@
-//! The desktop's typed settings (docs/adr/0023; TODOS.md SET-02..05): the
+//! The desktop's typed settings (docs/adr/0023): the
 //! user and device layers in a file of its own, the session layer in memory,
 //! the organisation's policy and the device's constraints as inputs, all
 //! resolved by the shared rules (`kentos_commands::settings`) the web runs

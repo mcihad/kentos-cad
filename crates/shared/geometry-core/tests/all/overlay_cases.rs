@@ -2,7 +2,7 @@
 //! scripts/fixtures/overlay_cases.py from GEOS (straight edges) and closed forms (arcs), neither KentOS code. Each case's
 //! union, intersection and two differences must measure what the reference says, within the case's budget, with as many
 //! areas and holes; every result must be valid; union must be idempotent; the identities between the four must hold;
-//! sets joined one after another must measure as all at once (the shape of TODOS.md GEO-01).
+//! sets joined one after another must measure as all at once.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::entity::Shape;

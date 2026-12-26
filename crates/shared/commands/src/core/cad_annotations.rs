@@ -35,7 +35,7 @@ pub enum AnnotativeOperation {
 }
 
 /// Input of `cad.annotations.scales` v1 (docs/adr/0323 §4). The command reads
-/// no selection (TODOS.md CMD-07): the Properties panel and the tool give the ids.
+/// no selection: the Properties panel and the tool give the ids.
 ///
 /// Objects that are not texts, dimensions or leaders (or are texts along a
 /// curve, or linked to an object) are left out with the warning

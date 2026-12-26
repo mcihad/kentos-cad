@@ -1,4 +1,4 @@
-//! The shared WGSL and its layout contract (TODOS.md REN-04, REN-05): naga,
+//! The shared WGSL and its layout contract: naga,
 //! the same compiler wgpu runs, parses and validates the module; the Rust
 //! structs, attribute lists and pipelines agree with
 //! `shaders/wgsl/cad2d.layout.json`; and the WGSL agrees with both, as naga

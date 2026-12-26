@@ -17,7 +17,7 @@ pub struct Trace {
     /// What the trace shows; the runner's report names it.
     #[cfg_attr(not(test), allow(dead_code))]
     pub title: String,
-    /// For the reader: where the trace comes from and the TODOS items it covers.
+    /// For the reader: where the trace comes from and what it covers.
     #[allow(dead_code)]
     pub source: Option<String>,
     #[allow(dead_code)]

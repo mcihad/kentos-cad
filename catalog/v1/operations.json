@@ -1063,7 +1063,7 @@
    "via": [
     "cad.walls.rectangle"
    ],
-   "note": "İki köşe veya verilen boylar, yön, kalınlık, stil ve iç net/dış ölçü/eksen referansı komuta gider; kapalı duvarı komut üretir, önizleme aynı planı okur (plan/architecture.md ARCH-DRAW-01)."
+   "note": "İki köşe veya verilen boylar, yön, kalınlık, stil ve iç net/dış ölçü/eksen referansı komuta gider; kapalı duvarı komut üretir, önizleme aynı planı okur."
   },
   "tool.room": {
    "level": "semantic",
@@ -1981,7 +1981,7 @@
    "via": [
     "cad.sheets.levels"
    ],
-   "note": "Pafta tasarımcısı ve Python/MCP aynı pafta çekirdeği işleviyle (kentos_sheet::levels) her kat için pafta yapar; haritalar katlarını çizer, ortak zeminde (ADR 0718)."
+   "note": "Pafta tasarımcısı ve Python/MCP aynı pafta çekirdeği işleviyle (kentos_sheet::levels) her kat için pafta yapar; görünüm pencereleri katlarını çizer, ortak zeminde (ADR 0718)."
   },
   "sheet.drawingSet": {
    "level": "semantic",
@@ -2180,25 +2180,25 @@
   },
   "scene3d.view": {
    "level": "session",
-   "note": "3B görünüm yalnız görüntüler: arazi yüzeyleri ve koridorlar ya da binanın IFC gövdeleri ortak 3B çekirdekle seçilip çizilir; binada tıklanan nesne planda seçilir (seçim oturumundur); çizim değişmez, kamera oturumundur (plan/road.md Y12.3d, ADR 0910 §6, ADR 8067)."
+   "note": "3B görünüm yalnız görüntüler: arazi yüzeyleri ya da binanın IFC gövdeleri ortak 3B çekirdekle seçilip çizilir; binada tıklanan nesne planda seçilir (seçim oturumundur); çizim değişmez, kamera oturumundur (ADR 0910 §6, ADR 8067)."
   },
   "ifc.view": {
    "level": "session",
-   "note": "IFC modeli yalnız görüntüler: dosya okuma yüzüyle (kentos_ifc::read) okunur, görüntüleyici bileşeninde (crates/model-view-ui) gösterilir; seçim, gizleme ve kesit oturumundur; dosyayı KentOS bu çizimden yazdıysa seçilen nesne planda da seçilir; çizim değişmez (plan/ifc-uyum.md IFC-12, ADR 8061, ADR 8073)."
+   "note": "IFC modeli yalnız görüntüler: dosya okuma yüzüyle (kentos_ifc::read) okunur, görüntüleyici bileşeninde (crates/model-view-ui) gösterilir; seçim, gizleme ve kesit oturumundur; dosyayı KentOS bu çizimden yazdıysa seçilen nesne planda da seçilir; çizim değişmez (ADR 8061, ADR 8073)."
   },
   "arch.ifcExport": {
    "level": "semantic",
    "via": [
     "cad.arch.ifc"
    ],
-   "note": "IFC dışa aktar (bina) dosyanın yerini sorar ve cad.arch.ifc ile yazar; çizim değişmez (plan/architecture-advanced.md M47, ADR 8047)."
+   "note": "IFC dışa aktar (bina) dosyanın yerini sorar ve cad.arch.ifc ile yazar; çizim değişmez (ADR 8047)."
   },
   "arch.ifcExportCut": {
    "level": "semantic",
    "via": [
     "cad.arch.ifc"
    ],
-   "note": "IFC dışa aktar (bina, kesilmiş gövde) dosyanın yerini sorar ve cad.arch.ifc'yi view: reference ile çalıştırır; çizim değişmez (plan/bim-plan.md BIM-10, ADR 8071 §4)."
+   "note": "IFC dışa aktar (bina, kesilmiş gövde) dosyanın yerini sorar ve cad.arch.ifc'yi view: reference ile çalıştırır; çizim değişmez (ADR 8071 §4)."
   }
  },
  "tools": {

@@ -1,5 +1,4 @@
-//! Sizes and times of a large drawing, for docs/adr/0025 (TODOS.md FILE-24 is
-//! the full measurement): 100 000 objects, parcels of 20 vertices with
+//! Sizes and times of a large drawing, for docs/adr/0025: 100 000 objects, parcels of 20 vertices with
 //! attributes, written as KCAD v2 and as v1 JSON, read back. Not a test of
 //! correctness and not run by default:
 //!

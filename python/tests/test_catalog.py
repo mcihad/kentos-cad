@@ -1,4 +1,4 @@
-"""The generated layer against the catalog itself (TODOS.md PY-11, PY-16):
+"""The generated layer against the catalog itself:
 every command has its wrapper under its own name, every type is here, and
 every example of the catalog reads into its type and writes back the same."""
 

@@ -35,7 +35,7 @@ fn sheet_screens() {
                 .unwrap()
                 .items
                 .iter()
-                .find(|i| i.name == "Harita")
+                .find(|i| i.name == "Görünüm penceresi")
                 .map(|i| i.id.clone());
             let _ = app.update(Message::Sheet(Sheet::Select(map.into_iter().collect())));
             let mut snapshot =

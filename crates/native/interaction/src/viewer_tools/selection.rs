@@ -2,7 +2,7 @@
 //! the one under the pointer. It is
 //! session state, not the drawing's (CLAUDE.md §4.4): nothing here is saved
 //! or undone. A command never reads it: the tool that acts on it gives its
-//! objects to the command explicitly (TODOS.md CMD-07, `cad.entities.delete`).
+//! objects to the command explicitly (`cad.entities.delete`).
 
 use std::collections::HashSet;
 

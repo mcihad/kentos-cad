@@ -11071,7 +11071,7 @@ class AnnotationsScaled(_Model):
 @dataclass(kw_only=True, slots=True)
 class AnnotationsScales(_Model):
     """Input of `cad.annotations.scales` v1 (docs/adr/0323 §4). The command reads
-    no selection (TODOS.md CMD-07): the Properties panel and the tool give the ids.
+    no selection: the Properties panel and the tool give the ids.
 
     Objects that are not texts, dimensions or leaders (or are texts along a
     curve, or linked to an object) are left out with the warning
@@ -11381,7 +11381,7 @@ class ArcCreate(_Model):
     of its methods (three points; start, centre and end, angle or chord; start,
     end and centre, angle, direction or radius; centre first; continuing the
     last object) through the shared core and gives it here. Everything the
-    command depends on is here (TODOS.md CMD-07): the tool fills `layerId`
+    command depends on is here: the tool fills `layerId`
     from the active layer and `color` from the current colour.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
@@ -15667,8 +15667,7 @@ class BlocksDefine(_Model):
     """Input of `cad.blocks.define` v1: a new definition made of the objects
     named by their persistent ids, copied as they are (their coordinates,
     layers, colours and data; local ids 1, 2, … in the input's order), with
-    the base point given. Everything the command depends on is here (TODOS.md
-    CMD-07): Blok oluştur fills `layerId` from the active layer.
+    the base point given. Everything the command depends on is here: Blok oluştur fills `layerId` from the active layer.
 
     With `replace` the objects are deleted and an insert of the new block
     takes their place at the base point (scale 1, no turn) on `layerId`, in
@@ -16239,7 +16238,7 @@ class BlocksFrozen(_Model):
 @dataclass(kw_only=True, slots=True)
 class BlocksInsert(_Model):
     """Input of `cad.blocks.insert` v1 (docs/adr/0315 §4): an insert of a block, named by its id or its name, at `at`
-    on `layerId`. Everything it depends on is here (TODOS.md CMD-07): Blok ekle gives the active layer, the current
+    on `layerId`. Everything it depends on is here: Blok ekle gives the active layer, the current
     colour, its scale, turn and mirror, the values asked.
 
     The insert's factors: `scale` (absent: 1) and `yScale` (absent: `scale`), times the unit's factor: a unitless
@@ -18056,8 +18055,7 @@ class CircleCreate(_Model):
     named layer, written as one undo step. The circle tool computes the circle
     of each of its methods (centre and radius or diameter, two points, three
     points, tangent-tangent-radius, three tangents) through the shared core
-    and gives it here. Everything the command depends on is here (TODOS.md
-    CMD-07): the tool fills `layerId` from the active layer and `color` from
+    and gives it here. Everything the command depends on is here: the tool fills `layerId` from the active layer and `color` from
     the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`c`,
@@ -20524,7 +20522,7 @@ class CurtainGrid(_Model):
 @dataclass(kw_only=True, slots=True)
 class CurvesConstruct(_Model):
     """Input of `cad.curves.construct` v1: the curves the constructions give, in their order. It reads no
-    selection, view or snap setting (TODOS.md CMD-07) and writes nothing.
+    selection, view or snap setting and writes nothing.
 
     Refusals (`CommandError.code`, at `constructions[i]…`), checked construction by construction in order:
     `no_constructions` (none, or more than 10 000), `not_finite` (a coordinate, a near point, an angle, a
@@ -25061,7 +25059,7 @@ class Ellipsoid(_Model):
 class EntitiesArray(_Model):
     """Input of `cad.entities.array` v1: copies of objects named by their
     persistent ids (docs/adr/0014) laid out by `layout`, as one undo step.
-    The array tools make the selection explicit here (TODOS.md CMD-07): they
+    The array tools make the selection explicit here: they
     give the selected objects' ids; the command reads no selection, layer or
     view.
 
@@ -25612,8 +25610,7 @@ class EntitiesCornered(_Model):
 @dataclass(kw_only=True, slots=True)
 class EntitiesCreate(_Model):
     """Input of `cad.entities.create` v1: new objects on a named layer, written
-    as one undo step. Everything the command depends on is here (TODOS.md
-    CMD-07): the tool fills `layerId` from the active layer and each object's
+    as one undo step. Everything the command depends on is here: the tool fills `layerId` from the active layer and each object's
     `color` from the current colour; the command reads neither.
 
     The objects are written in their order, each with a new persistent id.
@@ -25748,7 +25745,7 @@ class EntitiesCreated(_Model):
 class EntitiesDelete(_Model):
     """Input of `cad.entities.delete` v1: the objects to delete, named by their
     persistent ids (docs/adr/0014), deleted as one undo step (“Sil”). What
-    the interface knows implicitly, the selection, is here (TODOS.md CMD-07):
+    the interface knows implicitly, the selection, is here:
     the erase tool (Sil, Delete) fills `uids` from the selection, or with the
     object it picks; the command reads no selection, so the same call deletes
     the same objects whatever is selected.
@@ -25958,7 +25955,7 @@ class EntitiesEdit(_Model):
     """Input of `cad.entities.edit` v1: changes to objects named by their
     persistent ids, written as one undo step named after `operation`. The
     modify tools give the objects they picked and the geometry the shared
-    core computed (TODOS.md CMD-07); the command reads no selection, layer or
+    core computed; the command reads no selection, layer or
     view.
 
     The changes are made in their order, against the document as it was
@@ -26718,7 +26715,7 @@ class EntitiesOffset(_Model):
     """Input of `cad.entities.offset` v1: parallel copies of the objects named
     by their persistent ids (docs/adr/0014), as one undo step “Ötele”. The
     Ötele tool gives the object it picked; the command reads no selection,
-    layer or view (TODOS.md CMD-07). A whole object is offset: the tool picks
+    layer or view. A whole object is offset: the tool picks
     objects, not their edges, so there is no sub-object reference in v1.
 
     What is offset: a line, a polyline (with its arcs; a multi-part one part
@@ -26888,8 +26885,7 @@ class EntitiesOrder(_Model):
     counting 0; the objects take the next orders past it, in their own
     drawing order (order, then the document's). A layer whose objects
     already are all in front of (or behind) its others does not change; when
-    nothing changes, nothing is written. The command reads no selection
-    (TODOS.md CMD-07): Sırala ▾ gives the selection's ids.
+    nothing changes, nothing is written. The command reads no selection: Sırala ▾ gives the selection's ids.
 
     Above and under (docs/adr/0310 §3) take the `reference` object, on the
     objects' layer: the objects take the orders right after (before) the
@@ -27439,7 +27435,7 @@ class EntitiesSelected(_Model):
 class EntitiesSetProperties(_Model):
     """Input of `cad.entities.set` v1: properties set for objects named by their
     persistent ids (docs/adr/0014), written as one undo step named after
-    `operation`. Everything the command depends on is here (TODOS.md CMD-07):
+    `operation`. Everything the command depends on is here:
     Öznitelikler fills `uids` from the selection and the property from the
     row; the command reads no selection, library or view.
 
@@ -27767,8 +27763,7 @@ class EntitiesStretched(_Model):
 class EntitiesTransform(_Model):
     """Input of `cad.entities.transform` v1: objects named by their persistent
     ids (docs/adr/0014) moved by one transform as one undo step, in place or
-    as copies. The modify tools make the selection explicit here (TODOS.md
-    CMD-07): they give the selected objects' ids; the command reads no
+    as copies. The modify tools make the selection explicit here: they give the selected objects' ids; the command reads no
     selection, layer or view.
 
     In place, each object keeps its slot, its persistent id and every other
@@ -37872,8 +37867,7 @@ class LineCreate(_Model):
     """Input of `cad.line.create` v1: one straight line from `a` to `b` on a
     named layer, written as one undo step. The line tool calls it once per
     segment of its chain, so each segment stays its own object and its own
-    undo step (docs/adr/0027). Everything the command depends on is here
-    (TODOS.md CMD-07): the tool fills `layerId` from the active layer and
+    undo step (docs/adr/0027). Everything the command depends on is here: the tool fills `layerId` from the active layer and
     `color` from the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `not_finite` (`a`,
@@ -42249,7 +42243,7 @@ class NurbsCreate(_Model):
     """Input of `cad.nurbs.create` v1: one NURBS curve on a named layer,
     written as one undo step. The curve tools give what was drawn: the
     control points or the points it passes, the degree, whether it is
-    closed; the command computes the curve (TODOS.md CMD-07: it reads no
+    closed; the command computes the curve (it reads no
     active layer, colour or view).
 
     An open curve by control points keeps them as given, with the knots
@@ -43782,7 +43776,7 @@ class OpeningTypesFile(_Model):
 class OpeningsCreate(_Model):
     """Input of `cad.openings.create` v1: doors, windows, bare openings, niches and flues in their walls, written as one
     undo step (“Kapı”, “Pencere”, “Boşluk”, “Niş” or “Baca”, the first's form). The tool gives the wall clicked and the
-    point, the type and the values chosen (TODOS.md CMD-07). A niche is cut from its face (`side`, absent: the side
+    point, the type and the values chosen. A niche is cut from its face (`side`, absent: the side
     `point` is on) `depth` into the wall, short of its other face; a flue is a cavity `inset` from its face (absent:
     centred) and `depth` across, clear of both faces (docs/adr/0719).
 
@@ -49425,7 +49419,7 @@ class PointCloudStyle(_Model):
 class PointCreate(_Model):
     """Input of `cad.point.create` v1: one point object on a named layer, written
     as one undo step. The point tool calls it once per point it places.
-    Everything the command depends on is here (TODOS.md CMD-07): the tool fills
+    Everything the command depends on is here: the tool fills
     `layerId` from the active layer (or its own layer, as the spot elevation
     tool does) and `color` from the current colour; the command reads neither.
 
@@ -49806,7 +49800,7 @@ class PointVelocity(_Model):
 @dataclass(kw_only=True, slots=True)
 class PointsConstruct(_Model):
     """Input of `cad.points.construct` v1: the points the constructions give, in their order. It reads no
-    selection, view or snap setting (TODOS.md CMD-07) and writes nothing.
+    selection, view or snap setting and writes nothing.
 
     Refusals (`CommandError.code`, at `constructions[i]…`), checked construction by construction in order:
     `no_constructions` (none, or more than 10 000), `not_finite` (a coordinate, the near point, an angle or a
@@ -49854,8 +49848,7 @@ class PointsConstructed(_Model):
 @dataclass(kw_only=True, slots=True)
 class PolygonCreate(_Model):
     """Input of `cad.polygon.create` v1: one closed area on a named layer, written
-    as one undo step. Everything the command depends on is here (TODOS.md
-    CMD-07): the closed-area tool fills `layerId` from the active layer and
+    as one undo step. Everything the command depends on is here: the closed-area tool fills `layerId` from the active layer and
     `color` from the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order. The outer ring, then each hole: a hole's Zs given beside its
@@ -50012,8 +50005,7 @@ class PolygonPlan(_Model):
 @dataclass(kw_only=True, slots=True)
 class PolylineCreate(_Model):
     """Input of `cad.polyline.create` v1: one open polyline on a named layer,
-    written as one undo step. Everything the command depends on is here
-    (TODOS.md CMD-07): the polyline tool fills `layerId` from the active
+    written as one undo step. Everything the command depends on is here: the polyline tool fills `layerId` from the active
     layer and `color` from the current colour; the command reads neither.
 
     Refusals (`CommandError.code`), checked in this order: `too_few_points`,
@@ -69917,7 +69909,7 @@ class WallStyleDef(_Model):
 @dataclass(kw_only=True, slots=True)
 class WallsCreate(_Model):
     """Input of `cad.walls.create` v1: walls on a named layer, along their paths, written as one undo step “Duvar”. The
-    wall tool gives the path clicked and the width, justification, offset and style chosen (TODOS.md CMD-07: it reads
+    wall tool gives the path clicked and the width, justification, offset and style chosen (it reads
     no active layer, colour or style).
 
     A wall of a style takes the style's components, ends and fill; its width is the style's when all its components

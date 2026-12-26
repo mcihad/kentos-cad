@@ -1,7 +1,7 @@
 {
   "format": "kentos.extension-api-coverage",
   "schemaVersion": 1,
-  "about": "Eklenti API ailesinin (ADR 8061 §11) her işleminin her yüzeydeki girişi, plan/eklenti.md ECO-API-06: ad yazılıysa vardır ve sınama (crates/native/headless/tests/headless/coverage.rs) onu kodda bulur; {\"pencere\": ad} yalnız kullanıcının penceresini açar (kullanıcının kararı); {\"yok\": neden} bilerek yoktur. Ölçülen sayılar sınamanın hesapladığıdır.",
+  "about": "Eklenti API ailesinin (ADR 8061 §11) her işleminin her yüzeydeki girişi: ad yazılıysa vardır ve sınama (crates/native/headless/tests/headless/coverage.rs) onu kodda bulur; {\"pencere\": ad} yalnız kullanıcının penceresini açar (kullanıcının kararı); {\"yok\": neden} bilerek yoktur. Ölçülen sayılar sınamanın hesapladığıdır.",
   "surfaces": {
     "masaustu": "Masaüstü arayüzü: {file, text} dosyada geçen çapa",
     "komut": "Ürün komutu (komut kataloğu; Python, MCP ve bağlantı aynı kapıdan)",

@@ -1,5 +1,5 @@
 //! The GPU data layout of the shared WGSL, version [`LAYOUT_VERSION`]
-//! (`shaders/wgsl/cad2d.layout.json`, TODOS.md REN-04). These are the Rust
+//! (`shaders/wgsl/cad2d.layout.json`). These are the Rust
 //! twins of the contract: the frame uniform, one vertex or instance struct per
 //! pipeline, their attribute lists and the pipelines themselves. Tests hold
 //! them to the JSON and to the WGSL as naga lays it out

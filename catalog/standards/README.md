@@ -1,6 +1,6 @@
 # Standart kural paketleri
 
-KentOS'un ortak Python denetim kuralları (plan/bim-plan.md K10, plan/eklenti.md ADIM 20, ADR 8057 §36). Kural
+KentOS'un ortak Python denetim kuralları (ADR 8057 §36). Kural
 uygulamaya gömülmez: Rust çizimin olgularını bir kez ölçer (`facts.project`), karar bu betiklerdedir. Masaüstünde ve
 başsız çalışmada betik aynıdır; idarenin ek kuralı bir betik ve bir profil katmanıdır, uygulama yeniden derlenmez.
 

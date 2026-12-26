@@ -1,4 +1,4 @@
-//! Untrusted input and round trips (TODOS.md FILE-06, FILE-22): nothing a file
+//! Untrusted input and round trips: nothing a file
 //! holds may crash the reader, and every drawing the writer takes comes back
 //! bit for bit. Inputs come from a fixed-seed generator, so a failure repeats.
 //!

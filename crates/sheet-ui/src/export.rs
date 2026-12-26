@@ -117,7 +117,7 @@ fn clear_snapshot<'a, M>(
         kentos_ui::theme::Accent::Blue,
     );
     let theme = iced::Theme::custom(
-        "Harita resmi".to_owned(),
+        "Görünüm resmi".to_owned(),
         iced::theme::Palette {
             background: iced::Color::TRANSPARENT,
             ..base.palette()
@@ -337,7 +337,7 @@ impl Designer {
         let h = (f64::from(m.clip.height) * k).round().max(1.0) as u32;
         if u64::from(w) * u64::from(h) > PNG_MAX_PIXELS / 4 {
             return Err(format!(
-                "Harita {dpi} dpi resim olarak çok büyük: çözünürlüğü düşürün."
+                "Görünüm penceresi {dpi} dpi resim olarak çok büyük: çözünürlüğü düşürün."
             ));
         }
         let failed = std::cell::Cell::new(false);
@@ -354,7 +354,7 @@ impl Designer {
         let img = clear_snapshot(Size::new(w as f32, h as f32), view)?;
         if failed.get() {
             return Err(format!(
-                "“{}” haritası çizilemedi; kaynağını ve baskı geometri uyarılarını düzeltip yeniden deneyin.",
+                "“{}” görünüm penceresi çizilemedi; kaynağını ve baskı geometri uyarılarını düzeltip yeniden deneyin.",
                 m.item
             ));
         }
@@ -381,7 +381,7 @@ impl Designer {
                 let h = (f64::from(m.clip.height) * k).round().max(1.0) as u32;
                 if u64::from(w) * u64::from(h) > PNG_MAX_PIXELS / 4 {
                     return Err(format!(
-                        "“{}” haritası SVG için {w} × {h} pikselden büyük; çerçeveyi küçültüp yeniden deneyin.",
+                        "“{}” görünüm penceresi SVG için {w} × {h} pikselden büyük; çerçeveyi küçültüp yeniden deneyin.",
                         m.item
                     ));
                 }
@@ -405,7 +405,7 @@ impl Designer {
                 let png = png_bytes(img.width, img.height, &img.rgba, Some(SVG_MAP_DPI))?;
                 if failed.get() {
                     return Err(format!(
-                        "“{}” haritası çizilemedi; kaynağını düzeltip yeniden deneyin.",
+                        "“{}” görünüm penceresi çizilemedi; kaynağını düzeltip yeniden deneyin.",
                         m.item
                     ));
                 }

@@ -2,8 +2,7 @@
 //! document's own `remove`). The desktop's handler over the native document. It passes the shared cases in
 //! `fixtures/commands/v1/cad.entities.delete.json`.
 //!
-//! The erase tool (Sil, the Delete key) makes the selection explicit here
-//! (TODOS.md CMD-07): it gives the selected objects' ids, or the one it
+//! The erase tool (Sil, the Delete key) makes the selection explicit here: it gives the selected objects' ids, or the one it
 //! picked. Objects on a locked layer stay, as the tool always left them: with
 //! others to delete, with a warning; alone, the answer is a refusal.
 //!

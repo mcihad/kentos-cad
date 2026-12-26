@@ -52,7 +52,7 @@
 <text x="78000" y="56400" font-family="Barlow, sans-serif" font-size="2400" font-weight="400" fill="#000000" xml:space="preserve">50</text>
 <text x="128000" y="56400" font-family="Barlow, sans-serif" font-size="2400" font-weight="400" fill="#000000" xml:space="preserve">100</text>
 <rect x="30000" y="75000" width="140000" height="80000" fill="#ececec"/>
-<text x="100000" y="117222" font-family="Barlow, sans-serif" font-size="6666" fill="#a0a0a0" text-anchor="middle">harita</text>
+<text x="100000" y="117222" font-family="Barlow, sans-serif" font-size="6666" fill="#a0a0a0" text-anchor="middle">görünüm penceresi</text>
 <clipPath id="k1"><rect x="30000" y="75000" width="140000" height="80000"/></clipPath><g clip-path="url(#k1)">
 </g>
 <text x="30000" y="165700" font-family="Barlow, sans-serif" font-size="2700" font-weight="400" fill="#000000" xml:space="preserve">5000 mm kaynak çizgi, 1:50&apos;de 100 mm</text>

@@ -99,7 +99,7 @@
         "tools": {
           "map": {
             "state": "enabled",
-            "label": "Harita"
+            "label": "Görünüm penceresi"
           },
           "border": {
             "state": "enabled",
@@ -127,7 +127,7 @@
         "tools": {
           "map": {
             "state": "enabled",
-            "label": "Harita"
+            "label": "Görünüm penceresi"
           },
           "border": {
             "state": "enabled",

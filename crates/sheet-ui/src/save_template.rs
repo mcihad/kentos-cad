@@ -247,7 +247,7 @@ impl Designer {
             .spacing(3)
         };
         let mut body = column![label::muted(
-            "Haritaların yeri atılır, ölçekleri kalır; kullanılan resimler şablonla gider."
+            "Görünüm pencerelerinin yeri atılır, ölçekleri kalır; kullanılan resimler şablonla gider."
         )]
         .spacing(10);
         if let Some(o) = &d.origin {

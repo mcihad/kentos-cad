@@ -185,7 +185,7 @@ fn check(doc: &Document, input: &UnitsChange) -> Result<Checked, Stop> {
     if doc.sheets().is_some() {
         warnings.push(warning(
             codes::SHEETS_KEPT,
-            "Pafta kitabı ölçeklenmedi; paftaların haritalarını yeni boylara göre ayarlayın."
+            "Pafta kitabı ölçeklenmedi; paftaların görünüm pencerelerini yeni boylara göre ayarlayın."
                 .into(),
         ));
     }

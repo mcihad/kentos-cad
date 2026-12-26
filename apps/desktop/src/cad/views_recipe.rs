@@ -526,7 +526,7 @@ impl App {
         .placeholder("Hazır tarif…")
         .searchable(false);
         let level = Select::new(
-            std::iter::once(Choice::new("Haritanınki".to_owned()))
+            std::iter::once(Choice::new("Pencereninki".to_owned()))
                 .chain(levels.iter().map(|(_, n)| Choice::new(n.clone()))),
             Some(
                 r.level
@@ -549,7 +549,7 @@ impl App {
         )
         .searchable(false);
         let state = Select::new(
-            std::iter::once(Choice::new("Haritanınki".to_owned()))
+            std::iter::once(Choice::new("Pencereninki".to_owned()))
                 .chain(states.iter().map(|s| Choice::new(s.clone()))),
             Some(
                 r.layer_state
@@ -576,7 +576,7 @@ impl App {
         .searchable(false);
         let crop = words::check(
             r.crop,
-            "Bağlı haritaları görünümün alanına kırp",
+            "Bağlı görünüm pencerelerini görünümün alanına kırp",
             Some(m(Event::RecipeCrop(!r.crop))),
         );
         let reflected = words::check(
@@ -718,7 +718,7 @@ impl App {
                 r.version
             )
         } else {
-            "Tarif yok: bağlı haritalar kendi kat ve katman ayarlarıyla çizer.".to_owned()
+            "Tarif yok: bağlı görünüm pencereleri kendi kat ve katman ayarlarıyla çizer.".to_owned()
         };
         let actions = row![
             words::primary(

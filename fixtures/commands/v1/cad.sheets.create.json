@@ -3152,7 +3152,7 @@
             "status": "failed",
             "error": {
               "code": "template_has_place",
-              "message": "Şablondaki harita bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.",
+              "message": "Şablondaki görünüm penceresi bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.",
               "path": "source.template.item kat-plani-harita"
             }
           },

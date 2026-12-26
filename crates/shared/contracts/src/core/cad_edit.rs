@@ -830,7 +830,7 @@ impl EntityEdit {
 /// Input of `cad.entities.edit` v1: changes to objects named by their
 /// persistent ids, written as one undo step named after `operation`. The
 /// modify tools give the objects they picked and the geometry the shared
-/// core computed (TODOS.md CMD-07); the command reads no selection, layer or
+/// core computed; the command reads no selection, layer or
 /// view.
 ///
 /// The changes are made in their order, against the document as it was

@@ -3,8 +3,7 @@
 //! `fixtures/commands/v1/cad.entities.create.json`.
 //!
 //! Elips, Eğri, Yardımcı çizgi, Işın, Halka, Paralel çizgi, Dik in, Dik çık
-//! and Böl compute the geometry with the shared core and write it here
-//! (TODOS.md CMD-07); nothing is computed in this module.
+//! and Böl compute the geometry with the shared core and write it here; nothing is computed in this module.
 //!
 //! The checks, in order (the first that fails answers):
 //! 1. at least one object;

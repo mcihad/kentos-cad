@@ -1,4 +1,4 @@
-//! plan/render.md RM-08, docs/adr/9241: a large batch's items sorted by cell, a view drawing only the cells it meets,
+//! docs/adr/9241: a large batch's items sorted by cell, a view drawing only the cells it meets,
 //! draws what the batch drawn whole draws, with far fewer items near the ground. Over one another a batch's one colour
 //! gives the same pixel in any order; the target's eight bits round each blend, so where many half-transparent items
 //! of the batch overlap a pixel (a far view) it may land a step or two apart.

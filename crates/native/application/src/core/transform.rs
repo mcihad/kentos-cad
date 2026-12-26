@@ -3,7 +3,7 @@
 //! passes the shared cases in `fixtures/commands/v1/cad.entities.transform.json`.
 //!
 //! The modify tools (Taşı, Kopyala, Döndür, Ölçekle, Aynala, Hizala) make
-//! the selection explicit here (TODOS.md CMD-07): they give the selected
+//! the selection explicit here: they give the selected
 //! objects' ids. The geometry is the shared core's: the matrix of the
 //! transform (`similarity`) and what it does to each kind of object
 //! (`transform_shape`); Taşı's `dz` raises the objects' Zs by the core's rule

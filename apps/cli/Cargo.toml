@@ -1,6 +1,6 @@
 [package]
 name = "kentos-cli"
-description = "kentos: KentOS's command line for authors and agents: the extension package's `kentos kek` commands, from inspecting and packing to a headless test (plan/eklenti.md ADIM 16, 21)"
+description = "kentos: KentOS's command line for authors and agents: the extension package's `kentos kek` commands, from inspecting and packing to a headless test"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

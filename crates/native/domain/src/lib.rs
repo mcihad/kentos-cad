@@ -1,5 +1,4 @@
-//! KentOS domain: the desktop's drawing document (docs/adr/0020, TODOS.md
-//! DOM-02, TX-01), and later the server's.
+//! KentOS domain: the desktop's drawing document (docs/adr/0020), and later the server's.
 //!
 //! It is the native counterpart of the web's `CadDocument`,
 //! not a facade over it or under it: the web

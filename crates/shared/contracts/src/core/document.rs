@@ -942,7 +942,7 @@ pub struct DocumentSnapshotV1 {
 }
 
 /// Where a drawing kept as v2 was migrated from: the v1 file it was opened
-/// from (docs/adr/0014, TODOS.md FILE-05, FILE-21). A v2 file keeps it in
+/// from (docs/adr/0014). A v2 file keeps it in
 /// every later save; it says where the objects' derived ids came from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

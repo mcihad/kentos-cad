@@ -302,16 +302,16 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     Severity::Error,
                     "broken_link",
                     Some(it),
-                    format!("{} bir haritaya bağlı değil.", named(it)),
-                    "Denetçide “Harita” alanından bağlı olduğu haritayı seçin.",
+                    format!("{} bir görünüm penceresine bağlı değil.", named(it)),
+                    "Denetçide “Görünüm penceresi” alanından bağlı olduğu görünüm penceresini seçin.",
                     Vec::new(),
                 ),
                 Some(m) if !is_map(m) => out.add(
                     Severity::Error,
                     "broken_link",
                     Some(it),
-                    format!("{} silinmiş bir haritaya bağlı (bağı kopuk); başka bir haritaya kendiliğinden bağlanmaz.", named(it)),
-                    "Denetçide “Harita” alanından bağlı olduğu haritayı yeniden seçin.",
+                    format!("{} silinmiş bir görünüm penceresine bağlı (bağı kopuk); başka bir görünüm penceresine kendiliğinden bağlanmaz.", named(it)),
+                    "Denetçide “Görünüm penceresi” alanından bağlı olduğu görünüm penceresini yeniden seçin.",
                     Vec::new(),
                 ),
                 _ => {}
@@ -326,10 +326,10 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                 "broken_link",
                 Some(it),
                 format!(
-                    "{} silinmiş bir haritanın ölçeğini okuyor (bağı kopuk).",
+                    "{} silinmiş bir görünüm penceresinin ölçeğini okuyor (bağı kopuk).",
                     named(it)
                 ),
-                "Denetçide metnin haritasını yeniden seçin.",
+                "Denetçide metnin görünüm penceresini yeniden seçin.",
                 Vec::new(),
             );
         }
@@ -370,7 +370,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                             .collect::<Vec<_>>()
                             .join(", ")
                     ),
-                    "Haritanın çerçevesini büyütün, görünümün alanını küçültün (Kırpma çerçevesi) ya da tarifin ölçeğini küçültün.",
+                    "Görünüm penceresinin çerçevesini büyütün, görünümün alanını küçültün (Kırpma çerçevesi) ya da tarifin ölçeğini küçültün.",
                     Vec::new(),
                 );
             }
@@ -382,10 +382,10 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     "broken_link",
                     Some(it),
                     format!(
-                        "{} silinmiş bir haritanın genel bakışı (bağı kopuk).",
+                        "{} silinmiş bir görünüm penceresinin genel bakışı (bağı kopuk).",
                         named(it)
                     ),
-                    "Genel bakışın göstereceği haritayı yeniden seçin.",
+                    "Genel bakışın göstereceği görünüm penceresini yeniden seçin.",
                     Vec::new(),
                 );
             }
@@ -495,10 +495,10 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     "broken_link",
                     Some(it),
                     format!(
-                        "{} silinmiş bir haritanın içindekileri listeliyor (bağı kopuk).",
+                        "{} silinmiş bir görünüm penceresinin içindekileri listeliyor (bağı kopuk).",
                         named(it)
                     ),
-                    "Tablonun haritasını yeniden seçin.",
+                    "Tablonun görünüm penceresini yeniden seçin.",
                     Vec::new(),
                 );
             }
@@ -692,7 +692,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                 "layer_unreachable",
                 Some(map),
                 format!(
-                    "“{}” katmanı basılamıyor: {}. Haritada boş kalır.",
+                    "“{}” katmanı basılamıyor: {}. Görünüm penceresinde boş kalır.",
                     u.name, u.why
                 ),
                 "Bağlantı gelince yeniden basın ya da katmanı gizleyip basın.",
@@ -799,7 +799,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "legend_empty",
             it,
             format!("{who}: lejantın gösterecek satırı yok."),
-            "Haritada görünen katmanlar lejantı doldurur.",
+            "Görünüm penceresinde görünen katmanlar lejantı doldurur.",
             Vec::new(),
         ),
         "grid_label_band" => out.add(
@@ -807,7 +807,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "grid_label_band",
             it,
             format!("{who}: karelaj yazıları yazı bandına sığmıyor ({} mm gerekiyor).", mm_text(n.detail.parse::<i64>().unwrap_or(0))),
-            "Haritanın yazı bandını genişletin ya da yazıları içeri alın.",
+            "Görünüm penceresinin yazı bandını genişletin ya da yazıları içeri alın.",
             it.map(|i| {
                 vec![op_fix(
                     "Yazı bandını genişlet",
@@ -832,7 +832,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "grid_crs_unsupported",
             it,
             format!("{who}: başka koordinat sisteminde ({}) karelaj bu sürümde çizilmiyor.", n.detail),
-            "Karelajın koordinat sistemini haritanınkiyle aynı bırakın.",
+            "Karelajın koordinat sistemini görünüm penceresininkiyle aynı bırakın.",
             Vec::new(),
         ),
         "grid_format_unsupported" => out.add(
@@ -847,16 +847,16 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             Severity::Error,
             "map_unplaced",
             it,
-            format!("{who}: haritanın yeri seçilmedi."),
-            "Denetçide “Görünümden al” ile haritanın merkezini çizim alanından alın.",
+            format!("{who}: görünüm penceresinin yeri seçilmedi."),
+            "Denetçide “Görünümden al” ile görünüm penceresinin merkezini çizim alanından alın.",
             vec![action("Görünümden al", "map.placeFromView")],
         ),
         "map_atlas" => out.add(
             Severity::Warning,
             "map_atlas",
             it,
-            format!("{who}: harita eski bir atlasın sayfalarını izliyordu; atlas desteklenmiyor, harita boş çizilir."),
-            "Haritayı sabit görünüme çevirin, sonra yerini çizim alanından alın.",
+            format!("{who}: görünüm penceresi eski bir atlasın sayfalarını izliyordu; atlas desteklenmiyor, görünüm penceresi boş çizilir."),
+            "Görünüm penceresini sabit görünüme çevirin, sonra yerini çizim alanından alın.",
             it.and_then(fixed_view).into_iter().collect(),
         ),
         "picture_empty" => out.add(
@@ -911,7 +911,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             Severity::Error,
             "magnetic_no_place",
             it,
-            format!("{who}: manyetik sapma hesaplanamıyor: haritanın yeri bilinmiyor (koordinat sistemi TM ya da UTM değil)."),
+            format!("{who}: manyetik sapma hesaplanamıyor: görünüm penceresinin yeri bilinmiyor (koordinat sistemi TM ya da UTM değil)."),
             "Projeye bir TM ya da UTM koordinat sistemi seçin ya da sapmayı elle girin.",
             {
                 let mut fixes = vec![action("Koordinat sistemi seç", "project.crs")];

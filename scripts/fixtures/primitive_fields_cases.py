@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The drawing commands write a new object's attributes by its layer's fields (TODOS.md FORM-O): each
+"""The drawing commands write a new object's attributes by its layer's fields: each
 given value in its canonical text (a label its code, Evet true, GG.AA.YYYY a date, a multiple field's codes in the
 list's order), an empty one left out, the first that breaks its field's rules refused (`invalid_attribute`, a required
 field's empty value `attribute_required`, at `attrs.<name>`, in the names' order), keys no field names kept as given,
@@ -132,7 +132,7 @@ def command_file(command, cases):
     return {
         "format": "kentos.command-cases", "version": 1, "command": command, "commandVersion": 1,
         "title": "Yeni nesnenin öznitelikleri katmanın alanlarıyla",
-        "note": "TODOS.md FORM-O, ADR 0199 §2: çizim komutu verilen öznitelikleri alanların kuralıyla tek biçime çevirir, "
+        "note": "ADR 0199 §2: çizim komutu verilen öznitelikleri alanların kuralıyla tek biçime çevirir, "
                 "kuralı bozanı reddeder, verilmeyene alanın varsayılanını yazar. Kural ve beklenenler "
                 "scripts/fixtures/primitive_fields_cases.py'de, değerlerin kuralı layer_field_cases.py'de KentOS kodu "
                 "olmadan yazılmıştır.",

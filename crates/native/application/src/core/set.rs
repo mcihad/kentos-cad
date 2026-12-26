@@ -3,7 +3,7 @@
 //! native document. It passes the shared cases in `fixtures/commands/v1/cad.entities.set.json`.
 //!
 //! Öznitelikler's Katman, Renk, Kalınlık and attribute rows write here. They put the
-//! objects and the value in the input (TODOS.md CMD-07): the command reads
+//! objects and the value in the input: the command reads
 //! no selection and no library.
 //!
 //! The checks, in order (the first that fails answers):

@@ -1,6 +1,6 @@
 //! Persistent object identity (docs/adr/0014): the text form of a UUID,
 //! UUIDv5 (RFC 9562 §5.5) and the ids a v1 drawing's objects get when it is
-//! opened (TODOS.md `DOM-04`).
+//! opened.
 //!
 //! A v1 `.kcad` numbers its objects 1…n inside the file and keeps no
 //! persistent ids. They are derived from the file's content, so the same
@@ -47,7 +47,7 @@ pub const KENTOS_V1_IMPORT: [u8; 16] = [
 #[serde(rename_all = "camelCase")]
 pub struct V1Identities {
     /// sha256 of the canonical text, 64 lowercase hexadecimal digits: the
-    /// source a v2 file records next to the ids (TODOS.md `FILE-05`, `FILE-21`).
+    /// source a v2 file records next to the ids.
     pub source_sha256: String,
     /// `UUIDv5(KENTOS_V1_IMPORT, source_sha256)`.
     pub namespace: String,
@@ -396,8 +396,7 @@ pub fn v1_identities(text: &str) -> Result<V1Identities, String> {
 
 /// A v1 drawing as a v2 snapshot (docs/specs/kcad-v2.md §7): every object gets
 /// its derived persistent id, the project its derived id, and the source is
-/// recorded, so a v2 file keeps where the ids came from (TODOS.md FILE-05,
-/// FILE-21). The objects keep their v1 local ids as slots; a v2 file does not
+/// recorded, so a v2 file keeps where the ids came from. The objects keep their v1 local ids as slots; a v2 file does not
 /// write them. The former Hibrit mode is a project type not asked yet and is
 /// not written (docs/adr/0165 §1).
 pub fn migrate_v1(snapshot: DocumentSnapshotV1) -> Result<DocumentSnapshotV2, String> {

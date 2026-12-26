@@ -3823,7 +3823,7 @@
       "status": "failed",
       "error": {
        "code": "bad_value",
-       "message": "“cizim” katmanı bu haritada bir kez geçersiz kılınır.",
+       "message": "“cizim” katmanı bu görünüm penceresinde bir kez geçersiz kılınır.",
        "path": "ops[0].sheets[0].items[0].kind.layerOverrides[1].layer"
       }
      },
@@ -4340,7 +4340,7 @@
       "status": "failed",
       "error": {
        "code": "bad_value",
-       "message": "Haritanın katman durumunun adı boş olamaz.",
+       "message": "Görünüm penceresinin katman durumunun adı boş olamaz.",
        "path": "ops[0].sheets[0].items[0].kind.layers.name"
       }
      },
@@ -7196,7 +7196,7 @@
       "status": "failed",
       "error": {
        "code": "level_not_found",
-       "message": "Projede “kat-9” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
+       "message": "Projede “kat-9” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
        "path": "ops[0].level.id"
       }
      },
@@ -7436,7 +7436,7 @@
       "status": "failed",
       "error": {
        "code": "bad_level",
-       "message": "Haritanın katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
+       "message": "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
        "path": "ops[0]"
       }
      },
@@ -7676,7 +7676,7 @@
       "status": "failed",
       "error": {
        "code": "level_not_found",
-       "message": "Projede “kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
+       "message": "Projede “kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
        "path": "ops[0].level.id"
       }
      },
@@ -7921,7 +7921,7 @@
       "status": "failed",
       "error": {
        "code": "level_not_found",
-       "message": "Projede “yok” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
+       "message": "Projede “yok” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
        "path": "ops[1].level.id"
       }
      },
@@ -8353,7 +8353,7 @@
       "status": "failed",
       "error": {
        "code": "level_not_found",
-       "message": "Projede “kat-1” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
+       "message": "Projede “kat-1” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin.",
        "path": "ops[0].level.id"
       }
      },

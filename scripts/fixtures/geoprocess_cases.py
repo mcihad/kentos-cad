@@ -726,7 +726,7 @@ def build_reprojections():
     out = []
 
     def case(cid, title, shape, src, dst, pts, chorded, zs=None):
-        """`zs`: the vertices' Zs, which go through as they are (a change of height datum is plan/geometri.md GM-32's)."""
+        """`zs`: the vertices' Zs, which go through as they are (no change of height datum)."""
         t, _, _ = crs_transformer(reg[src], reg[dst])
         moved = [t.transform(float(x), float(y)) for x, y in pts]
         points = [{"x": x, "y": y} for x, y in moved]

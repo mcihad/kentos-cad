@@ -18,7 +18,7 @@ pub(crate) mod texts {
     pub(crate) const REMOVE: &str = "Hızlı erişimden kaldır";
     pub(crate) const FIXED: &str = "Hızlı erişimde (sabit)";
     // The folded ribbon's words and the panel's ▾ are said by the key tips'
-    // slice (TODOS UX-13); they are held to the web's now.
+    // slice; they are held to the web's now.
     #[cfg(test)]
     pub(crate) const FOLD: &str = "Şeridi daralt";
     #[cfg(test)]

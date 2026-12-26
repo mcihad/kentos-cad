@@ -1,7 +1,7 @@
 # Dijital proje denetimleri
 
 Mimarlık ve Mühendislik Projelerinin Dijital Olarak Hazırlanması Hakkında Yönetmelik ile e-PYS Yönetmeliğinin
-(RG 5.8.2026/33331) KentOS denetimleri. Kurallar Python'dadır; ölçü KentOS'un (plan/bim-plan.md K10).
+(RG 5.8.2026/33331) KentOS denetimleri. Kurallar Python'dadır; ölçü KentOS'undur.
 
 ## Dijital teslim kapsamı (`kapsam`, ADR 8063)
 

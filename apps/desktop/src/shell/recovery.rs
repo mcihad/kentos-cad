@@ -1,5 +1,4 @@
-//! Local recovery copies of unsaved work on the desktop (TODOS.md FILE-19,
-//! docs/adr/0030): while the drawing has changes no save wrote, a copy of it
+//! Local recovery copies of unsaved work on the desktop (docs/adr/0030): while the drawing has changes no save wrote, a copy of it
 //! is kept in the app's data folder, apart from any `.kcad` file, so a crash
 //! or a power cut does not lose the work.
 //!

@@ -191,7 +191,7 @@ pub struct NewWall {
 }
 
 /// Input of `cad.walls.create` v1: walls on a named layer, along their paths, written as one undo step “Duvar”. The
-/// wall tool gives the path clicked and the width, justification, offset and style chosen (TODOS.md CMD-07: it reads
+/// wall tool gives the path clicked and the width, justification, offset and style chosen (it reads
 /// no active layer, colour or style).
 ///
 /// A wall of a style takes the style's components, ends and fill; its width is the style's when all its components

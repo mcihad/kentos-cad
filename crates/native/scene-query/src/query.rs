@@ -1,6 +1,6 @@
 //! Reading a drawing without writing it: its objects by page (the web's
 //! and the server's wire form, each with its persistent id) and an object's
-//! measures from the shared geometry core (TODOS.md AI-05, AI-06).
+//! measures from the shared geometry core.
 
 use crate::geometry::shape;
 use kentos_commands::{AngleUnit, Bounds, DrawingUnit, Entity, ProjectSettings};

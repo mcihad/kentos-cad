@@ -4,7 +4,7 @@
  "command": "cad.point.create",
  "commandVersion": 1,
  "title": "Yeni nesnenin öznitelikleri katmanın alanlarıyla",
- "note": "TODOS.md FORM-O, ADR 0199 §2: çizim komutu verilen öznitelikleri alanların kuralıyla tek biçime çevirir, kuralı bozanı reddeder, verilmeyene alanın varsayılanını yazar. Kural ve beklenenler scripts/fixtures/primitive_fields_cases.py'de, değerlerin kuralı layer_field_cases.py'de KentOS kodu olmadan yazılmıştır.",
+ "note": "ADR 0199 §2: çizim komutu verilen öznitelikleri alanların kuralıyla tek biçime çevirir, kuralı bozanı reddeder, verilmeyene alanın varsayılanını yazar. Kural ve beklenenler scripts/fixtures/primitive_fields_cases.py'de, değerlerin kuralı layer_field_cases.py'de KentOS kodu olmadan yazılmıştır.",
  "setup": {
   "format": "kentos.document",
   "version": 1,

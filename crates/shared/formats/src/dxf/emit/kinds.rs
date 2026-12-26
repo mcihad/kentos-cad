@@ -595,7 +595,7 @@ impl<'l> Emitter<'l> {
                 if ring.len() > 1 && ring.first() == ring.last() {
                     ring.pop();
                 }
-                // An image whose file is not named still shows where it was (plan/render.md RM-19's tests: it was left
+                // An image whose file is not named still shows where it was (it was left
                 // out, frame and all).
                 let file = def
                     .and_then(|h| self.images.get(&h).cloned())

@@ -558,7 +558,7 @@ pub fn placeholder_shaped(
     );
     if rect.width > 48.0 && rect.height > 20.0 {
         frame.fill_text(Text {
-            content: "Harita".to_owned(),
+            content: "Görünüm penceresi".to_owned(),
             position: rect.center(),
             color: ink,
             size: Pixels((rect.height * 0.12).clamp(9.0, 16.0)),

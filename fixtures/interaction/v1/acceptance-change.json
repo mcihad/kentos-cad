@@ -3,7 +3,7 @@
  "version": 1,
  "id": "acceptance-change",
  "title": "Ölçülü değişiklik fareyle ve klavyeyle: 2+1'in planı, kilitli net ölçü, bağın götürdüğü bölme, kapı ve pencerenin mesafesi",
- "source": "plan/architecture-advanced.md ADV-07; docs/adr/0798 (fixtures/acceptance/v1/change.json'un fareyle ve klavyeyle yolu)",
+ "source": "docs/adr/0798 (fixtures/acceptance/v1/change.json'un fareyle ve klavyeyle yolu)",
  "covers": [
   "ADV-07"
  ],

@@ -220,7 +220,7 @@ pub struct CatalogCode {
     pub meaning: String,
 }
 
-/// One product command (TODOS.md CMD-01).
+/// One product command.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CommandDescriptor {
@@ -247,7 +247,7 @@ pub struct CommandDescriptor {
     /// JSON Schema of the result.
     pub output: serde_json::Value,
     /// JSON Schema of what `plan` answers: the change it would make, with
-    /// nothing written (TODOS.md CMD-04). Absent for a command that does not plan.
+    /// nothing written. Absent for a command that does not plan.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<serde_json::Value>,
     /// The object kinds it takes, the codes it refuses with and warns with

@@ -2,7 +2,7 @@
 //! fence, a polygon, a circle, the closed shapes around a point, a click's candidates, every object, objects given
 //! (Önceki seçim is the list the caller kept), their inverse, the objects like given ones; with the selection
 //! filter's kinds and a list of layers. Every selection tool asks it, and Python and an agent ask the same. It reads
-//! no selection, view or setting (TODOS.md CMD-07) and writes nothing: the answer is the objects' persistent ids.
+//! no selection, view or setting and writes nothing: the answer is the objects' persistent ids.
 //!
 //! Points, distances and radii are metres on the wire, x east (Y), y north (X), whatever unit the project shows
 //! (docs/adr/0165 §2).

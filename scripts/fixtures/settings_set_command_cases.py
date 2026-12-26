@@ -517,8 +517,8 @@ def cases():
 # (docs/adr/0721 §2): it counts too, last.
 KINDS = ["duvar", "mahal", "mahal ayırıcı", "kolon", "aks", "merdiven", "rampa", "kot işareti"]
 FIX_OBJECTS = "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın."
-FIX_MAPS = "Önce haritanın katını değiştirin (paftada Harita › Kat) ya da katı bırakın."
-FIX_BOTH = "Önce nesnelere ve haritalara başka kat verin ya da katı bırakın."
+FIX_MAPS = "Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın."
+FIX_BOTH = "Önce nesnelere ve görünüm pencerelerine başka kat verin ya da katı bırakın."
 
 
 def kind_of(e):
@@ -552,9 +552,9 @@ def in_use_words(doc, level):
     if objects and not maps:
         what, fix = f"{listed(objects)} anıyor", FIX_OBJECTS
     elif maps and not objects:
-        what, fix = f"{maps} pafta haritası gösteriyor", FIX_MAPS
+        what, fix = f"{maps} pafta penceresi gösteriyor", FIX_MAPS
     else:
-        what, fix = f"{listed(objects)} anıyor, {maps} pafta haritası gösteriyor", FIX_BOTH
+        what, fix = f"{listed(objects)} anıyor, {maps} pafta penceresi gösteriyor", FIX_BOTH
     return f"“{level['name']}” katını {what}; kaldırılmadı. {fix}", ids
 
 
@@ -613,7 +613,7 @@ def level_state_cases(levels, walled):
     mapped = as_v2(setup(arch={"levels": levels}))
     mapped["sheets"] = {"book": book_with_map("k1")}
     words, _ = in_use_words(mapped, k1)
-    assert words == "“1. kat” katını 1 pafta haritası gösteriyor; kaldırılmadı. " + FIX_MAPS
+    assert words == "“1. kat” katını 1 pafta penceresi gösteriyor; kaldırılmadı. " + FIX_MAPS
     c = refused("pafta haritasının gösterdiği kat kaldırılmaz", {"arch": {"levels": levels[:1]}}, "level_in_use", words,
                 "arch.levels", mapped)
     c["steps"][0]["expect"]["settings"] = {"arch": {"levels": levels}}
@@ -625,7 +625,7 @@ def level_state_cases(levels, walled):
     both["entities"].append(wall)
     both["uids"].append("0192f5a1-7171-7000-8000-0000005e7005")
     words, ids = in_use_words(both, k1)
-    assert words == "“1. kat” katını 1 duvar anıyor, 1 pafta haritası gösteriyor; kaldırılmadı. " + FIX_BOTH
+    assert words == "“1. kat” katını 1 duvar anıyor, 1 pafta penceresi gösteriyor; kaldırılmadı. " + FIX_BOTH
     c = refused("hem duvar hem pafta haritası", {"arch": {"levels": levels[:1]}}, "level_in_use", words, "arch.levels", both)
     c["steps"][0]["result"]["error"]["uids"] = ["$uidOf:5"]
     c["steps"][0]["expect"]["ids"] = IDS + [5]

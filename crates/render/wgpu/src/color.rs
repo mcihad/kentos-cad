@@ -1,4 +1,4 @@
-//! Colours as the drawing writes them (TODOS.md REN-01): layer and entity
+//! Colours as the drawing writes them: layer and entity
 //! colours are data, `#rrggbb` (optionally with alpha) or a theme token that
 //! the host's palette resolves (`fg`, `fg-dim`, `ink`, `paper`), as the web
 //! does it. Nothing branches on a layer id.

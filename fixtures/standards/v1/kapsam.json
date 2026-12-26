@@ -1,7 +1,7 @@
 {
  "format": "kentos.digitalScopeCases",
  "version": 1,
- "about": "Dijital teslim kapsamının bağımsız durumları (docs/adr/8063, plan/bim-plan.md BIM-02): beklenen her sonuç yönetmeliklerin metninden elle çıkarıldı, kuralın kodundan üretilmedi. Hazırlama Yönetmeliği Md. 1, 16, Geçici 1–2; e-PYS Yönetmeliği Md. 1, 4/4, 8 (RG 5.8.2026/33331). Bir durumun 'expect'i yalnız yazdığı satırları ve alanları sınar.",
+ "about": "Dijital teslim kapsamının bağımsız durumları (docs/adr/8063): beklenen her sonuç yönetmeliklerin metninden elle çıkarıldı, kuralın kodundan üretilmedi. Hazırlama Yönetmeliği Md. 1, 16, Geçici 1–2; e-PYS Yönetmeliği Md. 1, 4/4, 8 (RG 5.8.2026/33331). Bir durumun 'expect'i yalnız yazdığı satırları ve alanları sınar.",
  "cases": [
   {
    "id": "il-esit-2m",

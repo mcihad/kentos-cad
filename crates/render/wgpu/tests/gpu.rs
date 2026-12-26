@@ -1,5 +1,4 @@
-//! The drawing pipeline on a real GPU (TODOS.md REN-02, REN-07, AA-01,
-//! AA-02): the shared WGSL built into pipelines by the device's own driver, a
+//! The drawing pipeline on a real GPU: the shared WGSL built into pipelines by the device's own driver, a
 //! frame drawn and read back; the sample counts the device takes, a live
 //! change of multisampling, the fallback when a count is refused, HiDPI
 //! off, and the layer composition and draw effects against their reference
@@ -569,7 +568,7 @@ fn pattern_tiles_on_a_real_gpu() {
     vector_tiles::a_magnified_tile_draws_its_marks_from_their_triangles(&mut Gpu::open());
 }
 
-/// plan/render.md RM-19 alone: a styled part's numbers on the GPU only, on a real GPU.
+/// A styled part's numbers on the GPU only, on a real GPU.
 #[test]
 fn numbers_on_the_gpu_only() {
     if std::env::var("KENTOS_GPU_TESTS").as_deref() != Ok("1") {

@@ -191,7 +191,7 @@ impl Document {
     }
 }
 
-/// Writes a drawing as a `.kcad` v2 file, as the web does (TODOS.md FILE-16):
+/// Writes a drawing as a `.kcad` v2 file, as the web does:
 /// the bytes are read back to the same drawing before anything touches the
 /// disk (`encode_verified`); they go to a new temporary file beside the
 /// target, which is flushed to the disk and read back, and only then renamed
@@ -267,7 +267,7 @@ mod tests {
             .collect()
     }
 
-    // ── TODOS.md §9 acceptance: the desktop's part of the exchange with the web ──
+    // ── Drawings another writer of the format made ──
 
     /// The persistent id the web gave its new point.
     const NEW_POINT: &str = "0192f5a0-7c3e-7000-8000-00000000e001";

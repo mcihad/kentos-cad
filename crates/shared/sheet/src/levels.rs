@@ -110,7 +110,7 @@ pub fn level_sheets(
             SheetError::at(
                 "not_fixed_map",
                 "source",
-                "Şablonun paftasında görünüm penceresi yok; kat planı haritasız yerleşmez.",
+                "Şablonun paftasında görünüm penceresi yok; kat planı görünüm penceresiz yerleşmez.",
             )
         })?;
     let first = how.first.as_deref().unwrap_or(FIRST_NUMBER);

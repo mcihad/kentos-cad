@@ -1,4 +1,4 @@
-//! KentOS's native project model (TODOS.md §3): the coordinate system registry ([`crs`]), the project's systems as the
+//! KentOS's native project model: the coordinate system registry ([`crs`]), the project's systems as the
 //! transforms read them ([`systems`], docs/adr/0168), its variables as Proje ayarları › Değişkenler types them
 //! ([`variable_form`]) and the `@` values its texts read ([`variables`]), the scales a drawing is made at ([`scales`]),
 //! the drawing a new project starts as ([`new_project`]) and the same choices asked by name from a script or an agent

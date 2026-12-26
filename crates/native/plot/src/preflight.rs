@@ -246,10 +246,10 @@ pub(crate) fn inspect_captured(
                 &m.item,
                 "map_level_missing",
                 format!(
-                    "“{name}” haritasının katı (“{}”) projede yok: harita yalnız katsız nesneleri çizer.",
+                    "“{name}” görünüm penceresinin katı (“{}”) projede yok: görünüm penceresi yalnız katsız nesneleri çizer.",
                     level.id
                 ),
-                "Denetçide haritanın Kat'ını projenin bir katı ya da Bütün katlar yapın.",
+                "Denetçide görünüm penceresinin Kat'ını projenin bir katı ya da Bütün katlar yapın.",
                 Severity::Warning,
             );
             f.fixes.push(kentos_sheet::preflight::Fix {

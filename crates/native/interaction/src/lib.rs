@@ -1,5 +1,4 @@
-//! KentOS interaction: the desktop's tool session (docs/adr/0018, 0021;
-//! TODOS.md UX-01, §2.1 `native/interaction`).
+//! KentOS interaction: the desktop's tool session (docs/adr/0018, 0021).
 //!
 //! The desktop feeds it clicks and typed text and draws what it reports. What holds it to its behaviour is shared
 //! data:

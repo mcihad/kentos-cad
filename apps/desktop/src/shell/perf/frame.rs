@@ -1,5 +1,4 @@
-//! The desktop's frame on a large drawing, measured (TODOS.md PERF-03,
-//! PERF-08): what the UI thread does for one input, as Iced's runtime runs
+//! The desktop's frame on a large drawing, measured: what the UI thread does for one input, as Iced's runtime runs
 //! it. The widgets take the event (“olay”), the app takes their messages
 //! (“uygulama”), `App::view` builds the element tree (“görünüm”; the
 //! drawing's scene is built here when it is out of date), Iced compares the

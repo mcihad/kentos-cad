@@ -119,7 +119,7 @@ pub enum ArrayLayout {
 
 /// Input of `cad.entities.array` v1: copies of objects named by their
 /// persistent ids (docs/adr/0014) laid out by `layout`, as one undo step.
-/// The array tools make the selection explicit here (TODOS.md CMD-07): they
+/// The array tools make the selection explicit here: they
 /// give the selected objects' ids; the command reads no selection, layer or
 /// view.
 ///

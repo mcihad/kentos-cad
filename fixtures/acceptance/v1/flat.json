@@ -3,7 +3,7 @@
  "version": 1,
  "id": "flat",
  "title": "2+1 daire: kontur, bölmeler, tipli açıklıklar, mahal, donatı, ölçü, döşeme, değişiklik, çizelge, pafta",
- "source": "plan/architecture-advanced.md ADV-07; docs/adr/0776",
+ "source": "docs/adr/0776",
  "project": {
   "name": "Daire",
   "srid": 0,

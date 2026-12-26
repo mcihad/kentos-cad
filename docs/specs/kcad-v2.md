@@ -2,7 +2,7 @@
 
 - **Sürüm:** kap 2.0, belge şeması 2 (yazıcı gerektiğinde 3–18 yazar, §6.1), KentOS CBOR profili 1.
 - **Durum:** kabul edildi (2026-09-26, [ADR 0025](../adr/dosya-bicimleri.md)). Yön [ADR 0011](../adr/dosya-bicimleri.md)'den, kimlikler [ADR 0014](../adr/cekirdek-belge.md)'ten gelir.
-- **Kapsam:** TODOS.md `FILE-01..08`, `FILE-12`, `FILE-22`, `FILE-23`.
+- **Kapsam:** KCAD v2 kabının okunması, yazılması ve denetimi.
 - **Başvuru uygulamaları:** Rust kodlayıcı ve çözücü `crates/shared/kcad` (`kentos-kcad`); bağımsız Python okuyucusu `tools/kcad/kcad.py`; bayt düzeyinde örnekler `fixtures/kcad/v2`.
 
 Bu belgede **-meli/-malı** zorunluluk, **-abilir** serbestlik bildirir. Bayt değerleri onaltılıktır (`0x89` ya da yalnız `89`).

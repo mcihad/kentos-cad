@@ -1,4 +1,4 @@
-//! The construction helpers as one product command (docs/adr/0622 §9, TODOS.md `UX-14`): Paralel çizgi, Dik in, Dik
+//! The construction helpers as one product command (docs/adr/0622 §9): Paralel çizgi, Dik in, Dik
 //! çık, İki daireye teğet, Dördüncü köşe, Ara nokta, Kesişim noktası and the construction line's
 //! Açıortay and Paralel. The caller gives what the user gives (points, distances, bearings, circles); the command
 //! computes the objects with the shared core and writes them as `cad.entities.create` writes, one undo step named

@@ -1,4 +1,4 @@
-//! The pictures of plan/geometri.md GM-34 (docs/adr/9407 decision 36): the third axis named Z wherever a coordinate is
+//! The pictures of docs/adr/9407 decision 36: the third axis named Z wherever a coordinate is
 //! shown, after the module's two: Y, X, Z in a Harita project, X, Y, Z in a Yol one. Öznitelikler's rows of a line's
 //! ends (“Z (başlangıç)”, “Z (bitiş)”), a polyline measured at only some corners (“(eksik kot)” under its Z), a point,
 //! several objects; the grip's tag, Koordinat oku's box and the hover card; the line again with the text size at 16 px.

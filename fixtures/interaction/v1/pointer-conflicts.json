@@ -3,7 +3,7 @@
   "version": 1,
   "id": "pointer-conflicts",
   "title": "Fareyle çakışmalar: tutamaç sürüklerken orta tuşla kaydırma, sıcak tutamaçla kaydırma, kutu çizerken kaydırma ve yakınlaştırma (ilk köşe çizimde kalır, pencere kesişene dönmez), titreyen tık, nesnenin üstünden başlayan kutu",
-  "source": "ADR 0277 (plan/cad.md CAD-INPUT-13): olaylar çizim alanının kendi işleyicisinden (viewport::gesture) geçer; `mouse` adımının noktaları adım başladığındaki görünümde, el ekranda durur.",
+  "source": "ADR 0277: olaylar çizim alanının kendi işleyicisinden (viewport::gesture) geçer; `mouse` adımının noktaları adım başladığındaki görünümde, el ekranda durur.",
   "covers": ["CAD-INPUT-13"],
   "document": "objects.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.125 },

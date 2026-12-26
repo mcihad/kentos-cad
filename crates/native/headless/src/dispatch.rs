@@ -53,7 +53,7 @@ pub fn commands() -> Vec<(&'static str, u32)> {
         .collect()
 }
 
-/// What a call does (TODOS.md CMD-04): `validate` and `plan` write nothing;
+/// What a call does: `validate` and `plan` write nothing;
 /// `execute` writes one change.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op {

@@ -366,7 +366,7 @@ pub fn validate_template(t: &Template, system: bool) -> Result<()> {
             return Err(SheetError::at(
                 "template_has_place",
                 format!("item {}", it.id),
-                "Şablondaki harita bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.",
+                "Şablondaki görünüm penceresi bir yer taşımaz, yalnız ölçek taşır: merkezi kaldırın.",
             ));
         }
     }

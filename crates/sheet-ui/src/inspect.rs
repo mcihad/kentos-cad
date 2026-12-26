@@ -167,7 +167,7 @@ pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
             prop(&["kind", "fit"], "Sığdırma", Conv::Choice(FIT)),
         ],
         "scaleBar" => vec![
-            prop(&["kind", "map"], "Harita", Conv::Map),
+            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
             prop(&["kind", "style"], "Biçim", Conv::Choice(BAR_STYLE)),
             prop(&["kind", "segments"], "Bölüm", Conv::Int),
             prop(&["kind", "unit"], "Birim", Conv::Choice(UNIT)),
@@ -178,7 +178,7 @@ pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
         // “Sapmayı elle gir” (inspector_view.rs `north_part`); the value typed and its year only
         // when typed by hand (`refresh_fields`).
         "northArrow" => vec![
-            prop(&["kind", "map"], "Harita", Conv::Map),
+            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
             prop(&["kind", "north"], "Kuzey", Conv::Choice(NORTH)),
             prop(&["kind", "style"], "Biçim", Conv::Choice(NORTH_STYLE)),
             prop(&["kind", "declination"], "Elle sapma", Conv::Deg2),
@@ -187,7 +187,7 @@ pub(crate) fn props_of(kind: &str) -> Vec<Prop> {
             prop(&["kind", "color"], "Renk", Conv::Text),
         ],
         "legend" => vec![
-            prop(&["kind", "map"], "Harita", Conv::Map),
+            prop(&["kind", "map"], "Görünüm penceresi", Conv::Map),
             prop(&["kind", "title"], "Başlık", Conv::Text),
             prop(&["kind", "columns"], "Sütun", Conv::Int),
         ],
@@ -563,7 +563,8 @@ pub(crate) fn declination_text(info: &kentos_sheet::display::NorthInfo) -> Strin
     use kentos_sheet::display::{DeclinationSource, NorthMissing};
     match (info.missing, info.declination) {
         (Some(NorthMissing::NoPlace), _) => {
-            "Hesaplanamıyor: haritanın konumu yok (koordinat sistemi TM ya da UTM değil)".into()
+            "Hesaplanamıyor: görünüm penceresinin konumu yok (koordinat sistemi TM ya da UTM değil)"
+                .into()
         }
         (Some(NorthMissing::NoDate), _) | (_, None) => "Hesaplanamıyor: paftanın tarihi yok".into(),
         (None, Some(d)) if info.source == Some(DeclinationSource::Hand) => format!(
@@ -629,7 +630,7 @@ pub(crate) fn value_hint(info: &kentos_sheet::display::NorthInfo, hand: bool) ->
         _ => String::new(),
     };
     format!(
-        "Haritanın merkezinde{place}, paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli ({}: {}–{}).",
+        "Görünüm penceresinin merkezinde{place}, paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli ({}: {}–{}).",
         info.model, info.valid_from, info.valid_until
     )
 }
@@ -663,7 +664,7 @@ mod tests {
         assert_eq!(declination_text(&info), "6°19' D · WMM2025 · 2026-10");
         assert_eq!(
             value_hint(&info, false),
-            "Haritanın merkezinde (39.7500° K, 35.8500° D), paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli (WMM2025: 2025–2030)."
+            "Görünüm penceresinin merkezinde (39.7500° K, 35.8500° D), paftanın tarihinde; NOAA'nın Dünya Manyetik Modeli (WMM2025: 2025–2030)."
         );
         assert_eq!(
             date_hint(&info),
@@ -693,7 +694,7 @@ mod tests {
         };
         assert_eq!(
             declination_text(&nowhere),
-            "Hesaplanamıyor: haritanın konumu yok (koordinat sistemi TM ya da UTM değil)"
+            "Hesaplanamıyor: görünüm penceresinin konumu yok (koordinat sistemi TM ya da UTM değil)"
         );
     }
 
@@ -724,14 +725,14 @@ mod tests {
             write(&a, &Value::Text("Sağ".into()), &[]),
             Some(json!({ "kind": { "align": "right" } }))
         );
-        let m = prop(&["kind", "map"], "Harita", Conv::Map);
-        let maps = vec![("m1".to_owned(), "Harita".to_owned())];
+        let m = prop(&["kind", "map"], "Görünüm penceresi", Conv::Map);
+        let maps = vec![("m1".to_owned(), "Görünüm penceresi".to_owned())];
         assert_eq!(
             read(&json!({ "kind": { "map": "m1" } }), &m, &maps),
-            Value::Text("Harita".into())
+            Value::Text("Görünüm penceresi".into())
         );
         assert_eq!(
-            write(&m, &Value::Text("Harita".into()), &maps),
+            write(&m, &Value::Text("Görünüm penceresi".into()), &maps),
             Some(json!({ "kind": { "map": "m1" } }))
         );
         assert_eq!(

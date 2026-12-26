@@ -6343,7 +6343,7 @@
             "status": "failed",
             "error": {
               "code": "target_not_found",
-              "message": "“pafta-1” paftasında “harita-9” kimlikli görünüm penceresi yok. Pafta kitabındaki bir harita çerçevesini verin.",
+              "message": "“pafta-1” paftasında “harita-9” kimlikli görünüm penceresi yok. Pafta kitabındaki bir görünüm penceresini verin.",
               "path": "marks[0].target"
             }
           },

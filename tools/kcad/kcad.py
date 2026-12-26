@@ -3,7 +3,7 @@
 
 Written from docs/specs/kcad-v2.md with Python's standard library only, never
 from KentOS code, so the file format is held to an outside implementation
-(TODOS.md FILE-23, docs/adr/0025): the Rust codec (crates/shared/kcad) and this
+(docs/adr/0025): the Rust codec (crates/shared/kcad) and this
 reader read the same
 fixtures (fixtures/kcad/v2, expected.json) and must agree on every one.
 

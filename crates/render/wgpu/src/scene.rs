@@ -1,4 +1,4 @@
-//! The drawing as the GPU draws it (TODOS.md REN-01, REN-07): GPU-ready
+//! The drawing as the GPU draws it: GPU-ready
 //! arrays built on the CPU from a drawing in the `.kcad` v1 terms (the
 //! contracts' `LayerNode` and `Entity`), read through [`Drawing`]: a
 //! `DocumentSnapshotV1`, or a host's live document without a copy. Nothing

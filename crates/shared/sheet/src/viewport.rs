@@ -367,7 +367,7 @@ pub fn configure(item: &Item, input: &SetViewport) -> Result<Op> {
                 if id.trim().is_empty() || id.chars().count() > 128 {
                     return Err(SheetError::new(
                         "bad_level",
-                        "Haritanın katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
+                        "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
                     ));
                 }
                 Some(crate::kinds::MapLevel {

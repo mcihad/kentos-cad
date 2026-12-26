@@ -2,8 +2,7 @@
 //! columns, or around a centre, as one undo step. The desktop's handler over the native document. It passes the shared
 //! cases in `fixtures/commands/v1/cad.entities.array.json`.
 //!
-//! The array tools (Dizi, Kutupsal dizi) make the selection explicit here
-//! (TODOS.md CMD-07): they give the selected objects' ids. The layout is the
+//! The array tools (Dizi, Kutupsal dizi) make the selection explicit here: they give the selected objects' ids. The layout is the
 //! shared core's: the copies' affines (`array_transforms`,
 //! a polar array's middle measured in the drawing's typeface) and what each
 //! does to every kind of object (`transform_shape`); nothing is computed here.

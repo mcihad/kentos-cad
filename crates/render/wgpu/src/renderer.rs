@@ -1,5 +1,4 @@
-//! Device resources of the drawing pipeline (TODOS.md REN-01, REN-02,
-//! AA-01, AA-02): the pipelines of the shared WGSL for each sample count, a
+//! Device resources of the drawing pipeline: the pipelines of the shared WGSL for each sample count, a
 //! frame uniform per view, the scene cache and a view's own targets.
 //!
 //! Who owns what (REN-02), as the desktop uses it from Iced's shader widget:
@@ -273,7 +272,7 @@ impl Renderer {
     }
 
     /// The sample counts this device takes for the host's format, ascending,
-    /// 1 first (TODOS.md AA-01).
+    /// 1 first.
     pub fn sample_counts(&self) -> &[u32] {
         &self.sample_counts
     }

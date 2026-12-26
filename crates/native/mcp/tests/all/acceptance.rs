@@ -1,5 +1,4 @@
-//! The first end-to-end acceptance drawing through the MCP server (TODOS.md
-//! CADP-12): the shared scenario
+//! The first end-to-end acceptance drawing through the MCP server: the shared scenario
 //! (fixtures/acceptance/v1/room.json, worked out by
 //! scripts/fixtures/acceptance_room.py without KentOS code) replayed as a
 //! model would replay it, tool call after tool call, every step's objects,

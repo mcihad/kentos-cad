@@ -1,5 +1,5 @@
 //! The desktop runs exactly the catalog's `desktop` commands (docs/adr/0013,
-//! 0022; TODOS.md CMD-03): a command added to the catalog for the desktop
+//! 0022): a command added to the catalog for the desktop
 //! without a handler here, or a handler without its catalog entry, fails.
 //! The server (`kentos-application`, tests/catalog.rs) and the web
 //! are held to theirs the same way.

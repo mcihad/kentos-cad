@@ -1,4 +1,4 @@
-//! A view's own targets (TODOS.md AA-01, AA-02; docs/adr/0023): what a view
+//! A view's own targets (docs/adr/0023): what a view
 //! draws into when the host's single-sampled pass is not enough.
 //!
 //! - **Multisampling:** the view draws into a multisampled colour texture
@@ -63,7 +63,7 @@ pub fn compose_source() -> &'static str {
 }
 
 /// The sample counts a colour target of `format` takes on `device`,
-/// ascending, 1 first (TODOS.md AA-01). Iced's device asks for no
+/// ascending, 1 first. Iced's device asks for no
 /// adapter-specific format features, so the WebGPU guarantees apply there
 /// (1 and 4); a device that has them answers with its own set.
 pub fn probe_sample_counts(device: &wgpu::Device, format: wgpu::TextureFormat) -> Vec<u32> {

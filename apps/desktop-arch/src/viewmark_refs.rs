@@ -369,7 +369,7 @@ impl ViewmarkRefsApp for App {
         let mut targets = Column::new().spacing(6).push(label::strong("Hedefler"));
         if w.refs.targets.is_empty() {
             targets = targets.push(label::caption(
-                "Adlı görünüm ya da paftada görünüm penceresi yok: Görünüm › Görünümler'den kaydedin ya da pafta kipinde harita çerçevesi ekleyin.",
+                "Adlı görünüm ya da paftada görünüm penceresi yok: Görünüm › Görünümler'den kaydedin ya da pafta kipinde görünüm penceresi ekleyin.",
             ));
         }
         let chosen = w.chosen.is_some();

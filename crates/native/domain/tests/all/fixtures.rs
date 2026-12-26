@@ -1,4 +1,4 @@
-//! The shared document fixtures (fixtures/document-ops/v1, TODOS.md DOM-02)
+//! The shared document fixtures (fixtures/document-ops/v1)
 //! run against the native document. They describe the web's `CadDocument`,
 //! which runs the same files; the
 //! format is in fixtures/document-ops/README.md.

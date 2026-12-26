@@ -1,4 +1,4 @@
-//! The headless host end to end (docs/adr/0130; TODOS.md §14 acceptance):
+//! The headless host end to end (docs/adr/0130):
 //! a new project, a closed area, its measures, a layer change, a save and a
 //! reading back; a group taken back whole; the commands it runs, refuses
 //! and lists.

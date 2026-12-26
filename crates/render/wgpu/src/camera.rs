@@ -1,4 +1,4 @@
-//! The 2D CAD camera (TODOS.md REN-01, REN-07): which world point sits in the
+//! The 2D CAD camera: which world point sits in the
 //! middle of the drawing area and how many logical pixels a world unit spans.
 //! Everything is float64; screen positions are logical pixels from the area's
 //! top-left corner, y down, as the host's pointer events give them. The

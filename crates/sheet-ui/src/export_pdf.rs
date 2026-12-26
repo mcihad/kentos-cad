@@ -27,7 +27,7 @@ pub mod texts {
     }
     pub fn geo(name: &str) -> String {
         format!(
-            "Konumlu her harita koordinat taşır ({name}): GeoPDF okuyan programlar haritadan koordinat okur."
+            "Konumlu her görünüm penceresi koordinat taşır ({name}): GeoPDF okuyan programlar görünüm penceresinden koordinat okur."
         )
     }
     pub const LAYERS: &str =
@@ -36,27 +36,27 @@ pub mod texts {
         format!(
             "{} vektör olarak gider: çizgiler ve yazılar keskin, yazılar seçilebilir.",
             if n == 1 {
-                "Harita".to_owned()
+                "Görünüm penceresi".to_owned()
             } else {
-                format!("{n} harita")
+                format!("{n} görünüm penceresi")
             }
         )
     }
     pub fn picture(name: &str, dpi: u16, why: &str) -> String {
         format!("“{name}” {dpi} dpi resim olarak gider. Vektörle yazılamayanlar: {why}.")
     }
-    pub const UNPLACED: &str = "haritanın yeri seçilmedi";
+    pub const UNPLACED: &str = "görünüm penceresinin yeri seçilmedi";
     pub fn pictures(n: usize, dpi: u16) -> String {
         format!(
             "{} {dpi} dpi resim olarak gider.",
             if n == 1 {
-                "Harita".to_owned()
+                "Görünüm penceresi".to_owned()
             } else {
-                format!("{n} harita")
+                format!("{n} görünüm penceresi")
             }
         )
     }
-    pub const NO_MAPS: &str = "Bu paftalarda harita çerçevesi yok.";
+    pub const NO_MAPS: &str = "Bu paftalarda görünüm penceresi yok.";
     pub const PAGES: &str = "Her pafta bir sayfa; kâğıt boyu ve ölçek aynen.";
     pub const NONE_CHOSEN: &str = "Yazılacak bir pafta seçin.";
 }
@@ -115,7 +115,7 @@ impl Designer {
                 let name = self
                     .book
                     .item(&m.item)
-                    .map_or_else(|| "Harita".to_owned(), |i| i.name.clone());
+                    .map_or_else(|| "Görünüm penceresi".to_owned(), |i| i.name.clone());
                 // The paper's CSS pixels: what a vector map's text is laid out at.
                 let k = 96.0 / 25_400.0;
                 let size = Size::new(

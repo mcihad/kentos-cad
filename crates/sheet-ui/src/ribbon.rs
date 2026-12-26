@@ -216,16 +216,11 @@ impl Designer {
                                 .body("[% @ad %] ile yazılan değerler: paftanın ve projenin."),
                         ),
                 )
-                .tool({
-                    // A CBS project's map is its Harita.
-                    let (name, back) = match self.model_name() {
-                        "Harita" => ("Harita", "Haritaya dön"),
-                        _ => ("Model", "Modele dön"),
-                    };
-                    Button::small(icons::MODEL, name)
+                .tool(
+                    Button::small(icons::MODEL, crate::status::MODEL)
                         .on_press(wrap(Message::Model))
-                        .tip(Tip::new(back).body("Çizim alanı öne gelir; paftalar sekmelerinde kalır."))
-                }),
+                        .tip(Tip::new("Modele dön").body("Çizim alanı öne gelir; paftalar sekmelerinde kalır.")),
+                ),
         );
 
         for g in &self.profile.groups {

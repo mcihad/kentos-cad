@@ -59,7 +59,7 @@ const TABLE: &[(&str, &[&str], BindType, &str, &str)] = &[
         "map.rotation",
         &["map"],
         BindType::Number,
-        "Harita dönüşü",
+        "Görünüm penceresi dönüşü",
         "°",
     ),
     (

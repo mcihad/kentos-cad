@@ -7,7 +7,7 @@
 <text x="20000" y="31700" font-family="Barlow, sans-serif" font-size="3200" font-weight="400" fill="#4a4a4a" xml:space="preserve">Kızılay 1234 ada düzenlemesi  ·  Çankaya Belediyesi</text>
 <path d="M20000 36500L195000 36500" fill="none" stroke="#000000" stroke-width="500"/>
 <rect x="20000" y="41000" width="175000" height="118000" fill="#ececec"/>
-<text x="107500" y="103277" font-family="Barlow, sans-serif" font-size="9833" fill="#a0a0a0" text-anchor="middle">harita</text>
+<text x="107500" y="103277" font-family="Barlow, sans-serif" font-size="9833" fill="#a0a0a0" text-anchor="middle">görünüm penceresi</text>
 <clipPath id="k1"><rect x="20000" y="41000" width="175000" height="118000"/></clipPath><g clip-path="url(#k1)">
 <path d="M55500 120000L59500 120000M57500 122000L57500 118000M155500 120000L159500 120000M157500 122000L157500 118000" fill="none" stroke="#000000" stroke-width="180"/>
 </g>

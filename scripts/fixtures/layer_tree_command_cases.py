@@ -12,7 +12,7 @@ layer removed with its objects, 0076 a layer added, 0177 a copy, a merge, the pu
 0020 the tree's own changes), with the tree, the objects and the states modelled below as plain JSON, without KentOS
 code. The purge's rule is written again here from docs/adr/0177 §5 (and §1 of 0248: a layer drawn from a map service
 is in use), the states' from §4. The desktop (crates/native/application/tests/all/fixtures.rs) and Python
-(python/tests/test_command_cases.py) run them; the web will on its return (TODOS.md §0.2).
+(python/tests/test_command_cases.py) run them; the web will on its return.
 
     python3 scripts/fixtures/layer_tree_command_cases.py           # writes the files
     python3 scripts/fixtures/layer_tree_command_cases.py --check   # compares them with the ones on disk

@@ -4,7 +4,7 @@
   "tools": [
     { "id": "select", "label": "Seç", "shortcut": "V" },
     { "id": "pan", "label": "El", "shortcut": "H" },
-    { "id": "map", "label": "Harita", "item": "map", "shortcut": "M" },
+    { "id": "map", "label": "Görünüm penceresi", "item": "map", "shortcut": "M" },
     { "id": "text", "label": "Metin", "item": "text", "shortcut": "T" },
     { "id": "legend", "label": "Lejant", "item": "legend", "shortcut": "L" },
     { "id": "scaleBar", "label": "Ölçek çubuğu", "item": "scaleBar" },
@@ -81,7 +81,7 @@
       "groups": [
         { "id": "tools", "label": "Araçlar", "tools": ["select", "pan"] },
         { "id": "insert", "label": "Ekle", "tools": ["map", "text", "legend", "scaleBar", "northArrow", "table", "coordinateList", "titleBlock", "border", "picture", "shape", "line"] },
-        { "id": "map", "label": "Harita", "tools": ["grid"] },
+        { "id": "map", "label": "Görünüm penceresi", "tools": ["grid"] },
         { "id": "arrange", "label": "Düzen", "tools": ["group"] }
       ],
       "names": { "map": "Görünüm penceresi" },

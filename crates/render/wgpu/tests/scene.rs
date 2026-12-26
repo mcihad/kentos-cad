@@ -1,4 +1,4 @@
-//! Building the scene from a `.kcad` v1 document (TODOS.md REN-01, REN-07):
+//! Building the scene from a `.kcad` v1 document:
 //! what is drawn, in which order and colour, how finely curves are cut, and
 //! that the document is only read.
 

@@ -141,7 +141,7 @@ pub struct NewOpening {
 
 /// Input of `cad.openings.create` v1: doors, windows, bare openings, niches and flues in their walls, written as one
 /// undo step (“Kapı”, “Pencere”, “Boşluk”, “Niş” or “Baca”, the first's form). The tool gives the wall clicked and the
-/// point, the type and the values chosen (TODOS.md CMD-07). A niche is cut from its face (`side`, absent: the side
+/// point, the type and the values chosen. A niche is cut from its face (`side`, absent: the side
 /// `point` is on) `depth` into the wall, short of its other face; a flue is a cavity `inset` from its face (absent:
 /// centred) and `depth` across, clear of both faces (docs/adr/0719).
 ///

@@ -1,4 +1,4 @@
-//! What the host decides about how the drawing is drawn (TODOS.md REN-01).
+//! What the host decides about how the drawing is drawn.
 //! These are display choices; none of them changes the document. The desktop
 //! app fills them from its theme and its typed settings (docs/adr/0023):
 //! `graphics.msaa` and `graphics.hiDpi` as the settings resolve them.
@@ -22,7 +22,7 @@ pub struct RenderSettings {
     /// (culling and per-view LOD: REN-10).
     pub curve_segment_budget: usize,
     /// Samples per pixel (1: none). A count the device does not take is
-    /// drawn with the nearest one below it (TODOS.md AA-01); above 1 the view
+    /// drawn with the nearest one below it; above 1 the view
     /// draws into its own multisampled target (`targets`).
     pub samples: u32,
     /// Draw at the host's full resolution; off, one pixel per logical pixel,

@@ -199,8 +199,7 @@ pub struct RubberLink {
 
 /// Input of `cad.entities.transform` v1: objects named by their persistent
 /// ids (docs/adr/0014) moved by one transform as one undo step, in place or
-/// as copies. The modify tools make the selection explicit here (TODOS.md
-/// CMD-07): they give the selected objects' ids; the command reads no
+/// as copies. The modify tools make the selection explicit here: they give the selected objects' ids; the command reads no
 /// selection, layer or view.
 ///
 /// In place, each object keeps its slot, its persistent id and every other

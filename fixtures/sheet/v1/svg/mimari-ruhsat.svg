@@ -5,7 +5,7 @@
 <path d="M425500 10000L425500 15000M425500 584000L425500 579000M20000 297000L25000 297000M831000 297000L826000 297000" fill="none" stroke="#000000" stroke-width="700"/>
 <rect x="20000" y="10000" width="811000" height="574000" fill="none" stroke="#000000" stroke-width="700"/>
 <rect x="30000" y="20000" width="611000" height="554000" fill="#ececec"/>
-<text x="335500" y="301000" font-family="Barlow, sans-serif" font-size="12000" fill="#a0a0a0" text-anchor="middle">harita</text>
+<text x="335500" y="301000" font-family="Barlow, sans-serif" font-size="12000" fill="#a0a0a0" text-anchor="middle">görünüm penceresi</text>
 <clipPath id="k1"><rect x="30000" y="20000" width="611000" height="554000"/></clipPath><g clip-path="url(#k1)">
 </g>
 <path d="M646000 15000L646000 579000" fill="none" stroke="#000000" stroke-width="350"/>

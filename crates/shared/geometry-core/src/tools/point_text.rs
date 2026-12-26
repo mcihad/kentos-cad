@@ -14,8 +14,7 @@
 //!
 //! The shared cases in `fixtures/point-input/v1/cases.json` hold this reader
 //! to its answers (docs/adr/0021). The grammar
-//! itself (units, grads, expressions, the decimal comma) is TODOS.md UX-05;
-//! this is today's, kept to the character:
+//! is kept to the character:
 //!
 //! - `trim()` and `\s` are ECMAScript's white space and line terminators, not
 //!   Rust's `char::is_whitespace`: U+FEFF is one, U+0085 is not;

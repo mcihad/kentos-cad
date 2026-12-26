@@ -63,7 +63,7 @@ pub use watch::{Quiet, Step, Watch};
 
 /// The file extension (with the dot).
 pub const EXTENSION: &str = ".kcad";
-/// The media type: no registered KCAD type exists, so none is claimed (TODOS.md FILE-13).
+/// The media type: no registered KCAD type exists, so none is claimed.
 pub const MIME: &str = "application/octet-stream";
 
 // The document schemas, each the feature it brought (`schemas.rs`).
@@ -1208,7 +1208,7 @@ pub fn encode_watched(
 /// bytes must decode to the same drawing, every float64 bit for bit (only
 /// the objects' slots, which the file does not keep, may differ). A save
 /// writes only verified bytes, so a file is never replaced by one that does
-/// not open again (TODOS.md FILE-16, FILE-21).
+/// not open again.
 pub fn encode_verified(doc: &DocumentSnapshotV2) -> Result<Vec<u8>, KcadError> {
     encode_verified_watched(doc, &mut Quiet)
 }
@@ -1316,7 +1316,7 @@ pub fn decode(data: &[u8]) -> Result<DocumentSnapshotV2, KcadError> {
 
 /// `decode` with its stages reported to `watch` (the integrity check, the
 /// project, the objects), which may stop it: then nothing is returned, so
-/// half a file never becomes a drawing (TODOS.md FILE-20).
+/// half a file never becomes a drawing.
 pub fn decode_watched(data: &[u8], watch: &mut dyn Watch) -> Result<DocumentSnapshotV2, KcadError> {
     let (head, payload) = header::read_watched(data, watch)?;
     decode::payload(payload, &head.extensions, watch)
@@ -1387,7 +1387,7 @@ pub fn encode_columns(
     Ok((bytes, head_json(&back)?))
 }
 
-/// What a file is by its content, not its name (docs/specs/kcad-v2.md §8, TODOS.md FILE-03).
+/// What a file is by its content, not its name (docs/specs/kcad-v2.md §8).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sniff {
     /// The full KCAD signature: the v2 reader decides the rest.

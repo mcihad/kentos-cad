@@ -1,4 +1,4 @@
-//! The persistent ids of v1 drawings (docs/adr/0014, TODOS.md DOM-04) against the
+//! The persistent ids of v1 drawings (docs/adr/0014) against the
 //! independent reference: `fixtures/document/v1/identity`, written by
 //! `scripts/fixtures/v1_identity_reference.py` with Python's standard library.
 //! The canonical text must match it byte for byte, and every input of a case

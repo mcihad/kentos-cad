@@ -30,7 +30,7 @@ use std::collections::VecDeque;
 use crate::changes::Journal;
 use crate::document::Document;
 
-/// Undo steps kept; an older step is dropped when a new one comes (web; TODOS.md TX-06).
+/// Undo steps kept; an older step is dropped when a new one comes (web).
 pub const UNDO_LIMIT: usize = 200;
 
 /// Steps holding at least this many operations are let go on another thread.
@@ -38,7 +38,7 @@ const FREE_APART: usize = 20_000;
 
 /// Drops `value`, holding `ops` operations: a large one on another thread, so
 /// an edit after undoing a run of hundreds of thousands of objects does not
-/// wait for them to be freed (TODOS.md PERF-08).
+/// wait for them to be freed.
 fn free_apart<T: Send + 'static>(value: T, ops: usize) {
     if ops >= FREE_APART {
         std::thread::spawn(move || drop(value));

@@ -1226,7 +1226,7 @@
         ],
         "label": "Sil: Harita"
       },
-      "name": "haritayı sil (bağlar kopuk kalır)",
+      "name": "görünüm penceresini sil (bağlar kopuk kalır)",
       "op": {
         "ids": [
           "m1"
@@ -1657,7 +1657,7 @@
         ],
         "label": "Değiştir: Harita"
       },
-      "name": "haritanın görünüşü atlasa",
+      "name": "görünüm penceresinin görünüşü atlasa",
       "op": {
         "id": "m1",
         "op": "setItemProps",
@@ -3389,7 +3389,7 @@
     },
     {
       "expect": {
-        "bookSha256": "7f5393afc520a9f4414783080fa2527d70dbbb9c8f4eba6e0ce126ca3ab10121",
+        "bookSha256": "352039e5229562be7225f60423d2c963836a6ac2a97bd80fce3ec04e5dd09c3e",
         "inverse": [
           {
             "op": "replaceSheet",
@@ -3500,7 +3500,7 @@
             "author": "KentOS",
             "category": "genel",
             "created": "2026-10-02T00:00:00Z",
-            "description": "A4 dikey genel amaçlı pafta: karelajlı harita, kuzey oku, ölçek çubuğu ve alt kenarda hücreli antet. Her kâğıtta antet sağ alt köşede 180 mm genişliğinde kalır, harita büyür.",
+            "description": "A4 dikey genel amaçlı pafta: karelajlı görünüm penceresi, kuzey oku, ölçek çubuğu ve alt kenarda hücreli antet. Her kâğıtta antet sağ alt köşede 180 mm genişliğinde kalır, görünüm penceresi büyür.",
             "id": "sys:genel-a4-dikey",
             "name": "Genel pafta",
             "papers": [
@@ -3669,7 +3669,7 @@
                   }
                 },
                 "locked": false,
-                "name": "Harita",
+                "name": "Görünüm penceresi",
                 "opacity": 100,
                 "padding": 0,
                 "printable": true,

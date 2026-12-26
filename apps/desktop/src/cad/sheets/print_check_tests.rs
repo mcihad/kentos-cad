@@ -76,7 +76,7 @@ fn the_whole_drawing_chosen_in_the_window_leaves_nothing_out_and_the_fixed_scale
         .1
         .clone();
     assert!(
-        said.starts_with("Çizimin tamamı %5 payla sığar: ana harita 1:"),
+        said.starts_with("Çizimin tamamı %5 payla sığar: ana görünüm penceresi 1:"),
         "{said}"
     );
     ask(&mut app, QuestionsMessage::Make);
@@ -102,7 +102,7 @@ fn the_whole_drawing_chosen_in_the_window_leaves_nothing_out_and_the_fixed_scale
         .1
         .clone();
     assert!(
-        said.contains("katmanının nesneleri %5 payla sığar: ana harita 1:"),
+        said.contains("katmanının nesneleri %5 payla sığar: ana görünüm penceresi 1:"),
         "{said}"
     );
 }

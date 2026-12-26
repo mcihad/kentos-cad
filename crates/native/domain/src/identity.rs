@@ -14,15 +14,14 @@ pub struct Slot(pub u32);
 /// A new persistent object id: UUIDv7, ordered by creation time (docs/adr/0014).
 ///
 /// The one place the document reads the clock and the random source. When the
-/// application layer gets its `IdGenerator` port (TODOS.md ARCH-02) this is
+/// application layer gets its `IdGenerator` port this is
 /// where it plugs in.
 pub fn new_uid() -> Uuid {
     Uuid::now_v7()
 }
 
 /// Persistent ids for the objects of a `.kcad` v1 file, which has none, in
-/// the file's order: the deterministic migration of ADR 0014 (TODOS.md
-/// DOM-04, `kentos_contracts::v1_uids`). `UUIDv5(namespace, "entity/" + local
+/// the file's order: the deterministic migration of ADR 0014 (`kentos_contracts::v1_uids`). `UUIDv5(namespace, "entity/" + local
 /// id)`, where the namespace is `UUIDv5(KENTOS_V1_IMPORT, sha256 of the
 /// canonical v1 text)`, so the same file gets the same ids every time, here
 /// and in the browser. Refused, with the reason, only for local ids that are

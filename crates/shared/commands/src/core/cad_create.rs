@@ -136,8 +136,7 @@ pub struct NewObject {
 }
 
 /// Input of `cad.entities.create` v1: new objects on a named layer, written
-/// as one undo step. Everything the command depends on is here (TODOS.md
-/// CMD-07): the tool fills `layerId` from the active layer and each object's
+/// as one undo step. Everything the command depends on is here: the tool fills `layerId` from the active layer and each object's
 /// `color` from the current colour; the command reads neither.
 ///
 /// The objects are written in their order, each with a new persistent id.

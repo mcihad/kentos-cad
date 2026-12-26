@@ -72,7 +72,7 @@ pub enum NurbsBy {
 /// Input of `cad.nurbs.create` v1: one NURBS curve on a named layer,
 /// written as one undo step. The curve tools give what was drawn: the
 /// control points or the points it passes, the degree, whether it is
-/// closed; the command computes the curve (TODOS.md CMD-07: it reads no
+/// closed; the command computes the curve (it reads no
 /// active layer, colour or view).
 ///
 /// An open curve by control points keeps them as given, with the knots

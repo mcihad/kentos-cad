@@ -4,7 +4,7 @@
     "id": "sys:genel-a4-dikey",
     "revision": 1,
     "name": "Genel pafta",
-    "description": "A4 dikey genel amaçlı pafta: karelajlı harita, kuzey oku, ölçek çubuğu ve alt kenarda hücreli antet. Her kâğıtta antet sağ alt köşede 180 mm genişliğinde kalır, harita büyür.",
+    "description": "A4 dikey genel amaçlı pafta: karelajlı görünüm penceresi, kuzey oku, ölçek çubuğu ve alt kenarda hücreli antet. Her kâğıtta antet sağ alt köşede 180 mm genişliğinde kalır, görünüm penceresi büyür.",
     "category": "genel",
     "tags": ["genel", "karelaj", "antet"],
     "papers": [
@@ -38,7 +38,7 @@
       },
       {
         "id": "harita",
-        "name": "Harita",
+        "name": "Görünüm penceresi",
         "frame": { "left": 24000, "top": 14000, "width": 172000, "height": 225000 },
         "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
         "kind": {

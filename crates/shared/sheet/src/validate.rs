@@ -76,7 +76,7 @@ fn layer_overrides(path: &str, list: &[crate::kinds::LayerOverride]) -> Result<(
                 "bad_value",
                 &format!("{at}.layer"),
                 format!(
-                    "“{}” katmanı bu haritada bir kez geçersiz kılınır.",
+                    "“{}” katmanı bu görünüm penceresinde bir kez geçersiz kılınır.",
                     o.layer
                 ),
             ));
@@ -540,7 +540,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                 return Err(err(
                     "bad_level",
                     &format!("{p}.level.id"),
-                    "Haritanın katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
+                    "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı.",
                 ));
             }
             m.clip.validate()?;
@@ -586,7 +586,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                         return Err(err(
                             "out_of_range",
                             &format!("{p}.view.center"),
-                            "Harita merkezi sayı olmalı.",
+                            "Görünüm penceresinin merkezi sayı olmalı.",
                         ));
                     }
                 }
@@ -633,7 +633,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                 return Err(err(
                     "bad_link",
                     &format!("{p}.overviewOf"),
-                    "Harita kendisinin genel bakışı olamaz.",
+                    "Görünüm penceresi kendisinin genel bakışı olamaz.",
                 ));
             }
             stroke(&format!("{p}.overviewFrame"), &m.overview_frame)?;
@@ -651,7 +651,7 @@ fn kind(path: &str, item: &Item) -> Result<()> {
                 return Err(err(
                     "bad_value",
                     &format!("{p}.layers.name"),
-                    "Haritanın katman durumunun adı boş olamaz.",
+                    "Görünüm penceresinin katman durumunun adı boş olamaz.",
                 ));
             }
             layer_overrides(&format!("{p}.layerOverrides"), &m.layer_overrides)?;

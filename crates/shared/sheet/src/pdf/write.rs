@@ -328,7 +328,7 @@ pub(super) fn document_audited(
                     SheetError::at(
                         "pdf_map_bad",
                         m.item.clone(),
-                        "Haritanın resmi PNG değil ya da bozuk: haritayı yeniden çizdirip aktarın.",
+                        "Görünüm penceresinin resmi PNG değil ya da bozuk: görünüm penceresini yeniden çizdirip aktarın.",
                     )
                 })?;
                         cmyk_refused(&pic, options.pdfa, &m.item)?;
@@ -557,7 +557,7 @@ pub(super) fn document_audited(
                         Name(b"BBox"),
                         Rect::new(v.bbox[0], v.bbox[1], v.bbox[2], v.bbox[3]),
                     );
-                    d.pair(Name(b"Name"), TextStr("Harita"));
+                    d.pair(Name(b"Name"), TextStr("Görünüm penceresi"));
                     let mut m = d.insert(Name(b"Measure")).dict();
                     m.pair(Name(b"Type"), Name(b"Measure"));
                     m.pair(Name(b"Subtype"), Name(b"GEO"));

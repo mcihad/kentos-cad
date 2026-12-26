@@ -680,8 +680,8 @@ fn a_reprint_says_the_layers_out_of_reach_on_the_drawings_map() {
     assert_eq!(
         found.iter().map(|(_, _, m)| m.as_str()).collect::<Vec<_>>(),
         [
-            "“Ortofoto 2024” katmanı basılamıyor: harita servisi yanıt vermiyor (çevrimdışı). Haritada boş kalır.",
-            "“parseller” katmanı basılamıyor: kaynağı olan “/veri/kent.gpkg” dosyası yok. Haritada boş kalır."
+            "“Ortofoto 2024” katmanı basılamıyor: harita servisi yanıt vermiyor (çevrimdışı). Görünüm penceresinde boş kalır.",
+            "“parseller” katmanı basılamıyor: kaynağı olan “/veri/kent.gpkg” dosyası yok. Görünüm penceresinde boş kalır."
         ]
     );
     // Still printable: a warning holds nothing back.

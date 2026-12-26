@@ -198,7 +198,7 @@ impl App {
                 },
             ))
             .push(line(
-                "Geçersiz kılan pafta haritaları",
+                "Geçersiz kılan pafta pencereleri",
                 i.sheet_maps.len().to_string(),
             ))
             .push(line(

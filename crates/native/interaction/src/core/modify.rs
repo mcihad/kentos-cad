@@ -11,7 +11,7 @@
 //!   ortho and polar tracking from its anchor) or typed, and its options;
 //! - what it does is written through the product command
 //!   `cad.entities.transform` (the arrays: `cad.entities.array`, docs/adr/0047):
-//!   the selection's persistent ids explicit in the input (TODOS.md CMD-07),
+//!   the selection's persistent ids explicit in the input,
 //!   in place or as copies, one undo step named after the tool. The
 //!   command's refusal or warning is the tool's message.
 //!

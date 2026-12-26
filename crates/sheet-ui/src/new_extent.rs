@@ -211,7 +211,7 @@ pub fn place(
     let Some(item) = main_map(t, paper, fixed) else {
         return (
             fixed,
-            "Şablonun yerleştirilecek bir haritası yok.".to_owned(),
+            "Şablonun yerleştirilecek bir görünüm penceresi yok.".to_owned(),
         );
     };
     if extent == Extent::Fixed {
@@ -222,7 +222,10 @@ pub fn place(
             },
             _ => 0,
         };
-        let mut words = format!("Ana harita {}, çizim alanının ortasında.", scale_words(at));
+        let mut words = format!(
+            "Ana görünüm penceresi {}, çizim alanının ortasında.",
+            scale_words(at)
+        );
         if let Some(b) = ctx.drawing_bounds {
             match kentos_sheet::preflight::drawing_overrun(&item, b) {
                 Some(_) => {
@@ -252,7 +255,10 @@ pub fn place(
                 center: Some(center),
                 scale: Some(scale),
             },
-            format!("{what} %5 payla sığar: ana harita {}.", scale_words(scale)),
+            format!(
+                "{what} %5 payla sığar: ana görünüm penceresi {}.",
+                scale_words(scale)
+            ),
         ),
         None => (
             fixed,

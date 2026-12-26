@@ -142,12 +142,15 @@ pub fn levels_in_use(
                 "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
             ),
             (true, n) => (
-                format!("{n} pafta haritası gösteriyor"),
-                "Önce haritanın katını değiştirin (paftada Harita › Kat) ya da katı bırakın.",
+                format!("{n} pafta penceresi gösteriyor"),
+                "Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın.",
             ),
             (false, n) => (
-                format!("{} anıyor, {n} pafta haritası gösteriyor", listed(&objects)),
-                "Önce nesnelere ve haritalara başka kat verin ya da katı bırakın.",
+                format!(
+                    "{} anıyor, {n} pafta penceresi gösteriyor",
+                    listed(&objects)
+                ),
+                "Önce nesnelere ve görünüm pencerelerine başka kat verin ya da katı bırakın.",
             ),
         };
         let mut e = error(

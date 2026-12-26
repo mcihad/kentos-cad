@@ -4,7 +4,7 @@
     "id": "sys:rapor-sayfasi",
     "revision": 1,
     "name": "Rapor sayfası",
-    "description": "A4 dikey rapor sayfası: başlık ve tarih, çerçeveli harita (koordinatlar içeride), açıklama metni, bilgi tablosu ve sayfa numaralı alt bilgi.",
+    "description": "A4 dikey rapor sayfası: başlık ve tarih, çerçeveli görünüm penceresi (koordinatlar içeride), açıklama metni, bilgi tablosu ve sayfa numaralı alt bilgi.",
     "category": "rapor",
     "tags": ["rapor", "metin", "tablo"],
     "papers": [{ "paper": "a4", "orientation": "portrait" }, { "paper": "a4", "orientation": "landscape" }],
@@ -71,7 +71,7 @@
       },
       {
         "id": "harita",
-        "name": "Harita",
+        "name": "Görünüm penceresi",
         "frame": { "left": 20000, "top": 41000, "width": 175000, "height": 118000 },
         "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
         "border": { "width": 350 },

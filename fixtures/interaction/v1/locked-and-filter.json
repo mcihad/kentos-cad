@@ -3,7 +3,7 @@
   "version": 1,
   "id": "locked-and-filter",
   "title": "Kilitli katman ve seçim süzgeci her araçta aynı kuralla: kilitli nesneye tıklanınca nedeni söylenir, kenar seçen araç da süzgece uyar, karışık seçimde Taşı kilitliyi sayıyla atlar",
-  "source": "ADR 0278 (plan/cad.md CAD-INPUT-14).",
+  "source": "ADR 0278.",
   "covers": ["CAD-INPUT-14"],
   "document": "edits.kcad",
   "view": { "center": [487000, 4420000], "metresPerPixel": 0.125 },

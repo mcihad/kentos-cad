@@ -1,4 +1,4 @@
-//! The area operations as one product command (docs/adr/0622 §9, TODOS.md `UX-14`): Alan birleştir, kesiştir, çıkar and
+//! The area operations as one product command (docs/adr/0622 §9): Alan birleştir, kesiştir, çıkar and
 //! böl, Alana and Çizgiye çevir, Parçaları birleştir and Parçalara ayır, Delik ekle, Deliği sil and Deliği doldur. The
 //! caller gives the objects by persistent id and what the user gives (a cut line, a hole's ring, a point in a hole);
 //! the command computes the shapes with the shared core's exact area algebra and writes them as `cad.entities.edit`

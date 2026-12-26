@@ -1,5 +1,4 @@
-//! Opening a drawing on the desktop in stages, off the UI thread (TODOS.md
-//! FILE-20, docs/adr/0030; CLAUDE.md §21.2).
+//! Opening a drawing on the desktop in stages, off the UI thread (docs/adr/0030; CLAUDE.md §21.2).
 //!
 //! A thread of its own reads the file in chunks, checks its integrity,
 //! learns the project (name, layers, objects) before its objects, reads the

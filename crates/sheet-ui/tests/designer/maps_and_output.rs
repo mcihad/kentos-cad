@@ -74,7 +74,13 @@ fn the_inspector_shows_the_north_arrow_s_declination_and_types_it_by_hand() {
     // The value typed and its year are not fields while it comes from the model.
     assert_eq!(
         d.kind_field_names(),
-        ["Harita", "Kuzey", "Biçim", "Yakınsama notu", "Renk"]
+        [
+            "Görünüm penceresi",
+            "Kuzey",
+            "Biçim",
+            "Yakınsama notu",
+            "Renk"
+        ]
     );
     // By hand: from the model's value to the minute (nothing was typed), then its fields.
     d.update(Message::North(NorthMessage::Hand(true)));
@@ -87,7 +93,7 @@ fn the_inspector_shows_the_north_arrow_s_declination_and_types_it_by_hand() {
     assert_eq!(
         d.kind_field_names(),
         [
-            "Harita",
+            "Görünüm penceresi",
             "Kuzey",
             "Biçim",
             "Elle sapma",
@@ -119,7 +125,7 @@ fn the_inspector_shows_the_north_arrow_s_declination_and_types_it_by_hand() {
 #[test]
 fn a_map_takes_its_scale_and_place_from_the_drawing() {
     use kentos_sheet::kinds::MapView;
-    let view = |d: &Designer| match &item(d, "Harita").kind {
+    let view = |d: &Designer| match &item(d, "Görünüm penceresi").kind {
         ItemKind::Map(m) => match &m.view {
             MapView::Fixed(v) => (v.scale, v.center),
             MapView::Atlas(_) => panic!("a fixed map"),
@@ -143,7 +149,7 @@ fn a_map_takes_its_scale_and_place_from_the_drawing() {
         view_size: Some([1_200.0, 600.0]),
         ..context()
     });
-    let map = item(&d, "Harita").clone();
+    let map = item(&d, "Görünüm penceresi").clone();
     d.update(Message::Select(vec![map.id.clone()]));
     d.update(Message::MapScaleFromDrawing);
     assert_eq!(view(&d).0, 2500);
@@ -493,7 +499,7 @@ fn exact_scale_text_and_presets_keep_the_pair_and_unrelated_changes_do_not_round
     }
     for ratio in kentos_sheet::viewport::standard_ratios() {
         let mut d = designer();
-        let id = item(&d, "Harita").id.clone();
+        let id = item(&d, "Görünüm penceresi").id.clone();
         d.update(Message::MapConfigure(Box::new(SetViewport {
             id: id.clone(),
             ratio: Some(*ratio),
@@ -1011,7 +1017,7 @@ fn an_unpaintable_raster_map_refuses_pdf_and_svg_instead_of_succeeding_with_gray
 #[test]
 fn a_map_draws_a_level() {
     use kentos_sheet::kinds::MapLevel;
-    let level = |d: &Designer| match &item(d, "Harita").kind {
+    let level = |d: &Designer| match &item(d, "Görünüm penceresi").kind {
         ItemKind::Map(m) => m.level.clone(),
         other => panic!("{other:?}"),
     };
@@ -1030,7 +1036,7 @@ fn a_map_draws_a_level() {
         ..context()
     });
     new_sheet(&mut d);
-    let map = item(&d, "Harita").id.clone();
+    let map = item(&d, "Görünüm penceresi").id.clone();
     d.update(Message::Select(vec![map]));
     assert_eq!(level(&d), None, "a new map draws every level");
     d.update(Message::MapLevelBelow(true));
@@ -1237,7 +1243,7 @@ fn a_text_written_and_not_applied_is_kept_when_another_item_is_chosen() {
 #[test]
 fn a_chosen_items_handle_wins_over_the_item_under_it() {
     let mut d = designer();
-    let map = item(&d, "Harita").clone();
+    let map = item(&d, "Görünüm penceresi").clone();
     let at = center(&map);
     d.update(Message::Tool(Tool::Add {
         tool: "shape".into(),

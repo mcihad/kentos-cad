@@ -14,7 +14,7 @@ linker_messages = "allow"
 # Pure Rust, native only: no UI, GPU, database,
 # async runtime or network. It runs the desktop's own command handlers
 # (kentos-native-application) over the native document, so a script, an agent and the
-# window write the same way (TODOS.md §14–15, docs/adr/0130).
+# window write the same way (docs/adr/0130).
 
 [dependencies]
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.

@@ -67,7 +67,7 @@ impl ItemKind {
     /// The kind's Turkish name, for messages.
     pub fn label(&self) -> &'static str {
         match self {
-            ItemKind::Map(_) => "Harita",
+            ItemKind::Map(_) => "Görünüm penceresi",
             ItemKind::Text(_) => "Metin",
             ItemKind::ScaleBar(_) => "Ölçek çubuğu",
             ItemKind::NorthArrow(_) => "Kuzey oku",

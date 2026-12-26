@@ -195,7 +195,7 @@ def change() -> dict:
     ]
     return {"format": "kentos.acceptance", "version": 1, "id": "change",
             "title": "Ölçülü değişiklik: var olan 2+1'de net ölçülerle bölme, dış duvar, kapı ve pencere değişiklikleri",
-            "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798", "project": project("Değişiklik"),
+            "source": "docs/adr/0798", "project": project("Değişiklik"),
             "tolerance": 1e-9, "undone": 10, "steps": steps,
             "rooms": {"before": {k: num(v) for k, v in rooms0.items()}, "after": {k: num(v) for k, v in rooms2.items()}}}
 
@@ -324,7 +324,7 @@ def house() -> dict:
     ]
     return {"format": "kentos.acceptance", "version": 1, "id": "house",
             "title": "İki katlı konut: iki kat, kata bağlı merdiven, merdiven boşluğu, kat paftaları, kat yüksekliği değişikliği",
-            "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798", "project": project("Konut"),
+            "source": "docs/adr/0798", "project": project("Konut"),
             "tolerance": 1e-9, "undone": 10, "steps": steps,
             "rooms": {"after": {k: num(v) for k, v in (ground | upper).items()}}}
 
@@ -448,7 +448,7 @@ def curved() -> dict:
     ]
     return {"format": "kentos.acceptance", "version": 1, "id": "curved",
             "title": "Eğrisel ve şaftlı zor örnek: yarım daire cumba, tesisat şaftı, döner merdiven, yaydaki pencere",
-            "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798", "project": project("Cumba"),
+            "source": "docs/adr/0798", "project": project("Cumba"),
             "tolerance": 1e-9, "undone": 8, "steps": steps, "rooms": {"after": after}}
 
 
@@ -588,7 +588,7 @@ def renovation() -> dict:
     ]
     return {"format": "kentos.acceptance", "version": 1, "id": "renovation",
             "title": "Tadilat: GDAL'ın yazdığı DXF altlığından var olan duvarlar, yıkım, yeni bölme, tadilat durumuna göre mahal ve metraj",
-            "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798", "project": project("Tadilat"),
+            "source": "docs/adr/0798", "project": project("Tadilat"),
             "files": {"underlay": R_DXF}, "tolerance": 1e-9, "undone": 8, "steps": steps,
             "rooms": {"after": {k: num(v) for k, v in (new1 | old).items()}}}
 
@@ -639,7 +639,7 @@ def drawing(name: str, levels: list[dict], layers: list[dict] | None = None) -> 
 
 def trace_doc(sid: str, title: str, centre: tuple[float, float], steps: list[dict], mpp: float = 0.03) -> dict:
     return {"format": "kentos.interaction-trace", "version": 1, "id": f"acceptance-{sid}", "title": title,
-            "source": f"plan/architecture-advanced.md ADV-07; docs/adr/0798 (fixtures/acceptance/v1/{sid}.json'un fareyle ve klavyeyle yolu)",
+            "source": f"docs/adr/0798 (fixtures/acceptance/v1/{sid}.json'un fareyle ve klavyeyle yolu)",
             "covers": ["ADV-07"], "document": f"acceptance-{sid}.kcad",
             "view": {"center": list(centre), "metresPerPixel": mpp},
             "draft": {"snap": False, "grid": False, "ortho": False, "polar": False, "tracking": False},

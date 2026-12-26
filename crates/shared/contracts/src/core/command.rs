@@ -1,10 +1,9 @@
-//! How a product command call ends: [`CommandResult`] (TODOS.md CMD-05,
-//! docs/adr/0022), on every host and in every mode: validate, plan and
+//! How a product command call ends: [`CommandResult`] (docs/adr/0022), on every host and in every mode: validate, plan and
 //! execute (CMD-04).
 
 use serde::{Deserialize, Serialize};
 
-/// How a product command call ended (TODOS.md CMD-05, docs/adr/0022). The
+/// How a product command call ended (docs/adr/0022). The
 /// status is the tag, so no caller reads success out of a boolean, and a
 /// refusal always says why. Every mode answers with it, each with its own
 /// output: nothing (`null`) for validate, the plan for plan, the command's
@@ -38,7 +37,7 @@ pub enum CommandResult<T> {
     Failed { error: CommandError },
 }
 
-/// Why a command did not complete (TODOS.md ARCH-07): a stable code for
+/// Why a command did not complete: a stable code for
 /// programs, a message for people, the input field it is about.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

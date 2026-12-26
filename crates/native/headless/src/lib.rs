@@ -1,4 +1,4 @@
-//! KentOS's headless command host (TODOS.md §14–15, docs/adr/0130): a
+//! KentOS's headless command host (docs/adr/0130): a
 //! drawing without a window, and everything a program may do with it
 //! through the product command system.
 //!

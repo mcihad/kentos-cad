@@ -160,8 +160,7 @@ fn the_view_tab_leaves_the_look_to_the_settings_and_drops_the_webs_engine() {
     assert!(!menus.contains(&"Proje türü"), "a project keeps its type: {menus:?}");
 }
 
-/// The interface in the web's other typefaces for the owner (TODOS.md
-/// UX-13): the Giriş tab in each at both sizes, the Görünüm tab's tiles
+/// The interface in the web's other typefaces for the owner: the Giriş tab in each at both sizes, the Görünüm tab's tiles
 /// and a light window once; `.run/shots/yazi-tipi-*`.
 /// `cargo test -p kentos-desktop ribbon_tests::typeface_screens -- --ignored --nocapture`
 #[test]

@@ -755,7 +755,7 @@ impl Select {
     /// mode's placement. Esnet writes the objects with their hot grips moved
     /// by the same distance through `cad.entities.edit`, operation `grip` (the
     /// step “Tutamaçla düzenle”): each object by its persistent id, its whole
-    /// new geometry explicit (TODOS.md CMD-07), with Kopya as a new object.
+    /// new geometry explicit, with Kopya as a new object.
     /// The other modes write the selection's transform. An object gone
     /// meanwhile, a shape it cannot take and the command's refusal are said;
     /// nothing changes then. With Kopya the grip

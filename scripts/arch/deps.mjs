@@ -1,4 +1,4 @@
-// Dependency direction check (TODOS.md ARCH-01, docs/adr/0010): every Rust
+// Dependency direction check (docs/adr/0010): every Rust
 // crate depends only in the allowed direction, and no runtime of another
 // platform reaches it, not even through a dependency of a dependency.
 //
@@ -166,7 +166,7 @@ for (const member of members) {
 }
 
 if (problems.length) {
-  console.error(`Bağımlılık yönü bozuldu (ADR 0010, TODOS.md ARCH-01):\n${[...new Set(problems)].map((p) => `  ${p}`).join('\n')}`);
+  console.error(`Bağımlılık yönü bozuldu (ADR 0010):\n${[...new Set(problems)].map((p) => `  ${p}`).join('\n')}`);
   process.exit(1);
 }
 console.log(`Bağımlılık yönü temiz: ${members.length} crate, ${checked} crate × hedef denetlendi.`);

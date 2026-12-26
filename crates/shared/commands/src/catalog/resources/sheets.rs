@@ -180,7 +180,7 @@ pub(super) fn cad_sheets_create() -> CommandDescriptor {
 
 pub(super) fn cad_sheets_fit() -> CommandDescriptor {
     CommandDescriptor {
-        title: "Görünüm penceresini nesnelere sığdır".into(), summary: "Sabit haritayı item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas haritası reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.".into(),
+        title: "Görünüm penceresini nesnelere sığdır".into(), summary: "Sabit görünüm penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas görünüm penceresi reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.".into(),
         aliases: vec![], effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
@@ -195,7 +195,7 @@ pub(super) fn cad_sheets_fit() -> CommandDescriptor {
 pub(super) fn cad_sheets_levels() -> CommandDescriptor {
     CommandDescriptor {
         title: "Kat planı paftaları".into(),
-        summary: "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), haritası o katı çizer (below: alt kat soluk), bütün haritalar aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir haritası zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve haritalarını verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, haritasız şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info."
+        summary: "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
@@ -246,9 +246,9 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Pafta kitabı".into(),
         summary: "Projenin pafta kitabını pafta çekirdeğinin kendi işlemleriyle değiştirir (kentos.sheet/1; pafta tasarımcısının yaptıkları): ops sırayla ve tek değişiklik olarak uygulanır. \
-                  Her işlem op ile adlanan bir nesnedir: addSheet (sayfası, öğeleriyle bir pafta), removeSheet, renameSheet, setPage, addItems (harita, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps, removeItems, applyTemplate, saveVariables ve ötekiler. \
-                  Kâğıt üstündeki uzunluklar mikrometre (A3 yatay 420000 × 297000), açılar derecenin binde biridir; haritanın görünümü projenin koordinatlarında merkez ve ölçek paydasıyla verilir. \
-                  Tek başına çağrı kâğıdın geçmişindedir; açık Python/belge grubu ve changeset kitabı ve resimleri modelle tek undo/redo adımına alır. Sonuçtaki inverse işlemleri geri alır. pictures, addAssets bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim baytlarıdır; applyTemplate içindeki resim baytları otomatik gömülür. inversePictures gelirse ters işlemlerle birlikte pictures olarak ve replacePictures=true ile verilir. Sonuç kitabın paftalarını boyları ve haritalarının ölçekleriyle sayar. \
+                  Her işlem op ile adlanan bir nesnedir: addSheet (sayfası, öğeleriyle bir pafta), removeSheet, renameSheet, setPage, addItems (görünüm penceresi, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps, removeItems, applyTemplate, saveVariables ve ötekiler. \
+                  Kâğıt üstündeki uzunluklar mikrometre (A3 yatay 420000 × 297000), açılar derecenin binde biridir; görünüm penceresinin görünümü projenin koordinatlarında merkez ve ölçek paydasıyla verilir. \
+                  Tek başına çağrı kâğıdın geçmişindedir; açık Python/belge grubu ve changeset kitabı ve resimleri modelle tek undo/redo adımına alır. Sonuçtaki inverse işlemleri geri alır. pictures, addAssets bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim baytlarıdır; applyTemplate içindeki resim baytları otomatik gömülür. inversePictures gelirse ters işlemlerle birlikte pictures olarak ve replacePictures=true ile verilir. Sonuç kitabın paftalarını boyları ve görünüm pencerelerinin ölçekleriyle sayar. \
                   Çekirdeğin okumadığı ya da reddettiği işlem hiçbir şey yazdırmaz; ret çekirdeğin kodu ve ops[i] yoluyla döner. \
                   expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
@@ -261,7 +261,7 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
         capabilities: None,
         examples: vec![
             CommandExample {
-                title: "A3 yatay pafta, 1:50 haritayla".into(),
+                title: "A3 yatay pafta, 1:50 görünüm penceresiyle".into(),
                 input: json!({ "ops": [{
                     "op": "addSheet",
                     "sheet": {
@@ -270,7 +270,7 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
                                   "size": { "width": 420000, "height": 297000 },
                                   "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
                         "items": [{
-                            "id": "harita", "name": "Harita",
+                            "id": "harita", "name": "Görünüm penceresi",
                             "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
                             "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": 2.0, "y": 1.5 }, "scale": 50, "rotation": 0 } }
                         }]
@@ -280,7 +280,7 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
                     "label": "Pafta ekle: Kat planı",
                     "inverse": [{ "op": "removeSheet", "id": "kat-plani" }],
                     "sheets": [{ "id": "kat-plani", "name": "Kat planı", "width": 420.0, "height": 297.0, "items": 1,
-                                 "maps": [{ "item": "harita", "name": "Harita", "scale": 50 }] }],
+                                 "maps": [{ "item": "harita", "name": "Görünüm penceresi", "scale": 50 }] }],
                     "revision": "12"
                 })),
             },

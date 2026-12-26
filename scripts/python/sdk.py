@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the typed Python SDK `kentos.cad` from the product command
-catalog (docs/adr/0131; TODOS.md PY-10, PY-11, PY-16).
+catalog (docs/adr/0131).
 
 Reads catalog/v1/commands.json, which the Rust
 contracts write (`KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands`),
@@ -1125,7 +1125,7 @@ def emit_modules(model: Model, commands: list[Command]) -> dict[Path, str]:
         lines.append("__all__ = [" + ", ".join(f'"{n}"' for n in sorted(names)) + "]")
         files[path] = "\n".join(lines) + "\n"
     top = sorted({c.path[0] for c in commands})
-    index = [HEADER.rstrip("\n"), '"""Every wrapper by its command\'s id (TODOS.md PY-16)."""', "",
+    index = [HEADER.rstrip("\n"), '"""Every wrapper by its command\'s id."""', "",
              "from __future__ import annotations", "", "from typing import Any", "",
              "from . import " + ", ".join(top), "", "COMMANDS: dict[str, Any] = {"]
     for c in sorted(commands, key=lambda c: c.id):

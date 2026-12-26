@@ -1,4 +1,4 @@
-"""The first end-to-end acceptance drawing from Python (TODOS.md CADP-12): the shared
+"""The first end-to-end acceptance drawing from Python: the shared
 scenario (fixtures/acceptance/v1/room.json, worked out by scripts/fixtures/acceptance_room.py without KentOS code)
 replayed through kentos.cad, every step's objects, measures and sheets held to it, its DXF and PDF read back
 without KentOS code (acceptance_files.py). The headless session, the MCP server and

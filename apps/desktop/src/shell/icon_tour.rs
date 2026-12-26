@@ -104,7 +104,7 @@ const SCENES: [Scene; 52] = [
     scene("mod", None, "CAD", Open::Caption),
     on_sheet("pafta-yeni", "Yeni", Open::Caption),
     on_sheet("pafta-sekil", "Şekil", Open::Arrow),
-    on_sheet("pafta-harita", "Harita", Open::Arrow),
+    on_sheet("pafta-harita", "Görünüm penceresi", Open::Arrow),
     on_sheet("pafta-lejant", "Lejant", Open::Arrow),
     on_sheet("pafta-olcek", "Ölçek çubuğu", Open::Arrow),
     on_sheet("pafta-kuzey", "Kuzey oku", Open::Arrow),
@@ -114,7 +114,7 @@ const SCENES: [Scene; 52] = [
     on_sheet("pafta-dagit", "Dağıt", Open::Caption),
     on_sheet("pafta-sira", "Sıra", Open::Caption),
     on_sheet("pafta-disa", "Dışa aktar", Open::Caption),
-    on_sheet("pafta-oge", "Harita", Open::Menu),
+    on_sheet("pafta-oge", "Görünüm penceresi", Open::Menu),
     // Mimari's lists and its panels' ▾ (docs/adr/8015, 8016): the building's every icon, one list after another.
     scene("mimari-duvar", Some("Mimari"), "Duvar", Open::Caption),
     scene("mimari-bosluk", Some("Mimari"), "Boşluk", Open::Arrow),

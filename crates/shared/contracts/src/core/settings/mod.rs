@@ -1,4 +1,4 @@
-//! Typed settings (TODOS.md §7 `SET-01..05`, docs/adr/0023): one schema for
+//! Typed settings (docs/adr/0023): one schema for
 //! every host. Each setting has a stable key, a type and domain, a default, a
 //! unit, the scope it lives in, the hosts that use it, a version, Turkish
 //! texts, a sensitive flag and how a change takes effect. Every host
@@ -44,7 +44,7 @@ pub const SETTINGS_SCHEMA_VERSION: u32 = 1;
 /// until it is read through [`check_write`] or [`SettingsFile::from_json`].
 pub type SettingsLayer = BTreeMap<String, Value>;
 
-/// Where a setting lives and who may change it: the scope table of TODOS.md §7.
+/// Where a setting lives and who may change it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
@@ -117,7 +117,7 @@ pub struct SettingChoice {
     pub label: String,
 }
 
-/// One setting (TODOS.md SET-01).
+/// One setting.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -173,7 +173,7 @@ pub struct SettingGroup {
     pub description: String,
 }
 
-/// A named set of values (TODOS.md SET-05): choosing it only fills these
+/// A named set of values: choosing it only fills these
 /// values, each stays changeable on its own; no setting stores the preset.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -302,7 +302,7 @@ pub struct SettingDiagnostic {
     pub code: SettingErrorCode,
 }
 
-/// One migration from an older store into the typed one (TODOS.md SET-04).
+/// One migration from an older store into the typed one.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct SettingsMigration {
@@ -316,7 +316,7 @@ pub struct SettingsMigration {
     pub dropped: Vec<SettingDiagnostic>,
 }
 
-/// The stored settings (TODOS.md SET-04): the layers a host keeps, and the
+/// The stored settings: the layers a host keeps, and the
 /// migrations that filled them. Session values are never stored; project
 /// values live in the project.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -372,7 +372,7 @@ pub struct SettingsPolicy {
     pub rules: BTreeMap<String, PolicyRule>,
 }
 
-/// Why the effective value is not the requested one (TODOS.md SET-03).
+/// Why the effective value is not the requested one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "snake_case")]
@@ -409,7 +409,7 @@ impl ResolveReason {
     }
 }
 
-/// What a host can use for one setting (TODOS.md AA-01): values outside
+/// What a host can use for one setting: values outside
 /// `allowed` fall to the nearest allowed one below (numbers) or the first.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -420,7 +420,7 @@ pub struct SettingConstraint {
     pub detail: String,
 }
 
-/// A setting as resolved (TODOS.md SET-02, SET-03).
+/// A setting as resolved.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ResolvedSetting {

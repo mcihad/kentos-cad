@@ -59,14 +59,14 @@ Her satır bir el hareketidir; `#` ile başlayan satır ve ` #`'ten sonrası aç
 | `move X Y` | İmleci aradaki noktalardan geçirerek götürür |
 | `click X Y [right\|middle]`, `dclick X Y`, `drag X1 Y1 X2 Y2` | Tık, çift tık, sürükleme |
 | `wheel X Y N` | Orada N tekerlek adımı: artı yaklaştırır, eksi uzaklaştırır |
-| `burst X Y N ARA AD [X0 Y0 X1 Y1]` | Hızlı el: N çentik ARA ms arayla, beklemeden; ardından bölge (çizim alanı) her değiştikçe `AD-<ms>.png`, 400 ms durgunluğa ya da 6 saniyeye kadar; son değişimin son çentikten kaç ms sonra geldiği yazılır (plan/render.md RM-01) |
+| `burst X Y N ARA AD [X0 Y0 X1 Y1]` | Hızlı el: N çentik ARA ms arayla, beklemeden; ardından bölge (çizim alanı) her değiştikçe `AD-<ms>.png`, 400 ms durgunluğa ya da 6 saniyeye kadar; son değişimin son çentikten kaç ms sonra geldiği yazılır |
 | `key SPEC` | `Return`, `Escape`, `Home`, `F8`, `ctrl+a` … |
 | `type METİN` | Metni tuş tuş yazar |
 | `shot AD` | Ekranın resmi: `ÇIKTI/AD.png` |
 | `glide X1 Y1 X2 Y2 N MS` | İmleci bir doğru boyunca N adımda, adımlar arası MS ile götürür (duvar boyunca gezdirilen araç) |
 | `settle MS` | Uygulama boşa çıkana dek bekler (çeyrek saniyede bir çekirdeğin onda birinden az iş), en çok MS |
 | `cpu AD` … `cpu AD end` | İki işaret arasında uygulamanın işlemci ve duvar saati süresini yazar ([ADR 8051](../../../docs/adr/performans.md)) |
-| `memory AD` | Uygulamanın o anki yerleşik belleğini, bunun yığın payını ve açılıştan beri tepesini `AD` adıyla yazar (plan/render.md RM-19) |
+| `memory AD` | Uygulamanın o anki yerleşik belleğini, bunun yığın payını ve açılıştan beri tepesini `AD` adıyla yazar |
 
 **Yazım kuralları:**
 - Noktalar ekran pikselidir. Çizimdeki bir noktanın pikseli, görünüm bilinen bir duruma getirilince (Home) ölçülür. Ölçek ve

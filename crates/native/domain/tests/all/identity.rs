@@ -1,5 +1,5 @@
 //! A `.kcad` v1 file opened in the native document gets the persistent ids of
-//! the deterministic migration (docs/adr/0014, TODOS.md DOM-04): the ids of
+//! the deterministic migration (docs/adr/0014): the ids of
 //! `fixtures/document/v1/identity`, which the independent Python reference
 //! wrote and the browser reproduces.
 //! So the desktop and the web name the objects of the same file the same way.

@@ -1,6 +1,6 @@
 [package]
 name = "kentos-python-env"
-description = "The user's optional Python (plan/eklenti.md ADIM 18A): uv found and checked against one compatibility manifest, the user's choice to use it, and the environments uv prepares, each extension version's its own"
+description = "The user's optional Python: uv found and checked against one compatibility manifest, the user's choice to use it, and the environments uv prepares, each extension version's its own"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

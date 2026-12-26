@@ -51,7 +51,7 @@ pub enum OffsetBy {
 /// Input of `cad.entities.offset` v1: parallel copies of the objects named
 /// by their persistent ids (docs/adr/0014), as one undo step “Ötele”. The
 /// Ötele tool gives the object it picked; the command reads no selection,
-/// layer or view (TODOS.md CMD-07). A whole object is offset: the tool picks
+/// layer or view. A whole object is offset: the tool picks
 /// objects, not their edges, so there is no sub-object reference in v1.
 ///
 /// What is offset: a line, a polyline (with its arcs; a multi-part one part

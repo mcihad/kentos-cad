@@ -369,7 +369,7 @@ pub(super) fn raster(page: &mut Page<'_>, m: &MapPrim, image: (&str, Ref)) {
 }
 
 /// The text the light “harita” box writes, and its face (what the document must embed).
-pub(super) const PLACEHOLDER: (&str, &str, u16) = ("harita", "barlow", 400);
+pub(super) const PLACEHOLDER: (&str, &str, u16) = ("görünüm penceresi", "barlow", 400);
 
 /// A map without content: a light grey box with “harita”, as the SVG writer draws it.
 pub(super) fn placeholder(page: &mut Page<'_>, m: &MapPrim) {

@@ -1,4 +1,4 @@
-"""Independent reference for the persistent ids of v1 drawings (docs/adr/0014, TODOS.md DOM-04).
+"""Independent reference for the persistent ids of v1 drawings (docs/adr/0014).
 
 A v1 `.kcad` keeps no persistent object ids; they are derived from its content
 when it is opened. This computes them with Python's standard library only

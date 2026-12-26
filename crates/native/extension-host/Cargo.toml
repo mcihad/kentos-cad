@@ -1,6 +1,6 @@
 [package]
 name = "kentos-extension-host"
-description = "The extension registry (docs/adr/8057 §2, plan/eklenti.md ADIM 17): installed .kek packages per user, their states, leases, updates and rollbacks, the watchdog, the organisation's policy and the revocation list"
+description = "The extension registry (docs/adr/8057 §2): installed .kek packages per user, their states, leases, updates and rollbacks, the watchdog, the organisation's policy and the revocation list"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,5 +1,4 @@
-//! `kcad`: the developer's tool for KentOS project files (TODOS.md FILE-23,
-//! docs/specs/kcad-v2.md §12). Built on the host only; the library it calls is
+//! `kcad`: the developer's tool for KentOS project files (docs/specs/kcad-v2.md §12). Built on the host only; the library it calls is
 //! the one the apps use.
 //!
 //!     cargo run -q -p kentos-kcad --bin kcad -- inspect DOSYA

@@ -1,4 +1,4 @@
-//! The drawing area (docs/adr/0019; TODOS.md REN-01..07): the open drawing
+//! The drawing area (docs/adr/0019): the open drawing
 //! drawn by KentOS's own wgpu pipeline (`kentos-render-wgpu`) inside Iced's
 //! shader widget, which lends it Iced's device, queue and render pass.
 //!
@@ -154,7 +154,7 @@ pub enum Event {
 pub struct Status {
     pub stats: FrameStats,
     pub error: Option<String>,
-    /// The sample counts the device takes (TODOS.md AA-01); empty before the first frame.
+    /// The sample counts the device takes; empty before the first frame.
     pub supported: Vec<u32>,
     /// A count the area could not draw with; it draws with the last that worked (AA-02).
     pub failure: Option<SampleFailure>,

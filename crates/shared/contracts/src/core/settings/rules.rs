@@ -178,7 +178,7 @@ impl Resolution {
     }
 }
 
-/// Resolves every setting of the schema (TODOS.md SET-02, SET-03):
+/// Resolves every setting of the schema:
 /// 1. `requested` is the most specific layer's valid value (session, device,
 ///    user), else the default; a project setting only from the project;
 /// 2. the organisation's policy locks it or bounds it;
@@ -393,7 +393,7 @@ fn number(n: f64) -> Value {
 }
 
 impl SettingsFile {
-    /// Reads a stored or exported settings document (TODOS.md SET-04). A
+    /// Reads a stored or exported settings document. A
     /// leading byte order mark is skipped. The format and version are checked
     /// first; another format or version is refused, not guessed. Within the
     /// layers, an older key is read under today's ([`RENAMED`]) and a

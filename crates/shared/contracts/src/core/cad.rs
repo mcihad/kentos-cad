@@ -16,8 +16,7 @@ pub const CAD_POLYGON_CREATE: &str = "cad.polygon.create";
 pub const CAD_POLYGON_CREATE_VERSION: u32 = 1;
 
 /// Input of `cad.polygon.create` v1: one closed area on a named layer, written
-/// as one undo step. Everything the command depends on is here (TODOS.md
-/// CMD-07): the closed-area tool fills `layerId` from the active layer and
+/// as one undo step. Everything the command depends on is here: the closed-area tool fills `layerId` from the active layer and
 /// `color` from the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order. The outer ring, then each hole: a hole's Zs given beside its
@@ -137,8 +136,7 @@ pub const CAD_LINE_CREATE_VERSION: u32 = 1;
 /// Input of `cad.line.create` v1: one straight line from `a` to `b` on a
 /// named layer, written as one undo step. The line tool calls it once per
 /// segment of its chain, so each segment stays its own object and its own
-/// undo step (docs/adr/0027). Everything the command depends on is here
-/// (TODOS.md CMD-07): the tool fills `layerId` from the active layer and
+/// undo step (docs/adr/0027). Everything the command depends on is here: the tool fills `layerId` from the active layer and
 /// `color` from the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `not_finite` (`a`,
@@ -230,8 +228,7 @@ pub const CAD_POLYLINE_CREATE: &str = "cad.polyline.create";
 pub const CAD_POLYLINE_CREATE_VERSION: u32 = 1;
 
 /// Input of `cad.polyline.create` v1: one open polyline on a named layer,
-/// written as one undo step. Everything the command depends on is here
-/// (TODOS.md CMD-07): the polyline tool fills `layerId` from the active
+/// written as one undo step. Everything the command depends on is here: the polyline tool fills `layerId` from the active
 /// layer and `color` from the current colour; the command reads neither.
 ///
 /// Refusals (`CommandError.code`), checked in this order: `too_few_points`,
@@ -350,7 +347,7 @@ pub const UID_TEXT: &str = "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 
 /// Input of `cad.entities.delete` v1: the objects to delete, named by their
 /// persistent ids (docs/adr/0014), deleted as one undo step (“Sil”). What
-/// the interface knows implicitly, the selection, is here (TODOS.md CMD-07):
+/// the interface knows implicitly, the selection, is here:
 /// the erase tool (Sil, Delete) fills `uids` from the selection, or with the
 /// object it picks; the command reads no selection, so the same call deletes
 /// the same objects whatever is selected.

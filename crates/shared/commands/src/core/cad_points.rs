@@ -81,7 +81,7 @@ pub enum PointConstruction {
 }
 
 /// Input of `cad.points.construct` v1: the points the constructions give, in their order. It reads no
-/// selection, view or snap setting (TODOS.md CMD-07) and writes nothing.
+/// selection, view or snap setting and writes nothing.
 ///
 /// Refusals (`CommandError.code`, at `constructions[i]…`), checked construction by construction in order:
 /// `no_constructions` (none, or more than 10 000), `not_finite` (a coordinate, the near point, an angle or a

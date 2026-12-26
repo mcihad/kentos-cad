@@ -494,7 +494,7 @@ pub fn to_svg_plotted(
                         let cy = i64::from(r.top) + i64::from(r.height) / 2 + i64::from(size) / 3;
                         let _ = writeln!(
                             out,
-                            r##"<text x="{cx}" y="{cy}" font-family="{}" font-size="{size}" fill="#a0a0a0" text-anchor="middle"{rot}>harita</text>"##,
+                            r##"<text x="{cx}" y="{cy}" font-family="{}" font-size="{size}" fill="#a0a0a0" text-anchor="middle"{rot}>görünüm penceresi</text>"##,
                             css_family("barlow")
                         );
                     }

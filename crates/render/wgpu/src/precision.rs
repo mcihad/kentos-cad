@@ -1,5 +1,4 @@
-//! Float64 world coordinates → float32 GPU values (TODOS.md REN-07,
-//! CLAUDE.md §4.9).
+//! Float64 world coordinates → float32 GPU values (CLAUDE.md §4.9).
 //!
 //! The CPU keeps every coordinate in float64. The GPU never sees an absolute
 //! world coordinate: it gets each point's offset from the scene's local origin

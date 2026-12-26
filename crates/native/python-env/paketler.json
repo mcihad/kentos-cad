@@ -1,7 +1,7 @@
 {
   "format": "kentos.python-packages",
   "schemaVersion": 1,
-  "note": "Kişisel ortam için önerilen paketler (plan/eklenti.md ADIM 18A, P04): bir belediye mühendisinin sık istediği paketler, Türkçe açıklama ve grubuyla. Liste bir başlangıç noktasıdır, kapı değil: paket dizinindeki başka her paket adıyla istenebilir. Hepsinin Python 3.12 için Windows, Linux ve macOS tekerlekleri vardır.",
+  "note": "Kişisel ortam için önerilen paketler: bir belediye mühendisinin sık istediği paketler, Türkçe açıklama ve grubuyla. Liste bir başlangıç noktasıdır, kapı değil: paket dizinindeki başka her paket adıyla istenebilir. Hepsinin Python 3.12 için Windows, Linux ve macOS tekerlekleri vardır.",
   "groups": [
     "Veri ve tablo",
     "Bilim ve hesap",

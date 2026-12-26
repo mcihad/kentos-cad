@@ -172,7 +172,7 @@ pub const CHANGE_EFFECTS: [ChangeEffect; 17] = [
     },
     ChangeEffect {
         id: "sheet-maps",
-        change: "Paftanın haritasında katman durumu ve katmanların geçersiz kılınması",
+        change: "Paftanın görünüm penceresinde katman durumu ve katmanların geçersiz kılınması",
         command: Some("cad.sheets.edit"),
         undo: U::Outside,
         dirty: true,

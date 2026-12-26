@@ -90,7 +90,7 @@ fn check(doc: &Document, input: &SheetsEdit) -> Result<Next, Stop> {
             return Err(Stop::failed(error(
                 codes::LEVEL_NOT_FOUND,
                 format!(
-                    "Projede “{id}” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin."
+                    "Projede “{id}” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki katlardan birinin kimliğini verin."
                 ),
                 Some(format!("ops[{i}].level.id")),
             )));

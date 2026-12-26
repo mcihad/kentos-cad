@@ -7,7 +7,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 # Native only, and no Iced: the desktop app plugs this into Iced's shader widget,
-# which hands over Iced's own device (TODOS.md REN-01, REN-02). The geometry comes
+# which hands over Iced's own device. The geometry comes
 # from the shared core: tessellation and triangulation are not written again here.
 [dependencies]
 kentos-contracts = { path = "../../shared/contracts", default-features = false }

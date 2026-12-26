@@ -140,7 +140,7 @@ pub(crate) fn scale_bar(
     let line_h = (text::ascent(ts) + text::descent(ts)) as f64;
     let cap = text::cap_height(ts) as f64;
     let ratio = scale.map_or_else(
-        || crate::expr::missing_mark("harita"),
+        || crate::expr::missing_mark("görünüm penceresi"),
         |sc| format!("1/{sc}"),
     );
     if s.style == ScaleBarStyle::Numeric {
@@ -175,7 +175,7 @@ pub(crate) fn scale_bar(
             Some(&stroke),
             0,
         );
-        let t = crate::expr::missing_mark("harita");
+        let t = crate::expr::missing_mark("görünüm penceresi");
         let tw = text::text_width(&t, ts);
         pen.text(
             &t,
@@ -371,7 +371,7 @@ impl Declination {
             Declination::Model {
                 deg, model, month, ..
             } => format!("{} {} ({model}, {month})", dm(*deg), side(*deg)),
-            Declination::NoPlace => "bilinmiyor (haritanın konumu yok)".to_owned(),
+            Declination::NoPlace => "bilinmiyor (görünüm penceresinin konumu yok)".to_owned(),
             Declination::NoDate => "bilinmiyor (paftanın tarihi yok)".to_owned(),
         }
     }

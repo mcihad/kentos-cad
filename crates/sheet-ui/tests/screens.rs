@@ -239,7 +239,7 @@ fn screens() {
             shot(&mut w, size, &out, &format!("{tag}-{px}-6-galeri"));
             // 7. A turned map frame: its town, its karelaj and its frame cut to the turned box.
             let mut w = Window {
-                d: with("sys:genel-a3-yatay", None, Some("Harita")),
+                d: with("sys:genel-a3-yatay", None, Some("Görünüm penceresi")),
                 mode,
             };
             w.d.update(Message::Frame(FrameField::Rotation, 20.0));
@@ -268,7 +268,7 @@ fn adr_0206_screens() {
     for (mode, tag) in [(Mode::Light, "pafta"), (Mode::Dark, "grafit")] {
         let size = Size::new(1440.0, 1300.0);
         // The map at 1:1000 in a project now at 1:2500, the drawing area 1 200 × 600 m.
-        let mut d = with("sys:genel-a3-yatay", None, Some("Harita"));
+        let mut d = with("sys:genel-a3-yatay", None, Some("Görünüm penceresi"));
         d.set_context(Context {
             capabilities: Capabilities {
                 plot_scale: Some(2500),
@@ -376,10 +376,10 @@ fn rename_screens() {
             d.update(Message::RenameText("Vaziyet planı 1:500".into()));
             let mut win = Window { d, mode };
             shot(&mut win, size, &out, &format!("{tag}-ad-ver-pafta-{w}"));
-            let mut d = with("sys:genel-a3-yatay", None, Some("Harita"));
+            let mut d = with("sys:genel-a3-yatay", None, Some("Görünüm penceresi"));
             let map = d.selection()[0].clone();
             d.update(Message::StartRenameItem(map));
-            d.update(Message::RenameText("Vaziyet haritası".into()));
+            d.update(Message::RenameText("Vaziyet görünüm penceresi".into()));
             let mut win = Window { d, mode };
             shot(&mut win, size, &out, &format!("{tag}-ad-ver-oge-{w}"));
         }
@@ -419,7 +419,7 @@ fn adr_0314_screens() {
             .unwrap()
             .items
             .iter()
-            .find(|i| i.name == "Harita")
+            .find(|i| i.name == "Görünüm penceresi")
             .map(|i| i.id.clone())
             .expect("the map");
         d.update(Message::Select(vec![map]));

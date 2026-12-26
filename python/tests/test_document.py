@@ -1,4 +1,4 @@
-"""A drawing from Python end to end (docs/adr/0131; TODOS.md §14 acceptance):
+"""A drawing from Python end to end (docs/adr/0131):
 polygon oluştur → ölç → katmana ata → kaydet, and what goes wrong on the way."""
 
 from __future__ import annotations

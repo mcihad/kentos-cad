@@ -4,7 +4,7 @@
 //! değer; not]`, and parses it back into buttons and notes;
 //! [`Prompt::text`] writes exactly that
 //! text, so the command line, the status bar and the traces read the same
-//! words on both platforms. A typed `PromptSpec` is TODOS.md UX-02.
+//! words on both platforms.
 
 use std::borrow::Cow;
 

@@ -270,7 +270,7 @@ def more_cases() -> list:
             "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "frozen": True},
                                                                                       {"layer": "cizim", "plot": False}]}}}]},
-            "result": failed("bad_value", "“cizim” katmanı bu haritada bir kez geçersiz kılınır.",
+            "result": failed("bad_value", "“cizim” katmanı bu görünüm penceresinde bir kez geçersiz kılınır.",
                              "ops[0].sheets[0].items[0].kind.layerOverrides[1].layer"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
@@ -290,7 +290,7 @@ def more_cases() -> list:
         {"name": "Haritanın katman durumunun adı boş olamaz", "steps": [add_plan, {
             "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-harita",
                                                 "patch": {"kind": {"layers": {"type": "theme", "name": "  "}}}}]},
-            "result": failed("bad_value", "Haritanın katman durumunun adı boş olamaz.", "ops[0].sheets[0].items[0].kind.layers.name"),
+            "result": failed("bad_value", "Görünüm penceresinin katman durumunun adı boş olamaz.", "ops[0].sheets[0].items[0].kind.layers.name"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},
         {"name": "Gizlenen öğe kitapta yok: çekirdeğin reddi yoluyla", "steps": [add_plan, {
@@ -363,9 +363,9 @@ LEVELS = [{"id": "zemin", "name": "Zemin kat", "elevation": 0.0, "height": 3.0},
           {"id": "kat-1", "name": "1. kat", "elevation": 3.0, "height": 3.0}]
 LEVEL_SETUP = copy.deepcopy(SETUP)
 LEVEL_SETUP["settings"]["arch"] = {"levels": LEVELS}
-LEVEL_NOT_FOUND = ("Projede “{id}” kimlikte kat yok: harita ancak projenin bir katını çizer. Proje ayarları › Mimari'deki "
+LEVEL_NOT_FOUND = ("Projede “{id}” kimlikte kat yok: görünüm penceresi ancak projenin bir katını çizer. Proje ayarları › Mimari'deki "
                    "katlardan birinin kimliğini verin.")
-BAD_LEVEL = "Haritanın katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı."
+BAD_LEVEL = "Görünüm penceresinin katı boş olmayan, en çok 128 harflik bir kat kimliği olmalı."
 
 
 def leveled(level: str | None = None, below: bool = False) -> dict:

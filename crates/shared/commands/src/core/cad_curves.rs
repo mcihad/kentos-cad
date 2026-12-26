@@ -185,7 +185,7 @@ pub enum ConstructedCurve {
 }
 
 /// Input of `cad.curves.construct` v1: the curves the constructions give, in their order. It reads no
-/// selection, view or snap setting (TODOS.md CMD-07) and writes nothing.
+/// selection, view or snap setting and writes nothing.
 ///
 /// Refusals (`CommandError.code`, at `constructions[i]…`), checked construction by construction in order:
 /// `no_constructions` (none, or more than 10 000), `not_finite` (a coordinate, a near point, an angle, a

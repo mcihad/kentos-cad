@@ -214,7 +214,7 @@ impl App {
                             .map_or(m.item.as_str(), |x| x.name.as_str());
                         out = out.push(entry(
                             &sheet.name,
-                            format!("harita: {map}"),
+                            format!("görünüm penceresi: {map}"),
                             false,
                             1,
                             Some(msg(Event::Sheet(k))),
@@ -256,7 +256,7 @@ impl App {
             }
             for l in &nav.levels {
                 let about = format!(
-                    "{} · {} nesne · {} görünüm · {} harita",
+                    "{} · {} nesne · {} görünüm · {} görünüm penceresi",
                     f.length(l.elevation),
                     l.objects,
                     l.views.len(),
@@ -299,7 +299,7 @@ impl App {
                     Some(n) => format!("tarif {n}"),
                     None => "tarifsiz".to_owned(),
                 });
-                parts.push(format!("{} harita", v.maps.len()));
+                parts.push(format!("{} görünüm penceresi", v.maps.len()));
                 out = out.push(entry(
                     &v.name,
                     parts.join(" · "),
@@ -321,7 +321,7 @@ impl App {
             for (k, s) in nav.sheets.iter().enumerate() {
                 out = out.push(entry(
                     &s.name,
-                    format!("{} · {} harita", s.series, s.maps.len()),
+                    format!("{} · {} görünüm penceresi", s.series, s.maps.len()),
                     false,
                     0,
                     Some(msg(Event::Sheet(k))),

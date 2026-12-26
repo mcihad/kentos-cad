@@ -15,14 +15,8 @@ use crate::designer::Designer;
 use crate::icons;
 use crate::message::{InspectorTab, Message};
 
-/// The drawing's tab's name by the project's type: Harita for a CBS project, Model for any other.
-pub fn model_name(workspace: Option<kentos_contracts::Workspace>) -> &'static str {
-    if workspace == Some(kentos_contracts::Workspace::Gis) {
-        "Harita"
-    } else {
-        "Model"
-    }
-}
+/// The drawing's tab's name.
+pub const MODEL: &str = "Model";
 
 /// Millimetres with one decimal, by the display rule (ADR 0149: a point).
 fn mm1(um: f64) -> String {
@@ -30,25 +24,14 @@ fn mm1(um: f64) -> String {
 }
 
 impl Designer {
-    /// The drawing's tab's name: a CBS project's map is its Harita, a CAD drawing's its Model.
-    pub fn model_name(&self) -> &'static str {
-        model_name(self.ctx.workspace)
-    }
-
     /// “Model | Pafta 1 | Pafta 2 | +”: the model first, never closed.
     pub fn tabs(&self) -> Element<'_, Message> {
-        self.tabs_named(self.model_name())
-    }
-
-    /// [`Designer::tabs`] with the drawing's tab named as the host says it: “Harita | Pafta 1 | +” in a CBS project
-    /// (the host knows its project's type before the sheet mode follows it).
-    pub fn tabs_named(&self, model: &'static str) -> Element<'_, Message> {
         let active = self
             .open
             .as_deref()
             .and_then(|id| self.book.sheet_index(id))
             .map_or(0, |i| i + 1);
-        let tabs = std::iter::once(Tab::new(model).icon(Icon::Layers).closable(false)).chain(
+        let tabs = std::iter::once(Tab::new(MODEL).icon(Icon::Layers).closable(false)).chain(
             self.book
                 .sheets
                 .iter()

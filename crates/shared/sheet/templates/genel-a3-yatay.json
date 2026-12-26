@@ -4,7 +4,7 @@
     "id": "sys:genel-a3-yatay",
     "revision": 1,
     "name": "Genel pafta, sağda antet şeridi",
-    "description": "A3 yatay genel amaçlı pafta: solda karelajlı harita, sağda 90 mm'lik şeritte başlık, kuzey oku, ölçek, lejant ve imzalı antet. Kâğıt büyüdükçe şerit sağ kenarda kalır, harita ve lejant büyür.",
+    "description": "A3 yatay genel amaçlı pafta: solda karelajlı görünüm penceresi, sağda 90 mm'lik şeritte başlık, kuzey oku, ölçek, lejant ve imzalı antet. Kâğıt büyüdükçe şerit sağ kenarda kalır, görünüm penceresi ve lejant büyür.",
     "category": "genel",
     "tags": ["genel", "karelaj", "lejant", "antet şeridi"],
     "papers": [
@@ -38,7 +38,7 @@
       },
       {
         "id": "harita",
-        "name": "Harita",
+        "name": "Görünüm penceresi",
         "frame": { "left": 24000, "top": 14000, "width": 292000, "height": 269000 },
         "constraints": { "h": "leftRight", "v": "topBottom", "relativeTo": "margins" },
         "kind": {

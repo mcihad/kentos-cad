@@ -1,6 +1,6 @@
 //! CAD-ADV-18 (docs/adr/1006): a save killed by a real process death. The test runs itself as a child process that
 //! saves large versions of a drawing with sheets over and over through the headless host's save; the parent kills it
-//! with SIGKILL at different moments. After each death the file under the name is, byte for byte, the original or one
+//! with SIGKILL at different moments. After each death the file under the name is, byte for byte, what was there or one
 //! of the versions the child wrote — never a part of one — and it opens with its sheets and objects; a leftover
 //! temporary file is never the drawing's name. A save to a folder that refuses writing keeps the drawing's state.
 
@@ -82,14 +82,15 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
     let target = dir.join("pafta.kcad");
     let original = std::fs::read(sheets_fixture()).expect("the fixture");
     std::fs::write(&target, &original).expect("the original");
-    let original_known = original.clone();
     let exe = std::env::current_exe().expect("the test binary");
     let mut deaths = 0;
     let mut versions_seen = std::collections::BTreeSet::new();
-    for (round, wait_ms) in [3u64, 130, 300, 470, 660, 860, 1070, 1290, 1530, 1800]
+    for (round, wait_ms) in [3u64, 130, 300, 3, 470, 660, 860, 1070, 1290, 1530, 1800]
         .into_iter()
         .enumerate()
     {
+        // What the last round left under the name: a child killed before its first save ends leaves it as it is.
+        let before = std::fs::read(&target).expect("the last round's file");
         let ready = target.with_extension("ready");
         let _ = std::fs::remove_file(&ready);
         let mut child = std::process::Command::new(&exe)
@@ -117,7 +118,7 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
         let _ = child.wait();
         deaths += 1;
         // The child's own versions, written whole before it started on the target.
-        let mut known = vec![original_known.clone()];
+        let mut known = vec![before];
         for k in 1..=VERSIONS {
             known.push(
                 std::fs::read(dir.join(format!("surum-{k}.kcad"))).expect("the child's version"),
@@ -145,7 +146,7 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
             );
         }
     }
-    assert_eq!(deaths, 10);
+    assert_eq!(deaths, 11);
     assert!(
         versions_seen.len() >= 2,
         "the kills landed on more than one version: {versions_seen:?}"

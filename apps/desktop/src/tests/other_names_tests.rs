@@ -11,7 +11,7 @@
 //!   and are not scanned yet; names are.
 //!
 //! A name that is a protocol, a service type or a format's own signature is allowed explicitly in `ALLOWED`, with
-//! the reason (owner decision F4 of todos-new.md is to confirm that list).
+//! the reason.
 
 use std::path::{Path, PathBuf};
 

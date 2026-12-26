@@ -3,7 +3,7 @@
  "version": 1,
  "id": "acceptance-room",
  "title": "İlk kabul çizimi: mm projesinde oda komut satırına yazılan koordinatlarla (12 m², 14 m); alt kenarın köşelerine bağlı ölçü, köşe 4500 mm'ye çekilince izleyen ölçü ve tek geri alma; üst kenara bağlı ölçü, kenara eklenen köşenin bağı kaydırmaması; ilişkili tarama; 200 mm duvarların eksenleri, 100 mm içe ve dışa öteleme, dış köşelerin yarıçap 0 ile birleşmesi, iç yüzlerin budanıp odanın kenarlarına oturması; 5000 mm kaynak çizgi (K11); kaydet ve aç",
- "source": "plan/cad.md §23.1 K01–K04; TODOS.md CADP-12 (fixtures/acceptance/v1/room.json'un fareyle ve klavyeyle yolu)",
+ "source": "docs/adr/0776 (fixtures/acceptance/v1/room.json'un fareyle ve klavyeyle yolu)",
  "covers": [
   "CADP-12"
  ],

@@ -68,7 +68,7 @@ pub enum PropertiesOperation {
 
 /// Input of `cad.entities.set` v1: properties set for objects named by their
 /// persistent ids (docs/adr/0014), written as one undo step named after
-/// `operation`. Everything the command depends on is here (TODOS.md CMD-07):
+/// `operation`. Everything the command depends on is here:
 /// Öznitelikler fills `uids` from the selection and the property from the
 /// row; the command reads no selection, library or view.
 ///

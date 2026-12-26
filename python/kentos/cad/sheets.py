@@ -363,19 +363,19 @@ class _SheetsEdit(LocalCommand[SheetsEdit, SheetsEdited, SheetsEdited]):
     kendi işlemleriyle değiştirir (kentos.sheet/1; pafta tasarımcısının yaptıkları): ops
     sırayla ve tek değişiklik olarak uygulanır. Her işlem op ile adlanan bir nesnedir:
     addSheet (sayfası, öğeleriyle bir pafta), removeSheet, renameSheet, setPage,
-    addItems (harita, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps,
+    addItems (görünüm penceresi, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps,
     removeItems, applyTemplate, saveVariables ve ötekiler. Kâğıt üstündeki uzunluklar
-    mikrometre (A3 yatay 420000 × 297000), açılar derecenin binde biridir; haritanın
-    görünümü projenin koordinatlarında merkez ve ölçek paydasıyla verilir. Tek başına
-    çağrı kâğıdın geçmişindedir; açık Python/belge grubu ve changeset kitabı ve
-    resimleri modelle tek undo/redo adımına alır. Sonuçtaki inverse işlemleri geri alır.
-    pictures, addAssets bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim
+    mikrometre (A3 yatay 420000 × 297000), açılar derecenin binde biridir; görünüm
+    penceresinin görünümü projenin koordinatlarında merkez ve ölçek paydasıyla verilir.
+    Tek başına çağrı kâğıdın geçmişindedir; açık Python/belge grubu ve changeset kitabı
+    ve resimleri modelle tek undo/redo adımına alır. Sonuçtaki inverse işlemleri geri
+    alır. pictures, addAssets bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim
     baytlarıdır; applyTemplate içindeki resim baytları otomatik gömülür. inversePictures
     gelirse ters işlemlerle birlikte pictures olarak ve replacePictures=true ile
-    verilir. Sonuç kitabın paftalarını boyları ve haritalarının ölçekleriyle sayar.
-    Çekirdeğin okumadığı ya da reddettiği işlem hiçbir şey yazdırmaz; ret çekirdeğin
-    kodu ve ops[i] yoluyla döner. expectedRevision verilmişse ve çizim o sürümde değilse
-    hiçbir şey yazılmaz, sonuç conflict olur.
+    verilir. Sonuç kitabın paftalarını boyları ve görünüm pencerelerinin ölçekleriyle
+    sayar. Çekirdeğin okumadığı ya da reddettiği işlem hiçbir şey yazdırmaz; ret
+    çekirdeğin kodu ve ops[i] yoluyla döner. expectedRevision verilmişse ve çizim o
+    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.sheets.edit"
@@ -402,19 +402,19 @@ class _SheetsEdit(LocalCommand[SheetsEdit, SheetsEdited, SheetsEdited]):
         değiştirir (kentos.sheet/1; pafta tasarımcısının yaptıkları): ops sırayla ve tek
         değişiklik olarak uygulanır. Her işlem op ile adlanan bir nesnedir: addSheet
         (sayfası, öğeleriyle bir pafta), removeSheet, renameSheet, setPage, addItems
-        (harita, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps, removeItems,
-        applyTemplate, saveVariables ve ötekiler. Kâğıt üstündeki uzunluklar mikrometre (A3
-        yatay 420000 × 297000), açılar derecenin binde biridir; haritanın görünümü projenin
-        koordinatlarında merkez ve ölçek paydasıyla verilir. Tek başına çağrı kâğıdın
-        geçmişindedir; açık Python/belge grubu ve changeset kitabı ve resimleri modelle tek
-        undo/redo adımına alır. Sonuçtaki inverse işlemleri geri alır. pictures, addAssets
-        bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim baytlarıdır; applyTemplate
-        içindeki resim baytları otomatik gömülür. inversePictures gelirse ters işlemlerle
-        birlikte pictures olarak ve replacePictures=true ile verilir. Sonuç kitabın
-        paftalarını boyları ve haritalarının ölçekleriyle sayar. Çekirdeğin okumadığı ya da
-        reddettiği işlem hiçbir şey yazdırmaz; ret çekirdeğin kodu ve ops[i] yoluyla döner.
-        expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur.
+        (görünüm penceresi, antet, ölçek çubuğu, kuzey oku, yazı …), setItemProps,
+        removeItems, applyTemplate, saveVariables ve ötekiler. Kâğıt üstündeki uzunluklar
+        mikrometre (A3 yatay 420000 × 297000), açılar derecenin binde biridir; görünüm
+        penceresinin görünümü projenin koordinatlarında merkez ve ölçek paydasıyla verilir.
+        Tek başına çağrı kâğıdın geçmişindedir; açık Python/belge grubu ve changeset kitabı
+        ve resimleri modelle tek undo/redo adımına alır. Sonuçtaki inverse işlemleri geri
+        alır. pictures, addAssets bilgisindeki SHA-256 ve byte boyuyla eşleşen base64 resim
+        baytlarıdır; applyTemplate içindeki resim baytları otomatik gömülür. inversePictures
+        gelirse ters işlemlerle birlikte pictures olarak ve replacePictures=true ile
+        verilir. Sonuç kitabın paftalarını boyları ve görünüm pencerelerinin ölçekleriyle
+        sayar. Çekirdeğin okumadığı ya da reddettiği işlem hiçbir şey yazdırmaz; ret
+        çekirdeğin kodu ve ops[i] yoluyla döner. expectedRevision verilmişse ve çizim o
+        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -516,16 +516,16 @@ edit = _SheetsEdit()
 
 
 class _SheetsFit(LocalCommand[SheetsFit, SheetsEdited, SheetsEdited]):
-    """``cad.sheets.fit`` v1. Görünüm penceresini nesnelere sığdır: Sabit haritayı item
-    kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds
-    verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model
-    kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme
-    korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu
-    boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı,
-    true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve
-    modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve
-    atlas haritası reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır,
-    açık betik grubunda modelle tek adımdır.
+    """``cad.sheets.fit`` v1. Görünüm penceresini nesnelere sığdır: Sabit görünüm
+    penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model
+    nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa
+    bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir.
+    Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her
+    yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan
+    tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak
+    nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir.
+    Kilitli öğe ve atlas görünüm penceresi reddedilir. Pafta tasarımcısı ile aynı
+    çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.
     """
     __slots__ = ()
     id = "cad.sheets.fit"
@@ -550,16 +550,16 @@ class _SheetsFit(LocalCommand[SheetsFit, SheetsEdited, SheetsEdited]):
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> SheetsEdited:
-        """Görünüm penceresini nesnelere sığdır: Sabit haritayı item kimliğiyle nesneye
-        sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre
-        cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve
-        bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı
-        bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir
+        """Görünüm penceresini nesnelere sığdır: Sabit görünüm penceresini item kimliğiyle
+        nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse
+        metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids
+        ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve
+        yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir
         (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart
         paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu
-        değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas haritası
-        reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik
-        grubunda modelle tek adımdır.
+        değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas görünüm
+        penceresi reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık
+        betik grubunda modelle tek adımdır.
 
         Args:
             doc: The drawing it works on.
@@ -674,17 +674,18 @@ fit = _SheetsFit()
 
 class _SheetsLevels(LocalCommand[SheetsLevels, SheetsEdited, SheetsEdited]):
     """``cad.sheets.levels`` v1. Kat planı paftaları: Projenin her katı için bir pafta
-    yapar: aynı şablondan (source; yok: sys:cad-mimari), haritası o katı çizer (below:
-    alt kat soluk), bütün haritalar aynı zemini gösterir: seçilen katların nesnelerinin
-    kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı
-    standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok:
-    projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak
-    numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim
-    bilgisi numara, başlık ve Mimari › Kat planları. Bir haritası zaten gösterdiği kat
-    atlanır; again true yeniden yapar. Plan yapılacak paftaları ve haritalarını verir;
-    hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found,
-    options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets,
-    haritasız şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info.
+    yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer
+    (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen
+    katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da
+    verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels:
+    katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101)
+    son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin
+    kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm
+    penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak
+    paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır.
+    Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin
+    paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_map, rakamla
+    bitmeyen first bad_drawing_info.
     """
     __slots__ = ()
     id = "cad.sheets.levels"
@@ -711,17 +712,17 @@ class _SheetsLevels(LocalCommand[SheetsLevels, SheetsEdited, SheetsEdited]):
         expected: Expected | None = None,
     ) -> SheetsEdited:
         """Kat planı paftaları: Projenin her katı için bir pafta yapar: aynı şablondan (source;
-        yok: sys:cad-mimari), haritası o katı çizer (below: alt kat soluk), bütün haritalar
-        aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim),
-        options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta
-        üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar
-        first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar
-        atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat
-        planları. Bir haritası zaten gösterdiği kat atlanır; again true yeniden yapar. Plan
-        yapılacak paftaları ve haritalarını verir; hepsi tek değişiklik, inverse geri alır.
-        Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin
-        paftası varsa levels_have_sheets, haritasız şablon not_fixed_map, rakamla bitmeyen
-        first bad_drawing_info.
+        yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün
+        görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu
+        (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart
+        ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin
+        bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır,
+        kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara,
+        başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır;
+        again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir;
+        hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found,
+        options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets,
+        görünüm penceresiz şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info.
 
         Args:
             doc: The drawing it works on.

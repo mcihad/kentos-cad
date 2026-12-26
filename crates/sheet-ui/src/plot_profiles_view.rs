@@ -291,7 +291,7 @@ impl Designer {
                         .spacing(6),
                     );
                 }
-                body=body.push(label::muted("Harita içeriği için katman ataması kullanın. Beyaz maske ve resim pikselleri renklerini korur; üst kapsayıcının opaklığı ayrıca uygulanır."));
+                body=body.push(label::muted("Görünüm penceresinin içeriği için katman ataması kullanın. Beyaz maske ve resim pikselleri renklerini korur; üst kapsayıcının opaklığı ayrıca uygulanır."));
             }
         }
         if let Some(e) = &d.error {

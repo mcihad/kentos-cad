@@ -36,7 +36,7 @@ fn gone(t: &ViewTarget, path: &str) -> Stop {
             "“{v}” kimlikli adlı görünüm projede yok. Görünümler penceresindeki bir görünümün kimliğini verin."
         ),
         (_, Some(s), Some(i)) => format!(
-            "“{s}” paftasında “{i}” kimlikli görünüm penceresi yok. Pafta kitabındaki bir harita çerçevesini verin."
+            "“{s}” paftasında “{i}” kimlikli görünüm penceresi yok. Pafta kitabındaki bir görünüm penceresini verin."
         ),
         _ => "İşaretin hedefi projede yok.".to_owned(),
     };

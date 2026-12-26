@@ -100,7 +100,7 @@ DIFFERENT = " (içerik özeti farklı)"
 
 
 def find_xref(path, relative, drawing, search, digest):
-    """An external reference's source (ADR 0349 §1 with the content rule of plan/cad-advanced.md CAD-ADV-14 and ADR 1060
+    """An external reference's source (ADR 0349 §1 with the content rule of ADR 1060
     §6): its kept absolute path as it is (an intended source may be a new revision); a fallback (its relative path when
     the kept path is absolute, the search paths, last the drawing's own folder by the file's name) only when its
     SHA-256 is the one kept, else said with “içerik özeti farklı” and passed over."""

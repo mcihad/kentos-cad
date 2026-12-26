@@ -320,7 +320,7 @@ impl App {
                 };
                 let hit: Vec<_> = affected.iter().filter(|a| a.sheet == s.id).collect();
                 let frames = if s.frames.is_empty() {
-                    "Harita çerçevesi yok".to_owned()
+                    "Görünüm penceresi yok".to_owned()
                 } else {
                     s.frames
                         .iter()

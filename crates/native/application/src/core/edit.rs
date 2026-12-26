@@ -5,7 +5,7 @@
 //!
 //! The edge, corner and object tools (Ötele, Buda, Uzat, Köşe yuvarla, Pah,
 //! Kır, Birleştir, Patlat, Uzat-kısalt, Köşe ekle/sil) and Esnet compute the
-//! geometry with the shared core and write it here (TODOS.md CMD-07);
+//! geometry with the shared core and write it here;
 //! nothing is computed in this module. Öznitelikler's geometry rows and the
 //! text field over the drawing write the value typed (operation
 //! `properties`, docs/adr/0066).

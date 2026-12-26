@@ -143,7 +143,7 @@ fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
             Some("item_in_use"),
         ),
         (
-            "haritayı sil (bağlar kopuk kalır)",
+            "görünüm penceresini sil (bağlar kopuk kalır)",
             json!({ "op": "removeItems", "ids": ["m1"] }),
             None,
         ),
@@ -208,7 +208,7 @@ fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
             None,
         ),
         (
-            "haritanın görünüşü atlasa",
+            "görünüm penceresinin görünüşü atlasa",
             json!({ "op": "setItemProps", "id": "m1", "patch": { "kind": { "type": "map", "view": { "type": "atlas", "policy": { "type": "fit", "marginPct": 10 } } } } }),
             None,
         ),

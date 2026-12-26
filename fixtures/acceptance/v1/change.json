@@ -3,7 +3,7 @@
  "version": 1,
  "id": "change",
  "title": "Ölçülü değişiklik: var olan 2+1'de net ölçülerle bölme, dış duvar, kapı ve pencere değişiklikleri",
- "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798",
+ "source": "docs/adr/0798",
  "project": {
   "name": "Değişiklik",
   "srid": 0,

@@ -3,7 +3,7 @@
  "version": 1,
  "id": "house",
  "title": "İki katlı konut: iki kat, kata bağlı merdiven, merdiven boşluğu, kat paftaları, kat yüksekliği değişikliği",
- "source": "plan/architecture-advanced.md ADV-07 (kabul korpusu); docs/adr/0798",
+ "source": "docs/adr/0798",
  "project": {
   "name": "Konut",
   "srid": 0,

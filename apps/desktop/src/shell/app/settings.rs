@@ -139,8 +139,7 @@ impl App {
         }
     }
 
-    /// Feeds the drawing area's device into the settings (TODOS.md AA-01,
-    /// SET-03): the sample counts it takes, or the count it could not make
+    /// Feeds the drawing area's device into the settings: the sample counts it takes, or the count it could not make
     /// targets for (AA-02); the effective value follows, the requested one stays.
     pub(crate) fn sync_device(&mut self) {
         let status = self.viewport.status();

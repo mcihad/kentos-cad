@@ -1,4 +1,4 @@
-//! What the last frame of a view cost (TODOS.md REN-01): the host shows it,
+//! What the last frame of a view cost: the host shows it,
 //! and measurements read it. Counts are of what was drawn, bytes of GPU
 //! buffers and textures.
 
@@ -22,7 +22,7 @@ pub struct FrameStats {
     pub resident_bytes: u64,
     /// Frames the view has been prepared for since it appeared.
     pub frames: u64,
-    /// Samples per pixel the frame is drawn with (TODOS.md AA-01).
+    /// Samples per pixel the frame is drawn with.
     pub samples: u32,
     /// Bytes of the view's own targets (multisampled colour and picture); 0
     /// when it draws straight into the host's pass.

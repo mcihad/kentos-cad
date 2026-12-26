@@ -1,4 +1,4 @@
-//! Mimari işaretler on paper (docs/adr/0721; plan/architecture.md ARCH-DOC-01's acceptance): two A3 sheets numbered
+//! Mimari işaretler on paper (docs/adr/0721): two A3 sheets numbered
 //! A-101 and A-102; a section mark on A-101's plan frame reads A-101, renumbered A-201 it reads that, and so does a copy
 //! of it; a Kot bound to 1. kat, the north arrow, a revision with its Revizyon listesi and the material legend beside.
 //! Printed through the sheet
