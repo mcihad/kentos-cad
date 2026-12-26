@@ -1708,6 +1708,13 @@ fn sessions_problem<'a>(
     None
 }
 
+/// What is wrong with a coordinate epoch, or none.
+fn epoch_problem(epoch: f64) -> Option<String> {
+    (!(epoch.is_finite() && (1900.0..=2100.0).contains(&epoch))).then(|| {
+        "koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi)".to_owned()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1797,11 +1804,4 @@ mod tests {
         twice.sessions[0].id = "kp-1".into();
         assert_eq!(twice.problem().map(|p| p.0), Some("sessions[0].id".into()));
     }
-}
-
-/// What is wrong with a coordinate epoch, or none.
-fn epoch_problem(epoch: f64) -> Option<String> {
-    (!(epoch.is_finite() && (1900.0..=2100.0).contains(&epoch))).then(|| {
-        "koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi)".to_owned()
-    })
 }
