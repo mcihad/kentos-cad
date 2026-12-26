@@ -26,7 +26,7 @@ use iced::{
 };
 
 use super::{Column, SortOrder, cell_pads, line};
-use crate::icon::{Icon, icon};
+use crate::icon::{Icon, Tone, icon};
 use crate::theme::{Tokens, metrics, typography};
 use crate::widget::elided::Elided;
 use crate::widget::{Tip, tip};
@@ -34,6 +34,9 @@ use crate::widget::{Tip, tip};
 /// Okun boyu ve yazıyla arası: sıralanabilir sütunda yazı bu payı oka bırakır.
 const ARROW: f32 = 12.0;
 const ARROW_GAP: f32 = 3.0;
+/// The icon that heads a column of icons, their size.
+const HEAD_ICON: f32 = 14.0;
+
 /// Sütun kenarının tutulduğu pay, çizginin iki yanında.
 const GRAB: f32 = 4.0;
 /// Sürüklenen sütunun en dar yazı alanı.
@@ -97,6 +100,27 @@ pub(super) fn head<'a, Message: Clone + 'a>(
         };
         let titled = !column.title.is_empty();
         let whole = column.title.to_string();
+        if let Some(glyph) = column.icon {
+            let tone = if order.is_some() {
+                Tone::Accent
+            } else {
+                Tone::Muted
+            };
+            titles.push(tip(
+                icon(glyph).size(HEAD_ICON).tone(tone),
+                Tip::new(whole),
+                Position::Top,
+            ));
+            parts.push(Part {
+                align: column.align,
+                titled,
+                sorted: order.is_some(),
+                sort,
+                resize: column.resize,
+                fit: column.fit,
+            });
+            continue;
+        }
         let title: Element<'a, Message> = Elided::new(column.title)
             .size(typography::caption())
             .font(typography::ui_strong())
