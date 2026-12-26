@@ -295,11 +295,7 @@ impl StyledGpu {
             .collect();
         view.under = scene.under;
         view.order = scene.order.clone();
-        view.compose = scene.compose.clone();
-        // A mask's source without its numbers (the mask set after its part was built to let them go): its markers'
-        // boxes cannot be read, so the part is built again, as one whose buffers are gone.
-        view.lost |= view.masks_lack_numbers();
-        // The draw order as pairs, whether the scene gave one or not (the composer splits it into runs).
+        // The draw order as pairs, whether the scene gave one or not.
         view.seq = match &view.order {
             Some(order) => order.as_ref().clone(),
             None => view

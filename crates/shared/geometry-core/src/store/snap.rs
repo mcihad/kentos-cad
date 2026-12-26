@@ -1134,13 +1134,9 @@ fn shape_snaps(
         | Shape::Railing { .. }
         | Shape::Tag { .. }
         | Shape::ViewMark { .. } => {}
-        // The part shown's corners and its sides' middles (docs/adr/0192 §4); a raster's frame's.
-        Shape::Image { .. } | Shape::Raster { .. } | Shape::PointCloud { .. } => {
-            let ring = if matches!(e, Shape::Raster { .. } | Shape::PointCloud { .. }) {
-                entity_vertices(e)
-            } else {
-                crate::geom::image::shown(e)
-            };
+        // The part shown's corners and its sides' middles (docs/adr/0192 §4).
+        Shape::Image { .. } => {
+            let ring = crate::geom::image::shown(e);
             for (i, &a) in ring.iter().enumerate() {
                 let b = ring[(i + 1) % ring.len()];
                 ch.consider(SnapKind::Endpoint, a, id);

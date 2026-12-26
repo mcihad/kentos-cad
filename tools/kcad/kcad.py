@@ -147,14 +147,10 @@ SCHEMA_WITH_TOPOLOGY = 27
 # Schema 28: schema 27 and the survey settings' a priori standard deviations, `sigmaDirection`, `sigmaDistance`,
 # `sigmaPpm`, `sigmaCentering`, `sigmaZenith`, `sigmaLevelling`.
 SCHEMA_WITH_SURVEY_SIGMAS = 28
-# Schema 29: schema 28 and the `raster` kind, only in the drawing.
-SCHEMA_WITH_RASTERS = 29
 # Schema 30: schema 29 and the project's annotation heights, the settings' `annotation`; a dimension's and a dimension
 # style's lines (`dimLineColor`, `dimLineWeight`, `dimLineType`, `extColor`, `extWeight`, `extLineType`, `textColor`); a
 # leader's DXF arrowheads and `arrowSize` (docs/adr/0205).
 SCHEMA_WITH_ANNOTATION = 30
-# Schema 31: schema 30 and the `pointcloud` kind, only in the drawing, and a raster's `url`.
-SCHEMA_WITH_POINT_CLOUDS = 31
 # Schema 32: schema 31 and map services: a layer node's `service` and `feed`, the settings'
 # `connections` (without their secrets).
 SCHEMA_WITH_SERVICES = 32
@@ -164,9 +160,6 @@ SCHEMA_WITH_NETWORKS = 33
 SCHEMA_WITH_TEMPORAL = 34
 # Schema 35: schema 34 and a layer node's `filter`.
 SCHEMA_WITH_FILTERS = 35
-# Schema 36: schema 35 and the label engine: a label style's engine fields, a layer style's
-# `labels`, an object's `labelPins`.
-SCHEMA_WITH_LABELS = 36
 # Schema 37: schema 36 and the settings' `variables`, the project's `@` values.
 SCHEMA_WITH_VARIABLES = 37
 # A project's variables' bounds (kentos_contracts::variables).
@@ -175,15 +168,10 @@ VARIABLE_NAME_MAX = 64
 VARIABLE_TEXT_MAX = 4000
 VARIABLE_KINDS = ("text", "number", "bool", "date")
 BUILTIN_VARIABLES = ("proje_adi", "koordinat_sistemi", "epsg", "olcek", "tarih", "simdi", "katman_adi", "katman", "kullanici")
-# Schema 38: schema 37 and multidimensional rasters: a raster's `dataset` (a NetCDF variable and its
-# slice) and its look's `edges` (a mesh's lines).
-SCHEMA_WITH_MULTIDIM = 38
 # Schema 39: schema 38 and vertex measures (M), a line's `ma`, `mb`, a polyline's and its parts' `ms`.
 SCHEMA_WITH_MEASURES = 39
 # Schema 40: schema 39 and an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
 SCHEMA_WITH_ATTACHMENTS = 40
-# Schema 41: schema 40 and a layer's `compose`: its opacity, blending mode and mask (docs/adr/0226 §3, §4).
-SCHEMA_WITH_COMPOSE = 41
 # Schema 42: schema 41 and the settings' `addressLocators`, the project's address data.
 SCHEMA_WITH_ADDRESSES = 42
 # Schema 43: schema 42 and a dimension's `refs`, the places on objects its points follow; only in the drawing
@@ -348,8 +336,6 @@ SCHEMA_WITH_HEIGHTS = 86
 SCHEMA_WITH_NETWORK_TURNS = 87
 # The vertical systems a project may name (kentos_contracts::VERTICAL_SYSTEMS, EPSG's registry).
 VERTICAL_SRIDS = (5775, 3855, 5773, 5714, 8050, 5735)
-# Schema 88: schema 87 and a raster's georeference record `georef`.
-SCHEMA_WITH_GEOREF = 88
 # Schema 89: schema 88 and the settings' join views `joinViews`.
 SCHEMA_WITH_JOIN_VIEWS = 89
 # Schema 90: schema 89 and a layer time's `recordedStart` and `recordedEnd`, its versions' system time.
@@ -373,14 +359,10 @@ SCHEMA_WITH_LINEAR_EVENTS = 97
 SCHEMA_WITH_SOURCE_CRS = 98
 # Schema 99 (docs/adr/0589 §3): a topology exception's `digest`, its objects' geometry when marked.
 SCHEMA_WITH_EXCEPTION_DIGESTS = 99
-# Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition.
-SCHEMA_WITH_GEOREF_CRS = 100
 # Schema 101 (docs/adr/0598 §1): the settings' `lineage`, what the split and merged objects came from.
 SCHEMA_WITH_LINEAGE = 101
 # Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds) and the settings' `autoSelect` (Otomatik seçim).
 SCHEMA_WITH_LAYER_GEOMETRY = 102
-# Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file.
-SCHEMA_WITH_RASTER_TILES = 103
 # Schema 104: a layer field of the kinds bigint, instant, uuid, json, binary.
 SCHEMA_WITH_FIELD_KINDS = 104
 # Schema 105: a join view's `source` (a source's table) and `aggregates` (its summing columns).
@@ -390,7 +372,6 @@ SCHEMA_WITH_JOIN_SOURCES = 105
 SCHEMA_WITH_DATASETS = 106
 # Schema 107: a layer field's `withheld` (its values do not leave the drawing).
 SCHEMA_WITH_WITHHELD_FIELDS = 107
-MAX_TILE_TABLE_NAME = 256
 # Schema 108 (docs/adr/0672): persistent column deductions on associative spaces.
 SCHEMA_WITH_SPACE_COLUMNS = 108
 # Schema 109 (docs/adr/0674): an associative space's unassigned source scope.
@@ -712,8 +693,6 @@ SCHEMA_WITH_GNSS_SESSIONS = 248
 SCHEMA_WITH_PARCEL_DRAFTS = 249
 # Docs/adr/5040: a zoning plan's kept symbol choices and plan change drafts (`settings.zoningPlan`).
 SCHEMA_WITH_ZONING_DRAFTS = 250
-# Docs/adr/5100: a point cloud file's place in the drawing, kept without writing the file (`pose`).
-SCHEMA_WITH_CLOUD_POSES = 251
 # Docs/adr/5200: the adjustments the project keeps (`surveyAdjustments`).
 SCHEMA_WITH_KEPT_ADJUSTMENTS = 252
 # Docs/adr/5220: the reviews the project keeps of its monitoring jobs (`monitoringReviews`).
@@ -898,18 +877,12 @@ MAX_SLAB_MATERIAL = 120
 LEVEL_VIEWS = ("all", "active", "below")
 RECESS_FORMS = ("niche", "flue")
 MAX_RECESS_DEPTH = 10.0
-MAX_GEOREF_CRS = 16 * 1024
 # The most bytes a base's field records take decoded, and the most vertex hashes a record keeps.
 MAX_FIELD_BASE_BYTES = 8 * 1024 * 1024
 MAX_BASE_VERTICES = 128
 # A base's rows: 16 bytes of lasting id, the layer's 8-byte hash and the table's, at most this many.
 BASE_ROW = 32
 MAX_BASE_ROWS = 200_000
-GEOREF_METHODS = ("helmert", "affine", "projective", "poly2", "poly3", "thinPlate")
-# The fewest control points each method is fitted to.
-GEOREF_NEED = {"helmert": 2, "affine": 3, "projective": 4, "poly2": 6, "poly3": 10, "thinPlate": 3}
-MAX_GEOREF_POINTS = 1000
-MAX_GEOREF_NAME = 64
 MAX_XREF_PATHS = 64
 MAX_XREF_PATH = 1024
 SPACE_METHODS = ("net", "centerline", "gross")
@@ -958,10 +931,6 @@ ADDRESS_LOCATOR_LIMIT = 16
 ADDRESS_MIN_SCORES = (50, 100)
 ADDRESS_REACH_LIMIT = 10_000.0
 AREA_LEVELS = ("neighbourhood", "district", "province")
-# A composition's bounds and modes (kentos_contracts::layer_compose); `normal` is never written.
-MAX_MASK_SIZE = 10.0
-MAX_MASK_TARGETS = 64
-BLEND_MODES = ("multiply", "screen", "overlay", "darken", "lighten", "colorDodge", "colorBurn", "hardLight", "softLight", "difference", "exclusion", "addition")
 # Attachments' and actions' bounds (kentos_contracts::attachment, ::layer_info).
 MAX_ATTACHMENTS = 64
 MAX_ATTACHMENT_NAME = 256
@@ -973,16 +942,6 @@ MAX_ACTION_TARGET = 4096
 MAX_CARD_TITLE = 1000
 MAX_CARD_TEXT = 10000
 MAX_CARD_FIELDS = 200
-# A dataset's bounds (kentos_contracts::raster).
-MAX_DATASET_NAME = 256
-MAX_DATASET_DIMS = 8
-MAX_DIM_VALUES = 100_000
-# The label engine's bounds (kentos_contracts::labels).
-LABEL_CLASSES_MAX = 64
-LABEL_EXPRESSION_MAX = 10_000
-LABEL_NAME_MAX = 100
-LABEL_WORDS_MAX = 500
-LABEL_PINS_MAX = 64
 # A filter's bounds (kentos_contracts::layer_filter).
 FILTER_EXPRESSION_MAX = 10_000
 FILTER_OBJECTS_MAX = 100_000
@@ -1013,16 +972,6 @@ MAX_ZOOM = 30
 MAX_FEED_LIMIT = 500_000
 MAX_CONNECTIONS = 256
 MAX_AUTH_NAMES = 8
-# A point cloud's bounds (kentos_contracts::pointcloud): its files, a path's or an address's letters, a point's size,
-# its opacity; its files' formats, looks, units (px is the field's absence) and shapes (round is the field's absence).
-MAX_CLOUD_SOURCES = 4096
-MAX_CLOUD_PATH = 4096
-MIN_POINT_SIZE = 0.5
-MAX_POINT_SIZE = 32.0
-MIN_CLOUD_OPACITY = 0.1
-MAX_CLOUD_OPACITY = 1.0
-CLOUD_FORMATS = ("las", "laz", "copc", "xyz")
-CLOUD_RENDERS = ("rgb", "classification", "elevation", "intensity", "returns", "single")
 # The project's annotation heights by kind (docs/adr/0205 §1): each on paper, over 0 and at most 100 mm.
 ANNOTATION_KINDS = ("text", "leader", "dimension", "table", "coordinate", "station", "measure")
 MAX_ANNOTATION_MM = 100.0
@@ -1052,18 +1001,6 @@ MAX_IMAGE_OPACITY = 1.0
 MAX_CLIP_CORNERS = 10_000
 MAX_IMAGE_SIZE = 1e7
 MAX_IMAGE_PATH = 4096
-# A raster's bounds (kentos_contracts::raster): a side (pixels), its bands, a linked file's letters, its opacity; its
-# samples, looks, stretches (none is the field's absence), resamplings (bilinear is the field's absence) and ramps.
-MAX_RASTER_SIDE = 4_000_000
-MAX_RASTER_BANDS = 255
-MAX_RASTER_PATH = 4096
-MIN_RASTER_OPACITY = 0.1
-MAX_RASTER_OPACITY = 1.0
-RASTER_SAMPLES = ("u8", "i8", "u16", "i16", "u32", "i32", "f32", "f64")
-RASTER_RENDERS = ("rgb", "gray", "palette", "ramp", "hillshade", "rampShade")
-RASTER_STRETCHES = ("minMax", "percent", "manual")
-RASTER_RESAMPLINGS = ("nearest",)
-RASTER_RAMPS = ("Gri", "Arazi", "Spektral", "Viridis", "Mavi-kırmızı", "Sıcaklık")
 HATCH_TYPES = ("solid", "lines", "cross", "pattern", "gradient")
 GRADIENT_SHAPES = ("linear", "cylinder", "spherical")
 # A pattern's bounds (kentos_contracts::hatch): families, dashes a family, its name's letters, a number; a tie's objects.
@@ -1144,7 +1081,7 @@ def field_records_ok(raw, count):
     return at == len(raw)
 
 
-SCHEMAS = (DOCUMENT_VERSION, SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_PARTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_LEADERS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_GROUND, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_RASTERS, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_SERVICES, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_FILTERS, SCHEMA_WITH_LABELS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_MEASURES, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_NURBS, SCHEMA_WITH_LOOK, SCHEMA_WITH_UCS, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_VIEWS, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_WIPEOUTS, SCHEMA_WITH_FROZEN, SCHEMA_WITH_PATTERNS, SCHEMA_WITH_BLOCK_EXTRAS, SCHEMA_WITH_BLOCK_CARDS, SCHEMA_WITH_DYNAMIC_BLOCKS, SCHEMA_WITH_DIMENSION_RULES, SCHEMA_WITH_DIMENSION_OPTIONS, SCHEMA_WITH_DIMENSION_MARKS, SCHEMA_WITH_OVERRIDES, SCHEMA_WITH_ANNOTATIVE, SCHEMA_WITH_PARAGRAPH_LAYOUT, SCHEMA_WITH_TEXT_FIELDS, SCHEMA_WITH_MULTILEADER, SCHEMA_WITH_TABLE_CELLS, SCHEMA_WITH_HATCH_BOUNDARIES, SCHEMA_WITH_HATCH_GAPS, SCHEMA_WITH_HATCH_EXTRAS, SCHEMA_WITH_FORMS, SCHEMA_WITH_CONSTRAINTS, SCHEMA_WITH_SOURCES, SCHEMA_WITH_WALLS, SCHEMA_WITH_WALL_JOINS, SCHEMA_WITH_OPENINGS, SCHEMA_WITH_SPACES, SCHEMA_WITH_ARCH_ELEMENTS, SCHEMA_WITH_TAGS, SCHEMA_WITH_VIEWMARKS, SCHEMA_WITH_PHASES, SCHEMA_WITH_XREFS, SCHEMA_WITH_XREF_PATHS, SCHEMA_WITH_CLIPPING, SCHEMA_WITH_HEIGHTS, SCHEMA_WITH_NETWORK_TURNS, SCHEMA_WITH_GEOREF, SCHEMA_WITH_JOIN_VIEWS, SCHEMA_WITH_RECORDED_TIME, SCHEMA_WITH_SOURCE_BASES, SCHEMA_WITH_SOURCE_FIELD_BASES, SCHEMA_WITH_NETWORK_TERMINALS, SCHEMA_WITH_NETWORK_CONFIGS, SCHEMA_WITH_NETWORK_PROFILES, SCHEMA_WITH_TIMED_CLOSURES, SCHEMA_WITH_LINEAR_EVENTS, SCHEMA_WITH_SOURCE_CRS, SCHEMA_WITH_EXCEPTION_DIGESTS, SCHEMA_WITH_GEOREF_CRS, SCHEMA_WITH_LINEAGE, SCHEMA_WITH_LAYER_GEOMETRY, SCHEMA_WITH_RASTER_TILES, SCHEMA_WITH_FIELD_KINDS, SCHEMA_WITH_JOIN_SOURCES, SCHEMA_WITH_DATASETS, SCHEMA_WITH_WITHHELD_FIELDS, SCHEMA_WITH_SPACE_COLUMNS, SCHEMA_WITH_SPACE_SCOPE, SCHEMA_WITH_SPACE_SOURCES, SCHEMA_WITH_SPACE_SEPARATORS, SCHEMA_WITH_SPACE_CHOICES, SCHEMA_WITH_DIMENSION_SETS, SCHEMA_WITH_DIMENSION_SET_EDGES, SCHEMA_WITH_RAILINGS, SCHEMA_WITH_SPACE_VOIDS, SCHEMA_WITH_STAIR_ARCS, SCHEMA_WITH_DIMENSION_CROSS, SCHEMA_WITH_RECESSES, SCHEMA_WITH_LEVEL_STATE, SCHEMA_WITH_DIMENSION_LEVELS, SCHEMA_WITH_SCHEDULE_COLUMNS, SCHEMA_WITH_SLABS, SCHEMA_WITH_RAMP_LEVELS, SCHEMA_WITH_STAIR_LEVELS, SCHEMA_WITH_GRID_COLUMN_FORMS, SCHEMA_WITH_CASEWORK, SCHEMA_WITH_DIMENSION_SET_SPANS, SCHEMA_WITH_DIMENSION_SET_SCALES, SCHEMA_WITH_AUDIT_EXCEPTIONS, SCHEMA_WITH_FIXTURES, SCHEMA_WITH_PROFILE_FILES, SCHEMA_WITH_FIELD_COLUMNS, SCHEMA_WITH_TABLE_CONSTRAINTS, SCHEMA_WITH_CAD_WORK, SCHEMA_WITH_LAYER_INDEXES, SCHEMA_WITH_ARCH_BONDS, SCHEMA_WITH_BUILDING_PARTS, SCHEMA_WITH_OPENING_TYPES, SCHEMA_WITH_BUILDING_PROGRAM, SCHEMA_WITH_VIEW_RECIPES, SCHEMA_WITH_MODULES, SCHEMA_WITH_RECIPE_DETAIL, SCHEMA_WITH_SPECIAL_DOORS, SCHEMA_WITH_MODULE_UNITS, SCHEMA_WITH_VIEW_TEMPLATES, SCHEMA_WITH_PROGRAM_SHARES, SCHEMA_WITH_MATERIALS, SCHEMA_WITH_OPTIONS, SCHEMA_WITH_MULTI_SLIDE, SCHEMA_WITH_UNIT_SCHEDULES, SCHEMA_WITH_MODULE_STOREYS, SCHEMA_WITH_SLIDE_MORE, SCHEMA_WITH_OPTION_COMBOS, SCHEMA_WITH_INSTANCE_STOREYS, SCHEMA_WITH_ARC_EDGE_BONDS, SCHEMA_WITH_BLOCK_PUBLICATIONS, SCHEMA_WITH_BLOCK_PARAMETER_GROUPS, SCHEMA_WITH_BLOCK_TYPE_VALUES, SCHEMA_WITH_LATTICE_ARRAYS, SCHEMA_WITH_ROAD_WORK, SCHEMA_WITH_TEXT_ENGINE, SCHEMA_WITH_SHAPE_RESOURCES, SCHEMA_WITH_STANDARD_DOCS, SCHEMA_WITH_ROAD_PAVEMENT, SCHEMA_WITH_ROAD_PIVOT, SCHEMA_WITH_SECTION_BREAKS, SCHEMA_WITH_VOLUME_CURVE, SCHEMA_WITH_CORRIDOR_SAMPLING, SCHEMA_WITH_HAUL_SORTING, SCHEMA_WITH_PROFILE_CROSSINGS, SCHEMA_WITH_VOLUME_HISTORY, SCHEMA_WITH_HAUL_APPROVAL, SCHEMA_WITH_HAUL_NETWORK, SCHEMA_WITH_VOLUME_STATES, SCHEMA_WITH_CUT_BENCHES, SCHEMA_WITH_SLOPE_TRANSITIONS, SCHEMA_WITH_VOLUME_GRID, SCHEMA_WITH_REVIEW_NOTES, SCHEMA_WITH_LONG_PATTERNS, SCHEMA_WITH_EXTRACTION, SCHEMA_WITH_APPROVED_SHEET_TEMPLATES, SCHEMA_WITH_SHX_FONTS, SCHEMA_WITH_TABLE_STYLES, SCHEMA_WITH_DIMENSION_TEXT_STYLES, SCHEMA_WITH_LEADER_TEXT_STYLES, SCHEMA_WITH_MAP_WORK, SCHEMA_WITH_TOPOLOGY_REVIEWS, SCHEMA_WITH_STANDARD_EXCEPTIONS, SCHEMA_WITH_ROAD_GRADES, SCHEMA_WITH_ROAD_OVE, SCHEMA_WITH_MAP_WORK_RELATIVE, SCHEMA_WITH_MAP_SURVEY, SCHEMA_WITH_MAP_SURFACES, SCHEMA_WITH_SURFACE_EDITS, SCHEMA_WITH_MAP_PLATFORMS, SCHEMA_WITH_MAP_DRAWINGS, SCHEMA_WITH_GNSS_NETWORK, SCHEMA_WITH_ROAD_SPEED, SCHEMA_WITH_ROAD_PLACES, SCHEMA_WITH_ROAD_CLOUD_HEIGHTS, SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS, SCHEMA_WITH_ROAD_APPROVAL_SOURCES, SCHEMA_WITH_CUTFILL_DRAWINGS, SCHEMA_WITH_WORK_STAMPS, SCHEMA_WITH_KNOWN_VELOCITIES, SCHEMA_WITH_BOUNDARY_BONDS, SCHEMA_WITH_DRAWING_PROVENANCE, SCHEMA_WITH_APPROVED_OBJECTS, SCHEMA_WITH_APPROVED_PARTS, SCHEMA_WITH_PIPE_PROFILE_DRAWINGS, SCHEMA_WITH_APPROVED_VALUES, SCHEMA_WITH_SURFACE_PASTES, SCHEMA_WITH_REVIEW_DECISIONS, SCHEMA_WITH_PARCEL_REGISTER, SCHEMA_WITH_PLAN_CUT, SCHEMA_WITH_LINE_GROUPS, SCHEMA_WITH_ELLIPSE_TAGS, SCHEMA_WITH_OPENING_CODES, SCHEMA_WITH_PAIY_AREAS, SCHEMA_WITH_ZONING, SCHEMA_WITH_LAND_SHARES, SCHEMA_WITH_SITE_PLAN, SCHEMA_WITH_LOCAL_RULES, SCHEMA_WITH_SPRINKLERS, SCHEMA_WITH_PROVISION_TABLES, SCHEMA_WITH_ROOM_LIST, SCHEMA_WITH_OPENING_SPECS, SCHEMA_WITH_OPENING_PHASES, SCHEMA_WITH_RENOVATION_VIEW, SCHEMA_WITH_SLAB_LAYERS, SCHEMA_WITH_ROOM_HEIGHTS, SCHEMA_WITH_BEAMS, SCHEMA_WITH_COLUMN_MATERIAL, SCHEMA_WITH_BEAM_ROLES, SCHEMA_WITH_ROOFS, SCHEMA_WITH_ROOF_PARTS, SCHEMA_WITH_ROOF_EDGES, SCHEMA_WITH_ROOF_DOWNPIPES, SCHEMA_WITH_STAIR_WINDERS, SCHEMA_WITH_RAILING_OBJECTS, SCHEMA_WITH_GRID_BONDS, SCHEMA_WITH_COLUMN_SIDE_BONDS, SCHEMA_WITH_MODULE_SCOPE, SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS, SCHEMA_WITH_WORK_PROFILES, SCHEMA_WITH_GNSS_SESSIONS, SCHEMA_WITH_PARCEL_DRAFTS, SCHEMA_WITH_ZONING_DRAFTS, SCHEMA_WITH_CLOUD_POSES, SCHEMA_WITH_KEPT_ADJUSTMENTS, SCHEMA_WITH_MONITORING_REVIEWS, SCHEMA_WITH_MODULE_VERSIONS, SCHEMA_WITH_TOOL_LAYERS, SCHEMA_WITH_LAYER_MOBILE, SCHEMA_WITH_NAME_LINKS)
+SCHEMAS = (DOCUMENT_VERSION, SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_PARTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_LEADERS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_GROUND, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_SERVICES, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_FILTERS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_MEASURES, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_NURBS, SCHEMA_WITH_LOOK, SCHEMA_WITH_UCS, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_VIEWS, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_WIPEOUTS, SCHEMA_WITH_FROZEN, SCHEMA_WITH_PATTERNS, SCHEMA_WITH_BLOCK_EXTRAS, SCHEMA_WITH_BLOCK_CARDS, SCHEMA_WITH_DYNAMIC_BLOCKS, SCHEMA_WITH_DIMENSION_RULES, SCHEMA_WITH_DIMENSION_OPTIONS, SCHEMA_WITH_DIMENSION_MARKS, SCHEMA_WITH_OVERRIDES, SCHEMA_WITH_ANNOTATIVE, SCHEMA_WITH_PARAGRAPH_LAYOUT, SCHEMA_WITH_TEXT_FIELDS, SCHEMA_WITH_MULTILEADER, SCHEMA_WITH_TABLE_CELLS, SCHEMA_WITH_HATCH_BOUNDARIES, SCHEMA_WITH_HATCH_GAPS, SCHEMA_WITH_HATCH_EXTRAS, SCHEMA_WITH_FORMS, SCHEMA_WITH_CONSTRAINTS, SCHEMA_WITH_SOURCES, SCHEMA_WITH_WALLS, SCHEMA_WITH_WALL_JOINS, SCHEMA_WITH_OPENINGS, SCHEMA_WITH_SPACES, SCHEMA_WITH_ARCH_ELEMENTS, SCHEMA_WITH_TAGS, SCHEMA_WITH_VIEWMARKS, SCHEMA_WITH_PHASES, SCHEMA_WITH_XREFS, SCHEMA_WITH_XREF_PATHS, SCHEMA_WITH_CLIPPING, SCHEMA_WITH_HEIGHTS, SCHEMA_WITH_NETWORK_TURNS, SCHEMA_WITH_JOIN_VIEWS, SCHEMA_WITH_RECORDED_TIME, SCHEMA_WITH_SOURCE_BASES, SCHEMA_WITH_SOURCE_FIELD_BASES, SCHEMA_WITH_NETWORK_TERMINALS, SCHEMA_WITH_NETWORK_CONFIGS, SCHEMA_WITH_NETWORK_PROFILES, SCHEMA_WITH_TIMED_CLOSURES, SCHEMA_WITH_LINEAR_EVENTS, SCHEMA_WITH_SOURCE_CRS, SCHEMA_WITH_EXCEPTION_DIGESTS, SCHEMA_WITH_LINEAGE, SCHEMA_WITH_LAYER_GEOMETRY, SCHEMA_WITH_FIELD_KINDS, SCHEMA_WITH_JOIN_SOURCES, SCHEMA_WITH_DATASETS, SCHEMA_WITH_WITHHELD_FIELDS, SCHEMA_WITH_SPACE_COLUMNS, SCHEMA_WITH_SPACE_SCOPE, SCHEMA_WITH_SPACE_SOURCES, SCHEMA_WITH_SPACE_SEPARATORS, SCHEMA_WITH_SPACE_CHOICES, SCHEMA_WITH_DIMENSION_SETS, SCHEMA_WITH_DIMENSION_SET_EDGES, SCHEMA_WITH_RAILINGS, SCHEMA_WITH_SPACE_VOIDS, SCHEMA_WITH_STAIR_ARCS, SCHEMA_WITH_DIMENSION_CROSS, SCHEMA_WITH_RECESSES, SCHEMA_WITH_LEVEL_STATE, SCHEMA_WITH_DIMENSION_LEVELS, SCHEMA_WITH_SCHEDULE_COLUMNS, SCHEMA_WITH_SLABS, SCHEMA_WITH_RAMP_LEVELS, SCHEMA_WITH_STAIR_LEVELS, SCHEMA_WITH_GRID_COLUMN_FORMS, SCHEMA_WITH_CASEWORK, SCHEMA_WITH_DIMENSION_SET_SPANS, SCHEMA_WITH_DIMENSION_SET_SCALES, SCHEMA_WITH_AUDIT_EXCEPTIONS, SCHEMA_WITH_FIXTURES, SCHEMA_WITH_PROFILE_FILES, SCHEMA_WITH_FIELD_COLUMNS, SCHEMA_WITH_TABLE_CONSTRAINTS, SCHEMA_WITH_CAD_WORK, SCHEMA_WITH_LAYER_INDEXES, SCHEMA_WITH_ARCH_BONDS, SCHEMA_WITH_BUILDING_PARTS, SCHEMA_WITH_OPENING_TYPES, SCHEMA_WITH_BUILDING_PROGRAM, SCHEMA_WITH_VIEW_RECIPES, SCHEMA_WITH_MODULES, SCHEMA_WITH_RECIPE_DETAIL, SCHEMA_WITH_SPECIAL_DOORS, SCHEMA_WITH_MODULE_UNITS, SCHEMA_WITH_VIEW_TEMPLATES, SCHEMA_WITH_PROGRAM_SHARES, SCHEMA_WITH_MATERIALS, SCHEMA_WITH_OPTIONS, SCHEMA_WITH_MULTI_SLIDE, SCHEMA_WITH_UNIT_SCHEDULES, SCHEMA_WITH_MODULE_STOREYS, SCHEMA_WITH_SLIDE_MORE, SCHEMA_WITH_OPTION_COMBOS, SCHEMA_WITH_INSTANCE_STOREYS, SCHEMA_WITH_ARC_EDGE_BONDS, SCHEMA_WITH_BLOCK_PUBLICATIONS, SCHEMA_WITH_BLOCK_PARAMETER_GROUPS, SCHEMA_WITH_BLOCK_TYPE_VALUES, SCHEMA_WITH_LATTICE_ARRAYS, SCHEMA_WITH_ROAD_WORK, SCHEMA_WITH_TEXT_ENGINE, SCHEMA_WITH_SHAPE_RESOURCES, SCHEMA_WITH_STANDARD_DOCS, SCHEMA_WITH_ROAD_PAVEMENT, SCHEMA_WITH_ROAD_PIVOT, SCHEMA_WITH_SECTION_BREAKS, SCHEMA_WITH_VOLUME_CURVE, SCHEMA_WITH_CORRIDOR_SAMPLING, SCHEMA_WITH_HAUL_SORTING, SCHEMA_WITH_PROFILE_CROSSINGS, SCHEMA_WITH_VOLUME_HISTORY, SCHEMA_WITH_HAUL_APPROVAL, SCHEMA_WITH_HAUL_NETWORK, SCHEMA_WITH_VOLUME_STATES, SCHEMA_WITH_CUT_BENCHES, SCHEMA_WITH_SLOPE_TRANSITIONS, SCHEMA_WITH_VOLUME_GRID, SCHEMA_WITH_REVIEW_NOTES, SCHEMA_WITH_LONG_PATTERNS, SCHEMA_WITH_EXTRACTION, SCHEMA_WITH_APPROVED_SHEET_TEMPLATES, SCHEMA_WITH_SHX_FONTS, SCHEMA_WITH_TABLE_STYLES, SCHEMA_WITH_DIMENSION_TEXT_STYLES, SCHEMA_WITH_LEADER_TEXT_STYLES, SCHEMA_WITH_MAP_WORK, SCHEMA_WITH_TOPOLOGY_REVIEWS, SCHEMA_WITH_STANDARD_EXCEPTIONS, SCHEMA_WITH_ROAD_GRADES, SCHEMA_WITH_ROAD_OVE, SCHEMA_WITH_MAP_WORK_RELATIVE, SCHEMA_WITH_MAP_SURVEY, SCHEMA_WITH_MAP_SURFACES, SCHEMA_WITH_SURFACE_EDITS, SCHEMA_WITH_MAP_PLATFORMS, SCHEMA_WITH_MAP_DRAWINGS, SCHEMA_WITH_GNSS_NETWORK, SCHEMA_WITH_ROAD_SPEED, SCHEMA_WITH_ROAD_PLACES, SCHEMA_WITH_ROAD_CLOUD_HEIGHTS, SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS, SCHEMA_WITH_ROAD_APPROVAL_SOURCES, SCHEMA_WITH_CUTFILL_DRAWINGS, SCHEMA_WITH_WORK_STAMPS, SCHEMA_WITH_KNOWN_VELOCITIES, SCHEMA_WITH_BOUNDARY_BONDS, SCHEMA_WITH_DRAWING_PROVENANCE, SCHEMA_WITH_APPROVED_OBJECTS, SCHEMA_WITH_APPROVED_PARTS, SCHEMA_WITH_PIPE_PROFILE_DRAWINGS, SCHEMA_WITH_APPROVED_VALUES, SCHEMA_WITH_SURFACE_PASTES, SCHEMA_WITH_REVIEW_DECISIONS, SCHEMA_WITH_PARCEL_REGISTER, SCHEMA_WITH_PLAN_CUT, SCHEMA_WITH_LINE_GROUPS, SCHEMA_WITH_ELLIPSE_TAGS, SCHEMA_WITH_OPENING_CODES, SCHEMA_WITH_PAIY_AREAS, SCHEMA_WITH_ZONING, SCHEMA_WITH_LAND_SHARES, SCHEMA_WITH_SITE_PLAN, SCHEMA_WITH_LOCAL_RULES, SCHEMA_WITH_SPRINKLERS, SCHEMA_WITH_PROVISION_TABLES, SCHEMA_WITH_ROOM_LIST, SCHEMA_WITH_OPENING_SPECS, SCHEMA_WITH_OPENING_PHASES, SCHEMA_WITH_RENOVATION_VIEW, SCHEMA_WITH_SLAB_LAYERS, SCHEMA_WITH_ROOM_HEIGHTS, SCHEMA_WITH_BEAMS, SCHEMA_WITH_COLUMN_MATERIAL, SCHEMA_WITH_BEAM_ROLES, SCHEMA_WITH_ROOFS, SCHEMA_WITH_ROOF_PARTS, SCHEMA_WITH_ROOF_EDGES, SCHEMA_WITH_ROOF_DOWNPIPES, SCHEMA_WITH_STAIR_WINDERS, SCHEMA_WITH_RAILING_OBJECTS, SCHEMA_WITH_GRID_BONDS, SCHEMA_WITH_COLUMN_SIDE_BONDS, SCHEMA_WITH_MODULE_SCOPE, SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS, SCHEMA_WITH_WORK_PROFILES, SCHEMA_WITH_GNSS_SESSIONS, SCHEMA_WITH_PARCEL_DRAFTS, SCHEMA_WITH_ZONING_DRAFTS, SCHEMA_WITH_KEPT_ADJUSTMENTS, SCHEMA_WITH_MONITORING_REVIEWS, SCHEMA_WITH_MODULE_VERSIONS, SCHEMA_WITH_TOOL_LAYERS, SCHEMA_WITH_LAYER_MOBILE, SCHEMA_WITH_NAME_LINKS)
 # Unicode's White_Space characters: a block's name is not made of these alone.
 WHITE_SPACE = set("\t\n\x0b\x0c\r \x85\xa0\u1680\u2028\u2029\u202f\u205f\u3000") | {chr(c) for c in range(0x2000, 0x200B)}
 
@@ -2025,143 +1962,6 @@ def layer_filter_problem(f):
     return None
 
 
-def label_color_ok(c):
-    """A colour a label may name (kentos_contracts::labels::label_color_ok): `#rrggbb`, `#rrggbbaa` or a theme name."""
-    if c in ("fg", "fg-dim", "label", "ink", "paper"):
-        return True
-    if not c.startswith("#"):
-        return False
-    h = c[1:]
-    return len(h) in (6, 8) and all(ch in "0123456789abcdefABCDEF" for ch in h)
-
-
-def label_style_problem(s):
-    """A label style with the label engine's fields (kentos_contracts::labels::style_problem): its
-    numbers in their ranges, its colours and expressions as the rules say."""
-
-    def out(x, lo, hi):
-        return not (lo <= x <= hi)
-
-    def bad_expr(e):
-        return e is not None and (e.strip() != e or not e or len(e) > LABEL_EXPRESSION_MAX)
-
-    def bad_color(c):
-        return c is not None and not label_color_ok(c)
-
-    for k, lo, hi in (("size", 1, 200), ("grow", 0, 1000), ("maxSize", 1, 200), ("minFeaturePx", 0, 100_000), ("minScale", 0, 1e9),
-                      ("maxScale", 0, 1e9), ("distance", 0, 500), ("repeat", 20, 100_000), ("maxAngle", 5, 90), ("shrink", 0.5, 1),
-                      ("duplicates", 1, 10_000)):
-        if k in s and out(s[k], lo, hi):
-            return f"{k} {lo}–{hi} arasında olmalı"
-    if "weight" in s and out(s["weight"], 100, 900):
-        return "kalınlık 100–900 olmalı"
-    if "priority" in s and s["priority"] > 10:
-        return "öncelik 0–10 olmalı"
-    if bad_expr(s.get("text")):
-        return "metnin ifadesi boş, uzun ya da başında veya sonunda boşluk var"
-    if bad_color(s.get("color")):
-        return "yazının rengi renk değil"
-    h = s.get("halo")
-    if h is not None and (out(h["width"], 0, 10) or bad_color(h.get("color"))):
-        return "hale geçersiz"
-    b = s.get("background")
-    if b is not None and (bad_color(b.get("fill")) or bad_color(b.get("stroke")) or ("padding" in b and out(b["padding"], 0, 50))):
-        return "zemin geçersiz"
-    h = s.get("shadow")
-    if h is not None and (out(h["dx"], -50, 50) or out(h["dy"], -50, 50) or bad_color(h.get("color")) or ("opacity" in h and out(h["opacity"], 0, 1))):
-        return "gölge geçersiz"
-    c = s.get("callout")
-    if c is not None and (bad_color(c.get("color")) or ("width" in c and out(c["width"], 0.1, 10)) or ("minLength" in c and out(c["minLength"], 0, 1000))):
-        return "çağrı çizgisi geçersiz"
-    k = s.get("stack")
-    if k is not None:
-        if out(k["chars"], 2, 500):
-            return "yığmanın satırı 2–500 harf olmalı"
-        if "at" in k and (not k["at"] or len(k["at"]) > 20):
-            return "yığmanın bölme karakterleri 1–20 harf olmalı"
-    a = s.get("abbreviate")
-    if a is not None:
-        words = a["words"]
-        if not words or len(words) > LABEL_WORDS_MAX:
-            return f"kısaltma sözlüğü 1–{LABEL_WORDS_MAX} sözcük olmalı"
-        seen = set()
-        for w in words:
-            for t in (w["word"], w["short"]):
-                if not t or len(t) > 100 or any(ch.isspace() for ch in t):
-                    return "kısaltma sözlüğünün sözcüğü ve kısası 1–100 harf, boşluksuz olmalı"
-            if w["word"] in seen:
-                return f"kısaltma sözlüğünde “{w['word']}” iki kez var"
-            seen.add(w["word"])
-    return None
-
-
-def layer_labels_problem(l):
-    """A layer's labelling (kentos_contracts::labels::layer_labels_problem): 1–64 named classes in rules, none
-    otherwise; each class's name trimmed, 1–100 characters, once; its condition and style by their rules; an
-    obstacle's weight 1–10."""
-    classes = l.get("classes", [])
-    if l["mode"] == "rules":
-        if not classes or len(classes) > LABEL_CLASSES_MAX:
-            return f"kurallı etiketlemede 1–{LABEL_CLASSES_MAX} sınıf olmalı"
-    elif classes:
-        return "sınıflar yalnız kurallı etiketlemede olur"
-    names = set()
-    for c in classes:
-        n = c["name"]
-        if not n or n.strip() != n or len(n) > LABEL_NAME_MAX:
-            return "sınıfın adı geçersiz"
-        if n in names:
-            return f"“{n}” adlı sınıf iki kez var"
-        names.add(n)
-        w = c.get("when")
-        if w is not None and (w.strip() != w or not w or len(w) > LABEL_EXPRESSION_MAX):
-            return f"“{n}” sınıfının koşulu geçersiz"
-        p = label_style_problem(c["style"])
-        if p:
-            return f"“{n}” sınıfı: {p}"
-    o = l.get("obstacle")
-    if o is not None and not 1 <= o["weight"] <= 10:
-        return "engelin ağırlığı 1–10 olmalı"
-    return None
-
-
-def pins_problem(pins):
-    """An object's pins (kentos_contracts::labels::pins_problem): at most 64, one a class, a place or hidden (true
-    only), a turn only with a place, the numbers finite and in their ranges."""
-    if len(pins) > LABEL_PINS_MAX:
-        return f"en çok {LABEL_PINS_MAX} etiket iğnesi"
-    classes = []
-    for p in pins:
-        c = p.get("class")
-        if c is not None and (c.strip() != c or not c or len(c) > LABEL_NAME_MAX):
-            return "etiket iğnesinin sınıfı geçerli bir ad değil"
-        if c in classes:
-            return "aynı sınıfın iki etiket iğnesi var"
-        classes.append(c)
-        if "at" not in p and "rotation" in p:
-            return "etiket iğnesinin açısı yerle birlikte verilir"
-        if "at" not in p and p.get("hidden") is not True:
-            return "etiket iğnesi ya bir yer ya da gizli olur"
-        if p.get("hidden") is False:
-            return "etiket iğnesinin hidden'ı yalnız true yazılır"
-        if "at" in p and any(not (abs(p["at"][k]) <= 1e7) for k in ("x", "y")):
-            return "etiket iğnesinin yeri sonlu ve 10 000 km'den yakın olmalı"
-        if "rotation" in p and not abs(p["rotation"]) <= 360:
-            return "etiket iğnesinin açısı −360–360 derece olmalı"
-    return None
-
-
-def labels_problem(layers):
-    """The tree's labelling (kentos_contracts::labels::labels_problem): no group labels."""
-    for n in layers:
-        if n["type"] == "group" and "labels" in n["style"]:
-            return f"“{n['name']}” bir grup; grubun etiketlemesi olmaz, etiketleme katmanındır"
-        p = labels_problem(n["children"])
-        if p:
-            return p
-    return None
-
-
 def _control(text, allowed=""):
     """A control character (Unicode Cc) other than those allowed."""
     return any(unicodedata.category(c) == "Cc" and c not in allowed for c in text)
@@ -2247,51 +2047,6 @@ def infos_problem(layers):
         if p:
             return f"“{n['name']}”: {p}"
         p = infos_problem(n["children"])
-        if p:
-            return p
-    return None
-
-
-def compose_problem(c):
-    """A layer's composition alone (docs/adr/0226 §3, §4): an opacity in 0–1; a mask with a source, a growth in 0–10 mm
-    and 1–64 targets, none blank, each once; something said."""
-    if "opacity" in c and not (math.isfinite(c["opacity"]) and 0.0 <= c["opacity"] <= 1.0):
-        return "saydamlık 0 ile 1 arasında olmalı"
-    m = c.get("mask")
-    if m is not None:
-        if not m.get("labels") and not m.get("markers"):
-            return "maskenin kaynağı yok: etiketler ya da işaretler seçilmeli"
-        if not (math.isfinite(m["size"]) and 0.0 <= m["size"] <= MAX_MASK_SIZE):
-            return "maskenin boyu 0 ile 10 mm arasında olmalı"
-        ts = m["targets"]
-        if not ts:
-            return "maskelenecek katman yok"
-        if len(ts) > MAX_MASK_TARGETS:
-            return f"maske en çok {MAX_MASK_TARGETS} katmanı maskeler"
-        seen = set()
-        for t in ts:
-            if not t.strip():
-                return "maskelenen katmanlar arasında boş kimlik var"
-            if t in seen:
-                return f"“{t}” katmanı iki kez maskeleniyor"
-            seen.add(t)
-    if not ({"opacity", "blend", "mask"} & set(c)):
-        return "katman çizimi boş"
-    return None
-
-
-def composes_problem(layers):
-    """The tree's compositions (kentos_contracts::layer_compose::composes_problem, docs/adr/0226 §3, §4): only on a
-    layer, each by its rule. A mask's target the tree does not have as another layer is skipped when drawn, not refused."""
-    for n in layers:
-        c = n.get("compose")
-        if c is not None:
-            if n["type"] != "layer":
-                return f"“{n['name']}” bir grup; katman çizimi yalnız katmanın olur"
-            p = compose_problem(c)
-            if p:
-                return f"“{n['name']}”: {p}"
-        p = composes_problem(n["children"])
         if p:
             return p
     return None
@@ -3680,11 +3435,6 @@ class _Schema:
             return {k: self.at(k, self.any, x) for k, x in v.items()}
         self.fail("wrong_type", "JSON'la gösterilebilen bir değer olmalı (bayt dizgisi olamaz)")
 
-    def not_null(self, v):
-        if v is None:
-            self.fail("bad_value", "null yazılmaz; değer yoksa alan hiç yazılmaz")
-        return self.any(v)
-
     def fields(self, table, rename=None):
         """A map with the given fields: {key: (check, required)}; unknown keys and missing required ones are refused."""
 
@@ -3724,12 +3474,8 @@ class _Schema:
         self.tables = version >= SCHEMA_WITH_TABLES
         self.hatches = version >= SCHEMA_WITH_HATCH_PATTERNS
         self.images = version >= SCHEMA_WITH_IMAGES
-        self.rasters = version >= SCHEMA_WITH_RASTERS
-        self.point_clouds = version >= SCHEMA_WITH_POINT_CLOUDS
-        self.multidim = version >= SCHEMA_WITH_MULTIDIM
         self.measures = version >= SCHEMA_WITH_MEASURES
         self.attachments = version >= SCHEMA_WITH_ATTACHMENTS
-        self.compose = version >= SCHEMA_WITH_COMPOSE
         self.addresses = version >= SCHEMA_WITH_ADDRESSES
         self.dim_refs = version >= SCHEMA_WITH_DIMENSION_REFS
         self.sheets = version >= SCHEMA_WITH_SHEETS
@@ -3824,7 +3570,6 @@ class _Schema:
         self.clipping = version >= SCHEMA_WITH_CLIPPING
         self.heights = version >= SCHEMA_WITH_HEIGHTS
         self.network_turns = version >= SCHEMA_WITH_NETWORK_TURNS
-        self.georef = version >= SCHEMA_WITH_GEOREF
         self.join_views = version >= SCHEMA_WITH_JOIN_VIEWS
         self.recorded_time = version >= SCHEMA_WITH_RECORDED_TIME
         self.source_bases = version >= SCHEMA_WITH_SOURCE_BASES
@@ -3838,10 +3583,8 @@ class _Schema:
         self.source_crs = version >= SCHEMA_WITH_SOURCE_CRS
         self.exception_digests = version >= SCHEMA_WITH_EXCEPTION_DIGESTS
         self.topology_reviews = version >= SCHEMA_WITH_TOPOLOGY_REVIEWS
-        self.georef_crs = version >= SCHEMA_WITH_GEOREF_CRS
         self.lineage = version >= SCHEMA_WITH_LINEAGE
         self.layer_geometry = version >= SCHEMA_WITH_LAYER_GEOMETRY
-        self.tile_tables = version >= SCHEMA_WITH_RASTER_TILES
         self.field_kinds = version >= SCHEMA_WITH_FIELD_KINDS
         self.join_sources = version >= SCHEMA_WITH_JOIN_SOURCES
         self.datasets = version >= SCHEMA_WITH_DATASETS
@@ -3920,7 +3663,6 @@ class _Schema:
         self.review_decisions = version >= SCHEMA_WITH_REVIEW_DECISIONS
         self.parcel_register = version >= SCHEMA_WITH_PARCEL_REGISTER
         self.zoning_drafts = version >= SCHEMA_WITH_ZONING_DRAFTS
-        self.cloud_poses = version >= SCHEMA_WITH_CLOUD_POSES
         self.kept_adjustments = version >= SCHEMA_WITH_KEPT_ADJUSTMENTS
         self.monitoring_reviews = version >= SCHEMA_WITH_MONITORING_REVIEWS
         self.tool_layers = version >= SCHEMA_WITH_TOOL_LAYERS
@@ -3967,7 +3709,6 @@ class _Schema:
         self.networks = version >= SCHEMA_WITH_NETWORKS
         self.temporal = version >= SCHEMA_WITH_TEMPORAL
         self.filters = version >= SCHEMA_WITH_FILTERS
-        self.labels = version >= SCHEMA_WITH_LABELS
         self.variables = version >= SCHEMA_WITH_VARIABLES
         modules = {"modules": (self.module_versions, False)} if version >= SCHEMA_WITH_MODULE_VERSIONS else {}
         # The GIS data's version (docs/adr/8057 §15); `module_versions` reads it before the document.
@@ -4063,18 +3804,8 @@ class _Schema:
         if tree:
             self.path.append("layers")
             self.fail("bad_value", tree)
-        # Schema 36's tree rule.
-        tree = labels_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
         # Schema 40's tree rule (docs/adr/0225 §4, §5).
         tree = infos_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
-        # Schema 41's tree rule (docs/adr/0226 §3, §4).
-        tree = composes_problem(d["layers"])
         if tree:
             self.path.append("layers")
             self.fail("bad_value", tree)
@@ -5427,7 +5158,6 @@ class _Schema:
                 **({"time": (self.layer_time_, False), "scenario": (self.scenario_, False), "replaces": (self.text, False)} if self.temporal else {}),
                 **({"filter": (self.layer_filter_, False)} if self.filters else {}),
                 **({"actions": (self.layer_actions_, False), "card": (self.info_card_, False)} if self.attachments else {}),
-                **({"compose": (self.layer_compose_, False)} if self.compose else {}),
                 **({"plot": (self.only_false, False)} if self.look else {}),
                 **({"frozen": (self.only_true, False)} if self.frozen else {}),
                 # Schema 256: the node on the mobile clients; shown, the default, is never written.
@@ -5484,8 +5214,6 @@ class _Schema:
             self.fail("bad_value", "grubun eylemi olmaz; eylemler yalnız katmanındır")
         if "card" in n and n["type"] == "group":
             self.fail("bad_value", "grubun bilgi kartı olmaz; kart yalnız katmanındır")
-        if "compose" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun katman çizimi olmaz; katman çizimi yalnız katmanındır")
         if "tableStyles" in n and n["type"] == "group":
             self.fail("bad_value", "grubun koşullu biçimi olmaz; yalnız katmanın olur")
         if ("dataset" in n or "derivation" in n) and n["type"] == "group":
@@ -5910,33 +5638,6 @@ class _Schema:
 
     # Schema 41's composition (docs/adr/0226 §3, §4): read field by field, then checked by the contract's rule; what says
     # nothing (an opacity of 1, the normal mode, a mask's switch off) is not written.
-
-    def layer_compose_(self, v):
-        def opacity(v):
-            o = self.float(v)
-            if o == 1.0:
-                self.fail("bad_value", "1 saydamlığı yazılmaz; katman opaksa alan boş bırakılır")
-            return o
-
-        def blend(v):
-            name = self.text(v)
-            if name == "normal":
-                self.fail("bad_value", "normal karışım kipi yazılmaz; kip normalse alan boş bırakılır")
-            if name not in BLEND_MODES:
-                self.fail("bad_value", f"bilinmeyen karışım kipi “{name}”")
-            return name
-
-        def switch(v):
-            if self.bool(v) is not True:
-                self.fail("bad_value", "maskenin kaynağı yalnız true yazılır; kapalıysa yazılmaz")
-            return True
-
-        mask = self.fields({"size": (self.float, True), "labels": (switch, False), "markers": (switch, False), "targets": (self.array(self.text), True)})
-        c = self.fields({"mask": (mask, False), "blend": (blend, False), "opacity": (opacity, False)})(v)
-        p = compose_problem(c)
-        if p:
-            self.fail("bad_value", p)
-        return c
 
     # Schema 40's actions, card and attachments (docs/adr/0225): read field by field, then checked by the contract's rules;
     # an empty list and a card's switch written on are not written.
@@ -8303,9 +8004,6 @@ class _Schema:
             return self.array(self.fields({"at": (at, False), "class": (self.text, False), "hidden": (self.bool, False),
                                            "rotation": (self.float, False)}))(x)
 
-        def parked(x):
-            return self.array(self.fields({"uid": (self.text, True), "key": (self.text, False), "pins": (pins, True)}))(x)
-
         source = self.fields({
             "id": (self.text, True),
             "kind": (kind, True),
@@ -8318,7 +8016,6 @@ class _Schema:
             "srid": (self.uint(32), False),
             "extent": (box, False),
             "key": (self.text, False),
-            "parked": (parked, False),
             # Schema 134: the table's CHECK and unique constraints.
             **({"checks": (self.array(self.fields({"name": (self.text, False), "sql": (self.text, True),
                                                    "columns": (self.array(self.text), True),
@@ -8340,22 +8037,6 @@ class _Schema:
             if "key" in s and (not s["key"].strip() or len(s["key"]) > 128 or _control(s["key"])):
                 # a column's name, the key that ties a row to its object across rewrites.
                 self.fail("bad_value", "anahtar alanının adı boş, çok uzun ya da denetim karakteri taşıyor")
-            if "parked" in s:
-                # at most 100 000 objects, each once with a lasting id and pins, a key value not empty.
-                if len(s["parked"]) > 100000:
-                    self.fail("bad_value", "en çok 100 000 nesnenin iğneleri park edilir")
-                seen_uids = set()
-                for p in s["parked"]:
-                    if not p["uid"].strip() or p["uid"] in seen_uids:
-                        self.fail("bad_value", "park edilen iğnenin nesne kimliği boş ya da iki kez geçiyor")
-                    seen_uids.add(p["uid"])
-                    if not p["pins"]:
-                        self.fail("bad_value", "park edilen nesnenin iğnesi yok")
-                    if "key" in p and not p["key"]:
-                        self.fail("bad_value", "park edilen nesnenin anahtar değeri boş")
-                    bad = pins_problem(p["pins"])
-                    if bad:
-                        self.fail("bad_value", bad)
             problem = table_constraints_problem(s.get("checks", []), s.get("uniques", []))
             if problem:
                 self.fail("bad_value", problem)
@@ -8537,11 +8218,8 @@ class _Schema:
             {
                 "fill": (self.text, False),
                 "color": (self.text, True),
-                "label": (self.label_style, False),
-                **({"labels": (self.layer_labels_, False)} if self.labels else {}),
                 "point": (self.fields({"size": (self.float, True), "symbol": (self.enum(("ring", "cross", "triangle")), True)}), False),
                 "lineType": (self.enum(("continuous", "dashed", "dashdot", "dotted")), True),
-                "renderer": (self.not_null, False),
                 "lineWeight": (self.float, True),
                 "pickInterior": (self.bool, False),
                 **({"linePattern": (self.text, False)} if self.patterns else {}),
@@ -8639,94 +8317,7 @@ class _Schema:
                 self.fail("bad_value", f"“{name}” çizgi tipinin deseni bir çizgi ya da noktayla başlamalı")
         return all_
 
-    def label_style(self, v):
-        engine = {}
-        if self.labels:
-            # The label engine's fields (schema 36).
-            engine = {
-                "text": (self.text, False),
-                "color": (self.text, False),
-                "italic": (self.bool, False),
-                "align": (self.enum(("left", "center", "right")), False),
-                "point": (self.enum(("around", "center")), False),
-                "line": (self.enum(("parallel", "curved", "horizontal", "contour")), False),
-                "area": (self.enum(("horizontal", "free", "perimeter", "boundary", "parcel", "corner")), False),
-                "position": (self.enum(("on", "above", "below", "sides")), False),
-                "distance": (self.float, False),
-                "repeat": (self.float, False),
-                "maxAngle": (self.float, False),
-                "curved": (self.bool, False),
-                "mergeLines": (self.bool, False),
-                "inside": (self.bool, False),
-                "outside": (self.bool, False),
-                "halo": (self.fields({"width": (self.float, True), "color": (self.text, False)}), False),
-                "background": (
-                    self.fields({"shape": (self.enum(("rect", "round", "ellipse")), True), "fill": (self.text, False), "stroke": (self.text, False), "padding": (self.float, False)}),
-                    False,
-                ),
-                "shadow": (self.fields({"dx": (self.float, True), "dy": (self.float, True), "color": (self.text, False), "opacity": (self.float, False)}), False),
-                "callout": (
-                    self.fields({"kind": (self.enum(("straight", "manhattan")), True), "color": (self.text, False), "width": (self.float, False), "minLength": (self.float, False)}),
-                    False,
-                ),
-                "stack": (self.fields({"mode": (self.enum(("ifNeeded", "always")), True), "chars": (self.uint(32), True), "at": (self.text, False)}), False),
-                "abbreviate": (
-                    self.fields({"always": (self.bool, False), "words": (self.array(self.fields({"word": (self.text, True), "short": (self.text, True)})), True)}),
-                    False,
-                ),
-                "shrink": (self.float, False),
-                "priority": (self.uint(8), False),
-                "overlap": (self.enum(("never", "ifNeeded", "always")), False),
-                "duplicates": (self.float, False),
-            }
-        s = self.fields(
-            {
-                "ink": (self.enum(("fg", "fg-dim", "label")), False),
-                "grow": (self.float, False),
-                "size": (self.float, True),
-                "weight": (self.uint(16), False),
-                "maxSize": (self.float, False),
-                "maxScale": (self.float, False),
-                "minScale": (self.float, False),
-                "template": (self.text, False),
-                "placement": (self.enum(("center", "corner", "beside", "along")), True),
-                "minFeaturePx": (self.float, False),
-                **engine,
-            }
-        )(v)
-        # The old fields keep the old readers' leniency; a schema 36 style is checked whole.
-        if self.labels:
-            p = label_style_problem(s)
-            if p:
-                self.fail("bad_value", p)
-        return s
-
     # Schema 36's labelling: read field by field, then checked by the contract's rule.
-
-    def layer_labels_(self, v):
-        cls = self.fields({"name": (self.text, True), "when": (self.text, False), "style": (self.label_style, True)})
-        l = self.fields(
-            {
-                "mode": (self.enum(("single", "rules", "off")), True),
-                "classes": (self.array(cls), False),
-                "obstacle": (self.fields({"kind": (self.enum(("interior", "boundary")), False), "weight": (self.uint(8), True)}), False),
-            }
-        )(v)
-        if "classes" in l and not l["classes"]:
-            self.fail("bad_value", "sınıf listesi boş; boş liste yazılmaz")
-        p = layer_labels_problem(l)
-        if p:
-            self.fail("bad_value", p)
-        return l
-
-    def label_pins_(self, v):
-        pins = self.array(self.fields({"at": (self.point, False), "class": (self.text, False), "hidden": (self.bool, False), "rotation": (self.float, False)}))(v)
-        if not pins:
-            self.fail("bad_value", "etiket iğneleri boş; boş liste yazılmaz")
-        p = pins_problem(pins)
-        if p:
-            self.fail("bad_value", p)
-        return pins
 
     def uid(self, v):
         text = self.id16(v)
@@ -8742,7 +8333,7 @@ class _Schema:
         if len(v) != 1:
             self.fail("bad_value", f"nesne haritasında tek anahtar (tür) olmalı, {len(v)} var")
         ((kind, body),) = v.items()
-        if kind not in ENTITY_KINDS or (kind == "insert" and not self.blocks) or (kind == "leader" and not self.leaders) or (kind == "table" and not self.tables) or (kind == "image" and not self.images) or (kind == "raster" and not self.rasters) or (kind == "pointcloud" and not self.point_clouds) or (kind == "nurbs" and not self.nurbs) or (kind == "record" and not self.forms) or (kind == "wall" and not self.walls) or (kind == "opening" and not self.openings) or (kind == "space" and not self.spaces) or (kind in ARCH_ELEMENTS and not self.arch_elements) or (kind == "tag" and not self.tags) or (kind == "viewmark" and not self.viewmarks) or (kind == "slab" and not self.slabs) or (kind == "beam" and not self.beams) or (kind == "roof" and not self.roofs) or (kind == "railing" and not self.railing_objects) or (kind == "mass" and not self.module_data):
+        if kind not in ENTITY_KINDS or (kind == "insert" and not self.blocks) or (kind == "leader" and not self.leaders) or (kind == "table" and not self.tables) or (kind == "image" and not self.images) or (kind == "nurbs" and not self.nurbs) or (kind == "record" and not self.forms) or (kind == "wall" and not self.walls) or (kind == "opening" and not self.openings) or (kind == "space" and not self.spaces) or (kind in ARCH_ELEMENTS and not self.arch_elements) or (kind == "tag" and not self.tags) or (kind == "viewmark" and not self.viewmarks) or (kind == "slab" and not self.slabs) or (kind == "beam" and not self.beams) or (kind == "roof" and not self.roofs) or (kind == "railing" and not self.railing_objects) or (kind == "mass" and not self.module_data):
             self.path.append(kind)
             self.fail("unknown_kind", f"“{kind}” nesne türü bilinmiyor")
         # A block definition holds no table (docs/adr/0184 §1).
@@ -8753,14 +8344,6 @@ class _Schema:
         if kind == "image" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında resim olamaz")
-        # Nor a raster.
-        if kind == "raster" and self.inside is not None:
-            self.path.append(kind)
-            self.fail("bad_value", "blok tanımında raster olamaz")
-        # Nor a point cloud.
-        if kind == "pointcloud" and self.inside is not None:
-            self.path.append(kind)
-            self.fail("bad_value", "blok tanımında nokta bulutu olamaz")
         # Nor a wall (docs/adr/0339 §4).
         if kind == "wall" and self.inside is not None:
             self.path.append(kind)
@@ -8901,10 +8484,6 @@ class _Schema:
                 self.table_rules(fields)
             if kind == "image":
                 self.image_rules(fields)
-            if kind == "raster":
-                self.raster_rules(fields)
-            if kind == "pointcloud":
-                self.cloud_rules(fields)
             # Bold, italic and a slant need a typeface (docs/adr/0183 §2); a table's face is a text's.
             if kind in ("text", "table") and "font" not in fields and any(k in fields for k in ("bold", "italic", "oblique")):
                 self.path.append(next(k for k in ("textStyle", "bold", "italic", "oblique") if k in fields))
@@ -9659,426 +9238,6 @@ class _Schema:
         o = i.get("opacity")
         if o is not None and not (MIN_IMAGE_OPACITY <= o <= MAX_IMAGE_OPACITY):
             self.fail("bad_value", f"Resmin donukluğu {MIN_IMAGE_OPACITY} ile {MAX_IMAGE_OPACITY} arasında olmalı; {o} verildi.")
-
-    def raster_side(self, most):
-        def check(v):
-            n = self.uint(32)(v)
-            if n > most:
-                self.fail("bad_value", f"{n} aralık dışında (0…{most})")
-            return n
-
-        return check
-
-    def raster_affine(self, v):
-        a = self.array(self.float)(v)
-        if len(a) != 6:
-            self.fail("bad_value", f"rasterin dönüşümü 6 sayı olmalı, {len(a)} var")
-        return a
-
-    def raster_style(self, v):
-        """A raster's look (§6.6): `render` and `bands`; the rest only when not their default."""
-        def flag(v):
-            if self.bool(v) is not True:
-                self.fail("bad_value", "ters çevirme false yazılmaz; çevrilmemiş rampada alan yoktur")
-            return True
-
-        def stretch(v):
-            if self.text(v) == "none":
-                self.fail("bad_value", "gerdirme “none” yazılmaz; gerdirmesiz görünüşte alan yoktur")
-            return self.enum(RASTER_STRETCHES)(v)
-
-        def resampling(v):
-            if self.text(v) == "bilinear":
-                self.fail("bad_value", "örnekleme “bilinear” yazılmaz; çift doğrusal görünüşte alan yoktur")
-            return self.enum(RASTER_RESAMPLINGS)(v)
-
-        return self.fields(
-            {
-                "render": (self.enum(RASTER_RENDERS), True),
-                "bands": (self.array(self.raster_side(MAX_RASTER_BANDS)), True),
-                "stretch": (stretch, False),
-                "min": (self.float, False),
-                "max": (self.float, False),
-                "ramp": (self.text, False),
-                "invert": (flag, False),
-                "azimuth": (self.float, False),
-                "altitude": (self.float, False),
-                "zFactor": (self.float, False),
-                "nodata": (self.float, False),
-                "resampling": (resampling, False),
-                # Schema 38: a mesh's lines.
-                **({"edges": (self.text, False)} if self.multidim else {}),
-            }
-        )(v)
-
-    def raster_dataset(self, v):
-        """A raster's NetCDF variable and slice (§6.6): `variable`; `vector`, `mesh`, `dims` and
-        `followTime` only when given (no empty list, no false)."""
-        def dims(v):
-            d = self.array(self.dataset_dim)(v)
-            if not d:
-                self.fail("bad_value", "boş dilim boyutu listesi yazılmaz")
-            return d
-
-        def flag(words):
-            def check(v):
-                if self.bool(v) is not True:
-                    self.fail("bad_value", words)
-                return True
-            return check
-
-        return self.fields(
-            {
-                "variable": (self.text, True),
-                "vector": (self.text, False),
-                "mesh": (self.text, False),
-                "dims": (dims, False),
-                "followTime": (flag("followTime false yazılmaz"), False),
-            }
-        )(v)
-
-    def dataset_dim(self, v):
-        def flag(v):
-            if self.bool(v) is not True:
-                self.fail("bad_value", "time false yazılmaz")
-            return True
-
-        return self.fields(
-            {
-                "name": (self.text, True),
-                "index": (self.uint(32), True),
-                "values": (self.array(self.float), True),
-                "time": (flag, False),
-                "units": (self.text, False),
-            }
-        )(v)
-
-    def raster_rules(self, r):
-        """The contract's `RasterFields::problem` and `RasterStyle::problem` (kentos_contracts::raster), in their order;
-        the numbers are finite already."""
-        x0, a, b, y0, c, d = r["affine"]
-        det = a * d - b * c
-        if not (math.isfinite(det) and det != 0.0):
-            self.fail("bad_value", "Rasterin dönüşümü tersinmiyor: pikselin iki kenarı aynı doğrultuda ya da sıfır.")
-        if not (1 <= r["width"] <= MAX_RASTER_SIDE and 1 <= r["height"] <= MAX_RASTER_SIDE):
-            self.fail("bad_value", f"Rasterin genişliği ve yüksekliği 1 ile {MAX_RASTER_SIDE} piksel arasında olmalı.")
-        if not 1 <= r["bands"] <= MAX_RASTER_BANDS:
-            self.fail("bad_value", f"Rasterin 1 ile {MAX_RASTER_BANDS} arasında bandı olmalı.")
-        asset = r.get("asset", "").strip() or None
-        file = r.get("file", "").strip() or None
-        url = r.get("url", "").strip() or None
-        # One source given, the others absent (schema 31's address beside the asset and the file).
-        given = (asset is not None) + (file is not None) + (url is not None)
-        named = ("asset" in r) + ("file" in r) + ("url" in r)
-        if given == 0:
-            self.fail("bad_value", "Rasterin kaynağı yok: gömülü varlığın kimliğini (asset), bağlı dosyanın yolunu (file) ya da adresini (url) verin.")
-        if given != 1 or named != 1:
-            self.fail("bad_value", "Rasterin kaynağı ya gömülü varlık (asset), ya bağlı dosya (file), ya adres (url) olmalı; yalnız biri.")
-        if url:
-            self.url_rule(url)
-        if file and (len(file) > MAX_RASTER_PATH or any(ord(ch) < 32 or 0x7F <= ord(ch) <= 0x9F for ch in file)):
-            self.fail("bad_value", f"Bağlı dosyanın yolu en çok {MAX_RASTER_PATH} harf olmalı ve denetim karakteri içermemeli.")
-        st = r["style"]
-        need, alpha = (3, True) if st["render"] == "rgb" else (1, False)
-        n = len(st["bands"])
-        if not (n == need or (alpha and n == need + 1)):
-            self.fail("bad_value", "RGB görünüş üç bant ister (dördüncüsü alfa olabilir)." if st["render"] == "rgb" else "Bu görünüş tek bant ister.")
-        wrong = [x for x in st["bands"] if x == 0 or x > r["bands"]]
-        if wrong:
-            self.fail("bad_value", f"Rasterin {r['bands']} bandı var; {wrong[0]}. bant gösterilemez.")
-        if st.get("stretch") == "manual" and not ("min" in st and "max" in st and st["min"] < st["max"]):
-            self.fail("bad_value", "Elle gerdirmenin en küçüğü ve en büyüğü sonlu sayılar olmalı, en küçük en büyükten küçük.")
-        if "ramp" in st and st["ramp"] not in RASTER_RAMPS:
-            self.fail("bad_value", f"“{st['ramp']}” diye bir renk rampası yok; {', '.join(RASTER_RAMPS)} rampalarından biri seçilmeli.")
-        az, alt, z = st.get("azimuth", 315.0), st.get("altitude", 45.0), st.get("zFactor", 1.0)
-        if not (0.0 <= az <= 360.0 and 0.0 <= alt <= 90.0 and z > 0.0):
-            self.fail("bad_value", "Gölgeli kabartmanın ışığı 0–360° doğrultudan, 0–90° yükseklikten gelmeli; yükseklik çarpanı sıfırdan büyük olmalı.")
-        if "edges" in st:
-            c = st["edges"]
-            if not (len(c) == 7 and c[0] == "#" and all(ch in "0123456789abcdefABCDEF" for ch in c[1:])):
-                self.fail("bad_value", f"Ağ çizgilerinin rengi #RRGGBB olmalı; “{c}” verildi.")
-        d = r.get("dataset")
-        if d is not None:
-            self.dataset_rules(d)
-            if r["bands"] != 1:
-                self.fail("bad_value", "Veri setini gösteren rasterin tek bandı olur.")
-        if "edges" in st and (d is None or "mesh" not in d):
-            self.fail("bad_value", "Ağ çizgileri yalnız mesh'te çizilir.")
-        o = r.get("opacity")
-        if o is not None and not (MIN_RASTER_OPACITY <= o <= MAX_RASTER_OPACITY):
-            self.fail("bad_value", f"Rasterin donukluğu {MIN_RASTER_OPACITY} ile {MAX_RASTER_OPACITY} arasında olmalı; {o} verildi.")
-        g = r.get("georef")
-        if g is not None:
-            self.path.append("georef")
-            self.georef_rules(g, r)
-            self.path.pop()
-            if d is not None:
-                self.fail("bad_value", "Veri setini gösteren raster oturtulmaz; oturtma kaydı olamaz.")
-        t = r.get("tiles")
-        if t is not None:
-            if "file" not in r or not r["file"].strip():
-                self.fail("bad_value", "Karo tablosunu gösteren rasterin kaynağı bağlı GeoPackage dosyasıdır (file); gömülü ya da adresten olamaz.")
-            name = t["table"]
-            if not name.strip() or len(name) > MAX_TILE_TABLE_NAME or any(unicodedata.category(c) == "Cc" for c in name):
-                self.fail("bad_value", f"Karo tablosunun adı boş olamaz, en çok {MAX_TILE_TABLE_NAME} harftir ve denetim karakteri içermez.")
-            if d is not None:
-                self.fail("bad_value", "Karo tablosunu gösteren raster veri seti gösteremez.")
-            if not ((r["bands"] == 4 and r["sample"] == "u8") or (r["bands"] == 1 and r["sample"] in ("u16", "i16", "f32"))):
-                self.fail("bad_value", "Karo tablosunu gösteren raster ya 4 bantlı 8 bitlik (resim) ya da tek bantlı U16, I16 veya F32 (kapsam) olur.")
-
-    def raster_tiles(self, v):
-        """A raster's GeoPackage tile table (§6.6): its table, the zoom of the raster's own pixels and
-        the raster's first column and row in that zoom's matrix of pixels (not negative)."""
-        return self.fields({"table": (self.text, True), "zoom": (self.uint(32), True),
-                            "x": (self.uint(63), True), "y": (self.uint(63), True)})(v)
-
-    def raster_georef(self, v):
-        """A raster's georeference record (§6.6), the contract's JSON: the method, the points (pixel
-        and target pairs of floats; `check` and `off` only when true; a name when given), the targets' system when not
-        the project's, the source (size, one of asset, file, url; its SHA-256 as hex), m0 and the check points' errors
-        when there are, and a resampled raster's output grid (`resampling` only when nearest)."""
-        def pair(x):
-            a = self.array(self.float)(x)
-            if len(a) != 2:
-                self.fail("bad_value", f"2 sayı olmalı, {len(a)} var")
-            return a
-
-        def six(x):
-            a = self.array(self.float)(x)
-            if len(a) != 6:
-                self.fail("bad_value", f"6 sayı olmalı, {len(a)} var")
-            return a
-
-        point = self.fields({"name": (self.text, False), "pixel": (pair, True), "target": (pair, True),
-                             "check": (self.only_true, False), "off": (self.only_true, False)})
-        source = self.fields({"width": (self.uint(32), True), "height": (self.uint(32), True), "asset": (self.text, False),
-                              "file": (self.text, False), "url": (self.text, False), "digest": (self.text, False)})
-        output = self.fields({"affine": (six, True), "width": (self.uint(32), True), "height": (self.uint(32), True),
-                              "pixel": (self.float, True), "resampling": (self.enum(("nearest",)), False),
-                              "digest": (self.text, False)})
-        return self.fields({"method": (self.enum(GEOREF_METHODS), True), "points": (self.array(point), True),
-                            "srid": (self.uint(32), False), **({"crs": (self.text, False)} if self.georef_crs else {}),
-                            "source": (source, True), "m0": (self.float, False),
-                            "checkRmse": (self.float, False), "checkMax": (self.float, False),
-                            "output": (output, False)})(v)
-
-    def georef_rules(self, g, r):
-        """The contract's `RasterGeoref::problem` and `misfit` (kentos_contracts::raster_georef), in their order."""
-        pts = g["points"]
-        if not 1 <= len(pts) <= MAX_GEOREF_POINTS:
-            self.fail("bad_value", f"Kaydın 1 ile {MAX_GEOREF_POINTS} arasında noktası olmalı.")
-        for p in pts:
-            if not all(math.isfinite(x) for x in p["pixel"] + p["target"]):
-                self.fail("bad_value", "Noktanın pikseli ve hedefi sonlu sayılar olmalı.")
-            if p.get("check") and p.get("off"):
-                self.fail("bad_value", "Kullanılmayan nokta denetim noktası olamaz; denetim noktası Kullan'da kalır.")
-            n = p.get("name")
-            if n is not None and (n.strip() == "" or n.strip() != n or len(n) > MAX_GEOREF_NAME or any(unicodedata.category(ch) == "Cc" for ch in n)):
-                self.fail("bad_value", f"Noktanın adı kırpılmış, boş olmayan ve en çok {MAX_GEOREF_NAME} harf olmalı.")
-        control = sum(1 for p in pts if not p.get("check") and not p.get("off"))
-        checks = sum(1 for p in pts if p.get("check"))
-        if control < GEOREF_NEED[g["method"]]:
-            self.fail("bad_value", f"{g['method']} en az {GEOREF_NEED[g['method']]} kontrol noktası ister; kayıtta {control} var.")
-        if g.get("srid") == 0:
-            self.fail("bad_value", "Hedeflerin sistemi verildiyse bir EPSG kodu olmalı.")
-        c = g.get("crs")
-        if c is not None and "srid" in g:
-            self.fail("bad_value", "Hedeflerin sistemi ya EPSG kodu (srid) ya tanım metni (crs) olarak verilir, ikisi birden değil.")
-        if c is not None and (c.strip() == "" or len(c.encode()) > MAX_GEOREF_CRS):
-            self.fail("bad_value", f"Hedeflerin sisteminin tanımı boş olmamalı, en çok {MAX_GEOREF_CRS // 1024} KB olmalı.")
-        s = g["source"]
-        if not (1 <= s["width"] <= MAX_RASTER_SIDE and 1 <= s["height"] <= MAX_RASTER_SIDE):
-            self.fail("bad_value", f"Kaynağın genişliği ve yüksekliği 1 ile {MAX_RASTER_SIDE} piksel arasında olmalı.")
-        named = [s[k] for k in ("asset", "file", "url") if k in s]
-        if len(named) != 1:
-            self.fail("bad_value", "Kaynak ya gömülü varlık (asset), ya bağlı dosya (file), ya adres (url) olmalı; yalnız biri.")
-        if any(t.strip() == "" or len(t) > MAX_RASTER_PATH or any(unicodedata.category(ch) == "Cc" for ch in t) for t in named):
-            self.fail("bad_value", f"Kaynağın adı boş olmamalı, en çok {MAX_RASTER_PATH} harf olmalı.")
-
-        def digest_bad(d):
-            return d is not None and (len(d) != 64 or any(ch not in "0123456789abcdef" for ch in d))
-
-        if digest_bad(s.get("digest")):
-            self.fail("bad_value", "SHA-256 özeti 64 küçük onaltılık hane olmalı.")
-        for k in ("m0", "checkRmse", "checkMax"):
-            if k in g and not (math.isfinite(g[k]) and g[k] >= 0.0):
-                self.fail("bad_value", "m0 ve denetim hataları sonlu ve eksi olmayan sayılar olmalı.")
-        if ("checkRmse" in g) != ("checkMax" in g) or ("checkRmse" in g) != (checks > 0):
-            self.fail("bad_value", "Denetim noktası varken denetimin karesel ortalama hatası ve en büyük hatası birlikte yazılır, yokken hiçbiri.")
-        places = g["method"] in ("helmert", "affine")
-        o = g.get("output")
-        if o is not None and places:
-            self.fail("bad_value", "Bu yöntem rasteri yeniden örneklemez; çıktı ızgarası yazılmaz.")
-        if o is None and not places:
-            self.fail("bad_value", "Bu yöntem rasteri yeniden örnekler; çıktı ızgarası yazılır.")
-        if o is not None:
-            x0, a, b, y0, c, d = o["affine"]
-            px = o["pixel"]
-            if not (math.isfinite(px) and px > 0.0 and math.isfinite(x0) and math.isfinite(y0) and a == px and b == 0.0 and c == 0.0 and d == -px):
-                self.fail("bad_value", "Çıktı ızgarası kuzeye bakan ve pikseli kare olmalı: [x₀, s, 0, y₀, 0, −s].")
-            if not (1 <= o["width"] <= MAX_RASTER_SIDE and 1 <= o["height"] <= MAX_RASTER_SIDE):
-                self.fail("bad_value", f"Çıktının genişliği ve yüksekliği 1 ile {MAX_RASTER_SIDE} piksel arasında olmalı.")
-            if digest_bad(o.get("digest")):
-                self.fail("bad_value", "SHA-256 özeti 64 küçük onaltılık hane olmalı.")
-            if o["affine"] != r["affine"] or o["width"] != r["width"] or o["height"] != r["height"]:
-                self.fail("bad_value", "Kaydın çıktı ızgarası rasterin dönüşümü ve boyu değil.")
-        elif s["width"] != r["width"] or s["height"] != r["height"]:
-            self.fail("bad_value", "Kaydın kaynağının boyu rasterin boyu değil.")
-
-    def dataset_rules(self, d):
-        """The contract's `RasterDataset::problem` (kentos_contracts::raster), in its order."""
-        def name_ok(t):
-            return t.strip() != "" and len(t) <= MAX_DATASET_NAME and not any(unicodedata.category(ch) == "Cc" for ch in t)
-
-        if not name_ok(d["variable"]) or ("vector" in d and not name_ok(d["vector"])) or ("mesh" in d and not name_ok(d["mesh"])):
-            self.fail("bad_value", f"Veri setinin değişken adları 1 ile {MAX_DATASET_NAME} harf arasında olmalı ve denetim karakteri içermemeli.")
-        dims = d.get("dims", [])
-        if len(dims) > MAX_DATASET_DIMS:
-            self.fail("bad_value", f"Veri setinin en çok {MAX_DATASET_DIMS} dilim boyutu olabilir.")
-        for dim in dims:
-            if not name_ok(dim["name"]):
-                self.fail("bad_value", "Dilim boyutunun adı boş olamaz.")
-            vals = dim["values"]
-            if not vals or len(vals) > MAX_DIM_VALUES or not all(math.isfinite(x) for x in vals):
-                self.fail("bad_value", f"“{dim['name']}” boyutunun 1 ile {MAX_DIM_VALUES} arasında sonlu değeri olmalı.")
-            if dim["index"] >= len(vals):
-                self.fail("bad_value", f"“{dim['name']}” boyutunun {len(vals)} değeri var; gösterilen {dim['index'] + 1}. değer yok.")
-            if dim.get("time") and any(vals[k + 1] < vals[k] for k in range(len(vals) - 1)):
-                self.fail("bad_value", f"“{dim['name']}” zaman boyutunun değerleri azalmamalı.")
-        if sum(1 for dim in dims if dim.get("time")) > 1:
-            self.fail("bad_value", "Veri setinin en çok bir zaman boyutu olabilir.")
-        if d.get("followTime") and not any(dim.get("time") for dim in dims):
-            self.fail("bad_value", "Zaman sürgüsünü izlemek için veri setinin zaman boyutu olmalı.")
-
-    def url_rule(self, u):
-        """The contract's `url_problem`: an HTTP or HTTPS address, its letters few and printable."""
-        lower = u.strip().lower()
-        if not (lower.startswith("http://") or lower.startswith("https://")) or len(u.strip()) < 9:
-            self.fail("bad_value", f"“{u}” bir HTTP ya da HTTPS adresi değil (http:// ya da https:// ile başlamalı).")
-        if len(u) > MAX_CLOUD_PATH or any(ord(ch) < 32 or 0x7F <= ord(ch) <= 0x9F for ch in u):
-            self.fail("bad_value", f"Adres en çok {MAX_CLOUD_PATH} harf olmalı ve denetim karakteri içermemeli.")
-
-    def bounds6(self, v):
-        a = self.array(self.float)(v)
-        if len(a) != 6:
-            self.fail("bad_value", f"kapsam 6 sayı olmalı, {len(a)} var")
-        return a
-
-    def cloud_source(self, v):
-        """A point cloud's file (§6.6): its one source, its format, points and bounds."""
-        return self.fields(
-            {
-                "asset": (self.text, False),
-                "file": (self.text, False),
-                "url": (self.text, False),
-                "format": (self.enum(CLOUD_FORMATS), True),
-                "count": (self.uint(64), True),
-                "bounds": (self.bounds6, True),
-                # Schema 251: the file's place, 16 numbers row by row.
-                **({"pose": (self.array(self.float), False)} if self.cloud_poses else {}),
-            }
-        )(v)
-
-    def cloud_style(self, v):
-        """A point cloud's look (§6.6): `render` and `size`; the rest only when not their default."""
-        def only_true(words):
-            def check(v):
-                if self.bool(v) is not True:
-                    self.fail("bad_value", words)
-                return True
-
-            return check
-
-        def hidden(v):
-            h = self.array(lambda x: self.uint(8)(x))(v)
-            if not h:
-                self.fail("bad_value", "gizlenen sınıf listesi boş; gizlenen sınıf yoksa alan yazılmaz")
-            return h
-
-        def size_unit(v):
-            if self.text(v) == "px":
-                self.fail("bad_value", "boyun birimi “px” yazılmaz; piksel boyda alan yoktur")
-            return self.enum(("m",))(v)
-
-        def shape(v):
-            if self.text(v) == "round":
-                self.fail("bad_value", "biçim “round” yazılmaz; yuvarlak noktada alan yoktur")
-            return self.enum(("square",))(v)
-
-        return self.fields(
-            {
-                "render": (self.enum(CLOUD_RENDERS), True),
-                "ramp": (self.text, False),
-                "invert": (only_true("ters çevirme false yazılmaz; çevrilmemiş rampada alan yoktur"), False),
-                "min": (self.float, False),
-                "max": (self.float, False),
-                "hidden": (hidden, False),
-                "rgb8": (only_true("rgb8 false yazılmaz; 16 bitlik renklerde alan yoktur"), False),
-                "size": (self.float, True),
-                "sizeUnit": (size_unit, False),
-                "shape": (shape, False),
-            }
-        )(v)
-
-    def cloud_rules(self, c):
-        """The contract's `PointCloudFields::problem` and `PointCloudStyle::problem` (kentos_contracts::pointcloud), in
-        their order; the numbers are finite already."""
-        def bad(b):
-            return not (b[0] <= b[3] and b[1] <= b[4] and b[2] <= b[5])
-
-        sources = c["sources"]
-        if not sources:
-            self.fail("bad_value", "Nokta bulutunun en az bir dosyası olmalı.")
-        if len(sources) > MAX_CLOUD_SOURCES:
-            self.fail("bad_value", f"Sanal bulutun en çok {MAX_CLOUD_SOURCES} dosyası olabilir.")
-        for i, f in enumerate(sources, 1):
-            given = [f.get(k, "").strip() or None for k in ("asset", "file", "url")]
-            if sum(g is not None for g in given) != 1 or sum(k in f for k in ("asset", "file", "url")) != 1:
-                self.fail("bad_value", f"{i}. dosyanın kaynağı ya gömülü varlık (asset), ya bağlı dosya (file), ya adres (url) olmalı; yalnız biri.")
-            path = given[1]
-            if path and (len(path) > MAX_CLOUD_PATH or any(ord(ch) < 32 or 0x7F <= ord(ch) <= 0x9F for ch in path)):
-                self.fail("bad_value", f"Bağlı dosyanın yolu en çok {MAX_CLOUD_PATH} harf olmalı ve denetim karakteri içermemeli.")
-            if given[2]:
-                self.url_rule(given[2])
-            if bad(f["bounds"]):
-                self.fail("bad_value", f"{i}. dosyanın kapsamı sonlu altı sayı olmalı, her eksende en küçük en büyükten büyük olmamalı.")
-            # Schema 251: a place is a rigid map, 16 numbers row by row: the bottom row 0 0 0 1, the
-            # rotation's columns orthonormal within 1e-9, its determinant above nought.
-            m = f.get("pose")
-            if m is not None:
-                if len(m) != 16 or not all(math.isfinite(x) for x in m) or m[12:] != [0.0, 0.0, 0.0, 1.0]:
-                    self.fail("bad_value", f"{i}. dosyanın konumu 16 sonlu sayı, son satırı 0 0 0 1 olmalı.")
-                cols = [[m[j], m[4 + j], m[8 + j]] for j in range(3)]
-                for a in range(3):
-                    for b in range(3):
-                        dot = sum(x * y for x, y in zip(cols[a], cols[b]))
-                        if abs(dot - (1.0 if a == b else 0.0)) > 1e-9:
-                            self.fail("bad_value", f"{i}. dosyanın konumu katı dönüşüm değil.")
-                r = [m[0:3], m[4:7], m[8:11]]
-                det = (r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1]) - r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0])
-                       + r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0]))
-                if det <= 0:
-                    self.fail("bad_value", f"{i}. dosyanın konumu katı dönüşüm değil.")
-        if bad(c["bounds"]):
-            self.fail("bad_value", "Nokta bulutunun kapsamı sonlu altı sayı olmalı, her eksende en küçük en büyükten büyük olmamalı.")
-        if sum(f["count"] for f in sources) != c["count"]:
-            self.fail("bad_value", "Nokta bulutunun nokta sayısı dosyalarınkinin toplamı olmalı.")
-        st = c["style"]
-        if "ramp" in st and st["ramp"] not in RASTER_RAMPS:
-            self.fail("bad_value", f"“{st['ramp']}” diye bir renk rampası yok; {', '.join(RASTER_RAMPS)} rampalarından biri seçilmeli.")
-        lo, hi = st.get("min"), st.get("max")
-        if (lo is None) != (hi is None) or (lo is not None and not lo < hi):
-            self.fail("bad_value", "Görünüşün aralığı iki sonlu sayı olmalı, en küçük en büyükten küçük.")
-        if st["render"] in ("elevation", "intensity") and lo is None:
-            self.fail("bad_value", "Rampalı görünüşün aralığı (en küçük ve en büyük) verilmeli.")
-        if not MIN_POINT_SIZE <= st["size"] <= MAX_POINT_SIZE:
-            self.fail("bad_value", "Noktanın boyu 0.5 ile 32 arasında olmalı.")
-        h = st.get("hidden", [])
-        if any(a >= b for a, b in zip(h, h[1:])):
-            self.fail("bad_value", "Gizlenen sınıflar küçükten büyüğe ve birer kez yazılmalı.")
-        o = c.get("opacity")
-        if o is not None and not (MIN_CLOUD_OPACITY <= o <= MAX_CLOUD_OPACITY):
-            self.fail("bad_value", f"Nokta bulutunun donukluğu 0.1 ile 1 arasında olmalı; {o} verildi.")
 
     def field_source_problem(self, src):
         """A field's source's names as the contract wants them (`FieldSource::problem`): an attribute's, a variable's
@@ -13681,8 +12840,6 @@ class _Schema:
             "symbol": (self.text, False),
             "layerId": (self.text, True),
             **({"lineWeight": (self.line_weight, False)} if self.weights else {}),
-            # Labels pinned by hand (schema 36): the drawing's objects only.
-            **({"labelPins": (self.label_pins_, False)} if self.labels and self.inside is None else {}),
             # Photos and documents (schema 40, docs/adr/0225 §1): the drawing's objects only.
             **({"attachments": (self.attachments_, False)} if self.attachments and self.inside is None else {}),
             # An object's look (schema 48, docs/adr/0260): the order the drawing's objects', `byLayer` a block's.
@@ -14123,38 +13280,6 @@ ENTITY_KINDS = {
         "asset": (s.text, False),
         "file": (s.text, False),
         "clip": (s.array(s.point), False),
-        "opacity": (s.float, False),
-    },
-    # Schema 29: a raster's affine, size, bands and samples, its one source, its file's system, its
-    # look and opacity; only in the drawing.
-    "raster": lambda s: {
-        "affine": (s.raster_affine, True),
-        "width": (s.raster_side(MAX_RASTER_SIDE), True),
-        "height": (s.raster_side(MAX_RASTER_SIDE), True),
-        "bands": (s.raster_side(MAX_RASTER_BANDS), True),
-        "sample": (s.enum(RASTER_SAMPLES), True),
-        "asset": (s.text, False),
-        "file": (s.text, False),
-        # Schema 31: an address read by ranges.
-        **({"url": (s.text, False)} if s.point_clouds else {}),
-        "srid": (s.uint(32), True),
-        "style": (s.raster_style, True),
-        "opacity": (s.float, False),
-        # Schema 38: a NetCDF variable and its slice.
-        **({"dataset": (s.raster_dataset, False)} if s.multidim else {}),
-        # Schema 88: how it was georeferenced.
-        **({"georef": (s.raster_georef, False)} if s.georef else {}),
-        # Schema 103: the GeoPackage tile table it shows from its file.
-        **({"tiles": (s.raster_tiles, False)} if s.tile_tables else {}),
-    },
-    # Schema 31: a point cloud's files, their bounds and points together, the files' system, its
-    # look and opacity; only in the drawing.
-    "pointcloud": lambda s: {
-        "sources": (s.array(s.cloud_source), True),
-        "bounds": (s.bounds6, True),
-        "count": (s.uint(64), True),
-        "srid": (s.uint(32), True),
-        "style": (s.cloud_style, True),
         "opacity": (s.float, False),
     },
     # Schema 60: a record without a geometry, no fields of its own.

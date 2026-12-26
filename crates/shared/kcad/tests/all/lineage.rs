@@ -49,7 +49,7 @@ fn lineage_is_schema_101_and_comes_back_in_its_order() {
         "a record twice is written"
     );
     for (name, code) in [
-        ("broken/lineage-in-schema-100.kcad", Code::UnknownField),
+        ("broken/lineage-in-schema-99.kcad", Code::UnknownField),
         ("broken/lineage-unknown-field.kcad", Code::UnknownField),
         ("broken/lineage-empty.kcad", Code::BadValue),
         ("broken/lineage-own-parent.kcad", Code::BadValue),

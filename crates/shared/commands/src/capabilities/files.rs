@@ -146,8 +146,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                         "ramp",
                         "slab",
                         "image",
-                        "raster",
-                        "pointcloud",
                         "viewmark",
                     ],
                     &[],

@@ -57,7 +57,6 @@ pub(crate) fn plain(i: &InsertEntity) -> bool {
         && i.base.attrs.is_empty()
         && i.base.label.is_none()
         && i.base.symbol.is_none()
-        && i.base.label_pins.is_empty()
         && i.base.attachments.is_empty()
 }
 

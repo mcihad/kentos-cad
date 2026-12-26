@@ -487,13 +487,11 @@ fn entity(layer: String, wall: WallFields, source: Option<&EntityBase>) -> Entit
         label: None,
         symbol: None,
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
         look: Default::default(),
     });
     base.id = 0;
     base.layer_id = layer;
-    base.label_pins.clear();
     base.attachments.clear();
     Entity::Wall(WallEntity {
         base,

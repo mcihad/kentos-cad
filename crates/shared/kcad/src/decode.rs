@@ -9,11 +9,9 @@
 mod addresses;
 mod arrays;
 mod blocks;
-mod compose;
 mod crs;
 mod filter;
 mod info;
-mod labels;
 mod networks;
 mod objects;
 mod requests;
@@ -478,9 +476,7 @@ fn body(
     service_links(r, &layers, &settings, &entities)?;
     scenario_tree(r, &layers)?;
     filter_tree(r, &layers)?;
-    label_tree(r, &layers)?;
     info_tree(r, &layers)?;
-    compose_tree(r, &layers)?;
     let blocks = blocks.map(|(list, _)| list).unwrap_or_default();
     let arrays = arrays_.unwrap_or_default();
     if !arrays.is_empty() {
@@ -1058,30 +1054,6 @@ fn info_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> 
     Err(e)
 }
 
-/// Schema 41's tree rule (docs/adr/0226 §3, §4), as `composes_problem` says
-/// it: a composition on a layer, its mask cutting into other layers of the tree.
-fn compose_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::composes_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
-/// Schema 36's tree rule, as `labels_problem` says it:
-/// no group labels.
-fn label_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::labels_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
 /// Schema 32's links, as `service_links` says them: a
 /// service's and a feed's connection is one of the project's; a layer drawn
 /// from a service holds no objects.
@@ -1155,7 +1127,6 @@ fn annotation_heights(r: &mut Reader<'_>) -> Result<AnnotationHeights, KcadError
 /// no empty or repeated node in a state.
 fn layer_states_list(
     r: &mut Reader<'_>,
-    engine: bool,
     frozen: bool,
     patterns: bool,
 ) -> Result<Vec<LayerState>, KcadError> {
@@ -1166,11 +1137,7 @@ fn layer_states_list(
             match key {
                 "id" => id = Some(text(r)?),
                 "name" => name = Some(text(r)?),
-                "nodes" => {
-                    nodes = Some(list(r, |r, _| {
-                        layer_state_node(r, engine, frozen, patterns)
-                    })?)
-                }
+                "nodes" => nodes = Some(list(r, |r, _| layer_state_node(r, frozen, patterns))?),
                 _ => return Err(unknown(r)),
             }
             Ok(())
@@ -1190,7 +1157,6 @@ fn layer_states_list(
 /// A state's node; schema 55's `frozen` and `plot` (docs/adr/0311 §3).
 fn layer_state_node(
     r: &mut Reader<'_>,
-    engine: bool,
     frozen_too: bool,
     patterns: bool,
 ) -> Result<LayerStateNode, KcadError> {
@@ -1200,7 +1166,7 @@ fn layer_state_node(
         match key {
             "node" => node = Some(text(r)?),
             "plot" if frozen_too => plot = Some(r.bool()?),
-            "style" => style = Some(layer_style(r, engine, patterns)?),
+            "style" => style = Some(layer_style(r, patterns)?),
             "frozen" if frozen_too => frozen = Some(r.bool()?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),

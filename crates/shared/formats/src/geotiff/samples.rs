@@ -1,6 +1,34 @@
 //! A block's samples, kept in their own type and read as `f64`.
 
-use kentos_contracts::RasterSample;
+/// The type of a band's samples.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SampleKind {
+    U8,
+    I8,
+    U16,
+    I16,
+    U32,
+    I32,
+    F32,
+    F64,
+}
+
+impl SampleKind {
+    /// Bytes a sample takes.
+    pub fn bytes(self) -> usize {
+        match self {
+            SampleKind::U8 | SampleKind::I8 => 1,
+            SampleKind::U16 | SampleKind::I16 => 2,
+            SampleKind::U32 | SampleKind::I32 | SampleKind::F32 => 4,
+            SampleKind::F64 => 8,
+        }
+    }
+
+    /// Whether samples are floating point.
+    pub fn float(self) -> bool {
+        matches!(self, SampleKind::F32 | SampleKind::F64)
+    }
+}
 
 /// Samples of one or more bands, pixel by pixel, bands interleaved.
 #[derive(Clone, Debug, PartialEq)]
@@ -17,33 +45,33 @@ pub enum Samples {
 
 impl Samples {
     /// `n` samples of `kind`, each `fill`.
-    pub fn filled(kind: RasterSample, n: usize, fill: f64) -> Samples {
+    pub fn filled(kind: SampleKind, n: usize, fill: f64) -> Samples {
         match kind {
-            RasterSample::U8 => Samples::U8(vec![saturate(fill, 0.0, 255.0) as u8; n]),
-            RasterSample::I8 => Samples::I8(vec![saturate(fill, -128.0, 127.0) as i8; n]),
-            RasterSample::U16 => Samples::U16(vec![saturate(fill, 0.0, 65535.0) as u16; n]),
-            RasterSample::I16 => Samples::I16(vec![saturate(fill, -32768.0, 32767.0) as i16; n]),
-            RasterSample::U32 => Samples::U32(vec![saturate(fill, 0.0, 4_294_967_295.0) as u32; n]),
-            RasterSample::I32 => Samples::I32(vec![
+            SampleKind::U8 => Samples::U8(vec![saturate(fill, 0.0, 255.0) as u8; n]),
+            SampleKind::I8 => Samples::I8(vec![saturate(fill, -128.0, 127.0) as i8; n]),
+            SampleKind::U16 => Samples::U16(vec![saturate(fill, 0.0, 65535.0) as u16; n]),
+            SampleKind::I16 => Samples::I16(vec![saturate(fill, -32768.0, 32767.0) as i16; n]),
+            SampleKind::U32 => Samples::U32(vec![saturate(fill, 0.0, 4_294_967_295.0) as u32; n]),
+            SampleKind::I32 => Samples::I32(vec![
                 saturate(fill, -2_147_483_648.0, 2_147_483_647.0)
                     as i32;
                 n
             ]),
-            RasterSample::F32 => Samples::F32(vec![fill as f32; n]),
-            RasterSample::F64 => Samples::F64(vec![fill; n]),
+            SampleKind::F32 => Samples::F32(vec![fill as f32; n]),
+            SampleKind::F64 => Samples::F64(vec![fill; n]),
         }
     }
 
-    pub fn kind(&self) -> RasterSample {
+    pub fn kind(&self) -> SampleKind {
         match self {
-            Samples::U8(_) => RasterSample::U8,
-            Samples::I8(_) => RasterSample::I8,
-            Samples::U16(_) => RasterSample::U16,
-            Samples::I16(_) => RasterSample::I16,
-            Samples::U32(_) => RasterSample::U32,
-            Samples::I32(_) => RasterSample::I32,
-            Samples::F32(_) => RasterSample::F32,
-            Samples::F64(_) => RasterSample::F64,
+            Samples::U8(_) => SampleKind::U8,
+            Samples::I8(_) => SampleKind::I8,
+            Samples::U16(_) => SampleKind::U16,
+            Samples::I16(_) => SampleKind::I16,
+            Samples::U32(_) => SampleKind::U32,
+            Samples::I32(_) => SampleKind::I32,
+            Samples::F32(_) => SampleKind::F32,
+            Samples::F64(_) => SampleKind::F64,
         }
     }
 
@@ -159,7 +187,7 @@ impl Samples {
     }
 
     /// Samples of `kind` from bytes in the file's order, `little` endian.
-    pub fn from_bytes(kind: RasterSample, bytes: &[u8], little: bool) -> Samples {
+    pub fn from_bytes(kind: SampleKind, bytes: &[u8], little: bool) -> Samples {
         macro_rules! read {
             ($t:ty, $n:expr, $variant:ident) => {
                 Samples::$variant(
@@ -179,14 +207,14 @@ impl Samples {
             };
         }
         match kind {
-            RasterSample::U8 => Samples::U8(bytes.to_vec()),
-            RasterSample::I8 => Samples::I8(bytes.iter().map(|&b| b as i8).collect()),
-            RasterSample::U16 => read!(u16, 2, U16),
-            RasterSample::I16 => read!(i16, 2, I16),
-            RasterSample::U32 => read!(u32, 4, U32),
-            RasterSample::I32 => read!(i32, 4, I32),
-            RasterSample::F32 => read!(f32, 4, F32),
-            RasterSample::F64 => read!(f64, 8, F64),
+            SampleKind::U8 => Samples::U8(bytes.to_vec()),
+            SampleKind::I8 => Samples::I8(bytes.iter().map(|&b| b as i8).collect()),
+            SampleKind::U16 => read!(u16, 2, U16),
+            SampleKind::I16 => read!(i16, 2, I16),
+            SampleKind::U32 => read!(u32, 4, U32),
+            SampleKind::I32 => read!(i32, 4, I32),
+            SampleKind::F32 => read!(f32, 4, F32),
+            SampleKind::F64 => read!(f64, 8, F64),
         }
     }
 }

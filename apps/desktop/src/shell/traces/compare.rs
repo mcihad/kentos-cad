@@ -408,41 +408,6 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
             format!("{want:?}"),
         );
     }
-    // The label pins: the objects named, each pin whole; places within the click's
-    // tolerance, turns within 1e-9.
-    if let Some(want) = &expect.label_pins {
-        let empty = Vec::new();
-        for (id, pins) in want {
-            let have = id
-                .parse::<u32>()
-                .ok()
-                .and_then(|id| got.label_pins.get(&id))
-                .unwrap_or(&empty);
-            let same = have.len() == pins.len()
-                && have.iter().zip(pins).all(|(h, w)| {
-                    h.class == w.class
-                        && h.hidden == w.hidden.filter(|h| *h)
-                        && match (h.rotation, w.rotation) {
-                            (None, None) => true,
-                            (Some(a), Some(b)) => (a - b).abs() <= 1e-9,
-                            _ => false,
-                        }
-                        && match (h.at, w.at) {
-                            (None, None) => true,
-                            (Some(a), Some(b)) => {
-                                kentos_num::hypot(a.x - b[0], a.y - b[1]) <= trace.click_tolerance
-                            }
-                            _ => false,
-                        }
-                });
-            check(
-                &format!("labelPins[{id}]"),
-                same,
-                format!("{have:?}"),
-                format!("{pins:?}"),
-            );
-        }
-    }
     // The layer tree's counts: only the rows the step names, exactly.
     if let Some(want) = &expect.layer_counts {
         for (path, count) in want {
@@ -452,36 +417,6 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
                 have == Some(count),
                 format!("{have:?}"),
                 format!("{count:?}"),
-            );
-        }
-    }
-    // Katman çizimi (docs/adr/0226 §3, §4): only the layers the step names, numbers as numbers.
-    if let Some(want) = &expect.layer_compose {
-        fn same(a: &serde_json::Value, b: &serde_json::Value) -> bool {
-            use serde_json::Value;
-            match (a, b) {
-                (Value::Number(x), Value::Number(y)) => x.as_f64() == y.as_f64(),
-                (Value::Array(x), Value::Array(y)) => {
-                    x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same(p, q))
-                }
-                (Value::Object(x), Value::Object(y)) => {
-                    x.len() == y.len()
-                        && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| same(v, w)))
-                }
-                _ => a == b,
-            }
-        }
-        for (path, want) in want {
-            let have = got
-                .layer_compose
-                .get(path)
-                .cloned()
-                .unwrap_or(serde_json::Value::Null);
-            check(
-                &format!("layerCompose[{path}]"),
-                same(&have, want),
-                format!("{have}"),
-                format!("{want}"),
             );
         }
     }

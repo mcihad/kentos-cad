@@ -77,7 +77,6 @@ fn only_a_project_with_a_network_is_schema_33() {
     assert_eq!(of(&with(roads())), 33);
     // The newest drawings before it keep their schemas.
     assert_eq!(of(&content("services.json")), 32);
-    assert_eq!(of(&content("pointclouds.json")), 31);
 }
 
 #[test]

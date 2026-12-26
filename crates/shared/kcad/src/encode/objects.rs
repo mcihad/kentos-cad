@@ -10,11 +10,10 @@
 use std::collections::{BTreeMap, HashSet};
 
 use kentos_contracts::{
-    AreaPart, BlockId, CellRange, CloudSource, DimensionRefs, DimensionStyle, DocumentSnapshotV2,
-    Entity, EntityId, HatchAssoc, HatchPattern, MAX_LINE_WEIGHT, MAX_WIDTH_FACTOR, PatternLine,
-    PointCloudStyle, PointPart, PointShape, PointSizeUnit, RasterResampling, RasterStretch,
-    RasterStyle, RingGeometry, SubPlace, SubRef, TableAlign, TableSource, TextRun, TextScript,
-    Vec2, label_scale_ok, width_factor_ok,
+    AreaPart, BlockId, CellRange, DimensionRefs, DimensionStyle, DocumentSnapshotV2, Entity,
+    EntityId, HatchAssoc, HatchPattern, MAX_LINE_WEIGHT, MAX_WIDTH_FACTOR, PatternLine, PointPart,
+    RingGeometry, SubPlace, SubRef, TableAlign, TableSource, TextRun, TextScript, Vec2,
+    label_scale_ok, width_factor_ok,
 };
 
 use super::Encoder;
@@ -34,8 +33,6 @@ pub(super) fn width_factor_words(w: f64) -> String {
 /// One field of an object, before the fields are sorted by key.
 pub(super) enum Val<'d> {
     Text(&'d str),
-    /// An object's labels pinned by hand.
-    Pins(&'d [kentos_contracts::LabelPin]),
     /// An object's photos and documents (docs/adr/0225 §1).
     Attachments(&'d [kentos_contracts::Attachment]),
     Name(&'static str),
@@ -94,14 +91,6 @@ pub(super) enum Val<'d> {
     Aligns(&'d [TableAlign]),
     /// Where a table's rows came from.
     Source(&'d TableSource),
-    /// A raster's look (§6.6).
-    RasterStyle(&'d RasterStyle),
-    /// A raster's NetCDF variable and slice (§6.6).
-    Dataset(&'d kentos_contracts::RasterDataset),
-    /// A point cloud's files (§6.6).
-    CloudSources(&'d [CloudSource]),
-    /// A point cloud's look (§6.6).
-    CloudStyle(&'d PointCloudStyle),
 }
 
 impl<'d> Encoder<'d> {
@@ -263,17 +252,6 @@ impl<'d> Encoder<'d> {
         }
         if let Some(s) = &base.symbol {
             f.push(("symbol", Val::Text(s)));
-        }
-        // Labels pinned by hand: the drawing's objects only.
-        if !base.label_pins.is_empty() {
-            if uid.is_none() {
-                self.path.push(Seg::Name(kind));
-                return Err(self.fail(
-                    Code::BadValue,
-                    "blok tanımının nesnesinde etiket iğnesi olmaz",
-                ));
-            }
-            f.push(("labelPins", Val::Pins(&base.label_pins)));
         }
         // Photos and documents (docs/adr/0225 §1): the drawing's objects only.
         if !base.attachments.is_empty() {
@@ -902,9 +880,7 @@ impl<'d> Encoder<'d> {
             | Entity::Insert(_)
             | Entity::Table(_)
             | Entity::Image(_)
-            | Entity::Raster(_)
             | Entity::Record(_)
-            | Entity::PointCloud(_)
             | Entity::Leader(_) => self.object_b(entity, uid, f)?,
         }
         // An annotation's scales (docs/adr/0323), as their JSON.
@@ -1014,7 +990,6 @@ impl<'d> Encoder<'d> {
     pub(super) fn val(&mut self, v: Val<'d>) -> Result<(), KcadError> {
         match v {
             Val::Text(t) => self.text(t),
-            Val::Pins(pins) => self.label_pins(pins),
             Val::Attachments(list) => self.attachments(list),
             Val::Name(t) => {
                 self.w.text(t);
@@ -1337,215 +1312,6 @@ impl<'d> Encoder<'d> {
                             Ok(())
                         })?;
                     }
-                }
-                self.close();
-                Ok(())
-            }
-            Val::RasterStyle(st) => {
-                let n = 2
-                    + usize::from(st.stretch != RasterStretch::None)
-                    + usize::from(st.min.is_some())
-                    + usize::from(st.max.is_some())
-                    + usize::from(st.ramp.is_some())
-                    + usize::from(st.invert)
-                    + usize::from(st.azimuth.is_some())
-                    + usize::from(st.altitude.is_some())
-                    + usize::from(st.z_factor.is_some())
-                    + usize::from(st.nodata.is_some())
-                    + usize::from(st.resampling != RasterResampling::Bilinear)
-                    + usize::from(st.edges.is_some());
-                self.open(n, true)?;
-                // max (3), min (3), ramp (4), bands (5), edges (5), invert (6), nodata (6),
-                // render (6), azimuth (7), stretch (7), zFactor (7), altitude (8), resampling (10).
-                let float =
-                    |e: &mut Self, key: &'static str, v: Option<f64>| -> Result<(), KcadError> {
-                        if let Some(x) = v {
-                            e.key(key);
-                            e.at(Seg::Name(key), |e| e.float(x))?;
-                        }
-                        Ok(())
-                    };
-                float(self, "max", st.max)?;
-                float(self, "min", st.min)?;
-                if let Some(r) = &st.ramp {
-                    self.key("ramp");
-                    self.at(Seg::Name("ramp"), |e| e.text(r))?;
-                }
-                self.key("bands");
-                self.open(st.bands.len(), false)?;
-                for &b in &st.bands {
-                    self.w.uint(u64::from(b));
-                }
-                self.close();
-                if let Some(c) = &st.edges {
-                    self.key("edges");
-                    self.at(Seg::Name("edges"), |e| e.text(c))?;
-                }
-                if st.invert {
-                    self.key("invert");
-                    self.w.bool(true);
-                }
-                float(self, "nodata", st.nodata)?;
-                self.key("render");
-                self.w.text(st.render.name());
-                float(self, "azimuth", st.azimuth)?;
-                if st.stretch != RasterStretch::None {
-                    self.key("stretch");
-                    self.w.text(st.stretch.name());
-                }
-                float(self, "zFactor", st.z_factor)?;
-                float(self, "altitude", st.altitude)?;
-                if st.resampling != RasterResampling::Bilinear {
-                    self.key("resampling");
-                    self.w.text(st.resampling.name());
-                }
-                self.close();
-                Ok(())
-            }
-            Val::Dataset(d) => {
-                // dims (4), mesh (4), vector (6), variable (8), followTime (10).
-                let n = 1
-                    + usize::from(!d.dims.is_empty())
-                    + usize::from(d.mesh.is_some())
-                    + usize::from(d.vector.is_some())
-                    + usize::from(d.follow_time);
-                self.open(n, true)?;
-                if !d.dims.is_empty() {
-                    self.key("dims");
-                    self.open(d.dims.len(), false)?;
-                    for (i, dim) in d.dims.iter().enumerate() {
-                        self.at(Seg::Index(i), |e| {
-                            // name (4), time (4), index (5), units (5), values (6).
-                            e.open(
-                                3 + usize::from(dim.time) + usize::from(dim.units.is_some()),
-                                true,
-                            )?;
-                            e.key("name");
-                            e.at(Seg::Name("name"), |e| e.text(&dim.name))?;
-                            if dim.time {
-                                e.key("time");
-                                e.w.bool(true);
-                            }
-                            e.key("index");
-                            e.w.uint(u64::from(dim.index));
-                            if let Some(u) = &dim.units {
-                                e.key("units");
-                                e.at(Seg::Name("units"), |e| e.text(u))?;
-                            }
-                            e.key("values");
-                            e.at(Seg::Name("values"), |e| e.floats(&dim.values))?;
-                            e.close();
-                            Ok(())
-                        })?;
-                    }
-                    self.close();
-                }
-                if let Some(m) = &d.mesh {
-                    self.key("mesh");
-                    self.at(Seg::Name("mesh"), |e| e.text(m))?;
-                }
-                if let Some(v) = &d.vector {
-                    self.key("vector");
-                    self.at(Seg::Name("vector"), |e| e.text(v))?;
-                }
-                self.key("variable");
-                self.at(Seg::Name("variable"), |e| e.text(&d.variable))?;
-                if d.follow_time {
-                    self.key("followTime");
-                    self.w.bool(true);
-                }
-                self.close();
-                Ok(())
-            }
-            Val::CloudSources(list) => {
-                self.open(list.len(), false)?;
-                for (i, s) in list.iter().enumerate() {
-                    self.at(Seg::Index(i), |e| {
-                        // url (3), file (4), pose (4), asset (5), count (5), bounds (6), format (6).
-                        e.open(4 + usize::from(s.pose.is_some()), true)?;
-                        if let Some(u) = &s.url {
-                            e.key("url");
-                            e.at(Seg::Name("url"), |e| e.text(u))?;
-                        }
-                        if let Some(f) = &s.file {
-                            e.key("file");
-                            e.at(Seg::Name("file"), |e| e.text(f))?;
-                        }
-                        // Schema 251: the file's place in the drawing.
-                        if let Some(m) = &s.pose {
-                            e.key("pose");
-                            e.at(Seg::Name("pose"), |e| e.floats(m))?;
-                        }
-                        if let Some(a) = &s.asset {
-                            e.key("asset");
-                            e.at(Seg::Name("asset"), |e| e.text(a))?;
-                        }
-                        e.key("count");
-                        e.w.uint(s.count);
-                        e.key("bounds");
-                        e.at(Seg::Name("bounds"), |e| e.floats(&s.bounds))?;
-                        e.key("format");
-                        e.w.text(s.format.name());
-                        e.close();
-                        Ok(())
-                    })?;
-                }
-                self.close();
-                Ok(())
-            }
-            Val::CloudStyle(st) => {
-                let n = 2
-                    + usize::from(st.min.is_some())
-                    + usize::from(st.max.is_some())
-                    + usize::from(st.ramp.is_some())
-                    + usize::from(st.rgb8)
-                    + usize::from(st.shape != PointShape::Round)
-                    + usize::from(!st.hidden.is_empty())
-                    + usize::from(st.invert)
-                    + usize::from(st.size_unit != PointSizeUnit::Px);
-                self.open(n, true)?;
-                // max (3), min (3), ramp (4), rgb8 (4), size (4), shape (5), hidden (6),
-                // invert (6), render (6), sizeUnit (8).
-                let float =
-                    |e: &mut Self, key: &'static str, v: Option<f64>| -> Result<(), KcadError> {
-                        if let Some(x) = v {
-                            e.key(key);
-                            e.at(Seg::Name(key), |e| e.float(x))?;
-                        }
-                        Ok(())
-                    };
-                float(self, "max", st.max)?;
-                float(self, "min", st.min)?;
-                if let Some(r) = &st.ramp {
-                    self.key("ramp");
-                    self.at(Seg::Name("ramp"), |e| e.text(r))?;
-                }
-                if st.rgb8 {
-                    self.key("rgb8");
-                    self.w.bool(true);
-                }
-                float(self, "size", Some(st.size))?;
-                if st.shape != PointShape::Round {
-                    self.key("shape");
-                    self.w.text(st.shape.name());
-                }
-                if !st.hidden.is_empty() {
-                    self.key("hidden");
-                    self.open(st.hidden.len(), false)?;
-                    for &c in &st.hidden {
-                        self.w.uint(u64::from(c));
-                    }
-                    self.close();
-                }
-                if st.invert {
-                    self.key("invert");
-                    self.w.bool(true);
-                }
-                self.key("render");
-                self.w.text(st.render.name());
-                if st.size_unit != PointSizeUnit::Px {
-                    self.key("sizeUnit");
-                    self.w.text(st.size_unit.name());
                 }
                 self.close();
                 Ok(())

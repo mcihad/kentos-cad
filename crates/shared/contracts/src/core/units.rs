@@ -7,13 +7,13 @@
 //!
 //! What a scale puts in the new unit: coordinates, lengths, radii, the
 //! heights and sizes of texts, dimensions, leaders and tables, elevations,
-//! a hatch's spacing and its pattern's metres per unit, a picture's and a
-//! raster's frame, a curved text's curve, a paragraph's box, block
-//! definitions with their attribute definitions. What it leaves: angles,
+//! a hatch's spacing and its pattern's metres per unit, a picture's
+//! frame, a curved text's curve, a paragraph's box, block definitions with
+//! their attribute definitions. What it leaves: angles,
 //! ratios (bulges, a dimension's and a leader's sizes, which are times
 //! their height), an insert's own scale (its definition is scaled with the
-//! drawing), paper sizes (pen widths), a route's measures (M, the route's
-//! own unit) and a point cloud's points, which are in its files.
+//! drawing), paper sizes (pen widths) and a route's measures (M, the route's
+//! own unit).
 
 use crate::{
     AreaPart, AttributeDefinition, BlockDefinition, Bounds, DrawingUnit, Entity, HatchPatternType,
@@ -140,7 +140,7 @@ pub const UNITS: &[(&str, &str)] = &[
     ("version", "Sürüm numarası."),
     (
         "value",
-        "Verinin kendi birimi: rasterin değeri, kuralın eşiği, alanın değeri.",
+        "Verinin kendi birimi: kuralın eşiği, alanın değeri.",
     ),
     ("km/h", "Kilometre bölü saat."),
     ("t/m3", "Yoğunluk: ton bölü metreküp."),
@@ -506,12 +506,6 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             i.image.width = s.apply(i.image.width);
             i.image.height = s.apply(i.image.height);
         }
-        // Its corner and its pixels' steps: every number of its affine is a length.
-        Entity::Raster(r) => {
-            for v in &mut r.raster.affine {
-                *v = s.apply(*v);
-            }
-        }
         // Its path, width, offset, components' thicknesses and height are lengths (docs/adr/0339 §1).
         Entity::Wall(e) => {
             let w = &mut e.wall;
@@ -665,8 +659,7 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             }
             s.height(&mut e.mark.radius);
         }
-        // A cloud's points are in its files, which no unit scales.
-        Entity::PointCloud(_) | Entity::Record(_) => {}
+        Entity::Record(_) => {}
     }
     if let Some(Some(a)) = crate::annotative_field(e) {
         for entry in &mut a.scales {

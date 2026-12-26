@@ -216,36 +216,6 @@ pub(super) fn object(
     let symbol = (flags & SYMBOL != 0)
         .then(|| c.text(|| place("symbol")))
         .transpose()?;
-    let mut label_pins = Vec::new();
-    if flags & PINS != 0 {
-        let n = c.int()?;
-        for _ in 0..n {
-            let bits = c.int()?;
-            if bits & !(PIN_CLASS | PIN_AT | PIN_ROTATION | PIN_HIDDEN) != 0 {
-                return Err(broken(&format!(
-                    "{}. nesnenin etiket iğnesinin bayrakları {bits:#x}",
-                    i + 1
-                )));
-            }
-            let class = (bits & PIN_CLASS != 0)
-                .then(|| c.text(|| place("labelPins/class")))
-                .transpose()?;
-            let at = match bits & PIN_AT != 0 {
-                true => Some(kentos_contracts::Vec2 {
-                    x: c.float()?,
-                    y: c.float()?,
-                }),
-                false => None,
-            };
-            let rotation = (bits & PIN_ROTATION != 0).then(|| c.float()).transpose()?;
-            label_pins.push(kentos_contracts::LabelPin {
-                class,
-                at,
-                rotation,
-                hidden: (bits & PIN_HIDDEN != 0).then_some(true),
-            });
-        }
-    }
     let mut attachments = Vec::new();
     if flags & ATTACHMENTS != 0 {
         let n = c.int()?;
@@ -385,10 +355,9 @@ pub(super) fn object(
         label,
         symbol,
         line_weight,
-        label_pins,
         attachments,
     };
-    let known = COLOR | LABEL | SYMBOL | WEIGHT | PINS | ATTACHMENTS | LOOK | allowed(k);
+    let known = COLOR | LABEL | SYMBOL | WEIGHT | ATTACHMENTS | LOOK | allowed(k);
     if flags & !known != 0 {
         return Err(broken(&format!(
             "{}. nesnenin bayrakları {flags:#x}",
@@ -435,11 +404,6 @@ pub(super) fn allowed(kind: u8) -> u32 {
         15 => OPT[..13].iter().fold(0, |m, b| m | b),
         // A picture: mirror, asset, file, clip, opacity (docs/adr/0192).
         16 => OPT[..6].iter().fold(0, |m, b| m | b),
-        // A raster: asset, file, opacity, url, dataset, georeference
-        // record, tile table.
-        17 => OPT[..7].iter().fold(0, |m, b| m | b),
-        // A point cloud: opacity.
-        18 => OPT[0],
         _ => 0,
     }
 }

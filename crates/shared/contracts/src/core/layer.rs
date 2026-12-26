@@ -65,185 +65,7 @@ pub struct PointStyle {
     pub size: f64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "lowercase")]
-pub enum LabelPlacement {
-    Center,
-    Corner,
-    Beside,
-    Along,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub enum LabelInk {
-    #[serde(rename = "fg")]
-    Fg,
-    #[serde(rename = "fg-dim")]
-    FgDim,
-    #[serde(rename = "label")]
-    Label,
-}
-
-/// How entity labels on a layer are drawn; sizes in CSS px.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct LabelStyle {
-    pub placement: LabelPlacement,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub size: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
-    pub grow: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub max_size: Option<f64>,
-    /// 400, 500 or 600.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub weight: Option<u16>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub template: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub min_feature_px: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px/length")))]
-    pub min_scale: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px/length")))]
-    pub max_scale: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub ink: Option<LabelInk>,
-    /// The text as an expression (İfadeyle seç's language): instead of the template.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
-    /// The letters' colour (hex or a theme name): instead of `ink`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub color: Option<String>,
-    /// Leaning letters.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub italic: Option<bool>,
-    /// How a label's lines line up; absent, centred.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub align: Option<crate::labels::LabelAlign>,
-    /// Where a point's label goes; absent, by `placement`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub point: Option<crate::labels::PointLabelMode>,
-    /// Where a line's label goes; absent, by `placement`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub line: Option<crate::labels::LineLabelMode>,
-    /// Where an area's label goes; absent, by `placement`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub area: Option<crate::labels::AreaLabelMode>,
-    /// A line label's side of its line (on an outline, `above` inside).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub position: Option<crate::labels::LabelPosition>,
-    /// CSS px between a label and its object; absent, 2.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub distance: Option<f64>,
-    /// CSS px between a line's repeated labels.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub repeat: Option<f64>,
-    /// Degrees two neighbouring letters of a curved label may turn; absent, 25.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
-    pub max_angle: Option<f64>,
-    /// An outline's label (perimeter, boundary) letter by letter.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub curved: Option<bool>,
-    /// Lines meeting end to end with the same text labelled once.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub merge_lines: Option<bool>,
-    /// An area's label only where it fits inside.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub inside: Option<bool>,
-    /// An area's label that fits nowhere inside, outside with a callout.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub outside: Option<bool>,
-    /// The halo round the letters; absent, 1.5 px of the drawing area's colour.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub halo: Option<crate::labels::LabelHalo>,
-    /// A shape behind the label.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub background: Option<crate::labels::LabelBackground>,
-    /// The label's shadow.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub shadow: Option<crate::labels::LabelShadow>,
-    /// The line to the object from a label placed away from it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub callout: Option<crate::labels::LabelCallout>,
-    /// Cutting the label into lines.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub stack: Option<crate::labels::LabelStack>,
-    /// Shortening its words.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub abbreviate: Option<crate::labels::LabelAbbreviate>,
-    /// The smallest size a label is made when it does not fit, a factor 0.5–1.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub shrink: Option<f64>,
-    /// 0 to 10; absent, 5: higher first.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub priority: Option<u8>,
-    /// Whether it may cover another label; absent, never.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub overlap: Option<crate::labels::LabelOverlap>,
-    /// CSS px within which the same text is labelled once.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "px")))]
-    pub duplicates: Option<f64>,
-}
-
-impl Default for LabelStyle {
-    /// Centred, 10 px, nothing else.
-    fn default() -> Self {
-        LabelStyle {
-            placement: LabelPlacement::Center,
-            size: 10.0,
-            grow: None,
-            max_size: None,
-            weight: None,
-            template: None,
-            min_feature_px: None,
-            min_scale: None,
-            max_scale: None,
-            ink: None,
-            text: None,
-            color: None,
-            italic: None,
-            align: None,
-            point: None,
-            line: None,
-            area: None,
-            position: None,
-            distance: None,
-            repeat: None,
-            max_angle: None,
-            curved: None,
-            merge_lines: None,
-            inside: None,
-            outside: None,
-            halo: None,
-            background: None,
-            shadow: None,
-            callout: None,
-            stack: None,
-            abbreviate: None,
-            shrink: None,
-            priority: None,
-            overlap: None,
-            duplicates: None,
-        }
-    }
-}
-
-/// A layer's look. `renderer` (the style engine, docs/STYLE.md) is opaque JSON in v1.
+/// A layer's look: colour, line type, line weight, fill and point symbol.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -263,28 +85,7 @@ pub struct LayerStyle {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub point: Option<PointStyle>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<LabelStyle>,
-    /// How the layer is labelled: rule-based classes,
-    /// none, its objects as obstacles; absent, by `label` (one label).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub labels: Option<crate::labels::LayerLabels>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pick_interior: Option<bool>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub renderer: Option<serde_json::Value>,
-}
-
-impl LayerStyle {
-    /// The style with its labels off, its label style kept for the day they are turned on.
-    pub fn labels_off(mut self) -> Self {
-        let obstacle = self.labels.take().and_then(|l| l.obstacle);
-        self.labels = Some(crate::labels::LayerLabels {
-            mode: crate::labels::LabelsMode::Off,
-            classes: Vec::new(),
-            obstacle,
-        });
-        self
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -396,8 +197,6 @@ pub fn kind_words(kind: &str) -> &'static str {
         "hatch" => "tarama",
         "insert" => "blok",
         "image" => "resim",
-        "raster" => "raster",
-        "pointcloud" => "nokta bulutu",
         "record" => "kayıt",
         "viewmark" => "görünüm işareti",
         _ => "nesne",
@@ -463,11 +262,6 @@ pub struct LayerNode {
     /// the default card. Only on a layer holding objects.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub card: Option<crate::layer_info::InfoCard>,
-    /// How it is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
-    /// §4): opacity, blending mode, the mask it cuts into other layers;
-    /// absent, opaque and normal. Only a layer has it, never a group.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub compose: Option<crate::layer_compose::LayerCompose>,
     /// The system its objects came from; absent: not known. Only a layer has it, never a group.
     #[serde(rename = "sourceCrs", default, skip_serializing_if = "Option::is_none")]
     pub source_crs: Option<crate::layer_crs::LayerSourceCrs>,
@@ -517,8 +311,7 @@ pub struct LayerNode {
     /// What a processing tool made the layer from. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub derivation: Option<crate::dataset::LayerDerivation>,
-    /// Nesne sayısını göster: the layer tree says how many objects the layer and each of its style's
-    /// classes hold. Only a layer has it, never a group; only `true` is written.
+    /// Nesne sayısını göster: the layer tree says how many objects the layer holds. Only a layer has it, never a group; only `true` is written.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",

@@ -49,7 +49,7 @@ fn reached() -> BTreeMap<String, BTreeSet<String>> {
         }
     }
     let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for dir in ["fixtures/commands/v1", "fixtures/commands/v1/desktop"] {
+    for dir in ["fixtures/commands/v1"] {
         let mut files: Vec<PathBuf> = std::fs::read_dir(root().join(dir))
             .expect("the folder")
             .filter_map(|e| e.ok().map(|e| e.path()))

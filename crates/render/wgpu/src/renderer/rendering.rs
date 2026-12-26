@@ -174,82 +174,79 @@ impl Renderer {
         // A kept picture that is still the one this frame shows is composed as it is.
         let key = state.picture_key();
         if !(state.keep && targets.holds(key))
-            && let (Some(frame), Some(ct), Some(composer), Some(gpu), Some(styled)) = (
-                &state.compose,
-                &state.compose_targets,
-                &self.composer,
+            && let (Some(steps), Some(single), Some(overlay), Some(gpu), Some(styled)) = (
+                &state.steps,
+                &state.single,
+                &self.overlay,
                 &self.styled,
                 &state.styled,
             )
         {
-            // A composed frame (docs/adr/0226): the ground first, the passes, the highlights last; the
-            // passes into the picture run on in one render pass where nothing else comes between.
-            let drawer = Batches {
-                gpu,
-                view: styled,
-                samples: targets.samples,
-            };
+            // The ground first, the draw order's steps, the highlights last (docs/adr/9246): each one-sample stretch is
+            // drawn into its own picture, then laid over in the picture's next pass, what follows it in the same one.
             let under = styled.under.min(state.parts.len());
-            let picture =
-                |enc: &mut wgpu::CommandEncoder,
-                 at: PicturePass,
-                 draw: &mut dyn FnMut(&mut wgpu::RenderPass<'_>)| {
-                    let clear = at.first.then_some(wgpu::Color { r, g, b, a });
-                    let mut pass = enc.begin_render_pass(&wgpu::RenderPassDescriptor {
-                        label: Some("kentos.cad2d.picture"),
-                        color_attachments: &[Some(targets.attachment_kept(clear, at.resolve))],
+            let mut rest = steps.as_slice();
+            let mut first = true;
+            while !rest.is_empty() {
+                let laid = if let Some((Step::Single(seq), after)) = rest.split_first() {
+                    let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                        label: Some("kentos.single"),
+                        color_attachments: &[Some(single.cleared())],
                         depth_stencil_attachment: None,
                         timestamp_writes: None,
                         occlusion_query_set: None,
                     });
-                    if at.first {
-                        pass.set_bind_group(0, &state.bind_group, &[]);
-                        pass.set_pipeline(&pipes.background);
-                        pass.draw(0..layout::BACKGROUND.vertex_count.unwrap_or(3), 0..1);
-                        state.draw_parts(&mut pass, pipes, 0..under);
-                    }
-                    draw(&mut pass);
-                    if at.last {
-                        // The highlights, at their width.
-                        pass.set_bind_group(0, &state.highlight.1, &[]);
-                        state.draw_parts(
-                            &mut pass,
-                            pipes,
-                            under..state.parts.len() - state.overlays,
-                        );
-                    }
+                    gpu.draw_seq(
+                        &mut pass,
+                        styled,
+                        crate::styled::gpu::FLOAT_PICTURE,
+                        seq.clone(),
+                    );
+                    rest = after;
+                    true
+                } else {
+                    false
                 };
-            let copy = |enc: &mut wgpu::CommandEncoder, to: &wgpu::Texture| {
-                enc.copy_texture_to_texture(
-                    targets.resolve_texture.as_image_copy(),
-                    to.as_image_copy(),
-                    wgpu::Extent3d {
-                        width: targets.size[0],
-                        height: targets.size[1],
-                        depth_or_array_layers: 1,
-                    },
-                );
-            };
-            composer.record(
-                encoder,
-                ct,
-                frame,
-                targets.samples,
-                &drawer,
-                &picture,
-                &copy,
-            );
+                let batches = if let Some((Step::Batches(seq), after)) = rest.split_first() {
+                    rest = after;
+                    Some(seq.clone())
+                } else {
+                    None
+                };
+                let last = rest.is_empty();
+                let clear = first.then_some(wgpu::Color { r, g, b, a });
+                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                    label: Some("kentos.cad2d.picture"),
+                    color_attachments: &[Some(targets.attachment_kept(clear, last))],
+                    depth_stencil_attachment: None,
+                    timestamp_writes: None,
+                    occlusion_query_set: None,
+                });
+                if first {
+                    pass.set_bind_group(0, &state.bind_group, &[]);
+                    pass.set_pipeline(&pipes.background);
+                    pass.draw(0..layout::BACKGROUND.vertex_count.unwrap_or(3), 0..1);
+                    state.draw_parts(&mut pass, pipes, 0..under);
+                    first = false;
+                }
+                if laid {
+                    overlay.draw(&mut pass, single, targets.samples);
+                }
+                if let Some(seq) = batches {
+                    gpu.draw_seq(&mut pass, styled, targets.samples, seq);
+                }
+                if last {
+                    // The highlights, at their width.
+                    pass.set_bind_group(0, &state.highlight.1, &[]);
+                    state.draw_parts(&mut pass, pipes, under..state.parts.len() - state.overlays);
+                }
+            }
             if state.keep {
                 targets.keep(key);
             }
-            if state.single_only {
-                // The plain picture, its strokes laid over one sample a pixel (docs/adr/9246): a pan moves it.
-                targets.hold(state.held_now());
-                targets.set_sharp(state.sharp_now());
-            } else {
-                targets.hold(None);
-                targets.set_sharp(None);
-            }
+            // The plain picture, its strokes laid over one sample a pixel: a pan moves it.
+            targets.hold(state.held_now());
+            targets.set_sharp(state.sharp_now());
             targets.set_source(None);
             targets.set_wide_at(None);
         } else if let Some(shift) = state

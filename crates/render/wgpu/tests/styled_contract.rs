@@ -340,17 +340,16 @@ fn the_pipelines_are_the_contract_s() {
     }
 }
 
-/// The composition module (`shaders/wgsl/compose`, `compose.layout.json`, docs/adr/0226
-/// §2–§4): naga validates it within core WebGPU, its entry points are the contract's and
-/// of their stages, its bindings are the contract's, its Params block is the 64 bytes the
-/// desktop writes at each dynamic offset and its box instance the 24 the layout names.
+/// The module laying one-sample stretches over the picture (`shaders/wgsl/single`, `single.layout.json`,
+/// docs/adr/9246): naga validates it within core WebGPU, its entry points are the contract's and of their stages, its
+/// binding is the contract's.
 #[test]
-fn the_composition_module_validates_and_is_the_contract_s() {
-    use kentos_render_wgpu::compose::{COMPOSE_LAYOUT_JSON, COMPOSE_WGSL};
-    let module = validate(COMPOSE_WGSL);
+fn the_single_module_validates_and_is_the_contract_s() {
+    use kentos_render_wgpu::single::{SINGLE_LAYOUT_JSON, SINGLE_WGSL};
+    let module = validate(SINGLE_WGSL);
     let layout: serde_json::Value =
-        serde_json::from_str(COMPOSE_LAYOUT_JSON).expect("compose.layout.json reads");
-    assert_eq!(layout["module"], "compose");
+        serde_json::from_str(SINGLE_LAYOUT_JSON).expect("single.layout.json reads");
+    assert_eq!(layout["module"], "single");
     for p in layout["pipelines"].as_array().expect("pipelines") {
         for (key, stage) in [
             ("vertex", naga::ShaderStage::Vertex),
@@ -391,31 +390,6 @@ fn the_composition_module_validates_and_is_the_contract_s() {
             "{name}"
         );
     }
-    let params = module
-        .types
-        .iter()
-        .find(|(_, t)| t.name.as_deref() == Some("Params"))
-        .map(|(_, t)| t.inner.size(module.to_ctx()))
-        .expect("Params");
-    assert_eq!(
-        u64::from(params),
-        layout["structs"]["Params"]["size"].as_u64().expect("size")
-    );
-    assert_eq!(params, 128);
-    let stride: u64 = layout["boxInstance"]["attributes"]
-        .as_array()
-        .expect("attributes")
-        .iter()
-        .map(|a| match a["format"].as_str() {
-            Some("float32x2") => 8,
-            Some("float32") => 4,
-            other => panic!("an attribute format: {other:?}"),
-        })
-        .sum();
-    assert_eq!(
-        stride,
-        layout["boxInstance"]["stride"].as_u64().expect("stride")
-    );
 }
 
 /// The 3D scene's module (`shaders/wgsl/scene3d`, `scene3d.layout.json`, docs/adr/0910 §5, 8120): naga validates it

@@ -504,7 +504,6 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         Entity::Insert(_) => geo.extend(shapes::insert(&kit)),
         // A picture's source, place, size, turn, see-through share, clip and mirror (docs/adr/0192 §4).
         Entity::Image(_) => geo.extend(shapes::image(&kit)),
-        Entity::Raster(_) | Entity::PointCloud(_) => {}
         // A record has no geometry: its attributes are its rows.
         Entity::Record(_) => {}
         // Its note, height, turn, arrowhead and mask, its corners and length (docs/adr/0146 §7).

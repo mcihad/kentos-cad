@@ -299,9 +299,8 @@ pub fn selection_json(doc: &Value, uids: &[Value], name: &str) -> Value {
         }
         out
     }
-    let mut tree = prune(arr(doc, "layers"), &used_layers);
+    let tree = prune(arr(doc, "layers"), &used_layers);
     let kept_nodes = all_ids(&tree);
-    keep_masks(&mut tree, &kept_nodes);
     let leaves: Vec<String> = walked(&tree)
         .into_iter()
         .filter(|(n, _)| str_of(n, "type") == "layer")
@@ -368,16 +367,9 @@ pub fn selection_json(doc: &Value, uids: &[Value], name: &str) -> Value {
             symbols.insert(s.to_owned());
         }
     }
-    let layer_styles: Vec<Value> = walked(&tree)
-        .into_iter()
-        .map(|(n, _)| n["style"].clone())
-        .collect();
-    for st in &layer_styles {
-        strings_at(st, "ref", &mut symbols);
-    }
     let mut assets = BTreeSet::new();
     for e in &out {
-        if matches!(str_of(e, "kind"), "image" | "raster")
+        if str_of(e, "kind") == "image"
             && let Some(a) = e.get("asset").and_then(Value::as_str)
         {
             assets.insert(a.to_owned());
@@ -387,9 +379,6 @@ pub fn selection_json(doc: &Value, uids: &[Value], name: &str) -> Value {
         if str_of(it, "kind") == "symbol" && symbols.contains(str_of(it, "id")) {
             strings_at(it, "asset", &mut assets);
         }
-    }
-    for st in &layer_styles {
-        strings_at(st, "asset", &mut assets);
     }
     let kept_items: Vec<Value> = items
         .iter()
@@ -465,39 +454,6 @@ pub(crate) fn path_of(tree: &[Value]) -> HashMap<String, Vec<String>> {
 }
 
 /// Our node at the path their node has: a layer only, unless `any` (a state names groups too).
-/// A mask keeps the targets `kept` has; with none left it goes, and the
-/// composition with nothing left (docs/adr/0226 §3).
-fn keep_masks(nodes: &mut [Value], kept: &HashSet<String>) {
-    for n in nodes.iter_mut() {
-        if let Some(o) = n.as_object_mut() {
-            let empty = match o.get_mut("compose").and_then(Value::as_object_mut) {
-                Some(c) => {
-                    let gone = match c
-                        .get_mut("mask")
-                        .and_then(|m| m.get_mut("targets"))
-                        .and_then(Value::as_array_mut)
-                    {
-                        Some(ts) => {
-                            ts.retain(|t| t.as_str().is_some_and(|t| kept.contains(t)));
-                            ts.is_empty()
-                        }
-                        None => false,
-                    };
-                    if gone {
-                        c.remove("mask");
-                    }
-                    c.is_empty()
-                }
-                None => false,
-            };
-            if empty {
-                o.remove("compose");
-            }
-        }
-        keep_masks(arr_mut(n, "children"), kept);
-    }
-}
-
 pub(crate) fn our_node_for(
     ours: &Value,
     their_paths: &HashMap<String, Vec<String>>,
@@ -550,18 +506,6 @@ pub(crate) fn take_layers(
                         _ => {
                             o.remove("filter");
                         }
-                    }
-                    // A mask's targets name the other drawing's layers too: the mask does not
-                    // come; the opacity and the mode do (docs/adr/0226 §3).
-                    let empty = match o.get_mut("compose").and_then(Value::as_object_mut) {
-                        Some(c) => {
-                            c.remove("mask");
-                            c.is_empty()
-                        }
-                        None => false,
-                    };
-                    if empty {
-                        o.remove("compose");
                     }
                 }
                 list.push(made);
@@ -978,16 +922,14 @@ pub fn file_block_json(
 ) -> Option<(Value, (usize, usize))> {
     let mut ours = ours.clone();
     let all = arr(theirs, "entities");
-    // A block holds no picture, raster or table: they are left out and counted with the pictures.
+    // A block holds no picture or table: they are left out and counted with the pictures.
     let kept: Vec<Value> = all
         .iter()
-        .filter(|e| !matches!(str_of(e, "kind"), "image" | "raster" | "table"))
+        .filter(|e| !matches!(str_of(e, "kind"), "image" | "table"))
         .cloned()
         .collect();
     let left = (
-        all.iter()
-            .filter(|e| matches!(str_of(e, "kind"), "image" | "raster"))
-            .count(),
+        all.iter().filter(|e| str_of(e, "kind") == "image").count(),
         all.iter().filter(|e| str_of(e, "kind") == "table").count(),
     );
     let (bx, by) = extent_corner(&kept)?;
@@ -1184,15 +1126,9 @@ pub fn layer_take_json(ours: &Value, theirs: &Value, path: &str) -> Option<(Valu
             wanted.insert(here.join(" / "));
         }
     }
-    let before = all_ids(arr(&ours, "layers"));
-    let mut taken = before.clone();
+    let mut taken = all_ids(arr(&ours, "layers"));
     take_layers(&mut ours, theirs, &wanted, Same::Skip, &mut taken);
     our_node_for(&ours, &their_paths, &target, false)?;
-    let made_styles: Vec<Value> = walked(arr(&ours, "layers"))
-        .into_iter()
-        .filter(|(n, _)| !before.contains(str_of(n, "id")))
-        .map(|(n, _)| n["style"].clone())
-        .collect();
     // Styles by name, the missing added (the import's rule, docs/adr/0183 §7).
     let mut styles: HashMap<String, Option<String>> = HashMap::new();
     for (key, field) in [("textStyles", "textStyle"), ("dimensionStyles", "dimStyle")] {
@@ -1241,17 +1177,10 @@ pub fn layer_take_json(ours: &Value, theirs: &Value, path: &str) -> Option<(Valu
         if let Some(s) = e.get("symbol").and_then(Value::as_str) {
             items.push(s.to_owned());
         }
-        if matches!(str_of(e, "kind"), "image" | "raster")
+        if str_of(e, "kind") == "image"
             && let Some(a) = e.get("asset").and_then(Value::as_str)
         {
             items.push(a.to_owned());
-        }
-    }
-    for st in &made_styles {
-        for key in ["ref", "asset"] {
-            let mut found = BTreeSet::new();
-            strings_at(st, key, &mut found);
-            items.extend(found);
         }
     }
     items.retain(|i| !have.contains(i));

@@ -490,24 +490,6 @@ pub(crate) fn check_geometry(
     {
         return Err(Stop::failed(error(codes::INVALID_IMAGE, words, at(""))));
     }
-    // A raster's affine, size, bands, samples, source, look and opacity.
-    if let EntityGeometry::Raster(raster) = g
-        && raster_finite(raster)
-        && let Some(words) = raster.problem()
-    {
-        return Err(Stop::failed(error(codes::INVALID_RASTER, words, at(""))));
-    }
-    // A point cloud's files, bounds, points, look and opacity.
-    if let EntityGeometry::PointCloud(cloud) = g
-        && cloud_finite(cloud)
-        && let Some(words) = cloud.problem()
-    {
-        return Err(Stop::failed(error(
-            codes::INVALID_POINTCLOUD,
-            words,
-            at(""),
-        )));
-    }
     // A dimension's references (docs/adr/0249 §3) and their rule's kinds (docs/adr/0320 §1).
     if let EntityGeometry::Dimension {
         refs: Some(refs),

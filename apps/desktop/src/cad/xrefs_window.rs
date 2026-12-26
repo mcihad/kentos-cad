@@ -243,8 +243,6 @@ impl App {
             drawing: drawing.clone(),
             kinds: Some(vec![
                 AssetKind::Image,
-                AssetKind::Raster,
-                AssetKind::PointCloud,
                 AssetKind::Table,
                 AssetKind::Attachment,
             ]),
@@ -1085,7 +1083,7 @@ impl App {
         let line = if others.is_empty() {
             words::text_line(
                 Kind::Info,
-                "Çizimin başka bağlı dosyası yok: resimler ve rasterler gömülü ya da hiç yok.",
+                "Çizimin başka bağlı dosyası yok: resimler gömülü ya da hiç yok.",
             )
         } else if bad > 0 {
             words::text_line(
@@ -1105,8 +1103,6 @@ impl App {
         for a in others {
             let what = match a.kind {
                 AssetKind::Image => "Resim",
-                AssetKind::Raster => "Raster",
-                AssetKind::PointCloud => "Nokta bulutu",
                 AssetKind::Table => "Tablo",
                 AssetKind::Attachment => "Ek",
                 AssetKind::Source => "Bağlı katman",

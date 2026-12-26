@@ -673,5 +673,5 @@ codes! {
     /// A reference to the drawing itself, or through another back to it or to the source.
     XREF_CYCLE = "xref_cycle", Failed, false, "Dış başvuru zinciri kendine dönüyor.";
     /// A source with nothing a block may hold.
-    XREF_EMPTY = "xref_empty", Failed, false, "Kaynakta dış başvuruya konacak nesne yok; resimler, rasterler ve tablolar bloğa konamaz.";
+    XREF_EMPTY = "xref_empty", Failed, false, "Kaynakta dış başvuruya konacak nesne yok; resimler ve tablolar bloğa konamaz.";
 }

@@ -517,7 +517,7 @@ fn the_print_preview_goes_through_every_chosen_sheet_at_a_readable_resolution() 
     assert_eq!(crate::sheet_pdf::preview_dpi(None), 96);
 }
 
-/// The fixture's sheet over a polygon of the layer “Kitaplığım” drawn with `u-deneme`, a magenta fill of Kitaplığım (in
+/// The fixture's sheet over a polygon drawn with `u-deneme`, a magenta fill of Kitaplığım (in
 /// memory), opened in a light window.
 fn kitapligim_app() -> App {
     use serde_json::json;
@@ -527,10 +527,9 @@ fn kitapligim_app() -> App {
     .unwrap();
     let (mut raw, mut page) = (fx["model"].clone(), fx["book"].clone());
     raw["layers"] = json!([{ "id": "benim", "name": "Kitaplığım", "type": "layer", "visible": true, "locked": false,
-        "expanded": true, "style": { "color": "ink", "lineType": "continuous", "lineWeight": 0.25,
-            "renderer": { "type": "single", "symbols": { "fill": { "ref": "u-deneme" } } } }, "children": [] }]);
+        "expanded": true, "style": { "color": "ink", "lineType": "continuous", "lineWeight": 0.25 }, "children": [] }]);
     raw["activeLayer"] = json!("benim");
-    raw["entities"] = json!([{ "kind": "polygon", "id": 1, "layerId": "benim", "attrs": {},
+    raw["entities"] = json!([{ "kind": "polygon", "id": 1, "layerId": "benim", "attrs": {}, "symbol": "u-deneme",
         "pts": [{ "x": -2.0, "y": -2.0 }, { "x": 2.0, "y": -2.0 }, { "x": 2.0, "y": 2.0 }, { "x": -2.0, "y": 2.0 }] }]);
     page["sheets"][0]["items"][0]["kind"]["view"]["center"] = json!({ "x": 0.0, "y": 0.0 });
     let mut model =

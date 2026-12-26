@@ -23,7 +23,7 @@ pub mod small;
 pub mod sparse;
 pub mod vec;
 
-pub use affine::{Affine2, Affine3};
+pub use affine::Affine2;
 pub use dense::{Cholesky, Definite, Dense, Lu};
 pub use mat::{Mat2, Mat3, Mat4};
 pub use small::{Pivot, Sym2Eigen};

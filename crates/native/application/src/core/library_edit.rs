@@ -1,14 +1,14 @@
 //! `cad.library.edit` v1 (docs/adr/0314 §3): the project's style library through a
 //! command: items created, updated, copied, renamed, moved and removed, a `.kstil` file's items taken in and given
-//! out, a symbol given to objects or a layer. The library is a project part outside the undo steps (an edit,
-//! docs/adr/0092); giving a symbol is one undo step through `cad.entities.set` (“Sembol ata”) or
-//! `cad.layers.renderer` (“Katman stili”). The file's rules are the style library's (`kentos_style_library::file`):
+//! out, a symbol given to objects. The library is a project part outside the undo steps (an edit,
+//! docs/adr/0092); giving a symbol is one undo step through `cad.entities.set` (“Sembol ata”).
+//! The file's rules are the style library's (`kentos_style_library::file`):
 //! a `.kstil` file is untrusted data, its drawings are cleaned. The shared cases are
 //! `fixtures/commands/v1/cad.library.edit.json` (`scripts/fixtures/library_command_cases.py`).
 
 use kentos_commands::{
-    CommandResult, Entity, LayerNode, LibraryConflict, LibraryEdit, LibraryEdited,
-    LibraryOperation, ProjectStyles,
+    CommandResult, Entity, LibraryConflict, LibraryEdit, LibraryEdited, LibraryOperation,
+    ProjectStyles,
 };
 use kentos_domain::Document;
 use kentos_style_library::file::{
@@ -74,19 +74,8 @@ fn checked_item(item: &Value, path: &str) -> Result<Value, Stop> {
     Ok(item)
 }
 
-/// Whether `v` refers to the library item `id` (`{"ref": id}`), anywhere in it.
-fn refers(v: &Value, id: &str) -> bool {
-    match v {
-        Value::Object(o) => {
-            o.get("ref").and_then(Value::as_str) == Some(id) || o.values().any(|x| refers(x, id))
-        }
-        Value::Array(a) => a.iter().any(|x| refers(x, id)),
-        _ => false,
-    }
-}
-
-/// What uses `id`: objects (the drawing's and the blocks'), layers' renderers, the library's own items.
-fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize, usize) {
+/// What uses `id`: objects (the drawing's and the blocks'), the library's own items.
+fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize) {
     let mine = |e: &Entity| e.base().symbol.as_deref() == Some(id);
     let objects = doc.entities().filter(|e| mine(e)).count()
         + doc
@@ -95,15 +84,6 @@ fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize, usize) {
             .flat_map(|b| &b.entities)
             .filter(|e| mine(e))
             .count();
-    fn layers(nodes: &[LayerNode], id: &str) -> usize {
-        nodes
-            .iter()
-            .map(|n| {
-                usize::from(n.style.renderer.as_ref().is_some_and(|r| refers(r, id)))
-                    + layers(&n.children, id)
-            })
-            .sum()
-    }
     let items = lib
         .items(Some(Source::Project))
         .into_iter()
@@ -118,11 +98,7 @@ fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize, usize) {
         })
         .count();
     let shape_uses = shape_uses(doc, lib, id);
-    (
-        objects,
-        layers(doc.layers().nodes(), id),
-        items + shape_uses,
-    )
+    (objects, items + shape_uses)
 }
 
 /// How often the line types and text styles use `id` when it is a shape resource (`.shx`).
@@ -344,15 +320,15 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
                 .map(|(item, _)| (item.id().to_owned(), item.value().clone()))
                 .collect();
             for (id, _) in before.iter().filter(|(id, _)| !seen.contains(id)) {
-                // What objects and layers use, or what the new items draw with, stays.
-                let (objects, layers, _) = uses(doc, &lib, id);
-                let (_, _, items) = uses(doc, &new, id);
+                // What objects use, or what the new items draw with, stays.
+                let (objects, _) = uses(doc, &lib, id);
+                let (_, items) = uses(doc, &new, id);
                 let shapes = shape_uses(doc, &lib, id);
-                if objects + layers + items + shapes > 0 {
+                if objects + items + shapes > 0 {
                     return Err(fail(
                         codes::LIBRARY_ITEM_IN_USE,
                         format!(
-                            "“{id}” öğesini {objects} nesne, {layers} katman ve kitaplığın {} öğesi kullanıyor; kitaplıktan çıkarılamaz.",
+                            "“{id}” öğesini {objects} nesne ve kitaplığın {} öğesi kullanıyor; kitaplıktan çıkarılamaz.",
                             items + shapes
                         ),
                         "items",
@@ -374,12 +350,12 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
             if !have(&lib, &id) {
                 return Err(missing(&id));
             }
-            let (objects, layers, items) = uses(doc, &lib, &id);
-            if objects + layers + items > 0 {
+            let (objects, items) = uses(doc, &lib, &id);
+            if objects + items > 0 {
                 return Err(fail(
                     codes::LIBRARY_ITEM_IN_USE,
                     format!(
-                        "“{id}” öğesini {objects} nesne, {layers} katman ve kitaplığın {items} öğesi kullanıyor; önce onlardan kaldırın."
+                        "“{id}” öğesini {objects} nesne ve kitaplığın {items} öğesi kullanıyor; önce onlardan kaldırın."
                     ),
                     "id",
                 ));
@@ -446,7 +422,7 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
                 return Err(fail(
                     codes::NOT_A_SYMBOL,
                     format!(
-                        "“{}” bir sembol değil; nesnelere ve katmanlara yalnız sembol verilir.",
+                        "“{}” bir sembol değil; nesnelere yalnız sembol verilir.",
                         item.name()
                     ),
                     "id",

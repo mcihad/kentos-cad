@@ -1,4 +1,4 @@
-//! What the commands of references, rasters, sensors, point clouds, meshes and views take and how they answer (docs/adr/0253 §7): one of the parts the table
+//! What the commands of references and views take and how they answer (docs/adr/0253 §7): one of the parts the table
 //! was cut into, in its order (docs/adr/8054 §4).
 
 use super::*;

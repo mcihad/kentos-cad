@@ -178,7 +178,6 @@ fn plain_of(
         let mut base = of.clone();
         base.id = 0;
         base.attachments.clear();
-        base.label_pins.clear();
         base.label = None;
         *plain.base_mut() = base;
         out.push(plain);

@@ -112,7 +112,7 @@ fn a_typed_number_gives_the_selection_its_elevation_in_one_named_undo_step() {
         said(&app, n - 2),
         [
             "Kot verildi: 2 nesne.",
-            "1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt)."
+            "1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, yapı öğesi ya da kayıt)."
         ]
     );
     assert_eq!(app.log.last().map(|l| l.level), Some(Level::Warn));

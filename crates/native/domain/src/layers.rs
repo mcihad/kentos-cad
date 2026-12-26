@@ -68,9 +68,6 @@ pub struct NewLayer {
     /// by the node it makes (Başka çizimden al's layers); a group keeps none.
     pub actions: Vec<kentos_contracts::LayerAction>,
     pub card: Option<kentos_contracts::InfoCard>,
-    /// A layer's composition (docs/adr/0226 §3, §4), kept by the node it makes;
-    /// a group keeps none.
-    pub compose: Option<kentos_contracts::LayerCompose>,
     /// The system a layer's objects came from: an import's file or a bound table says it;
     /// a group keeps none.
     pub source_crs: Option<kentos_contracts::LayerSourceCrs>,
@@ -100,7 +97,6 @@ impl NewLayer {
             replaces: None,
             actions: Vec::new(),
             card: None,
-            compose: None,
             filter: None,
             source_crs: None,
             geometry: None,
@@ -125,10 +121,7 @@ pub fn default_style() -> LayerStyle {
         line_weight: 0.18,
         fill: None,
         point: None,
-        label: None,
         pick_interior: None,
-        renderer: None,
-        labels: None,
     }
 }
 
@@ -740,7 +733,6 @@ impl LayerTree {
                 Vec::new()
             },
             card: new.card.filter(|_| new.kind == LayerNodeType::Layer),
-            compose: new.compose.filter(|_| new.kind == LayerNodeType::Layer),
             style: new.style,
             children: Vec::new(),
             rules: Vec::new(),
@@ -872,7 +864,7 @@ fn visit_mut(
 }
 
 /// What a node keeps outside the undo history (docs/adr/0253 §1): its
-/// visibility, lock, fold, name and snapping, its style's classes switched on and off and whether their counts are
+/// visibility, lock, fold, name and snapping, and whether its object count is
 /// shown.
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
@@ -881,7 +873,6 @@ struct NodeFlags {
     expanded: bool,
     name: String,
     snap: Option<LayerSnap>,
-    renderer: Option<serde_json::Value>,
     class_counts: Option<bool>,
 }
 
@@ -902,7 +893,6 @@ impl LayerTree {
                         expanded: node.expanded,
                         name: node.name.clone(),
                         snap: node.snap.clone(),
-                        renderer: node.style.renderer.clone(),
                         class_counts: node.class_counts,
                     },
                 );
@@ -924,7 +914,6 @@ impl LayerTree {
                 node.expanded = f.expanded;
                 f.name.clone_into(&mut node.name);
                 node.snap = f.snap.clone();
-                node.style.renderer = f.renderer.clone();
                 node.class_counts = f.class_counts;
             }
         });

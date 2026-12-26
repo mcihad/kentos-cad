@@ -81,14 +81,6 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
         Shape::Nurbs { ctrl, .. } => ctrl.to_vec(),
         // The corners of the part shown (docs/adr/0192 §4).
         Shape::Image { .. } => crate::geom::image::shown(e),
-        // Its frame's corners.
-        Shape::Raster { .. } => crate::geom::raster::corners(e)
-            .map(|c| c.to_vec())
-            .unwrap_or_default(),
-        // Its plan's rectangle.
-        Shape::PointCloud { .. } => crate::geom::pointcloud::corners(e)
-            .map(|c| c.to_vec())
-            .unwrap_or_default(),
         // A record has none.
         Shape::Record {} => Vec::new(),
         // Its corners, its top left first (docs/adr/0184 §2).
@@ -206,11 +198,8 @@ pub fn entity_outline(e: &Shape, segments: f64) -> Vec<Vec2> {
             Some(l) => leader::drawn_path(pts, &l),
             None => pts.clone(),
         },
-        // Its outline, closed (docs/adr/0184 §2); a picture's, the part shown (docs/adr/0192 §4); a raster's frame.
-        Shape::Table { .. }
-        | Shape::Image { .. }
-        | Shape::Raster { .. }
-        | Shape::PointCloud { .. } => {
+        // Its outline, closed (docs/adr/0184 §2); a picture's, the part shown (docs/adr/0192 §4).
+        Shape::Table { .. } | Shape::Image { .. } => {
             let mut ring = entity_vertices(e);
             if let Some(&first) = ring.first() {
                 ring.push(first);

@@ -692,13 +692,6 @@ pub enum EntityGeometry {
     /// `file`, exactly one; clipped to `clip` in its own fractions; drawn at
     /// `opacity`.
     Image(crate::ImageFields),
-    /// A raster: its pixels placed by `affine`, its size,
-    /// bands and samples, its file (`asset` embedded, `file` linked or `url`
-    /// read by ranges, exactly one), the file's system, its look and opacity.
-    Raster(crate::RasterFields),
-    /// A point cloud: its files (each embedded, linked or
-    /// an address), their points and bounds, the system, its look and opacity.
-    PointCloud(crate::PointCloudFields),
     /// A wall (docs/adr/0339 §1): its path (the base line, bulges one per vertex), width, justification, base line
     /// offset, components from its left face, ends, schematic fill, height and architectural information.
     Wall(crate::WallFields),
@@ -724,8 +717,6 @@ impl EntityGeometry {
                 | EntityGeometry::Hatch { .. }
                 | EntityGeometry::Insert { .. }
                 | EntityGeometry::Image(_)
-                | EntityGeometry::Raster(_)
-                | EntityGeometry::PointCloud(_)
         )
     }
 }

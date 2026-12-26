@@ -40,10 +40,6 @@ pub struct EntityBase {
     #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 100.0)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
-    /// Its labels moved, turned, pinned or hidden by hand,
-    /// one a class at most.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub label_pins: Vec<crate::labels::LabelPin>,
     /// The photos and documents it carries, in their order (docs/adr/0225
     /// §1); none on a block's objects.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1563,10 +1559,6 @@ pub enum Entity {
     Table(Box<crate::TableEntity>),
     /// A picture (docs/adr/0192).
     Image(crate::ImageEntity),
-    /// An orthophoto, a scanned sheet or an elevation model.
-    Raster(crate::RasterEntity),
-    /// A point cloud: LAS, LAZ, COPC or text files.
-    PointCloud(crate::PointCloudEntity),
     /// A wall (docs/adr/0339): its path, width, justification and components; its faces drawn from them.
     Wall(crate::WallEntity),
     /// A door, a window or a bare opening in a wall (docs/adr/0341): its wall's id, its place along it and its
@@ -1628,8 +1620,6 @@ impl Entity {
                 | Entity::Hatch(_)
                 | Entity::Insert(_)
                 | Entity::Image(_)
-                | Entity::Raster(_)
-                | Entity::PointCloud(_)
                 | Entity::Record(_)
         )
     }
@@ -1667,8 +1657,6 @@ impl Entity {
             Entity::Leader(e) => &e.base,
             Entity::Table(e) => &e.base,
             Entity::Image(e) => &e.base,
-            Entity::Raster(e) => &e.base,
-            Entity::PointCloud(e) => &e.base,
             Entity::Record(e) => &e.base,
         }
     }
@@ -1707,8 +1695,6 @@ impl Entity {
             Entity::Leader(e) => &mut e.base,
             Entity::Table(e) => &mut e.base,
             Entity::Image(e) => &mut e.base,
-            Entity::Raster(e) => &mut e.base,
-            Entity::PointCloud(e) => &mut e.base,
             Entity::Record(e) => &mut e.base,
         }
     }
@@ -1748,8 +1734,6 @@ impl Entity {
             Entity::Leader(_) => "leader",
             Entity::Table(_) => "table",
             Entity::Image(_) => "image",
-            Entity::Raster(_) => "raster",
-            Entity::PointCloud(_) => "pointcloud",
             Entity::Record(_) => "record",
         }
     }

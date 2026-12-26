@@ -289,8 +289,6 @@ pub(crate) fn base_mut(e: &mut Entity) -> &mut EntityBase {
         Entity::Leader(x) => &mut x.base,
         Entity::Table(x) => &mut x.base,
         Entity::Image(x) => &mut x.base,
-        Entity::Raster(x) => &mut x.base,
-        Entity::PointCloud(x) => &mut x.base,
         Entity::Record(x) => &mut x.base,
         Entity::Wall(x) => &mut x.base,
         Entity::Opening(x) => &mut x.base,
@@ -319,29 +317,6 @@ pub(crate) fn no_tables(named: &[(usize, Slot, &Entity, &String)]) -> Result<(),
         return Err(Stop::failed(error(codes::BLOCK_REFUSED,
             "Mahal ayırıcı bloğa konamaz. Sınırın mahal bağlantısını korumak için ayırıcıyı seçimden çıkarın; yalnız çizgi isteniyorsa önce ayırıcı rolünü kaldırın.".into(),
             Some(format!("uids[{i}]")))));
-    }
-    // Nor a point cloud, `pointcloud_in_block`.
-    if let Some((i, ..)) = named
-        .iter()
-        .find(|(_, _, e, _)| matches!(e, Entity::PointCloud(_)))
-    {
-        return Err(Stop::failed(error(
-            codes::POINTCLOUD_IN_BLOCK,
-            "Seçilenlerde nokta bulutu var; nokta bulutu bloğa konamaz. Bulutu seçimden çıkarın."
-                .into(),
-            Some(format!("uids[{i}]")),
-        )));
-    }
-    // Nor a raster, `raster_in_block`.
-    if let Some((i, ..)) = named
-        .iter()
-        .find(|(_, _, e, _)| matches!(e, Entity::Raster(_)))
-    {
-        return Err(Stop::failed(error(
-            codes::RASTER_IN_BLOCK,
-            "Seçilenlerde raster var; raster bloğa konamaz. Rasteri seçimden çıkarın.".into(),
-            Some(format!("uids[{i}]")),
-        )));
     }
     // Nor a picture (docs/adr/0192 §1), `image_in_block`.
     if let Some((i, ..)) = named
@@ -473,7 +448,6 @@ pub(crate) fn replaced(
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         block: BlockId([0; 16]),

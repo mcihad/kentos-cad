@@ -249,8 +249,7 @@ fn ribbon_widths() {
 }
 
 /// The tab a selection opens, by its objects' kind (docs/adr/0622 §4): a
-/// line, an area, a point, a text, a mixed selection, a raster and a point
-/// cloud selected, the tab in front: `duzen-baglam-<tür>-*`.
+/// line, an area, a point, a text and a mixed selection, the tab in front: `duzen-baglam-<tür>-*`.
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn contextual_tabs() {

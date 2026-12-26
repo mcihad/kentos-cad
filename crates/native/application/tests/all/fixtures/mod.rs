@@ -1635,18 +1635,3 @@ fn every_command_case_matches_the_desktop_handlers() {
         );
     }
 }
-
-/// Cases of the kinds no tool draws (fixtures/commands/v1/desktop): an older drawing's point
-/// clouds, and what the other commands of that folder do with theirs.
-#[test]
-fn the_desktops_own_cases_match_its_handlers() {
-    let dir =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/commands/v1/desktop");
-    let (_, cases, problems) = run_folder(&dir, 1);
-    assert!(
-        problems.is_empty(),
-        "{} of {cases} cases failed:\n{}",
-        problems.len(),
-        problems.join("\n")
-    );
-}

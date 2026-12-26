@@ -110,29 +110,6 @@ impl Looks<'_> {
         view_rgba(c, self.o.view.mode, self.o.palette)
     }
 
-    /// A batch's effects as the style core wrote them (`EffectSpec::write_json`), colours as the view shows them.
-    pub(super) fn effect(&self, e: &Value) -> Effect {
-        let shadow = |v: &Value| ShadowFx {
-            dx: n(v, "dx"),
-            dy: n(v, "dy"),
-            blur: n(v, "blur").max(0.0),
-            color: self.rgba(s(v, "color"), n(v, "opacity")),
-        };
-        let glow = |v: &Value| GlowFx {
-            spread: n(v, "spread").max(0.0),
-            blur: n(v, "blur").max(0.0),
-            color: self.rgba(s(v, "color"), n(v, "opacity")),
-        };
-        Effect {
-            unit: Unit::read(e.get("unit")),
-            shadow: e.get("shadow").map(shadow),
-            glow: e.get("glow").map(glow),
-            inner_shadow: e.get("innerShadow").map(shadow),
-            inner_glow: e.get("innerGlow").map(glow),
-            blur: n(e, "blur").max(0.0),
-        }
-    }
-
     /// A fill's colour: its mode, and opaque when Saydamlık is off.
     pub(super) fn fill_rgba(&self, color: &str, opacity: f64) -> [f64; 4] {
         let c = self.rgba(color, opacity);

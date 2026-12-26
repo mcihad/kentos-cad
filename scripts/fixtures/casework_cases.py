@@ -186,7 +186,7 @@ def lay(dr, run_index, recipe, b):
         e = entity_at(e, slot)
         if was is not None:
             # What the run does not own stays the object's own (docs/adr/0727 §5).
-            for k in ("label", "symbol", "labelPins", "attachments"):
+            for k in ("label", "symbol", "attachments"):
                 if k in was:
                     e[k] = was[k]
             extra = {k: v for k, v in was.get("attrs", {}).items() if k not in ("Modül", "Tür", "Açılma")}

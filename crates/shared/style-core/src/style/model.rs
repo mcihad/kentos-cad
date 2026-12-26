@@ -64,56 +64,6 @@ fn numbers(v: &Json) -> Option<Vec<f64>> {
     }
 }
 
-/// A symbol layer's effects (docs/adr/0226 §2): the switched-on ones, the
-/// first of each type; a missing value takes its default.
-fn effects(v: &Json) -> Option<Effects> {
-    let Json::Arr(items) = v else {
-        return None;
-    };
-    let mut out = Effects::default();
-    for e in items {
-        if opt_bool(e.get("enabled")) == Some(false) {
-            continue;
-        }
-        let n = |key: &str, default: f64| {
-            opt_num(e.get(key))
-                .filter(|x| x.is_finite())
-                .unwrap_or(default)
-        };
-        let color = |default: &str| opt_str(e.get("color")).unwrap_or_else(|| default.to_owned());
-        let shadow = |distance: f64, blur: f64| Shadow {
-            distance: n("distance", distance),
-            angle: n("angle", 135.0),
-            blur: n("blur", blur),
-            color: color("#000000"),
-            opacity: n("opacity", 0.5),
-        };
-        let glow = |spread: f64, blur: f64, c: &str| Glow {
-            spread: n("spread", spread),
-            blur: n("blur", blur),
-            color: color(c),
-            opacity: n("opacity", 0.5),
-        };
-        match e.get("type") {
-            Json::Str(t) if t == "dropShadow" && out.drop_shadow.is_none() => {
-                out.drop_shadow = Some(shadow(1.0, 1.5));
-            }
-            Json::Str(t) if t == "outerGlow" && out.outer_glow.is_none() => {
-                out.outer_glow = Some(glow(0.5, 1.5, "#FFFFFF"));
-            }
-            Json::Str(t) if t == "innerShadow" && out.inner_shadow.is_none() => {
-                out.inner_shadow = Some(shadow(0.5, 1.0));
-            }
-            Json::Str(t) if t == "innerGlow" && out.inner_glow.is_none() => {
-                out.inner_glow = Some(glow(0.5, 1.0, "#FFFFFF"));
-            }
-            Json::Str(t) if t == "blur" && out.blur.is_none() => out.blur = Some(n("blur", 1.0)),
-            _ => {}
-        }
-    }
-    (!out.is_empty()).then_some(out)
-}
-
 // ── Symbol layers ──────────────────────────────────────────────────────
 
 /// What every symbol layer has.
@@ -122,111 +72,6 @@ pub struct Base {
     pub enabled: Option<bool>,
     pub opacity: Option<f64>,
     pub unit: Unit,
-    /// Its draw effects (docs/adr/0226 §2); None when it has none switched on.
-    pub effects: Option<Effects>,
-}
-
-/// A shadow (Gölge, İç gölge; docs/adr/0226 §2): its distance and angle
-/// (degrees, clockwise from north), blur, colour and opacity, in the
-/// layer's unit.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Shadow {
-    pub distance: f64,
-    pub angle: f64,
-    pub blur: f64,
-    pub color: String,
-    pub opacity: f64,
-}
-
-/// A glow (Dış parıltı, İç parıltı): its spread, blur, colour and opacity.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Glow {
-    pub spread: f64,
-    pub blur: f64,
-    pub color: String,
-    pub opacity: f64,
-}
-
-/// A symbol layer's draw effects, each at most once; their order is fixed
-/// (docs/adr/0226 §2): shadow, outer glow, the layer (blurred by `blur`),
-/// inner shadow, inner glow.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Effects {
-    pub drop_shadow: Option<Shadow>,
-    pub outer_glow: Option<Glow>,
-    pub inner_shadow: Option<Shadow>,
-    pub inner_glow: Option<Glow>,
-    pub blur: Option<f64>,
-}
-
-impl Effects {
-    fn is_empty(&self) -> bool {
-        self.drop_shadow.is_none()
-            && self.outer_glow.is_none()
-            && self.inner_shadow.is_none()
-            && self.inner_glow.is_none()
-            && self.blur.is_none()
-    }
-}
-
-/// A step of a geometry generator (docs/adr/0226 §1).
-#[derive(Clone, Debug)]
-pub enum Step {
-    Centroid,
-    PointOnSurface,
-    /// `all`, `inner`, `first`, `last`, `ends`.
-    Vertices(String),
-    Boundary,
-    Offset {
-        distance: Option<f64>,
-    },
-    Extend {
-        start: Option<f64>,
-        end: Option<f64>,
-    },
-    /// `side`: `both`, `left`, `right`.
-    Buffer {
-        distance: Option<f64>,
-        side: String,
-    },
-    Envelope,
-    Hull,
-    Circle {
-        radius: Option<f64>,
-    },
-    Wedge {
-        direction: Option<f64>,
-        width: Option<f64>,
-        radius: Option<f64>,
-        inner: Option<f64>,
-    },
-    Polygon {
-        sides: Option<f64>,
-        radius: Option<f64>,
-        rotation: Option<f64>,
-    },
-    Translate {
-        dx: Option<f64>,
-        dy: Option<f64>,
-    },
-    Rotate {
-        angle: Option<f64>,
-    },
-    Scale {
-        x: Option<f64>,
-        y: Option<f64>,
-    },
-    /// A step the engine does not know: its result is empty.
-    Unknown,
-}
-
-/// Geometri üretici (docs/adr/0226 §1): the object's geometry through its
-/// steps, drawn with its own symbol.
-#[derive(Clone, Debug)]
-pub struct GeometryGenerator {
-    pub base: Base,
-    pub steps: Vec<Step>,
-    pub symbol: Option<Symbol>,
 }
 
 #[derive(Clone, Debug)]
@@ -383,7 +228,6 @@ pub enum Layer {
         marker: Vec<Option<MarkerLayer>>,
         position: Option<String>,
     },
-    GeometryGenerator(GeometryGenerator),
     /// A layer type the engine does not know.
     Unknown,
 }
@@ -410,68 +254,6 @@ fn base(v: &Json) -> Base {
             Json::Str(s) if s == "m" => Unit::M,
             _ => Unit::Mm,
         },
-        effects: effects(v.get("effects")),
-    }
-}
-
-/// A geometry generator's steps (docs/adr/0226 §1).
-pub fn steps(v: &Json) -> Vec<Step> {
-    match v {
-        Json::Arr(items) => items.iter().map(step).collect(),
-        _ => Vec::new(),
-    }
-}
-
-/// A geometry generator's step.
-fn step(v: &Json) -> Step {
-    let n = |key: &str| fixed::number(v.get(key));
-    match v.get("kind") {
-        Json::Str(k) => match k.as_str() {
-            "centroid" => Step::Centroid,
-            "pointOnSurface" => Step::PointOnSurface,
-            "vertices" => {
-                Step::Vertices(opt_str(v.get("which")).unwrap_or_else(|| "all".to_owned()))
-            }
-            "boundary" => Step::Boundary,
-            "offset" => Step::Offset {
-                distance: n("distance"),
-            },
-            "extend" => Step::Extend {
-                start: n("start"),
-                end: n("end"),
-            },
-            "buffer" => Step::Buffer {
-                distance: n("distance"),
-                side: opt_str(v.get("side")).unwrap_or_else(|| "both".to_owned()),
-            },
-            "envelope" => Step::Envelope,
-            "hull" => Step::Hull,
-            "circle" => Step::Circle {
-                radius: n("radius"),
-            },
-            "wedge" => Step::Wedge {
-                direction: n("direction"),
-                width: n("width"),
-                radius: n("radius"),
-                inner: n("inner"),
-            },
-            "polygon" => Step::Polygon {
-                sides: n("sides"),
-                radius: n("radius"),
-                rotation: n("rotation"),
-            },
-            "translate" => Step::Translate {
-                dx: n("dx"),
-                dy: n("dy"),
-            },
-            "rotate" => Step::Rotate { angle: n("angle") },
-            "scale" => Step::Scale {
-                x: n("x"),
-                y: n("y"),
-            },
-            _ => Step::Unknown,
-        },
-        _ => Step::Unknown,
     }
 }
 
@@ -623,11 +405,6 @@ pub fn layer(v: &Json) -> Layer {
                 marker: marker_symbol(v.get("marker")),
                 position: opt_str(v.get("position")),
             },
-            "geometryGenerator" => Layer::GeometryGenerator(GeometryGenerator {
-                base,
-                steps: steps(v.get("steps")),
-                symbol: symbol(v.get("symbol")),
-            }),
             _ => Layer::Unknown,
         },
         _ => Layer::Unknown,
@@ -649,7 +426,7 @@ pub fn symbol(v: &Json) -> Option<Symbol> {
     Some(Symbol { kind, layers })
 }
 
-// ── Renderers ──────────────────────────────────────────────────────────
+// ── Symbol sets ────────────────────────────────────────────────────────
 
 /// A symbol from the library (by its index in the program's table; None:
 /// the library has no such symbol) or written in place.
@@ -657,15 +434,6 @@ pub fn symbol(v: &Json) -> Option<Symbol> {
 pub enum SymbolRef {
     Library(Option<usize>),
     Inline(usize),
-}
-
-/// Whether a renderer of this kind draws every object with its one set of symbols (`symbols`): the single one, and
-/// those an older file changed by the objects' values, drawn unchanged. Of any other the layer keeps its simple look.
-pub fn draws_one_set(kind: &str) -> bool {
-    matches!(
-        kind,
-        "single" | "unclassed" | "proportional" | "bivariate" | "dotDensity" | "chart"
-    )
 }
 
 /// What an object draws for each class of geometry.
@@ -728,16 +496,5 @@ impl Symbols {
             line: self.read_ref(v.get("line")),
             fill: self.read_ref(v.get("fill")),
         }
-    }
-
-    /// The one set of symbols a layer's renderer draws every object with: `single`'s, or the symbols a renderer of a
-    /// value's colour, size, dots or chart changed. None for any other renderer (one that chose among symbols by a
-    /// value, one drawn for the whole layer, an unknown one): the layer's objects draw with its simple look.
-    pub fn read_renderer(&mut self, v: &Json) -> Option<SymbolSet> {
-        let Json::Str(kind) = v.get("type") else {
-            return None;
-        };
-        (draws_one_set(kind) && matches!(v.get("symbols"), Json::Obj(_)))
-            .then(|| self.read_set(v.get("symbols")))
     }
 }

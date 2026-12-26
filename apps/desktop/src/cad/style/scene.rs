@@ -1,8 +1,8 @@
 //! The drawing's layers through the style engine, for the drawing area
 //! (docs/STYLE.md §6, docs/adr/0090): the web's `syncLayers`. Every shown
 //! layer is built by the style core next to the geometry store
-//! (`kentos-native-style`): each object with its own symbol, else its
-//! layer's renderer, else the layer's simple look; text stays with the
+//! (`kentos-native-style`): each object with its own symbol, else the
+//! layer's look; text stays with the
 //! labels (labels.rs), dimensions keep their hairlines.
 //!
 //! A layer is built again only when something it draws with changed: its
@@ -215,66 +215,6 @@ fn clip_stale(view: &Bounds, clip: &Bounds) -> bool {
         && view.max_x <= clip.max_x
         && view.max_y <= clip.max_y;
     !inside || (clip.max_x - clip.min_x) > 20.0 * (view.max_x - view.min_x)
-}
-
-/// CSS pixels per paper millimetre at 96 dpi: a mask's growth (docs/adr/0226 §3).
-const PX_PER_MM: f32 = 96.0 / 25.4;
-
-/// The scene's compositions (docs/adr/0226 §3, §4): each shown layer with its own
-/// opacity or mode, or that a shown layer's mask cuts into, with its scene layers. Saydamlık off
-/// (`opaque`, docs/adr/0195) draws every layer opaque.
-#[allow(clippy::type_complexity)]
-fn compositions(
-    shown: &[&LayerNode],
-    ranges: &HashMap<&str, std::ops::Range<u32>>,
-    opaque: bool,
-) -> Vec<(
-    std::ops::Range<u32>,
-    Arc<kentos_render_wgpu::compose::LayerComposeDraw>,
-)> {
-    use kentos_render_wgpu::compose::{LayerComposeDraw, MaskSource};
-    let mut out = Vec::new();
-    for node in shown {
-        let Some(range) = ranges.get(node.id.as_str()) else {
-            continue;
-        };
-        let own = node.compose.as_ref();
-        let opacity = if opaque {
-            1.0
-        } else {
-            own.and_then(|c| c.opacity).unwrap_or(1.0).clamp(0.0, 1.0) as f32
-        };
-        let blend = own.and_then(|c| c.blend).map_or(0, |b| b.index());
-        let mut masks = Vec::new();
-        for source in shown {
-            let Some(mask) = source.compose.as_ref().and_then(|c| c.mask.as_ref()) else {
-                continue;
-            };
-            if source.id == node.id || !mask.targets.contains(&node.id) {
-                continue;
-            }
-            masks.push(MaskSource {
-                markers: mask
-                    .markers
-                    .then(|| ranges.get(source.id.as_str()).cloned())
-                    .flatten(),
-                labels: Arc::new(Vec::new()),
-                grow: mask.size as f32 * PX_PER_MM,
-            });
-        }
-        if opacity >= 1.0 && blend == 0 && masks.is_empty() {
-            continue;
-        }
-        out.push((
-            range.clone(),
-            Arc::new(LayerComposeDraw {
-                opacity,
-                blend,
-                masks,
-            }),
-        ));
-    }
-    out
 }
 
 impl StyledCache {
@@ -758,9 +698,7 @@ impl StyledCache {
                 if entities.is_empty() && split {
                     entry.parts.remove(&key);
                 } else {
-                    entry
-                        .parts
-                        .insert(key, new_part(layer, entities, masks_by_markers(plan.node)));
+                    entry.parts.insert(key, new_part(layer, entities));
                 }
             }
         }
@@ -789,8 +727,6 @@ impl StyledCache {
         let mut parts: Vec<Arc<StyledLayerPart>> = Vec::new();
         let mut order: Vec<(u32, u32)> = Vec::new();
         let mut split_any = false;
-        // Each shown layer's scene layers (docs/adr/0226: a composed layer draws them into a picture of its own).
-        let mut ranges: HashMap<&str, std::ops::Range<u32>> = HashMap::new();
         for node in &shown {
             let Some(layer) = self.layers.get(&node.id) else {
                 continue;
@@ -811,9 +747,7 @@ impl StyledCache {
                 }
             }
             parts.extend(list.into_iter().cloned());
-            ranges.insert(node.id.as_str(), base as u32..parts.len() as u32);
         }
-        let compose = compositions(&shown, &ranges, look.view_colors.opaque);
         let same = self.scene.under == under
             && self.scene.layers.len() == parts.len()
             && self
@@ -827,11 +761,8 @@ impl StyledCache {
                 layers: parts,
                 under,
                 order: split_any.then(|| Arc::new(order)),
-                compose: Vec::new(),
             };
         }
-        // A composition changes with the layer tree alone: the same parts, a new opacity.
-        self.scene.compose = compose;
         self.mark = Some(doc.change_mark());
         self.redraw = Some(store.redraw_mark());
         self.generation = Some(generation);
@@ -851,7 +782,7 @@ impl StyledCache {
 
 impl StyledCache {
     /// Whether a changed object draws as its part was built (docs/adr/8051 §4): a table whose print stays, in the same
-    /// part of the same layer, on a layer drawn with its simple look (a renderer could read more of it).
+    /// part of the same layer.
     fn drawn_same(&self, doc: &kentos_domain::Document, slot: Slot) -> bool {
         let Some(e) = doc.get(slot) else {
             return false;
@@ -861,10 +792,6 @@ impl StyledCache {
         };
         let layer_id = e.base().layer_id.as_str();
         self.table_prints.get(&slot) == Some(&print)
-            && doc
-                .layers()
-                .get(layer_id)
-                .is_some_and(|n| n.style.renderer.is_none())
             && self.layers.get(layer_id).is_some_and(|l| {
                 let now = if l.split {
                     doc.place(slot).map(|place| place / l.run)
@@ -992,26 +919,12 @@ fn dirty_part(dirty: &mut HashMap<String, Dirty>, layer: &str, part: u64) {
 }
 
 /// A built part of a layer, under a new id (the GPU uploads what it has not seen).
-fn new_part(layer: StyledLayer, entities: &[&Entity], mask: bool) -> Part {
+fn new_part(layer: StyledLayer, entities: &[&Entity]) -> Part {
     let id = NEXT_LAYER.fetch_add(1, Ordering::Relaxed);
     Part {
-        // A mask's source keeps its numbers: the mask reads its markers' boxes on the CPU (docs/adr/0226 §3); every
-        // other part lets them go once the GPU has them.
-        part: Arc::new(if mask {
-            StyledLayerPart::new(id, layer)
-        } else {
-            StyledLayerPart::on_gpu(id, layer)
-        }),
+        part: Arc::new(StyledLayerPart::on_gpu(id, layer)),
         construction: entities.iter().any(|e| construction(e)),
     }
-}
-
-/// Whether the layer's markers cut other layers (a mask by its markers' boxes, docs/adr/0226 §3).
-fn masks_by_markers(node: &LayerNode) -> bool {
-    node.compose
-        .as_ref()
-        .and_then(|c| c.mask.as_ref())
-        .is_some_and(|m| m.markers)
 }
 
 /// A layer's objects in its drawing order (docs/adr/0260 §5): by their order,

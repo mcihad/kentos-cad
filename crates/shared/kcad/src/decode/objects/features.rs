@@ -62,10 +62,6 @@ pub(crate) struct Features {
     pub(crate) topology: bool,
     /// Schema 28: the survey settings' a priori standard deviations.
     pub(crate) survey_sigmas: bool,
-    /// Schema 29: the `raster` kind.
-    pub(super) rasters: bool,
-    /// Schema 31: the `pointcloud` kind and a raster's `url`.
-    pub(super) point_clouds: bool,
     /// Schema 32: a layer node's `service` and `feed`, the settings'
     /// `connections`.
     pub(crate) services: bool,
@@ -75,18 +71,12 @@ pub(crate) struct Features {
     pub(crate) temporal: bool,
     /// Schema 35: a layer node's `filter`.
     pub(crate) filters: bool,
-    /// Schema 36: the label engine's fields, a layer style's `labels`, an object's `labelPins`.
-    pub(crate) labels: bool,
     /// Schema 37: the settings' `variables`.
     pub(crate) variables: bool,
-    /// Schema 38: a raster's `dataset` and its look's `edges`.
-    pub(super) multidim: bool,
     /// Schema 39: the vertex measures (`ma`, `mb`, a polyline's and its parts' `ms`).
     pub(super) measures: bool,
     /// Schema 40: an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
     pub(crate) attachments: bool,
-    /// Schema 41: a layer's `compose` (docs/adr/0226 §3, §4).
-    pub(crate) compose: bool,
     /// Schema 42: the settings' `addressLocators`.
     pub(crate) addresses: bool,
     /// Schema 43: a dimension's `refs` (docs/adr/0249 §4).
@@ -204,8 +194,6 @@ pub(crate) struct Features {
     pub(crate) exception_digests: bool,
     /// Schema 189: the topology quality profile and an exception's review fields.
     pub(crate) topology_reviews: bool,
-    /// Schema 100: a georeference record's `crs` (docs/adr/0594 §1).
-    pub(crate) georef_crs: bool,
     /// Schema 90: a layer time's system time attributes.
     pub(crate) recorded_time: bool,
     pub(crate) source_bases: bool,
@@ -223,10 +211,6 @@ pub(crate) struct Features {
     pub(crate) network_profiles: bool,
     /// Schema 96: a closure's weekdays and hours.
     pub(crate) timed_closures: bool,
-    /// Schema 88: a raster's georeference record.
-    pub(crate) georef: bool,
-    /// Schema 103: a raster's GeoPackage tile table.
-    pub(crate) raster_tiles: bool,
     /// Schema 104: a layer field's kinds of docs/adr/0629 §2.
     pub(crate) field_kinds: bool,
     pub(crate) withheld_fields: bool,
@@ -291,8 +275,6 @@ pub(crate) struct Features {
     pub(crate) gnss_sessions: bool,
     /// Schema 249: the parcel register's stated lengths, drafts and approvals.
     pub(crate) parcel_drafts: bool,
-    /// Schema 251: a point cloud file's place in the drawing.
-    pub(crate) cloud_poses: bool,
     /// Schema 252: the adjustments the project keeps.
     pub(crate) kept_adjustments: bool,
     /// Schema 253: the reviews the project keeps of its monitoring jobs.
@@ -544,16 +526,12 @@ impl Features {
             layer_fields: schema >= SCHEMA_WITH_LAYER_FIELDS,
             topology: schema >= SCHEMA_WITH_TOPOLOGY,
             survey_sigmas: schema >= SCHEMA_WITH_SURVEY_SIGMAS,
-            rasters: schema >= SCHEMA_WITH_RASTERS,
-            point_clouds: schema >= SCHEMA_WITH_POINT_CLOUDS,
             services: schema >= SCHEMA_WITH_SERVICES,
             networks: schema >= SCHEMA_WITH_NETWORKS,
             temporal: schema >= SCHEMA_WITH_TEMPORAL,
             filters: schema >= SCHEMA_WITH_FILTERS,
-            multidim: schema >= SCHEMA_WITH_MULTIDIM,
             measures: schema >= SCHEMA_WITH_MEASURES,
             attachments: schema >= SCHEMA_WITH_ATTACHMENTS,
-            compose: schema >= SCHEMA_WITH_COMPOSE,
             addresses: schema >= SCHEMA_WITH_ADDRESSES,
             dimension_refs: schema >= SCHEMA_WITH_DIMENSION_REFS,
             sheets: schema >= SCHEMA_WITH_SHEETS,
@@ -647,7 +625,6 @@ impl Features {
             layer_geometry: schema >= crate::SCHEMA_WITH_LAYER_GEOMETRY,
             exception_digests: schema >= crate::SCHEMA_WITH_EXCEPTION_DIGESTS,
             topology_reviews: schema >= crate::SCHEMA_WITH_TOPOLOGY_REVIEWS,
-            georef_crs: schema >= crate::SCHEMA_WITH_GEOREF_CRS,
             recorded_time: schema >= crate::SCHEMA_WITH_RECORDED_TIME,
             source_bases: schema >= crate::SCHEMA_WITH_SOURCE_BASES,
             source_field_bases: schema >= crate::SCHEMA_WITH_SOURCE_FIELD_BASES,
@@ -658,8 +635,6 @@ impl Features {
             network_configs: schema >= crate::SCHEMA_WITH_NETWORK_CONFIGS,
             network_profiles: schema >= crate::SCHEMA_WITH_NETWORK_PROFILES,
             timed_closures: schema >= crate::SCHEMA_WITH_TIMED_CLOSURES,
-            georef: schema >= crate::SCHEMA_WITH_GEOREF,
-            raster_tiles: schema >= crate::SCHEMA_WITH_RASTER_TILES,
             field_kinds: schema >= crate::SCHEMA_WITH_FIELD_KINDS,
             withheld_fields: schema >= crate::SCHEMA_WITH_WITHHELD_FIELDS,
             field_columns: schema >= crate::SCHEMA_WITH_FIELD_COLUMNS,
@@ -694,7 +669,6 @@ impl Features {
             known_velocities: schema >= crate::SCHEMA_WITH_KNOWN_VELOCITIES,
             gnss_sessions: schema >= crate::SCHEMA_WITH_GNSS_SESSIONS,
             parcel_drafts: schema >= crate::SCHEMA_WITH_PARCEL_DRAFTS,
-            cloud_poses: schema >= crate::SCHEMA_WITH_CLOUD_POSES,
             kept_adjustments: schema >= crate::SCHEMA_WITH_KEPT_ADJUSTMENTS,
             monitoring_reviews: schema >= crate::SCHEMA_WITH_MONITORING_REVIEWS,
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
@@ -777,7 +751,6 @@ impl Features {
             unit_schedules: schema >= crate::SCHEMA_WITH_UNIT_SCHEDULES,
             join_sources: schema >= crate::SCHEMA_WITH_JOIN_SOURCES,
             datasets: schema >= crate::SCHEMA_WITH_DATASETS,
-            labels: schema >= SCHEMA_WITH_LABELS,
             variables: schema >= SCHEMA_WITH_VARIABLES,
             annotation: schema >= SCHEMA_WITH_ANNOTATION,
             uids: true,
@@ -799,8 +772,6 @@ impl Features {
 pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
     matches!(key, "attrs" | "color" | "label" | "symbol" | "layerId")
         || (has.uids && key == "uid")
-        // A label pinned by hand: the drawing's objects only (a definition's have no persistent id).
-        || (has.labels && has.uids && key == "labelPins")
         // Photos and documents: the drawing's objects only (a definition's are not picked one by one).
         || (has.attachments && has.uids && key == "attachments")
         || (has.weights && key == "lineWeight")
@@ -975,28 +946,6 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                     | "file"
                     | "clip"
                     | "opacity"
-            ),
-            Kind::Raster => {
-                matches!(
-                    key,
-                    "affine"
-                        | "width"
-                        | "height"
-                        | "bands"
-                        | "sample"
-                        | "asset"
-                        | "file"
-                        | "srid"
-                        | "style"
-                        | "opacity"
-                ) || (has.point_clouds && key == "url")
-                    || (has.multidim && key == "dataset")
-                    || (has.georef && key == "georef")
-                    || (has.raster_tiles && key == "tiles")
-            }
-            Kind::PointCloud => matches!(
-                key,
-                "sources" | "bounds" | "count" | "srid" | "style" | "opacity"
             ),
             // A record has no fields of its own.
             Kind::Record => false,

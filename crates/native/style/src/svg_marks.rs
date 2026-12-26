@@ -169,65 +169,13 @@ pub fn add(layer: &mut StyledLayer, text: Option<&dyn ImageSource>) {
                     // The switch compares what the bitmap's batch does (`StyledBatch::legible`): a text's height.
                     scale: if by_height { height } else { largest },
                     proxy: None,
-                    mark: Some(Mark {
-                        anchor,
-                        aspect: meshes.aspect,
-                        boxes: k == 0,
-                    }),
+                    mark: Some(Mark),
                 }),
                 ..b.clone()
             });
         }
     }
     layer.batches = batches;
-}
-
-/// The boxes a symbol's markers had (a mask's shapes, docs/adr/0226 §3), from its first colour's instances: each box's
-/// middle (from the batch's tile, metres), its width and height (metres) and its turn (radians, counter-clockwise),
-/// as the marker shader placed it. Nothing for a batch that is not a symbol's first colour.
-///
-/// `data` and `low` are the layer's numbers (`StyledLayer::data`, `low`), wherever they are held.
-pub fn boxes<'a>(
-    data: &'a [f32],
-    low: &'a [f32],
-    b: &'a StyledBatch,
-) -> impl Iterator<Item = ([f64; 2], [f64; 2], f64)> + 'a {
-    let found = b
-        .instances
-        .as_ref()
-        .and_then(|i| Some((i.mesh, i.mark.filter(|m| m.boxes)?)));
-    let (start, mark) = match found {
-        Some((mesh, mark)) => (b.range.start + mesh, Some(mark)),
-        None => (b.range.end, None),
-    };
-    let numbers = data.get(start..b.range.end).unwrap_or(&[]);
-    numbers
-        .as_chunks::<INSTANCE_FLOATS>()
-        .0
-        .iter()
-        .enumerate()
-        .filter_map(move |(n, x)| {
-            let mark = mark?;
-            let low = |i: usize| {
-                f64::from(
-                    low.get(start + n * INSTANCE_FLOATS + i)
-                        .copied()
-                        .unwrap_or(0.0),
-                )
-            };
-            let (wc, ws) = (f64::from(x[0]), f64::from(x[1]));
-            let w = kentos_num::hypot(wc, ws);
-            let h = w * mark.aspect;
-            let turn = kentos_num::atan2(ws, wc);
-            let (s, c) = kentos_num::sin_cos(turn);
-            // The translation is the place and the turned offset; the box's middle is the anchor's way off it.
-            let (ax, ay) = (mark.anchor[0] * w, mark.anchor[1] * h);
-            let middle = [
-                f64::from(x[4]) + low(4) - (c * ax - s * ay),
-                f64::from(x[5]) + low(5) - (s * ax + c * ay),
-            ];
-            Some((middle, [w, h], turn))
-        })
 }
 
 /// A batch's SVG, width and height, when it is a ground-sized marker drawn from an SVG.
@@ -763,8 +711,6 @@ mod tests {
                 reach_unit: Unit::World,
                 min_scale: None,
                 max_scale: None,
-                group: 0,
-                effect: None,
                 weight_cap: 0.0,
                 line_type_loss: None,
                 lod: None,
@@ -896,20 +842,6 @@ mod tests {
                 "{corners:?} != {want:?}"
             );
         }
-        // A mask's box: the image's middle, its size and its turn, as the shader placed the marker's box.
-        let got: Vec<_> = boxes(&layer.data, &layer.low, b).collect();
-        let middle = shader_place(m64, [0.25, -0.5], [1.0, 2.0], 0.5, 0.5, 0.5);
-        assert_eq!(got.len(), 1);
-        let (at, size, turn) = got[0];
-        assert!(
-            kentos_num::hypot(at[0] - middle[0], at[1] - middle[1]) < 1e-4,
-            "{at:?} != {middle:?}"
-        );
-        assert!(
-            (size[0] - 4.0).abs() < 1e-5 && (size[1] - 2.0).abs() < 1e-5,
-            "{size:?}"
-        );
-        assert!((turn - 30f64.to_radians()).abs() < 1e-6);
     }
 
     #[test]
@@ -925,10 +857,9 @@ mod tests {
             "the marker batch, then a batch a colour"
         );
         assert_eq!(layer.low.len(), layer.data.len());
-        for (k, b) in layer.batches[1..].iter().enumerate() {
+        for b in &layer.batches[1..] {
             let inst = b.instances.as_ref().expect("instanced");
-            let mark = inst.mark.expect("a symbol's");
-            assert_eq!(mark.boxes, k == 0, "the first colour gives the boxes");
+            assert!(inst.mark.is_some(), "a symbol's");
             let t = b.range.start + inst.mesh + 4;
             let x = f64::from(layer.data[t]) + f64::from(layer.low[t]);
             let y = f64::from(layer.data[t + 1]) + f64::from(layer.low[t + 1]);
@@ -937,8 +868,6 @@ mod tests {
                 "{x} {y}"
             );
         }
-        assert_eq!(boxes(&layer.data, &layer.low, &layer.batches[1]).count(), 1);
-        assert_eq!(boxes(&layer.data, &layer.low, &layer.batches[2]).count(), 0);
         // Built in parts, the symbol keeps its marks' place after the lines.
         let mut line = layer.clone();
         line.batches.truncate(1);
@@ -1215,8 +1144,6 @@ mod tests {
             reach_unit: Unit::World,
             min_scale: None,
             max_scale: None,
-            group: 0,
-            effect: None,
             weight_cap: 0.0,
             line_type_loss: None,
             lod: None,

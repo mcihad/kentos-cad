@@ -3,15 +3,14 @@
 
     .run/py/bin/python scripts/fixtures/package_cases.py      # with kentos.cad on the path
 
-Runs crates/native/headless's package test (a linked picture twice, a raster with its world file, a missing file and the
+Runs crates/native/headless's package test (a linked picture twice, another picture, a missing file and the
 links of an earlier project's bound layers; packed, the folder moved), then reads the moved package: its project file,
 a DWG, is opened with kentos.cad and its document read with the independent reader (tools/kcad/kcad.py), the rest with
 hashlib and json:
 
-- the folder holds the project file, paket.json and veri/ with exactly the three copies, each byte for byte its source
+- the folder holds the project file, paket.json and veri/ with exactly the two copies, each byte for byte its source
   fixture;
-- every relative link resolves inside the folder; the two pictures share one copy, the raster's world file sits
-  beside its copy under its name;
+- every relative link resolves inside the folder; the two pictures share one copy;
 - the missing file's link and the earlier layers' addresses are left as they were;
 - paket.json (docs/adr/0350 §4) names the project file and every copy with their sizes and SHA-256s as read here.
 
@@ -38,8 +37,7 @@ import kentos.cad as cad  # noqa: E402
 FIX = ROOT / "fixtures"
 SOURCES = {
     "veri/logo.png": FIX / "interaction/v1/logo.png",
-    "veri/rgb.png": FIX / "raster/v1/files/rgb.png",
-    "veri/rgb.pgw": FIX / "raster/v1/files/rgb.pgw",
+    "veri/rgb.png": FIX / "image/v1/files/rgb.png",
 }
 
 
@@ -131,7 +129,7 @@ def main():
     manifest_problems_, manifest = manifest_problems(package, "kadastro.dwg")
     problems += manifest_problems_
     kinds = {f["path"]: (f["kind"], f["links"]) for f in manifest.get("files", [])}
-    if kinds != {"veri/logo.png": ("picture", 2), "veri/rgb.png": ("picture", 1), "veri/rgb.pgw": ("sidecar", 1)}:
+    if kinds != {"veri/logo.png": ("picture", 2), "veri/rgb.png": ("picture", 1)}:
         problems.append(f"manifestin dosyaları {kinds}")
     problems += transmittal()
     if problems:

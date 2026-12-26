@@ -203,7 +203,7 @@ fn paths(app: &mut App) {
     send(app, Event::Section(crate::xrefs_window::Section::Paths));
 }
 
-/// Dış başvurular › Diğer bağlı dosyalar: a linked photo not there, a raster and a point cloud found, a linked table.
+/// Dış başvurular › Diğer bağlı dosyalar: a linked photo not there, a table and a document.
 fn others(app: &mut App) {
     three(app);
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures");
@@ -211,13 +211,6 @@ fn others(app: &mut App) {
     let objects = serde_json::json!([
         { "kind": "image", "id": 0, "layerId": "0", "attrs": {}, "p": { "x": 0.0, "y": 12.0 }, "width": 4.0, "height": 3.0,
           "rotation": 0.0, "file": "/proje/fotograflar/cephe.jpg" },
-        { "kind": "raster", "id": 0, "layerId": "0", "attrs": {}, "affine": [0.0, 1.0, 0.0, 40.0, 0.0, -1.0], "width": 10,
-          "height": 10, "bands": 1, "sample": "u8", "file": at("raster/v1/files/i8.tif"), "srid": 0,
-          "style": { "render": "gray", "bands": [1] } },
-        { "kind": "pointcloud", "id": 0, "layerId": "0", "attrs": {},
-          "sources": [{ "file": at("pointcloud/v1/files/bulut.csv"), "format": "xyz", "count": 1000,
-                        "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0] }],
-          "bounds": [0.0, 0.0, 0.0, 3.0, 2.0, 1.0], "count": 1000, "srid": 0, "style": { "render": "rgb", "size": 2 } },
         { "kind": "line", "id": 0, "layerId": "0", "attrs": {}, "a": { "x": 0.0, "y": 0.0 }, "b": { "x": 1.0, "y": 0.0 },
           "attachments": [{ "name": "Tapu", "file": at("interaction/v1/belgeler/tapu-101-5.pdf") },
                           { "name": "Ruhsat", "url": "https://belediye.example/ruhsat/42" }] }
@@ -273,7 +266,7 @@ fn picture_missing(app: &mut App) {
 /// Yeniden bağla… with another PNG chosen: the picture shows it, one step.
 fn picture_relinked(app: &mut App) {
     let slot = pictures(app);
-    let rgb = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/raster/v1/files/rgb.png");
+    let rgb = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/image/v1/files/rgb.png");
     send(app, Event::Picked(crate::xrefs_window::Purpose::Image(slot), Some(rgb.clone())));
     if let Some(doc) = app.document.as_ref() {
         let key = format!("file:{}", rgb.display());

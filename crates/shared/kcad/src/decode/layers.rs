@@ -10,7 +10,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     let (mut snap, mut fields, mut service, mut feed) = (None, None, None, None);
     let (mut time, mut scenario, mut replaces) = (None, None, None);
     let mut filter = None;
-    let (mut actions, mut card, mut compose) = (None, None, None);
+    let (mut actions, mut card) = (None, None);
     let (mut plot, mut frozen) = (None, None);
     let mut mobile = None;
     let mut table_styles = Vec::new();
@@ -76,7 +76,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
             }
             "card" if has.attachments => card = Some(info::info_card(r)?),
             "actions" if has.attachments => actions = Some(info::layer_actions(r)?),
-            "compose" if has.compose => compose = Some(compose::layer_compose(r)?),
             // Schema 72: the table's rules, read whole and checked.
             "tableStyles" if has.forms => {
                 let at = r.position();
@@ -417,7 +416,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     ],
                 )?)
             }
-            "style" => style = Some(layer_style(r, has.labels, has.patterns)?),
+            "style" => style = Some(layer_style(r, has.patterns)?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),
             "children" => children = Some(list(r, |r, _| layer(r, has))?),
@@ -650,15 +649,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 ));
             }
             (card, _) => card,
-        },
-        compose: match (compose, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun katman çizimi olmaz; katman çizimi yalnız katmanındır",
-                ));
-            }
-            (compose, _) => compose,
         },
     })
 }
@@ -920,34 +910,17 @@ pub(crate) fn line_type_named(r: &mut Reader<'_>) -> Result<LineType, KcadError>
     )
 }
 
-pub(super) fn layer_style(
-    r: &mut Reader<'_>,
-    engine: bool,
-    patterns: bool,
-) -> Result<LayerStyle, KcadError> {
-    let (mut fill, mut color, mut label, mut point_) = (None, None, None, None);
+pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerStyle, KcadError> {
+    let (mut fill, mut color, mut point_) = (None, None, None);
     let mut pattern = None;
-    let mut labels = None;
-    let (mut line_type, mut renderer, mut line_weight, mut pick_interior) =
-        (None, None, None, None);
+    let (mut line_type, mut line_weight, mut pick_interior) = (None, None, None);
     map(r, |r, key| {
         match key {
             "fill" => fill = Some(text(r)?),
             "color" => color = Some(text(r)?),
-            "label" => label = Some(labels::label_style(r, engine)?),
-            "labels" if engine => labels = Some(labels::layer_labels(r)?),
             "point" => point_ = Some(point_style(r)?),
             "lineType" => line_type = Some(line_type_named(r)?),
             "linePattern" if patterns => pattern = Some(text(r)?),
-            "renderer" => {
-                if r.next_is_null() {
-                    return Err(r.fail(
-                        Code::BadValue,
-                        "null yazılmaz; çizici yoksa alan hiç yazılmaz",
-                    ));
-                }
-                renderer = Some(r.opaque()?);
-            }
             "lineWeight" => line_weight = Some(r.float()?),
             "pickInterior" => pick_interior = Some(r.bool()?),
             _ => return Err(unknown(r)),
@@ -961,10 +934,7 @@ pub(super) fn layer_style(
         line_weight: required(r, line_weight, "lineWeight")?,
         fill,
         point: point_,
-        label,
         pick_interior,
-        renderer,
-        labels,
     })
 }
 

@@ -433,10 +433,6 @@ impl Canvas {
             Shape::Insert { p, .. } => self.dot_at(*p, c),
             // A picture's part shown, filled (docs/adr/0192 §3).
             Shape::Image { .. } => self.area(&[crate::geom::image::shown(s)], c),
-            // A raster's frame, filled.
-            Shape::Raster { .. } => self.area(&[crate::entity::entity_vertices(s)], c),
-            // A cloud's plan, filled.
-            Shape::PointCloud { .. } => self.area(&[crate::entity::entity_vertices(s)], c),
             Shape::Record {} => {}
             // Its rings (docs/adr/0342).
             Shape::Space { parts, .. } => {

@@ -3,7 +3,7 @@
 
 use kentos_contracts::{
     AngleUnit, AreaUnit, DimensionStyle, DrawingFont, DrawingUnit, GradientShape, HatchPatternType,
-    LabelInk, LabelPlacement, LengthStyle, LineType, PointSymbol, Workspace,
+    LengthStyle, LineType, PointSymbol, Workspace,
 };
 
 pub(crate) fn area_unit(u: AreaUnit) -> &'static str {
@@ -69,23 +69,6 @@ pub(crate) fn point_symbol(s: PointSymbol) -> &'static str {
         PointSymbol::Ring => "ring",
         PointSymbol::Cross => "cross",
         PointSymbol::Triangle => "triangle",
-    }
-}
-
-pub(crate) fn label_ink(i: LabelInk) -> &'static str {
-    match i {
-        LabelInk::Fg => "fg",
-        LabelInk::FgDim => "fg-dim",
-        LabelInk::Label => "label",
-    }
-}
-
-pub(crate) fn label_placement(p: LabelPlacement) -> &'static str {
-    match p {
-        LabelPlacement::Center => "center",
-        LabelPlacement::Corner => "corner",
-        LabelPlacement::Beside => "beside",
-        LabelPlacement::Along => "along",
     }
 }
 
@@ -168,17 +151,6 @@ mod tests {
         }
         for s in [PointSymbol::Ring, PointSymbol::Cross, PointSymbol::Triangle] {
             assert_eq!(point_symbol(s), serde_name(s));
-        }
-        for i in [LabelInk::Fg, LabelInk::FgDim, LabelInk::Label] {
-            assert_eq!(label_ink(i), serde_name(i));
-        }
-        for p in [
-            LabelPlacement::Center,
-            LabelPlacement::Corner,
-            LabelPlacement::Beside,
-            LabelPlacement::Along,
-        ] {
-            assert_eq!(label_placement(p), serde_name(p));
         }
         for s in DimensionStyle::ALL {
             assert_eq!(dimension_style(s), serde_name(s));

@@ -42,7 +42,7 @@ U = lambda i: f"$uidOf:{i}"  # noqa: E731
 LABEL = "Çizimi temizle"
 GHOST = "0192f5a2-0000-7000-8000-00000000ffff"
 DEFAULT_TOL = 1e-6
-BASE = ["id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "labelPins", "attachments", "lineType",
+BASE = ["id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "attachments", "lineType",
         "lineTypeScale", "transparency", "order", "byLayer"]
 IGNORE = {"layer": "layerId", "color": "color", "lineType": "lineType", "lineTypeScale": "lineTypeScale",
           "lineWeight": "lineWeight", "transparency": "transparency", "symbol": "symbol"}

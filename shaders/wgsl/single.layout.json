@@ -1,0 +1,19 @@
+{
+  "format": "kentos.wgsl-layout",
+  "version": 1,
+  "module": "single",
+  "description": "A stretch of strokes and marks drawn one sample a pixel and laid over the drawing (docs/adr/9246): a full-target triangle, premultiplied source-over by the pipeline, at the target's sample count. One bind group: the stretch's picture, the target's size. Any change to a binding raises the version.",
+  "sources": ["single/single.wgsl"],
+  "bindGroups": [
+    {
+      "group": 0,
+      "bindings": [
+        { "binding": 0, "name": "stretch", "type": "texture", "sampleType": "float", "visibility": ["fragment"] }
+      ]
+    }
+  ],
+  "structs": {},
+  "pipelines": [
+    { "name": "over", "vertex": "fullVs", "fragment": "overFs", "target": "picture", "blend": "premultiplied" }
+  ]
+}

@@ -33,12 +33,8 @@ kentos-project = { path = "../project" }
 kentos-geometry-core = { path = "../../shared/geometry-core" }
 # Dynamic blocks' worked-out parameters.
 kentos-formula = { path = "../../shared/formula" }
-# Katman stili's renderers: the style core's rules of a renderer.
-kentos-style-core = { path = "../../shared/style-core" }
 # The style library and its .kstil file (cad.library.edit, docs/adr/0314 §3).
 kentos-style-library = { path = "../style-library" }
-# Etiket motoru: the layers' labelling goes to the geometry core as the contract's JSON, as
-# the web sends it (one reader in the core for both).
 # Pafta kitabı (docs/adr/0252 §2): the sheet core's operations, the ones the sheet designer makes.
 kentos-sheet = { path = "../../shared/sheet", default-features = false }
 # DXF içe aktar (docs/adr/0257 §3): `file.import.dxf` reads the file with the shared reader, as the window does.

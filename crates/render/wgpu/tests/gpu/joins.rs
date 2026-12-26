@@ -71,8 +71,6 @@ fn scene(id: u64, data: Vec<f32>, alpha: f64) -> StyledScene {
         reach_unit: Unit::World,
         min_scale: None,
         max_scale: None,
-        group: 0,
-        effect: None,
         weight_cap: 0.,
         line_type_loss: None,
         lod: None,

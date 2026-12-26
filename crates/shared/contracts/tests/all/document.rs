@@ -37,8 +37,6 @@ fn the_typescript_snapshot_round_trips_through_the_contracts() {
             Entity::Leader(_) => "leader",
             Entity::Table(_) => "table",
             Entity::Image(_) => "image",
-            Entity::Raster(_) => "raster",
-            Entity::PointCloud(_) => "pointcloud",
             Entity::Nurbs(_) => "nurbs",
             Entity::Record(_) => "record",
             Entity::Wall(_) => "wall",

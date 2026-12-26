@@ -95,7 +95,6 @@ impl Packer {
             label,
             symbol,
             line_weight,
-            label_pins,
             attachments,
             look,
         } = entity.base();
@@ -110,32 +109,6 @@ impl Packer {
             if let Some(v) = value {
                 flags |= bit;
                 self.text(v);
-            }
-        }
-        if !label_pins.is_empty() {
-            flags |= PINS;
-            self.int(count(label_pins.len()));
-            for p in label_pins {
-                let bits = [
-                    (PIN_CLASS, p.class.is_some()),
-                    (PIN_AT, p.at.is_some()),
-                    (PIN_ROTATION, p.rotation.is_some()),
-                    (PIN_HIDDEN, p.hidden == Some(true)),
-                ]
-                .iter()
-                .filter(|(_, on)| *on)
-                .fold(0, |m, (b, _)| m | b);
-                self.int(bits);
-                if let Some(c) = &p.class {
-                    self.text(c);
-                }
-                if let Some(a) = p.at {
-                    self.float(a.x);
-                    self.float(a.y);
-                }
-                if let Some(r) = p.rotation {
-                    self.float(r);
-                }
             }
         }
         if !attachments.is_empty() {
@@ -936,7 +909,6 @@ impl Packer {
             // The rest are packed by geometry_more (one function each half of the kinds).
             Entity::Insert(_)
             | Entity::Image(_)
-            | Entity::Raster(_)
             | Entity::Record(_)
             | Entity::Wall(_)
             | Entity::Grid(_)
@@ -952,7 +924,6 @@ impl Packer {
             | Entity::Railing(_)
             | Entity::Space(_)
             | Entity::Opening(_)
-            | Entity::PointCloud(_)
             | Entity::Leader(_)
             | Entity::Table(_) => flags = self.geometry_more(entity),
         }
@@ -1058,134 +1029,6 @@ impl Packer {
                 }
                 flags |= self.plane_z(*z, OPT[5]);
             }
-            Entity::Raster(RasterEntity { base: _, raster }) => {
-                let RasterFields {
-                    affine,
-                    width,
-                    height,
-                    bands,
-                    sample,
-                    asset,
-                    file,
-                    url,
-                    srid,
-                    style,
-                    opacity,
-                    dataset,
-                    georef,
-                    tiles,
-                } = &**raster;
-                let place = RASTER_SAMPLES.iter().position(|s| s == sample).unwrap_or(0);
-                self.out
-                    .ints
-                    .extend([*width, *height, *bands, count(place), *srid]);
-                // The look field by field: its kind, bands, stretch and what it has of the rest.
-                let render = RASTER_RENDERS
-                    .iter()
-                    .position(|r| *r == style.render)
-                    .unwrap_or(0);
-                self.out
-                    .ints
-                    .extend([count(render), count(style.bands.len())]);
-                self.out.ints.extend(&style.bands);
-                let stretch = RASTER_STRETCHES
-                    .iter()
-                    .position(|r| *r == style.stretch)
-                    .unwrap_or(0);
-                let numbers = [
-                    (LOOK_MIN, style.min),
-                    (LOOK_MAX, style.max),
-                    (LOOK_AZIMUTH, style.azimuth),
-                    (LOOK_ALTITUDE, style.altitude),
-                    (LOOK_Z_FACTOR, style.z_factor),
-                    (LOOK_NODATA, style.nodata),
-                ];
-                let mut look = numbers
-                    .iter()
-                    .filter(|(_, v)| v.is_some())
-                    .fold(0, |m, (b, _)| m | b);
-                if style.ramp.is_some() {
-                    look |= LOOK_RAMP;
-                }
-                if style.invert {
-                    look |= LOOK_INVERT;
-                }
-                if style.resampling == kentos_contracts::RasterResampling::Nearest {
-                    look |= LOOK_NEAREST;
-                }
-                if style.edges.is_some() {
-                    look |= LOOK_EDGES;
-                }
-                self.out.ints.extend([count(stretch), look]);
-                self.out.floats.extend(affine);
-                if let Some(o) = opacity {
-                    flags |= OPT[2];
-                    self.float(*o);
-                }
-                for (_, v) in numbers {
-                    if let Some(v) = v {
-                        self.float(v);
-                    }
-                }
-                if let Some(r) = &style.ramp {
-                    self.text(r);
-                }
-                if let Some(e) = &style.edges {
-                    self.text(e);
-                }
-                if let Some(a) = asset {
-                    flags |= OPT[0];
-                    self.text(a);
-                }
-                if let Some(f) = file {
-                    flags |= OPT[1];
-                    self.text(f);
-                }
-                if let Some(u) = url {
-                    flags |= OPT[3];
-                    self.text(u);
-                }
-                // A NetCDF variable and its slice: its dimensions' count and
-                // what it has, each dimension's index, value count and what it has; their values;
-                // the names and units.
-                if let Some(d) = dataset {
-                    flags |= OPT[4];
-                    let has = u32::from(d.follow_time)
-                        | (u32::from(d.vector.is_some()) << 1)
-                        | (u32::from(d.mesh.is_some()) << 2);
-                    self.out.ints.extend([count(d.dims.len()), has]);
-                    self.text(&d.variable);
-                    if let Some(v) = &d.vector {
-                        self.text(v);
-                    }
-                    if let Some(m) = &d.mesh {
-                        self.text(m);
-                    }
-                    for dim in &d.dims {
-                        let has = u32::from(dim.time) | (u32::from(dim.units.is_some()) << 1);
-                        self.out
-                            .ints
-                            .extend([dim.index, count(dim.values.len()), has]);
-                        for &v in &dim.values {
-                            self.float(v);
-                        }
-                        self.text(&dim.name);
-                        if let Some(u) = &dim.units {
-                            self.text(u);
-                        }
-                    }
-                }
-                // Its georeference record, as one JSON text.
-                if let Some(g) = georef {
-                    flags |= OPT[5];
-                    self.text(&serde_json::to_string(g).unwrap_or_default());
-                }
-                // The GeoPackage tile table it shows, as one JSON text.
-                if let Some(t) = tiles {
-                    flags |= OPT[6];
-                    self.text(&serde_json::to_string(t).unwrap_or_default());
-                }
-            }
             // A record has no fields of its own.
             Entity::Record(_) => {}
             // A wall (docs/adr/0339 §4): its path, then the rest of its source as one JSON text.
@@ -1274,89 +1117,6 @@ impl Packer {
                     o.remove("place");
                 }
                 self.text(&rest.to_string());
-            }
-            Entity::PointCloud(kentos_contracts::PointCloudEntity { base: _, cloud }) => {
-                let kentos_contracts::PointCloudFields {
-                    sources,
-                    bounds,
-                    count: points,
-                    srid,
-                    style,
-                    opacity,
-                } = &**cloud;
-                let render = kentos_contracts::CloudRender::ALL
-                    .iter()
-                    .position(|r| *r == style.render)
-                    .unwrap_or(0);
-                let mut look = 0;
-                for (bit, on) in [
-                    (CLOUD_MIN, style.min.is_some()),
-                    (CLOUD_MAX, style.max.is_some()),
-                    (CLOUD_RAMP, style.ramp.is_some()),
-                    (CLOUD_INVERT, style.invert),
-                    (CLOUD_RGB8, style.rgb8),
-                    (
-                        CLOUD_METRES,
-                        style.size_unit == kentos_contracts::PointSizeUnit::M,
-                    ),
-                    (
-                        CLOUD_SQUARE,
-                        style.shape == kentos_contracts::PointShape::Square,
-                    ),
-                ] {
-                    if on {
-                        look |= bit;
-                    }
-                }
-                self.out.ints.extend([
-                    *srid,
-                    count(sources.len()),
-                    count(render),
-                    look,
-                    count(style.hidden.len()),
-                ]);
-                self.out
-                    .ints
-                    .extend(style.hidden.iter().map(|&c| u32::from(c)));
-                for s in sources {
-                    let format = kentos_contracts::CloudFormat::ALL
-                        .iter()
-                        .position(|f| *f == s.format)
-                        .unwrap_or(0);
-                    let source = if s.asset.is_some() {
-                        SOURCE_ASSET
-                    } else if s.file.is_some() {
-                        SOURCE_FILE
-                    } else {
-                        SOURCE_URL
-                    };
-                    let placed = if s.pose.is_some() { SOURCE_POSE } else { 0 };
-                    self.out.ints.extend([count(format), source | placed]);
-                }
-                self.out.floats.extend(bounds);
-                self.out.floats.extend([*points as f64, style.size]);
-                if let Some(o) = opacity {
-                    flags |= OPT[0];
-                    self.float(*o);
-                }
-                for v in [style.min, style.max].into_iter().flatten() {
-                    self.float(v);
-                }
-                for s in sources {
-                    self.float(s.count as f64);
-                    self.out.floats.extend(s.bounds);
-                    if let Some(m) = &s.pose {
-                        self.out.floats.extend(m);
-                    }
-                }
-                if let Some(r) = &style.ramp {
-                    self.text(r);
-                }
-                for s in sources {
-                    if let Some(t) = s.asset.as_ref().or(s.file.as_ref()).or(s.url.as_ref()) {
-                        self.text(t);
-                    }
-                }
             }
             Entity::Leader(LeaderEntity {
                 tip,

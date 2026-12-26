@@ -12,12 +12,10 @@ mod older;
 /// setting, a group is a scenario or a layer stands for a base layer,
 /// 33 when the project has a
 /// network, 32 when a layer is drawn from a
-/// service or has a feed, or the project has connections, 31
-/// when it has a point cloud or a raster read from an address,
-/// 30 when the project has
+/// service or has a feed, or the project has connections, 30 when the project has
 /// annotation heights or a dimension style lines, or a dimension of it or of
 /// a block definition has lines or a leader an arrowhead size or one of
-/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster,
+/// the DXF arrowheads (docs/adr/0205),
 /// 28 when its survey settings
 /// name an a priori standard deviation, 27 when the
 /// project has topology settings, 26 when a layer has fields,
@@ -75,13 +73,6 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     // Schema 252: the adjustments the project keeps.
     if !doc.settings.survey_adjustments.is_empty() {
         return Some(crate::SCHEMA_WITH_KEPT_ADJUSTMENTS);
-    }
-    // Schema 251: a point cloud file's place in the drawing.
-    if objs
-        .iter()
-        .any(|e| matches!(e, Entity::PointCloud(c) if c.cloud.placed()))
-    {
-        return Some(crate::SCHEMA_WITH_CLOUD_POSES);
     }
     // Schema 250: a zoning plan's kept symbol choices and plan change drafts.
     if doc.settings.zoning_plan.is_some() {
@@ -1052,27 +1043,10 @@ fn filters(nodes: &[LayerNode]) -> bool {
         .any(|n| n.filter.is_some() || filters(&n.children))
 }
 
-fn labelled(nodes: &[LayerNode]) -> bool {
-    nodes.iter().any(|n| {
-        n.style.labels.is_some()
-            || n.style
-                .label
-                .as_ref()
-                .is_some_and(labels::has_engine_fields)
-            || labelled(&n.children)
-    })
-}
-
 fn informed(nodes: &[LayerNode]) -> bool {
     nodes
         .iter()
         .any(|n| !n.actions.is_empty() || n.card.is_some() || informed(&n.children))
-}
-
-fn composed(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.compose.is_some() || composed(&n.children))
 }
 
 fn recorded(nodes: &[LayerNode]) -> bool {

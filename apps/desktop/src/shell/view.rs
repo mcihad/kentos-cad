@@ -184,7 +184,7 @@ impl App {
         // A stack even of the window alone: a panel or a dialog coming and going
         // changes the layers over the window, not the window's place in the tree,
         // so its widgets keep their state (an open menu, a field, the drawing
-        // area's size). The rasters' panel comes and goes by itself (rasters/jobs.rs).
+        // area's size).
         self.with_toasts(iced::widget::Stack::with_children(layers).into())
     }
 
@@ -548,8 +548,6 @@ pub(crate) fn kind_name(kind: &str) -> &'static str {
         "ramp" => "rampa",
         "tag" => "etiket",
         "nurbs" => "NURBS eğrisi",
-        "raster" => "raster",
-        "pointcloud" => "nokta bulutu",
         "record" => "kayıt",
         _ => "diğer",
     }

@@ -220,7 +220,6 @@ impl<'d> Encoder<'d> {
 
     pub(super) fn layer(&mut self, n: &'d LayerNode) -> Result<(), KcadError> {
         let fields = !n.fields.is_empty();
-        let compose = n.compose.as_ref();
         self.open(
             8 + usize::from(n.snap.is_some())
                 + usize::from(fields)
@@ -233,7 +232,6 @@ impl<'d> Encoder<'d> {
                 + usize::from(n.filter.is_some())
                 + usize::from(!n.actions.is_empty())
                 + usize::from(n.card.is_some())
-                + usize::from(compose.is_some())
                 + usize::from(n.plot == Some(false))
                 + usize::from(n.mobile.is_some())
                 + usize::from(n.frozen == Some(true))
@@ -251,7 +249,7 @@ impl<'d> Encoder<'d> {
             true,
         )?;
         // id (2), card data feed name plot snap time type (4), rules style (5), fields filter frozen locked mobile origin (6),
-        // actions compose dataset indexes service visible (7), children expanded geometry replaces scenario
+        // actions dataset indexes service visible (7), children expanded geometry replaces scenario
         // subtypes (8), sourceCrs (9), derivation (10), classCounts contingents tableStyles (11).
         if usize::from(n.service.is_some())
             + usize::from(n.feed.is_some())
@@ -406,10 +404,6 @@ impl<'d> Encoder<'d> {
             self.at(Seg::Name("actions"), |e| {
                 e.layer_actions(n.kind, &n.actions)
             })?;
-        }
-        if let Some(c) = compose {
-            self.key("compose");
-            self.at(Seg::Name("compose"), |e| e.layer_compose(n.kind, c))?;
         }
         // Schema 106: the layer as a dataset, as its JSON.
         if let Some(d) = &n.dataset {
@@ -815,33 +809,19 @@ impl<'d> Encoder<'d> {
     }
 
     pub(super) fn layer_style(&mut self, s: &'d LayerStyle) -> Result<(), KcadError> {
-        if matches!(s.renderer, Some(Value::Null)) {
-            return Err(self.fail(
-                Code::BadValue,
-                "çizici null olamaz; çizici yoksa alan boş bırakılır",
-            ));
-        }
         let n = 3
             + usize::from(s.line_pattern.is_some())
             + usize::from(s.fill.is_some())
-            + usize::from(s.label.is_some())
-            + usize::from(s.labels.is_some())
             + usize::from(s.point.is_some())
-            + usize::from(s.renderer.is_some())
             + usize::from(s.pick_interior.is_some());
         self.open(n, true)?;
-        // fill (4), color label point (5), labels (6), lineType renderer (8), lineWeight (10), linePattern (11),
-        // pickInterior (12).
+        // fill (4), color point (5), lineType (8), lineWeight (10), linePattern (11), pickInterior (12).
         if let Some(fill) = &s.fill {
             self.key("fill");
             self.at(Seg::Name("fill"), |e| e.text(fill))?;
         }
         self.key("color");
         self.at(Seg::Name("color"), |e| e.text(&s.color))?;
-        if let Some(label) = &s.label {
-            self.key("label");
-            self.at(Seg::Name("label"), |e| e.label_style(label))?;
-        }
         if let Some(p) = &s.point {
             self.key("point");
             self.at(Seg::Name("point"), |e| {
@@ -854,16 +834,8 @@ impl<'d> Encoder<'d> {
                 Ok(())
             })?;
         }
-        if let Some(labels) = &s.labels {
-            self.key("labels");
-            self.at(Seg::Name("labels"), |e| e.layer_labels(labels))?;
-        }
         self.key("lineType");
         self.w.text(line_type(s.line_type));
-        if let Some(r) = &s.renderer {
-            self.key("renderer");
-            self.at(Seg::Name("renderer"), |e| e.opaque(r))?;
-        }
         self.key("lineWeight");
         self.at(Seg::Name("lineWeight"), |e| e.float(s.line_weight))?;
         if let Some(pattern) = &s.line_pattern {

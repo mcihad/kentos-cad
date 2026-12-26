@@ -693,8 +693,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 z: *z,
             }
         }
-        // A cloud's place is its files': the commands refuse to move it.
-        Shape::PointCloud { .. } | Shape::Record {} => shape.clone(),
+        Shape::Record {} => shape.clone(),
         // Its path maps and its lengths scale; mirrored, the path runs back, so its body stays on the side of its
         // path it was on, its components in their order (docs/adr/0339 §1).
         Shape::Wall { pts, bulges, wall } => {
@@ -904,14 +903,6 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 place: place.iter().map(|q| apply(m, *q)).collect(),
                 opening: spec,
             }
-        }
-        // Its affine composed: every pixel's corner goes where the drawing goes.
-        Shape::Raster { affine, .. } => {
-            let mut out = shape.clone();
-            if let Shape::Raster { affine: a, .. } = &mut out {
-                *a = crate::geom::raster::transformed(*affine, m);
-            }
-            out
         }
         // Its frame's corners map; mirrored, the picture turns over in its new frame
         // (docs/adr/0192 §4). A shear keeps the frame square: its width along the bottom's

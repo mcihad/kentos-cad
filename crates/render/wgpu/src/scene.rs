@@ -1575,48 +1575,6 @@ fn shape(entity: &Entity) -> Shape {
             opacity: i.image.opacity,
             z: i.image.z,
         },
-        // A raster of an older file: its frame is drawn, its pixels are not.
-        Entity::Raster(r) => {
-            Shape::Raster {
-                affine: r.raster.affine,
-                width: f64::from(r.raster.width),
-                height: f64::from(r.raster.height),
-                bands: f64::from(r.raster.bands),
-                sample: r.raster.sample.name().to_owned(),
-                asset: r.raster.asset.clone(),
-                file: r.raster.file.clone(),
-                url: r.raster.url.clone(),
-                srid: f64::from(r.raster.srid),
-                style: Box::new(
-                    kentos_geometry_core::api::json::Json::parse(&r.raster.style.to_json_text())
-                        .unwrap_or(kentos_geometry_core::api::json::Json::Null),
-                ),
-                opacity: r.raster.opacity,
-                dataset: r
-                    .raster
-                    .dataset
-                    .as_ref()
-                    .and_then(|d| {
-                        kentos_geometry_core::api::json::Json::parse(&d.to_json_text()).ok()
-                    })
-                    .map(Box::new),
-                // A GeoPackage tile table it shows: its table, zoom and window's first pixel.
-                tiles: r
-                    .raster
-                    .tiles
-                    .as_ref()
-                    .map(|t| {
-                        use kentos_geometry_core::api::json::Json;
-                        Json::Obj(vec![
-                            ("table".to_owned(), Json::Str(t.table.clone())),
-                            ("zoom".to_owned(), Json::Num(f64::from(t.zoom))),
-                            ("x".to_owned(), Json::Num(t.x as f64)),
-                            ("y".to_owned(), Json::Num(t.y as f64)),
-                        ])
-                    })
-                    .map(Box::new),
-            }
-        }
         // A record is not drawn.
         Entity::Record(_) => Shape::Record {},
         // A wall (docs/adr/0339): as the application turns one.
@@ -1636,19 +1594,6 @@ fn shape(entity: &Entity) -> Shape {
         | Entity::Railing(_)
         | Entity::Tag(_)
         | Entity::ViewMark(_) => kentos_native_style::entity_shape(entity),
-        // A point cloud of an older file: its plan is drawn, its points are not.
-        Entity::PointCloud(c) => Shape::PointCloud {
-            bounds: c.cloud.bounds,
-            count: c.cloud.count as f64,
-            sources: kentos_geometry_core::api::json::Json::parse(
-                &kentos_contracts::sources_json_text(&c.cloud.sources),
-            )
-            .unwrap_or(kentos_geometry_core::api::json::Json::Null),
-            srid: f64::from(c.cloud.srid),
-            style: kentos_geometry_core::api::json::Json::parse(&c.cloud.style.to_json_text())
-                .unwrap_or(kentos_geometry_core::api::json::Json::Null),
-            opacity: c.cloud.opacity,
-        },
         Entity::Table(t) => Shape::Table {
             styles: None,
             p: v(&t.p),

@@ -2663,7 +2663,6 @@ dependencies = [
  "kentos-project",
  "kentos-scene-query",
  "kentos-sheet",
- "kentos-style-core",
  "kentos-style-library",
  "kentos-terrain",
  "serde",

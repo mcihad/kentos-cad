@@ -89,7 +89,7 @@ UNITS: dict[str, str] = {
     "zoom": "Karo düzeyi.",
     "bytes": "Bayt.",
     "version": "Sürüm numarası.",
-    "value": "Verinin kendi birimi: rasterin değeri, kuralın eşiği, alanın değeri.",
+    "value": "Verinin kendi birimi: kuralın eşiği, alanın değeri.",
     "km/h": "Kilometre bölü saat.",
     "t/m3": "Yoğunluk: ton bölü metreküp.",
     "m2/s": "Metre başına debi: m³/s bölü metre, birim genişlikten geçen su (yolu aşan suyun metresi).",
@@ -454,28 +454,6 @@ ArchStatusName = Literal["proposed", "approved", "underConstruction", "built"]
 """The names of :class:`ArchStatus`, for a plain string."""
 
 
-class AreaLabelMode(_StrEnum):
-    """Where an area's label goes.
-
-    - ``horizontal``: Level, inside, away from the edges.
-    - ``free``: Level when it fits, else along the area's long side.
-    - ``perimeter``: Along its outline.
-    - ``boundary``: Along its outline, inside, repeated (Maplex's boundary labels).
-    - ``parcel``: Inside only: level, then along the long side, then fitted (Maplex's land parcels).
-    - ``corner``: By its box's top left corner (a sheet's frame).
-    """
-    HORIZONTAL = "horizontal"
-    FREE = "free"
-    PERIMETER = "perimeter"
-    BOUNDARY = "boundary"
-    PARCEL = "parcel"
-    CORNER = "corner"
-
-
-AreaLabelModeName = Literal["horizontal", "free", "perimeter", "boundary", "parcel", "corner"]
-"""The names of :class:`AreaLabelMode`, for a plain string."""
-
-
 class AreaLevel(_StrEnum):
     """What an area layer's areas are.
 
@@ -557,8 +535,6 @@ class AssetKind(_StrEnum):
 
     - ``xref``: An external reference's source drawing (docs/adr/0348).
     - ``image``: A linked image.
-    - ``raster``: A linked raster.
-    - ``pointCloud``: A point cloud's file.
     - ``table``: A linked table's file.
     - ``attachment``: An object's attachment.
     - ``source``: A bound layer's source.
@@ -566,15 +542,13 @@ class AssetKind(_StrEnum):
     """
     XREF = "xref"
     IMAGE = "image"
-    RASTER = "raster"
-    POINT_CLOUD = "pointCloud"
     TABLE = "table"
     ATTACHMENT = "attachment"
     SOURCE = "source"
     WORK_FILE = "workFile"
 
 
-AssetKindName = Literal["xref", "image", "raster", "pointCloud", "table", "attachment", "source", "workFile"]
+AssetKindName = Literal["xref", "image", "table", "attachment", "source", "workFile"]
 """The names of :class:`AssetKind`, for a plain string."""
 
 
@@ -772,29 +746,6 @@ class BeamRole(_StrEnum):
 
 BeamRoleName = Literal["beam", "lintel", "bondBeam", "padFooting", "stripFooting"]
 """The names of :class:`BeamRole`, for a plain string."""
-
-
-class BlendMode(_StrEnum):
-    """How a layer's picture meets what is under it (docs/adr/0226 §4: the W3C's
-    separable blending modes, and addition).
-    """
-    NORMAL = "normal"
-    MULTIPLY = "multiply"
-    SCREEN = "screen"
-    OVERLAY = "overlay"
-    DARKEN = "darken"
-    LIGHTEN = "lighten"
-    COLOR_DODGE = "colorDodge"
-    COLOR_BURN = "colorBurn"
-    HARD_LIGHT = "hardLight"
-    SOFT_LIGHT = "softLight"
-    DIFFERENCE = "difference"
-    EXCLUSION = "exclusion"
-    ADDITION = "addition"
-
-
-BlendModeName = Literal["normal", "multiply", "screen", "overlay", "darken", "lighten", "colorDodge", "colorBurn", "hardLight", "softLight", "difference", "exclusion", "addition"]
-"""The names of :class:`BlendMode`, for a plain string."""
 
 
 class BlockEditOperation(_StrEnum):
@@ -1038,20 +989,6 @@ CadWorkName = Literal["architecture", "map", "road"]
 """The names of :class:`CadWork`, for a plain string."""
 
 
-class CalloutKind(_StrEnum):
-    """A callout's line.
-
-    - ``straight``
-    - ``manhattan``: Level, then upright.
-    """
-    STRAIGHT = "straight"
-    MANHATTAN = "manhattan"
-
-
-CalloutKindName = Literal["straight", "manhattan"]
-"""The names of :class:`CalloutKind`, for a plain string."""
-
-
 class CaseworkBreak(_StrEnum):
     """Why a run did not follow its walls: one is gone, or the path they give lays no run."""
     WALL_GONE = "wallGone"
@@ -1224,40 +1161,6 @@ class ClosedPolylines(_StrEnum):
 
 ClosedPolylinesName = Literal["area", "line"]
 """The names of :class:`ClosedPolylines`, for a plain string."""
-
-
-class CloudFormat(_StrEnum):
-    """What a member's file is."""
-    LAS = "las"
-    LAZ = "laz"
-    COPC = "copc"
-    XYZ = "xyz"
-
-
-CloudFormatName = Literal["las", "laz", "copc", "xyz"]
-"""The names of :class:`CloudFormat`, for a plain string."""
-
-
-class CloudRender(_StrEnum):
-    """How points are coloured.
-
-    - ``rgb``: The file's colours.
-    - ``classification``: ASPRS's classes, each its colour.
-    - ``elevation``: Heights through a ramp.
-    - ``intensity``: Intensity in grey.
-    - ``returns``: Single, first, intermediate and last returns in four colours.
-    - ``single``: The object's colour.
-    """
-    RGB = "rgb"
-    CLASSIFICATION = "classification"
-    ELEVATION = "elevation"
-    INTENSITY = "intensity"
-    RETURNS = "returns"
-    SINGLE = "single"
-
-
-CloudRenderName = Literal["rgb", "classification", "elevation", "intensity", "returns", "single"]
-"""The names of :class:`CloudRender`, for a plain string."""
 
 
 class CloudReturns(_StrEnum):
@@ -2348,20 +2251,6 @@ FormWidgetName = Literal["text", "textArea", "number", "date", "check", "switch"
 """The names of :class:`FormWidget`, for a plain string."""
 
 
-class GeorefMethod(_StrEnum):
-    """A transform from the source's pixels to the drawing."""
-    HELMERT = "helmert"
-    AFFINE = "affine"
-    PROJECTIVE = "projective"
-    POLY2 = "poly2"
-    POLY3 = "poly3"
-    THIN_PLATE = "thinPlate"
-
-
-GeorefMethodName = Literal["helmert", "affine", "projective", "poly2", "poly3", "thinPlate"]
-"""The names of :class:`GeorefMethod`, for a plain string."""
-
-
 class GradePointKind(_StrEnum):
     """Which the point is: `high` (both grades rise towards it), `low` (both fall towards it) or `break` (neither: one
     grade gives way to another).
@@ -2752,105 +2641,6 @@ KeptAdjustmentKindName = Literal["horizontal", "height"]
 """The names of :class:`KeptAdjustmentKind`, for a plain string."""
 
 
-class LabelAlign(_StrEnum):
-    """How a label's lines line up."""
-    LEFT = "left"
-    CENTER = "center"
-    RIGHT = "right"
-
-
-LabelAlignName = Literal["left", "center", "right"]
-"""The names of :class:`LabelAlign`, for a plain string."""
-
-
-class LabelInk(_StrEnum):
-    FG = "fg"
-    FG_DIM = "fg-dim"
-    LABEL = "label"
-
-
-LabelInkName = Literal["fg", "fg-dim", "label"]
-"""The names of :class:`LabelInk`, for a plain string."""
-
-
-class LabelOverlap(_StrEnum):
-    """Whether a label may cover another.
-
-    - ``never``: Never: a label with no free place is not drawn.
-    - ``ifNeeded``: When no free place is left, at its best one.
-    - ``always``: Always at its best place.
-    """
-    NEVER = "never"
-    IF_NEEDED = "ifNeeded"
-    ALWAYS = "always"
-
-
-LabelOverlapName = Literal["never", "ifNeeded", "always"]
-"""The names of :class:`LabelOverlap`, for a plain string."""
-
-
-class LabelPlacement(_StrEnum):
-    CENTER = "center"
-    CORNER = "corner"
-    BESIDE = "beside"
-    ALONG = "along"
-
-
-LabelPlacementName = Literal["center", "corner", "beside", "along"]
-"""The names of :class:`LabelPlacement`, for a plain string."""
-
-
-class LabelPosition(_StrEnum):
-    """A line label's side of its line; on an area's outline `above` is inside
-    and `below` outside.
-
-    - ``on``
-    - ``above``
-    - ``below``
-    - ``sides``: Above, else below.
-    """
-    ON = "on"
-    ABOVE = "above"
-    BELOW = "below"
-    SIDES = "sides"
-
-
-LabelPositionName = Literal["on", "above", "below", "sides"]
-"""The names of :class:`LabelPosition`, for a plain string."""
-
-
-class LabelShape(_StrEnum):
-    """A label's background's shape.
-
-    - ``rect``
-    - ``ellipse``
-    - ``round``: A rectangle with round corners.
-    """
-    RECT = "rect"
-    ELLIPSE = "ellipse"
-    ROUND = "round"
-
-
-LabelShapeName = Literal["rect", "ellipse", "round"]
-"""The names of :class:`LabelShape`, for a plain string."""
-
-
-class LabelsMode(_StrEnum):
-    """How a layer is labelled.
-
-    - ``single``: One label: the style's `label`, else its kind's default.
-    - ``rules``: The classes, in order: each whose condition holds labels an object.
-    - ``off``: None (its objects may still be obstacles).
-    """
-    SINGLE = "single"
-    RULES = "rules"
-    OFF = "off"
-
-
-LabelsModeName = Literal["single", "rules", "off"]
-"""The names of :class:`LabelsMode`, for a plain string."""
-
-
 class LayerEditOperation(_StrEnum):
     """What `cad.layers.edit` does; it names the undo step.
 
@@ -3153,10 +2943,10 @@ class LibraryOperation(_StrEnum):
     - ``duplicate``: A copy of `id` under `newId` (absent: a new one), `name` (absent: “… (kopya)”) and `path`.
     - ``rename``: `id` renamed to `name` (blank: “Adsız”).
     - ``move``: `id` moved to the category `path`.
-    - ``remove``: `id` taken away when nothing uses it: an object's or a layer's symbol, a template, a symbol drawing it.
+    - ``remove``: `id` taken away when nothing uses it: an object's symbol, a template, a symbol drawing it.
     - ``import``: A `.kstil` file's text (`kstil`) taken in; an id the library has kept, replaced (`conflict: replace`).
     - ``export``: The items `ids` (absent: every one) with what they draw with, as a `.kstil` file's text; nothing is written.
-    - ``assign``: The symbol `id` given to objects (`uids`) or a layer (`layer`, its single symbol): one undo step.
+    - ``assign``: The symbol `id` given to objects (`uids`): one undo step.
     - ``replace``: The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's
     """
     CREATE = "create"
@@ -3197,24 +2987,6 @@ class LineGroups(_StrEnum):
 
 LineGroupsName = Literal["own", "byScale"]
 """The names of :class:`LineGroups`, for a plain string."""
-
-
-class LineLabelMode(_StrEnum):
-    """Where a line's label goes.
-
-    - ``parallel``: Straight, along the line.
-    - ``curved``: Letter by letter, following the line.
-    - ``horizontal``: Level, on the line.
-    - ``contour``: A contour's height: curved on the line, its top uphill.
-    """
-    PARALLEL = "parallel"
-    CURVED = "curved"
-    HORIZONTAL = "horizontal"
-    CONTOUR = "contour"
-
-
-LineLabelModeName = Literal["parallel", "curved", "horizontal", "contour"]
-"""The names of :class:`LineLabelMode`, for a plain string."""
 
 
 class LineType(_StrEnum):
@@ -3609,20 +3381,6 @@ ObjectValueName = Literal["y", "area", "perimeter", "length", "layer", "label", 
 """The names of :class:`ObjectValue`, for a plain string."""
 
 
-class ObstacleKind(_StrEnum):
-    """What of an obstacle area a label avoids.
-
-    - ``interior``: Its inside: a label covering any of it.
-    - ``boundary``: Its outline: a label crossing an edge.
-    """
-    INTERIOR = "interior"
-    BOUNDARY = "boundary"
-
-
-ObstacleKindName = Literal["interior", "boundary"]
-"""The names of :class:`ObstacleKind`, for a plain string."""
-
-
 class OpeningAnchor(_StrEnum):
     """Which point of the opening `at` names, along its wall's base line.
 
@@ -3993,8 +3751,7 @@ class PackagedKind(_StrEnum):
     """What a packed or left link is.
 
     - ``source``: A bound layer's source.
-    - ``picture``: A linked image or raster, or a point cloud's file.
-    - ``sidecar``: A raster's world file or auxiliary file beside it.
+    - ``picture``: A linked picture.
     - ``table``: A linked table's file.
     - ``attachment``: An object's attachment.
     - ``xref``: An external reference's source drawing (docs/adr/0350 §4).
@@ -4007,7 +3764,6 @@ class PackagedKind(_StrEnum):
     """
     SOURCE = "source"
     PICTURE = "picture"
-    SIDECAR = "sidecar"
     TABLE = "table"
     ATTACHMENT = "attachment"
     XREF = "xref"
@@ -4019,7 +3775,7 @@ class PackagedKind(_StrEnum):
     GRID = "grid"
 
 
-PackagedKindName = Literal["source", "picture", "sidecar", "table", "attachment", "xref", "font", "profile", "mapping", "workFile", "exchange", "grid"]
+PackagedKindName = Literal["source", "picture", "table", "attachment", "xref", "font", "profile", "mapping", "workFile", "exchange", "grid"]
 """The names of :class:`PackagedKind`, for a plain string."""
 
 
@@ -4840,44 +4596,6 @@ PlanRoleName = Literal["wall", "door", "window", "column", "ignore"]
 """The names of :class:`PlanRole`, for a plain string."""
 
 
-class PointLabelMode(_StrEnum):
-    """Where a point's label goes.
-
-    - ``around``: Around it, the cartographic order (top right first).
-    - ``center``: On it.
-    """
-    AROUND = "around"
-    CENTER = "center"
-
-
-PointLabelModeName = Literal["around", "center"]
-"""The names of :class:`PointLabelMode`, for a plain string."""
-
-
-class PointShape(_StrEnum):
-    """A point's shape."""
-    ROUND = "round"
-    SQUARE = "square"
-
-
-PointShapeName = Literal["round", "square"]
-"""The names of :class:`PointShape`, for a plain string."""
-
-
-class PointSizeUnit(_StrEnum):
-    """The unit of a point's size.
-
-    - ``px``: Pixels on the screen (independent of the device's pixels).
-    - ``m``: Metres on the ground (at least a pixel).
-    """
-    PX = "px"
-    M = "m"
-
-
-PointSizeUnitName = Literal["px", "m"]
-"""The names of :class:`PointSizeUnit`, for a plain string."""
-
-
 class PointSymbol(_StrEnum):
     RING = "ring"
     CROSS = "cross"
@@ -5050,72 +4768,6 @@ class Railings(_StrEnum):
 
 RailingsName = Literal["left", "right", "both"]
 """The names of :class:`Railings`, for a plain string."""
-
-
-class RasterRender(_StrEnum):
-    """How the bands are drawn.
-
-    - ``rgb``: Three bands as red, green and blue, a fourth as alpha.
-    - ``gray``: One band in grey.
-    - ``palette``: One band through the file's palette.
-    - ``ramp``: One band through a colour ramp.
-    - ``hillshade``: One band (heights) as a shaded relief.
-    - ``rampShade``: The ramp darkened by the shaded relief.
-    """
-    RGB = "rgb"
-    GRAY = "gray"
-    PALETTE = "palette"
-    RAMP = "ramp"
-    HILLSHADE = "hillshade"
-    RAMP_SHADE = "rampShade"
-
-
-RasterRenderName = Literal["rgb", "gray", "palette", "ramp", "hillshade", "rampShade"]
-"""The names of :class:`RasterRender`, for a plain string."""
-
-
-class RasterResampling(_StrEnum):
-    """How a pixel between samples is shown."""
-    BILINEAR = "bilinear"
-    NEAREST = "nearest"
-
-
-RasterResamplingName = Literal["bilinear", "nearest"]
-"""The names of :class:`RasterResampling`, for a plain string."""
-
-
-class RasterSample(_StrEnum):
-    """A band's samples."""
-    U8 = "u8"
-    I8 = "i8"
-    U16 = "u16"
-    I16 = "i16"
-    U32 = "u32"
-    I32 = "i32"
-    F32 = "f32"
-    F64 = "f64"
-
-
-RasterSampleName = Literal["u8", "i8", "u16", "i16", "u32", "i32", "f32", "f64"]
-"""The names of :class:`RasterSample`, for a plain string."""
-
-
-class RasterStretch(_StrEnum):
-    """How values are brought to colours.
-
-    - ``none``: As they are (8 bit).
-    - ``minMax``: The band's least to its most.
-    - ``percent``: Its 2nd to its 98th percentile.
-    - ``manual``: The style's `min` to `max`.
-    """
-    NONE = "none"
-    MIN_MAX = "minMax"
-    PERCENT = "percent"
-    MANUAL = "manual"
-
-
-RasterStretchName = Literal["none", "minMax", "percent", "manual"]
-"""The names of :class:`RasterStretch`, for a plain string."""
 
 
 class RegistryDatum(_StrEnum):
@@ -6067,20 +5719,6 @@ class SplitPolicy(_StrEnum):
 
 SplitPolicyName = Literal["copy", "clear", "default", "ratio"]
 """The names of :class:`SplitPolicy`, for a plain string."""
-
-
-class StackMode(_StrEnum):
-    """When a label is cut into lines.
-
-    - ``always``
-    - ``ifNeeded``: Only when it does not fit on one line.
-    """
-    ALWAYS = "always"
-    IF_NEEDED = "ifNeeded"
-
-
-StackModeName = Literal["always", "ifNeeded"]
-"""The names of :class:`StackMode`, for a plain string."""
 
 
 class StandardExceptionOperation(_StrEnum):
@@ -8176,8 +7814,6 @@ class Entity(_Union):
     - :class:`LeaderEntity` (``kind: leader``)
     - :class:`TableEntity` (``kind: table``)
     - :class:`ImageEntity` (``kind: image``)
-    - :class:`RasterEntity` (``kind: raster``)
-    - :class:`PointcloudEntity` (``kind: pointcloud``)
     - :class:`WallEntity` (``kind: wall``)
     - :class:`OpeningEntity` (``kind: opening``)
     - :class:`SpaceEntity` (``kind: space``)
@@ -8206,7 +7842,6 @@ class Entity(_Union):
         color: str | None | Unset
         id: int
         label: str | None | Unset
-        label_pins: list[LabelPin] | Unset
         layer_id: str
         line_pattern: str | None | Unset
         line_type: LineType | LineTypeName | None | Unset
@@ -8281,8 +7916,6 @@ class EntityGeometry(_Union):
     - :class:`LeaderEntityGeometry` (``kind: leader``)
     - :class:`TableEntityGeometry` (``kind: table``)
     - :class:`ImageEntityGeometry` (``kind: image``)
-    - :class:`RasterEntityGeometry` (``kind: raster``)
-    - :class:`PointcloudEntityGeometry` (``kind: pointcloud``)
     - :class:`WallEntityGeometry` (``kind: wall``)
     """
     __slots__ = ()
@@ -10620,15 +10253,6 @@ _LocalDefinitionT = TypeVar("_LocalDefinitionT", bound="LocalDefinition")
 _PathEntityT = TypeVar("_PathEntityT", bound="PathEntity")
 
 
-_PointCloudEntityT = TypeVar("_PointCloudEntityT", bound="PointCloudEntity")
-
-
-_PointCloudFieldsT = TypeVar("_PointCloudFieldsT", bound="PointCloudFields")
-
-
-_RasterFieldsT = TypeVar("_RasterFieldsT", bound="RasterFields")
-
-
 _TmDefinitionT = TypeVar("_TmDefinitionT", bound="TmDefinition")
 
 
@@ -11520,8 +11144,6 @@ class ArcEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -11559,7 +11181,6 @@ class ArcEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -11592,8 +11213,6 @@ class ArcEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -11635,7 +11254,6 @@ class ArcEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -13664,7 +13282,7 @@ class AssetStatus(_Model):
         found: Where it was found.
         source: The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`).
         tried: The places looked in, in order, when it was not found.
-        uid: The object it belongs to (an image, raster, point cloud, table or an object with the attachment), by its
+        uid: The object it belongs to (an image, table or an object with the attachment), by its
             lasting id.
     """
     kind: AssetKind | AssetKindName
@@ -14625,8 +14243,6 @@ class BeamEntity(Entity):
             an `IfcCovering` of its type; absent: the frame's beam. It stands at its base (`baseOffset`) and is no
             structure: walls, columns and slabs do not stop at it, the frame's joins pass it by.
         justify: How it lies on its axis: its middle (absent), its left face or its right face, as a wall's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -14676,7 +14292,6 @@ class BeamEntity(Entity):
     covering: Covering | None | Unset = UNSET
     justify: WallJustify | WallJustifyName | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -14721,8 +14336,6 @@ class BeamEntity(Entity):
             out["justify"] = _enum_out(self.justify)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -14777,7 +14390,6 @@ class BeamEntity(Entity):
             covering=UNSET if "covering" not in data else None if data["covering"] is None else Covering.from_json(data["covering"]),
             justify=_enum_in(WallJustify, data["justify"]) if "justify" in data else UNSET,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -18183,8 +17795,6 @@ class CircleEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -18220,7 +17830,6 @@ class CircleEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -18251,8 +17860,6 @@ class CircleEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -18292,7 +17899,6 @@ class CircleEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -18463,57 +18069,6 @@ class CloudHeights(_Model):
         return cls(
             from_=HeightReference.from_json(data["from"]),
             to=HeightReference.from_json(data["to"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CloudSource(_Model):
-    """One file of a cloud.
-    Attributes:
-        count: Its points, as its header says. Unit: count.
-        bounds: `[x₁, y₁, z₁, x₂, y₂, z₂]`, as its header says. Unit: system.
-        asset: The project library's asset its bytes are (embedded); exactly one of
-            `asset`, `file` and `url` is given.
-        file: The file (linked): absolute, or relative to the drawing's folder.
-        pose: Schema 251: the file's place in the drawing without writing it again — a rigid map of 16
-            numbers, row by row (rotation in the upper left 3 × 3, translation in the fourth column, the bottom row 0 0 0
-            1), taking the file's points to the drawing's; absent: where the file says. Its points are drawn, queried and
-            measured there; only Dönüşüm uygula writes them so. Unit: 1.
-        url: An HTTP or HTTPS address read by ranges.
-    """
-    format: CloudFormat | CloudFormatName
-    count: int
-    bounds: list[float]
-    asset: str | None | Unset = UNSET
-    file: str | None | Unset = UNSET
-    pose: list[float] | None | Unset = UNSET
-    url: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["format"] = _enum_out(self.format)
-        out["count"] = self.count
-        out["bounds"] = [float(e0) for e0 in self.bounds]
-        if self.asset is not UNSET:
-            out["asset"] = self.asset
-        if self.file is not UNSET:
-            out["file"] = self.file
-        if self.pose is not UNSET:
-            out["pose"] = None if self.pose is None else [float(e0) for e0 in self.pose]
-        if self.url is not UNSET:
-            out["url"] = self.url
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CloudSource:
-        return cls(
-            format=_enum_in(CloudFormat, data["format"]),
-            count=data["count"],
-            bounds=[float(e0) for e0 in data["bounds"]],
-            asset=data.get("asset", UNSET),
-            file=data.get("file", UNSET),
-            pose=UNSET if "pose" not in data else None if data["pose"] is None else [float(e0) for e0 in data["pose"]],
-            url=data.get("url", UNSET),
         )
 
 
@@ -18713,8 +18268,6 @@ class ColumnEntity(Entity):
         grids: The two grids it stands where they cross, by their persistent ids.
         height: Its own height over its floor, metres (docs/adr/8070 §8: a post's, a pergola's); absent: its storey's, as the
             frame's column. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         legs: An L's legs (docs/adr/0725 §3), metres: the thickness of the one along its width (measured along its depth),
             then of the one along its depth (measured across its width); only an L's, which needs them. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -18764,7 +18317,6 @@ class ColumnEntity(Entity):
     grids: list[str] | None | Unset = UNSET
     height: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     legs: list[float] | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -18816,8 +18368,6 @@ class ColumnEntity(Entity):
             out["height"] = None if self.height is None else float(self.height)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.legs is not UNSET:
             out["legs"] = None if self.legs is None else [float(e0) for e0 in self.legs]
         if self.line_pattern is not UNSET:
@@ -18878,7 +18428,6 @@ class ColumnEntity(Entity):
             grids=UNSET if "grids" not in data else None if data["grids"] is None else list(data["grids"]),
             height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             legs=UNSET if "legs" not in data else None if data["legs"] is None else [float(e0) for e0 in data["legs"]],
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -19565,8 +19114,6 @@ class ConstructionEntity(_Model):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -19600,7 +19147,6 @@ class ConstructionEntity(_Model):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -19630,8 +19176,6 @@ class ConstructionEntity(_Model):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -19669,7 +19213,6 @@ class ConstructionEntity(_Model):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -20784,44 +20327,6 @@ class DataText(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class DatasetDim(_Model):
-    """One of a dataset's slice dimensions: its name, the
-    index shown, its values (coordinates; moments in milliseconds since 1970
-    when `time`) and units.
-    Attributes:
-        index: Unit: index.
-        values: Unit: value.
-        time: The values are a CF time axis's moments.
-    """
-    name: str
-    index: int
-    values: list[float]
-    time: bool | Unset = UNSET
-    units: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["index"] = self.index
-        out["values"] = [float(e0) for e0 in self.values]
-        if self.time is not UNSET:
-            out["time"] = self.time
-        if self.units is not UNSET:
-            out["units"] = self.units
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DatasetDim:
-        return cls(
-            name=data["name"],
-            index=data["index"],
-            values=[float(e0) for e0 in data["values"]],
-            time=data.get("time", UNSET),
-            units=data.get("units", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class DatasetInfo(_Model):
     """A layer's description as a dataset; every part may be left out, an empty one is not written.
     Attributes:
@@ -21596,8 +21101,6 @@ class DimensionEntity(Entity):
         ext_offset: The extension lines' gap from the measured points; absent: `DEFAULT_EXT_OFFSET`. Unit: 1.
         ext_weight: The extension lines' weight, paper mm; absent: a hairline. Unit: paper-mm.
         font: The value's typeface; absent: the project's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         level: A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written
             again when the level's elevation changes; absent: its own. An elevation mark's only.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -21666,7 +21169,6 @@ class DimensionEntity(Entity):
     ext_weight: float | None | Unset = UNSET
     font: DrawingFont | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     level: DimensionLevel | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -21746,8 +21248,6 @@ class DimensionEntity(Entity):
             out["font"] = self.font
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.level is not UNSET:
             out["level"] = None if self.level is None else self.level.to_json()
         if self.line_pattern is not UNSET:
@@ -21833,7 +21333,6 @@ class DimensionEntity(Entity):
             ext_weight=UNSET if "extWeight" not in data else None if data["extWeight"] is None else float(data["extWeight"]),
             font=data.get("font", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             level=UNSET if "level" not in data else None if data["level"] is None else DimensionLevel.from_json(data["level"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -24892,8 +24391,6 @@ class EllipseEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -24932,7 +24429,6 @@ class EllipseEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -24966,8 +24462,6 @@ class EllipseEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -25010,7 +24504,6 @@ class EllipseEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -30708,131 +30201,6 @@ class GeoidModel(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class GeorefOutput(_Model):
-    """A resampled raster's grid: north-up, its corner on a multiple of its pixel.
-    Attributes:
-        affine: `[x₀, s, 0, y₀, 0, −s]`. Unit: system.
-        width: Unit: px.
-        height: Unit: px.
-        pixel: The pixel's side, s. Unit: length.
-        digest: The written file's SHA-256 when it was written.
-    """
-    affine: list[float]
-    width: int
-    height: int
-    pixel: float
-    digest: str | None | Unset = UNSET
-    resampling: RasterResampling | RasterResamplingName | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["affine"] = [float(e0) for e0 in self.affine]
-        out["width"] = self.width
-        out["height"] = self.height
-        out["pixel"] = float(self.pixel)
-        if self.digest is not UNSET:
-            out["digest"] = self.digest
-        if self.resampling is not UNSET:
-            out["resampling"] = _enum_out(self.resampling)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GeorefOutput:
-        return cls(
-            affine=[float(e0) for e0 in data["affine"]],
-            width=data["width"],
-            height=data["height"],
-            pixel=float(data["pixel"]),
-            digest=data.get("digest", UNSET),
-            resampling=_enum_in(RasterResampling, data["resampling"]) if "resampling" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GeorefPoint(_Model):
-    """A control or check point: a pixel of the source (column, row; pixel corners, 0, 0 the upper left corner of the
-    upper left pixel, as ground control points are given) and where it is (`target`, in the record's `srid`).
-    Attributes:
-        pixel: Unit: px.
-        target: Its east and north (a geographic system's longitude and latitude, degrees). Unit: system.
-        check: A check point: kept out of the fit; its error says how good the fit is where no control point is.
-        name: What the user calls it (a mark on the sheet, a survey point's name).
-        off: Left out (Kullan off): neither fits nor checks; its residual is still shown.
-    """
-    pixel: list[float]
-    target: list[float]
-    check: bool | Unset = UNSET
-    name: str | None | Unset = UNSET
-    off: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["pixel"] = [float(e0) for e0 in self.pixel]
-        out["target"] = [float(e0) for e0 in self.target]
-        if self.check is not UNSET:
-            out["check"] = self.check
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.off is not UNSET:
-            out["off"] = self.off
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GeorefPoint:
-        return cls(
-            pixel=[float(e0) for e0 in data["pixel"]],
-            target=[float(e0) for e0 in data["target"]],
-            check=data.get("check", UNSET),
-            name=data.get("name", UNSET),
-            off=data.get("off", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GeorefSource(_Model):
-    """The raster the points' pixels are of: what it read and its size.
-    Attributes:
-        width: Unit: px.
-        height: Unit: px.
-        asset: The project library's raster it was (embedded).
-        digest: Its bytes' SHA-256 (64 lowercase hex digits) when they were read: the revision the points belong to.
-        file: The file it was (linked), as kept.
-        url: The address it was read from.
-    """
-    width: int
-    height: int
-    asset: str | None | Unset = UNSET
-    digest: str | None | Unset = UNSET
-    file: str | None | Unset = UNSET
-    url: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["width"] = self.width
-        out["height"] = self.height
-        if self.asset is not UNSET:
-            out["asset"] = self.asset
-        if self.digest is not UNSET:
-            out["digest"] = self.digest
-        if self.file is not UNSET:
-            out["file"] = self.file
-        if self.url is not UNSET:
-            out["url"] = self.url
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GeorefSource:
-        return cls(
-            width=data["width"],
-            height=data["height"],
-            asset=data.get("asset", UNSET),
-            digest=data.get("digest", UNSET),
-            file=data.get("file", UNSET),
-            url=data.get("url", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class GnssPoint(_Model):
     """A GNSS position as the file wrote it: its kind
     (`wpt`, `rtept`, `trkpt` of GPX; `gga` of NMEA), its name, its WGS 84
@@ -31004,8 +30372,6 @@ class GridEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         ends: A gapped grid (docs/adr/0725 §5): the end segments it shows, each this long on paper, millimetres, its middle
             left out; absent: the whole grid. Unit: paper-mm.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31045,7 +30411,6 @@ class GridEntity(Entity):
     color: str | None | Unset = UNSET
     ends: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -31085,8 +30450,6 @@ class GridEntity(Entity):
             out["ends"] = None if self.ends is None else float(self.ends)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -31129,7 +30492,6 @@ class GridEntity(Entity):
             color=data.get("color", UNSET),
             ends=UNSET if "ends" not in data else None if data["ends"] is None else float(data["ends"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -31608,8 +30970,6 @@ class HatchEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         holes: Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31649,7 +31009,6 @@ class HatchEntity(Entity):
     color: str | None | Unset = UNSET
     holes: list[list[Vec2]] | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -31688,8 +31047,6 @@ class HatchEntity(Entity):
             out["holes"] = None if self.holes is None else [[_vec2_out(e1) for e1 in e0] for e0 in self.holes]
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -31733,7 +31090,6 @@ class HatchEntity(Entity):
             color=data.get("color", UNSET),
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [[Vec2.from_json(e1) for e1 in e0] for e0 in data["holes"]],
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -33248,8 +32604,6 @@ class ImageEntity(Entity):
             absent: the whole picture. Unit: 1.
         color: Colour override; absent = the layer's colour ("katmana göre").
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -33292,7 +32646,6 @@ class ImageEntity(Entity):
     color: str | None | Unset = UNSET
     file: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -33333,8 +32686,6 @@ class ImageEntity(Entity):
             out["file"] = self.file
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -33383,7 +32734,6 @@ class ImageEntity(Entity):
             color=data.get("color", UNSET),
             file=data.get("file", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -34070,8 +33420,6 @@ class InsertEntity(Entity):
         clipping: Its clipping boundary (docs/adr/0351 §1): only the part of its content inside (or outside) the boundary is
             drawn, picked and snapped to.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -34118,7 +33466,6 @@ class InsertEntity(Entity):
     clipping: InsertClip | None | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -34162,8 +33509,6 @@ class InsertEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -34215,7 +33560,6 @@ class InsertEntity(Entity):
             clipping=UNSET if "clipping" not in data else None if data["clipping"] is None else InsertClip.from_json(data["clipping"]),
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -34810,482 +34154,6 @@ class KeptAdjustment(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class LabelAbbreviate(_Model):
-    """Shortening a label's words (kısaltma).
-    Attributes:
-        always: Always; absent, only when the label does not fit.
-    """
-    words: list[LabelWord]
-    always: bool | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["words"] = [e0.to_json() for e0 in self.words]
-        if self.always is not UNSET:
-            out["always"] = self.always
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelAbbreviate:
-        return cls(
-            words=[LabelWord.from_json(e0) for e0 in data["words"]],
-            always=data.get("always", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelBackground(_Model):
-    """A shape behind a label.
-    Attributes:
-        fill: Hex or a theme name (`paper`: the drawing area's colour, a mask); absent, not filled.
-        padding: CSS px round the letters; absent, 2. Unit: px.
-        stroke: Its outline's colour; absent, none.
-    """
-    shape: LabelShape | LabelShapeName
-    fill: str | None | Unset = UNSET
-    padding: float | None | Unset = UNSET
-    stroke: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["shape"] = _enum_out(self.shape)
-        if self.fill is not UNSET:
-            out["fill"] = self.fill
-        if self.padding is not UNSET:
-            out["padding"] = None if self.padding is None else float(self.padding)
-        if self.stroke is not UNSET:
-            out["stroke"] = self.stroke
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelBackground:
-        return cls(
-            shape=_enum_in(LabelShape, data["shape"]),
-            fill=data.get("fill", UNSET),
-            padding=UNSET if "padding" not in data else None if data["padding"] is None else float(data["padding"]),
-            stroke=data.get("stroke", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelCallout(_Model):
-    """The line from a label placed away from its object to the object.
-    Attributes:
-        color: Absent, the label's.
-        min_length: A shorter one is not drawn, CSS px; absent, 6. Unit: px.
-        width: CSS px; absent, 1. Unit: px.
-    """
-    kind: CalloutKind | CalloutKindName
-    color: str | None | Unset = UNSET
-    min_length: float | None | Unset = UNSET
-    width: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.min_length is not UNSET:
-            out["minLength"] = None if self.min_length is None else float(self.min_length)
-        if self.width is not UNSET:
-            out["width"] = None if self.width is None else float(self.width)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelCallout:
-        return cls(
-            kind=_enum_in(CalloutKind, data["kind"]),
-            color=data.get("color", UNSET),
-            min_length=UNSET if "minLength" not in data else None if data["minLength"] is None else float(data["minLength"]),
-            width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelClass(_Model):
-    """One class of a rule-based labelling: its name, the condition its objects
-    meet and its labels' style.
-    Attributes:
-        name: One of its kind on the layer; a pin names it.
-        when: İfadeyle seç's language; absent, every object.
-    """
-    name: str
-    style: LabelStyle
-    when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["style"] = self.style.to_json()
-        if self.when is not UNSET:
-            out["when"] = self.when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelClass:
-        return cls(
-            name=data["name"],
-            style=LabelStyle.from_json(data["style"]),
-            when=data.get("when", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelHalo(_Model):
-    """The halo round a label's letters.
-    Attributes:
-        width: CSS px; 0 none. Unit: px.
-        color: Hex or a theme name; absent, the drawing area's colour.
-    """
-    width: float
-    color: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["width"] = float(self.width)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelHalo:
-        return cls(
-            width=float(data["width"]),
-            color=data.get("color", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelObstacle(_Model):
-    """A layer's objects as obstacles to every label.
-    Attributes:
-        weight: 1 to 10: a label of a lower priority cannot cover them; another may, at a cost. Unit: 1.
-        kind: An area's inside (absent) or its outline.
-    """
-    weight: int
-    kind: ObstacleKind | ObstacleKindName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["weight"] = self.weight
-        if self.kind is not UNSET:
-            out["kind"] = None if self.kind is None else _enum_out(self.kind)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelObstacle:
-        return cls(
-            weight=data["weight"],
-            kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ObstacleKind, data["kind"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelPin(_Model):
-    """A label moved, turned, pinned or hidden by hand (an object's
-    `labelPins`).
-    Attributes:
-        at: Where the label's middle is from the object's anchor, metres; absent, the engine places it. Unit: length.
-        class_: The class's name; absent, the object's first label.
-        hidden: Not drawn; written only as `true`.
-        rotation: Degrees counter-clockwise from east; only with `at`. Unit: deg.
-    """
-    at: Vec2 | None | Unset = UNSET
-    class_: str | None | Unset = UNSET
-    hidden: bool | None | Unset = UNSET
-    rotation: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.at is not UNSET:
-            out["at"] = None if self.at is None else _vec2_out(self.at)
-        if self.class_ is not UNSET:
-            out["class"] = self.class_
-        if self.hidden is not UNSET:
-            out["hidden"] = self.hidden
-        if self.rotation is not UNSET:
-            out["rotation"] = None if self.rotation is None else float(self.rotation)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelPin:
-        return cls(
-            at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
-            class_=data.get("class", UNSET),
-            hidden=data.get("hidden", UNSET),
-            rotation=UNSET if "rotation" not in data else None if data["rotation"] is None else float(data["rotation"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelShadow(_Model):
-    """A label's shadow: the label again under it, moved.
-    Attributes:
-        dx: CSS px right. Unit: px.
-        dy: CSS px up. Unit: px.
-        color: Absent, black.
-        opacity: 0 to 1; absent, 0.5. Unit: 1.
-    """
-    dx: float
-    dy: float
-    color: str | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["dx"] = float(self.dx)
-        out["dy"] = float(self.dy)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelShadow:
-        return cls(
-            dx=float(data["dx"]),
-            dy=float(data["dy"]),
-            color=data.get("color", UNSET),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelStack(_Model):
-    """Cutting a label into lines (yığma).
-    Attributes:
-        chars: The most letters a line holds (a longer word stays whole). Unit: count.
-        at: The letters a line may end at; absent, the space.
-    """
-    mode: StackMode | StackModeName
-    chars: int
-    at: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["mode"] = _enum_out(self.mode)
-        out["chars"] = self.chars
-        if self.at is not UNSET:
-            out["at"] = self.at
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelStack:
-        return cls(
-            mode=_enum_in(StackMode, data["mode"]),
-            chars=data["chars"],
-            at=data.get("at", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelStyle(_Model):
-    """How entity labels on a layer are drawn; sizes in CSS px.
-    Attributes:
-        size: Unit: px.
-        abbreviate: Shortening its words.
-        align: How a label's lines line up; absent, centred.
-        area: Where an area's label goes; absent, by `placement`.
-        background: A shape behind the label.
-        callout: The line to the object from a label placed away from it.
-        color: The letters' colour (hex or a theme name): instead of `ink`.
-        curved: An outline's label (perimeter, boundary) letter by letter.
-        distance: CSS px between a label and its object; absent, 2. Unit: px.
-        duplicates: CSS px within which the same text is labelled once. Unit: px.
-        grow: Unit: length.
-        halo: The halo round the letters; absent, 1.5 px of the drawing area's colour.
-        inside: An area's label only where it fits inside.
-        italic: Leaning letters.
-        line: Where a line's label goes; absent, by `placement`.
-        max_angle: Degrees two neighbouring letters of a curved label may turn; absent, 25. Unit: deg.
-        max_scale: Unit: px/length.
-        max_size: Unit: px.
-        merge_lines: Lines meeting end to end with the same text labelled once.
-        min_feature_px: Unit: px.
-        min_scale: Unit: px/length.
-        outside: An area's label that fits nowhere inside, outside with a callout.
-        overlap: Whether it may cover another label; absent, never.
-        point: Where a point's label goes; absent, by `placement`.
-        position: A line label's side of its line (on an outline, `above` inside).
-        priority: 0 to 10; absent, 5: higher first. Unit: 1.
-        repeat: CSS px between a line's repeated labels. Unit: px.
-        shadow: The label's shadow.
-        shrink: The smallest size a label is made when it does not fit, a factor 0.5–1. Unit: 1.
-        stack: Cutting the label into lines.
-        text: The text as an expression (İfadeyle seç's language): instead of the template.
-        weight: 400, 500 or 600. Unit: 1.
-    """
-    placement: LabelPlacement | LabelPlacementName
-    size: float
-    abbreviate: LabelAbbreviate | None | Unset = UNSET
-    align: LabelAlign | LabelAlignName | None | Unset = UNSET
-    area: AreaLabelMode | AreaLabelModeName | None | Unset = UNSET
-    background: LabelBackground | None | Unset = UNSET
-    callout: LabelCallout | None | Unset = UNSET
-    color: str | None | Unset = UNSET
-    curved: bool | None | Unset = UNSET
-    distance: float | None | Unset = UNSET
-    duplicates: float | None | Unset = UNSET
-    grow: float | None | Unset = UNSET
-    halo: LabelHalo | None | Unset = UNSET
-    ink: LabelInk | LabelInkName | None | Unset = UNSET
-    inside: bool | None | Unset = UNSET
-    italic: bool | None | Unset = UNSET
-    line: LineLabelMode | LineLabelModeName | None | Unset = UNSET
-    max_angle: float | None | Unset = UNSET
-    max_scale: float | None | Unset = UNSET
-    max_size: float | None | Unset = UNSET
-    merge_lines: bool | None | Unset = UNSET
-    min_feature_px: float | None | Unset = UNSET
-    min_scale: float | None | Unset = UNSET
-    outside: bool | None | Unset = UNSET
-    overlap: LabelOverlap | LabelOverlapName | None | Unset = UNSET
-    point: PointLabelMode | PointLabelModeName | None | Unset = UNSET
-    position: LabelPosition | LabelPositionName | None | Unset = UNSET
-    priority: int | None | Unset = UNSET
-    repeat: float | None | Unset = UNSET
-    shadow: LabelShadow | None | Unset = UNSET
-    shrink: float | None | Unset = UNSET
-    stack: LabelStack | None | Unset = UNSET
-    template: str | None | Unset = UNSET
-    text: str | None | Unset = UNSET
-    weight: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["placement"] = _enum_out(self.placement)
-        out["size"] = float(self.size)
-        if self.abbreviate is not UNSET:
-            out["abbreviate"] = None if self.abbreviate is None else self.abbreviate.to_json()
-        if self.align is not UNSET:
-            out["align"] = None if self.align is None else _enum_out(self.align)
-        if self.area is not UNSET:
-            out["area"] = None if self.area is None else _enum_out(self.area)
-        if self.background is not UNSET:
-            out["background"] = None if self.background is None else self.background.to_json()
-        if self.callout is not UNSET:
-            out["callout"] = None if self.callout is None else self.callout.to_json()
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.curved is not UNSET:
-            out["curved"] = self.curved
-        if self.distance is not UNSET:
-            out["distance"] = None if self.distance is None else float(self.distance)
-        if self.duplicates is not UNSET:
-            out["duplicates"] = None if self.duplicates is None else float(self.duplicates)
-        if self.grow is not UNSET:
-            out["grow"] = None if self.grow is None else float(self.grow)
-        if self.halo is not UNSET:
-            out["halo"] = None if self.halo is None else self.halo.to_json()
-        if self.ink is not UNSET:
-            out["ink"] = None if self.ink is None else _enum_out(self.ink)
-        if self.inside is not UNSET:
-            out["inside"] = self.inside
-        if self.italic is not UNSET:
-            out["italic"] = self.italic
-        if self.line is not UNSET:
-            out["line"] = None if self.line is None else _enum_out(self.line)
-        if self.max_angle is not UNSET:
-            out["maxAngle"] = None if self.max_angle is None else float(self.max_angle)
-        if self.max_scale is not UNSET:
-            out["maxScale"] = None if self.max_scale is None else float(self.max_scale)
-        if self.max_size is not UNSET:
-            out["maxSize"] = None if self.max_size is None else float(self.max_size)
-        if self.merge_lines is not UNSET:
-            out["mergeLines"] = self.merge_lines
-        if self.min_feature_px is not UNSET:
-            out["minFeaturePx"] = None if self.min_feature_px is None else float(self.min_feature_px)
-        if self.min_scale is not UNSET:
-            out["minScale"] = None if self.min_scale is None else float(self.min_scale)
-        if self.outside is not UNSET:
-            out["outside"] = self.outside
-        if self.overlap is not UNSET:
-            out["overlap"] = None if self.overlap is None else _enum_out(self.overlap)
-        if self.point is not UNSET:
-            out["point"] = None if self.point is None else _enum_out(self.point)
-        if self.position is not UNSET:
-            out["position"] = None if self.position is None else _enum_out(self.position)
-        if self.priority is not UNSET:
-            out["priority"] = self.priority
-        if self.repeat is not UNSET:
-            out["repeat"] = None if self.repeat is None else float(self.repeat)
-        if self.shadow is not UNSET:
-            out["shadow"] = None if self.shadow is None else self.shadow.to_json()
-        if self.shrink is not UNSET:
-            out["shrink"] = None if self.shrink is None else float(self.shrink)
-        if self.stack is not UNSET:
-            out["stack"] = None if self.stack is None else self.stack.to_json()
-        if self.template is not UNSET:
-            out["template"] = self.template
-        if self.text is not UNSET:
-            out["text"] = self.text
-        if self.weight is not UNSET:
-            out["weight"] = self.weight
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelStyle:
-        return cls(
-            placement=_enum_in(LabelPlacement, data["placement"]),
-            size=float(data["size"]),
-            abbreviate=UNSET if "abbreviate" not in data else None if data["abbreviate"] is None else LabelAbbreviate.from_json(data["abbreviate"]),
-            align=UNSET if "align" not in data else None if data["align"] is None else _enum_in(LabelAlign, data["align"]),
-            area=UNSET if "area" not in data else None if data["area"] is None else _enum_in(AreaLabelMode, data["area"]),
-            background=UNSET if "background" not in data else None if data["background"] is None else LabelBackground.from_json(data["background"]),
-            callout=UNSET if "callout" not in data else None if data["callout"] is None else LabelCallout.from_json(data["callout"]),
-            color=data.get("color", UNSET),
-            curved=data.get("curved", UNSET),
-            distance=UNSET if "distance" not in data else None if data["distance"] is None else float(data["distance"]),
-            duplicates=UNSET if "duplicates" not in data else None if data["duplicates"] is None else float(data["duplicates"]),
-            grow=UNSET if "grow" not in data else None if data["grow"] is None else float(data["grow"]),
-            halo=UNSET if "halo" not in data else None if data["halo"] is None else LabelHalo.from_json(data["halo"]),
-            ink=UNSET if "ink" not in data else None if data["ink"] is None else _enum_in(LabelInk, data["ink"]),
-            inside=data.get("inside", UNSET),
-            italic=data.get("italic", UNSET),
-            line=UNSET if "line" not in data else None if data["line"] is None else _enum_in(LineLabelMode, data["line"]),
-            max_angle=UNSET if "maxAngle" not in data else None if data["maxAngle"] is None else float(data["maxAngle"]),
-            max_scale=UNSET if "maxScale" not in data else None if data["maxScale"] is None else float(data["maxScale"]),
-            max_size=UNSET if "maxSize" not in data else None if data["maxSize"] is None else float(data["maxSize"]),
-            merge_lines=data.get("mergeLines", UNSET),
-            min_feature_px=UNSET if "minFeaturePx" not in data else None if data["minFeaturePx"] is None else float(data["minFeaturePx"]),
-            min_scale=UNSET if "minScale" not in data else None if data["minScale"] is None else float(data["minScale"]),
-            outside=data.get("outside", UNSET),
-            overlap=UNSET if "overlap" not in data else None if data["overlap"] is None else _enum_in(LabelOverlap, data["overlap"]),
-            point=UNSET if "point" not in data else None if data["point"] is None else _enum_in(PointLabelMode, data["point"]),
-            position=UNSET if "position" not in data else None if data["position"] is None else _enum_in(LabelPosition, data["position"]),
-            priority=data.get("priority", UNSET),
-            repeat=UNSET if "repeat" not in data else None if data["repeat"] is None else float(data["repeat"]),
-            shadow=UNSET if "shadow" not in data else None if data["shadow"] is None else LabelShadow.from_json(data["shadow"]),
-            shrink=UNSET if "shrink" not in data else None if data["shrink"] is None else float(data["shrink"]),
-            stack=UNSET if "stack" not in data else None if data["stack"] is None else LabelStack.from_json(data["stack"]),
-            template=data.get("template", UNSET),
-            text=data.get("text", UNSET),
-            weight=data.get("weight", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelWord(_Model):
-    """One word of an abbreviation dictionary."""
-    word: str
-    short: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["word"] = self.word
-        out["short"] = self.short
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelWord:
-        return cls(
-            word=data["word"],
-            short=data["short"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class LayerAction(_Model):
     """An action of a layer's objects (docs/adr/0225 §4): its name and the
     address or file it opens, a template.
@@ -35307,37 +34175,6 @@ class LayerAction(_Model):
         return cls(
             name=data["name"],
             target=data["target"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerCompose(_Model):
-    """How a layer is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
-    §4); absent, as it always was: opaque, normal, no mask.
-    Attributes:
-        blend: Absent, normal.
-        opacity: 0–1; absent, 1. Unit: 1.
-    """
-    blend: BlendMode | BlendModeName | None | Unset = UNSET
-    mask: LayerMask | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.blend is not UNSET:
-            out["blend"] = None if self.blend is None else _enum_out(self.blend)
-        if self.mask is not UNSET:
-            out["mask"] = None if self.mask is None else self.mask.to_json()
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerCompose:
-        return cls(
-            blend=UNSET if "blend" not in data else None if data["blend"] is None else _enum_in(BlendMode, data["blend"]),
-            mask=UNSET if "mask" not in data else None if data["mask"] is None else LayerMask.from_json(data["mask"]),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
         )
 
 
@@ -35646,68 +34483,6 @@ class LayerIndex(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class LayerLabels(_Model):
-    """How a layer is labelled (`LayerStyle.labels`).
-    Attributes:
-        classes: The rules' classes, in order; only with `rules`.
-    """
-    mode: LabelsMode | LabelsModeName
-    classes: list[LabelClass] | Unset = UNSET
-    obstacle: LabelObstacle | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["mode"] = _enum_out(self.mode)
-        if self.classes is not UNSET:
-            out["classes"] = [e0.to_json() for e0 in self.classes]
-        if self.obstacle is not UNSET:
-            out["obstacle"] = None if self.obstacle is None else self.obstacle.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerLabels:
-        return cls(
-            mode=_enum_in(LabelsMode, data["mode"]),
-            classes=[LabelClass.from_json(e0) for e0 in data["classes"]] if "classes" in data else UNSET,
-            obstacle=UNSET if "obstacle" not in data else None if data["obstacle"] is None else LabelObstacle.from_json(data["obstacle"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerMask(_Model):
-    """The mask a layer's labels and markers cut into other layers (docs/adr/0226 §3).
-    Attributes:
-        size: How far the shapes grow, paper mm (0–10); their corners round as far. Unit: paper-mm.
-        targets: The layers it cuts into, by their ids.
-        labels: Its placed labels' boxes.
-        markers: Its markers' boxes.
-    """
-    size: float
-    targets: list[str]
-    labels: bool | Unset = UNSET
-    markers: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["size"] = float(self.size)
-        out["targets"] = list(self.targets)
-        if self.labels is not UNSET:
-            out["labels"] = self.labels
-        if self.markers is not UNSET:
-            out["markers"] = self.markers
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerMask:
-        return cls(
-            size=float(data["size"]),
-            targets=list(data["targets"]),
-            labels=data.get("labels", UNSET),
-            markers=data.get("markers", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class LayerNode(_Model):
     """A node of the layer tree: a group or a layer.
     Attributes:
@@ -35716,11 +34491,7 @@ class LayerNode(_Model):
             service.
         card: What the Bilgi tool shows of its objects (docs/adr/0225 §5); absent:
             the default card. Only on a layer holding objects.
-        class_counts: Nesne sayısını göster: the layer tree says how many objects the layer and each of its style's
-            classes hold. Only a layer has it, never a group; only `true` is written.
-        compose: How it is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
-            §4): opacity, blending mode, the mask it cuts into other layers;
-            absent, opaque and normal. Only a layer has it, never a group.
+        class_counts: Nesne sayısını göster: the layer tree says how many objects the layer holds. Only a layer has it, never a group; only `true` is written.
         contingents: Değer bileşimleri: the groups of fields whose values go together. Only a
             layer holding objects has them.
         data: A data layer: drawn from a table of a GeoPackage or a database as it is now, its rows asked
@@ -35780,7 +34551,6 @@ class LayerNode(_Model):
     actions: list[LayerAction] | Unset = UNSET
     card: InfoCard | None | Unset = UNSET
     class_counts: bool | None | Unset = UNSET
-    compose: LayerCompose | None | Unset = UNSET
     contingents: list[FieldGroup] | Unset = UNSET
     data: DataLayer | None | Unset = UNSET
     dataset: DatasetInfo | None | Unset = UNSET
@@ -35820,8 +34590,6 @@ class LayerNode(_Model):
             out["card"] = None if self.card is None else self.card.to_json()
         if self.class_counts is not UNSET:
             out["classCounts"] = self.class_counts
-        if self.compose is not UNSET:
-            out["compose"] = None if self.compose is None else self.compose.to_json()
         if self.contingents is not UNSET:
             out["contingents"] = [e0.to_json() for e0 in self.contingents]
         if self.data is not UNSET:
@@ -35882,7 +34650,6 @@ class LayerNode(_Model):
             actions=[LayerAction.from_json(e0) for e0 in data["actions"]] if "actions" in data else UNSET,
             card=UNSET if "card" not in data else None if data["card"] is None else InfoCard.from_json(data["card"]),
             class_counts=data.get("classCounts", UNSET),
-            compose=UNSET if "compose" not in data else None if data["compose"] is None else LayerCompose.from_json(data["compose"]),
             contingents=[FieldGroup.from_json(e0) for e0 in data["contingents"]] if "contingents" in data else UNSET,
             data=UNSET if "data" not in data else None if data["data"] is None else DataLayer.from_json(data["data"]),
             dataset=UNSET if "dataset" not in data else None if data["dataset"] is None else DatasetInfo.from_json(data["dataset"]),
@@ -36248,25 +35015,20 @@ class LayerStatesFile(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class LayerStyle(_Model):
-    """A layer's look. `renderer` (the style engine, docs/STYLE.md) is opaque JSON in v1.
+    """A layer's look: colour, line type, line weight, fill and point symbol.
     Attributes:
         color: Hex colour or a theme token (fg, fg-dim, ink, paper).
         line_type: Its built-in line type; with a `pattern`, the one nearest to it (what a reader without patterns draws).
         line_weight: Plot line weight in mm. Unit: paper-mm.
-        labels: How the layer is labelled: rule-based classes,
-            none, its objects as obstacles; absent, by `label` (one label).
         line_pattern: A project line type by its name (docs/adr/0313 §1; `pattern` is a hatch's); absent: `line_type`.
     """
     color: str
     line_type: LineType | LineTypeName
     line_weight: float
     fill: str | None | Unset = UNSET
-    label: LabelStyle | None | Unset = UNSET
-    labels: LayerLabels | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     pick_interior: bool | None | Unset = UNSET
     point: PointStyle | None | Unset = UNSET
-    renderer: Any | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -36275,18 +35037,12 @@ class LayerStyle(_Model):
         out["lineWeight"] = float(self.line_weight)
         if self.fill is not UNSET:
             out["fill"] = self.fill
-        if self.label is not UNSET:
-            out["label"] = None if self.label is None else self.label.to_json()
-        if self.labels is not UNSET:
-            out["labels"] = None if self.labels is None else self.labels.to_json()
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.pick_interior is not UNSET:
             out["pickInterior"] = self.pick_interior
         if self.point is not UNSET:
             out["point"] = None if self.point is None else self.point.to_json()
-        if self.renderer is not UNSET:
-            out["renderer"] = self.renderer
         return out
 
     @classmethod
@@ -36296,12 +35052,9 @@ class LayerStyle(_Model):
             line_type=_enum_in(LineType, data["lineType"]),
             line_weight=float(data["lineWeight"]),
             fill=data.get("fill", UNSET),
-            label=UNSET if "label" not in data else None if data["label"] is None else LabelStyle.from_json(data["label"]),
-            labels=UNSET if "labels" not in data else None if data["labels"] is None else LayerLabels.from_json(data["labels"]),
             line_pattern=data.get("linePattern", UNSET),
             pick_interior=data.get("pickInterior", UNSET),
             point=UNSET if "point" not in data else None if data["point"] is None else PointStyle.from_json(data["point"]),
-            renderer=data.get("renderer", UNSET),
         )
 
 
@@ -37055,8 +35808,6 @@ class LeaderEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leader_style: The leader style it follows (docs/adr/0326 §4), by its id.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -37104,7 +35855,6 @@ class LeaderEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leader_style: str | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -37150,8 +35900,6 @@ class LeaderEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leader_style is not UNSET:
             out["leaderStyle"] = self.leader_style
         if self.line_pattern is not UNSET:
@@ -37205,7 +35953,6 @@ class LeaderEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leader_style=data.get("leaderStyle", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -37946,8 +36693,6 @@ class LineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -37985,7 +36730,6 @@ class LineEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -38017,8 +36761,6 @@ class LineEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -38061,7 +36803,6 @@ class LineEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -38597,8 +37338,6 @@ class MassEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -38636,7 +37375,6 @@ class MassEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -38670,8 +37408,6 @@ class MassEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -38714,7 +37450,6 @@ class MassEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -42332,8 +41067,6 @@ class NurbsEntity(Entity):
         fit: The points it was drawn through, kept with it, each with its elevation when they have any; the control points
             are the source. Unit: length.
         fit_tolerance: How far the curve may pass from its fit points, ≥ 0. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -42375,7 +41108,6 @@ class NurbsEntity(Entity):
     fit: list[Coord] | None | Unset = UNSET
     fit_tolerance: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -42415,8 +41147,6 @@ class NurbsEntity(Entity):
             out["fitTolerance"] = None if self.fit_tolerance is None else float(self.fit_tolerance)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -42465,7 +41195,6 @@ class NurbsEntity(Entity):
             fit=UNSET if "fit" not in data else None if data["fit"] is None else [Coord.from_json(e0) for e0 in data["fit"]],
             fit_tolerance=UNSET if "fitTolerance" not in data else None if data["fitTolerance"] is None else float(data["fitTolerance"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -42867,8 +41596,6 @@ class OpeningEntity(Entity):
         hand: Its hinge's end. Absent: its start.
         head: Its head's height above the floor, metres. Unit: elevation.
         inset: A flue's distance from its face (`side`) to its cavity, metres; absent: centred in its wall (docs/adr/0719). Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leaves: Its leaves, 1 or 2; a revolving door's wings 3 or 4, a folding door's panels 2 to 6 (docs/adr/0777). Absent: 1. Unit: count.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -42928,7 +41655,6 @@ class OpeningEntity(Entity):
     head: float | None | Unset = UNSET
     inset: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leaves: int | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -42992,8 +41718,6 @@ class OpeningEntity(Entity):
             out["inset"] = None if self.inset is None else float(self.inset)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leaves is not UNSET:
             out["leaves"] = self.leaves
         if self.line_pattern is not UNSET:
@@ -43066,7 +41790,6 @@ class OpeningEntity(Entity):
             head=UNSET if "head" not in data else None if data["head"] is None else float(data["head"]),
             inset=UNSET if "inset" not in data else None if data["inset"] is None else float(data["inset"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leaves=data.get("leaves", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -47547,35 +46270,6 @@ class ParcelRegister(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ParkedPin(_Model):
-    """The pins of a row outside the part.
-    Attributes:
-        uid: The object's lasting id (the row's).
-        pins: The pins, as the object held them.
-        key: The key's value of the row when the link has a key and the row had a value.
-    """
-    uid: str
-    pins: list[LabelPin]
-    key: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["uid"] = self.uid
-        out["pins"] = [e0.to_json() for e0 in self.pins]
-        if self.key is not UNSET:
-            out["key"] = self.key
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParkedPin:
-        return cls(
-            uid=data["uid"],
-            pins=[LabelPin.from_json(e0) for e0 in data["pins"]],
-            key=data.get("key", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PasteRenamed(_Model):
     """A copy's block or style brought under a new name.
     Attributes:
@@ -47687,8 +46381,6 @@ class PathEntity(_Model):
             area (docs/adr/0258 §1); its closing edge's bulge is the last of
             `bulges`. One part only. A polygon is a ring without saying so.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -47737,7 +46429,6 @@ class PathEntity(_Model):
     color: str | None | Unset = UNSET
     holes: list[RingGeometry] | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -47776,8 +46467,6 @@ class PathEntity(_Model):
             out["holes"] = None if self.holes is None else [e0.to_json() for e0 in self.holes]
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -47826,7 +46515,6 @@ class PathEntity(_Model):
             color=data.get("color", UNSET),
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [RingGeometry.from_json(e0) for e0 in data["holes"]],
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -49118,257 +47806,6 @@ class PointBinding(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PointCloudEntity(_Model):
-    """A point cloud.
-    Attributes:
-        id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        bounds: The members' bounds together. Unit: system.
-        count: The members' points together. Unit: count.
-        srid: The files' system; 0: they named none and the user took the project's. Unit: epsg.
-        attachments: The photos and documents it carries, in their order (docs/adr/0225
-            §1); none on a block's objects.
-        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
-            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
-            alone over what lies under it.
-        by_layer: On a block's object, the parts without a value of their own that
-            follow the object's layer instead of the insert; in order, once each,
-            never one with a value of its own.
-        color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
-        line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
-            `line_type`.
-        line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
-        line_type_scale: Its pattern's own factor, above 0, at most 1000; absent: 1. Always the object's own. Unit: 1.
-        line_weight: Its own line weight, paper millimetres as the layer's
-            (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
-            ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
-            object (docs/adr/0139). Unit: paper-mm.
-        opacity: 0.1 to 1; absent: opaque. Unit: 1.
-        order: Its place in its layer's drawing order: lower first, equals in the
-            document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
-        symbol: Library symbol overriding the layer's style.
-        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
-            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
-            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
-        symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
-            turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
-            own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
-        wipeout: An area's mask: it fills with the drawing's background and covers
-            what is drawn before it; only an area has it.
-    """
-    id: int
-    layer_id: str
-    attrs: dict[str, str]
-    sources: list[CloudSource]
-    bounds: list[float]
-    count: int
-    srid: int
-    style: PointCloudStyle
-    attachments: list[Attachment] | Unset = UNSET
-    background: str | None | Unset = UNSET
-    by_layer: list[LookPart | LookPartName] | Unset = UNSET
-    color: str | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
-    line_pattern: str | None | Unset = UNSET
-    line_type: LineType | LineTypeName | None | Unset = UNSET
-    line_type_scale: float | None | Unset = UNSET
-    line_weight: float | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-    order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
-    symbol: str | None | Unset = UNSET
-    symbol_of: str | None | Unset = UNSET
-    symbol_place: SymbolPlace | None | Unset = UNSET
-    transparency: float | None | Unset = UNSET
-    wipeout: Wipeout | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["layerId"] = self.layer_id
-        out["attrs"] = dict(self.attrs)
-        out["sources"] = [e0.to_json() for e0 in self.sources]
-        out["bounds"] = [float(e0) for e0 in self.bounds]
-        out["count"] = self.count
-        out["srid"] = self.srid
-        out["style"] = self.style.to_json()
-        if self.attachments is not UNSET:
-            out["attachments"] = [e0.to_json() for e0 in self.attachments]
-        if self.background is not UNSET:
-            out["background"] = self.background
-        if self.by_layer is not UNSET:
-            out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
-        if self.line_pattern is not UNSET:
-            out["linePattern"] = self.line_pattern
-        if self.line_type is not UNSET:
-            out["lineType"] = None if self.line_type is None else _enum_out(self.line_type)
-        if self.line_type_scale is not UNSET:
-            out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
-        if self.line_weight is not UNSET:
-            out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        if self.order is not UNSET:
-            out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
-        if self.symbol is not UNSET:
-            out["symbol"] = self.symbol
-        if self.symbol_of is not UNSET:
-            out["symbolOf"] = self.symbol_of
-        if self.symbol_place is not UNSET:
-            out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
-        if self.transparency is not UNSET:
-            out["transparency"] = None if self.transparency is None else float(self.transparency)
-        if self.wipeout is not UNSET:
-            out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls: type[_PointCloudEntityT], data: Mapping[str, Any]) -> _PointCloudEntityT:
-        return cls(
-            id=data["id"],
-            layer_id=data["layerId"],
-            attrs=dict(data["attrs"]),
-            sources=[CloudSource.from_json(e0) for e0 in data["sources"]],
-            bounds=[float(e0) for e0 in data["bounds"]],
-            count=data["count"],
-            srid=data["srid"],
-            style=PointCloudStyle.from_json(data["style"]),
-            attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
-            background=data.get("background", UNSET),
-            by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
-            color=data.get("color", UNSET),
-            label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
-            line_pattern=data.get("linePattern", UNSET),
-            line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
-            line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
-            line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-            order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
-            symbol=data.get("symbol", UNSET),
-            symbol_of=data.get("symbolOf", UNSET),
-            symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
-            transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
-            wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PointCloudFields(_Model):
-    """What places and shows a cloud: the object's own fields, and its geometry
-    in the commands (`EntityGeometry::PointCloud`).
-    Attributes:
-        bounds: The members' bounds together. Unit: system.
-        count: The members' points together. Unit: count.
-        srid: The files' system; 0: they named none and the user took the project's. Unit: epsg.
-        opacity: 0.1 to 1; absent: opaque. Unit: 1.
-    """
-    sources: list[CloudSource]
-    bounds: list[float]
-    count: int
-    srid: int
-    style: PointCloudStyle
-    opacity: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["sources"] = [e0.to_json() for e0 in self.sources]
-        out["bounds"] = [float(e0) for e0 in self.bounds]
-        out["count"] = self.count
-        out["srid"] = self.srid
-        out["style"] = self.style.to_json()
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        return out
-
-    @classmethod
-    def from_json(cls: type[_PointCloudFieldsT], data: Mapping[str, Any]) -> _PointCloudFieldsT:
-        return cls(
-            sources=[CloudSource.from_json(e0) for e0 in data["sources"]],
-            bounds=[float(e0) for e0 in data["bounds"]],
-            count=data["count"],
-            srid=data["srid"],
-            style=PointCloudStyle.from_json(data["style"]),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PointCloudStyle(_Model):
-    """A cloud's look.
-    Attributes:
-        size: Unit: size-unit.
-        hidden: Classes not drawn (0–255), in order. Unit: index.
-        max: Unit: value.
-        min: The ramp's least and most value (heights in metres, or intensities). Unit: value.
-        ramp: One of the rasters' ramps (`RASTER_RAMPS`); absent: Arazi.
-        rgb8: Colours with 8 significant bits (a file that writes 0–255 in its 16-bit fields).
-    """
-    render: CloudRender | CloudRenderName
-    size: float
-    hidden: list[int] | Unset = UNSET
-    invert: bool | Unset = UNSET
-    max: float | None | Unset = UNSET
-    min: float | None | Unset = UNSET
-    ramp: str | None | Unset = UNSET
-    rgb8: bool | Unset = UNSET
-    shape: PointShape | PointShapeName | Unset = UNSET
-    size_unit: PointSizeUnit | PointSizeUnitName | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["render"] = _enum_out(self.render)
-        out["size"] = float(self.size)
-        if self.hidden is not UNSET:
-            out["hidden"] = list(self.hidden)
-        if self.invert is not UNSET:
-            out["invert"] = self.invert
-        if self.max is not UNSET:
-            out["max"] = None if self.max is None else float(self.max)
-        if self.min is not UNSET:
-            out["min"] = None if self.min is None else float(self.min)
-        if self.ramp is not UNSET:
-            out["ramp"] = self.ramp
-        if self.rgb8 is not UNSET:
-            out["rgb8"] = self.rgb8
-        if self.shape is not UNSET:
-            out["shape"] = _enum_out(self.shape)
-        if self.size_unit is not UNSET:
-            out["sizeUnit"] = _enum_out(self.size_unit)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PointCloudStyle:
-        return cls(
-            render=_enum_in(CloudRender, data["render"]),
-            size=float(data["size"]),
-            hidden=list(data["hidden"]) if "hidden" in data else UNSET,
-            invert=data.get("invert", UNSET),
-            max=UNSET if "max" not in data else None if data["max"] is None else float(data["max"]),
-            min=UNSET if "min" not in data else None if data["min"] is None else float(data["min"]),
-            ramp=data.get("ramp", UNSET),
-            rgb8=data.get("rgb8", UNSET),
-            shape=_enum_in(PointShape, data["shape"]) if "shape" in data else UNSET,
-            size_unit=_enum_in(PointSizeUnit, data["sizeUnit"]) if "sizeUnit" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PointCreate(_Model):
     """Input of `cad.point.create` v1: one point object on a named layer, written
     as one undo step. The point tool calls it once per point it places.
@@ -49503,8 +47940,6 @@ class PointEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -49540,7 +47975,6 @@ class PointEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -49570,8 +48004,6 @@ class PointEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -49611,7 +48043,6 @@ class PointEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -52094,8 +50525,6 @@ class RailingEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         gap: The clear gap between its balusters, metres; absent: 0.10 (PAİY 38/4's most). Read with balusters alone. Unit: length.
         infill: What fills it under its top rail: upright balusters (absent), glass or a solid panel.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -52136,7 +50565,6 @@ class RailingEntity(Entity):
     gap: float | None | Unset = UNSET
     infill: RailingInfill | RailingInfillName | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -52176,8 +50604,6 @@ class RailingEntity(Entity):
             out["infill"] = _enum_out(self.infill)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -52222,7 +50648,6 @@ class RailingEntity(Entity):
             gap=UNSET if "gap" not in data else None if data["gap"] is None else float(data["gap"]),
             infill=_enum_in(RailingInfill, data["infill"]) if "infill" in data else UNSET,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -52372,8 +50797,6 @@ class RampEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         landing: A landing's length at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -52415,7 +50838,6 @@ class RampEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     landing: float | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -52455,8 +50877,6 @@ class RampEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.landing is not UNSET:
             out["landing"] = None if self.landing is None else float(self.landing)
         if self.line_pattern is not UNSET:
@@ -52504,7 +50924,6 @@ class RampEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             landing=UNSET if "landing" not in data else None if data["landing"] is None else float(data["landing"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -52684,488 +51103,6 @@ class RampsPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RasterDataset(_Model):
-    """A NetCDF variable a raster shows: a CF grid's or a
-    UGRID mesh's dataset, one slice of its other dimensions.
-    Attributes:
-        variable: The variable's name in the file (a vector's x component).
-        dims: Its slice dimensions in the file's order.
-        follow_time: The step shown follows the time slider.
-        mesh: The mesh topology it lies on (a UGRID file); absent: a CF grid.
-        vector: A vector's y component: its magnitude is shown.
-    """
-    variable: str
-    dims: list[DatasetDim] | Unset = UNSET
-    follow_time: bool | Unset = UNSET
-    mesh: str | None | Unset = UNSET
-    vector: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["variable"] = self.variable
-        if self.dims is not UNSET:
-            out["dims"] = [e0.to_json() for e0 in self.dims]
-        if self.follow_time is not UNSET:
-            out["followTime"] = self.follow_time
-        if self.mesh is not UNSET:
-            out["mesh"] = self.mesh
-        if self.vector is not UNSET:
-            out["vector"] = self.vector
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RasterDataset:
-        return cls(
-            variable=data["variable"],
-            dims=[DatasetDim.from_json(e0) for e0 in data["dims"]] if "dims" in data else UNSET,
-            follow_time=data.get("followTime", UNSET),
-            mesh=data.get("mesh", UNSET),
-            vector=data.get("vector", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterEntity(Entity):
-    """A raster.
-    Attributes:
-        id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        affine: `[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the
-            upper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (the affine
-            geotransform's usual order). Invertible. Unit: system.
-        width: Its size in pixels. Unit: count.
-        height: Unit: count.
-        bands: Unit: count.
-        srid: The file's coordinate system; 0: the file named none and the user took the project's. Unit: epsg.
-        asset: The project library's asset its file is (embedded); exactly one of
-            `asset` and `file` is given.
-        attachments: The photos and documents it carries, in their order (docs/adr/0225
-            §1); none on a block's objects.
-        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
-            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
-            alone over what lies under it.
-        by_layer: On a block's object, the parts without a value of their own that
-            follow the object's layer instead of the insert; in order, once each,
-            never one with a value of its own.
-        color: Colour override; absent = the layer's colour ("katmana göre").
-        dataset: A NetCDF file's variable and slice it shows.
-        file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        georef: How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
-        line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
-            `line_type`.
-        line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
-        line_type_scale: Its pattern's own factor, above 0, at most 1000; absent: 1. Always the object's own. Unit: 1.
-        line_weight: Its own line weight, paper millimetres as the layer's
-            (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
-            ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
-            object (docs/adr/0139). Unit: paper-mm.
-        opacity: 0.1 to 1; absent: opaque. Unit: 1.
-        order: Its place in its layer's drawing order: lower first, equals in the
-            document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
-        symbol: Library symbol overriding the layer's style.
-        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
-            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
-            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
-        symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
-            turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
-            own size, unturned, as every other object of it.
-        tiles: A GeoPackage tile table it shows from `file`.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
-        url: An HTTP or HTTPS address read by ranges (a COG).
-        wipeout: An area's mask: it fills with the drawing's background and covers
-            what is drawn before it; only an area has it.
-    """
-    TAG_VALUE: ClassVar[str] = "raster"
-    id: int
-    layer_id: str
-    attrs: dict[str, str]
-    affine: list[float]
-    width: int
-    height: int
-    bands: int
-    sample: RasterSample | RasterSampleName
-    srid: int
-    style: RasterStyle
-    asset: str | None | Unset = UNSET
-    attachments: list[Attachment] | Unset = UNSET
-    background: str | None | Unset = UNSET
-    by_layer: list[LookPart | LookPartName] | Unset = UNSET
-    color: str | None | Unset = UNSET
-    dataset: RasterDataset | None | Unset = UNSET
-    file: str | None | Unset = UNSET
-    georef: RasterGeoref | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
-    line_pattern: str | None | Unset = UNSET
-    line_type: LineType | LineTypeName | None | Unset = UNSET
-    line_type_scale: float | None | Unset = UNSET
-    line_weight: float | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-    order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
-    symbol: str | None | Unset = UNSET
-    symbol_of: str | None | Unset = UNSET
-    symbol_place: SymbolPlace | None | Unset = UNSET
-    tiles: RasterTiles | None | Unset = UNSET
-    transparency: float | None | Unset = UNSET
-    url: str | None | Unset = UNSET
-    wipeout: Wipeout | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "raster"}
-        out["id"] = self.id
-        out["layerId"] = self.layer_id
-        out["attrs"] = dict(self.attrs)
-        out["affine"] = [float(e0) for e0 in self.affine]
-        out["width"] = self.width
-        out["height"] = self.height
-        out["bands"] = self.bands
-        out["sample"] = _enum_out(self.sample)
-        out["srid"] = self.srid
-        out["style"] = self.style.to_json()
-        if self.asset is not UNSET:
-            out["asset"] = self.asset
-        if self.attachments is not UNSET:
-            out["attachments"] = [e0.to_json() for e0 in self.attachments]
-        if self.background is not UNSET:
-            out["background"] = self.background
-        if self.by_layer is not UNSET:
-            out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.dataset is not UNSET:
-            out["dataset"] = None if self.dataset is None else self.dataset.to_json()
-        if self.file is not UNSET:
-            out["file"] = self.file
-        if self.georef is not UNSET:
-            out["georef"] = None if self.georef is None else self.georef.to_json()
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
-        if self.line_pattern is not UNSET:
-            out["linePattern"] = self.line_pattern
-        if self.line_type is not UNSET:
-            out["lineType"] = None if self.line_type is None else _enum_out(self.line_type)
-        if self.line_type_scale is not UNSET:
-            out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
-        if self.line_weight is not UNSET:
-            out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        if self.order is not UNSET:
-            out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
-        if self.symbol is not UNSET:
-            out["symbol"] = self.symbol
-        if self.symbol_of is not UNSET:
-            out["symbolOf"] = self.symbol_of
-        if self.symbol_place is not UNSET:
-            out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
-        if self.tiles is not UNSET:
-            out["tiles"] = None if self.tiles is None else self.tiles.to_json()
-        if self.transparency is not UNSET:
-            out["transparency"] = None if self.transparency is None else float(self.transparency)
-        if self.url is not UNSET:
-            out["url"] = self.url
-        if self.wipeout is not UNSET:
-            out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RasterEntity:
-        return cls(
-            id=data["id"],
-            layer_id=data["layerId"],
-            attrs=dict(data["attrs"]),
-            affine=[float(e0) for e0 in data["affine"]],
-            width=data["width"],
-            height=data["height"],
-            bands=data["bands"],
-            sample=_enum_in(RasterSample, data["sample"]),
-            srid=data["srid"],
-            style=RasterStyle.from_json(data["style"]),
-            asset=data.get("asset", UNSET),
-            attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
-            background=data.get("background", UNSET),
-            by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
-            color=data.get("color", UNSET),
-            dataset=UNSET if "dataset" not in data else None if data["dataset"] is None else RasterDataset.from_json(data["dataset"]),
-            file=data.get("file", UNSET),
-            georef=UNSET if "georef" not in data else None if data["georef"] is None else RasterGeoref.from_json(data["georef"]),
-            label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
-            line_pattern=data.get("linePattern", UNSET),
-            line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
-            line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
-            line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-            order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
-            symbol=data.get("symbol", UNSET),
-            symbol_of=data.get("symbolOf", UNSET),
-            symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
-            tiles=UNSET if "tiles" not in data else None if data["tiles"] is None else RasterTiles.from_json(data["tiles"]),
-            transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
-            url=data.get("url", UNSET),
-            wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterFields(_Model):
-    """What places and shows a raster: the raster object's own fields, and its
-    geometry in the commands (`EntityGeometry::Raster`).
-    Attributes:
-        affine: `[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the
-            upper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (the affine
-            geotransform's usual order). Invertible. Unit: system.
-        width: Its size in pixels. Unit: count.
-        height: Unit: count.
-        bands: Unit: count.
-        srid: The file's coordinate system; 0: the file named none and the user took the project's. Unit: epsg.
-        asset: The project library's asset its file is (embedded); exactly one of
-            `asset` and `file` is given.
-        dataset: A NetCDF file's variable and slice it shows.
-        file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        georef: How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
-        opacity: 0.1 to 1; absent: opaque. Unit: 1.
-        tiles: A GeoPackage tile table it shows from `file`.
-        url: An HTTP or HTTPS address read by ranges (a COG).
-    """
-    affine: list[float]
-    width: int
-    height: int
-    bands: int
-    sample: RasterSample | RasterSampleName
-    srid: int
-    style: RasterStyle
-    asset: str | None | Unset = UNSET
-    dataset: RasterDataset | None | Unset = UNSET
-    file: str | None | Unset = UNSET
-    georef: RasterGeoref | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-    tiles: RasterTiles | None | Unset = UNSET
-    url: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["affine"] = [float(e0) for e0 in self.affine]
-        out["width"] = self.width
-        out["height"] = self.height
-        out["bands"] = self.bands
-        out["sample"] = _enum_out(self.sample)
-        out["srid"] = self.srid
-        out["style"] = self.style.to_json()
-        if self.asset is not UNSET:
-            out["asset"] = self.asset
-        if self.dataset is not UNSET:
-            out["dataset"] = None if self.dataset is None else self.dataset.to_json()
-        if self.file is not UNSET:
-            out["file"] = self.file
-        if self.georef is not UNSET:
-            out["georef"] = None if self.georef is None else self.georef.to_json()
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        if self.tiles is not UNSET:
-            out["tiles"] = None if self.tiles is None else self.tiles.to_json()
-        if self.url is not UNSET:
-            out["url"] = self.url
-        return out
-
-    @classmethod
-    def from_json(cls: type[_RasterFieldsT], data: Mapping[str, Any]) -> _RasterFieldsT:
-        return cls(
-            affine=[float(e0) for e0 in data["affine"]],
-            width=data["width"],
-            height=data["height"],
-            bands=data["bands"],
-            sample=_enum_in(RasterSample, data["sample"]),
-            srid=data["srid"],
-            style=RasterStyle.from_json(data["style"]),
-            asset=data.get("asset", UNSET),
-            dataset=UNSET if "dataset" not in data else None if data["dataset"] is None else RasterDataset.from_json(data["dataset"]),
-            file=data.get("file", UNSET),
-            georef=UNSET if "georef" not in data else None if data["georef"] is None else RasterGeoref.from_json(data["georef"]),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-            tiles=UNSET if "tiles" not in data else None if data["tiles"] is None else RasterTiles.from_json(data["tiles"]),
-            url=data.get("url", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterGeoref(_Model):
-    """How a raster was georeferenced: enough to do it again.
-    Attributes:
-        points: The control, check and left-out points, as given.
-        check_max: Unit: length.
-        check_rmse: The check points' root mean square error and largest error (the project's length unit). Unit: length.
-        crs: The targets' system as a definition when it is no registered EPSG system (docs/adr/0594 §1): a project's own, a
-            `.points` file's `#CRS:` line, a provider's; KentOS's WKT of it, the targets carried from it to the project's.
-        m0: The control points' m0 (the project's length unit); none for the thin plate or without redundancy. Unit: length.
-        output: The output grid, for a resampled raster (projective, polynomials, thin plate).
-        srid: The targets' coordinate system (EPSG) when it is not the project's; they were carried to the project's. Unit: epsg.
-    """
-    method: GeorefMethod | GeorefMethodName
-    points: list[GeorefPoint]
-    source: GeorefSource
-    check_max: float | None | Unset = UNSET
-    check_rmse: float | None | Unset = UNSET
-    crs: str | None | Unset = UNSET
-    m0: float | None | Unset = UNSET
-    output: GeorefOutput | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["method"] = _enum_out(self.method)
-        out["points"] = [e0.to_json() for e0 in self.points]
-        out["source"] = self.source.to_json()
-        if self.check_max is not UNSET:
-            out["checkMax"] = None if self.check_max is None else float(self.check_max)
-        if self.check_rmse is not UNSET:
-            out["checkRmse"] = None if self.check_rmse is None else float(self.check_rmse)
-        if self.crs is not UNSET:
-            out["crs"] = self.crs
-        if self.m0 is not UNSET:
-            out["m0"] = None if self.m0 is None else float(self.m0)
-        if self.output is not UNSET:
-            out["output"] = None if self.output is None else self.output.to_json()
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RasterGeoref:
-        return cls(
-            method=_enum_in(GeorefMethod, data["method"]),
-            points=[GeorefPoint.from_json(e0) for e0 in data["points"]],
-            source=GeorefSource.from_json(data["source"]),
-            check_max=UNSET if "checkMax" not in data else None if data["checkMax"] is None else float(data["checkMax"]),
-            check_rmse=UNSET if "checkRmse" not in data else None if data["checkRmse"] is None else float(data["checkRmse"]),
-            crs=data.get("crs", UNSET),
-            m0=UNSET if "m0" not in data else None if data["m0"] is None else float(data["m0"]),
-            output=UNSET if "output" not in data else None if data["output"] is None else GeorefOutput.from_json(data["output"]),
-            srid=data.get("srid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterStyle(_Model):
-    """A raster's look.
-    Attributes:
-        bands: The bands drawn, from 1: three or four for `rgb`, one otherwise. Unit: index.
-        altitude: Its height above the horizon, degrees (0–90). Unit: deg.
-        azimuth: Gölgeli kabartma's light: degrees from north, clockwise (0–360). Unit: azimuth-deg.
-        edges: A mesh's edges drawn over it in this colour (`#RRGGBB`).
-        invert: The ramp turned round.
-        max: Unit: value.
-        min: `manual`'s least and most value. Unit: value.
-        nodata: The value shown as nothing, in place of the file's. Unit: value.
-        ramp: One of `RASTER_RAMPS`; absent: Gri.
-        z_factor: Heights multiplied by it (over 0). Unit: 1.
-    """
-    render: RasterRender | RasterRenderName
-    bands: list[int]
-    altitude: float | None | Unset = UNSET
-    azimuth: float | None | Unset = UNSET
-    edges: str | None | Unset = UNSET
-    invert: bool | Unset = UNSET
-    max: float | None | Unset = UNSET
-    min: float | None | Unset = UNSET
-    nodata: float | None | Unset = UNSET
-    ramp: str | None | Unset = UNSET
-    resampling: RasterResampling | RasterResamplingName | Unset = UNSET
-    stretch: RasterStretch | RasterStretchName | Unset = UNSET
-    z_factor: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["render"] = _enum_out(self.render)
-        out["bands"] = list(self.bands)
-        if self.altitude is not UNSET:
-            out["altitude"] = None if self.altitude is None else float(self.altitude)
-        if self.azimuth is not UNSET:
-            out["azimuth"] = None if self.azimuth is None else float(self.azimuth)
-        if self.edges is not UNSET:
-            out["edges"] = self.edges
-        if self.invert is not UNSET:
-            out["invert"] = self.invert
-        if self.max is not UNSET:
-            out["max"] = None if self.max is None else float(self.max)
-        if self.min is not UNSET:
-            out["min"] = None if self.min is None else float(self.min)
-        if self.nodata is not UNSET:
-            out["nodata"] = None if self.nodata is None else float(self.nodata)
-        if self.ramp is not UNSET:
-            out["ramp"] = self.ramp
-        if self.resampling is not UNSET:
-            out["resampling"] = _enum_out(self.resampling)
-        if self.stretch is not UNSET:
-            out["stretch"] = _enum_out(self.stretch)
-        if self.z_factor is not UNSET:
-            out["zFactor"] = None if self.z_factor is None else float(self.z_factor)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RasterStyle:
-        return cls(
-            render=_enum_in(RasterRender, data["render"]),
-            bands=list(data["bands"]),
-            altitude=UNSET if "altitude" not in data else None if data["altitude"] is None else float(data["altitude"]),
-            azimuth=UNSET if "azimuth" not in data else None if data["azimuth"] is None else float(data["azimuth"]),
-            edges=data.get("edges", UNSET),
-            invert=data.get("invert", UNSET),
-            max=UNSET if "max" not in data else None if data["max"] is None else float(data["max"]),
-            min=UNSET if "min" not in data else None if data["min"] is None else float(data["min"]),
-            nodata=UNSET if "nodata" not in data else None if data["nodata"] is None else float(data["nodata"]),
-            ramp=data.get("ramp", UNSET),
-            resampling=_enum_in(RasterResampling, data["resampling"]) if "resampling" in data else UNSET,
-            stretch=_enum_in(RasterStretch, data["stretch"]) if "stretch" in data else UNSET,
-            z_factor=UNSET if "zFactor" not in data else None if data["zFactor"] is None else float(data["zFactor"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterTiles(_Model):
-    """A GeoPackage tile table a raster shows from its file: the raster's `file` is the GeoPackage,
-    its tiles read where they are; level 0 is zoom `zoom`'s pixels from (`x`, `y`), counted from the tile matrix set's
-    top-left corner, and each coarser level the table's zoom of twice the pixel when it has one.
-    Attributes:
-        table: The tile table (`gpkg_contents`'s `tiles` or `2d-gridded-coverage`).
-        zoom: The zoom level of the raster's own pixels. Unit: index.
-        x: The raster's first column and row in that zoom's matrix of pixels. Unit: px.
-        y: Unit: px.
-    """
-    table: str
-    zoom: int
-    x: int
-    y: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["table"] = self.table
-        out["zoom"] = self.zoom
-        out["x"] = self.x
-        out["y"] = self.y
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RasterTiles:
-        return cls(
-            table=data["table"],
-            zoom=data["zoom"],
-            x=data["x"],
-            y=data["y"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RecipeLevel(_Model):
     """The level a recipe draws (docs/adr/0716's map level): its id, the level under it faint with `below`."""
     id: str
@@ -53230,8 +51167,6 @@ class RecordEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -53264,7 +51199,6 @@ class RecordEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -53292,8 +51226,6 @@ class RecordEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -53329,7 +51261,6 @@ class RecordEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -55178,8 +53109,6 @@ class RoofEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         gutter: Its gutter (oluk, docs/adr/8044 §8): its width outside every sloping eaves edge, metres; absent: none. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         layers: Its layers top down (docs/adr/8071 §8), each kind once in [`RoofLayerKind`]'s order, each thick across the
             roof's face; its thickness is theirs together. Absent: one build-up of its thickness, upright.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -55225,7 +53154,6 @@ class RoofEntity(Entity):
     color: str | None | Unset = UNSET
     gutter: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     layers: list[RoofLayer] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -55266,8 +53194,6 @@ class RoofEntity(Entity):
             out["gutter"] = None if self.gutter is None else float(self.gutter)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.layers is not UNSET:
             out["layers"] = [e0.to_json() for e0 in self.layers]
         if self.line_pattern is not UNSET:
@@ -55321,7 +53247,6 @@ class RoofEntity(Entity):
             color=data.get("color", UNSET),
             gutter=UNSET if "gutter" not in data else None if data["gutter"] is None else float(data["gutter"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             layers=[RoofLayer.from_json(e0) for e0 in data["layers"]] if "layers" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -58750,8 +56675,6 @@ class SlabEntity(Entity):
         covering: A covering (docs/adr/8070 §10): a plate covering another element (a suspended ceiling, a floor covering drawn by
             hand), written as an `IfcCovering` of its type; no floor of the building. Absent: a slab.
         excluded: Left out of the quantities' totals: listed, not summed.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         layers: Its layers besides its structure (docs/adr/8040 §2): kaplama, şap, yalıtım over it, sıva under it; absent: the
             structure alone, its top the finished floor.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -58798,7 +56721,6 @@ class SlabEntity(Entity):
     edge: SlabEdge | None | Unset = UNSET
     excluded: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     layers: SlabLayers | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -58844,8 +56766,6 @@ class SlabEntity(Entity):
             out["excluded"] = self.excluded
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.layers is not UNSET:
             out["layers"] = self.layers.to_json()
         if self.line_pattern is not UNSET:
@@ -58900,7 +56820,6 @@ class SlabEntity(Entity):
             edge=UNSET if "edge" not in data else None if data["edge"] is None else SlabEdge.from_json(data["edge"]),
             excluded=data.get("excluded", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             layers=SlabLayers.from_json(data["layers"]) if "layers" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -59430,13 +57349,7 @@ class SourceLink(_Model):
             only the table's rows whose box meets it are read, and a write leaves the rows outside as they are. None: the
             whole table. Unit: length.
         key: The attribute that names a row the same whatever its place in the table: its value is unique
-            among the rows and not empty. A reload follows a label pin to the row of the same value when the table was
-            written again with other row ids, and says the pins whose row is gone. None: a row is its row id, the rule
-            of every bound layer before.
-        parked: The label pins of objects that left the part: the object's row is in the table but outside
-            `extent` (it was moved out, or the part was narrowed), so the layer holds no object for its pins. They are kept
-            here with the row's lasting id and its key's value, not drawn, and go back to the object when the row comes
-            into the part again; a row gone from the table takes its parked pins with it.
+            among the rows and not empty. None: a row is its row id.
         relative: The file's path from the project file's folder, `/` between its parts (docs/adr/0506): written on saving when
             the file lies on the same disk, so a project moved with its data (or packed with Paketle) finds it again; read
             only when `path` is not there and the file it names has the same content. A database has none.
@@ -59455,7 +57368,6 @@ class SourceLink(_Model):
     checks: list[TableCheck] | Unset = UNSET
     extent: list[float] | None | Unset = UNSET
     key: str | None | Unset = UNSET
-    parked: list[ParkedPin] | Unset = UNSET
     relative: str | None | Unset = UNSET
     srid: int | None | Unset = UNSET
     uniques: list[TableUnique] | Unset = UNSET
@@ -59476,8 +57388,6 @@ class SourceLink(_Model):
             out["extent"] = None if self.extent is None else [float(e0) for e0 in self.extent]
         if self.key is not UNSET:
             out["key"] = self.key
-        if self.parked is not UNSET:
-            out["parked"] = [e0.to_json() for e0 in self.parked]
         if self.relative is not UNSET:
             out["relative"] = self.relative
         if self.srid is not UNSET:
@@ -59500,7 +57410,6 @@ class SourceLink(_Model):
             checks=[TableCheck.from_json(e0) for e0 in data["checks"]] if "checks" in data else UNSET,
             extent=UNSET if "extent" not in data else None if data["extent"] is None else [float(e0) for e0 in data["extent"]],
             key=data.get("key", UNSET),
-            parked=[ParkedPin.from_json(e0) for e0 in data["parked"]] if "parked" in data else UNSET,
             relative=data.get("relative", UNSET),
             srid=data.get("srid", UNSET),
             uniques=[TableUnique.from_json(e0) for e0 in data["uniques"]] if "uniques" in data else UNSET,
@@ -59726,8 +57635,6 @@ class SpaceEntity(Entity):
             a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor. Unit: elevation.
         height: Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
             first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3). Unit: elevation.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -59778,7 +57685,6 @@ class SpaceEntity(Entity):
     floor_offset: float | None | Unset = UNSET
     height: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -59831,8 +57737,6 @@ class SpaceEntity(Entity):
             out["height"] = None if self.height is None else float(self.height)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -59896,7 +57800,6 @@ class SpaceEntity(Entity):
             floor_offset=UNSET if "floorOffset" not in data else None if data["floorOffset"] is None else float(data["floorOffset"]),
             height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -60814,8 +58717,6 @@ class SplineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -60850,7 +58751,6 @@ class SplineEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -60880,8 +58780,6 @@ class SplineEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -60920,7 +58818,6 @@ class SplineEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -60960,8 +58857,6 @@ class StairEntity(Entity):
         cut: The riser its cut line stands at; absent: none. Unit: index.
         height_from_level: Its whole rise is its level's floor-to-floor height (docs/adr/0724 §1, schema 125): its riser height is that
             height over its risers, written again whenever the level's height changes; needs its level.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         landing: A landing's length along the walking line at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -61010,7 +58905,6 @@ class StairEntity(Entity):
     cut: int | None | Unset = UNSET
     height_from_level: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     landing: float | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -61056,8 +58950,6 @@ class StairEntity(Entity):
             out["heightFromLevel"] = self.height_from_level
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.landing is not UNSET:
             out["landing"] = None if self.landing is None else float(self.landing)
         if self.line_pattern is not UNSET:
@@ -61112,7 +59004,6 @@ class StairEntity(Entity):
             cut=data.get("cut", UNSET),
             height_from_level=data.get("heightFromLevel", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             landing=UNSET if "landing" not in data else None if data["landing"] is None else float(data["landing"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -64519,8 +62410,6 @@ class TableEntity(Entity):
             inside it (Kalın çerçeve); absent: a line as the others. Unit: length.
         grid: Which of its lines are drawn; absent: all.
         header: The first row is its heading: bold, centred.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -64579,7 +62468,6 @@ class TableEntity(Entity):
     header: bool | Unset = UNSET
     italic: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -64641,8 +62529,6 @@ class TableEntity(Entity):
             out["italic"] = self.italic
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -64710,7 +62596,6 @@ class TableEntity(Entity):
             header=data.get("header", UNSET),
             italic=data.get("italic", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -65096,8 +62981,6 @@ class TagEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         content: Its template; absent: its object's kind's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leader: A line from its frame to the point it ties to.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -65138,7 +63021,6 @@ class TagEntity(Entity):
     color: str | None | Unset = UNSET
     content: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leader: bool | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -65178,8 +63060,6 @@ class TagEntity(Entity):
             out["content"] = self.content
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leader is not UNSET:
             out["leader"] = self.leader
         if self.line_pattern is not UNSET:
@@ -65228,7 +63108,6 @@ class TagEntity(Entity):
             color=data.get("color", UNSET),
             content=data.get("content", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leader=data.get("leader", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -66058,8 +63937,6 @@ class TextEntity(Entity):
         label_of: The point whose name this text writes, its persistent id: it moves as the point moves (docs/adr/9314). With
             `label_scale`, the object whose label an older file wrote: the text goes with it, and stays where it is as a
             text of its own once either changes (docs/adr/9500). Absent: a text of its own.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         label_scale: The scale's denominator (1:N) an older file's label was written at; finite, over 0, never without `label_of`;
             absent: a point's name. Unit: scale.
         layout: Its indents, tab stops and columns (docs/adr/0324 §1); absent: none, a tab every
@@ -66124,7 +64001,6 @@ class TextEntity(Entity):
     italic: bool | Unset = UNSET
     label: str | None | Unset = UNSET
     label_of: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     label_scale: float | None | Unset = UNSET
     layout: ParagraphLayout | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
@@ -66183,8 +64059,6 @@ class TextEntity(Entity):
             out["label"] = self.label
         if self.label_of is not UNSET:
             out["labelOf"] = self.label_of
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.label_scale is not UNSET:
             out["labelScale"] = None if self.label_scale is None else float(self.label_scale)
         if self.layout is not UNSET:
@@ -66254,7 +64128,6 @@ class TextEntity(Entity):
             italic=data.get("italic", UNSET),
             label=data.get("label", UNSET),
             label_of=data.get("labelOf", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             label_scale=UNSET if "labelScale" not in data else None if data["labelScale"] is None else float(data["labelScale"]),
             layout=UNSET if "layout" not in data else None if data["layout"] is None else ParagraphLayout.from_json(data["layout"]),
             line_pattern=data.get("linePattern", UNSET),
@@ -67748,11 +65621,10 @@ class UnitsChange(_Model):
     one whole factor (×1000 from mm to m, ÷10 from cm to mm): every object's
     coordinates, lengths, radii, elevations, its text, dimension, leader and
     table heights and sizes, a paragraph's box, a curved text's curve, a
-    hatch's spacing and pattern scale, a picture's and a raster's frame; the
+    hatch's spacing and pattern scale, a picture's frame; the
     block definitions (base point, objects, attribute definitions); the home
     view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
-    paper sizes and a route's measures stay. A point cloud's points are in
-    its files and stay (`point_clouds_kept`); the sheet book stays
+    paper sizes and a route's measures stay. The sheet book stays
     (`sheets_kept`); the topology tolerance and the networks' tolerances are
     the project's precision and stay (`tolerances_kept`).
 
@@ -67960,8 +65832,6 @@ class ViewMarkEntity(_Model):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         flip: A section looks to the right of its cut line's direction (absent: the left).
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -68003,7 +65873,6 @@ class ViewMarkEntity(_Model):
     color: str | None | Unset = UNSET
     flip: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -68046,8 +65915,6 @@ class ViewMarkEntity(_Model):
             out["flip"] = self.flip
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -68099,7 +65966,6 @@ class ViewMarkEntity(_Model):
             color=data.get("color", UNSET),
             flip=data.get("flip", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -69076,8 +66942,6 @@ class WallEntity(Entity):
         fill: The body's solid fill when drawn schematically (`#RRGGBB`); absent: none.
         height: Its height above its level's floor, metres; absent: the level's height. Unit: elevation.
         joins: How its ends join (docs/adr/0340 §1); absent: both by the rule.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -69125,7 +66989,6 @@ class WallEntity(Entity):
     joins: WallJoins | Unset = UNSET
     justify: WallJustify | WallJustifyName = WallJustify.CENTER
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -69178,8 +67041,6 @@ class WallEntity(Entity):
         out["justify"] = _enum_out(self.justify)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -69232,7 +67093,6 @@ class WallEntity(Entity):
             joins=WallJoins.from_json(data["joins"]) if "joins" in data else UNSET,
             justify=_enum_in(WallJustify, data["justify"]) if "justify" in data else WallJustify.CENTER,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -76147,15 +74007,6 @@ class RayEntity(ConstructionEntity, Entity):
 
 
 @dataclass(kw_only=True, slots=True)
-class PointcloudEntity(PointCloudEntity, Entity):
-    """A point cloud: LAS, LAZ, COPC or text files."""
-    TAG_VALUE: ClassVar[str] = "pointcloud"
-
-    def to_json(self) -> dict[str, Any]:
-        return {"kind": "pointcloud", **PointCloudEntity.to_json(self)}
-
-
-@dataclass(kw_only=True, slots=True)
 class ViewmarkEntity(ViewMarkEntity, Entity):
     """A view mark (docs/adr/0345): a section, elevation or detail mark pointing at a view."""
     TAG_VALUE: ClassVar[str] = "viewmark"
@@ -77374,29 +75225,6 @@ class ImageEntityGeometry(ImageFields, EntityGeometry):
 
     def to_json(self) -> dict[str, Any]:
         return {"kind": "image", **ImageFields.to_json(self)}
-
-
-@dataclass(kw_only=True, slots=True)
-class RasterEntityGeometry(RasterFields, EntityGeometry):
-    """A raster: its pixels placed by `affine`, its size,
-    bands and samples, its file (`asset` embedded, `file` linked or `url`
-    read by ranges, exactly one), the file's system, its look and opacity.
-    """
-    TAG_VALUE: ClassVar[str] = "raster"
-
-    def to_json(self) -> dict[str, Any]:
-        return {"kind": "raster", **RasterFields.to_json(self)}
-
-
-@dataclass(kw_only=True, slots=True)
-class PointcloudEntityGeometry(PointCloudFields, EntityGeometry):
-    """A point cloud: its files (each embedded, linked or
-    an address), their points and bounds, the system, its look and opacity.
-    """
-    TAG_VALUE: ClassVar[str] = "pointcloud"
-
-    def to_json(self) -> dict[str, Any]:
-        return {"kind": "pointcloud", **PointCloudFields.to_json(self)}
 
 
 @dataclass(kw_only=True, slots=True)
@@ -86641,7 +84469,7 @@ class SimplifyShapeWork(ShapeWork):
 class ElevationShapeWork(ShapeWork):
     """Kot ver: the objects' vertices given elevations: points, lines, polylines, areas, splines and NURBS curves at
     their vertices, a circle, an arc, an ellipse, a text, a hatch, a block's insert, a leader, a table and an image
-    at their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a raster, a point cloud, a
+    at their plane (docs/adr/9407 decision 20). A dimension, a construction line, a ray, a
     building element and a record take none.
     """
     TAG_VALUE: ClassVar[str] = "elevation"
@@ -90491,13 +88319,13 @@ _ELEMENT_TYPES_OPERATION: dict[str, type[ElementTypesOperation]] = {"define": De
 _ELEVATIONS_OPERATION: dict[str, type[ElevationsOperation]] = {"derive": DeriveElevationsOperation, "refresh": RefreshElevationsOperation, "release": ReleaseElevationsOperation}
 
 
-_ENTITY: dict[str, type[Entity]] = {"point": PointEntity, "line": LineEntity, "polyline": PolylineEntity, "polygon": PolygonEntity, "circle": CircleEntity, "arc": ArcEntity, "ellipse": EllipseEntity, "spline": SplineEntity, "nurbs": NurbsEntity, "xline": XlineEntity, "ray": RayEntity, "text": TextEntity, "dimension": DimensionEntity, "hatch": HatchEntity, "insert": InsertEntity, "leader": LeaderEntity, "table": TableEntity, "image": ImageEntity, "raster": RasterEntity, "pointcloud": PointcloudEntity, "wall": WallEntity, "opening": OpeningEntity, "space": SpaceEntity, "slab": SlabEntity, "mass": MassEntity, "grid": GridEntity, "column": ColumnEntity, "beam": BeamEntity, "roof": RoofEntity, "railing": RailingEntity, "stair": StairEntity, "ramp": RampEntity, "tag": TagEntity, "viewmark": ViewmarkEntity, "record": RecordEntity}
+_ENTITY: dict[str, type[Entity]] = {"point": PointEntity, "line": LineEntity, "polyline": PolylineEntity, "polygon": PolygonEntity, "circle": CircleEntity, "arc": ArcEntity, "ellipse": EllipseEntity, "spline": SplineEntity, "nurbs": NurbsEntity, "xline": XlineEntity, "ray": RayEntity, "text": TextEntity, "dimension": DimensionEntity, "hatch": HatchEntity, "insert": InsertEntity, "leader": LeaderEntity, "table": TableEntity, "image": ImageEntity, "wall": WallEntity, "opening": OpeningEntity, "space": SpaceEntity, "slab": SlabEntity, "mass": MassEntity, "grid": GridEntity, "column": ColumnEntity, "beam": BeamEntity, "roof": RoofEntity, "railing": RailingEntity, "stair": StairEntity, "ramp": RampEntity, "tag": TagEntity, "viewmark": ViewmarkEntity, "record": RecordEntity}
 
 
 _ENTITY_EDIT: dict[str, type[EntityEdit]] = {"ellipseAxis": EllipseAxisEntityEdit, "update": UpdateEntityEdit, "replace": ReplaceEntityEdit, "add": AddEntityEdit, "remove": RemoveEntityEdit}
 
 
-_ENTITY_GEOMETRY: dict[str, type[EntityGeometry]] = {"point": PointEntityGeometry, "line": LineEntityGeometry, "polyline": PolylineEntityGeometry, "polygon": PolygonEntityGeometry, "circle": CircleEntityGeometry, "arc": ArcEntityGeometry, "ellipse": EllipseEntityGeometry, "spline": SplineEntityGeometry, "nurbs": NurbsEntityGeometry, "xline": XlineEntityGeometry, "ray": RayEntityGeometry, "text": TextEntityGeometry, "dimension": DimensionEntityGeometry, "hatch": HatchEntityGeometry, "insert": InsertEntityGeometry, "leader": LeaderEntityGeometry, "table": TableEntityGeometry, "image": ImageEntityGeometry, "raster": RasterEntityGeometry, "pointcloud": PointcloudEntityGeometry, "wall": WallEntityGeometry}
+_ENTITY_GEOMETRY: dict[str, type[EntityGeometry]] = {"point": PointEntityGeometry, "line": LineEntityGeometry, "polyline": PolylineEntityGeometry, "polygon": PolygonEntityGeometry, "circle": CircleEntityGeometry, "arc": ArcEntityGeometry, "ellipse": EllipseEntityGeometry, "spline": SplineEntityGeometry, "nurbs": NurbsEntityGeometry, "xline": XlineEntityGeometry, "ray": RayEntityGeometry, "text": TextEntityGeometry, "dimension": DimensionEntityGeometry, "hatch": HatchEntityGeometry, "insert": InsertEntityGeometry, "leader": LeaderEntityGeometry, "table": TableEntityGeometry, "image": ImageEntityGeometry, "wall": WallEntityGeometry}
 
 
 _EXPLODE_DENSITY: dict[str, type[ExplodeDensity]] = {"count": CountExplodeDensity, "step": StepExplodeDensity, "deviation": DeviationExplodeDensity}
@@ -90939,8 +88767,6 @@ __all__ = [
     "ArchWalk",
     "ArchWalked",
     "AreaExtractValue",
-    "AreaLabelMode",
-    "AreaLabelModeName",
     "AreaLevel",
     "AreaLevelName",
     "AreaOfUse",
@@ -91053,8 +88879,6 @@ __all__ = [
     "BindXrefsOperation",
     "BisectorConstruction",
     "BlackPaperPlotColor",
-    "BlendMode",
-    "BlendModeName",
     "BlockAction",
     "BlockCard",
     "BlockCount",
@@ -91148,8 +88972,6 @@ __all__ = [
     "CadParameter",
     "CadWork",
     "CadWorkName",
-    "CalloutKind",
-    "CalloutKindName",
     "CaseworkBreak",
     "CaseworkBreakName",
     "CaseworkBuilt",
@@ -91233,14 +89055,9 @@ __all__ = [
     "CloseCurveEdit",
     "ClosedPolylines",
     "ClosedPolylinesName",
-    "CloudFormat",
-    "CloudFormatName",
     "CloudHeights",
-    "CloudRender",
-    "CloudRenderName",
     "CloudReturns",
     "CloudReturnsName",
-    "CloudSource",
     "CodeCell",
     "CodeOpeningTypesOperation",
     "CodesOpeningTypesOperation",
@@ -91363,7 +89180,6 @@ __all__ = [
     "DataGeometry",
     "DataLayer",
     "DataText",
-    "DatasetDim",
     "DatasetInfo",
     "DatasetParty",
     "DatumTransform",
@@ -91808,11 +89624,6 @@ __all__ = [
     "GeographicCrsSystem",
     "GeographicDefinition",
     "GeoidModel",
-    "GeorefMethod",
-    "GeorefMethodName",
-    "GeorefOutput",
-    "GeorefPoint",
-    "GeorefSource",
     "GivenPaperPointNaming",
     "GnssPoint",
     "GradePointKind",
@@ -92006,34 +89817,8 @@ __all__ = [
     "KeptAdjustmentKind",
     "KeptAdjustmentKindName",
     "KindExtractValue",
-    "LabelAbbreviate",
-    "LabelAlign",
-    "LabelAlignName",
-    "LabelBackground",
-    "LabelCallout",
-    "LabelClass",
-    "LabelHalo",
-    "LabelInk",
-    "LabelInkName",
-    "LabelObstacle",
-    "LabelOverlap",
-    "LabelOverlapName",
-    "LabelPin",
-    "LabelPlacement",
-    "LabelPlacementName",
-    "LabelPosition",
-    "LabelPositionName",
-    "LabelShadow",
-    "LabelShape",
-    "LabelShapeName",
-    "LabelStack",
-    "LabelStyle",
-    "LabelWord",
-    "LabelsMode",
-    "LabelsModeName",
     "LatticeArrayLayout",
     "LayerAction",
-    "LayerCompose",
     "LayerDerivation",
     "LayerEditOperation",
     "LayerEditOperationName",
@@ -92048,8 +89833,6 @@ __all__ = [
     "LayerGeometryChoiceName",
     "LayerGeometryName",
     "LayerIndex",
-    "LayerLabels",
-    "LayerMask",
     "LayerMobile",
     "LayerMobileName",
     "LayerNode",
@@ -92133,8 +89916,6 @@ __all__ = [
     "LineEntityGeometry",
     "LineGroups",
     "LineGroupsName",
-    "LineLabelMode",
-    "LineLabelModeName",
     "LinePaperItemKind",
     "LinePerpendicularReference",
     "LinePlan",
@@ -92351,8 +90132,6 @@ __all__ = [
     "ObjectsPerformanceOperation",
     "ObjectsSelectRegion",
     "ObjectsTrimBoundaries",
-    "ObstacleKind",
-    "ObstacleKindName",
     "OffsetApproximation",
     "OffsetApproximationReport",
     "OffsetBy",
@@ -92653,7 +90432,6 @@ __all__ = [
     "ParcelDocument",
     "ParcelDraft",
     "ParcelRegister",
-    "ParkedPin",
     "ParkingTableSource",
     "PartitionDirection",
     "PartitionDirectionName",
@@ -92751,9 +90529,6 @@ __all__ = [
     "PointBinding",
     "PointBlockParameter",
     "PointCadElement",
-    "PointCloudEntity",
-    "PointCloudFields",
-    "PointCloudStyle",
     "PointConstruction",
     "PointCreate",
     "PointCreated",
@@ -92761,22 +90536,14 @@ __all__ = [
     "PointEntityGeometry",
     "PointHatchOrigin",
     "PointHatchRegion",
-    "PointLabelMode",
-    "PointLabelModeName",
     "PointPart",
     "PointPlan",
     "PointRevision",
     "PointSelectRegion",
-    "PointShape",
-    "PointShapeName",
-    "PointSizeUnit",
-    "PointSizeUnitName",
     "PointStyle",
     "PointSymbol",
     "PointSymbolName",
     "PointVelocity",
-    "PointcloudEntity",
-    "PointcloudEntityGeometry",
     "PointsBetweenConstruction",
     "PointsConstruct",
     "PointsConstructed",
@@ -92877,21 +90644,6 @@ __all__ = [
     "RampsCreated",
     "RampsPlan",
     "RangeSectionStations",
-    "RasterDataset",
-    "RasterEntity",
-    "RasterEntityGeometry",
-    "RasterFields",
-    "RasterGeoref",
-    "RasterRender",
-    "RasterRenderName",
-    "RasterResampling",
-    "RasterResamplingName",
-    "RasterSample",
-    "RasterSampleName",
-    "RasterStretch",
-    "RasterStretchName",
-    "RasterStyle",
-    "RasterTiles",
     "RatioPaperPlotScale",
     "RayEntity",
     "RayEntityGeometry",
@@ -93343,8 +91095,6 @@ __all__ = [
     "SplitSpacesOperation",
     "SplitTextEdit",
     "SplitWallsOperation",
-    "StackMode",
-    "StackModeName",
     "StairEntity",
     "StairRow",
     "StairsCreate",

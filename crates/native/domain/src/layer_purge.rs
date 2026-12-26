@@ -311,16 +311,6 @@ fn used_by_staying(src: &PurgeSource<'_>, going: &HashSet<Key>) -> HashSet<Key> 
         if let Some(p) = parent {
             used.insert(key(PurgeKind::Groups, &p.id));
         }
-        if n.kind == LayerNodeType::Layer
-            && let Some(renderer) = &n.style.renderer
-        {
-            let mut refs = Vec::new();
-            strings_at(renderer, "ref", &mut refs);
-            used.extend(refs.into_iter().map(|r| key(PurgeKind::Symbols, r)));
-            let mut assets = Vec::new();
-            strings_at(renderer, "asset", &mut assets);
-            used.extend(assets.into_iter().map(|a| key(PurgeKind::Assets, a)));
-        }
     }
     for it in &src.library {
         if it.kind == "template"
@@ -489,10 +479,9 @@ pub fn object_of(e: &kentos_contracts::Entity) -> PurgeObject {
             Entity::Insert(i) => Some(i.block.to_text()),
             _ => None,
         },
-        // A picture's image (docs/adr/0192 §2) and a raster's file.
+        // A picture's image (docs/adr/0192 §2).
         asset: match e {
             Entity::Image(i) => i.image.asset.clone(),
-            Entity::Raster(r) => r.raster.asset.clone(),
             _ => None,
         },
         // Its embedded photos (docs/adr/0225 §1).

@@ -73,7 +73,6 @@ fn only_a_project_with_address_data_is_schema_42() {
     assert_eq!(of(&content("minimal.json")), 2);
     assert_eq!(of(&with(numarataj())), 42);
     // The newest drawings before it keep their schemas.
-    assert_eq!(of(&content("compose.json")), 41);
     assert_eq!(of(&content("attachments.json")), 40);
 }
 
@@ -154,7 +153,7 @@ fn the_readers_errors_name_their_places() {
     let refused = |name: &str| kentos_kcad::decode(&read(name)).expect_err(name);
     for (file, code, place) in [
         (
-            "broken/addresses-in-schema-41.kcad",
+            "broken/addresses-in-schema-40.kcad",
             Code::UnknownField,
             "settings/addressLocators",
         ),

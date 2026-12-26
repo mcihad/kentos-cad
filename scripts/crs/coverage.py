@@ -108,8 +108,8 @@ def page():
         "",
         "## Harita sistemi",
         "",
-        "Projenin harita sistemi (ADR 0583 §3) bu kayıttaki her sistem olabilir. Vektörler stil motorunda, rasterler, "
-        "resimler ve nokta bulutları çizerken ağla (ADR 0630) harita sistemine taşınır; ölçü ve yazma projenin "
+        "Projenin harita sistemi (ADR 0583 §3) bu kayıttaki her sistem olabilir. Nesneler ve "
+        "resimler çizerken ağla (ADR 0630) harita sistemine taşınır; ölçü ve yazma projenin "
         "sisteminde kalır.",
         "",
     ]

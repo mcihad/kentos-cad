@@ -198,7 +198,6 @@ mod tests {
                         label: None,
                         symbol: None,
                         line_weight: None,
-                        label_pins: Vec::new(),
                         attachments: Vec::new(),
                     },
                     pts: vec![p(0.0, 0.0), p(4.0, 0.0), p(4.0, 3.0), p(0.0, 3.0)],

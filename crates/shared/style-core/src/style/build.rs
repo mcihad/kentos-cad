@@ -245,22 +245,15 @@ pub const MODE_DIMENSION: i32 = 1;
 pub const MODE_SET: i32 = 2;
 /// The object's own library symbol (by its index in `refs`).
 pub const MODE_OWN: i32 = 3;
-/// The layer's symbols (`renderer`).
-pub const MODE_RENDERER: i32 = 4;
 /// A picture: its own bytes over its frame and its frame as a hairline
 /// (docs/adr/0192 §3); never a symbol.
-pub const MODE_IMAGE: i32 = 5;
-/// An object KentOS keeps but does not draw (a raster, a point cloud of an older file): its frame as a hairline;
-/// never a symbol.
-pub const MODE_FRAME: i32 = 6;
+pub const MODE_IMAGE: i32 = 4;
 
-/// Everything one layer build draws with: the layer's symbols, the symbol
+/// Everything one layer build draws with: the symbol
 /// sets (the layer's simple look for each colour, hatches' own patterns)
 /// and the library symbols they and the objects refer to.
 pub struct Program {
     symbols: Symbols,
-    /// The symbols the layer draws every object with; none: its simple look.
-    renderer: Option<SymbolSet>,
     sets: Vec<SymbolSet>,
     refs: Vec<SymbolRef>,
     colors: Vec<String>,
@@ -288,12 +281,11 @@ fn aspects_of(v: &Json) -> HashMap<String, f64> {
 }
 
 impl Program {
-    /// `{ symbols: {id: Symbol}, renderer?, sets: [SymbolSet], refs: [id], colors: [Color], assets: {asset: [width, height]} }`.
+    /// `{ symbols: {id: Symbol}, sets: [SymbolSet], refs: [id], colors: [Color], assets: {asset: [width, height]} }`.
     pub fn read(text: &str) -> Result<Program, String> {
         let v = Json::parse(text)?;
         let mut symbols = Symbols::default();
         symbols.read_library(v.get("symbols"));
-        let renderer = symbols.read_renderer(v.get("renderer"));
         let sets = match v.get("sets") {
             Json::Arr(items) => items.iter().map(|s| symbols.read_set(s)).collect(),
             _ => Vec::new(),
@@ -324,7 +316,6 @@ impl Program {
         let screen_widths = matches!(v.get("screenWidths"), Json::Bool(true));
         Ok(Program {
             symbols,
-            renderer,
             sets,
             refs,
             colors,
@@ -687,14 +678,6 @@ fn draw_object(
         draw_image(shape, &parts, color, program, sink);
         return;
     }
-    if mode == MODE_FRAME {
-        for part in &parts {
-            if let Geom::Line(paths) = part {
-                frame_line(paths, color, program, sink);
-            }
-        }
-        return;
-    }
     if mode == MODE_DIMENSION {
         // Dimensions keep their own look: their layout lines, hairlines in the dimension's
         // colour unless its look names the dimension line's or the extension lines' colour,
@@ -970,8 +953,6 @@ fn draw_part(
             own = one;
             Some(&own)
         }
-        // A layer without symbols of its own: its simple look.
-        MODE_RENDERER => program.renderer.as_ref().or_else(|| set_at(simple)),
         _ => None,
     };
     let Some(set) = set else { return };

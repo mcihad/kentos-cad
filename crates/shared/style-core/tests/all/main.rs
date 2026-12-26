@@ -1,5 +1,4 @@
-//! The style core's integration tests, one binary (CLAUDE.md §2): the
-//! compiler's frozen answers and Geometri üretici against its independent reference.
+//! The style core's integration tests, one binary: the
+//! compiler's frozen answers.
 
-mod generator;
 mod style;

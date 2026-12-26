@@ -76,15 +76,15 @@ mod architecture;
 mod drawing;
 #[path = "codes/editing.rs"]
 mod editing;
-#[path = "codes/rasters_host.rs"]
-mod rasters_host;
+#[path = "codes/pictures_host.rs"]
+mod pictures_host;
 #[path = "codes/services.rs"]
 mod services;
 #[path = "codes/sheets_files.rs"]
 mod sheets_files;
 
 pub use self::{
-    architecture::*, drawing::*, editing::*, rasters_host::*, services::*, sheets_files::*,
+    architecture::*, drawing::*, editing::*, pictures_host::*, services::*, sheets_files::*,
 };
 
 /// The parts in the table's order: the catalog lists the codes so.
@@ -94,7 +94,7 @@ const PARTS: [&[CodeInfo]; 6] = [
     EDITING_CODES,
     SHEETS_FILES_CODES,
     ARCHITECTURE_CODES,
-    RASTERS_HOST_CODES,
+    PICTURES_HOST_CODES,
 ];
 
 const COUNT: usize = {

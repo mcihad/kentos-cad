@@ -505,7 +505,7 @@ fn constraints_are_said_not_written_to_dxf() {
 
 #[test]
 fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
-    // docs/adr/0506: a linked picture (relative to the project's folder), a raster with its world file, a missing file
+    // docs/adr/0506: a linked picture (relative to the project's folder), another picture by its whole path, a missing file
     // and the links of an earlier project's bound layers; the package copies the files once each, rewrites their
     // links, says what it left; moved elsewhere and opened, the pictures are found beside it.
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures");
@@ -522,8 +522,8 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     // Pictures and the bound layers' links: written into the drawing as a project file keeps them.
     let mut snapshot = serde_json::to_value(s.document().to_snapshot_v2()).expect("json");
     let layer = snapshot["activeLayer"].clone();
-    let raster = fixtures
-        .join("raster/v1/files/rgb.png")
+    let rgb = fixtures
+        .join("image/v1/files/rgb.png")
         .display()
         .to_string();
     let picture = |id: u64, file: &str| {
@@ -535,9 +535,7 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     list.push(picture(next, "foto/logo.png"));
     list.push(picture(next + 1, "foto/logo.png"));
     list.push(picture(next + 2, "/yok/kayip.jpg"));
-    list.push(json!({ "kind": "raster", "id": next + 3, "layerId": layer, "attrs": {},
-        "affine": [0.0, 1.0, 0.0, 0.0, 0.0, -1.0], "width": 4, "height": 4, "bands": 3, "sample": "u8",
-        "file": raster, "srid": 5256, "style": { "render": "rgb", "bands": [1, 2, 3] } }));
+    list.push(picture(next + 3, &rgb));
     let uids = snapshot["uids"].as_array_mut().expect("uids");
     for k in 0..4 {
         uids.push(json!(format!(
@@ -594,7 +592,6 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     let want: Vec<(String, String, u64)> = vec![
         ("veri/logo.png".into(), "picture".into(), 2),
         ("veri/rgb.png".into(), "picture".into(), 1),
-        ("veri/rgb.pgw".into(), "sidecar".into(), 1),
     ];
     assert_eq!(files, want, "{done}");
     let left: Vec<String> = done["output"]["left"]

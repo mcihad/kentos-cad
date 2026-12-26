@@ -320,10 +320,7 @@ pub(crate) fn write(
                 new.style = given(kentos_commands::LayerStyle {
                     fill: None,
                     point: None,
-                    label: None,
-                    labels: None,
                     pick_interior: None,
-                    renderer: None,
                     ..base
                 });
                 match doc.add_layer_at(new, input.parent.as_deref(), None, None, false) {

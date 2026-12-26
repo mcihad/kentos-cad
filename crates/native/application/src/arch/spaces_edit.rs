@@ -435,7 +435,6 @@ fn check(doc: &Document, input: &SpacesEdit) -> Result<Work, Stop> {
                     let mut e = kept.clone();
                     e.base.id = 0;
                     e.base.label = None;
-                    e.base.label_pins.clear();
                     e.base.attachments.clear();
                     e.space.parts = vec![kentos_domain::space_follow::part(p)];
                     // A new part takes no number unless given one: no number is written twice.

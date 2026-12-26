@@ -34,7 +34,7 @@ pub fn library_item(name: &str, bytes: &[u8]) -> Result<(String, Value), String>
             MOST_BYTES / (1024 * 1024)
         ));
     }
-    let item = match crate::raster_asset::raster_asset(name, bytes) {
+    let item = match crate::picture_asset::picture_asset(name, bytes) {
         Some(Ok(item)) => item,
         Some(Err(why)) => return Err(why),
         None => {

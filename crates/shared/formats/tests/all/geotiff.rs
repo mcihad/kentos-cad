@@ -62,7 +62,7 @@ fn every_file_reads_as_the_reference_says() {
         let (nodata, want) = (g.nodata, num(&info["nodata"]));
         assert_eq!(nodata.map(f64::to_bits), want.map(f64::to_bits), "{name}");
         let samples = fnv(&g.samples.to_bytes(true));
-        assert_eq!(samples, c["levels"][0]["fnv"], "{name}");
+        assert_eq!(samples, c["fnv"], "{name}");
         read += 1;
     }
     assert!(read >= 16, "{read} files");

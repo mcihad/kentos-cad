@@ -1,13 +1,12 @@
 # Sembol çizimi
 
-Katmanın ve nesnenin görünüşü (çizgi tipi, tarama, dolgu, nokta sembolü) aynı sembol çekirdeğinden geçer. Kategorili,
-aralıklı, kurallı ve tematik stiller ile sembol tasarımcısı kaldırıldı ([ADR 9500](adr/9500-only-mimari.md)). Kod ile bu
+Katmanın ve nesnenin görünüşü (çizgi tipi, tarama, dolgu, nokta sembolü) aynı sembol çekirdeğinden geçer. Kod ile bu
 belge çelişirse önce kodu doğrulayın, sonra belgeyi güncelleyin. Bölüm numaraları koddaki atıflar için korunur.
 
 ## 2. Kavramlar
 
-- **Öncelik:** nesnenin kendi sembolü (`entity.symbol`) → katmanın sembol takımı (`style.renderer`, tek takım) → katmanın
-  basit görünüşü (renk, çizgi tipi, kalınlık, dolgu). Basit görünüş de sembole çevrilir; her şey aynı yoldan çizilir.
+- **Öncelik:** nesnenin kendi sembolü (`entity.symbol`) → katmanın basit görünüşü (renk, çizgi tipi, kalınlık,
+  dolgu). Basit görünüş de sembole çevrilir; her şey aynı yoldan çizilir.
 - **Geometri sınıfları:** alan (kapalı alan, tarama), çizgi (çizgi, çoklu çizgi, yay, daire, elips, eğri), nokta. Yazı ve
   ölçü kendi yollarındadır.
 - **Alan kenarı:** alan sembolündeki çizgi katmanları halkalara uygulanır; `offset > 0` kenarı alanın içine, `< 0` dışına
@@ -60,11 +59,9 @@ ve hücresi 4 pikselin altına inen desen ortalama bir tona döner.
 
 `#RRGGBB`, `#RRGGBBAA` ya da tema jetonu (`ink` = CAD renk 7, `fg`, `fg-dim`).
 
-## 4. Katman stili
+## 4. Bulunmayan sembol
 
-Katmanın sembol takımı geometri sınıfı başına bir semboldür: kitaplıktan (`{"ref": id}`) ya da stile yazılmış
-(`crates/native/style/src/renderer.rs`). Uyan sembol yoksa ya da başvurulan sembol kitaplıkta yoksa basit görünüş
-çizilir; nesne sessizce kaybolmaz.
+Nesnenin verdiği sembol kitaplıkta yoksa katmanın basit görünüşü çizilir; nesne sessizce kaybolmaz.
 
 ## 5. Kitaplık
 
@@ -72,7 +69,7 @@ Katmanın sembol takımı geometri sınıfı başına bir semboldür: kitaplıkt
 |---|---|---|
 | **Sistem** | Programla gelir (`crates/native/style/assets/`) | Kimse; kopyalanabilir |
 | **Kullanıcı** | Kullanıcının veri klasöründe `kitaplik.kstil` | Kullanıcı |
-| **Proje** | Proje dosyasında (`.kcad`) | Projeyi düzenleyen |
+| **Proje** | Proje dosyasında (DWG ya da DXF) | Projeyi düzenleyen |
 
 - Her öğenin bir kategori yolu ve kalıcı kimliği vardır; semboller varlıklara kimlikle bağlanır.
 - `.kstil` sürümlü JSON'dur, kullandığı resimler gömülüdür. İçe alırken şema denetlenir; kusurlu dosyadan hiçbir şey
@@ -140,7 +137,7 @@ command.run(doc, request).unwrap()
 
 MCP'de `cad.library.edit` aynı `operation` ve `item` alanlarını, ayrıca açık
 çizimin `drawing` kimliğini alır. Şekil dosyasının varlığı, başlığı, özeti ve
-şekil programı hataları ortak komut/renderer tarafından denetlenir.
+şekil programı hataları ortak komut ve çizici tarafından denetlenir.
 
 
 ### Çizgi tipinin kullandığı yazı stilleri ve CAD teslimi

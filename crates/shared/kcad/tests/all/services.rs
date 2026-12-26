@@ -121,7 +121,6 @@ fn only_a_drawing_with_a_service_a_feed_or_a_connection_is_schema_32() {
     connected.settings.connections = vec![connection("hgm")];
     assert_eq!(of(&connected), 32);
     // The newest drawings before it keep their schemas.
-    assert_eq!(of(&content("pointclouds.json")), 31);
     assert_eq!(of(&content("layer-fields.json")), 26);
 }
 
@@ -239,12 +238,12 @@ fn the_readers_errors_name_their_places() {
     let refused = |name: &str| kentos_kcad::decode(&read(name)).expect_err(name);
     for (file, code, place) in [
         (
-            "broken/service-in-schema-31.kcad",
+            "broken/service-in-schema-30.kcad",
             Code::UnknownField,
             "layers/0/service",
         ),
         (
-            "broken/connections-in-schema-31.kcad",
+            "broken/connections-in-schema-30.kcad",
             Code::UnknownField,
             "settings/connections",
         ),

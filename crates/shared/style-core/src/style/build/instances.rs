@@ -6,7 +6,7 @@
 //!   places every piece exactly as the insert's own pieces are placed: an insert of uniform scale without a clip, all
 //!   of its pieces shown, drawn by its simple look (`MODE_SET`), at the layer's own draw order; and only a definition
 //!   whose pieces draw continuous strokes and solid areas (`BatchSink::recorder` refuses a dash, a line type, a
-//!   pattern, a marker, an effect). Anything else is drawn as before.
+//!   pattern, a marker). Anything else is drawn as before.
 //! - **Curve detail levels** (§3): a circle's, an arc's and an ellipse's strokes come with coarser chords for far views
 //!   (`batch::CURVE_LEVELS`), each within `batch::CURVE_TOLERANCE_PX` of the curve where it is drawn; the fine chords
 //!   (as before) are drawn nearer. Snapping, picking, measures and paper use the source geometry, never these.
@@ -296,7 +296,7 @@ mod tests {
             )
             .expect("inserts");
         let program = Program::read(&format!(
-            r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{line}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+            r##"{{"symbols":{{}},"sets":[{{"line":{line}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
         ))
         .expect("program");
         let ids = [1.0, 2.0, 3.0, 4.0];
@@ -387,7 +387,7 @@ mod tests {
                 .expect("inserts");
             let line = r##"{"type":"line","layers":[{"id":"r","type":"simpleLine","color":"#FF0000","width":0.3}]}"##;
             let program = Program::read(&format!(
-                r##"{{"symbols":{{}},"renderer":null,"sets":[{{"line":{line}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
+                r##"{{"symbols":{{}},"sets":[{{"line":{line}}}],"refs":[],"colors":["#FF0000"],"assets":{{}}}}"##
             ))
             .expect("program");
             let ids = [1.0, 2.0, 3.0];

@@ -455,7 +455,6 @@ fn entities(
                     label: object.label.clone(),
                     symbol: object.symbol.clone(),
                     line_weight: object.line_weight,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
             );

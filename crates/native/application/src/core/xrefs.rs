@@ -544,7 +544,6 @@ fn check(doc: &Document, input: &XrefsEdit) -> Result<(Plan, Vec<CommandWarning>
                     label: None,
                     symbol: None,
                     line_weight: None,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
                 block: id,
@@ -815,7 +814,7 @@ fn write(
                 warnings.push(CommandWarning {
                     code: codes::OBJECTS_LEFT_OUT.into(),
                     message: format!(
-                        "{} resim, raster ya da tablo bloğa konamadığı için alınmadı.",
+                        "{} resim ya da tablo bloğa konamadığı için alınmadı.",
                         loaded.left
                     ),
                     path: Some("operation".into()),

@@ -24,22 +24,9 @@ fn fixture() -> Value {
     serde_json::from_str(&text).expect("batches.json is JSON")
 }
 
-/// The file's cases a layer still draws as recorded: the ones without values worked out from the objects' attributes
-/// (the categorized, rule-based and thematic renderers, and a symbol's formula over an attribute).
-fn cases(f: &Value) -> Vec<&Value> {
-    let kept: Vec<&Value> = f["cases"]
-        .as_array()
-        .expect("cases")
-        .iter()
-        .filter(|c| {
-            let one_set = c["style"]
-                .get("renderer")
-                .is_none_or(|r| r["type"] == "single");
-            one_set && c["expect"]["table"]["lens"] == json!([])
-        })
-        .collect();
-    assert_eq!(kept.len(), 14);
-    kept
+/// The file's cases.
+fn cases(f: &Value) -> &[Value] {
+    f["cases"].as_array().expect("cases")
 }
 
 /// A number as the fixture writes it: NaN, ±∞ and −0 as text.
@@ -128,7 +115,7 @@ fn check(got: &Value, want: &Value, what: &str) -> Vec<String> {
     out
 }
 
-const MODES: [&str; 5] = ["skip", "dimension", "set", "own", "renderer"];
+const MODES: [&str; 4] = ["skip", "dimension", "set", "own"];
 
 #[test]
 fn builds_the_recorded_batches() {

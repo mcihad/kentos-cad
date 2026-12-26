@@ -78,7 +78,6 @@ fn points(n: usize) -> DocumentSnapshotV2 {
                     label: None,
                     symbol: None,
                     line_weight: None,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
                 p: Vec2 {

@@ -259,7 +259,6 @@ fn tile_block(
         label: None,
         symbol: None,
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     };
     for piece in &drawing.pieces {

@@ -324,9 +324,6 @@ pub(crate) fn inspect_captured(
                     continue;
                 }
                 let id = e.base().id;
-                if matches!(e, Entity::Raster(_) | Entity::PointCloud(_)) {
-                    out.push(finding(&m.item,"plot_provider_unsupported",format!("{id} numaralı raster/nokta bulutu bu çıktı hattında çizilemiyor; eksik pafta üretilmeyecek."),"Baskı için desteklenen bir resim altlığı hazırlayın veya bu katmanı viewportta baskıdan çıkarın.",Severity::Error));
-                }
                 // A leader's note too: its SHX text style (docs/adr/1025).
                 if matches!(
                     e,
@@ -625,7 +622,7 @@ pub(crate) fn raster_resolution(
         let ppi = (f64::from(w) / (f64::from(m.clip.width) / 25400. * factor))
             .min(f64::from(h) / (f64::from(m.clip.height) / 25400. * factor));
         if ppi < 150. - 1e-9 {
-            out.push(finding(&m.item,"low_resolution",format!("Görünümün gerçek raster çıktısı nihai baskıda {ppi:.0} ppi; hedef dpi, bellek sınırı ve baskı büyütmesi birlikte hesaba katıldı."),"Baskı büyütmesini azaltın veya görünümü daha küçük fiziksel paftalara bölün.",Severity::Warning));
+            out.push(finding(&m.item,"low_resolution",format!("Görünümün gerçek resim çıktısı nihai baskıda {ppi:.0} ppi; hedef dpi, bellek sınırı ve baskı büyütmesi birlikte hesaba katıldı."),"Baskı büyütmesini azaltın veya görünümü daha küçük fiziksel paftalara bölün.",Severity::Warning));
         }
     }
     Ok(out)
@@ -641,31 +638,21 @@ mod tests {
             "../../../../fixtures/sheet/v1/native-preflight.json"
         ))
         .unwrap();
-        for name in [
-            "raster-visible-refused",
-            "cloud-visible-refused",
-            "visible-map-service-refused",
-        ] {
-            let c = fx["cases"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|c| c["name"] == name)
-                .unwrap();
+        for name in ["visible-map-service-refused"] {
+            assert!(
+                fx["cases"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|c| c["name"] == name),
+                "{name}"
+            );
             let mut model = fx["model"].clone();
             model["layers"][1]["visible"] = json!(true);
-            if let Some(e) = c.get("entity") {
-                model["entities"].as_array_mut().unwrap().push(e.clone());
-            } else {
-                model["layers"][1]["service"] =
-                    json!({"kind":"xyz","url":"https://invalid.example/{z}/{x}/{y}.png"});
-            }
+            model["layers"][1]["service"] =
+                json!({"kind":"xyz","url":"https://invalid.example/{z}/{x}/{y}.png"});
             let doc = Document::from_snapshot(serde_json::from_value(model).unwrap()).unwrap();
-            let mut book = fx["book"].clone();
-            if let Some(center) = c.get("center") {
-                book["sheets"][0]["items"][0]["kind"]["view"]["center"] = center.clone();
-            }
-            let book: SheetBook = serde_json::from_value(book).unwrap();
+            let book: SheetBook = serde_json::from_value(fx["book"].clone()).unwrap();
             let render = crate::book::base_inputs(&doc, "Test", "2026-10-23");
             let list = display::display_list(&book, "ground", &render).unwrap();
             let map = list

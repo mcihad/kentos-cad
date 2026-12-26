@@ -389,8 +389,7 @@ impl App {
 fn preview_of(out: &ProjectPackaged) -> Preview {
     let kind = |k: kentos_commands::PackagedKind| match k {
         kentos_commands::PackagedKind::Source => "kaynak",
-        kentos_commands::PackagedKind::Picture => "resim ya da raster",
-        kentos_commands::PackagedKind::Sidecar => "raster yanı",
+        kentos_commands::PackagedKind::Picture => "resim",
         kentos_commands::PackagedKind::Table => "tablo",
         kentos_commands::PackagedKind::Attachment => "ek",
         kentos_commands::PackagedKind::Xref => "dış başvuru",

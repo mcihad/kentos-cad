@@ -47,7 +47,6 @@ pub fn put_nodes(
                     // Its actions and card name only its own objects' values (docs/adr/0225 §4).
                     actions: n.actions.clone(),
                     card: n.card.clone(),
-                    compose: n.compose.clone(),
                     filter: None,
                     // Where its objects came from stays with them.
                     source_crs: n.source_crs.clone(),

@@ -267,7 +267,6 @@ fn base(input: &SymbolsPlace, symbol: Option<String>, look: ObjectLook) -> Entit
         label: None,
         symbol,
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     }
 }

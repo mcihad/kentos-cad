@@ -538,7 +538,6 @@ mod tests {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         for side in [32usize, 100, 316] {

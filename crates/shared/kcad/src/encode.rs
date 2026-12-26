@@ -2,7 +2,7 @@
 //! §6) in KentOS CBOR profile 1: the oldest schema that holds what the drawing
 //! has (`schema_of`). The writer keeps the rules the reader enforces, so it
 //! never writes a file a reader refuses: finite floats, the length and depth
-//! limits, unique non-nil ids, no `null` renderer, no holes on a polyline,
+//! limits, unique non-nil ids, no holes on a polyline,
 //! the block rules (`kentos_contracts::blocks`); otherwise it stops with the
 //! place and the reason.
 //!
@@ -17,11 +17,9 @@ mod addresses;
 mod arch_maps;
 mod arrays;
 mod blocks;
-mod compose;
 mod crs;
 mod filter;
 mod info;
-mod labels;
 mod names;
 mod networks;
 mod objects;
@@ -48,19 +46,18 @@ use crate::error::{Code, KcadError};
 use crate::watch::{Step, Watch, report};
 use crate::{
     ModuleVersions, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ARRAYS,
-    SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_CUSTOM_CRS,
+    SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_CUSTOM_CRS,
     SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT,
     SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_FILTERS, SCHEMA_WITH_GROUND, SCHEMA_WITH_HATCH_PATTERNS,
-    SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LABELS, SCHEMA_WITH_LAYER_FIELDS,
-    SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS,
+    SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP,
+    SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS,
     SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LOOK, SCHEMA_WITH_MEASURES,
-    SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS,
-    SCHEMA_WITH_PARTS, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_RASTERS,
-    SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_SERVICES, SCHEMA_WITH_SHEETS,
-    SCHEMA_WITH_STYLES, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_SURVEY_SIGMAS,
-    SCHEMA_WITH_TABLES, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS,
-    SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_UCS, SCHEMA_WITH_VARIABLES,
-    SCHEMA_WITH_VIEWS,
+    SCHEMA_WITH_NETWORKS, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS,
+    SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SECOND_SRID,
+    SCHEMA_WITH_SERVICES, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES, SCHEMA_WITH_SUBREF_EXTRAS,
+    SCHEMA_WITH_SURVEY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_TABLES, SCHEMA_WITH_TEMPORAL,
+    SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_TOPOLOGY,
+    SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_UCS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_VIEWS,
 };
 use names::{
     angle_unit, area_unit, drawing_font, drawing_unit, length_style, line_type, point_symbol,
@@ -556,11 +553,6 @@ impl<'d> Encoder<'d> {
         }
         // Schema 35's tree rule, as a reader checks it.
         if let Some(problem) = kentos_contracts::filters_problem(&doc.layers) {
-            self.path.push(Seg::Name("layers"));
-            return Err(self.fail(Code::BadValue, &problem));
-        }
-        // Schema 36's tree rule, as a reader checks it.
-        if let Some(problem) = kentos_contracts::labels_problem(&doc.layers) {
             self.path.push(Seg::Name("layers"));
             return Err(self.fail(Code::BadValue, &problem));
         }
@@ -1534,7 +1526,7 @@ mod tests {
     #[test]
     fn the_fixed_keys_are_in_encoded_order() {
         // The maps whose keys the writer writes by hand, in the order it writes them.
-        let maps: [&[&str]; 33] = [
+        let maps: [&[&str]; 32] = [
             &["format", "version", "document"],
             &["format", "modules", "version", "document"],
             &["ext", "gis", "map", "arch", "road"],
@@ -1605,24 +1597,10 @@ mod tests {
             &[
                 "fill",
                 "color",
-                "label",
                 "point",
                 "lineType",
-                "renderer",
                 "lineWeight",
                 "pickInterior",
-            ],
-            &[
-                "ink",
-                "grow",
-                "size",
-                "weight",
-                "maxSize",
-                "maxScale",
-                "minScale",
-                "template",
-                "placement",
-                "minFeaturePx",
             ],
             &["items", "categories"],
             &["type", "angle", "spacing"],

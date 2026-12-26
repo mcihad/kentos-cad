@@ -1,9 +1,7 @@
 //! The drawing pipeline on a real GPU: the shared WGSL built into pipelines by the device's own driver, a
 //! frame drawn and read back; the sample counts the device takes, a live
 //! change of multisampling, the fallback when a count is refused, HiDPI
-//! off, and the layer composition and draw effects against their reference
-//! (docs/adr/0226, `gpu/compose.rs`). Test only: the renderer itself never
-//! reads the GPU back.
+//! off. Test only: the renderer itself never reads the GPU back.
 //!
 //! Needs a GPU, so it runs only with `KENTOS_GPU_TESTS=1`; otherwise it says
 //! it was skipped, which is not a pass. One device, one test function: several
@@ -20,10 +18,6 @@ use kentos_render_wgpu::{
 
 #[path = "gpu/cells.rs"]
 mod cells;
-#[path = "gpu/compose.rs"]
-mod compose;
-#[path = "gpu/compose_timing.rs"]
-mod compose_timing;
 #[path = "gpu/dashes.rs"]
 mod dashes;
 #[path = "gpu/ends.rs"]
@@ -295,10 +289,7 @@ fn one_line(x: f64) -> DocumentSnapshotV1 {
             line_weight: 0.25,
             fill: None,
             point: None,
-            label: None,
             pick_interior: None,
-            renderer: None,
-            labels: None,
         },
         children: Vec::new(),
         snap: None,
@@ -311,7 +302,6 @@ fn one_line(x: f64) -> DocumentSnapshotV1 {
         replaces: None,
         actions: Vec::new(),
         card: None,
-        compose: None,
         filter: None,
         rules: Vec::new(),
         indexes: Vec::new(),
@@ -332,7 +322,6 @@ fn one_line(x: f64) -> DocumentSnapshotV1 {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         a: kentos_contracts::Vec2 { x, y: N - 50.0 },
@@ -429,8 +418,6 @@ fn a_picture_draws_over_its_frame(gpu: &mut Gpu) {
             reach_unit: Unit::Px,
             min_scale: None,
             max_scale: None,
-            group: 0,
-            effect: None,
             weight_cap: 0.0,
             line_type_loss: None,
             lod: None,
@@ -442,7 +429,6 @@ fn a_picture_draws_over_its_frame(gpu: &mut Gpu) {
         layers: vec![std::sync::Arc::new(StyledLayerPart::new(7, layer))],
         under: 0,
         order: None,
-        compose: Vec::new(),
     });
     let mut camera = Camera {
         width: f64::from(width),
@@ -501,7 +487,6 @@ fn on_a_real_gpu() {
     a_count_the_device_refuses_falls_back_to_the_last_working_one(&mut gpu);
     hi_dpi_off_draws_a_quarter_of_the_pixels_and_fills_the_area(&mut gpu);
     a_kept_picture_is_composed_again_with_the_hover_over_it(&mut gpu);
-    compose::layer_composition_and_effects_match_the_reference(&mut gpu);
     hatch::dense_hairlines_do_not_disappear(&mut gpu);
     weights::paper_widths_are_held(&mut gpu);
 }
@@ -687,15 +672,6 @@ fn remote_dash_phase_on_a_real_gpu() {
 #[ignore = "a real GPU measurement; run alone with --ignored --nocapture"]
 fn complex_linetype_timing() {
     dashes::complex_linetype_timing(&mut Gpu::open());
-}
-
-/// Katman çizimi's cost in a frame (docs/adr/0226 §7, `gpu/compose_timing.rs`): a measurement, run
-/// alone and by hand (a device of its own).
-#[test]
-#[ignore = "a measurement on a real GPU, run by hand in release"]
-fn composition_timing() {
-    let mut gpu = Gpu::open();
-    compose_timing::composition_timing(&mut gpu);
 }
 
 /// The kept picture (the desktop's drawing area): the same frame again

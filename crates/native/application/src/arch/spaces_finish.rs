@@ -366,7 +366,6 @@ fn check(doc: &Document, input: &SpacesFinish) -> Result<Checked, Stop> {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         for h in hatches_of(doc, space, uid, &pattern, &base) {

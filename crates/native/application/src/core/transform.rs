@@ -32,8 +32,7 @@
 //! 4. every id names an object of the document (in order);
 //! 5. not every object on a locked layer (with others, a warning); a
 //!    spread with at least three objects off locked layers;
-//! 6. no raster under a projective transform or a rubber sheet;
-//!    no point of an object beyond a projective transform's horizon;
+//! 6. no point of an object beyond a projective transform's horizon;
 //! 7. no coordinate or Z carried past the largest float64 by the transform.
 //!
 //! Objects on a locked layer are neither changed nor copied (ADR 0037).
@@ -716,15 +715,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             locked.push(uid.clone());
             continue;
         }
-        // A cloud's place is its files': no transform moves or copies it.
-        if matches!(entity, Entity::PointCloud(_)) {
-            let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
-            return Err(Stop::failed(checks::error(
-                codes::POINTCLOUD_FIXED,
-                "Nokta bulutu taşınmaz, döndürülmez, ölçeklenmez, aynalanmaz ve kopyalanmaz: konumu dosyasındadır. Bulutu seçimden çıkarın.".into(),
-                Some(format!("uids[{i}]")),
-            )));
-        }
         let before = shape(entity);
         if matrix
             .as_ref()
@@ -732,16 +722,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             && let Entity::Text(t) = entity
         {
             crate::shape_edits::text_orientation_ready(doc, uid, t, "uids")?;
-        }
-        // Only resampling its pixels could follow a projective map or a rubber sheet.
-        let bends = matches!(&how, How::Sheet(_) | How::Warp(Warp::Projective { .. }));
-        if bends && matches!(entity, Entity::Raster(_)) {
-            let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
-            return Err(Stop::failed(checks::error(
-                codes::RASTER_NOT_WARPED,
-                "Raster projektif dönüşümle ya da kauçuk levhayla taşınmaz: pikselleri yeniden örneklenmeli. Rasteri seçimden çıkarın; Raster oturt ile oturtun.".into(),
-                Some(format!("uids[{i}]")),
-            )));
         }
         let e = match &how {
             How::Arrange(..) => {
@@ -1053,21 +1033,6 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
                 && clip.as_deref().is_none_or(pts)
                 && opacity.is_none_or(f64::is_finite)
         }
-        Shape::Raster {
-            affine,
-            width,
-            height,
-            opacity,
-            ..
-        } => {
-            affine.iter().all(|v| v.is_finite())
-                && width.is_finite()
-                && height.is_finite()
-                && opacity.is_none_or(f64::is_finite)
-        }
-        Shape::PointCloud {
-            bounds, opacity, ..
-        } => bounds.iter().all(|v| v.is_finite()) && opacity.is_none_or(f64::is_finite),
         Shape::Record {} => true,
         Shape::Opening {
             at, width, place, ..

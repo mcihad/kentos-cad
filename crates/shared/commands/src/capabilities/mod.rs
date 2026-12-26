@@ -21,7 +21,7 @@ mod files;
 mod resources;
 
 /// Every object kind, as `Entity` tags it.
-pub const KINDS: [&str; 33] = [
+pub const KINDS: [&str; 31] = [
     "point",
     "line",
     "polyline",
@@ -40,8 +40,6 @@ pub const KINDS: [&str; 33] = [
     "leader",
     "table",
     "image",
-    "raster",
-    "pointcloud",
     "wall",
     "opening",
     "space",

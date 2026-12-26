@@ -668,7 +668,6 @@ fn make_layers(
             replaces: None,
             actions: Vec::new(),
             card: None,
-            compose: None,
             filter: None,
             plot: *plot,
             source_crs: plan.source_srid.and_then(kentos_project::wkt2::source_crs),
@@ -1205,10 +1204,6 @@ fn finite(e: &Entity) -> bool {
                     && i.clip.as_deref().is_none_or(ps)
                     && i.opacity.is_none_or(f64::is_finite)
             }
-            Entity::Raster(e) => {
-                fs(&e.raster.affine) && e.raster.opacity.is_none_or(f64::is_finite)
-            }
-            Entity::PointCloud(e) => crate::edit::cloud_finite(&e.cloud),
             Entity::Record(_) => true,
             Entity::Leader(e) => ps(&e.pts) && fs(&[e.height, e.rotation]),
             Entity::Table(e) => {
@@ -1279,7 +1274,6 @@ mod tests {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         }
     }

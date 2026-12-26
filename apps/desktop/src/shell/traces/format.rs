@@ -255,9 +255,6 @@ pub struct Expect {
     /// The layer tree's counts as its rows show them, by path (“Kadastro / Parsel”): “geçen / bütün” where a
     /// filter leaves objects out; only the rows named, each exactly.
     pub(super) layer_counts: Option<std::collections::BTreeMap<String, String>>,
-    /// The layers' Katman çizimi by path (docs/adr/0226 §3, §4): only the layers named, each exactly
-    /// (numbers as numbers); `null` none.
-    pub(super) layer_compose: Option<std::collections::BTreeMap<String, serde_json::Value>>,
     /// The colour and line weight new objects take now (the ribbon's
     /// Renk and Kalınlık); `null` the layer's, and absent differ.
     #[serde(default, deserialize_with = "present")]
@@ -275,10 +272,6 @@ pub struct Expect {
     /// The drawing's journal (docs/adr/0253 §3): edits made without a
     /// command, command rows done, and that it replays to the same drawing.
     pub(super) journal: Option<JournalExpect>,
-    /// The label pins of the objects named, by id: each pin's class (`null` the
-    /// object's first label), place from the object's anchor (`clickTolerance`), turn (1e-9) and
-    /// whether it hides the label; `[]` none.
-    pub(super) label_pins: Option<std::collections::BTreeMap<String, Vec<PinExpect>>>,
     /// Bilgi's card (docs/adr/0225 §5): only the fields written, each exactly; `null` when it is closed, and
     /// absent differ.
     #[serde(default, deserialize_with = "present")]
@@ -317,20 +310,6 @@ pub struct InfoCardExpect {
     pub(super) title: Option<String>,
     pub(super) rows: Option<Vec<String>>,
     pub(super) attachments: Option<usize>,
-}
-
-/// A label pin as a step expects it: absent fields are absent in the pin.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PinExpect {
-    #[serde(default)]
-    pub(super) class: Option<String>,
-    #[serde(default)]
-    pub(super) at: Option<[f64; 2]>,
-    #[serde(default)]
-    pub(super) rotation: Option<f64>,
-    #[serde(default)]
-    pub(super) hidden: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]

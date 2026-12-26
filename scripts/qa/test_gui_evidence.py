@@ -23,7 +23,7 @@ class LocalEvidence(unittest.TestCase):
         self.name = "docs/baseline/example/native-window.png"
         self.path = self.root / self.name
         self.original = b"\x89PNG\r\n\x1a\nopaque screenshot fixture\0\xff"
-        for name in [self.name, "apps/desktop/assets/logo.png", "fixtures/raster/tile.png"]:
+        for name in [self.name, "apps/desktop/assets/logo.png", "fixtures/image/tile.png"]:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(self.original)
@@ -48,7 +48,7 @@ class LocalEvidence(unittest.TestCase):
         self.assertEqual(evidence.restore(self.root, self.manifest, [self.name])["alreadyPresent"], 1)
         self.assertEqual(evidence.tracked(self.root)["trackedBaselineImages"], 0)
         self.assertTrue((self.root / "apps/desktop/assets/logo.png").is_file())
-        self.assertTrue((self.root / "fixtures/raster/tile.png").is_file())
+        self.assertTrue((self.root / "fixtures/image/tile.png").is_file())
 
     def test_existing_changed_image_is_preserved_and_reported(self):
         changed = b"manually changed local evidence"
@@ -89,7 +89,7 @@ class LocalEvidence(unittest.TestCase):
 
     def test_manifest_cannot_restore_outside_the_baseline_or_through_a_symlink(self):
         path = self.root / "manifest.json"
-        for name in ["docs/baseline/../../elsewhere.png", "fixtures/raster/tile.png", "/tmp/out.png"]:
+        for name in ["docs/baseline/../../elsewhere.png", "fixtures/image/tile.png", "/tmp/out.png"]:
             with self.subTest(name=name):
                 bad = copy.deepcopy(self.manifest)
                 bad["images"][0]["path"] = name

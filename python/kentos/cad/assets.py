@@ -24,12 +24,12 @@ if TYPE_CHECKING:
 class _AssetsCheck(LocalCommand[AssetsCheck, AssetsChecked, AssetsChecked]):
     """``cad.assets.check`` v1. Bağlı dosyalar: Çizimin bağlı olduğu bütün dosyaları tek
     listede verir; çizimi değiştirmez: dış başvurular (arama yollarıyla), bağlı
-    resimler, rasterler, nokta bulutları, bağlı tablolar, ekler ve bağlı katmanların
-    kaynakları. Her biri: türü, kimin (uid, block, source), adı, kayıtlı yolu, bulunduğu
-    yer ve nasıl (path, relative, searchPath, none; adres ve veritabanına bakılmaz),
-    durumu (ok, changed: kayıtlı SHA-256'dan başka, missing, unloaded, remote,
-    database), denenen yollar. drawing açık çizimin dosyası; kinds yalnız bu türler;
-    digests: false özet hesaplamaz.
+    resimler, bağlı tablolar, ekler ve bağlı katmanların kaynakları. Her biri: türü,
+    kimin (uid, block, source), adı, kayıtlı yolu, bulunduğu yer ve nasıl (path,
+    relative, searchPath, none; adres ve veritabanına bakılmaz), durumu (ok, changed:
+    kayıtlı SHA-256'dan başka, missing, unloaded, remote, database), denenen yollar.
+    drawing açık çizimin dosyası; kinds yalnız bu türler; digests: false özet
+    hesaplamaz.
     """
     __slots__ = ()
     id = "cad.assets.check"
@@ -52,13 +52,12 @@ class _AssetsCheck(LocalCommand[AssetsCheck, AssetsChecked, AssetsChecked]):
         expected: Expected | None = None,
     ) -> AssetsChecked:
         """Bağlı dosyalar: Çizimin bağlı olduğu bütün dosyaları tek listede verir; çizimi
-        değiştirmez: dış başvurular (arama yollarıyla), bağlı resimler, rasterler, nokta
-        bulutları, bağlı tablolar, ekler ve bağlı katmanların kaynakları. Her biri: türü,
-        kimin (uid, block, source), adı, kayıtlı yolu, bulunduğu yer ve nasıl (path,
-        relative, searchPath, none; adres ve veritabanına bakılmaz), durumu (ok, changed:
-        kayıtlı SHA-256'dan başka, missing, unloaded, remote, database), denenen yollar.
-        drawing açık çizimin dosyası; kinds yalnız bu türler; digests: false özet
-        hesaplamaz.
+        değiştirmez: dış başvurular (arama yollarıyla), bağlı resimler, bağlı tablolar,
+        ekler ve bağlı katmanların kaynakları. Her biri: türü, kimin (uid, block, source),
+        adı, kayıtlı yolu, bulunduğu yer ve nasıl (path, relative, searchPath, none; adres
+        ve veritabanına bakılmaz), durumu (ok, changed: kayıtlı SHA-256'dan başka, missing,
+        unloaded, remote, database), denenen yollar. drawing açık çizimin dosyası; kinds
+        yalnız bu türler; digests: false özet hesaplamaz.
 
         Args:
             doc: The drawing it works on.

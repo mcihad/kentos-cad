@@ -26,8 +26,7 @@ fn settle(app: &mut App, snapshot: &mut kentos_ui::snapshot::Snapshot) -> usize 
 /// The application menu over the window: the drawing area keeps its state
 /// and says nothing again. Before, the window alone was the view and a layer
 /// over it made the view a stack: iced built the window's widgets anew (an
-/// open menu closed, the drawing area said its size again), and the rasters'
-/// panel did so by itself, now and then (rasters/jobs.rs).
+/// open menu closed, the drawing area said its size again).
 #[test]
 fn a_menu_over_the_window_leaves_the_windows_widgets_as_they_were() {
     let size = Size::new(1440.0, 900.0);

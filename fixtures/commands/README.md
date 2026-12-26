@@ -42,12 +42,7 @@ Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz
 | `v1/cad.layers.time.json` | `cad.layers.time` v1 (ADR 0210 §11: katmanın zaman ayarı; masaüstünün) |
 | `v1/cad.scenarios.edit.json` | `cad.scenarios.edit` v1 (ADR 0210 §11: senaryolar; masaüstünün) |
 | `v1/cad.layers.filter.json` | `cad.layers.filter` v1 (ADR 0211 §5: katman süzgeci; masaüstünün) |
-| `v1/cad.layers.labels.json` | `cad.layers.labels` v1 (ADR 0212 §5: katmanın etiketlemesi; masaüstünün) |
-| `v1/cad.labels.pin.json` | `cad.labels.pin` v1 (ADR 0212 §5: etiket iğneleri; masaüstünün) |
-| `v1/cad.labels.report.json` | `cad.labels.report` v1 (ADR 0533 §6: bir pencerenin etiketlerinin yerleşimi sayılarla; masaüstünün) |
-| `v1/cad.layers.renderer.json` | `cad.layers.renderer` v1 (ADR 0213 §5: Katman stili'nin işleyicileri; masaüstünün) |
 | `v1/cad.layers.info.json` | `cad.layers.info` v1 (ADR 0225 §4, §5: eylemler ve bilgi kartı; masaüstünün) |
-| `v1/cad.layers.compose.json` | `cad.layers.compose` v1 (ADR 0226 §3: Katman çizimi; masaüstünün) |
 | `v1/cad.entities.offset.json` | `cad.entities.offset` v1 (ADR 0246: Ötele; masaüstünün) |
 | `v1/cad.dimensions.reassociate.json` | `cad.dimensions.reassociate` v1 (ADR 0249 §3: Ölçüyü yeniden bağla; masaüstünün) |
 | `v1/cad.entities.trim.json` | `cad.entities.trim` v1 (ADR 0250: Buda; masaüstünün) |
@@ -67,20 +62,8 @@ Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz
 | `v1/file.import.shp.json` | `file.import.shp` v1 (ADR 0563: Shapefile ve zip arşivi, dosyanın sistemi, çevirme; dosyalar `fixtures/gis-import/v1` ve `formats/v1/gis`, GDAL/OGR, `tools/formats/gis.py` ve PROJ'dan; masaüstünün) |
 | `v1/file.import.geojson.json` | `file.import.geojson` v1 (ADR 0563: RFC 7946 ve crs üyesi, kentos katmanları; masaüstünün) |
 | `v1/file.import.kml.json` | `file.import.kml` v1 (ADR 0563: KML ve KMZ, klasörler katman; masaüstünün) |
-| `v1/cad.stac.search.json` | `cad.stac.search` v1 (ADR 0528 §3: STAC araması, kayıtlı cevaplarla `fixtures/services/v1/stac`; Python'da `KENTOS_STAC_RECORDED`; masaüstünün) |
-| `v1/cad.stac.prepare.json` | `cad.stac.prepare` v1 (ADR 0528 §6: STAC varlıklarını adresli raster olarak hazırla; masaüstünün) |
 
 Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin ve işlemlerin tanımından şu betikler yazar (`--check` farkı arar): `edge_command_cases.py` (Buda, Uzat, Köşe yuvarla, Pah), `offset_command_cases.py`, `reshape_command_cases.py` (Esnet, Kır, Birleştir, Böl), `region_command_cases.py` (Alan oluştur, Tarama), `dimension_create_cases.py` (Ölçü ekle), `units_change_cases.py` (Birimi değiştir), `changeset_command_cases.py` (değişiklik kümesi) ve öbürlerinin kendi betikleri (`scripts/fixtures/`).
-
-**Yalnız masaüstünün durumları** `v1/desktop/`'tadır (ADR 0207 §10): nokta bulutunu masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar).
-
-| Dosya | Komut |
-|---|---|
-| `v1/desktop/cad.entities.create.json` | `cad.entities.create` v1: Nokta bulutu ekle (`pointCloud`; bağlı, adres, gömülü, sanal bulut), `invalid_pointcloud`, `not_finite`, `unknown_asset`, katman |
-| `v1/desktop/cad.entities.edit.json` | `cad.entities.edit` v1: Nokta bulutu stili (`pointCloudStyle`) ve retleri |
-| `v1/desktop/cad.entities.transform.json` | `cad.entities.transform` v1: `pointcloud_fixed`, kilitli katmandaki bulut |
-| `v1/desktop/cad.entities.array.json` | `cad.entities.array` v1: `pointcloud_fixed` |
-| `v1/desktop/cad.blocks.define.json` | `cad.blocks.define` v1: `pointcloud_in_block` |
 
 ## Dosya
 

@@ -18,8 +18,8 @@ use serde_json::{Value, json};
 use crate::StylePalette;
 use crate::batches::{DecodeOptions, StyledLayer, decode};
 use crate::library::StyleLibrary;
-use crate::program::{BuildOptions, build_layer};
-use crate::renderer::GeometryClass;
+use crate::program::{BuildOptions, build_shown};
+use crate::symbol_set::GeometryClass;
 
 /// The sample object a symbol is shown on (`PreviewGeometry`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -186,10 +186,7 @@ pub fn preview(
         line_weight: 0.25,
         fill: None,
         point: None,
-        label: None,
         pick_interior: None,
-        renderer: Some(json!({ "type": "single", "symbols": { kind.class().key(): symbol } })),
-        labels: None,
     };
     let opts = BuildOptions {
         line_types: None,
@@ -203,7 +200,9 @@ pub fn preview(
         library,
         view: Default::default(),
     };
-    let (_, batches) = build_layer(&store, &style, &[&sample], &opts)?;
+    let mut symbols = serde_json::Map::new();
+    symbols.insert(kind.class().key().into(), symbol.clone());
+    let batches = build_shown(&store, &style, &symbols.into(), &sample, &opts)?;
     let layer = decode(
         batches,
         &DecodeOptions {

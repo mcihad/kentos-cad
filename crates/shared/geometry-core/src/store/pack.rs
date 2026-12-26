@@ -27,7 +27,6 @@
 //! | 16 multi-part polyline | path, holes, part count, then per part: path, holes |
 //! | 17 multi-point object | x, y, hasZ, z, point count, then per point: x, y, hasZ, z |
 //! | 19 image | p.x, p.y, width, height, rotation, mirror, asset?, file?, clip (count, −1 none, then x, y each), opacity (NaN none) |
-//! | 20 raster | affine (6), width, height, bands, sample, asset?, file?, srid, style (its JSON text), opacity (NaN none) |
 //! | 22 closed polyline | path, holes (its last bulge the closing edge's; docs/adr/0258 §1) |
 //! | 23 NURBS curve | degree, control points, knots (values), weights (values), closed, periodic, fit points (−1 none, else points), fitTolerance (NaN none), tangents (4: NaN none) (docs/adr/0259) |
 //! | 28 wall | path (its holes −1), the rest of its source as its JSON text (closed, width, justify, offset, components, caps, fill; docs/adr/0339) |
@@ -712,52 +711,6 @@ impl Reader<'_> {
                     z: None,
                 }
             }
-            // the affine, the size, bands and samples, the source, the system, the
-            // look (its JSON text) and the opacity (NaN none).
-            20 => {
-                let mut affine = [0.0; 6];
-                for v in &mut affine {
-                    *v = self.num()?;
-                }
-                let (width, height, bands) = (self.num()?, self.num()?, self.num()?);
-                let sample = self.string()?.unwrap_or_default();
-                let asset = self.string()?;
-                let file = self.string()?;
-                let url = self.string()?;
-                let srid = self.num()?;
-                let style = Json::parse(&self.string()?.unwrap_or_default())
-                    .map_err(|e| format!("rasterin görünüşü okunamadı: {e}"))?;
-                let opacity = self.num()?;
-                let dataset = match self.string()? {
-                    Some(t) => Some(
-                        Json::parse(&t)
-                            .map_err(|e| format!("rasterin veri seti okunamadı: {e}"))?,
-                    ),
-                    None => None,
-                };
-                let tiles = match self.string()? {
-                    Some(t) => Some(
-                        Json::parse(&t)
-                            .map_err(|e| format!("rasterin karo tablosu okunamadı: {e}"))?,
-                    ),
-                    None => None,
-                };
-                Shape::Raster {
-                    affine,
-                    width,
-                    height,
-                    bands,
-                    sample,
-                    asset,
-                    file,
-                    url,
-                    srid,
-                    style: Box::new(style),
-                    opacity: (!opacity.is_nan()).then_some(opacity),
-                    dataset: dataset.map(Box::new),
-                    tiles: tiles.map(Box::new),
-                }
-            }
             // a record, nothing more.
             27 => Shape::Record {},
             // docs/adr/0339: the path, then the rest of the wall as its JSON text.
@@ -821,29 +774,6 @@ impl Reader<'_> {
                 Shape::Space {
                     parts: <Vec<crate::geom::arrangement::Area> as crate::api::json::FromJson>::from_json(v.get("parts"))?,
                     space: <crate::geom::space::Spec as crate::api::json::Flat>::read_flat(&v)?,
-                }
-            }
-            // the bounds, the points, the files (their JSON text), the
-            // system, the look (its JSON text) and the opacity (NaN none).
-            21 => {
-                let mut bounds = [0.0; 6];
-                for v in &mut bounds {
-                    *v = self.num()?;
-                }
-                let count = self.num()?;
-                let sources = Json::parse(&self.string()?.unwrap_or_default())
-                    .map_err(|e| format!("nokta bulutunun dosyaları okunamadı: {e}"))?;
-                let srid = self.num()?;
-                let style = Json::parse(&self.string()?.unwrap_or_default())
-                    .map_err(|e| format!("nokta bulutunun görünüşü okunamadı: {e}"))?;
-                let opacity = self.num()?;
-                Shape::PointCloud {
-                    bounds,
-                    count,
-                    sources,
-                    srid,
-                    style,
-                    opacity: (!opacity.is_nan()).then_some(opacity),
                 }
             }
             // docs/adr/0192: the frame, the mirror, the source, the clip (−1 none) and the
@@ -1538,63 +1468,6 @@ impl Packer {
                 text.push('}');
                 let at = self.string(&text);
                 self.put(&[at]);
-            }
-            // docs/adr/0207, as the reader's kind 21 says.
-            Shape::PointCloud {
-                bounds,
-                count,
-                sources,
-                srid,
-                style,
-                opacity,
-            } => {
-                let so = self.string(&crate::api::json::to_string(sources));
-                let st = self.string(&crate::api::json::to_string(style));
-                self.put(&[21.0]);
-                self.put(bounds);
-                self.put(&[*count, so, *srid, st, opacity.unwrap_or(f64::NAN)]);
-            }
-            // docs/adr/0204, as the reader's kind 20 says.
-            Shape::Raster {
-                affine,
-                width,
-                height,
-                bands,
-                sample,
-                asset,
-                file,
-                url,
-                srid,
-                style,
-                opacity,
-                dataset,
-                tiles,
-            } => {
-                let sm = self.string(sample);
-                let a = self.maybe_string(asset.as_deref());
-                let f = self.maybe_string(file.as_deref());
-                let u = self.maybe_string(url.as_deref());
-                let st = self.string(&crate::api::json::to_string(style));
-                let ds = dataset.as_ref().map(crate::api::json::to_string);
-                let ds = self.maybe_string(ds.as_deref());
-                let tl = tiles.as_ref().map(crate::api::json::to_string);
-                let tl = self.maybe_string(tl.as_deref());
-                self.put(&[20.0]);
-                self.put(affine);
-                self.put(&[
-                    *width,
-                    *height,
-                    *bands,
-                    sm,
-                    a,
-                    f,
-                    u,
-                    *srid,
-                    st,
-                    opacity.unwrap_or(f64::NAN),
-                    ds,
-                    tl,
-                ]);
             }
             // docs/adr/0192, as the reader's kind 19 says.
             Shape::Image {

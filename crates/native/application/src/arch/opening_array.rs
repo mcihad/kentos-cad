@@ -161,7 +161,6 @@ pub(super) fn copies(
         let mut copy = source.clone();
         copy.base.id = 0;
         copy.base.label = None;
-        copy.base.label_pins.clear();
         copy.base.attachments.clear();
         copy.opening = Box::new(openings::placed(doc, &fields, line, &path)?);
         added.push((copy, path));

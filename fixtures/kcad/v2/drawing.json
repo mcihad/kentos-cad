@@ -35,30 +35,7 @@
             "color": "#E06C75",
             "lineType": "continuous",
             "lineWeight": 0.35,
-            "pickInterior": true,
-            "label": {
-              "placement": "center",
-              "size": 12.0,
-              "grow": 0.5,
-              "maxSize": 24.0,
-              "weight": 600,
-              "template": "{Ada}/{Parsel}",
-              "minFeaturePx": 18.0,
-              "minScale": 100.0,
-              "maxScale": 5000.0,
-              "ink": "label"
-            },
-            "renderer": {
-              "type": "single",
-              "symbols": {
-                "line": { "ref": "p.sinir" },
-                "fill": { "type": "fill", "layers": [{ "id": "d", "type": "simpleFill", "color": "#E06C7526" }] }
-              },
-              "meta": {
-                "": null,
-                "çok-uzun-bir-anahtar-adı-örneği": [true, false, null, -7, 18446744073709551615, -9223372036854775808, 0.1, 2.0, -0.0]
-              }
-            }
+            "pickInterior": true
           },
           "children": []
         },
@@ -296,7 +273,11 @@
         "path": ["Kadastro", "Sınırlar"],
         "symbol": {
           "type": "line",
-          "layers": [{ "id": "a", "type": "simpleLine", "color": "#e06c75", "width": 2.0, "unit": "px", "dash": [4, 1.5], "offset": -0.0, "opacity": 1 }]
+          "layers": [{ "id": "a", "type": "simpleLine", "color": "#e06c75", "width": 2.0, "unit": "px", "dash": [4, 1.5], "offset": -0.0, "opacity": 1 }],
+          "meta": {
+            "": null,
+            "çok-uzun-bir-anahtar-adı-örneği": [true, false, null, -7, 18446744073709551615, -9223372036854775808, 0.1, 2.0, -0.0]
+          }
         }
       }
     ],

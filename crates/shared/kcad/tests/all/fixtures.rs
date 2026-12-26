@@ -69,7 +69,7 @@ fn every_fixture_reads_as_expected_json_says() {
             }
         }
     }
-    assert_eq!((valid, broken), (305, cases.len() - 305));
+    assert_eq!((valid, broken), (296, cases.len() - 296));
 }
 
 #[test]
@@ -81,11 +81,11 @@ fn the_v1_sample_migrates_to_the_reference_bytes() {
     let source = v2.migrated_from.as_ref().expect("a source record");
     assert_eq!(
         source.source_sha256,
-        "6c4eb805e94f39189c1bbaa922c6082553b990df75fd6c68ef00461b45fcea2b"
+        "2e1bbb0bfea75f4793f98d97d4bf259923269678c5b66f473e611c0e797a6c20"
     );
     assert_eq!(
         v2.project_id.map(|p| p.to_text()).as_deref(),
-        Some("bbe66b3a-6735-5aad-a407-a59712663053")
+        Some("49244190-47df-59e7-9b85-85012fa6db18")
     );
 }
 

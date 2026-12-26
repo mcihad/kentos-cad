@@ -11,9 +11,8 @@ use std::f64::consts::PI;
 
 use kentos_contracts::{
     AngleUnit, ArchSettings, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT, DOCUMENT_VERSION,
-    DocumentSnapshotV1, DrawingFont, DrawingUnit, LabelPlacement, LabelStyle, LayerNode,
-    LayerNodeType, LayerStyle, LineType, PointStyle, PointSymbol, ProjectSettings, ProjectStyles,
-    Vec2, Workspace, ground_floor,
+    DocumentSnapshotV1, DrawingFont, DrawingUnit, LayerNode, LayerNodeType, LayerStyle, LineType,
+    PointStyle, PointSymbol, ProjectSettings, ProjectStyles, Vec2, Workspace, ground_floor,
 };
 use kentos_domain::default_style;
 
@@ -272,7 +271,6 @@ fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
         replaces: None,
         actions: Vec::new(),
         card: None,
-        compose: None,
         filter: None,
         rules: Vec::new(),
         indexes: Vec::new(),
@@ -321,8 +319,7 @@ pub fn cad_layers() -> Vec<LayerNode> {
     ]
 }
 
-/// Kot noktası's layer: its points drawn as crosses, its labels off (docs/adr/9311), their style kept for the day the
-/// layer turns them on.
+/// Kot noktası's layer: its points drawn as crosses.
 fn elevation_layer() -> LayerNode {
     node(
         "kot",
@@ -332,15 +329,8 @@ fn elevation_layer() -> LayerNode {
                 symbol: PointSymbol::Cross,
                 size: 7.0,
             }),
-            label: Some(LabelStyle {
-                placement: LabelPlacement::Beside,
-                size: 10.5,
-                min_scale: Some(2.2),
-                ..LabelStyle::default()
-            }),
             ..style("#9CCB7E", None)
-        }
-        .labels_off(),
+        },
     )
 }
 

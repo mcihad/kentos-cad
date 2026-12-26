@@ -850,21 +850,17 @@ fn sheet_step9_screens() {
     // 2. The demo's buildings in a pattern fill: a light fill, small crosses, the outline.
     {
         let doc = app.document.as_mut().expect("the demo drawing");
-        let mut style = doc
-            .model
-            .layers()
-            .get("yapi")
-            .map(|l| l.style.clone())
-            .expect("the Yapı layer");
-        style.renderer = Some(
-            serde_json::json!({ "type": "single", "symbols": { "fill": { "type": "fill", "layers": [
+        drawn_with(
+            doc,
+            &mut app.cad.styles.library,
+            "yapi",
+            &serde_json::json!({ "type": "fill", "layers": [
             { "id": "f", "type": "simpleFill", "color": "#DCE8F6" },
             { "id": "p", "type": "patternFill", "spacingX": 1.6, "spacingY": 1.6, "stagger": true,
               "marker": { "type": "marker", "layers": [{ "id": "x", "type": "shape", "shape": "x", "size": 0.7, "fill": "#1F4A96", "stroke": null }] } },
             { "id": "o", "type": "simpleLine", "color": "#1F4A96", "width": 0.3 }
-        ] } } }),
+        ] }),
         );
-        assert!(doc.model.set_layer_style("yapi", style, "Desenli yapılar"));
     }
     app.cad.sheet_maps.sync(app.document.as_ref());
     let ways = app.sheets.pdf_ways(&app.sheet_painter());

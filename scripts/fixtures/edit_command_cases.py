@@ -1023,10 +1023,9 @@ cases.append({
 })
 
 # Attachments go with the data (docs/adr/0225 §1): an update keeps them, a replacement or a new piece takes them
-# with keepData only, as it takes the attributes and the label; the labels' pins never (they are the object's place's).
+# with keepData only, as it takes the attributes and the label.
 ATTACHED = {"kind": "line", "id": 1, "layerId": "yapi", "attrs": {"Ad": "Direk hattı"}, "label": "H1", "a": P(487000, 4420000), "b": P(487020, 4420000),
-            "attachments": [{"name": "Direk", "file": "foto/direk-12.jpg"}, {"name": "Kurum sayfası", "url": "https://kurum.example/hat/1"}],
-            "labelPins": [{"hidden": True}]}
+            "attachments": [{"name": "Direk", "file": "foto/direk-12.jpg"}, {"name": "Kurum sayfası", "url": "https://kurum.example/hat/1"}]}
 A_SETUP = {**SETUP, "entities": [ATTACHED]}
 
 

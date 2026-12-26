@@ -171,17 +171,7 @@ fn check(doc: &Document, input: &UnitsChange) -> Result<Checked, Stop> {
             )
         }));
     }
-    let clouds = doc
-        .entities()
-        .filter(|e| matches!(e, Entity::PointCloud(_)))
-        .count();
     let mut warnings = Vec::new();
-    if clouds > 0 {
-        warnings.push(warning(
-            codes::POINT_CLOUDS_KEPT,
-            format!("Nokta bulutlarının noktaları dosyalarındadır; {clouds} bulut ölçeklenmedi."),
-        ));
-    }
     if doc.sheets().is_some() {
         warnings.push(warning(
             codes::SHEETS_KEPT,
@@ -211,7 +201,7 @@ fn check(doc: &Document, input: &UnitsChange) -> Result<Checked, Stop> {
     Ok(Checked {
         scale: Some(scale),
         warnings,
-        objects: u32::try_from(doc.len() - clouds).unwrap_or(u32::MAX),
+        objects: u32::try_from(doc.len()).unwrap_or(u32::MAX),
         blocks: u32::try_from(doc.blocks().len()).unwrap_or(u32::MAX),
     })
 }

@@ -707,7 +707,6 @@ fn check(doc: &Document, input: &OpeningsEdit) -> Result<Work, Stop> {
                     let mut e = (*o).clone();
                     e.base.id = 0;
                     e.base.label = None;
-                    e.base.label_pins.clear();
                     e.base.attachments.clear();
                     e.opening = Box::new(f);
                     work.added.push((e, path));

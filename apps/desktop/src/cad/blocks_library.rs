@@ -294,10 +294,10 @@ pub fn read_file(path: &Path, unit: Option<DrawingUnit>) -> Result<FileBlocks, S
             ),
         })
         .collect();
-    // The drawing as one block: its objects but pictures, rasters and tables (docs/adr/0316 §3).
+    // The drawing as one block: its objects but pictures and tables (docs/adr/0316 §3).
     let kept = doc
         .entities()
-        .filter(|e| !matches!(e, Entity::Image(_) | Entity::Raster(_) | Entity::Table(_)));
+        .filter(|e| !matches!(e, Entity::Image(_) | Entity::Table(_)));
     let whole =
         kentos_native_application::sheets_fit::extent_of(&doc, kept).map(|[x0, y0, x1, y1]| Item {
             name: path

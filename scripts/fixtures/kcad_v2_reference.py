@@ -127,7 +127,7 @@ def raw_map(pairs):
 
 
 def opaque(v):
-    """A JSON value of the opaque parts (styles, renderers): integers and floats stay apart."""
+    """A JSON value of the opaque parts (styles): integers and floats stay apart."""
     if v is None:
         return b"\xf6"
     if v is True:
@@ -453,56 +453,6 @@ def leader_arrow_size(x):
     return finite(x)
 
 
-# A point cloud's formats and looks (schema 31): pixels and round points are the fields' absence.
-CLOUD_FORMATS = ("las", "laz", "copc", "xyz")
-CLOUD_RENDERS = ("rgb", "classification", "elevation", "intensity", "returns", "single")
-
-
-def cloud_source(f):
-    """A point cloud's file (schema 31): its one source, format, points and bounds."""
-    table = {
-        "asset": (text, False),
-        "file": (text, False),
-        "url": (text, False),
-        "format": (enum(CLOUD_FORMATS), True),
-        "count": (uint, True),
-        "bounds": (floats, True),
-        # Schema 251: the file's place in the drawing, 16 numbers row by row.
-        "pose": (floats, False),
-    }
-    return cmap(fields(f, table, "nokta bulutunun dosyası"))
-
-
-def cloud_style(st):
-    """A point cloud's look (schema 31): `render` and `size`, the rest only when not their default."""
-    table = {
-        "render": (enum(CLOUD_RENDERS), True),
-        "ramp": (enum(RASTER_RAMPS), False),
-        "invert": (lambda b: boolean(b) if b is True else None, False),
-        "min": (f64, False),
-        "max": (f64, False),
-        "hidden": (lambda hs: array([uint(h) for h in hs]) if hs else None, False),
-        "rgb8": (lambda b: boolean(b) if b is True else None, False),
-        "size": (f64, True),
-        "sizeUnit": (enum(("m",)), False),
-        "shape": (enum(("square",)), False),
-    }
-    out = fields(st, table, "nokta bulutunun görünüşü")
-    assert all(out.get(k, True) is not None for k in ("invert", "rgb8", "hidden")), "varsayılanlar alan değildir"
-    return cmap(out)
-
-
-def cloud_shape(e):
-    """The contract's point cloud rule, as far as an example needs it held."""
-    assert 1 <= len(e["sources"]) <= 4096, "nokta bulutunun dosyaları"
-    assert all(sum(k in f for k in ("asset", "file", "url")) == 1 for f in e["sources"]), "her dosyanın tek kaynağı olmalı"
-    assert sum(f["count"] for f in e["sources"]) == e["count"], "nokta sayısı dosyalarınkinin toplamı"
-    st = e["style"]
-    assert 0.5 <= st["size"] <= 32.0, "noktanın boyu"
-    assert st["render"] not in ("elevation", "intensity") or ("min" in st and "max" in st and st["min"] < st["max"]), "rampanın aralığı"
-    assert 0.1 <= e.get("opacity", 1.0) <= 1.0, "donukluk 0,1 ile 1 arasında"
-
-
 TOPOLOGY_KINDS = {
     "mustNotOverlap": (False, None),
     "mustNotHaveGaps": (False, None),
@@ -687,80 +637,6 @@ def survey(s):
 SIGMA_KEYS = ("sigmaDirection", "sigmaDistance", "sigmaPpm", "sigmaCentering", "sigmaZenith", "sigmaLevelling")
 
 
-# The label engine's fields of a label style (schema 36), each with its encoder.
-LABEL_ENGINE = {
-    "text": (text, False),
-    "color": (text, False),
-    "italic": (lambda b: boolean(b), False),
-    "align": (enum(("left", "center", "right")), False),
-    "point": (enum(("around", "center")), False),
-    "line": (enum(("parallel", "curved", "horizontal", "contour")), False),
-    "area": (enum(("horizontal", "free", "perimeter", "boundary", "parcel", "corner")), False),
-    "position": (enum(("on", "above", "below", "sides")), False),
-    "distance": (f64, False),
-    "repeat": (f64, False),
-    "maxAngle": (f64, False),
-    "curved": (lambda b: boolean(b), False),
-    "mergeLines": (lambda b: boolean(b), False),
-    "inside": (lambda b: boolean(b), False),
-    "outside": (lambda b: boolean(b), False),
-    "halo": (lambda h: cmap(fields(h, {"width": (f64, True), "color": (text, False)}, "halo")), False),
-    "background": (lambda b: cmap(fields(b, {"shape": (enum(("rect", "round", "ellipse")), True), "fill": (text, False),
-                                               "stroke": (text, False), "padding": (f64, False)}, "background")), False),
-    "shadow": (lambda h: cmap(fields(h, {"dx": (f64, True), "dy": (f64, True), "color": (text, False), "opacity": (f64, False)}, "shadow")), False),
-    "callout": (lambda c: cmap(fields(c, {"kind": (enum(("straight", "manhattan")), True), "color": (text, False), "width": (f64, False),
-                                            "minLength": (f64, False)}, "callout")), False),
-    "stack": (lambda k: cmap(fields(k, {"mode": (enum(("ifNeeded", "always")), True), "chars": (uint, True), "at": (text, False)}, "stack")), False),
-    "abbreviate": (lambda a: cmap(fields(a, {"always": (lambda b: boolean(b), False), "words": (
-        lambda ws: array([cmap(fields(w, {"word": (text, True), "short": (text, True)}, "word")) for w in ws]), True)}, "abbreviate")), False),
-    "shrink": (f64, False),
-    "priority": (uint, False),
-    "overlap": (enum(("never", "ifNeeded", "always")), False),
-    "duplicates": (f64, False),
-}
-
-
-def label_style(s):
-    """A label style: its first fields every schema writes; the label engine's (schema 36)."""
-    return cmap(
-        fields(
-            s,
-            {
-                "placement": (enum(("center", "corner", "beside", "along")), True),
-                "size": (f64, True),
-                "grow": (f64, False),
-                "maxSize": (f64, False),
-                "weight": (uint, False),
-                "template": (text, False),
-                "minFeaturePx": (f64, False),
-                "minScale": (f64, False),
-                "maxScale": (f64, False),
-                "ink": (enum(("fg", "fg-dim", "label")), False),
-                **LABEL_ENGINE,
-            },
-            "label",
-        )
-    )
-
-
-def layer_labels(l):
-    """A layer style's labelling (schema 36): its mode, its rules' classes (an empty list not
-    written) and its objects as obstacles."""
-    assert l.get("classes", [None]), "boş sınıf listesi yazılmaz"
-    cls = lambda c: cmap(fields(c, {"name": (text, True), "when": (text, False), "style": (label_style, True)}, "class"))
-    return cmap(fields(l, {"mode": (enum(("single", "rules", "off")), True), "classes": (lambda cs: array([cls(c) for c in cs]), False),
-                           "obstacle": (lambda o: cmap(fields(o, {"weight": (uint, True), "kind": (enum(("interior", "boundary")), False)}, "obstacle")), False)},
-                       "labels"))
-
-
-def label_pins(ps):
-    """An object's labels pinned by hand (schema 36): an empty list not written, hidden only true."""
-    assert ps, "boş iğne listesi yazılmaz"
-    assert all(p.get("hidden", True) is True for p in ps), "hidden yalnız true yazılır"
-    return array([cmap(fields(p, {"class": (text, False), "at": (point, False), "rotation": (f64, False), "hidden": (lambda b: boolean(b), False)}, "pin"))
-                  for p in ps])
-
-
 def attachments(xs):
     """An object's photos and documents (schema 40, docs/adr/0225 §1): an empty list not written; each its name and one
     source (an embedded asset, a linked file or a web address), its note when given."""
@@ -787,34 +663,6 @@ def info_card(c):
     assert c.get("attachments", False) is False and c.get("actions", False) is False, "kartın düğmeleri yalnız kapalıyken yazılır"
     return cmap(fields(c, {"title": (text, False), "fields": (lambda fs: array([text(f) for f in fs]), False), "text": (text, False),
                            "attachments": (boolean, False), "actions": (boolean, False)}, "card"))
-
-
-BLEND_MODES = ("multiply", "screen", "overlay", "darken", "lighten", "colorDodge", "colorBurn", "hardLight", "softLight", "difference", "exclusion", "addition")
-
-
-def layer_mask(m):
-    """A layer's mask (schema 41, docs/adr/0226 §3): which of its labels and markers cut (each written only when on, one
-    at least), how far they grow (0–10 paper mm) and the 1–64 layers they cut into, each once."""
-    assert m.get("labels") is True or m.get("markers") is True, "maskenin kaynağı yok"
-    assert all(m.get(k, True) is True for k in ("labels", "markers")), "maskenin kaynağı yalnız açıkken yazılır"
-    assert 0 <= m["size"] <= 10, "maskenin boyu 0–10 mm"
-    ts = m["targets"]
-    assert 1 <= len(ts) <= 64 and len(set(ts)) == len(ts) and all(t.strip() for t in ts), f"maskelenenler: {ts}"
-    return cmap(fields(m, {"size": (f64, True), "labels": (boolean, False), "markers": (boolean, False), "targets": (lambda xs: array([text(x) for x in xs]), True)}, "mask"))
-
-
-def layer_compose(c):
-    """A layer's composition (schema 41, docs/adr/0226 §3, §4): its opacity when not 1 (0–1), its blending mode when not
-    normal, its mask; one of them at least."""
-    assert c, "katman çizimi boş"
-    assert "opacity" not in c or 0 <= c["opacity"] < 1, "saydamlık 0 ile 1 arasında; 1 yazılmaz"
-    assert "blend" not in c or c["blend"] in BLEND_MODES, "normal kip yazılmaz"
-    return cmap(fields(c, {"opacity": (f64, False), "blend": (enum(BLEND_MODES), False), "mask": (layer_mask, False)}, "compose"))
-
-
-def not_null(v):
-    assert v is not None
-    return opaque(v)
 
 
 def line_type_scale(x):
@@ -874,11 +722,7 @@ def layer_style(s):
                 "lineWeight": (f64, True),
                 "fill": (text, False),
                 "point": (lambda p: cmap(fields(p, {"symbol": (enum(("ring", "cross", "triangle")), True), "size": (f64, True)}, "point")), False),
-                "label": (label_style, False),
-                # Schema 36: the layer's labelling.
-                "labels": (layer_labels, False),
                 "pickInterior": (lambda b: b"\xf5" if b else b"\xf4", False),
-                "renderer": (not_null, False),
                 # Schema 56 (docs/adr/0313 §1): a project line type by its name.
                 "linePattern": (text, False),
             },
@@ -1454,7 +1298,6 @@ def layer(n):
     assert not {"service", "feed"} <= set(n), f"layer {n.get('id')}: servis ve kaynak birlikte olmaz"
     assert "filter" not in n or (n["type"] == "layer" and "service" not in n), f"layer {n.get('id')}: süzgeç yalnız nesnesi olan katmanın"
     assert not ({"actions", "card"} & set(n)) or (n["type"] == "layer" and "service" not in n), f"layer {n.get('id')}: eylemler ve kart yalnız nesnesi olan katmanın"
-    assert "compose" not in n or n["type"] == "layer", f"layer {n.get('id')}: katman çizimi yalnız katmanın"
     return cmap(layer_entries(n))
 
 
@@ -1481,8 +1324,6 @@ def layer_entries(n):
                 # Schema 40 (docs/adr/0225 §4, §5): a layer's actions and information card.
                 "actions": (layer_actions, False),
                 "card": (info_card, False),
-                # Schema 41 (docs/adr/0226 §3, §4): a layer's opacity, blending mode and mask.
-                "compose": (layer_compose, False),
                 # Schema 48 (docs/adr/0260 §4): a layer or group not printed; only `false` is written.
                 "plot": (lambda b: boolean(b) if b is False else None, False),
                 # Schema 55 (docs/adr/0311 §1): a layer or group frozen; only `true` is written.
@@ -1668,73 +1509,6 @@ def image_shape(e):
     assert 0 < e["width"] <= 1e7 and 0 < e["height"] <= 1e7, "resmin boyu sıfırdan büyük"
     assert ("asset" in e) != ("file" in e), "resmin tek kaynağı olmalı"
     assert all(0 <= q["x"] <= 1 and 0 <= q["y"] <= 1 for q in e.get("clip", [])) and len(e.get("clip", [None] * 3)) >= 3, "kırpma resmin içinde"
-    assert 0.1 <= e.get("opacity", 1.0) <= 1.0, "donukluk 0,1 ile 1 arasında"
-
-
-# A raster's samples, looks, stretches and resamplings (schema 29): no stretch and the bilinear are the
-# fields' absence, no value.
-RASTER_SAMPLES = ("u8", "i8", "u16", "i16", "u32", "i32", "f32", "f64")
-RASTER_RENDERS = ("rgb", "gray", "palette", "ramp", "hillshade", "rampShade")
-RASTER_STRETCHES = ("minMax", "percent", "manual")
-RASTER_RAMPS = ("Gri", "Arazi", "Spektral", "Viridis", "Mavi-kırmızı", "Sıcaklık")
-
-
-def raster_style(st):
-    """A raster's look (schema 29): `render` and `bands`, the rest only when not their default."""
-    table = {
-        "render": (enum(RASTER_RENDERS), True),
-        "bands": (lambda bs: array([uint(b) for b in bs]), True),
-        "stretch": (enum(RASTER_STRETCHES), False),
-        "min": (f64, False),
-        "max": (f64, False),
-        "ramp": (enum(RASTER_RAMPS), False),
-        "invert": (lambda b: boolean(b) if b is True else None, False),
-        "azimuth": (f64, False),
-        "altitude": (f64, False),
-        "zFactor": (f64, False),
-        "nodata": (f64, False),
-        "resampling": (enum(("nearest",)), False),
-        # Schema 38: a mesh's lines.
-        "edges": (text, False),
-    }
-    out = fields(st, table, "rasterin görünüşü")
-    assert out.get("invert", True) is not None, "invert yalnız true yazılır"
-    return cmap(out)
-
-
-def raster_dataset(d):
-    """A raster's NetCDF variable and slice (schema 38): `variable`; `vector`, `mesh`, `dims` and
-    `followTime` only when given (no empty list, no false)."""
-    def dim(x):
-        table = {
-            "name": (text, True),
-            "index": (uint, True),
-            "values": (floats, True),
-            "time": (lambda b: boolean(b) if b is True else None, False),
-            "units": (text, False),
-        }
-        return cmap(fields(x, table, "veri setinin boyutu"))
-
-    assert d.get("dims", [None]), "boş dilim boyutu listesi yazılmaz"
-    table = {
-        "variable": (text, True),
-        "vector": (text, False),
-        "mesh": (text, False),
-        "dims": (lambda ds: array([dim(x) for x in ds]), False),
-        "followTime": (lambda b: boolean(b) if b is True else None, False),
-    }
-    return cmap(fields(d, table, "rasterin veri seti"))
-
-
-def raster_shape(e):
-    """The contract's raster rule, as far as an example needs it held."""
-    _, a, b, _, c, d = e["affine"]
-    assert a * d - b * c != 0.0, "rasterin dönüşümü tersinmeli"
-    assert 1 <= e["width"] <= 4_000_000 and 1 <= e["height"] <= 4_000_000 and 1 <= e["bands"] <= 255, "rasterin boyu ve bantları"
-    assert sum(k in e for k in ("asset", "file", "url")) == 1, "rasterin tek kaynağı olmalı"
-    st = e["style"]
-    assert len(st["bands"]) in ((3, 4) if st["render"] == "rgb" else (1,)) and all(1 <= x <= e["bands"] for x in st["bands"]), "görünüşün bantları"
-    assert st.get("stretch") != "manual" or st["min"] < st["max"], "elle gerdirmenin aralığı"
     assert 0.1 <= e.get("opacity", 1.0) <= 1.0, "donukluk 0,1 ile 1 arasında"
 
 
@@ -1963,38 +1737,6 @@ KINDS = {
         "clip": (points, False),
         "opacity": (f64, False),
     },
-    # Schema 29: a raster's affine, size, bands and samples, one source, its file's system, its look
-    # and opacity; only in the drawing.
-    "raster": {
-        "affine": (floats, True),
-        "width": (uint, True),
-        "height": (uint, True),
-        "bands": (uint, True),
-        "sample": (enum(RASTER_SAMPLES), True),
-        "asset": (text, False),
-        "file": (text, False),
-        # Schema 31: an address read by ranges.
-        "url": (text, False),
-        "srid": (uint, True),
-        "style": (raster_style, True),
-        "opacity": (f64, False),
-        # Schema 38: a NetCDF variable and its slice.
-        "dataset": (raster_dataset, False),
-        # Schema 88: its georeference record, the contract's JSON.
-        "georef": (opaque, False),
-        # Schema 103: the GeoPackage tile table it shows from its file, the contract's JSON.
-        "tiles": (opaque, False),
-    },
-    # Schema 31: a point cloud's files, their bounds and points together, the files' system, its look
-    # and opacity; only in the drawing.
-    "pointcloud": {
-        "sources": (lambda fs: array([cloud_source(f) for f in fs]), True),
-        "bounds": (floats, True),
-        "count": (uint, True),
-        "srid": (uint, True),
-        "style": (cloud_style, True),
-        "opacity": (f64, False),
-    },
     # Schema 72: a record without a geometry, only in the drawing; no fields of its own.
     "record": {},
     # Schema 8 (docs/adr/0146): two vertices or more, a note only when there is one, an arrowhead by name, `mask` only when true.
@@ -2171,8 +1913,6 @@ def entity(e, uid, index):
         "symbol": (text, False),
         # Schema 3 (docs/adr/0139): an object's own line weight, mm.
         "lineWeight": (f64, False),
-        # Schema 36: its labels pinned by hand; the drawing's objects only.
-        "labelPins": (label_pins, False),
         # Schema 40 (docs/adr/0225 §1): its photos and documents; the drawing's objects only.
         "attachments": (attachments, False),
         # Schema 48 (docs/adr/0260): its line type, pattern scale, transparency, drawing order (the drawing's
@@ -2200,7 +1940,6 @@ def entity(e, uid, index):
         **({"z": (f64, False)} if not XYZ_RULES[0] else {}),
     }
     look_rule(e, uid is None)
-    assert "labelPins" not in e or uid is not None, "blok tanımının nesnesinde etiket iğnesi olmaz"
     assert "attachments" not in e or uid is not None, "blok tanımının nesnesinde ek olmaz"
     if kind == "table":
         assert uid is not None, "blok tanımında tablo olamaz"
@@ -2209,12 +1948,6 @@ def entity(e, uid, index):
     if kind == "image":
         assert uid is not None, "blok tanımında resim olamaz"
         image_shape(e)
-    if kind == "raster":
-        assert uid is not None, "blok tanımında raster olamaz"
-        raster_shape(e)
-    if kind == "pointcloud":
-        assert uid is not None, "blok tanımında nokta bulutu olamaz"
-        cloud_shape(e)
     if kind == "record":
         assert uid is not None, "blok tanımında geometrisiz kayıt olamaz"
     if kind == "opening":
@@ -2222,13 +1955,13 @@ def entity(e, uid, index):
         e = opening_parts(e)
     if kind in ("grid", "column", "stair", "ramp", "tag", "viewmark", "slab", "beam", "roof", "railing"):
         assert uid is not None, "blok tanımında aks, kolon, merdiven, rampa, etiket, görünüm işareti ya da döşeme olamaz"
-        keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "labelPins", "attachments",
+        keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "attachments",
                 "lineType", "lineTypeScale", "transparency", "order", "linePattern")
         own = {k: v for k, v in e.items() if k not in keep}
         e = {**{k: v for k, v in e.items() if k in keep}, kind: own}
     if kind == "space":
         assert uid is not None, "blok tanımında mahal olamaz"
-        keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "labelPins", "attachments",
+        keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "attachments",
                 "lineType", "lineTypeScale", "transparency", "order", "linePattern", "parts")
         rest = {k: v for k, v in e.items() if k not in keep}
         assert rest.get("method") != "net", "varsayılan yöntem yazılmaz"
@@ -2260,7 +1993,7 @@ OPENING_DEFAULTS = {"anchor": "center", "leaves": 1, "operation": "swing", "hand
 
 def opening_parts(e):
     """An opening's object with the rest of its fields gathered into its `opening` map, defaults left out."""
-    keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "labelPins", "attachments",
+    keep = ("kind", "id", "layerId", "color", "attrs", "label", "symbol", "lineWeight", "attachments",
             "lineType", "lineTypeScale", "transparency", "order", "linePattern", *OPENING_OWN)
     rest = {k: v for k, v in e.items() if k not in keep}
     for k, d in OPENING_DEFAULTS.items():
@@ -2970,9 +2703,6 @@ def document(d):
     if any("profile" in i for i in d["settings"].get("mapWork", {}).get("items", [])):
         # A map work item's typed layers' profile.
         schema = max(schema, 247)
-    if any(e["kind"] == "pointcloud" and any("pose" in s for s in e["sources"]) for e in d["entities"]):
-        # A point cloud file's place in the drawing; 241 and 242 are other work's.
-        schema = max(schema, 251)
     tables = [e for e in d["entities"] + [x for b in d.get("blocks", []) for x in b["entities"]] if e["kind"] == "table"]
     if any("breaks" in t or (t.get("source") or {}).get("kind") == "extraction"
            or any("\n" in w for r in t["cells"] for w in r) for t in tables):
@@ -3238,18 +2968,14 @@ def document(d):
 
 
 def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False, has_requests=False, has_arrays=False, has_constraints=False, has_dimension_sets=False):
-    """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data, 41 with a layer's composition (docs/adr/0226 §3, §4), 40 with an object's
-    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 38 with a raster's
-    dataset or its look's edges, 37 with the settings' variables, 36 with the
-    label engine's fields, a layer's labelling or an object's
-    labels pinned by hand, 35 with a layer's filter, 34 with a layer's time
+    """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data, §4), 40 with an object's
+    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 37 with the settings' variables, 35 with a layer's filter, 34 with a layer's time
     setting, a scenario or a scenario layer's base
     layer, 33 with the project's networks, 32 with a layer drawn
     from a map service or one whose objects came from
-    a source, or the project's connections, 31 with a point cloud or a raster read from an address, only in the
-    drawing, 30 with the project's annotation heights, a dimension style's or a
+    a source, or the project's connections, 30 with the project's annotation heights, a dimension style's or a
     dimension's lines, a leader's arrowhead's size or one of the DXF arrowheads, in the drawing or a block definition
-    (docs/adr/0205), 29 with a raster, only in the drawing, 28 with the
+    (docs/adr/0205), 28 with the
     survey settings' a priori standard deviations, 27 with the project's topology settings, 26 with a
     layer's fields, 25 with a text along a
     curve, in the drawing or a block definition
@@ -3354,9 +3080,6 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
                    for n in nodes)
     if wide(layers):
         return 104
-    # Schema 103: a raster showing a GeoPackage tile table.
-    if any(e["kind"] == "raster" and "tiles" in e for e in entities):
-        return 103
     # Schema 102 (docs/adr/0622 §5): a layer's type, the project's Otomatik seçim.
     def typed(nodes):
         return any("geometry" in n or typed(n.get("children", [])) for n in nodes)
@@ -3365,9 +3088,6 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     # Schema 101 (docs/adr/0598 §1): what the split and merged objects came from.
     if "lineage" in (settings or {}):
         return 101
-    # Schema 100 (docs/adr/0594 §1): a georeference record's targets' system as a definition.
-    if any(e["kind"] == "raster" and "crs" in e.get("georef", {}) for e in entities):
-        return 100
     # Schema 99 (docs/adr/0589): a topology exception's geometry digest.
     if any("digest" in x for x in (settings or {}).get("topology", {}).get("exceptions", [])):
         return 99
@@ -3406,9 +3126,6 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     # Schema 89: the project's join views.
     if "joinViews" in (settings or {}):
         return 89
-    # Schema 88: a raster's georeference record.
-    if any(e["kind"] == "raster" and "georef" in e for e in entities):
-        return 88
     # Schema 87: a network's turns or levels, a speed cost's time profile.
     if any("turns" in n or "levels" in n or any(c.get("periods") for c in n.get("costs", []))
            for n in (settings or {}).get("networks", [])):
@@ -3503,20 +3220,11 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     def filtered(nodes):
         return any("filter" in n or filtered(n["children"]) for n in nodes)
 
-    def engine(style):
-        return "labels" in style or any(k in LABEL_ENGINE for k in style.get("label", {}))
-
-    def labelled(nodes):
-        return any(engine(n["style"]) or labelled(n["children"]) for n in nodes)
-
     def measured(es):
         return any(any(k in e for k in ("ma", "mb", "ms")) or any("ms" in pt for pt in e.get("parts", []) if e["kind"] == "polyline") for e in es)
 
     def informed(nodes):
         return any("actions" in n or "card" in n or informed(n["children"]) for n in nodes)
-
-    def composed(nodes):
-        return any("compose" in n or composed(n["children"]) for n in nodes)
 
     # Schema 56 (docs/adr/0313): a line type with a pattern, a line type scale, a pattern named by a layer, a state's
     # style or an object.
@@ -3671,19 +3379,12 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
         return 43
     if settings and "addressLocators" in settings:
         return 42
-    if composed(layers):
-        return 41
     if any("attachments" in e for e in entities) or informed(layers):
         return 40
     if measured(entities) or any(measured(b["entities"]) for b in blocks or []):
         return 39
-    if any(e["kind"] == "raster" and ("dataset" in e or "edges" in e["style"]) for e in entities):
-        return 38
     if settings and "variables" in settings:
         return 37
-    if (labelled(layers) or any("labelPins" in e for e in entities)
-            or any("style" in n and engine(n["style"]) for st in (settings or {}).get("layerStates", []) for n in st["nodes"])):
-        return 36
     if filtered(layers):
         return 35
     if temporal(layers):
@@ -3692,14 +3393,10 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
         return 33
     if served(layers) or (settings and "connections" in settings):
         return 32
-    if any(e["kind"] == "pointcloud" or (e["kind"] == "raster" and "url" in e) for e in entities):
-        return 31
     if settings and ("annotation" in settings or any(k in st for st in settings.get("dimensionStyles", []) for k in DIMENSION_LINES)):
         return 30
     if annotated(entities) or any(annotated(b["entities"]) for b in blocks or []):
         return 30
-    if any(e["kind"] == "raster" for e in entities):
-        return 29
     if settings and any(k in settings.get("survey", {}) for k in SIGMA_KEYS):
         return 28
     if settings and "topology" in settings:
@@ -3820,8 +3517,6 @@ def migrated():
         style = typed(n["style"], {"lineWeight"})
         if "point" in style:
             style["point"] = typed(style["point"], {"size"})
-        if "label" in style:
-            style["label"] = typed(style["label"], {"size", "grow", "maxSize", "minFeaturePx", "minScale", "maxScale"})
         return {**n, "style": style, "children": [layer_(c) for c in n["children"]]}
 
     floats_ = {"z", "r", "a0", "a1", "ratio", "t0", "t1", "height", "rotation", "offset", "angle"}
@@ -3998,9 +3693,9 @@ def broken(minimal_content, minimal_file):
     files["elevation-infinity.kcad"] = in_schema(4, line(zb=infinity))
     files["elevation-int.kcad"] = in_schema(4, path("polyline", 3, zs=array([f64(101.5), uint(102), f64(103.25)])))
     files["line-elevation-null.kcad"] = in_schema(4, line(za=b"\xf6"))
-    # Vertex measures are schema 39's: in schema 38 unknown fields; an area has none (an unknown
+    # Vertex measures are schema 39's: in schema 37 unknown fields; an area has none (an unknown
     # field there); `ms` has one entry per vertex, a line's end without one no key, as the elevations.
-    files["measures-in-schema-38.kcad"] = in_schema(38, line(ma=f64(0.0), mb=f64(10.0)))
+    files["measures-in-schema-37.kcad"] = in_schema(37, line(ma=f64(0.0), mb=f64(10.0)))
     files["measures-in-polygon.kcad"] = in_schema(39, path("polygon", 4, ms=elevations([0.0, 1.0, 2.0, 3.0])))
     files["measure-wrong-length.kcad"] = in_schema(39, path("polyline", 3, ms=elevations([0.0, 1.0])))
     files["line-measure-null.kcad"] = in_schema(39, line(mb=b"\xf6"))
@@ -4070,10 +3765,6 @@ def broken(minimal_content, minimal_file):
     # A block definition's text names no object: its objects have no persistent ids (docs/adr/0175 §4).
     block_text = cmap({"text": cmap({"attrs": cmap({}), "layerId": text("0"), "p": point({"x": 0.0, "y": 0.0}), "text": text("A"), "height": f64(1.0), "rotation": f64(0.0), "labelOf": of, "labelScale": f64(1000.0)})})
     files["block-text-label-of.kcad"] = with_blocks([block(1, "Pafta", [block_text])], version=18)
-    # Nor is a definition's object's label pinned: its objects have no persistent ids.
-    block_pinned = cmap({"circle": cmap({"attrs": cmap({}), "layerId": text("0"), "c": point({"x": 0.0, "y": 0.0}), "r": f64(0.5),
-                                         "labelPins": array([cmap({"hidden": boolean(True)})])})})
-    files["label-pins-in-block.kcad"] = with_blocks([block(1, "Rögar", [block_pinned])], version=36)
     # A wall (docs/adr/0339 §4): `closed` only when true, `offset` only when not 0, `caps` only when open; and none in a
     # block definition.
     def wall_of(**extra):
@@ -4458,77 +4149,6 @@ def broken(minimal_content, minimal_file):
     files["image-opacity-low.kcad"] = in_schema(24, image_of(opacity=f64(0.05)))
     files["image-mirror-false.kcad"] = in_schema(24, image_of(mirror=boolean(False)))
     files["image-file-line-break.kcad"] = in_schema(24, image_of(asset=None, file=text("foto/\nsaha.jpg")))
-    # A raster is schema 29's: in schema 28 an unknown kind; only in the drawing; an affine that
-    # inverts, a size and bands within their bounds, one source, a look that suits its bands with its fields' defaults
-    # left out, an opacity from 0.1 to 1.
-    raster_affine = floats([487100.0, 0.5, 0.0, 4420800.0, 0.0, -0.5])
-
-    def raster_of(style=None, **extra):
-        look = style if style is not None else cmap({"render": text("rgb"), "bands": array([uint(1), uint(2), uint(3)])})
-        body = {**common, "affine": raster_affine, "width": uint(2000), "height": uint(1500), "bands": uint(3), "sample": text("u8"), "file": text("pafta-12.tif"), "srid": uint(5256), "style": look, **extra}
-        return cmap({"raster": cmap({k: v for k, v in body.items() if v is not None})})
-
-    gray = lambda **extra: cmap({"render": text("gray"), "bands": array([uint(1)]), **extra})  # noqa: E731
-    files["raster-in-schema-28.kcad"] = in_schema(28, raster_of())
-    files["raster-in-block.kcad"] = with_blocks([block(1, "Orto", [cmap({"raster": cmap({"attrs": cmap({}), "layerId": text("0"), "affine": raster_affine, "width": uint(2000), "height": uint(1500), "bands": uint(3), "sample": text("u8"), "file": text("pafta-12.tif"), "srid": uint(5256), "style": cmap({"render": text("rgb"), "bands": array([uint(1), uint(2), uint(3)])})})})])], version=29)
-    files["raster-affine-flat.kcad"] = in_schema(29, raster_of(affine=floats([487100.0, 0.5, 0.5, 4420800.0, 0.5, 0.5])))
-    files["raster-affine-five.kcad"] = in_schema(29, raster_of(affine=floats([487100.0, 0.5, 0.0, 4420800.0, 0.0])))
-    files["raster-width-zero.kcad"] = in_schema(29, raster_of(width=uint(0)))
-    files["raster-two-sources.kcad"] = in_schema(29, raster_of(asset=text("raster-0011223344556677")))
-    files["raster-no-source.kcad"] = in_schema(29, raster_of(file=None))
-    files["raster-sample-unknown.kcad"] = in_schema(29, raster_of(sample=text("u12")))
-    files["raster-rgb-two-bands.kcad"] = in_schema(29, raster_of(style=cmap({"render": text("rgb"), "bands": array([uint(1), uint(2)])})))
-    files["raster-band-missing.kcad"] = in_schema(29, raster_of(style=gray(bands=array([uint(4)]))))
-    files["raster-stretch-none.kcad"] = in_schema(29, raster_of(style=gray(stretch=text("none"))))
-    files["raster-manual-upside-down.kcad"] = in_schema(29, raster_of(style=gray(stretch=text("manual"), min=f64(10.0), max=f64(2.0))))
-    files["raster-ramp-unknown.kcad"] = in_schema(29, raster_of(style=gray(render=text("ramp"), ramp=text("Gökkuşağı"))))
-    files["raster-light-below.kcad"] = in_schema(29, raster_of(style=gray(render=text("hillshade"), altitude=f64(-5.0))))
-    files["raster-invert-false.kcad"] = in_schema(29, raster_of(style=gray(invert=boolean(False))))
-    files["raster-bilinear-written.kcad"] = in_schema(29, raster_of(style=gray(resampling=text("bilinear"))))
-    files["raster-opacity-low.kcad"] = in_schema(29, raster_of(opacity=f64(0.05)))
-    # Schema 31: a raster's address beside its file is two sources; an address that is not HTTP; in
-    # schema 30 an unknown field.
-    files["raster-url-in-schema-30.kcad"] = in_schema(30, raster_of(file=None, url=text("https://ornek.org/orto.tif")))
-    files["raster-url-and-file.kcad"] = in_schema(31, raster_of(url=text("https://ornek.org/orto.tif")))
-    files["raster-url-ftp.kcad"] = in_schema(31, raster_of(file=None, url=text("ftp://ornek.org/orto.tif")))
-    # A raster's NetCDF variable and its look's mesh lines are schema 38's: in schema 37 unknown
-    # fields; one band; names given; no empty list, no false; an index within its values; one time dimension, its values
-    # not falling; following the slider needs it; lines only on a mesh, as #RRGGBB.
-    def dim_of(**extra):
-        body = {"name": text("time"), "index": uint(0), "values": floats([0.0, 3600000.0]), "time": boolean(True), **extra}
-        return cmap({k: v for k, v in body.items() if v is not None})
-
-    def dataset_of(**extra):
-        body = {"variable": text("depth"), "mesh": text("mesh"), "dims": array([dim_of()]), **extra}
-        return cmap({k: v for k, v in body.items() if v is not None})
-
-    one_band = dict(bands=uint(1), style=gray())
-    files["dataset-in-schema-37.kcad"] = in_schema(37, raster_of(dataset=dataset_of(), **one_band))
-    files["dataset-three-bands.kcad"] = in_schema(38, raster_of(dataset=dataset_of()))
-    files["dataset-follow-false.kcad"] = in_schema(38, raster_of(dataset=dataset_of(followTime=boolean(False)), **one_band))
-    files["dataset-dims-empty.kcad"] = in_schema(38, raster_of(dataset=dataset_of(dims=array([])), **one_band))
-    files["dataset-index-out.kcad"] = in_schema(38, raster_of(dataset=dataset_of(dims=array([dim_of(index=uint(2))])), **one_band))
-    files["dataset-two-times.kcad"] = in_schema(38, raster_of(dataset=dataset_of(dims=array([dim_of(), dim_of(name=text("t2"))])), **one_band))
-    files["dataset-time-falling.kcad"] = in_schema(38, raster_of(dataset=dataset_of(dims=array([dim_of(values=floats([3600000.0, 0.0]))])), **one_band))
-    files["dataset-follow-without-time.kcad"] = in_schema(38, raster_of(dataset=dataset_of(dims=array([dim_of(time=None)]), followTime=boolean(True)), **one_band))
-    files["dataset-variable-empty.kcad"] = in_schema(38, raster_of(dataset=dataset_of(variable=text(" ")), **one_band))
-    files["edges-in-schema-37.kcad"] = in_schema(37, raster_of(bands=uint(1), style=gray(edges=text("#203040"))))
-    files["edges-without-mesh.kcad"] = in_schema(38, raster_of(bands=uint(1), style=gray(edges=text("#203040")), dataset=dataset_of(mesh=None)))
-    files["edges-not-a-colour.kcad"] = in_schema(38, raster_of(bands=uint(1), style=gray(edges=text("lacivert")), dataset=dataset_of()))
-    # A point cloud is schema 31's: in schema 30 an unknown kind; only in the drawing; files each
-    # with one source, the points their sum, bounds in order, a look whose range a ramp needs, its defaults left out,
-    # a size from 0.5 to 32, an opacity from 0.1 to 1.
-    cloud_bounds = floats([487600.0, 4420300.0, 838.9, 487720.0, 4420390.0, 862.7])
-
-    def cloud_file(**extra):
-        body = {"file": text("koy.laz"), "format": text("laz"), "count": uint(71212), "bounds": cloud_bounds, **extra}
-        return cmap({k: v for k, v in body.items() if v is not None})
-
-    def cloud_of(style=None, sources=None, **extra):
-        look = style if style is not None else cmap({"render": text("rgb"), "size": f64(2.0)})
-        body = {**common, "sources": array(sources if sources is not None else [cloud_file()]), "bounds": cloud_bounds, "count": uint(71212), "srid": uint(5256), "style": look, **extra}
-        return cmap({"pointcloud": cmap({k: v for k, v in body.items() if v is not None})})
-
     # A record without a geometry: not in a block, no field of its own.
     # Nor a slab: its walls are the drawing's (docs/adr/0722 §1).
     files["slab-in-block.kcad"] = with_blocks([block(1, "Döşeme", [cmap({"slab": cmap({"attrs": cmap({}), "layerId": text("0"),
@@ -4536,24 +4156,6 @@ def broken(minimal_content, minimal_file):
                         "thickness": 0.15})})})])], version=123)
     files["record-in-block.kcad"] = with_blocks([block(1, "Kayıt", [cmap({"record": cmap({"attrs": cmap({}), "layerId": text("0")})})])], version=72)
     files["record-with-point.kcad"] = in_schema(72, cmap({"record": cmap({**common, "p": point(one["p"])})}))
-    files["pointcloud-in-schema-30.kcad"] = in_schema(30, cloud_of())
-    files["pointcloud-in-block.kcad"] = with_blocks([block(1, "Bulut", [cmap({"pointcloud": cmap({"attrs": cmap({}), "layerId": text("0"), "sources": array([cloud_file()]), "bounds": cloud_bounds, "count": uint(71212), "srid": uint(5256), "style": cmap({"render": text("rgb"), "size": f64(2.0)})})})])], version=31)
-    files["pointcloud-no-files.kcad"] = in_schema(31, cloud_of(sources=[], count=uint(0)))
-    files["pointcloud-two-sources.kcad"] = in_schema(31, cloud_of(sources=[cloud_file(url=text("https://ornek.org/koy.laz"))]))
-    files["pointcloud-no-source.kcad"] = in_schema(31, cloud_of(sources=[cloud_file(file=None)]))
-    files["pointcloud-url-ftp.kcad"] = in_schema(31, cloud_of(sources=[cloud_file(file=None, url=text("ftp://ornek.org/koy.laz"))]))
-    files["pointcloud-format-unknown.kcad"] = in_schema(31, cloud_of(sources=[cloud_file(format=text("e57"))]))
-    files["pointcloud-count-not-sum.kcad"] = in_schema(31, cloud_of(count=uint(71213)))
-    files["pointcloud-bounds-five.kcad"] = in_schema(31, cloud_of(bounds=floats([487600.0, 4420300.0, 838.9, 487720.0, 4420390.0])))
-    files["pointcloud-bounds-upside-down.kcad"] = in_schema(31, cloud_of(bounds=floats([487720.0, 4420300.0, 838.9, 487600.0, 4420390.0, 862.7])))
-    files["pointcloud-ramp-without-range.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("elevation"), "size": f64(2.0)})))
-    files["pointcloud-size-zero.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("rgb"), "size": f64(0.0)})))
-    files["pointcloud-hidden-unsorted.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("classification"), "hidden": array([uint(7), uint(2)]), "size": f64(2.0)})))
-    files["pointcloud-hidden-empty.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("classification"), "hidden": array([]), "size": f64(2.0)})))
-    files["pointcloud-invert-false.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("rgb"), "invert": boolean(False), "size": f64(2.0)})))
-    files["pointcloud-px-written.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("rgb"), "size": f64(2.0), "sizeUnit": text("px")})))
-    files["pointcloud-round-written.kcad"] = in_schema(31, cloud_of(style=cmap({"render": text("rgb"), "size": f64(2.0), "shape": text("round")})))
-    files["pointcloud-opacity-low.kcad"] = in_schema(31, cloud_of(opacity=f64(0.05)))
     # A text's curve is schema 25's (docs/adr/0196 §1): in schema 24 an unknown field; a vertex at least, as many
     # bulges as vertices, some length, a text of one line, not linked; only `pts` and `bulges` in it.
     def curve(pts, bulges=None, **extra):
@@ -4606,19 +4208,6 @@ def broken(minimal_content, minimal_file):
     files["two-kinds.kcad"] = container(with_parts({**parts, "entities": array([cmap({"line": cmap({}), "point": cmap({**body, "uid": blob(uid_bytes(m["uids"][0]))})})])}))
     files["point-three-numbers.kcad"] = container(with_parts({**parts, "origin": array([f64(1.0), f64(2.0), f64(3.0)])}))
     top = m["layers"][0]
-    nulled = cmap(
-        {
-            "id": text(top["id"]),
-            "name": text(top["name"]),
-            "type": text(top["type"]),
-            "visible": boolean(top["visible"]),
-            "locked": boolean(top["locked"]),
-            "expanded": boolean(top["expanded"]),
-            "style": cmap({**layer_style_parts(top["style"]), "renderer": b"\xf6"}),
-            "children": array([]),
-        }
-    )
-    files["null-renderer.kcad"] = container(with_parts({**parts, "layers": array([nulled])}))
     # A layer's own snapping is schema 10's (docs/adr/0163 §4): in schema 9 an unknown field; on a group, `off: false`,
     # both or neither, an empty list, a repeated or an unknown kind (quadrant comes with endpoint) a bad value.
     def snapped(snap, kind="layer"):
@@ -4679,7 +4268,7 @@ def broken(minimal_content, minimal_file):
     files["layer-fields-choice-without-label.kcad"] = with_fields([field(values=array([cmap({"code": text("K")})]))])
 
     # A layer's map service, where its objects came from and the project's connections are schema 32's:
-    # in schema 31 unknown fields; a service or a source on a group, both on one layer, an
+    # in schema 30 unknown fields; a service or a source on a group, both on one layer, an
     # object on a service layer, a connection named that the project has not, and every rule of the contract's
     # `problem`s broken one at a time; flags written false and empty lists refused as such.
     osm = {"kind": text("xyz"), "url": text("https://tile.openstreetmap.org/{z}/{x}/{y}.png")}
@@ -4718,9 +4307,9 @@ def broken(minimal_content, minimal_file):
         return cmap({"id": text(cid), "name": text("HGM ATLAS"), "origin": text("https://atlas.harita.gov.tr"), "auth": text(auth), **extra})
 
     grid = lambda **m_: cmap({"srid": uint(5256), "matrices": array([cmap({"id": text("0"), "resolution": f64(128.0), "x0": f64(200000.0), "y0": f64(4700000.0), "tileWidth": uint(256), "tileHeight": uint(256), "matrixWidth": uint(20), "matrixHeight": uint(12), **m_})])})
-    files["service-in-schema-31.kcad"] = served(schema=31)
-    files["feed-in-schema-31.kcad"] = fed(schema=31)
-    files["connections-in-schema-31.kcad"] = connected([conn()], schema=31)
+    files["service-in-schema-30.kcad"] = served(schema=30)
+    files["feed-in-schema-30.kcad"] = fed(schema=30)
+    files["connections-in-schema-30.kcad"] = connected([conn()], schema=30)
     files["service-on-group.kcad"] = served(node_type="group")
     files["feed-on-group.kcad"] = fed(node_type="group")
     files["service-and-feed.kcad"] = on_layer({"service": cmap(osm), "feed": cmap({"kind": text("geojson"), "url": text("https://data.example.com/a.geojson")})})
@@ -4771,7 +4360,7 @@ def broken(minimal_content, minimal_file):
     files["connection-scope-not-oauth2.kcad"] = connected([conn(auth="bearer", scope=text("read"))])
     files["connection-secret.kcad"] = connected([conn(auth="basic", password=text("gizli"))])
 
-    # The project's variables are schema 37's: in schema 36 an unknown field; every rule of the
+    # The project's variables are schema 37's: in schema 35 an unknown field; every rule of the
     # contract's `variables_problem` broken one at a time; an empty list and an unknown field refused as such.
     def var(**fields_):
         base = {"kind": text("text"), "name": text("is_no")}
@@ -4781,7 +4370,7 @@ def broken(minimal_content, minimal_file):
     def with_variables(list_, schema=37):
         return on_layer({}, schema=schema, settings_extra={"variables": array(list_)})
 
-    files["variables-in-schema-36.kcad"] = with_variables([var()], schema=36)
+    files["variables-in-schema-35.kcad"] = with_variables([var()], schema=35)
     files["variables-empty.kcad"] = with_variables([])
     files["variable-duplicate.kcad"] = with_variables([var(), var(name=text("IS_NO"))])
     files["variable-bad-name.kcad"] = with_variables([var(name=text("1a"))])
@@ -4933,7 +4522,7 @@ def broken(minimal_content, minimal_file):
     files["network-closure-hours-untrimmed.kcad"] = networked([timed(hours=text("saatler "))], schema=96)
     files["network-closure-hours-same-as-day.kcad"] = networked([timed(days=text("gunler"), hours=text("kapanis_bas"))], schema=96)
 
-    # The project's address data is schema 42's: in schema 41 an unknown field; every rule of the
+    # The project's address data is schema 42's: in schema 40 an unknown field; every rule of the
     # contract's `address_locators_problem` broken one at a time; an empty list, an empty area list and a field's empty
     # name refused as such.
     def locator(**fields_):
@@ -5000,7 +4589,7 @@ def broken(minimal_content, minimal_file):
     files["requests-id.kcad"] = requested([request_(requestId=text("boşluk var"))])
     files["requests-revision.kcad"] = requested([request_(revision=text("x1"))])
     files["requests-version-zero.kcad"] = requested([request_(version=uint(0))])
-    files["addresses-in-schema-41.kcad"] = addressed([locator()], schema=41)
+    files["addresses-in-schema-40.kcad"] = addressed([locator()], schema=40)
     files["addresses-empty.kcad"] = addressed([])
     files["address-duplicate-id.kcad"] = addressed([locator(), locator(name=text("Numarataj 2"))])
     files["address-duplicate-name.kcad"] = addressed([locator(), locator(id=text("adres-2"), name=text("NUMARATAJ"))])
@@ -5066,35 +4655,6 @@ def broken(minimal_content, minimal_file):
     files["card-fields-twice.kcad"] = on_layer({"card": cmap({"fields": array([text("Malik"), text("Malik")])})}, schema=40)
     files["card-title-line-break.kcad"] = on_layer({"card": cmap({"title": text("Parsel\n{Ada}")})}, schema=40)
     files["card-unknown-field.kcad"] = on_layer({"card": cmap({"color": text("#E5484D")})}, schema=40)
-    # A layer's composition is schema 41's (docs/adr/0226 §3, §4): in schema 40 an unknown field; on a layer only; what
-    # says nothing is not written (an opacity of 1, the normal mode, a mask's switch off); the contract's rules one at a
-    # time. A target the tree lacks is skipped when drawn, not refused (the reader's tests read one).
-    def composed_(compose, node_type="layer", schema=41):
-        node = lambda nid, name, t, extra: cmap({
-            "id": text(nid), "name": text(name), **extra, "type": text(t), "visible": boolean(True), "locked": boolean(False),
-            "expanded": boolean(True), "style": cmap(layer_style_parts(top["style"])), "children": array([]),
-        })
-        tree = [node(top["id"], top["name"], node_type, {"compose": compose}), node("hat", "Hatlar", "layer", {})]
-        return container(root(cmap({**parts, "layers": array(tree), "entities": array([])}), version=uint(schema)))
-
-    def mask_(**f):
-        base = {"labels": boolean(True), "size": f64(1.0), "targets": array([text("hat")]), **f}
-        return cmap({k: v for k, v in base.items() if v is not None})
-
-    files["compose-in-schema-40.kcad"] = composed_(cmap({"opacity": f64(0.5)}), schema=40)
-    files["compose-on-group.kcad"] = composed_(cmap({"opacity": f64(0.5)}), node_type="group")
-    files["compose-empty.kcad"] = composed_(cmap({}))
-    files["compose-opacity-one.kcad"] = composed_(cmap({"opacity": f64(1.0)}))
-    files["compose-opacity-above-one.kcad"] = composed_(cmap({"opacity": f64(1.5)}))
-    files["compose-blend-normal.kcad"] = composed_(cmap({"blend": text("normal")}))
-    files["compose-blend-unknown.kcad"] = composed_(cmap({"blend": text("dissolve")}))
-    files["compose-unknown-field.kcad"] = composed_(cmap({"opacity": f64(0.5), "shadow": boolean(True)}))
-    files["mask-without-source.kcad"] = composed_(cmap({"mask": mask_(labels=None)}))
-    files["mask-switch-off.kcad"] = composed_(cmap({"mask": mask_(markers=boolean(False))}))
-    files["mask-size-above-ten.kcad"] = composed_(cmap({"mask": mask_(size=f64(10.5))}))
-    files["mask-without-targets.kcad"] = composed_(cmap({"mask": mask_(targets=None)}))
-    files["mask-targets-empty.kcad"] = composed_(cmap({"mask": mask_(targets=array([]))}))
-    files["mask-target-twice.kcad"] = composed_(cmap({"mask": mask_(targets=array([text("hat"), text("hat")]))}))
     files["filter-on-group.kcad"] = on_layer({"filter": filtered_()}, node_type="group", schema=35)
     files["filter-on-service-layer.kcad"] = on_layer({"filter": filtered_(), "service": cmap(osm)}, schema=35)
     files["filter-empty.kcad"] = on_layer({"filter": cmap({})}, schema=35)
@@ -5105,76 +4665,6 @@ def broken(minimal_content, minimal_file):
     files["filter-object-short.kcad"] = on_layer({"filter": filtered_(objects=array([blob(bytes(range(1, 16)))]))}, schema=35)
     files["filter-object-nil.kcad"] = on_layer({"filter": filtered_(objects=array([blob(bytes(16))]))}, schema=35)
     files["filter-unknown-field.kcad"] = on_layer({"filter": filtered_(scope=text("view"))}, schema=35)
-
-    # The label engine is schema 36's: in schema 35 a layer style's `labels`, a label style's engine
-    # fields and an object's `labelPins` are unknown fields; every rule of the contract's `style_problem`,
-    # `layer_labels_problem`, `pins_problem` and `labels_problem` broken one at a time.
-    def labelled_(labels=None, label=None, node_type="layer", schema=36, entities=None):
-        style = {**layer_style_parts(top["style"])}
-        if labels is not None:
-            style["labels"] = labels
-        if label is not None:
-            style["label"] = label
-        node = {
-            "id": text(top["id"]),
-            "name": text(top["name"]),
-            "type": text(node_type),
-            "visible": boolean(top["visible"]),
-            "locked": boolean(top["locked"]),
-            "expanded": boolean(top["expanded"]),
-            "style": cmap(style),
-            "children": array([]),
-        }
-        body = {**parts, "layers": array([cmap(node)])}
-        body["entities"] = array([]) if entities is None else entities
-        return container(root(cmap(body), version=uint(schema)))
-
-    def rules_(*classes, **more):
-        return cmap({"mode": text("rules"), "classes": array(list(classes)), **more})
-
-    def class_(name="Ada", **style):
-        st = {"placement": text("center"), "size": f64(10.0), **style}
-        return cmap({"name": text(name), "style": cmap(st)})
-
-    def style_(**engine):
-        return cmap({"placement": text("center"), "size": f64(10.0), **engine})
-
-    files["labels-in-schema-35.kcad"] = labelled_(cmap({"mode": text("off")}), schema=35)
-    files["label-engine-in-schema-35.kcad"] = labelled_(label=style_(text=text("Ada")), schema=35)
-    files["labels-on-group.kcad"] = labelled_(cmap({"mode": text("off")}), node_type="group")
-    files["labels-rules-empty.kcad"] = labelled_(rules_())
-    files["labels-rules-without-classes.kcad"] = labelled_(cmap({"mode": text("rules")}))
-    files["labels-classes-in-single.kcad"] = labelled_(cmap({"mode": text("single"), "classes": array([class_()])}))
-    files["labels-class-twice.kcad"] = labelled_(rules_(class_(), class_()))
-    files["labels-class-name-blank.kcad"] = labelled_(rules_(class_(" Ada")))
-    files["labels-class-when-blank.kcad"] = labelled_(rules_(cmap({"name": text("Ada"), "when": text(""), "style": style_()})))
-    files["labels-mode-unknown.kcad"] = labelled_(cmap({"mode": text("blocking")}))
-    files["labels-unknown-field.kcad"] = labelled_(cmap({"mode": text("off"), "z": uint(1)}))
-    files["labels-obstacle-weight.kcad"] = labelled_(cmap({"mode": text("off"), "obstacle": cmap({"weight": uint(0)})}))
-    files["label-size-out.kcad"] = labelled_(label=cmap({"placement": text("center"), "size": f64(0.5), "text": text("Ada")}))
-    files["label-color-bad.kcad"] = labelled_(label=style_(color=text("kırmızı")))
-    files["label-text-blank.kcad"] = labelled_(label=style_(text=text(" Ada")))
-    files["label-priority-high.kcad"] = labelled_(label=style_(priority=uint(11)))
-    files["label-shrink-out.kcad"] = labelled_(label=style_(shrink=f64(0.3)))
-    files["label-stack-chars.kcad"] = labelled_(label=style_(stack=cmap({"mode": text("always"), "chars": uint(1)})))
-    files["label-abbreviate-empty.kcad"] = labelled_(label=style_(abbreviate=cmap({"words": array([])})))
-    files["label-abbreviate-twice.kcad"] = labelled_(label=style_(abbreviate=cmap({"words": array(
-        [cmap({"word": text("Sokak"), "short": text("Sk.")}), cmap({"word": text("Sokak"), "short": text("S.")})])})))
-    files["label-halo-wide.kcad"] = labelled_(label=style_(halo=cmap({"width": f64(12.0)})))
-    files["label-unknown-engine-field.kcad"] = labelled_(label=style_(glow=f64(1.0)))
-    pinned_ = lambda pins, schema=36: labelled_(cmap({"mode": text("off")}), schema=schema, entities=array([cmap({"point": cmap({
-        "uid": blob(uid_bytes(m["uids"][0])), "attrs": cmap({}), "layerId": text(top["id"]), "p": point(m["entities"][0]["p"]),
-        "labelPins": pins})})]))
-    files["label-pins-in-schema-35.kcad"] = labelled_(None, schema=35, entities=array([cmap({"point": cmap({
-        "uid": blob(uid_bytes(m["uids"][0])), "attrs": cmap({}), "layerId": text(top["id"]), "p": point(m["entities"][0]["p"]),
-        "labelPins": array([cmap({"hidden": boolean(True)})])})})]))
-    files["label-pins-empty.kcad"] = pinned_(array([]))
-    files["label-pin-rotation-alone.kcad"] = pinned_(array([cmap({"rotation": f64(10.0), "hidden": boolean(True)})]))
-    files["label-pin-hidden-false.kcad"] = pinned_(array([cmap({"at": point({"x": 1.0, "y": 2.0}), "hidden": boolean(False)})]))
-    files["label-pin-nothing.kcad"] = pinned_(array([cmap({"class": text("Ada")})]))
-    files["label-pin-class-twice.kcad"] = pinned_(array([cmap({"hidden": boolean(True)}), cmap({"hidden": boolean(True)})]))
-    files["label-pin-far.kcad"] = pinned_(array([cmap({"at": point({"x": 2e7, "y": 0.0})})]))
-    files["label-pin-unknown-field.kcad"] = pinned_(array([cmap({"hidden": boolean(True), "size": f64(2.0)})]))
 
     def node_(nid, node_type="layer", children=(), **extra):
         return cmap({"id": text(nid), "name": text(nid), **extra, "type": text(node_type), "visible": boolean(True),
@@ -5319,21 +4809,21 @@ def broken(minimal_content, minimal_file):
     # The annotation heights, a dimension's lines and a leader's DXF arrowheads are schema 30's (docs/adr/0205): in
     # schema 29 unknown fields and unknown values; heights not empty, of a known kind, floats over 0 and at most 100 mm;
     # colours #RRGGBB, weights 0 to 100 mm, line types by name; an arrowhead's size 0.1 to 10 times the note's height.
-    files["annotation-in-schema-29.kcad"] = with_settings(29, annotation=cmap({"text": f64(3.5)}))
+    files["annotation-in-schema-28.kcad"] = with_settings(28, annotation=cmap({"text": f64(3.5)}))
     files["annotation-empty.kcad"] = with_settings(30, annotation=cmap({}))
     files["annotation-zero.kcad"] = with_settings(30, annotation=cmap({"leader": f64(0.0)}))
     files["annotation-too-tall.kcad"] = with_settings(30, annotation=cmap({"dimension": f64(101.0)}))
     files["annotation-unknown-kind.kcad"] = with_settings(30, annotation=cmap({"label": f64(2.0)}))
     files["annotation-int.kcad"] = with_settings(30, annotation=cmap({"text": uint(3)}))
-    files["dimension-lines-in-schema-29.kcad"] = in_schema(29, dimension_of(dimLineColor=text("#C0392B")))
+    files["dimension-lines-in-schema-28.kcad"] = in_schema(28, dimension_of(dimLineColor=text("#C0392B")))
     files["dimension-line-colour-not-hex.kcad"] = in_schema(30, dimension_of(dimLineColor=text("red")))
     files["dimension-ext-weight-negative.kcad"] = in_schema(30, dimension_of(extWeight=f64(-0.1)))
     files["dimension-line-type-unknown.kcad"] = in_schema(30, dimension_of(dimLineType=text("zigzag")))
-    files["dimension-style-lines-in-schema-29.kcad"] = with_styles(29, dimensionStyles=array([dimension_style(textColor=text("#1F4E79"))]))
+    files["dimension-style-lines-in-schema-28.kcad"] = with_styles(28, dimensionStyles=array([dimension_style(textColor=text("#1F4E79"))]))
     files["dimension-style-text-colour-short.kcad"] = with_styles(30, dimensionStyles=array([dimension_style(textColor=text("#F00"))]))
     files["dimension-style-line-weight-too-big.kcad"] = with_styles(30, dimensionStyles=array([dimension_style(dimLineWeight=f64(101.0))]))
-    files["leader-arrow-closed-in-schema-29.kcad"] = in_schema(29, leader_of(arrow=text("closed")))
-    files["leader-arrow-size-in-schema-29.kcad"] = in_schema(29, leader_of(arrowSize=f64(1.5)))
+    files["leader-arrow-closed-in-schema-28.kcad"] = in_schema(28, leader_of(arrow=text("closed")))
+    files["leader-arrow-size-in-schema-28.kcad"] = in_schema(28, leader_of(arrowSize=f64(1.5)))
     files["leader-arrow-size-too-small.kcad"] = in_schema(30, leader_of(arrowSize=f64(0.05)))
     files["leader-arrow-size-too-big.kcad"] = in_schema(30, leader_of(arrowSize=f64(10.5)))
     files["leader-arrow-unknown.kcad"] = in_schema(30, leader_of(arrow=text("filled")))
@@ -5394,9 +4884,7 @@ def build():
     out["text-paths.kcad"] = container(document(load("text-paths.json")))
     out["layer-fields.kcad"] = container(document(load("layer-fields.json")))
     out["topology.kcad"] = container(document(load("topology.json")))
-    out["rasters.kcad"] = container(document(load("rasters.json")))
     out["annotation.kcad"] = container(document(load("annotation.json")))
-    out["pointclouds.kcad"] = container(document(load("pointclouds.json")))
     out["services.kcad"] = container(document(load("services.json")))
     out["networks.kcad"] = container(document(load("networks.json")))
     out["network-turns.kcad"] = container(document(load("network-turns.json")))
@@ -5406,12 +4894,9 @@ def build():
     out["network-timed-closures.kcad"] = container(document(load("network-timed-closures.json")))
     out["scenarios.kcad"] = container(document(load("scenarios.json")))
     out["filters.kcad"] = container(document(load("filters.json")))
-    out["labels.kcad"] = container(document(load("labels.json")))
     out["variables.kcad"] = container(document(load("variables.json")))
-    out["multidim.kcad"] = container(document(load("multidim.json")))
     out["measures.kcad"] = container(document(load("measures.json")))
     out["attachments.kcad"] = container(document(load("attachments.json")))
-    out["compose.kcad"] = container(document(load("compose.json")))
     out["addresses.kcad"] = container(document(load("addresses.json")))
     out["dimension-refs.kcad"] = container(document(load("dimension-refs.json")))
     out["dimension-rules.kcad"] = container(document(load("dimension-rules.json")))
@@ -5703,11 +5188,6 @@ def build():
     # A part's area: its minimum below its maximum; a database's table has none yet.
     out["broken/sources-extent-reversed.kcad"] = sources_broken(lambda s: s[0].update(extent=[487100.0, 4420000.0, 487000.0, 4420100.0]))
     out["broken/sources-database-extent.kcad"] = sources_broken(lambda s: s[2].update(extent=[0.0, 0.0, 1.0, 1.0]))
-    # Pins parked for the rows outside a part: each object once, with pins and a key value.
-    out["broken/sources-parked-twice.kcad"] = sources_broken(
-        lambda s: s[0]["parked"].append(dict(s[0]["parked"][0])))
-    out["broken/sources-parked-no-pins.kcad"] = sources_broken(lambda s: s[0]["parked"][1].update(pins=[]))
-    out["broken/sources-parked-empty-key.kcad"] = sources_broken(lambda s: s[0]["parked"][0].update(key=""))
     out["broken/sources-password.kcad"] = sources_broken(
         lambda s: s[2].update(path="postgresql://cbs:gizli@veri.belediye.local:5432/kent"))
     # The walls (docs/adr/0339 §4): schema 75's; in schema 74 an unknown kind; each field's one way of writing, a path,
@@ -5884,32 +5364,12 @@ def build():
     out["broken/heights-epoch-years.kcad"] = heights_broken(lambda d: d["settings"].update(coordinateEpoch=1850.0))
     out["broken/heights-local-ellipsoidal.kcad"] = heights_broken(
         lambda d: (d["settings"].update(srid=0, heights={"kind": "ellipsoidal"}), d["settings"].pop("coordinateEpoch")))
-    # Georeference records: schema 88's; in schema 87 an unknown field; an unknown field of the
-    # record, a default written, an output grid on a placing method, a grid that is not the raster's, a check point
-    # left out, too few control points, a check error without check points refused.
-    out["georef.kcad"] = container(document(load("georef.json")))
-    georef_payload = document(load("georef.json"))
-    assert georef_payload.count(b"\x67version\x18\x58") == 1, "the georeference records are schema 88"
-    out["broken/georef-in-schema-87.kcad"] = container(georef_payload.replace(b"\x67version\x18\x58", b"\x67version\x18\x57"))
-
-    def georef_broken(change):
-        d = copy.deepcopy(load("georef.json"))
-        change(d)
-        return container(document(d))
-
-    out["broken/georef-unknown-field.kcad"] = georef_broken(lambda d: d["entities"][0]["georef"].update(when="dün"))
-    out["broken/georef-default-written.kcad"] = georef_broken(lambda d: d["entities"][1]["georef"]["output"].update(resampling="bilinear"))
-    out["broken/georef-output-on-affine.kcad"] = georef_broken(lambda d: d["entities"][0]["georef"].update(output=d["entities"][1]["georef"]["output"]))
-    out["broken/georef-grid-misfit.kcad"] = georef_broken(lambda d: d["entities"][1]["georef"]["output"].update(width=901))
-    out["broken/georef-check-off.kcad"] = georef_broken(lambda d: d["entities"][0]["georef"]["points"][4].update(off=True))
-    out["broken/georef-too-few.kcad"] = georef_broken(lambda d: [p.update(check=True) for p in d["entities"][0]["georef"]["points"][:2]])
-    out["broken/georef-check-without-checks.kcad"] = georef_broken(lambda d: [p.pop("check") for p in d["entities"][1]["georef"]["points"] if "check" in p])
-    # Join views: schema 89's; in schema 88 an unknown field; an unknown field of a view, a default
+    # Join views: schema 89's; in schema 87 an unknown field; an unknown field of a view, a default
     # written, an empty list, an empty field list, two views of one id.
     out["join-views.kcad"] = container(document(load("join-views.json")))
     join_payload = document(load("join-views.json"))
     assert join_payload.count(b"\x67version\x18\x59") == 1, "the join views are schema 89"
-    out["broken/join-views-in-schema-88.kcad"] = container(join_payload.replace(b"\x67version\x18\x59", b"\x67version\x18\x58"))
+    out["broken/join-views-in-schema-87.kcad"] = container(join_payload.replace(b"\x67version\x18\x59", b"\x67version\x18\x57"))
 
     def join_broken(change):
         d = copy.deepcopy(load("join-views.json"))
@@ -6131,27 +5591,13 @@ def build():
     assert digest_payload.count(text(good)) == 1
     for name, value in (("upper", "00FF00FF00FF00FF"), ("short", "00ff00ff")):
         out[f"broken/topology-digest-{name}.kcad"] = container(digest_payload.replace(text(good), text(value)))
-    # A georeference record's targets' system as a definition (docs/adr/0594 §1): schema 100's; in schema 99 an
-    # unknown field; with an EPSG code beside it, empty.
-    out["georef-crs.kcad"] = container(document(load("georef-crs.json")))
-    defined_payload = document(load("georef-crs.json"))
-    assert defined_payload.count(b"\x67version\x18\x64") == 1, "the record's definition is schema 100"
-    out["broken/georef-crs-in-schema-99.kcad"] = container(defined_payload.replace(b"\x67version\x18\x64", b"\x67version\x18\x63"))
-
-    def defined_broken(change):
-        d = copy.deepcopy(load("georef-crs.json"))
-        change(d)
-        return container(document(d))
-
-    out["broken/georef-crs-and-srid.kcad"] = defined_broken(lambda d: d["entities"][0]["georef"].update(srid=4326))
-    out["broken/georef-crs-empty.kcad"] = defined_broken(lambda d: d["entities"][0]["georef"].update(crs=" "))
-    # Lineage (docs/adr/0598 §1): schema 101's; in schema 100 an unknown field; an unknown field of a record, an empty
+    # Lineage (docs/adr/0598 §1): schema 101's; in schema 99 an unknown field; an unknown field of a record, an empty
     # list, an object its own parent, a parent twice, no parents, a record twice, an operation not known, a step with
     # a space at its end.
     out["lineage.kcad"] = container(document(load("lineage.json")))
     lineage_payload = document(load("lineage.json"))
     assert lineage_payload.count(b"\x67version\x18\x65") == 1, "the lineage is schema 101"
-    out["broken/lineage-in-schema-100.kcad"] = container(lineage_payload.replace(b"\x67version\x18\x65", b"\x67version\x18\x64"))
+    out["broken/lineage-in-schema-99.kcad"] = container(lineage_payload.replace(b"\x67version\x18\x65", b"\x67version\x18\x63"))
 
     def lineage_broken(change):
         d = copy.deepcopy(load("lineage.json"))
@@ -6646,33 +6092,6 @@ def build():
     network_point = next(x for x in ms_["points"] if x["result"].get("method") == "network")
     network_point["result"]["velocity"] = {"enu": [0.0213, 0.0105, -0.0012],
                                           "grid": {"name": "tr-hiz-ornek.tif", "sha256": "1" * 64}}
-    # Schema 251: a virtual cloud's two files placed in the drawing without writing them — a quarter
-    # turn about the first file's middle and a lift, a small move; the cloud's box their placed boxes; schema 248
-    # refuses the field; a place that scales, and one of 15 numbers, are refused.
-    posed = load("pointclouds.json")
-    ada = next(e for e in posed["entities"] if e["id"] == 2)
-    ada["sources"][0]["pose"] = [0.0, -1.0, 0.0, 4908150.0, 1.0, 0.0, 0.0, 3932550.0, 0.0, 0.0, 1.0, 0.5,
-                                 0.0, 0.0, 0.0, 1.0]
-    ada["sources"][1]["pose"] = [1.0, 0.0, 0.0, 0.25, 0.0, 1.0, 0.0, -0.5, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
-
-    def placed_box(m, b):
-        pts = [[sum(m[4 * i + k] * p[k] for k in range(3)) + m[4 * i + 3] for i in range(3)]
-               for p in ([b[0] if j & 1 == 0 else b[3], b[1] if j & 2 == 0 else b[4], b[2] if j & 4 == 0 else b[5]]
-                         for j in range(8))]
-        return [min(p[a] for p in pts) for a in range(3)] + [max(p[a] for p in pts) for a in range(3)]
-
-    boxes = [placed_box(s["pose"], s["bounds"]) for s in ada["sources"]]
-    ada["bounds"] = [min(b[a] for b in boxes) for a in range(3)] + [max(b[a + 3] for b in boxes) for a in range(3)]
-    out["pointcloud-poses.json"] = json_text(posed).encode("utf-8")
-    posed_data = document(posed)
-    assert posed_data.count(b"\x67version\x18\xfb") == 1, "a cloud file's place is schema 251"
-    out["pointcloud-poses.kcad"] = container(posed_data)
-    out["broken/pointcloud-pose-in-schema-250.kcad"] = container(
-        posed_data.replace(b"\x67version\x18\xfb", b"\x67version\x18\xfa"))
-    for name, change in (("pose-scaled", lambda s: s.__setitem__(0, 2.0)), ("pose-fifteen", lambda s: s.pop())):
-        broken_posed = copy.deepcopy(posed)
-        change(next(e for e in broken_posed["entities"] if e["id"] == 2)["sources"][1]["pose"])
-        out[f"broken/pointcloud-{name}.kcad"] = container(document(broken_posed))
     out["map-survey-sessions.json"] = json_text(sessioned).encode("utf-8")
     sessioned_data = document(sessioned)
     assert sessioned_data.count(b"\x67version\x18\xf8") == 1, "a baseline session is schema 248"
@@ -6712,7 +6131,7 @@ def build():
         broken_zoned = copy.deepcopy(zoned)
         change(broken_zoned["settings"]["zoningPlan"])
         out[f"broken/zoning-plan-{name}.kcad"] = container(document(broken_zoned))
-    # Schema 252: a horizontal and a height adjustment kept in the project; schema 251 refuses them, a
+    # Schema 252: a horizontal and a height adjustment kept in the project; schema 250 refuses them, a
     # height point with a place, a negative σ and two of one name are refused.
     kept = copy.deepcopy(minimal)
     kept["name"] = "Dengeleme kayıtları"
@@ -6727,8 +6146,8 @@ def build():
     kept_data = document(kept)
     assert kept_data.count(b"\x67version\x18\xfc") == 1, "kept adjustments are schema 252"
     out["kept-adjustments.kcad"] = container(kept_data)
-    out["broken/kept-adjustments-in-schema-251.kcad"] = container(
-        kept_data.replace(b"\x67version\x18\xfc", b"\x67version\x18\xfb"))
+    out["broken/kept-adjustments-in-schema-250.kcad"] = container(
+        kept_data.replace(b"\x67version\x18\xfc", b"\x67version\x18\xfa"))
     for name, change in (
             ("height-with-place", lambda k: k[1]["points"][0].update({"at": {"x": 1.0, "y": 2.0}})),
             ("negative-sigma", lambda k: k[0]["points"][0].update({"sigma": -0.001})),
@@ -8346,33 +7765,11 @@ def build():
         return next(n for n in d["layers"] if n["type"] == "group")
 
     out["broken/layer-geometry-on-group.kcad"] = typed_broken(lambda d: group(d).update(geometry="area"))
-    # A raster showing a GeoPackage tile table: schema 103's; in schema 102 an unknown field; on an
-    # embedded raster, of three bands, from a negative column, with a field not known, with an empty table's name.
-    out["raster-tiles.kcad"] = container(document(load("raster-tiles.json")))
-    tiles_payload = document(load("raster-tiles.json"))
-    assert tiles_payload.count(b"\x67version\x18\x67") == 1, "the tile tables are schema 103"
-    out["broken/raster-tiles-in-schema-102.kcad"] = container(tiles_payload.replace(b"\x67version\x18\x67", b"\x67version\x18\x66"))
-
-    def tiles_broken(change):
-        d = copy.deepcopy(load("raster-tiles.json"))
-        change(d)
-        return container(document(d))
-
-    def embedded(d):
-        r = d["entities"][0]
-        r.pop("file")
-        r["asset"] = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d51a0"
-
-    out["broken/raster-tiles-embedded.kcad"] = tiles_broken(embedded)
-    out["broken/raster-tiles-bands.kcad"] = tiles_broken(lambda d: d["entities"][0].update(bands=3, style={"render": "rgb", "bands": [1, 2, 3]}))
-    out["broken/raster-tiles-negative.kcad"] = tiles_broken(lambda d: d["entities"][1]["tiles"].update(x=-256))
-    out["broken/raster-tiles-unknown-field.kcad"] = tiles_broken(lambda d: d["entities"][1]["tiles"].update(format="png"))
-    out["broken/raster-tiles-empty-table.kcad"] = tiles_broken(lambda d: d["entities"][0]["tiles"].update(table=" "))
-    # The kinds of docs/adr/0629 §2: schema 104's; in schema 103 a kind not known.
+    # The kinds of docs/adr/0629 §2: schema 104's; in schema 102 a kind not known.
     out["field-kinds.kcad"] = container(document(load("field-kinds.json")))
     kinds_payload = document(load("field-kinds.json"))
     assert kinds_payload.count(b"\x67version\x18\x68") == 1, "the field kinds are schema 104"
-    out["broken/field-kinds-in-schema-103.kcad"] = container(kinds_payload.replace(b"\x67version\x18\x68", b"\x67version\x18\x67"))
+    out["broken/field-kinds-in-schema-102.kcad"] = container(kinds_payload.replace(b"\x67version\x18\x68", b"\x67version\x18\x66"))
     # The writer writes only the kinds: one not known, of the same length, put in its bytes.
     assert kinds_payload.count(text("kind") + text("uuid")) == 1
     out["broken/field-kind-unknown.kcad"] = container(

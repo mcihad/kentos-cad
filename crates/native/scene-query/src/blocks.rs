@@ -392,7 +392,6 @@ pub fn piece_entities_shown(
                 label: None,
                 symbol: None,
                 line_weight: x.weights.get(i).copied().flatten().or(own.line_weight),
-                label_pins: Vec::new(),
                 attachments: Vec::new(),
             };
             Some(entity_of(&geometry, base))

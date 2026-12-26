@@ -19,10 +19,9 @@ use kentos_kcad::Code;
 use kentos_kcad::contracts::{
     AngleUnit, AreaUnit, AttributeDefinition, BlockDefinition, BlockId, Bounds, CircleEntity,
     DocumentSnapshotV2, DrawingFont, DrawingUnit, Entity, EntityBase, EntityId, HatchEntity,
-    HatchPattern, HatchPatternType, InsertEntity, LabelInk, LabelPlacement, LabelStyle, LayerNode,
-    LayerNodeType, LayerStyle, LineEntity, LineType, MigrationSource, PathEntity, PointEntity,
-    PointStyle, PointSymbol, ProjectId, ProjectSettings, ProjectStyles, RingGeometry, TextEntity,
-    Vec2, Workspace,
+    HatchPattern, HatchPatternType, InsertEntity, LayerNode, LayerNodeType, LayerStyle, LineEntity,
+    LineType, MigrationSource, PathEntity, PointEntity, PointStyle, PointSymbol, ProjectId,
+    ProjectSettings, ProjectStyles, RingGeometry, TextEntity, Vec2, Workspace,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -249,7 +248,6 @@ fn base(rng: &mut Rng, layer: &str) -> EntityBase {
         label: rng.chance(30).then(|| rng.text()),
         symbol: rng.chance(10).then(|| rng.text()),
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     }
 }
@@ -288,19 +286,6 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
     if !group {
         ids.push(id.clone());
     }
-    let label = rng.chance(40).then(|| LabelStyle {
-        placement: LabelPlacement::Along,
-        size: rng.float(),
-        grow: rng.chance(50).then(|| rng.float()),
-        max_size: rng.chance(50).then(|| rng.float()),
-        weight: rng.chance(50).then_some(500),
-        template: rng.chance(50).then(|| rng.text()),
-        min_feature_px: rng.chance(50).then(|| rng.float()),
-        min_scale: rng.chance(50).then(|| rng.float()),
-        max_scale: rng.chance(50).then(|| rng.float()),
-        ink: rng.chance(50).then_some(LabelInk::FgDim),
-        ..LabelStyle::default()
-    });
     LayerNode {
         mobile: None,
         source_crs: None,
@@ -330,12 +315,7 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
                 symbol: PointSymbol::Cross,
                 size: rng.float(),
             }),
-            label,
             pick_interior: rng.chance(30).then(|| rng.chance(50)),
-            renderer: rng
-                .chance(30)
-                .then(|| json!({ "type": "single", "x": opaque(rng, 2) })),
-            labels: None,
         },
         children: if group {
             (0..1 + rng.below(3))
@@ -354,7 +334,6 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
         replaces: None,
         actions: Vec::new(),
         card: None,
-        compose: None,
         filter: None,
         rules: Vec::new(),
         indexes: Vec::new(),
@@ -394,10 +373,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
                 line_weight: 0.18,
                 fill: None,
                 point: None,
-                label: None,
                 pick_interior: None,
-                renderer: None,
-                labels: None,
             },
             children: Vec::new(),
             snap: None,
@@ -410,7 +386,6 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             replaces: None,
             actions: Vec::new(),
             card: None,
-            compose: None,
             filter: None,
             rules: Vec::new(),
             indexes: Vec::new(),
@@ -824,10 +799,6 @@ fn the_writer_refuses_what_a_reader_would_refuse() {
     refuse(&|d| d.version = 1, Code::BadValue);
     refuse(
         &|d| d.migrated_from = Some(MigrationSource::v1("ABCD".to_owned())),
-        Code::BadValue,
-    );
-    refuse(
-        &|d| d.layers[0].style.renderer = Some(Value::Null),
         Code::BadValue,
     );
     refuse(

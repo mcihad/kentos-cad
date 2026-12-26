@@ -7,7 +7,7 @@ def make():
  base=json.loads((ROOT/'fixtures/sheet/v1/delivery.json').read_text());book=copy.deepcopy(base['book']);book['sheets']=book['sheets'][:2]
  for s in book['sheets']:
   s['items']=s['items'][:2];s['items'][0]['frame']=dict(left=20000,top=20000,width=20000,height=20000);s['items'][0]['kind']['viewLocked']=True;s['items'][1]['kind']['content']='YAKALANAN-İĞÜŞ';s['items'][1]['frame']=dict(left=20000,top=45000,width=100000,height=10000);s['export']['dpi']=96
- a='interaction/v1/logo.png';b='raster/v1/files/rgb.png'
+ a='interaction/v1/logo.png';b='image/v1/files/rgb.png'
  ah=hashlib.sha256((ROOT/'fixtures'/a).read_bytes()).hexdigest();bh=hashlib.sha256((ROOT/'fixtures'/b).read_bytes()).hexdigest()
  cases=[]
  def add(name,**kw):cases.append(dict(name=name,**kw))

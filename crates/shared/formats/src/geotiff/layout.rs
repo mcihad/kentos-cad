@@ -5,10 +5,12 @@
 //! grey turned round. The compressions a TIFF may have and which are read
 //! are one table (`TIFF_CODECS`).
 
-use kentos_contracts::RasterSample;
-
+use super::samples::SampleKind;
 use super::tiff::Ifd;
 use super::{RasterError, Samples, codec, zstd};
+
+/// The most pixels an image may have on a side.
+const MAX_SIDE: u32 = 4_000_000;
 
 /// How a TIFF directory's blocks lie.
 #[derive(Clone, Debug, PartialEq)]
@@ -23,7 +25,7 @@ pub struct Layout {
     pub per_block: u32,
     pub planar: bool,
     pub bands: u32,
-    pub sample: RasterSample,
+    pub sample: SampleKind,
     pub compression: u64,
     pub predictor: u64,
     pub white_is_zero: bool,
@@ -58,16 +60,16 @@ impl Layout {
 }
 
 /// The sample type of a directory's bits and format.
-fn sample_of(bits: u64, format: u64) -> Option<RasterSample> {
+fn sample_of(bits: u64, format: u64) -> Option<SampleKind> {
     Some(match (format, bits) {
-        (1, 8) => RasterSample::U8,
-        (1, 16) => RasterSample::U16,
-        (1, 32) => RasterSample::U32,
-        (2, 8) => RasterSample::I8,
-        (2, 16) => RasterSample::I16,
-        (2, 32) => RasterSample::I32,
-        (3, 32) => RasterSample::F32,
-        (3, 64) => RasterSample::F64,
+        (1, 8) => SampleKind::U8,
+        (1, 16) => SampleKind::U16,
+        (1, 32) => SampleKind::U32,
+        (2, 8) => SampleKind::I8,
+        (2, 16) => SampleKind::I16,
+        (2, 32) => SampleKind::I32,
+        (3, 32) => SampleKind::F32,
+        (3, 64) => SampleKind::F64,
         _ => return None,
     })
 }
@@ -147,11 +149,7 @@ pub fn layout(ifd: &Ifd, little: bool) -> Result<Layout, RasterError> {
         u32::try_from(ifd.width).unwrap_or(0),
         u32::try_from(ifd.height).unwrap_or(0),
     );
-    if width == 0
-        || height == 0
-        || width > kentos_contracts::MAX_RASTER_SIDE
-        || height > kentos_contracts::MAX_RASTER_SIDE
-    {
+    if width == 0 || height == 0 || width > MAX_SIDE || height > MAX_SIDE {
         return Err(RasterError::new(format!(
             "TIFF'in boyu ({} × {}) okunmuyor.",
             ifd.width, ifd.height

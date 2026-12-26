@@ -35,8 +35,6 @@ pub(crate) fn object(
             && (has.leaders || *kind != Kind::Leader)
             && (has.tables || *kind != Kind::Table)
             && (has.images || *kind != Kind::Image)
-            && (has.rasters || *kind != Kind::Raster)
-            && (has.point_clouds || *kind != Kind::PointCloud)
             && (has.nurbs || *kind != Kind::Nurbs)
             && (has.walls || *kind != Kind::Wall)
             && (has.openings || *kind != Kind::Opening)
@@ -66,14 +64,6 @@ pub(crate) fn object(
     // Only the drawing's: a block definition holds no picture (docs/adr/0192 §1).
     if kind == Kind::Image && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında resim olamaz"));
-    }
-    // Nor a raster.
-    if kind == Kind::Raster && !has.uids {
-        return Err(r.fail(Code::BadValue, "blok tanımında raster olamaz"));
-    }
-    // Nor a point cloud.
-    if kind == Kind::PointCloud && !has.uids {
-        return Err(r.fail(Code::BadValue, "blok tanımında nokta bulutu olamaz"));
     }
     // Nor a wall (docs/adr/0339 §4): a block holds its drawing, not its source.
     if kind == Kind::Wall && !has.uids {
@@ -146,7 +136,6 @@ pub(crate) fn object(
             }
             "color" => f.color = Some(text(r)?),
             "label" => f.label = Some(text(r)?),
-            "labelPins" => f.label_pins = Some(super::super::labels::label_pins(r)?),
             "attachments" => f.attachments = Some(super::super::info::attachments(r)?),
             "symbol" => f.symbol = Some(text(r)?),
             "layerId" => f.layer_id = Some(text(r)?),
@@ -208,12 +197,6 @@ pub(crate) fn object(
             "ratio" => f.ratio = Some(r.float()?),
             "t0" => f.t0 = Some(r.float()?),
             "t1" => f.t1 = Some(r.float()?),
-            "width" if kind == Kind::Raster => {
-                f.raster.width = Some(r.uint(u64::from(MAX_RASTER_SIDE))? as u32)
-            }
-            "height" if kind == Kind::Raster => {
-                f.raster.height = Some(r.uint(u64::from(MAX_RASTER_SIDE))? as u32)
-            }
             "height" if kind == Kind::Leader => {
                 let at = r.position();
                 let h = r.float()?;
@@ -231,36 +214,6 @@ pub(crate) fn object(
                 f.height = Some(r.float()?);
             }
             "rotation" => f.rotation = Some(r.float()?),
-            "bands" => f.raster.bands = Some(r.uint(u64::from(MAX_RASTER_BANDS))? as u32),
-            "sample" => {
-                let names: Vec<(&str, RasterSample)> =
-                    RasterSample::ALL.iter().map(|s| (s.name(), *s)).collect();
-                f.raster.sample = Some(named(r, &names)?);
-            }
-            "srid" => f.raster.srid = Some(r.uint(u64::from(u32::MAX))? as u32),
-            "affine" => {
-                let at = r.position();
-                let v = floats(r)?;
-                let affine: [f64; 6] = v.as_slice().try_into().map_err(|_| {
-                    r.fail_at(
-                        Code::BadValue,
-                        at,
-                        &format!("rasterin dönüşümü 6 sayı olmalı, {} var", v.len()),
-                    )
-                })?;
-                f.raster.affine = Some(affine);
-            }
-            "style" if kind == Kind::Raster => {
-                f.raster.style = Some(raster_style(r, has.multidim)?)
-            }
-            "dataset" => f.raster.dataset = Some(raster_dataset(r)?),
-            "georef" => f.raster.georef = Some(Box::new(raster_georef(r, has.georef_crs)?)),
-            "tiles" => f.raster.tiles = Some(raster_tiles(r)?),
-            "style" if kind == Kind::PointCloud => f.cloud.style = Some(cloud_style(r)?),
-            "sources" => f.cloud.sources = Some(cloud_sources(r, has)?),
-            "bounds" => f.cloud.bounds = Some(bounds6(r)?),
-            "count" => f.cloud.count = Some(r.uint(u64::MAX)?),
-            "url" => f.url = Some(text(r)?),
             "width" => f.width = Some(r.float()?),
             "asset" => f.asset = Some(text(r)?),
             "file" => f.file = Some(text(r)?),

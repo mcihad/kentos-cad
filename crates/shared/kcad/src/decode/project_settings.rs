@@ -448,7 +448,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "datumTransforms" if has.custom_crs => datum_transforms = crs::datum_transforms(r)?,
             "survey" if has.survey => survey = Some(survey_settings(r, has)?),
             "layerStates" if has.layer_states => {
-                layer_states = layer_states_list(r, has.labels, has.frozen, has.patterns)?
+                layer_states = layer_states_list(r, has.frozen, has.patterns)?
             }
             "topology" if has.topology => {
                 topology = Some(topology_settings(

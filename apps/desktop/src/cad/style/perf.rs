@@ -53,7 +53,6 @@ fn layer(id: &str, style: LayerStyle) -> LayerNode {
         replaces: None,
         actions: Vec::new(),
         card: None,
-        compose: None,
         filter: None,
         rules: Vec::new(),
         indexes: Vec::new(),
@@ -72,10 +71,7 @@ fn style(color: &str, line_type: LineType, weight: f64) -> LayerStyle {
         line_weight: weight,
         fill: None,
         point: None,
-        label: None,
         pick_interior: None,
-        renderer: None,
-        labels: None,
     }
 }
 
@@ -94,7 +90,6 @@ fn drawing(n: usize) -> Document {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         }
     };

@@ -9,8 +9,8 @@ Writes fixtures/commands/v1/cad.entities.match.json. The ADR's rules, computed h
   “Özellik kopyala”; the source among them is left out.
 - The object's own: `layer` (its layer), `color`, `lineType`, `lineTypeScale`, `transparency`, `symbol`: the source's
   value, or none when the source has none (the target's own is taken away); `lineWeight` the same, but only from an
-  object drawn with lines to one drawn with lines (a point, a text, a dimension, a hatch, an insert, an image, a raster
-  or a point cloud is not).
+  object drawn with lines to one drawn with lines (a point, a text, a dimension, a hatch, an insert or an image
+  is not).
 - The kind's, only between objects of one kind: `text` a text's face (style, font, bold, italic, slant), height and
   width factor; `dimension` a dimension's look (style, arrowheads, sizes, value's writing, line colours and weights),
   value height and background; `hatch` a hatch's pattern; `leader` a leader's arrowhead, its size, the note's height and
@@ -37,7 +37,7 @@ ALL = ["layer", "color", "lineType", "lineTypeScale", "lineWeight", "transparenc
        "hatch", "leader"]
 OWN = {"layer": "layerId", "color": "color", "lineType": "lineType", "lineTypeScale": "lineTypeScale",
        "transparency": "transparency", "symbol": "symbol"}
-NOT_LINED = {"point", "text", "dimension", "hatch", "insert", "image", "raster", "pointcloud"}
+NOT_LINED = {"point", "text", "dimension", "hatch", "insert", "image"}
 FACE = ["textStyle", "font", "bold", "italic", "oblique"]
 LOOK = ["dimStyle", "arrow", "arrowSize", "extOffset", "extBeyond", "textGap", "textPlace", "decimals", "unit", "prefix",
         "suffix", "font", "dimLineColor", "dimLineWeight", "dimLineType", "extColor", "extWeight", "extLineType",

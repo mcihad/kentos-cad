@@ -37,7 +37,6 @@ pub fn kind_word(kind: &str) -> String {
         "leader" => "Kılavuz",
         "table" => "Tablo",
         "image" => "Resim",
-        "raster" => "Raster",
         other => return other.to_owned(),
     }
     .to_owned()

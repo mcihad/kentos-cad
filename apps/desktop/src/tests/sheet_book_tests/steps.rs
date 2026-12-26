@@ -883,11 +883,11 @@ fn sheet12_clipping_screens() {
     let mut snapshot: kentos_commands::DocumentSnapshotV1 =
         serde_json::from_value(fixture["setup"].clone()).unwrap();
     snapshot.entities.clear();
-    snapshot.layers[0].style.renderer = Some(
-        serde_json::json!({"type":"single","symbols":{"fill":{"type":"fill","layers":[{"id":"blue","type":"simpleFill","color":"#1747aa"}]}}}),
-    );
+    snapshot.styles.items = vec![
+        serde_json::json!({"kind":"symbol","id":"p-mavi","name":"Mavi","path":[],"symbol":{"type":"fill","layers":[{"id":"blue","type":"simpleFill","color":"#1747aa"}]}}),
+    ];
     for raw in [
-        serde_json::json!({"kind":"polygon","id":1,"layerId":"cizim","attrs":{},"pts":[{"x":0,"y":0},{"x":5,"y":0},{"x":5,"y":3},{"x":0,"y":3}]}),
+        serde_json::json!({"kind":"polygon","id":1,"layerId":"cizim","attrs":{},"symbol":"p-mavi","pts":[{"x":0,"y":0},{"x":5,"y":0},{"x":5,"y":3},{"x":0,"y":3}]}),
         serde_json::json!({"kind":"text","id":2,"layerId":"cizim","attrs":{},"p":{"x":3.1,"y":2.35},"text":"ETİKET","height":0.18,"rotation":0}),
     ] {
         snapshot.entities.push(serde_json::from_value(raw).unwrap());

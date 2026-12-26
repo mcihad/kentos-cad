@@ -27,8 +27,6 @@ fn batch(id: u64, kind: BatchKind, data: &[f32], cap: f64) -> StyledScene {
         reach_unit: Unit::World,
         min_scale: None,
         max_scale: None,
-        group: 0,
-        effect: None,
         weight_cap: cap,
         line_type_loss: None,
         lod: None,

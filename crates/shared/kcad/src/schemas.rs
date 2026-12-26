@@ -199,12 +199,6 @@ pub const SCHEMA_WITH_TOPOLOGY: u32 = 27;
 /// than drop them on its next save.
 pub const SCHEMA_WITH_SURVEY_SIGMAS: u32 = 28;
 
-/// Document schema 29 (docs/specs/kcad-v2.md §6.1): schema 28 and the
-/// `raster` kind, in the drawing only. A writer writes it
-/// only when the drawing has a raster: any other drawing stays 28 or older,
-/// byte for byte; a reader of those refuses a raster rather than lose it.
-pub const SCHEMA_WITH_RASTERS: u32 = 29;
-
 /// Document schema 30 (docs/specs/kcad-v2.md §6.1): schema 29 and the
 /// project's annotation heights, the settings' `annotation`; a dimension's
 /// and a dimension style's line fields (`dimLineColor`, `lineWeight`,
@@ -214,13 +208,6 @@ pub const SCHEMA_WITH_RASTERS: u32 = 29;
 /// any other drawing stays 29 or older, byte for byte; a reader of those
 /// refuses them rather than draw another look.
 pub const SCHEMA_WITH_ANNOTATION: u32 = 30;
-
-/// Document schema 31 (docs/specs/kcad-v2.md §6.1): schema 30 and the
-/// `pointcloud` kind, in the drawing only, and a raster's
-/// address, `url` (§1). A writer writes it only when the drawing has a point
-/// cloud or a raster read from an address: any other drawing stays 30 or
-/// older, byte for byte; a reader of those refuses them rather than lose them.
-pub const SCHEMA_WITH_POINT_CLOUDS: u32 = 31;
 
 /// Document schema 32 (docs/specs/kcad-v2.md §6.4, §6.5): schema 31 and
 /// map services: a layer node's `service` and `feed`, and
@@ -248,25 +235,11 @@ pub const SCHEMA_WITH_TEMPORAL: u32 = 34;
 /// those refuses it rather than lose it.
 pub const SCHEMA_WITH_FILTERS: u32 = 35;
 
-/// Document schema 36 (docs/specs/kcad-v2.md §6.5, §6.6): schema 35 and the
-/// label engine: a label style's engine fields, a layer
-/// style's `labels` and an object's `labelPins`. A writer writes it only when
-/// the drawing has one of these: any other drawing stays 35 or older, byte for
-/// byte; a reader of those refuses them rather than lose them.
-pub const SCHEMA_WITH_LABELS: u32 = 36;
-
 /// Document schema 37 (docs/specs/kcad-v2.md §6.4.9): schema 36 and the
 /// settings' `variables`, the project's `@` values. A
 /// writer writes it only when the project has one: any other drawing stays
 /// 36 or older, byte for byte; a reader of those refuses it rather than lose it.
 pub const SCHEMA_WITH_VARIABLES: u32 = 37;
-
-/// Document schema 38 (docs/specs/kcad-v2.md §6.6): schema 37 and
-/// multidimensional rasters: a raster's `dataset` (a NetCDF
-/// variable and its slice) and its look's `edges` (a mesh's lines). A writer
-/// writes it only when a raster has one of these: any other drawing stays 37
-/// or older, byte for byte; a reader of those refuses them rather than lose them.
-pub const SCHEMA_WITH_MULTIDIM: u32 = 38;
 
 /// Document schema 39 (docs/specs/kcad-v2.md §6.6): schema 38 and vertex
 /// measures (M), a line's `ma` and `mb`, a polyline's and its parts' `ms`.
@@ -283,12 +256,6 @@ pub const SCHEMA_WITH_MEASURES: u32 = 39;
 /// reader of those refuses them rather than lose them. A block definition's
 /// objects have no attachments.
 pub const SCHEMA_WITH_ATTACHMENTS: u32 = 40;
-
-/// Schema 41 (docs/adr/0226 §3, §4): a layer's `compose` (its opacity, its
-/// blending mode and the mask its labels and markers cut into other layers),
-/// written only when a layer has one; older readers refuse such a file
-/// instead of drawing it as it was not meant.
-pub const SCHEMA_WITH_COMPOSE: u32 = 41;
 
 /// Schema 42 (docs/specs/kcad-v2.md §6.4.10): the
 /// settings' `addressLocators` (a project's address data: its doors', streets'
@@ -468,9 +435,6 @@ pub const SCHEMA_WITH_HEIGHTS: u32 = 86;
 /// Schema 87: a network's `turns` (U-turns, turn delays, turn layers) and `levels` (the level fields)
 /// and a speed cost's `periods` (its time profile), written only when a network has one.
 pub const SCHEMA_WITH_NETWORK_TURNS: u32 = 87;
-/// Schema 88: a raster's `georef`, the record of how it was georeferenced (its JSON), written only
-/// when a raster has one.
-pub const SCHEMA_WITH_GEOREF: u32 = 88;
 /// Schema 89: the settings' `joinViews`, the project's join views (their JSON), written only when
 /// the project has one.
 pub const SCHEMA_WITH_JOIN_VIEWS: u32 = 89;
@@ -505,18 +469,12 @@ pub const SCHEMA_WITH_SOURCE_CRS: u32 = 98;
 /// Schema 99 (docs/adr/0589): a topology exception's `digest`, its objects' geometry when it was marked, written only
 /// when an exception has one.
 pub const SCHEMA_WITH_EXCEPTION_DIGESTS: u32 = 99;
-/// Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition when it is no
-/// EPSG code, written only when a record has one.
-pub const SCHEMA_WITH_GEOREF_CRS: u32 = 100;
 /// Schema 101 (docs/adr/0598 §1): the settings' `lineage`, what the split and merged objects came from (their JSON),
 /// written only when the project has a record.
 pub const SCHEMA_WITH_LINEAGE: u32 = 101;
 /// Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds: `point`, `line`, `area`, `annotation`) and the
 /// settings' `autoSelect` (Otomatik seçim), written only when a layer has a type or the project chose.
 pub const SCHEMA_WITH_LAYER_GEOMETRY: u32 = 102;
-/// Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file (its table,
-/// zoom and first column and row of pixels), written only when a raster has one.
-pub const SCHEMA_WITH_RASTER_TILES: u32 = 103;
 /// Schema 104: a layer field of the kinds `bigint`, `instant`, `uuid`, `json` or `binary`, written
 /// only when a layer has one.
 pub const SCHEMA_WITH_FIELD_KINDS: u32 = 104;
@@ -905,8 +863,6 @@ pub const SCHEMA_WITH_GNSS_SESSIONS: u32 = 248;
 pub const SCHEMA_WITH_PARCEL_DRAFTS: u32 = 249;
 /// Schema 250: a zoning plan's kept symbol choices and plan change drafts (`settings.zoningPlan`).
 pub const SCHEMA_WITH_ZONING_DRAFTS: u32 = 250;
-/// Schema 251: a point cloud file's place in the drawing, kept without writing the file (`pose`).
-pub const SCHEMA_WITH_CLOUD_POSES: u32 = 251;
 /// Schema 252: the adjustments the project keeps (`surveyAdjustments`).
 pub const SCHEMA_WITH_KEPT_ADJUSTMENTS: u32 = 252;
 /// Schema 253: the reviews the project keeps of its monitoring jobs (`monitoringReviews`).

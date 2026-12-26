@@ -36,11 +36,10 @@ pub enum UnitGeometry {
 /// one whole factor (×1000 from mm to m, ÷10 from cm to mm): every object's
 /// coordinates, lengths, radii, elevations, its text, dimension, leader and
 /// table heights and sizes, a paragraph's box, a curved text's curve, a
-/// hatch's spacing and pattern scale, a picture's and a raster's frame; the
+/// hatch's spacing and pattern scale, a picture's frame; the
 /// block definitions (base point, objects, attribute definitions); the home
 /// view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
-/// paper sizes and a route's measures stay. A point cloud's points are in
-/// its files and stay (`point_clouds_kept`); the sheet book stays
+/// paper sizes and a route's measures stay. The sheet book stays
 /// (`sheets_kept`); the topology tolerance and the networks' tolerances are
 /// the project's precision and stay (`tolerances_kept`).
 ///

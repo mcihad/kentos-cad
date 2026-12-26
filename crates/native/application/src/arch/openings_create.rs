@@ -259,7 +259,6 @@ fn base(input: &OpeningsCreate, attrs: Attrs) -> EntityBase {
         label: None,
         symbol: None,
         line_weight: input.line_weight,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     }
 }

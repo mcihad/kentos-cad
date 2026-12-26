@@ -600,7 +600,7 @@ fn komut_ara_finds_an_extensions_buttons() {
     let root = temp("ara");
     let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    // After KentOS's own command whose alias is the very word (Raster ekle…, ORTOFOTO): an alias equal comes first.
+    // After KentOS's own command whose alias is the very word: an alias equal comes first.
     gis.ribbon_search = "ortofoto".into();
     let rows = gis.search_rows();
     let at = rows

@@ -55,17 +55,9 @@ pub struct SourceLink {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub extent: Option<[f64; 4]>,
     /// The attribute that names a row the same whatever its place in the table: its value is unique
-    /// among the rows and not empty. A reload follows a label pin to the row of the same value when the table was
-    /// written again with other row ids, and says the pins whose row is gone. None: a row is its row id, the rule
-    /// of every bound layer before.
+    /// among the rows and not empty. None: a row is its row id.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key: Option<String>,
-    /// The label pins of objects that left the part: the object's row is in the table but outside
-    /// `extent` (it was moved out, or the part was narrowed), so the layer holds no object for its pins. They are kept
-    /// here with the row's lasting id and its key's value, not drawn, and go back to the object when the row comes
-    /// into the part again; a row gone from the table takes its parked pins with it.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub parked: Vec<ParkedPin>,
     /// The table's CHECK constraints as the link last read them: every write of a record is asked them
     /// with SQL's own meaning, and one that ties a column to a list of values makes the field's value list. Binding and
     /// every reading of the table write them anew.
@@ -195,47 +187,6 @@ pub fn table_constraints_problem(checks: &[TableCheck], uniques: &[TableUnique])
     None
 }
 
-/// The most label pins a bound layer parks, objects counted.
-pub const MAX_PARKED: usize = 100_000;
-
-/// The pins of a row outside the part.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ParkedPin {
-    /// The object's lasting id (the row's).
-    pub uid: String,
-    /// The key's value of the row when the link has a key and the row had a value.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub key: Option<String>,
-    /// The pins, as the object held them.
-    pub pins: Vec<crate::LabelPin>,
-}
-
-/// What is wrong with a link's parked pins, if anything: at most [`MAX_PARKED`], each object once with a lasting id
-/// and at least one pin, a key value not empty.
-pub fn parked_problem(list: &[ParkedPin]) -> Option<String> {
-    if list.len() > MAX_PARKED {
-        return Some(format!("en çok {MAX_PARKED} nesnenin iğneleri park edilir"));
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    for p in list {
-        if p.uid.trim().is_empty() || !seen.insert(p.uid.as_str()) {
-            return Some(format!(
-                "park edilen iğnenin nesne kimliği boş ya da iki kez geçiyor (“{}”)",
-                p.uid
-            ));
-        }
-        if p.pins.is_empty() {
-            return Some(format!("“{}” nesnesinin park edilen iğnesi yok", p.uid));
-        }
-        if p.key.as_deref().is_some_and(|k| k.is_empty()) {
-            return Some(format!("“{}” nesnesinin anahtar değeri boş", p.uid));
-        }
-    }
-    None
-}
-
 /// Why an area is not one: four finite numbers, the minimum below the maximum on both axes.
 pub fn extent_problem(e: &[f64; 4]) -> Option<&'static str> {
     if e.iter().any(|v| !v.is_finite()) {
@@ -277,9 +228,6 @@ pub fn sources_problem(list: &[SourceLink], layer_ids: &[&str]) -> Option<String
             && let Some(why) = key_problem(k)
         {
             return Some(format!("{at}: anahtar alanı {why}"));
-        }
-        if let Some(why) = parked_problem(&s.parked) {
-            return Some(format!("{at}: {why}"));
         }
         if let Some(why) = table_constraints_problem(&s.checks, &s.uniques) {
             return Some(format!("{at}: {why}"));

@@ -341,7 +341,7 @@ impl Route {
     }
 }
 
-/// Intrinsic CAD strokes only: custom offsets/effects keep the existing symbol
+/// Intrinsic CAD strokes only: custom offsets keep the existing symbol
 /// path. Carrier tessellation stays unchanged; marks use the original curve.
 pub(super) fn compile_curved(
     shape: &Shape,
@@ -364,7 +364,6 @@ pub(super) fn compile_curved(
         || (l.cad_marks.is_none() && !dashed)
         || l.offset.is_some()
         || l.shift.is_some()
-        || l.base.effects.is_some()
     {
         return false;
     }

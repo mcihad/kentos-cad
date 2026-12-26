@@ -60,4 +60,4 @@ Datumlar arası yollar EPSG'nin adlı dönüşümleridir (TUREF–WGS 84: EPSG:5
 
 ## Harita sistemi
 
-Projenin harita sistemi (ADR 0583 §3) bu kayıttaki her sistem olabilir. Vektörler stil motorunda, rasterler, resimler ve nokta bulutları çizerken ağla (ADR 0630) harita sistemine taşınır; ölçü ve yazma projenin sisteminde kalır.
+Projenin harita sistemi (ADR 0583 §3) bu kayıttaki her sistem olabilir. Nesneler ve resimler çizerken ağla (ADR 0630) harita sistemine taşınır; ölçü ve yazma projenin sisteminde kalır.

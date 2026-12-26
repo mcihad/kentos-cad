@@ -557,8 +557,7 @@ impl App {
                 }
                 let name = *label;
                 let off = self.rows_off(&members);
-                // Its titled blocks under their headers (Veri ekle's Vektör, Raster ve bulut …; the CBS review of 27
-                // November, 9th item): a menu of more than one titled block reads by them, not as one long list.
+                // Its titled blocks under their headers: a menu of more than one titled block reads by them, not as one long list.
                 let heads = block_heads(&members, blocks);
                 // A long drop-down's commands last run first (usage review G30-45).
                 let recent = self.recent_of(&members);

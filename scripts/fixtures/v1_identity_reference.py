@@ -9,7 +9,7 @@ are held to an outside reference and not to themselves:
    order (crates/shared/contracts/src/{document,layer,entity}.rs, mirrored in
    the schema below), no whitespace, float64 fields in serde_json's shortest
    round-trip form (`f64_text`), attributes and the keys of the opaque parts
-   (style items, renderers) sorted, fields the contract does not know left out;
+   (style items) sorted, fields the contract does not know left out;
 2. namespace = uuid5(KENTOS_V1_IMPORT, sha256 of that text as 64 lowercase hex digits);
 3. an object's id = uuid5(namespace, "entity/<local id>"); the project's = uuid5(namespace, "project").
 
@@ -90,20 +90,7 @@ TYPES = {
             ("lineWeight", "f64"),
             ("fill", opt("str")),
             ("point", opt(("obj", [("symbol", "str"), ("size", "f64")]))),
-            ("label", opt(("obj", [
-                ("placement", "str"),
-                ("size", "f64"),
-                ("grow", opt("f64")),
-                ("maxSize", opt("f64")),
-                ("weight", opt("int")),
-                ("template", opt("str")),
-                ("minFeaturePx", opt("f64")),
-                ("minScale", opt("f64")),
-                ("maxScale", opt("f64")),
-                ("ink", opt("str")),
-            ]))),
             ("pickInterior", opt("bool")),
-            ("renderer", opt("any")),
         ])),
         ("children", arr(("ref", "layer"))),
     ]),

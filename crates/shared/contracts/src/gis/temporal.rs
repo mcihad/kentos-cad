@@ -266,7 +266,6 @@ mod tests {
             replaces: None,
             actions: Vec::new(),
             card: None,
-            compose: None,
             filter: None,
             rules: Vec::new(),
             indexes: Vec::new(),

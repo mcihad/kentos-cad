@@ -48,7 +48,6 @@ fn point(x: f64) -> Entity {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         p: Vec2 { x, y: 4_420_190.0 },
@@ -66,11 +65,11 @@ fn a_v1_file_becomes_the_reference_migration() {
     assert_eq!(without_slots(&doc.to_snapshot_v2()), without_slots(&want));
     assert_eq!(
         doc.project_id().map(|p| p.to_string()).as_deref(),
-        Some("bbe66b3a-6735-5aad-a407-a59712663053")
+        Some("49244190-47df-59e7-9b85-85012fa6db18")
     );
     assert_eq!(
         doc.migrated_from().map(|s| s.source_sha256.as_str()),
-        Some("6c4eb805e94f39189c1bbaa922c6082553b990df75fd6c68ef00461b45fcea2b")
+        Some("2e1bbb0bfea75f4793f98d97d4bf259923269678c5b66f473e611c0e797a6c20")
     );
 }
 

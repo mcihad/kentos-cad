@@ -159,7 +159,6 @@ fn field_name(key: &str) -> Option<&'static str> {
         "r" | "radius" => "Yarıçap",
         "reference" => "Başvuru",
         "region" => "Bölge",
-        "renderer" => "Stil",
         "scale" => "Ölçek",
         "side" => "Yan",
         "srid" => "Koordinat sistemi",

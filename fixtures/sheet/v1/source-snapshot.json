@@ -277,7 +277,7 @@
     "variables": []
   },
   "imageA": "interaction/v1/logo.png",
-  "imageB": "raster/v1/files/rgb.png",
+  "imageB": "image/v1/files/rgb.png",
   "shaA": "8e8b1c9678b095647da3e612322511333ff21db07296d1939442ed8f4deedd27",
   "shaB": "16f5e0101e192f8476a44a5d8edeb893424941ea8f0d8da64e0a0a003f7c63f1",
   "cases": [
