@@ -6,7 +6,10 @@
 //!   straight edges, or where two lines meet end to end): it is ringed;
 //!   click it; or pick two lines (or two neighbouring edges of one polyline)
 //!   one after the other, each keeping the side it was picked on;
-//! - then pull the mouse along a side: the rounding or the cut grows live
+//! - with a size known, the second pick (or the corner's click) applies it at once, and Shift on the second pick
+//!   makes a sharp corner (docs/adr/9505 §5). The size is an option of the first step: Yarıçap (R) or Mesafe (M);
+//!   Fareyle (F) there forgets it;
+//! - with none known, pull the mouse along a side: the rounding or the cut grows live
 //!   and a click applies it; a typed radius (Köşe yuvarla) or distance, `d`
 //!   or `d1,d2` (Pah), applies exactly; Enter reuses the last one, or joins
 //!   two separate lines at their meeting point;
@@ -38,6 +41,7 @@ use kentos_native_application::{ExecutionContext, entities_chamfer, entities_fil
 use crate::edge::{self, Outline};
 use crate::format::Format;
 use crate::log::Level;
+use crate::made::Made;
 use crate::points::{self, plain_number};
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{
@@ -64,6 +68,8 @@ enum Stage {
     Find,
     Second,
     Size,
+    /// Yarıçap or Mesafe: the size for this corner and the next ones is typed.
+    Ask,
 }
 
 /// A typed chamfer size in metres: [`parse_cut`]'s numbers in the project's unit, or the lengths with their own
@@ -117,6 +123,8 @@ pub struct CornerTool {
     /// None: mouse preview; Some(None): invalid editor text; Some(Some): typed size.
     input_draft: Option<Option<Op>>,
     input_ready: bool,
+    /// The corners written since the tool started, for Geri.
+    made: Made,
 }
 
 impl CornerTool {
@@ -131,6 +139,7 @@ impl CornerTool {
             seen: None,
             input_draft: None,
             input_ready: false,
+            made: Made::default(),
         }
     }
 
@@ -253,6 +262,15 @@ impl CornerTool {
         cx.selection.set_hover(None);
     }
 
+    /// The size's question is over: back to the pick it was asked at.
+    fn answered(&mut self) {
+        self.stage = if self.first.is_some() {
+            Stage::Second
+        } else {
+            Stage::Find
+        };
+    }
+
     fn reset(&mut self) {
         self.input_draft = None;
         self.input_ready = false;
@@ -298,7 +316,37 @@ impl CornerTool {
     /// from the first side; without Kırp only the arc or the cut is added. A refusal leaves the
     /// corner picked.
     fn commit(&mut self, op: Op, cx: &mut Context<'_>) {
-        let Some(c) = self.corner else { return };
+        if self.write(op, cx) {
+            self.remember(op, cx);
+        }
+    }
+
+    /// The corner is known: the known size is applied at once, a sharp corner with `sharp` (Shift, the known size
+    /// kept); with none known, or refused, the size step follows.
+    fn corner_known(&mut self, c: Corner, sharp: bool, cx: &mut Context<'_>) {
+        self.lock(c, cx);
+        if sharp && matches!(c.site, Site::Lines { .. }) {
+            let op = self.op_for_pull(0.0, &c);
+            self.write(op, cx);
+        } else if let Some(op) = self.last() {
+            self.write(op, cx);
+        }
+        self.see(cx);
+        self.redraw(cx);
+    }
+
+    /// Geri: the newest corner goes, when the drawing has not changed since.
+    fn take_back(&mut self, cx: &mut Context<'_>) {
+        if self.made.take_back(cx) {
+            self.reset();
+        }
+    }
+
+    /// The write itself; true when it was done, and the tool looks for the next corner.
+    fn write(&mut self, op: Op, cx: &mut Context<'_>) -> bool {
+        let Some(c) = self.corner else {
+            return false;
+        };
         let trim = self.memory().corner_trim;
         let corner = Self::pick_of(&c, cx);
         let mut ecx = ExecutionContext::new(cx.doc);
@@ -324,9 +372,9 @@ impl CornerTool {
             ),
         };
         if points::written(result, cx).is_none() {
-            return;
+            return false;
         }
-        self.remember(op, cx);
+        self.made.note(cx);
         let text = if trim {
             self.done(op)
         } else {
@@ -334,6 +382,7 @@ impl CornerTool {
         };
         cx.say(Level::Success, text);
         self.reset();
+        true
     }
 
     /// The preview: the first pick; or the corner ringed,
@@ -507,36 +556,60 @@ impl Tool for CornerTool {
         let f = self.format();
         let trim = if m.corner_trim { "evet" } else { "hayır" };
         let title = self.title();
+        // The size as an option of the first step, its value beside it.
+        let size = |p: Prompt| match self.kind {
+            Kind::Fillet => match m.fillet_radius {
+                Some(r) => p.option_with("Yarıçap", "R", f.length(r)),
+                None => p.option("Yarıçap", "R"),
+            }
+            .also("Radius"),
+            Kind::Chamfer => match m.chamfer {
+                Some((d1, d2)) => p.option_with("Mesafe", "M", self.cut_text(d1, d2)),
+                None => p.option("Mesafe", "M"),
+            }
+            .also("Distance"),
+        };
+        let back = |p: Prompt| {
+            if self.made.any() {
+                p.option("Geri", "G").also("Undo")
+            } else {
+                p
+            }
+        };
         match (self.stage, self.kind) {
-            (Stage::Second, Kind::Fillet) => Prompt::new(
+            (Stage::Ask, kind) => {
+                let last = match kind {
+                    Kind::Fillet => m.fillet_radius.map(|r| f.length(r)),
+                    Kind::Chamfer => m.chamfer.map(|(d1, d2)| self.cut_text(d1, d2)),
+                };
+                let last = last.map_or(String::new(), |v| format!(" (Enter: {v})"));
+                let step = match kind {
+                    Kind::Fillet => "köşe yarıçapını yazın",
+                    Kind::Chamfer => "kenar mesafesini ya da iki mesafeyi yazın (10cm;20cm)",
+                };
+                Prompt::new(title, format!("{step}{last}")).option("Fareyle", "F")
+            }
+            (Stage::Second, Kind::Fillet) => size(Prompt::new(
                 title,
-                "ikinci çizgiyi, yayı veya daireyi birleşecek tarafa yakın seçin",
-            ),
-            (Stage::Second, _) => Prompt::new(
+                "ikinci çizgiyi, yayı veya daireyi birleşecek tarafa yakın seçin (Shift: keskin köşe)",
+            )),
+            (Stage::Second, _) => size(Prompt::new(
                 title,
-                "ikinci çizgiyi ya da aynı çoklu çizginin komşu kenarını seçin",
-            ),
+                "ikinci çizgiyi ya da aynı çoklu çizginin komşu kenarını seçin (Shift: keskin köşe)",
+            )),
             (Stage::Find, Kind::Fillet) => {
                 let p = Prompt::new(
                     title,
                     "köşeyi ya da sırayla iki çizgi, yay veya daire seçin",
                 );
-                let p = match m.fillet_radius {
-                    Some(r) => p.note(format!("son yarıçap {}", f.length(r))),
-                    None => p,
-                };
-                p.option_with("Kırp", "K", trim)
+                back(size(p).option_with("Kırp", "K", trim).also("Trim"))
             }
             (Stage::Find, Kind::Chamfer) => {
                 let p = Prompt::new(
                     title,
                     "kesilecek köşeye tıklayın ya da sırayla iki çizgi seçin",
                 );
-                let p = match m.chamfer {
-                    Some((d1, d2)) => p.note(format!("son mesafe {}", self.cut_text(d1, d2))),
-                    None => p,
-                };
-                p.option_with("Kırp", "K", trim)
+                back(size(p).option_with("Kırp", "K", trim).also("Trim"))
             }
             (Stage::Size, Kind::Fillet) => {
                 let p = Prompt::new(
@@ -554,7 +627,7 @@ impl Tool for CornerTool {
                     Some(r) => p.option_with("Son yarıçap", "Enter", f.length(r)),
                     None => p,
                 };
-                p.option_with("Kırp", "K", trim)
+                p.option_with("Kırp", "K", trim).also("Trim")
             }
             (Stage::Size, Kind::Chamfer) => {
                 let p = Prompt::new(
@@ -565,7 +638,7 @@ impl Tool for CornerTool {
                     Some((d1, d2)) => p.option_with("Son mesafe", "Enter", self.cut_text(d1, d2)),
                     None => p,
                 };
-                p.option_with("Kırp", "K", trim)
+                p.option_with("Kırp", "K", trim).also("Trim")
             }
         }
     }
@@ -586,6 +659,9 @@ impl Tool for CornerTool {
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.see(cx);
         self.mouse = Some(p.raw);
+        if self.stage == Stage::Ask {
+            return;
+        }
         if self.stage == Stage::Find {
             self.corner = site::corner_at(p, cx);
             if self.corner.is_some() {
@@ -619,11 +695,14 @@ impl Tool for CornerTool {
             self.see(cx);
             return self.redraw(cx);
         }
+        // A click while the size is typed picks nothing: the question stands.
+        if self.stage == Stage::Ask {
+            return;
+        }
         if self.stage == Stage::Find
             && let Some(c) = site::corner_at(p, cx)
         {
-            self.lock(c, cx);
-            return self.redraw(cx);
+            return self.corner_known(c, false, cx);
         }
         let said = cx.log.len();
         let fillet = self.kind == Kind::Fillet;
@@ -653,10 +732,7 @@ impl Tool for CornerTool {
         let Some(first) = self.first else { return };
         match site::corner_of_picks(first, (slot, p.raw), cx, fillet) {
             Err(error) => cx.say(Level::Warn, error),
-            Ok(c) => {
-                self.lock(c, cx);
-                self.redraw(cx);
-            }
+            Ok(c) => self.corner_known(c, p.shift, cx),
         }
     }
 
@@ -691,14 +767,55 @@ impl Tool for CornerTool {
         }
     }
 
-    /// K turns Kırp over (not while the second line is picked); in the size
-    /// step a typed size applies at once.
+    /// K turns Kırp over (not while the second line is picked), R or M asks the size, G takes the last corner back; in
+    /// the size step a typed size applies at once.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        if upper_tr(trim_white(text)) == "K" && self.stage != Stage::Second {
-            cx.memory.corner_trim = !cx.memory.corner_trim;
+        let key = upper_tr(trim_white(text));
+        let picks = matches!(self.stage, Stage::Find | Stage::Second);
+        match (key.as_str(), self.kind) {
+            ("K", _) if matches!(self.stage, Stage::Find | Stage::Size) => {
+                cx.memory.corner_trim = !cx.memory.corner_trim;
+                self.see(cx);
+                self.redraw(cx);
+                return true;
+            }
+            ("R", Kind::Fillet) | ("M", Kind::Chamfer) if picks => {
+                self.stage = Stage::Ask;
+                return true;
+            }
+            ("G", _) if self.stage == Stage::Find && self.made.any() => {
+                self.take_back(cx);
+                self.see(cx);
+                return true;
+            }
+            _ => {}
+        }
+        if self.stage == Stage::Ask {
+            // Fareyle: no size known, so the next corner's is pulled.
+            if key == "F" {
+                match self.kind {
+                    Kind::Fillet => cx.memory.fillet_radius = None,
+                    Kind::Chamfer => cx.memory.chamfer = None,
+                }
+            } else if let Some(op) = self.op_for_text(text) {
+                self.remember(op, cx);
+            } else {
+                cx.say(
+                    Level::Warn,
+                    match self.kind {
+                        Kind::Fillet => {
+                            "Sıfır veya pozitif bir yarıçap yazın (örnek: 2 ya da 25cm)."
+                        }
+                        Kind::Chamfer => {
+                            "Bir mesafe veya sırasıyla iki kenar mesafesi yazın (örnek: 10cm;20cm)."
+                        }
+                    },
+                );
+                return true;
+            }
+            self.answered();
             self.see(cx);
-            self.redraw(cx);
             return true;
         }
         if self.stage != Stage::Size {
@@ -721,6 +838,10 @@ impl Tool for CornerTool {
     /// meeting point. Anywhere else the tool leaves.
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         self.see(cx);
+        if self.stage == Stage::Ask {
+            self.answered();
+            return Flow::Stay;
+        }
         if self.stage != Stage::Size {
             return Flow::Exit;
         }
@@ -749,6 +870,10 @@ impl Tool for CornerTool {
         self.see(cx);
         if self.stage == Stage::Find {
             return false;
+        }
+        if self.stage == Stage::Ask {
+            self.answered();
+            return true;
         }
         self.reset();
         true

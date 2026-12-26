@@ -48,7 +48,7 @@ fn angle_then_centre() {
     assert!(b.type_text("M"));
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: yayın merkezini gösterin [Düz (D) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Genişlik (E): 0.000 m / Kapat (K) / Geri (G) / Bitir (Enter)]"
+        "Çoklu çizgi: yayın merkezini gösterin [Düz (L) / Açı (A) / Merkez (M) / Yarıçap (R) / İkinci nokta (İ) / Doğrultu (T) / Genişlik (E): 0.000 m / Kapat (K) / Geri (G) / Bitir (Enter)]"
     );
     b.click(10.0, 10.0);
     b.confirm();
@@ -67,7 +67,7 @@ fn angle_then_radius() {
     assert!(b.type_text("5"));
     assert_eq!(
         b.session.prompt().options.first().map(|o| o.key),
-        Some("D"),
+        Some("L"),
         "the arc options stay while the chord's direction is asked"
     );
     b.click(10.0, 30.0);
@@ -101,8 +101,8 @@ fn centre_then_chord() {
     let mut b = arcs();
     assert!(b.type_text("M"));
     b.click(10.0, 10.0);
-    assert!(b.options().contains(&"U"));
-    assert!(b.type_text("U"));
+    assert!(b.options().contains(&"L"));
+    assert!(b.type_text("L"));
     assert!(b.type_text("10"));
     b.confirm();
     let p = newest(&b);
@@ -115,7 +115,7 @@ fn centre_then_chord() {
     let mut b = arcs();
     assert!(b.type_text("M"));
     b.click(10.0, 10.0);
-    assert!(b.type_text("U"));
+    assert!(b.type_text("L"));
     assert!(b.type_text("30"));
     assert_eq!(b.last_level(), Some(Level::Warn));
     assert_eq!(b.points(), 2);

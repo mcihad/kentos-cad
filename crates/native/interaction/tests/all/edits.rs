@@ -83,11 +83,15 @@ fn offset_copies_at_the_distance_or_through_a_point() {
     b.start("offset");
     assert_eq!(
         b.session.prompt().text(),
-        "Ötele: ötelenecek nesneye tıklayın [Noktadan geç (N) / İki yana (I) / Kaynağı sil (S) / Yaklaşım (Y)]"
+        "Ötele: öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: 1.000 m) [Noktadan geç (N) / İki yana (I) / Kaynağı sil (S) / Katman (K): kaynağın / Yaklaşım (Y)]"
     );
-    assert_eq!(b.options(), ["N", "I", "S", "Y"]);
-    // A typed number is the distance.
+    assert_eq!(b.options(), ["N", "I", "S", "K", "Y"]);
+    // The distance comes first.
     assert!(b.type_text("2"));
+    assert_eq!(
+        b.session.prompt().text(),
+        "Ötele: ötelenecek nesneye tıklayın [Bitir (Enter)]"
+    );
     assert_eq!(b.memory.offset_distance, 2.0);
     // Hovering names the object by its edge; a click picks it.
     b.move_to(-20.0, 10.0);
@@ -98,7 +102,7 @@ fn offset_copies_at_the_distance_or_through_a_point() {
     b.click(-20.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ötele: kopyanın gideceği tarafa tıklayın [Noktadan geç (N) / İki yana (I) / Kaynağı sil (S) / Yaklaşım (Y)]"
+        "Ötele: kopyanın gideceği tarafa tıklayın [Çoklu (Ç)]"
     );
     b.move_to(-23.0, 10.0);
     let preview = b.session.preview(&Default::default()).expect("a preview");
@@ -110,16 +114,11 @@ fn offset_copies_at_the_distance_or_through_a_point() {
     assert_eq!(b.doc.len(), 14);
     // Noktadan geç: the copy passes through the point, its distance remembered.
     assert!(b.type_text("n"));
-    assert!(
-        b.session
-            .prompt()
-            .text()
-            .ends_with("[Noktadan geç (N): açık / İki yana (I) / Kaynağı sil (S) / Yaklaşım (Y)]")
-    );
+    assert!(b.memory.offset_through);
     b.click(-20.0, 10.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Ötele: kopyanın geçeceği noktaya tıklayın [Noktadan geç (N): açık / İki yana (I) / Kaynağı sil (S) / Yaklaşım (Y)]"
+        "Ötele: kopyanın geçeceği noktaya tıklayın [Çoklu (Ç) / Geri (G)]"
     );
     b.click(-17.0, 9.0);
     assert!(near(&line(&b, 15), &[[-17.0, 6.0], [-17.0, 18.0]]));
@@ -215,9 +214,9 @@ fn trim_cuts_between_the_visible_edges_and_shift_extends() {
     b.start("trim");
     assert_eq!(
         b.session.prompt().text(),
-        "Buda: silinecek parçaya tıklayın [sınır: görünen tüm kenarlar; Sınır seç (S) / Kesişen (K) / Uzantılar (U) / Sil (R); Shift+tık: uzat]"
+        "Buda: silinecek parçaya tıklayın [sınır: görünen tüm kenarlar; Sınır seç (S) / Kesişen (K) / Uzantılar (E) / Sil (R); Shift+tık: uzat]"
     );
-    assert_eq!(b.options(), ["S", "K", "U", "R"]);
+    assert_eq!(b.options(), ["S", "K", "E", "R"]);
     // The preview: the whole line dashed red, the part that stays solid over it.
     b.move_to(-26.0, 12.0);
     let preview = b.session.preview(&Default::default()).expect("a preview");
@@ -299,7 +298,7 @@ fn extend_grows_to_the_chosen_boundaries() {
     assert!(b.type_text("S"));
     assert_eq!(
         b.session.prompt().text(),
-        "Uzat: sınır olacak nesnelere tıklayın (0 seçili) [Tüm kenarlar (T) / Görünen tüm kenarları kullan (Enter)]"
+        "Uzat: sınır olacak nesnelere tıklayın (0 seçili) [Tüm kenarlar (A) / Görünen tüm kenarları kullan (Enter)]"
     );
     // Showing Enter must not make the existing abbreviation for Tüm kenarlar ambiguous.
     assert!(b.type_text("tüm"));
@@ -311,13 +310,13 @@ fn extend_grows_to_the_chosen_boundaries() {
     assert_eq!(b.session.tool_id(), "extend");
     assert_eq!(
         b.session.prompt().text(),
-        "Uzat: uzatılacak ucun yakınına tıklayın [sınır: seçilen 1 nesne; Tüm kenarlar (T) / Sınır seç (S) / Kesişen (K) / Uzantılar (U); Shift+tık: buda]"
+        "Uzat: uzatılacak ucun yakınına tıklayın [sınır: seçilen 1 nesne; Tüm kenarlar (A) / Sınır seç (S) / Kesişen (K) / Uzantılar (E); Shift+tık: buda]"
     );
-    assert_eq!(b.options(), ["T", "S", "K", "U"]);
+    assert_eq!(b.options(), ["A", "S", "K", "E"]);
     b.click(-9.0, 12.0);
     assert!(near(&line(&b, 1), &[[-28.0, 12.0], [-4.0, 12.0]]));
     // Tüm kenarlar: every visible edge again; the selection goes.
-    assert!(b.type_text("T"));
+    assert!(b.type_text("A"));
     assert!(b.selected().is_empty());
     assert!(b.session.prompt().text().contains("görünen tüm kenarlar"));
     // Esc while picking goes back to the boundaries taken before.
@@ -333,9 +332,9 @@ fn extend_grows_to_the_chosen_boundaries() {
 #[test]
 fn fillet_explains_invalid_radius_and_distinguishes_click_preview_from_enter() {
     let mut b = bench(&[]);
-    b.memory.fillet_radius = Some(1.0);
     b.start("fillet");
     b.click(0.2, 4.2);
+    b.memory.fillet_radius = Some(1.0);
     let before = b.doc.to_snapshot_v2();
     for invalid in ["-1", "NaN", "yanlış"] {
         assert!(b.type_text(invalid));
@@ -358,8 +357,9 @@ fn fillet_explains_invalid_radius_and_distinguishes_click_preview_from_enter() {
     ));
     assert_eq!(b.doc.undo().as_deref(), Some("Köşe yuvarla"));
     // Enter uses the explicit saved default; a mouse click uses its tagged preview.
-    b.memory.fillet_radius = Some(1.0);
+    b.memory.fillet_radius = None;
     b.click(0.2, 4.2);
+    b.memory.fillet_radius = Some(1.0);
     b.move_to(0.0, 7.0);
     b.confirm();
     assert!(near(
@@ -367,7 +367,7 @@ fn fillet_explains_invalid_radius_and_distinguishes_click_preview_from_enter() {
         &[[0.0, 14.0], [0.0, 5.0], [1.0, 4.0], [10.0, 4.0]]
     ));
     assert_eq!(b.doc.undo().as_deref(), Some("Köşe yuvarla"));
-    b.click(0.2, 4.2);
+    assert!(b.type_text("R"));
     assert!(b.type_text("25cm"));
     assert_eq!(b.memory.fillet_radius, Some(0.25));
 }
@@ -378,7 +378,7 @@ fn a_fillet_rounds_a_polyline_corner_by_a_typed_radius() {
     b.start("fillet");
     assert_eq!(
         b.session.prompt().text(),
-        "Köşe yuvarla: köşeyi ya da sırayla iki çizgi, yay veya daire seçin [Kırp (K): evet]"
+        "Köşe yuvarla: köşeyi ya da sırayla iki çizgi, yay veya daire seçin [Yarıçap (R) / Kırp (K): evet]"
     );
     // The corner under the cursor is ringed.
     b.move_to(0.2, 4.2);
@@ -416,10 +416,9 @@ fn a_fillet_rounds_a_polyline_corner_by_a_typed_radius() {
         "the object keeps its data"
     );
     assert_eq!(b.memory.fillet_radius, Some(2.0));
-    // The last radius is offered now.
+    // The last radius is known now: the next corner's click applies it.
+    assert_eq!(b.options(), ["R", "K", "G"]);
     b.click(14.2, 4.2);
-    assert_eq!(b.options(), ["Enter", "K"]);
-    b.confirm();
     assert_eq!(b.last_text(), Some("Köşe 2.000 m yarıçapla yuvarlandı."));
     assert_eq!(b.doc.len(), 14, "the arc is a new object");
     assert_eq!(b.doc.undo().as_deref(), Some("Köşe yuvarla"));
@@ -487,8 +486,9 @@ fn a_chamfer_cuts_where_two_lines_meet() {
     // Kırp: hayır adds only the cut; two distances, d1,d2.
     assert!(b.type_text("K"));
     assert!(!b.memory.corner_trim);
-    b.click(14.2, 4.2);
+    assert!(b.type_text("M"));
     assert!(b.type_text("1,2"));
+    b.click(14.2, 4.2);
     assert_eq!(
         b.last_text(),
         Some("Pah kırıldı: 1.000 ile 2.000 m. Kenarlar kırpılmadı.")
@@ -501,7 +501,7 @@ fn a_chamfer_cuts_where_two_lines_meet() {
     b.click(20.0, 4.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Pah: ikinci çizgiyi ya da aynı çoklu çizginin komşu kenarını seçin"
+        "Pah: ikinci çizgiyi ya da aynı çoklu çizginin komşu kenarını seçin (Shift: keskin köşe) [Mesafe (M): 1.000 ile 2.000 m]"
     );
     b.click(5.0, 4.0);
     assert_eq!(

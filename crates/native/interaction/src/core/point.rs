@@ -268,7 +268,7 @@ impl Tool for Point {
                 if let Some(why) = refused {
                     cx.say(Level::Warn, why);
                     true
-                } else if let Some(p) = cx.typed_point(text, self.d.last(), self.d.hover) {
+                } else if let Some(p) = cx.typed_first_point(text, self.d.last(), self.d.hover) {
                     self.accept(p, cx);
                     true
                 } else {

@@ -5,7 +5,7 @@
 //! - the boundaries are every visible edge in view (the quick mode), or
 //!   the objects picked after Sınır seç (S): a click turns one over in the
 //!   selection, a confirm (Enter, Space, a quick right click) takes them and
-//!   they stay highlighted as the selection; Tüm kenarlar (T) goes back to
+//!   they stay highlighted as the selection; Tüm kenarlar (A) goes back to
 //!   every edge; Esc leaves the picking and keeps what was taken before;
 //! - a click on an edge trims the part between the boundaries around the
 //!   click (Buda) or extends the end nearest the click to the first boundary
@@ -50,6 +50,7 @@ use crate::edge::{self, Hover, Outline};
 use crate::fence::Fence;
 use crate::format::Format;
 use crate::log::Level;
+use crate::made::Made;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tone, Tool};
@@ -110,6 +111,8 @@ pub struct Boundary {
     corner: Option<Vec2>,
     /// Sil: clicks erase.
     erasing: bool,
+    /// The steps written since the tool started, for Geri.
+    made: Made,
 }
 
 impl Boundary {
@@ -127,6 +130,7 @@ impl Boundary {
             window_on: false,
             corner: None,
             erasing: false,
+            made: Made::default(),
         }
     }
 
@@ -142,6 +146,14 @@ impl Boundary {
         match act {
             Act::Trim => "Buda",
             Act::Extend => "Uzat",
+        }
+    }
+
+    /// Sınır seç's word in the standard command language.
+    fn edges_word(&self) -> &'static str {
+        match self.act {
+            Act::Trim => "cuTting edges",
+            Act::Extend => "Boundary edges",
         }
     }
 
@@ -438,6 +450,69 @@ impl Boundary {
         cx.spatial.pick_edge(p.raw, tol, |_| true).is_none()
             && cx.spatial.pick(p.raw, tol).is_none()
     }
+
+    /// A click of the tool.
+    fn pressed(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        if self.fence.on {
+            let point = self.fence.constrain(p, cx);
+            return self.fence.add(point, cx);
+        }
+        if self.windowing() {
+            match self.corner {
+                None => {
+                    self.window_on = false;
+                    self.corner = Some(p.world);
+                }
+                Some(_) => self.apply_window(p.world, cx),
+            }
+            return;
+        }
+        if self.picking {
+            if let Some(hit) = cx.spatial.pick(p.raw, cx.pick_tolerance()) {
+                cx.selection.toggle(hit);
+            }
+            self.selected = cx.selection.len();
+            return;
+        }
+        if self.erasing {
+            return self.erase_at(p, cx);
+        }
+        // Nothing there: the click is a crossing window's first corner (the implicit window).
+        if Self::empty_at(p, cx) {
+            self.corner = Some(p.raw);
+            self.hover = None;
+            self.drawn = Preview::default();
+            cx.selection.set_hover(None);
+            return;
+        }
+        let preferred = edge::pick(p, cx, |e, doc| {
+            edge::unlocked(e, doc) && !matches!(e, kentos_commands::Entity::Hatch(_))
+        });
+        let Some(slot) = preferred.or_else(|| edge::pick_said(p, cx, edge::unlocked)) else {
+            let label = if p.shift {
+                self.other_label()
+            } else {
+                self.label()
+            };
+            cx.say(
+                Level::Warn,
+                format!("{label} için düzenlenebilir bir kenara tıklayın."),
+            );
+            return;
+        };
+        match self.act_for(p.shift) {
+            Act::Trim => self.trim_at(slot, p.raw, cx),
+            Act::Extend => self.extend_at(slot, p.raw, cx),
+        }
+        self.drawn = Preview::default();
+    }
+
+    /// Whether the event wrote a step, told by the drawing's revision before it.
+    fn note_made(&mut self, before: u64, cx: &Context<'_>) {
+        if cx.doc.revision() != before {
+            self.made.note(cx);
+        }
+    }
 }
 
 impl Tool for Boundary {
@@ -500,7 +575,8 @@ impl Tool for Boundary {
                 label,
                 format!("sınır olacak nesnelere tıklayın ({} seçili)", self.selected),
             )
-            .option("Tüm kenarlar", "T")
+            .option("Tüm kenarlar", "A")
+            .also("All")
             .option(
                 if self.selected == 0 {
                     "Görünen tüm kenarları kullan"
@@ -515,19 +591,28 @@ impl Tool for Boundary {
             Some(ids) => p
                 .note(format!("sınır: seçilen {} nesne", ids.len()))
                 .then()
-                .option("Tüm kenarlar", "T")
-                .option("Sınır seç", "S"),
+                .option("Tüm kenarlar", "A")
+                .also("All")
+                .option("Sınır seç", "S")
+                .also(self.edges_word()),
             None => p
                 .note("sınır: görünen tüm kenarlar")
                 .then()
-                .option("Sınır seç", "S"),
+                .option("Sınır seç", "S")
+                .also(self.edges_word()),
         };
         let p = p
             .option("Kesişen", "K")
-            .toggle("Uzantılar", "U", self.edges);
+            .also("Crossing")
+            .toggle("Uzantılar", "E", self.edges);
         let p = match self.act {
-            Act::Trim => p.option("Sil", "R"),
+            Act::Trim => p.option("Sil", "R").also("eRase"),
             Act::Extend => p,
+        };
+        let p = if self.made.any() {
+            p.option("Geri", "G").also("Undo")
+        } else {
+            p
         };
         p.then().note(format!("Shift+tık: {}", self.other_label()))
     }
@@ -574,62 +659,13 @@ impl Tool for Boundary {
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        if self.fence.on {
-            let point = self.fence.constrain(p, cx);
-            return self.fence.add(point, cx);
-        }
-        if self.windowing() {
-            match self.corner {
-                None => {
-                    self.window_on = false;
-                    self.corner = Some(p.world);
-                }
-                Some(_) => self.apply_window(p.world, cx),
-            }
-            return;
-        }
-        if self.picking {
-            if let Some(hit) = cx.spatial.pick(p.raw, cx.pick_tolerance()) {
-                cx.selection.toggle(hit);
-            }
-            self.selected = cx.selection.len();
-            return;
-        }
-        if self.erasing {
-            return self.erase_at(p, cx);
-        }
-        // Nothing there: the click is a crossing window's first corner (the implicit window).
-        if Self::empty_at(p, cx) {
-            self.corner = Some(p.raw);
-            self.hover = None;
-            self.drawn = Preview::default();
-            cx.selection.set_hover(None);
-            return;
-        }
-        let preferred = edge::pick(p, cx, |e, doc| {
-            edge::unlocked(e, doc) && !matches!(e, kentos_commands::Entity::Hatch(_))
-        });
-        let Some(slot) = preferred.or_else(|| edge::pick_said(p, cx, edge::unlocked)) else {
-            let label = if p.shift {
-                self.other_label()
-            } else {
-                self.label()
-            };
-            cx.say(
-                Level::Warn,
-                format!("{label} için düzenlenebilir bir kenara tıklayın."),
-            );
-            return;
-        };
-        match self.act_for(p.shift) {
-            Act::Trim => self.trim_at(slot, p.raw, cx),
-            Act::Extend => self.extend_at(slot, p.raw, cx),
-        }
-        self.drawn = Preview::default();
+        let before = cx.doc.revision();
+        self.pressed(p, cx);
+        self.note_made(before, cx);
     }
 
-    /// S picks the boundaries, T goes back to every visible edge, K draws a crossing window, U turns the
-    /// boundaries' extensions on and off, R erases (Buda), C draws a fence (K goes back to clicking);
+    /// S picks the boundaries, A goes back to every visible edge, K draws a crossing window, E turns the
+    /// boundaries' extensions on and off, R erases (Buda), F or Ç draws a fence (K goes back to clicking);
     /// while fencing or windowing, a typed point is a point of it.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         let key = upper_tr(trim_white(text));
@@ -660,7 +696,11 @@ impl Tool for Boundary {
                     self.window_on = false;
                     self.corner = Some(p);
                 }
-                Some(_) => self.apply_window(p, cx),
+                Some(_) => {
+                    let before = cx.doc.revision();
+                    self.apply_window(p, cx);
+                    self.note_made(before, cx);
+                }
             }
             return true;
         }
@@ -672,7 +712,7 @@ impl Tool for Boundary {
             }
             return false;
         }
-        if (key == "C" || key == "Ç") && !self.picking {
+        if matches!(key.as_str(), "F" | "Ç") && !self.picking {
             self.fence.start();
             self.drawn = Preview::default();
             self.hover = None;
@@ -684,7 +724,7 @@ impl Tool for Boundary {
                 self.picking = true;
                 cx.selection.set(self.bounds.clone().unwrap_or_default());
             }
-            "T" => {
+            "A" => {
                 self.bounds = None;
                 self.picking = false;
                 cx.selection.clear();
@@ -694,7 +734,7 @@ impl Tool for Boundary {
                 self.hover = None;
                 cx.selection.set_hover(None);
             }
-            "U" if !self.picking => {
+            "E" if !self.picking => {
                 self.edges = !self.edges;
                 cx.memory.trim_edge_mode = self.edges;
                 cx.say(
@@ -705,6 +745,10 @@ impl Tool for Boundary {
                         "Uzantılar kapalı: sınırlar yalnız oldukları yerde keser."
                     },
                 );
+            }
+            "G" if !self.picking && self.made.any() => {
+                self.made.take_back(cx);
+                self.hover = None;
             }
             "R" if !self.picking && self.act == Act::Trim => {
                 self.erasing = true;
@@ -727,7 +771,11 @@ impl Tool for Boundary {
                     Level::Warn,
                     "Çit için en az iki nokta gerekir; ikinci noktayı da belirtin.",
                 ),
-                _ => self.apply_fence(cx),
+                _ => {
+                    let before = cx.doc.revision();
+                    self.apply_fence(cx);
+                    self.note_made(before, cx);
+                }
             }
             return Flow::Stay;
         }

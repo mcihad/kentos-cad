@@ -1101,14 +1101,14 @@ fn third_phase() -> Vec<Scene> {
     vec![
         ("cit-buda-onizleme", |app| {
             open(app, fence_roads());
-            method(app, "tool.trim", "C");
+            method(app, "tool.trim", "Ç");
             click(app, [0.0, 16.0]);
             click(app, [30.0, 16.0]);
             hover(app, [56.0, 16.0]);
         }),
         ("cit-buda-sonuc", |app| {
             open(app, fence_roads());
-            method(app, "tool.trim", "C");
+            method(app, "tool.trim", "Ç");
             click(app, [0.0, 16.0]);
             click(app, [56.0, 16.0]);
             forget(app);
@@ -1117,13 +1117,13 @@ fn third_phase() -> Vec<Scene> {
         }),
         ("cit-uzat-onizleme", |app| {
             open(app, short_lines());
-            method(app, "tool.extend", "C");
+            method(app, "tool.extend", "Ç");
             click(app, [28.0, -2.0]);
             hover(app, [28.0, 38.0]);
         }),
         ("cit-uzat-sonuc", |app| {
             open(app, short_lines());
-            method(app, "tool.extend", "C");
+            method(app, "tool.extend", "Ç");
             click(app, [28.0, -2.0]);
             click(app, [28.0, 38.0]);
             forget(app);
@@ -1134,14 +1134,14 @@ fn third_phase() -> Vec<Scene> {
         ("buda-uzanti-onizleme", |app| {
             open(app, short_walls());
             run(app, "tool.trim");
-            typed(app, "U");
+            typed(app, "E");
             forget(app);
             hover(app, [22.0, 4.0]);
         }),
         ("buda-uzanti-sonuc", |app| {
             open(app, short_walls());
             run(app, "tool.trim");
-            typed(app, "U");
+            typed(app, "E");
             click(app, [22.0, 4.0]);
             forget(app);
             click(app, [46.0, 4.0]);
@@ -1171,7 +1171,7 @@ fn third_phase() -> Vec<Scene> {
         ("uzat-uzanti-onizleme", |app| {
             open(app, short_walls());
             run(app, "tool.extend");
-            typed(app, "U");
+            typed(app, "E");
             forget(app);
             hover(app, [12.0, 28.0]);
         }),

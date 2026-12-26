@@ -37,7 +37,7 @@
     { "run": "tool.mirror", "expect": { "tool": "mirror", "options": ["S", "Y"] } },
     { "text": "487020,4420010" },
     { "key": "Enter", "note": "Eksen yolun ekseni." },
-    { "text": "487030,4420010" },
+    { "text": "#487030,4420010" },
     { "key": "Enter", "note": "Direk karşı kaldırıma aynalanır, kolu yine yola döner; asıl yerinde kalır.", "expect": { "tool": "select", "entities": 16, "log": "success", "newest": { "kind": "insert", "points": [[8, -4.8], [8, -3.8], [9, -4.8]] }, "objects": [{ "id": 8, "kind": "insert", "points": [[8, 4.8], [8, 3.8], [9, 4.8]] }] } },
     { "shot": "aynala" },
     { "click": [-2, 7.5], "note": "Ortadaki ağaç.", "expect": { "selected": [10] } },

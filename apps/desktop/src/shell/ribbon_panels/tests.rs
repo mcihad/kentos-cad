@@ -166,10 +166,10 @@ fn a_chosen_colour_goes_into_the_next_objects_and_by_layer_leaves_it_out() {
     assert_eq!(app.draft.color_text().as_deref(), Some("#E5484D"));
     let _ = app.run("tool.line");
     typed(&mut app, "487000,4420000");
-    typed(&mut app, "487010,4420000");
+    typed(&mut app, "#487010,4420000");
     assert_eq!(newest_color(&app).as_deref(), Some("#E5484D"));
     let _ = app.update(Message::RibbonPanel(Event::Color(None)));
-    typed(&mut app, "487010,4420010");
+    typed(&mut app, "#487010,4420010");
     assert_eq!(newest_color(&app), None, "by layer: no colour written");
 }
 

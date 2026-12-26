@@ -17,6 +17,33 @@ pub struct PromptOption {
     pub key: &'static str,
     /// The state of a toggle or a value option (`kapalı`, `6`), shown after it.
     pub value: Option<String>,
+    /// The option's word in the standard command language, its short form in capitals (`Close`, `mOde`, `Ttr`): typed
+    /// short or in full it chooses the option too (docs/adr/9505 §3).
+    pub standard: Option<&'static str>,
+}
+
+impl PromptOption {
+    /// The standard word's short form (`Close` → `C`, `mOde` → `O`), when the option has one.
+    pub fn standard_key(&self) -> Option<String> {
+        self.standard.map(|word| {
+            word.chars()
+                .filter(|c| !c.is_ascii_lowercase() && *c != ' ')
+                .collect()
+        })
+    }
+
+    /// Whether `text` is the standard word, short or in full; ASCII letters only, whatever their case.
+    fn standard_is(&self, text: &str) -> bool {
+        self.standard.is_some_and(|word| {
+            let short = || word.chars().filter(|c| !c.is_ascii_lowercase());
+            text.eq_ignore_ascii_case(word)
+                || (text.len() == short().filter(|c| *c != ' ').count()
+                    && short()
+                        .filter(|c| *c != ' ')
+                        .zip(text.chars())
+                        .all(|(a, b)| a.eq_ignore_ascii_case(&b)))
+        })
+    }
 }
 
 /// A part of the bracket: an option or a note, by its place in its list.
@@ -93,8 +120,28 @@ impl Prompt {
             label,
             key,
             value: None,
+            standard: None,
         });
         self
+    }
+
+    /// The last option's word in the standard command language, its short form in capitals (`Close`).
+    pub fn also(mut self, word: &'static str) -> Self {
+        if let Some(o) = self.options.last_mut() {
+            o.standard = Some(word);
+        }
+        self
+    }
+
+    /// The option typed text chooses by its standard word (docs/adr/9505 §3); none when the text is an option's own
+    /// key, which comes first.
+    pub fn option_for_standard(&self, text: &str) -> Option<&PromptOption> {
+        let text = text.trim();
+        let own = upper_tr(text);
+        if text.is_empty() || self.options.iter().any(|o| upper_tr(o.key) == own) {
+            return None;
+        }
+        self.options.iter().find(|o| o.standard_is(text))
     }
 
     /// An option with its current value: `Kenar sayısı (S): 6`.
@@ -109,6 +156,7 @@ impl Prompt {
             label,
             key,
             value: Some(value.into()),
+            standard: None,
         });
         self
     }
@@ -166,7 +214,7 @@ impl Prompt {
     }
 
     /// The web's prompt text: `Kapalı alan: sonraki noktayı belirtin [Yay (Y) / Geri (G)]`,
-    /// `Dikdörtgen: karşı köşeyi belirtin [Döndür (D): 0° / Boyutlar (B)]`.
+    /// `Dikdörtgen: karşı köşeyi belirtin [Döndür (R): 0° / Boyutlar (B)]`.
     pub fn text(&self) -> String {
         let mut text = match self.title() {
             Some(title) => format!("{title}: {}", self.step),
@@ -361,6 +409,31 @@ mod tests {
             "Köşe yuvarla: köşeye tıklayın [son yarıçap 2.000 m / Kırp (K): evet]"
         );
         assert_eq!(Prompt::new("Kır", "adım").then().text(), "Kır: adım");
+    }
+
+    #[test]
+    fn a_standard_word_chooses_too_after_the_own_keys() {
+        let p = Prompt::new("Çizgi", "sonraki noktayı belirtin")
+            .option("Geri", "G")
+            .also("Undo")
+            .option("Kapat", "K")
+            .also("Close")
+            .option("Kip", "P")
+            .also("mOde")
+            .option("Uzunluk", "U")
+            .also("chord Length");
+        let key = |t: &str| p.option_for_standard(t).map(|o| o.key);
+        assert_eq!(key("c"), Some("K"));
+        assert_eq!(key("CLOSE"), Some("K"));
+        assert_eq!(key("o"), Some("P"));
+        assert_eq!(key("l"), Some("U"));
+        assert_eq!(key("undo"), Some("G"));
+        // An option's own key comes first.
+        assert_eq!(key("u"), None);
+        assert_eq!(key("k"), None);
+        for none in ["", "clo", "x", "12,5"] {
+            assert_eq!(key(none), None, "{none}");
+        }
     }
 
     #[test]

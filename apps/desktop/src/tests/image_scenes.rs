@@ -133,7 +133,7 @@ mod corner_tests {
         let (mut app, _) = App::boot(None);
         inserting(&mut app);
         let before = app.document.as_ref().unwrap().model.len();
-        typed(&mut app, &format!("{},{}", E + 40.0, N));
+        typed(&mut app, &format!("#{},{}", E + 40.0, N));
         typed(&mut app, "5");
         let doc = &app.document.as_ref().unwrap().model;
         assert_eq!(doc.len(), before + 1, "{}", crate::files_testing::last_said(&app));

@@ -91,7 +91,7 @@ fn elsewhere(app: &mut App) {
 /// Clicked: the objects pasted, with the group, its layers and the style said in the command line.
 fn pasted(app: &mut App) {
     elsewhere(app);
-    typed(app, &format!("{},{}", E + 30.0, N + 2.0));
+    typed(app, &format!("#{},{}", E + 30.0, N + 2.0));
     hover(app, [66.0, -3.0]);
 }
 
@@ -101,7 +101,7 @@ fn as_block(app: &mut App) {
     run(app, "tool.cancel");
     forget(app);
     run(app, "edit.pasteBlock");
-    typed(app, &format!("{},{}", E + 30.0, N + 2.0));
+    typed(app, &format!("#{},{}", E + 30.0, N + 2.0));
     hover(app, [66.0, -3.0]);
 }
 

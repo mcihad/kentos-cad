@@ -11,7 +11,7 @@
 //! ```
 //!
 //! - at least one mark: feet need `'`; inches without feet need `"`;
-//! - FEET and INCHES are `\d+(\.\d+)?`; a fraction is `\d+/\d+` with a
+//! - FEET and INCHES are `\d+(\.\d*)?` or `\.\d+`; a fraction is `\d+/\d+` with a
 //!   denominator above 0, after the inches with `-` (`6-1/2"`) or alone
 //!   (`1/2"`);
 //! - no white space inside: a space separates two coordinates.
@@ -24,22 +24,22 @@ use kentos_num::{round_half_away, round_half_up};
 /// Inches in a foot.
 pub const INCHES_PER_FOOT: f64 = 12.0;
 
-/// `\d+(\.\d+)?` at the start of `s`: its value and the rest; `None` for no digit.
+/// `\d+(\.\d*)?` or `\.\d+` at the start of `s`: its value and the rest; `None` for no digit.
 fn decimal(s: &str) -> Option<(f64, &str)> {
     let b = s.as_bytes();
     let whole = b.iter().take_while(|c| c.is_ascii_digit()).count();
-    if whole == 0 {
-        return None;
-    }
     let mut end = whole;
     if b.get(end) == Some(&b'.') {
         let frac = b[end + 1..]
             .iter()
             .take_while(|c| c.is_ascii_digit())
             .count();
-        if frac > 0 {
-            end += 1 + frac;
+        if whole == 0 && frac == 0 {
+            return None;
         }
+        end += 1 + frac;
+    } else if whole == 0 {
+        return None;
     }
     Some((s[..end].parse().ok()?, &s[end..]))
 }

@@ -22,6 +22,37 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 - Komut geçmişi her çağrıyı okunur başlığıyla gösterir; Python kodu ve tekrar oynatma girdisi alınabilir. (0284)
 - Uzunlukta birim ve parantezli hesap yazılabilir (`1mm`, `(2*3)`); sayı ile birim arasında boşluk yoktur. (0266)
 
+## Standart komut dili (9505)
+
+Komut satırına alışık kullanıcı hangi yanıtı yazacağını yeniden öğrenmesin diye sıra, varsayılan ve anahtar, komut adları
+gibi (9504) yaygın CAD programının belgelediği biçimdedir. Bilerek ayrılınan yerler aşağıda söylenir.
+
+- Koordinat (§1): imleç girişi (`drafting.cursorInput`) açıkken ve komutun son noktası varken `x,y` ve `d<a` son noktadan
+  ölçülür, `#x,y` ve `#d<a` mutlaktır; ilk nokta her zaman mutlaktır, imleç girişi kapalıyken `x,y` hep mutlaktır.
+  `@x,y` ikisinde de görelidir, tek başına `@` son noktadır (komutlar arasında da), `*x,y` kullanıcı koordinat sistemi
+  açıkken dünyanındır, `.5` ve `5.` sayıdır. `#ad` koordinat olmadıkça adlı noktadır. Değer kutusu, önizleme ve komut
+  satırı aynı okuyucudan geçer; Python ve MCP gerçek koordinat alır, değişmez. (9505)
+- Araya yazılan sözler (§2): nokta sorulurken END, MID, CEN, GCE, NOD, QUA, INT, EXT, INS, PER, TAN, NEA, PAR ve NON yalnız
+  sonraki noktanın kenedidir; FROM tabandan ölçer, TK eksenler boyunca izler, TT izleme noktası, M2P ve MTP iki noktanın
+  ortasıdır. `'ad` görünüm, çizim yardımı, yardım ve ölçme komutlarını çalışan komutun üstünde açar. Başka komutun adı
+  tek başına yazılınca komut başlamaz, nasıl geçileceği söylenir; Daire gibi standartta tek nesneyle biten bir araç
+  nesnesini yazıp yenisini beklerken yazılan ad ise komutunu başlatır. (9505)
+- Seçenek anahtarı (§3): Türkçe harf kalır, standart harf ve sözcük de (`C`, `Close`) aynı seçeneği verir. Aynı istemde
+  seçeneğin kendi harfi önce gelir; onun için başka bir seçeneğin standart harfiyle çakışan Türkçe harfler değişti:
+  Çoklu çizgide Uzunluk L, Akış Ş, yayda Düz L; Dikdörtgende Döndür R; Buda ve Uzat'ta Tüm kenarlar A, Uzantılar E, Çit Ç;
+  Ötele'de Tolerans O. Bir sınama bu komutların istemlerinde çakışma arar. (9505)
+- Açılış kenetleri (§4): uç, merkez, kesişim ve uzantı açık, öbürleri kapalıdır; çeyrek nokta ayrı bir türdür
+  (`snap.quadrant`). Nesne izleme ve kutupsal izleme açıktır, kutupsal adım 90°'dir. (9505)
+- Soru sırası (§5): Çizgi ilk noktada Enter'la son noktadan sürer. Daire son yarıçapı, Döndür son açıyı önerir. Buda
+  ve Uzat Geri alır. Taşı, Kopyala ve Esnet'te ikinci noktada Enter ilk noktayı yer değiştirme sayar; Kopyala Geri'yi,
+  Esnet pencereden sonra Enter'ı alır. Aynala en son “kaynak nesneler silinsin mi?” diye sorar, varsayılanı Hayır'dır.
+  Ötele önce mesafeyi (yazılan, iki nokta ya da Enter) sorar, Katman ve Çoklu seçenekleri vardır. Köşe yuvarla ve
+  Pah'ta boyut ilk adımın seçeneğidir (R, M) ve biliniyorsa ikinci tıkla uygulanır; Shift keskin köşe yapar. Düzgün
+  çokgen kenar sayısıyla başlar (4). Yazı yüksekliği ve açıyı bir çalıştırmada bir kez sorar. Pencere yakınlaştır `2X`
+  gibi ölçeği ve seçeneklerini alır. (9505)
+- Bilerek ayrı kalanlar (§6): boyut bilinmiyorken yuvarlama ve pah fareyle çekilir (Fareyle, F). Çokgenin merkezi kenar
+  sayısı sorulurken de tıklanabilir. Çizim araçları bir nesneden sonra yenisini bekler; standart araç biterdi. (9505)
+
 ## Kenet ve çizim yardımları
 
 - Öncelik sırası: koordinat kilidi, doğrultu kilidi, dik açı, kenet ve nesne izleme, Orto, kutupsal izleme, imleç.

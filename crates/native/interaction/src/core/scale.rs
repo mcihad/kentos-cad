@@ -146,7 +146,9 @@ impl Stages for Scale {
         if self.ref_mode {
             return Prompt::new(LABEL, "yeni uzunluğu temel noktadan gösterin ya da yazın")
                 .option("Noktalar", "N")
-                .option_with("Kopya", "K", copy);
+                .also("Points")
+                .option_with("Kopya", "K", copy)
+                .also("Copy");
         }
         if self.reference.is_none() {
             return Prompt::new(
@@ -154,10 +156,13 @@ impl Stages for Scale {
                 "ölçek faktörünü yazın ya da referans uzunluk için bir nokta gösterin",
             )
             .option("Referans", "R")
-            .option_with("Kopya", "K", copy);
+            .also("Reference")
+            .option_with("Kopya", "K", copy)
+            .also("Copy");
         }
         Prompt::new(LABEL, "yeni uzunluğu gösterin ya da faktör yazın")
             .option_with("Kopya", "K", copy)
+            .also("Copy")
     }
 
     fn point(&mut self, p: Vec2, cx: &mut Context<'_>) -> Flow {

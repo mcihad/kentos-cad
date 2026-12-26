@@ -36,7 +36,7 @@ fn command(app: &mut App, name: &str, input: Value) {
 
 /// A corner typed on the command line (east, north): a click would snap to the walls' corners and the windows' jambs.
 fn corner(app: &mut App, p: [f64; 2]) {
-    typed(app, &format!("{},{}", E + p[0], N + p[1]));
+    typed(app, &format!("#{},{}", E + p[0], N + p[1]));
 }
 
 fn setting(app: &mut App, key: &'static str, value: &str) {

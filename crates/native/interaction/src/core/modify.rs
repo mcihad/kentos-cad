@@ -360,6 +360,10 @@ impl<S: Stages> Tool for Modify<S> {
         self.stages.snaps()
     }
 
+    fn picks_objects(&self) -> bool {
+        self.picking
+    }
+
     /// A computed point in the stages, not while picking.
     fn accepts_points(&self) -> bool {
         self.stages.takes_points()

@@ -6,19 +6,21 @@
 //!   not remembered for repeat: Enter repeats the command before it;
 //! - Pencere yakınlaştır: two clicks, or a drag past 4 px, give the corners
 //!   of a box, and the view shows it as large as it fits, with no margin;
-//!   then it leaves. A box with no width or no height changes nothing.
+//!   then it leaves. A box with no width or no height changes nothing. Instead of the first corner a scale of the
+//!   view (`2X`, `0.5X`), Tümü, Ekrana sığdır, Önceki, Nesne or Merkez is typed (docs/adr/9505 §5).
 //!
 //! Neither snaps, takes a confirm (Enter repeats the last command) or
 //! changes the drawing; the host's camera takes what they ask for
 //! ([`ViewChange`]).
 
 use kentos_geometry_core::geometry::Bounds;
+use kentos_geometry_core::tools::point_text::{parse_number, parse_plain_number, trim_white};
 use kentos_num::hypot;
 
 use crate::Vec2;
 use crate::format::Format;
 use crate::log::Level;
-use crate::prompt::Prompt;
+use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tool, ViewChange};
 
 /// Kaydır's id: its command is `tool.pan`.
@@ -120,6 +122,21 @@ impl Tool for Pan {
     }
 }
 
+/// What Pencere yakınlaştır waits for: the box, Merkez's point, or the scale after it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Asks {
+    #[default]
+    Box,
+    Center,
+    Scale,
+}
+
+/// A view scale typed: `2X` is twice as near as now.
+fn typed_scale(text: &str) -> Option<f64> {
+    let n = trim_white(text).strip_suffix(['x', 'X'])?;
+    parse_number(n).filter(|n| n.is_finite() && *n > 0.0)
+}
+
 /// Pencere yakınlaştır.
 #[derive(Clone, Debug, Default)]
 pub struct ZoomWindow {
@@ -128,6 +145,7 @@ pub struct ZoomWindow {
     first: Option<(Vec2, [f64; 2])>,
     /// The pointer's world point, for the box.
     hover: Option<Vec2>,
+    asks: Asks,
     /// The view was asked for; the tool leaves.
     done: bool,
 }
@@ -177,12 +195,38 @@ impl Tool for ZoomWindow {
     }
 
     fn prompt(&self) -> Prompt {
-        let step = if self.first.is_none() {
-            "ilk köşeyi belirtin"
-        } else {
-            "karşı köşeyi belirtin"
-        };
-        Prompt::new(ZOOM_WINDOW_LABEL, step)
+        match self.asks {
+            Asks::Center => {
+                return Prompt::new(ZOOM_WINDOW_LABEL, "görünümün yeni merkezini belirtin");
+            }
+            Asks::Scale => {
+                return Prompt::new(
+                    ZOOM_WINDOW_LABEL,
+                    "büyütmeyi yazın: 2X iki kat yakın, 0.5X iki kat uzak",
+                )
+                .option("Ölçek kalsın", "Enter");
+            }
+            Asks::Box => {}
+        }
+        if self.first.is_some() {
+            return Prompt::new(ZOOM_WINDOW_LABEL, "karşı köşeyi belirtin");
+        }
+        Prompt::new(
+            ZOOM_WINDOW_LABEL,
+            "ilk köşeyi belirtin ya da ölçek yazın (2X)",
+        )
+        .option("Tümü", "T")
+        .also("All")
+        .option("Merkez", "M")
+        .also("Center")
+        .option("Ekrana sığdır", "E")
+        .also("Extents")
+        .option("Önceki", "Ö")
+        .also("Previous")
+        .option("Ölçek", "Ç")
+        .also("Scale")
+        .option("Nesne", "N")
+        .also("Object")
     }
 
     /// The web's tool counts no points: Ctrl+Z undoes the drawing.
@@ -200,9 +244,14 @@ impl Tool for ZoomWindow {
 
     /// The first click gives the first corner, the second the opposite one.
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        match self.first {
-            None => self.first = Some((p.raw, p.screen)),
-            Some(_) => self.finish(p.raw, cx),
+        match (self.asks, self.first) {
+            (Asks::Center, _) => {
+                cx.view_changes.push(ViewChange::Center(p.raw));
+                self.asks = Asks::Scale;
+            }
+            (Asks::Scale, _) => {}
+            (Asks::Box, None) => self.first = Some((p.raw, p.screen)),
+            (Asks::Box, Some(_)) => self.finish(p.raw, cx),
         }
     }
 
@@ -216,17 +265,52 @@ impl Tool for ZoomWindow {
         }
     }
 
-    fn input(&mut self, _text: &str, _cx: &mut Context<'_>) -> bool {
-        false
+    /// Before the first corner: an option, or a scale of the view.
+    fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
+        if self.first.is_some() || self.asks == Asks::Center {
+            return false;
+        }
+        if let Some(scale) = typed_scale(text) {
+            cx.view_changes.push(ViewChange::Scale(scale));
+            self.done = true;
+            return true;
+        }
+        let key = upper_tr(trim_white(text));
+        let command = match key.as_str() {
+            _ if self.asks == Asks::Scale => None,
+            "T" | "E" => Some("view.zoomExtents"),
+            "Ö" => Some("view.previous"),
+            "N" => Some("view.zoomSelection"),
+            _ => None,
+        };
+        if let Some(command) = command {
+            cx.view_changes.push(ViewChange::Command(command));
+            self.done = true;
+            return true;
+        }
+        match key.as_str() {
+            "M" if self.asks == Asks::Box => self.asks = Asks::Center,
+            "Ç" if self.asks == Asks::Box => self.asks = Asks::Scale,
+            _ if parse_plain_number(text).is_some() => cx.say(
+                Level::Warn,
+                "Ölçeği X ile yazın: 2X iki kat yakınlaştırır, 0.5X iki kat uzaklaştırır.",
+            ),
+            _ => return false,
+        }
+        true
     }
 
-    /// Never asked: the tool takes no confirm ([`Tool::confirms`]).
+    /// The scale kept as it is; at the box the tool takes no confirm ([`Tool::confirms`]).
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
-        Flow::Stay
+        if self.asks == Asks::Scale {
+            Flow::Exit
+        } else {
+            Flow::Stay
+        }
     }
 
     fn confirms(&self) -> bool {
-        false
+        self.asks == Asks::Scale
     }
 
     fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {

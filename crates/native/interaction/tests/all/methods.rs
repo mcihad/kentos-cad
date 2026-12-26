@@ -145,6 +145,7 @@ fn regular_polygon_circles_are_set() {
     assert!(!b.memory.polygon_inscribed, "set, not turned");
     assert!(b.type_text("İÇ"));
     assert!(b.memory.polygon_inscribed);
+    assert!(b.type_text("6"));
     b.click(0.0, 0.0);
     assert!(b.type_text("10"));
     let (pts, _) = ring(&b);

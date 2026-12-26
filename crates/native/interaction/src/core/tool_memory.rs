@@ -11,6 +11,8 @@ use crate::tool::{Corners, DimensionMode, LengthenMode};
 pub struct Memory {
     /// The last circle's radius, offered by Teğet-teğet-yarıçap (`CircleTool.lastRadius`); 0: none yet.
     pub circle_radius: f64,
+    /// Döndür: the last turn, radians counter-clockwise; 0 before the first.
+    pub rotate_angle: f64,
     /// The rectangle tool's rotation, radians (`RectangleTool.rotation`).
     pub rect_rotation: f64,
     /// The rectangle tool's corners (`RectangleTool.corners`).
@@ -261,6 +263,8 @@ pub struct Memory {
     /// Ötele's “İki yana” (both sides) and “Kaynağı sil” (delete the source).
     pub offset_both: bool,
     pub offset_erase: bool,
+    /// Ötele: the copies go on the active layer, not on the object's.
+    pub offset_active_layer: bool,
     /// Yol boyunca dizi's count, spacing (metres), whether the spacing rules
     /// (the count then fills the path) and whether the copies turn along it.
     pub path_count: u32,
@@ -386,9 +390,10 @@ impl Default for Memory {
     fn default() -> Self {
         Self {
             circle_radius: 0.0,
+            rotate_angle: 0.0,
             rect_rotation: 0.0,
             rect_corners: Corners::Sharp,
-            polygon_sides: 6,
+            polygon_sides: 4,
             polygon_inscribed: true,
             offset_distance: 1.0,
             offset_through: false,
@@ -526,6 +531,7 @@ impl Default for Memory {
             wall_pair_max: kentos_commands::DEFAULT_PAIR_WIDTH,
             offset_both: false,
             offset_erase: false,
+            offset_active_layer: false,
             path_count: 5,
             path_spacing: 10.0,
             path_by_spacing: false,

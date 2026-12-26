@@ -1,11 +1,13 @@
 //! Ötele: the web's `OffsetTool` on its
 //! edge-picking base, step for step (docs/adr/0047):
 //!
+//! - the distance first (docs/adr/9505 §5): typed, shown by two points, or Enter for the remembered one; or
+//!   Noktadan geç (N);
 //! - click the object to offset (hovered by its edge as the pointer moves);
-//! - then the side the copy goes to, at the remembered distance, or with
-//!   Noktadan geç (N) the point it passes through (the distance is then the
-//!   point's to the object, and object snaps apply);
-//! - a typed number sets the distance (and turns Noktadan geç off); the
+//! - then the side the copy goes to, or with Noktadan geç the point it passes through (the distance is then the
+//!   point's to the object, and object snaps apply); then the next object. Çoklu (Ç) goes on from each copy made;
+//!   Geri (G) takes the last one back;
+//! - a number typed later sets the distance too (and turns Noktadan geç off); the
 //!   distance and the options stay for as long as the app lives
 //!   ([`crate::tool::Memory`]);
 //! - İki yana (I) makes two copies, one on each side of the object, at the
@@ -30,13 +32,14 @@ use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, offset};
 
-use crate::Vec2;
 use crate::edge::{self, Outline};
 use crate::format::Format;
 use crate::log::Level;
+use crate::made::Made;
 use crate::points::{self, wire};
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, Memory, Pointer, Preview, Tag, Tone, Tool};
+use crate::{Vec2, dist};
 
 /// The offset tool's id: its command is `tool.offset`.
 pub const ID: &str = "offset";
@@ -62,6 +65,15 @@ pub struct Offset {
     /// What the session remembered and the project's units, as of the last call.
     seen: Option<(Memory, Format)>,
     ask_tolerance: bool,
+    /// The distance is asked: the tool's first step.
+    ask_distance: bool,
+    /// The first of the two points that show the distance.
+    from: Option<Vec2>,
+    /// Çoklu: the copy just made is offset next ([`Self::next`]).
+    multiple: bool,
+    next: Option<Slot>,
+    /// The steps written since the tool started, for Geri.
+    made: Made,
     cache: Option<(u64, EntitiesOffset, CommandResult<EntitiesOffsetPlan>)>,
 }
 
@@ -110,8 +122,43 @@ impl Offset {
             }),
             both_sides: m.offset_both,
             delete_source: m.offset_erase,
-            layer_id: None,
+            layer_id: m
+                .offset_active_layer
+                .then(|| doc.layers().active().to_owned()),
             expected_revision: None,
+        }
+    }
+
+    /// The distance is known: on to the objects.
+    fn distance_known(&mut self) {
+        self.ask_distance = false;
+        self.from = None;
+        self.drawn = Preview::default();
+    }
+
+    /// A point while the distance is asked: the first, then the second, their distance apart the offset's.
+    fn distance_point(&mut self, p: Vec2, cx: &mut Context<'_>) {
+        let Some(from) = self.from else {
+            self.from = Some(p);
+            return;
+        };
+        let d = dist(from, p);
+        if d <= points::SAME {
+            cx.say(Level::Warn, "Mesafe için iki ayrı nokta gösterin.");
+            return;
+        }
+        cx.memory.offset_distance = d;
+        cx.memory.offset_through = false;
+        self.distance_known();
+        self.see(cx);
+        let text = format!("Öteleme mesafesi {}", cx.format().length(d));
+        cx.say(Level::Info, text);
+    }
+
+    /// Geri: the newest copy goes, when the drawing has not changed since.
+    fn take_back(&mut self, cx: &mut Context<'_>) {
+        if self.made.take_back(cx) {
+            self.drop_target();
         }
     }
 
@@ -217,6 +264,7 @@ impl Offset {
     /// through `cad.entities.offset`: a copy that does not come out is said
     /// (the command's warning); with none, nothing is written (its refusal).
     fn write(&mut self, slot: Slot, side: Vec2, cx: &mut Context<'_>) -> bool {
+        self.next = None;
         let input = self.request(cx.doc, slot, side);
         let result = offset::execute(&mut ExecutionContext::new(cx.doc), input);
         let Some(made) = points::written(result, cx) else {
@@ -226,7 +274,15 @@ impl Offset {
             return false;
         };
         cx.memory.offset_distance = d;
+        self.made.note(cx);
         let copies = made.created.len();
+        if self.multiple
+            && let [copy] = made.created.as_slice()
+        {
+            self.next = kentos_domain::Uuid::parse_str(copy)
+                .ok()
+                .and_then(|uid| cx.doc.slot_of(uid));
+        }
         let erase = !made.removed.is_empty();
         let length = cx.format().length(d);
         let made = if copies == 2 {
@@ -248,6 +304,14 @@ impl Offset {
         true
     }
 
+    /// After a copy: the next object to offset, the copy itself with Çoklu.
+    fn go_on(&mut self) {
+        let next = self.next.take();
+        self.drop_target();
+        self.multiple &= next.is_some();
+        self.target = next;
+    }
+
     fn drop_target(&mut self) {
         self.target = None;
         self.side = None;
@@ -259,7 +323,11 @@ impl Offset {
 impl Tool for Offset {
     /// An object is picked.
     fn cursor(&self) -> Cursor {
-        Cursor::Pick
+        if self.ask_distance {
+            Cursor::default()
+        } else {
+            Cursor::Pick
+        }
     }
 
     fn id(&self) -> &'static str {
@@ -288,30 +356,63 @@ impl Tool for Offset {
             }
         };
         let toggles = |p: Prompt| {
-            let p = toggle(p, "Noktadan geç", "N", m.offset_through);
+            let p = toggle(p, "Noktadan geç", "N", m.offset_through).also("Through");
             let p = toggle(p, "İki yana", "I", m.offset_both);
-            let p = toggle(p, "Kaynağı sil", "S", m.offset_erase);
+            let p = toggle(p, "Kaynağı sil", "S", m.offset_erase).also("Erase");
+            let layer = if m.offset_active_layer {
+                "etkin"
+            } else {
+                "kaynağın"
+            };
+            let p = p.option_with("Katman", "K", layer).also("Layer");
             let p = toggle(p, "Yaklaşım", "Y", m.offset_approximate);
             if m.offset_approximate {
                 p.option_with(
                     "Tolerans",
-                    "T",
+                    "O",
                     format!("{} mm", millimetres(m.offset_tolerance * 1000.)),
                 )
             } else {
                 p
             }
         };
+        if self.ask_distance {
+            let step = if self.from.is_some() {
+                "mesafenin ikinci noktasını belirtin".to_owned()
+            } else if m.offset_through {
+                "öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: noktadan geç)"
+                    .to_owned()
+            } else {
+                let last = self
+                    .seen
+                    .map(|(m, f)| f.length(m.offset_distance))
+                    .unwrap_or_default();
+                format!("öteleme mesafesini yazın ya da iki noktayla gösterin (Enter: {last})")
+            };
+            return toggles(Prompt::new(LABEL, step));
+        }
+        let back = |p: Prompt| {
+            if self.made.any() {
+                p.option("Geri", "G").also("Undo")
+            } else {
+                p
+            }
+        };
         match self.target {
-            None => toggles(Prompt::new(LABEL, "ötelenecek nesneye tıklayın")),
-            Some(_) => toggles(Prompt::new(
-                LABEL,
-                if m.offset_through {
-                    "kopyanın geçeceği noktaya tıklayın"
-                } else {
-                    "kopyanın gideceği tarafa tıklayın"
-                },
-            )),
+            None => back(Prompt::new(LABEL, "ötelenecek nesneye tıklayın"))
+                .option("Bitir", "Enter")
+                .also("Exit"),
+            Some(_) => {
+                let p = Prompt::new(
+                    LABEL,
+                    if m.offset_through {
+                        "kopyanın geçeceği noktaya tıklayın"
+                    } else {
+                        "kopyanın gideceği tarafa tıklayın"
+                    },
+                );
+                back(p.toggle("Çoklu", "Ç", self.multiple).also("Multiple"))
+            }
         }
     }
 
@@ -321,16 +422,59 @@ impl Tool for Offset {
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         self.see(cx);
+        self.ask_distance = true;
         Flow::Stay
     }
 
-    /// Object snaps apply to the point the copy passes through.
+    /// Object snaps apply to the points that show the distance and to the point the copy passes through.
     fn snaps(&self) -> bool {
-        self.memory().offset_through && self.target.is_some()
+        self.ask_distance || (self.memory().offset_through && self.target.is_some())
+    }
+
+    fn accepts_points(&self) -> bool {
+        self.snaps()
+    }
+
+    fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
+        self.see(cx);
+        if self.ask_distance {
+            self.distance_point(p, cx);
+            return true;
+        }
+        let Some(slot) = self.target.filter(|_| self.memory().offset_through) else {
+            return false;
+        };
+        if self.write(slot, p, cx) {
+            self.go_on();
+        }
+        self.see(cx);
+        self.redraw(cx);
+        true
+    }
+
+    fn snap_from(&self) -> Option<Vec2> {
+        self.from
     }
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.see(cx);
+        if self.ask_distance {
+            self.drawn = match self.from {
+                Some(from) => {
+                    let to = points::constrain(Some(from), p, cx).0;
+                    Preview {
+                        path: vec![from, to],
+                        tag: Some(Tag {
+                            at: to,
+                            lines: vec![cx.format().length(dist(from, to))],
+                        }),
+                        ..Preview::default()
+                    }
+                }
+                None => Preview::default(),
+            };
+            return;
+        }
         if self.target.is_some() {
             self.side = Some(p.world);
             return self.redraw(cx);
@@ -354,6 +498,10 @@ impl Tool for Offset {
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.see(cx);
+        if self.ask_distance {
+            let at = points::constrain(self.from, p, cx).0;
+            return self.distance_point(at, cx);
+        }
         let Some(slot) = self.target else {
             let Some(slot) = edge::pick_said(p, cx, edge::unlocked) else {
                 cx.say(
@@ -371,13 +519,13 @@ impl Tool for Offset {
             return self.drop_target();
         }
         if self.write(slot, p.world, cx) {
-            self.drop_target();
+            self.go_on();
         }
         self.see(cx);
         self.redraw(cx);
     }
 
-    /// N turns Noktadan geç over, I İki yana and S Kaynağı sil; a number
+    /// N turns Noktadan geç over, I İki yana, S Kaynağı sil and K the copies' layer; a number
     /// above zero is the distance (and turns Noktadan geç off).
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.ask_tolerance {
@@ -400,12 +548,14 @@ impl Tool for Offset {
             && let Some(slot) = self.target
             && !matches!(
                 upper_tr(trim_white(text)).as_str(),
-                "Y" | "T" | "N" | "I" | "S"
+                "Y" | "O" | "N" | "I" | "S" | "K" | "G" | "Ç"
             )
             && let Some(p) = cx.typed_point(text, None, None)
         {
-            if cx.doc.get(slot).is_none() || self.write(slot, p, cx) {
+            if cx.doc.get(slot).is_none() {
                 self.drop_target();
+            } else if self.write(slot, p, cx) {
+                self.go_on();
             }
             self.see(cx);
             self.redraw(cx);
@@ -413,7 +563,15 @@ impl Tool for Offset {
         }
         match upper_tr(trim_white(text)).as_str() {
             "Y" => cx.memory.offset_approximate = !cx.memory.offset_approximate,
-            "T" => self.ask_tolerance = true,
+            "O" if self.memory().offset_approximate => self.ask_tolerance = true,
+            "K" => cx.memory.offset_active_layer = !cx.memory.offset_active_layer,
+            "G" if self.made.any() && !self.ask_distance => self.take_back(cx),
+            "Ç" if self.target.is_some() => self.multiple = !self.multiple,
+            // The answer to the distance's step: the copies pass through points.
+            "N" if self.ask_distance => {
+                cx.memory.offset_through = true;
+                self.distance_known();
+            }
             "N" => cx.memory.offset_through = !cx.memory.offset_through,
             "I" => cx.memory.offset_both = !cx.memory.offset_both,
             "S" => cx.memory.offset_erase = !cx.memory.offset_erase,
@@ -422,6 +580,7 @@ impl Tool for Offset {
                 Some(n) if n > 0.0 && n.is_finite() => {
                     cx.memory.offset_distance = n;
                     cx.memory.offset_through = false;
+                    self.distance_known();
                 }
                 // A number not above zero: said, the distance as it was.
                 Some(_) => {
@@ -430,6 +589,13 @@ impl Tool for Offset {
                         Level::Warn,
                         format!("Mesafe sıfırdan büyük olmalı; mesafe {was} kaldı."),
                     );
+                    return true;
+                }
+                None if self.ask_distance => {
+                    let Some(p) = cx.typed_point(text, self.from, None) else {
+                        return false;
+                    };
+                    self.distance_point(p, cx);
                     return true;
                 }
                 None => return false,
@@ -448,11 +614,12 @@ impl Tool for Offset {
             Setting::toggle("N", "Noktadan geç", m.offset_through),
             Setting::toggle("I", "İki yana", m.offset_both),
             Setting::toggle("S", "Kaynağı sil", m.offset_erase),
+            Setting::toggle("K", "Etkin katmana", m.offset_active_layer),
             Setting::toggle("Y", "Eğri yaklaşımı", m.offset_approximate),
         ];
         if m.offset_approximate {
             rows.push(Setting::text(
-                "T",
+                "O",
                 "Tolerans",
                 format!("{} mm", millimetres(m.offset_tolerance * 1000.)),
             ));
@@ -463,7 +630,7 @@ impl Tool for Offset {
 
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
         match key {
-            "N" | "I" | "S" | "Y" => {
+            "N" | "I" | "S" | "K" | "Y" => {
                 let yes = match value {
                     "yes" => true,
                     "no" => false,
@@ -473,10 +640,11 @@ impl Tool for Offset {
                     "N" => cx.memory.offset_through = yes,
                     "I" => cx.memory.offset_both = yes,
                     "S" => cx.memory.offset_erase = yes,
+                    "K" => cx.memory.offset_active_layer = yes,
                     _ => cx.memory.offset_approximate = yes,
                 }
             }
-            "T" => {
+            "O" => {
                 let Some(n) = cx.typed_length(value).filter(|n| n.is_finite() && *n > 0.) else {
                     cx.say(
                         Level::Warn,
@@ -504,14 +672,20 @@ impl Tool for Offset {
         true
     }
 
-    /// Enter drops the picked object; with none, the tool leaves.
+    /// Enter takes the remembered distance (or Noktadan geç); then it drops the picked object; with none, the tool
+    /// leaves.
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         self.see(cx);
         if self.ask_tolerance {
             self.ask_tolerance = false;
             return Flow::Stay;
         }
+        if self.ask_distance {
+            self.distance_known();
+            return Flow::Stay;
+        }
         if self.target.is_some() {
+            self.multiple = false;
             self.drop_target();
             return Flow::Stay;
         }
@@ -527,6 +701,7 @@ impl Tool for Offset {
         if self.target.is_none() {
             return false;
         }
+        self.multiple = false;
         self.drop_target();
         true
     }

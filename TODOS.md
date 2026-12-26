@@ -24,11 +24,9 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
 - [ ] `UX-01` Seçim: tık ekler, Shift+tık çıkarır; boş yere tık iki tıklı kutu, sürükleme serbest seçim; seçim sorusunda
   W, C, F, WP, CP, L, P, ALL, R, A, U yazılır; Sil önce toplar, Enter siler.
 - [ ] `UX-02` Tutamaç: Enter ve Boşluk esnet, taşı, döndür, ölçekle, aynala arasında gezer; C kopyalar.
-- [ ] `UX-03` Koordinat: ikinci nokta imleç girişi açıkken görelidir, `#` mutlak; `.5` ve tek başına `@` okunur.
-- [ ] `UX-04` Komut sürerken yazılan kenet (END, MID, CEN…), FROM, TK, M2P; başında `'` olan komut araya girer, başka
-  komut kendiliğinden başlamaz.
-- [ ] `UX-05` Komutların soru sırası, seçenek harfleri ve `<varsayılan>` gösterimi (ötele, yuvarla, pah, taşı, aynala,
-  çokgen, metin, esnet, yakınlaştır).
+- [ ] `UX-05` Komutların soru sırasında kalanlar (gerisi ADR 9505): çizim araçları tek nesneyle biter ve Enter yeniler;
+  çoklu çizgi ve dikdörtgende yarım genişlik ve genişlik; Buda'da Project; Esnet'te birden çok pencere; Köşe yuvarla ve
+  Pah'ta Polyline ile açılı pah; yakınlaştırmada düz sayı (çizimin sınırına göre) ve `nXP`.
 - [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
   açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
 - [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.

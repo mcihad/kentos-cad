@@ -26,7 +26,7 @@ fn key(app: &mut App, named: Named, code: Code) {
 
 /// The point `p` from the scenes' origin, typed as the command line takes it (X,Y: east first).
 fn at(app: &mut App, p: [f64; 2]) {
-    typed(app, &format!("{},{}", E + p[0], N + p[1]));
+    typed(app, &format!("#{},{}", E + p[0], N + p[1]));
 }
 
 fn project() -> App {

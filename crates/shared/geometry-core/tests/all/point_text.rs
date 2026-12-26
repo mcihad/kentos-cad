@@ -5,7 +5,7 @@
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::tools::point_input::Angles;
-use kentos_geometry_core::tools::point_text::{parse_number, point_name};
+use kentos_geometry_core::tools::point_text::{Pairs, parse_number, point_name};
 use kentos_geometry_core::tools::ucs::{Frame, point_from_text_framed};
 use serde_json::Value;
 
@@ -56,8 +56,15 @@ fn every_shared_case_reads_as_the_web_reads_it() {
                     ),
                     None => Frame::WORLD,
                 };
+                // An unmarked pair from the last point, as input beside the cursor reads it (docs/adr/9505 §1).
+                let pairs = match case["pairs"].as_str() {
+                    None | Some("absolute") => Pairs::Absolute,
+                    Some("relative") => Pairs::Relative,
+                    Some(other) => panic!("{name}: bilinmeyen çift okuma {other}"),
+                };
                 let got = point_from_text_framed(
                     text,
+                    pairs,
                     point(&case["last"]),
                     point(&case["cursor"]),
                     |_| None,

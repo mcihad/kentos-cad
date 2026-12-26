@@ -90,7 +90,7 @@ fn area_says_the_area_and_perimeter_and_closes_on_its_first_corner() {
 fn g_while_a_length_is_waited_for_takes_the_point_back_and_ends_the_wait() {
     let mut b = bench("measure");
     clicks(&mut b, &[[-14.0, 4.0], [-14.0, 10.0]]);
-    b.type_text("U");
+    b.type_text("L");
     assert_eq!(
         b.session.prompt().text(),
         "Mesafe ölç: son doğrultuda devam edilecek uzunluğu yazın [Geri (G)]"
@@ -99,7 +99,7 @@ fn g_while_a_length_is_waited_for_takes_the_point_back_and_ends_the_wait() {
     assert_eq!(b.options(), ["G"]);
     b.type_text("G");
     assert_eq!(b.points(), 1);
-    assert_eq!(b.options(), ["Y", "U", "İ", "A", "G"]);
+    assert_eq!(b.options(), ["Y", "L", "İ", "Ş", "G"]);
     // A number is a point again, not a length.
     assert!(b.type_text("@0,5"));
     assert_eq!(b.points(), 2);

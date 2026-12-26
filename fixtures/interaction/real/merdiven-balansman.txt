@@ -23,13 +23,13 @@ wait 800
 type 14.5,1
 key Return
 wait 800
-type 17,1
+type #17,1
 key Return
 wait 800
 move 1267 588
 wait 1500
 shot m1-onizleme
-type 17,4
+type #17,4
 key Return
 wait 1000
 key Return

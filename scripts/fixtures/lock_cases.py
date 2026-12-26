@@ -236,7 +236,7 @@ def square_case(name, first, second, prev, last):
 # ECMAScript's white space and line terminators (what trim() removes and \s matches).
 JS_SPACE = "\u0009\u000a\u000b\u000c\u000d   " + "".join(chr(c) for c in range(0x2000, 0x200b)) + \
     "    　﻿"
-LOCK = re.compile(r"^<[" + re.escape(JS_SPACE) + r"]*([-+]?[0-9]+(?:\.[0-9]+)?)$")
+LOCK = re.compile(r"^<[" + re.escape(JS_SPACE) + r"]*([-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))$")
 
 
 def lock_text(text):

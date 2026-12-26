@@ -1628,6 +1628,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "draft.snap.quadrant",
+   "kind": "command",
+   "title": "Kenet: Çeyrek nokta",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Çizim yardımcıları oturumun durumu.",
+   "scope": "none",
+   "desktop": "implemented"
+  },
+  {
    "id": "draft.snap.self",
    "kind": "command",
    "title": "Çizilmekte olan nesneye kenet",

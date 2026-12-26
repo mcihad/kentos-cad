@@ -557,7 +557,7 @@ mod tests {
         twin.keys(&["u", "Tab", "Esc", "y", "Space"]);
         assert_eq!(
             twin.app.session.prompt().keys().first().copied(),
-            Some("D"),
+            Some("L"),
             "Space ran the Yay option: arc mode"
         );
         twin.keys(&["1", "2", "Enter", "Esc", "Esc"]);

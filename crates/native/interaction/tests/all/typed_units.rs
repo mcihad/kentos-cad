@@ -26,7 +26,7 @@ fn near(a: f64, b: f64) -> bool {
 #[test]
 fn decimal_comma_coordinates_and_polar_lengths_keep_explicit_units() {
     let mut b = millimetres("line");
-    for text in ["-1,25m;8m", "-0,25m;8m", "@1,25m<0"] {
+    for text in ["-1,25m;8m", "#-0,25m;8m", "@1,25m<0"] {
         assert!(b.type_text(text), "{text}");
     }
     let mut lines: Vec<_> = b

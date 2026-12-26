@@ -536,6 +536,11 @@ mod tests {
             Point::new(0.0, 145.0),
             Size::new(1128.0, 587.0),
         ))));
+        // The middle is no running snap by default (docs/adr/9505 §4).
+        let _ = app
+            .settings
+            .choose(&[("snap.midpoint", serde_json::Value::Bool(true))]);
+        app.apply_settings();
         let model = &app.document.as_ref().unwrap().model;
         let slot = model
             .slot_of("01a17033-e581-7148-baca-de2677b6dd13".parse().unwrap())

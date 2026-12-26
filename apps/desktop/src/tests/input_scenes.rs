@@ -102,8 +102,17 @@ fn centre_through(app: &mut App) {
     hover(app, [10.0 + 8.0 * kentos_num::cos(at), 4.0 + 8.0 * kentos_num::sin(at)]);
 }
 
+/// Turns a running snap on, which is off by default (docs/adr/9505 §4).
+fn with_snap(app: &mut App, key: &'static str) {
+    let _ = app
+        .settings
+        .choose(&[(key, serde_json::Value::Bool(true))]);
+    app.apply_settings();
+}
+
 /// Ekleme noktası: the cursor near the text's insertion point.
 fn insertion(app: &mut App) {
+    with_snap(app, "snap.insertion");
     snap_ground(app);
     hover(app, [24.3, 8.2]);
 }
@@ -195,6 +204,7 @@ fn in_room(q: [f64; 2]) -> [f64; 2] {
 
 /// Çizgi from outside the rooms, the pointer near the midpoint of the turned room's mirrored door's swing.
 fn in_blocks(app: &mut App) {
+    with_snap(app, "snap.midpoint");
     let mut o = Objects::new();
     o.insert(
         "cizim",
@@ -496,6 +506,9 @@ fn corner_path_end(app: &mut App) {
     click(app, [38.0, 0.0]);
     typed(app, "3");
     run(app, "tool.fillet");
+    // The size pulled again, not the known one applied at the second pick.
+    typed(app, "R");
+    typed(app, "F");
     click(app, [5.0, 0.0]);
     click(app, [14.0, 9.0]);
     hover(app, [14.0, 2.5]);

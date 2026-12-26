@@ -114,9 +114,9 @@ impl App {
             })
             // The one-shot snap waits for the next click; its × drops it.
             .map(|prompt| match self.snap_once() {
-                Some(kind) => prompt
+                Some(once) => prompt
                     .option(
-                        format!("Sonraki tık: {}", crate::drawing_menus::snap_label(kind)),
+                        format!("Sonraki tık: {}", crate::drawing_menus::once_label(once)),
                         Message::Cad(crate::cad::Event::DrawingMenu(
                             crate::drawing_menus::Event::SnapOnce(None),
                         )),

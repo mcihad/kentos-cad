@@ -366,7 +366,7 @@
    "title": "Kenet: Uç nokta",
    "short": "Uç nokta",
    "icon": "snapEndpoint",
-   "description": "Çizgi, alan ve duvar köşeleri; dairelerin çeyrek noktaları.",
+   "description": "Çizgilerin, yayların ve kenarların uçları; köşeler.",
    "aliases": [],
    "shortcuts": [],
    "category": "Çizim yardımcıları",
@@ -464,6 +464,17 @@
    "short": "Dik",
    "icon": "snapPerpendicular",
    "description": "Son noktadan kenara inen dikmenin ayağı.",
+   "aliases": [],
+   "shortcuts": [],
+   "category": "Çizim yardımcıları",
+   "status": "implemented"
+  },
+  {
+   "id": "draft.snap.quadrant",
+   "title": "Kenet: Çeyrek nokta",
+   "short": "Çeyrek nokta",
+   "icon": "snapQuadrant",
+   "description": "Dairelerin, yayların ve elipslerin 0°, 90°, 180° ve 270° noktaları.",
    "aliases": [],
    "shortcuts": [],
    "category": "Çizim yardımcıları",
@@ -2774,7 +2785,7 @@
    "id": "tool.mirror",
    "title": "Aynala",
    "icon": "mirror",
-   "description": "Seçili nesnelerin iki noktalı eksene göre simetriğini alır; S ile kaynağı siler.",
+   "description": "Seçili nesnelerin iki noktalı eksene göre simetriğini alır; kaynağın silinip silinmeyeceğini sorar.",
    "aliases": [
     "MI",
     "MIRROR",
@@ -3322,7 +3333,7 @@
    "id": "tool.text",
    "title": "Yazı",
    "icon": "text",
-   "description": "Tek satır yazı: tıklanan yerde açılan kutuya yazılır. Yükseklik kâğıt mm olarak, açı derece ya da iki noktayla verilir; yazıya çift tıklayarak düzenleyin.",
+   "description": "Tek satır yazı: yeri, yüksekliği (kâğıtta mm) ve açısı verilir, sonra açılan kutuya yazılır; yazıya çift tıklayarak düzenleyin.",
    "aliases": [
     "T",
     "TEXT",
@@ -3432,7 +3443,7 @@
    "id": "tool.zoomWindow",
    "title": "Pencere yakınlaştır",
    "icon": "zoomWindow",
-   "description": "Çizilen dikdörtgene yakınlaştırır.",
+   "description": "Çizilen dikdörtgene, yazılan ölçeğe (2X) ya da seçilen görünüme yakınlaştırır.",
    "aliases": [
     "Z",
     "ZOOM",
@@ -8352,7 +8363,7 @@
      },
      {
       "command": "tool.trim",
-      "option": "C",
+      "option": "Ç",
       "title": "Buda",
       "label": "Çit",
       "description": "Çizilen çitin kestiği her parçayı budar",
@@ -8371,7 +8382,7 @@
      },
      {
       "command": "tool.extend",
-      "option": "C",
+      "option": "Ç",
       "title": "Uzat",
       "label": "Çit",
       "description": "Çizilen çitin kestiği her nesnenin ucunu uzatır",

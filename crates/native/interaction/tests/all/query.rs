@@ -124,7 +124,7 @@ fn a_fixed_first_point_takes_typed_points_from_the_first_and_has_no_arcs() {
     b.type_text("S");
     b.click(-14.0, 4.0);
     // Yay and Uzunluk do not apply to rays.
-    assert!(!b.type_text("y") && !b.type_text("U"));
+    assert!(!b.type_text("y") && !b.type_text("L"));
     // A relative point is relative to the first point, twice over.
     let before = b.log.len();
     assert!(b.type_text("@3,4"));
@@ -144,7 +144,7 @@ fn a_fixed_first_point_takes_typed_points_from_the_first_and_has_no_arcs() {
     b.click(-14.0, 4.0);
     assert_eq!(
         b.options(),
-        ["Y", "U", "İ", "A", "G"],
+        ["Y", "L", "İ", "Ş", "G"],
         "the chain's own options, none for the switch"
     );
 }
@@ -153,7 +153,7 @@ fn a_fixed_first_point_takes_typed_points_from_the_first_and_has_no_arcs() {
 fn a_chain_is_measured_as_it_always_was_and_the_switch_is_not_offered_mid_run() {
     let mut b = bench("measure");
     clicks(&mut b, &[[-14.0, 4.0], [-14.0, 10.0]]);
-    assert_eq!(b.options(), ["Y", "U", "İ", "A", "G", "Enter"]);
+    assert_eq!(b.options(), ["Y", "L", "İ", "Ş", "G", "Enter"]);
     assert!(!b.type_text("s"), "not offered now: it would drop the run");
     b.click(-8.0, 10.0);
     b.confirm();

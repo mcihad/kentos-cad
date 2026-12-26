@@ -69,6 +69,23 @@ const SNAP_ORDER: [SnapKind; 14] = [
     SnapKind::Grid,
 ];
 
+/// The snap asked for the next point alone (docs/adr/9505 §2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OnceSnap {
+    /// This kind only.
+    Kind(SnapKind),
+    /// None: the pointer's own place.
+    Off,
+}
+
+/// The one-shot snap's name.
+pub fn once_label(once: OnceSnap) -> &'static str {
+    match once {
+        OnceSnap::Kind(kind) => snap_label(kind),
+        OnceSnap::Off => "kenet yok",
+    }
+}
+
 /// A snap kind's name.
 pub fn snap_label(kind: SnapKind) -> &'static str {
     match kind {
@@ -244,7 +261,7 @@ impl App {
         match event {
             Event::Closed => self.cad.drawing_menu = None,
             Event::SnapOnce(kind) => {
-                self.snap_once = kind.map(|kind| (kind, self.session.tool_id()));
+                self.set_snap_once(kind.map(OnceSnap::Kind));
             }
             Event::Grip(action) => {
                 if let Some(grip) = self.cad.drawing_menu.take().and_then(|open| open.grip) {
@@ -294,10 +311,15 @@ impl App {
     }
 
     /// The one-shot snap, while the command it was chosen in runs.
-    pub(crate) fn snap_once(&self) -> Option<SnapKind> {
+    pub(crate) fn snap_once(&self) -> Option<OnceSnap> {
         self.snap_once
             .filter(|(_, tool)| *tool == self.session.tool_id())
-            .map(|(kind, _)| kind)
+            .map(|(once, _)| once)
+    }
+
+    /// Sets the one-shot snap for the running command, or drops it.
+    pub(crate) fn set_snap_once(&mut self, once: Option<OnceSnap>) {
+        self.snap_once = once.map(|once| (once, self.session.tool_id()));
     }
 
     /// The open menu's items.
@@ -630,7 +652,7 @@ impl App {
             .fold(menu, |menu, kind| {
                 menu.check(
                     snap_label(kind),
-                    current == Some(kind),
+                    current == Some(OnceSnap::Kind(kind)),
                     Message::Cad(crate::cad::Event::DrawingMenu(Event::SnapOnce(Some(kind)))),
                 )
                 .icon(snap_icon(kind))
@@ -841,7 +863,7 @@ mod tests {
     use iced::Point;
     use kentos_interaction::SnapKind;
 
-    use super::{Event, Kind};
+    use super::{Event, Kind, OnceSnap};
     use crate::app::{App, Message};
     use crate::files_testing::app_with_drawing;
     use crate::viewport;
@@ -979,14 +1001,17 @@ mod tests {
         assert!(!app.session.is_running());
         assert_eq!(app.document.as_ref().unwrap().model.revision(), revision);
 
-        // At a target point Enter leaves without placing the preview.
+        // At the second point Enter takes the first as the displacement, not the pointer's place.
         let _ = app.update(Message::Run("tool.move"));
         view(&mut app, viewport::Event::Pressed(at));
         view(&mut app, viewport::Event::Released(at));
-        assert!(menu(&mut app).contains("Taşımadan bitir"));
+        assert!(menu(&mut app).contains("İlk noktayı yer değiştirme say"));
         let _ = app.update(Message::Run("tool.confirm"));
         assert!(!app.session.is_running());
-        assert_eq!(app.document.as_ref().unwrap().model.revision(), revision);
+        assert_eq!(
+            app.memory.last_displacement.map(|d| (d[0], d[1])),
+            app.session.last_point().map(|p| (p.x, p.y))
+        );
     }
 
     #[test]
@@ -1002,7 +1027,6 @@ mod tests {
         let doc = crate::document::Document::new(snapshot, None).unwrap();
         let (mut app, _) = App::boot(None);
         let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-        app.memory.fillet_radius = Some(1.0);
         let parcel = Slot(4);
         let doc = &app.document.as_ref().unwrap().model;
         let before = doc.get(parcel).cloned();
@@ -1014,6 +1038,9 @@ mod tests {
         let _ = app.update(Message::Run("tool.fillet"));
         view(&mut app, viewport::Event::Pressed(at));
         view(&mut app, viewport::Event::Released(at));
+        // Known only now: a radius known at the click is applied by the click.
+        app.memory.fillet_radius = Some(1.0);
+        view(&mut app, viewport::Event::Moved(at));
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
         let menu = format!("{:?}", app.drawing_menu_items());
@@ -1242,7 +1269,7 @@ mod tests {
         let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(
             Event::SnapOnce(Some(SnapKind::Midpoint)),
         )));
-        assert_eq!(app.snap_once(), Some(SnapKind::Midpoint));
+        assert_eq!(app.snap_once(), Some(OnceSnap::Kind(SnapKind::Midpoint)));
         view(&mut app, viewport::Event::Pressed(Point::new(300.0, 200.0)));
         assert_eq!(app.snap_once(), None, "a left press drops it");
         let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(

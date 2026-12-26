@@ -362,6 +362,7 @@ pub(crate) mod tests {
         let _ = app.run("draft.snap");
         let _ = app.settings.choose(&[
             ("snap.endpoint", Value::Bool(false)),
+            ("snap.midpoint", Value::Bool(true)),
             ("drafting.pickAperture", Value::from(9)),
         ]);
         app.apply_settings();

@@ -186,7 +186,9 @@ pub fn attribute_names(records: &[Record]) -> Vec<String> {
 /// point, a distance or a word).
 pub fn typed_place(text: &str, to_metres: impl Fn(f64) -> f64) -> Option<Vec2> {
     match parse_point_text(text)? {
-        PointText::Absolute(x, y) => Some(Vec2::new(x.metres(&to_metres), y.metres(&to_metres))),
+        PointText::Pair(x, y) | PointText::Absolute(x, y) => {
+            Some(Vec2::new(x.metres(&to_metres), y.metres(&to_metres)))
+        }
         _ => None,
     }
 }
@@ -207,7 +209,7 @@ mod tests {
             typed_place("1000 2000", |v| v / 1000.0),
             Some(Vec2::new(1.0, 2.0))
         );
-        for text in ["@12,5", "12<45", "101", "Ada 101", "12,5,3", "", "1.,2"] {
+        for text in ["@12,5", "12<45", "101", "Ada 101", "12,5,3", "", ".,2"] {
             assert_eq!(typed_place(text, id), None, "{text}");
         }
     }

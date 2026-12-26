@@ -191,7 +191,7 @@ fn a_selection_moves_by_its_base_and_target_in_one_step() {
     b.click(-24.0, -12.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Taşı: hedef noktayı belirtin ya da @dX,dY yazın [Taşımadan bitir (Enter)]"
+        "Taşı: ikinci noktayı belirtin [İlk noktayı yer değiştirme say (Enter)]"
     );
     // The preview: the line's ghost where it would go, dashed, and the line from the base.
     b.move_to(-20.0, -10.0);
@@ -227,7 +227,7 @@ fn copies_are_left_at_every_point_until_enter() {
     b.click(20.0, -8.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Kopyala: kopyanın yerini belirtin ya da @dX,dY yazın [Dizi (A) / Bitir (Enter)]"
+        "Kopyala: ikinci noktayı belirtin [Dizi (A) / İlk noktayı yer değiştirme say (Enter)]"
     );
     assert_eq!(b.options(), ["A", "Enter"]);
     assert!(b.type_text("@0,4"));
@@ -359,10 +359,18 @@ fn mirror_copies_or_turns_the_source_over() {
     b.start("mirror");
     assert_eq!(
         b.session.prompt().text(),
-        "Aynala: simetri ekseninin ilk noktasını belirtin [Kaynağı sil (S): hayır / Yazılar (Y): okunur]"
+        "Aynala: simetri ekseninin ilk noktasını belirtin [Yazılar (Y): okunur]"
     );
     b.click(0.0, -20.0);
     b.click(0.0, 0.0);
+    // The last question, its default Hayır: nothing is written until it is answered.
+    assert_eq!(
+        b.session.prompt().text(),
+        "Aynala: kaynak nesneler silinsin mi? (Enter: hayır) [Evet (E) / Hayır (H)]"
+    );
+    assert_eq!(b.doc.len(), 7);
+    b.confirm();
+    assert!(!b.session.is_running());
     assert_eq!(b.doc.len(), 8, "a mirrored copy");
     let Entity::Line(l) = b.newest() else {
         panic!("a line");
@@ -372,17 +380,11 @@ fn mirror_copies_or_turns_the_source_over() {
         b.last_text(),
         Some("1 nesnenin simetriği kopya olarak oluşturuldu.")
     );
-    // Kaynağı sil: the source itself turns over, in place.
+    // Evet, by its standard key too: the source itself turns over, in place.
     b.start("mirror");
-    assert!(b.type_text("s"));
-    assert!(
-        b.session
-            .prompt()
-            .text()
-            .ends_with("[Kaynağı sil (S): evet / Yazılar (Y): okunur]")
-    );
     b.click(0.0, -20.0);
     b.click(0.0, 0.0);
+    assert!(b.type_text("y"));
     assert_eq!(b.doc.len(), 8, "no copy");
     assert!(near(line(&b, 1), [[24.0, -12.0], [8.0, -12.0]]));
     assert_eq!(b.doc.undo().as_deref(), Some("Aynala"));
@@ -444,5 +446,6 @@ fn a_mirror_axis_of_one_point_is_said() {
     );
     assert_eq!(b.doc.len(), 7, "nothing written");
     b.click(0.0, 0.0);
+    assert!(b.type_text("H"));
     assert_eq!(b.doc.len(), 8);
 }

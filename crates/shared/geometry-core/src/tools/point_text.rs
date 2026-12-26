@@ -2,8 +2,12 @@
 //! command line send the same text to a tool.
 //!
 //! ```text
-//! 486512.34,4420118.9   absolute: X, then Y (also ; or a space)
+//! 486512.34,4420118.9   X, then Y (also ; or a space): absolute, or from the last point where the caller says
+//!                       so (input beside the cursor, docs/adr/9505 §1)
+//! #12.5,-3              absolute whatever the caller says; #25<45 from the origin
+//! *12.5,-3              absolute in the world, whatever the user coordinate system (tools/ucs.rs); @*12.5,-3 too
 //! @12.5,-3              relative to the last point: east, then north
+//! @                     the last point itself
 //! @25<45                distance<angle (the @ may be left out), from east counter-clockwise, in the
 //!                       project's angle unit (docs/adr/0165 §4)
 //! 18.4                  a distance along the tracking line, else towards the cursor
@@ -17,8 +21,8 @@
 //!
 //! - `trim()` and `\s` are ECMAScript's white space and line terminators, not
 //!   Rust's `char::is_whitespace`: U+FEFF is one, U+0085 is not;
-//! - `\d` is an ASCII digit; a number is `[-+]?\d+(\.\d+)?`, nothing else
-//!   (no exponent, no leading or trailing point);
+//! - `\d` is an ASCII digit; a number is `[-+]?(\d+(\.\d*)?|\.\d+)`, nothing else
+//!   (no exponent; the whole part or the fraction may be left out, `.5` and `5.`);
 //! - a number reads as JavaScript's `Number()` reads it: both round to the
 //!   nearest double.
 
@@ -50,10 +54,16 @@ impl Len {
 /// What typed point text says, before it is placed.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PointText {
-    /// `Y,X`: an absolute point, east then north.
+    /// `X,Y` with no mark, east then north: absolute, or the differences from the last point ([`Pairs`]).
+    Pair(Len, Len),
+    /// `#X,Y`: an absolute point whatever [`Pairs`] says.
     Absolute(Len, Len),
-    /// `@dY,dX`: the last point moved by the differences.
+    /// `@dX,dY`: the last point moved by the differences.
     Relative { dx: Len, dy: Len },
+    /// `@`: the last point.
+    Last,
+    /// `#distance<angle`: from the origin.
+    AbsolutePolar { distance: Len, angle: f64 },
     /// `@distance<angle`: from the last point, the angle as typed (its way
     /// and unit are the project's, [`Angles`]).
     Polar { distance: Len, angle: f64 },
@@ -61,19 +71,39 @@ pub enum PointText {
     Distance(Len),
 }
 
+/// What a pair typed with no mark is once there is a last point (docs/adr/9505 §1). Without a last point it is
+/// absolute either way.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Pairs {
+    #[default]
+    Absolute,
+    /// The differences from the last point, as input beside the cursor reads them.
+    Relative,
+}
+
 /// Reads point text; `None` when it is none of the forms. The forms are tried
-/// in this order: relative, polar, absolute, distance.
+/// in this order: marked absolute, relative, polar, pair, distance.
 pub fn parse_point_text(text: &str) -> Option<PointText> {
     let t = trim_white(text);
     // A semicolon separates the two coordinates, or '<' separates distance and angle:
     // commas can then unambiguously be decimal marks. Ordinary '10,20' remains X,Y.
     let localized;
     let t = if t.contains(';') || t.contains('<') {
-        localized = t.replace(',', ".");
+        localized = decimal_commas(t, usize::MAX);
         localized.as_str()
     } else {
         t
     };
+    if let Some(rest) = t.strip_prefix('#') {
+        return pair(rest)
+            .map(|(x, y)| PointText::Absolute(x, y))
+            .or_else(|| {
+                polar(rest).map(|(distance, angle)| PointText::AbsolutePolar { distance, angle })
+            });
+    }
+    if t == "@" {
+        return Some(PointText::Last);
+    }
     if let Some(rest) = t.strip_prefix('@')
         && let Some((dx, dy)) = pair(rest)
     {
@@ -83,7 +113,7 @@ pub fn parse_point_text(text: &str) -> Option<PointText> {
         return Some(PointText::Polar { distance, angle });
     }
     if let Some((x, y)) = pair(t) {
-        return Some(PointText::Absolute(x, y));
+        return Some(PointText::Pair(x, y));
     }
     whole_len(t).map(PointText::Distance)
 }
@@ -91,9 +121,10 @@ pub fn parse_point_text(text: &str) -> Option<PointText> {
 /// [`point_from_text`] in a project's way: the typed lengths and
 /// coordinates turned into metres by `metres` (a local project's drawing
 /// unit, docs/adr/0165 §2), a polar angle in its type's way and its angle
-/// unit (`angles`, §4).
+/// unit (`angles`, §4), an unmarked pair as `pairs` says.
 pub fn point_from_text_in(
     text: &str,
+    pairs: Pairs,
     last: Option<Vec2>,
     cursor: Option<Vec2>,
     along: impl FnOnce(f64) -> Option<Vec2>,
@@ -106,7 +137,17 @@ pub fn point_from_text_in(
         PointText::Polar { distance, angle } => {
             last.map(|last| polar_point_in(last, m(distance), angle, angles))
         }
-        PointText::Absolute(x, y) => Some(Vec2::new(m(x), m(y))),
+        PointText::Pair(dx, dy) if pairs == Pairs::Relative && last.is_some() => {
+            last.map(|last| relative_point(last, m(dx), m(dy)))
+        }
+        PointText::Pair(x, y) | PointText::Absolute(x, y) => Some(Vec2::new(m(x), m(y))),
+        PointText::Last => last,
+        PointText::AbsolutePolar { distance, angle } => Some(polar_point_in(
+            Vec2::new(0.0, 0.0),
+            m(distance),
+            angle,
+            angles,
+        )),
         PointText::Distance(d) => {
             let d = m(d);
             along(d).or_else(|| toward_point(last?, cursor?, d))
@@ -114,10 +155,28 @@ pub fn point_from_text_in(
     }
 }
 
+/// The first `most` commas of the text taken for decimal points. A decimal comma stands between two digits (`2,5`);
+/// any other stays a comma, so `10,;20` and `5,` are still slips although `5.` is a number.
+fn decimal_commas(t: &str, most: usize) -> String {
+    let bytes = t.as_bytes();
+    let digit = |i: Option<usize>| i.and_then(|i| bytes.get(i)).is_some_and(u8::is_ascii_digit);
+    let mut left = most;
+    t.char_indices()
+        .map(|(i, c)| {
+            if c == ',' && left > 0 && digit(i.checked_sub(1)) && digit(Some(i + 1)) {
+                left -= 1;
+                '.'
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 /// A single typed number (a length, a radius, an angle): a decimal comma is
 /// taken for the point, once.
 pub fn parse_number(text: &str) -> Option<f64> {
-    whole(&trim_white(text).replacen(',', ".", 1))
+    whole(&decimal_commas(trim_white(text), 1))
 }
 
 /// A single typed length (docs/adr/0262 §3): a number in the drawing's
@@ -130,7 +189,7 @@ pub fn parse_length(text: &str) -> Option<Len> {
     if let Some((inches, "")) = crate::tools::imperial::feet_inches(t) {
         return Some(Len::Inches(inches));
     }
-    let normalized = t.replacen(',', ".", 1);
+    let normalized = decimal_commas(t, 1);
     if let Some(value) = whole_len(&normalized) {
         return Some(value);
     }
@@ -152,22 +211,21 @@ pub fn parse_length_pair(text: &str) -> Option<(Len, Len)> {
     pair(trim_white(text))
 }
 
-/// A single number as the point grammar writes it (`[-+]?\d+(\.\d+)?`,
-/// no decimal comma), white space round it; the angle of lock text `<45`
+/// A single number as the point grammar writes it (no decimal comma), white space round it; the angle of lock text `<45`
 /// (docs/adr/0166 §6) is read with it.
 pub fn parse_plain_number(text: &str) -> Option<f64> {
     whole(trim_white(text))
 }
 
 /// `#ad`: a point's name typed for its place (docs/adr/0152 §4), the name
-/// after the `#` without the spaces round it; none for any other text or an
-/// empty name. The application finds the point.
+/// after the `#` without the spaces round it; none for any other text, an
+/// empty name, or a marked coordinate (`#12,5`, docs/adr/9505 §1). The application finds the point.
 pub fn point_name(text: &str) -> Option<&str> {
     let name = trim_white(trim_white(text).strip_prefix('#')?);
-    (!name.is_empty()).then_some(name)
+    (!name.is_empty() && parse_point_text(text).is_none()).then_some(name)
 }
 
-/// `[-+]?\d+(?:\.\d+)?` at the start of `s`, or a sum in brackets
+/// `[-+]?(?:\d+(?:\.\d*)?|\.\d+)` at the start of `s`, or a sum in brackets
 /// (docs/adr/0266 §2): the number and what follows it. Greedy is exact here:
 /// what may follow a number in every form is never a digit or a point, so a
 /// shorter number could not match either.
@@ -192,15 +250,15 @@ fn decimal(s: &str) -> Option<(f64, &str)> {
             .count()
     };
     let whole = digits(end);
-    if whole == 0 {
-        return None;
-    }
     end += whole;
     if bytes.get(end) == Some(&b'.') {
         let fraction = digits(end + 1);
-        if fraction > 0 {
-            end += 1 + fraction;
+        if whole == 0 && fraction == 0 {
+            return None;
         }
+        end += 1 + fraction;
+    } else if whole == 0 {
+        return None;
     }
     // ASCII up to `end`, so the split is on a character boundary. Rust reads
     // the sign, the digits and the point as Number() does, correctly rounded.
@@ -356,7 +414,7 @@ fn separated(rest: &str) -> Option<&str> {
     one.then_some(rest)
 }
 
-/// A displacement typed with its rise, `dY,dX,dZ` or `@dY,dX,dZ` (Taşı's Yer değiştirme, docs/adr/9407 decision 34):
+/// A displacement typed with its rise, `dX,dY,dZ` or `@dX,dY,dZ`; also a point marked `#` or `*` (Taşı's Yer değiştirme, docs/adr/9407 decision 34):
 /// the text of its two plan lengths, a pair as [`parse_point_text`] reads it, and the rise. The three are separated as
 /// a pair's two are; with a semicolon a comma is a decimal mark. None for any other text: a pair has no rise, and a
 /// polar form's comma is its angle's decimal mark.
@@ -368,12 +426,12 @@ pub fn split_rise(text: &str) -> Option<(&str, Len)> {
     // A comma and a point are one byte each: the places in the localized text are the text's.
     let localized;
     let s = if t.contains(';') {
-        localized = t.replace(',', ".");
+        localized = decimal_commas(t, usize::MAX);
         localized.as_str()
     } else {
         t
     };
-    let (_, rest) = length(s.strip_prefix('@').unwrap_or(s))?;
+    let (_, rest) = length(s.strip_prefix(['@', '#', '*']).unwrap_or(s))?;
     let (_, rest) = length(separated(rest)?)?;
     let rise = whole_len(separated(rest)?)?;
     Some((&t[..t.len() - rest.len()], rise))
@@ -397,7 +455,15 @@ mod tests {
     const LAST: Vec2 = Vec2::new(100.0, 200.0);
 
     fn point(text: &str, last: Option<Vec2>, cursor: Option<Vec2>) -> Option<Vec2> {
-        point_from_text_in(text, last, cursor, |_| None, |v| v, Angles::default())
+        point_from_text_in(
+            text,
+            Pairs::Absolute,
+            last,
+            cursor,
+            |_| None,
+            |v| v,
+            Angles::default(),
+        )
     }
 
     /// Taşı's Yer değiştirme with its rise (docs/adr/9407 decision 34): the plan pair's text and the third length.
@@ -429,7 +495,7 @@ mod tests {
         let (pair, _) = split_rise("12,5;-7,25;1,5").unwrap();
         assert_eq!(
             parse_point_text(pair),
-            Some(PointText::Absolute(Len::Unit(12.5), Len::Unit(-7.25)))
+            Some(PointText::Pair(Len::Unit(12.5), Len::Unit(-7.25)))
         );
     }
 
@@ -462,7 +528,7 @@ mod tests {
             let (pair, rise) = split_rise(text).expect(text);
             assert_eq!((pair, rise), (point, z), "{text}");
             assert!(
-                matches!(parse_point_text(pair), Some(PointText::Absolute(..))),
+                matches!(parse_point_text(pair), Some(PointText::Pair(..))),
                 "{text}"
             );
         }
@@ -475,10 +541,7 @@ mod tests {
     fn the_four_forms_in_their_order() {
         assert_eq!(
             parse_point_text("486512.34,4420118.9"),
-            Some(PointText::Absolute(
-                Len::Unit(486512.34),
-                Len::Unit(4420118.9)
-            ))
+            Some(PointText::Pair(Len::Unit(486512.34), Len::Unit(4420118.9)))
         );
         assert_eq!(
             parse_point_text("@5,-3"),
@@ -501,6 +564,32 @@ mod tests {
         assert_eq!(parse_point_text("abc"), None);
     }
 
+    /// A pair with no mark is from the last point where the caller says so; the marks say it themselves (docs/adr/9505 §1).
+    #[test]
+    fn a_pair_is_relative_only_when_asked_and_after_a_point() {
+        let read = |text: &str, last: Option<Vec2>| {
+            point_from_text_in(
+                text,
+                Pairs::Relative,
+                last,
+                None,
+                |_| None,
+                |v| v,
+                Angles::default(),
+            )
+        };
+        assert_eq!(read("5,-3", Some(LAST)), Some(Vec2::new(105.0, 197.0)));
+        assert_eq!(read("5,-3", None), Some(Vec2::new(5.0, -3.0)));
+        assert_eq!(read("#5,-3", Some(LAST)), Some(Vec2::new(5.0, -3.0)));
+        assert_eq!(read("#10<0", Some(LAST)), Some(Vec2::new(10.0, 0.0)));
+        assert_eq!(read("@5,-3", Some(LAST)), Some(Vec2::new(105.0, 197.0)));
+        assert_eq!(read("@", Some(LAST)), Some(LAST));
+        assert_eq!(read("@", None), None);
+        assert_eq!(point("5,-3", Some(LAST), None), Some(Vec2::new(5.0, -3.0)));
+        assert_eq!(point_name("#5,-3"), None);
+        assert_eq!(point_name("#5"), Some("5"));
+    }
+
     #[test]
     fn relative_and_polar_need_a_last_point_and_do_not_fall_through() {
         assert_eq!(
@@ -520,6 +609,7 @@ mod tests {
         );
         let tracked = point_from_text_in(
             "5",
+            Pairs::Absolute,
             Some(LAST),
             cursor,
             |d| Some(Vec2::new(0.0, d)),
@@ -564,7 +654,11 @@ mod tests {
         assert_eq!(parse_number("2,5"), Some(2.5));
         assert_eq!(parse_number("1,2,3"), None);
         assert_eq!(parse_number("+7"), Some(7.0));
-        for bad in ["", "1.", ".5", "1e3", "١٢", "１２", "--1", "inf", "NaN"] {
+        assert_eq!(parse_number(".5"), Some(0.5));
+        assert_eq!(parse_number("-5."), Some(-5.0));
+        for bad in [
+            "", ".", "-.", "1..2", "1e3", "١٢", "１２", "--1", "inf", "NaN",
+        ] {
             assert_eq!(parse_number(bad), None, "{bad:?}");
         }
         // Correctly rounded, as Number() reads it.

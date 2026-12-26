@@ -581,14 +581,22 @@ impl<'a> Player<'a> {
         // on a thread's: a move that crosses a snap acquires nothing (docs/adr/0085).
         player.app.dwell_on_time = false;
         // Through the settings, as the web runner sets its signals: a toggle
-        // later (F3, F8) starts from these, and the other drafting values
-        // (snap kinds, apertures, polar step) are the settings' defaults.
+        // later (F3, F8) starts from these. The traces' snap kinds and polar step are their own, not the settings'
+        // defaults; the apertures are.
         let refused = player.app.settings.choose(&[
             ("drafting.grid", d.grid.into()),
             ("drafting.ortho", d.ortho.into()),
             ("drafting.polar", d.polar.into()),
             ("drafting.snap", d.snap.into()),
             ("drafting.tracking", d.tracking.into()),
+            ("drafting.polarIncrement", 45.into()),
+            ("snap.midpoint", true.into()),
+            ("snap.quadrant", true.into()),
+            ("snap.node", true.into()),
+            ("snap.insertion", true.into()),
+            ("snap.perpendicular", true.into()),
+            ("snap.tangent", true.into()),
+            ("snap.extension", false.into()),
             (
                 "drafting.cursorInput",
                 trace.prefs.cursor_input.unwrap_or(true).into(),

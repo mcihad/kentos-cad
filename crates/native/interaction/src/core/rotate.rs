@@ -43,6 +43,8 @@ pub struct Rotate {
     new_from: Option<Vec2>,
     /// The project's units and ways, as of the last event.
     format: Option<Format>,
+    /// The session's last turn, radians: Enter's.
+    last: f64,
 }
 
 impl Rotate {
@@ -74,6 +76,7 @@ impl Rotate {
             angle,
         };
         if let Some(n) = transform_selection(t, self.copy, cx) {
+            cx.memory.rotate_angle = angle;
             let copy = if self.copy { " (kopya)" } else { "" };
             let line = format!("{n} nesne {} döndürüldü{copy}.", cx.format().turn(angle));
             cx.say(Level::Success, line);
@@ -107,6 +110,7 @@ impl Stages for Rotate {
 
     fn see(&mut self, cx: &Context<'_>) {
         self.format = Some(cx.format());
+        self.last = cx.memory.rotate_angle;
     }
 
     fn anchor(&self) -> Option<Vec2> {
@@ -143,18 +147,26 @@ impl Stages for Rotate {
         if self.ref_mode {
             return Prompt::new(LABEL, "yeni doğrultuyu gösterin ya da yeni açıyı yazın")
                 .option("Noktalar", "N")
-                .option_with("Kopya", "K", copy);
+                .also("Points")
+                .option_with("Kopya", "K", copy)
+                .also("Copy");
         }
         let words = self.format.map_or_else(
             || "derece, saat yönü tersine".to_owned(),
             |f| f.turn_words(),
         );
+        let last = match self.format {
+            Some(f) if self.last != 0.0 => format!(" (Enter: {})", f.turn(self.last)),
+            _ => String::new(),
+        };
         Prompt::new(
             LABEL,
-            format!("açıyı yazın ({words}) ya da bir nokta gösterin"),
+            format!("açıyı yazın ({words}) ya da bir nokta gösterin{last}"),
         )
         .option("Referans", "R")
+        .also("Reference")
         .option_with("Kopya", "K", copy)
+        .also("Copy")
     }
 
     fn point(&mut self, p: Vec2, cx: &mut Context<'_>) -> Flow {
@@ -220,6 +232,14 @@ impl Stages for Rotate {
             None => f.angle_from_typed(n),
         };
         Some(self.rotate(turn, cx))
+    }
+
+    /// Enter for the angle: the last turn once more (docs/adr/9505 §5); with none, or in Referans, the tool leaves.
+    fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        if self.base.is_some() && !self.ref_mode && self.last != 0.0 {
+            return self.rotate(self.last, cx);
+        }
+        Flow::Exit
     }
 
     fn preview(&self, hover: Vec2) -> Option<Affine> {

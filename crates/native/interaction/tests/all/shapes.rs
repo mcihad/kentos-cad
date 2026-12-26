@@ -347,7 +347,7 @@ fn two_corners_with_the_options_values_in_the_prompt() {
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Dikdörtgen: karşı köşeyi belirtin [Döndür (D): 0° / Boyutlar (B) / Alan (A)]"
+        "Dikdörtgen: karşı köşeyi belirtin [Döndür (R): 0° / Boyutlar (B) / Alan (A)]"
     );
     b.click(20.0, 10.0);
     let (pts, bulges) = polygon(&b);
@@ -396,10 +396,10 @@ fn rounded_and_cut_corners_stay_for_the_next_rectangles() {
 fn rotation_and_exact_size() {
     let mut b = Bench::new("rectangle");
     b.click(0.0, 0.0);
-    assert!(b.type_text("D") && b.type_text("90"));
+    assert!(b.type_text("R") && b.type_text("90"));
     assert_eq!(
         b.session.prompt().text(),
-        "Dikdörtgen: karşı köşeyi belirtin [Döndür (D): 90° / Boyutlar (B) / Alan (A)]"
+        "Dikdörtgen: karşı köşeyi belirtin [Döndür (R): 90° / Boyutlar (B) / Alan (A)]"
     );
     assert!(b.type_text("B"));
     assert!(!b.type_text("20;-10"), "sizes are unsigned");
@@ -443,13 +443,17 @@ fn a_regular_polygon_by_its_side_count_centre_and_corner() {
     let mut b = Bench::new("regularPolygon");
     assert_eq!(
         b.session.prompt().text(),
-        "Düzgün çokgen: merkezi belirtin ya da kenar sayısını yazın [Kenar sayısı (S): 6 / Çember (Ç): köşeler üzerinde / Kenardan (K)]"
+        "Düzgün çokgen: kenar sayısını yazın (Enter: 4) ya da merkezi belirtin [Kenardan (K)]"
     );
-    assert!(b.type_text("4"), "a bare number first is the side count");
     assert!(b.type_text("2"), "out of range, but taken as an answer");
     assert_eq!(
         b.last_text(),
         Some("Kenar sayısı 3 ile 1024 arasında bir tam sayı olmalı.")
+    );
+    assert!(b.type_text("4"));
+    assert_eq!(
+        b.session.prompt().text(),
+        "Düzgün çokgen: merkezi belirtin ya da kenar sayısını yazın [Kenar sayısı (S): 4 / Çember (Ç): köşeler üzerinde / Kenardan (K)]"
     );
     b.click(0.0, 0.0);
     b.click(5.0, 0.0);

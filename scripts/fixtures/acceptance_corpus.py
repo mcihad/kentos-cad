@@ -455,7 +455,7 @@ def curved() -> dict:
 # ── 5. Tadilat: a DXF underlay, its wall lines made existing walls, a wall demolished, a new one ───────────────
 #
 # The underlay (fixtures/acceptance/v1/renovation-altlik.dxf) is a third party's: GDAL 3.13's DXF writer (ogr2ogr
-# from scripts/fixtures/acceptance_corpus.py --files), AutoCAD 2004 format, its header saying inches ($INSUNITS 1)
+# from scripts/fixtures/acceptance_corpus.py --files), DXF AC1018 format, its header saying inches ($INSUNITS 1)
 # though the survey is in metres, its lines two-point LWPOLYLINEs on DUVAR and a door leaf on KAPI. The plan: a
 # 9 × 7 m clear room of 25 cm walls (their inner and outer faces drawn) split by a 15 cm wall between x 4.00 and
 # 4.15. Taken in metres (fileUnit), the underlay layer locked, its ten wall lines made walls by pairs (Çiftler,
@@ -746,7 +746,7 @@ def curved_trace() -> list[dict]:
     at = lambda x, y: [round(x - centre[0], 6), round(y - centre[1], 6)]
     opt = flat.option
     s: list[dict] = [{"note": "§ Kontur: Çoklu çizgi, doğuda teğet yay", "run": "tool.polyline"}]
-    s += typed("0,0", "10,0", "Y", "10,8", "D", "0,8", "K")
+    s += typed("0,0", "#10,0", "Y", "#10,8", "L", "#0,8", "K")
     s += [{"key": "Esc", "expect": {"tool": "select", "entities": 1}}, {"shot": "kontur"}]
     s += [{"note": "§ Çizgiden duvar: ortalı 25 cm", "click": at(5, 0), "expect": {"selected": [1]}},
           {"run": "tool.wallFromLines"}] + opt("E", "0.25") + [{"key": "Enter", "expect": {"entities": 1}},
@@ -757,7 +757,7 @@ def curved_trace() -> list[dict]:
           {"key": "Esc"}, {"key": "Esc", "expect": {"tool": "select", "objects": [
               {"id": 3, "kind": "wall", "points": [at(4.2, 8), at(4.2, 0)]}]}}]
     s += [{"note": "§ Şaft: L duvar", "run": "tool.wall"}] + opt("E", "0.15")
-    s += typed("5.35,8", "5.35,6.8", "4.2,6.8") + [{"key": "Enter", "expect": {"entities": 3}}, {"key": "Esc"},
+    s += typed("5.35,8", "#5.35,6.8", "#4.2,6.8") + [{"key": "Enter", "expect": {"entities": 3}}, {"key": "Esc"},
                                                    {"key": "Esc", "expect": {"tool": "select"}}]
     s += [{"note": "§ Mahaller: Yatak, Salon, şaft boşluk (V)", "run": "tool.space"}]
     s += opt("A", "Yatak") + [{"click": at(2, 4)}] + opt("A", "Salon") + [{"click": at(8, 4)}]

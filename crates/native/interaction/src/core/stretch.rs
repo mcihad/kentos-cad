@@ -6,8 +6,10 @@
 //!   (with a selection, only the selected ones); those on locked layers are
 //!   left out with a warning, and with none left it says so and asks for the
 //!   window again;
+//! - Enter, as after any selection (docs/adr/9505 §5), or the base point at once; Enter again or Yer değiştirme (Y)
+//!   asks the displacement itself;
 //! - a base point, then the target: clicked (object snaps; ortho and polar
-//!   tracking from the base) or typed (`@dX,dY` from the base).
+//!   tracking from the base) or typed; Enter there takes the base point as the displacement.
 //!
 //! The product command `cad.entities.stretch` does the work (docs/adr/0254
 //! §2): the window's objects ([`stretch::objects_in`]), the objects as they
@@ -36,9 +38,10 @@ use crate::format::Format;
 use crate::log::Level;
 use crate::modify::{GHOST_DASH, MAX_GHOSTS};
 use crate::points::{self, wire};
-use crate::prompt::Prompt;
+use crate::prompt::{Prompt, upper_tr};
 use crate::select::SelectBox;
 use crate::tool::{Context, Flow, Pointer, Preview, Stroke, Tag, TextGhost, Tone, Tool};
+use kentos_geometry_core::tools::point_text::trim_white;
 
 /// The stretch tool's id: its command is `tool.stretch`.
 pub const ID: &str = "stretch";
@@ -56,6 +59,8 @@ enum Stage {
     SecondCorner,
     Base,
     Target,
+    /// Yer değiştirme: the displacement is typed.
+    Displacement,
 }
 
 /// The stretch tool's state between events.
@@ -67,6 +72,8 @@ pub struct Stretch {
     window: Option<Bounds>,
     /// How many objects the window stretches.
     targets: usize,
+    /// Enter ended the selection: the next one asks the displacement.
+    selected: bool,
     base: Option<Vec2>,
     /// The effective cursor: snapped and constrained once the window is drawn.
     hover: Option<Vec2>,
@@ -189,8 +196,12 @@ impl Stretch {
         let (Stage::Target, Some(base), Some(window)) = (self.stage, self.base, self.window) else {
             return;
         };
-        let (dx, dy) = (p.x - base.x, p.y - base.y);
-        let input = Self::request(&window, dx, dy, cx);
+        self.write(&window, p.x - base.x, p.y - base.y, cx);
+    }
+
+    /// Stretches the window's objects by (`dx`, `dy`), and the tool leaves.
+    fn write(&mut self, window: &Bounds, dx: f64, dy: f64, cx: &mut Context<'_>) {
+        let input = Self::request(window, dx, dy, cx);
         let result = {
             let mut ecx = ExecutionContext::with_store(cx.doc, cx.spatial.store());
             stretch::execute(&mut ecx, input)
@@ -320,8 +331,12 @@ impl Tool for Stretch {
             Stage::Base => Prompt::new(
                 LABEL,
                 format!("{} nesne için temel noktayı belirtin", self.targets),
-            ),
-            Stage::Target => Prompt::new(LABEL, "hedef noktayı belirtin ya da @dX,dY yazın"),
+            )
+            .option("Yer değiştirme", "Y")
+            .also("Displacement"),
+            Stage::Displacement => Prompt::new(LABEL, "yer değiştirmeyi yazın: dX,dY"),
+            Stage::Target => Prompt::new(LABEL, "ikinci noktayı belirtin")
+                .option(crate::move_copy::BASE_AS_DISPLACEMENT, "Enter"),
         }
     }
 
@@ -359,6 +374,7 @@ impl Tool for Stretch {
                 let point = self.constrain(p, cx);
                 self.point(point, cx);
             }
+            Stage::Displacement => {}
         }
         self.refresh(cx);
     }
@@ -375,6 +391,19 @@ impl Tool for Stretch {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
+        if self.stage == Stage::Base && upper_tr(trim_white(text)) == "Y" {
+            self.stage = Stage::Displacement;
+            return true;
+        }
+        if self.stage == Stage::Displacement {
+            let Some([dx, dy, _]) = crate::move_copy::typed_displacement(text, cx) else {
+                return false;
+            };
+            if let Some(window) = self.window {
+                self.write(&window, dx, dy, cx);
+            }
+            return true;
+        }
         if !self.placing() {
             return false;
         }
@@ -391,9 +420,23 @@ impl Tool for Stretch {
         true
     }
 
-    /// Enter, Space or a quick right click leaves, whatever the step.
-    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
-        Flow::Exit
+    /// Enter, Space or a quick right click: after the window it ends the selection, then asks the displacement; at the
+    /// target the base point is the displacement; elsewhere the tool leaves.
+    fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        match (self.stage, self.base, self.window) {
+            (Stage::Base, ..) => {
+                if std::mem::replace(&mut self.selected, true) {
+                    self.stage = Stage::Displacement;
+                }
+                Flow::Stay
+            }
+            (Stage::Target, Some(base), Some(window)) => {
+                let origin = cx.frame().to_world(Vec2::new(0.0, 0.0));
+                self.write(&window, base.x - origin.x, base.y - origin.y, cx);
+                Flow::Exit
+            }
+            _ => Flow::Exit,
+        }
     }
 
     /// Ctrl+Z undoes the drawing: the web's stretch takes no step back.

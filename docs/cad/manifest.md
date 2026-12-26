@@ -20,15 +20,15 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 | geometry | 1 | 0 | 1 |
 | none | 4 | 0 | 4 |
 | query | 18 | 1 | 19 |
-| session | 102 | 58 | 160 |
+| session | 102 | 59 | 161 |
 | host | 11 | 16 | 27 |
-| **toplam** | 540 | 126 | 666 |
+| **toplam** | 540 | 127 | 667 |
 
 Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).
 
 ## Python ve AI'ın arayüz gibi yapamadıkları
 
-666 satırdan 9'i: geometry 1, none 4, query 4.
+667 satırdan 9'i: geometry 1, none 4, query 4.
 
 ### Sonucu çağıran hesaplar (geometry) — 1
 
