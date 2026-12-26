@@ -199,10 +199,20 @@ fn every_ek3_and_ek4_rule_passes_and_fails_on_the_2p1_flat() {
             && found.contains(&"digital_ek4_emsal_layer".to_owned()),
         "{found:?}"
     );
+    // “0” itself stays (docs/adr/9507 §12): what was drawn on it goes.
+    let on_zero: Vec<String> = {
+        let model = &app.document.as_ref().expect("the flat").model;
+        model
+            .entities_with_uids()
+            .filter(|(_, e)| e.base().layer_id == "sifir")
+            .map(|(uid, _)| uid.to_string())
+            .collect()
+    };
+    assert_eq!(on_zero.len(), 1);
     run(
         &mut app,
-        "cad.layers.edit",
-        serde_json::json!({"operation": "remove", "layer": "sifir"}),
+        "cad.entities.delete",
+        serde_json::json!({"uids": on_zero}),
     );
     run(
         &mut app,
