@@ -7,7 +7,7 @@
 //!
 //! `--whole` writes the file from the drawing alone, as a save does when the file cannot be kept. `--as AC1015` makes
 //! a DWG of that version of each DXF first and measures that one: `made` says what the DWG codec lost making it. One
-//! line of JSON a file: its name, the time, what opening it said, what was lost by kind, or why it did not open or save. `--text` writes the
+//! line of JSON a file: its name, the time (`steps`: opening and saving alone), what opening it said, what was lost by kind, or why it did not open or save. `--text` writes the
 //! two texts compared into `--out` too.
 use std::path::{Path, PathBuf};
 
@@ -75,10 +75,12 @@ fn one(
     change: bool,
     out: Option<&Path>,
     texts: bool,
-) -> Result<(Rows, usize, serde_json::Value), String> {
+) -> Result<(Rows, usize, serde_json::Value, serde_json::Value), String> {
     let format = Format::of(path).ok_or("DWG ya da DXF değil")?;
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let clock = std::time::Instant::now();
     let opened = open_in(path, &bytes, format, None, &mut Quiet).map_err(|e| e.message)?;
+    let open_ms = clock.elapsed().as_millis() as u64;
     let notes = opened.report.skipped.iter().chain(&opened.report.notes);
     let notes = notes
         .map(|n| serde_json::json!([n.what, n.count, n.reason]))
@@ -98,9 +100,11 @@ fn one(
     if change {
         edit(&mut doc);
     }
+    let clock = std::time::Instant::now();
     let kcad = kentos_kcad::encode(&doc.to_snapshot_v2()).map_err(|e| e.to_string())?;
     let file = CadFile::for_drawing(&doc, path).ok_or("DWG ya da DXF değil")?;
     let made = make_in(&doc, kcad, file, path.parent(), &mut Quiet).map_err(|e| e.message)?;
+    let steps = serde_json::json!({"open": open_ms, "save": clock.elapsed().as_millis() as u64});
     for n in &made.report.notes {
         if n.what == "Dosyanın öbür verileri" {
             return Err(n.reason.clone());
@@ -115,7 +119,7 @@ fn one(
         }
     }
     let rows = rows(&was, &now)?;
-    Ok((rows, doc.entities().count(), notes))
+    Ok((rows, doc.entities().count(), notes, steps))
 }
 
 fn main() {
@@ -166,7 +170,8 @@ fn main() {
             "ms": started.elapsed().as_millis() as u64,
         });
         match made {
-            Ok((rows, objects, notes)) => {
+            Ok((rows, objects, notes, steps)) => {
+                line["steps"] = steps;
                 line["opening"] = notes;
                 line["saved"] = saved.map(|s| s.display().to_string()).into();
                 let total: usize = rows.values().map(|r| r.source).sum();

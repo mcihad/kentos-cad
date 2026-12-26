@@ -4654,6 +4654,26 @@ def build():
     out["broken/attribute-display-normal.kcad"] = container(
         shown_data.replace(b"\x70attributeDisplay\x62on", b"\x70attributeDisplay\x66normal"),
         extensions=("kentos.attribute-display",))
+    # The extension `kentos.dimension-numbers` (ADR 9517): a dimension with a decimal comma, an angle with its decimals,
+    # a dimension style with both. Refused: without the name, a dimension's first and a style's alone; nine decimals;
+    # a mark the reader does not know.
+    numbered = load("dimension-options.json")
+    numbered["name"] = "Ölçü sayıları"
+    numbered["settings"]["dimensionStyles"][0]["options"].update(decimalMark="comma", angleDecimals=0)
+    numbered["entities"][1]["options"].update(decimalMark="comma")
+    numbered["entities"][2]["options"].update(angleDecimals=2)
+    out["dimension-numbers.json"] = json_text(numbered).encode("utf-8")
+    numbered_name = ("kentos.dimension-numbers",)
+    out["dimension-numbers.kcad"] = container(document(numbered), extensions=numbered_name)
+    out["broken/dimension-numbers-without-extension.kcad"] = container(document(numbered))
+    styled_only = load("dimension-options.json")
+    styled_only["settings"]["dimensionStyles"][0]["options"]["decimalMark"] = "comma"
+    out["broken/dimension-numbers-style-without-extension.kcad"] = container(document(styled_only))
+    for name, own in (("angle-decimals", {"angleDecimals": 9}), ("mark", {"decimalMark": "space"})):
+        broken_numbers = copy.deepcopy(numbered)
+        broken_numbers["entities"][1]["options"].update(own)
+        out[f"broken/dimension-numbers-{name}.kcad"] = container(document_unchecked(broken_numbers),
+                                                                 extensions=numbered_name)
     # Schema 257 (docs/adr/9314): a point's name, a text linked to it without a scale; schema 256 refuses it, and a scale
     # without its object is refused.
     named = load("linked-texts.json")
@@ -5639,7 +5659,8 @@ def extensions_of(content):
     attributes do not show as their definitions say (ADR 9510),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
     of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.groups` when the drawing
-    has a group (ADR 9508 §5)."""
+    has a group (ADR 9508 §5), `kentos.dimension-numbers` when a dimension or a dimension style has a decimal comma or an
+    angle's decimals (ADR 9517)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]
@@ -5660,7 +5681,11 @@ def extensions_of(content):
             + (("kentos.layer-properties",) if layer_properties(content, objects) else ())
             + (("kentos.attribute-looks",) if any(e["kind"] == "insert" and "attributeLooks" in e for e in objects)
                else ())
-            + (("kentos.attribute-display",) if "attributeDisplay" in content["settings"] else ()))
+            + (("kentos.attribute-display",) if "attributeDisplay" in content["settings"] else ())
+            + (("kentos.dimension-numbers",) if any(
+                {"decimalMark", "angleDecimals"} & set(d.get("options", {}))
+                for d in [e for e in objects if e["kind"] == "dimension"]
+                + content["settings"].get("dimensionStyles", [])) else ()))
 
 
 def layer_properties(content, objects):

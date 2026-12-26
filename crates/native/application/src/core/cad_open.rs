@@ -864,13 +864,13 @@ mod tests {
 
     /// A polyline the reader cannot carry exactly opens approximated and said (Aç); İçe aktar's rule still refuses
     /// it unless the loss is accepted. Refused, a real 8 MB drawing did not open for one such polyline (12 November
-    /// 2026): an arc with a width in a block placed with unequal scales.
+    /// 2026): an arc with a width in a block placed with unequal scales (from behind here, so it is exploded; docs/adr/9518).
     #[test]
     fn an_approximated_polyline_opens_and_is_said() {
         let dxf = "0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n8\n0\n2\n*U1\n70\n1\n10\n0\n20\n0\n30\n0\n3\n*U1\n\
                    0\nLWPOLYLINE\n8\n0\n90\n2\n70\n0\n43\n0.5\n10\n0\n20\n0\n42\n0.5\n10\n10\n20\n0\n\
                    0\nENDBLK\n8\n0\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nINSERT\n8\n0\n2\n*U1\n10\n0\n20\n0\n\
-                   41\n2\n42\n1\n0\nENDSEC\n0\nEOF\n";
+                   41\n2\n42\n1\n230\n-1\n0\nENDSEC\n0\nEOF\n";
         let strict = DxfReadOptions {
             closed_polylines: kentos_commands::ClosedPolylines::Line,
             ..Default::default()

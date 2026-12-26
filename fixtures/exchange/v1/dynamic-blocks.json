@@ -1,0 +1,104 @@
+{
+ "note": "ADR 9518. scripts/fixtures/dxf_dynamic_blocks.py, ezdxf ile yazar.",
+ "blocks": {
+  "KAPI": 1,
+  "KAPI U1": 2,
+  "KAPI U2": 2,
+  "KAPI U3": 2,
+  "MASA": 1,
+  "DAIRE": 2
+ },
+ "inserts": [
+  {
+   "block": "KAPI U1",
+   "x": 5,
+   "y": 5,
+   "degrees": 90,
+   "scale": 1,
+   "attributes": {
+    "NO": "K1"
+   }
+  },
+  {
+   "block": "KAPI U2",
+   "x": 8,
+   "y": 5,
+   "degrees": 0,
+   "scale": 2,
+   "attributes": {}
+  },
+  {
+   "block": "DAIRE",
+   "x": 20,
+   "y": 0,
+   "degrees": 0,
+   "scale": 1,
+   "attributes": {}
+  },
+  {
+   "block": "MASA",
+   "x": 100.0,
+   "y": 50.0,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  },
+  {
+   "block": "MASA",
+   "x": 103.46410161513775,
+   "y": 52.0,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  },
+  {
+   "block": "MASA",
+   "x": 106.92820323027551,
+   "y": 54.0,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  },
+  {
+   "block": "MASA",
+   "x": 98.5,
+   "y": 52.598076211353316,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  },
+  {
+   "block": "MASA",
+   "x": 101.96410161513775,
+   "y": 54.598076211353316,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  },
+  {
+   "block": "MASA",
+   "x": 105.42820323027551,
+   "y": 56.598076211353316,
+   "degrees": 30,
+   "scale": 2,
+   "attributes": {
+    "SIRA": "A"
+   }
+  }
+ ],
+ "source": {
+  "KAPI U1": "*U1",
+  "KAPI U2": "*U2",
+  "KAPI U3": "*U3"
+ }
+}

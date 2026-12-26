@@ -25,6 +25,7 @@ pub const EXTENSIONS: &[&str] = &[
     ATTRIBUTE_DISPLAY,
     GROUPS,
     LAYER_PROPERTIES,
+    DIMENSION_NUMBERS,
 ];
 
 /// `kentos.groups` (docs/adr/9508 §5): the drawing's object groups, `settings.groups`. Written only when it has one;
@@ -89,6 +90,11 @@ pub const ATTRIBUTE_DISPLAY: &str = "kentos.attribute-display";
 /// states'), and `lineWeightDefault` on an object. Written only when one is there; without it in the list they are
 /// unknown fields.
 pub const LAYER_PROPERTIES: &str = "kentos.layer-properties";
+
+/// `kentos.dimension-numbers` (docs/adr/9517): a dimension's and a dimension style's decimal comma and an angle's
+/// decimals, `decimalMark` and `angleDecimals` in their `options`. Written only when one has them; without it in the
+/// list they are unknown fields.
+pub const DIMENSION_NUMBERS: &str = "kentos.dimension-numbers";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

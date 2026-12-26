@@ -92,13 +92,16 @@ def roundtrip():
         msp = back.modelspace()
         kinds = {e.dxftype() for e in msp}
         assert "ELLIPSE" in kinds and "HATCH" in kinds, kinds
-        # The foreign DIMENSION comes as its picture (its lines, ticks and text): the view is kept, the measure is not a
-        # KentOS dimension any more (the open says so); its value's text is in the export.
-        texts = [t.dxf.text for t in msp.query("TEXT MTEXT") if t.dxftype() == "TEXT"] + [
-            t.text for t in msp.query("MTEXT")]
-        picture = [e.text for b in ezdxf.readfile(source).blocks if b.name.startswith("*D")
-                   for e in b if e.dxftype() == "MTEXT"]
-        assert picture and all(p in texts for p in picture), (picture, texts)
+        # The foreign DIMENSION is a dimension (docs/adr/9517): it measures the same points and shows the same value.
+        def shown(doc):
+            out = []
+            for dim in doc.modelspace().query("DIMENSION"):
+                block = doc.blocks.get(dim.dxf.geometry)
+                texts = [e.plain_text() if e.dxftype() == "MTEXT" else e.dxf.text for e in block.query("TEXT MTEXT")]
+                ends = [tuple(round(x, 9) for x in p) for p in (dim.dxf.defpoint2, dim.dxf.defpoint3)]
+                out.append(("".join("".join(texts).split()), ends))
+            return out
+        assert shown(back) == shown(ezdxf.readfile(source)) != [], (shown(back), shown(ezdxf.readfile(source)))
         assert len([n for n in back.layouts.names() if n != "Model"]) == 2, back.layouts.names()
         # Opened, the nonuniform blocks stay blocks: the INSERT keeps x×2, y×0.5 and its block's bulge 1 (the
         # analytic source, editable as it was).

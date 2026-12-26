@@ -26,6 +26,9 @@ dimension's look and the project's units, and the value as it is written. The ru
 7. A level's elevation (`level`, docs/adr/0322): metres rounded to the increment, with the look's decimals (else 2) by
    the display rule, signed: `+` over zero, `-` under, `±` when the digits shown are all zero; the look's prefix and
    suffix around it. A centre mark's and an axis's (`none`) write nothing.
+8. The decimal comma (`decimalMark`, docs/adr/9517): every number of the value has a comma for its point, the
+   prefixes, the suffix and the text written over it as they are. An angle with decimals of its own (`angleDecimals`)
+   is written with them, and `zeros` goes for it as for a length.
 """
 import json
 import math
@@ -127,11 +130,13 @@ def value(measured, look, project, text=None):
     v = measured["value"]
     prefix = AXIS.get(measured["prefix"], measured["prefix"])
     o = look.get("options", {})
+    comma = (lambda s: s.replace(".", ",")) if o.get("decimalMark") == "comma" else (lambda s: s)
     if kind == "angle":
         # The project's bearing: radians to grads, then degrees, four decimals.
         grad = v * 200.0 / math.pi
-        body = shown(grad, 4) + " g" if project.get("angleUnit") == "grad" else shown(grad / (200.0 / 180.0), 4) + "°"
-        core = look.get("prefix", "") + prefix + body + look.get("suffix", "")
+        turned, mark = (grad, " g") if project.get("angleUnit") == "grad" else (grad / (200.0 / 180.0), "°")
+        digits = shown(turned, 4) if "angleDecimals" not in o else strip_zeros(shown(turned, o["angleDecimals"]), o.get("zeros"))
+        core = look.get("prefix", "") + prefix + comma(digits) + mark + look.get("suffix", "")
     elif kind == "none":
         core = ""
     elif kind == "level":
@@ -139,9 +144,9 @@ def value(measured, look, project, text=None):
         rounded = half_away(v / r) * r if r else v
         digits = shown(abs(rounded), look.get("decimals", 2))
         sign = "±" if set(digits) <= {"0", "."} else "-" if rounded < 0 else "+"
-        core = look.get("prefix", "") + sign + digits + look.get("suffix", "")
+        core = look.get("prefix", "") + sign + comma(digits) + look.get("suffix", "")
     elif kind == "percent":
-        core = look.get("prefix", "") + prefix + shown(v, look.get("decimals", 2)) + look.get("suffix", "")
+        core = look.get("prefix", "") + prefix + comma(shown(v, look.get("decimals", 2))) + look.get("suffix", "")
     else:
         r = o.get("round")
         rounded = half_away(v / r) * r if r else v
@@ -158,11 +163,11 @@ def value(measured, look, project, text=None):
                     tol_text = " ±" + number(tol["upper"], look, project, td)
                 else:
                     tol_text = " +" + number(tol["upper"], look, project, td) + " -" + number(tol["lower"], look, project, td)
-        core = look.get("prefix", "") + prefix + body + tol_text + look.get("suffix", "")
+        core = look.get("prefix", "") + prefix + comma(body + tol_text) + look.get("suffix", "")
         alt = o.get("alt")
         if alt:
             alt_look = {"unit": alt["unit"], "decimals": alt.get("decimals", project["lengthDecimals"])}
-            core += " [" + number(v, alt_look, project) + "]"
+            core += " [" + comma(number(v, alt_look, project)) + "]"
     if text is None:
         return core
     return text.replace("<>", core)
@@ -227,6 +232,19 @@ def cases():
     add("Elle yazılan değer <> ile: ölçülen değer içinde", L(2.5), {}, METRIC, text="<> (tipik)")
     add("Elle yazılan değer <> olmadan: ölçülen gösterilmez", L(2.5), {}, METRIC, text="2.600")
     add("Elle yazılanda iki <>", L(1.25), {"zeros": "trailing"}, METRIC, text="<> + <>")
+    # The decimal comma and an angle's decimals (docs/adr/9517).
+    add("Ondalık virgül: 2.450 → 2,450", L(2.45), {"decimalMark": "comma"}, METRIC)
+    add("Ondalık virgül ve sondaki sıfırlar: 3.50 → 3,5", L(3.5, "R "), {"decimalMark": "comma", "zeros": "trailing", "decimals": 2}, METRIC)
+    add("Virgül toleransta ve alternatifte de, ön ve son ekte değil", L(2.5),
+        {"prefix": "a.", "suffix": " m.", "decimalMark": "comma", "tolerance": {"kind": "deviation", "upper": 0.02, "lower": 0.005},
+         "alt": {"unit": "in", "decimals": 1}}, METRIC)
+    add("Virgül elle yazılanın kendi noktasına dokunmaz", L(1.25), {"decimalMark": "comma"}, METRIC, text="<> (md. 5.1)")
+    angle = lambda degrees: {"value": math.radians(degrees), "unit": "angle", "prefix": ""}  # noqa: E731
+    add("Açı kendi basamağıyla: 45°", angle(45.0), {"angleDecimals": 0}, METRIC)
+    add("Açının sondaki sıfırları: 22.50 → 22.5°", angle(22.5), {"angleDecimals": 2, "zeros": "trailing"}, METRIC)
+    add("Açı basamağı yokken sıfırlar açıya gitmez", angle(22.5), {"zeros": "trailing"}, METRIC)
+    add("Açı virgülle, grad", angle(22.5), {"angleDecimals": 1, "decimalMark": "comma"}, {**METRIC, "angleUnit": "grad"})
+    add("Kot virgülle", level(3.2), {"decimalMark": "comma"}, METRIC)
     return out
 
 
@@ -234,8 +252,8 @@ def main():
     doc = {
         "format": "kentos.dimension-value-cases",
         "version": 1,
-        "title": "Ölçünün yazılan değeri: yuvarlama, sıfırlar, ayak ve inç, tolerans, alternatif birim, elle yazılan",
-        "note": "ADR 0321, 0322. scripts/fixtures/dimension_value_cases.py kurallardan yazar; Format::dimension_value bunu geçer.",
+        "title": "Ölçünün yazılan değeri: yuvarlama, sıfırlar, ayak ve inç, tolerans, alternatif birim, elle yazılan, ondalık virgül",
+        "note": "ADR 0321, 0322, 9517. scripts/fixtures/dimension_value_cases.py kurallardan yazar; Format::dimension_value bunu geçer.",
         "cases": cases(),
     }
     text = json.dumps(doc, ensure_ascii=False, indent=1) + "\n"

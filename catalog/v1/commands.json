@@ -65942,6 +65942,16 @@
       ],
       "type": "object"
     },
+    "DecimalMark": {
+      "description": "The number's decimal mark where it is not the point.",
+      "oneOf": [
+        {
+          "const": "comma",
+          "description": "`2,50`.",
+          "type": "string"
+        }
+      ]
+    },
     "Declared": {
       "additionalProperties": false,
       "description": "A declared word and its basis.",
@@ -68003,6 +68013,16 @@
             }
           ]
         },
+        "angleDecimals": {
+          "description": "An angle's decimals, `zeros` going for them too; absent: 4 with their zeros (docs/adr/9517).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "count"
+        },
         "breakSize": {
           "description": "A break's width, times the value's height, over 0; absent: 1.",
           "format": "double",
@@ -68011,6 +68031,17 @@
             "null"
           ],
           "x-unit": "1"
+        },
+        "decimalMark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecimalMark"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Absent: the point (docs/adr/9517)."
         },
         "fit": {
           "anyOf": [

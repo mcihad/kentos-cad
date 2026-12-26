@@ -769,6 +769,7 @@ fn a_dimensions_rows_write_its_mask_axis_and_elevations() {
             "Sığdırma",
             "Yuvarlama",
             "Sıfırlar",
+            "Ondalık işareti",
             "Alternatif birim",
             "Tolerans",
             "Değerin yeri",

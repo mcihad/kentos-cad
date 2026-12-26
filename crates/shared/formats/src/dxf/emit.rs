@@ -40,6 +40,7 @@ use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::entity::{HatchCurve as CoreCurve, HatchLoop as CoreLoop};
 use kentos_geometry_core::geom::hatch_boundary;
 
+mod dimensions;
 mod notes;
 mod paths;
 mod pattern;
@@ -114,6 +115,8 @@ pub struct Library {
     pub dim_styles: HashMap<String, DimStyle>,
     /// A block record's handle → its block's name (a leader's arrowhead block).
     pub block_records: HashMap<u64, String>,
+    /// An anonymous block's upper-case name → the record of the block it was made of (docs/adr/9518).
+    pub copies: HashMap<String, u64>,
     /// The block records' insertion units other than none, by the blocks'
     /// names, in the table's order (BLOCK_RECORD's group 70, docs/adr/0257 §2).
     pub block_units: Vec<(String, i64)>,
@@ -646,6 +649,8 @@ pub struct Emitter<'l> {
     /// What the format's own blocks (“_…”) said while read: the drawing's only
     /// if an insert places them (`keep_used`), a leader's arrow block not.
     aside: HashMap<BlockId, Report>,
+    /// The definitions made of anonymous blocks (docs/adr/9518).
+    pub lent: HashSet<BlockId>,
     /// A closed LWPOLYLINE or POLYLINE KentOS did not mark is a closed line,
     /// not an area (the reader's `closedPolylines`; docs/adr/0258 §1).
     pub closed_lines: bool,
@@ -666,6 +671,9 @@ pub struct Emitter<'l> {
     scope: usize,
     /// Whether the drawing's wipeouts show their frames (WIPEOUTVARIABLES, docs/adr/9227).
     pub wipeout_frames: bool,
+    /// The unit the model's lengths are in and the file's code of it (docs/adr/9517); none on a sheet, whose
+    /// dimensions stay their blocks' lines.
+    pub units: Option<(super::styles::FileUnits, i64)>,
     /// Each IMAGEDEF's file by its handle (docs/adr/9227).
     pub images: HashMap<u64, String>,
     /// The clipped inserts' filters by their extension dictionaries, and how their frames show (docs/adr/9503).
@@ -688,6 +696,7 @@ impl<'l> Emitter<'l> {
             looked_upto: 0,
             scope: 0,
             wipeout_frames: true,
+            units: None,
             images: HashMap::new(),
             filters: HashMap::new(),
             clip_frame: kentos_contracts::ClipFrame::Hide,
@@ -698,6 +707,7 @@ impl<'l> Emitter<'l> {
             text_used: Vec::new(),
             dim_used: Vec::new(),
             aside: HashMap::new(),
+            lent: HashSet::new(),
             closed_lines: false,
             heights: HashMap::new(),
             named: HashMap::new(),
@@ -891,73 +901,6 @@ impl<'l> Emitter<'l> {
         }
     }
 
-    /// The dimension style `style` names, as its DIMSTYLE's record: its
-    /// reader id (none for Standard: Standart, its look the dimension's own)
-    /// and variables; none for one the file does not have.
-    fn dim_record(&mut self, style: &str) -> Option<(Option<String>, super::styles::DimVars)> {
-        let key = style.to_uppercase();
-        let (name, vars) = self.lib.dim_records.get(&key)?.clone();
-        let id = (!super::styles::is_standard(&name)).then(|| self.dim_style_id(&key));
-        Some((id, vars))
-    }
-
-    /// A KentOS dimension's look (its KENTOS data), its style the reader's.
-    fn kentos_look(&mut self, style: &str, meta: Option<&Meta>) -> kentos_contracts::DimensionLook {
-        let mut look: kentos_contracts::DimensionLook = meta
-            .and_then(|m| m.look.as_deref())
-            .and_then(|j| serde_json::from_str(j).ok())
-            .unwrap_or_default();
-        look.dim_style = self
-            .lib
-            .dim_records
-            .get(&style.to_uppercase())
-            .filter(|(_, v)| v.kentos.is_some())
-            .map(|_| style.to_uppercase())
-            .map(|key| self.dim_style_id(&key));
-        look
-    }
-
-    /// Another program's dimension's look: its DIMSTYLE's variables under
-    /// its own changes (DSTYLE), as KentOS's style would give it.
-    fn look_of_vars(
-        &mut self,
-        style: &str,
-        overrides: super::styles::DimVars,
-    ) -> kentos_contracts::DimensionLook {
-        let Some((id, vars)) = self.dim_record(style) else {
-            return Default::default();
-        };
-        let vars = overrides.over(&vars);
-        let font = vars
-            .dimtxsty
-            .and_then(|h| self.lib.style_handles.get(&h))
-            .and_then(|name| self.lib.text_records.get(name))
-            .filter(|r| !super::styles::is_standard(&r.name))
-            .and_then(|r| {
-                r.kentos.as_ref().map(|k| k.font).or_else(|| {
-                    super::styles::family_of(r.family.as_deref().unwrap_or(&r.file))
-                        .or_else(|| super::styles::family_of(&r.file))
-                })
-            });
-        let share =
-            super::styles::dim_share(&vars, &self.lib.style_handles, &self.lib.text_records);
-        let (def, _) = super::styles::dimension_style(
-            &vars,
-            id.clone().unwrap_or_default(),
-            style,
-            &self.lib.block_records,
-            &self.lib.ltype_handles,
-            font,
-            &|x| x,
-            1000.0,
-            share,
-        );
-        kentos_contracts::DimensionLook {
-            dim_style: id,
-            ..def.look()
-        }
-    }
-
     /// The texts pushed since `start` given their face (docs/adr/0183 §7).
     fn give_faces(
         &mut self,
@@ -980,7 +923,40 @@ impl<'l> Emitter<'l> {
         }
     }
 
-    /// Reads every block the file names (not an anonymous one, not an
+    /// The names the file's anonymous blocks that an INSERT may place take as definitions (docs/adr/9518): the block
+    /// one was made of and its own number (“Kapı U12”), as another block of the file is not named. A dimension's and a
+    /// table's own drawing is none.
+    fn copy_names(&self) -> HashMap<String, String> {
+        let lib = self.lib;
+        let mut taken: HashSet<String> =
+            lib.blocks.values().map(|b| b.name.to_uppercase()).collect();
+        let mut out = HashMap::new();
+        for n in &lib.order {
+            let Some(own) = n.strip_prefix('*') else {
+                continue;
+            };
+            if !own.starts_with(['U', 'X', 'E', 'A']) || own.starts_with("ACTIVE") {
+                continue;
+            }
+            let of = lib
+                .copies
+                .get(n)
+                .and_then(|h| lib.block_records.get(h))
+                .filter(|b| !b.starts_with('*'))
+                .map_or("Adsız", String::as_str);
+            let name = (1..)
+                .map(|k| match k {
+                    1 => format!("{of} {own}"),
+                    k => format!("{of} {own} ({k})"),
+                })
+                .find(|name| taken.insert(name.to_uppercase()))
+                .unwrap_or_default();
+            out.insert(n.clone(), name);
+        }
+        out
+    }
+
+    /// Reads every block the file names (not a dimension's own, not an
     /// external reference) as a definition, in the file's order: its objects
     /// in its own frame, on layer 0 (docs/adr/0144 §5), ids 1, 2, … as the
     /// reader numbers them. An insert inside one that would make a block hold
@@ -990,7 +966,12 @@ impl<'l> Emitter<'l> {
     /// drawing allows (the caller reads again with Blokları patlat).
     pub fn define_blocks(&mut self) -> Option<Vec<BlockDefinition>> {
         let lib = self.lib;
-        let names: Vec<&String> = lib.order.iter().filter(|n| !n.starts_with('*')).collect();
+        let copies = self.copy_names();
+        let names: Vec<&String> = lib
+            .order
+            .iter()
+            .filter(|n| !n.starts_with('*') || copies.contains_key(*n))
+            .collect();
         for (i, n) in names.iter().enumerate() {
             self.kept.insert((*n).clone(), block_id(i + 1));
         }
@@ -1001,8 +982,9 @@ impl<'l> Emitter<'l> {
             let handles = std::mem::take(&mut self.out.handles);
             let holes = std::mem::take(&mut self.out.holes);
             let pending = std::mem::take(&mut self.pending);
-            // What the format's own block says is set aside until an insert is known to place it.
-            let own = n.starts_with('_');
+            // What the format's own block or an anonymous one says is set aside until an insert is known to place it.
+            let own = n.starts_with(['_', '*']);
+            let name = copies.get(n).unwrap_or(&block.name);
             let outer = own.then(|| std::mem::take(&mut self.out.report));
             self.defining = true;
             // Docs/adr/4800: its attribute definitions' names KentOS kept for their tags; a record whose tag the file
@@ -1081,13 +1063,13 @@ impl<'l> Emitter<'l> {
                 }),
                 card: None,
                 id: self.kept[n],
-                name: block.name.clone(),
+                name: name.clone(),
                 base: v(block.base[0], block.base[1]),
                 entities,
                 units: None,
                 attributes: {
                     if let Some(t) = &mut self.out.trace {
-                        t.attributes(&block.name);
+                        t.attributes(name);
                     }
                     std::mem::take(&mut self.out.attributes)
                 },
@@ -1095,6 +1077,7 @@ impl<'l> Emitter<'l> {
                     .then(|| block.description.clone()),
             });
         }
+        self.lent = copies.keys().map(|n| self.kept[n]).collect();
         break_cycles(&mut defs, &mut self.out.report);
         // Deeper than a drawing's blocks may nest (the rule of `blocks::nesting`).
         let index: HashMap<BlockId, usize> =
@@ -1111,25 +1094,32 @@ impl<'l> Emitter<'l> {
         Some(defs)
     }
 
-    /// Leaves out the format's own blocks (“_…”) that no insert places, in the
+    /// Leaves out the format's own blocks (“_…”) and the anonymous ones that no insert places, in the
     /// drawing or in a definition kept; says how many blocks came and how many
     /// of them nothing places.
     pub fn keep_used(&mut self, defs: Vec<BlockDefinition>) -> Vec<BlockDefinition> {
-        let placed = |id: BlockId, entities: &[Entity]| {
-            entities
-                .iter()
-                .any(|e| matches!(e, Entity::Insert(i) if i.block == id))
-        };
-        let used: Vec<bool> = defs
-            .iter()
-            .map(|d| {
-                placed(d.id, &self.out.entities) || defs.iter().any(|o| placed(d.id, &o.entities))
-            })
-            .collect();
+        let own = |d: &BlockDefinition| d.name.starts_with('_') || self.lent.contains(&d.id);
+        let index: HashMap<BlockId, usize> =
+            defs.iter().enumerate().map(|(i, d)| (d.id, i)).collect();
+        // What the drawing and the file's named blocks place, and what those place in turn.
+        let mut used = vec![false; defs.len()];
+        let mut next: Vec<&[Entity]> = vec![&self.out.entities];
+        next.extend(defs.iter().filter(|d| !own(d)).map(|d| &d.entities[..]));
+        while let Some(entities) = next.pop() {
+            for e in entities {
+                if let Entity::Insert(i) = e
+                    && let Some(&at) = index.get(&i.block)
+                    && !std::mem::replace(&mut used[at], true)
+                    && own(&defs[at])
+                {
+                    next.push(&defs[at].entities);
+                }
+            }
+        }
         let kept: Vec<(BlockDefinition, bool)> = defs
             .into_iter()
             .zip(used)
-            .filter(|(d, used)| *used || !d.name.starts_with('_'))
+            .filter(|(d, used)| *used || !own(d))
             .collect();
         // What the format's own blocks kept said; the others' goes with them.
         for (d, _) in &kept {

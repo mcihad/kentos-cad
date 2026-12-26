@@ -1166,8 +1166,8 @@ fn a_definitions_by_layer_line_type_is_its_layers_and_by_block_the_inserts() {
 
 #[test]
 fn an_exploded_inserts_parts_with_values_of_their_own_are_not_their_layers() {
-    // Docs/adr/8053 §12, §13: an anonymous block (a dynamic block's) is exploded into the definition that inserts it,
-    // on layer 0 and BYLAYER, with an attribute of its own colour. No part with a value of its own is also its
+    // Docs/adr/8053 §12, §13: a block placed from behind (its plane turned over) is exploded into the definition that
+    // inserts it, on layer 0 and BYLAYER, with an attribute of its own colour. No part with a value of its own is also its
     // layer's, which KCAD refuses ("Renk nesnenin kendi değeri; katmana göre olamaz").
     let line = |colour: &'static str, weight: &'static str| {
         groups(&[
@@ -1200,6 +1200,7 @@ fn an_exploded_inserts_parts_with_values_of_their_own_are_not_their_layers() {
         (2, "*U1"),
         (10, "0"),
         (20, "0"),
+        (230, "-1"),
         (0, "ATTRIB"),
         (8, "0"),
         (62, "3"),
@@ -1291,7 +1292,7 @@ fn an_exploded_inserts_objects_take_only_their_by_block_parts_from_it() {
     anonymous.extend(line("KAT", None, None));
     anonymous.extend(line("KAT", Some("BYBLOCK"), None));
     anonymous.extend(groups(&[(0, "ENDBLK")]));
-    // The insert: its own dotted line type and 50 % transparency (alpha 128).
+    // The insert: its own dotted line type and 50 % transparency (alpha 128); from behind, so it is exploded.
     let insert = groups(&[
         (0, "INSERT"),
         (8, "KAT"),
@@ -1300,6 +1301,7 @@ fn an_exploded_inserts_objects_take_only_their_by_block_parts_from_it() {
         (2, "*U1"),
         (10, "0"),
         (20, "0"),
+        (230, "-1"),
     ]);
     let read = |blocks: Vec<(i32, String)>, entities: Vec<(i32, String)>| {
         dxf::read(
@@ -1356,6 +1358,7 @@ fn an_exploded_inserts_objects_take_only_their_by_block_parts_from_it() {
         (2, "*U1"),
         (10, "0"),
         (20, "0"),
+        (230, "-1"),
     ]));
     blocks.extend(groups(&[(0, "ENDBLK")]));
     let r = read(

@@ -104,11 +104,11 @@ impl Ground for Place<'_, '_, '_> {
                 _ => false,
             };
         }
-        let f = m.style.read(file.value);
         if let Some(table) = names(kind, base.code) {
-            let f = f.trim().to_uppercase();
+            let f = m.style.name(file.value);
             return f == upper(base.value) || m.compare.now_name(table, base.value) == f;
         }
+        let f = m.style.read(file.value);
         near(f.trim(), String::from_utf8_lossy(base.value).trim())
     }
 
@@ -119,6 +119,31 @@ impl Ground for Place<'_, '_, '_> {
     fn put(&mut self, kind: &str, group: &Group<'_>, out: &mut Vec<u8>) {
         self.0.put(kind, group, out);
     }
+}
+
+/// The file's anonymous blocks that are blocks of the drawing (docs/adr/9518), told by their objects' records: the
+/// drawing calls each another name than the file does.
+fn lent(file: &File<'_>, style: &Style, links: &Links) -> HashMap<String, String> {
+    let mut at: HashMap<u64, String> = HashMap::new();
+    let mut named: HashSet<String> = HashSet::new();
+    for b in file.blocks() {
+        let name = style.name(b.name());
+        if anonymous(name.as_bytes()) {
+            at.extend(b.items.iter().map(|i| (i.head.handle, name.clone())));
+        } else {
+            named.insert(name);
+        }
+    }
+    links
+        .blocks
+        .iter()
+        .map(|l| (l, l.name.to_uppercase()))
+        .filter(|(_, own)| !named.contains(own))
+        .filter_map(|(l, own)| {
+            let mut handles = l.objects.iter().flatten().chain(&l.attributes);
+            handles.find_map(|h| at.get(h)).map(|f| (f.clone(), own))
+        })
+        .collect()
 }
 
 /// A record's extension dictionary.
@@ -155,13 +180,18 @@ impl<'a, 'b> Merge<'a, 'b> {
         base: &'b Side<'a>,
         now: &'b Side<'a>,
         renamed: HashMap<(&'static str, String), String>,
+        links: &Links,
     ) -> Result<Self, NeedsWhole> {
         super::keepable(file)?;
-        let style = Style::of(
+        let mut style = Style::of(
             source,
             file.variable("$ACADVER").unwrap_or(""),
             file.variable("$DWGCODEPAGE").unwrap_or(""),
         );
+        style.lent = lent(file, &style, links);
+        let mut taken: HashSet<String> =
+            file.blocks().iter().map(|b| style.name(b.name())).collect();
+        taken.extend(style.lent.keys().cloned());
         let seed = file
             .variable("$HANDSEED")
             .and_then(|h| u64::from_str_radix(h, 16).ok())
@@ -176,8 +206,12 @@ impl<'a, 'b> Merge<'a, 'b> {
             map: HashMap::new(),
             records: HashMap::new(),
             tables: HashMap::new(),
-            anonymous: HashMap::new(),
-            taken: file.blocks().iter().map(|b| style.name(b.name())).collect(),
+            anonymous: style
+                .lent
+                .iter()
+                .map(|(file, own)| (own.clone(), file.clone()))
+                .collect(),
+            taken,
             objects: file.objects().iter().map(|o| (o.handle, *o)).collect(),
             changed: HashMap::new(),
             gone: BTreeSet::new(),

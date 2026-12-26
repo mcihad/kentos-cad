@@ -469,7 +469,8 @@ fn common_relation(dims: &[&DimensionEntity]) -> Option<String> {
 /// change one `cad.dimensions.edit`.
 fn option_rows(dims: &[&DimensionEntity], slots: &[Slot], locked: bool, f: &Format) -> Vec<Row> {
     use kentos_commands::{
-        AltUnits, DimensionFit, DimensionOptions, DimensionTolerance, DimensionZeros, ToleranceKind,
+        AltUnits, DecimalMark, DimensionFit, DimensionOptions, DimensionTolerance, DimensionZeros,
+        ToleranceKind,
     };
     let edit = |editor: Editor| (!locked).then_some(editor);
     let mut rows = Vec::new();
@@ -539,6 +540,47 @@ fn option_rows(dims: &[&DimensionEntity], slots: &[Slot], locked: bool, f: &Form
             zeros.map(|z| (zeros_name(z), o.zeros == z, with(&|n| n.zeros = z))),
         ))),
     );
+    // How the value's decimals are written (docs/adr/9517).
+    let mark_name = |m: Option<DecimalMark>| match m {
+        None => "Nokta",
+        Some(DecimalMark::Comma) => "Virgül",
+    };
+    rows.push(
+        Row::text("Ondalık işareti", mark_name(o.decimal_mark)).editor(edit(select(
+            mark_name(o.decimal_mark),
+            [None, Some(DecimalMark::Comma)].map(|m| {
+                (
+                    mark_name(m),
+                    o.decimal_mark == m,
+                    with(&|n| n.decimal_mark = m),
+                )
+            }),
+        ))),
+    );
+    if dims
+        .iter()
+        .all(|d| d.style == Some(DimensionStyle::Angular))
+    {
+        const PLACES: [&str; 9] = ["0", "1", "2", "3", "4", "5", "6", "7", "8"];
+        let places_name = |d: Option<u32>| {
+            d.map_or("Otomatik", |d| {
+                PLACES.get(d as usize).copied().unwrap_or(MIXED)
+            })
+        };
+        let places = std::iter::once(None).chain((0..PLACES.len() as u32).map(Some));
+        rows.push(
+            Row::text("Açı basamağı", places_name(o.angle_decimals)).editor(edit(select(
+                places_name(o.angle_decimals),
+                places.map(|d| {
+                    (
+                        places_name(d),
+                        o.angle_decimals == d,
+                        with(&|n| n.angle_decimals = d),
+                    )
+                }),
+            ))),
+        );
+    }
     let alt_name = |a: Option<AltUnits>| a.map_or("Yok", |a| a.unit.mark());
     let alts = [
         None,

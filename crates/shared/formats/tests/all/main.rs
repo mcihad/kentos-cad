@@ -14,6 +14,7 @@ mod dimension_text_style;
 #[cfg(feature = "dxf")]
 mod dxf;
 mod dxf_bridge;
+mod dxf_dimension;
 #[cfg(feature = "dxf")]
 mod dxf_units;
 #[cfg(feature = "dxf")]

@@ -544,6 +544,8 @@ __all__ = [
     "CustomDatum",
     "CustomPaperLegendEntries",
     "CustomSheetTemplateSource",
+    "DecimalMark",
+    "DecimalMarkName",
     "Declared",
     "DeclaredBasis",
     "DeclaredBearing",

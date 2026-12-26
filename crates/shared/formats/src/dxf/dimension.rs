@@ -44,7 +44,7 @@ pub const LARGE_RADIAL: i64 = 9;
 /// Group 70 bit: the block is this dimension's alone.
 pub const OWN_BLOCK: i64 = 32;
 /// Group 70: the type without its bits (32 and up).
-const TYPE: i64 = 31;
+pub(super) const TYPE: i64 = 31;
 
 /// What the report says when another program's ordinate is not measured
 /// from the drawing's origin.
@@ -98,7 +98,12 @@ pub fn style_from_name(s: &str) -> Option<Option<DimensionStyle>> {
 /// The dimension as the core lays it out (lines, ticks or arrowheads, where
 /// the value goes), in its look (docs/adr/0183 §3).
 pub fn layout(d: &DimensionEntity) -> Option<DimensionLayout> {
-    layout_dimension(&DimensionGeom {
+    layout_dimension(&geom(d))
+}
+
+/// The dimension as the core takes it.
+pub(super) fn geom(d: &DimensionEntity) -> DimensionGeom {
+    DimensionGeom {
         a: core(d.a),
         b: core(d.b),
         offset: d.offset,
@@ -112,7 +117,7 @@ pub fn layout(d: &DimensionEntity) -> Option<DimensionLayout> {
             more: more_of(d),
             ..look_of(&d.look)
         },
-    })
+    }
 }
 
 /// A dimension's options, moved value and breaks as the core lays them out (docs/adr/0321 §1).
@@ -297,7 +302,14 @@ pub struct Groups {
     pub p13: Option<Vec2>,
     pub p14: Option<Vec2>,
     pub p15: Option<Vec2>,
+    /// The value's middle (11) and an angle's between two lines's arc's point (16).
+    pub p11: Option<Vec2>,
+    pub p16: Option<Vec2>,
+    /// The Zs of 10, 13, 14 and 15.
+    pub zs: [Option<f64>; 4],
     pub angle: Option<f64>,
+    /// Group 52: the extension lines' own slant, degrees.
+    pub oblique: Option<f64>,
     /// Group 1, in MTEXT's notation ("": the measured value).
     pub text: String,
 }

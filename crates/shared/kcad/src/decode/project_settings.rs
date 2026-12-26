@@ -426,6 +426,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                     has.annotation,
                     has.dimension_options,
                     has.dimension_text_styles,
+                    has.dimension_numbers,
                 )?
             }
             "areaDecimals" => area_decimals = Some(r.uint(u64::from(u32::MAX))? as u32),

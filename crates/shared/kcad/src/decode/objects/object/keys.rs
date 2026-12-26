@@ -390,6 +390,9 @@ fn key_c(
         // Schema 61 (docs/adr/0321): as their JSON, as the writer writes them.
         "options" => {
             let (o, at): (kentos_contracts::DimensionOptions, usize) = json_part(r, "seçenekler")?;
+            if o.has_number_marks() && !has.dimension_numbers {
+                return Err(r.fail_at(Code::UnknownField, at, crate::decode::NUMBER_MARKS));
+            }
             if let Some(words) = o.problem() {
                 return Err(r.fail_at(Code::BadValue, at, &words));
             }

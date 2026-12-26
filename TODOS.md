@@ -11,9 +11,6 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet yalnız
 DWG ve DXF yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501, 9502](docs/adr/dosya-bicimleri.md)).
 
-- [ ] `DWG-08` Başka programın doğrusal, hizalı, yarıçap, çap ve açı ölçüsü ölçü olarak açılır, parçalarına ayrılmaz:
-  ölçü stilinin çarpanı, birimi, önü ve arkasıyla dosyadaki değer aynen görünürse; değilse bugünkü gibi bloğunun çizgileriyle.
-- [ ] `DWG-09` Adsız bloklu (dinamik blok) ve satırlı sütunlu (MINSERT) yerleştirme blok olarak açılır, patlatılmaz.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 

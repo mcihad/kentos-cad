@@ -1,8 +1,8 @@
 {
  "format": "kentos.dimension-value-cases",
  "version": 1,
- "title": "Ölçünün yazılan değeri: yuvarlama, sıfırlar, ayak ve inç, tolerans, alternatif birim, elle yazılan",
- "note": "ADR 0321, 0322. scripts/fixtures/dimension_value_cases.py kurallardan yazar; Format::dimension_value bunu geçer.",
+ "title": "Ölçünün yazılan değeri: yuvarlama, sıfırlar, ayak ve inç, tolerans, alternatif birim, elle yazılan, ondalık virgül",
+ "note": "ADR 0321, 0322, 9517. scripts/fixtures/dimension_value_cases.py kurallardan yazar; Format::dimension_value bunu geçer.",
  "cases": [
   {
    "name": "Uzunluk projenin birimi ve basamağıyla",
@@ -647,6 +647,193 @@
    },
    "text": "<> + <>",
    "expect": "1.25 + 1.25"
+  },
+  {
+   "name": "Ondalık virgül: 2.450 → 2,450",
+   "measured": {
+    "value": 2.45,
+    "unit": "length",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "decimalMark": "comma"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "2,450"
+  },
+  {
+   "name": "Ondalık virgül ve sondaki sıfırlar: 3.50 → 3,5",
+   "measured": {
+    "value": 3.5,
+    "unit": "length",
+    "prefix": "R "
+   },
+   "look": {
+    "decimals": 2,
+    "options": {
+     "decimalMark": "comma",
+     "zeros": "trailing"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "R 3,5"
+  },
+  {
+   "name": "Virgül toleransta ve alternatifte de, ön ve son ekte değil",
+   "measured": {
+    "value": 2.5,
+    "unit": "length",
+    "prefix": ""
+   },
+   "look": {
+    "prefix": "a.",
+    "suffix": " m.",
+    "options": {
+     "decimalMark": "comma",
+     "tolerance": {
+      "kind": "deviation",
+      "upper": 0.02,
+      "lower": 0.005
+     },
+     "alt": {
+      "unit": "in",
+      "decimals": 1
+     }
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "a.2,500 +0,020 -0,005 m. [98,4]"
+  },
+  {
+   "name": "Virgül elle yazılanın kendi noktasına dokunmaz",
+   "measured": {
+    "value": 1.25,
+    "unit": "length",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "decimalMark": "comma"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "text": "<> (md. 5.1)",
+   "expect": "1,250 (md. 5.1)"
+  },
+  {
+   "name": "Açı kendi basamağıyla: 45°",
+   "measured": {
+    "value": 0.7853981633974483,
+    "unit": "angle",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "angleDecimals": 0
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "45°"
+  },
+  {
+   "name": "Açının sondaki sıfırları: 22.50 → 22.5°",
+   "measured": {
+    "value": 0.39269908169872414,
+    "unit": "angle",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "angleDecimals": 2,
+     "zeros": "trailing"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "22.5°"
+  },
+  {
+   "name": "Açı basamağı yokken sıfırlar açıya gitmez",
+   "measured": {
+    "value": 0.39269908169872414,
+    "unit": "angle",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "zeros": "trailing"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "22.5000°"
+  },
+  {
+   "name": "Açı virgülle, grad",
+   "measured": {
+    "value": 0.39269908169872414,
+    "unit": "angle",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "angleDecimals": 1,
+     "decimalMark": "comma"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "grad"
+   },
+   "expect": "25,0 g"
+  },
+  {
+   "name": "Kot virgülle",
+   "measured": {
+    "value": 3.2,
+    "unit": "level",
+    "prefix": ""
+   },
+   "look": {
+    "options": {
+     "decimalMark": "comma"
+    }
+   },
+   "project": {
+    "unit": "m",
+    "lengthDecimals": 3,
+    "angleUnit": "deg"
+   },
+   "expect": "+3,20"
   }
  ]
 }

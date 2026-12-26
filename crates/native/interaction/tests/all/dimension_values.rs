@@ -63,7 +63,10 @@ fn a_dimensions_value_with_its_options_is_written_as_the_cases_say() {
         let f = Format {
             unit: serde_json::from_value::<DrawingUnit>(project["unit"].clone()).expect("a unit"),
             length_decimals: project["lengthDecimals"].as_u64().expect("decimals") as usize,
-            angle_unit: kentos_commands::AngleUnit::Deg,
+            angle_unit: match project["angleUnit"].as_str() {
+                Some("grad") => kentos_commands::AngleUnit::Grad,
+                _ => kentos_commands::AngleUnit::Deg,
+            },
             style,
             ..Format::default()
         };

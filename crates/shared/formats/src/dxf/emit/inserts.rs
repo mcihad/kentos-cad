@@ -440,19 +440,22 @@ impl<'l> Emitter<'l> {
     ) -> bool {
         let key = name.to_uppercase();
         let Some(&id) = self.kept.get(&key) else {
-            if name.starts_with('*') && !self.explode && ctx.full.is_identity() {
-                self.note(
-                    "Adsız blok (INSERT)",
-                    "adsız blok (dinamik blok ya da grup) blok olarak tutulmaz; patlatılarak alındı",
-                    e.line,
-                );
-            }
             return false;
         };
+        // One that carried a KentOS object which could not be taken back comes as its lines and texts, as was said.
+        if e.meta
+            .as_ref()
+            .is_some_and(|m| m.table.is_some() || m.object.is_some() || m.along.is_some())
+        {
+            return false;
+        }
+        let cells = placed.array.0.max(1).saturating_mul(placed.array.1.max(1));
         let why = if !ctx.full.is_identity() {
             Some("açılan bir bloğun içinde; onunla birlikte patlatılarak alındı")
-        } else if placed.array.0 * placed.array.1 > 1 {
-            Some("blok dizisi (MINSERT) patlatılarak alındı")
+        } else if cells > 1 && clipping.is_some() {
+            Some("kırpılmış blok dizisi (MINSERT) patlatılarak alındı")
+        } else if cells > MAX_ARRAY {
+            Some("çok yerleştirmeli blok dizisi (MINSERT) patlatılarak alındı")
         } else if super::super::extrusion_z(e.common.extrusion) != 1.0 {
             Some("eğik düzlemdeki yerleştirme patlatılarak alındı")
         } else if placed.scale[2] != 1.0 && self.carries_heights(&key) {
@@ -496,7 +499,14 @@ impl<'l> Emitter<'l> {
             .filter(|t| sx > 0.0 && deg(*t) == placed.rotation);
         let mut base = base(layer, self.color_of(e, ctx), self.weight_of(e, ctx));
         base.attrs = attrs;
-        self.push(Entity::Insert(InsertEntity {
+        if name.starts_with('*') && !self.defining {
+            self.note(
+                "Dinamik ya da adsız blok (INSERT)",
+                "dosyadaki o anki biçimiyle blok olarak alındı; dinamik parametreleri KentOS'ta değiştirilmez",
+                e.line,
+            );
+        }
+        let one = InsertEntity {
             arch: Default::default(),
             clipping,
             parameters: Default::default(),
@@ -512,7 +522,35 @@ impl<'l> Emitter<'l> {
             mirror,
             annotative: None,
             z,
-        }));
+        };
+        if cells == 1 {
+            self.push(Entity::Insert(one));
+            return true;
+        }
+        // An array (MINSERT) is its placements one by one (docs/adr/9518): its columns and rows turn with it, their
+        // spacing is not scaled.
+        if !self.defining {
+            self.note(
+                "Blok dizisi (MINSERT)",
+                "her yerleştirmesi ayrı blok olarak alındı",
+                e.line,
+            );
+        }
+        let (cols, _, dc, dr) = placed.array;
+        let (sin, cos) = sin_cos_deg(placed.rotation);
+        for cell in 0..cells {
+            let (x, y) = (
+                (cell % cols.max(1)) as f64 * dc,
+                (cell / cols.max(1)) as f64 * dr,
+            );
+            let (dx, dy) = (x * cos - y * sin, x * sin + y * cos);
+            let mut next = one.clone();
+            next.p = v(one.p.x + dx, one.p.y + dy);
+            for at in next.attribute_places.values_mut() {
+                *at = v(at.x + dx, at.y + dy);
+            }
+            self.push(Entity::Insert(next));
+        }
         true
     }
 
@@ -523,6 +561,27 @@ impl<'l> Emitter<'l> {
         layer: &str,
         block: &str,
         what: &str,
+    ) {
+        // An ACAD_TABLE is a table, the others dimensions (docs/adr/1128 §4).
+        let as_what = if what.starts_with("Tablo") {
+            "tablosu"
+        } else {
+            "ölçüsü"
+        };
+        let why =
+            format!("çizgi ve yazılara patlatılarak alındı (KentOS {as_what} olarak düzenlenemez)");
+        self.block_lines(ctx, e, layer, block, what, &why);
+    }
+
+    /// The object as its block's lines and texts, `why` said in the report.
+    pub(super) fn block_lines(
+        &mut self,
+        ctx: &Ctx,
+        e: &Parsed,
+        layer: &str,
+        block: &str,
+        what: &str,
+        why: &str,
     ) {
         let key = block.to_uppercase();
         let Some(b) = self.lib.blocks.get(&key) else {
@@ -556,19 +615,7 @@ impl<'l> Emitter<'l> {
             self.emit(x, &child);
         }
         self.looked_upto = self.out.entities.len();
-        // An ACAD_TABLE is a table, the others dimensions (docs/adr/1128 §4).
-        let as_what = if what.starts_with("Tablo") {
-            "tablosu"
-        } else {
-            "ölçüsü"
-        };
-        self.note(
-            what,
-            &format!(
-                "çizgi ve yazılara patlatılarak alındı (KentOS {as_what} olarak düzenlenemez)"
-            ),
-            e.line,
-        );
+        self.note(what, why, e.line);
     }
 
     pub(super) fn hatch(&mut self, ctx: &Ctx, ext: P3, h: &Hatch, b: EntityBase, e: &Parsed) {

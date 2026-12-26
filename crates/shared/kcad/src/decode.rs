@@ -98,6 +98,10 @@ fn required<T>(r: &mut Reader<'_>, value: Option<T>, key: &'static str) -> Resul
     })
 }
 
+/// A dimension's options with fields of `kentos.dimension-numbers` in a file that does not name it.
+pub(crate) const NUMBER_MARKS: &str =
+    "bilinmeyen alan: ondalık işareti ve açı basamağı kentos.dimension-numbers uzantısını ister";
+
 fn unknown(r: &mut Reader<'_>) -> KcadError {
     r.fail(Code::UnknownField, "bilinmeyen alan")
 }
@@ -338,6 +342,10 @@ fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2
         .extensions
         .iter()
         .any(|n| n == crate::header::ATTRIBUTE_LOOKS);
+    has.dimension_numbers = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::DIMENSION_NUMBERS);
     has.attribute_display = r
         .extensions
         .iter()

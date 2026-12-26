@@ -457,6 +457,12 @@ def query_cases():
                      before=[{"op": "execute", "command": "cad.dimensions.edit",
                               "input": {"edit": {"kind": "options", "uids": [UID(11)], "options": {"round": 0.5, "zeros": "trailing"}}},
                               "result": "$any"}]))
+    # docs/adr/9517: the decimal comma, and an angle's own decimals.
+    for k, name, marks in ((11, "Ondalık virgülle gösterilen", {"decimalMark": "comma"}),
+                           (15, "Açı basamağı ve virgülle gösterilen açı", {"decimalMark": "comma", "angleDecimals": 1})):
+        out.append(query(name, {"uids": [UID(k)]}, [read(None, "free", UID(k), {**BY_ID[k], "options": marks})], within=1e-12,
+                         before=[{"op": "execute", "command": "cad.dimensions.edit",
+                                  "input": {"edit": {"kind": "options", "uids": [UID(k)], "options": marks}}, "result": "$any"}]))
     out.append(query("Hiç ölçü verilmemiş: boş liste", {"uids": []}, []))
     for name, inp, code, message in (
             ("Kimlik geçersiz", {"uids": [BAD]}, "invalid_uid", bad_uid(BAD)),

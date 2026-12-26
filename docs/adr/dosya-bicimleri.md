@@ -134,7 +134,8 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
   ayrılan nesne (eşit olmayan ölçekli blok, hücreleri okunmayan tablo) parçası düzenlenince parçalarıyla yazılır.
 - İçine yazmak için dosyanın 2000 biçiminde ya da sonrasında olması, her kaydında tekil tanıtıcı bulunması ve tablolarıyla kök
   sözlüğünün tam olması gerekir. Değilse dosya yalnız okunur, Farklı kaydet istenir. Kayıtta fark dosyaya giremezse dosya
-  bütün yazılır, neden raporda söylenir, önceki dosya `<ad>.bak`'tır.
+  bütün yazılır, neden raporda söylenir. Önceki dosya `<ad>.asil.bak`'tır (adı doluysa `<ad>.2.asil.bak`…): içindeki okunmayan
+  veriler yalnız orada kaldığı için sonraki kayıtlar ona dokunmaz (9516). Öbür kayıtlarda önceki dosya `<ad>.bak`'tır.
 - Kapalı çoklu çizgi, bloktaki de, tek kapalı nesne olarak açılır; sınaması bütün örnek dosyalarda koşar.
 - Gruplar da kayıt kayıt girer: yapılan grup dosyanın ACAD_GROUP sözlüğüne eklenir (yoksa sözlük kurulur), üyesi, adı ya da
   açıklaması değişenin yalnız o parçası değişir, dağıtılanın kaydı ve üyelerindeki bağı kalkar. Değişmeyen grup ve grubun
@@ -169,6 +170,59 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
 | Python | var | `Document.save` |
 | MCP ve ajan | var | `drawing.save` |
 | Eklenti | yok | dosya işleri eklentiye kapalıdır (§9.2) |
+
+## Başka programın ölçüleri (9517)
+
+Kaynak: DXF başvurusunun DIMENSION, DIMSTYLE ve DSTYLE (`ACAD` genişletilmiş verisi) grupları.
+
+- Başka programın doğrusal, hizalı, yarıçap, çap, üç noktalı ve iki çizgili açı ölçüsü KentOS ölçüsü olarak açılır. Koşul
+  gösterilen değerdir: KentOS'un yazacağı değer, boşluklar dışında, ölçünün dosyadaki bloğunda yazanla aynı olmalıdır. Bloğu
+  dosyada olmayan ölçü noktaları ve stiliyle alınır; önceden atılıyordu.
+- Koşul tutmazsa ölçü eskisi gibi bloğunun çizgileri ve değeriyle alınır, nedeni raporda bir kez söylenir: noktaları eksik;
+  stili KentOS'un çizmediğini çiziyor (gizli ya da sabit boylu uzatma çizgisi, ayrı oklar, tolerans, alternatif birim); değer
+  başka; değer ölçü çizgisi boyunca değil. Yarımı çifte yuvarlayan programın değeri de böyledir: KentOS yarımı büyüğe yuvarlar.
+  Kâğıttaki ölçüler blok kalır.
+- Stilin çarpanı (DIMLFAC) çizimin birimiyle KentOS'un birimine çevrilir: milimetre çizimde 0,001 metredir. Bir birime
+  denk gelmeyen çarpanın ölçüsü blok kalır.
+- Ölçü seçeneklerine iki alan eklendi: ondalık işareti (`decimalMark`, yoksa nokta) ve açı basamağı (`angleDecimals`, yoksa
+  bugünkü kural). Öznitelikler'de “Ondalık işareti” ve “Açı basamağı” satırlarıdır. DXF'e DIMDSEP, DIMADEC, DIMRND, DIMZIN ve
+  DIMAZIN olarak yazılır. KentOS belgesindeki yeri `kentos.dimension-numbers` uzantısıdır (docs/specs/kcad-v2.md).
+- Ölçünün değerini yazan tek işlev `kentos_formats::dimension_text::dimension_value`'dur; çizim, okuyucu ve yazıcı onu çağırır.
+- Bağımsız dayanak `scripts/fixtures/dimension_foreign_cases.py`'dir: ezdxf ile 35 ölçü yazar (santimetre ve milimetre çizim),
+  beklenen değer ezdxf'in bloğa yazdığı değerdir. 26'sı ölçü olarak, 9'u bloğuyla açılır; proje cm, mm ve m iken aynıdır.
+
+| Kanal | Ondalık işareti ve açı basamağı | Yol |
+|---|---|---|
+| Arayüz | var | Öznitelikler, `cad.dimensions.edit` |
+| Python | var | `cad.dimensions.edit`, `DimensionOptions` |
+| MCP ve ajan | var | aynı komut |
+| Eklenti | var | aynı komut |
+
+## Dinamik blok kopyaları ve blok dizileri (9518)
+
+Kaynak: DXF başvurusunun BLOCK_RECORD, INSERT (70, 71, 44, 45) grupları ve `AcDbBlockRepBTag` genişletilmiş verisi.
+
+- Değeri değiştirilmiş dinamik bloğun yerleştirmesi dosyada adsız bir kopyayı (`*U12`) gösterir. Kopya KentOS'ta bloktur ve
+  yerleştirmesi blok yerleştirmesidir; önceden çizgilerine ayrılıyordu. Adı, kopyanın kaynağı ve numarasıdır: “Kapı U12”.
+  Kaynağını söylemeyen adsız bloğun adı “Adsız U12”dir. Hiçbir yerleştirmenin göstermediği kopya ile ölçünün ve tablonun
+  kendi çizimi blok listesine girmez.
+- Dinamik parametreler KentOS'ta değiştirilmez: blok dosyadaki o anki biçimiyledir, raporda söylenir.
+- Açılan dosyanın içine kaydederken kopya dosyadaki adını (`*U12`), kaynağına bağını ve değişmemiş yerleştirmelerinin
+  verisini korur. Hangi bloğun hangi kopya olduğu ada göre değil, içindeki kayıtların tanıtıcılarına göre bulunur; ad
+  değiştirilirse dosyadaki kopya da yeni adı alır. KentOS'ta çoğaltılan yerleştirme aynı kopyayı gösterir ama dinamik
+  verisi yoktur. Bütün yazılan dosyada kopya, KentOS'taki adıyla sıradan bloktur.
+- Satırlı sütunlu yerleştirme (MINSERT) her gözü ayrı yerleştirme olarak açılır; aralık yerleştirmeyle döner, ölçeklenmez,
+  özniteliğin yeri gözle birlikte kayar. Gözlerinden biri değişmedikçe dosyada tek kayıt kalır; değişince altı gözlü dizi altı
+  INSERT olur. Kırpılmış dizi ve 10.000 gözden büyük dizi eskisi gibi çizgilerine ayrılır.
+- Bağımsız dayanak `scripts/fixtures/dxf_dynamic_blocks.py`'dir (ezdxf): yerler orada hesaplanır; DXF ve ondan yapılan DWG
+  açılır, düzenlenir, kaydedilir ve yeniden açılır.
+
+| Kanal | Aç ve içine kaydet | Yol |
+|---|---|---|
+| Arayüz | var | `cad_open::open_in`, `cad_save::make_in` |
+| Python | var | `Document.open`, `Document.save` |
+| MCP ve ajan | var | `drawing.open`, `drawing.save` |
+| Eklenti | yok | dosya işleri eklentiye kapalıdır |
 
 ## DXF
 

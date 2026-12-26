@@ -242,8 +242,8 @@ fn a_dxfs_blocks_go_out_to_dxf_as_blocks() {
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     let had = blocks_of(&app).len();
     // KAPI's, standing at 100 and a block still (docs/adr/9407 decision 27), DAIRE's, kept with its own y factor
-    // (docs/adr/0315 §3), and KENDI's.
-    assert_eq!(inserts(&app), 3);
+    // (docs/adr/0315 §3), KENDI's and NO's array of four (docs/adr/9518).
+    assert_eq!(inserts(&app), 7);
     let dir = scratch("export-dxf-blocks");
     let path = dir.join("bloklar.dxf");
     app.picker = Picker::File(path.clone());
@@ -270,7 +270,7 @@ fn a_dxfs_blocks_go_out_to_dxf_as_blocks() {
         })
         .collect();
     // KAPI's goes out at its Z; the others have none (docs/adr/9407 decision 27).
-    assert_eq!(placed, [Some(100.0), None, None]);
+    assert_eq!(placed, [Some(100.0), None, None, None, None, None, None]);
     assert_eq!(had, 4, "every block the file defines came in");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -966,8 +966,8 @@ fn a_dxfs_blocks_go_in_as_definitions_and_blokları_patlat_opens_them() {
         ["NO", "KAPI", "DAIRE", "KENDI"]
     );
     // KAPI's carries a height and stands at 100: a block still, its point 1.5 above it at 101.5 as the file puts it
-    // (docs/adr/9407 decision 27); DAIRE's, kept with its own y factor (docs/adr/0315 §3), and KENDI's.
-    assert_eq!(inserts(&app), 3);
+    // (docs/adr/9407 decision 27); DAIRE's, kept with its own y factor (docs/adr/0315 §3), KENDI's and NO's array of four (docs/adr/9518).
+    assert_eq!(inserts(&app), 7);
     let model = &app.document.as_ref().expect("open").model;
     let raised: Vec<f64> = model
         .entities()
@@ -997,7 +997,7 @@ fn a_dxfs_blocks_go_in_as_definitions_and_blokları_patlat_opens_them() {
         &app,
         "“blocks.dxf” içindeki 4 bloğun adı çizimde vardı; yeni adla alındı: “NO” → “NO (2)”, “KAPI” → “KAPI (2)”"
     ));
-    assert_eq!(inserts(&app), 6);
+    assert_eq!(inserts(&app), 14);
 
     // Each import is one step; then Blokları patlat: no definition, no insert.
     let _ = app.update(Message::Run("edit.undo"));

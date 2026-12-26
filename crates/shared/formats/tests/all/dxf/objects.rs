@@ -395,6 +395,10 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
                 "KAPILAR",
                 Some("aci:5")
             ),
+            (id(1), v(0.0, 0.0), 1.0, 0.0, "DIZI", None),
+            (id(1), v(10.0, 0.0), 1.0, 0.0, "DIZI", None),
+            (id(1), v(0.0, 20.0), 1.0, 0.0, "DIZI", None),
+            (id(1), v(10.0, 20.0), 1.0, 0.0, "DIZI", None),
             (id(3), v(50.0, 50.0), 3.0, 0.0, "0", None),
             (id(4), v(0.0, 0.0), 1.0, 0.0, "0", None),
         ]
@@ -407,8 +411,8 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
             _ => None,
         })
         .collect();
-    // DAIRE's and KENDI's at the file's 0, no elevation (decision 27's zero rule).
-    assert_eq!(zs, [Some(100.0), None, None]);
+    // The others at the file's 0, no elevation (decision 27's zero rule).
+    assert_eq!(zs, [Some(100.0), None, None, None, None, None, None]);
     assert!(!r.entities.iter().any(|e| matches!(e, Entity::Point(_))));
     // DAIRE's unequal scales stay its insert's own y factor (docs/adr/0315 §3).
     let daire = r
@@ -420,16 +424,16 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
         })
         .expect("DAIRE's insert");
     assert!(daire.y_scale.is_some_and(|y| y != 3.0), "{daire:?}");
-    // NO's array is opened as before: its four circles; the NO inside KAPI stays in KAPI's definition.
+    // NO's array is four placements of NO (docs/adr/9518); the NO inside KAPI stays in KAPI's definition.
     let circles = r
         .entities
         .iter()
         .filter(|e| matches!(e, Entity::Circle(_)))
         .count();
-    assert_eq!(circles, 4);
+    assert_eq!(circles, 0);
     let notes: Vec<&str> = r.report.notes.iter().map(|n| n.reason.as_str()).collect();
     assert!(
-        notes.contains(&"blok dizisi (MINSERT) patlatılarak alındı"),
+        notes.contains(&"her yerleştirmesi ayrı blok olarak alındı"),
         "{notes:?}"
     );
     assert!(
@@ -474,40 +478,54 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
 }
 
 #[test]
-fn an_anonymous_block_is_opened_and_said_why() {
-    // The file's only block is an anonymous one (a dynamic block's copy): nothing is kept, its
-    // insert is opened, and the report says why, not that Blokları patlat was chosen.
-    let blocks = groups(&[
-        (0, "BLOCK"),
-        (2, "*U1"),
-        (70, "1"),
-        (10, "0"),
-        (20, "0"),
-        (0, "LINE"),
+fn an_anonymous_block_is_a_block_and_a_table_s_own_is_none() {
+    // A dynamic block's copy the file does not name the source of (docs/adr/9518), one nothing places and a table's
+    // own drawing: the placed one is a block with a name of its own.
+    let block = |name: &'static str| {
+        groups(&[
+            (0, "BLOCK"),
+            (2, name),
+            (70, "1"),
+            (10, "0"),
+            (20, "0"),
+            (0, "LINE"),
+            (8, "0"),
+            (10, "0"),
+            (20, "0"),
+            (11, "1"),
+            (21, "0"),
+            (0, "ENDBLK"),
+        ])
+    };
+    let blocks = ["*U1", "*U2", "*T1"].into_iter().flat_map(block).collect();
+    let entities = groups(&[
+        (0, "INSERT"),
         (8, "0"),
-        (10, "0"),
-        (20, "0"),
-        (11, "1"),
-        (21, "0"),
-        (0, "ENDBLK"),
+        (2, "*U1"),
+        (10, "5"),
+        (20, "5"),
+        (0, "INSERT"),
+        (8, "0"),
+        (2, "*T1"),
+        (10, "7"),
+        (20, "7"),
     ]);
-    let entities = groups(&[(0, "INSERT"), (8, "0"), (2, "*U1"), (10, "5"), (20, "5")]);
     let bytes = dxf_of(&[("BLOCKS", blocks), ("ENTITIES", entities)]);
     let r = dxf::read(&bytes, &DxfReadOptions::default()).expect("read");
-    assert!(r.blocks.is_empty());
-    let [Entity::Line(l)] = r.entities.as_slice() else {
+    let [b] = r.blocks.as_slice() else {
+        panic!("{:?}", r.blocks)
+    };
+    assert_eq!((b.name.as_str(), b.entities.len()), ("Adsız U1", 1));
+    let [Entity::Insert(i), Entity::Line(l)] = r.entities.as_slice() else {
         panic!("{:?}", r.entities)
     };
-    assert_eq!((l.a, l.b), (v(5.0, 5.0), v(6.0, 5.0)));
+    assert_eq!((i.block, i.p), (b.id, v(5.0, 5.0)));
+    assert_eq!((l.a, l.b), (v(7.0, 7.0), v(8.0, 7.0)));
     let notes: Vec<&str> = r.report.notes.iter().map(|n| n.reason.as_str()).collect();
     assert!(
-        notes.contains(
-            &"adsız blok (dinamik blok ya da grup) blok olarak tutulmaz; patlatılarak alındı"
-        ),
-        "{notes:?}"
-    );
-    assert!(
-        !notes.iter().any(|n| n.starts_with("Blokları patlat")),
+        notes
+            .iter()
+            .any(|n| n.starts_with("dosyadaki o anki biçimiyle blok olarak alındı")),
         "{notes:?}"
     );
 }
@@ -990,10 +1008,12 @@ fn a_minsert_array_opens_by_columns_and_rows_and_is_capped() {
             (45, "5"),
         ])
     };
+    // The placements, and the points of an array opened.
     let points = |r: &ImportResult| -> Vec<Vec2> {
         r.entities
             .iter()
             .filter_map(|e| match e {
+                Entity::Insert(i) => Some(i.p),
                 Entity::Point(p) => Some(p.p),
                 _ => None,
             })
@@ -1015,7 +1035,8 @@ fn a_minsert_array_opens_by_columns_and_rows_and_is_capped() {
             v(4.0, 5.0)
         ]
     );
-    // More than 10 000 columns: 10 000 of each row are opened, and the rest is reported.
+    assert!(r.entities.iter().all(|e| matches!(e, Entity::Insert(_))));
+    // More than 10 000 columns: exploded, 10 000 of each row, and the rest is reported.
     let r = dxf::read(
         &dxf_of(&[("BLOCKS", blocks), ("ENTITIES", minsert("10001", "2"))]),
         &DxfReadOptions::default(),

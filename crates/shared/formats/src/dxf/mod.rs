@@ -20,6 +20,7 @@ pub(crate) mod capitals;
 mod clips;
 mod diagnostics;
 mod dimension;
+mod dimension_foreign;
 mod emit;
 mod entity;
 mod groups;
@@ -45,6 +46,9 @@ mod table_styles;
 pub mod trace;
 mod writer;
 pub mod xdata;
+
+/// The application whose data on an anonymous block's record names the block it is a copy of.
+const COPY_OF: &str = "AcDbBlockRepBTag";
 
 /// A dimension laid out as the drawing shows it (its measured value, prefix
 /// and unit): the desktop's DXF export gives each dimension without its own
@@ -671,6 +675,18 @@ impl<'a> Reader<'a> {
                     if let Some(h) = g(5).and_then(|x| u64::from_str_radix(x.text(), 16).ok()) {
                         self.lib.block_records.insert(h, name());
                     }
+                    // A dynamic block's copy names the block it was made of (docs/adr/9518).
+                    if let Some(at) = groups
+                        .iter()
+                        .position(|p| p.code == 1001 && p.text().eq_ignore_ascii_case(COPY_OF))
+                        && let Some(h) = groups[at + 1..]
+                            .iter()
+                            .take_while(|p| p.code != 1001)
+                            .find(|p| p.code == 1005)
+                            .and_then(|p| u64::from_str_radix(p.text(), 16).ok())
+                    {
+                        self.lib.copies.insert(name().to_uppercase(), h);
+                    }
                     // The block's insertion unit (docs/adr/0257 §2).
                     if let Some(code) = g(70).and_then(|x| parse_int(x.text()))
                         && code != 0
@@ -1053,6 +1069,13 @@ fn read_once(
     }
     out.trace = trace.is_some().then(Default::default);
     let mut em = Emitter::new(&lib, out, opts.explode_blocks);
+    // Asked again when the report is written: the values of the dimensions are compared in it (docs/adr/9517).
+    let (scale, _) = decide_units(rd.units, opts, &lib.block_units, &mut Report::default());
+    let file_units = styles::FileUnits {
+        metres: scale.factor(),
+        project: opts.unit.unwrap_or(kentos_contracts::DrawingUnit::M),
+    };
+    em.units = Some((file_units, rd.units.unwrap_or(0)));
     // Without WIPEOUTVARIABLES the frames show, the format's default (docs/adr/9227).
     em.wipeout_frames = objects.wipeout_frames.unwrap_or(true);
     em.images = objects.images;
@@ -1154,6 +1177,7 @@ fn read_once(
     } else {
         em.keep_used(defs)
     };
+    let lent = std::mem::take(&mut em.lent);
     if let (Some(to), Some(marks)) = (trace.as_deref_mut(), em.out.trace.take()) {
         *to = marks.finish(&mut em.out.entities, &blocks);
     }
@@ -1378,7 +1402,7 @@ fn read_once(
             let sx = i.scale.abs();
             let sy = i.y_scale.unwrap_or(i.scale).abs();
             if let Some(name) = block_names.get(&i.block)
-                && !name.starts_with('*')
+                && !lent.contains(&i.block)
                 && (!(0.5..=2.).contains(&sx) || !(0.5..=2.).contains(&sy))
             {
                 reuse_scales.entry((*name).to_owned()).or_insert((sx, sy));
@@ -1478,6 +1502,7 @@ fn read_once(
             &lib.ltype_handles,
             font,
             &metres,
+            file_units,
             plot,
             styles::dim_share(vars, &lib.style_handles, &lib.text_records),
         );
@@ -1495,7 +1520,7 @@ fn read_once(
         if let Some(f) = said.lfac {
             out.report.note(
                 "Ölçü stili (DIMSTYLE)",
-                &format!("“{name}” stilinin ölçü çarpanı (DIMLFAC) {f}; KentOS 1, 100 (cm) ve 1000'i (mm) bilir, değer projenin biriminde yazılır"),
+                &format!("“{name}” stilinin ölçü çarpanı (DIMLFAC) {f}; KentOS milimetre, santimetre, metre, inç ve ayak yazar, bu stille çizilenin değeri projenin birimindedir"),
                 0,
             );
         }

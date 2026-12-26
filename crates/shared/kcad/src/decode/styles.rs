@@ -85,6 +85,7 @@ pub(super) fn dimension_styles(
     lines: bool,
     options: bool,
     text_styles: bool,
+    numbers: bool,
 ) -> Result<Vec<DimensionStyleDef>, KcadError> {
     let at = r.position();
     let all = list(r, |r, _| {
@@ -156,8 +157,11 @@ pub(super) fn dimension_styles(
                 "extLineType" if lines => style.ext_line_type = Some(super::line_type_named(r)?),
                 // Schema 61 (docs/adr/0321).
                 "options" if options => {
-                    let (o, _): (kentos_contracts::DimensionOptions, usize) =
+                    let (o, at): (kentos_contracts::DimensionOptions, usize) =
                         super::objects::json_part(r, "seçenekler")?;
+                    if o.has_number_marks() && !numbers {
+                        return Err(r.fail_at(Code::UnknownField, at, super::NUMBER_MARKS));
+                    }
                     style.options = Some(Box::new(o));
                 }
                 _ => return Err(unknown(r)),

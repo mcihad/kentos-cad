@@ -1083,6 +1083,18 @@ CreateOperationName = Literal["parallel", "perpendicularIn", "perpendicularOut",
 """The names of :class:`CreateOperation`, for a plain string."""
 
 
+class DecimalMark(_StrEnum):
+    """The number's decimal mark where it is not the point.
+
+    - ``comma``: `2,50`.
+    """
+    COMMA = "comma"
+
+
+DecimalMarkName = Literal["comma"]
+"""The names of :class:`DecimalMark`, for a plain string."""
+
+
 class DeliveryChannel(_StrEnum):
     """How a package went to the authority (e-PYS Yönetmeliği 4/3, 6): the ministry's system, the authority's own software
     (whose records go to e-PYS, 7/7), on paper by hand (6: with no e-signature, a printed set besides), another way.
@@ -18658,13 +18670,17 @@ class DimensionLook(_Model):
 class DimensionOptions(_Model):
     """A dimension's options (docs/adr/0321 §1, §2): all absent, the dimension as it always was.
     Attributes:
+        angle_decimals: An angle's decimals, `zeros` going for them too; absent: 4 with their zeros (docs/adr/9517). Unit: count.
         break_size: A break's width, times the value's height, over 0; absent: 1. Unit: 1.
+        decimal_mark: Absent: the point (docs/adr/9517).
         length_style: Feet and inches in an inch or foot unit; absent: the project's, unless
             the dimension names its own unit.
         round: Lengths and coordinates rounded to this increment, metres, over 0. Unit: length.
     """
     alt: AltUnits | None | Unset = UNSET
+    angle_decimals: int | None | Unset = UNSET
     break_size: float | None | Unset = UNSET
+    decimal_mark: DecimalMark | DecimalMarkName | None | Unset = UNSET
     fit: DimensionFit | DimensionFitName | None | Unset = UNSET
     length_style: LengthStyle | LengthStyleName | None | Unset = UNSET
     round: float | None | Unset = UNSET
@@ -18675,8 +18691,12 @@ class DimensionOptions(_Model):
         out: dict[str, Any] = {}
         if self.alt is not UNSET:
             out["alt"] = None if self.alt is None else self.alt.to_json()
+        if self.angle_decimals is not UNSET:
+            out["angleDecimals"] = self.angle_decimals
         if self.break_size is not UNSET:
             out["breakSize"] = None if self.break_size is None else float(self.break_size)
+        if self.decimal_mark is not UNSET:
+            out["decimalMark"] = None if self.decimal_mark is None else _enum_out(self.decimal_mark)
         if self.fit is not UNSET:
             out["fit"] = None if self.fit is None else _enum_out(self.fit)
         if self.length_style is not UNSET:
@@ -18693,7 +18713,9 @@ class DimensionOptions(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> DimensionOptions:
         return cls(
             alt=UNSET if "alt" not in data else None if data["alt"] is None else AltUnits.from_json(data["alt"]),
+            angle_decimals=data.get("angleDecimals", UNSET),
             break_size=UNSET if "breakSize" not in data else None if data["breakSize"] is None else float(data["breakSize"]),
+            decimal_mark=UNSET if "decimalMark" not in data else None if data["decimalMark"] is None else _enum_in(DecimalMark, data["decimalMark"]),
             fit=UNSET if "fit" not in data else None if data["fit"] is None else _enum_in(DimensionFit, data["fit"]),
             length_style=UNSET if "lengthStyle" not in data else None if data["lengthStyle"] is None else _enum_in(LengthStyle, data["lengthStyle"]),
             round=UNSET if "round" not in data else None if data["round"] is None else float(data["round"]),
@@ -76947,6 +76969,8 @@ __all__ = [
     "CustomDatum",
     "CustomPaperLegendEntries",
     "CustomSheetTemplateSource",
+    "DecimalMark",
+    "DecimalMarkName",
     "Declared",
     "DeclaredBasis",
     "DeclaredBearing",

@@ -13,8 +13,9 @@
 //! (DIMTSZ: oblique ticks of √2 × DIMTSZ; else DIMBLK's name), their size
 //! (DIMASZ), the extension lines' offset and reach (DIMEXO, DIMEXE), the
 //! value's gap (DIMGAP) and place (DIMTAD 0: centred), decimals (DIMDEC),
-//! prefix and suffix (DIMPOST around “<>”), unit (DIMLFAC 100: cm, 1000:
-//! mm), the typeface of its text style (DIMTXSTY), all times DIMSCALE; its
+//! prefix and suffix (DIMPOST around “<>”), unit (DIMLFAC times the file's
+//! unit), zeros, increment, decimal mark and an angle's decimals (DIMZIN,
+//! DIMRND, DIMDSEP, DIMADEC; docs/adr/9517), the typeface of its text style (DIMTXSTY), all times DIMSCALE; its
 //! lines' colours (DIMCLRD, DIMCLRE, DIMCLRT: an ACI number; BYBLOCK,
 //! BYLAYER and 7 the object's own), weights (DIMLWD, DIMLWE: hundredths of
 //! a mm) and types (DIMLTYPE, DIMLTEX1 else DIMLTEX2: an LTYPE's handle),
@@ -26,8 +27,8 @@
 use std::collections::HashMap;
 
 use kentos_contracts::{
-    DimensionArrow, DimensionStyleDef, DimensionTextPlace, DrawingFont, DrawingUnit, LineType,
-    TextStyleDef,
+    DecimalMark, DimensionArrow, DimensionOptions, DimensionStyleDef, DimensionTextPlace,
+    DimensionZeros, DrawingFont, DrawingUnit, LineType, TextStyleDef,
 };
 
 use super::lexer::Pair;
@@ -226,6 +227,11 @@ pub fn text_style(
     (style, unmapped)
 }
 
+/// The variables whose being on makes a dimension KentOS does not draw (docs/adr/9517): suppressed extension and
+/// dimension lines (DIMSE1 75, DIMSE2 76, DIMSD1 281, DIMSD2 282), extension lines of one length (DIMFXLON 290),
+/// tolerances and limits (DIMTOL 71, DIMLIM 72), alternate units (DIMALT 170).
+const UNDRAWN: [i64; 8] = [75, 76, 281, 282, 290, 71, 72, 170];
+
 /// A DIMSTYLE's variables (or an entity's DSTYLE changes to them).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DimVars {
@@ -243,6 +249,18 @@ pub struct DimVars {
     /// DIMBLK's name (5, an older file) or its block record's handle (342).
     pub dimblk: Option<String>,
     pub dimblk_handle: Option<u64>,
+    /// The two ends' own arrowheads: DIMSAH (173) and their block records (343, 344).
+    pub dimsah: Option<i64>,
+    pub dimblk_ends: [Option<u64>; 2],
+    /// How the number is written: DIMZIN (78) and DIMAZIN (79) the zeros left out, DIMRND (45) its increment, DIMDSEP
+    /// (278) the decimal mark's letter, DIMADEC (179) an angle's decimals, -1 for DIMDEC's.
+    pub dimzin: Option<i64>,
+    pub dimazin: Option<i64>,
+    pub dimrnd: Option<f64>,
+    pub dimdsep: Option<i64>,
+    pub dimadec: Option<i64>,
+    /// What a KentOS dimension does not draw, when it is on (`UNDRAWN`'s codes, in their order).
+    pub undrawn: [Option<i64>; UNDRAWN.len()],
     /// DIMTXSTY: the text style's record's handle (340).
     pub dimtxsty: Option<u64>,
     /// The lines' colours (DIMCLRD 176, DIMCLRE 177, DIMCLRT 178: ACI
@@ -277,6 +295,14 @@ impl DimVars {
             dimpost: self.dimpost.or_else(|| under.dimpost.clone()),
             dimblk: self.dimblk.or_else(|| under.dimblk.clone()),
             dimblk_handle: self.dimblk_handle.or(under.dimblk_handle),
+            dimsah: self.dimsah.or(under.dimsah),
+            dimblk_ends: [0, 1].map(|i| self.dimblk_ends[i].or(under.dimblk_ends[i])),
+            dimzin: self.dimzin.or(under.dimzin),
+            dimazin: self.dimazin.or(under.dimazin),
+            dimrnd: self.dimrnd.or(under.dimrnd),
+            dimdsep: self.dimdsep.or(under.dimdsep),
+            dimadec: self.dimadec.or(under.dimadec),
+            undrawn: std::array::from_fn(|i| self.undrawn[i].or(under.undrawn[i])),
             dimtxsty: self.dimtxsty.or(under.dimtxsty),
             dimclrd: self.dimclrd.or(under.dimclrd),
             dimclre: self.dimclre.or(under.dimclre),
@@ -319,8 +345,91 @@ impl DimVars {
             345 => self.dimltype = handle(),
             346 => self.dimltex1 = handle(),
             347 => self.dimltex2 = handle(),
-            _ => {}
+            173 => self.dimsah = int(),
+            343 => self.dimblk_ends[0] = handle(),
+            344 => self.dimblk_ends[1] = handle(),
+            78 => self.dimzin = int(),
+            79 => self.dimazin = int(),
+            45 => self.dimrnd = real(),
+            278 => self.dimdsep = int(),
+            179 => self.dimadec = int(),
+            _ => {
+                if let Some(i) = UNDRAWN.iter().position(|c| *c == code) {
+                    self.undrawn[i] = int();
+                }
+            }
         }
+    }
+
+    /// Whether the style draws what a KentOS dimension does not (docs/adr/9517).
+    pub fn draws_more(&self) -> bool {
+        self.undrawn.iter().any(|v| v.is_some_and(|v| v != 0))
+    }
+
+    /// The zeros a length's number leaves out: DIMZIN's bits 4 (leading) and 8 (trailing).
+    fn length_zeros(&self) -> Option<DimensionZeros> {
+        zeros(self.dimzin, 4, 8)
+    }
+
+    /// The zeros an angle's number leaves out: DIMAZIN's bits 1 and 2.
+    pub fn angle_zeros(&self) -> Option<DimensionZeros> {
+        zeros(self.dimazin, 1, 2)
+    }
+
+    /// The options KentOS writes the number with; `length` turns a file's length into the drawing's.
+    fn options(&self, factor: f64, length: &dyn Fn(f64) -> f64) -> Option<Box<DimensionOptions>> {
+        let most = i64::from(kentos_contracts::MAX_OPTION_DECIMALS);
+        let options = DimensionOptions {
+            // The increment is of the number written: the file's length times DIMLFAC.
+            round: self
+                .dimrnd
+                .map(|r| length(r / factor))
+                .filter(|r| r.is_finite() && *r > 0.0),
+            zeros: self.length_zeros(),
+            decimal_mark: (self.dimdsep == Some(i64::from(b','))).then_some(DecimalMark::Comma),
+            angle_decimals: self
+                .dimadec
+                .filter(|d| *d >= 0)
+                .or(self.dimadec.and(self.dimdec))
+                .filter(|d| (0..=most).contains(d))
+                .map(|d| d as u32),
+            ..Default::default()
+        };
+        (!options.is_empty() && options.problem().is_none()).then(|| Box::new(options))
+    }
+}
+
+fn zeros(v: Option<i64>, leading: i64, trailing: i64) -> Option<DimensionZeros> {
+    let v = v?;
+    match (v & leading != 0, v & trailing != 0) {
+        (true, true) => Some(DimensionZeros::Both),
+        (true, false) => Some(DimensionZeros::Leading),
+        (false, true) => Some(DimensionZeros::Trailing),
+        (false, false) => None,
+    }
+}
+
+/// The unit a file's lengths are in, and the project's.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FileUnits {
+    /// Metres in one of the file's.
+    pub metres: f64,
+    pub project: DrawingUnit,
+}
+
+impl FileUnits {
+    /// The unit whose numbers a style of factor `factor` (DIMLFAC) writes; none when KentOS has none.
+    fn shown(self, factor: f64) -> Option<DrawingUnit> {
+        let per_metre = factor / self.metres;
+        [
+            DrawingUnit::Mm,
+            DrawingUnit::Cm,
+            DrawingUnit::M,
+            DrawingUnit::In,
+            DrawingUnit::Ft,
+        ]
+        .into_iter()
+        .find(|u| (per_metre - u.per_metre()).abs() <= 1e-9 * u.per_metre())
     }
 }
 
@@ -358,32 +467,7 @@ pub fn dim_record(groups: &[Pair<'_>], dec: super::strings::Decoder) -> DimVars 
         .position(|p| p.code == 1001)
         .unwrap_or(groups.len());
     for p in &groups[..end] {
-        if matches!(
-            p.code,
-            140 | 41
-                | 142
-                | 42
-                | 44
-                | 147
-                | 40
-                | 144
-                | 77
-                | 271
-                | 3
-                | 5
-                | 342
-                | 340
-                | 176
-                | 177
-                | 178
-                | 371
-                | 372
-                | 345
-                | 346
-                | 347
-        ) {
-            v.set(i64::from(p.code), &dec.string(p.value));
-        }
+        v.set(i64::from(p.code), &dec.string(p.value));
     }
     if let Some(j) = super::entity::xdata_of(groups, dec).and_then(|m| m.look) {
         v.kentos = serde_json::from_str(&j).ok();
@@ -450,6 +534,10 @@ pub fn arrow_of(name: &str) -> (Option<DimensionArrow>, bool) {
 pub struct DimSaid {
     pub arrow: Option<String>,
     pub lfac: Option<f64>,
+    /// The two ends' arrowheads differ.
+    pub uneven: bool,
+    /// No KentOS unit writes its numbers.
+    pub unitless: bool,
 }
 
 /// The capital share of the face a dimension style's value is in (docs/adr/8046 §3): its DIMTXSTY's record's, else
@@ -480,6 +568,7 @@ pub fn dimension_style(
     ltypes: &HashMap<u64, LineType>,
     font: Option<DrawingFont>,
     metres: &dyn Fn(f64) -> f64,
+    units: FileUnits,
     scale: f64,
     share: Option<f64>,
 ) -> (DimensionStyleDef, DimSaid) {
@@ -509,16 +598,33 @@ pub fn dimension_style(
         // DIMASZ 0: AutoCAD draws no arrowheads (Yok).
         None if v.dimasz == Some(0.0) => (Some(DimensionArrow::None), None),
         None => {
-            let block = v
-                .dimblk
-                .clone()
-                .or_else(|| v.dimblk_handle.and_then(|h| blocks.get(&h).cloned()))
-                .unwrap_or_default();
+            let one = || {
+                v.dimblk
+                    .clone()
+                    .or_else(|| v.dimblk_handle.and_then(|h| blocks.get(&h).cloned()))
+                    .unwrap_or_default()
+            };
+            // Each end its own (DIMSAH): the first's, the second's said when it is another.
+            let block = if v.dimsah == Some(1) && v.dimblk_ends != [None, None] {
+                let [first, second] = v
+                    .dimblk_ends
+                    .map(|h| h.and_then(|h| blocks.get(&h).cloned()).unwrap_or_default());
+                said.uneven = arrow_of(&first) != arrow_of(&second);
+                first
+            } else {
+                one()
+            };
             let (a, known) = arrow_of(&block);
             if !known {
                 said.arrow = Some(block);
             }
-            (a, v.dimasz.filter(|a| *a > 0.0).map(size))
+            // An oblique block is a unit long both ways: its line is √2 of the size.
+            let long = if a.is_none() {
+                std::f64::consts::SQRT_2
+            } else {
+                1.0
+            };
+            (a, v.dimasz.filter(|a| *a > 0.0).map(|s| size(s) * long))
         }
     };
     let (prefix, suffix) = match v.dimpost.as_deref() {
@@ -528,19 +634,15 @@ pub fn dimension_style(
         },
         _ => (None, None),
     };
-    // DIMLFAC times the file's units in a metre: the value's units in a metre.
-    let per_metre = |f: f64| f / metres(1.0);
-    let near = |f: f64, k: f64| (f - k).abs() <= 1e-9 * k;
-    let unit = match v
+    // DIMLFAC times the file's units: the numbers' unit; none is the project's, as for any dimension.
+    let factor = v
         .dimlfac
         .filter(|f| f.is_finite() && *f > 0.0)
-        .map(per_metre)
-    {
-        None => None,
-        Some(f) if near(f, 1.0) => None,
-        Some(f) if near(f, 100.0) => Some(DrawingUnit::Cm),
-        Some(f) if near(f, 1000.0) => Some(DrawingUnit::Mm),
-        Some(_) => {
+        .unwrap_or(1.0);
+    let unit = match units.shown(factor) {
+        Some(u) => (u != units.project).then_some(u),
+        None => {
+            said.unitless = true;
             said.lfac = v.dimlfac;
             None
         }
@@ -559,7 +661,7 @@ pub fn dimension_style(
             .then_some(mm)
     };
     let style = DimensionStyleDef {
-        options: None,
+        options: v.options(factor, metres),
         id,
         name: name.to_owned(),
         height,
@@ -631,6 +733,10 @@ mod tests {
             &ltypes,
             None,
             &|x| x,
+            FileUnits {
+                metres: 1.0,
+                project: DrawingUnit::M,
+            },
             1000.0,
             None,
         );

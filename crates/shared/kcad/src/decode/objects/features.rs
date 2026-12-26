@@ -174,6 +174,9 @@ pub(crate) struct Features {
     pub(crate) annotative_inserts: bool,
     /// The extension `kentos.attribute-looks` (docs/adr/9510): how an insert writes its attributes; from the header.
     pub(crate) attribute_looks: bool,
+    /// The extension `kentos.dimension-numbers` (docs/adr/9517): a dimension's comma and angle's decimals; from the
+    /// header.
+    pub(crate) dimension_numbers: bool,
     /// The extension `kentos.attribute-display` (docs/adr/9510): which attributes show; from the header.
     pub(crate) attribute_display: bool,
     /// The extension `kentos.hatch-tiles` (docs/adr/9388): a tile pattern's drawing; set from the header.
@@ -464,6 +467,7 @@ impl Features {
             layer_properties: false,
             annotative_inserts: false,
             attribute_looks: false,
+            dimension_numbers: false,
             attribute_display: false,
             hatch_tiles: false,
             pattern_categories: false,

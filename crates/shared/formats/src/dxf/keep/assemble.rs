@@ -71,7 +71,7 @@ pub fn merge(
         }
     }
     let (b, n) = (Side::new(&was, base), Side::new(&is, now));
-    let mut m = Merge::new(source, &file, &b, &n, renamed)?;
+    let mut m = Merge::new(source, &file, &b, &n, renamed, links)?;
     m.tables_changed();
     m.blocks_changed(links)?;
     let order = m.model_changed(links)?;

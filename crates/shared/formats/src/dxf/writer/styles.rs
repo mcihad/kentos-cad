@@ -443,6 +443,10 @@ fn dimension_vars(
     if let Some(d) = s.decimals {
         v.push((271, d.to_string()));
     }
+    let factor = dimlfac(s.unit, per_metre).unwrap_or(1.0);
+    v.extend(number_vars(s.options.as_deref(), &|r| {
+        r * per_metre * factor
+    }));
     if let Some(post) = dimpost(s.prefix.as_deref(), s.suffix.as_deref()) {
         v.push((3, post));
     }
@@ -475,6 +479,41 @@ fn dimension_vars(
         if let Some(h) = h {
             v.push((code, h));
         }
+    }
+    v
+}
+
+/// How the number is written, for a program that writes it again (docs/adr/9517): the zeros left out (DIMZIN 78,
+/// DIMAZIN 79), its increment in the number's unit (DIMRND 45, `shown` of the options'), a decimal comma (DIMDSEP 278)
+/// and an angle's decimals (DIMADEC 179); only those the options say.
+pub fn number_vars(
+    options: Option<&kentos_contracts::DimensionOptions>,
+    shown: &dyn Fn(f64) -> f64,
+) -> Vec<(i32, String)> {
+    use kentos_contracts::DimensionZeros;
+    let mut v = Vec::new();
+    let Some(o) = options else {
+        return v;
+    };
+    if let Some(r) = o.round {
+        v.push((45, dxf_real(shown(r))));
+    }
+    if let Some(z) = o.zeros {
+        let (length, angle) = match z {
+            DimensionZeros::Leading => (4, 1),
+            DimensionZeros::Trailing => (8, 2),
+            DimensionZeros::Both => (12, 3),
+        };
+        v.push((78, length.to_string()));
+        if o.angle_decimals.is_some() {
+            v.push((79, angle.to_string()));
+        }
+    }
+    if let Some(d) = o.angle_decimals {
+        v.push((179, d.to_string()));
+    }
+    if o.decimal_mark == Some(kentos_contracts::DecimalMark::Comma) {
+        v.push((278, u32::from(b',').to_string()));
     }
     v
 }

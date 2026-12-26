@@ -1,0 +1,493 @@
+{
+ "format": "kentos.dxf-dimension-cases",
+ "version": 1,
+ "note": "ADR 9517. scripts/fixtures/dimension_foreign_cases.py, ezdxf ile yazar.",
+ "files": {
+  "cm.dxf": [
+   {
+    "name": "Yatay, ondalık virgül, sondaki sıfırlar yok",
+    "layer": "D01",
+    "text": "345,5",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.455,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 3.455
+   },
+   {
+    "name": "Yatay, çizgisi altta",
+    "layer": "D02",
+    "text": "345",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.45,
+     0.0
+    ],
+    "offset": -0.5,
+    "value": 3.45
+   },
+   {
+    "name": "Düşey",
+    "layer": "D03",
+    "text": "280",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.0,
+     2.8000000000000003
+    ],
+    "offset": 0.6,
+    "value": 2.8000000000000003
+   },
+   {
+    "name": "Eğik noktaların yatay uzaklığı",
+    "layer": "D04",
+    "text": "300",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.0,
+     1.2
+    ],
+    "offset": 2.0,
+    "value": 3.0
+   },
+   {
+    "name": "30 derecede doğrusal",
+    "layer": "D05",
+    "text": "319,81",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.0,
+     1.2
+    ],
+    "offset": 0.9,
+    "value": 3.198076211353316
+   },
+   {
+    "name": "Hizalı 3-4-5",
+    "layer": "D06",
+    "text": "500",
+    "kind": "aligned",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.0,
+     4.0
+    ],
+    "offset": 0.3,
+    "value": 5.0
+   },
+   {
+    "name": "Sağdan sola",
+    "layer": "D07",
+    "text": "300",
+    "kind": "linear",
+    "a": [
+     3.0,
+     0.0
+    ],
+    "b": [
+     0.0,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 3.0
+   },
+   {
+    "name": "Sağdan sola, 30 derecede",
+    "layer": "D08",
+    "text": "319,81",
+    "kind": "linear",
+    "a": [
+     3.0,
+     1.2
+    ],
+    "b": [
+     0.0,
+     0.0
+    ],
+    "offset": 0.9,
+    "value": 3.198076211353316
+   },
+   {
+    "name": "Büyük koordinatta",
+    "layer": "D09",
+    "text": "360",
+    "kind": "linear",
+    "a": [
+     486500.0,
+     4371500.0
+    ],
+    "b": [
+     486503.60000000003,
+     4371500.0
+    ],
+    "offset": 0.4,
+    "value": 3.6
+   },
+   {
+    "name": "Yarımı çifte yuvarlanmış",
+    "layer": "D10",
+    "text": "100,062",
+    "block": "value"
+   },
+   {
+    "name": "Önü ve arkası",
+    "layer": "D11",
+    "text": "~120cm",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     1.2,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 1.2
+   },
+   {
+    "name": "0,5 artışına yuvarlanan",
+    "layer": "D12",
+    "text": "122,5",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     1.223,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 1.223
+   },
+   {
+    "name": "Bu ölçü noktayla ve sıfırlarıyla",
+    "layer": "D13",
+    "text": "90.00",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.9,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 0.9
+   },
+   {
+    "name": "Bir metreden kısa, baştaki sıfırsız metre",
+    "layer": "D14",
+    "text": ",85",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.85,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 0.85
+   },
+   {
+    "name": "Elle yazılan",
+    "layer": "D15",
+    "text": "KAPI",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.9,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 0.9
+   },
+   {
+    "name": "Elle yazılan, değeriyle",
+    "layer": "D16",
+    "text": "90(net)",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.9,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 0.9
+   },
+   {
+    "name": "Yarıçap",
+    "layer": "D17",
+    "text": "R125",
+    "kind": "radius",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     1.0825317547305484,
+     0.6249999999999999
+    ],
+    "value": 1.25
+   },
+   {
+    "name": "Yarıçap, sol altta",
+    "layer": "D18",
+    "text": "R80,5",
+    "kind": "radius",
+    "a": [
+     5.0,
+     5.0
+    ],
+    "b": [
+     4.340582604347362,
+     4.538270968737408
+    ],
+    "value": 0.805
+   },
+   {
+    "name": "Çap",
+    "layer": "D19",
+    "text": "Ø125",
+    "kind": "diameter",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     -0.4419417382415922,
+     -0.44194173824159216
+    ],
+    "value": 1.25
+   },
+   {
+    "name": "Üç noktayla dik açı",
+    "layer": "D20",
+    "text": "90°",
+    "kind": "angular",
+    "a": [
+     2.0,
+     0.0
+    ],
+    "b": [
+     1.2246467991473532e-16,
+     2.0
+    ],
+    "c": [
+     0.0,
+     0.0
+    ],
+    "offset": 1.0,
+    "value": 1.5707963267948966
+   },
+   {
+    "name": "Üç noktayla geniş açı",
+    "layer": "D21",
+    "text": "230°",
+    "kind": "angular",
+    "a": [
+     1.8793852415718169,
+     0.6840402866513374
+    ],
+    "b": [
+     -0.6840402866513371,
+     -1.8793852415718169
+    ],
+    "c": [
+     0.0,
+     0.0
+    ],
+    "offset": 1.0,
+    "value": 4.014257279586958
+   },
+   {
+    "name": "Üç noktayla 22,5 derece",
+    "layer": "D22",
+    "text": "22,5°",
+    "kind": "angular",
+    "a": [
+     8.732050807568879,
+     2.0
+    ],
+    "b": [
+     8.217522858017443,
+     2.5867066805824703
+    ],
+    "c": [
+     7.0,
+     1.0
+    ],
+    "offset": 3.0,
+    "value": 0.39269908169872414
+   },
+   {
+    "name": "İki çizgi arasında 60 derece",
+    "layer": "D23",
+    "text": "60°",
+    "kind": "angular",
+    "a": [
+     1.9318516525781366,
+     0.5176380902050415
+    ],
+    "b": [
+     0.5176380902050415,
+     1.9318516525781366
+    ],
+    "c": [
+     0.0,
+     0.0
+    ],
+    "offset": 1.5,
+    "value": 1.0471975511965976
+   },
+   {
+    "name": "Tolerans",
+    "layer": "D24",
+    "text": "90±0,50",
+    "block": "style"
+   },
+   {
+    "name": "Bir uzatma çizgisi gizli",
+    "layer": "D25",
+    "text": "90",
+    "block": "style"
+   },
+   {
+    "name": "Boyu sabit uzatma çizgisi",
+    "layer": "D26",
+    "text": "90",
+    "block": "style"
+   },
+   {
+    "name": "Çarpanı birim olmayan ayrıntı",
+    "layer": "D27",
+    "text": "45",
+    "block": "value"
+   },
+   {
+    "name": "Boşluk ondalık işareti",
+    "layer": "D28",
+    "text": "90_5",
+    "block": "value"
+   },
+   {
+    "name": "Değeri baş aşağı",
+    "layer": "D29",
+    "text": "500",
+    "block": "direction"
+   },
+   {
+    "name": "Değeri hep yatay",
+    "layer": "D30",
+    "text": "280",
+    "block": "direction"
+   },
+   {
+    "name": "Bloğu eski değeri söylüyor",
+    "layer": "D31",
+    "text": "200",
+    "block": "value"
+   }
+  ],
+  "mm.dxf": [
+   {
+    "name": "Milimetre çizim, metre değer",
+    "layer": "D01",
+    "text": "3.46",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.455,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 3.455
+   },
+   {
+    "name": "Milimetre çizim, santimetre değer",
+    "layer": "D02",
+    "text": "345.5",
+    "kind": "linear",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.455,
+     0.0
+    ],
+    "offset": 0.5,
+    "value": 3.455
+   },
+   {
+    "name": "Milimetre çizim, milimetre değer",
+    "layer": "D03",
+    "text": "5000",
+    "kind": "aligned",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     3.0,
+     4.0
+    ],
+    "offset": 0.3,
+    "value": 5.0
+   },
+   {
+    "name": "Yarıçap metrede",
+    "layer": "D04",
+    "text": "R1.25",
+    "kind": "radius",
+    "a": [
+     0.0,
+     0.0
+    ],
+    "b": [
+     0.6250000000000001,
+     1.0825317547305484
+    ],
+    "value": 1.25
+   }
+  ]
+ }
+}

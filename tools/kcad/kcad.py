@@ -76,11 +76,13 @@ GROUPS_EXTENSION = "kentos.groups"
 # `kentos.layer-properties` (ADR 9507): a layer's `description` and `viewportFrozen`, a layer style's `transparency` and
 # `lineWeightDefault`, an object's `lineWeightDefault`.
 LAYER_PROPERTIES_EXTENSION = "kentos.layer-properties"
+# `kentos.dimension-numbers` (ADR 9517): a dimension's and a dimension style's `decimalMark` and `angleDecimals`.
+DIMENSION_NUMBERS_EXTENSION = "kentos.dimension-numbers"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
                     WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, ATTRIBUTE_LOOKS_EXTENSION,
                     ATTRIBUTE_DISPLAY_EXTENSION,
-                    GROUPS_EXTENSION, LAYER_PROPERTIES_EXTENSION)
+                    GROUPS_EXTENSION, LAYER_PROPERTIES_EXTENSION, DIMENSION_NUMBERS_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -1462,6 +1464,7 @@ class _Schema:
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
         self.layer_properties = LAYER_PROPERTIES_EXTENSION in extensions
+        self.dimension_numbers = DIMENSION_NUMBERS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -4704,6 +4707,9 @@ class _Schema:
             "tolerance": (self.fields({"kind": (self.enum(("symmetric", "deviation", "limits")), True), "upper": (self.float, True),
                                        "lower": (self.float, False), "decimals": (self.uint(32), False)}), False),
             "breakSize": (self.float, False),
+            # The extension `kentos.dimension-numbers` (ADR 9517).
+            **({"decimalMark": (self.enum(("comma",)), False), "angleDecimals": (self.uint(32), False)}
+               if self.dimension_numbers else {}),
         })(v)
         bad = lambda words: self.fail("bad_value", words)  # noqa: E731
         holds = lambda x, positive: math.isfinite(x) and abs(x) <= 1e6 and (x > 0 if positive else x >= 0)  # noqa: E731
@@ -4715,6 +4721,8 @@ class _Schema:
             bad("kırma genişliği sıfırdan büyük, en çok 100 olmalı")
         if o.get("alt", {}).get("decimals", 0) > 8:
             bad("alternatif birimin basamağı en çok 8")
+        if o.get("angleDecimals", 0) > 8:
+            bad("açı basamağı en çok 8")
         t = o.get("tolerance")
         if t is not None:
             if not holds(t["upper"], False) or ("lower" in t and not holds(t["lower"], False)):

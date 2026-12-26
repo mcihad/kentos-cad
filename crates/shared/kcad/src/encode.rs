@@ -163,6 +163,21 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     {
         out.push(crate::header::LAYER_PROPERTIES);
     }
+    // A dimension's or a dimension style's decimal comma or angle's decimals (docs/adr/9517).
+    let marks = |o: &Option<Box<kentos_contracts::DimensionOptions>>| {
+        o.as_deref().is_some_and(|o| o.has_number_marks())
+    };
+    let numbered = |e: &Entity| matches!(e, Entity::Dimension(d) if marks(&d.look.options));
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(numbered))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(numbered))
+        || doc
+            .settings
+            .dimension_styles
+            .iter()
+            .any(|s| marks(&s.options))
+    {
+        out.push(crate::header::DIMENSION_NUMBERS);
+    }
     out
 }
 

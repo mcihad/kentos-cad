@@ -1160,10 +1160,26 @@ fn dim_overrides(
         ("74", 0),
         ("271", i64::from(look.decimals.unwrap_or(decimals).min(8))),
         ("275", if grads { 2 } else { 0 }),
-        ("179", 4),
+        (
+            "179",
+            i64::from(
+                look.options
+                    .as_deref()
+                    .and_then(|o| o.angle_decimals)
+                    .unwrap_or(4),
+            ),
+        ),
     ] {
         g.push((1070, code.into()));
         g.push((1070, value.to_string()));
+    }
+    // How its number is written (docs/adr/9517); the decimals are above.
+    let factor = super::styles::dimlfac(look.unit, per_metre).unwrap_or(1.0);
+    for (code, value) in super::styles::number_vars(look.options.as_deref(), &|r| r * factor) {
+        if code != 179 {
+            g.push((1070, code.to_string()));
+            g.push((if code == 45 { 1040 } else { 1070 }, value));
+        }
     }
     // The value's prefix and suffix around the number (DIMPOST), its unit (DIMLFAC).
     if let Some(post) = super::styles::dimpost(look.prefix.as_deref(), look.suffix.as_deref()) {

@@ -1069,6 +1069,109 @@
       ]
     },
     {
+      "name": "Ondalık virgülle gösterilen",
+      "steps": [
+        {
+          "op": "execute",
+          "command": "cad.dimensions.edit",
+          "input": {
+            "edit": {
+              "kind": "options",
+              "uids": [
+                "$uidOf:11"
+              ],
+              "options": {
+                "decimalMark": "comma"
+              }
+            }
+          },
+          "result": "$any"
+        },
+        {
+          "op": "plan",
+          "input": {
+            "uids": [
+              "$uidOf:11"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "warnings": [],
+            "output": {
+              "dimensions": [
+                {
+                  "uid": "$uidOf:11",
+                  "kind": "aligned",
+                  "measured": 10.0,
+                  "unit": "length",
+                  "shown": "10,000",
+                  "overridden": false,
+                  "bond": "free"
+                }
+              ],
+              "revision": "$current"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          },
+          "within": 1e-12
+        }
+      ]
+    },
+    {
+      "name": "Açı basamağı ve virgülle gösterilen açı",
+      "steps": [
+        {
+          "op": "execute",
+          "command": "cad.dimensions.edit",
+          "input": {
+            "edit": {
+              "kind": "options",
+              "uids": [
+                "$uidOf:15"
+              ],
+              "options": {
+                "decimalMark": "comma",
+                "angleDecimals": 1
+              }
+            }
+          },
+          "result": "$any"
+        },
+        {
+          "op": "plan",
+          "input": {
+            "uids": [
+              "$uidOf:15"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "warnings": [],
+            "output": {
+              "dimensions": [
+                {
+                  "uid": "$uidOf:15",
+                  "kind": "angular",
+                  "measured": 1.5707963267948966,
+                  "unit": "angle",
+                  "shown": "100,0 g",
+                  "overridden": false,
+                  "bond": "free"
+                }
+              ],
+              "revision": "$current"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          },
+          "within": 1e-12
+        }
+      ]
+    },
+    {
       "name": "Hiç ölçü verilmemiş: boş liste",
       "steps": [
         {

@@ -155,8 +155,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
         "widths {wide:?}"
     );
 
-    // What the open could not take as it was is said: the foreign DIMENSION came as its picture (lines, ticks, text),
-    // not as a KentOS dimension; the complex line type's text is not drawn.
+    // The foreign DIMENSION is a dimension with the value the file shows, in the unit it is written in (docs/adr/9517).
     let opened = kentos_native_application::cad_open::read(
         &source,
         &original,
@@ -171,15 +170,14 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
         .chain(&opened.report.skipped)
         .map(|r| format!("{}: {}", r.what, r.reason))
         .collect();
-    assert!(
-        said.iter()
-            .any(|w| w.to_uppercase().contains("DIMENSION") || w.contains("Ölçü")),
-        "{said:#?}"
-    );
-    assert!(
-        !all.iter().any(|e| e["kind"] == "dimension"),
-        "a foreign dimension is no KentOS dimension here"
-    );
+    assert!(!said.iter().any(|w| w.contains("Ölçü (")), "{said:#?}");
+    let shown = call(&mut s, "cad.dimensions.query", "plan", json!({}));
+    let shown = shown["output"]["dimensions"]
+        .as_array()
+        .expect("dimensions");
+    assert_eq!(shown.len(), 1, "{shown:?}");
+    assert_eq!(shown[0]["shown"], "1000");
+    assert!((shown[0]["measured"].as_f64().expect("metres") - 10.0).abs() < 1e-9);
 
     // 2B düzleme indir: previewed, one undo step; opening did not do it.
     let line_uid = uid_of(&s, "line", |v| v["a"]["z"].is_number());

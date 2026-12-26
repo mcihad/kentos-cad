@@ -32,6 +32,7 @@
 pub mod arch_elements;
 pub mod blocks;
 pub mod dimension_spans;
+pub mod dimension_text;
 #[cfg(feature = "dxf")]
 pub mod dxf;
 pub(crate) mod exact;

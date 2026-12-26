@@ -48,6 +48,15 @@ impl DimensionZeros {
     }
 }
 
+/// The number's decimal mark where it is not the point.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum DecimalMark {
+    /// `2,50`.
+    Comma,
+}
+
 /// An alternate unit written after the value in brackets: `2.500 [2500]`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -117,6 +126,13 @@ pub struct DimensionOptions {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub break_size: Option<f64>,
+    /// Absent: the point (docs/adr/9517).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decimal_mark: Option<DecimalMark>,
+    /// An angle's decimals, `zeros` going for them too; absent: 4 with their zeros (docs/adr/9517).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub angle_decimals: Option<u32>,
 }
 
 /// A break's default width, times the value's height.
@@ -209,6 +225,11 @@ fn length_holds(v: f64, positive: bool) -> bool {
 }
 
 impl DimensionOptions {
+    /// Whether it writes its number in a way only `kentos.dimension-numbers` files know (docs/adr/9517).
+    pub fn has_number_marks(&self) -> bool {
+        self.decimal_mark.is_some() || self.angle_decimals.is_some()
+    }
+
     /// Whether it says nothing (then it is not written).
     pub fn is_empty(&self) -> bool {
         *self == DimensionOptions::default()
@@ -239,6 +260,11 @@ impl DimensionOptions {
         {
             return Some(format!(
                 "Alternatif birimin basamağı en çok {MAX_OPTION_DECIMALS} olmalı."
+            ));
+        }
+        if self.angle_decimals.is_some_and(|d| d > MAX_OPTION_DECIMALS) {
+            return Some(format!(
+                "Ölçünün açı basamağı en çok {MAX_OPTION_DECIMALS} olmalı."
             ));
         }
         if let Some(t) = self.tolerance {

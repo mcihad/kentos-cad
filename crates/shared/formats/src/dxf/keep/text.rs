@@ -1,4 +1,6 @@
 //! KentOS's groups as the file writes its own: its line endings, its version's codes and letters.
+use std::collections::HashMap;
+
 use super::super::strings::Decoder;
 use super::parts::Group;
 use crate::text::{Encoding, windows1254_byte};
@@ -11,6 +13,8 @@ pub struct Style {
     pub utf8: bool,
     pub turkish: bool,
     pub crlf: bool,
+    /// The file's anonymous blocks the drawing has under names of its own, both in upper case (docs/adr/9518).
+    pub lent: HashMap<String, String>,
 }
 
 impl Style {
@@ -21,6 +25,7 @@ impl Style {
             utf8: version >= "AC1021" || (!bytes.is_ascii() && std::str::from_utf8(bytes).is_ok()),
             turkish: codepage.is_empty() || codepage.eq_ignore_ascii_case("ANSI_1254"),
             crlf: line > 0 && bytes[line - 1] == b'\r',
+            lent: HashMap::new(),
         }
     }
 
@@ -89,8 +94,12 @@ impl Style {
         Decoder { enc }.string(value)
     }
 
-    /// The file's own name, for comparing: upper case.
+    /// The file's own name, for comparing: upper case; an anonymous block's the drawing's name for it.
     pub fn name(&self, value: &[u8]) -> String {
-        self.read(value).trim().to_uppercase()
+        let name = self.read(value).trim().to_uppercase();
+        match self.lent.get(&name) {
+            Some(own) => own.clone(),
+            None => name,
+        }
     }
 }

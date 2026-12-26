@@ -494,72 +494,18 @@ impl<'l> Emitter<'l> {
                 own_style,
                 overrides,
             } => {
-                // A dimension KentOS wrote comes back as the same dimension, while nothing moved it
-                // (at the top of the file, in the plane); another program's ordinate (from the
-                // origin), arc length and jogged radius come in as KentOS's own (docs/adr/0147 §8);
-                // otherwise its block draws it, as any other's.
-                let what = match groups.entity.as_str() {
-                    "ARC_DIMENSION" => "Yay uzunluğu ölçüsü (ARC_DIMENSION)",
-                    "LARGE_RADIAL_DIMENSION" => "Kırıklı yarıçap ölçüsü (LARGE_RADIAL_DIMENSION)",
-                    _ => "Ölçü (DIMENSION)",
-                };
-                let meta = e.meta.as_ref();
-                let own = meta.and_then(|m| m.dimension.as_ref());
-                let flat = ctx.tf.is_identity() && ext == [0.0, 0.0, 1.0];
-                if let Some(k) = own {
-                    let mask = meta.is_some_and(|m| m.mask);
-                    match dimension::read_back(groups, k, b(), mask).filter(|_| flat) {
-                        Some(mut d) => {
-                            // Its look as KentOS wrote it, its style the reader's (docs/adr/0183 §7).
-                            d.look = self.kentos_look(style, meta);
-                            self.push(Entity::Dimension(Box::new(d)))
-                        }
-                        None => {
-                            self.note(
-                                what,
-                                "KentOS ölçüsü başka bir programda değiştirilmiş; ölçü olarak geri alınamadı",
-                                e.line,
-                            );
-                            self.anonymous_block(ctx, e, &layer, block, what);
-                        }
-                    }
-                    return;
-                }
-                // Its style's text height (DIMTXT × DIMSCALE, the entity's own changes first) and fill; DIMTXT is the
-                // value's capitals' height, KentOS's em over its face's share (docs/adr/8046 §3).
-                let named = style;
-                let style = own_style.over(self.dim_style(named));
-                // Its style's variables as the file has them (no style is taken in for this).
-                let vars = match self.lib.dim_records.get(&named.to_uppercase()) {
-                    Some((_, v)) => (**overrides).clone().over(v),
-                    None => (**overrides).clone(),
-                };
-                let share = super::super::styles::dim_share(
-                    &vars,
-                    &self.lib.style_handles,
-                    &self.lib.text_records,
+                self.dimension(
+                    ctx,
+                    e,
+                    &layer,
+                    b(),
+                    ext == [0.0, 0.0, 1.0],
+                    block,
+                    groups,
+                    style,
+                    own_style,
+                    overrides,
                 );
-                let height = super::super::capitals::read(
-                    style.text_length().unwrap_or(DIMENSION_HEIGHT),
-                    share,
-                );
-                let mask = style.fill == Some(1);
-                match dimension::foreign(groups, b(), height, mask) {
-                    dimension::Foreign::Taken(mut d) if flat => {
-                        // Its look from its DIMSTYLE and its own changes (docs/adr/0183 §7).
-                        d.look = self.look_of_vars(named, (**overrides).clone());
-                        self.push(Entity::Dimension(Box::new(*d)))
-                    }
-                    dimension::Foreign::Taken(_) => {
-                        self.anonymous_block(ctx, e, &layer, block, what);
-                    }
-                    dimension::Foreign::Block(why) => {
-                        if let Some(why) = why {
-                            self.note(what, why, e.line);
-                        }
-                        self.anonymous_block(ctx, e, &layer, block, what);
-                    }
-                }
             }
             Kind::Xline { p, dir, ray } => {
                 let d = ctx.tf.linear(xy(*dir));
