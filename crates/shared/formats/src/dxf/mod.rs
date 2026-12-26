@@ -22,6 +22,7 @@ mod diagnostics;
 mod dimension;
 mod emit;
 mod entity;
+mod groups;
 mod hatch;
 mod justify;
 mod layouts;
@@ -1475,6 +1476,7 @@ fn read_once(
             t
         })
         .collect();
+    let groups = groups::read(bytes, rd.dec, &out.handles, &mut out.report)?;
     let mut source_handles = vec![None; out.entities.len()];
     for (handle, index) in &out.handles {
         if let Some(slot) = source_handles.get_mut(*index) {
@@ -1508,6 +1510,7 @@ fn read_once(
         text_styles,
         dimension_styles,
         table_styles: tables.styles,
+        groups,
         unit: Some(unit),
     };
     crate::import::summarise_cad(&mut result);

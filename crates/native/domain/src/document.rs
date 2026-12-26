@@ -121,6 +121,22 @@ impl Document {
         }
     }
 
+    /// Add objects to the temporary mask; what it hides already stays hidden. No saved revision or Undo step.
+    pub fn hide_objects(&mut self, more: &[Uuid]) {
+        let mut hidden = self
+            .object_isolation
+            .as_deref()
+            .cloned()
+            .unwrap_or_default();
+        hidden.extend(more.iter().copied());
+        let next = Some(Arc::new(hidden));
+        if self.object_isolation != next {
+            self.object_isolation = next;
+            self.isolation_version += 1;
+            self.generation += 1;
+        }
+    }
+
     /// End temporary isolation without altering any layer setting or geometry history.
     pub fn end_object_isolation(&mut self) {
         if self.object_isolation.take().is_some() {

@@ -128,6 +128,9 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     {
         out.push(crate::header::XYZ);
     }
+    if !doc.settings.groups.is_empty() {
+        out.push(crate::header::GROUPS);
+    }
     out
 }
 
@@ -554,6 +557,7 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.review_notes.is_empty())
             + usize::from(!s.tool_layers.is_empty())
             + usize::from(!s.pens.is_empty())
+            + usize::from(!s.groups.is_empty())
             + usize::from(!s.approved_sheet_templates.is_empty())
             + usize::from(!s.table_styles.is_empty())
             + usize::from(!s.standard_exceptions.is_empty())
@@ -594,6 +598,18 @@ impl<'d> Encoder<'d> {
         }
         self.key("srid");
         self.w.uint(u64::from(s.srid));
+        // The extension `kentos.groups` (docs/adr/9508 §5): the object groups, as their JSON (6 letters: before the 7).
+        if !s.groups.is_empty() {
+            self.key("groups");
+            self.at(Seg::Name("groups"), |e| {
+                if let Some(problem) = kentos_contracts::groups_problem(&s.groups) {
+                    return Err(e.fail(Code::BadValue, &problem));
+                }
+                let value = serde_json::to_value(&s.groups)
+                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
+                e.plain(&value)
+            })?;
+        }
         // Schema 135: what a CAD project is drawn for (the first of the 7-letter keys); a CAD
         // project's only.
         if let Some(w) = s.cad_work {

@@ -158,6 +158,8 @@ pub(crate) struct Features {
     /// The extension `kentos.pens` (docs/adr/9369): the project's named pens; set from the file's header, not the
     /// schema.
     pub(crate) pens: bool,
+    /// The extension `kentos.groups` (docs/adr/9508 §5): the object groups; from the header.
+    pub(crate) groups: bool,
     /// The extension `kentos.symbol-places` (docs/adr/9377): a point's own symbol size and turn; set from the file's
     /// header, not the schema.
     pub(crate) symbol_places: bool,
@@ -448,6 +450,7 @@ impl Features {
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
             pens: false,
+            groups: false,
             symbol_places: false,
             symbol_of: false,
             hatch_backgrounds: false,

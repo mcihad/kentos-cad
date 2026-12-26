@@ -1473,6 +1473,7 @@ pub fn read(
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
         unit: None,
     };
     kentos_formats::import::summarise(&mut result);

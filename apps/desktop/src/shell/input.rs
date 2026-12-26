@@ -373,6 +373,17 @@ impl App {
                 ViewChange::DefineBlock(base) => self.open_block_define(base),
                 // Taban noktasıyla kopyala's copy: the app's clipboard (clipboard.rs, docs/adr/0309).
                 ViewChange::Copied(clip) => self.clipboard.set(*clip),
+                // Metni düzenle's text and Benzerini ekle's object (text_field.rs, add_selected.rs), after the click.
+                ViewChange::EditWords(slot) => self.cad.picked_for = Some((true, slot)),
+                ViewChange::AddLike(slot) => self.cad.picked_for = Some((false, slot)),
+                // A setting typed by its name (typed_variables.rs).
+                ViewChange::Answered {
+                    name,
+                    number,
+                    metres,
+                } => self.set_variable(name, number, metres),
+                // What Sil took, for Son silineni geri getir (add_selected.rs).
+                ViewChange::Erased(clip) => self.keep_erased(*clip),
                 // Blok ekle's point: the block's attribute values are asked (attribute_values.rs).
                 ViewChange::AttributeValues(block) => self.open_attribute_values(block),
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
@@ -399,7 +410,12 @@ impl App {
                         || self.ext_panel_point_picked(p);
                 }
                 // An extension's drawing tool: what was drawn goes to its code after the update (extensions/runner.rs).
-                ViewChange::Captured(shape) => self.extensions.captured = Some(shape),
+                ViewChange::Captured(shape) => {
+                    // Yazdır's rectangle first (plot_window.rs).
+                    if !self.plot_window_drawn(shape.as_ref()) {
+                        self.extensions.captured = Some(shape);
+                    }
+                }
                 // Sahneden seç's objects: the window that asked opens again.
                 ViewChange::PickedObjects(keep) => {
                     let _ = self.window_picked(keep)

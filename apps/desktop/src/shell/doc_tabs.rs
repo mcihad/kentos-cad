@@ -54,7 +54,13 @@ pub enum Event {
     New,
 }
 
-pub const COMMANDS: [&str; 3] = ["file.openTab", "file.closeTab", "file.nextTab"];
+pub const COMMANDS: [&str; 5] = [
+    "file.openTab",
+    "file.closeTab",
+    "file.closeAll",
+    "file.nextTab",
+    "file.previousTab",
+];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.doc_tabs_command(id));
@@ -218,6 +224,19 @@ impl App {
         self.leave(Then::CloseTab)
     }
 
+    /// Closes the open drawings one after another (Bütün çizimleri kapat): one with unsaved work is asked about in
+    /// front, and Vazgeç there keeps it and those after it.
+    pub(crate) fn close_all_tabs(&mut self) -> iced::Task<Message> {
+        while self.document.as_ref().is_some_and(|d| !d.dirty()) {
+            self.remember_view();
+            self.close_tab_now();
+        }
+        if self.document.is_none() {
+            return iced::Task::none();
+        }
+        self.leave(Then::CloseAll)
+    }
+
     /// The drawing on screen goes; the tab after it (else before it) comes in front.
     pub(crate) fn close_tab_now(&mut self) {
         let name = self.document.as_ref().map(|d| d.name().to_owned());
@@ -328,12 +347,24 @@ impl App {
                 }
                 self.close_tab(self.doc_tabs.at)
             }
-            "file.nextTab" => {
+            "file.closeAll" => {
+                if self.document.is_none() {
+                    self.output("Kapatılacak çizim yok.");
+                    return iced::Task::none();
+                }
+                if let Some(why) = self.tabs_held() {
+                    self.warn(why);
+                    return iced::Task::none();
+                }
+                self.close_all_tabs()
+            }
+            "file.nextTab" | "file.previousTab" => {
                 let all = self.doc_tabs.count(self.document.is_some());
                 if all < 2 {
                     self.output("Açık başka çizim yok; Yeni sekmede aç ile bir çizim daha açın.");
                 } else {
-                    self.show_tab((self.doc_tabs.at + 1) % all);
+                    let step = if id == "file.nextTab" { 1 } else { all - 1 };
+                    self.show_tab((self.doc_tabs.at + step) % all);
                 }
                 iced::Task::none()
             }

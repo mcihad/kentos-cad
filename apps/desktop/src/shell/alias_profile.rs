@@ -5,6 +5,9 @@
 //! They come first: a standard name means what it means to every CAD user even where KentOS had another use for it
 //! (T is Paragraf yazısı, S is Esnet). Only the user's own names (keymap.rs) come before them. A KentOS name they
 //! take is no longer listed for its command (`kept_aliases`).
+//!
+//! A standard name KentOS has no command for (3D solids, the old database link) is answered: the line says what to do
+//! instead and starts nothing (`Answer`, docs/adr/9508).
 
 use std::sync::OnceLock;
 
@@ -32,11 +35,22 @@ pub struct Name {
     pub option: Option<&'static str>,
 }
 
+/// A standard name no KentOS command stands for, and what the line says to it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Answer {
+    pub name: &'static str,
+    pub classic: &'static str,
+    /// What the user can do instead.
+    pub why: &'static str,
+}
+
 /// The standard names as loaded.
 #[derive(Debug)]
 pub struct Profile {
     /// In the file's order.
     pub names: Vec<Name>,
+    /// Those with no command.
+    pub answers: Vec<Answer>,
 }
 
 impl Profile {
@@ -44,6 +58,12 @@ impl Profile {
     pub fn find(&self, text: &str) -> Option<&Name> {
         let folded = fold(text);
         self.names.iter().find(|n| fold(n.name) == folded)
+    }
+
+    /// What the line says to `text`, a standard name with no command.
+    pub fn answer(&self, text: &str) -> Option<&Answer> {
+        let folded = fold(text);
+        self.answers.iter().find(|n| fold(n.name) == folded)
     }
 }
 
@@ -65,6 +85,16 @@ struct RawProfile {
     #[allow(dead_code)]
     source: String,
     names: Vec<RawName>,
+    /// The names with no command, by what is said to them.
+    answers: Vec<RawAnswers>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawAnswers {
+    why: String,
+    /// The typed name and the command it stands for.
+    names: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -96,6 +126,18 @@ fn load(text: &str) -> Result<Profile, String> {
                 classic: leak(n.classic),
                 command: leak(n.command),
                 option: n.option.map(leak),
+            })
+            .collect(),
+        answers: raw
+            .answers
+            .into_iter()
+            .flat_map(|group| {
+                let why = leak(group.why);
+                group.names.into_iter().map(move |(name, classic)| Answer {
+                    name: leak(name),
+                    classic: leak(classic),
+                    why,
+                })
             })
             .collect(),
     })
@@ -227,14 +269,23 @@ pub fn shortcut_rows() -> Vec<(String, String)> {
 
 impl App {
     /// Starts what a name typed in the command line names: the user's own names first (keymap.rs, docs/adr/9308),
-    /// then the standard ones; a name that is one of the user's models is left to them. None otherwise, and the
-    /// line goes on to KentOS's names.
+    /// then the standard ones, one with no command answered in words; a name that is one of the user's models is left
+    /// to them. None otherwise, and the line goes on to KentOS's names.
     pub(crate) fn run_profile_name(&mut self, text: &str) -> Option<Task<Message>> {
         if let Some(id) = crate::keymap::active().command_named(text) {
             return self.run_named(text, id, None);
         }
-        let name = *classic().find(text)?;
-        self.run_named(text, name.command, name.option)
+        if let Some(name) = classic().find(text) {
+            return self.run_named(text, name.command, name.option);
+        }
+        let answer = classic().answer(text)?;
+        self.remember(text);
+        self.output(if answer.name == answer.classic {
+            format!("{}: {}", answer.name, answer.why)
+        } else {
+            format!("{} ({}): {}", answer.name, answer.classic, answer.why)
+        });
+        Some(Task::none())
     }
 
     /// Runs what a profile's name starts: its command, or the tool's method. None for a name that is one of the

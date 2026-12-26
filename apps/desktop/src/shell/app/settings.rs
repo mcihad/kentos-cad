@@ -30,6 +30,9 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("draft.snap", |app, _id| app
         .toggle_session("drafting.snap", "Kenetleme"))
     .checked(|app, _id| app.draft.snap),
+    command_row!("draft.cursorInput", |app, _id| app
+        .toggle_session("drafting.cursorInput", "İmleç yanında giriş"))
+    .checked(|app, _id| app.cursor_input),
     command_row!("draft.grid", |app, _id| app
         .toggle_session("drafting.grid", "Izgara"))
     .checked(|app, _id| app.settings.bool("drafting.grid")),

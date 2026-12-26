@@ -122,7 +122,8 @@ pub struct DxfExported {
 
 /// Input of `file.export.pdf` v1. Refusals: `invalid_file_path`,
 /// `file_exists`, `no_sheets` (the project has no sheet), `unknown_sheet`
-/// (at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`.
+/// (at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`; with `model`, `ambiguous_source` (sheets
+/// too), `nothing_to_export`, `invalid_extent`, `unknown_paper`, `out_of_range` and `invalid_scale`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -135,9 +136,65 @@ pub struct ExportPdf {
     /// The sheets to print, by id, a page each; every sheet in the book's order when absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sheets: Option<Vec<String>>,
+    /// The drawing itself on one page instead of sheets (Yazdır from the model, docs/adr/9508); not with `sheets`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<ModelPlot>,
     /// Write over a file that is there.
     #[serde(default)]
     pub overwrite: bool,
+}
+
+/// The drawing printed on one page without a sheet: what of it, on which paper, at which scale. The part shown stands
+/// in the middle of the page's printable area.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ModelPlot {
+    /// The part printed; nothing outside it is drawn. Absent: every object of the shown, printed layers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<PlotWindow>,
+    /// The paper by its name in the paper table (`a4`, `a3`, `b1` …); A4 when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub paper: Option<String>,
+    /// The paper on its side. Absent: the way the part comes out larger.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub landscape: Option<bool>,
+    /// The scale's denominator (100 is 1/100). Absent: as large as fits the paper.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
+    pub scale: Option<f64>,
+    /// The margin on every side; 10 mm when absent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
+    pub margin: Option<f64>,
+    /// Every colour printed black.
+    #[serde(default)]
+    pub monochrome: bool,
+}
+
+/// A rectangle of the drawing by two opposite corners, in either order.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PlotWindow {
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub a: crate::Vec2,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub b: crate::Vec2,
+}
+
+/// How a drawing printed without a sheet came out.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ModelPlotted {
+    pub paper: String,
+    pub landscape: bool,
+    /// The scale's denominator used.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
+    pub scale: f64,
+    /// Whether the whole part is on the paper at this scale.
+    pub fits: bool,
 }
 
 /// What `file.export.pdf` wrote, or with `plan` would write.
@@ -149,8 +206,11 @@ pub struct PdfExported {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "bytes")))]
     pub bytes: u64,
     pub sha256: String,
-    /// The sheets printed, by id, in page order.
+    /// The sheets printed, by id, in page order; empty for the drawing printed without one.
     pub sheets: Vec<String>,
+    /// The page of a drawing printed without a sheet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<ModelPlotted>,
     pub replaced: bool,
     /// The sheet core's findings (preflight).
     pub findings: serde_json::Value,

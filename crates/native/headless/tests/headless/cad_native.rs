@@ -393,3 +393,106 @@ fn named_views_are_in_the_dwg() {
         &[4_400_000.0, -500_000.0, 40.0, 60.0, 270.0],
     );
 }
+
+/// Grupla's groups are GROUP objects: another program's reading of the DXF and of every DWG has them with their names,
+/// descriptions and objects, and KentOS's own file opens with them as they were (docs/adr/9508 §5).
+#[test]
+fn groups_are_group_objects_in_every_program() {
+    let mut s = new_drawing();
+    let layer = drawing_layer(&mut s);
+    let line = |y: f64| json!({"geometry": {"kind": "line", "a": {"x": 0.0, "y": y}, "b": {"x": 5.0, "y": y}}});
+    let done = s
+        .run(
+            "cad.entities.create",
+            None,
+            Op::Execute,
+            json!({"layerId": layer, "objects": [line(1.0), line(2.0), line(3.0)]}),
+        )
+        .expect("runs");
+    let uids: Vec<String> =
+        serde_json::from_value(done["output"]["created"].clone()).expect("the ids");
+    for action in [
+        json!({"kind": "create", "uids": [uids[2], uids[0]], "name": "Masa takımı", "description": "Toplantı odası"}),
+        json!({"kind": "create", "uids": [uids[1], uids[2]]}),
+        json!({"kind": "change", "group": "*A1", "selectable": false}),
+    ] {
+        let done = s
+            .run(
+                "cad.groups.edit",
+                None,
+                Op::Execute,
+                json!({"action": action}),
+            )
+            .expect("runs");
+        assert_eq!(done["status"], "completed", "{done}");
+    }
+    // The objects of a group by their heights, as another program has them.
+    let seen =
+        |r: &kentos_commands::ImportResult| -> Vec<(String, Option<String>, bool, Vec<f64>)> {
+            r.groups
+                .iter()
+                .map(|g| {
+                    let heights = g
+                        .members
+                        .iter()
+                        .map(|m| {
+                            let at = (0..r.entities.len() as u32)
+                                .find(|i| kentos_commands::import_placeholder(*i).to_text() == *m)
+                                .expect("a read object");
+                            match &r.entities[at as usize] {
+                                Entity::Line(l) => l.a.y,
+                                other => panic!("{other:?}"),
+                            }
+                        })
+                        .collect();
+                    (
+                        g.name.clone(),
+                        g.description.clone(),
+                        g.selectable(),
+                        heights,
+                    )
+                })
+                .collect()
+        };
+    let wanted = vec![
+        (
+            "Masa takımı".to_owned(),
+            Some("Toplantı odası".to_owned()),
+            true,
+            vec![3.0, 1.0],
+        ),
+        ("*A1".to_owned(), None, false, vec![2.0, 3.0]),
+    ];
+    let kcad = kentos_kcad::encode(&s.document().to_snapshot_v2()).expect("kcad");
+    let quiet = &mut kentos_formats::watch::Quiet;
+    let made = make_in(s.document(), kcad, CadFile::Dxf, None, quiet).expect("made");
+    let text = String::from_utf8(made.bytes)
+        .expect("UTF-8")
+        .replace("\r\nKENTOS\r\n", "\r\nBASKA\r\n");
+    let sorted = |mut v: Vec<(String, Option<String>, bool, Vec<f64>)>| {
+        v.sort_by(|a, b| a.0.cmp(&b.0));
+        v
+    };
+    let read = kentos_formats::dxf::read(text.as_bytes(), &options()).expect("reads");
+    assert_eq!(sorted(seen(&read)), sorted(wanted.clone()), "DXF");
+    for version in DwgVersion::ALL {
+        let dwg = kentos_dwg::encode(text.as_bytes(), version).expect("a DWG");
+        let read = kentos_dwg::read(&dwg, &options()).expect("reads");
+        assert_eq!(
+            sorted(seen(&read)),
+            sorted(wanted.clone()),
+            "{}",
+            version.signature()
+        );
+    }
+    // KentOS's own save and open, in both.
+    let dir = scratch("cad-native-groups");
+    let before = s.document().groups().to_vec();
+    for name in ["gruplar.dxf", "gruplar.dwg"] {
+        let path = dir.join(name);
+        s.save(Some(&path)).expect("saves");
+        let again = Session::open(&path).expect("opens");
+        assert_eq!(again.document().groups(), before, "{name}");
+    }
+    std::fs::remove_dir_all(dir).expect("removed");
+}

@@ -326,6 +326,7 @@ mod tests {
             working_elevation: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
+            groups: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),

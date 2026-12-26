@@ -132,6 +132,10 @@ impl Document {
                 Arc::make_mut(&mut self.settings).pens = after.clone();
                 return;
             }
+            Op::Groups { after, .. } => {
+                Arc::make_mut(&mut self.settings).groups = after.clone();
+                return;
+            }
             Op::Units { before, after } => {
                 Arc::make_mut(&mut self.settings).drawing_unit = after.drawing_unit;
                 self.home_view = after.home_view;

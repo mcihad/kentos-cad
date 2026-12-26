@@ -93,6 +93,8 @@ pub mod document;
 pub mod ek4;
 #[path = "arch/element_types.rs"]
 pub mod element_types;
+#[path = "core/groups.rs"]
+pub mod groups;
 #[path = "core/heights.rs"]
 pub mod heights;
 #[path = "core/images.rs"]
@@ -325,6 +327,7 @@ pub const CONTRACTS_VERSION: u32 = 1;
 
 #[path = "core/tool_layers.rs"]
 pub mod tool_layers;
+pub use groups::{ObjectGroup, groups_problem};
 pub use line_weights::{Pen, pens_problem};
 pub use tool_layers::{AnnotationTool, ToolLayer, tool_layer, tool_layers_problem};
 #[path = "core/paper_scale.rs"]

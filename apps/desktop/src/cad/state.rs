@@ -79,6 +79,12 @@ pub struct CadState {
     pub(crate) clip_frames: crate::clip_frames::ClipFrames,
     /// The attachments' photos decoded for the shell, each once (photo_view.rs).
     pub(crate) photos: crate::photo_view::Photos,
+    /// The object Metni düzenle (true) or Benzerini ekle was given, until the pass after the click (add_selected.rs).
+    pub(crate) picked_for: Option<(bool, kentos_domain::Slot)>,
+    /// What Sil took last (add_selected.rs, docs/adr/9508).
+    pub(crate) erased: Option<crate::add_selected::Erased>,
+    /// The drawing whose groups picking follows, with its generation (groups.rs, docs/adr/9508); none inside while off.
+    pub(crate) groups_followed: Option<Option<(u64, u64)>>,
     /// Katman durumları's window (layer_states.rs, docs/adr/0177 §4).
     pub(crate) layer_states_window: Option<crate::layer_states::Window>,
     /// Görünümler's window (views.rs, docs/adr/0285 §1).

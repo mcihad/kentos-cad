@@ -1896,6 +1896,1004 @@
       ]
     },
     {
+      "name": "Ölçekle: her yazı kendi noktasında iki katına çıkar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7",
+                "$uidOf:9",
+                "$uidOf:14"
+              ],
+              "factor": 2.0
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:7",
+                "$uidOf:9",
+                "$uidOf:14"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "7": {
+                "kind": "text",
+                "id": 7,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4400010
+                },
+                "text": "Ada 101",
+                "height": 0.5,
+                "rotation": 0
+              },
+              "9": {
+                "kind": "text",
+                "id": 9,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 499999,
+                  "y": 4400012
+                },
+                "text": "Pafta G-23",
+                "height": 0.5,
+                "rotation": 0,
+                "align": "middleCenter"
+              },
+              "14": {
+                "kind": "text",
+                "id": 14,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500010,
+                  "y": 4399990
+                },
+                "text": "Sol\nSağ",
+                "height": 0.5,
+                "rotation": 90,
+                "align": "bottomRight"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Ölçekle: küçültme",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:3"
+              ],
+              "factor": 0.5
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:3"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "3": {
+                "kind": "text",
+                "id": 3,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4400028
+                },
+                "text": "KAT ve kat",
+                "height": 0.125,
+                "rotation": 0,
+                "runs": [
+                  {
+                    "start": 7,
+                    "end": 10,
+                    "bold": true
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Ölçekle: bir çarpanı değiştirmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "factor": 1.0
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Ölçekle planı: çizim değişmez",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:8"
+              ],
+              "factor": 4.0
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "texts": [
+                {
+                  "kind": "text",
+                  "id": 8,
+                  "layerId": "yazi",
+                  "attrs": {},
+                  "p": {
+                    "x": 500002,
+                    "y": 4400008
+                  },
+                  "text": "Parsel 5",
+                  "height": 1.0,
+                  "rotation": 0,
+                  "runs": [
+                    {
+                      "start": 7,
+                      "end": 8,
+                      "color": "#E5484D"
+                    }
+                  ]
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ölçekle ve geri al",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:10"
+              ],
+              "factor": 1.5
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:10"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "10": {
+                "kind": "text",
+                "id": 10,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4399990
+                },
+                "text": "Birinci satır\nİkinci satır\n\nDördüncü",
+                "height": 0.375,
+                "rotation": 0,
+                "runs": [
+                  {
+                    "start": 14,
+                    "end": 20,
+                    "italic": true
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Yazıları ölçekle",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "10": {
+                "kind": "text",
+                "id": 10,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4399990
+                },
+                "text": "Birinci satır\nİkinci satır\n\nDördüncü",
+                "height": 0.25,
+                "rotation": 0,
+                "runs": [
+                  {
+                    "start": 14,
+                    "end": 20,
+                    "italic": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ölçek çarpanı 0 olmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "factor": 0.0
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_factor",
+              "message": "Ölçek çarpanı sonlu ve sıfırdan büyük olmalı.",
+              "path": "edit.factor"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ölçek çarpanı -2 olmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "factor": -2.0
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_factor",
+              "message": "Ölçek çarpanı sonlu ve sıfırdan büyük olmalı.",
+              "path": "edit.factor"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ölçek yüksekliği sıfıra indirirse yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "factor": 5e-324
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_height",
+              "message": "Çarpan bir yazının yüksekliğini sayı sınırının dışına çıkarıyor; başka bir çarpan verin.",
+              "path": "edit.factor"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli yazı ölçeklenmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "scale",
+              "uids": [
+                "$uidOf:7",
+                "$uidOf:6"
+              ],
+              "factor": 2.0
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli; üzerindeki yazı değişmez. Kilidi Katmanlar panelinden açın.",
+              "path": "edit.uids[1]"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yaslama: nokta kutunun üst soluna çıkar, harfler yerinde",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:7",
+                "$uidOf:13"
+              ],
+              "align": "topLeft"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:7",
+                "$uidOf:13"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "7": {
+                "kind": "text",
+                "id": 7,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000.0,
+                  "y": 4400010.25
+                },
+                "text": "Ada 101",
+                "height": 0.25,
+                "rotation": 0,
+                "align": "topLeft"
+              },
+              "13": {
+                "kind": "text",
+                "id": 13,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 499999.75,
+                  "y": 4399978.0
+                },
+                "text": "Tek satır",
+                "height": 0.25,
+                "rotation": 90,
+                "align": "topLeft"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Yaslama: üst soldan orta sola",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "align": "topLeft"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:7"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "7": {
+                "kind": "text",
+                "id": 7,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000.0,
+                  "y": 4400010.25
+                },
+                "text": "Ada 101",
+                "height": 0.25,
+                "rotation": 0,
+                "align": "topLeft"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "align": "middleLeft"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:7"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "7": {
+                "kind": "text",
+                "id": 7,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000.0,
+                  "y": 4400010.125
+                },
+                "text": "Ada 101",
+                "height": 0.25,
+                "rotation": 0,
+                "align": "middleLeft"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Yaslama: ortadan alt ortaya, sonra tabana",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:9"
+              ],
+              "align": "bottomCenter"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:9"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "9": {
+                "kind": "text",
+                "id": 9,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 499999.0,
+                  "y": 4400011.825
+                },
+                "text": "Pafta G-23",
+                "height": 0.25,
+                "rotation": 0,
+                "align": "bottomCenter"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:9"
+              ],
+              "align": "baselineCenter"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:9"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "9": {
+                "kind": "text",
+                "id": 9,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 499999.0,
+                  "y": 4400011.875
+                },
+                "text": "Pafta G-23",
+                "height": 0.25,
+                "rotation": 0,
+                "align": "baselineCenter"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Yaslama aynıysa yazı değişmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:9"
+              ],
+              "align": "middleCenter"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Yaslama: sol tabana dönüş",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:8"
+              ],
+              "align": "bottomLeft"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "8": {
+                "kind": "text",
+                "id": 8,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500002.0,
+                  "y": 4400007.95
+                },
+                "text": "Parsel 5",
+                "height": 0.25,
+                "rotation": 0,
+                "runs": [
+                  {
+                    "start": 7,
+                    "end": 8,
+                    "color": "#E5484D"
+                  }
+                ],
+                "align": "bottomLeft"
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:8"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14
+            ],
+            "entities": {
+              "8": {
+                "kind": "text",
+                "id": 8,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500002.0,
+                  "y": 4400008.0
+                },
+                "text": "Parsel 5",
+                "height": 0.25,
+                "rotation": 0,
+                "runs": [
+                  {
+                    "start": 7,
+                    "end": 8,
+                    "color": "#E5484D"
+                  }
+                ]
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Kilitli yazının yaslaması değişmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "justify",
+              "uids": [
+                "$uidOf:6"
+              ],
+              "align": "topLeft"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli; üzerindeki yazı değişmez. Kilidi Katmanlar panelinden açın.",
+              "path": "edit.uids[0]"
+            }
+          },
+          "expect": {
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
       "name": "Boş arama",
       "steps": [
         {

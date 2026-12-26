@@ -305,6 +305,8 @@ def settings(s):
                 "toolLayers": (opaque, False),
                 # The extension `kentos.pens` (ADR 9369): the project's named pens, as their JSON; the header names it.
                 "pens": (opaque, False),
+                # The extension `kentos.groups` (ADR 9508 §5): the object groups, as their JSON; the header names it.
+                "groups": (opaque, False),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation; the header
                 # names it.
                 "workingElevation": (finite, False),
@@ -4334,6 +4336,30 @@ def build():
         broken_penned = copy.deepcopy(penned)
         change(broken_penned["settings"]["pens"])
         out[f"broken/pens-{name}.kcad"] = container(document(broken_penned), extensions=("kentos.pens",))
+    # The extension `kentos.groups` (ADR 9508 §5): the object groups, the header naming `kentos.groups`; without the name
+    # `groups` is an unknown field, and an empty list, a name twice (Turkish I as Turkish), a group without objects, an
+    # object twice in one and a member that is no id are refused.
+    grouped = copy.deepcopy(minimal)
+    grouped["name"] = "Gruplar"
+    ids = [f"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5{k}" for k in range(3)]
+    grouped["settings"]["groups"] = [
+        {"name": "Masa takımı", "description": "Toplantı odası", "members": ids},
+        {"name": "*A1", "members": ids[:1]}, {"name": "ISITMA", "selectable": False, "members": ids[1:]}]
+    out["groups.json"] = json_text(grouped).encode("utf-8")
+    grouped_data = document(grouped)
+    assert grouped_data.count(b"\x66groups") == 1
+    out["groups.kcad"] = container(grouped_data, extensions=("kentos.groups",))
+    out["broken/groups-without-extension.kcad"] = container(grouped_data)
+    for name, change in (
+            ("empty", lambda g: g.clear()),
+            ("name-twice", lambda g: g[0].update({"name": "ısıtma"})),
+            ("star-name", lambda g: g[1].update({"name": "*B1"})),
+            ("no-members", lambda g: g[1].update({"members": []})),
+            ("member-twice", lambda g: g[1].update({"members": [ids[0], ids[0]]})),
+            ("member-no-id", lambda g: g[1].update({"members": ["12"]}))):
+        broken_grouped = copy.deepcopy(grouped)
+        change(broken_grouped["settings"]["groups"])
+        out[f"broken/groups-{name}.kcad"] = container(document(broken_grouped), extensions=("kentos.groups",))
     # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation, the header naming
     # `kentos.working-elevation`; without the name `workingElevation` is an unknown field.
     working = copy.deepcopy(minimal)
@@ -5523,7 +5549,8 @@ def extensions_of(content):
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
-    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18)."""
+    of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.groups` when the drawing
+    has a group (ADR 9508 §5)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     # The file's own fields: a curve's Zs beside its points.
     flat = [xyz_wire.unwire(e) for e in objects]
@@ -5539,7 +5566,8 @@ def extensions_of(content):
                else ())
             + (("kentos.working-elevation",) if "workingElevation" in content["settings"] else ())
             + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
-                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ()))
+                                      or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ())
+            + (("kentos.groups",) if content["settings"].get("groups") else ()))
 
 
 def normalized(content):

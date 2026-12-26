@@ -130,6 +130,8 @@ pub mod continuation;
 pub mod annotative;
 #[path = "core/area_cut.rs"]
 pub mod area_cut;
+#[path = "core/ask_value.rs"]
+pub mod ask_value;
 #[path = "core/constraint_marks.rs"]
 pub mod constraint_marks;
 #[path = "core/constraint_tool.rs"]
@@ -184,8 +186,16 @@ pub mod find_replace;
 pub mod holes;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
+#[path = "core/nested_copy.rs"]
+pub mod nested_copy;
+#[path = "core/pick_for_host.rs"]
+pub mod pick_for_host;
+#[path = "core/selection_command.rs"]
+pub mod selection_command;
 #[path = "core/symbol_place.rs"]
 pub mod symbol_place;
+#[path = "core/text_commands.rs"]
+pub mod text_commands;
 /// Numbers as the user reads them: the project crate's (the headless host formats the same).
 mod format {
     pub use kentos_project::format::*;
@@ -514,7 +524,7 @@ pub use path::NO_SQUARE_CLOSE;
 pub use points::{Aid, ortho_now};
 pub use prompt::{Prompt, PromptOption, lower_tr, upper_tr};
 pub use select::SelectBox;
-pub use selection::{Cycle, Selection, SubObject};
+pub use selection::{Cycle, Groups as SelectionGroups, Selection, SubObject};
 pub use session::{
     LOCKS_GONE, NO_LOCK_REFERENCE, NO_REFERENCE_TOOL, NO_TRACK_TOOL, NO_TRAVEL, Session, TOOLS,
 };

@@ -332,6 +332,7 @@ fn heights_come_from_the_vertices_the_file_gave_and_from_nothing_else() {
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
         unit: None,
     };
     kentos_formats::import::summarise(&mut result);

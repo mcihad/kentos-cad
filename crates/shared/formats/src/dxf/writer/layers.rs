@@ -195,7 +195,7 @@ pub(super) fn line_weight(mm: f64) -> (i64, bool) {
 }
 
 /// A name DXF accepts: refused and control characters as "_", no outer spaces, at most 255 characters.
-pub(super) fn valid_name(name: &str) -> String {
+pub(in crate::dxf) fn valid_name(name: &str) -> String {
     let s: String = name
         .trim()
         .chars()

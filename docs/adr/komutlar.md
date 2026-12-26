@@ -76,3 +76,51 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Çizim denetimi (`cad.drawing.inspect`) geometriyi değiştirmez ve iptal edilebilir. (0912)
 - Kabul örnekleri (2+1 konut, iki katlı, eğrisel, tadilat, genel detay) baştan sona sınanır ve ölçülür. (0776, 0798,
   1004, 1011)
+
+## Standart adlar, tuşlar ve arkalarındaki komutlar (9508)
+
+- Standart takma adların ve komut adlarının tamamı `catalog/v1/aliases-classic.json`'dadır: ya bir komutu başlatır ya da
+  `answers` bölümünde neden olmadığını ve yerine ne kullanılacağını söyler. Tanınmayan ad ile bilinen ama burada olmayan
+  ad böylece ayrılır. Üç ad KentOS'un kalır: `SEC` (Seç), `AC` ve `SPLIT`. (9508 §1)
+- Yalnız üç boyutlu olan, bulut ya da başka ürüne ait olan adlar komut olmaz, yalnız cevap verir. Kısa adın standartta
+  anlamı neyse odur; başka işe giden ad yoktur. (9508 §1)
+- F12 imleç yanındaki girişi, Ctrl+Q programdan çıkışı, Ctrl+Shift+A ve Ctrl+H grup seçimini verir. Çık ve Tümünü kapat
+  kaydedilmemiş her çizimi tek tek sorar; vazgeçilince kalanlar açık kalır. `REGEN` ve `REDRAW` çizimi yeniden çizer,
+  belgeye dokunmaz. (9508 §2)
+- Yazdır (`PLOT`, Ctrl+P) modelden de çalışır: pencere, bütün nesneler ya da ekrandaki görünüm; kâğıt, yön, ölçek ya da
+  sığdırma, ortalama. İş `file.export.pdf`'in `model` alanıdır; hesap `kentos-plot`'tadır, bağımsız başvurusu
+  `fixtures/sheet/v1/model-plot.json`'dır. Yazıcıya gönderme PDF'i sistemin görüntüleyicisinde açmaktır. (9508 §3)
+- Hızlı seç (`QSELECT`) `cad.entities.select`'in `properties.test` alanıyla sorar: özellik, işleç, değer. Pencere hesap
+  yapmaz; Uymayanlar kapsamın kalanıdır. (9508 §4)
+- Grup (`cad.groups.edit`) belgenin `kentos.groups` uzantısında durur; DWG ve DXF'te biçimin kendi `GROUP` nesnesidir
+  (`ACAD_GROUP` sözlüğü), başka program da adıyla, açıklamasıyla ve üyeleriyle görür. Adsız grup `*A1`, `*A2`… adını alır.
+  Bir nesne birden çok grupta olabilir; üyesi kalmayan grup silinir. Grup seçimi kapalıysa ya da grup seçilemez
+  işaretliyse tıklanan tek nesne seçilir (`PICKSTYLE`, `drafting.groupSelection`). Bütün grubu kopyalamak yeni grup
+  kurmaz. Düğmeleri Giriş › Değiştir'in Diğer listesindedir: ayrı bir Gruplar paneli 1440 pikselde Katmanlar panelini
+  tek düğmeye katlar. (9508 §5)
+- Yazılan ayar adları (`LTSCALE`, `OSMODE`, `FILLETRAD`…) bugünkü değeri `<…>` içinde gösterir, yeni değer alır;
+  `LTSCALE 2` tek satırda yazar, `SETVAR` hepsini listeler. Her ad var olan bir ayarı, aracın hatırladığı değeri ya da
+  çizimin çizgi tipi ölçeğini gösterir, ayrı bir değer saklanmaz. Arkasında ayar olmayan adlar (`DIMSCALE`, `CELTSCALE`,
+  `PICKADD`, `PICKFIRST`, `ATTREQ`, `ATTDIA`) nedenini söyler. `OSMODE`'un çeyrek nokta biti (16) yoktur: çeyrek noktalar
+  merkez kenetiyle gelir. (9508 §6)
+- `SCALETEXT` ve `JUSTIFYTEXT` `cad.texts.edit`'in `scale` ve `justify` türleridir: yazı yerinde büyür, hiza değişince
+  yazı yerinden oynamaz. `TEXTEDIT` yazıyı yerinde açar. (9508 §7)
+- `OOPS` son Sil'in nesnelerini aynı yere geri koyar, sonraki işler durur; nesneler yeni kimlik alır, grup üyeliği dönmez,
+  yalnız aynı çizimde ve bir kez. `HIDEOBJECTS` `cad.entities.isolate`'in `hide` eylemidir. `ADDSELECTED` seçilenin türünün
+  aracını onun katmanı, rengi ve kalınlığıyla başlatır; nesnenin kendi çizgi tipi taşınmaz. `BURST` Patlat'tır: öznitelik
+  değerleri yazı olur. (9508 §8)
+- `NCOPY` (İç nesneyi kopyala) bloğun içindeki nesneyi çizime ayrı nesne olarak kopyalar. Araç kendi hesabını yapmaz:
+  parça, çizimin okuma kopyasında `cad.entities.explode` ile bulunur, `cad.entities.copy` ile alınır,
+  `cad.entities.paste` ile yazılır; blok değişmez. (9508 §9)
+
+| İş | Komut | MCP | Python | Eklenti | Ajan |
+|---|---|---|---|---|---|
+| Grupla, Grubu çöz | `cad.groups.edit` | var | var | var | var |
+| Hızlı seç | `cad.entities.select` | var | var | var | var |
+| Nesneleri gizle | `cad.entities.isolate` | var | var | var | var |
+| Yazıyı ölçekle, hizala | `cad.texts.edit` | var | var | var | var |
+| İç nesneyi kopyala | `cad.entities.explode`, `.copy`, `.paste` | var | var | var | var |
+| Yazdır (PDF) | `file.export.pdf` | var | var | yok: dosya işi | var |
+| Çizgi tipi ölçeği (`LTSCALE`) | `cad.lineTypes.edit` | var | var | var | var |
+| OOPS | yok: oturumun panosu; kanal nesneyi kendi yeniden kurar | yok | yok | yok | yok |
+| Benzerini ekle, yazılan öbür ayarlar, Tümünü kapat, Çık | yok: yalnız arayüzün durumu | yok | yok | yok | yok |

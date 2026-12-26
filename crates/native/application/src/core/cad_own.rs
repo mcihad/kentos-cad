@@ -53,6 +53,10 @@ pub fn digest(read: &ImportResult) -> String {
     part("olcu", of(&read.dimension_styles));
     part("tablo", of(&read.table_styles));
     part("cizgi", of(&read.line_types));
+    // Named only where there is one: a drawing without groups keeps the digest it had.
+    if !read.groups.is_empty() {
+        part("grup", of(&read.groups));
+    }
     kentos_commands::encoding::sha256_hex(all.as_bytes())
 }
 

@@ -154,6 +154,7 @@ impl Section {
                 "snap.scaleMax",
                 "drafting.snapAperture",
                 "drafting.pickAperture",
+                "drafting.groupSelection",
                 "drafting.polarIncrement",
                 "drafting.ortho",
                 "drafting.polar",
@@ -612,7 +613,9 @@ fn snap_section<'a>(f: &Fields<'a>) -> Element<'a, Message> {
             Fields::title("drafting.pickAperture"),
             f.pixels("drafting.pickAperture", 5.0),
         )
-        .help(Fields::help("drafting.pickAperture"))
+        .help(Fields::help("drafting.pickAperture"));
+    let form = f
+        .switch_field(form, "drafting.groupSelection", None)
         .section("Kutupsal izleme")
         .field(
             Fields::title("drafting.polarIncrement"),

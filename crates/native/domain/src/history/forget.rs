@@ -54,6 +54,7 @@ impl Document {
                 | Op::Units { .. }
                 | Op::PlotScale { .. }
                 | Op::Pens { .. }
+                | Op::Groups { .. }
                 | Op::Arch(_)
                 | Op::Constraints { .. } => false,
             })

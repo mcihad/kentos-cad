@@ -202,6 +202,7 @@ fn file_export_pdf() -> CommandDescriptor {
     CommandDescriptor {
         title: "PDF olarak yazdır".into(),
         summary: "Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. \
+                  model verilirse pafta yerine çizimin kendisi tek sayfaya basılır: window'daki dikdörtgen (yoksa görünen, basılan katmanların hepsi), paper ve landscape ile kâğıt, scale ile 1/ölçek (yoksa kâğıda sığan en büyük), monochrome ile siyah; yanıtın model'i kullanılan kâğıdı ve ölçeği verir. \
                   Vektör görünümlerin yazıları aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. \
                   plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz."
             .into(),
@@ -212,11 +213,18 @@ fn file_export_pdf() -> CommandDescriptor {
         undo: CommandUndo::None,
         cost: CommandCost::Job,
         capabilities: None,
-        examples: vec![CommandExample {
-            title: "Kitabın bütün paftaları".into(),
-            input: json!({ "path": "/tmp/paftalar.pdf" }),
-            output: None,
-        }],
+        examples: vec![
+            CommandExample {
+                title: "Kitabın bütün paftaları".into(),
+                input: json!({ "path": "/tmp/paftalar.pdf" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Çizimin tamamı A3'e, 1/100, siyah".into(),
+                input: json!({ "path": "/tmp/plan.pdf", "model": { "paper": "a3", "landscape": true, "scale": 100, "monochrome": true } }),
+                output: None,
+            },
+        ],
         ..types::of(crate::FILE_EXPORT_PDF)
     }
 }

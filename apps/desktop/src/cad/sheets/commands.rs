@@ -101,6 +101,8 @@ const NUDGE: &str =
 pub(crate) static MODE_ROWS: &[crate::command_rows::CommandRow] = &[
     crate::command_rows::command_row!("sheet.drawingSet", |app, _id| app.open_drawing_set()),
     crate::command_rows::command_row!("sheet.model", |app, _id| app.sheet_to_model()),
+    crate::command_rows::command_row!("sheet.next", |app, _id| app.sheet_step(true)),
+    crate::command_rows::command_row!("sheet.previous", |app, _id| app.sheet_step(false)),
     crate::command_rows::command_row!("sheet.fitDrawing", |app, id| app.sheet_fit(id)),
     crate::command_rows::command_row!("sheet.fitSelection", |app, id| app.sheet_fit(id)),
 ];
@@ -130,6 +132,28 @@ impl App {
             return Task::none();
         }
         self.update(Message::Sheet(kentos_sheet_ui::Message::Model))
+    }
+
+    /// Sonraki pafta and Önceki pafta: the tab beside the one in front, the model's first among them, round again
+    /// at the end.
+    fn sheet_step(&mut self, next: bool) -> Task<Message> {
+        let sheets = self.sheets.book().sheets.len();
+        if sheets == 0 {
+            self.warn(NO_SHEETS);
+            return Task::none();
+        }
+        let tabs = sheets + 1;
+        let at = self
+            .sheets
+            .open_sheet()
+            .and_then(|s| self.sheets.book().sheet_index(&s.id))
+            .map_or(0, |i| i + 1);
+        let to = (at + if next { 1 } else { tabs - 1 }) % tabs;
+        self.update(Message::Sheet(if to == 0 {
+            Sheet::Model
+        } else {
+            Sheet::Tab(to)
+        }))
     }
 
     /// Çizime sığdır and Seçime sığdır, of the chosen fixed view.

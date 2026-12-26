@@ -130,6 +130,12 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
             ),
+        boolean("drafting.groupSelection", true)
+            .hosts(&[Desktop])
+            .text(
+                "Grup seçimi",
+                "Gruplanmış nesnelerden birine tıklanınca bütün grup seçilir; kapalıyken yalnız tıklanan nesne seçilir.",
+            ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])
             .text(

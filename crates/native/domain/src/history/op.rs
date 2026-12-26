@@ -173,6 +173,11 @@ pub(crate) enum Op {
         before: Vec<kentos_contracts::Pen>,
         after: Vec<kentos_contracts::Pen>,
     },
+    /// The drawing's object groups changed (docs/adr/9508 §5).
+    Groups {
+        before: Vec<kentos_contracts::ObjectGroup>,
+        after: Vec<kentos_contracts::ObjectGroup>,
+    },
     /// The drawing unit, home view and anchor changed with the scaled objects (ADR 0256).
     Units {
         before: UnitState,
@@ -371,6 +376,10 @@ impl Op {
                 after: *before,
             },
             Op::Pens { before, after } => Op::Pens {
+                before: after.clone(),
+                after: before.clone(),
+            },
+            Op::Groups { before, after } => Op::Groups {
                 before: after.clone(),
                 after: before.clone(),
             },

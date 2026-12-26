@@ -38,6 +38,21 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: || vec![target(None, &["*"], &[], None, None)],
     },
     Entry {
+        id: "cad.groups.edit",
+        refusals: &[
+            &["no_entities", "invalid_uid", "entity_not_found"],
+            &[
+                "invalid_group",
+                "group_not_found",
+                "group_exists",
+                "not_grouped",
+            ],
+            REVISION,
+        ],
+        warnings: &[],
+        targets: || vec![target(None, &["*"], &[], None, None)],
+    },
+    Entry {
         id: "cad.entities.order",
         refusals: &[
             OBJECTS,

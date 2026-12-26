@@ -36,6 +36,7 @@ pub fn rounded_weight(mm: f64) -> f64 {
 }
 mod template;
 mod views;
+pub(in crate::dxf) use layers::valid_name;
 
 pub use input::{WriteInput, input_from_json};
 
@@ -430,6 +431,8 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
     let papers = layouts::allocate(&input.layouts, &mut handles);
     // The associative hatches and their sources take their handles first (docs/adr/0333 §3).
     let ties = hatch_ties::ties_of(input, &mut handles);
+    // The model's objects' handles, taken down as they are written, for the groups naming them (docs/adr/9508 §5).
+    let mut written: HashMap<u32, Vec<u64>> = HashMap::new();
     let mut layers = Layers::new(&input.layers, &mut report);
     let viewport_no_plot = if input
         .layouts
@@ -524,6 +527,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 pen: entities::Pen::default(),
                 forms: Default::default(),
                 ties: &ties,
+                written: &mut written,
                 wholes: &no_wholes,
                 pictures: &input.pictures,
                 attached: &mut attached,
@@ -593,6 +597,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
             pen: entities::Pen::default(),
             forms: input.annotations,
             ties: &ties,
+            written: &mut written,
             wholes: &wholes,
             pictures: &input.pictures,
             attached: &mut attached,
@@ -651,6 +656,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 pen: entities::Pen::default(),
                 forms: input.annotations,
                 ties: &ties,
+                written: &mut written,
                 wholes: &no_wholes,
                 pictures: &input.pictures,
                 attached: &mut attached,
@@ -814,6 +820,16 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
     let classes = attached.classes();
     let (attached_entries, attached) = attached.finish(template::ROOT, unit);
 
+    let by_id: HashMap<kentos_contracts::EntityId, Vec<u64>> = if input.groups.is_empty() {
+        HashMap::new()
+    } else {
+        written
+            .into_iter()
+            .filter_map(|(id, handles)| Some((*input.uids.get(&id)?, handles)))
+            .collect()
+    };
+    let groups = super::groups::write(&input.groups, &by_id, &mut || handles.take());
+
     // The header is written last: it holds the next free handle.
     let mut out = Out::default();
     header(
@@ -859,6 +875,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
         own.as_ref()
             .map(|(dictionary, objects)| (*dictionary, objects.as_str())),
         (&attached_entries, &attached.s),
+        (&groups.0, &groups.1),
     );
     out.str(0, "EOF");
     (out.s.into_bytes(), report.export())

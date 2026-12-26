@@ -291,6 +291,10 @@ pub struct ProjectSettings {
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
+    /// The drawing's object groups (Grupla, docs/adr/9508 §5), each a GROUP object of its file; absent: none (the
+    /// document's extension `kentos.groups`). They change with `cad.groups.edit` alone, as undo steps.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<crate::ObjectGroup>,
 }
 
 /// What is wrong with a working elevation (docs/adr/9407 §4), or none: any finite number is one.

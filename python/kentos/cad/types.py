@@ -5043,6 +5043,60 @@ TemplateSettingsModeName = Literal["keep", "template"]
 """The names of :class:`TemplateSettingsMode`, for a plain string."""
 
 
+class TestOperator(_StrEnum):
+    """How the value is compared.
+
+    - ``notEqual``
+    - ``equal``: The same; a number within a billionth of the value.
+    - ``greater``: Over it; numbers only.
+    - ``less``: Under it; numbers only.
+    - ``contains``: Words that hold the value, whatever the letters' case; words only.
+    """
+    NOT_EQUAL = "notEqual"
+    EQUAL = "equal"
+    GREATER = "greater"
+    LESS = "less"
+    CONTAINS = "contains"
+
+
+TestOperatorName = Literal["notEqual", "equal", "greater", "less", "contains"]
+"""The names of :class:`TestOperator`, for a plain string."""
+
+
+class TestedProperty(_StrEnum):
+    """What of an object is tested.
+
+    - ``layer``
+    - ``color``
+    - ``lineType``
+    - ``lineTypeScale``
+    - ``lineWeight``
+    - ``length``: A path's length, an area's and a circle's perimeter.
+    - ``area``: A closed shape's area.
+    - ``radius``: A circle's or an arc's radius.
+    - ``text``: A text's words, a dimension's own ones, a leader's note.
+    - ``height``: A text's, a dimension's or a leader's height.
+    - ``rotation``: A text's or an insert's turn.
+    - ``block``: An insert's block, by name.
+    """
+    LAYER = "layer"
+    COLOR = "color"
+    LINE_TYPE = "lineType"
+    LINE_TYPE_SCALE = "lineTypeScale"
+    LINE_WEIGHT = "lineWeight"
+    LENGTH = "length"
+    AREA = "area"
+    RADIUS = "radius"
+    TEXT = "text"
+    HEIGHT = "height"
+    ROTATION = "rotation"
+    BLOCK = "block"
+
+
+TestedPropertyName = Literal["layer", "color", "lineType", "lineTypeScale", "lineWeight", "length", "area", "radius", "text", "height", "rotation", "block"]
+"""The names of :class:`TestedProperty`, for a plain string."""
+
+
 class TextAlign(_StrEnum):
     """Which point of a text its `p` is (docs/adr/0145 §1): horizontally its
     left, centre or right; vertically on its baseline, at its bottom (0.2 of
@@ -6672,6 +6726,29 @@ class FieldSource(_Union):
         return _variant(_FIELD_SOURCE, "FieldSource", "kind", data).from_json(data)
 
 
+class GroupsAction(_Union):
+    """What is done.
+
+    One of:
+
+    - :class:`CreateGroupsAction` (``kind: create``)
+    - :class:`ChangeGroupsAction` (``kind: change``)
+    - :class:`DissolveGroupsAction` (``kind: dissolve``)
+    - :class:`QueryGroupsAction` (``kind: query``)
+    """
+    __slots__ = ()
+    TAG: ClassVar[str] = "kind"
+
+    @property
+    def kind(self) -> str:
+        """The name of the variant (``kind`` on the wire)."""
+        return self.TAG_VALUE
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> GroupsAction:
+        return _variant(_GROUPS_ACTION, "GroupsAction", "kind", data).from_json(data)
+
+
 class HatchCurve(_Union):
     """A boundary edge that is no line or circular arc (docs/adr/0328 §1).
 
@@ -6903,6 +6980,7 @@ class IsolationAction(_Union):
     """One of:
 
     - :class:`IsolateIsolationAction` (``kind: isolate``)
+    - :class:`HideIsolationAction` (``kind: hide``)
     - :class:`EndIsolationAction` (``kind: end``)
     - :class:`QueryIsolationAction` (``kind: query``)
     """
@@ -8443,6 +8521,8 @@ class TextEdit(_Union):
     One of:
 
     - :class:`HeightTextEdit` (``kind: height``)
+    - :class:`ScaleTextEdit` (``kind: scale``)
+    - :class:`JustifyTextEdit` (``kind: justify``)
     - :class:`ReplaceTextEdit` (``kind: replace``)
     - :class:`NumberTextEdit` (``kind: number``)
     - :class:`CombineTextEdit` (``kind: combine``)
@@ -25077,15 +25157,18 @@ class ExportIfcBuilding(_Model):
 class ExportPdf(_Model):
     """Input of `file.export.pdf` v1. Refusals: `invalid_file_path`,
     `file_exists`, `no_sheets` (the project has no sheet), `unknown_sheet`
-    (at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`.
+    (at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`; with `model`, `ambiguous_source` (sheets
+    too), `nothing_to_export`, `invalid_extent`, `unknown_paper`, `out_of_range` and `invalid_scale`.
     Attributes:
         path: The file to write, an absolute path.
         drawing: The source drawing's absolute path for resolving linked image files. Hosts supply the open file when omitted.
+        model: The drawing itself on one page instead of sheets (Yazdır from the model, docs/adr/9508); not with `sheets`.
         overwrite: Write over a file that is there.
         sheets: The sheets to print, by id, a page each; every sheet in the book's order when absent.
     """
     path: str
     drawing: str | None | Unset = UNSET
+    model: ModelPlot | None | Unset = UNSET
     overwrite: bool = False
     sheets: list[str] | None | Unset = UNSET
 
@@ -25094,6 +25177,8 @@ class ExportPdf(_Model):
         out["path"] = self.path
         if self.drawing is not UNSET:
             out["drawing"] = self.drawing
+        if self.model is not UNSET:
+            out["model"] = None if self.model is None else self.model.to_json()
         out["overwrite"] = self.overwrite
         if self.sheets is not UNSET:
             out["sheets"] = None if self.sheets is None else list(self.sheets)
@@ -25104,6 +25189,7 @@ class ExportPdf(_Model):
         return cls(
             path=data["path"],
             drawing=data.get("drawing", UNSET),
+            model=UNSET if "model" not in data else None if data["model"] is None else ModelPlot.from_json(data["model"]),
             overwrite=data["overwrite"] if "overwrite" in data else False,
             sheets=UNSET if "sheets" not in data else None if data["sheets"] is None else list(data["sheets"]),
         )
@@ -26619,6 +26705,59 @@ class GridsPlan(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> GridsPlan:
         return cls(
             grids=[Entity.from_json(e0) for e0 in data["grids"]],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class GroupsEdit(_Model):
+    """Input of `cad.groups.edit` v1: what is done to the drawing's groups, as one undo step.
+
+    Refusals, checked in this order: `no_entities`, `invalid_uid`, `invalid_group` (a name or description that cannot
+    be one), `invalid_revision`, `revision_conflict`, `entity_not_found`, `group_not_found`, `group_exists`,
+    `not_grouped` (Grubu çöz with objects none of which is in a group).
+    """
+    action: GroupsAction
+    expected_revision: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["action"] = self.action.to_json()
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> GroupsEdit:
+        return cls(
+            action=GroupsAction.from_json(data["action"]),
+            expected_revision=data.get("expectedRevision", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class GroupsEdited(_Model):
+    """Output of `cad.groups.edit` v1 (its plan's too: what the drawing would have).
+    Attributes:
+        changed: The groups made or changed, by the name they have now; for a dissolved one the name it had.
+        groups: The drawing's groups now, in their order, each with the objects the drawing has.
+    """
+    changed: list[str]
+    groups: list[ObjectGroup]
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["changed"] = list(self.changed)
+        out["groups"] = [e0.to_json() for e0 in self.groups]
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> GroupsEdited:
+        return cls(
+            changed=list(data["changed"]),
+            groups=[ObjectGroup.from_json(e0) for e0 in data["groups"]],
             revision=data["revision"],
         )
 
@@ -32054,6 +32193,82 @@ class Member(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ModelPlot(_Model):
+    """The drawing printed on one page without a sheet: what of it, on which paper, at which scale. The part shown stands
+    in the middle of the page's printable area.
+    Attributes:
+        landscape: The paper on its side. Absent: the way the part comes out larger.
+        margin: The margin on every side; 10 mm when absent. Unit: paper-mm.
+        monochrome: Every colour printed black.
+        paper: The paper by its name in the paper table (`a4`, `a3`, `b1` …); A4 when absent.
+        scale: The scale's denominator (100 is 1/100). Absent: as large as fits the paper. Unit: scale.
+        window: The part printed; nothing outside it is drawn. Absent: every object of the shown, printed layers.
+    """
+    landscape: bool | None | Unset = UNSET
+    margin: float | None | Unset = UNSET
+    monochrome: bool = False
+    paper: str | None | Unset = UNSET
+    scale: float | None | Unset = UNSET
+    window: PlotWindow | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.landscape is not UNSET:
+            out["landscape"] = self.landscape
+        if self.margin is not UNSET:
+            out["margin"] = None if self.margin is None else float(self.margin)
+        out["monochrome"] = self.monochrome
+        if self.paper is not UNSET:
+            out["paper"] = self.paper
+        if self.scale is not UNSET:
+            out["scale"] = None if self.scale is None else float(self.scale)
+        if self.window is not UNSET:
+            out["window"] = None if self.window is None else self.window.to_json()
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ModelPlot:
+        return cls(
+            landscape=data.get("landscape", UNSET),
+            margin=UNSET if "margin" not in data else None if data["margin"] is None else float(data["margin"]),
+            monochrome=data["monochrome"] if "monochrome" in data else False,
+            paper=data.get("paper", UNSET),
+            scale=UNSET if "scale" not in data else None if data["scale"] is None else float(data["scale"]),
+            window=UNSET if "window" not in data else None if data["window"] is None else PlotWindow.from_json(data["window"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ModelPlotted(_Model):
+    """How a drawing printed without a sheet came out.
+    Attributes:
+        scale: The scale's denominator used. Unit: scale.
+        fits: Whether the whole part is on the paper at this scale.
+    """
+    paper: str
+    landscape: bool
+    scale: float
+    fits: bool
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["paper"] = self.paper
+        out["landscape"] = self.landscape
+        out["scale"] = float(self.scale)
+        out["fits"] = self.fits
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ModelPlotted:
+        return cls(
+            paper=data["paper"],
+            landscape=data["landscape"],
+            scale=float(data["scale"]),
+            fits=data["fits"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ModelUnderlay(_Model):
     """One underlay model.
     Attributes:
@@ -34996,6 +35211,40 @@ class ObjectEnd(_Model):
             uid=data["uid"],
             place=SubPlace.from_json(data["place"]),
             path=list(data["path"]) if "path" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ObjectGroup(_Model):
+    """A group of objects.
+    Attributes:
+        name: Its name, unique in the drawing whatever the letters' case, 1 to 255 characters without white space around.
+            `*A` and a number (`*A1`) is a group made without a name.
+        members: Its objects' persistent ids in the group's order, each once, at least one.
+        selectable: Whether picking one of its objects picks the group; absent: it does.
+    """
+    name: str
+    members: list[str]
+    description: str | None | Unset = UNSET
+    selectable: bool | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["name"] = self.name
+        out["members"] = list(self.members)
+        if self.description is not UNSET:
+            out["description"] = self.description
+        if self.selectable is not UNSET:
+            out["selectable"] = self.selectable
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ObjectGroup:
+        return cls(
+            name=data["name"],
+            members=list(data["members"]),
+            description=data.get("description", UNSET),
+            selectable=data.get("selectable", UNSET),
         )
 
 
@@ -40177,9 +40426,10 @@ class PdfExported(_Model):
     """What `file.export.pdf` wrote, or with `plan` would write.
     Attributes:
         bytes: Unit: bytes.
-        sheets: The sheets printed, by id, in page order.
+        sheets: The sheets printed, by id, in page order; empty for the drawing printed without one.
         findings: The sheet core's findings (preflight).
         notes: Rasterization choices and resolution limits, said in words.
+        model: The page of a drawing printed without a sheet.
     """
     path: str
     bytes: int
@@ -40188,6 +40438,7 @@ class PdfExported(_Model):
     replaced: bool
     findings: Any
     notes: list[str]
+    model: ModelPlotted | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -40198,6 +40449,8 @@ class PdfExported(_Model):
         out["replaced"] = self.replaced
         out["findings"] = self.findings
         out["notes"] = list(self.notes)
+        if self.model is not UNSET:
+            out["model"] = None if self.model is None else self.model.to_json()
         return out
 
     @classmethod
@@ -40210,6 +40463,7 @@ class PdfExported(_Model):
             replaced=data["replaced"],
             findings=data["findings"],
             notes=list(data["notes"]),
+            model=UNSET if "model" not in data else None if data["model"] is None else ModelPlotted.from_json(data["model"]),
         )
 
 
@@ -40845,6 +41099,30 @@ class PlotStylesImported(_Model):
             losses=[PaperPlotLoss.from_json(e0) for e0 in data["losses"]],
             applied=list(data["applied"]),
             inverse_pictures=UNSET if "inversePictures" not in data else None if data["inversePictures"] is None else [SheetPicture.from_json(e0) for e0 in data["inversePictures"]],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PlotWindow(_Model):
+    """A rectangle of the drawing by two opposite corners, in either order.
+    Attributes:
+        a: Unit: length.
+        b: Unit: length.
+    """
+    a: Vec2
+    b: Vec2
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["a"] = _vec2_out(self.a)
+        out["b"] = _vec2_out(self.b)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PlotWindow:
+        return cls(
+            a=Vec2.from_json(data["a"]),
+            b=Vec2.from_json(data["b"]),
         )
 
 
@@ -42433,6 +42711,8 @@ class ProjectSettings(_Model):
         drawing_font: Absent in files written before drawing typefaces (read as Barlow).
         drawing_unit: A local project's unit (docs/adr/0165 §2); absent: metres. Only a
             project without a coordinate system (SRID 0) has another.
+        groups: The drawing's object groups (Grupla, docs/adr/9508 §5), each a GROUP object of its file; absent: none (the
+            document's extension `kentos.groups`). They change with `cad.groups.edit` alone, as undo steps.
         hatch_patterns: The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
         heights: What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights and the vertical
             system; absent: not said, and no command takes them for either.
@@ -42485,6 +42765,7 @@ class ProjectSettings(_Model):
     dimension_styles: list[DimensionStyleDef] | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
     drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
+    groups: list[ObjectGroup] | Unset = UNSET
     hatch_patterns: list[HatchPatternDef] | Unset = UNSET
     heights: HeightReference | None | Unset = UNSET
     layer_states: list[LayerState] | Unset = UNSET
@@ -42535,6 +42816,8 @@ class ProjectSettings(_Model):
             out["drawingFont"] = self.drawing_font
         if self.drawing_unit is not UNSET:
             out["drawingUnit"] = None if self.drawing_unit is None else _enum_out(self.drawing_unit)
+        if self.groups is not UNSET:
+            out["groups"] = [e0.to_json() for e0 in self.groups]
         if self.hatch_patterns is not UNSET:
             out["hatchPatterns"] = [e0.to_json() for e0 in self.hatch_patterns]
         if self.heights is not UNSET:
@@ -42601,6 +42884,7 @@ class ProjectSettings(_Model):
             dimension_styles=[DimensionStyleDef.from_json(e0) for e0 in data["dimensionStyles"]] if "dimensionStyles" in data else UNSET,
             drawing_font=data.get("drawingFont", UNSET),
             drawing_unit=UNSET if "drawingUnit" not in data else None if data["drawingUnit"] is None else _enum_in(DrawingUnit, data["drawingUnit"]),
+            groups=[ObjectGroup.from_json(e0) for e0 in data["groups"]] if "groups" in data else UNSET,
             hatch_patterns=[HatchPatternDef.from_json(e0) for e0 in data["hatchPatterns"]] if "hatchPatterns" in data else UNSET,
             heights=UNSET if "heights" not in data else None if data["heights"] is None else HeightReference.from_json(data["heights"]),
             layer_states=[LayerState.from_json(e0) for e0 in data["layerStates"]] if "layerStates" in data else UNSET,
@@ -42698,6 +42982,34 @@ class ProjectVariable(_Model):
             kind=_enum_in(VariableKind, data["kind"]) if "kind" in data else VariableKind.TEXT,
             label=data.get("label", UNSET),
             value=data.get("value", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PropertyTest(_Model):
+    """One property of an object against a value.
+    Attributes:
+        value: A number's value as decimal text (metres, square metres, degrees, mm on paper for a line weight), a layer's
+            id, a colour as `assignedColor`, a line type's name, a block's name, or the words; `byLayer` for a line type
+            or weight of the layer's.
+    """
+    property: TestedProperty | TestedPropertyName
+    operator: TestOperator | TestOperatorName
+    value: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["property"] = _enum_out(self.property)
+        out["operator"] = _enum_out(self.operator)
+        out["value"] = self.value
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PropertyTest:
+        return cls(
+            property=_enum_in(TestedProperty, data["property"]),
+            operator=_enum_in(TestOperator, data["operator"]),
+            value=data["value"],
         )
 
 
@@ -45568,12 +45880,14 @@ class SelectProperties(_Model):
             Colour criteria inspect that piece through each placement; the result is the owning insert UID.
             Never edits a definition. Height criteria cannot be combined with this path. Unit: index.
         displayed_color: CAD paint after layer inheritance, before theme palette conversion.
+        test: One property against a value (Hızlı seç, docs/adr/9508); an object without the property never passes.
         text_height_max: Unit: length.
         text_height_min: Unit: length.
     """
     assigned_color: str | None | Unset = UNSET
     block_path: list[int] | Unset = UNSET
     displayed_color: str | None | Unset = UNSET
+    test: PropertyTest | None | Unset = UNSET
     text_height_max: float | None | Unset = UNSET
     text_height_min: float | None | Unset = UNSET
 
@@ -45585,6 +45899,8 @@ class SelectProperties(_Model):
             out["blockPath"] = list(self.block_path)
         if self.displayed_color is not UNSET:
             out["displayedColor"] = self.displayed_color
+        if self.test is not UNSET:
+            out["test"] = None if self.test is None else self.test.to_json()
         if self.text_height_max is not UNSET:
             out["textHeightMax"] = None if self.text_height_max is None else float(self.text_height_max)
         if self.text_height_min is not UNSET:
@@ -45597,6 +45913,7 @@ class SelectProperties(_Model):
             assigned_color=data.get("assignedColor", UNSET),
             block_path=list(data["blockPath"]) if "blockPath" in data else UNSET,
             displayed_color=data.get("displayedColor", UNSET),
+            test=UNSET if "test" not in data else None if data["test"] is None else PropertyTest.from_json(data["test"]),
             text_height_max=UNSET if "textHeightMax" not in data else None if data["textHeightMax"] is None else float(data["textHeightMax"]),
             text_height_min=UNSET if "textHeightMin" not in data else None if data["textHeightMin"] is None else float(data["textHeightMin"]),
         )
@@ -53827,7 +54144,7 @@ class TextsChecked(_Model):
 class TextsEdit(_Model):
     """Input of `cad.texts.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_text`, `layer_locked`,
     `no_entities`, `empty_text` (an empty `find`), `too_few_objects` (combining one text), `not_splittable` (one
-    paragraph, columns, a curve), `invalid_number`, `not_a_path` (a curve or an edge that is none), `not_finite`,
+    paragraph, columns, a curve), `invalid_number`, `invalid_height`, `invalid_factor`, `not_a_path` (a curve or an edge that is none), `not_finite`,
     `text_not_taken` (no given text the edit takes).
     """
     edit: TextEdit
@@ -63890,6 +64207,120 @@ class ProjectFieldSource(FieldSource):
 
 
 @dataclass(kw_only=True, slots=True)
+class CreateGroupsAction(GroupsAction):
+    """The objects become a group (Grupla). An object may be in several groups.
+    Attributes:
+        uids: The objects' persistent ids, at least one; a repeated one counts once.
+        name: Its name; absent: the drawing's next unnamed one (`*A1`).
+    """
+    TAG_VALUE: ClassVar[str] = "create"
+    uids: list[str]
+    description: str | None | Unset = UNSET
+    name: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "create"}
+        out["uids"] = list(self.uids)
+        if self.description is not UNSET:
+            out["description"] = self.description
+        if self.name is not UNSET:
+            out["name"] = self.name
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> CreateGroupsAction:
+        return cls(
+            uids=list(data["uids"]),
+            description=data.get("description", UNSET),
+            name=data.get("name", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ChangeGroupsAction(GroupsAction):
+    """A group's name, description, selecting or objects change (Grubu düzenle). What is not given stays. One left
+    without objects is dissolved.
+    Attributes:
+        group: The group's name, whatever the letters' case.
+        add: The objects that join it; one already in it stays where it is.
+        description: Its new description; empty: none.
+        name: Its new name.
+        remove: The objects that leave it; one not in it is passed over.
+        selectable: Whether picking one of its objects picks the group.
+    """
+    TAG_VALUE: ClassVar[str] = "change"
+    group: str
+    add: list[str] | Unset = UNSET
+    description: str | None | Unset = UNSET
+    name: str | None | Unset = UNSET
+    remove: list[str] | Unset = UNSET
+    selectable: bool | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "change"}
+        out["group"] = self.group
+        if self.add is not UNSET:
+            out["add"] = list(self.add)
+        if self.description is not UNSET:
+            out["description"] = self.description
+        if self.name is not UNSET:
+            out["name"] = self.name
+        if self.remove is not UNSET:
+            out["remove"] = list(self.remove)
+        if self.selectable is not UNSET:
+            out["selectable"] = self.selectable
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ChangeGroupsAction:
+        return cls(
+            group=data["group"],
+            add=list(data["add"]) if "add" in data else UNSET,
+            description=data.get("description", UNSET),
+            name=data.get("name", UNSET),
+            remove=list(data["remove"]) if "remove" in data else UNSET,
+            selectable=data.get("selectable", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class DissolveGroupsAction(GroupsAction):
+    """The groups are dissolved, their objects staying (Grubu çöz): the ones named, or every group `uids` are in."""
+    TAG_VALUE: ClassVar[str] = "dissolve"
+    groups: list[str] | Unset = UNSET
+    uids: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "dissolve"}
+        if self.groups is not UNSET:
+            out["groups"] = list(self.groups)
+        if self.uids is not UNSET:
+            out["uids"] = list(self.uids)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> DissolveGroupsAction:
+        return cls(
+            groups=list(data["groups"]) if "groups" in data else UNSET,
+            uids=list(data["uids"]) if "uids" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class QueryGroupsAction(GroupsAction):
+    """Nothing changes: the answer lists the groups."""
+    TAG_VALUE: ClassVar[str] = "query"
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "query"}
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> QueryGroupsAction:
+        return cls()
+
+
+@dataclass(kw_only=True, slots=True)
 class EllipseHatchCurve(HatchCurve):
     """An ellipse's arc: centre `c`, major semi-axis `major` (from `c`), minor to major `ratio`, from parameter `t0`
     to `t1` (radians): counter-clockwise when `t1` is past `t0`, clockwise when before it; a whole ellipse
@@ -64907,6 +65338,24 @@ class IsolateIsolationAction(IsolationAction):
 
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> IsolateIsolationAction:
+        return cls(
+            uids=list(data["uids"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class HideIsolationAction(IsolationAction):
+    """Hide these drawing objects too; what is hidden already stays hidden, new objects remain visible."""
+    TAG_VALUE: ClassVar[str] = "hide"
+    uids: list[str]
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "hide"}
+        out["uids"] = list(self.uids)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> HideIsolationAction:
         return cls(
             uids=list(data["uids"]),
         )
@@ -73598,6 +74047,54 @@ class HeightTextEdit(TextEdit):
 
 
 @dataclass(kw_only=True, slots=True)
+class ScaleTextEdit(TextEdit):
+    """Yazıları ölçekle: each text's height times `factor` about its own point; its content, place and alignment stay.
+    Attributes:
+        factor: Unit: scale.
+    """
+    TAG_VALUE: ClassVar[str] = "scale"
+    uids: list[str]
+    factor: float
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "scale"}
+        out["uids"] = list(self.uids)
+        out["factor"] = float(self.factor)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ScaleTextEdit:
+        return cls(
+            uids=list(data["uids"]),
+            factor=float(data["factor"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class JustifyTextEdit(TextEdit):
+    """Yazı yaslamasını değiştir: each text's point goes to that point of its box; the letters stay where they are.
+    Without `align`: the left of the baseline.
+    """
+    TAG_VALUE: ClassVar[str] = "justify"
+    uids: list[str]
+    align: TextAlign | TextAlignName | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "justify"}
+        out["uids"] = list(self.uids)
+        if self.align is not UNSET:
+            out["align"] = None if self.align is None else _enum_out(self.align)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> JustifyTextEdit:
+        return cls(
+            uids=list(data["uids"]),
+            align=UNSET if "align" not in data else None if data["align"] is None else _enum_in(TextAlign, data["align"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ReplaceTextEdit(TextEdit):
     """Bul ve değiştir: every `find` in the texts `uids` (empty: every shown text) replaced by `with`; a text left
     blank, or on a locked layer, is left as it was and said.
@@ -75308,6 +75805,9 @@ _FIELD_EDIT: dict[str, type[FieldEdit]] = {"insert": InsertFieldEdit, "remove": 
 _FIELD_SOURCE: dict[str, type[FieldSource]] = {"object": ObjectFieldSource, "project": ProjectFieldSource}
 
 
+_GROUPS_ACTION: dict[str, type[GroupsAction]] = {"create": CreateGroupsAction, "change": ChangeGroupsAction, "dissolve": DissolveGroupsAction, "query": QueryGroupsAction}
+
+
 _HATCH_CURVE: dict[str, type[HatchCurve]] = {"ellipse": EllipseHatchCurve, "nurbs": NurbsHatchCurve}
 
 
@@ -75335,7 +75835,7 @@ _IMAGES_OPERATION: dict[str, type[ImagesOperation]] = {"embed": EmbedImagesOpera
 _INSERTS_CLIP_OPERATION: dict[str, type[InsertsClipOperation]] = {"set": SetInsertsClipOperation, "remove": RemoveInsertsClipOperation, "frame": FrameInsertsClipOperation, "invert": InvertInsertsClipOperation}
 
 
-_ISOLATION_ACTION: dict[str, type[IsolationAction]] = {"isolate": IsolateIsolationAction, "end": EndIsolationAction, "query": QueryIsolationAction}
+_ISOLATION_ACTION: dict[str, type[IsolationAction]] = {"isolate": IsolateIsolationAction, "hide": HideIsolationAction, "end": EndIsolationAction, "query": QueryIsolationAction}
 
 
 _LEADER_EDIT: dict[str, type[LeaderEdit]] = {"addArm": AddArmLeaderEdit, "removeArm": RemoveArmLeaderEdit, "align": AlignLeaderEdit, "collect": CollectLeaderEdit, "content": ContentLeaderEdit, "blocks": BlocksLeaderEdit, "look": LookLeaderEdit, "style": StyleLeaderEdit, "bind": BindLeaderEdit}
@@ -75527,7 +76027,7 @@ _TABLE_SOURCE: dict[str, type[TableSource]] = {"coordinates": CoordinatesTableSo
 _TABLES_OPERATION: dict[str, type[TablesOperation]] = {"edit": EditTablesOperation, "refresh": RefreshTablesOperation, "link": LinkTablesOperation, "unlink": UnlinkTablesOperation}
 
 
-_TEXT_EDIT: dict[str, type[TextEdit]] = {"height": HeightTextEdit, "replace": ReplaceTextEdit, "number": NumberTextEdit, "combine": CombineTextEdit, "split": SplitTextEdit, "fit": FitTextEdit, "turn": TurnTextEdit, "straighten": StraightenTextEdit}
+_TEXT_EDIT: dict[str, type[TextEdit]] = {"height": HeightTextEdit, "scale": ScaleTextEdit, "justify": JustifyTextEdit, "replace": ReplaceTextEdit, "number": NumberTextEdit, "combine": CombineTextEdit, "split": SplitTextEdit, "fit": FitTextEdit, "turn": TurnTextEdit, "straighten": StraightenTextEdit}
 
 
 _TRANSFORM: dict[str, type[Transform]] = {"move": MoveTransform, "rotate": RotateTransform, "scale": ScaleTransform, "mirror": MirrorTransform, "align": AlignTransform, "arrange": ArrangeTransform}
@@ -75918,6 +76418,7 @@ __all__ = [
     "CenterMarkDimensionMeasure",
     "CenterSubPlace",
     "ChamferRectangleCorners",
+    "ChangeGroupsAction",
     "ChangedObject",
     "ChangesetApplied",
     "ChangesetApply",
@@ -76030,6 +76531,7 @@ __all__ = [
     "CountExtractValue",
     "CountScope",
     "Covering",
+    "CreateGroupsAction",
     "CreateOperation",
     "CreateOperationName",
     "CreateSpaceSeparatorOperation",
@@ -76166,6 +76668,7 @@ __all__ = [
     "DimensionsReassociatePlan",
     "DimensionsReassociated",
     "DirectionSpaceNumberOrder",
+    "DissolveGroupsAction",
     "DistanceArchOperation",
     "DistanceAxis",
     "DistanceAxisName",
@@ -76468,6 +76971,9 @@ __all__ = [
     "GridsPlan",
     "GroupPaperItemKind",
     "GroupPaperOp",
+    "GroupsAction",
+    "GroupsEdit",
+    "GroupsEdited",
     "HatchAssoc",
     "HatchCurve",
     "HatchDrawOrder",
@@ -76503,6 +77009,7 @@ __all__ = [
     "HeightKindName",
     "HeightReference",
     "HeightTextEdit",
+    "HideIsolationAction",
     "HidePaperEmptyTable",
     "HidePaperOp",
     "HistoryCompareAgainst",
@@ -76594,6 +77101,7 @@ __all__ = [
     "JunctionFix",
     "JunctionFixed",
     "JunctionRepairStep",
+    "JustifyTextEdit",
     "KindExtractValue",
     "LatticeArrayLayout",
     "LayerDerivation",
@@ -76753,6 +77261,8 @@ __all__ = [
     "MixedDimensionsName",
     "ModeConstraintEdit",
     "ModelLayerPaperPlotTarget",
+    "ModelPlot",
+    "ModelPlotted",
     "ModelUnderlay",
     "ModuleBreak",
     "ModuleBreakName",
@@ -76848,6 +77358,7 @@ __all__ = [
     "NurbsPlan",
     "ObjectEnd",
     "ObjectFieldSource",
+    "ObjectGroup",
     "ObjectPaperPlotColor",
     "ObjectRevcloudFrame",
     "ObjectUcsTo",
@@ -77221,6 +77732,7 @@ __all__ = [
     "PlanRoleName",
     "PlotStylesImport",
     "PlotStylesImported",
+    "PlotWindow",
     "PointBinding",
     "PointBlockParameter",
     "PointCadElement",
@@ -77293,6 +77805,7 @@ __all__ = [
     "PropertiesOperationName",
     "PropertiesSelectRegion",
     "PropertyIfcChange",
+    "PropertyTest",
     "PublishFolderState",
     "PublishFolderStateName",
     "PublishSheets",
@@ -77303,6 +77816,7 @@ __all__ = [
     "PushElementTypesOperation",
     "PushOpeningsOperation",
     "QuantityTotals",
+    "QueryGroupsAction",
     "QueryIsolationAction",
     "RadialGridSystem",
     "RadiusConstraintRule",
@@ -77482,6 +77996,7 @@ __all__ = [
     "ScaleBasis",
     "ScaleBasisName",
     "ScaleBlockAction",
+    "ScaleTextEdit",
     "ScaleTransform",
     "ScheduleCell",
     "ScheduleColumn",
@@ -77842,6 +78357,10 @@ __all__ = [
     "TemplateViewsOp",
     "TemplatesApplied",
     "TemplatesApply",
+    "TestOperator",
+    "TestOperatorName",
+    "TestedProperty",
+    "TestedPropertyName",
     "TextAlign",
     "TextAlignName",
     "TextColumns",

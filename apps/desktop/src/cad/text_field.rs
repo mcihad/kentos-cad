@@ -85,9 +85,9 @@ impl App {
     /// A left press on the drawing with no command running: a second one on
     /// the same text or dimension soon after opens its field.
     pub(crate) fn maybe_edit_text(&mut self, world: Vec2) {
-        let Some(doc) = &self.document else {
+        if self.document.is_none() {
             return;
-        };
+        }
         let tolerance = self.draft.pick_aperture / self.viewport.camera.scale;
         let Some(slot) = self.spatial.pick(world, tolerance) else {
             self.last_click = None;
@@ -98,9 +98,17 @@ impl App {
             .last_click
             .is_some_and(|(last, at)| last == slot && now.duration_since(at) <= DOUBLE_CLICK);
         self.last_click = Some((slot, now));
-        if !double {
-            return;
+        if double {
+            self.edit_words(slot);
         }
+    }
+
+    /// The object's words opened for editing: a text, a dimension's or a leader's in place, a table in its window
+    /// (a double click, Metni düzenle).
+    pub(crate) fn edit_words(&mut self, slot: Slot) {
+        let Some(doc) = &self.document else {
+            return;
+        };
         let Some(entity) = doc.model.get(slot) else {
             return;
         };

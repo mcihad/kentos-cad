@@ -150,6 +150,21 @@
       "apply": "live"
     },
     {
+      "key": "drafting.groupSelection",
+      "type": "boolean",
+      "default": true,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "drafting",
+      "title": "Grup seçimi",
+      "description": "Gruplanmış nesnelerden birine tıklanınca bütün grup seçilir; kapalıyken yalnız tıklanan nesne seçilir.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "drafting.cursorInput",
       "type": "boolean",
       "default": true,
