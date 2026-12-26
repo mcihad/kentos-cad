@@ -25,13 +25,12 @@ pub const EXCHANGE_TOLERANCE: f64 = 0.001;
 pub const EXCHANGE_UIDS_LISTED: usize = 100;
 
 /// The losses' kinds, in the order they are listed.
-pub const EXCHANGE_LOSSES: [&str; 14] = [
+pub const EXCHANGE_LOSSES: [&str; 13] = [
     "notWritten",
     "kindChanged",
     "chorded",
     "zLost",
     "zAdded",
-    "mLost",
     "attrLost",
     "attrChanged",
     "attrAdded",
@@ -135,9 +134,6 @@ pub struct ExchangeNumeric {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub height: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "measure")))]
-    pub measure: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub length: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -194,14 +190,13 @@ pub struct ExchangeChecked {
 pub const FILE_EXCHANGE_MATRIX: &str = "file.exchange.matrix";
 pub const FILE_EXCHANGE_MATRIX_VERSION: u32 = 1;
 
-/// A support matrix's rows (docs/adr/1880), in order: the objects written, their kinds, curves, heights, measures,
+/// A support matrix's rows (docs/adr/1880), in order: the objects written, their kinds, curves, heights,
 /// attributes, style, persistent ids, the vertices' places, the curves' shape, the length and the area (docs/adr/1096), objects read back that match none, and (docs/adr/2380) the blocks and the tables.
-pub const EXCHANGE_ASPECTS: [&str; 15] = [
+pub const EXCHANGE_ASPECTS: [&str; 14] = [
     "objects",
     "kinds",
     "curves",
     "z",
-    "m",
     "attributes",
     "style",
     "identity",

@@ -106,9 +106,7 @@
      "x": 10.0,
      "y": 0.0,
      "z": 7.25
-    },
-    "ma": 0.0,
-    "mb": 10.0
+    }
    },
    {
     "kind": "polyline",
@@ -131,11 +129,6 @@
       "y": 5.0,
       "z": 2.5
      }
-    ],
-    "ms": [
-     0.0,
-     5.0,
-     10.0
     ]
    },
    {
@@ -215,10 +208,6 @@
         "y": 6.0,
         "z": -2.0
        }
-      ],
-      "ms": [
-       3.0,
-       4.0
       ]
      }
     ]
@@ -265,22 +254,6 @@
     }
    },
    {
-    "kind": "line",
-    "id": 10,
-    "layerId": "cizim",
-    "attrs": {},
-    "a": {
-     "x": 0.0,
-     "y": 0.0
-    },
-    "b": {
-     "x": 1.0,
-     "y": 0.0
-    },
-    "ma": 1.0,
-    "mb": 2.0
-   },
-   {
     "kind": "point",
     "id": 11,
     "layerId": "cizim",
@@ -318,7 +291,6 @@
         1
        ],
        "vertices": 1,
-       "measures": 0,
        "revision": "$current",
        "zMin": 12.5,
        "zMax": 12.5
@@ -383,7 +355,6 @@
         2
        ],
        "vertices": 2,
-       "measures": 0,
        "revision": "$current",
        "zMin": 3.0,
        "zMax": 4.0
@@ -459,7 +430,7 @@
    ]
   },
   {
-   "name": "çizgi: iki ucun kotu gider, ölçüler kalır",
+   "name": "çizgi: iki ucun kotu gider",
    "steps": [
     {
      "op": "execute",
@@ -478,86 +449,6 @@
         3
        ],
        "vertices": 2,
-       "measures": 0,
-       "revision": "$current",
-       "zMin": 5.0,
-       "zMax": 7.25
-      },
-      "warnings": []
-     },
-     "expect": {
-      "entities": {
-       "3": {
-        "kind": "line",
-        "id": 3,
-        "layerId": "cizim",
-        "attrs": {},
-        "a": {
-         "x": 0.0,
-         "y": 0.0
-        },
-        "b": {
-         "x": 10.0,
-         "y": 0.0
-        },
-        "ma": 0.0,
-        "mb": 10.0
-       }
-      },
-      "canUndo": true,
-      "revision": "changed"
-     }
-    },
-    {
-     "op": "undo",
-     "returns": "2B düzleme indir",
-     "expect": {
-      "entities": {
-       "3": {
-        "kind": "line",
-        "id": 3,
-        "layerId": "cizim",
-        "attrs": {},
-        "a": {
-         "x": 0.0,
-         "y": 0.0,
-         "z": 5.0
-        },
-        "b": {
-         "x": 10.0,
-         "y": 0.0,
-         "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "çizgi: measures ile ölçüler de gider",
-   "steps": [
-    {
-     "op": "execute",
-     "input": {
-      "uids": [
-       "$uidOf:3"
-      ],
-      "measures": true
-     },
-     "result": {
-      "status": "completed",
-      "output": {
-       "changed": [
-        "$uidOf:3"
-       ],
-       "ids": [
-        3
-       ],
-       "vertices": 2,
-       "measures": 2,
        "revision": "$current",
        "zMin": 5.0,
        "zMax": 7.25
@@ -604,9 +495,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        }
       }
      }
@@ -614,7 +503,7 @@
    ]
   },
   {
-   "name": "çoklu çizgi: kotsuz köşe kotsuz kalır, ölçüler kalır",
+   "name": "çoklu çizgi: kotsuz köşe kotsuz kalır",
    "steps": [
     {
      "op": "execute",
@@ -633,105 +522,6 @@
         4
        ],
        "vertices": 2,
-       "measures": 0,
-       "revision": "$current",
-       "zMin": 1.0,
-       "zMax": 2.5
-      },
-      "warnings": []
-     },
-     "expect": {
-      "entities": {
-       "4": {
-        "kind": "polyline",
-        "id": 4,
-        "layerId": "cizim",
-        "attrs": {},
-        "pts": [
-         {
-          "x": 0.0,
-          "y": 0.0
-         },
-         {
-          "x": 5.0,
-          "y": 0.0
-         },
-         {
-          "x": 5.0,
-          "y": 5.0
-         }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
-        ]
-       }
-      },
-      "canUndo": true,
-      "revision": "changed"
-     }
-    },
-    {
-     "op": "undo",
-     "returns": "2B düzleme indir",
-     "expect": {
-      "entities": {
-       "4": {
-        "kind": "polyline",
-        "id": 4,
-        "layerId": "cizim",
-        "attrs": {},
-        "pts": [
-         {
-          "x": 0.0,
-          "y": 0.0,
-          "z": 1.0
-         },
-         {
-          "x": 5.0,
-          "y": 0.0,
-          "z": null
-         },
-         {
-          "x": 5.0,
-          "y": 5.0,
-          "z": 2.5
-         }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
-        ]
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "çoklu çizgi: measures ile ölçüler de gider",
-   "steps": [
-    {
-     "op": "execute",
-     "input": {
-      "uids": [
-       "$uidOf:4"
-      ],
-      "measures": true
-     },
-     "result": {
-      "status": "completed",
-      "output": {
-       "changed": [
-        "$uidOf:4"
-       ],
-       "ids": [
-        4
-       ],
-       "vertices": 2,
-       "measures": 3,
        "revision": "$current",
        "zMin": 1.0,
        "zMax": 2.5
@@ -791,11 +581,6 @@
           "y": 5.0,
           "z": 2.5
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        }
       }
@@ -823,7 +608,6 @@
         5
        ],
        "vertices": 6,
-       "measures": 0,
        "revision": "$current",
        "zMin": 2.0,
        "zMax": 9.0
@@ -939,15 +723,14 @@
    ]
   },
   {
-   "name": "çok parçalı çoklu çizgi: parçanın kotları ve ölçüleri",
+   "name": "çok parçalı çoklu çizgi: parçanın kotları",
    "steps": [
     {
      "op": "execute",
      "input": {
       "uids": [
        "$uidOf:6"
-      ],
-      "measures": true
+      ]
      },
      "result": {
       "status": "completed",
@@ -959,7 +742,6 @@
         6
        ],
        "vertices": 2,
-       "measures": 2,
        "revision": "$current",
        "zMin": -2.0,
        "zMax": -1.5
@@ -1036,10 +818,6 @@
             "y": 6.0,
             "z": -2.0
            }
-          ],
-          "ms": [
-           3.0,
-           4.0
           ]
          }
         ]
@@ -1076,7 +854,6 @@
         5
        ],
        "vertices": 6,
-       "measures": 0,
        "revision": "$current",
        "zMin": 1.0,
        "zMax": 9.0
@@ -1099,9 +876,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 2.0
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        },
        "4": {
         "kind": "polyline",
@@ -1124,11 +899,6 @@
           "y": 5.0,
           "z": 2.0
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        },
        "5": {
@@ -1204,9 +974,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        },
        "4": {
         "kind": "polyline",
@@ -1229,11 +997,6 @@
           "y": 5.0,
           "z": 2.5
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        },
        "5": {
@@ -1313,7 +1076,6 @@
         1
        ],
        "vertices": 1,
-       "measures": 0,
        "revision": "$current",
        "zMin": 12.5,
        "zMax": 12.5
@@ -1391,7 +1153,6 @@
         6
        ],
        "vertices": 9,
-       "measures": 0,
        "revision": "$current",
        "zMin": -2.0,
        "zMax": 12.5
@@ -1446,9 +1207,7 @@
         "b": {
          "x": 10.0,
          "y": 0.0
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        },
        "4": {
         "kind": "polyline",
@@ -1468,11 +1227,6 @@
           "x": 5.0,
           "y": 5.0
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        },
        "6": {
@@ -1501,10 +1255,6 @@
             "x": 6.0,
             "y": 6.0
            }
-          ],
-          "ms": [
-           3.0,
-           4.0
           ]
          }
         ]
@@ -1571,9 +1321,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        },
        "4": {
         "kind": "polyline",
@@ -1596,11 +1344,6 @@
           "y": 5.0,
           "z": 2.5
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        },
        "6": {
@@ -1631,10 +1374,6 @@
             "y": 6.0,
             "z": -2.0
            }
-          ],
-          "ms": [
-           3.0,
-           4.0
           ]
          }
         ]
@@ -1666,7 +1405,6 @@
         1
        ],
        "vertices": 1,
-       "measures": 0,
        "revision": "$current",
        "zMin": 12.5,
        "zMax": 12.5
@@ -1732,7 +1470,6 @@
         3
        ],
        "vertices": 2,
-       "measures": 0,
        "revision": "$current",
        "zMin": 5.0,
        "zMax": 7.25
@@ -1759,9 +1496,7 @@
         "b": {
          "x": 10.0,
          "y": 0.0
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        }
       },
       "canUndo": true,
@@ -1787,82 +1522,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "name": "yalnız ölçüsü olan çizgi: measures ile ölçüleri gider",
-   "steps": [
-    {
-     "op": "execute",
-     "input": {
-      "uids": [
-       "$uidOf:10"
-      ],
-      "measures": true
-     },
-     "result": {
-      "status": "completed",
-      "output": {
-       "changed": [
-        "$uidOf:10"
-       ],
-       "ids": [
-        10
-       ],
-       "vertices": 0,
-       "measures": 2,
-       "revision": "$current"
-      },
-      "warnings": []
-     },
-     "expect": {
-      "entities": {
-       "10": {
-        "kind": "line",
-        "id": 10,
-        "layerId": "cizim",
-        "attrs": {},
-        "a": {
-         "x": 0.0,
-         "y": 0.0
-        },
-        "b": {
-         "x": 1.0,
-         "y": 0.0
         }
-       }
-      },
-      "canUndo": true,
-      "revision": "changed"
-     }
-    },
-    {
-     "op": "undo",
-     "returns": "2B düzleme indir",
-     "expect": {
-      "entities": {
-       "10": {
-        "kind": "line",
-        "id": 10,
-        "layerId": "cizim",
-        "attrs": {},
-        "a": {
-         "x": 0.0,
-         "y": 0.0
-        },
-        "b": {
-         "x": 1.0,
-         "y": 0.0
-        },
-        "ma": 1.0,
-        "mb": 2.0
        }
       }
      }
@@ -1892,7 +1552,6 @@
         4
        ],
        "vertices": 4,
-       "measures": 0,
        "revision": "$current",
        "zMin": 1.0,
        "zMax": 7.25
@@ -1915,9 +1574,7 @@
          "x": 10.0,
          "y": 0.0,
          "z": 7.25
-        },
-        "ma": 0.0,
-        "mb": 10.0
+        }
        },
        "4": {
         "kind": "polyline",
@@ -1940,11 +1597,6 @@
           "y": 5.0,
           "z": 2.5
          }
-        ],
-        "ms": [
-         0.0,
-         5.0,
-         10.0
         ]
        }
       },
@@ -1975,7 +1627,6 @@
         1
        ],
        "vertices": 1,
-       "measures": 0,
        "revision": "$current",
        "zMin": 12.5,
        "zMax": 12.5
@@ -2021,32 +1672,7 @@
    ]
   },
   {
-   "name": "ölçüleri kalan çizgide kaldırılacak kot yok",
-   "steps": [
-    {
-     "op": "execute",
-     "input": {
-      "uids": [
-       "$uidOf:10"
-      ]
-     },
-     "result": {
-      "status": "failed",
-      "error": {
-       "code": "nothing_to_flatten",
-       "message": "Seçilen nesnelerde kaldırılacak ya da değişecek kot (Z) yok; çizim zaten düzlemde. Ölçüleri (M) de kaldırmak için measures: true verin.",
-       "path": "uids"
-      }
-     },
-     "expect": {
-      "canUndo": false,
-      "revision": "same"
-     }
-    }
-   ]
-  },
-  {
-   "name": "kotsuz ve ölçüsüz nesneler: değişecek bir şey yok",
+   "name": "kotsuz nesneler: değişecek bir şey yok",
    "steps": [
     {
      "op": "execute",
@@ -2054,14 +1680,13 @@
       "uids": [
        "$uidOf:7",
        "$uidOf:8"
-      ],
-      "measures": true
+      ]
      },
      "result": {
       "status": "failed",
       "error": {
        "code": "nothing_to_flatten",
-       "message": "Seçilen nesnelerde kaldırılacak kot (Z) ya da ölçü (M) yok; çizim zaten düzlemde.",
+       "message": "Seçilen nesnelerde kaldırılacak ya da değişecek kot (Z) yok; çizim zaten düzlemde.",
        "path": "uids"
       }
      },

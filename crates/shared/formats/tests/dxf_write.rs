@@ -167,8 +167,6 @@ fn objects() -> Vec<Entity> {
             parts: None,
         }),
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: with("parsel", |b| b.color = Some("#FF0000".into())),
             a: tm(0.0, 0.0),
             b: tm(12.345678, -0.001),
@@ -177,7 +175,6 @@ fn objects() -> Vec<Entity> {
         }),
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: with("yol", |b| b.color = Some("fg".into())),
             pts: vec![tm(0.0, 0.0), tm(10.0, 0.0), tm(10.0, 10.0), tm(0.0, 0.0)],
             bulges: Some(vec![0.0, 0.4142135623730951, 0.0]),
@@ -189,7 +186,6 @@ fn objects() -> Vec<Entity> {
         }),
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("yol"),
             pts: vec![tm(0.0, 5.0), tm(3.0, 7.0)],
             bulges: None,
@@ -201,7 +197,6 @@ fn objects() -> Vec<Entity> {
         }),
         Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: with("parsel", |b| {
                 b.label = Some("123".into());
                 b.attrs.insert("Ada".into(), "45".into());
@@ -230,7 +225,6 @@ fn objects() -> Vec<Entity> {
         }),
         Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: with("yapi", |b| b.color = Some("#7fb2e5".into())),
             pts: vec![tm(50.0, 0.0), tm(60.0, 0.0), tm(55.0, 8.0)],
             bulges: None,
@@ -652,8 +646,6 @@ fn elevated() -> Vec<Entity> {
     vec![
         // 0-2: a line with both ends, one with an end without, and one at 0 on purpose.
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("parsel"),
             a: tm(0.0, 0.0),
             b: tm(12.5, 3.25),
@@ -661,8 +653,6 @@ fn elevated() -> Vec<Entity> {
             zb: Some(-107.25),
         }),
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("parsel"),
             a: tm(1.0, 1.0),
             b: tm(2.0, 2.0),
@@ -670,8 +660,6 @@ fn elevated() -> Vec<Entity> {
             zb: Some(12.0),
         }),
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("parsel"),
             a: tm(3.0, 3.0),
             b: tm(4.0, 4.0),
@@ -681,7 +669,6 @@ fn elevated() -> Vec<Entity> {
         // 3-4: a path whose second vertex has none, with the label and attributes DXF cannot hold; one at 0 on purpose.
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: with("yol", |b| {
                 b.label = Some("Y1".into());
                 b.attrs.insert("Ad".into(), "Cadde".into());
@@ -696,7 +683,6 @@ fn elevated() -> Vec<Entity> {
         }),
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("yol"),
             pts: vec![tm(0.0, 5.0), tm(3.0, 7.0), tm(9.0, 9.0)],
             bulges: None,
@@ -709,7 +695,6 @@ fn elevated() -> Vec<Entity> {
         // 5: an area whose outline has a vertex without a height, with a hole that has them and one that has none.
         Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: with("parsel", |b| b.label = Some("123".into())),
             pts: square(),
             bulges: None,
@@ -733,7 +718,6 @@ fn elevated() -> Vec<Entity> {
         // 6-7: arcs at one height (a LWPOLYLINE holds one), at 0 on purpose.
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("yol"),
             pts: vec![tm(0.0, 20.0), tm(10.0, 20.0), tm(10.0, 30.0)],
             bulges: Some(vec![0.5, 0.0]),
@@ -745,7 +729,6 @@ fn elevated() -> Vec<Entity> {
         }),
         Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("yapi"),
             pts: vec![tm(50.0, 0.0), tm(60.0, 0.0), tm(55.0, 8.0)],
             bulges: Some(vec![0.0, -0.25, 0.0]),
@@ -758,7 +741,6 @@ fn elevated() -> Vec<Entity> {
         // 8: arcs at several heights: DXF has no 3D polyline with arcs.
         Entity::Polyline(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("yol"),
             pts: vec![tm(0.0, 40.0), tm(10.0, 40.0), tm(10.0, 50.0)],
             bulges: Some(vec![1.0, 0.0]),
@@ -833,8 +815,6 @@ fn lights() -> DxfWriteInput {
         z: None,
     });
     let arm = Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base("yapi"),
         a: v(-0.5, 0.0),
         b: v(0.5, 0.0),
@@ -842,8 +822,6 @@ fn lights() -> DxfWriteInput {
         zb: None,
     });
     let pole = Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base(""),
         a: v(1.0, 2.0),
         b: v(1.0, 8.0),
@@ -852,7 +830,6 @@ fn lights() -> DxfWriteInput {
     });
     let foot = Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: base(""),
         pts: vec![v(0.0, 1.0), v(2.0, 1.0), v(2.0, 3.0), v(0.0, 3.0)],
         bulges: None,

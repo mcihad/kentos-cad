@@ -1,5 +1,5 @@
-//! 2B düzleme indir (docs/adr/1061 §4; `cad.flatten`): the selection's elevations removed or set to one level, and
-//! with Ölçüleri de kaldır their measures, through `cad.entities.flatten`. The window is the preview: the command's
+//! 2B düzleme indir (docs/adr/1061 §4; `cad.flatten`): the selection's elevations removed or set to one level,
+//! through `cad.entities.flatten`. The window is the preview: the command's
 //! plan says how many objects and vertices change and between which elevations they are; Uygula writes one undo step.
 
 use iced::widget::{Column, row};
@@ -25,7 +25,6 @@ pub struct State {
     pub uids: Vec<String>,
     /// Kota getir: the level every elevation becomes; none: Kotları kaldır.
     pub plane: Option<f64>,
-    pub measures: bool,
     /// The command's plan for the choices, or why it is refused.
     pub plan: Option<Result<EntitiesFlattened, String>>,
 }
@@ -35,7 +34,6 @@ pub enum Event {
     /// Kota getir on or off.
     Level(bool),
     Plane(f64),
-    Measures(bool),
     Apply,
     Close,
 }
@@ -91,7 +89,6 @@ impl State {
         EntitiesFlatten {
             uids: self.uids.clone(),
             plane: self.plane,
-            measures: self.measures,
             expected_revision: None,
         }
     }
@@ -167,10 +164,6 @@ impl App {
                     self.flatten_plan();
                 }
             }
-            Event::Measures(on) => {
-                state.measures = on;
-                self.flatten_plan();
-            }
             Event::Apply => {
                 let input = state.input();
                 let Some(doc) = self.document.as_mut() else {
@@ -181,10 +174,9 @@ impl App {
                         self.say(
                             Level::Success,
                             format!(
-                                "2B düzleme indirildi: {} nesne, {} köşe kotu, {} ölçü (tek adımda geri alınır).",
+                                "2B düzleme indirildi: {} nesne, {} köşe kotu (tek adımda geri alınır).",
                                 output.changed.len(),
-                                output.vertices,
-                                output.measures
+                                output.vertices
                             ),
                         );
                         for w in warnings {
@@ -226,9 +218,6 @@ impl App {
                 if let (Some(lo), Some(hi)) = (p.z_min, p.z_max) {
                     words_.push_str(&format!(" (şimdi {} ile {} arasında)", fmt(lo), fmt(hi)));
                 }
-                if p.measures > 0 {
-                    words_.push_str(&format!("; {} ölçü (M) kaldırılacak", p.measures));
-                }
                 words_.push('.');
                 words::text_line(Kind::Warn, words_)
             }
@@ -237,7 +226,7 @@ impl App {
         };
         let about = words::text_line(
             Kind::Info,
-            "Açılan çizimin kotları ve ölçüleri kendiliğinden silinmez; bu işlem açıkça, önizlemeyle ve tek geri alma adımıyla yapılır. Kotu olmayan köşe kotsuz kalır.",
+            "Açılan çizimin kotları kendiliğinden silinmez; bu işlem açıkça, önizlemeyle ve tek geri alma adımıyla yapılır. Kotu olmayan köşe kotsuz kalır.",
         );
         let level = row![
             Switch::new(s.plane.is_some(), |on| msg(Event::Level(on)))
@@ -254,11 +243,7 @@ impl App {
             .spacing(12)
             .push(words::summary(vec![about, line]))
             .push(label::caption(format!("{} nesne seçili", s.uids.len())))
-            .push(level)
-            .push(
-                Switch::new(s.measures, |on| msg(Event::Measures(on)))
-                    .label("Ölçüleri (M) de kaldır"),
-            );
+            .push(level);
         let ready = matches!(s.plan, Some(Ok(_)));
         Frame::new(TITLE)
             .push(body)

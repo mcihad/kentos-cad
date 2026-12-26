@@ -848,7 +848,7 @@ pub fn set_text_mask(doc: &mut Document, slots: &[Slot], mask: bool) -> Vec<Stri
 /// The one-part polylines in `slots` closed or opened (docs/adr/0258 §1), in
 /// one step “Değiştir”: a closed one's closing edge is straight, its widths
 /// from its last edge's end to its first edge's start; an opened one's
-/// closing edge goes, with its bulge and widths. Elevations and measures stay
+/// closing edge goes, with its bulge and widths. Elevations stay
 /// with their vertices. What to say: the command's refusal.
 pub fn set_polyline_closed(doc: &mut Document, slots: &[Slot], closed: bool) -> Vec<String> {
     let changes: Vec<EntityEdit> = slots
@@ -881,7 +881,6 @@ pub fn set_polyline_closed(doc: &mut Document, slots: &[Slot], closed: bool) -> 
                     pts: p.pts.clone(),
                     bulges,
                     zs: None,
-                    ms: None,
                     parts: None,
                     closed,
                     widths,
@@ -926,7 +925,6 @@ pub fn set_polyline_width(doc: &mut Document, slots: &[Slot], width: f64) -> Vec
                     pts: p.pts.clone(),
                     bulges: p.bulges.clone(),
                     zs: None,
-                    ms: None,
                     parts: None,
                     closed: p.closed,
                     widths: Some(widths),

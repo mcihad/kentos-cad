@@ -143,14 +143,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         removed: Vec::new(),
         warnings: Vec::new(),
     };
-    // The routes' measures of the objects the edit names, for what it writes; nothing to carry
-    // when none has one. Zs are not carried: the geometry has them (docs/adr/9407 §3).
-    let measured: Vec<Elevated> = found
-        .iter()
-        .flat_map(|(_, e)| elevation::measure_paths(e))
-        .filter(|p| elevation::elevated(std::slice::from_ref(p)))
-        .collect();
-    // The polylines' widths alike, by the core's own rules (docs/adr/0258 §2).
+    // The polylines' widths of the objects the edit names, by the core's own rules (docs/adr/0258 §2).
     let wide: Vec<Widened> = found
         .iter()
         .filter_map(|(_, e)| widths::source(e))
@@ -162,9 +155,8 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     };
     // The object keeps its own vertices, moved (a grip, Esnet, a typed
     // coordinate), or Ötele's copy has one for each of its source's: a
-    // vertex takes the Z and the measure of the one in its place. Any other
-    // edit cuts or reshapes: its measures are carried by where its vertices
-    // lie, its Zs are the geometry's.
+    // vertex takes the Z of the one in its place. Any other edit cuts or
+    // reshapes: its Zs are the geometry's.
     let by_place = matches!(
         input.operation,
         EditOperation::Grip
@@ -173,7 +165,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             | EditOperation::Offset
             | EditOperation::EdgeShift
     );
-    let (mut lost, mut lost_m) = (0, 0);
+    let mut lost = 0;
     // The polylines whose widths an edit could not carry, each once (Patlat's pieces are one's).
     let mut lost_w = std::collections::BTreeSet::new();
     // Deliği doldur's area takes its hole's Zs, if it has any, from the core: its area keeps its own
@@ -184,7 +176,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     // Zs written with the geometry are written as they are (an operation's, Kot ver, Öznitelikler, a script):
     // `entity_of` already holds them. A geometry without them is in plan (docs/adr/9407 decision 11): an edit that
     // moved the object's own vertices keeps each one's Z, any other writes it without and says so. No Z is pasted
-    // on afterwards. Measures written with it are written as they are too. Kot ver's geometry
+    // on afterwards. Kot ver's geometry
     // is its Zs, all of them, a kind in a plane's none too: Kotu kaldır loses nothing (decision 20).
     let given = input.operation == EditOperation::Elevation;
     let mut separator_error = None;
@@ -196,15 +188,6 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             && !keeps
         {
             lost += 1;
-        }
-        if !written_m(geometry) && !measured.is_empty() {
-            let before = elevation::measure_paths(from);
-            let same = if by_place { before.as_slice() } else { &[] };
-            if !elevation::carry_measures(&mut entity, &measured, same, how)
-                && elevation::elevated(&before)
-            {
-                lost_m += 1;
-            }
         }
         // Widths written with the geometry are written as they are (Öznitelikler, a script).
         if !written_w(geometry) && !wide.is_empty() && !edge_width {
@@ -430,13 +413,6 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         checked.warnings.push(CommandWarning {
             code: codes::ELEVATION_LOST.into(),
             message: format!("{lost} nesnenin kotu bu işlemde korunmadı."),
-            path: Some("changes".into()),
-        });
-    }
-    if lost_m > 0 {
-        checked.warnings.push(CommandWarning {
-            code: codes::MEASURE_LOST.into(),
-            message: format!("{lost_m} nesnenin ölçüleri (M) bu işlemde korunmadı."),
             path: Some("changes".into()),
         });
     }

@@ -288,7 +288,7 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.xrefs.edit",
     // Göm and Yeniden bağla change an image's source (docs/adr/0350 §1).
     "cad.images.edit",
-    // 2B düzleme indir removes the objects' elevations and measures (docs/adr/1061 §4).
+    // 2B düzleme indir removes the objects' elevations (docs/adr/1061 §4).
     "cad.entities.flatten",
     // Eğimle kot ver, Referanstan kot ver and Yüzeyden kot ver write over the vertices' elevations.
     "cad.entities.grade",

@@ -12,8 +12,6 @@ pub(super) fn line_z(app: &mut App, za: Option<f64>, zb: Option<f64>) -> u32 {
     add(
         app,
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("cizim"),
             a: wire(0.0, 30.0),
             b: wire(40.0, 30.0),
@@ -29,7 +27,6 @@ pub(super) fn path_z(app: &mut App, zs: Option<Vec<Option<f64>>>) -> u32 {
         app,
         Entity::Polyline(kentos_commands::PathEntity {
             space_separator: None,
-            ms: None,
             base: base("cizim"),
             pts: vec![wire(0.0, 40.0), wire(10.0, 40.0), wire(20.0, 40.0)],
             bulges: None,
@@ -52,7 +49,6 @@ pub(super) fn area_z(
         app,
         Entity::Polygon(kentos_commands::PathEntity {
             space_separator: None,
-            ms: None,
             base: base("parsel"),
             pts: vec![
                 wire(0.0, 50.0),
@@ -439,8 +435,6 @@ fn an_object_on_a_locked_layer_names_its_elevations_without_a_cell_to_edit() {
     let line = add(
         &mut app,
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("kilitli"),
             a: wire(0.0, 30.0),
             b: wire(40.0, 30.0),
@@ -599,8 +593,6 @@ fn a_locked_layer_among_several_leaves_the_cell_to_the_others() {
     let locked = add(
         &mut app,
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("kilitli"),
             a: wire(0.0, 30.0),
             b: wire(40.0, 30.0),

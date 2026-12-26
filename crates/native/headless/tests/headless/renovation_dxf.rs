@@ -1,6 +1,6 @@
 //! Tadilat durumu in a DXF (docs/adr/8039 §4): the sample's existing wall, its new door and its window closed up, each
 //! drawn on its layer's state layer (Duvar-MEVCUT, Kapı-ILAVE, Kapı-IPTAL), the iptal one dashed; the passage takes
-//! its wall's state and has no lines of its own. `KENTOS_RENOVATION_DXF=<file>` keeps the file, for another reader (GDAL's ogrinfo).
+//! its wall's state and has no lines of its own. `KENTOS_RENOVATION_DXF=<file>` keeps the file, for another reader.
 
 use kentos_commands::{DocumentSnapshotV2, Entity, LineType};
 use kentos_domain::Document;

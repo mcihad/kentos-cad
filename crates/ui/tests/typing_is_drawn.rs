@@ -112,7 +112,7 @@ fn a_number_field_draws_each_key_at_once() {
     );
 }
 
-/// Düzenlenen hücre (Nesne denetçisi, Poz metraj ve yol pencerelerinin ızgaraları): text and numbers alike.
+/// An edited cell (the object inspector's and the quantities window's grids): text and numbers alike.
 #[test]
 fn an_edited_cell_draws_each_key_at_once() {
     let mut form = Form {

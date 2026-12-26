@@ -128,9 +128,9 @@ pub struct CadFeatureSupport {
 #[serde(rename_all = "camelCase")]
 pub struct CadLayout {
     pub name: String,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mm")))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub width_mm: f64,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mm")))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub height_mm: f64,
     #[serde(default)]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
@@ -159,9 +159,9 @@ pub struct CadViewport {
     /// Paper-space centre in millimetres, x right, y up.
     #[cfg_attr(feature="schema",schemars(extend("x-unit"="paper-mm")))]
     pub paper_center_mm: crate::Vec2,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mm")))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub width_mm: f64,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mm")))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub height_mm: f64,
     /// Model-space centre in metres, WCS.
     pub view_center: crate::Vec2,

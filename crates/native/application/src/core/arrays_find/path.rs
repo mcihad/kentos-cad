@@ -30,7 +30,6 @@ pub(super) fn guide(doc: &Document, input: &ArraysFind) -> Result<(Shape, Path),
         Entity::Polyline(p) => {
             p.pts.len() <= 4096
                 && p.zs.as_ref().is_none_or(|v| v.iter().all(Option::is_none))
-                && p.ms.as_ref().is_none_or(|v| v.iter().all(Option::is_none))
                 && p.space_separator.is_none()
                 && p.parts.as_ref().is_none_or(Vec::is_empty)
                 && p.holes.as_ref().is_none_or(Vec::is_empty)

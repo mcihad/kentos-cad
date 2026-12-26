@@ -22,7 +22,6 @@ fn bench() -> (Bench, Slot, Slot) {
     b.draft.snap = false;
     let path = PathEntity {
         space_separator: None,
-        ms: None,
         base: common::base("cizim"),
         pts: [[0.0, 0.0], [20.0, 0.0], [20.0, 10.0]]
             .iter()

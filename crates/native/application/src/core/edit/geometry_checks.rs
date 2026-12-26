@@ -228,28 +228,6 @@ pub(crate) fn check_geometry(
             )));
         }
     }
-    // Measures as written: a route's, one for each vertex; an area has none.
-    if let EntityGeometry::Polygon { parts, .. } = g
-        && let Some(k) = parts.iter().flatten().position(|q| q.ms.is_some())
-    {
-        return Err(Stop::failed(error(
-            codes::INVALID_MEASURES,
-            "Kapalı alanın ölçüsü (M) olamaz; ölçü yalnız çizginin ve çoklu çizginin köşelerinde olur. Parçanın ölçülerini kaldırın.".into(),
-            at(&format!(".parts[{k}].ms")),
-        )));
-    }
-    for (ms, n, path) in written_measures(g) {
-        if ms.len() != n {
-            return Err(Stop::failed(error(
-                codes::INVALID_MEASURES,
-                format!(
-                    "Ölçülerin sayısı köşelerin sayısıyla aynı olmalı; {n} köşeye {} ölçü verildi. Her köşeye bir ölçü verin; ölçüsüz köşeye null.",
-                    ms.len()
-                ),
-                at(&path),
-            )));
-        }
-    }
     if !finite(g) {
         return Err(Stop::failed(error(
             codes::NOT_FINITE,

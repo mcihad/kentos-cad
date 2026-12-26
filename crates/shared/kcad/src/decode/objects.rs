@@ -39,10 +39,9 @@ use crate::{
     SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES,
     SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES,
     SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINE_WEIGHTS,
-    SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_MEASURES, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS,
-    SCHEMA_WITH_PARTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SHEETS,
-    SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS,
-    SCHEMA_WITH_VARIABLES,
+    SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS,
+    SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES,
+    SCHEMA_WITH_TABLES, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_VARIABLES,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -185,8 +184,6 @@ struct Fields {
     z: Option<f64>,
     za: Option<f64>,
     zb: Option<f64>,
-    ma: Option<f64>,
-    mb: Option<f64>,
     /// Where a dimension's `angle`, `za` and `zb` are (for a refusal).
     angle_at: usize,
     za_at: usize,
@@ -207,9 +204,6 @@ struct Fields {
     /// A path's elevations, and where in the payload they start (for a length error).
     zs: Option<Vec<Option<f64>>>,
     zs_at: usize,
-    /// A polyline's measures, alike.
-    ms: Option<Vec<Option<f64>>>,
-    ms_at: usize,
     rings: Option<Vec<RingGeometry>>,
     parts: Option<Vec<AreaPart>>,
     /// A multi-point object's points past its first (schema 17).
@@ -476,7 +470,6 @@ fn part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
         bulges,
         holes,
         zs,
-        ms: None,
     })
 }
 
@@ -484,7 +477,6 @@ fn part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
 /// vertices or more, its arcs and elevations; no holes (an unknown field).
 fn line_part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
     let (mut pts, mut bulges, mut zs, mut zs_at, mut pts_at) = (None, None, None, 0, 0);
-    let (mut ms, mut ms_at) = (None, 0);
     map(r, |r, key| {
         match key {
             "pts" => {
@@ -495,11 +487,6 @@ fn line_part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
             "zs" if has.elevations => {
                 zs_at = r.position();
                 zs = Some(elevations(r)?);
-            }
-            // Its measures from schema 39 on.
-            "ms" if has.measures => {
-                ms_at = r.position();
-                ms = Some(elevations(r)?);
             }
             _ => return Err(unknown(r)),
         }
@@ -517,13 +504,11 @@ fn line_part(r: &mut Reader<'_>, has: Features) -> Result<AreaPart, KcadError> {
         ));
     }
     let zs = as_long_as(r, zs, zs_at, pts.len(), "zs", VERTICES)?;
-    let ms = measures_as_long_as(r, ms, ms_at, pts.len())?;
     Ok(AreaPart {
         pts,
         bulges,
         holes: None,
         zs,
-        ms,
     })
 }
 
@@ -583,32 +568,6 @@ fn as_long_as(
         return Err(e);
     }
     Ok(zs)
-}
-
-/// `ms` as it is when it has one measure per vertex, else a bad value
-/// (§6.6), as [`as_long_as`]: `ms` comes before `pts`.
-fn measures_as_long_as(
-    r: &mut Reader<'_>,
-    ms: Option<Vec<Option<f64>>>,
-    at: usize,
-    vertices: usize,
-) -> Result<Option<Vec<Option<f64>>>, KcadError> {
-    if let Some(list) = &ms
-        && list.len() != vertices
-    {
-        r.push(Seg::Name("ms"));
-        let e = r.fail_at(
-            Code::BadValue,
-            at,
-            &format!(
-                "{} ölçü var ama {vertices} köşe var; her köşenin bir ölçüsü olmalı (ölçüsüz köşe için null)",
-                list.len()
-            ),
-        );
-        r.pop();
-        return Err(e);
-    }
-    Ok(ms)
 }
 
 /// A hatch's pattern (§6.6): schema 23 adds the `pattern` and `gradient`

@@ -366,13 +366,10 @@ pub(super) fn allowed(kind: u8) -> u32 {
         0 => OPT[0] | OPT[1],
         // A circle's, an arc's and an ellipse's plane's Z, a spline's Zs (docs/adr/9407 decision 18).
         4..=7 => OPT[0],
-        // A line's measures are schema 39's.
-        1 => OPT[0] | OPT[1] | OPT[2] | OPT[3],
-        // A polyline's parts are schema 17's (docs/adr/0174), its measures schema 39's
-        // (a polygon's are carried for the encoder to refuse), its closed and widths schema 46's
-        // (docs/adr/0258; a polygon's alike).
-        2 => OPT[..8].iter().fold(0, |m, b| m | b),
-        3 => OPT[..8].iter().fold(0, |m, b| m | b),
+        1 => OPT[0] | OPT[1],
+        // A polyline's parts are schema 17's (docs/adr/0174), its closed and widths schema 46's
+        // (docs/adr/0258; a polygon's alike). The fifth bit is unused.
+        2 | 3 => OPT[..8].iter().fold(0, |m, b| m | b) & !OPT[4],
         // A text's alignment, width factor and mask, schema 18's link (docs/adr/0175 §4), schema 20's box,
         // spacing and runs, schema 21's face (docs/adr/0183), schema 25's curve and its bulges
         // (docs/adr/0196); a leader's three and schema 30's arrowhead size (docs/adr/0205 §7).
@@ -440,14 +437,11 @@ pub(super) fn geometry(
             b: c.point()?,
             za: if has(0) { Some(c.float()?) } else { None },
             zb: if has(1) { Some(c.float()?) } else { None },
-            ma: if has(2) { Some(c.float()?) } else { None },
-            mb: if has(3) { Some(c.float()?) } else { None },
         }),
         2 | 3 => {
             let pts = c.points()?;
             let bulges = if has(0) { Some(c.numbers()?) } else { None };
             let zs = if has(2) { Some(c.elevations()?) } else { None };
-            let ms = if has(4) { Some(c.elevations()?) } else { None };
             let holes = if has(1) { Some(c.holes()?) } else { None };
             let parts = if has(3) {
                 let q = c.usize()?;
@@ -457,7 +451,7 @@ pub(super) fn geometry(
                 let mut parts = Vec::with_capacity(q);
                 for _ in 0..q {
                     let part = c.int()?;
-                    if part & !(PART_BULGES | PART_ELEVATIONS | PART_HOLES | PART_MEASURES) != 0 {
+                    if part & !(PART_BULGES | PART_ELEVATIONS | PART_HOLES) != 0 {
                         return Err(broken(&format!("parçanın bayrakları {part:#x}")));
                     }
                     let pts = c.points()?;
@@ -467,11 +461,6 @@ pub(super) fn geometry(
                         None
                     };
                     let zs = if part & PART_ELEVATIONS != 0 {
-                        Some(c.elevations()?)
-                    } else {
-                        None
-                    };
-                    let ms = if part & PART_MEASURES != 0 {
                         Some(c.elevations()?)
                     } else {
                         None
@@ -486,7 +475,6 @@ pub(super) fn geometry(
                         bulges,
                         holes,
                         zs,
-                        ms,
                     });
                 }
                 Some(parts)
@@ -523,7 +511,6 @@ pub(super) fn geometry(
                 bulges,
                 holes,
                 zs,
-                ms,
                 parts,
                 closed,
                 widths,

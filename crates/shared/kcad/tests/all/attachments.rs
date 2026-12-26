@@ -59,8 +59,6 @@ fn only_a_drawing_with_attachments_is_schema_40() {
         of(&attached(vec![linked("Tapu", "belgeler/101-5.pdf")])),
         40
     );
-    // The newest drawing before it keeps its schema.
-    assert_eq!(of(&content("measures.json")), 39);
 }
 
 #[test]
@@ -114,7 +112,7 @@ fn the_readers_errors_name_their_places() {
     let refused = |name: &str| kentos_kcad::decode(&read(name)).expect_err(name);
     for (file, code, place) in [
         (
-            "broken/attachments-in-schema-39.kcad",
+            "broken/attachments-in-schema-37.kcad",
             Code::UnknownField,
             "point/attachments",
         ),

@@ -122,7 +122,6 @@ fn check(doc: &Document, input: &ArchEscapes) -> Result<Checked, Stop> {
             pts: pts.into_iter().map(point).collect(),
             bulges: None,
             zs: None,
-            ms: None,
             parts: None,
             closed: false,
             widths: None,

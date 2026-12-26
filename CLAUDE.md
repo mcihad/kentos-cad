@@ -292,7 +292,7 @@ Programın kullanıcı için yazdığı dosyanın klasörünü `kentos_launch::f
 |---|---|---|---|
 | `Settings` | ayarlar, pencere düzeni, ajanlar | `%APPDATA%\kentos-cad` | `~/.config/kentos-cad` |
 | `Library` | kullanıcının topladıkları: Kitaplığım | `%APPDATA%\kentos-cad` | `~/.local/share/kentos-cad` |
-| `Device` | bu bilgisayarın dosyaları: kurtarma, pafta, ızgaralar, indirilenler | `%LOCALAPPDATA%\kentos-cad` | `~/.local/share/kentos-cad` |
+| `Device` | bu bilgisayarın dosyaları: kurtarma, pafta, indirilenler | `%LOCALAPPDATA%\kentos-cad` | `~/.local/share/kentos-cad` |
 | `State` | programın hatırladıkları: son dosyalar, son görünümler | `%LOCALAPPDATA%\kentos-cad` | `~/.local/state/kentos-cad` |
 | `Cache` | yeniden indirilebilen ya da üretilebilen | `%LOCALAPPDATA%\kentos-cad\onbellek` | `~/.cache/kentos-cad` |
 

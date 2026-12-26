@@ -292,7 +292,7 @@ fn plain_of(e: &Entity, pieces: Vec<kentos_geometry_core::block::Piece>) -> Opti
     Some(out)
 }
 
-/// One of the four as one simple object, for formats without it (GeoJSON, KML, GPX, the server's projection): a
+/// One of the four as one simple object, for formats without it (plain geometry): a
 /// grid's path an open polyline, a round column a circle, a rectangular column, a stair, a ramp or a beam's band
 /// (docs/adr/8041 §1) an area, a railing's line a polyline (docs/adr/8045 §3); none for another object.
 pub fn simple(e: &Entity) -> Option<Entity> {
@@ -304,7 +304,6 @@ pub fn simple(e: &Entity) -> Option<Entity> {
             bulges,
             holes: None,
             zs: None,
-            ms: None,
             parts: None,
             closed: false,
             widths: None,
@@ -432,7 +431,7 @@ mod tests {
     }
 
     /// A beam (docs/adr/8041 §1): DXF writes its band dashed, its words by the file's scale (none at 1:200, its number
-    /// and size at 1:50); the formats without it (GeoJSON, KML, the server's projection) take its band as an area.
+    /// and size at 1:50); the formats without it (plain geometry) take its band as an area.
     #[test]
     fn dxf_writes_a_beam_dashed_and_the_simple_formats_its_band() {
         let simple_view = View::new(Detail::Schematic, 200.0);

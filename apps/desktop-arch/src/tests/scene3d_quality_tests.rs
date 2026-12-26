@@ -1,5 +1,5 @@
 //! 3B görünüm kalitesi (docs/adr/8120; Uygulama ayarları › Çizim motoru › 3B görünüm): the setting's three levels reach
-//! the 3D views (the building's viewer, IFC modeli, the road's scene), Kaliteli by default. `screens` draws the section
+//! the 3D views (the building's viewer, IFC modeli), Kaliteli by default. `screens` draws the section
 //! building at each level and the setting in its section, for the owner (`.run/gui-evidence/3b-kalite-8120/`):
 //!
 //! ```text

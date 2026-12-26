@@ -51,8 +51,6 @@ pub(crate) struct Features {
     pub(crate) layer_fields: bool,
     /// Schema 37: the settings' `variables`.
     pub(crate) variables: bool,
-    /// Schema 39: the vertex measures (`ma`, `mb`, a polyline's and its parts' `ms`).
-    pub(super) measures: bool,
     /// Schema 40: an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
     pub(crate) attachments: bool,
     /// Schema 43: a dimension's `refs` (docs/adr/0249 §4).
@@ -365,7 +363,6 @@ impl Features {
             images: schema >= SCHEMA_WITH_IMAGES,
             text_paths: schema >= SCHEMA_WITH_TEXT_PATHS,
             layer_fields: schema >= SCHEMA_WITH_LAYER_FIELDS,
-            measures: schema >= SCHEMA_WITH_MEASURES,
             attachments: schema >= SCHEMA_WITH_ATTACHMENTS,
             dimension_refs: schema >= SCHEMA_WITH_DIMENSION_REFS,
             sheets: schema >= SCHEMA_WITH_SHEETS,
@@ -555,14 +552,12 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
             Kind::Line => {
                 matches!(key, "a" | "b")
                     || (has.elevations && matches!(key, "za" | "zb"))
-                    || (has.measures && matches!(key, "ma" | "mb"))
             }
             Kind::Polyline => {
                 matches!(key, "pts" | "bulges")
                     || (has.space_separators && key == "spaceSeparator")
                     || (has.elevations && key == "zs")
                     || (has.line_parts && key == "parts")
-                    || (has.measures && key == "ms")
                     || (has.polyline_extras && matches!(key, "closed" | "widths"))
             }
             Kind::Polygon => {

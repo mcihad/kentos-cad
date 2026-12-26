@@ -2,7 +2,7 @@
 //! not take, larger than the reader reads, or broken. The message says what and why in the file's words; a command
 //! answers with the kind's code (`import_wrong_format`, `import_unsupported`, `import_too_large`, `import_unreadable`),
 //! never with one read from the words. A text refusal of a helper is a broken file's (`From<String>`). Here, under
-//! every reader (the zip archive's, the formats', the GeoPackage's), so that each says its kind.
+//! every reader (the zip archive's, the formats'), so that each says its kind.
 
 use std::fmt;
 

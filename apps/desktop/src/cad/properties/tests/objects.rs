@@ -14,8 +14,6 @@ fn cad_inspector_explains_inherited_and_own_model_appearance_without_writing() {
             b: Wire { x: E + 1.0, y: N },
             za: None,
             zb: None,
-            ma: None,
-            mb: None,
         }),
     );
     select(&mut app, &[slot]);
@@ -55,8 +53,6 @@ fn the_value_origin_section_names_the_level_and_the_reset_scope() {
             b: Wire { x: E + 1.0, y: N },
             za: None,
             zb: None,
-            ma: None,
-            mb: None,
         }),
     );
     select(&mut app, &[slot]);
@@ -295,8 +291,6 @@ fn a_line_shows_its_own_weight_and_kalinlik_sets_it_or_gives_it_back_to_the_laye
     let line = add(
         &mut app,
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: own,
             a: Wire { x: E, y: N },
             b: Wire { x: E + 10.0, y: N },

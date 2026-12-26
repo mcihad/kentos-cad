@@ -79,7 +79,6 @@ pub fn cell_of(r: &ExchangeChecked, aspect: &str) -> ExchangeCell {
         "kinds" => first(r, &[("kindChanged", S::Converted)]),
         "curves" => first(r, &[("chorded", S::Approximated)]),
         "z" => first(r, &[("zLost", S::Lost), ("zAdded", S::Added)]),
-        "m" => first(r, &[("mLost", S::Lost)]),
         "attributes" => first(
             r,
             &[
@@ -276,7 +275,6 @@ mod tests {
             ("objects", S::Kept),
             ("kinds", S::Converted),
             ("curves", S::Kept),
-            ("m", S::Lost),
             ("identity", S::Lost),
             ("position", S::Kept),
         ] {

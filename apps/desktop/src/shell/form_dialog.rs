@@ -344,7 +344,7 @@ pub fn table<'a>(
 /// The most rows a result table asks room for; more scroll inside it.
 pub const MOST_SHOWN: usize = 15;
 
-/// A long result table (a sheet: Kübaj cetveli, an alignment's stakeout): the kit's data table whose head stays while
+/// A long result table (a quantities sheet): the kit's data table whose head stays while
 /// its rows scroll within `height` (12 px body text), the rows built only as they show.
 pub fn sheet<'a>(
     cols: Vec<Col<'a>>,
@@ -436,7 +436,7 @@ fn sheet_in<'a>(
     if rows.is_empty() {
         return Table::new(columns(&cols)).empty(empty).into();
     }
-    // Wider than its room it scrolls sideways (the Kübaj sheet's eleven columns in half a window); narrower, its rows
+    // Wider than its room it scrolls sideways (a sheet's eleven columns in half a window); narrower, its rows
     // reach the room's edge. `responsive` gives the room's width, the table is built for it.
     let numbers: std::rc::Rc<Vec<bool>> = std::rc::Rc::new(cols.iter().map(|c| c.number).collect());
     let rows = std::rc::Rc::new(rows);

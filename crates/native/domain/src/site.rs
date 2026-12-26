@@ -356,7 +356,6 @@ impl Document {
         next.closed = true;
         next.bulges = None;
         next.zs = None;
-        next.ms = None;
         Some(Op::Update {
             after: Stored {
                 uid: current.uid,

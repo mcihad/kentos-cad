@@ -473,8 +473,6 @@ impl Emitter {
                 self.push(
                     layer,
                     Entity::Line(LineEntity {
-                        ma: None,
-                        mb: None,
                         base: b,
                         a: v(a),
                         b: v(z),
@@ -500,7 +498,6 @@ impl Emitter {
                     layer,
                     Entity::Polyline(PathEntity {
                         space_separator: None,
-                        ms: None,
                         base: b,
                         pts,
                         bulges: None,
@@ -621,7 +618,6 @@ impl Emitter {
                     layer,
                     Entity::Polygon(PathEntity {
                         space_separator: None,
-                        ms: None,
                         base: b,
                         pts,
                         bulges: None,
@@ -679,7 +675,6 @@ impl Emitter {
             layer,
             Entity::Polygon(PathEntity {
                 space_separator: None,
-                ms: None,
                 base: b,
                 pts,
                 bulges: None,
@@ -879,8 +874,6 @@ impl Emitter {
                     let base = next_base();
                     let entity = match (pts.as_slice(), closed) {
                         ([a, z], false) => Entity::Line(LineEntity {
-                            ma: None,
-                            mb: None,
                             base,
                             a: *a,
                             b: *z,
@@ -889,7 +882,6 @@ impl Emitter {
                         }),
                         (_, true) => Entity::Polygon(PathEntity {
                             space_separator: None,
-                            ms: None,
                             base,
                             pts,
                             bulges: None,
@@ -901,7 +893,6 @@ impl Emitter {
                         }),
                         _ => Entity::Polyline(PathEntity {
                             space_separator: None,
-                            ms: None,
                             base,
                             pts,
                             bulges: None,

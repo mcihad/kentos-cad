@@ -302,7 +302,6 @@ impl Writer<'_> {
         for part in parts {
             let part = PathEntity {
                 space_separator: None,
-                ms: None,
                 base: p.base.clone(),
                 pts: part.pts.clone(),
                 bulges: part.bulges.clone(),

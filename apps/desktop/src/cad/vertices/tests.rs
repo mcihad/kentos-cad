@@ -85,12 +85,6 @@ fn view(e: &kentos_commands::Entity) -> Value {
             })
         })
         .collect();
-    // A measured route's measures, path by path.
-    let ms = kentos_native_application::elevation::measure_paths(e);
-    if kentos_native_application::elevation::elevated(&ms) {
-        let ms: Vec<_> = ms.iter().map(|p| p.zs.clone()).collect();
-        return json!({ "kind": e.kind(), "paths": paths, "ms": ms });
-    }
     json!({ "kind": e.kind(), "paths": paths })
 }
 

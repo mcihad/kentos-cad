@@ -168,7 +168,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
         mebis.digest,
-        "sha256:61e1b113db25bda1d0f8c6f696d57917ca100eb0c353671c02a763a24ed69856"
+        "sha256:20641b77229a3c09aa5f8cddbbac0824e0efa6e350d9c8b9843b8a3bbe932b7a"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
     assert_eq!(
@@ -520,7 +520,7 @@ fn the_named_files_are_what_their_fields_say() {
     });
     refused_with(&invisible, "text_invisible");
     let home = change("src/mebis/logic.py", &|t| {
-        format!("{t}\nVERI = \"/home/ayse/mebis/veri.gpkg\"\n")
+        format!("{t}\nVERI = \"/home/ayse/mebis/veri.dwg\"\n")
     });
     refused_with(&home, "text_user_path");
     let stale = change("pyproject.toml", &|t| {

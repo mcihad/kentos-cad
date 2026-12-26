@@ -118,12 +118,7 @@ impl GroundLevelTool {
             transparency: None,
             background: None,
         };
-        let line = |a, b| EntityGeometry::Line {
-            a,
-            b,
-            zs: None,
-            ms: None,
-        };
+        let line = |a, b| EntityGeometry::Line { a, b, zs: None };
         let mut out = vec![
             object(
                 EntityGeometry::Circle {

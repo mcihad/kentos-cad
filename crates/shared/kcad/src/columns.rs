@@ -25,8 +25,8 @@
 //! |---|---|---|---|
 //! | every object | layer, flags, attributes | line weight? | colour?, label?, symbol?, key and value per attribute |
 //! | point | | p, z? | |
-//! | line | | a, b, za?, zb?, ma?, mb? | |
-//! | polyline, polygon | n; m if bulges; e if elevations; v if measures; h if holes, then per hole: hole flags, k, j if bulges, d if elevations; q if parts, then per part: part flags, n, m if bulges, e if elevations, v if measures, h if holes and its holes as above; 2w if widths | pts (2n), bulges (m), zs (e), ms (v), per hole: pts (2k), bulges (j), zs (d); per part: pts, bulges, zs, ms, its holes'; widths (2w: each edge's start, end) | |
+//! | line | | a, b, za?, zb? | |
+//! | polyline, polygon | n; m if bulges; e if elevations; h if holes, then per hole: hole flags, k, j if bulges, d if elevations; q if parts, then per part: part flags, n, m if bulges, e if elevations, h if holes and its holes as above; 2w if widths | pts (2n), bulges (m), zs (e), per hole: pts (2k), bulges (j), zs (d); per part: pts, bulges, zs, its holes'; widths (2w: each edge's start, end) | |
 //! | circle | | c, r, z if any | |
 //! | arc | | c, r, a0, a1, z if any | |
 //! | ellipse | | c, major, ratio, t0, t1, z if any | |
@@ -51,8 +51,8 @@
 //! A point is two floats, x then y. Flags: 1 colour, 2 label, 4 symbol, 8
 //! line weight (docs/adr/0139); a
 //! kind's optional fields from bit 8 up, in the order the table names them
-//! (point: z; line: za, zb, ma, mb; polyline and polygon:
-//! bulges, holes, zs, parts, ms, closed (no value), widths
+//! (point: z; line: za, zb; polyline and polygon:
+//! bulges, holes, zs, parts, closed (no value), widths
 //! (docs/adr/0258; a polygon has neither, the columns carry them anyway so
 //! that the encoder refuses them with their place); text: align, width factor, mask (no value; docs/adr/0145), link
 //! (docs/adr/0175), box width, line spacing, runs (docs/adr/0182; a run's
@@ -72,7 +72,7 @@
 //! (docs/adr/0184); image: mirror (no value), asset, file, clip, opacity
 //! (docs/adr/0192)). A
 //! hole's flags: 1 bulges, 2 elevations; a part's: 1 bulges, 2 elevations, 4
-//! holes, 8 measures.
+//! holes.
 //!
 //! A plane's Z and a curve's Zs (docs/adr/9407 decision 18): a circle, an arc, an ellipse, a text, a hatch, an insert, a
 //! leader, a table and an image have their plane's Z as their last option (circle, arc and ellipse bit 8, text 26,
@@ -98,11 +98,6 @@
 //! reaches the encoder, which refuses it with its place, instead of shifting
 //! every number after it. A path's `zs` numbers follow its bulges and come
 //! before its holes', though its flag (bit 10) is the last of the three.
-//!
-//! Vertex measures are laid out as elevations are: a line's
-//! ends two optional floats after its elevations, a path's or a part's `ms`
-//! a list after its `zs` (NaN a vertex without one). A polygon has none; the
-//! columns carry one anyway so that the encoder refuses it with its place.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -295,7 +290,6 @@ const HOLE_ELEVATIONS: u32 = 2;
 const PART_BULGES: u32 = 1;
 const PART_ELEVATIONS: u32 = 2;
 const PART_HOLES: u32 = 4;
-const PART_MEASURES: u32 = 8;
 
 const DIMENSION_STYLES: [DimensionStyle; 13] = DimensionStyle::ALL;
 const HATCH_PATTERNS: [HatchPatternType; 5] = [

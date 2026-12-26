@@ -6,8 +6,7 @@ use super::*;
 // The chain's older half.
 mod older;
 
-/// The oldest schema that holds the drawing: 39 when an object of it or of a
-/// block definition has a vertex measure, 30 when the project has
+/// The oldest schema that holds the drawing: 30 when the project has
 /// annotation heights or a dimension style lines, or a dimension of it or of
 /// a block definition has lines or a leader an arrowhead size or one of
 /// the DXF arrowheads (docs/adr/0205), 26 when a layer has fields,
@@ -488,21 +487,6 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
         return Some(crate::SCHEMA_WITH_UNIT_SCHEDULES);
     }
     None
-}
-
-/// Whether an object has a vertex measure (a line's end, a polyline's or a
-/// part's `ms`, even one whose every vertex is without): schema 39's fields.
-pub(super) fn has_measure(e: &Entity) -> bool {
-    match e {
-        Entity::Line(l) => l.ma.is_some() || l.mb.is_some(),
-        Entity::Polyline(p) | Entity::Polygon(p) => {
-            p.ms.is_some()
-                || p.parts
-                    .as_ref()
-                    .is_some_and(|parts| parts.iter().any(|q| q.ms.is_some()))
-        }
-        _ => false,
-    }
 }
 
 /// Whether an object writes schema 4's fields: a line's end with a Z, a path's or a hole's `zs`, even one whose every

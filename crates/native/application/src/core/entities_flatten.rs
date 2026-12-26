@@ -1,6 +1,5 @@
 //! `cad.entities.flatten` v1 (docs/adr/1061 §4): 2B düzleme indir. The elevations of points, lines, polylines and
-//! areas (their parts and holes too) removed or set to one level, and with `measures` their measures removed, as one
-//! undo step; the plan is the preview (which objects, how many vertices, between which elevations). The shared cases
+//! areas (their parts and holes too) removed or set to one level, as one undo step; the plan is the preview (which objects, how many vertices, between which elevations). The shared cases
 //! are `fixtures/commands/v1/cad.entities.flatten.json`.
 
 use kentos_commands::{
@@ -17,7 +16,6 @@ use crate::codes;
 #[derive(Default)]
 struct Tally {
     vertices: u32,
-    measures: u32,
     low: Option<f64>,
     high: Option<f64>,
 }
@@ -42,30 +40,11 @@ impl Tally {
         let out: Vec<Option<f64>> = zs.as_ref()?.iter().map(|z| self.z(*z, plane)).collect();
         out.iter().any(Option::is_some).then_some(out)
     }
-
-    fn ms(&mut self, ms: &Option<Vec<Option<f64>>>, drop: bool) -> Option<Vec<Option<f64>>> {
-        if !drop {
-            return ms.clone();
-        }
-        self.measures += ms
-            .as_ref()
-            .map_or(0, |m| m.iter().filter(|x| x.is_some()).count() as u32);
-        None
-    }
-
-    fn m(&mut self, m: Option<f64>, drop: bool) -> Option<f64> {
-        if drop && m.is_some() {
-            self.measures += 1;
-            return None;
-        }
-        m
-    }
 }
 
-fn path(p: &PathEntity, plane: Option<f64>, measures: bool, t: &mut Tally) -> PathEntity {
+fn path(p: &PathEntity, plane: Option<f64>, t: &mut Tally) -> PathEntity {
     let mut out = p.clone();
     out.zs = t.zs(&p.zs, plane);
-    out.ms = t.ms(&p.ms, measures);
     if let Some(holes) = out.holes.as_mut() {
         for h in holes {
             h.zs = t.zs(&h.zs, plane);
@@ -74,7 +53,6 @@ fn path(p: &PathEntity, plane: Option<f64>, measures: bool, t: &mut Tally) -> Pa
     if let Some(parts) = out.parts.as_mut() {
         for part in parts {
             part.zs = t.zs(&part.zs, plane);
-            part.ms = t.ms(&part.ms, measures);
             if let Some(holes) = part.holes.as_mut() {
                 for h in holes {
                     h.zs = t.zs(&h.zs, plane);
@@ -86,7 +64,7 @@ fn path(p: &PathEntity, plane: Option<f64>, measures: bool, t: &mut Tally) -> Pa
 }
 
 /// The object flattened, or none when it holds nothing to change.
-fn flattened(e: &Entity, plane: Option<f64>, measures: bool, t: &mut Tally) -> Option<Entity> {
+fn flattened(e: &Entity, plane: Option<f64>, t: &mut Tally) -> Option<Entity> {
     let out = match e {
         Entity::Point(p) => {
             let mut q = p.clone();
@@ -102,12 +80,10 @@ fn flattened(e: &Entity, plane: Option<f64>, measures: bool, t: &mut Tally) -> O
             let mut q = l.clone();
             q.za = t.z(l.za, plane);
             q.zb = t.z(l.zb, plane);
-            q.ma = t.m(l.ma, measures);
-            q.mb = t.m(l.mb, measures);
             Entity::Line(q)
         }
-        Entity::Polyline(p) => Entity::Polyline(path(p, plane, measures, t)),
-        Entity::Polygon(p) => Entity::Polygon(path(p, plane, measures, t)),
+        Entity::Polyline(p) => Entity::Polyline(path(p, plane, t)),
+        Entity::Polygon(p) => Entity::Polygon(path(p, plane, t)),
         _ => return None,
     };
     (&out != e).then_some(out)
@@ -134,18 +110,14 @@ fn check(doc: &Document, input: &EntitiesFlatten) -> Result<Checked, Stop> {
     let mut tally = Tally::default();
     let mut out = Vec::new();
     for (_, slot, e, uid) in named {
-        if let Some(next) = flattened(e, input.plane, input.measures, &mut tally) {
+        if let Some(next) = flattened(e, input.plane, &mut tally) {
             out.push((slot, uid.clone(), next));
         }
     }
     if out.is_empty() {
         return Err(refused(
             codes::NOTHING_TO_FLATTEN,
-            if input.measures {
-                "Seçilen nesnelerde kaldırılacak kot (Z) ya da ölçü (M) yok; çizim zaten düzlemde."
-            } else {
-                "Seçilen nesnelerde kaldırılacak ya da değişecek kot (Z) yok; çizim zaten düzlemde. Ölçüleri (M) de kaldırmak için measures: true verin."
-            },
+            "Seçilen nesnelerde kaldırılacak ya da değişecek kot (Z) yok; çizim zaten düzlemde.",
             "uids",
         ));
     }
@@ -157,7 +129,6 @@ fn answer(doc: &Document, changes: &[(Slot, String, Entity)], t: &Tally) -> Enti
         changed: changes.iter().map(|(_, u, _)| u.clone()).collect(),
         ids: changes.iter().map(|(s, _, _)| s.0).collect(),
         vertices: t.vertices,
-        measures: t.measures,
         z_min: t.low,
         z_max: t.high,
         revision: doc.revision().to_string(),

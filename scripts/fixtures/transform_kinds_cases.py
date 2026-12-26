@@ -4,7 +4,7 @@
     python3 scripts/fixtures/transform_kinds_cases.py --check   # writes nothing; compares
 
 Writes fixtures/commands/v1/cad.entities.transform.kinds.json beside transform_command_cases.py's file: a drawing with
-one object of every kind (and the variants a kind keeps: a point's extra points, a polyline's bulges, measures,
+one object of every kind (and the variants a kind keeps: a point's extra points, a polyline's bulges,
 elevations and widths, a closed polyline, a multi-part polyline, an area's holes and parts, a NURBS curve with its fit
 points and tangents, a line and a ray without end, a multi-line text, a text along a curve, a dimension of each
 sideways rule, the three hatch fills, a block insert with attributes, a leader, a table, an image with a
@@ -55,9 +55,8 @@ def base(i, layer="cizim", **extra):
 BLOCK = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d5101"
 ENTITIES = [
     {"kind": "point", **base(1), "p": p(1.25, 0.5), "z": 0.75, "parts": [{"p": p(2.5, 0.5), "z": 0.8}]},
-    {"kind": "line", **base(2, lineWeight=0.35), "a": p(0.0, 0.0), "b": p(4.0, 0.0), "za": 0.1, "zb": 0.2, "ma": 0.0, "mb": 4.0},
-    {"kind": "polyline", **base(3), "pts": [p(0.0, 1.0), p(2.0, 1.5), p(3.25, 1.0)], "bulges": [0.5, 0.0], "zs": [0.1, None, 0.3],
-     "ms": [0.0, None, 7.5]},
+    {"kind": "line", **base(2, lineWeight=0.35), "a": p(0.0, 0.0), "b": p(4.0, 0.0), "za": 0.1, "zb": 0.2},
+    {"kind": "polyline", **base(3), "pts": [p(0.0, 1.0), p(2.0, 1.5), p(3.25, 1.0)], "bulges": [0.5, 0.0], "zs": [0.1, None, 0.3]},
     {"kind": "polygon", **base(4), "pts": [p(0.0, 2.0), p(4.0, 2.0), p(4.0, 5.0), p(0.0, 5.0)],
      "holes": [{"pts": [p(1.0, 3.0), p(2.0, 3.0), p(2.0, 4.0)], "zs": [0.5, 0.5, None]}],
      "parts": [{"pts": [p(5.0, 2.0), p(6.0, 2.0), p(6.0, 3.0)], "holes": [{"pts": [p(5.2, 2.2), p(5.6, 2.2), p(5.6, 2.6)]}]}]},
@@ -181,7 +180,7 @@ def transformed(e, m, new_id=None, policy="readable"):
         if "parts" in e:
             out["parts"] = [{**q, "p": pt(apply(m, xy(q["p"])))} for q in e["parts"]]
     elif k == "polyline":
-        # Rings as an area's (every part too); widths are lengths (docs/adr/0258 §2); measures and elevations stay.
+        # Rings as an area's (every part too); widths are lengths (docs/adr/0258 §2); elevations stay.
         def ring(r):
             r["pts"] = [pt(apply(m, xy(q))) for q in r["pts"]]
             if "bulges" in r and flip:
@@ -311,7 +310,7 @@ MAPS = [
 ]
 SAME = {"ids": IDS, "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
 NAMES = {
-    1: "nokta: ek noktaları ve kotları", 2: "çizgi: kotları ve ölçüleri (M) kalır", 3: "çoklu çizgi: kavisleri, kotları ve ölçüleri",
+    1: "nokta: ek noktaları ve kotları", 2: "çizgi: kotları kalır", 3: "çoklu çizgi: kavisleri ve kotları",
     4: "alan: delikleri ve parçaları, deliğin kotları", 5: "daire", 6: "yay: saat yönünün tersine kalır",
     7: "eliptik yay: parametreleri aynada döner", 8: "eğri", 9: "yardımcı çizgi: doğrultusu birim kalır",
     10: "çok satırlı yazı: kutusu ölçeklenir, satır aralığı ve genişlik çarpanı kalır",

@@ -218,7 +218,6 @@ mod tests {
             ],
             bulges: None,
             zs,
-            ms: None,
             parts: None,
             closed: false,
             widths: None,
@@ -234,7 +233,6 @@ mod tests {
                 bulges: None,
                 holes: None,
                 zs: None,
-                ms: None,
             }]);
         }
         assert!(g.mixes_z());

@@ -16,7 +16,7 @@ ile görünür, örneğin `0,001 mm` veya `0.000001 m` yazılabilir. Tolerans pr
 Tek parçalı, deliksiz çoklu çizgide açık/kapalı durum, yaylı kenarlar ve
 başlangıç/bitiş genişlikleri karşılaştırılır. Kapalı çizginin başlangıç
 köşesi veya çizim yönü farklı olabilir. Köşe sayısını değiştiren yeniden
-parçalama/sadeleştirme yapılmaz. Z/M verisi veya mahal ayırıcı rolü taşıyan
+parçalama/sadeleştirme yapılmaz. Z verisi veya mahal ayırıcı rolü taşıyan
 çizgi, ek parçalar ve desteklenmeyen NURBS gibi türler kaynakta açıkça reddedilir;
 bu öğeler kaynaktan sessizce çıkarılmaz. Kaynak en çok 128, arama kapsamı
 50 000 nesne; her çoklu çizgi en çok 4 096, kaynak ve kapsam birlikte

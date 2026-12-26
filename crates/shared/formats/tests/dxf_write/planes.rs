@@ -217,8 +217,6 @@ fn the_zs_are_dxf_s_own_groups() {
 #[test]
 fn a_scaled_insert_of_a_block_with_heights_leaves_its_heights_unscaled() {
     let post = Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: base(""),
         a: v(0.0, 0.0),
         b: v(1.0, 0.0),

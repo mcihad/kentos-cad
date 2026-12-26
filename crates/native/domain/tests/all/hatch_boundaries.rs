@@ -57,8 +57,6 @@ fn line(a: Vec2, b: Vec2) -> Entity {
         b,
         za: None,
         zb: None,
-        ma: None,
-        mb: None,
     })
 }
 
@@ -234,7 +232,6 @@ fn a_tied_hatch_keeps_its_ellipse_island_exact() {
         bulges: Some(vec![0.0, 0.0, 0.5, 0.0]),
         holes: None,
         zs: None,
-        ms: None,
         parts: None,
         closed: false,
         widths: None,

@@ -139,9 +139,7 @@ VARIABLE_NAME_MAX = 64
 VARIABLE_TEXT_MAX = 4000
 VARIABLE_KINDS = ("text", "number", "bool", "date")
 BUILTIN_VARIABLES = ("proje_adi", "koordinat_sistemi", "epsg", "olcek", "tarih", "simdi", "katman_adi", "katman", "kullanici")
-# Schema 39: schema 38 and vertex measures (M), a line's `ma`, `mb`, a polyline's and its parts' `ms`.
-SCHEMA_WITH_MEASURES = 39
-# Schema 40: schema 39 and an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
+# Schema 40: schema 38 and an object's `attachments`, a layer's `actions` and `card` (docs/adr/0225).
 SCHEMA_WITH_ATTACHMENTS = 40
 # Schema 43: schema 42 and a dimension's `refs`, the places on objects its points follow; only in the drawing
 # (docs/adr/0249 §4).
@@ -1617,7 +1615,6 @@ class _Schema:
         self.tables = version >= SCHEMA_WITH_TABLES
         self.hatches = version >= SCHEMA_WITH_HATCH_PATTERNS
         self.images = version >= SCHEMA_WITH_IMAGES
-        self.measures = version >= SCHEMA_WITH_MEASURES
         self.attachments = version >= SCHEMA_WITH_ATTACHMENTS
         self.dim_refs = version >= SCHEMA_WITH_DIMENSION_REFS
         self.sheets = version >= SCHEMA_WITH_SHEETS
@@ -2675,7 +2672,7 @@ class _Schema:
         if "customCrs" in s and s["srid"] != 0:
             self.path.append("customCrs")
             self.fail("bad_value", "projenin kendi tanımı yalnız EPSG kodu olmayan (srid 0) projede olur")
-        # A work is a CAD project's: not a CBS project's, nor one's whose type is not asked.
+        # A work is a project's whose type is given.
         if "cadWork" in s and s.get("workspace") != "cad":
             self.path.append("cadWork")
             self.fail("bad_value", "iş yalnız CAD projesinin olur; başka türde ya da türü seçilmemiş projede yazılmaz")
@@ -7370,10 +7367,6 @@ class _Schema:
         if "zs" in obj and len(obj["zs"]) != len(obj["pts"]):
             self.path.append("zs")
             self.fail("bad_value", f"{len(obj['zs'])} kot var ama {len(obj['pts'])} köşe var; her köşenin bir kotu olmalı (kotsuz köşe için null)")
-        # One measure per vertex (schema 39, §6.6), alike.
-        if "ms" in obj and len(obj["ms"]) != len(obj["pts"]):
-            self.path.append("ms")
-            self.fail("bad_value", f"{len(obj['ms'])} ölçü var ama {len(obj['pts'])} köşe var; her köşenin bir ölçüsü olmalı (ölçüsüz köşe için null)")
 
     def space_separator_role(self, value):
         if type(value) is not dict:
@@ -7385,7 +7378,7 @@ class _Schema:
         pts=obj["pts"]
         if not 2 <= len(pts) <= 10_000 or any(a==b for a,b in zip(pts,pts[1:])) or (obj.get("closed") and pts[0]==pts[-1]):
             self.fail("bad_value", "mahal ayırıcının köşeleri/kenarları geçersiz")
-        if any(k in obj for k in ("holes","parts","widths","zs","ms")):
+        if any(k in obj for k in ("holes","parts","widths","zs")):
             self.fail("bad_value", "mahal ayırıcı tek parçalı, düzlemsel ve genişliksiz olmalı")
         if "bulges" in obj and len(obj["bulges"])!=len(pts):
             self.fail("bad_value", "mahal ayırıcı büküm sayısı köşe sayısıyla eşleşmeli")
@@ -7496,9 +7489,6 @@ class _Schema:
         table = {"pts": (self.array(self.point), True), "bulges": (self.array(self.float), False)}
         if self.elevations:
             table["zs"] = (self.array(self.elevation), False)
-        # A polyline's part's measures from schema 39 on.
-        if self.measures:
-            table["ms"] = (self.array(self.elevation), False)
         part = self.fields(table)(v)
         if len(part["pts"]) < 2:
             self.path.append("pts")
@@ -7532,9 +7522,6 @@ def _path(s, holes):
         table["parts"] = (s.array(s.line_part), False)
     if s.elevations:
         table["zs"] = (s.array(s.elevation), False)
-    # A polyline's measures from schema 39 on: a route's; an area has none.
-    if s.measures and not holes:
-        table["ms"] = (s.array(s.elevation), False)
     # A polyline's `closed` and `widths` from schema 46 on (docs/adr/0258): a line's; an area has neither.
     if s.space_separators and not holes:
         table["spaceSeparator"] = (s.space_separator_role, False)
@@ -7563,8 +7550,6 @@ ENTITY_KINDS = {
         "a": (s.point, True),
         "b": (s.point, True),
         **({"za": (s.float, False), "zb": (s.float, False)} if s.elevations else {}),
-        # Its ends' measures from schema 39 on, as its elevations.
-        **({"ma": (s.float, False), "mb": (s.float, False)} if s.measures else {}),
     },
     "polyline": lambda s: _path(s, holes=False),
     "polygon": lambda s: _path(s, holes=True),

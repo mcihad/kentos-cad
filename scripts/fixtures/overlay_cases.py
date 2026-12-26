@@ -3,7 +3,7 @@
 
 Each case gives two sets of areas `a` and `b` and what their union, intersection and both differences must measure,
 how many areas and holes each result has, and the budget a measure may be off by. Straight-edged cases are measured by
-GEOS through GDAL's OGR (`osgeo.ogr`); the arc cases (circles, lenses, a circle in a square) by their closed forms with
+GEOS (shapely); the arc cases (circles, lenses, a circle in a square) by their closed forms with
 mpmath at 50 digits. Neither uses KentOS code. A case with `chain` also unions its sets one after another, each joined
 again with the result before it (the shape of GEO-01); the result must measure the same as all at once.
 
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 import mpmath as mp
-from osgeo import ogr
+from shapely import MultiPolygon, Polygon, union_all
 
 sys.dont_write_bytecode = True
 mp.mp.dps = 50
@@ -69,66 +69,34 @@ def shift(areas, dx, dy):
 # ── GEOS for straight-edged areas ────────────────────────────────────────────
 
 def geos(areas):
-    multi = ogr.Geometry(ogr.wkbMultiPolygon)
+    def points(r):
+        return [(p["x"], p["y"]) for p in r["pts"]]
     for a in areas:
         assert "bulges" not in a["outer"], "GEOS measures straight-edged areas here"
-        poly = ogr.Geometry(ogr.wkbPolygon)
-        for r in [a["outer"], *a["holes"]]:
-            lr = ogr.Geometry(ogr.wkbLinearRing)
-            for p in r["pts"] + r["pts"][:1]:
-                lr.AddPoint_2D(p["x"], p["y"])
-            poly.AddGeometry(lr)
-        multi.AddGeometry(poly)
-    return multi.UnionCascaded() if multi.GetGeometryCount() > 1 else multi.GetGeometryRef(0).Clone()
+    return union_all([Polygon(points(a["outer"]), [points(h) for h in a["holes"]]) for a in areas])
 
 
-def counts(g):
-    """Areas and holes of a GEOS result (empty ones none)."""
-    if g is None or g.IsEmpty():
-        return 0, 0
-    polys = []
-    name = g.GetGeometryName()
-    if name == "POLYGON":
-        polys = [g]
-    elif name in ("MULTIPOLYGON", "GEOMETRYCOLLECTION"):
-        polys = [g.GetGeometryRef(i) for i in range(g.GetGeometryCount())
-                 if g.GetGeometryRef(i).GetGeometryName() == "POLYGON" and not g.GetGeometryRef(i).IsEmpty()]
-    return len(polys), sum(p.GetGeometryCount() - 1 for p in polys)
-
-
-def polygonal(g):
-    """Only the polygons of a result (a touching pair's intersection also has its points and lines)."""
-    if g is None or g.IsEmpty():
-        return None
-    name = g.GetGeometryName()
-    if name in ("POLYGON", "MULTIPOLYGON"):
-        return g
-    if name == "GEOMETRYCOLLECTION":
-        m = ogr.Geometry(ogr.wkbMultiPolygon)
-        for i in range(g.GetGeometryCount()):
-            p = g.GetGeometryRef(i)
-            if p.GetGeometryName() == "POLYGON":
-                m.AddGeometry(p)
-            elif p.GetGeometryName() == "MULTIPOLYGON":
-                for j in range(p.GetGeometryCount()):
-                    m.AddGeometry(p.GetGeometryRef(j))
-        return m if m.GetGeometryCount() else None
-    return None
+def polygons(g):
+    """The polygons of a result, empty ones left out (a touching pair's intersection also has its points and lines)."""
+    if g.is_empty:
+        return []
+    if g.geom_type == "Polygon":
+        return [g]
+    return [p for q in getattr(g, "geoms", []) for p in polygons(q)]
 
 
 def result(g):
-    g = polygonal(g)
-    n, h = counts(g)
-    return {"area": 0.0 if g is None else g.GetArea(), "areas": n, "holes": h}
+    ps = polygons(g)
+    return {"area": MultiPolygon(ps).area if ps else 0.0, "areas": len(ps), "holes": sum(len(p.interiors) for p in ps)}
 
 
 def by_geos(a, b):
     ga, gb = geos(a), geos(b)
     return {
-        "union": result(ga.Union(gb)),
-        "intersection": result(ga.Intersection(gb)),
-        "aMinusB": result(ga.Difference(gb)),
-        "bMinusA": result(gb.Difference(ga)),
+        "union": result(ga.union(gb)),
+        "intersection": result(ga.intersection(gb)),
+        "aMinusB": result(ga.difference(gb)),
+        "bMinusA": result(gb.difference(ga)),
     }
 
 
@@ -263,7 +231,7 @@ def main():
     doc = {
         "format": "kentos.overlay-cases",
         "version": 1,
-        "note": "Written by scripts/fixtures/overlay_cases.py: straight-edged cases by GEOS (GDAL's OGR), arc cases by "
+        "note": "Written by scripts/fixtures/overlay_cases.py: straight-edged cases by GEOS (shapely), arc cases by "
                 "their closed forms (mpmath, 50 digits). `budget` is how far a measure may be off (m²); `chain` sets are "
                 "joined one after another and must measure as the union (docs/adr/0500).",
         "cases": cases(),

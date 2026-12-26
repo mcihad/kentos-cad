@@ -3,15 +3,15 @@
 
     .run/py/bin/python scripts/fixtures/package_cases.py      # with kentos.cad on the path
 
-Runs crates/native/headless's package test (a linked picture twice, another picture, a missing file and the
-links of an earlier project's bound layers; packed, the folder moved), then reads the moved package: its project file,
+Runs crates/native/headless's package test (a linked picture twice, another picture, a missing file;
+packed, the folder moved), then reads the moved package: its project file,
 a DWG, is opened with kentos.cad and its document read with the independent reader (tools/kcad/kcad.py), the rest with
 hashlib and json:
 
 - the folder holds the project file, paket.json and veri/ with exactly the two copies, each byte for byte its source
   fixture;
 - every relative link resolves inside the folder; the two pictures share one copy;
-- the missing file's link and the earlier layers' addresses are left as they were;
+- the missing file's link is left as it was;
 - paket.json (docs/adr/0350 §4) names the project file and every copy with their sizes and SHA-256s as read here.
 
 Then the transmittal test (an external reference, an image found by a search path, a style naming an SHX font): the
@@ -105,28 +105,21 @@ def main():
     package = Path(json.loads(out.read_text("utf-8"))["package"])
     problems = []
     found = sorted(str(p.relative_to(package)) for p in package.rglob("*") if p.is_file())
-    want = sorted(["kadastro.dwg", "paket.json", *SOURCES])
+    want = sorted(["proje.dwg", "paket.json", *SOURCES])
     if found != want:
         problems.append(f"paketin dosyaları {found} ≠ {want}")
     for rel, src in SOURCES.items():
         p = package / rel
         if p.is_file() and sha(p) != sha(src):
             problems.append(f"{rel} kaynağıyla aynı değil")
-    doc = held(package / "kadastro.dwg")
+    doc = held(package / "proje.dwg")
     files = [e.get("file") for e in doc["entities"] if "file" in e]
     if files != ["veri/logo.png", "veri/logo.png", "/yok/kayip.jpg", "veri/rgb.png"]:
         problems.append(f"bağlı dosyalar {files}")
     for f in files:
         if not f.startswith("/") and not (package / f).is_file():
             problems.append(f"{f} paketin içinde yok")
-    sources = doc["settings"]["sources"]
-    gp = next((s for s in sources if s["kind"] == "geopackage"), None)
-    db = next((s for s in sources if s["kind"] == "postgis"), None)
-    if gp is None or "relative" in gp or not gp["path"].endswith("/kadastro.gpkg"):
-        problems.append(f"önceki katmanın bağı değişti: {gp}")
-    if db is None or db["path"] != "postgresql://cbs@veri.belediye.local/kent" or "relative" in db:
-        problems.append(f"veritabanının bağı değişti: {db}")
-    manifest_problems_, manifest = manifest_problems(package, "kadastro.dwg")
+    manifest_problems_, manifest = manifest_problems(package, "proje.dwg")
     problems += manifest_problems_
     kinds = {f["path"]: (f["kind"], f["links"]) for f in manifest.get("files", [])}
     if kinds != {"veri/logo.png": ("picture", 2), "veri/rgb.png": ("picture", 1)}:

@@ -238,7 +238,7 @@ pub struct CommandSummary {
     /// The project's parts that changed; `undo.outside` identifies those not restored by undo.
     pub project: Vec<ProjectPart>,
     pub undo: UndoInfo,
-    /// The command's warnings, losses among them (`measure_lost`).
+    /// The command's warnings, losses among them (`elevation_lost`).
     pub warnings: Vec<CommandWarning>,
     /// The stamps before: of what was touched and the definitions it rests
     /// on, of the parts that changed, and the revision.

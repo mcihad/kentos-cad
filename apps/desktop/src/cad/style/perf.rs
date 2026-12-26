@@ -90,7 +90,6 @@ fn drawing(n: usize) -> Document {
             .collect();
         entities.push(Entity::Polygon(PathEntity {
             space_separator: None,
-            ms: None,
             base: base("parsel"),
             pts,
             bulges: None,
@@ -112,7 +111,6 @@ fn drawing(n: usize) -> Document {
         if i % 2 == 0 {
             entities.push(Entity::Polyline(PathEntity {
                 space_separator: None,
-                ms: None,
                 base: base("yol"),
                 pts: vec![
                     Vec2 { x: x0, y: y0 },

@@ -81,11 +81,11 @@ fn the_v1_sample_migrates_to_the_reference_bytes() {
     let source = v2.migrated_from.as_ref().expect("a source record");
     assert_eq!(
         source.source_sha256,
-        "2e1bbb0bfea75f4793f98d97d4bf259923269678c5b66f473e611c0e797a6c20"
+        "01932451faae8ffb23f0ebea6c4f18dadfa13316cd21632d8997d742cc230fa8"
     );
     assert_eq!(
         v2.project_id.map(|p| p.to_text()).as_deref(),
-        Some("49244190-47df-59e7-9b85-85012fa6db18")
+        Some("ae8c7bb2-54fb-5841-a5bc-25c2348a0511")
     );
 }
 

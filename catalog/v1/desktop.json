@@ -8,7 +8,7 @@
    "title": "Dosya ekle…",
    "short": "Dosya ekle",
    "icon": "attachment",
-   "description": "Seçili nesneye fotoğraf ya da belge ekler: Öznitelikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf projenin kitaplığına gömülür; web’de belge dosyası bağlanamaz, belgeyi Adres ekle… ile ekleyin.",
+   "description": "Seçili nesneye fotoğraf ya da belge ekler: Öznitelikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf çizimin kitaplığına gömülür.",
    "aliases": [
     "EKEKLE",
     "DOSYAEKLE",
@@ -4038,7 +4038,7 @@
    "title": "2B düzleme indir…",
    "short": "Düzleme indir",
    "icon": "flatten2d",
-   "description": "Seçili noktaların, çizgilerin, çoklu çizgilerin ve alanların kotlarını (Z) kaldırır ya da bir düzleme getirir; isteğe bağlı ölçüleri (M) de kaldırır. Pencere önizlemedir: kaç nesne ve köşe, hangi kotlar arasında. Tek geri alma adımı; açılan çizimin kotları kendiliğinden silinmez.",
+   "description": "Seçili noktaların, çizgilerin, çoklu çizgilerin ve alanların kotlarını (Z) kaldırır ya da bir düzleme getirir. Pencere önizlemedir: kaç nesne ve köşe, hangi kotlar arasında. Tek geri alma adımı; açılan çizimin kotları kendiliğinden silinmez.",
    "aliases": [
     "FLATTEN",
     "DUZLEMEINDIR"
@@ -4440,7 +4440,7 @@
    "title": "Görünümleri bağla",
    "short": "Bağla",
    "icon": "viewSplitLink",
-   "description": "Bölünmüş çizim alanında diğer görünüm etkin görünümü izler: yalnız merkezi, merkezi ve ölçeği (dönüklükle) ya da hiçbirini; her görünümün ölçeği çipinde yazar. Her görünümün kendi teması (projenin bir katman durumu), zaman sürgüsü açıkken kendi zamanı ve diğer görünümde başka bir revizyon (geri alma geçmişi, çizim dosyası, sunucudaki revizyon) olabilir; revizyon salt okunur, değişenler işaretlidir. Yeniden basmak görünümleri bağımsız bırakır. Çizim alanı bölünmemişse önce böler.",
+   "description": "Bölünmüş çizim alanında diğer görünüm etkin görünümü izler: yalnız merkezi, merkezi ve ölçeği (dönüklükle) ya da hiçbirini; her görünümün ölçeği çipinde yazar. Her görünümün kendi teması (projenin bir katman durumu) ve diğer görünümde başka bir revizyon (geri alma geçmişi, çizim dosyası) olabilir; revizyon salt okunur, değişenler işaretlidir. Yeniden basmak görünümleri bağımsız bırakır. Çizim alanı bölünmemişse önce böler.",
    "aliases": [
     "GORUNUMBAGLA",
     "GÖRÜNÜMBAĞLA"

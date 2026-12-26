@@ -11,14 +11,14 @@ are sqrt(dx·dx + dy·dy), rounded at each step, in the ADR's order:
 - empty objects (a line, an arc's radius, a circle's radius, a path's reach from its first vertex within the tolerance;
   a text of no words) go;
 - duplicates: an object of the kind, own properties (but the ignored) and data of a kept one whose points match it
-  within the tolerance (a point; a line's ends either way, elevations and measures with them; a circle's centre,
+  within the tolerance (a point; a line's ends either way, elevations with them; a circle's centre,
   radius and plane Z; an arc's centre, radius, ends and plane Z, one without a Z never the same as one with: docs/adr/9407
   decision 18; a path's vertices in order, reversed or, closed, from any start, its
-  bulges matching under that turn, elevations, measures and widths only in order) goes; the first match is looked
+  bulges matching under that turn, elevations and widths only in order) goes; the first match is looked
   for among the kept ones whose found points (a line's ends, an open path's ends, a closed path's vertices, a point, a
   centre) lie in the probe's cell (2·tolerance wide, at least 1 µm) or a neighbour, the kept ones in their order; the
   other kinds go when every field but the base's is equal;
-- lines without elevations or measures of one group on one line that overlap (share a length; with endToEnd also meet
+- lines without elevations of one group on one line that overlap (share a length; with endToEnd also meet
   end to end within the tolerance) merge into the first: a line joins the first cluster (in creation order) whose first line has both its ends within the tolerance of
   it and its ends within the tolerance of the first line's, and whose span along the first line meets the line's;
   clusters bridged by a line merge into the earlier; the first line reaches the farthest ends along it;
@@ -66,7 +66,7 @@ def line(i, a, b, **more):
 
 
 def path(i, pts, kind="polyline", **more):
-    fields = {k: v for k, v in more.items() if k in ("bulges", "zs", "ms", "widths", "closed")}
+    fields = {k: v for k, v in more.items() if k in ("bulges", "zs", "widths", "closed")}
     own = {k: v for k, v in more.items() if k not in fields}
     return {"kind": kind, **base(i, **own), "pts": [p(*q) for q in pts], **fields}
 
@@ -371,16 +371,15 @@ def same_path(a, b, polygon, tol):
     if m is None:
         return None
     d, turn = m
-    extras = any(k in x for x in (a, b) for k in ("zs", "ms", "widths"))
+    extras = any(k in x for x in (a, b) for k in ("zs", "widths"))
     if extras:
         if turn != ("same", 0):
             return None
-        for k in ("zs", "ms"):
-            x, y = a.get(k), b.get(k)
-            if (x is None) != (y is None):
-                return None
-            if x is not None and (len(x) != len(y) or not all(same_opt(s, t, tol) for s, t in zip(x, y))):
-                return None
+        x, y = a.get("zs"), b.get("zs")
+        if (x is None) != (y is None):
+            return None
+        if x is not None and (len(x) != len(y) or not all(same_opt(s, t, tol) for s, t in zip(x, y))):
+            return None
         if a.get("widths") != b.get("widths"):
             return None
     n = len(pa)
@@ -403,11 +402,10 @@ def same(a, b, tol):
     if k == "line":
         xa, xb, ya, yb = pt(a["a"]), pt(a["b"]), pt(b["a"]), pt(b["b"])
         fwd = max(far(xa, ya), far(xb, yb))
-        if fwd <= tol and all(same_opt(a.get(f), b.get(f), tol) for f in ("za", "zb", "ma", "mb")):
+        if fwd <= tol and all(same_opt(a.get(f), b.get(f), tol) for f in ("za", "zb")):
             return fwd
         back = max(far(xa, yb), far(xb, ya))
-        if back <= tol and same_opt(a.get("za"), b.get("zb"), tol) and same_opt(a.get("zb"), b.get("za"), tol) \
-                and same_opt(a.get("ma"), b.get("mb"), tol) and same_opt(a.get("mb"), b.get("ma"), tol):
+        if back <= tol and same_opt(a.get("za"), b.get("zb"), tol) and same_opt(a.get("zb"), b.get("za"), tol):
             return back
         return None
     if k == "circle":
@@ -540,7 +538,7 @@ def answer(inp):
     updated = {}
     if inp.get("overlaps", True):
         lines = [(i, e) for i, e in enumerate(items) if not gone[i] and e["kind"] == "line"
-                 and not any(f in e for f in ("za", "zb", "ma", "mb"))]
+                 and not any(f in e for f in ("za", "zb"))]
         group_of = {}
         groups = [group_of.setdefault(keys[i], len(group_of)) for i, _ in lines]
         ends = [(pt(e["a"]), pt(e["b"])) for _, e in lines]
@@ -565,7 +563,7 @@ def answer(inp):
         widths = e.get("widths")
 
         def keeps(k, e=e, widths=widths, n=n):
-            if any(e.get(f) is not None and k < len(e[f]) and e[f][k] is not None for f in ("zs", "ms")):
+            if e.get("zs") is not None and k < len(e["zs"]) and e["zs"][k] is not None:
                 return True
             if widths is not None:
                 before = widths[(k + n - 1) % n] if (k + n - 1) % n < len(widths) else [0, 0]
@@ -580,15 +578,14 @@ def answer(inp):
         report["vertices"] += n - len(kept)
         report["paths"] += 1
         report["loss"] = max(report["loss"], loss)
-        out = {k: v for k, v in e.items() if k not in ("bulges", "zs", "ms", "widths")}
+        out = {k: v for k, v in e.items() if k not in ("bulges", "zs", "widths")}
         out["pts"] = [e["pts"][k] for k in kept]
         if "bulges" in e:
             b = kept_bulges(e["bulges"], kept, n, closed)
             if any(x != 0.0 for x in b):
                 out["bulges"] = b
-        for f in ("zs", "ms"):
-            if f in e:
-                out[f] = [e[f][k] for k in kept]
+        if "zs" in e:
+            out["zs"] = [e["zs"][k] for k in kept]
         if widths is not None and not polygon:
             nw = []
             for j, k in enumerate(kept):

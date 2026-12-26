@@ -94,8 +94,6 @@ fn check(doc: &Document, input: &LineCreate) -> Result<Vec<CommandWarning>, Stop
 fn line(input: LineCreate, id: u32) -> Entity {
     let (za, zb) = (input.a.z.flatten(), input.b.z.flatten());
     Entity::Line(LineEntity {
-        ma: None,
-        mb: None,
         base: EntityBase {
             look: kentos_commands::ObjectLook {
                 line_type: input.line_type,

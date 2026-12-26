@@ -165,15 +165,7 @@ pub const SCHEMA_WITH_ANNOTATION: u32 = 30;
 /// 36 or older, byte for byte; a reader of those refuses it rather than lose it.
 pub const SCHEMA_WITH_VARIABLES: u32 = 37;
 
-/// Document schema 39 (docs/specs/kcad-v2.md §6.6): schema 38 and vertex
-/// measures (M), a line's `ma` and `mb`, a polyline's and its parts' `ms`.
-/// A writer writes it only when an object of the
-/// drawing or of a block definition has one: any other drawing stays 38 or
-/// older, byte for byte; a reader of those refuses them rather than lose
-/// them. An area has none.
-pub const SCHEMA_WITH_MEASURES: u32 = 39;
-
-/// Document schema 40 (docs/specs/kcad-v2.md §6.5, §6.6): schema 39 and
+/// Document schema 40 (docs/specs/kcad-v2.md §6.5, §6.6): schema 38 and
 /// the objects' `attachments` (docs/adr/0225).
 /// A writer writes it only when an object has an attachment: any other drawing stays 39 or older, byte for byte; a
 /// reader of those refuses them rather than lose them. A block definition's

@@ -147,7 +147,7 @@ fn end_edge(s: &Shape, at_end: bool) -> Option<f64> {
 }
 
 /// The geometry to write: lengthening a line or a polyline writes the moving
-/// end's elevation and measure run on; anything else leaves them to the edit.
+/// end's elevation run on; anything else leaves them to the edit.
 fn geometry_of(e: &Entity, was: &Shape, done: &Lengthened, at_end: bool) -> Option<EntityGeometry> {
     let mut geometry = edit_geometry(done.entity.shape.clone())?;
     if done.after <= done.before {
@@ -158,7 +158,7 @@ fn geometry_of(e: &Entity, was: &Shape, done: &Lengthened, at_end: bool) -> Opti
         return Some(geometry);
     };
     match (e, &mut geometry) {
-        (Entity::Line(l), EntityGeometry::Line { zs, ms, .. }) => {
+        (Entity::Line(l), EntityGeometry::Line { zs, .. }) => {
             let pair = |a: Option<f64>, b: Option<f64>| -> Option<Vec<Option<f64>>> {
                 (a.is_some() || b.is_some()).then(|| {
                     if at_end {
@@ -169,9 +169,8 @@ fn geometry_of(e: &Entity, was: &Shape, done: &Lengthened, at_end: bool) -> Opti
                 })
             };
             *zs = pair(l.za, l.zb);
-            *ms = pair(l.ma, l.mb);
         }
-        (Entity::Polyline(p), EntityGeometry::Polyline { zs, ms, .. }) => {
+        (Entity::Polyline(p), EntityGeometry::Polyline { zs, .. }) => {
             let n = p.pts.len();
             let carried = |values: &Option<Vec<Option<f64>>>| -> Option<Vec<Option<f64>>> {
                 let v = values
@@ -183,7 +182,6 @@ fn geometry_of(e: &Entity, was: &Shape, done: &Lengthened, at_end: bool) -> Opti
                 Some(out)
             };
             *zs = carried(&p.zs);
-            *ms = carried(&p.ms);
         }
         _ => {}
     }

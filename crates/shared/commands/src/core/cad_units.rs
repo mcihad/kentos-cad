@@ -39,7 +39,7 @@ pub enum UnitGeometry {
 /// hatch's spacing and pattern scale, a picture's frame; the
 /// block definitions (base point, objects, attribute definitions); the home
 /// view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
-/// paper sizes and a route's measures stay. The sheet book stays
+/// and paper sizes stay. The sheet book stays
 /// (`sheets_kept`).
 ///
 /// Refusals (`CommandError.code`), checked in this order: `same_unit`

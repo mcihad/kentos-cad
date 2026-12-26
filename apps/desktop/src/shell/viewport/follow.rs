@@ -1,10 +1,10 @@
 //! The drawing's overlays on the live view (docs/adr/9205): what the app built for its camera,
 //! drawn where the area's live camera puts it while a gesture runs.
 //!
-//! An overlay (the labels, the marks and grips, a data layer's labels, a terrain's or an alignment's marks) is built in
+//! An overlay (the labels, the marks and grips) is built in
 //! the app's view, for the app's camera. While the wheel turns or the middle button drags, the area draws with its
 //! live camera and the app builds nothing (`live.rs`). The overlay is then moved and scaled from the camera it was
-//! built for to the live one: under one turn and one map system the two put a point's screen place a scale and a
+//! built for to the live one: under one turn the two put a point's screen place a scale and a
 //! shift apart, so the overlay's every point lands where the scene draws the same world point. Under another turn,
 //! or with a card that cannot be moved (it says what lies under the pointer), it is not drawn until the app builds it
 //! again, once the view settles. Before, a frame drawn without the app's view would have left them where the view

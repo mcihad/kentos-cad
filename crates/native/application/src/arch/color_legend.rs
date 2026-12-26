@@ -193,7 +193,6 @@ fn check(doc: &Document, input: &LegendsColors) -> Result<Checked, Stop> {
             pts: ring,
             bulges: None,
             zs: None,
-            ms: None,
             parts: None,
             closed: true,
             widths: None,

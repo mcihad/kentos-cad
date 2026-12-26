@@ -155,7 +155,6 @@ fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
                 } => Some((
                     net_area(a),
                     AreaPart {
-                        ms: None,
                         pts,
                         bulges,
                         holes,
@@ -167,7 +166,6 @@ fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
             .collect();
     };
     let own = AreaPart {
-        ms: None,
         pts: p.pts.clone(),
         bulges: p.bulges.clone(),
         holes: p.holes.clone(),
@@ -178,7 +176,6 @@ fn contract_parts(x: &Whole<'_>) -> Vec<(f64, AreaPart)> {
         .map(|part| {
             let size = area_of_entity(&shape(&Entity::Polygon(PathEntity {
                 space_separator: None,
-                ms: None,
                 base: p.base.clone(),
                 pts: part.pts.clone(),
                 bulges: part.bulges.clone(),
@@ -708,7 +705,6 @@ fn join_lines(lines: &[(String, &Entity)]) -> Prepared {
         length += entity_length(&shape(e)).unwrap_or(0.0);
         match e {
             Entity::Line(l) => parts.push(AreaPart {
-                ms: None,
                 pts: vec![l.a, l.b],
                 bulges: None,
                 holes: None,
@@ -716,7 +712,6 @@ fn join_lines(lines: &[(String, &Entity)]) -> Prepared {
             }),
             Entity::Polyline(p) => {
                 parts.push(AreaPart {
-                    ms: None,
                     pts: p.pts.clone(),
                     bulges: p.bulges.clone(),
                     holes: None,
@@ -733,14 +728,12 @@ fn join_lines(lines: &[(String, &Entity)]) -> Prepared {
     let pieces = parts.len();
     let mut parts = parts.into_iter();
     let first = parts.next().unwrap_or(AreaPart {
-        ms: None,
         pts: Vec::new(),
         bulges: None,
         holes: None,
         zs: None,
     });
     let geometry = EntityGeometry::Polyline {
-        ms: None,
         pts: first.pts,
         bulges: first.bulges,
         zs: first.zs,
@@ -832,7 +825,6 @@ fn split_parts(e: &Entity, uid: &str) -> Option<(Vec<EntityEdit>, usize)> {
             let parts = p.parts.as_deref().unwrap_or(&[]);
             let polyline =
                 |pts: &Vec<Wire>, bulges: &Option<Vec<f64>>, zs| EntityGeometry::Polyline {
-                    ms: None,
                     pts: pts.clone(),
                     bulges: bulges.clone(),
                     zs,

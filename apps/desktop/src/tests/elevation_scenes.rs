@@ -1,7 +1,6 @@
 //! The drawing and the steps of the pictures of docs/adr/0142 (vertex
 //! elevations): Kot ver at its number step and after its write, Öznitelikler's
-//! Kot and 3B rows, the grip's tag, Koordinat oku and the hover card, and the
-//! GeoJSON window with `Kotlu nesne`. `tools_screens` takes them (its scenes
+//! Kot and 3B rows, the grip's tag, Koordinat oku and the hover card. `tools_screens` takes them (its scenes
 //! list adds these) in the dark and the light theme at 1440×900 and 1100×650:
 //!
 //! ```text
@@ -141,7 +140,7 @@ fn missing_check(app: &mut App) {
 }
 
 /// Kot ver at its steps and after its write, Öznitelikler's rows, the grip's tag, Koordinat oku,
-/// the rollover card, the GeoJSON window and the drawing check's Eksik kot.
+/// the rollover card and the drawing check's Eksik kot.
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("kot-ver-adim2", |app| {

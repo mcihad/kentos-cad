@@ -1,6 +1,6 @@
 //! The pictures of docs/adr/1061 (CAD-ADV-17): the exchange set ezdxf writes (`fixtures/exchange/v1/set.dxf`)
 //! opened, its elevated line and point selected and 2B düzleme indir's preview window over them; and the same with
-//! Kotları bir düzleme getir and Ölçüleri de kaldır. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
+//! Kotları bir düzleme getir. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
 //! KENTOS_SHOTS_ONLY=duzleme-indir,duzleme-indir-kot cargo test -p kentos-desktop --lib tools_screens -- --ignored --nocapture
@@ -63,7 +63,6 @@ fn to_level(app: &mut App) {
     opened_with_elevations(app);
     let _ = app.update(crate::flatten_window::msg(Event::Level(true)));
     let _ = app.update(crate::flatten_window::msg(Event::Plane(2.5)));
-    let _ = app.update(crate::flatten_window::msg(Event::Measures(true)));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

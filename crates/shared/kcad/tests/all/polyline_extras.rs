@@ -107,7 +107,7 @@ fn only_a_drawing_with_a_closed_or_wide_polyline_is_schema_46_and_others_keep_th
     // An insert's and the corners' elevations: schema 6's.
     assert_eq!(of(&doc), 6);
     // The newest drawings before it keep their schemas and their bytes.
-    for (name, n) in [("requests", 45), ("sheets", 44), ("measures", 39)] {
+    for (name, n) in [("requests", 45), ("sheets", 44)] {
         let file = read(&format!("{name}.kcad"));
         assert_eq!(schema(&file), n, "{name}");
         let doc = kentos_kcad::decode(&file).expect("reads");
@@ -148,7 +148,6 @@ fn the_writer_refuses_what_the_reader_would() {
                     bulges: None,
                     holes: None,
                     zs: None,
-                    ms: None,
                 }])
             }),
             "tek parçalı",

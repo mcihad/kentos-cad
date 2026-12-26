@@ -244,7 +244,6 @@ fn polygon(input: PolygonCreate, id: u32) -> Entity {
     let (pts, zs) = new_zs::split(&input.pts);
     Entity::Polygon(PathEntity {
         space_separator: None,
-        ms: None,
         base: EntityBase {
             look: kentos_commands::ObjectLook {
                 line_type: input.line_type,

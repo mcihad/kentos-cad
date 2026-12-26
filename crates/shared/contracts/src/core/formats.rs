@@ -49,9 +49,8 @@ pub struct ImportLayer {
     /// insertion point): where a choice of layers is, without walking them.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bounds: Option<Bounds>,
-    /// The fields the file gives the layer's attributes: a
-    /// Shapefile's DBF fields, the kinds of a GeoJSON's properties; a new
-    /// layer takes them. Empty: none.
+    /// The fields the file gives the layer's attributes; a new layer
+    /// takes them. Empty: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<crate::fields::LayerField>,
 }
@@ -221,7 +220,7 @@ pub struct ImportResult {
     /// Extent of the objects' defining points (shown before the import).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bounds: Option<Bounds>,
-    /// The coordinate system the file declares (GeoJSON, Shapefile).
+    /// The coordinate system the file declares (NCZ).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub declared_crs: Option<DeclaredCrs>,
     /// Where the view shows the objects once they are in: their extent without
@@ -770,7 +769,3 @@ pub struct NczReadOptions {
     #[serde(default)]
     pub drawing_font: String,
 }
-
-// ── GeoJSON (RFC 7946) and Shapefile ───────────────────
-
-// ── KML/KMZ and GPX ─────────────────────────────────────

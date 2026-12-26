@@ -102,7 +102,6 @@ pub mod file_import_block;
 pub mod file_import_dwg;
 pub mod file_import_ncz;
 pub mod file_import_pdf;
-pub mod file_place;
 pub mod fixture_audit;
 pub mod font_folders;
 pub mod fonts_report;

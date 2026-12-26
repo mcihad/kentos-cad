@@ -49,7 +49,6 @@ pub(super) fn polyline(kit: &Kit) -> Vec<Row> {
             row
         }
     }));
-    geo.extend(measure_rows(e, &f));
     geo.push(metres(
         if polygon { "Çevre" } else { "Uzunluk" },
         length_of.unwrap_or(0.0),

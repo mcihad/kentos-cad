@@ -125,7 +125,7 @@
     {
       "name": "o sırada ek yok",
       "steps": [
-        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 9, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.dxf"}, "result": {"status": "failed", "error": {"code": "attachment_not_found", "message": "Nesnenin 10. eki yok: 9 eki var (sıra 0'dan başlar).", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 9, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.dxf"}, "result": {"status": "failed", "error": {"code": "attachment_not_found", "message": "Nesnenin 10. eki yok: 8 eki var (sıra 0'dan başlar).", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
       ]
     },
     {

@@ -1020,8 +1020,8 @@ fn holes_back(
     })
 }
 
-/// The core's parts back, each with its Zs as `zs_back` writes them, its own measures while its
-/// vertex count is the same, and its holes' as `holes_back` does (docs/adr/0143).
+/// The core's parts back, each with its Zs as `zs_back` writes them
+/// and its holes' as `holes_back` does (docs/adr/0143).
 fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
         ps.into_iter()
@@ -1029,10 +1029,8 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
             .map(|(i, p)| {
                 let was = before.and_then(|b| b.get(i));
                 let (pts, zs) = zs_back(p.pts, was.and_then(|w| w.zs.as_deref()));
-                let same = was.filter(|w| w.pts.len() == pts.len());
                 AreaPart {
                     zs,
-                    ms: same.and_then(|w| w.ms.clone()),
                     holes: holes_back(p.holes, was.and_then(|w| w.holes.as_deref())),
                     pts,
                     bulges: p.bulges,
@@ -1043,7 +1041,7 @@ fn parts_back(parts: Option<Vec<Part>>, before: Option<&[AreaPart]>) -> Option<V
 }
 
 /// An operation's parts back (docs/adr/0143), each with the Zs the operation gave its vertices and its holes'
-/// (docs/adr/9407 §3). A route's measures are not the core's: the edit carries them.
+/// (docs/adr/9407 §3).
 fn parts_with_z(parts: Option<Vec<Part>>) -> Option<Vec<AreaPart>> {
     parts.map(|ps| {
         ps.into_iter()
@@ -1051,7 +1049,6 @@ fn parts_with_z(parts: Option<Vec<Part>>) -> Option<Vec<AreaPart>> {
                 let (pts, zs) = written(p.pts);
                 AreaPart {
                     zs,
-                    ms: None,
                     holes: p.holes.map(|hs| hs.into_iter().map(ring_back).collect()),
                     pts,
                     bulges: p.bulges,
@@ -1098,7 +1095,6 @@ pub fn carry_space_separator(from: &Entity, entity: Entity) -> Result<Entity, St
         holes: None,
         parts: None,
         zs: None,
-        ms: None,
         widths: None,
     };
     let circle = |base, c: Point, r: f64| {
@@ -1114,7 +1110,7 @@ pub fn carry_space_separator(from: &Entity, entity: Entity) -> Result<Entity, St
         Entity::Line(l)=> {
             let mut p=path(l.base,vec![l.a,l.b],None,false);
             if l.za.is_some() || l.zb.is_some(){p.zs=Some(vec![l.za,l.zb]);}
-            if l.ma.is_some() || l.mb.is_some(){p.ms=Some(vec![l.ma,l.mb]);}p
+            p
         }
         Entity::Arc(a)=> {
             let sweep=kentos_geometry_core::geom::arc::sweep(a.a0,a.a1);
@@ -1172,7 +1168,6 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             a: p(a),
             b: p(b),
             zs: (za.is_some() || zb.is_some()).then(|| vec![za, zb]),
-            ms: None,
         },
         // The core's widths when it kept them; none: the edit carries them (docs/adr/0258 §2). Its vertices' Zs as the
         // operation gave them, as a line's.
@@ -1189,7 +1184,6 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
                 zs,
                 pts,
                 bulges,
-                ms: None,
                 parts: parts_with_z(parts).map(|ps| {
                     ps.into_iter()
                         .map(|mut q| {

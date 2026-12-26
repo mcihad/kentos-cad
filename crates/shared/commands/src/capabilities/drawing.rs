@@ -361,7 +361,6 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_radius",
                 "invalid_path",
                 "invalid_elevations",
-                "invalid_measures",
                 "invalid_polyline",
                 "invalid_nurbs",
                 "empty_text",
@@ -387,7 +386,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             LAYER,
             REVISION,
         ],
-        warnings: &["elevation_lost", "measure_lost", "widths_lost"],
+        warnings: &["elevation_lost", "widths_lost"],
         targets: none,
     },
     Entry {

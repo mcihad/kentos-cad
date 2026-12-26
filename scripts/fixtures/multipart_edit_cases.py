@@ -12,7 +12,7 @@ code over a drawing of straight, axis-parallel edges (every crossing and length 
 - a part's piece an earlier pick left that no boundary cuts goes whole (Buda's rule for pieces); in quick mode a part
   no boundary cuts goes alone;
 - Uzat grows the end of the part nearest the pick to the first boundary ahead, each end of each part once;
-- elevations and measures are carried by ADR 0142's rules: on a source vertex its value, on a source edge linearly
+- elevations are carried by ADR 0142's rules: on a source vertex its value, on a source edge linearly
   along it, at a grown end the end edge's grade carried on;
 - an area of several parts, an area with holes and a locked layer are refused as before.
 """
@@ -48,11 +48,11 @@ def layer(i, name, locked=False):
 
 # ── The drawing ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-# The multi-part line: each part its points, elevations and measures (None: the part has none).
+# The multi-part line: each part its points and elevations (None: the part has none).
 HAT = [
-    {"pts": [(0, 0), (10, 0)], "zs": [10, 20], "ms": [0, 10]},
-    {"pts": [(0, 5), (10, 5), (10, 9)], "zs": [0, 10, 14], "ms": [0, 10, 14]},
-    {"pts": [(0, 12), (4, 12)], "zs": None, "ms": None},
+    {"pts": [(0, 0), (10, 0)], "zs": [10, 20]},
+    {"pts": [(0, 5), (10, 5), (10, 9)], "zs": [0, 10, 14]},
+    {"pts": [(0, 12), (4, 12)], "zs": None},
 ]
 # The boundaries, on their own layer.
 BOUNDS = [((6, -2), (6, 14)), ((-2, 7), (12, 7)), ((14, -2), (14, 4)), ((8, 16), (12, 16)), ((-3, -2), (-3, 6))]
@@ -73,8 +73,6 @@ def polyline_json(i, parts, lay="cizim", base=None):
         out = {"pts": [P(*p) for p in part["pts"]]}
         if part.get("zs") is not None:
             out["zs"] = [num(z) if z is not None else None for z in part["zs"]]
-        if part.get("ms") is not None:
-            out["ms"] = [num(m) if m is not None else None for m in part["ms"]]
         return out
 
     e.update(fields(parts[0]))
@@ -184,7 +182,7 @@ def cuts(pts):
 
 
 def carried(source, p):
-    """A value (elevation or measure) at p on the source part: on a vertex its own, on an edge linearly along it."""
+    """An elevation at p on the source part: on a vertex its own, on an edge linearly along it."""
     pts, vals = source
     if vals is None:
         return None
@@ -204,8 +202,7 @@ def carried(source, p):
 def piece(part, new_pts):
     """A piece of `part` with its points' values carried."""
     return {"pts": new_pts,
-            "zs": None if part["zs"] is None else [carried((part["pts"], part["zs"]), p) for p in new_pts],
-            "ms": None if part["ms"] is None else [carried((part["pts"], part["ms"]), p) for p in new_pts]}
+            "zs": None if part["zs"] is None else [carried((part["pts"], part["zs"]), p) for p in new_pts]}
 
 
 def near_part(parts, p):
@@ -292,7 +289,7 @@ def grow(part, pick):
         out[i] = F(vals[i]) + grade * t
         return out
 
-    return {"pts": new, "zs": carry(part["zs"]), "ms": carry(part["ms"])}, at_end
+    return {"pts": new, "zs": carry(part["zs"])}, at_end
 
 
 def break_part(part, first, second):

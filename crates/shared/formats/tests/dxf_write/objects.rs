@@ -436,8 +436,6 @@ fn names_and_attributes_that_dxf_cannot_hold_as_they_are() {
             parts: None,
         }),
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("dup"),
             a: tm(0.0, 0.0),
             b: tm(1.0, 0.0),
@@ -445,8 +443,6 @@ fn names_and_attributes_that_dxf_cannot_hold_as_they_are() {
             zb: None,
         }),
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: base("yok"),
             a: tm(0.0, 0.0),
             b: tm(0.0, 1.0),
@@ -585,8 +581,6 @@ fn an_objects_line_weight_goes_out_as_370_and_comes_back_exactly() {
     // data and comes back exactly, while the file's 370 still is the weight it rounds to.
     let line = |w: Option<f64>, dy: f64| {
         Entity::Line(LineEntity {
-            ma: None,
-            mb: None,
             base: with("parsel", |b| b.line_weight = w),
             a: tm(dy, 0.0),
             b: tm(dy, 10.0),

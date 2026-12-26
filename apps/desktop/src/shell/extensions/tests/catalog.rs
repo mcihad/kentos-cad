@@ -44,7 +44,7 @@ fn an_installed_extension_is_in_the_agents_catalog() {
     let caps = vitrin["capabilities"].as_array().expect("capabilities");
     assert!(
         caps.iter()
-            .any(|c| c["id"] == "mapTool" && c["granted"] == true)
+            .any(|c| c["id"] == "drawingTool" && c["granted"] == true)
     );
     assert!(
         caps.iter()

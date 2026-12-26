@@ -1,11 +1,6 @@
-//! GIS exchange: Shapefile, SLD, QML, CSV, FlatGeobuf, GML, XYZ, and exports that keep what they must (headless.rs
-//! holds their helpers.)
+//! Exchange: selections, and exports that keep what they must (headless.rs holds their helpers).
 
 use super::*;
-
-/// A Shapefile, a GeoJSON file and a KML go into a drawing as the product commands: each is one
-/// recorded step under its command's name, the plan says what execute takes, the file's system is a question the
-/// input answers, and the journal replays on another drawing.
 
 #[test]
 fn explicit_selection_is_atomic_and_never_an_edit() {

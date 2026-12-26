@@ -2,8 +2,7 @@
 //! project fits from three control points onto TUREF / TM36 (fixtures/arch/v1/ifc/yerel-sistem.json, written by
 //! scripts/fixtures/location_cases.py from a synthetic survey, no KentOS code). The IFC names the base system and
 //! carries the local plane as IFC 4.3's scaled map conversion: turned, the model's metre scaled east and north, the
-//! heights not; the file's zero at the project's ±0,00 kotu, none assumed when it is not known. The road's alignments
-//! stand in the same place. `KENTOS_WRITE_IFC_LOCATION=1` writes fixtures/arch/v1/ifc/yerel-sistem.ifc for
+//! heights not; the file's zero at the project's ±0,00 kotu, none assumed when it is not known. `KENTOS_WRITE_IFC_LOCATION=1` writes fixtures/arch/v1/ifc/yerel-sistem.ifc for
 //! scripts/fixtures/curved_ifc_check.py's location part, which reads it with IfcOpenShell.
 
 use kentos_commands::{
@@ -79,8 +78,8 @@ fn warnings(doc: &mut Document, name: &str) -> Vec<Value> {
 
 /// The fitted plane is the independent one; the file names TUREF / TM36 in full with Antalya heights, its conversion
 /// the fitted origin, turn and scale with ±0.00's height; each control point carried by the written values lands on
-/// its survey within the fit's own residual; EK-9's sixth question says the turn; the road's file takes the same
-/// plane with its zero at the heights' 0; nothing is said lost.
+/// its survey within the fit's own residual; EK-9's sixth question says the turn; a zero at the heights' 0 keeps
+/// the plane; nothing is said lost.
 #[test]
 fn a_local_model_is_turned_and_scaled_onto_its_base() {
     let c = case();
@@ -148,10 +147,10 @@ fn a_local_model_is_turned_and_scaled_onto_its_base() {
     assert_eq!(text.matches("IFCMAPCONVERSIONSCALED(").count(), 1);
     // EK-9's sixth question on this file is the standards package's (docs/adr/8074): its facts are
     // fixtures/ifc/v1/olgular/yerel-sistem.json, its answer catalog/standards/tests/dijital-proje/test_form.py's.
-    // The road's alignments in the same place: the same plane, their heights the project's own.
-    let road = ifc_system::of(&doc, Some(0.0)).expect("the road's system");
+    // A zero at the project's own zero height: the same plane.
+    let at_zero = ifc_system::of(&doc, Some(0.0)).expect("the system");
     assert_eq!(
-        (road.origin, road.x_axis, road.factors),
+        (at_zero.origin, at_zero.x_axis, at_zero.factors),
         ([east, north, 0.0], crs.x_axis, crs.factors)
     );
     assert_eq!(warnings(&mut doc, "yerel"), Vec::<Value>::new());
@@ -163,8 +162,7 @@ fn a_local_model_is_turned_and_scaled_onto_its_base() {
 }
 
 /// A ±0.00 of unknown height is no zero: the file says no system (no conversion, no 0 m), the export says why and
-/// where to give it, EK-9's sixth question answers no with the reason; the road's file keeps its place, its heights
-/// the project's own. A local system by an affine transform that shears is refused the same way, with the reason; a
+/// where to give it, EK-9's sixth question answers no with the reason; a zero at a known height keeps its place. A local system by an affine transform that shears is refused the same way, with the reason; a
 /// drawing with no system at all says nothing at export (the form does).
 #[test]
 fn what_the_file_cannot_say_is_said_and_nothing_is_assumed() {
@@ -190,7 +188,7 @@ fn what_the_file_cannot_say_is_said_and_nothing_is_assumed() {
     // The reason is the export's, and EK-9's sixth question says it (the package's test_form.py, docs/adr/8074).
     assert!(
         ifc_system::of(&doc, Some(0.0)).is_ok(),
-        "the road's heights are the project's own"
+        "a known zero height"
     );
     // A shear: no similarity is fitted in its place.
     let sheared = placed(

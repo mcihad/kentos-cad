@@ -2635,7 +2635,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "zune-jpeg 0.5.15",
 ]
 
 [[package]]

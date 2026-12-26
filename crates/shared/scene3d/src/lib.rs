@@ -1,5 +1,5 @@
 //! KentOS's 3D scene core (docs/adr/0910 §3): what every 3D view computes on the CPU, apart from the
-//! GPU and the window, so a road's terrain and corridor, a building, a point cloud or a twin's assets are seen through
+//! GPU and the window, so a building, its site's ground and an underlay model are seen through
 //! one camera, one tile hierarchy and one level-of-detail rule.
 //!
 //! - [`math`]: f64 vectors and column-major 4×4 matrices.

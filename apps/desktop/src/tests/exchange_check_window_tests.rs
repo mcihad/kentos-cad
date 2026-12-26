@@ -29,7 +29,7 @@ fn a_dxf_trip() {
         .clone()
         .expect("an answer")
         .expect("checked");
-    assert!(r.losses.iter().any(|l| l.kind == "mLost"), "{:?}", r.losses);
+    assert!(r.losses.iter().any(|l| l.kind == "identityLost"), "{:?}", r.losses);
     let _ = app.update(crate::exchange_check_window::msg(X::Select));
     assert_eq!(app.dialog, None);
     assert!(!app.selection.ids().is_empty());
