@@ -139,12 +139,12 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
 - Gruplar da kayıt kayıt girer: yapılan grup dosyanın ACAD_GROUP sözlüğüne eklenir (yoksa sözlük kurulur), üyesi, adı ya da
   açıklaması değişenin yalnız o parçası değişir, dağıtılanın kaydı ve üyelerindeki bağı kalkar. Değişmeyen grup ve grubun
   KentOS'un okumadığı üyeleri olduğu gibi kalır.
-- Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 215 DWG ve DXF'i açıp kaydeder, kayıtları
+- Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 218 DWG ve DXF'i açıp kaydeder, kayıtları
   tür tür karşılaştırır, DXF'i ezdxf'in denetiminden geçirir; `--against` önceki ölçümle dosya dosya karşılaştırır.
-  İçine yazılabilen 39 dosyanın (5 DWG, 34 DXF) 10.739 kaydından düzenlemesiz kayıtta 10.700'ü olduğu gibi kalır; kalan 39'u
-  her dosyanın KentOS belgesini adlandıran kök sözlüğüdür. Üç düzenlemeden sonra 10.642'si kalır. ezdxf denetiminde
-  kaynağından kötü çıkan dosya yoktur. Kalan dosyaların 154'ü eksik tablolu ya da tanıtıcısız küçük örnektir, yalnız okunur;
-  20'si KentOS'un kaynaksız kendi dosyasıdır, bütün yazılır; ikisi okunamaz (biri kesik, biri AC1033).
+  İçine yazılabilen 42 dosyanın (5 DWG, 37 DXF) 11.824 kaydından düzenlemesiz kayıtta 11.782'si olduğu gibi kalır; kalan 42'si
+  her dosyanın KentOS belgesini adlandıran kök sözlüğüdür. Üç düzenlemeden sonra 11.715'i kalır. ezdxf denetiminde
+  kaynağından kötü çıkan dosya yoktur. Kalan dosyaların 153'ü eksik tablolu ya da tanıtıcısız küçük örnektir, yalnız okunur;
+  21'i KentOS'un kaynaksız kendi dosyasıdır, bütün yazılır; ikisi okunamaz (biri kesik, biri AC1033).
 - Her nesne türünden bir tane taşıyan çizim (`scripts/fixtures/dxf_kinds_drawing.py`, 65 tür) DXF'in altı sürümünde ve
   kodeğin yazdığı yedi DWG sürümünde kök sözlük dışında bütün kalır. DWG'yi yazan da okuyan da aynı kodektir: bu ölçü
   kodeğin iki yönde birden yaptığı yanlışı görmez.

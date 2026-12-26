@@ -147,7 +147,7 @@ pub const NOT_A_DRAWING: &str =
 pub fn drawing(bytes: &[u8], path: &Path) -> Result<DocumentSnapshotV2, String> {
     match whole(bytes)? {
         Found::Own(snapshot) => Ok(*snapshot),
-        Found::Foreign(decoded) => crate::cad_source::drawing(bytes, path, decoded.as_ref()),
+        Found::Foreign(decoded) => crate::cad_source::drawing(bytes, path, decoded.as_deref()),
     }
 }
 
@@ -156,7 +156,7 @@ pub(crate) enum Found {
     /// The KentOS document, the file still drawing it.
     Own(Box<DocumentSnapshotV2>),
     /// Another program's drawing, or a KentOS one changed since; a DWG's text as decoded.
-    Foreign(Option<kentos_dwg::Bridge>),
+    Foreign(Option<Box<kentos_dwg::Bridge>>),
 }
 
 /// The KentOS document `bytes` keep, if the file still draws it; refused when they are no DWG or DXF.
@@ -181,7 +181,7 @@ pub(crate) fn whole(bytes: &[u8]) -> Result<Found, String> {
             return Ok(Found::Own(Box::new(snapshot(&own.document)?)));
         }
     }
-    Ok(Found::Foreign(bridge))
+    Ok(Found::Foreign(bridge.map(Box::new)))
 }
 
 #[cfg(test)]

@@ -16,6 +16,8 @@ struct Group {
     members: Vec<String>,
 }
 
+type Groups = BTreeMap<String, Group>;
+
 /// The file's text: a DWG's as its codec reads it.
 fn text(path: &std::path::Path) -> String {
     let bytes = std::fs::read(path).expect("the file");
@@ -146,7 +148,7 @@ fn saved(
     name: &str,
     source: &[u8],
     edit: impl Fn(&Session) -> Vec<(&'static str, Value)>,
-) -> Vec<(String, BTreeMap<String, Group>, BTreeMap<String, Group>)> {
+) -> Vec<(String, Groups, Groups)> {
     let dir = scratch(name);
     let mut out = Vec::new();
     for kind in ["dxf", "dwg"] {

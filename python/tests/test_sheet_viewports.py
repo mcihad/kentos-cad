@@ -50,7 +50,8 @@ class Viewports(unittest.TestCase):
                 self.assertAlmostEqual(viewport.dxf.width,380)
                 self.assertAlmostEqual(viewport.dxf.height,220)
                 self.assertAlmostEqual(viewport.dxf.view_height/viewport.dxf.height,denominator/numerator)
-                self.assertAlmostEqual(viewport.dxf.view_twist_angle,30)
+                # KentOS turns the drawing clockwise on the sheet, the format's twist counter-clockwise (docs/adr/9510).
+                self.assertAlmostEqual(viewport.dxf.view_twist_angle,330)
                 other=cad.Document.new('Yeniden oku')
                 with warnings.catch_warnings():
                     warnings.simplefilter('ignore',cad.CommandWarning)

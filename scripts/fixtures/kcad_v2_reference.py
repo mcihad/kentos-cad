@@ -307,6 +307,8 @@ def settings(s):
                 "pens": (opaque, False),
                 # The extension `kentos.groups` (ADR 9508 §5): the object groups, as their JSON; the header names it.
                 "groups": (opaque, False),
+                # The extension `kentos.attribute-display` (ADR 9510): which attributes show; the header names it.
+                "attributeDisplay": (enum(("on", "off")), False),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): the project's working elevation; the header
                 # names it.
                 "workingElevation": (finite, False),
@@ -1130,7 +1132,9 @@ KINDS = {
                # Schema 131 (docs/adr/0733 §1): its level and phase, as their JSON; none written empty.
                "arch": (lambda a: opaque(a) if a else None, False),
                # The extension `kentos.annotative-inserts` (ADR 9385): its scales, as their JSON.
-               "annotative": (opaque, False)},
+               "annotative": (opaque, False),
+               # The extension `kentos.attribute-looks` (ADR 9510): how it writes its attributes, as their JSON.
+               "attributeLooks": (opaque, False)},
     # Schema 22 (docs/adr/0184): one-line cells row by row, merged ranges, alignments, a heading row only when true, lines
     # by name, a frame's width, a text's face, a source; only in the drawing.
     "table": {
@@ -4602,6 +4606,54 @@ def build():
     scaled_data = document(scaled)
     out["annotative-inserts.kcad"] = container(scaled_data, extensions=("kentos.annotative-inserts",))
     out["broken/annotative-inserts-without-extension.kcad"] = container(scaled_data)
+    # The extension `kentos.attribute-looks` (ADR 9510): one insert writes its block's attributes its own way, one of
+    # them its text options, colour and weight, one its colour alone; another insert as the definition. Refused: without
+    # the name, an empty look, a height of zero, a constant attribute's look, a look of a tag the block has not.
+    looks = copy.deepcopy(minimal)
+    looks["name"] = "Öznitelik görünümü"
+    direk = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50"
+    looks["blocks"] = [{"id": direk, "name": "DIREK", "base": {"x": 0.0, "y": 0.0},
+                        "entities": [{"kind": "circle", "id": 1, "layerId": "", "attrs": {},
+                                      "c": {"x": 0.0, "y": 0.0}, "r": 0.5}],
+                        "attributes": [
+                            {"tag": "NO", "p": {"x": 1.0, "y": 0.0}, "height": 0.5, "rotation": 0.0},
+                            {"tag": "TIP", "p": {"x": 1.0, "y": -1.0}, "height": 0.5, "rotation": 0.0},
+                            {"tag": "MARKA", "value": "K", "p": {"x": 1.0, "y": -2.0}, "height": 0.5,
+                             "rotation": 0.0, "constant": True}]}]
+    looks["entities"] = [
+        {"kind": "insert", "id": 1, "layerId": "0", "attrs": {"NO": "12", "TIP": "B"}, "block": direk,
+         "p": {"x": 500000.0, "y": 4400000.0}, "scale": 1.0, "rotation": 0.0,
+         "attributeLooks": {"NO": {"text": {"height": 0.75, "rotation": 30.0, "align": "middleCenter",
+                                            "widthFactor": 0.8}, "color": "#ff0000", "lineWeight": 0.35},
+                            "TIP": {"color": "#00ff00"}}},
+        {"kind": "insert", "id": 2, "layerId": "0", "attrs": {"NO": "13"}, "block": direk,
+         "p": {"x": 500010.0, "y": 4400000.0}, "scale": 1.0, "rotation": 0.0}]
+    looks["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e51", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e52"]
+    out["attribute-looks.json"] = json_text(looks).encode("utf-8")
+    looks_name = ("kentos.attribute-looks",)
+    out["attribute-looks.kcad"] = container(document(looks), extensions=looks_name)
+    out["broken/attribute-looks-without-extension.kcad"] = container(document(looks))
+    for name, own in (("empty", {"NO": {}}), ("height-zero", {"NO": {"text": {"height": 0.0, "rotation": 0.0}}}),
+                      ("constant", {"MARKA": {"color": "#00ff00"}}), ("unknown-tag", {"KAT": {"color": "#00ff00"}})):
+        broken_looks = copy.deepcopy(looks)
+        broken_looks["entities"][0]["attributeLooks"] = own
+        out[f"broken/attribute-looks-{name}.kcad"] = container(document_unchecked(broken_looks), extensions=looks_name)
+    # The extension `kentos.attribute-display` (ADR 9510): the invisible attributes show too. Refused: without the name;
+    # “normal”, the default.
+    shown = copy.deepcopy(looks)
+    shown["name"] = "Öznitelik gösterimi"
+    for insert in shown["entities"]:
+        insert.pop("attributeLooks", None)
+    shown["blocks"][0]["attributes"][1]["invisible"] = True
+    shown["settings"]["attributeDisplay"] = "on"
+    out["attribute-display.json"] = json_text(shown).encode("utf-8")
+    shown_data = document(shown)
+    out["attribute-display.kcad"] = container(shown_data, extensions=("kentos.attribute-display",))
+    out["broken/attribute-display-without-extension.kcad"] = container(shown_data)
+    # The same length of text: a byte string of six letters needs its own head.
+    out["broken/attribute-display-normal.kcad"] = container(
+        shown_data.replace(b"\x70attributeDisplay\x62on", b"\x70attributeDisplay\x66normal"),
+        extensions=("kentos.attribute-display",))
     # Schema 257 (docs/adr/9314): a point's name, a text linked to it without a scale; schema 256 refuses it, and a scale
     # without its object is refused.
     named = load("linked-texts.json")
@@ -5583,6 +5635,8 @@ def extensions_of(content):
     """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
     reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382),
+    `kentos.attribute-looks` when an insert writes an attribute its own way, `kentos.attribute-display` when the
+    attributes do not show as their definitions say (ADR 9510),
     `kentos.working-elevation` when the project names its working elevation (ADR 9407 §4), `kentos.xyz` when an object
     of the drawing or a block has a plane's Z or a curve's Zs (ADR 9407 decision 18), `kentos.groups` when the drawing
     has a group (ADR 9508 §5)."""
@@ -5603,7 +5657,10 @@ def extensions_of(content):
             + (("kentos.xyz",) if any((e["kind"] in PLANE_Z_KINDS and "z" in e)
                                       or any(zs in e for _, zs in CURVE_ZS.get(e["kind"], ())) for e in flat) else ())
             + (("kentos.groups",) if content["settings"].get("groups") else ())
-            + (("kentos.layer-properties",) if layer_properties(content, objects) else ()))
+            + (("kentos.layer-properties",) if layer_properties(content, objects) else ())
+            + (("kentos.attribute-looks",) if any(e["kind"] == "insert" and "attributeLooks" in e for e in objects)
+               else ())
+            + (("kentos.attribute-display",) if "attributeDisplay" in content["settings"] else ()))
 
 
 def layer_properties(content, objects):

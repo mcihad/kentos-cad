@@ -17,15 +17,18 @@ class CadOpening(unittest.TestCase):
                 info = doc.info()
                 self.assertEqual(info.settings.workspace.value, 'cad')
                 self.assertEqual(info.units.drawing.value, unit)
-                self.assertIsNone(info.path)
+                # A file whole enough to be saved into itself is the drawing's own (docs/adr/9510); another one is a source.
+                own = name == 'dwg/mm.dwg'
+                self.assertEqual(info.path, source if own else None)
                 self.assertFalse(info.can_undo)
-                self.assertTrue(info.dirty)
+                self.assertEqual(info.dirty, not own)
                 self.assertIsNotNone(info.opened_cad)
                 self.assertEqual(info.opened_cad['path'], str(source))
                 self.assertFalse(any('milimetreye çevrildi' in n['reason']
                                      for n in info.opened_cad['report']['notes']))
-                with self.assertRaises(cad.HostError):
-                    doc.save(source)
+                if not own:
+                    with self.assertRaises(cad.HostError):
+                        doc.save(source)
                 output = Path(tmp) / 'room.dxf'
                 doc.save(output)
                 back = cad.Document.open(output)

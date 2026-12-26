@@ -5,7 +5,8 @@
     python3 scripts/fixtures/block_attribute_cases.py           # writes the files
     python3 scripts/fixtures/block_attribute_cases.py --check   # writes nothing; compares
 
-Writes fixtures/commands/v1/cad.blocks.edit.attributes.json (sync, fields, place, card, the options' rules),
+Writes fixtures/commands/v1/cad.blocks.edit.attributes.json (sync, fields, place, values, card, the options'
+rules),
 cad.blocks.replace.json and cad.blocks.query.json, with Python's standard library and no KentOS code. The rules are
 written here from the ADR on their own:
 
@@ -18,6 +19,8 @@ written here from the ADR on their own:
 - text conditions fold Turkish case (I → ı, İ → i, then lower case); `lt`, `gt` compare numbers;
 - a replaced insert keeps the values of the new block's attributes that are not constant and the places of its
   movable ones;
+- `values` writes an insert's own values and looks by tag; a sync asked for by itself takes the looks off, a changed
+  definition those of tags it no longer has or makes constant (docs/adr/9510);
 - the inverse of an insert's placement maps a drawing point to its definition (quarter turns are exact).
 """
 import copy
@@ -149,6 +152,7 @@ def failed(code, message, path=None):
 
 NOTHING = {"ids": IDS, "canUndo": False, "dirty": False, "revision": "same"}
 LOCKED_WARNING = lambda n, path="block": {"code": "layer_locked", "message": f"{n} yerleştirme kilitli katmanda olduğu için değerleri eşitlenmedi. Katmanın kilidini Katmanlar panelinden açıp Öznitelikleri eşitle'yi yineleyin.", "path": path}  # noqa: E731
+LOCKED_SKIP = {"code": "layer_locked", "message": "1 nesne kilitli katmanda olduğu için atlandı. Değiştirmek için katmanın kilidini Katmanlar panelinden açın.", "path": "uids"}
 
 
 # ── The rules ────────────────────────────────────────────────────────────
@@ -460,6 +464,131 @@ edit.append({"name": "konum: retler", "steps": [
     {"op": "execute", "input": {"operation": "place", "uids": [uid(3)], "tag": "NUMARA", "at": P(0, 0)},
      "result": failed("layer_locked", "“Kilitli” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.", "uids[0]"), "expect": NOTHING},
 ]})
+
+
+# `values` (docs/adr/9510): inserts' own attributes, their values and how they are written; a text that is the
+# definition's is not kept, an empty look is the definition's again.
+def valued(i, values=None, looks=None, start=None):
+    e = copy.deepcopy(start) if start else E(i)
+    e["attrs"].update(values or {})
+    own = e.get("attributeLooks", {})
+    for tag, look in (looks or {}).items():
+        look = dict(look)
+        a = next(a for a in B(e["block"])["attributes"] if a["tag"] == tag)
+        if look.get("text") == {k: a[k] for k in ("height", "rotation", "align", "widthFactor") if k in a}:
+            look.pop("text")
+        if look:
+            own[tag] = look
+        else:
+            own.pop(tag, None)
+    e.pop("attributeLooks", None)
+    if own:
+        e["attributeLooks"] = own
+    return e
+
+
+RED = {"color": "#ff0000"}
+BIG = {"text": {"height": 0.4, "rotation": 30, "align": "middleCenter", "widthFactor": 0.8}}
+edit.append({"name": "değerler: iki etiket birden, tek adım", "steps": [
+    {"op": "plan", "input": {"operation": "values", "uids": [uid(2)], "values": {"NUMARA": "K-20", "KAT": "3"}},
+     "result": done("$any"), "expect": NOTHING},
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(2)], "values": {"NUMARA": "K-20", "KAT": "3"}},
+     "result": done(edited(sync_report=PLACE(1))), "expect": {"entities": {"2": valued(2, {"NUMARA": "K-20", "KAT": "3"})}, "canUndo": True}},
+    {"op": "undo", "returns": "Öznitelik düzenle", "expect": {"entities": {"2": E(2)}}},
+]})
+edit.append({"name": "değerler: birçok yerleştirmede aynı değer, kilitlideki atlanır", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(1), uid(3), uid(8)], "values": {"KAT": "5"}},
+     "result": done(edited(sync_report=PLACE(2)), [LOCKED_SKIP]),
+     "expect": {"entities": {"1": valued(1, {"KAT": "5"}), "3": E(3), "8": valued(8, {"KAT": "5"})}}},
+]})
+edit.append({"name": "değerler: iki bloğun ortak etiketi", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(2), uid(4)], "values": {"NUMARA": "Ortak"}},
+     "result": done(edited(sync_report=PLACE(2))),
+     "expect": {"entities": {"2": valued(2, {"NUMARA": "Ortak"}), "4": valued(4, {"NUMARA": "Ortak"})}}},
+]})
+edit.append({"name": "değerler: aynı değer hiçbir şey yazmaz", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(2)], "values": {"NUMARA": "K-2"}},
+     "result": done(edited(sync_report=PLACE(0))), "expect": {"revision": "same"}},
+]})
+once = valued(2, looks={"NUMARA": {**BIG, **RED}, "KAT": {"lineWeight": 0.5}})
+edit.append({"name": "görünüm: yazı seçenekleri, renk ve kalınlık; boş görünüm tanımınkine döner", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(2)], "looks": {"NUMARA": {**BIG, **RED}, "KAT": {"lineWeight": 0.5}}},
+     "result": done(edited(sync_report=PLACE(1))), "expect": {"entities": {"2": once}}},
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(2)], "looks": {"NUMARA": {}}},
+     "result": done(edited(sync_report=PLACE(1))), "expect": {"entities": {"2": valued(2, looks={"NUMARA": {}}, start=once)}}},
+    {"op": "undo", "returns": "Öznitelik düzenle", "expect": {"entities": {"2": once}}},
+]})
+same = {"text": {"height": 0.2, "rotation": 0}}
+edit.append({"name": "görünüm: tanımın yazı seçenekleri yazılmaz, yalnız renk kalır", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(4)], "looks": {"NUMARA": {**same, **RED}}},
+     "result": done(edited(sync_report=PLACE(1))), "expect": {"entities": {"4": valued(4, looks={"NUMARA": RED})}}},
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(4)], "looks": {"GENİŞLİK": same}},
+     "result": done(edited(sync_report=PLACE(0))), "expect": {"revision": "same"}},
+]})
+edit.append({"name": "görünüm: değerle birlikte, tek adım", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(5)], "values": {"NUMARA": "P-9"}, "looks": {"NUMARA": BIG}},
+     "result": done(edited(sync_report=PLACE(1))), "expect": {"entities": {"5": valued(5, {"NUMARA": "P-9"}, {"NUMARA": BIG})}}},
+    {"op": "undo", "returns": "Öznitelik düzenle", "expect": {"entities": {"5": E(5)}}},
+]})
+edit.append({"name": "görünüm: Eşitle her özniteliği tanımındaki gibi yazar, değerler kalır", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(4), uid(5)], "looks": {"NUMARA": {**BIG, **RED}}},
+     "result": done(edited(sync_report=PLACE(2)))},
+    {"op": "execute", "input": {"operation": "sync", "block": PENCERE},
+     "result": done(edited(sync_report={**PLACE(2), "added": ["GENİŞLİK"], "looks": 2})), "expect": {"entities": {"4": E(4), "5": E(5)}}},
+]})
+kept_attrs = [att("NUMARA", P(0, 0.3), "P-0", constant=True), att("GENİŞLİK", P(0, 0.1), "1.2")]
+looked = valued(4, looks={"NUMARA": RED, "GENİŞLİK": RED})
+del looked["attrs"]["NUMARA"], looked["attributeLooks"]["NUMARA"]
+bare = E(5)
+del bare["attrs"]["NUMARA"]
+edit.append({"name": "görünüm: tanım değişince sabit olanın görünümü düşer, öbürününki kalır", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(4)], "looks": {"NUMARA": RED, "GENİŞLİK": RED}},
+     "result": done(edited(sync_report=PLACE(1)))},
+    {"op": "execute", "input": {"operation": "attributes", "block": PENCERE, "attributes": kept_attrs},
+     "result": done(edited([PENCERE], sync_report={**PLACE(2), "added": ["GENİŞLİK"], "constant": ["NUMARA"], "looks": 1})),
+     "expect": {"entities": {"4": looked, "5": bare}}},
+]})
+renamed_attrs = [att("NO", P(0, 0.3), "P-0"), att("GENİŞLİK", P(0, 0), "1.2")]
+moved4, moved5 = valued(4, looks={"NUMARA": RED}), E(5)
+for e in (moved4, moved5):
+    e["attrs"]["NO"] = e["attrs"].pop("NUMARA")
+moved4["attributeLooks"] = {"NO": RED}
+edit.append({"name": "görünüm: etiket yeniden adlandırılınca görünüm de taşınır", "steps": [
+    {"op": "execute", "input": {"operation": "values", "uids": [uid(4)], "looks": {"NUMARA": RED}},
+     "result": done(edited(sync_report=PLACE(1)))},
+    {"op": "execute", "input": {"operation": "attributes", "block": PENCERE, "attributes": renamed_attrs, "renames": {"NUMARA": "NO"}},
+     "result": done(edited([PENCERE], sync_report={**PLACE(2), "added": ["GENİŞLİK"], "renamed": [["NUMARA", "NO"]]})),
+     "expect": {"entities": {"4": moved4, "5": moved5}}},
+]})
+VALUES = lambda **fields: {"operation": "values", **fields}  # noqa: E731
+edit.append({"name": "değerler: retler", "steps": [
+    {"op": "execute", "input": VALUES(values={"KAT": "1"}),
+     "result": failed("no_entities", "Öznitelikleri değişecek yerleştirme verilmedi. En az bir nesnenin kalıcı kimliğini verin.", "uids"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)]),
+     "result": failed("unknown_tag", "Değişecek öznitelik verilmedi. values ile etiketin değerini ya da looks ile görünümünü verin.", "values"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], values={"YOK": "1"}),
+     "result": failed("unknown_tag", "“Kapı” bloğunda “YOK” etiketli, değeri yerleştirmede değişen bir öznitelik yok. Sabit özniteliğin değeri Blok öznitelikleri penceresinde değişir.", "values.YOK"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], values={"ÜRETİCİ": "Başka"}),
+     "result": failed("unknown_tag", "$any", "values.ÜRETİCİ"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], looks={"ÜRETİCİ": RED}),
+     "result": failed("unknown_tag", "$any", "looks.ÜRETİCİ"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2), uid(4)], values={"KAT": "1"}),
+     "result": failed("unknown_tag", "$any", "values.KAT"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(7)], values={"KAT": "1"}),
+     "result": failed("not_insert", "Verilen nesne bir blok yerleştirmesi değil. Bir bloğun yerleştirmesini verin.", "uids[0]"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(3)], values={"KAT": "1"}),
+     "result": failed("layer_locked", "“Kilitli” katmanı kilitli; üzerindeki nesne düzenlenemez. Kilidi Katmanlar panelinden açın.", "uids[0]"), "expect": NOTHING},
+]})
+edit.append({"name": "görünüm: retler", "steps": [
+    {"op": "execute", "input": VALUES(uids=[uid(2)], looks={"KAT": {"text": {"height": 0, "rotation": 0}}}),
+     "result": failed("invalid_height", "“KAT”: Özniteliğin yazı yüksekliği sıfırdan büyük olmalı.", "looks.KAT.text.height"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], looks={"KAT": {"text": {"height": 1, "rotation": 0, "widthFactor": 0}}}),
+     "result": failed("invalid_attribute_options", "“KAT”: Özniteliğin genişlik çarpanı 0 ile 100 arasında olmalı.", "looks.KAT.text.widthFactor"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], looks={"KAT": {"color": "kırmızı"}}),
+     "result": failed("invalid_color", "“KAT”: Renk “kırmızı” okunamadı; #RRGGBB, renk numarası için aci:1–aci:255 ya da ana mürekkep için ink verin.", "looks.KAT.color"), "expect": NOTHING},
+    {"op": "execute", "input": VALUES(uids=[uid(2)], looks={"KAT": {"lineWeight": 3}}),
+     "result": failed("invalid_line_weight", "“KAT”: Çizgi kalınlığı 0 ile 2,11 mm arasında olmalı.", "looks.KAT.lineWeight"), "expect": NOTHING},
+]})
 carded = B(PENCERE)
 carded["card"] = {"category": "Mimari/Pencereler", "tags": ["pencere", "doğrama"], "version": 1}
 carded["description"] = "Tek kanatlı pencere"
@@ -566,7 +695,6 @@ def replaced(frm, to, ids):
     return out, report
 
 
-LOCKED_SKIP = {"code": "layer_locked", "message": "1 nesne kilitli katmanda olduğu için atlandı. Değiştirmek için katmanın kilidini Katmanlar panelinden açın.", "path": "uids"}
 out, report = replaced(KAPI, PENCERE, [1, 2, 8])
 assert report["dropped"] == ["KAT", "ETİKET"] and report["places"] == 1
 replace.append({"name": "bütün yerleştirmeler: uyan değerler kalır, düşenler söylenir, kilitli katmandaki atlanır; geri alınır", "steps": [

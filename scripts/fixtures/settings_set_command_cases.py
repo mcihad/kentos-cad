@@ -457,6 +457,16 @@ def cases():
                       "workingElevation")
         bad["steps"][0]["nonFinite"] = {"workingElevation": value}
         out.append(bad)
+    # docs/adr/9510: which of the blocks' attributes show; “normal” is the default and is not written. No object changes.
+    out.append({"name": "Öznitelik gösterimi (ADR 9510): hepsi, hiçbiri, normal; normal öntanımlıdır, yazılmaz",
+                "steps": [step("execute", {"attributeDisplay": "on"}, done(["attributeDisplay"]),
+                               {**FLAGS, "settings": {"attributeDisplay": "on"},
+                                "entities": {str(e["id"]): e for e in ENTITIES}}),
+                          step("execute", {"attributeDisplay": "on"}, done([]), {"settings": {"attributeDisplay": "on"}}),
+                          step("execute", {"attributeDisplay": "off"}, done(["attributeDisplay"]),
+                               {"settings": {"attributeDisplay": "off"}, "revision": "changed"}),
+                          step("execute", {"attributeDisplay": "normal"}, done(["attributeDisplay"]),
+                               {"settings": {"attributeDisplay": None}, "revision": "changed"})]})
     # Usage review UR-003: the layer each annotation tool draws on, whole; an empty list takes them away; each tool once,
     # each layer one the drawing has.
     tools = [{"tool": "text", "layer": "yazi"}, {"tool": "hatch", "layer": "kilitli"}]
