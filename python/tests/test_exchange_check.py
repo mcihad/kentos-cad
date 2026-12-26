@@ -60,7 +60,6 @@ class ExchangeAgainstEzdxf(unittest.TestCase):
             self.assertNotIn(("chorded", "polyline"), losses, "DXF keeps bulges")
             bulged = [e for e in msp if e.dxftype() == "LWPOLYLINE" and any(b for *_, b in e.get_points("xyseb"))]
             self.assertEqual(len(bulged), 1)
-            self.assertEqual(losses.get(("mLost", None)), 1, "DXF has no M")
             self.assertEqual(report["notWritten"], [])
         finally:
             shutil.rmtree(folder, ignore_errors=True)
@@ -140,7 +139,6 @@ FIRST = {
     "kinds": [("kindChanged", "converted")],
     "curves": [("chorded", "approximated")],
     "z": [("zLost", "lost"), ("zAdded", "added")],
-    "m": [("mLost", "lost")],
     "attributes": [("attrLost", "lost"), ("attrChanged", "converted"), ("attrAdded", "added")],
     "style": [("styleLost", "lost")],
     "identity": [("identityLost", "lost")],
@@ -197,7 +195,7 @@ class MatrixFromTheChecks(unittest.TestCase):
                 alone = check.run(drawing(), check.input_type.from_json({"format": c["format"]}),
                                   op="execute").output.to_json()
                 self.assertEqual(c, alone, c["format"])
-            aspects = ["objects", "kinds", "curves", "z", "m", "attributes", "style", "identity", "position", "shape",
+            aspects = ["objects", "kinds", "curves", "z", "attributes", "style", "identity", "position", "shape",
                        "length", "area", "extra", "blocks", "tables"]
             self.assertEqual([r["aspect"] for r in m["rows"]], aspects)
             for row in m["rows"]:

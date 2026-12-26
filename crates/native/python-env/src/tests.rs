@@ -974,7 +974,7 @@ fn recommended_packages_are_found_in_turkish() {
         "istatistik sehir cagri"
     );
     assert_eq!(
-        list.find("geopandas").map(|e| e.group.as_str()),
+        list.find("shapely").map(|e| e.group.as_str()),
         Some("Geometri")
     );
 }
