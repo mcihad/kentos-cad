@@ -150,6 +150,65 @@
       "apply": "live"
     },
     {
+      "key": "drafting.pickFirst",
+      "type": "boolean",
+      "default": true,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "drafting",
+      "title": "Önce seçim, sonra komut",
+      "description": "Komut, başlamadan önce seçilmiş nesnelerle çalışır; kapalıyken seçimi bırakır ve nesneleri kendi sorar.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "drafting.pickAdd",
+      "type": "boolean",
+      "default": true,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "drafting",
+      "title": "Seçime ekle",
+      "description": "Her tıklama ve pencere seçime eklenir, Shift çıkarır; kapalıyken son seçilen öncekinin yerini alır, Shift ekler.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "drafting.pickDrag",
+      "type": "enum",
+      "default": "both",
+      "choices": [
+        {
+          "value": "both",
+          "label": "Tıklama ve sürükleme"
+        },
+        {
+          "value": "clicks",
+          "label": "Yalnız tıklama"
+        },
+        {
+          "value": "lasso",
+          "label": "Yalnız sürükleme"
+        }
+      ],
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "drafting",
+      "title": "Bölge seçimi",
+      "description": "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "drafting.groupSelection",
       "type": "boolean",
       "default": true,
