@@ -21,7 +21,12 @@ pub const EXTENSIONS: &[&str] = &[
     PATTERN_CATEGORIES,
     WORKING_ELEVATION,
     XYZ,
+    GROUPS,
 ];
+
+/// `kentos.groups` (docs/adr/9508 §5): the drawing's object groups, `settings.groups`. Written only when it has one;
+/// without it in the list `groups` is an unknown field.
+pub const GROUPS: &str = "kentos.groups";
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
 /// without it in the list `pens` is an unknown field.

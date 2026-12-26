@@ -290,6 +290,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.images.edit",
     // 2B düzleme indir removes the objects' elevations (docs/adr/1061 §4).
     "cad.entities.flatten",
+    // It dissolves and changes the drawing's groups (docs/adr/9508 §5).
+    "cad.groups.edit",
     // Eğimle kot ver, Referanstan kot ver and Yüzeyden kot ver write over the vertices' elevations.
     "cad.entities.grade",
     "cad.entities.raise",

@@ -411,8 +411,8 @@ fn cad_entities_pick() -> CommandDescriptor {
 fn cad_entities_isolate() -> CommandDescriptor {
     CommandDescriptor {
         title: "Geçici nesne yalıtımı".into(),
-        summary: "action.kind=isolate verilen nesneler dışındakileri yalnız bu oturumda gizler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları bağımsızdır.".into(),
-        aliases: vec!["isolateobjects".into(), "unisolateobjects".into()],
+        summary: "action.kind=isolate verilen nesneler dışındakileri yalnız bu oturumda gizler; action.kind=hide verilenleri gizlenenlere ekler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları bağımsızdır.".into(),
+        aliases: vec!["isolateobjects".into(), "unisolateobjects".into(), "hideobjects".into()],
         effect: CommandEffect::View,
         headless: true,
         requires: vec![CommandRequirement::Document],

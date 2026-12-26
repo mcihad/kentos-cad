@@ -4,6 +4,7 @@
 use iced::Task;
 
 use crate::app::{App, Dialog, Message, Then};
+use crate::command_rows::{CommandRow, command_row};
 
 /// What the question says, and its confirm button.
 pub struct Question {
@@ -15,7 +16,19 @@ pub struct Question {
     pub keep: Option<&'static str>,
 }
 
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("file.quit", |app, _id| app.quit())];
+
 impl App {
+    /// Çıkış (`file.quit`): the main window closed as its × closes it, with the same question over unsaved work.
+    fn quit(&mut self) -> Task<Message> {
+        match self.windows.main() {
+            Some(main) => self.update(Message::CloseRequested(main)),
+            // No window of our own yet: nothing to close.
+            None => Task::none(),
+        }
+    }
+
     /// Leaves for `then`: the question when something would be lost, else at once.
     pub fn leave(&mut self, then: Then) -> Task<Message> {
         if self.document.as_ref().is_some_and(|doc| doc.dirty()) {
@@ -40,6 +53,10 @@ impl App {
             Then::CloseTab => {
                 self.close_tab_now();
                 Task::none()
+            }
+            Then::CloseAll => {
+                self.close_tab_now();
+                self.close_all_tabs()
             }
         }
     }
@@ -102,7 +119,7 @@ impl App {
         let name = self.document.as_ref().map_or("", |d| d.name());
         let (keep, confirm) = match then {
             Then::Close(_) => ("Kaydet ve çık", "Kaydetmeden çık"),
-            Then::CloseTab => ("Kaydet ve kapat", "Kaydetmeden kapat"),
+            Then::CloseTab | Then::CloseAll => ("Kaydet ve kapat", "Kaydetmeden kapat"),
             Then::NewProject => ("Kaydet ve yeni proje aç", "Kaydetmeden yeni proje aç"),
             Then::Open | Then::OpenRecent => ("Kaydet ve aç", "Kaydetmeden aç"),
         };

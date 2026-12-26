@@ -573,6 +573,7 @@ fn input(entities: Vec<Entity>) -> DxfWriteInput {
         text_styles: Vec::new(),
         dimension_styles: Vec::new(),
         table_styles: Vec::new(),
+        groups: Vec::new(),
     }
 }
 

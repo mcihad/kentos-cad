@@ -1,0 +1,2547 @@
+{
+ "format": "kentos.command-cases",
+ "version": 1,
+ "command": "cad.groups.edit",
+ "commandVersion": 1,
+ "title": "Grupla",
+ "note": "Written by scripts/fixtures/groups_command_cases.py from docs/adr/9508 §5; do not edit by hand.",
+ "setup": {
+  "format": "kentos.document",
+  "version": 1,
+  "name": "Gruplar",
+  "settings": {
+   "srid": 0,
+   "lengthDecimals": 3,
+   "areaDecimals": 2,
+   "areaUnit": "m2",
+   "angleUnit": "deg",
+   "plotScale": 100,
+   "workspace": "cad"
+  },
+  "origin": {
+   "x": 0.0,
+   "y": 0.0
+  },
+  "layers": [
+   {
+    "id": "cizim",
+    "name": "Çizim",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   },
+   {
+    "id": "kilitli",
+    "name": "Kilitli",
+    "type": "layer",
+    "visible": true,
+    "locked": true,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": []
+   }
+  ],
+  "activeLayer": "cizim",
+  "entities": [
+   {
+    "kind": "line",
+    "id": 1,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 0.0,
+     "y": 1.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 1.0
+    }
+   },
+   {
+    "kind": "line",
+    "id": 2,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 0.0,
+     "y": 2.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 2.0
+    }
+   },
+   {
+    "kind": "line",
+    "id": 3,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 0.0,
+     "y": 3.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 3.0
+    }
+   },
+   {
+    "kind": "line",
+    "id": 4,
+    "layerId": "cizim",
+    "attrs": {},
+    "a": {
+     "x": 0.0,
+     "y": 4.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 4.0
+    }
+   },
+   {
+    "kind": "line",
+    "id": 5,
+    "layerId": "kilitli",
+    "attrs": {},
+    "a": {
+     "x": 0.0,
+     "y": 5.0
+    },
+    "b": {
+     "x": 5.0,
+     "y": 5.0
+    }
+   }
+  ],
+  "styles": {
+   "items": [],
+   "categories": []
+  }
+ },
+ "cases": [
+  {
+   "name": "adsız grup *A1 olur; geri al ve yinele",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A1"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Grupla",
+     "expect": {
+      "canUndo": false,
+      "canRedo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    },
+    {
+     "op": "redo",
+     "returns": "Grupla",
+     "expect": {
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "adlı ve açıklamalı grup",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "Masa takımı",
+       "description": "Toplantı odası"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Masa takımı"
+       ],
+       "groups": [
+        {
+         "name": "Masa takımı",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ],
+         "description": "Toplantı odası"
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "Masa takımı",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ],
+         "description": "Toplantı odası"
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "tekrarlanan nesne bir kez; sıra verildiği gibi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:3",
+        "$uidOf:1",
+        "$uidOf:3",
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A1"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:3",
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "adsız gruplar boş kalan ilk numarayı alır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A1"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A2"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "*A2",
+         "members": [
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:3"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A3"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "*A2",
+         "members": [
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "*A3",
+         "members": [
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "groups": [
+        "*A2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A2"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "*A3",
+         "members": [
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:4"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A2"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "*A3",
+         "members": [
+          "$uidOf:3"
+         ]
+        },
+        {
+         "name": "*A2",
+         "members": [
+          "$uidOf:4"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "bir nesne iki grupta olabilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2",
+        "$uidOf:3"
+       ],
+       "name": "b"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "b"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2",
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2",
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "kilitli katmandaki nesne de gruplanır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:5"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A1"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:5"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "tek nesneli grup",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:4"
+       ],
+       "name": "tek"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "tek"
+       ],
+       "groups": [
+        {
+         "name": "tek",
+         "members": [
+          "$uidOf:4"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan yazmaz",
+   "steps": [
+    {
+     "op": "plan",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "*A1"
+       ],
+       "groups": [
+        {
+         "name": "*A1",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "grubun adı ve açıklaması değişir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "Salon"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Salon"
+       ],
+       "groups": [
+        {
+         "name": "Salon",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "salon",
+       "name": "Oda",
+       "description": "Kuzey"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Oda"
+       ],
+       "groups": [
+        {
+         "name": "Oda",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ],
+         "description": "Kuzey"
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Grubu düzenle",
+     "expect": {
+      "canUndo": true,
+      "canRedo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "Salon",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "yalnız harf büyüklüğü değişen ad kendi adıdır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "ışık"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "ışık"
+       ],
+       "groups": [
+        {
+         "name": "ışık",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "IŞIK",
+       "name": "Işık"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Işık"
+       ],
+       "groups": [
+        {
+         "name": "Işık",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "boş açıklama açıklamayı kaldırır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a",
+       "description": "x"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ],
+         "description": "x"
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "description": ""
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "nesne katılır ve ayrılır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "add": [
+        "$uidOf:3",
+        "$uidOf:1"
+       ],
+       "remove": [
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Grubu düzenle",
+     "expect": {
+      "canUndo": true,
+      "canRedo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "grup seçilmez yapılır, yeniden seçilir",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "selectable": false
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ],
+         "selectable": false
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "selectable": true
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "son nesnesi ayrılan grup çözülür",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "remove": [
+        "$uidOf:1"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Grubu düzenle",
+     "expect": {
+      "canUndo": true,
+      "canRedo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "değişmeyen düzenleme adım yazmaz",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "add": [
+        "$uidOf:1"
+       ],
+       "remove": [
+        "$uidOf:4"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "nesnelerin bütün grupları çözülür",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2",
+        "$uidOf:3"
+       ],
+       "name": "b"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "b"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2",
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:4"
+       ],
+       "name": "c"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "c"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2",
+          "$uidOf:3"
+         ]
+        },
+        {
+         "name": "c",
+         "members": [
+          "$uidOf:4"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "uids": [
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a",
+        "b"
+       ],
+       "groups": [
+        {
+         "name": "c",
+         "members": [
+          "$uidOf:4"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Grubu çöz",
+     "expect": {
+      "canUndo": true,
+      "canRedo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2",
+          "$uidOf:3"
+         ]
+        },
+        {
+         "name": "c",
+         "members": [
+          "$uidOf:4"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "adıyla çözülür, harf büyüklüğü fark etmez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "$uidOf:2"
+       ],
+       "name": "Isıtma"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Isıtma"
+       ],
+       "groups": [
+        {
+         "name": "Isıtma",
+         "members": [
+          "$uidOf:1",
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "groups": [
+        "ISITMA"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Isıtma"
+       ],
+       "groups": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "adla ve nesneyle birlikte çözülür",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2"
+       ],
+       "name": "b"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "b"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:3"
+       ],
+       "name": "c"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "c"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2"
+         ]
+        },
+        {
+         "name": "c",
+         "members": [
+          "$uidOf:3"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "uids": [
+        "$uidOf:3"
+       ],
+       "groups": [
+        "a"
+       ]
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a",
+        "c"
+       ],
+       "groups": [
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "grupsuz çizimde liste boştur",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [],
+       "groups": [],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "nesne verilmedi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": []
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "no_entities",
+       "message": "$any",
+       "path": "uids"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "kimlik UUID değil",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "nokta"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_uid",
+       "message": "$any",
+       "path": "uids[0]"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "olmayan nesne",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1",
+        "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "entity_not_found",
+       "message": "$any",
+       "path": "uids[1]"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "boş ad",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "  "
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_group",
+       "message": "$any",
+       "path": "action.name"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "* ile başlayan ad yalnız adsız gruplarındır",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "*Masa"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_group",
+       "message": "$any",
+       "path": "action.name"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "256 karakterlik ad",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_group",
+       "message": "$any",
+       "path": "action.name"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "iki satırlık açıklama",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "description": "a\nb"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_group",
+       "message": "$any",
+       "path": "action.description"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "ad başka grupta",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "Işık"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "Işık"
+       ],
+       "groups": [
+        {
+         "name": "Işık",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2"
+       ],
+       "name": "IŞIK"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "group_exists",
+       "message": "$any",
+       "path": "action.name"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "yeni ad başka grupta",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:2"
+       ],
+       "name": "b"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "b"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        },
+        {
+         "name": "b",
+         "members": [
+          "$uidOf:2"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "a",
+       "name": "B"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "group_exists",
+       "message": "$any",
+       "path": "action.name"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "olmayan grup düzenlenmez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "change",
+       "group": "yok",
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "group_not_found",
+       "message": "$any",
+       "path": "action.group"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "olmayan grup çözülmez",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "groups": [
+        "a",
+        "yok"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "group_not_found",
+       "message": "$any",
+       "path": "action.group"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "gruptaki nesne yok",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "create",
+       "uids": [
+        "$uidOf:1"
+       ],
+       "name": "a"
+      }
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "changed": [
+        "a"
+       ],
+       "groups": [
+        {
+         "name": "a",
+         "members": [
+          "$uidOf:1"
+         ]
+        }
+       ],
+       "revision": "$current"
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "changed",
+      "canUndo": true
+     }
+    },
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve",
+       "uids": [
+        "$uidOf:2"
+       ]
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "not_grouped",
+       "message": "$any",
+       "path": "action.uids"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "çözülecek şey verilmedi",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "dissolve"
+      }
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "no_entities",
+       "message": "$any",
+       "path": "uids"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "geçersiz beklenen sürüm",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      },
+      "expectedRevision": "dün"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "invalid_revision",
+       "message": "$any",
+       "path": "expectedRevision"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "beklenen sürüm tutmazsa çakışma",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "action": {
+       "kind": "query"
+      },
+      "expectedRevision": "999"
+     },
+     "result": {
+      "status": "conflict",
+      "error": {
+       "code": "revision_conflict",
+       "message": "$any",
+       "path": "expectedRevision",
+       "revision": "$current"
+      }
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  }
+ ]
+}

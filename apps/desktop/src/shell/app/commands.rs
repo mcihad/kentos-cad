@@ -182,8 +182,10 @@ impl App {
         !text.is_empty()
             && !self.session.is_running()
             && !self.session.grip_active()
-            && (crate::keymap::active().command_named(text).is_some()
+            && (crate::typed_variables::read(text).is_some()
+                || crate::keymap::active().command_named(text).is_some()
                 || crate::alias_profile::classic().find(text).is_some()
+                || crate::alias_profile::classic().answer(text).is_some()
                 || crate::module_names::names().find(text).is_some()
                 || catalog().method_by_alias(text).is_some()
                 || matches!(
@@ -197,6 +199,10 @@ impl App {
     pub(crate) fn run_typed(&mut self, text: &str) -> Task<Message> {
         if text.is_empty() {
             return Task::none();
+        }
+        // A setting's name, with its value or without (typed_variables.rs, docs/adr/9508).
+        if let Some(task) = self.run_variable(text) {
+            return task;
         }
         // The user's own names, then the standard command names (alias_profile.rs, docs/adr/9504).
         if let Some(task) = self.run_profile_name(text) {

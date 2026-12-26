@@ -31,6 +31,8 @@ pub(crate) static AFTER: &[Hook] = &[
     }),
     // The geometry store takes the drawing's changes; the selection lets go of what is gone (app/update.rs).
     hook!(follow_document),
+    // The groups picking follows are the drawing's now (groups.rs, docs/adr/9508).
+    hook!(follow_groups).after(&["follow_document"]),
     // Önceki's history follows the drawing's UCS (ucs.rs, docs/adr/0261 §1).
     hook!(follow_ucs),
     // The sheets follow the project and the drawing (sheets.rs).
@@ -43,7 +45,9 @@ pub(crate) static AFTER: &[Hook] = &[
     // keyboard's targets are those of the tab on screen.
     hook!(refresh_key_tips).after(&["follow_selection_tab"]),
     hook!(dialog_back),
-    hook!(text_field_tasks),
+    // Metni düzenle opens its field before the field's own tasks (add_selected.rs).
+    hook!(picked_for_tasks),
+    hook!(text_field_tasks).after(&["picked_for_tasks"]),
     hook!(paragraph_tasks),
     hook!(blocks_tasks),
     hook!(template_editor_tasks),
@@ -55,6 +59,8 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(photo_tasks),
     // An extension's drawing tool: the shape drawn, run through its code (extensions/runner.rs).
     hook!(ext_capture_tasks),
+    // Yazdır's page after its rectangle was picked on the drawing (plot_window.rs).
+    hook!(plot_tasks),
     // A panel's point picked on the drawing: its field's onChange command (extensions/panel_points.rs).
     hook!(ext_point_tasks),
     // The Python environment of an extension the manager chose itself (extensions/environment.rs).

@@ -224,11 +224,18 @@
       {
        "header": "Böl ve birleştir"
       },
+      "tool.nestedCopy",
       "tool.align",
       "tool.break",
       "tool.split",
       "tool.join",
       "tool.reverse",
+      {
+       "header": "Gruplar"
+      },
+      "tool.group",
+      "tool.ungroup",
+      "edit.groupSelection",
       {
        "header": "Sıra"
       },
@@ -598,6 +605,7 @@
       }
      ],
      "overflow": [
+      "edit.quickSelect",
       "edit.autoSelect"
      ]
     },
@@ -906,6 +914,9 @@
       }
      ],
      "overflow": [
+      "tool.textEdit",
+      "tool.textScale",
+      "tool.textJustify",
       "tool.placeTextFile",
       "tool.readable"
      ]

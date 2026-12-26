@@ -124,6 +124,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/tarama-cizgi-tipi.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/sayisal-geometri.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/sayisal-geometri.md) karar 18) | KentOS, 4 Aralık 2026 |
+| `kentos.groups` | çizimin nesne grupları, `settings.groups` ([ADR 9508](../adr/komutlar.md) §5) | KentOS, 26 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -132,6 +133,16 @@ listeye yalnız proje bir kalem tanımlarken yazar. Ad listede değilken `pens` 
 (`broken/pens-without-extension.kcad`); boş liste, iki kez geçen ad ve aynı kalınlık `bad_value`
 (`broken/pens-empty.kcad`, `pens-name-twice.kcad`, `pens-weight-twice.kcad`). Örnek `pens.kcad`. Nesne ve katman
 kalınlığı kalemi anmaz, değeri tutar; kalem değerine ad verir.
+
+**`kentos.groups`:** ayarların `groups`'u çizimin nesne gruplarıdır, en çok 65 536; her biri `name` (1–255 karakter,
+başında ve sonunda boşluk, içinde denetim karakteri yok; harf büyüklüğü dışında, Türkçe I ile, tek; `*` ile başlayan ad
+yalnız `*A` ve sayıdır, adsız grubun adı), varsa `description` (1–255 karakter), `false` iken `selectable` (bir nesnesi
+tıklanınca grubun seçilmesi) ve `members`'tır: en az bir nesnenin kalıcı kimliği, küçük harfli UUID metni, bir grupta her
+biri bir kez. Okuyucu üyelerin varlığını denetlemez: silinen nesne geri alınınca grubuna döner. Yazıcı adı listeye yalnız
+çizimin grubu varken yazar. Ad listede değilken `groups` bilinmeyen alandır (`broken/groups-without-extension.kcad`);
+boş liste, iki kez geçen ad, `*B1` gibi bir ad, üyesiz grup, iki kez geçen üye ve kimlik olmayan üye `bad_value`
+(`groups-empty`, `-name-twice`, `-star-name`, `-no-members`, `-member-twice`, `-member-no-id`). Örnek `groups.kcad`.
+DWG ve DXF'te aynı gruplar GROUP nesneleridir.
 
 **`kentos.symbol-places`:** nesnenin `symbolPlace`'i kendi sembolü (`symbol`) olan bir noktanın sembolünü kendi
 boyunda ve dönüşüyle çizer: `{ size, unit, angle? }`. `size` float64, 0'dan büyük; `unit` `paper` (kâğıtta mm,

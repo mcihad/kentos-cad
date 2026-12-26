@@ -67,9 +67,11 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 # `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
 # points' and fit points' Zs, `zs` and `fitZs`.
 XYZ_EXTENSION = "kentos.xyz"
+# `kentos.groups` (ADR 9508 §5): the drawing's object groups, `settings.groups`.
+GROUPS_EXTENSION = "kentos.groups"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION)
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, GROUPS_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -1439,6 +1441,7 @@ class _Schema:
         self.path = []
         # The required extensions the file names (spec §3.6.1): their fields are read only then.
         self.pens = PENS_EXTENSION in extensions
+        self.groups = GROUPS_EXTENSION in extensions
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
@@ -2660,6 +2663,7 @@ class _Schema:
                 **({"heights": (self.heights_, False)} if self.heights else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
                 **({"pens": (self.pens_, False)} if self.pens else {}),
+                **({"groups": (self.groups_, False)} if self.groups else {}),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
                 # the others).
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
@@ -3378,6 +3382,35 @@ class _Schema:
             if t["tool"] in seen:
                 self.fail("bad_value", "bir aracın katmanı iki kez yazılmış")
             seen.add(t["tool"])
+        return lst
+
+    def groups_(self, v):
+        """The extension `kentos.groups` (ADR 9508 §5): the object groups, never empty: each a name (1 to 255 characters,
+        no white space around, no control character, unique whatever the case, Turkish I as Turkish; one starting with *
+        is *A and digits), its description when it has one, `selectable` when written, and its members, at least one
+        object id as text, each once."""
+        item = self.fields({"name": (self.text, True), "description": (self.text, False),
+                            "selectable": (self.bool, False), "members": (self.array(self.text), True)})
+        lst = self.array(item)(v)
+        if not lst:
+            self.fail("bad_value", "boş grup listesi yazılmaz")
+        names = set()
+        for g in lst:
+            name = g["name"]
+            control = any(unicodedata.category(c) == "Cc" for c in name + g.get("description", ""))
+            star = name.startswith("*") and not re.fullmatch(r"\*A[0-9]+", name)
+            if not name.strip() or name.strip() != name or len(name) > 255 or control or star:
+                self.fail("bad_value", f"“{name}” bir grubun adı olamaz")
+            if name_key(name) in names:
+                self.fail("bad_value", f"“{name}” adı iki grupta var")
+            names.add(name_key(name))
+            if "description" in g and not 1 <= len(g["description"]) <= 255:
+                self.fail("bad_value", f"“{name}” grubunun açıklaması boş ya da uzun")
+            members = g["members"]
+            if not members or len(set(members)) != len(members):
+                self.fail("bad_value", f"“{name}” grubunda nesne yok ya da bir nesne iki kez var")
+            if any(not re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", m) for m in members):
+                self.fail("bad_value", f"“{name}” grubunda nesne kimliği olmayan bir üye var")
         return lst
 
     def pens_(self, v):

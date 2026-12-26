@@ -949,6 +949,10 @@ impl Viewport {
             | ViewChange::Captured(_)
             | ViewChange::DefineBlock(_)
             | ViewChange::Copied(_)
+            | ViewChange::EditWords(_)
+            | ViewChange::AddLike(_)
+            | ViewChange::Erased(_)
+            | ViewChange::Answered { .. }
             | ViewChange::AttributeValues(_)
             | ViewChange::OpenTextFile
             | ViewChange::OpenImageFile

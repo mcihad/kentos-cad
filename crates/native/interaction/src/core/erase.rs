@@ -38,6 +38,16 @@ impl Erase {
     /// Deletes these objects through `cad.entities.delete`, saying what the
     /// web's tool says: the command's refusal or warning, then how many went.
     fn erase(&self, ids: &[Slot], cx: &mut Context<'_>) {
+        let kept: Vec<Slot> = ids
+            .iter()
+            .copied()
+            .filter(|s| {
+                cx.doc
+                    .get(*s)
+                    .is_some_and(|e| crate::edge::unlocked(e, cx.doc))
+            })
+            .collect();
+        let clip = crate::clipboard::copy_of(&kept, None, cx);
         let uids = ids
             .iter()
             .filter_map(|slot| cx.doc.uid(*slot))
@@ -68,6 +78,10 @@ impl Erase {
         let Some(deleted) = points::written(result, cx) else {
             return;
         };
+        if let Some(clip) = clip {
+            cx.view_changes
+                .push(crate::tool::ViewChange::Erased(Box::new(clip)));
+        }
         let doc = &*cx.doc;
         cx.selection.retain(|slot| doc.get(slot).is_some());
         cx.selection.set_hover(None);

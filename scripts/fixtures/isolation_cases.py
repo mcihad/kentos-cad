@@ -49,6 +49,10 @@ cases = [
     dict(name='Bütün nesneleri yalıtma etkin fakat boş gizli küme verir',steps=[step(dict(kind='isolate',uids=[f'$uidOf:{i}' for i in range(1,count+1)]),True,0)]),
     dict(name='Tekrarlı bitirme geometri geçmişini değiştirmez',steps=[step(dict(kind='end')),step(dict(kind='end'))]),
     dict(name='Yeni maske planı önceki hedefleri korur',steps=[step(dict(kind='isolate',uids=['$uidOf:1']),True,count-1),step(dict(kind='isolate',uids=['$uidOf:2','$uidOf:3']),True,count-2,'plan'),step(dict(kind='query'),True,count-1)]),
+    dict(name='Gizleme yalnız verilenleri gizler ve öncekine eklenir',steps=[step(dict(kind='hide',uids=['$uidOf:1']),True,1),step(dict(kind='hide',uids=['$uidOf:2','$uidOf:1']),True,2),step(dict(kind='end'))]),
+    dict(name='Gizleme yalıtılanı da gizler',steps=[step(dict(kind='isolate',uids=['$uidOf:1','$uidOf:2']),True,count-2),step(dict(kind='hide',uids=['$uidOf:1']),True,count-1)]),
+    dict(name='Gizleme planı yazmaz',steps=[step(dict(kind='hide',uids=['$uidOf:1']),True,1,'plan'),step(dict(kind='query'))]),
+    dict(name='Boş gizleme reddedilir',steps=[dict(refusal([],'no_entities','uids'),input=dict(action=dict(kind='hide',uids=[])))]),
 ]
 payload = dict(format='kentos.command-cases', version=1, command='cad.entities.isolate',
                commandVersion=1, title='Geçici nesne yalıtımı', setup=setup, cases=cases,

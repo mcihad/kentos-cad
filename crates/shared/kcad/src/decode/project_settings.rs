@@ -33,6 +33,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let mut cad_work = None;
     let mut tool_layers = Vec::new();
     let mut pens = Vec::new();
+    let mut groups = Vec::new();
     map(r, |r, key| {
         match key {
             "srid" => srid = Some(r.uint(u64::from(u32::MAX))? as u32),
@@ -59,6 +60,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "toolLayers" if has.tool_layers => tool_layers = styles::tool_layers(r)?,
             // The extension `kentos.pens` (docs/adr/9369): the project's named pens, read whole and checked.
             "pens" if has.pens => pens = styles::pens(r)?,
+            "groups" if has.groups => groups = styles::groups(r)?,
             "standardDocs" if has.standard_docs => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -469,6 +471,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     Ok(ProjectSettings {
         tool_layers,
         pens,
+        groups,
         heights,
         working_elevation,
         line_type_scale,

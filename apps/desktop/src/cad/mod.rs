@@ -5,6 +5,7 @@
 //! A new file of the layer is declared here, in its place by name. A module is `pub(crate)` unless a module's
 //! package or a program reads it (`pub`).
 
+pub(crate) mod add_selected;
 pub(crate) mod annotation_scale;
 pub(crate) mod annotation_styles;
 pub(crate) mod annotative;
@@ -19,6 +20,9 @@ pub(crate) mod blocks_files;
 pub(crate) mod blocks_library;
 pub(crate) mod blocks_panel;
 pub(crate) mod cad_inspection;
+pub(crate) mod groups;
+pub(crate) mod quick_select;
+pub(crate) mod typed_variables;
 // The layer's part of the shell: its windows' and panels' state.
 pub(crate) mod attribute_table;
 pub(crate) mod attribute_values;
@@ -72,6 +76,7 @@ pub(crate) mod photo_view;
 pub(crate) mod picture_asset;
 pub(crate) mod pictures;
 pub(crate) mod plot_styles_window;
+pub(crate) mod plot_window;
 pub mod properties;
 pub(crate) mod scene_browse;
 pub mod search;

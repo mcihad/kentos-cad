@@ -403,6 +403,7 @@ fn read_by(
         line_types: result.line_types,
         line_type_scale: result.line_type_scale,
         table: result.table_styles,
+        groups: result.groups,
         cad_source: Some(crate::cad_layouts::Source {
             file: path
                 .file_name()

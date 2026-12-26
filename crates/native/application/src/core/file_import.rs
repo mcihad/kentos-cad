@@ -678,6 +678,7 @@ fn write(
         line_types: result.line_types,
         line_type_scale: result.line_type_scale,
         table: result.table_styles,
+        groups: result.groups,
     };
     match import_apply::apply_styled_import(doc, result.entities, result.blocks, styles, &plan) {
         Err(message) => CommandResult::Failed {

@@ -142,6 +142,8 @@ pub enum Then {
     OpenRecent,
     /// Çizimi kapat: the drawing's tab goes, the next one comes (doc_tabs.rs, docs/adr/0351 §3).
     CloseTab,
+    /// Bütün çizimleri kapat: this drawing's tab goes, then the others' (doc_tabs.rs, docs/adr/9508).
+    CloseAll,
 }
 
 /// Where the open and save dialogs are answered.

@@ -326,7 +326,7 @@ fn object_isolation_updates_drawing_picking_and_output_without_layer_or_history_
     let before = model.to_snapshot_v2();
     let undo = model.undo_labels();
     app.selection.set([Slot(1)]);
-    app.object_isolation(false);
+    app.object_isolation(crate::properties::ObjectMask::Isolate);
     app.follow_document();
     let model = &mut app.document.as_mut().unwrap().model;
     assert!(model.objects_isolated());
@@ -364,7 +364,7 @@ fn object_isolation_updates_drawing_picking_and_output_without_layer_or_history_
         all.iter()
             .all(|s| output.store().view_shown(f64::from(s.0)))
     );
-    app.object_isolation(true);
+    app.object_isolation(crate::properties::ObjectMask::End);
     app.follow_document();
     assert!(app.spatial.level_looks().1.hidden.is_empty());
     assert_eq!(

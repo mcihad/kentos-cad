@@ -85,6 +85,53 @@ fn a_new_tab_asks_nothing_aç_asks_after_the_file_and_closing_names_the_unsaved_
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Bütün çizimleri kapat: the ones with nothing unsaved go at once; one with changes is asked about in front, and the
+/// rest follow only once it is answered.
+#[test]
+fn closing_all_drawings_asks_about_each_unsaved_one() {
+    let dir = scratch("sekmeler-hepsi");
+    let b = saved(&dir, "ikinci.dxf", 0);
+    let mut app = app_with_drawing();
+    change(&mut app);
+    let task = app.update(Message::Opening(crate::opening::Event::PickedTab(Some(b))));
+    drive(&mut app, task);
+    assert_eq!(app.doc_tabs.count(app.document.is_some()), 2);
+    let _ = app.run("file.closeAll");
+    assert_eq!(app.dialog, Some(Dialog::Unsaved(Then::CloseAll)));
+    assert_eq!(
+        app.doc_tabs.count(app.document.is_some()),
+        1,
+        "the clean one went"
+    );
+    assert!(app.document.as_ref().is_some_and(|d| d.dirty()));
+    let _ = app.update(Message::DialogClosed);
+    assert!(app.document.is_some(), "Vazgeç keeps the drawing");
+    let _ = app.run("file.closeAll");
+    let _ = app.update(Message::DialogConfirmed);
+    assert!(app.document.is_none(), "closed without saving, as chosen");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Önceki çizim goes the other way round the tabs.
+#[test]
+fn the_previous_drawing_is_the_tab_before() {
+    let dir = scratch("sekmeler-onceki");
+    let mut app = app_with_drawing();
+    for name in ["ikinci.dxf", "ucuncu.dxf"] {
+        let file = saved(&dir, name, 0);
+        let task = app.update(Message::Opening(crate::opening::Event::PickedTab(Some(
+            file,
+        ))));
+        drive(&mut app, task);
+    }
+    assert_eq!(app.doc_tabs.at, 2);
+    for at in [1, 0, 2] {
+        let _ = app.run("file.previousTab");
+        assert_eq!(app.doc_tabs.at, at);
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The picture (`.run/gui-evidence/kullanim-9347/02-kapatma-sorusu`): the window closed with two unsaved drawings.
 #[test]
 #[ignore = "pictures: cargo test -p kentos-desktop --lib doc_tabs_tests::screens -- --ignored --nocapture"]

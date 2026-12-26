@@ -109,6 +109,18 @@ pub enum ViewChange {
     PickedObjects(bool),
     /// A copy for the host's clipboard (Taban noktasıyla kopyala, [`crate::copy_base`], docs/adr/0309).
     Copied(Box<kentos_commands::Clip>),
+    /// The words of this object are to be edited in place (Metni düzenle, [`crate::pick_for_host`]).
+    EditWords(kentos_domain::Slot),
+    /// This object's drawing tool is to be started with its layer and look (Benzerini ekle).
+    AddLike(kentos_domain::Slot),
+    /// The number typed for the setting `name` ([`crate::ask_value`]): as typed, and as a length in metres.
+    Answered {
+        name: &'static str,
+        number: f64,
+        metres: f64,
+    },
+    /// The objects Sil has just taken, as a copy, for Son silineni geri getir ([`crate::clipboard::restore`]).
+    Erased(Box<kentos_commands::Clip>),
     /// Blok oluştur's base point ([`crate::block_define`], docs/adr/0144): the
     /// host opens the window that names a block of the selected objects.
     DefineBlock(Vec2),

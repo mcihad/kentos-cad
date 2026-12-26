@@ -6836,6 +6836,161 @@
       ]
     },
     {
+      "id": "cad.groups.edit",
+      "version": 1,
+      "title": "Grupla",
+      "summary": "Çizimin nesne gruplarını yönetir: action.kind create verilen nesneleri gruplar (name yoksa *A1 gibi adsız grup), change grubun adını, açıklamasını, seçilmesini ve nesnelerini (add, remove) değiştirir, dissolve grupları (groups adlarıyla ya da uids'in içinde olduğu bütün gruplar) çözer, query yalnız grupları listeler. Grup nesne değildir: çizilmez, katmanı yoktur; bir nesnesi tıklanınca hepsi seçilir (Grup seçimi açıkken, selectable false değilse). Nesneler değişmez, kilitli katmandakiler de gruplanır. Bir nesne birkaç grupta olabilir. Her iş tek geri alma adımıdır. Gruplar DWG ve DXF'e GROUP nesnesi olarak yazılır ve oradan okunur. Nesnesi kalmayan grup çözülür.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.groups.edit` v1: what is done to the drawing's groups, as one undo step.\n\nRefusals, checked in this order: `no_entities`, `invalid_uid`, `invalid_group` (a name or description that cannot\nbe one), `invalid_revision`, `revision_conflict`, `entity_not_found`, `group_not_found`, `group_exists`,\n`not_grouped` (Grubu çöz with objects none of which is in a group).",
+        "properties": {
+          "action": {
+            "$ref": "#/$defs/GroupsAction"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "GroupsEdit",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.groups.edit` v1 (its plan's too: what the drawing would have).",
+        "properties": {
+          "changed": {
+            "description": "The groups made or changed, by the name they have now; for a dissolved one the name it had.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "description": "The drawing's groups now, in their order, each with the objects the drawing has.",
+            "items": {
+              "$ref": "#/$defs/ObjectGroup"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changed",
+          "groups",
+          "revision"
+        ],
+        "title": "GroupsEdited",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.groups.edit` v1 (its plan's too: what the drawing would have).",
+        "properties": {
+          "changed": {
+            "description": "The groups made or changed, by the name they have now; for a dissolved one the name it had.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "groups": {
+            "description": "The drawing's groups now, in their order, each with the objects the drawing has.",
+            "items": {
+              "$ref": "#/$defs/ObjectGroup"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "changed",
+          "groups",
+          "revision"
+        ],
+        "title": "GroupsEdited",
+        "type": "object"
+      },
+      "capabilities": {
+        "targets": [
+          {
+            "kinds": [
+              "*"
+            ]
+          }
+        ],
+        "refusals": [
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "invalid_group",
+          "group_not_found",
+          "group_exists",
+          "not_grouped",
+          "invalid_revision",
+          "revision_conflict"
+        ]
+      },
+      "examples": [
+        {
+          "title": "İki nesneyi “Masa takımı” adıyla grupla",
+          "input": {
+            "action": {
+              "kind": "create",
+              "name": "Masa takımı",
+              "uids": [
+                "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f",
+                "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e60"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Nesnenin gruplarını çöz",
+          "input": {
+            "action": {
+              "kind": "dissolve",
+              "uids": [
+                "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Grupları listele",
+          "input": {
+            "action": {
+              "kind": "query"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.entities.order",
       "version": 1,
       "title": "Çizim sırasını değiştir",
@@ -25691,7 +25846,7 @@
       "id": "cad.texts.edit",
       "version": 1,
       "title": "Yazıları düzenle",
-      "summary": "Yazılarda tek bir düzenleme yapar; tek geri alma adımı düzenlemenin adıyla. replace (Bul ve değiştir): uids'in (boşsa görünen bütün yazıların) her find'ı with olur; matchCase büyük-küçük harfi ayırır (Türkçe İ ve ı), wholeWord yalnız bütün sözcük; biçim dilimleri ve alanlar kayar, değiştirilen harflere değen alan kalkar; boş kalacak yazı (text_left_blank) ve kilitli katmandaki yazı (layer_locked) uyarıyla atlanır. height (Yazı yüksekliği): uids yazılarının gerçek model yüksekliğini height metre yapar; içerik, yer, hizalama ve alanlar korunur, stil yüksekliği override olarak işaretlenir. Kilitli hedefte tüm işlem reddedilir. number (Numarala, TCOUNT): uids sırayla start, start+step … sayılarını alır, en az digits basamakla (önüne sıfır), prefix ve suffix'le; place replace yazının yerine, prefix başına, suffix sonuna. combine (Yazıları birleştir, TXT2MTXT): yazılar en yukarıdan aşağıya (eşitse soldan) satır satır tek yazı olur; en yukarıdakinin yerinde (üstünden), yüksekliği ve görünüşüyle, öbürleri silinir. split (Satırlara ayır): yazının her paragrafı (satır sonları arası) durduğu yerde, biçimleri ve alanlarıyla ayrı yazı olur; yazı silinir. Tek paragraflı, sütunlu ya da eğri boyunca yazı not_splittable. fit (Yazıyı eğriye oturt): tek satırlık, nesneye bağlı olmayan yazılar curve'ün üstüne, kutularının ortasının düştüğü yere; turn (Doğrultuya döndür): düz yazılar edge'in at'a en yakın kenarının doğrultusuna, okunur; straighten (Düzleştir): eğri boyunca yazılar ilk harflerinde düz; almadıkları sayılır (skipped), hiçbirini almazsa text_not_taken. combine, split, number, fit, turn ve straighten'de kilitli katmandaki yazı reddedilir. Birleşik karakterin içindeki replace eşleşmesi invalid_input ile bütün işlemi reddeder; aksanıyla birlikte bütün karakter aranmalıdır. Unicode profilli sonuç ortak glyph planıyla yazmadan doğrulanır. Unicode içeren combine farklı yerleşim/font/paragraf biçimlerini sessizce dönüştürmez; önce biçimler açıkça eşitlenmelidir. Konum/boy düzenlemesinden önce eski veya doğrulanamayan field açıkça yenilenmelidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Yazılarda tek bir düzenleme yapar; tek geri alma adımı düzenlemenin adıyla. replace (Bul ve değiştir): uids'in (boşsa görünen bütün yazıların) her find'ı with olur; matchCase büyük-küçük harfi ayırır (Türkçe İ ve ı), wholeWord yalnız bütün sözcük; biçim dilimleri ve alanlar kayar, değiştirilen harflere değen alan kalkar; boş kalacak yazı (text_left_blank) ve kilitli katmandaki yazı (layer_locked) uyarıyla atlanır. height (Yazı yüksekliği): uids yazılarının gerçek model yüksekliğini height metre yapar; içerik, yer, hizalama ve alanlar korunur, stil yüksekliği override olarak işaretlenir. Kilitli hedefte tüm işlem reddedilir. scale (Yazıları ölçekle): her yazının yüksekliğini kendi noktası çevresinde factor ile çarpar. justify (Yazı yaslaması): yazılar yerinde kalır, noktaları kutularının align noktasına gider; align yoksa taban çizgisinin soludur. number (Numarala, TCOUNT): uids sırayla start, start+step … sayılarını alır, en az digits basamakla (önüne sıfır), prefix ve suffix'le; place replace yazının yerine, prefix başına, suffix sonuna. combine (Yazıları birleştir, TXT2MTXT): yazılar en yukarıdan aşağıya (eşitse soldan) satır satır tek yazı olur; en yukarıdakinin yerinde (üstünden), yüksekliği ve görünüşüyle, öbürleri silinir. split (Satırlara ayır): yazının her paragrafı (satır sonları arası) durduğu yerde, biçimleri ve alanlarıyla ayrı yazı olur; yazı silinir. Tek paragraflı, sütunlu ya da eğri boyunca yazı not_splittable. fit (Yazıyı eğriye oturt): tek satırlık, nesneye bağlı olmayan yazılar curve'ün üstüne, kutularının ortasının düştüğü yere; turn (Doğrultuya döndür): düz yazılar edge'in at'a en yakın kenarının doğrultusuna, okunur; straighten (Düzleştir): eğri boyunca yazılar ilk harflerinde düz; almadıkları sayılır (skipped), hiçbirini almazsa text_not_taken. combine, split, number, fit, turn ve straighten'de kilitli katmandaki yazı reddedilir. Birleşik karakterin içindeki replace eşleşmesi invalid_input ile bütün işlemi reddeder; aksanıyla birlikte bütün karakter aranmalıdır. Unicode profilli sonuç ortak glyph planıyla yazmadan doğrulanır. Unicode içeren combine farklı yerleşim/font/paragraf biçimlerini sessizce dönüştürmez; önce biçimler açıkça eşitlenmelidir. Konum/boy düzenlemesinden önce eski veya doğrulanamayan field açıkça yenilenmelidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -25706,7 +25861,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.texts.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_text`, `layer_locked`,\n`no_entities`, `empty_text` (an empty `find`), `too_few_objects` (combining one text), `not_splittable` (one\nparagraph, columns, a curve), `invalid_number`, `not_a_path` (a curve or an edge that is none), `not_finite`,\n`text_not_taken` (no given text the edit takes).",
+        "description": "Input of `cad.texts.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_text`, `layer_locked`,\n`no_entities`, `empty_text` (an empty `find`), `too_few_objects` (combining one text), `not_splittable` (one\nparagraph, columns, a curve), `invalid_number`, `invalid_height`, `invalid_factor`, `not_a_path` (a curve or an edge that is none), `not_finite`,\n`text_not_taken` (no given text the edit takes).",
         "properties": {
           "edit": {
             "$ref": "#/$defs/TextEdit"
@@ -25831,6 +25986,8 @@
           "too_few_objects",
           "not_splittable",
           "invalid_number",
+          "invalid_height",
+          "invalid_factor",
           "not_a_path",
           "not_finite",
           "text_not_taken",
@@ -45560,10 +45717,11 @@
       "id": "cad.entities.isolate",
       "version": 1,
       "title": "Geçici nesne yalıtımı",
-      "summary": "action.kind=isolate verilen nesneler dışındakileri yalnız bu oturumda gizler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları bağımsızdır.",
+      "summary": "action.kind=isolate verilen nesneler dışındakileri yalnız bu oturumda gizler; action.kind=hide verilenleri gizlenenlere ekler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları bağımsızdır.",
       "aliases": [
         "isolateobjects",
-        "unisolateobjects"
+        "unisolateobjects",
+        "hideobjects"
       ],
       "effect": "view",
       "hosts": [
@@ -47923,7 +48081,7 @@
       "id": "file.export.pdf",
       "version": 1,
       "title": "PDF olarak yazdır",
-      "summary": "Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. Vektör görünümlerin yazıları aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz.",
+      "summary": "Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. model verilirse pafta yerine çizimin kendisi tek sayfaya basılır: window'daki dikdörtgen (yoksa görünen, basılan katmanların hepsi), paper ve landscape ile kâğıt, scale ile 1/ölçek (yoksa kâğıda sığan en büyük), monochrome ile siyah; yanıtın model'i kullanılan kâğıdı ve ölçeği verir. Vektör görünümlerin yazıları aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz.",
       "aliases": [
         "pdf",
         "yazdir"
@@ -47940,7 +48098,7 @@
       "cost": "job",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.export.pdf` v1. Refusals: `invalid_file_path`,\n`file_exists`, `no_sheets` (the project has no sheet), `unknown_sheet`\n(at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`.",
+        "description": "Input of `file.export.pdf` v1. Refusals: `invalid_file_path`,\n`file_exists`, `no_sheets` (the project has no sheet), `unknown_sheet`\n(at `sheets[i]`), `book_unreadable`, `pdf_unwritable`, `file_unwritable`; with `model`, `ambiguous_source` (sheets\ntoo), `nothing_to_export`, `invalid_extent`, `unknown_paper`, `out_of_range` and `invalid_scale`.",
         "properties": {
           "drawing": {
             "description": "The source drawing's absolute path for resolving linked image files. Hosts supply the open file when omitted.",
@@ -47948,6 +48106,17 @@
               "string",
               "null"
             ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ModelPlot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The drawing itself on one page instead of sheets (Yazdır from the model, docs/adr/9508); not with `sheets`."
           },
           "overwrite": {
             "default": false,
@@ -47988,6 +48157,17 @@
           "findings": {
             "description": "The sheet core's findings (preflight)."
           },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ModelPlotted"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page of a drawing printed without a sheet."
+          },
           "notes": {
             "description": "Rasterization choices and resolution limits, said in words.",
             "items": {
@@ -48005,7 +48185,7 @@
             "type": "string"
           },
           "sheets": {
-            "description": "The sheets printed, by id, in page order.",
+            "description": "The sheets printed, by id, in page order; empty for the drawing printed without one.",
             "items": {
               "type": "string"
             },
@@ -48037,6 +48217,17 @@
           "findings": {
             "description": "The sheet core's findings (preflight)."
           },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ModelPlotted"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page of a drawing printed without a sheet."
+          },
           "notes": {
             "description": "Rasterization choices and resolution limits, said in words.",
             "items": {
@@ -48054,7 +48245,7 @@
             "type": "string"
           },
           "sheets": {
-            "description": "The sheets printed, by id, in page order.",
+            "description": "The sheets printed, by id, in page order; empty for the drawing printed without one.",
             "items": {
               "type": "string"
             },
@@ -48089,6 +48280,18 @@
           "title": "Kitabın bütün paftaları",
           "input": {
             "path": "/tmp/paftalar.pdf"
+          }
+        },
+        {
+          "title": "Çizimin tamamı A3'e, 1/100, siyah",
+          "input": {
+            "model": {
+              "landscape": true,
+              "monochrome": true,
+              "paper": "a3",
+              "scale": 100
+            },
+            "path": "/tmp/plan.pdf"
           }
         }
       ]
@@ -49673,6 +49876,30 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Şablon kaldırıldı; ona bağlı görünümler tarifini kendi tarifi olarak tutar."
+    },
+    {
+      "code": "invalid_group",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Grubun adı ya da açıklaması kurallarına uymuyor."
+    },
+    {
+      "code": "group_not_found",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Bu adda bir grup çizimde yok."
+    },
+    {
+      "code": "group_exists",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Bu adla başka bir grup var."
+    },
+    {
+      "code": "not_grouped",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Nesnelerin hiçbiri bir grupta değil."
     },
     {
       "code": "reason_required",
@@ -74803,6 +75030,144 @@
       ],
       "type": "object"
     },
+    "GroupsAction": {
+      "description": "What is done.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "The objects become a group (Grupla). An object may be in several groups.",
+          "properties": {
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "const": "create",
+              "type": "string"
+            },
+            "name": {
+              "description": "Its name; absent: the drawing's next unnamed one (`*A1`).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uids": {
+              "description": "The objects' persistent ids, at least one; a repeated one counts once.",
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "uids"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "A group's name, description, selecting or objects change (Grubu düzenle). What is not given stays. One left\nwithout objects is dissolved.",
+          "properties": {
+            "add": {
+              "description": "The objects that join it; one already in it stays where it is.",
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": {
+              "description": "Its new description; empty: none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "group": {
+              "description": "The group's name, whatever the letters' case.",
+              "type": "string"
+            },
+            "kind": {
+              "const": "change",
+              "type": "string"
+            },
+            "name": {
+              "description": "Its new name.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "remove": {
+              "description": "The objects that leave it; one not in it is passed over.",
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "selectable": {
+              "description": "Whether picking one of its objects picks the group.",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "group"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The groups are dissolved, their objects staying (Grubu çöz): the ones named, or every group `uids` are in.",
+          "properties": {
+            "groups": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "kind": {
+              "const": "dissolve",
+              "type": "string"
+            },
+            "uids": {
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Nothing changes: the answer lists the groups.",
+          "properties": {
+            "kind": {
+              "const": "query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "HatchAssoc": {
       "description": "The objects a hatch follows (docs/adr/0186 §6, 0328 §3): a hatch made inside a closed object follows the\nobject (`outer`), its islands, the texts and inserts left open; a hatch made in the face line work closes\n(`bounds`: the objects whose line work bounds it, its islands' too) follows that line work; the point clicked\ninside picks the region's part or face. Exactly one of `outer` and `bounds` is given.",
       "properties": {
@@ -78020,6 +78385,27 @@
           "properties": {
             "kind": {
               "const": "isolate",
+              "type": "string"
+            },
+            "uids": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "uids"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Hide these drawing objects too; what is hidden already stays hidden, new objects remain visible.",
+          "properties": {
+            "kind": {
+              "const": "hide",
               "type": "string"
             },
             "uids": {
@@ -81309,6 +81695,89 @@
           "type": "string"
         }
       ]
+    },
+    "ModelPlot": {
+      "additionalProperties": false,
+      "description": "The drawing printed on one page without a sheet: what of it, on which paper, at which scale. The part shown stands\nin the middle of the page's printable area.",
+      "properties": {
+        "landscape": {
+          "description": "The paper on its side. Absent: the way the part comes out larger.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "margin": {
+          "description": "The margin on every side; 10 mm when absent.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "paper-mm"
+        },
+        "monochrome": {
+          "default": false,
+          "description": "Every colour printed black.",
+          "type": "boolean"
+        },
+        "paper": {
+          "description": "The paper by its name in the paper table (`a4`, `a3`, `b1` …); A4 when absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scale": {
+          "description": "The scale's denominator (100 is 1/100). Absent: as large as fits the paper.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "scale"
+        },
+        "window": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlotWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The part printed; nothing outside it is drawn. Absent: every object of the shown, printed layers."
+        }
+      },
+      "type": "object"
+    },
+    "ModelPlotted": {
+      "description": "How a drawing printed without a sheet came out.",
+      "properties": {
+        "fits": {
+          "description": "Whether the whole part is on the paper at this scale.",
+          "type": "boolean"
+        },
+        "landscape": {
+          "type": "boolean"
+        },
+        "paper": {
+          "type": "string"
+        },
+        "scale": {
+          "description": "The scale's denominator used.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "scale"
+        }
+      },
+      "required": [
+        "paper",
+        "landscape",
+        "scale",
+        "fits"
+      ],
+      "type": "object"
     },
     "ModelUnderlay": {
       "additionalProperties": false,
@@ -85188,6 +85657,41 @@
       "required": [
         "uid",
         "place"
+      ],
+      "type": "object"
+    },
+    "ObjectGroup": {
+      "additionalProperties": false,
+      "description": "A group of objects.",
+      "properties": {
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "members": {
+          "description": "Its objects' persistent ids in the group's order, each once, at least one.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Its name, unique in the drawing whatever the letters' case, 1 to 255 characters without white space around.\n`*A` and a number (`*A1`) is a group made without a name.",
+          "type": "string"
+        },
+        "selectable": {
+          "description": "Whether picking one of its objects picks the group; absent: it does.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "members"
       ],
       "type": "object"
     },
@@ -97507,6 +98011,25 @@
         }
       ]
     },
+    "PlotWindow": {
+      "additionalProperties": false,
+      "description": "A rectangle of the drawing by two opposite corners, in either order.",
+      "properties": {
+        "a": {
+          "$ref": "#/$defs/Vec2",
+          "x-unit": "length"
+        },
+        "b": {
+          "$ref": "#/$defs/Vec2",
+          "x-unit": "length"
+        }
+      },
+      "required": [
+        "a",
+        "b"
+      ],
+      "type": "object"
+    },
     "PointBinding": {
       "description": "One point's new binding.",
       "properties": {
@@ -98717,6 +99240,13 @@
           ],
           "description": "A local project's unit (docs/adr/0165 §2); absent: metres. Only a\nproject without a coordinate system (SRID 0) has another."
         },
+        "groups": {
+          "description": "The drawing's object groups (Grupla, docs/adr/9508 §5), each a GROUP object of its file; absent: none (the\ndocument's extension `kentos.groups`). They change with `cad.groups.edit` alone, as undo steps.",
+          "items": {
+            "$ref": "#/$defs/ObjectGroup"
+          },
+          "type": "array"
+        },
         "hatchPatterns": {
           "description": "The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.",
           "items": {
@@ -99088,6 +99618,28 @@
           "type": "string"
         }
       ]
+    },
+    "PropertyTest": {
+      "additionalProperties": false,
+      "description": "One property of an object against a value.",
+      "properties": {
+        "operator": {
+          "$ref": "#/$defs/TestOperator"
+        },
+        "property": {
+          "$ref": "#/$defs/TestedProperty"
+        },
+        "value": {
+          "description": "A number's value as decimal text (metres, square metres, degrees, mm on paper for a line weight), a layer's\nid, a colour as `assignedColor`, a line type's name, a block's name, or the words; `byLayer` for a line type\nor weight of the layer's.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "property",
+        "operator",
+        "value"
+      ],
+      "type": "object"
     },
     "PublishFolderState": {
       "description": "Where a delivery folder stands.",
@@ -102264,6 +102816,17 @@
             "string",
             "null"
           ]
+        },
+        "test": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PropertyTest"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "One property against a value (Hızlı seç, docs/adr/9508); an object without the property never passes."
         },
         "textHeightMax": {
           "format": "double",
@@ -110818,6 +111381,87 @@
       ],
       "type": "string"
     },
+    "TestOperator": {
+      "description": "How the value is compared.",
+      "oneOf": [
+        {
+          "enum": [
+            "notEqual"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "equal",
+          "description": "The same; a number within a billionth of the value.",
+          "type": "string"
+        },
+        {
+          "const": "greater",
+          "description": "Over it; numbers only.",
+          "type": "string"
+        },
+        {
+          "const": "less",
+          "description": "Under it; numbers only.",
+          "type": "string"
+        },
+        {
+          "const": "contains",
+          "description": "Words that hold the value, whatever the letters' case; words only.",
+          "type": "string"
+        }
+      ]
+    },
+    "TestedProperty": {
+      "description": "What of an object is tested.",
+      "oneOf": [
+        {
+          "enum": [
+            "layer",
+            "color",
+            "lineType",
+            "lineTypeScale",
+            "lineWeight"
+          ],
+          "type": "string"
+        },
+        {
+          "const": "length",
+          "description": "A path's length, an area's and a circle's perimeter.",
+          "type": "string"
+        },
+        {
+          "const": "area",
+          "description": "A closed shape's area.",
+          "type": "string"
+        },
+        {
+          "const": "radius",
+          "description": "A circle's or an arc's radius.",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "A text's words, a dimension's own ones, a leader's note.",
+          "type": "string"
+        },
+        {
+          "const": "height",
+          "description": "A text's, a dimension's or a leader's height.",
+          "type": "string"
+        },
+        {
+          "const": "rotation",
+          "description": "A text's or an insert's turn.",
+          "type": "string"
+        },
+        {
+          "const": "block",
+          "description": "An insert's block, by name.",
+          "type": "string"
+        }
+      ]
+    },
     "TextAlign": {
       "description": "Which point of a text its `p` is (docs/adr/0145 §1): horizontally its\nleft, centre or right; vertically on its baseline, at its bottom (0.2 of\nits height under the baseline), its middle (half its height over it) or\nits top (its height over it). The left of the baseline, where a text\nalways stood, is no value but the field's absence: a text has one\nspelling.",
       "enum": [
@@ -110894,6 +111538,65 @@
             "kind",
             "uids",
             "height"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Yazıları ölçekle: each text's height times `factor` about its own point; its content, place and alignment stay.",
+          "properties": {
+            "factor": {
+              "exclusiveMinimum": 0.0,
+              "format": "double",
+              "type": "number",
+              "x-unit": "scale"
+            },
+            "kind": {
+              "const": "scale",
+              "type": "string"
+            },
+            "uids": {
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "uids",
+            "factor"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Yazı yaslamasını değiştir: each text's point goes to that point of its box; the letters stay where they are.\nWithout `align`: the left of the baseline.",
+          "properties": {
+            "align": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/TextAlign"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kind": {
+              "const": "justify",
+              "type": "string"
+            },
+            "uids": {
+              "items": {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "uids"
           ],
           "type": "object"
         },

@@ -6,6 +6,7 @@ mod files;
 mod legend_drawing;
 
 mod book;
+mod model_plot;
 mod output;
 mod ramp_levels;
 mod stair_levels;

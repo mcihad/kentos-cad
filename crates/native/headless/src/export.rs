@@ -383,5 +383,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
         dimension_styles: settings.dimension_styles.clone(),
         // The project's table styles as TABLESTYLE objects (docs/adr/1128 §3).
         table_styles: settings.table_styles.clone(),
+        // The object groups as GROUP objects (docs/adr/9508 §5).
+        groups: kentos_native_application::groups_edit::present(doc, doc.groups()),
     }
 }

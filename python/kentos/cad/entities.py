@@ -2855,12 +2855,13 @@ hatch = _EntitiesHatch()
 
 class _EntitiesIsolate(LocalCommand[EntitiesIsolate, EntitiesIsolated, EntitiesIsolated]):
     """``cad.entities.isolate`` v1. Geçici nesne yalıtımı: action.kind=isolate verilen
-    nesneler dışındakileri yalnız bu oturumda gizler; action.kind=end bitirir,
-    action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve geometri
-    değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya, çıktıya ve
-    geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi değiştirir.
-    Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım maskesinindir, diğer
-    görünürlük kuralları bağımsızdır.
+    nesneler dışındakileri yalnız bu oturumda gizler; action.kind=hide verilenleri
+    gizlenenlere ekler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı
+    katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan
+    nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz.
+    Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur;
+    hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları
+    bağımsızdır.
     """
     __slots__ = ()
     id = "cad.entities.isolate"
@@ -2881,12 +2882,12 @@ class _EntitiesIsolate(LocalCommand[EntitiesIsolate, EntitiesIsolated, EntitiesI
         expected: Expected | None = None,
     ) -> EntitiesIsolated:
         """Geçici nesne yalıtımı: action.kind=isolate verilen nesneler dışındakileri yalnız bu
-        oturumda gizler; action.kind=end bitirir, action.kind=query durumu okur. Kalıcı
-        katman süzgeci, görünürlük, kilit ve geometri değişmez. Sonradan oluşturulan
-        nesneler görünürdür. Yalıtım dosyaya, çıktıya ve geometri Undo geçmişine yazılmaz.
-        Tekrar isolate mevcut geçici maskeyi değiştirir. Plan salt okunurdur;
-        hidden/retained sayıları yalnız yalıtım maskesinindir, diğer görünürlük kuralları
-        bağımsızdır.
+        oturumda gizler; action.kind=hide verilenleri gizlenenlere ekler; action.kind=end
+        bitirir, action.kind=query durumu okur. Kalıcı katman süzgeci, görünürlük, kilit ve
+        geometri değişmez. Sonradan oluşturulan nesneler görünürdür. Yalıtım dosyaya,
+        çıktıya ve geometri Undo geçmişine yazılmaz. Tekrar isolate mevcut geçici maskeyi
+        değiştirir. Plan salt okunurdur; hidden/retained sayıları yalnız yalıtım
+        maskesinindir, diğer görünürlük kuralları bağımsızdır.
 
         Args:
             doc: The drawing it works on.

@@ -26,6 +26,8 @@ use crate::codes;
 
 pub mod isolation;
 mod properties;
+mod property_test;
+pub use property_test::own_words;
 
 /// The picked piece's own assignment and resolved CAD paint; the owning insert remains the edit target.
 pub fn block_piece_colors(doc: &Document, slot: Slot, path: &[u32]) -> Option<(String, String)> {

@@ -628,7 +628,7 @@ fn boxed<'a>(
 
 impl App {
     /// Temporary object visibility uses the same product command as Python and MCP.
-    pub(crate) fn object_isolation(&mut self, end: bool) {
+    pub(crate) fn object_isolation(&mut self, act: ObjectMask) {
         use kentos_commands::{CommandResult, EntitiesIsolate, IsolationAction};
         if self.session.is_running() {
             self.warn(
@@ -640,17 +640,21 @@ impl App {
             return;
         };
         let input = EntitiesIsolate {
-            action: if end {
-                IsolationAction::End
-            } else {
-                IsolationAction::Isolate {
-                    uids: self
+            action: match act {
+                ObjectMask::End => IsolationAction::End,
+                ObjectMask::Isolate | ObjectMask::Hide => {
+                    let uids = self
                         .selection
                         .ids()
                         .iter()
                         .filter_map(|s| doc.model.uid(*s))
                         .map(|u| u.to_string())
-                        .collect(),
+                        .collect();
+                    if act == ObjectMask::Hide {
+                        IsolationAction::Hide { uids }
+                    } else {
+                        IsolationAction::Isolate { uids }
+                    }
                 }
             },
         };
@@ -681,16 +685,31 @@ use crate::command_rows::{CommandRow, command_row};
 use commit::*;
 
 /// The commands this file runs (command_rows.rs).
+/// What the temporary object mask is asked to do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ObjectMask {
+    /// Only the selection stays shown.
+    Isolate,
+    /// The selection is hidden too.
+    Hide,
+    End,
+}
+
 pub(crate) static ROWS: &[CommandRow] = &[
     // Yalıtımı kaldır (docs/adr/0177 §1): what Katmanı yalıt hid, shown again.
     command_row!("view.isolateObjects", |app, _id| app
-        .object_isolation(false))
+        .object_isolation(ObjectMask::Isolate))
     .enabled(|app, _id| {
         let doc = app.document.as_ref().map(|doc| &doc.model);
         doc.is_some() && !app.selection.is_empty() && !app.session.is_running()
     }),
+    command_row!("view.hideObjects", |app, _id| app
+        .object_isolation(ObjectMask::Hide))
+    .enabled(|app, _id| {
+        app.document.is_some() && !app.selection.is_empty() && !app.session.is_running()
+    }),
     command_row!("view.endObjectIsolation", |app, _id| app
-        .object_isolation(true))
+        .object_isolation(ObjectMask::End))
     .enabled(|app, _id| {
         let doc = app.document.as_ref().map(|doc| &doc.model);
         doc.is_some_and(kentos_domain::Document::objects_isolated) && !app.session.is_running()

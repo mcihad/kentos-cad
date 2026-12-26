@@ -167,6 +167,95 @@ pub struct SelectProperties {
     /// CAD paint after layer inheritance, before theme palette conversion.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub displayed_color: Option<String>,
+    /// One property against a value (Hızlı seç, docs/adr/9508); an object without the property never passes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test: Option<PropertyTest>,
+}
+
+/// One property of an object against a value.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PropertyTest {
+    pub property: TestedProperty,
+    pub operator: TestOperator,
+    /// A number's value as decimal text (metres, square metres, degrees, mm on paper for a line weight), a layer's
+    /// id, a colour as `assignedColor`, a line type's name, a block's name, or the words; `byLayer` for a line type
+    /// or weight of the layer's.
+    pub value: String,
+}
+
+/// What of an object is tested.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum TestedProperty {
+    Layer,
+    Color,
+    LineType,
+    LineTypeScale,
+    LineWeight,
+    /// A path's length, an area's and a circle's perimeter.
+    Length,
+    /// A closed shape's area.
+    Area,
+    /// A circle's or an arc's radius.
+    Radius,
+    /// A text's words, a dimension's own ones, a leader's note.
+    Text,
+    /// A text's, a dimension's or a leader's height.
+    Height,
+    /// A text's or an insert's turn.
+    Rotation,
+    /// An insert's block, by name.
+    Block,
+}
+
+impl TestedProperty {
+    pub const ALL: [TestedProperty; 12] = [
+        TestedProperty::Color,
+        TestedProperty::Layer,
+        TestedProperty::LineType,
+        TestedProperty::LineTypeScale,
+        TestedProperty::LineWeight,
+        TestedProperty::Length,
+        TestedProperty::Area,
+        TestedProperty::Radius,
+        TestedProperty::Text,
+        TestedProperty::Height,
+        TestedProperty::Rotation,
+        TestedProperty::Block,
+    ];
+
+    /// Whether its value is a number, so that it can be over or under another.
+    pub fn is_number(self) -> bool {
+        matches!(
+            self,
+            TestedProperty::LineTypeScale
+                | TestedProperty::LineWeight
+                | TestedProperty::Length
+                | TestedProperty::Area
+                | TestedProperty::Radius
+                | TestedProperty::Height
+                | TestedProperty::Rotation
+        )
+    }
+}
+
+/// How the value is compared.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum TestOperator {
+    /// The same; a number within a billionth of the value.
+    Equal,
+    NotEqual,
+    /// Over it; numbers only.
+    Greater,
+    /// Under it; numbers only.
+    Less,
+    /// Words that hold the value, whatever the letters' case; words only.
+    Contains,
 }
 
 /// A kind the selection filter holds (docs/adr/0187 §5): a NURBS curve is an Eğri (`spline`).
@@ -421,6 +510,8 @@ pub struct EntitiesIsolate {
 pub enum IsolationAction {
     /// Replace isolation with these drawing object UIDs. New objects remain visible.
     Isolate { uids: Vec<String> },
+    /// Hide these drawing objects too; what is hidden already stays hidden, new objects remain visible.
+    Hide { uids: Vec<String> },
     /// End isolation; existing layer filters, locks and visibility stay unchanged.
     End,
     /// Read the current session state.

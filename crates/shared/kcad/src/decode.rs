@@ -324,6 +324,7 @@ fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2
     let mut has = Features::of(schema);
     // The required extensions the file names (spec §3.6.1): their fields are read only then.
     has.pens = r.extensions.iter().any(|n| n == crate::header::PENS);
+    has.groups = r.extensions.iter().any(|n| n == crate::header::GROUPS);
     has.symbol_places = r
         .extensions
         .iter()

@@ -61,6 +61,7 @@ macro_rules! core_commands {
             CAD_ANNOTATIONS_SCALES => annotations_scales;
             CAD_ENTITIES_ORDER => entities_order;
             CAD_ENTITIES_FLATTEN => entities_flatten;
+            CAD_GROUPS_EDIT => groups_edit;
             CAD_UCS_SET => ucs_set;
             CAD_ENTITIES_TRIM => entities_trim;
             CAD_ENTITIES_EXTEND => entities_extend;

@@ -10,15 +10,17 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 fn check(doc: &Document, input: &EntitiesIsolate) -> Result<(), Stop> {
-    if let IsolationAction::Isolate { uids } = &input.action {
+    if let IsolationAction::Isolate { uids } | IsolationAction::Hide { uids } = &input.action {
         if uids.len() > MAX_SELECT_ITEMS {
             return Err(Stop::failed(error(
                 codes::INVALID_INPUT,
-                format!("Bir işlemde en çok {MAX_SELECT_ITEMS} nesne yalıtılabilir."),
+                format!(
+                    "Bir işlemde en çok {MAX_SELECT_ITEMS} nesne yalıtılabilir ya da gizlenebilir."
+                ),
                 Some("uids".into()),
             )));
         }
-        checks::uids(uids, "Yalıtılacak nesne yok.")?;
+        checks::uids(uids, "Yalıtılacak ya da gizlenecek nesne yok.")?;
         checks::objects(doc, uids)?;
     }
     Ok(())
@@ -75,6 +77,13 @@ fn apply(cx: &mut ExecutionContext<'_>, input: EntitiesIsolate) -> CommandResult
                 .filter_map(|u| u.parse().ok())
                 .collect::<Vec<_>>();
             cx.doc.isolate_objects(&keep);
+        }
+        IsolationAction::Hide { uids } => {
+            let more = uids
+                .iter()
+                .filter_map(|u| u.parse().ok())
+                .collect::<Vec<_>>();
+            cx.doc.hide_objects(&more);
         }
         IsolationAction::End => cx.doc.end_object_isolation(),
         IsolationAction::Query => {}

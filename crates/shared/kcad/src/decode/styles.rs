@@ -202,3 +202,16 @@ pub(super) fn pens(r: &mut Reader<'_>) -> Result<Vec<kentos_contracts::Pen>, Kca
     }
     Ok(v)
 }
+
+/// `groups` (the extension `kentos.groups`, docs/adr/9508 §5): the object groups, checked as they are read.
+pub(super) fn groups(r: &mut Reader<'_>) -> Result<Vec<kentos_contracts::ObjectGroup>, KcadError> {
+    let (v, at): (Vec<kentos_contracts::ObjectGroup>, usize) =
+        super::objects::json_part(r, "nesne grupları")?;
+    if v.is_empty() {
+        return Err(r.fail_at(Code::BadValue, at, "boş grup listesi yazılmaz"));
+    }
+    if let Some(problem) = kentos_contracts::groups_problem(&v) {
+        return Err(r.fail_at(Code::BadValue, at, &problem));
+    }
+    Ok(v)
+}

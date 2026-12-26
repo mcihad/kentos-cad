@@ -507,6 +507,24 @@
    "status": "implemented"
   },
   {
+   "id": "draft.cursorInput",
+   "title": "İmleç yanında giriş",
+   "icon": "edit",
+   "description": "Komut sürerken değer kutularını imlecin yanında açar ya da kapatır; kapalıyken değerler komut satırına yazılır.",
+   "aliases": [
+    "IMLECGIRISI",
+    "DYNMODE"
+   ],
+   "shortcuts": [
+    "F12"
+   ],
+   "shortcutsInInput": [
+    "F12"
+   ],
+   "category": "Çizim yardımcıları",
+   "status": "implemented"
+  },
+  {
    "id": "edit.copy",
    "title": "Panoya kopyala",
    "icon": "copy",
@@ -538,7 +556,8 @@
     "SELECTIONCYCLING"
    ],
    "shortcuts": [
-    "Shift+Space"
+    "Shift+Space",
+    "Ctrl+W"
    ],
    "category": "Düzen",
    "status": "implemented"
@@ -615,6 +634,19 @@
     "Ctrl+Shift+Z"
    ],
    "category": "Düzen",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.oops",
+   "title": "Son silineni geri getir",
+   "icon": "undo",
+   "description": "Son Sil ile silinen nesneleri yerine koyar; sonradan yapılanlar geri alınmaz.",
+   "aliases": [
+    "OOPS",
+    "SILINENIGETIR"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
    "status": "implemented"
   },
   {
@@ -836,6 +868,19 @@
    "status": "implemented"
   },
   {
+   "id": "edit.quickSelect",
+   "title": "Hızlı seç…",
+   "icon": "selectFilter",
+   "description": "Türü ve bir özelliği istenen değerde olan nesneleri seçer: katman, renk, çizgi tipi, uzunluk, alan, yazı, blok adı.",
+   "aliases": [
+    "QSELECT",
+    "HIZLISEC"
+   ],
+   "shortcuts": [],
+   "category": "Seçim",
+   "status": "implemented"
+  },
+  {
    "id": "edit.undo",
    "title": "Geri al",
    "icon": "undo",
@@ -862,12 +907,15 @@
   },
   {
    "id": "file.export.pdf",
-   "title": "PDF pafta…",
+   "title": "PDF…",
    "icon": "exportPdf",
-   "aliases": [],
+   "aliases": [
+    "PDFYAZ"
+   ],
    "shortcuts": [],
    "category": "Dosya",
-   "status": "pending"
+   "status": "implemented",
+   "description": "Çizimi seçilen alan, kâğıt ve ölçekle PDF dosyasına yazar. Önde pafta varsa paftaların PDF’ini yazar."
   },
   {
    "id": "file.import.dxf",
@@ -937,7 +985,10 @@
    "title": "Yazdır ve pafta çıktısı…",
    "short": "Yazdır",
    "icon": "print",
-   "aliases": [],
+   "aliases": [
+    "YAZDIR",
+    "PLOT"
+   ],
    "shortcuts": [
     "Ctrl+P"
    ],
@@ -945,7 +996,8 @@
     "Ctrl+P"
    ],
    "category": "Dosya",
-   "status": "pending"
+   "status": "implemented",
+   "description": "Çizimi paftasız, tek sayfaya yazdırır: görünen kısım, çizimin tümü ya da gösterilen pencere; kâğıt, yön ve ölçek seçilir, sayfa yanında görünür. Önde pafta varsa paftayı yazdırır."
   },
   {
    "id": "file.save",
@@ -1021,7 +1073,9 @@
     "SON",
     "RECENT"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+Home"
+   ],
    "category": "Dosya",
    "status": "implemented"
   },
@@ -1522,6 +1576,34 @@
    "status": "implemented"
   },
   {
+   "id": "sheet.next",
+   "title": "Sonraki pafta",
+   "icon": "docTabNext",
+   "description": "Sonraki pafta sekmesini öne getirir; sonuncudan sonra model gelir.",
+   "aliases": [
+    "SONRAKIPAFTA"
+   ],
+   "shortcuts": [
+    "Ctrl+PageDown"
+   ],
+   "category": "Pafta",
+   "status": "implemented"
+  },
+  {
+   "id": "sheet.previous",
+   "title": "Önceki pafta",
+   "icon": "docTabNext",
+   "description": "Önceki pafta sekmesini öne getirir; ilk paftadan önce model gelir.",
+   "aliases": [
+    "ONCEKIPAFTA"
+   ],
+   "shortcuts": [
+    "Ctrl+PageUp"
+   ],
+   "category": "Pafta",
+   "status": "implemented"
+  },
+  {
    "id": "sheet.nudge",
    "title": "Kaydır",
    "icon": "move",
@@ -1871,6 +1953,19 @@
    "status": "implemented"
   },
   {
+   "id": "tool.addSelected",
+   "title": "Benzerini ekle",
+   "icon": "templateFromSelection",
+   "description": "Seçilen nesnenin türünden yenisini onun katmanı ve görünüşüyle çizer.",
+   "aliases": [
+    "ADDSELECTED",
+    "BENZERINIEKLE"
+   ],
+   "shortcuts": [],
+   "category": "Çizim",
+   "status": "implemented"
+  },
+  {
    "id": "template.new",
    "title": "Yeni şablon…",
    "icon": "templateNew",
@@ -1987,7 +2082,6 @@
    "icon": "areaSplit",
    "description": "Alanı çizilen ya da gösterilen çizgi boyunca parçalara ayırır; parçalar ve alanları canlı görünür.",
    "aliases": [
-    "SLICE",
     "ALANBOL"
    ],
    "shortcuts": [],
@@ -2244,6 +2338,19 @@
    "status": "implemented"
   },
   {
+   "id": "tool.nestedCopy",
+   "title": "İç nesneyi kopyala",
+   "icon": "copy",
+   "description": "Blokların içindeki nesneleri tıklayarak çizime ayrı nesne olarak kopyalar; blok olduğu gibi kalır.",
+   "aliases": [
+    "NCOPY",
+    "ICKOPYA"
+   ],
+   "shortcuts": [],
+   "category": "Dönüştür",
+   "status": "implemented"
+  },
+  {
    "id": "tool.copyToLayer",
    "title": "Katmana kopyala",
    "icon": "copyToLayer",
@@ -2411,6 +2518,49 @@
     "AYRISTIR"
    ],
    "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.group",
+   "title": "Grupla",
+   "icon": "sheetGroup",
+   "description": "Seçilen nesneleri bir grup yapar: birine tıklanınca hepsi birlikte seçilir.",
+   "aliases": [
+    "G",
+    "GROUP",
+    "GRUPLA"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.ungroup",
+   "title": "Grubu çöz",
+   "icon": "sheetUngroup",
+   "description": "Seçilen nesnelerin gruplarını çözer; nesneler yerinde kalır.",
+   "aliases": [
+    "UNGROUP",
+    "GRUPCOZ"
+   ],
+   "shortcuts": [],
+   "category": "Düzenle",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.groupSelection",
+   "title": "Grup seçimi",
+   "icon": "sheetGroup",
+   "description": "Açıkken gruplanmış bir nesneye tıklanınca bütün grup seçilir; kapalıyken yalnız tıklanan nesne.",
+   "aliases": [
+    "PICKSTYLE",
+    "GRUPSECIMI"
+   ],
+   "shortcuts": [
+    "Ctrl+Shift+A",
+    "Ctrl+H"
+   ],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -3065,7 +3215,8 @@
    "icon": "repeat",
    "aliases": [],
    "shortcuts": [
-    "Ctrl+J"
+    "Ctrl+J",
+    "Ctrl+M"
    ],
    "category": "Komut",
    "status": "implemented"
@@ -3521,7 +3672,8 @@
    "description": "Alttaki panel grubunu (Komut geçmişi, Uyarılar, Python ve öbür sekmeleri) birlikte gösterir ya da gizler; sağ paneldeki Öznitelikler etkilenmez.",
    "aliases": [],
    "shortcuts": [
-    "F2"
+    "F2",
+    "Ctrl+F2"
    ],
    "shortcutsInInput": [
     "F2"
@@ -3582,6 +3734,19 @@
    "shortcutsInInput": [
     "Alt+Q"
    ],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
+   "id": "view.regen",
+   "title": "Yeniden çiz",
+   "icon": "repeat",
+   "description": "Çizim her değişiklikte kendiliğinden yeniden çizilir; bu ad alışkanlıkla yazıldığında bunu söyler.",
+   "aliases": [
+    "YENIDENCIZ",
+    "REGEN"
+   ],
+   "shortcuts": [],
    "category": "Görünüm",
    "status": "implemented"
   },
@@ -3873,7 +4038,8 @@
    "description": "Sağdaki panel grubunu (Katmanlar, Öznitelikler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
    "aliases": [],
    "shortcuts": [
-    "F4"
+    "F4",
+    "Ctrl+Shift+H"
    ],
    "shortcutsInInput": [
     "F4"
@@ -4102,6 +4268,19 @@
    ],
    "shortcuts": [],
    "category": "Seçim",
+   "status": "implemented"
+  },
+  {
+   "id": "view.hideObjects",
+   "title": "Seçimi geçici gizle",
+   "icon": "layerOff",
+   "description": "Seçilen nesneleri bu oturumda gizler; katmanları değişmez. Nesne yalıtımını bitir hepsini geri getirir.",
+   "aliases": [
+    "HIDEOBJECTS",
+    "NESNEGIZLE"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
    "status": "implemented"
   },
   {
@@ -5067,6 +5246,47 @@
    "aliases": [
     "TXT2MTXT",
     "YAZIBIRLESTIR"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textScale",
+   "title": "Yazıları ölçekle",
+   "icon": "textFit",
+   "description": "Seçilen yazıların yüksekliğini yeni bir değere getirir ya da bir çarpanla büyütür; her yazı kendi noktasında kalır.",
+   "aliases": [
+    "SCALETEXT",
+    "YAZIOLCEKLE"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textJustify",
+   "title": "Yazı yaslaması",
+   "icon": "textAlignBaselineLeft",
+   "description": "Seçilen yazıların yaslama noktasını değiştirir; yazılar yerinden oynamaz.",
+   "aliases": [
+    "JUSTIFYTEXT",
+    "YAZIYASLA"
+   ],
+   "shortcuts": [],
+   "category": "Açıklama",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.textEdit",
+   "title": "Metni düzenle",
+   "icon": "text",
+   "description": "Bir yazının, ölçünün, kılavuzun ya da tablonun metnini yerinde düzenler.",
+   "aliases": [
+    "TEXTEDIT",
+    "DDEDIT",
+    "ED",
+    "METINDUZENLE"
    ],
    "shortcuts": [],
    "category": "Açıklama",
@@ -7434,7 +7654,22 @@
     "SONRAKICIZIM"
    ],
    "shortcuts": [
-    "Ctrl+Tab"
+    "Ctrl+Tab",
+    "Ctrl+F6"
+   ],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.previousTab",
+   "title": "Önceki çizim",
+   "icon": "docTabNext",
+   "description": "Sekmelerdeki bir önceki çizimi öne getirir.",
+   "aliases": [
+    "ONCEKICIZIM"
+   ],
+   "shortcuts": [
+    "Ctrl+Shift+Tab"
    ],
    "category": "Dosya",
    "status": "implemented"
@@ -7448,7 +7683,37 @@
     "CIZIMIKAPAT",
     "CLOSE"
    ],
+   "shortcuts": [
+    "Ctrl+F4"
+   ],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.closeAll",
+   "title": "Bütün çizimleri kapat",
+   "icon": "docTabClose",
+   "description": "Sekmelerdeki bütün çizimleri kapatır; kaydedilmemiş olan her biri için sorar.",
+   "aliases": [
+    "TUMUNUKAPAT",
+    "CLOSEALL"
+   ],
    "shortcuts": [],
+   "category": "Dosya",
+   "status": "implemented"
+  },
+  {
+   "id": "file.quit",
+   "title": "Çıkış",
+   "icon": "close",
+   "description": "Programı kapatır; kaydedilmemiş değişiklik varsa önce sorar.",
+   "aliases": [
+    "CIKIS",
+    "QUIT"
+   ],
+   "shortcuts": [
+    "Ctrl+Q"
+   ],
    "category": "Dosya",
    "status": "implemented"
   },
@@ -7624,7 +7889,8 @@
     "NESNEOZELLIKLERI"
    ],
    "shortcuts": [
-    "Ctrl+1"
+    "Ctrl+1",
+    "Ctrl+Shift+P"
    ],
    "category": "Görünüm",
    "status": "implemented"
@@ -9390,6 +9656,47 @@
    "id": "zoomWindow",
    "label": "Pencere yakınlaştır",
    "icon": "zoomWindow"
+  },
+  {
+   "id": "group",
+   "label": "Grupla",
+   "icon": "sheetGroup",
+   "productCommand": "cad.groups.edit"
+  },
+  {
+   "id": "ungroup",
+   "label": "Grubu çöz",
+   "icon": "sheetUngroup",
+   "productCommand": "cad.groups.edit"
+  },
+  {
+   "id": "textScale",
+   "label": "Yazıları ölçekle",
+   "icon": "textFit",
+   "productCommand": "cad.texts.edit"
+  },
+  {
+   "id": "textJustify",
+   "label": "Yazı yaslaması",
+   "icon": "textAlignBaselineLeft",
+   "productCommand": "cad.texts.edit"
+  },
+  {
+   "id": "textEdit",
+   "label": "Metni düzenle",
+   "icon": "text",
+   "productCommand": "cad.entities.edit"
+  },
+  {
+   "id": "addSelected",
+   "label": "Benzerini ekle",
+   "icon": "templateFromSelection"
+  },
+  {
+   "id": "nestedCopy",
+   "label": "İç nesneyi kopyala",
+   "icon": "copy",
+   "productCommand": "cad.entities.paste"
   }
  ],
  "icons": {

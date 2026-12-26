@@ -16,19 +16,19 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 | Düzey | ribbon | none | Toplam |
 |---|---|---|---|
-| semantic | 404 | 51 | 455 |
+| semantic | 410 | 52 | 462 |
 | geometry | 1 | 0 | 1 |
-| none | 4 | 0 | 4 |
-| query | 18 | 1 | 19 |
-| session | 102 | 58 | 160 |
-| host | 11 | 16 | 27 |
-| **toplam** | 540 | 126 | 666 |
+| none | 2 | 0 | 2 |
+| query | 19 | 1 | 20 |
+| session | 103 | 65 | 168 |
+| host | 13 | 18 | 31 |
+| **toplam** | 548 | 136 | 684 |
 
 Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).
 
 ## Python ve AI'ın arayüz gibi yapamadıkları
 
-666 satırdan 9'i: geometry 1, none 4, query 4.
+684 satırdan 7'i: geometry 1, none 2, query 4.
 
 ### Sonucu çağıran hesaplar (geometry) — 1
 
@@ -36,12 +36,10 @@ Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satır
 |---|---|---|---|---|
 | `tool.placeTextFile` | Metin dosyası yerleştir | ribbon | cad.entities.create `textFile` |  |
 
-### Ürün komutu yok (none) — 4
+### Ürün komutu yok (none) — 2
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
-| `file.export.pdf` | PDF pafta… | ribbon | — |  |
-| `file.print` | Yazdır ve pafta çıktısı… | ribbon | — |  |
 | `file.saveSelection` | Seçilenleri dosyaya kaydet… | ribbon | — |  |
 | `file.takeFrom` | Başka çizimden al… | ribbon | — |  |
 
@@ -54,10 +52,8 @@ Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satır
 | `tool.measure` | Mesafe ölç | ribbon | — | İki nokta arası uzunluk: noktalardan hesap; ölçme API'si nesne ister. |
 | `tool.measureAngle` | Açı ölç | ribbon | — |  |
 
-## Henüz çalışmayan öğeler — 3
+## Henüz çalışmayan öğeler — 1
 
 Kataloğun (`catalog/v1/desktop.json`) bekleyen dediği komutlar ve araçlar.
 
-- `file.export.pdf` PDF pafta… (pending)
-- `file.print` Yazdır ve pafta çıktısı… (pending)
 - `sheet.grid` Karelaj (pending)

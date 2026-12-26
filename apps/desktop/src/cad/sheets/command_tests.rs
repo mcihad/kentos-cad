@@ -12,10 +12,12 @@ use crate::catalog::{Standing, catalog};
 use crate::files_testing::{app_with_drawing, last_said};
 
 /// The sheet commands the shell's own command runner takes (app/commands.rs), not the designer's list: the model and
-/// the book's windows, a new sheet, fitting a viewport to the drawing or the selection, the storeys' sheets, a sheet's
+/// the book's windows, the tabs beside, a new sheet, fitting a viewport to the drawing or the selection, the storeys' sheets, a sheet's
 /// details and the plot styles.
-const BEFORE: [&str; 9] = [
+const BEFORE: [&str; 11] = [
     "sheet.model",
+    "sheet.next",
+    "sheet.previous",
     "sheet.drawingSet",
     "sheet.new",
     "sheet.fromTemplate",

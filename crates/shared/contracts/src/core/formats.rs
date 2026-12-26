@@ -258,6 +258,10 @@ pub struct ImportResult {
     /// The file's line type scale ($LTSCALE), when other than 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type_scale: Option<f64>,
+    /// The file's groups of model objects (its GROUP objects, docs/adr/9508 §5), their members the stand-in ids of the
+    /// objects' places in `entities` ([`crate::import_placeholder`]).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<crate::ObjectGroup>,
 }
 
 // ── DXF ─────────────────────────────────────────────────────────────────
@@ -672,6 +676,9 @@ pub struct DxfWriteInput {
     /// The project's named views (docs/adr/9503): each a VIEW record.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub views: Vec<crate::NamedView>,
+    /// The drawing's object groups (docs/adr/9508 §5): each a GROUP object, its members by their ids in `uids`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<crate::ObjectGroup>,
 }
 
 /// A picture's file as DXF names it (docs/adr/9503).

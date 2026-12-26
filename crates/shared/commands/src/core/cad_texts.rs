@@ -121,6 +121,21 @@ pub enum TextEdit {
         #[cfg_attr(feature = "schema", schemars(extend("exclusiveMinimum" = 0.0, "x-unit" = "length")))]
         height: f64,
     },
+    /// Yazıları ölçekle: each text's height times `factor` about its own point; its content, place and alignment stay.
+    Scale {
+        #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+        uids: Vec<String>,
+        #[cfg_attr(feature = "schema", schemars(extend("exclusiveMinimum" = 0.0, "x-unit" = "scale")))]
+        factor: f64,
+    },
+    /// Yazı yaslamasını değiştir: each text's point goes to that point of its box; the letters stay where they are.
+    /// Without `align`: the left of the baseline.
+    Justify {
+        #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+        uids: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        align: Option<crate::TextAlign>,
+    },
     /// Bul ve değiştir: every `find` in the texts `uids` (empty: every shown text) replaced by `with`; a text left
     /// blank, or on a locked layer, is left as it was and said.
     #[serde(rename_all = "camelCase")]
@@ -205,7 +220,7 @@ fn one() -> i64 {
 
 /// Input of `cad.texts.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_text`, `layer_locked`,
 /// `no_entities`, `empty_text` (an empty `find`), `too_few_objects` (combining one text), `not_splittable` (one
-/// paragraph, columns, a curve), `invalid_number`, `not_a_path` (a curve or an edge that is none), `not_finite`,
+/// paragraph, columns, a curve), `invalid_number`, `invalid_height`, `invalid_factor`, `not_a_path` (a curve or an edge that is none), `not_finite`,
 /// `text_not_taken` (no given text the edit takes).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
