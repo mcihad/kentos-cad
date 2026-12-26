@@ -112,12 +112,11 @@ impl Col {
     /// Its width at first, in the 12 px text's units.
     fn width(self) -> f32 {
         match self {
-            // The dock at its first width shows as far as the lock.
+            // The dock at its first width shows as far as the colour.
             Col::Status => 18.0,
             Col::Name => 96.0,
-            Col::On | Col::Lock => 42.0,
-            Col::Freeze => 60.0,
-            Col::Plot | Col::Snap => 56.0,
+            // Icons under an icon.
+            Col::On | Col::Freeze | Col::Lock | Col::Plot | Col::Snap => NARROWEST,
             Col::Color => 92.0,
             Col::LineType => 96.0,
             Col::Weight => 76.0,
@@ -126,6 +125,18 @@ impl Col {
             Col::Description => 180.0,
             Col::Count => 48.0,
         }
+    }
+
+    /// The icon that heads a column of icons.
+    fn icon(self) -> Option<Icon> {
+        Some(match self {
+            Col::On => Icon::Eye,
+            Col::Freeze => crate::icons::from_web(Some("freeze")),
+            Col::Lock => Icon::Lock,
+            Col::Plot => Icon::Print,
+            Col::Snap => crate::icons::from_web(Some("magnet")),
+            _ => return None,
+        })
     }
 
     fn at_first(self) -> bool {
@@ -718,8 +729,8 @@ impl App {
         let Some(doc) = &self.document else { return };
         let rows = self.layer_table_rows(doc);
         let widest = |col: Col| {
-            // Its head has no title: the icon's width is its own.
-            if col == Col::Status {
+            // Its head is an icon or nothing: the width is its own.
+            if col == Col::Status || col.icon().is_some() {
                 return col.width();
             }
             let letters = |text: &str| text.chars().count();
@@ -878,6 +889,10 @@ impl App {
                 .sortable((table.sort == col).then_some(order), msg(Event::Sort(col)))
                 .resizable(move |w| msg(Event::Resize(col, w)))
                 .on_fit(msg(Event::Fit(col)));
+            let head = match col.icon() {
+                Some(icon) => head.icon(icon),
+                None => head,
+            };
             if matches!(col, Col::Count | Col::Transparency | Col::Weight) {
                 head.align_right()
             } else {

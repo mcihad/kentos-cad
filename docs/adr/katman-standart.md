@@ -39,7 +39,8 @@ belgeleri ile açık DXF belgesi; tek tek kaynak satırları UX-06 araştırma n
 12. **Ad kuralı:** en çok 255 harf, ``< > / \ " : ; ? * | = ` '`` yok, harf büyüklüğü ayrı ad yapmaz. `0` hep vardır;
     `0` ve Defpoints silinmez, adı değişmez; Defpoints basılmaz. Yeni katman mürekkep renginde ve varsayılan
     kalınlıktadır. Yeni proje `0` ile başlar; çizim katmanları yanında kalır ve etkin olan Çizim'dir.
-13. **Katmanlar tablodur:** standart sütunlar, başlıkla sıralama (doğal sıra), sütun menüsü, çoklu seçim (değişiklik
+13. **Katmanlar tablodur:** standart sütunlar (açık, dondur, kilit, yazdır ve kenet simge başlıklıdır: dar panelde renk
+    de görünür), başlıkla sıralama (doğal sıra), sütun menüsü, çoklu seçim (değişiklik
     hepsine, tek adım), çift tıkla etkin yapma; açıklama hücresinde ya da satır menüsünden yazılır. Sütun düzeni bu bilgisayarındır, dosyanın değil. Gruplar şimdilik
     belgede kalır: Süzgeç ▾ bir grubun katmanlarını süzer, ağaç aynı menüden açılır.
 
