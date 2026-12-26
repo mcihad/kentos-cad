@@ -47,6 +47,10 @@ struct Input {
     line_type_scale: Option<f64>,
     #[serde(default)]
     annotations: kentos_contracts::DxfAnnotations,
+    #[serde(default)]
+    pictures: BTreeMap<String, kentos_contracts::DxfPicture>,
+    #[serde(default)]
+    views: Vec<kentos_contracts::NamedView>,
 }
 
 /// A `DxfWriteInput` read with this module's visitor for the objects. A JSON
@@ -79,6 +83,8 @@ impl<'de> Deserialize<'de> for WriteInput {
             table_styles: i.table_styles,
             line_types: i.line_types,
             line_type_scale: i.line_type_scale,
+            pictures: i.pictures,
+            views: i.views,
         }))
     }
 }

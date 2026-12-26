@@ -47,9 +47,11 @@ use super::spatial::Map3;
 use paths::arc_edge;
 
 // The type's methods by topic.
+mod clips;
 mod curves;
 mod inserts;
 mod kinds;
+mod pictures;
 mod texts;
 use paths::{Boundary, path_loop, path_points, stitch};
 
@@ -644,6 +646,12 @@ pub struct Emitter<'l> {
     pub wipeout_frames: bool,
     /// Each IMAGEDEF's file by its handle (docs/adr/9227).
     pub images: HashMap<u64, String>,
+    /// The clipped inserts' filters by their extension dictionaries, and how their frames show (docs/adr/9502).
+    pub filters: HashMap<u64, super::clips::Filter>,
+    pub clip_frame: kentos_contracts::ClipFrame,
+    /// The other parts of masks and the second halves of clippings read, still to come in the file.
+    mask_rest: Vec<super::raster::Raster>,
+    clip_rest: Vec<(String, Vec<Vec2>)>,
 }
 
 impl<'l> Emitter<'l> {
@@ -658,6 +666,10 @@ impl<'l> Emitter<'l> {
             scope: 0,
             wipeout_frames: true,
             images: HashMap::new(),
+            filters: HashMap::new(),
+            clip_frame: kentos_contracts::ClipFrame::Hide,
+            mask_rest: Vec::new(),
+            clip_rest: Vec::new(),
             pending: notes::Pending::default(),
             project_font: kentos_contracts::DrawingFont::Barlow,
             text_used: Vec::new(),
@@ -1434,12 +1446,22 @@ impl<'l> Emitter<'l> {
                     LookPart::LineWeight => base.line_weight.is_none(),
                     _ => true,
                 });
+                // What makes it a mask is the object's kind, not its look's.
+                own.wipeout = own.wipeout.or(base.look.wipeout);
                 x.base_mut().look = own;
             }
         }
         if let Some(meta) = &e.meta {
             for x in &mut self.out.entities[start..end] {
                 apply_meta(meta, x);
+            }
+        }
+        if let Some(link) = &e.link {
+            for x in &mut self.out.entities[from..end] {
+                let list = &mut x.base_mut().attachments;
+                if list.is_empty() {
+                    list.push(link.attachment());
+                }
             }
         }
         // Holes and the polygons they belong to are linked by handle, in model space or in a

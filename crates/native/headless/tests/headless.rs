@@ -34,6 +34,9 @@ mod scales;
 mod cad_open;
 #[path = "headless/cad_save.rs"]
 mod cad_save;
+// Native pictures, masks and clippings (docs/adr/9502).
+#[path = "headless/cad_native.rs"]
+mod cad_native;
 
 #[path = "headless/walls_rectangle.rs"]
 mod walls_rectangle;

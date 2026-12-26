@@ -418,7 +418,12 @@ impl<'l> Emitter<'l> {
                         Err(why) => self.note("Eğri boyunca yazı", why, e.line),
                     }
                 }
-                if self.keep_insert(ctx, e, &layer, name, &placed, attrs) {
+                // The second half of a clipping that keeps the outside (docs/adr/9502): the first insert has it.
+                if self.is_clip_rest(e, name) {
+                    return;
+                }
+                let clip = self.clip_of(e, name);
+                if self.keep_insert(ctx, e, &layer, name, &placed, (attrs, clip.clone())) {
                     // Its values are the insert's attributes (docs/adr/0144 §7): the insert shows
                     // those its definition defines; any other shown one comes in as a text too.
                     let defined = self.defined_tags(name);
@@ -441,6 +446,7 @@ impl<'l> Emitter<'l> {
                         );
                     }
                 } else {
+                    self.clip_lost(e, clip);
                     self.insert(
                         ctx, e, &layer, name, *p, *scale, *rotation, *cols, *rows, *dc, *dr,
                     );
@@ -552,86 +558,8 @@ impl<'l> Emitter<'l> {
                     Entity::Xline(c)
                 });
             }
-            // A WIPEOUT is a mask (docs/adr/0310, 9227): an area of the drawing's background over what is drawn
-            // before it, its frame drawn as the drawing's WIPEOUTVARIABLES say.
-            Kind::Wipeout { ring } => {
-                let mut ring: Vec<P3> = ring.iter().map(|p| ctx.full.point(*p)).collect();
-                ring.dedup();
-                if ring.len() > 1 && ring.first() == ring.last() {
-                    ring.pop();
-                }
-                if ring.len() < 3 || !ring.iter().all(|p| p.iter().all(|v| v.is_finite())) {
-                    return self.skip("Maske (WIPEOUT)", "sınırının üç köşesi yok", e.line);
-                }
-                let mut base = b();
-                base.look.wipeout = Some(kentos_contracts::look::Wipeout {
-                    frame: self.wipeout_frames,
-                });
-                // Its corners' Zs (docs/adr/9407 decision 27), as a face's.
-                let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
-                self.push(Entity::Polygon(PathEntity {
-                    space_separator: None,
-                    ms: None,
-                    base,
-                    pts: ring.into_iter().map(xy).collect(),
-                    bulges: None,
-                    holes: None,
-                    zs,
-                    parts: None,
-                    closed: false,
-                    widths: None,
-                }));
-                self.note(
-                    "Maske (WIPEOUT)",
-                    "çizimin zemin rengiyle dolan maske alanı olarak alındı; kendinden önce çizileni örter",
-                    e.line,
-                );
-            }
-            // An IMAGE's file is not in the drawing (docs/adr/9227): its frame where the image was, a closed line, and
-            // the file named, as a CAD program shows an image whose file it cannot find.
-            Kind::Image { ring, def } => {
-                let mut ring: Vec<P3> = ring.iter().map(|p| ctx.full.point(*p)).collect();
-                ring.dedup();
-                if ring.len() > 1 && ring.first() == ring.last() {
-                    ring.pop();
-                }
-                // An image whose file is not named still shows where it was (it was left
-                // out, frame and all).
-                let file = def
-                    .and_then(|h| self.images.get(&h).cloned())
-                    .filter(|f| !f.trim().is_empty());
-                if ring.len() < 3 || !ring.iter().all(|p| p.iter().all(|v| v.is_finite())) {
-                    let said = match &file {
-                        Some(file) => format!(
-                            "raster görüntünün (“{file}”) dosyası çizimin içinde değil ve boyu yok; çerçevesi de alınamadı"
-                        ),
-                        None => "raster görüntünün dosyası adlandırılmamış ve boyu yok; alınmadı"
-                            .to_owned(),
-                    };
-                    return self.skip("IMAGE", &said, e.line);
-                }
-                // Its corners' Zs (docs/adr/9407 decision 27), as a face's.
-                let zs = Self::heights(Map3::IDENTITY, e, ring.iter().copied(), false);
-                self.push(Entity::Polyline(PathEntity {
-                    space_separator: None,
-                    ms: None,
-                    base: b(),
-                    pts: ring.into_iter().map(xy).collect(),
-                    bulges: None,
-                    holes: None,
-                    zs,
-                    parts: None,
-                    closed: true,
-                    widths: None,
-                }));
-                let said = match &file {
-                    Some(file) => format!(
-                        "“{file}” dosyası çizimin içinde değil; görüntünün yerini gösteren çerçevesi alındı. Dosyayı Altlık ile ekleyin"
-                    ),
-                    None => "raster görüntünün dosyası adlandırılmamış; yerini gösteren çerçevesi alındı".to_owned(),
-                };
-                self.note("Görüntü (IMAGE)", &said, e.line);
-            }
+            Kind::Wipeout { ring, raster } => self.wipeout(ctx, e, ring, raster, b()),
+            Kind::Image { ring, def, shown } => self.image(ctx, e, (ring, *def, shown), b()),
             Kind::OleFrame { a, b: c } => {
                 // An embedded document (a table, a picture, a text): its content is another program's data, its frame
                 // shows where it lies (docs/adr/9231), as an image's does.

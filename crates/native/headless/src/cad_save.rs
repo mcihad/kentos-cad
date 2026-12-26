@@ -63,8 +63,20 @@ pub fn make(
     file: CadFile,
     watch: &mut dyn Watch,
 ) -> Result<Made, HeadlessError> {
+    make_in(doc, kcad, file, None, watch)
+}
+
+/// [`make`] for a file in `folder`, from which the linked pictures' relative paths are found (docs/adr/9502).
+pub fn make_in(
+    doc: &Document,
+    kcad: Vec<u8>,
+    file: CadFile,
+    folder: Option<&Path>,
+    watch: &mut dyn Watch,
+) -> Result<Made, HeadlessError> {
     let grouped = crate::export::by_layer(doc, doc.entities());
     let mut input = crate::export::dxf_input(doc, &grouped);
+    crate::cad_picture_files::link_from(doc, &mut input, folder);
     // What DXF cannot say of a polyline is said in the report; the KentOS document keeps it.
     input.allow_polyline_loss = true;
     let mut step = |done: u64| watch.step(done, 1000).then_some(()).ok_or_else(stopped);
@@ -76,7 +88,10 @@ pub fn make(
         }
     };
     // The drawing the file will say it holds is the one read from the file, not the one meant.
-    let (plain, report) = kentos_formats::dxf::write_with(&input, None);
+    let (plain, mut report) = kentos_formats::dxf::write_with(&input, None);
+    if let CadFile::Dwg(version) = file {
+        report.notes.extend(crate::export::mask_loss(doc, version));
+    }
     let drawn = look(&encode(plain)?, file)?.0;
     step(450)?;
     let own = Own {
@@ -183,7 +198,7 @@ pub fn write(
     file: CadFile,
 ) -> Result<(usize, ExportReport), HeadlessError> {
     let kcad = crate::files::encoded(doc, path)?;
-    let made = make(doc, kcad, file, &mut Quiet)?;
+    let made = make_in(doc, kcad, file, path.parent(), &mut Quiet)?;
     keep_backup(path).map_err(|e| {
         unwritable(format!(
             "{} kopyası (.bak) alınamadı: {e}. Dosya olduğu gibi bırakıldı.",

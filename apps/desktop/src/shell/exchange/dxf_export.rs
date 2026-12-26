@@ -333,6 +333,9 @@ impl App {
         }
         // The headless host's builder: a script and the window write the same file (docs/adr/0252).
         let mut input = kentos_headless::export::dxf_input(&doc.model, &chosen);
+        let file = doc.path.as_deref().or(doc.source.as_deref());
+        let folder = file.and_then(std::path::Path::parent);
+        kentos_headless::cad_picture_files::link_from(&doc.model, &mut input, folder);
         input.annotations = s.annotations;
         input.allow_polyline_loss = s.allow_polyline_loss;
         let count = input.layers.len();

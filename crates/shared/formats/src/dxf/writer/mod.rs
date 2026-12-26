@@ -18,8 +18,10 @@
 //! The blocks the objects place are BLOCKs, their inserts INSERTs
 //! (docs/adr/0144 §5, `blocks.rs`).
 
+mod attached;
 mod blocks;
 mod entities;
+pub(crate) use entities::OneLine;
 mod hatch_ties;
 mod input;
 mod layers;
@@ -33,6 +35,7 @@ pub fn rounded_weight(mm: f64) -> f64 {
     layers::line_weight(mm).0 as f64 / 100.0
 }
 mod template;
+mod views;
 
 pub use input::{WriteInput, input_from_json};
 
@@ -40,7 +43,8 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
 use kentos_contracts::{
-    BlockId, Bounds, DrawingUnit, DxfWriteInput, DxfWriteLayer, ExportReport, TextAlign, Vec2,
+    BlockId, Bounds, ClipFrame, DrawingUnit, DxfWriteInput, DxfWriteLayer, ExportReport, TextAlign,
+    Vec2,
 };
 
 use super::justify;
@@ -269,6 +273,8 @@ struct Header<'a> {
     ltscale: f64,
     /// Upright complex linetypes require R2013 (74 bit 8).
     upright_linetypes: bool,
+    /// $XCLIPFRAME, when an insert is clipped (docs/adr/9502).
+    clip_frame: Option<ClipFrame>,
 }
 
 fn header(out: &mut Out, h: &Header) {
@@ -361,6 +367,16 @@ fn header(out: &mut Out, h: &Header) {
     out.int(290, 1);
     var(out, "$EXTNAMES");
     out.int(290, 1);
+    // Clipped inserts' frames (docs/adr/9502): hidden or shown; from the 2010 format on, shown but not plotted too.
+    if let Some(frame) = h.clip_frame {
+        var(out, "$XCLIPFRAME");
+        match (h.upright_linetypes, frame) {
+            (true, ClipFrame::Hide) => out.int(280, 0),
+            (true, ClipFrame::Show) => out.int(280, 2),
+            (true, ClipFrame::Plot) => out.int(280, 1),
+            (false, f) => out.int(290, i64::from(f != ClipFrame::Hide)),
+        }
+    }
     out.str(0, "ENDSEC");
 }
 
@@ -443,6 +459,8 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
     let order = blocks::order(&input.blocks, &input.entities);
     let names = blocks::names(order.iter().copied(), &mut report);
     let mut defined: HashMap<BlockId, Written> = HashMap::new();
+    // The objects pictures, masks and clipped inserts need beside them (docs/adr/9502).
+    let mut attached = attached::Attached::default();
     let mut points = false;
     let no_values = BTreeMap::new();
     let no_wholes = BTreeMap::new();
@@ -507,6 +525,10 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 forms: Default::default(),
                 ties: &ties,
                 wholes: &no_wholes,
+                pictures: &input.pictures,
+                attached: &mut attached,
+                dictionary: None,
+                link: None,
             };
             for e in &def.entities {
                 w.entity(e);
@@ -572,6 +594,10 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
             forms: input.annotations,
             ties: &ties,
             wholes: &wholes,
+            pictures: &input.pictures,
+            attached: &mut attached,
+            dictionary: None,
+            link: None,
         };
         // In their drawing order (docs/adr/0260 §5): a DXF reader draws a file's objects in its order.
         let mut drawn: Vec<&kentos_contracts::Entity> = input.entities.iter().collect();
@@ -626,6 +652,10 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 forms: input.annotations,
                 ties: &ties,
                 wholes: &no_wholes,
+                pictures: &input.pictures,
+                attached: &mut attached,
+                dictionary: None,
+                link: None,
             };
             for e in &objects {
                 w.entity(e);
@@ -719,7 +749,9 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
         .unwrap_or(template::STYLE);
         tables.resolve_handle(at, handle);
     }
-    template::view_ucs(&mut tables);
+    template::view_ucs(&mut tables, |out| {
+        views::records(out, &mut handles, &input.views, unit.per_metre())
+    });
     // A hatch's background is extended data of an application of its own (docs/adr/9382): registered only then.
     let backgrounds = input
         .entities
@@ -728,7 +760,16 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
         .any(
             |e| matches!(e, kentos_contracts::Entity::Hatch(h) if h.base.look.background.is_some()),
         );
-    template::appid_table(&mut tables, backgrounds.then(|| handles.take()));
+    // Which applications have data in the file beside KentOS's: registered only then (docs/adr/9502 the links).
+    let apps: Vec<(u64, &str)> = [
+        (backgrounds, super::xdata::HATCH_BACKGROUND_APP),
+        (attached.links(), super::links::APP),
+    ]
+    .into_iter()
+    .filter(|(there, _)| *there)
+    .map(|(_, name)| (handles.take(), name))
+    .collect();
+    template::appid_table(&mut tables, &apps);
     styles::dimstyle_table(
         &mut tables,
         &mut handles,
@@ -755,6 +796,24 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
 
     let own = own.map(|o| super::own::write(o, &mut handles));
 
+    let clip_frame = attached.clip_frame();
+    if attached.clip_frames_differ() {
+        report.note(
+            "Kırpma çerçevesi",
+            "DXF kırpma çerçevelerini çizimin bütünü için gösterir ya da gizler; biri görünür olduğundan başka programlar hepsini gösterir",
+            0,
+        );
+    }
+    if attached.frames_differ() {
+        report.note(
+            "Maske çerçevesi",
+            "DXF maske çerçevelerini çizimin bütünü için gösterir ya da gizler; biri görünür olduğundan başka programlar hepsini gösterir",
+            0,
+        );
+    }
+    let classes = attached.classes();
+    let (attached_entries, attached) = attached.finish(template::ROOT, unit);
+
     // The header is written last: it holds the next free handle.
     let mut out = Out::default();
     header(
@@ -773,9 +832,10 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                         .as_ref()
                         .is_some_and(|s| s.place.upright && layers::shape_number(s).is_some())
             }),
+            clip_frame,
         },
     );
-    template::classes(&mut out);
+    template::classes(&mut out, &classes);
     out.s.push_str(&tables.s);
     template::blocks(&mut out, &blocks.s, &papers);
     out.section("ENTITIES");
@@ -798,6 +858,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
         &table_style_objects::entries(&input.table_styles, &style_names),
         own.as_ref()
             .map(|(dictionary, objects)| (*dictionary, objects.as_str())),
+        (&attached_entries, &attached.s),
     );
     out.str(0, "EOF");
     (out.s.into_bytes(), report.export())
@@ -1168,9 +1229,24 @@ fn in_unit(input: &DxfWriteInput, to: units::Scale) -> DxfWriteInput {
     let mut scaled = input.clone();
     for e in &mut scaled.entities {
         units::entity(e, to);
+        // A clipping and moved attributes are in the block's coordinates, which scale as its own objects do.
+        details(e, to);
+    }
+    for e in scaled.layouts.iter_mut().flat_map(|l| &mut l.entities) {
+        details(e, to);
     }
     for b in &mut scaled.blocks {
         units::block(b, to);
+        for e in &mut b.entities {
+            details(e, to);
+        }
     }
     scaled
+}
+
+/// What an insert keeps in its block's coordinates (its clipping's boundary, its moved attributes) in the file's unit.
+fn details(e: &mut kentos_contracts::Entity, to: units::Scale) {
+    if let kentos_contracts::Entity::Insert(i) = e {
+        kentos_contracts::units::scale_insert_details(i, to);
+    }
 }

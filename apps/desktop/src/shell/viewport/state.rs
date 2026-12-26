@@ -614,7 +614,9 @@ impl Viewport {
             2,
         );
         // The pictures the scene draws, decoded once each (docs/adr/0192 §3).
-        let folder = doc.path.as_deref().and_then(std::path::Path::parent);
+        // Another program's drawing finds its pictures beside its own file (docs/adr/9502).
+        let file = doc.path.as_deref().or(doc.source.as_deref());
+        let folder = file.and_then(std::path::Path::parent);
         for part in &scene.layers {
             for b in part.batches() {
                 use kentos_native_style::batches::{BatchKind, FillPaintBatch};

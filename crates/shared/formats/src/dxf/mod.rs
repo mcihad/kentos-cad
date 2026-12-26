@@ -17,6 +17,7 @@
 pub mod aci;
 mod block_units;
 pub(crate) mod capitals;
+mod clips;
 mod diagnostics;
 mod dimension;
 mod emit;
@@ -26,10 +27,12 @@ mod justify;
 mod layouts;
 mod leaders;
 mod lexer;
+mod links;
 mod ordering;
 pub mod own;
 pub mod polyline_policy;
 pub mod preflight;
+mod raster;
 mod spatial;
 pub use polyline_policy::write_checked;
 mod strings;
@@ -52,7 +55,8 @@ use kentos_contracts::ImportDecisionTopic as Topic;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use kentos_contracts::{
-    BlockUnit, DxfReadOptions, ImportLayer, ImportResult, LineType, UnitDecision, UnitSource,
+    BlockUnit, ClipFrame, DxfReadOptions, ImportLayer, ImportResult, LineType, UnitDecision,
+    UnitSource,
 };
 
 use crate::num::{parse_int, parse_real};
@@ -469,6 +473,8 @@ struct Reader<'a> {
     units: Option<i64>,
     /// $LTSCALE (docs/adr/0313 §6).
     ltscale: Option<f64>,
+    /// How clipped inserts' frames show ($XCLIPFRAME, docs/adr/9502).
+    clip_frame: ClipFrame,
     layers: Vec<LayerDef>,
     ltypes: HashMap<String, LineType>,
     lib: Library,
@@ -495,6 +501,14 @@ impl<'a> Reader<'a> {
                 3 if var == "$DWGCODEPAGE" => self.codepage = p.text().to_uppercase(),
                 70 if var == "$INSUNITS" => self.units = parse_int(p.text()),
                 40 if var == "$LTSCALE" => self.ltscale = parse_real(p.text()),
+                // 0 hidden, 1 shown and plotted, 2 shown only (docs/adr/9502); 290 in a 2007 file.
+                280 | 290 if var == "$XCLIPFRAME" => {
+                    self.clip_frame = match parse_int(p.text()) {
+                        Some(1) => ClipFrame::Plot,
+                        Some(2) => ClipFrame::Show,
+                        _ => ClipFrame::Hide,
+                    };
+                }
                 _ => {}
             }
         }
@@ -916,6 +930,7 @@ fn read_once(
         codepage: String::new(),
         units: None,
         ltscale: None,
+        clip_frame: ClipFrame::Hide,
         layers: Vec::new(),
         ltypes: HashMap::new(),
         lib: Library::default(),
@@ -983,6 +998,8 @@ fn read_once(
     // Without WIPEOUTVARIABLES the frames show, the format's default (docs/adr/9227).
     em.wipeout_frames = objects.wipeout_frames.unwrap_or(true);
     em.images = objects.images;
+    em.filters = objects.filters;
+    em.clip_frame = rd.clip_frame;
     em.project_font = opts
         .drawing_font
         .unwrap_or(kentos_contracts::DrawingFont::Barlow);

@@ -20,6 +20,8 @@ pub const VPORT_TABLE: u64 = 0x8;
 pub const BLOCK_RECORD_TABLE: u64 = 0x9;
 /// The *Model_Space block record: the owner of every entity.
 pub const MODEL_SPACE: u64 = 0x17;
+/// The root dictionary.
+pub const ROOT: u64 = 0xA;
 const PAPER_SPACE: u64 = 0x1B;
 /// The "Normal" plot style every layer points to.
 pub const PLOT_STYLE: u64 = 0x13;
@@ -45,8 +47,8 @@ fn fixed(out: &mut Out, groups: &[(i32, &str)]) {
     }
 }
 
-/// The classes of the objects below (and those AutoCAD lists in every drawing).
-pub fn classes(out: &mut Out) {
+/// The classes of the objects below (and those AutoCAD lists in every drawing), and `more`, the drawing's own.
+pub fn classes(out: &mut Out, more: &[super::attached::Class]) {
     const CLASSES: &[(&str, &str, &str, &str)] = &[
         (
             "ACDBDICTIONARYWDFLT",
@@ -110,7 +112,8 @@ pub fn classes(out: &mut Out) {
         ("LAYOUT", "AcDbLayout", "ObjectDBX Classes", "0"),
     ];
     out.section("CLASSES");
-    for (record, class, app, flags) in CLASSES {
+    let always = CLASSES.iter().map(|&(r, c, a, f)| (r, c, a, f, false));
+    for (record, class, app, flags, entity) in always.chain(more.iter().copied()) {
         fixed(
             out,
             &[
@@ -121,7 +124,7 @@ pub fn classes(out: &mut Out) {
                 (90, flags),
                 (91, "0"),
                 (280, "0"),
-                (281, "0"),
+                (281, if entity { "1" } else { "0" }),
             ],
         );
     }
@@ -229,32 +232,28 @@ pub fn builtin_ltypes(out: &mut Out) {
     }
 }
 
-/// VIEW and UCS (empty); the STYLE table is the project's styles' (styles.rs).
-pub fn view_ucs(out: &mut Out) {
-    table(out, "VIEW", VIEW_TABLE, 0);
+/// VIEW with the `views` written into it (they say how many) and UCS (empty); the STYLE table is the project's
+/// styles' (styles.rs).
+pub fn view_ucs(out: &mut Out, views: impl FnOnce(&mut Out) -> usize) {
+    let mut own = Out::default();
+    let count = views(&mut own);
+    table(out, "VIEW", VIEW_TABLE, count);
+    out.s.push_str(&own.s);
     out.str(0, "ENDTAB");
     table(out, "UCS", UCS_TABLE, 0);
     out.str(0, "ENDTAB");
 }
 
-/// APPID: AutoCAD's own and KentOS's (its extended data needs it registered); with `background`'s handle, a hatch
-/// background's too (`HATCHBACKGROUNDCOLOR`, docs/adr/9382), only in a file that has one.
-pub fn appid_table(out: &mut Out, background: Option<u64>) {
-    table(
-        out,
-        "APPID",
-        APPID_TABLE,
-        2 + usize::from(background.is_some()),
-    );
-    let mut apps = vec![
+/// APPID: the format's own and KentOS's (its extended data needs it registered), and those of the `more` applications
+/// whose data the file has: a hatch background's (docs/adr/9382), a web address's (docs/adr/9502).
+pub fn appid_table(out: &mut Out, more: &[(u64, &str)]) {
+    table(out, "APPID", APPID_TABLE, 2 + more.len());
+    let apps = [
         (APPID_ACAD, "ACAD"),
         (APPID_KENTOS, super::super::xdata::APP),
     ];
-    if let Some(handle) = background {
-        apps.push((handle, super::super::xdata::HATCH_BACKGROUND_APP));
-    }
-    for (handle, name) in apps {
-        record(out, "APPID", handle, APPID_TABLE, "AcDbRegAppTableRecord");
+    for (handle, name) in apps.iter().chain(more) {
+        record(out, "APPID", *handle, APPID_TABLE, "AcDbRegAppTableRecord");
         fixed(out, &[(2, name), (70, "0")]);
     }
     out.str(0, "ENDTAB");
@@ -686,6 +685,7 @@ pub fn objects(
     table_styles: &str,
     table_entries: &[(String, String)],
     own: Option<(u64, &str)>,
+    (attached, attached_objects): (&[(&str, u64)], &str),
 ) {
     out.section("OBJECTS");
     fixed(
@@ -717,6 +717,10 @@ pub fn objects(
     if let Some((dictionary, _)) = own {
         out.str(3, crate::dxf::own::DICTIONARY);
         out.handle(350, dictionary);
+    }
+    for (name, handle) in attached {
+        out.str(3, name);
+        out.handle(350, *handle);
     }
     dictionary(out, "B", &[]);
     dictionary(out, "C", &[]);
@@ -791,6 +795,7 @@ pub fn objects(
         );
     }
     out.s.push_str(table_styles);
+    out.s.push_str(attached_objects);
     material(out, "1F", "ByBlock");
     material(out, "20", "ByLayer");
     material(out, "21", "Global");

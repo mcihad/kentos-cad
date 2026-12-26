@@ -131,7 +131,10 @@ pub(super) fn ties_of(input: &DxfWriteInput, handles: &mut Handles) -> Ties {
         // Sources written as one entity of their own with the common head (a part of a multi-part area is not).
         let source = |id: &EntityId| {
             by_uid.get(id).copied().filter(|e| match e {
-                Entity::Polygon(p) | Entity::Polyline(p) => p.parts.is_none(),
+                // Nor a mask: a WIPEOUT bounds no hatch (docs/adr/9502).
+                Entity::Polygon(p) | Entity::Polyline(p) => {
+                    p.parts.is_none() && p.base.look.wipeout.is_none()
+                }
                 Entity::Line(_)
                 | Entity::Circle(_)
                 | Entity::Arc(_)

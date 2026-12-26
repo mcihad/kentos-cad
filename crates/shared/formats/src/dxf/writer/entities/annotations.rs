@@ -21,9 +21,6 @@ impl Writer<'_> {
                 0,
             );
         }
-        if t.mask {
-            self.report.note("Yazı zemini", MASK, 0);
-        }
         // Its style and slant (docs/adr/0183 §7); Standard is DXF's own default, left unsaid as before styles. Standard
         // is KentOS's own face, which other programs draw as Arial: as wide as KentOS draws it (docs/adr/8046 §2).
         let style = self.styles.text(&t.face).to_owned();
@@ -613,6 +610,10 @@ impl Writer<'_> {
                 forms: self.forms,
                 ties: self.ties,
                 wholes: self.wholes,
+                pictures: self.pictures,
+                attached: &mut *self.attached,
+                dictionary: None,
+                link: None,
             };
             for p in pieces {
                 w.entity(p);

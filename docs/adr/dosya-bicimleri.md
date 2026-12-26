@@ -75,6 +75,35 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 | MCP ve ajan | var | var | `drawing.open`, `drawing.save` (`Session`) |
 | Eklenti | yok | yok | dosya işleri eklentiye kapalıdır (§9.2) |
 
+## Öbür programların kendi nesneleri (9502)
+
+Kaynak: DXF başvurusunun IMAGE, IMAGEDEF, WIPEOUT, SPATIAL_FILTER, MTEXT ve VIEW grupları; sahibin isteği “DWG ile uyumsuz
+olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
+
+- Resim IMAGE olarak yazılır (IMAGEDEF, IMAGEDEF_REACTOR, ACAD_IMAGE_DICT, RASTERVARIABLES): yeri, boyu, dönüşü, aynası,
+  kırpması ve saydamlığı (solma, tam yüzde). Bağlı resim yolunu korur. Gömülü resim çizimin yanına
+  `<ad>-<içeriğin SHA-256'sının ilk 8 basamağı>.png|jpg` olarak yazılır; çizimle birlikte yazılır ya da hiç. O adda başka bir dosya
+  varsa kayıt reddedilir (`picture_file_conflict`), dosya değişmez.
+- IMAGE piksel boyunu ister: bağlı dosya bulunamazsa yalnız çerçevesi yazılır ve söylenir. Göreli yol, yazılan dosyanın
+  klasöründen aranır; öbür programlar da oradan arar.
+- Okurken IMAGE bağlı resimdir. Dosyası adlandırılmamış, PNG ya da JPEG olmayan, eğik, kenarları dik olmayan, dışı gösterilen ve blok
+  içindeki resim çerçeve kalır, nedeni söylenir.
+- Maske WIPEOUT olur; her parçası ayrı WIPEOUT'tur, yayı çizildiği noktalarla yazılır. Adalı maskeyi biçim taşımaz: sınırı yazılır,
+  söylenir. Çerçeve bütün dosyada tek ayardır: biri gösteriyorsa hepsi gösterir (kırpmanın çerçevesi de, `$XCLIPFRAME`).
+- Kırpılmış yerleştirme ve dış başvuru SPATIAL_FILTER taşır. Biçim yalnız içi gösterir: dışı gösteren kırpma, bloğun sınırın üstünü ve
+  altını gösteren iki yerleştirmesi olur; KentOS tek yerleştirme olarak geri okur.
+- Zeminli tek satırlı yazı MTEXT olur (90, 63, 45); TEXT'in zemini yoktur. KentOS yine tek satırlı yazı okur.
+  DWG 2000 ve öncesinde MTEXT'in de zemini yoktur: söylenir.
+- Nesnenin ilk web adresi köprüdür (`PE_URL`); adlı görünümler VIEW kaydıdır, yalnız yazılır.
+- KentOS'un kendi sayıları nesnenin genişletilmiş verisindedir ve yalnız dosyanın nesnesi hâlâ onları söylerken kullanılır.
+
+| Kanal | Yaz | Oku | Yol |
+|---|---|---|---|
+| Arayüz | var | var | `cad_save::make_in`, DXF/DWG dışa aktar; `cad_open::open_in` |
+| Python | var | var | `Document.save`, `file.export.dxf`, `file.export.dwg` |
+| MCP ve ajan | var | var | `drawing.save`, aynı komutlar |
+| Eklenti | yok | yok | Dosya işleri eklentiye kapalıdır |
+
 ## DXF
 
 - INSERT dönüşümü üç baz vektörüyle, kotlar dahil tam uygulanır; eğik blok hiyerarşisi korunmaz, patlatılır. (0625)
@@ -105,7 +134,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
   yazılamaz.
 - Sonuna kadar okunan DWG açılır: çözülemeyen kayıt ret değil, rapor satırıdır. Dosya sınırı 256 MiB, köprünün sınırı
   1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
-- REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske, görüntü çerçeve olur. (9227)
+- REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske olur. (9227; görüntü 9502)
 - Okunmayan DGN çizgi stilleri, onları kullanan nesne sayısıyla raporlanır. (9229)
 - Okunmayan nesneler atılınca nesne haritası küçültülür; köprü metni hızlanır, içeriği aynı kalır. (9215)
 

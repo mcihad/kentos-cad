@@ -73,6 +73,28 @@ fn write_layer(doc: &Document, id: &str) -> Option<DxfWriteLayer> {
     })
 }
 
+/// What a DWG before 2004 does not hold of `doc`'s masked texts: its MTEXT has no background (docs/adr/9502).
+pub(crate) fn mask_loss(
+    doc: &Document,
+    version: kentos_commands::DwgVersion,
+) -> Option<kentos_commands::ReportItem> {
+    use kentos_commands::DwgVersion::{AC1014, AC1015};
+    let masked = || {
+        doc.entities()
+            .filter(|e| matches!(e, Entity::Text(t) if t.mask))
+            .count()
+    };
+    let count = matches!(version, AC1014 | AC1015).then(masked)?;
+    (count > 0).then(|| kentos_commands::ReportItem {
+        severity: Some(kentos_commands::ReportSeverity::Warning),
+        details: Vec::new(),
+        what: "Yazı zemini".into(),
+        count: u32::try_from(count).unwrap_or(u32::MAX),
+        reason: "DWG 2000 ve öncesi yazının zeminini taşımaz; başka programlar zeminsiz gösterir. DWG 2004 ya da sonrasını seçin.".into(),
+        lines: Vec::new(),
+    })
+}
+
 /// The writer's input for `chosen` (from [`by_layer`]).
 pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteInput {
     // Design options (docs/adr/0788 §5): DXF gets the drawing as it shows, the main model and each set's primary;
@@ -327,7 +349,11 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             }
         }
     }
+    let (pictures, picture_notes) = crate::cad_picture_files::of(doc, &entities);
+    notes.extend(picture_notes);
     DxfWriteInput {
+        pictures,
+        views: settings.named_views.clone(),
         allow_polyline_loss: false,
         layouts,
         // The project's own detail for its walls (docs/adr/0339 §4); absent: by the scale.

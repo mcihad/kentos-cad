@@ -1,5 +1,5 @@
-//! SHX dependencies beside an exported DXF/DWG. Only embedded, checked bytes
-//! can be written; source filenames never authorize outside path lookups.
+//! SHX dependencies and embedded pictures (`cad_picture_files`) beside an exported DXF/DWG. Only embedded, checked
+//! bytes can be written; source filenames never authorize outside path lookups.
 use crate::{
     file_commands::{Refused, refuse},
     files,
@@ -19,11 +19,13 @@ pub(crate) struct Source {
     path: PathBuf,
     bytes: Option<Vec<u8>>,
     reused: bool,
+    /// An embedded picture's, not a shape file's.
+    picture: bool,
 }
 
 /// Equal existing resources are reused. A different file, directory or symlink
 /// is never replaced by a CAD export, even when replacing the drawing itself.
-fn existing(path: &Path, bytes: &[u8]) -> Result<bool, Refused> {
+fn existing(path: &Path, bytes: &[u8], picture: bool) -> Result<bool, Refused> {
     let meta = match fs::symlink_metadata(path) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
@@ -33,13 +35,23 @@ fn existing(path: &Path, bytes: &[u8]) -> Result<bool, Refused> {
         let mut actual = Vec::new();
         fs::File::open(path)
             .and_then(|f| {
-                f.take(shape_resource::MAX_BYTES as u64 + 1)
+                f.take((bytes.len() as u64).saturating_add(1))
                     .read_to_end(&mut actual)
             })
             .map_err(|e| refuse(codes::FILE_UNREADABLE, e.to_string(), "path"))?;
         if actual == bytes {
             return Ok(true);
         }
+    }
+    if picture {
+        return Err(refuse(
+            "picture_file_conflict",
+            format!(
+                "“{}” gömülü resimle aynı dosya değil; mevcut dosya değiştirilmedi. Çizimi başka bir klasöre yazın.",
+                path.display()
+            ),
+            "path",
+        ));
     }
     Err(refuse(
         "shape_resource_conflict",
@@ -103,6 +115,7 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
                 path: PathBuf::new(),
                 bytes: None,
                 reused: false,
+                picture: false,
             });
             continue;
         };
@@ -150,21 +163,35 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
                 "path",
             ));
         }
-        let reused = existing(&path, &bytes)?;
+        let reused = existing(&path, &bytes, false)?;
         out.push(Source {
             file: name,
             path,
             bytes: Some(bytes),
             reused,
+            picture: false,
+        });
+    }
+    // The pictures the project embeds, as the files the drawing's IMAGEs name (docs/adr/9502).
+    for picture in crate::cad_picture_files::beside(doc) {
+        let path = parent.join(&picture.file);
+        let reused = existing(&path, &picture.bytes, true)?;
+        out.push(Source {
+            file: picture.file,
+            path,
+            bytes: Some(picture.bytes),
+            reused,
+            picture: true,
         });
     }
     Ok(out)
 }
 
-pub(crate) fn report(sources: &[Source]) -> Value {
-    json!(sources.iter().map(|s|json!({"file":s.file,"available":s.bytes.is_some(),
+/// The shape files of `sources`, or its pictures.
+pub(crate) fn report(sources: &[Source], pictures: bool) -> Vec<Value> {
+    sources.iter().filter(|s|s.picture==pictures).map(|s|json!({"file":s.file,"available":s.bytes.is_some(),
         "path":s.bytes.as_ref().map(|_|s.path.display().to_string()),"bytes":s.bytes.as_ref().map(Vec::len),
-        "sha256":s.bytes.as_ref().map(|b|sha256_hex(b)),"reused":s.reused})).collect::<Vec<_>>())
+        "sha256":s.bytes.as_ref().map(|b|sha256_hex(b)),"reused":s.reused})).collect()
 }
 
 /// Resources commit first, then the drawing. On failure only newly created,
@@ -179,13 +206,13 @@ pub(crate) fn commit(
             let Some(bytes) = &source.bytes else {
                 continue;
             };
-            if existing(&source.path, bytes)? {
+            if existing(&source.path, bytes, source.picture)? {
                 continue;
             }
             match files::write_bytes_with_overwrite(bytes, &source.path, false) {
                 Ok(_) => created.push(source),
                 Err(e) => {
-                    if !existing(&source.path, bytes)? {
+                    if !existing(&source.path, bytes, source.picture)? {
                         return Err(refuse(e.code, e.message, "path"));
                     }
                 }
@@ -196,7 +223,7 @@ pub(crate) fn commit(
     if result.is_err() {
         for source in created {
             if let Some(bytes) = &source.bytes
-                && existing(&source.path, bytes).unwrap_or(false)
+                && existing(&source.path, bytes, source.picture).unwrap_or(false)
             {
                 let _ = fs::remove_file(&source.path);
             }
@@ -237,18 +264,11 @@ mod tests {
         fs::create_dir(&root).unwrap();
         let target = root.join("out.dxf");
         let sources = plan(&doc, &target).unwrap();
-        let report = report(&sources);
-        let files: Vec<_> = report
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|s| s["file"].as_str().unwrap())
-            .collect();
-        assert_eq!(files, ["kentos-uni.shx", "kentos-big.shx"], "{report}");
+        let report = report(&sources, false);
+        let files: Vec<_> = report.iter().map(|s| s["file"].as_str().unwrap()).collect();
+        assert_eq!(files, ["kentos-uni.shx", "kentos-big.shx"], "{report:?}");
         assert!(
             report
-                .as_array()
-                .unwrap()
                 .iter()
                 .all(|s| s["available"] == true && s["reused"] == false)
         );

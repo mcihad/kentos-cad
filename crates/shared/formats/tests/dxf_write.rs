@@ -27,6 +27,8 @@ mod blocks;
 mod elevations;
 #[path = "dxf_write/looks.rs"]
 mod looks;
+#[path = "dxf_write/native.rs"]
+mod native;
 #[path = "dxf_write/objects.rs"]
 mod objects;
 #[path = "dxf_write/planes.rs"]
@@ -564,6 +566,8 @@ fn input(entities: Vec<Entity>) -> DxfWriteInput {
         annotations: Default::default(),
         notes: Vec::new(),
         line_type_scale: None,
+        pictures: Default::default(),
+        views: Vec::new(),
         line_types: Vec::new(),
         entities,
         layers: layers(),

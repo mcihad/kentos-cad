@@ -47,5 +47,7 @@ fn compensate(e: &mut Entity, owner: Scale, scales: &HashMap<BlockId, Scale>) {
         if let Some(y) = &mut i.y_scale {
             *y *= ratio;
         }
+        // Its clipping's boundary is in the definition's own coordinates (docs/adr/9502).
+        kentos_contracts::units::scale_insert_details(i, *target);
     }
 }

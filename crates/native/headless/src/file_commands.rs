@@ -216,6 +216,7 @@ fn dxf_selected(
     objects.retain(|e| seen.insert(e.base().id));
     let grouped = crate::export::by_layer(doc, objects);
     let mut dxf_input = crate::export::dxf_input(doc, &grouped);
+    crate::cad_picture_files::link_from(doc, &mut dxf_input, path.parent());
     let paper_only = input.layers.is_none()
         && uids.is_none()
         && dxf_input
@@ -240,8 +241,11 @@ fn dxf_selected(
         .map_err(|e| refuse(e.code, e.message, "allowPolylineLoss"))?;
     let sources = crate::cad_shape_files::plan(doc, &path)?;
     let mut export_report = serde_json::to_value(&report).unwrap_or(Value::Null);
-    if !sources.is_empty() {
-        export_report["shapeResources"] = crate::cad_shape_files::report(&sources);
+    for (key, pictures) in [("shapeResources", false), ("pictureFiles", true)] {
+        let files = crate::cad_shape_files::report(&sources, pictures);
+        if !files.is_empty() {
+            export_report[key] = files.into();
+        }
     }
     let output = DxfExported {
         path: path.display().to_string(),
@@ -278,6 +282,11 @@ fn dwg(
         kentos_dwg::encode(&dxf, input.version).map_err(|e| refuse(e.code, e.message, "path"))?;
     output.bytes = bytes.len() as u64;
     output.sha256 = sha256_hex(&bytes);
+    if let Some(loss) = crate::export::mask_loss(doc, input.version)
+        && let Some(notes) = output.report["notes"].as_array_mut()
+    {
+        notes.push(serde_json::to_value(loss).unwrap_or(Value::Null));
+    }
     if input.version == kentos_commands::DwgVersion::AC1014
         && let Some(notes) = output.report["notes"].as_array_mut()
     {
