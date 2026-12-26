@@ -678,8 +678,7 @@ pub fn validate_item(it: &Value, i: usize) -> Vec<String> {
         }
         Some("asset") => {
             let format = js_str(g("format"));
-            // A raster's file may be a GeoTIFF too, or a NetCDF.
-            if !matches!(format.as_str(), "svg" | "png" | "jpeg" | "tiff" | "netcdf") {
+            if !matches!(format.as_str(), "svg" | "png" | "jpeg") {
                 issues.push(format!("{w}: bilinmeyen varlık biçimi"));
             }
             match g("data").and_then(Value::as_str) {
@@ -704,13 +703,9 @@ pub fn validate_item(it: &Value, i: usize) -> Vec<String> {
                     }
                 }
                 Some(data) => {
-                    let ok = [
-                        "data:image/png;base64,",
-                        "data:image/jpeg;base64,",
-                        "data:image/tiff;base64,",
-                    ]
-                    .iter()
-                    .any(|p| data.starts_with(p));
+                    let ok = ["data:image/png;base64,", "data:image/jpeg;base64,"]
+                        .iter()
+                        .any(|p| data.starts_with(p));
                     if !ok {
                         issues.push(format!("{w}: görüntü verisi data: adresi olmalı"));
                     }

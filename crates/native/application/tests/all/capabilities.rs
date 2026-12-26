@@ -346,17 +346,7 @@ fn a_listed_kind_is_taken_and_another_is_refused_with_the_listed_code() {
             Some("vertex"),
             |u| json!({ "corner": { "kind": "vertex", "uid": u, "index": 1 }, "distance": 0.001 }),
         ),
-        (
-            "cad.entities.transform",
-            None,
-            |u| json!({ "uids": [u], "transform": { "kind": "move", "dx": 1.0, "dy": 0.0 } }),
-        ),
         ("cad.blocks.find", None, |u| json!({"source":[u]})),
-        (
-            "cad.entities.array",
-            None,
-            |u| json!({ "uids": [u], "layout": { "kind": "grid", "rows": 1, "cols": 2, "dx": 1.0, "dy": 0.0 } }),
-        ),
         // A window around everything: a kind that stretches has a corner in it.
         ("cad.entities.stretch", None, |u| {
             json!({

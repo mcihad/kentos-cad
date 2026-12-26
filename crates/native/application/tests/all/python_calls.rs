@@ -14,9 +14,8 @@ use serde_json::{Value, json};
 /// Completed fixture calls, plus file-command catalog examples (codec checks; no files are written).
 fn calls() -> Vec<(String, u32, Value)> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/commands/v1");
-    let mut files: Vec<PathBuf> = [&root, &root.join("desktop")]
-        .into_iter()
-        .flat_map(|folder| std::fs::read_dir(folder).expect("the command cases"))
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&root)
+        .expect("the command cases")
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|e| e == "json"))
         .collect();

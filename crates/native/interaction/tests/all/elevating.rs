@@ -184,7 +184,7 @@ const PICKING: &str =
     "Kot ver: kot verilecek nesneleri seçin [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
 const NUMBER: &str =
     "Kot ver: kotu yazın (m) [Artır (A) / Kotu kaldır (S) / Yol boyunca doldur (D)]";
-const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
+const NONE_TAKES: &str = "Seçimde kot alan nesne yok: ölçü, yardımcı çizgi, ışın, yapı öğesi ve kayıt kot almaz. Çizgi, alan, nokta, eğri, daire, yazı ya da blok seçin.";
 /// A construction line: it takes no elevation.
 fn xline(b: &mut Bench) -> Slot {
     add(
@@ -724,7 +724,7 @@ fn what_takes_no_elevation_is_counted_on_a_line_of_its_own_after_the_result() {
         said(&b, before),
         [
             "info: Kot verildi: 3 nesne.",
-            "warn: 1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, raster, nokta bulutu, yapı öğesi ya da kayıt)."
+            "warn: 1 nesne kot almaz (ölçü, yardımcı çizgi, ışın, yapı öğesi ya da kayıt)."
         ]
     );
     assert_eq!(line_z(&b, s.line), (Some(100.0), Some(100.0)));

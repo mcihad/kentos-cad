@@ -38,7 +38,7 @@ pub enum Folder {
     Device,
     /// What a program remembers from one run to the next: the recent files, each drawing's last view, logs.
     State,
-    /// What can be fetched or made again: map tiles, raster pyramids, point cloud indexes.
+    /// What can be fetched or made again.
     Cache,
 }
 

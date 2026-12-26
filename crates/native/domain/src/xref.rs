@@ -186,7 +186,7 @@ pub fn load_json(
     let mut left = 0;
     for (k, e) in all.iter().enumerate() {
         match str_of(e, "kind") {
-            "image" | "raster" | "table" => left += 1,
+            "image" | "table" => left += 1,
             "insert" if skip.contains(str_of(e, "block")) => {}
             _ => {
                 kept.push(e.clone());

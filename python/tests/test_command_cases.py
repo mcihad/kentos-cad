@@ -49,7 +49,7 @@ _KCAD_SPEC = importlib.util.spec_from_file_location("command_case_kcad", ROOT / 
 assert _KCAD_SPEC is not None and _KCAD_SPEC.loader is not None
 _KCAD = importlib.util.module_from_spec(_KCAD_SPEC)
 _KCAD_SPEC.loader.exec_module(_KCAD)
-# `KENTOS_CASES_ONLY=cad.rasters,cad.walls` runs only the files whose names hold one of the words (the desktop's rule).
+# `KENTOS_CASES_ONLY=cad.images,cad.walls` runs only the files whose names hold one of the words (the desktop's rule).
 ONLY = [w for w in os.environ.get("KENTOS_CASES_ONLY", "").split(",") if w]
 FILES = sorted(p for p in (ROOT / "fixtures/commands/v1").glob("*.json") if not ONLY or any(w in p.name for w in ONLY))
 # The folder `$tmp:name` files are written in (a command that writes a file): the run's own.
