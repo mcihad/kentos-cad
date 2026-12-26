@@ -1,6 +1,6 @@
 //! The Katmanlar panel and its windows write the layer tree through the
 //! product commands Python and MCP use (docs/adr/0248 §6): `cad.layers.edit`
-//! (one undo step), `cad.layers.set` (the tree's own changes) and
+//! (one undo step), `cad.layers.set` (the layers' flags, a step too) and
 //! `cad.layers.states`. A refusal is said in the command's words, its
 //! warnings too; the panel says what it did itself.
 
@@ -17,13 +17,13 @@ use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // An edit, not an undo step.
     command_row!("layer.showAll", |app, _id| match &app.document {
         Some(_) => app.show_all_layers(),
         None => app.output("Açık çizim yok."),
     }),
     // Bütün katmanları çöz and Katmanları çevir (docs/adr/0311).
     command_row!("layer.thawAll", |app, _id| app.thaw_all_layers()),
+    command_row!("layer.previous", |app, _id| app.previous_layers()),
     command_row!("layer.unisolate", |app, _id| match &mut app.document {
         Some(doc) => {
             let (level, text) = kentos_interaction::layer_tools::unisolate(&mut doc.model);
@@ -248,6 +248,20 @@ impl App {
     /// Bütün katmanları çöz (`layer.thawAll`, docs/adr/0311 §1).
     pub(crate) fn thaw_all_layers(&mut self) {
         self.set_layers(LayersSet::new(LayerSetOperation::ThawAll, None));
+    }
+
+    /// Önceki katman durumu (`layer.previous`, docs/adr/9507 §11).
+    pub(crate) fn previous_layers(&mut self) {
+        if self.document.is_none() {
+            self.output("Açık çizim yok.");
+            return;
+        }
+        let done = self.set_layers(LayersSet::new(LayerSetOperation::Previous, None));
+        match done.map(|d| d.changed) {
+            Some(true) => self.output("Katmanlar önceki durumuna döndü."),
+            Some(false) => self.output("Geri alınacak katman değişikliği yok."),
+            None => {}
+        }
     }
 
     /// Hepsini göster (`layer.showAll`).

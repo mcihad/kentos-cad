@@ -713,6 +713,13 @@
    ],
    "operation": "thawAll"
   },
+  "layer.previous": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "previous"
+  },
   "layer.translate": {
    "level": "semantic",
    "via": [

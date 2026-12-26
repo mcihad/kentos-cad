@@ -69,6 +69,8 @@ impl App {
             }))
             .item("Bütün katmanları çöz", Message::Run("layer.thawAll"))
             .icon(icon("layersThawAll"))
+            .item("Önceki katman durumu", Message::Run("layer.previous"))
+            .icon(icon("layerPrevious"))
             .separator();
         visibility = visibility
             .item(

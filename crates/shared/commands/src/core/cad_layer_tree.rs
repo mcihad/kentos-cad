@@ -284,8 +284,8 @@ pub struct LayersEdited {
 
 // ── cad.layers.set ──────────────────────────────────────────────────────────
 
-/// Renames, shows, hides, locks, unlocks, isolates or makes active: the
-/// tree's own changes, edits but no undo steps.
+/// Renames, shows, hides, locks, unlocks, freezes, isolates or makes active:
+/// the layers' own flags, each change one undo step (docs/adr/9507 §11).
 pub const CAD_LAYERS_SET: &str = "cad.layers.set";
 pub const CAD_LAYERS_SET_VERSION: u32 = 1;
 
@@ -308,13 +308,15 @@ pub enum LayerSetOperation {
     ThawAll,
     /// Yalıtımı kaldır: the nodes the last `isolate` hid, still hidden, shown again.
     Unisolate,
+    /// Önceki katman durumu (docs/adr/9507 §11): the last change of the
+    /// layers' look or flags taken back, whatever was drawn since.
+    Previous,
 }
 
 /// Input of `cad.layers.set` v1: one of the tree's own changes, as the eye,
-/// the lock and the name in the Katmanlar panel make it. Each is an edit of
-/// the drawing (it gets dirty, its revision moves) but no undo step
-/// (docs/adr/0020); making a layer active is kept in the file but is no
-/// edit (the revision stays).
+/// the lock and the name in the Katmanlar panel make it. Each is one undo step
+/// of the drawing (docs/adr/9507 §11); making a layer active is kept in the
+/// file but is no edit (the revision stays).
 ///
 /// - `rename`: `layer`, `name` (trimmed);
 /// - `plot`: `layer`, `value` (docs/adr/0260 §4): a node not printed is drawn
@@ -334,6 +336,10 @@ pub enum LayerSetOperation {
 ///   drawn, picked, snapped to nor counted in the extent; a group's covers
 ///   everything under it;
 /// - `thawAll`: every node thawed;
+/// - `previous`: the last change of the layers' colour, line type, weight or
+///   flags in this session taken back as a new undo step, the objects drawn
+///   since left alone; called again, the one before it. Names, layers added,
+///   moved or deleted stay; none left changes nothing;
 ///
 /// The eye, the lock, the freeze, printing, the name and the active layer are the project's (kept in the file); only what `isolate` hid is the session's
 /// (docs/adr/0311 §2).
@@ -368,7 +374,7 @@ pub struct LayersSet {
 }
 
 impl LayersSet {
-    /// The operation on `layer` (none: `isolate`'s and `showAll`'s).
+    /// The operation on `layer` (none: `isolate`'s, `showAll`'s and `previous`'s).
     pub fn new(operation: LayerSetOperation, layer: Option<String>) -> Self {
         Self {
             operation,
@@ -479,11 +485,10 @@ pub fn layer_states_file_problem(file: &LayerStatesFile) -> Option<String> {
 ///   and `styles` (absent: what it kept);
 /// - `rename`: `state`, `name` (trimmed);
 /// - `remove`: `state`;
-/// - `apply`: `state`: the visibility and the locks (when kept) of the
-///   nodes it names that the tree still has become what it kept (the tree's
-///   own changes, no undo step), their styles (when kept) in one undo step
-///   “Katman durumu: <ad>”; their freeze and printing (when the state keeps
-///   them, docs/adr/0311 §3) as the visibility;
+/// - `apply`: `state`: the visibility, the locks, the styles, the freeze and
+///   the printing (each when kept; docs/adr/0311 §3) of the nodes it names
+///   that the tree still has become what it kept, in one undo step “Katman
+///   durumu: <ad>” (docs/adr/9507 §11);
 /// - `export`: the states named in `states` (absent: every one) as a file
 ///   (`file` in the answer), each node with its path; nothing written;
 /// - `import`: `file`'s states added: a node is found by its id, else by its

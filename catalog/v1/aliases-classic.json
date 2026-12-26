@@ -337,6 +337,7 @@
     { "name": "LAYON", "classic": "LAYON", "command": "layer.showAll" },
     { "name": "LAYFRZ", "classic": "LAYFRZ", "command": "tool.layerFreeze" },
     { "name": "LAYTHW", "classic": "LAYTHW", "command": "layer.thawAll" },
+    { "name": "LAYERP", "classic": "LAYERP", "command": "layer.previous" },
     { "name": "LAYLCK", "classic": "LAYLCK", "command": "tool.layerLock" },
     { "name": "LAYULK", "classic": "LAYULK", "command": "tool.layerUnlock" },
     { "name": "LAYCUR", "classic": "LAYCUR", "command": "tool.layerCurrent" },

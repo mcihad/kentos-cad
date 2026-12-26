@@ -641,8 +641,8 @@ def set_result(changed_=True, active="parsel"):
 
 
 def edit_flags(layers):
-    """A change of the tree's own: dirty, a new revision, no undo step."""
-    return {"layers": layers, "ids": IDS, "dirty": True, "revision": "changed", "canUndo": False}
+    """A change of the layers' flags: dirty, a new revision, one undo step (docs/adr/9507 §11)."""
+    return {"layers": layers, "ids": IDS, "dirty": True, "revision": "changed", "canUndo": True}
 
 
 def isolate(nodes, ids):
@@ -668,9 +668,10 @@ def isolate(nodes, ids):
 def set_cases():
     t = edit_layers()
     out = []
-    out.append({"name": "Yeniden adlandır: ad kırpılır; düzenlemedir, geri alma adımı değildir",
+    out.append({"name": "Yeniden adlandır: ad kırpılır; bir geri alma adımıdır (ADR 9507 §11)",
                 "steps": [step("execute", {"operation": "rename", "layer": "parsel", "name": "  Parsel 2 "}, set_result(), edit_flags(changed(t, "parsel", name="Parsel 2"))),
-                          step("undo", returns=None, expect={"layers": changed(t, "parsel", name="Parsel 2")})]})
+                          step("undo", returns="Katmanı yeniden adlandır", expect={"layers": t, "canRedo": True}),
+                          step("redo", returns="Katmanı yeniden adlandır", expect={"layers": changed(t, "parsel", name="Parsel 2")})]})
     out.append({"name": "Yeniden adlandır: aynı ad bir şey değiştirmez",
                 "steps": [step("execute", {"operation": "rename", "layer": "parsel", "name": "Parsel"}, set_result(False), unchanged(t))]})
     out.append({"name": "Gizle: grup; altındakiler grubuyla gizlenir",
@@ -688,9 +689,9 @@ def set_cases():
     out.append({"name": "Kilitle: zaten kilitli bir şey değiştirmez",
                 "steps": [step("execute", {"operation": "locked", "layer": "bina", "value": True}, set_result(False), unchanged(t))]})
     # Yazdır (docs/adr/0260 §4): only false is kept; true takes the field away.
-    out.append({"name": "Yazdırma: katman yazdırılmaz; düzenlemedir, geri alma adımı değildir (ADR 0260 §4)",
+    out.append({"name": "Yazdırma: katman yazdırılmaz; bir geri alma adımıdır (ADR 0260 §4, 9507 §11)",
                 "steps": [step("execute", {"operation": "plot", "layer": "yol", "value": False}, set_result(), edit_flags(changed(t, "yol", plot=False))),
-                          step("undo", returns=None, expect={"layers": changed(t, "yol", plot=False)})]})
+                          step("undo", returns="Katmanın yazdırılması", expect={"layers": t})]})
     out.append({"name": "Yazdırma: grup altındakileriyle yazdırılmaz; yeniden açılınca alan kalkar",
                 "steps": [step("execute", {"operation": "plot", "layer": "kadastro", "value": False}, set_result(), edit_flags(changed(t, "kadastro", plot=False))),
                           step("execute", {"operation": "plot", "layer": "kadastro", "value": True}, set_result(), edit_flags(t))]})
@@ -717,9 +718,9 @@ def set_cases():
                 "steps": [step("execute", {"operation": "showAll"}, set_result(), edit_flags(all_shown)),
                           step("execute", {"operation": "showAll"}, set_result(False), {"layers": all_shown, "revision": "same"})]})
     # Dondur (docs/adr/0311 §1): only true is kept; a group's covers what it holds; the active layer never.
-    out.append({"name": "Dondur: katman; düzenlemedir, geri alma adımı değildir (ADR 0311 §1)",
+    out.append({"name": "Dondur: katman; bir geri alma adımıdır (ADR 0311 §1, 9507 §11)",
                 "steps": [step("execute", {"operation": "frozen", "layer": "yol", "value": True}, set_result(), edit_flags(changed(t, "yol", frozen=True))),
-                          step("undo", returns=None, expect={"layers": changed(t, "yol", frozen=True)})]})
+                          step("undo", returns="Katmanı dondur", expect={"layers": t})]})
     out.append({"name": "Dondur ve çöz: grup; çözülünce alan kalkar",
                 "steps": [step("execute", {"operation": "frozen", "layer": "arsiv", "value": True}, set_result(), edit_flags(changed(t, "arsiv", frozen=True))),
                           step("execute", {"operation": "frozen", "layer": "arsiv", "value": False}, set_result(), edit_flags(t))]})
@@ -768,6 +769,32 @@ def set_cases():
                           step("execute", {"operation": "isolate", "layers": ["yol"]}, set_result(), edit_flags(isolate(t, ["yol"]))),
                           step("plan", {"operation": "unisolate"}, set_result(), {"layers": isolate(t, ["yol"]), "revision": "same"}),
                           step("execute", {"operation": "unisolate"}, set_result(), edit_flags(t))]})
+    # Önceki katman durumu (docs/adr/9507 §11): the layers' last change taken back as a new step, one further each time.
+    hid = changed(t, "yol", visible=False)
+    both = changed(hid, "bos", locked=True)
+    prev = "Önceki katman durumu"
+    out.append({"name": "Önceki: son katman değişikliği geri gelir; yinelenince bir öncekine gider, kalmayınca bir şey değiştirmez",
+                "steps": [step("execute", {"operation": "visible", "layer": "yol", "value": False}, set_result(), edit_flags(hid)),
+                          step("execute", {"operation": "locked", "layer": "bos", "value": True}, set_result(), edit_flags(both)),
+                          step("plan", {"operation": "previous"}, set_result(), {"layers": both, "revision": "same"}),
+                          step("execute", {"operation": "previous"}, set_result(), edit_flags(hid)),
+                          step("execute", {"operation": "previous"}, set_result(), edit_flags(t)),
+                          step("execute", {"operation": "previous"}, set_result(False), {"layers": t, "revision": "same"}),
+                          step("undo", returns=prev, expect={"layers": hid}),
+                          step("undo", returns=prev, expect={"layers": both}),
+                          step("undo", returns="Katmanı kilitle", expect={"layers": hid}),
+                          step("undo", returns="Katmanı kapat", expect={"layers": t})]})
+    named = changed(t, "yol", name="Cadde")
+    out.append({"name": "Önceki: ad ve etkin katman katman durumu değildir; yerinde kalır",
+                "steps": [step("execute", {"operation": "frozen", "layer": "yol", "value": True}, set_result(), edit_flags(changed(t, "yol", frozen=True))),
+                          step("execute", {"operation": "rename", "layer": "yol", "name": "Cadde"}, set_result(), edit_flags(changed(named, "yol", frozen=True))),
+                          step("execute", {"operation": "previous"}, set_result(), edit_flags(named))]})
+    out.append({"name": "Önceki: değişiklik yoksa bir şey değiştirmez",
+                "steps": [step("execute", {"operation": "previous"}, set_result(False), unchanged(t)),
+                          step("plan", {"operation": "previous"}, set_result(False), unchanged(t))]})
+    out.append({"name": "Yalıt: bir geri alma adımıdır",
+                "steps": [step("execute", {"operation": "isolate", "layers": ["parsel"]}, set_result(), edit_flags(iso)),
+                          step("undo", returns="Katmanı yalıt", expect={"layers": t})]})
     out.append({"name": "Plan: yazmaz", "steps": [step("plan", {"operation": "locked", "layer": "yol", "value": True}, set_result(), unchanged(t))]})
     out.append({"name": "Doğrula: yazmaz", "steps": [step("validate", {"operation": "showAll"}, VALID, unchanged(t))]})
     out.append(refused("katmansız", {"operation": "rename", "name": "A"}, "no_layer", "Katmanı ya da grubu kimliğiyle verin (layer).", "layer", t))
@@ -843,14 +870,6 @@ def apply_state(nodes, state, active="parsel"):
                 n["plot"] = False
             plt += 1
     return out, vis, lock, sty, frz, plt, missing
-
-
-def styles_only(before, after):
-    """The tree after an undo of a state's step: the styles back, the visibility and locks as applied."""
-    out = copy.deepcopy(after)
-    for n, _ in walk(out):
-        n["style"] = copy.deepcopy(get(before, n["id"])["style"])
-    return out
 
 
 def states_layers():
@@ -964,7 +983,7 @@ def states_cases():
     out.append({"name": "Uygula: görünürlük ve kilit ağacın kendi değişikliği, stiller tek adımda “Katman durumu: Pafta”; olmayan düğüm sayılır",
                 "steps": [step("execute", {"operation": "apply", "state": "durum-1"}, states_done("durum-1", True, vis, lock, sty, missing, frz, plt),
                                {"layers": applied, "canUndo": True, "dirty": True}),
-                          step("undo", returns="Katman durumu: Pafta", expect={"layers": styles_only(t, applied)})]})
+                          step("undo", returns="Katman durumu: Pafta", expect={"layers": t})]})
     out.append({"name": "Uygula: ağaç zaten durumda",
                 "steps": [step("execute", {"operation": "apply", "state": "durum-1"}, states_done("durum-1", True, vis, lock, sty, missing, frz, plt), {"layers": applied}),
                           step("execute", {"operation": "apply", "state": "durum-1"}, states_done("durum-1", False, 0, 0, 0, missing), {"layers": applied, "revision": "same"})]})

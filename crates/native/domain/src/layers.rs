@@ -235,12 +235,6 @@ impl LayerTree {
         }
     }
 
-    pub(crate) fn toggle_locked(&mut self, id: &str) -> bool {
-        self.node_mut(id)
-            .map(|node| node.locked = !node.locked)
-            .is_some()
-    }
-
     /// A node's freeze set (docs/adr/0311 §1): only `true` is kept; whether it changed.
     pub(crate) fn set_frozen(&mut self, id: &str, frozen: bool) -> bool {
         let want = frozen.then_some(true);
@@ -724,8 +718,8 @@ fn visit_mut(
     }
 }
 
-/// What a node keeps outside the undo history (docs/adr/0253 §1): its
-/// visibility, lock, fold, name and snapping.
+/// A node's own flags (docs/adr/9507 §11): its visibility, lock, freeze,
+/// printing, name and snapping, and its fold, which is a view state.
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
     visible: bool,
@@ -733,11 +727,46 @@ struct NodeFlags {
     expanded: bool,
     name: String,
     snap: Option<LayerSnap>,
+    frozen: Option<bool>,
+    plot: Option<bool>,
 }
 
-/// Every node's flags, by id: what a failed command's step puts back.
+/// Every node's flags, by id: what a failed command's step puts back, and,
+/// of the nodes a change touched, the two sides of an undo step.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct LayerFlags(HashMap<String, NodeFlags>);
+
+impl LayerFlags {
+    /// The nodes whose flags `now` has otherwise, before and after; none
+    /// when nothing but a fold differs.
+    pub(crate) fn changed_to(&self, now: &LayerFlags) -> Option<(LayerFlags, LayerFlags)> {
+        let mut before = HashMap::new();
+        let mut after = HashMap::new();
+        for (id, a) in &now.0 {
+            let Some(b) = self.0.get(id) else { continue };
+            let same = NodeFlags {
+                expanded: a.expanded,
+                ..b.clone()
+            };
+            if same != *a {
+                before.insert(id.clone(), b.clone());
+                after.insert(id.clone(), a.clone());
+            }
+        }
+        (!after.is_empty()).then_some((LayerFlags(before), LayerFlags(after)))
+    }
+
+    /// The same with every node's name as `names` has it: what puts a look
+    /// and the flags back but leaves a renamed layer its name.
+    pub(crate) fn named_as(mut self, names: &LayerFlags) -> LayerFlags {
+        for (id, f) in &mut self.0 {
+            if let Some(n) = names.0.get(id) {
+                n.name.clone_into(&mut f.name);
+            }
+        }
+        self
+    }
+}
 
 impl LayerTree {
     /// Every node's flags now.
@@ -752,6 +781,8 @@ impl LayerTree {
                         expanded: node.expanded,
                         name: node.name.clone(),
                         snap: node.snap.clone(),
+                        frozen: node.frozen,
+                        plot: node.plot,
                     },
                 );
                 walk(&node.children, out);
@@ -772,6 +803,36 @@ impl LayerTree {
                 node.expanded = f.expanded;
                 f.name.clone_into(&mut node.name);
                 node.snap = f.snap.clone();
+                node.frozen = f.frozen;
+                node.plot = f.plot;
+            }
+        });
+    }
+
+    /// Writes what `after` has other than `before`, flag by flag: what
+    /// changed in between by other means stays (a fold, another flag).
+    pub(crate) fn apply_flags(&mut self, before: &LayerFlags, after: &LayerFlags) {
+        visit_mut(&mut self.roots, &mut Vec::new(), &mut |_, node| {
+            let (Some(b), Some(a)) = (before.0.get(&node.id), after.0.get(&node.id)) else {
+                return;
+            };
+            if b.visible != a.visible {
+                node.visible = a.visible;
+            }
+            if b.locked != a.locked {
+                node.locked = a.locked;
+            }
+            if b.name != a.name {
+                a.name.clone_into(&mut node.name);
+            }
+            if b.snap != a.snap {
+                node.snap = a.snap.clone();
+            }
+            if b.frozen != a.frozen {
+                node.frozen = a.frozen;
+            }
+            if b.plot != a.plot {
+                node.plot = a.plot;
             }
         });
     }

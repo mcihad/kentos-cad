@@ -511,8 +511,8 @@ pub(crate) fn breaking_words(d: &XrefDiff, name: &str) -> Option<String> {
     ))
 }
 
-/// Each of our nodes given its source's look (`looks`, docs/adr/1060 §5): its style (an undo step), shown, locked,
-/// frozen and printed (the layer tree's own flags, as every layer's, docs/adr/0248 §2). The names of those that
+/// Each of our nodes given its source's look (`looks`, docs/adr/1060 §5): its style, shown, locked,
+/// frozen and printed, in the caller's one undo step. The names of those that
 /// changed, in the source's tree order.
 pub(crate) fn reset_layers(doc: &mut Document, looks: &[(String, LayerNode)]) -> Vec<String> {
     let mut out = Vec::new();

@@ -1,15 +1,14 @@
 //! Changes to the document, as the web's `CadDocument` and `LayerStore` make
 //! them.
 //!
-//! Object edits and layer styles are undoable: each call is one undo step, or
-//! joins the open transaction. The document does not check layer locks: like
+//! Object edits and the layers' styles and flags (visibility, lock, freeze,
+//! printing, name; docs/adr/9507 §11) are undoable: each call is one undo
+//! step, or joins the open transaction. The document does not check layer locks: like
 //! the web's model it accepts any edit, and the tools and commands that make
 //! edits ask `LayerTree::is_locked` and refuse (CLAUDE.md §7).
 //!
-//! Layer visibility, lock and name are project data too: they make the drawing
-//! unsaved at once but are not undoable and stay when a transaction around
-//! them fails. Folding a group and choosing the active layer are not edits at
-//! all, although a saved file keeps them (web).
+//! Folding a group and choosing the active layer are not edits at all,
+//! although a saved file keeps them (web).
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
@@ -23,7 +22,7 @@ use kentos_contracts::{
 use crate::document::Document;
 use crate::history::{LayerPlace, Op};
 use crate::identity::{Slot, new_uid};
-use crate::layers::NewLayer;
+use crate::layers::{LayerTree, NewLayer};
 use crate::store::Stored;
 
 /// Undo step names the web gives its edits; undo and redo return them.
@@ -35,6 +34,20 @@ pub mod labels {
     pub const LAYER_FIELDS: &str = "Alanlar";
     pub const LAYER_REMOVE: &str = "Katman sil";
     pub const LAYER_ADD: &str = "Katman ekle";
+    pub const LAYER_SHOW: &str = "Katmanı aç";
+    pub const LAYER_HIDE: &str = "Katmanı kapat";
+    pub const LAYER_LOCK: &str = "Katmanı kilitle";
+    pub const LAYER_UNLOCK: &str = "Katman kilidini aç";
+    pub const LAYER_FREEZE: &str = "Katmanı dondur";
+    pub const LAYER_THAW: &str = "Katmanı çöz";
+    pub const LAYER_PLOT: &str = "Katmanın yazdırılması";
+    pub const LAYER_RENAME: &str = "Katmanı yeniden adlandır";
+    pub const LAYER_SNAP: &str = "Katmanın keneti";
+    pub const LAYERS_SHOW: &str = "Bütün katmanları aç";
+    pub const LAYERS_THAW: &str = "Bütün katmanları çöz";
+    pub const LAYERS_ISOLATE: &str = "Katmanı yalıt";
+    pub const LAYERS_UNISOLATE: &str = "Yalıtımı kaldır";
+    pub const LAYERS_PREVIOUS: &str = "Önceki katman durumu";
     pub const GROUP_ADD: &str = "Grup ekle";
     pub const LAYER_MOVE: &str = "Katmanı taşı";
     pub const BLOCK_ADD: &str = "Blok tanımla";
@@ -563,13 +576,37 @@ impl Document {
             })
     }
 
-    // ── The layer tree's own changes (not undoable) ─────────────────────────
+    // ── The layers' flags (undo steps, docs/adr/9507 §11) ──────────────────
 
-    /// Shows or hides a layer or group; an edit when it changes.
-    pub fn set_layer_visible(&mut self, id: &str, visible: bool) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_visible(id, visible);
-        self.flags_written(framed, changed, base);
+    /// A change of the tree's flags by `write` as one undo step named
+    /// `label`; none when nothing changed. Whether something did.
+    fn write_flags(&mut self, label: &str, write: impl FnOnce(&mut LayerTree) -> bool) -> bool {
+        self.before_part(ProjectPart::LayerFlags);
+        let was = self.layers.flags();
+        if !write(&mut self.layers) {
+            return false;
+        }
+        let Some((before, after)) = was.changed_to(&self.layers.flags()) else {
+            return false;
+        };
+        self.record(
+            vec![Op::LayerFlags {
+                before: Arc::new(before),
+                after: Arc::new(after),
+            }],
+            label,
+        );
+        true
+    }
+
+    /// Shows or hides a layer or group. Whether it changed.
+    pub fn set_layer_visible(&mut self, id: &str, visible: bool) -> bool {
+        let label = if visible {
+            labels::LAYER_SHOW
+        } else {
+            labels::LAYER_HIDE
+        };
+        self.write_flags(label, |tree| tree.set_visible(id, visible))
     }
 
     pub fn toggle_layer_visible(&mut self, id: &str) {
@@ -579,85 +616,68 @@ impl Document {
     }
 
     pub fn toggle_layer_locked(&mut self, id: &str) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.toggle_locked(id);
-        self.flags_written(framed, changed, base);
+        if let Some(locked) = self.layers.get(id).map(|node| !node.locked) {
+            self.set_layer_locked(id, locked);
+        }
     }
 
-    /// Locks or unlocks a layer or group; an edit when it changes, never an
-    /// undo step (`cad.layers.set`, docs/adr/0248 §2). Whether it changed.
+    /// Locks or unlocks a layer or group. Whether it changed.
     pub fn set_layer_locked(&mut self, id: &str, locked: bool) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_locked(id, locked);
-        self.flags_written(framed, changed, base);
-        changed
+        let label = if locked {
+            labels::LAYER_LOCK
+        } else {
+            labels::LAYER_UNLOCK
+        };
+        self.write_flags(label, |tree| tree.set_locked(id, locked))
     }
 
-    /// Yazdır (docs/adr/0260 §4): whether a layer or group is printed; an
-    /// edit when it changes, never an undo step, as a lock. Whether it changed.
+    /// Yazdır (docs/adr/0260 §4): whether a layer or group is printed.
+    /// Whether it changed.
     pub fn set_layer_plot(&mut self, id: &str, plot: bool) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_plot(id, plot);
-        self.flags_written(framed, changed, base);
-        changed
+        self.write_flags(labels::LAYER_PLOT, |tree| tree.set_plot(id, plot))
     }
 
-    /// Dondur / Çöz (docs/adr/0311 §1): whether a layer or group is frozen;
-    /// an edit when it changes, never an undo step, as a lock. Whether it changed.
+    /// Dondur / Çöz (docs/adr/0311 §1): whether a layer or group is frozen.
+    /// Whether it changed.
     pub fn set_layer_frozen(&mut self, id: &str, frozen: bool) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_frozen(id, frozen);
-        self.flags_written(framed, changed, base);
-        changed
+        let label = if frozen {
+            labels::LAYER_FREEZE
+        } else {
+            labels::LAYER_THAW
+        };
+        self.write_flags(label, |tree| tree.set_frozen(id, frozen))
     }
 
-    /// Bütün katmanları çöz: an edit only when a node was frozen. Whether one was.
+    /// Bütün katmanları çöz. Whether one was frozen.
     pub fn thaw_all_layers(&mut self) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.thaw_all();
-        self.flags_written(framed, changed, base);
-        changed
+        self.write_flags(labels::LAYERS_THAW, LayerTree::thaw_all)
     }
 
     /// Yalıtımı kaldır (docs/adr/0311 §2): the nodes the last isolation hid
-    /// that are still hidden shown again; an edit only when one was.
+    /// that are still hidden shown again. Whether one was.
     pub fn unisolate_layers(&mut self) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.unisolate();
-        self.flags_written(framed, changed, base);
-        changed
+        self.write_flags(labels::LAYERS_UNISOLATE, LayerTree::unisolate)
     }
 
-    /// A layer's own snapping, on a group's every layer (docs/adr/0163 §4):
-    /// an edit, not an undo step, as a lock is.
+    /// A layer's own snapping, on a group's every layer (docs/adr/0163 §4).
     pub fn set_layer_snap(&mut self, id: &str, snap: Option<LayerSnap>) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.set_snap(id, snap);
-        self.flags_written(framed, changed, base);
+        self.write_flags(labels::LAYER_SNAP, |tree| tree.set_snap(id, snap));
     }
 
     /// Shows only this node, the groups above it and everything below it.
     pub fn isolate_layer(&mut self, id: &str) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.isolate(id);
-        self.flags_written(framed, changed, base);
+        self.write_flags(labels::LAYERS_ISOLATE, |tree| tree.isolate(id));
     }
 
     /// Shows only these nodes, the groups above them and everything below
-    /// them (Katmanı yalıt, docs/adr/0177 §1); an edit only when a node's
-    /// visibility changed, which it returns.
+    /// them (Katmanı yalıt, docs/adr/0177 §1). Whether a node's visibility changed.
     pub fn isolate_layers(&mut self, ids: &[String]) -> bool {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.isolate_many(ids);
-        self.flags_written(framed, changed, base);
-        changed
+        self.write_flags(labels::LAYERS_ISOLATE, |tree| tree.isolate_many(ids))
     }
 
-    /// Shows every layer and group; an edit only when one was hidden (docs/adr/0020).
-    pub fn show_all_layers(&mut self) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.show_all();
-        self.flags_written(framed, changed, base);
+    /// Shows every layer and group. Whether one was hidden.
+    pub fn show_all_layers(&mut self) -> bool {
+        self.write_flags(labels::LAYERS_SHOW, LayerTree::show_all)
     }
 
     /// Opens or closes a group in the tree: kept in the file, not an edit (web).
@@ -673,12 +693,9 @@ impl Document {
         self.layers.set_active(id)
     }
 
-    /// Renames a layer or group: trimmed, an empty name refused. The same name
-    /// again is not an edit (docs/adr/0020).
-    pub fn rename_layer(&mut self, id: &str, name: &str) {
-        let (framed, base) = (self.before_part(ProjectPart::LayerFlags), self.edits);
-        let changed = self.layers.rename(id, name);
-        self.flags_written(framed, changed, base);
+    /// Renames a layer or group: trimmed, an empty name refused. Whether the name changed.
+    pub fn rename_layer(&mut self, id: &str, name: &str) -> bool {
+        self.write_flags(labels::LAYER_RENAME, |tree| tree.rename(id, name))
     }
 
     /// Adds a layer or a group as one undo step, “Katman ekle” or “Grup
@@ -871,15 +888,6 @@ impl Document {
             self.after_part(ProjectPart::Sheets, framed, true, base);
         }
         Ok(())
-    }
-
-    /// A layer flag was written (`changed`): an edit, and, outside a
-    /// command's step, a journal row.
-    fn flags_written(&mut self, framed: bool, changed: bool, base: u64) {
-        if changed {
-            self.mark_edited();
-            self.after_part(ProjectPart::LayerFlags, framed, true, base);
-        }
     }
 }
 

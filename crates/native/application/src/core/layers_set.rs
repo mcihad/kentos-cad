@@ -1,9 +1,7 @@
-//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2): the layer tree's own
-//! changes, as the Katmanlar panel's eye, lock, freeze, name, Etkin katman
-//! yap make them: an
-//! edit of the drawing (dirty, a new revision), never an undo step
-//! (docs/adr/0020, the shared document cases); the active layer is kept in
-//! the file but is no edit. The shared cases are in
+//! `cad.layers.set` v1 (docs/adr/0248 §2, 0311 §1–§2, 9507 §11): the layers'
+//! flags, as the Katmanlar panel's eye, lock, freeze, name, Etkin katman yap
+//! make them: each change one undo step; the active layer is kept in the
+//! file but is no edit. The shared cases are in
 //! `fixtures/commands/v1/cad.layers.set.json`.
 
 use kentos_commands::{CommandResult, LayerNodeType, LayerSetOperation, LayersChanged, LayersSet};
@@ -60,11 +58,12 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
             )
         })
     };
-    if let Some(id) = input
-        .layer
-        .as_deref()
-        .filter(|_| !matches!(op, Op::Isolate | Op::ShowAll | Op::ThawAll | Op::Unisolate))
-    {
+    if let Some(id) = input.layer.as_deref().filter(|_| {
+        !matches!(
+            op,
+            Op::Isolate | Op::ShowAll | Op::ThawAll | Op::Unisolate | Op::Previous
+        )
+    }) {
         let n = known(id, "layer")?;
         if op == Op::Active {
             if n.kind == LayerNodeType::Group {
@@ -126,6 +125,10 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersSet) -> CommandResult<Layer
     }
     let mut copy = cx.doc.reading_copy();
     let mut output = write(&mut copy, input);
+    // A reading copy has no history of its own.
+    if input.operation == LayerSetOperation::Previous {
+        output.changed = cx.doc.has_previous_layers();
+    }
     output.revision = cx.doc.revision().to_string();
     CommandResult::Completed {
         output,
@@ -133,7 +136,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &LayersSet) -> CommandResult<Layer
     }
 }
 
-/// Makes the change: an edit when it changes the tree, never an undo step.
+/// Makes the change: one undo step when it changes the tree.
 pub fn execute(cx: &mut ExecutionContext<'_>, input: LayersSet) -> CommandResult<LayersChanged> {
     crate::call::recorded(
         cx,
@@ -161,16 +164,8 @@ fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
     let id = input.layer.as_deref().unwrap_or_default();
     let value = input.value.unwrap_or(false);
     let changed = match input.operation {
-        Op::Rename => {
-            let before = doc.revision();
-            doc.rename_layer(id, input.name.as_deref().unwrap_or_default());
-            doc.revision() != before
-        }
-        Op::Visible => {
-            let before = doc.revision();
-            doc.set_layer_visible(id, value);
-            doc.revision() != before
-        }
+        Op::Rename => doc.rename_layer(id, input.name.as_deref().unwrap_or_default()),
+        Op::Visible => doc.set_layer_visible(id, value),
         Op::Locked => doc.set_layer_locked(id, value),
         Op::Plot => doc.set_layer_plot(id, value),
         Op::Frozen => doc.set_layer_frozen(id, value),
@@ -181,11 +176,8 @@ fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
             doc.set_active_layer(id) && before
         }
         Op::Isolate => doc.isolate_layers(input.layers.as_deref().unwrap_or_default()),
-        Op::ShowAll => {
-            let before = doc.revision();
-            doc.show_all_layers();
-            doc.revision() != before
-        }
+        Op::ShowAll => doc.show_all_layers(),
+        Op::Previous => doc.previous_layers(),
     };
     LayersChanged {
         changed,

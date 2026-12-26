@@ -384,6 +384,7 @@
       "layer.showAll",
       "layer.unisolate",
       "layer.thawAll",
+      "layer.previous",
       "layer.merge",
       "layer.translate",
       "layer.list",

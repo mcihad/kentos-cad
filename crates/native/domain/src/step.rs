@@ -542,12 +542,12 @@ impl Document {
         {
             report.parts.push(ProjectPart::Sheets);
         }
-        if frame
+        let flagged = frame
             .flags
             .as_ref()
             .is_some_and(|flags| *flags != self.layers.flags())
-            || frame.active != self.layers.active()
-        {
+            || frame.active != self.layers.active();
+        if flagged && !report.parts.contains(&ProjectPart::LayerFlags) {
             report.parts.push(ProjectPart::LayerFlags);
         }
         if !ops.is_empty() {
@@ -642,6 +642,13 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
                 node_ids(&place.node, &mut ids);
                 for id in ids {
                     report.layers.remove(id);
+                }
+            }
+            Op::LayerFlags { .. } => {
+                for parts in [&mut report.parts, &mut report.undo_parts] {
+                    if !parts.contains(&ProjectPart::LayerFlags) {
+                        parts.push(ProjectPart::LayerFlags);
+                    }
                 }
             }
             // The active layer is a flag, said with the flags.

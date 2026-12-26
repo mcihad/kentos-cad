@@ -1331,7 +1331,7 @@
                     "name": "Bina",
                     "type": "layer",
                     "visible": true,
-                    "locked": false,
+                    "locked": true,
                     "expanded": true,
                     "style": {
                       "color": "fg",
@@ -1346,7 +1346,7 @@
                 "id": "yol",
                 "name": "Yol",
                 "type": "layer",
-                "visible": true,
+                "visible": false,
                 "locked": false,
                 "expanded": true,
                 "style": {
@@ -1360,7 +1360,7 @@
                 "id": "gizli",
                 "name": "Gizli",
                 "type": "layer",
-                "visible": false,
+                "visible": true,
                 "locked": false,
                 "expanded": true,
                 "style": {
