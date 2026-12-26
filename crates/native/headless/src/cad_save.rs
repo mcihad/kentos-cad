@@ -124,6 +124,18 @@ fn look(bytes: &[u8], file: CadFile) -> Result<(String, Option<Own>), HeadlessEr
     Ok((cad_own::digest(&read), own))
 }
 
+/// Why a drawing is not saved over `source`, the CAD file it was opened from without being its own (docs/adr/9501):
+/// another program's, or one KentOS saved that was changed or cut since. None when `path` is another file.
+pub fn over_source(path: &Path, source: &Path) -> Option<String> {
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    (real(path) == real(source)).then(|| {
+        format!(
+            "{} bu çizimin açıldığı kaynak dosya; içinde KentOS'un almadığı veriler olabilir, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin.",
+            path.display()
+        )
+    })
+}
+
 /// Where the file a save replaces is kept.
 pub fn backup_path(path: &Path) -> PathBuf {
     let mut name = path.as_os_str().to_owned();

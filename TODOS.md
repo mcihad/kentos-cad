@@ -12,8 +12,6 @@ Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaş�
 DXF ve KCAD yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501](docs/adr/dosya-bicimleri.md)).
 
 - [ ] `DWG-04` Açılan dosyanın nesne kimlikleri ve özgün verisi taşınır; değişmeyen nesne olduğu gibi geri yazılır.
-- [~] `DWG-05` Güvenli kayıt var (geçici dosya, `.bak`, geri okuma, başka programın dosyasını koruma). Kalan: kayıpların
-  listesinin pencerede gösterilmesi; başka programda değişmiş, eksik ya da onarılmış açılan KentOS dosyasının üstüne yazmayı durdurmak.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 

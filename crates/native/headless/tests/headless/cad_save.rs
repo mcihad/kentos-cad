@@ -189,6 +189,15 @@ fn a_file_another_program_changed_opens_as_it_left_it() {
         })
         .collect();
     assert_eq!(xs, [12.75], "the other program's point");
+    // It is a source now, not this drawing's file: a save goes elsewhere.
+    let mut again = Session::open(&target).expect("opens");
+    assert_eq!(again.save(None).expect_err("no file").code, "no_path");
+    let refused = again.save(Some(&target)).expect_err("its source");
+    assert_eq!(refused.code, "source_overwrite");
+    assert_eq!(std::fs::read(&target).expect("the file"), bytes);
+    let other = dir.join("yeni.dxf");
+    again.save(Some(&other)).expect("saves beside it");
+    again.save(None).expect("and over its own file");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -246,4 +255,67 @@ fn a_file_saved_again_elsewhere_unchanged_keeps_its_document() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// How long a save and an open take beside `.kcad`'s; run by hand in release: `cargo test --release -p kentos-headless
+/// --test headless cad_save::timing -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement, run by hand in release"]
+fn timing() {
+    use std::time::Instant;
+    for count in [10_000_u32, 100_000] {
+        let mut s = Session::new(&kentos_headless::new_drawing(&json!({})).expect("a drawing"))
+            .expect("a session");
+        let layer = s.summary()["activeLayer"].as_str().unwrap().to_owned();
+        let mut snapshot = s.document().to_snapshot_v2();
+        let done = s
+            .run(
+                "cad.line.create",
+                None,
+                Op::Execute,
+                json!({"layerId": layer, "a": {"x": 0.0, "y": 0.0}, "b": {"x": 1.0, "y": 0.5}}),
+            )
+            .expect("runs");
+        assert_eq!(done["status"], "completed", "{done}");
+        let one = s.document().to_snapshot_v2().entities.remove(0);
+        let first = s.document().to_snapshot_v2().uids[0];
+        for i in 0..count {
+            let mut e = one.clone();
+            if let kentos_commands::Entity::Line(l) = &mut e {
+                let (x, y) = (f64::from(i % 1000) * 1.25, f64::from(i / 1000) * 2.5);
+                l.base.id = i + 1;
+                (l.a.x, l.a.y, l.b.x, l.b.y) = (x, y, x + 1.0, y + 0.5);
+            }
+            snapshot.entities.push(e);
+            // Any distinct UUIDv7: its first bytes the time, its last ones the object's number.
+            let mut id = first;
+            id.0[12..].copy_from_slice(&i.to_be_bytes());
+            snapshot.uids.push(id);
+        }
+        let doc = kentos_domain::Document::from_snapshot_v2(snapshot).expect("a document");
+        let t = Instant::now();
+        let kcad = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("kcad");
+        println!("{count} nesne: kcad {} ms", t.elapsed().as_millis());
+        for (file, format) in [
+            (CadFile::Dxf, Format::Dxf),
+            (
+                CadFile::Dwg(kentos_commands::DwgVersion::AC1032),
+                Format::Dwg,
+            ),
+        ] {
+            let mut quiet = kentos_formats::watch::Quiet;
+            let t = Instant::now();
+            let made = make(&doc, kcad.clone(), file, &mut quiet).expect("made");
+            let saved = t.elapsed().as_millis();
+            let t = Instant::now();
+            let back = open_in(Path::new("x"), &made.bytes, format, None, &mut quiet)
+                .unwrap_or_else(|e| panic!("{}", e.message));
+            assert_eq!(back.kept, Kept::Whole);
+            println!(
+                "  {file:?}: kaydet {saved} ms, aç {} ms, {} KB",
+                t.elapsed().as_millis(),
+                made.bytes.len() / 1000
+            );
+        }
+    }
 }

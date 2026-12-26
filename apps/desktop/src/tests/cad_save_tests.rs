@@ -128,9 +128,19 @@ fn another_program_s_drawing_gets_a_file_of_its_own() {
     save(&mut app);
     assert!(app.document.as_ref().expect("a drawing").dirty());
     assert!(
-        last_said(&app).contains("başka bir programın çizimi"),
+        last_said(&app).contains("bu çizimin açıldığı kaynak dosya"),
         "{}",
         last_said(&app)
+    );
+    // Another drawing saved over it is refused too, once the file itself is read.
+    let mut other = app_with_drawing();
+    other.picker = Picker::File(source.clone());
+    edit(&mut other);
+    save(&mut other);
+    assert!(
+        last_said(&other).contains("başka bir programın çizimi"),
+        "{}",
+        last_said(&other)
     );
     assert!(std::fs::read(&source).expect("the source") == bytes);
     assert_eq!(names(&dir), ["ofis.dxf"]);
@@ -154,4 +164,54 @@ fn a_name_without_a_kind_gets_the_suggested_one() {
     assert!(doc.suggested_file().1.ends_with(".dwg"));
     doc.path = Some("/tmp/x/plan.kcad".into());
     assert!(doc.suggested_file().1.ends_with(".kcad"));
+}
+
+/// “Kaydet ve kapat” whose save is refused at once must not close the drawing at a later, ordinary save.
+#[test]
+fn a_refused_save_forgets_the_closing_it_was_for() {
+    use crate::app::Then;
+    let dir = scratch("cad-save-refused-close");
+    let source = dir.join("ofis.dxf");
+    std::fs::write(
+        &source,
+        include_bytes!("../../../../fixtures/formats/v1/dxf-units/mm.dxf"),
+    )
+    .expect("a copy");
+    let mut app = app_with_drawing();
+    app.document = Some(Document::read(&source).expect("opens"));
+    app.picker = Picker::File(source);
+    let _ = app.leave(Then::CloseTab);
+    let task = app.update(Message::DialogSave);
+    drive(&mut app, task);
+    assert!(app.save_then.is_none(), "forgotten");
+    app.picker = Picker::File(dir.join("ofis (KentOS).dxf"));
+    save(&mut app);
+    let doc = app.document.as_ref().expect("still open");
+    assert!(!doc.dirty());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn what_other_programs_do_not_see_is_said_once() {
+    let dir = scratch("cad-save-unseen");
+    let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/kcad/v2/modules.kcad");
+    let mut app = app_with_drawing();
+    let mut doc = Document::read(&sample).expect("the sample");
+    doc.path = None;
+    app.document = Some(doc);
+    app.picker = Picker::File(dir.join("ev.dwg"));
+    let said = |app: &App| {
+        app.log
+            .lines()
+            .filter(|l| l.text.contains("Öbür CAD programları"))
+            .count()
+    };
+    edit(&mut app);
+    save(&mut app);
+    assert_eq!(said(&app), 1, "{}", last_said(&app));
+    edit(&mut app);
+    save(&mut app);
+    assert!(!app.document.as_ref().expect("a drawing").dirty());
+    assert_eq!(said(&app), 1, "not again");
+    let _ = std::fs::remove_dir_all(&dir);
 }

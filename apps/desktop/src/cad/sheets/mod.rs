@@ -247,6 +247,7 @@ impl SheetMaps {
                         legacy: false,
                         disk: None,
                         source: None,
+                        unseen: Vec::new(),
                     };
                     (copy, spatial)
                 });

@@ -196,6 +196,14 @@ impl Session {
                 ));
             }
         };
+        let source = self
+            .opened_cad
+            .as_ref()
+            .and_then(|o| o["path"].as_str())
+            .map(PathBuf::from);
+        if let Some(why) = source.and_then(|s| crate::cad_save::over_source(&target, &s)) {
+            return Err(HeadlessError::new("source_overwrite", why));
+        }
         let revision = self.doc.revision();
         let cad = crate::cad_save::CadFile::of(&target);
         let (bytes, report) = match cad {

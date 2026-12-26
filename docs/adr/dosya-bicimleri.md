@@ -56,9 +56,14 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
   birleştirme yapılmadı (DWG-04).
 - Kayıt yazılanı geri okur: çizim de belge de tutmazsa dosyaya dokunulmaz. Önceki dosya `<ad>.bak` olarak kalır. Var olan DWG
   sürümünü korur, yeni DWG 2018 biçimindedir (AC1032).
-- KentOS'un kaydetmediği DWG ya da DXF'nin üzerine Kaydet yazmaz (`source_overwrite`): okunmayan nesneleri kaybolurdu. Farklı
-  kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
+- KentOS'un kaydetmediği DWG ya da DXF'nin üzerine Kaydet yazmaz (`source_overwrite`): okunmayan nesneleri kaybolurdu. Çizimin
+  açıldığı ama bütünüyle alınmayan dosya da (başka programda değişmiş ya da kesik KentOS dosyası) kaynaktır, üzerine
+  yazılmaz. Farklı kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
+- Öbür programların eksik ya da farklı göreceği veriler türleriyle bir kez, liste değişince yeniden söylenir; Python ve MCP'de
+  cevabın `report`'undadır.
 - Dış başvurunun kendi nesneleri DWG'ye yazılmaz, yalnız adı ve yolu yazılır; yazım denetimi onları saymaz.
+- Ölçüm (26 Aralık 2026, release, 13th Gen Intel(R) Core(TM) i5-13500, 100.000 çizgi; tek koşu): DWG kaydet 2,2 sn, aç 0,8 sn, 3,8 MB; DXF kaydet
+  1,3 sn, aç 0,6 sn, 33 MB. Kayıt arayüz iş parçacığında koşmaz ve durdurulur. (`cad_save::timing`)
 - Kurtarma kopyası KCAD kalır. Dışa aktarma ayrı iştir ve KentOS belgesini taşımaz.
 - Sınama: `fixtures/kcad/v2`'nin bütün çizimleri DXF ve DWG'ye yazılıp birebir geri açılır; kodekle üç sürümde yeniden kaydedilen
   sekiz çizim de belgesini korur. Başka bir CAD programında denenmedi (DWG-07).

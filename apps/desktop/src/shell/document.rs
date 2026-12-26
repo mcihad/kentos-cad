@@ -37,6 +37,8 @@ pub struct Document {
     /// Another program's DWG, DXF or NCZ this drawing was opened from (docs/adr/9501): Save asks for a file of its own,
     /// beside it.
     pub source: Option<PathBuf>,
+    /// What other programs do not see of its DWG or DXF, as last said (saving.rs).
+    pub unseen: Vec<String>,
 }
 
 /// The files Kaydet writes, the usual one first.
@@ -83,6 +85,7 @@ impl Document {
             session: session(),
             disk: None,
             source: None,
+            unseen: Vec::new(),
         })
     }
 
@@ -95,6 +98,7 @@ impl Document {
             session: session(),
             disk: None,
             source: None,
+            unseen: Vec::new(),
         })
     }
 
@@ -115,6 +119,7 @@ impl Document {
             legacy: false,
             disk: None,
             source: None,
+            unseen: Vec::new(),
         }
     }
 

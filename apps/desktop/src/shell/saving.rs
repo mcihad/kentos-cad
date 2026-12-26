@@ -248,7 +248,7 @@ fn write_cad(
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
-) -> Result<(), SaveError> {
+) -> Result<Vec<String>, SaveError> {
     if kentos_headless::file_commands::foreign_cad(path) {
         return Err(SaveError::Failed(format!(
             "{} başka bir programın çizimi; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin.",
@@ -287,7 +287,14 @@ fn write_cad(
     .map_err(|why| match ended {
         Err(e) => e,
         Ok(()) => SaveError::Failed(why),
-    })
+    })?;
+    let mut unseen: Vec<String> = Vec::new();
+    for item in made.report.notes.iter().chain(&made.report.skipped) {
+        if !unseen.contains(&item.what) {
+            unseen.push(item.what.clone());
+        }
+    }
+    Ok(unseen)
 }
 
 /// Writes checked bytes as the file `path` (see the module comment).
@@ -394,7 +401,8 @@ pub enum Event {
     /// The save `id` ended.
     Done {
         id: u64,
-        result: Result<(), SaveError>,
+        /// For a DWG or DXF, what other programs do not see of the drawing, by kind.
+        result: Result<Vec<String>, SaveError>,
     },
     /// Durdur in the save's panel.
     Stop,
@@ -468,6 +476,14 @@ impl App {
                 "“{name}” başka bir sekmede açık ({}); bu çizim onun dosyasının üstüne yazılmadı. Başka bir ad seçin ya da o sekmeye geçip orada kaydedin.",
                 file.display()
             ));
+            self.save_then_dropped();
+            return Task::none();
+        }
+        // Over the CAD file it was opened from without being its own: what was not taken from it would go.
+        let source = self.document.as_ref().and_then(|d| d.source.as_deref());
+        if let Some(why) = source.and_then(|s| kentos_headless::cad_save::over_source(path, s)) {
+            self.warn(why);
+            self.save_then_dropped();
             return Task::none();
         }
         // The symbols of Kitaplığım the drawing uses go into the file with it (docs/adr/9317).
@@ -480,6 +496,7 @@ impl App {
             && let Some(why) = doc.changed_on_disk()
         {
             self.warn(why);
+            self.save_then_dropped();
             return Task::none();
         }
         // A project still called by a new project's name takes its file's (docs/adr/9138): the title, the inspector,
@@ -543,6 +560,7 @@ impl App {
                 None => {
                     drop(model);
                     write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults)
+                        .map(|()| Vec::new())
                 }
             };
             let done = Event::Done { id, result };
@@ -551,6 +569,28 @@ impl App {
                 Message::Saving(done),
             ));
         })
+    }
+
+    /// Says what other CAD programs do not see of a drawing saved as DWG or DXF: once for a file, and again when the
+    /// list changes, so an ordinary save stays one line.
+    fn say_unseen(&mut self, session: u64, path: &Path, unseen: Vec<String>) {
+        let doc = match &mut self.document {
+            Some(doc) if doc.session == session => Some(doc),
+            _ => self.doc_tabs.find_mut(session),
+        };
+        let Some(doc) = doc else {
+            return;
+        };
+        if doc.unseen == unseen && doc.path.as_deref() == Some(path) {
+            return;
+        }
+        doc.unseen.clone_from(&unseen);
+        if !unseen.is_empty() {
+            self.output(format!(
+                "Öbür CAD programları bu dosyada şunları eksik ya da farklı görür: {}. KentOS dosyayı bütün verisiyle açar.",
+                unseen.join(", ")
+            ));
+        }
     }
 
     /// UR-001: the leaving “Kaydet ve …” waited for does not happen: the save was cancelled, refused or failed. The
@@ -584,12 +624,15 @@ impl App {
                 };
                 let name = s.name();
                 let task = match result {
-                    Ok(()) => match s.target {
-                        Target::File(path) => self.update(Message::Saved(Some(Ok(Written {
-                            session: s.session,
-                            path,
-                            revision: s.revision,
-                        })))),
+                    Ok(unseen) => match s.target {
+                        Target::File(path) => {
+                            self.say_unseen(s.session, &path, unseen);
+                            self.update(Message::Saved(Some(Ok(Written {
+                                session: s.session,
+                                path,
+                                revision: s.revision,
+                            }))))
+                        }
                     },
                     Err(SaveError::Stopped) => {
                         self.warn(format!(
