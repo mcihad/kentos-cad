@@ -12,7 +12,6 @@ use kentos_geometry_core::tools::hatch::{
 };
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::contract_pattern;
-use kentos_style_library::plan_hatches::{PlanHatch, plan_hatch, plan_hatches};
 
 use crate::Vec2;
 use crate::format::shortest;
@@ -131,48 +130,15 @@ pub fn user_categories(cx: &Context<'_>) -> Vec<Option<String>> {
         .collect()
 }
 
-/// The name of the pattern a hatch is written with: the project pattern chosen, else the plan legend's, else the
-/// library's choice (what a success message names, as [`spec`] writes it).
+/// The name of the pattern a hatch is written with: the project pattern chosen, else the library's
+/// choice (what a success message names, as [`spec`] writes it).
 pub fn chosen_name(m: &Memory, user: &[String]) -> String {
     let s = m.hatch_spaced;
-    match (user_of(m, user), plan_of(m)) {
-        (Some(own), _) => own.to_owned(),
-        (None, Some(p)) => p.name.clone(),
-        (None, None) if s.on => if s.double { USER_DOUBLE } else { USER }.to_owned(),
-        (None, None) => choice(m).name,
+    match user_of(m, user) {
+        Some(own) => own.to_owned(),
+        None if s.on => if s.double { USER_DOUBLE } else { USER }.to_owned(),
+        None => choice(m).name,
     }
-}
-
-/// What a success message calls the pattern: a plan legend's by its name and plan (`Park alanı (UİP)`), another as
-/// [`chosen_name`] names it.
-pub fn chosen_title(m: &Memory, user: &[String]) -> String {
-    match (user_of(m, user), plan_of(m)) {
-        (None, Some(p)) => p.label(),
-        _ => chosen_name(m, user),
-    }
-}
-
-/// The spatial plan legend's hatch chosen (docs/adr/9382); none: the library's choice or a project pattern.
-pub fn plan_of(m: &Memory) -> Option<&'static PlanHatch> {
-    m.hatch_plan
-        .and_then(|k| plan_hatches().get(usize::from(k)))
-}
-
-/// Chooses a plan legend's hatch with its colours (docs/adr/9382): its lines' colour as Renk (the legend's ink: the
-/// drawing's), its fill as Arka plan.
-fn choose_plan(m: &mut Memory, k: usize) {
-    let Some(p) = plan_hatches().get(k) else {
-        return;
-    };
-    let hex = |c: &Option<String>| {
-        c.as_deref()
-            .and_then(|c| u32::from_str_radix(c.trim_start_matches('#'), 16).ok())
-    };
-    m.hatch_plan = u16::try_from(k).ok();
-    m.hatch_user = None;
-    m.hatch_spaced.on = false;
-    m.hatch_spaced.colour = hex(&p.color);
-    m.hatch_background = hex(&p.background);
 }
 
 /// Arka plan as the command takes it, `#RRGGBB`.
@@ -201,9 +167,7 @@ pub fn user_of<'a>(m: &Memory, user: &'a [String]) -> Option<&'a str> {
 
 /// Whether the pattern chosen draws lines (Ölçek, Başlangıç and Ölçekli read).
 pub fn lined(m: &Memory, user: &[String]) -> bool {
-    user_of(m, user).is_some()
-        || plan_of(m).is_some()
-        || !matches!(choice(m).kind, Kind::Solid | Kind::Gradient(_))
+    user_of(m, user).is_some() || !matches!(choice(m).kind, Kind::Solid | Kind::Gradient(_))
 }
 
 /// Başlangıç as the command takes it.
@@ -306,20 +270,6 @@ pub fn pattern(m: &Memory, plot_scale: f64) -> Option<HatchPattern> {
     } else {
         (m.hatch_choice, m.hatch_scale, m.hatch_angle)
     };
-    // A plan legend's families are paper millimetres (docs/adr/9382).
-    if let Some(p) = plan_of(m).filter(|_| !s.on) {
-        return Some(HatchPattern {
-            kind: kentos_commands::HatchPatternType::Pattern,
-            angle: kentos_geometry_core::geom::hatch_pattern::turn_of(angle),
-            spacing: 1.0,
-            name: Some(p.name.clone()),
-            scale: Some(scale * plot_scale / 1000.0),
-            lines: Some(p.lines.clone()),
-            gradient: None,
-            origin: None,
-            tile: None,
-        });
-    }
     contract_pattern(pattern_of(&Options {
         choice,
         scale,
@@ -339,17 +289,15 @@ fn on(b: bool) -> &'static str {
 pub fn with_pattern_options(prompt: Prompt, m: &Memory, user: &[String]) -> Prompt {
     let c = choice(m);
     let own = user_of(m, user);
-    let plan = plan_of(m);
-    let library = own.is_none() && plan.is_none();
+    let library = own.is_none();
     let gradient = library && matches!(c.kind, Kind::Gradient(_));
     let solid = library && c.kind == Kind::Solid;
     let s = m.hatch_spaced;
-    let name = match (own, plan) {
-        (Some(o), _) => o.to_owned(),
-        (None, Some(p)) => p.label(),
-        (None, None) if s.on && s.double => USER_DOUBLE.to_owned(),
-        (None, None) if s.on => USER.to_owned(),
-        (None, None) => c.name,
+    let name = match own {
+        Some(o) => o.to_owned(),
+        None if s.on && s.double => USER_DOUBLE.to_owned(),
+        None if s.on => USER.to_owned(),
+        None => c.name,
     };
     let mut prompt = prompt.option_with("Desen", "D", name);
     if s.on {
@@ -534,18 +482,7 @@ pub fn inherit(h: &kentos_commands::HatchEntity, m: &mut Memory, user: &[String]
                 .position(|u| kentos_commands::same_hatch_pattern_name(u, n))
         });
     m.hatch_user = own.and_then(|k| u16::try_from(k).ok());
-    // A plan legend's by its name (docs/adr/9382).
-    m.hatch_plan = if own.is_none() && p.kind == T::Pattern {
-        p.name
-            .as_deref()
-            .and_then(plan_hatch)
-            .and_then(|found| plan_hatches().iter().position(|h| h.name == found.name))
-            .and_then(|k| u16::try_from(k).ok())
-    } else {
-        None
-    };
     if own.is_none()
-        && m.hatch_plan.is_none()
         && let Some(k) = choice_of(p)
     {
         m.hatch_choice = k;
@@ -596,10 +533,9 @@ pub fn inherit(h: &kentos_commands::HatchEntity, m: &mut Memory, user: &[String]
 pub fn option(key: &str, tie: bool, asking: &mut Option<Asking>, cx: &mut Context<'_>) -> bool {
     let user = user_names(cx);
     let own = user_of(cx.memory, &user).is_some();
-    let plan = plan_of(cx.memory).is_some();
     let kind = choice(cx.memory).kind;
-    let gradient = !own && !plan && matches!(kind, Kind::Gradient(_));
-    let solid = !own && !plan && kind == Kind::Solid;
+    let gradient = !own && matches!(kind, Kind::Gradient(_));
+    let solid = !own && kind == Kind::Solid;
     let lined = lined(cx.memory, &user);
     let m = &mut *cx.memory;
     let spaced = m.hatch_spaced.on;
@@ -607,7 +543,6 @@ pub fn option(key: &str, tie: bool, asking: &mut Option<Asking>, cx: &mut Contex
         // Desen: the library's next; a project pattern chosen goes back to the library's; Kullanıcı tanımlı to the
         // library's next.
         "D" if own => m.hatch_user = None,
-        "D" if plan => m.hatch_plan = None,
         "D" => {
             m.hatch_spaced.on = false;
             m.hatch_choice = (m.hatch_choice + 1) % choices().len();
@@ -776,7 +711,6 @@ pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
         cx.memory.hatch_spaced.double = double;
         cx.memory.hatch_choice = usize::from(double);
         cx.memory.hatch_user = None;
-        cx.memory.hatch_plan = None;
         return true;
     }
     cx.memory.hatch_spaced.on = false;
@@ -787,60 +721,21 @@ pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
         .position(|u| kentos_commands::same_hatch_pattern_name(u, trim_white(text)))
     {
         cx.memory.hatch_user = u16::try_from(k).ok();
-        cx.memory.hatch_plan = None;
         return true;
     }
-    // The library's name, a plan legend's name, a part of a library name (“çelik”, docs/adr/9372), a part of a
-    // legend's name (“yeşil”, docs/adr/9382).
+    // The library's name, then a part of a library name (“çelik”, docs/adr/9372).
     let library = |cx: &mut Context<'_>, k: usize| {
         cx.memory.hatch_choice = k;
         cx.memory.hatch_user = None;
-        cx.memory.hatch_plan = None;
         true
     };
     if let Some(k) = choice_named(text) {
         return library(cx, k);
     }
-    if let Some(k) = plan_hatch(trim_white(text))
-        .and_then(|found| plan_hatches().iter().position(|h| h.name == found.name))
-    {
-        choose_plan(cx.memory, k);
-        return true;
-    }
-    if let Some(k) = choice_holding(text) {
-        return library(cx, k);
-    }
-    match plan_holding(text) {
-        Some(k) => {
-            choose_plan(cx.memory, k);
-            true
-        }
+    match choice_holding(text) {
+        Some(k) => library(cx, k),
         None => false,
     }
-}
-
-/// The first plan legend whose name holds `word` (its case aside, Turkish), from three letters (docs/adr/9382).
-fn plan_holding(word: &str) -> Option<usize> {
-    // Turkish capitals first (İ → i, I → ı), then the dotted and the dotless i alike.
-    let fold = |s: &str| -> String {
-        s.trim()
-            .chars()
-            .map(|c| match c {
-                'İ' => 'i',
-                'I' => 'ı',
-                c => c,
-            })
-            .collect::<String>()
-            .to_lowercase()
-            .replace('ı', "i")
-    };
-    let w = fold(word);
-    if w.chars().count() < 3 {
-        return None;
-    }
-    plan_hatches()
-        .iter()
-        .position(|h| fold(&h.label()).contains(&w))
 }
 
 /// A group's title in a menu: an entry without a value.
@@ -867,12 +762,7 @@ fn pattern_menu(
     let mut out = Vec::new();
     // The groups in this order, each choice in its own order (the menu chooses by name, not by place).
     let all = choices();
-    let plan = plan_of(m).map(|p| p.name.as_str());
     for group in ["Genel", "ANSI", "ISO", "TS 5319", "Degrade"] {
-        // The spatial plan legends before the gradients, by their plans (docs/adr/9382).
-        if group == "Degrade" {
-            out.extend(plan_menu(own.or(plan)));
-        }
         let mut first = true;
         for (k, c) in all.iter().enumerate().filter(|(_, c)| c.group == group) {
             if first {
@@ -884,7 +774,7 @@ fn pattern_menu(
                 typed: c.typed.clone(),
                 icon: Some(icon_name(&c.icon)),
                 preview: Some(icon_name(&c.preview)),
-                checked: own.is_none() && plan.is_none() && !s.on && k == m.hatch_choice,
+                checked: own.is_none() && !s.on && k == m.hatch_choice,
                 command: None,
             });
         }
@@ -926,29 +816,6 @@ fn pattern_menu(
         checked: false,
         command: Some("hatchPatterns.manage"),
     });
-    out
-}
-
-/// The spatial plan legends' hatches under Mekânsal plan · UİP, NİP, ÇDP, MSP (docs/adr/9382), each with its sample.
-fn plan_menu(chosen: Option<&str>) -> Vec<OptionChoice> {
-    let mut out = Vec::new();
-    for plan in ["UİP", "NİP", "ÇDP", "MSP"] {
-        let mut first = true;
-        for h in plan_hatches().iter().filter(|h| h.plan == plan) {
-            if first {
-                out.push(header(&format!("Mekânsal plan · {plan}")));
-                first = false;
-            }
-            out.push(OptionChoice {
-                label: h.label(),
-                typed: h.name.clone(),
-                icon: Some(icon_name(&format!("hatchSwatch{}", h.name))),
-                preview: Some(icon_name(&format!("hatchPreview{}", h.name))),
-                checked: chosen == Some(h.name.as_str()),
-                command: None,
-            });
-        }
-    }
     out
 }
 
@@ -1142,12 +1009,6 @@ pub fn icon_name(name: &str) -> &'static str {
             choices()
                 .into_iter()
                 .flat_map(|c| [c.icon, c.preview])
-                .chain(plan_hatches().iter().flat_map(|h| {
-                    [
-                        format!("hatchSwatch{}", h.name),
-                        format!("hatchPreview{}", h.name),
-                    ]
-                }))
                 .map(|n| &*Box::leak(n.into_boxed_str()))
                 .collect()
         })
@@ -1155,108 +1016,4 @@ pub fn icon_name(name: &str) -> &'static str {
         .find(|n| **n == name)
         .copied()
         .unwrap_or("hatch")
-}
-
-/// A plan legend's name and plan for its pattern's name (docs/adr/9382): `Park alanı (UİP)`.
-pub fn legend_label(name: &str) -> Option<String> {
-    plan_hatch(name).map(PlanHatch::label)
-}
-
-/// A plan legend's background for its pattern's name (docs/adr/9382), `#RRGGBB`: what Tarama gives its hatches.
-pub fn legend_background(name: &str) -> Option<String> {
-    plan_hatch(name).and_then(|p| p.background.clone())
-}
-
-/// A plan legend's sample as an icon's markup, for an icon name the catalog has none of (docs/adr/9382):
-/// `hatchSwatch<name>` a 20 × 20 square, `hatchPreview<name>` the menu's wide sample, both framed as the catalog's
-/// samples are and drawn from the pattern's families at a millimetre a unit. None for another name.
-pub fn swatch_markup(name: &str) -> Option<&'static str> {
-    use std::collections::HashMap;
-    use std::sync::{Mutex, OnceLock};
-    static MADE: OnceLock<Mutex<HashMap<String, &'static str>>> = OnceLock::new();
-    let (wide, pattern) = match (
-        name.strip_prefix("hatchSwatch"),
-        name.strip_prefix("hatchPreview"),
-    ) {
-        (Some(n), _) => (false, n),
-        (_, Some(n)) => (true, n),
-        _ => return None,
-    };
-    let hatch = plan_hatches().iter().find(|h| h.name == pattern)?;
-    let made = MADE.get_or_init(|| Mutex::new(HashMap::new()));
-    let mut made = made.lock().ok()?;
-    if let Some(markup) = made.get(name) {
-        return Some(markup);
-    }
-    // The frame as the catalog's samples: its box, the lines inside it a unit in.
-    let (x0, y0, w, h) = if wide {
-        (0.5, 0.5, 45.67, 19.0)
-    } else {
-        (3.5, 3.5, 13.0, 13.0)
-    };
-    let (ix0, iy0, ix1, iy1) = (x0 + 0.5, y0 + 0.5, x0 + w - 0.5, y0 + h - 0.5);
-    // The drawing's y is up, the icon's down: the ring in drawing units, the pieces turned back.
-    let ring = [
-        kentos_geometry_core::Vec2::new(ix0, 0.0),
-        kentos_geometry_core::Vec2::new(ix1, 0.0),
-        kentos_geometry_core::Vec2::new(ix1, iy1 - iy0),
-        kentos_geometry_core::Vec2::new(ix0, iy1 - iy0),
-    ];
-    let contract = HatchPattern {
-        kind: kentos_commands::HatchPatternType::Pattern,
-        angle: 0.0,
-        spacing: 1.0,
-        name: Some(hatch.name.clone()),
-        scale: Some(1.0),
-        lines: Some(hatch.lines.clone()),
-        gradient: None,
-        origin: None,
-        tile: None,
-    };
-    let pieces = kentos_geometry_core::geom::hatch_pattern::pattern_pieces(
-        &ring,
-        &[],
-        &kentos_scene_query::geometry::core_pattern(&contract),
-        400,
-    );
-    let at = |p: kentos_geometry_core::Vec2| (p.x, iy1 - p.y);
-    let mut d = String::new();
-    for [a, b] in &pieces.segments {
-        let ((ax, ay), (bx, by)) = (at(*a), at(*b));
-        d.push_str(&format!(
-            "M{} {}L{} {}",
-            shortest_px(ax),
-            shortest_px(ay),
-            shortest_px(bx),
-            shortest_px(by)
-        ));
-    }
-    for p in &pieces.dots {
-        let (x, y) = at(*p);
-        d.push_str(&format!(
-            "M{} {}L{} {}",
-            shortest_px(x - 0.3),
-            shortest_px(y),
-            shortest_px(x + 0.3),
-            shortest_px(y)
-        ));
-    }
-    let rx = if wide { 1.5 } else { 1.0 };
-    let frame = if wide { 1.0 } else { 1.2 };
-    let markup = format!(
-        "<rect x=\"{x0}\" y=\"{y0}\" width=\"{w}\" height=\"{h}\" rx=\"{rx}\" stroke-width=\"{frame}\"/>{}",
-        if d.is_empty() {
-            String::new()
-        } else {
-            format!("<path d=\"{d}\" stroke-width=\"1\"/>")
-        }
-    );
-    let leaked: &'static str = Box::leak(markup.into_boxed_str());
-    made.insert(name.to_owned(), leaked);
-    Some(leaked)
-}
-
-/// A coordinate of a sample to a hundredth.
-fn shortest_px(v: f64) -> String {
-    shortest((v * 100.0).round() / 100.0)
 }

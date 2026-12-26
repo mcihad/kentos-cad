@@ -109,7 +109,7 @@ impl App {
                         menu = if let Some(command) = c.command {
                             menu.item(c.label.clone(), Message::Run(command))
                         } else if c.typed.is_empty() {
-                            // A group's title (Kullanım's MPYY legend groups): no value.
+                            // A group's title (Desen's groups): no value.
                             menu.header(c.label.clone())
                         } else {
                             let menu = menu.item(

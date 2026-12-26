@@ -2708,7 +2708,7 @@ def broken(minimal_content, minimal_file):
     files["modules-in-schema-253.kcad"] = container(with_modules(cmap({"arch": uint(1)}), uint(253)))
     files["modules-arch-newer.kcad"] = container(with_modules(cmap({"arch": uint(4000)}), uint(254)))
     files["modules-unknown-module.kcad"] = container(with_modules(cmap({"rail": uint(1)}), uint(254)))
-    files["modules-extension.kcad"] = container(with_modules(cmap({"ext": cmap({"mezarlik-bs": uint(1)})}), uint(254)))
+    files["modules-extension.kcad"] = container(with_modules(cmap({"ext": cmap({"mahal-listesi": uint(1)})}), uint(254)))
     files["modules-empty.kcad"] = container(with_modules(cmap({}), uint(254)))
     files["modules-zero.kcad"] = container(with_modules(cmap({"arch": uint(0)}), uint(254)))
     files["unknown-field.kcad"] = container(with_parts({**parts, "extra": text("?")}))

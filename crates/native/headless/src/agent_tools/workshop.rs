@@ -147,7 +147,7 @@ pub(super) fn workshop_folder(
         return Err(HeadlessError::new(
             "invalid_input",
             format!(
-                "“{id}” bir eklenti kimliği değil: ters alan adı, küçük harf, en az iki parça (tr.belediye.mezarlik)."
+                "“{id}” bir eklenti kimliği değil: ters alan adı, küçük harf, en az iki parça (tr.belediye.kapilar)."
             ),
         ));
     }

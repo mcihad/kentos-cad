@@ -1,6 +1,5 @@
 //! The system library: everything that ships with KentOS. Two files:
-//! - the basic symbols and MPYY's 695 symbols and 81 drawings (docs/STYLE.md §8), a `.kstil` file kept as it is: its
-//!   TypeScript source left with the web app (docs/adr/9402);
+//! - the basic symbols: line types, marks and area fills;
 //! - the general library: Genel, point, line and area symbols for every kind of map by theme, and
 //!   Kent, a city's trees, plants, furniture, signs, markings, paving and utility details.
 //!
@@ -14,7 +13,7 @@ use serde_json::Value;
 
 use crate::library::{Item, StyleLibrary};
 
-/// The basic and MPYY items, as the web writes them.
+/// The basic items (`temel.*`).
 const FILE: &str = include_str!("../../style/assets/system-library.kstil");
 /// The general library's items (`genel.*`, `kent.*`).
 const GENERAL: &str = include_str!("../../style/assets/general-library.kstil");
@@ -52,7 +51,7 @@ fn system() -> &'static System {
     SYSTEM.get_or_init(read)
 }
 
-/// The system items, in their files' order (the plan legends' hatches read them, docs/adr/9382).
+/// The system items, in their files' order (the pattern window lists the drawings a tile can be made of).
 pub fn items() -> &'static [Item] {
     &system().items
 }
@@ -73,7 +72,7 @@ mod tests {
     use crate::library::{ItemKind, Source};
 
     #[test]
-    fn ships_the_web_s_system_library() {
+    fn ships_the_system_library() {
         let lib = super::library();
         let items = lib.items(Some(Source::System));
         let symbols = items
@@ -81,8 +80,8 @@ mod tests {
             .filter(|(i, _)| i.kind() == ItemKind::Symbol)
             .count();
         let assets = items.len() - symbols;
-        assert!(symbols >= 695 + 340, "symbols: {symbols}");
-        assert!(assets >= 81 + 120, "assets: {assets}");
+        assert!(symbols >= 22 + 340, "symbols: {symbols}");
+        assert!(assets >= 120, "assets: {assets}");
         assert!(lib.symbol("temel.cizgi.surekli").is_some());
         assert!(lib.symbol("genel.nokta.ulasim.otobus-duragi").is_some());
         assert!(lib.symbol("kent.nokta.agac.yaprakli").is_some());

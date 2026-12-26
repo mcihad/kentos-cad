@@ -1,0 +1,10 @@
+{
+  "format": "kentos.ui.panel",
+  "schemaVersion": 1,
+  "title": "Oda sorgulama",
+  "body": [
+    { "type": "textField", "id": "query", "label": "Oda no ya da durum", "placeholder": "O-12" },
+    { "type": "button", "id": "search", "label": "Ara", "command": "search", "table": "results", "primary": true },
+    { "type": "table", "id": "results", "label": "Bulunan odalar" }
+  ]
+}

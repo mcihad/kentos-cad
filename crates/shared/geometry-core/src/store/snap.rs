@@ -1337,7 +1337,7 @@ mod tests {
         );
         s.put(
             2.0,
-            "mezar_yeri",
+            "oda",
             false,
             line(Vec2::new(0.0, 1.0), Vec2::new(10.0, 1.0)),
         );
@@ -1353,14 +1353,10 @@ mod tests {
             layers: Some(layers.iter().map(|l| (*l).to_owned()).collect()),
             ..SnapExtras::default()
         };
-        let graves = s.snap_ex(p, 1.0, kinds, None, &asked(&["mezar_yeri"]));
+        let rooms = s.snap_ex(p, 1.0, kinds, None, &asked(&["oda"]));
+        assert_eq!(rooms.map(|h| h.id), Some(2.0), "the room layer's end only");
         assert_eq!(
-            graves.map(|h| h.id),
-            Some(2.0),
-            "the grave layer's end only"
-        );
-        assert_eq!(
-            s.snap_ex(p, 1.0, kinds, None, &asked(&["mezar_parsel"])),
+            s.snap_ex(p, 1.0, kinds, None, &asked(&["bagimsiz_bolum"])),
             None,
             "a layer the drawing lacks takes none"
         );

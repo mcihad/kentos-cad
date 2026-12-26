@@ -18,7 +18,7 @@ impl Manifest {
                 "/id",
                 format!(
                     "Kimlik “{}” ters alan adı biçiminde değil: küçük İngilizce harf, rakam ve tire; noktayla ayrılmış en az \
-                     iki parça (ör. tr.ornek.mebis).",
+                     iki parça (ör. tr.ornek.mahal).",
                     m.id
                 ),
             );

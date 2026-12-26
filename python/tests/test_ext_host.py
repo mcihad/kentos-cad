@@ -441,18 +441,18 @@ class ExtHostTest(unittest.TestCase):
         # docs/adr/8057 §23: schema.json read from the package's own folder, its layer written through KentOS's broker
         # with its schema name as its id.
         with open(os.path.join(self.folder, "schema.json"), "w", encoding="utf-8") as f:
-            json.dump({"layers": [{"name": "mezar_yeri", "title": "Mezar yeri", "geometry": "area",
-                                   "fields": [{"name": "mezar_no", "kind": "text"}]}]}, f)
+            json.dump({"layers": [{"name": "oda", "title": "Oda", "geometry": "area",
+                                   "fields": [{"name": "oda_no", "kind": "text"}]}]}, f)
         self.kentos.hello()
         done, _ = self.kentos.invoke("schema", "deneme.logic:schema")
         self.assertTrue(done["ok"], done)
         self.assertEqual(done["result"]["message"], "1 grup ve katman kuruldu.")
-        self.assertEqual(done["result"]["rows"], [{"Tür": "Katman", "Kimlik": "mezar_yeri", "Ad": "Mezar yeri",
+        self.assertEqual(done["result"]["rows"], [{"Tür": "Katman", "Kimlik": "oda", "Ad": "Oda",
                                                    "Sonuç": "eklendi"}])
         layers = json.loads(self.kentos.session.layers())
-        found = [n for n in layers if n["id"] == "mezar_yeri"]
-        self.assertEqual([n["name"] for n in found], ["Mezar yeri"])
-        self.assertEqual([f["name"] for f in found[0]["fields"]], ["mezar_no"])
+        found = [n for n in layers if n["id"] == "oda"]
+        self.assertEqual([n["name"] for n in found], ["Oda"])
+        self.assertEqual([f["name"] for f in found[0]["fields"]], ["oda_no"])
 
     def test_the_package_stays_as_installed(self) -> None:
         # Its integrity check refuses files added to it: the bytecode goes to the environment's folder (14 November 2026:
@@ -596,11 +596,11 @@ class ExtHostTest(unittest.TestCase):
 
 
 class ReferenceExtensionTest(unittest.TestCase):
-    """MEBİS, the reference extension (fixtures/extensions/v1/mebis), run from its own folder as KentOS runs it."""
+    """Mahal, the reference extension (fixtures/extensions/v1/mahal), run from its own folder as KentOS runs it."""
 
     def setUp(self) -> None:
         here = os.path.dirname(os.path.abspath(__file__))
-        self.package = os.path.normpath(os.path.join(here, "..", "..", "fixtures", "extensions", "v1", "mebis"))
+        self.package = os.path.normpath(os.path.join(here, "..", "..", "fixtures", "extensions", "v1", "mahal"))
         self.pycache = tempfile.mkdtemp(prefix="kentos-ext-pyc-")
         self.kentos = Kentos(self.package, os.path.join(self.pycache, "imported.txt"), self.pycache)
 
@@ -608,29 +608,29 @@ class ReferenceExtensionTest(unittest.TestCase):
         self.kentos.close()
         shutil.rmtree(self.pycache, ignore_errors=True)
 
-    def test_its_search_lists_the_graves_whose_number_or_status_has_the_query(self) -> None:
-        # Real window, 14 November 2026: the panel's search read the record instead of its object and found no grave.
+    def test_its_search_lists_the_rooms_whose_number_or_status_has_the_query(self) -> None:
+        # Real window, 14 November 2026: the panel's search read the record instead of its object and found no room.
         self.kentos.hello()
-        done, _ = self.kentos.invoke("search", "mebis.logic:search", params={"query": "BOS"})
+        done, _ = self.kentos.invoke("search", "mahal.logic:search", params={"query": "BOS"})
         self.assertTrue(done["ok"], done)
-        self.assertIn("MEBİS katmanlarını kur", done["result"]["message"], "no layer yet: said, not a traceback")
+        self.assertIn("Mahal katmanlarını kur", done["result"]["message"], "no layer yet: said, not a traceback")
         doc = self.kentos.drawing
-        cad.layers.edit(doc, operation="add", id="mezar_yeri", name="Mezar yeri", geometry="area")
+        cad.layers.edit(doc, operation="add", id="oda", name="Oda", geometry="area")
         ring = [(0.0, 0.0), (1.1, 0.0), (1.1, 2.2), (0.0, 2.2)]
-        empty = cad.polygon.create(doc, layer_id="mezar_yeri", pts=ring, attrs={"mezar_no": "M-12", "durum": "BOS"})
-        cad.polygon.create(doc, layer_id="mezar_yeri", pts=[(x + 2, y) for x, y in ring],
-                           attrs={"mezar_no": "M-13", "durum": "DOLU"})
+        empty = cad.polygon.create(doc, layer_id="oda", pts=ring, attrs={"oda_no": "O-12", "durum": "BOS"})
+        cad.polygon.create(doc, layer_id="oda", pts=[(x + 2, y) for x, y in ring],
+                           attrs={"oda_no": "O-13", "durum": "DOLU"})
         for query in ("bos", "Boş"):
-            done, _ = self.kentos.invoke("search", "mebis.logic:search", params={"query": query})
+            done, _ = self.kentos.invoke("search", "mahal.logic:search", params={"query": query})
             self.assertTrue(done["ok"], done)
             result = done["result"]
-            self.assertEqual(result["message"], "1 mezar yeri bulundu.", query)
-            # The row's uid shows the grave when clicked; its columns are the user's words.
-            self.assertEqual(result["rows"], [{"uid": empty.uid, "Mezar no": "M-12", "Ada no": "—", "Durum": "Boş"}])
-        done, _ = self.kentos.invoke("search", "mebis.logic:search", params={"query": ""})
-        self.assertEqual([r["Mezar no"] for r in done["result"]["rows"]], ["M-12", "M-13"])
+            self.assertEqual(result["message"], "1 oda bulundu.", query)
+            # The row's uid shows the room when clicked; its columns are the user's words.
+            self.assertEqual(result["rows"], [{"uid": empty.uid, "Oda no": "O-12", "Kat no": "—", "Durum": "Boş"}])
+        done, _ = self.kentos.invoke("search", "mahal.logic:search", params={"query": ""})
+        self.assertEqual([r["Oda no"] for r in done["result"]["rows"]], ["O-12", "O-13"])
         # Nothing found is a report of no rows, not a message: the panel's table empties (it kept the rows before).
-        done, _ = self.kentos.invoke("search", "mebis.logic:search", params={"query": "yok"})
+        done, _ = self.kentos.invoke("search", "mahal.logic:search", params={"query": "yok"})
         self.assertEqual((done["result"]["kind"], done["result"]["rows"]), ("report", []))
 
 

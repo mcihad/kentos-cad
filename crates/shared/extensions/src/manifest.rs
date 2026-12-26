@@ -30,7 +30,7 @@ pub struct Manifest {
     /// `kentos.extension`.
     pub format: String,
     pub schema_version: u32,
-    /// Reverse domain, lower case, two parts at least: `tr.ornek.mebis`.
+    /// Reverse domain, lower case, two parts at least: `tr.ornek.mahal`.
     pub id: String,
     /// A semantic version; a pre-release (`1.2.0-beta.1`) puts it on the preview channel.
     pub version: String,
@@ -837,7 +837,7 @@ pub(crate) fn is_local_id(id: &str) -> bool {
         && !id.ends_with('-')
 }
 
-/// An extension's id: reverse domain, lower case, two parts at least (`tr.ornek.mebis`).
+/// An extension's id: reverse domain, lower case, two parts at least (`tr.ornek.mahal`).
 pub fn is_extension_id(id: &str) -> bool {
     id.len() <= 128 && id.split('.').count() >= 2 && id.split('.').all(is_local_id)
 }
@@ -867,7 +867,7 @@ fn is_command_id(id: &str) -> bool {
         })
 }
 
-/// A layer's schema name (`mezar_parsel`).
+/// A layer's schema name (`bagimsiz_bolum`).
 fn is_schema_name(name: &str) -> bool {
     let b = name.as_bytes();
     !b.is_empty()
@@ -1074,7 +1074,7 @@ impl Checker<'_> {
             self.add(
                 "manifest_handler",
                 at,
-                format!("“{handler}” modül.yolu:fonksiyon biçiminde değil (ör. mebis.logic:init_schema)."),
+                format!("“{handler}” modül.yolu:fonksiyon biçiminde değil (ör. mahal.logic:init_schema)."),
             );
         }
     }
@@ -1156,7 +1156,7 @@ impl Checker<'_> {
             self.add(
                 "manifest_when",
                 format!("{at}/layerSchema"),
-                format!("“{schema}” bir katman şeması adı değil: küçük harf, rakam ve alt çizgi (ör. mezar_parsel)."),
+                format!("“{schema}” bir katman şeması adı değil: küçük harf, rakam ve alt çizgi (ör. bagimsiz_bolum)."),
             );
         }
         if let Some(capability) = when.capability_granted

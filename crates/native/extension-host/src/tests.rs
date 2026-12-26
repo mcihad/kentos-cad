@@ -383,7 +383,7 @@ fn dependencies_order_the_start_and_a_cycle_is_refused() {
     let temp = Temp::new("bagimlilik");
     let mut r = open(&temp.0);
     let base = "tr.ornek.kent-temel";
-    let app = "tr.ornek.mebis";
+    let app = "tr.ornek.mahal";
     let first = install(&mut r, &package(app, "1.0.0", &[(base, "^1.2")]));
     assert!(
         first.activation.unwrap().is_err(),
@@ -546,9 +546,9 @@ fn what_the_user_did_not_grant_is_left_out() {
     );
 }
 
-/// The MEBİS golden folder without its dependency on another extension.
-fn mebis_folder(dir: &Path) {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/extensions/v1/mebis");
+/// The Mahal golden folder without its dependency on another extension.
+fn mahal_folder(dir: &Path) {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/extensions/v1/mahal");
     for (path, data) in store::read_files(&root).unwrap() {
         let target = dir.join(&path);
         fs::create_dir_all(target.parent().unwrap()).unwrap();
@@ -569,8 +569,8 @@ fn mebis_folder(dir: &Path) {
 #[test]
 fn the_review_lists_the_python_packages_and_an_updates_difference() {
     let temp = Temp::new("paketler");
-    let folder = temp.0.join("mebis-kaynak");
-    mebis_folder(&folder);
+    let folder = temp.0.join("mahal-kaynak");
+    mahal_folder(&folder);
     let mut r = open(&temp.0.join("kayit"));
     let packed = |files: &BTreeMap<String, Vec<u8>>| {
         kentos_extensions::pack(files, &Limits::default())
@@ -630,8 +630,8 @@ fn the_review_lists_the_python_packages_and_an_updates_difference() {
     edit(
         &mut files,
         "uv.lock",
-        "name = \"mebis\"\nversion = \"1.0.0\"",
-        "name = \"mebis\"\nversion = \"1.1.0\"",
+        "name = \"mahal\"\nversion = \"1.0.0\"",
+        "name = \"mahal\"\nversion = \"1.1.0\"",
     );
     edit(
         &mut files,
@@ -683,8 +683,8 @@ fn the_review_lists_the_python_packages_and_an_updates_difference() {
 #[test]
 fn the_policy_judges_the_python_packages_a_package_brings() {
     let temp = Temp::new("paket-ilkesi");
-    let folder = temp.0.join("mebis-kaynak");
-    mebis_folder(&folder);
+    let folder = temp.0.join("mahal-kaynak");
+    mahal_folder(&folder);
     let bytes = kentos_extensions::pack(&store::read_files(&folder).unwrap(), &Limits::default())
         .unwrap()
         .bytes;
@@ -780,9 +780,9 @@ fn the_policy_judges_the_python_packages_a_package_brings() {
     // Blocked afterwards: the installed extension stops with the reason, it is not removed.
     let r = open_with(&root, policy(json!({"blockedPythonPackages": ["shapely"]})));
     assert!(
-        matches!(r.state("tr.ornek.mebis"), Some(State::Blocked { reason }) if reason.contains("“shapely”")),
+        matches!(r.state("tr.ornek.mahal"), Some(State::Blocked { reason }) if reason.contains("“shapely”")),
         "{:?}",
-        r.state("tr.ornek.mebis")
+        r.state("tr.ornek.mahal")
     );
     assert_eq!(r.extensions().len(), 1);
 }
@@ -790,8 +790,8 @@ fn the_policy_judges_the_python_packages_a_package_brings() {
 #[test]
 fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly() {
     let temp = Temp::new("gelistirici");
-    let folder = temp.0.join("mebis-kaynak");
-    mebis_folder(&folder);
+    let folder = temp.0.join("mahal-kaynak");
+    mahal_folder(&folder);
     let mut r = open(&temp.0.join("kayit"));
     let text = fs::read_to_string(folder.join("manifest.json")).unwrap();
     let granted: Vec<Capability> = kentos_extensions::Manifest::read(&text)
@@ -817,19 +817,19 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
     assert!(
         a1.skipped
             .iter()
-            .any(|s| s.id == "ext.tr.ornek.mebis.init-schema" && s.reason.contains("Python"))
+            .any(|s| s.id == "ext.tr.ornek.mahal.init-schema" && s.reason.contains("Python"))
     );
     assert_eq!(r.extensions()[0].trust, Trust::Local);
     // Being developed: its Python takes a development environment (docs/adr/8057 §97); an unknown one is not.
-    assert!(r.developed("tr.ornek.mebis"));
+    assert!(r.developed("tr.ornek.mahal"));
     assert!(!r.developed("tr.ornek.yok"));
     // The author changes a title in the working folder and reloads: same version, a new lease, nothing old left.
     let path = folder.join("manifest.json");
     let text = fs::read_to_string(&path)
         .unwrap()
-        .replace("Mezarlık BS", "Mezarlık Bilgi Sistemi");
+        .replace("\"Mahal\"", "\"Mahal Listesi\"");
     fs::write(&path, text).unwrap();
-    let reloaded = r.reload("tr.ornek.mebis").unwrap();
+    let reloaded = r.reload("tr.ornek.mahal").unwrap();
     assert_eq!(reloaded.version, "1.0.0");
     let a2 = reloaded.activation.unwrap().unwrap();
     assert!(a2.lease.generation > a1.lease.generation);
@@ -839,7 +839,7 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
         .iter()
         .find(|c| c.kind == ContributionKind::RibbonTab)
         .unwrap();
-    assert_eq!(tab.title, "Mezarlık Bilgi Sistemi");
+    assert_eq!(tab.title, "Mahal Listesi");
     // With Python chosen, the commands are registered (they start their process when first called).
     let with_python = Choice {
         grant: Grant {
@@ -853,7 +853,7 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
     let command = r
         .contributions()
         .iter()
-        .find(|c| c.id == "ext.tr.ornek.mebis.init-schema")
+        .find(|c| c.id == "ext.tr.ornek.mahal.init-schema")
         .unwrap();
     assert!(command.needs_python);
     // A menu item without words takes its command's (read as empty, 14 November 2026).
@@ -864,8 +864,8 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
             .map(|c| c.title.clone())
     };
     assert_eq!(
-        title("ext.tr.ornek.mebis.menu.0").as_deref(),
-        Some("MEBİS katmanlarını kur")
+        title("ext.tr.ornek.mahal.menu.0").as_deref(),
+        Some("Mahal katmanlarını kur")
     );
     let dumped = r.dump();
     assert!(
@@ -873,8 +873,8 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
             .as_array()
             .unwrap()
             .iter()
-            .any(|c| c["id"] == "ext.tr.ornek.mebis.menu.0"
-                && c["title"] == "MEBİS katmanlarını kur"),
+            .any(|c| c["id"] == "ext.tr.ornek.mahal.menu.0"
+                && c["title"] == "Mahal katmanlarını kur"),
         "the MCP's view says the same"
     );
     assert!(r.reload(ID).is_err(), "not installed");

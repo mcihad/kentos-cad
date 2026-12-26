@@ -1,0 +1,6 @@
+{
+  "name": "Room Schedule",
+  "summary": "Storeys, units, rooms and handover records.",
+  "entrypoints.commands.init-schema.title": "Set up the room layers",
+  "contributions.ribbonTabs.mahal.label": "Rooms"
+}

@@ -4766,7 +4766,7 @@
             "status": "failed",
             "error": {
               "code": "unknown_pattern",
-              "message": "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
+              "message": "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
               "path": "edit.pattern.name"
             }
           },

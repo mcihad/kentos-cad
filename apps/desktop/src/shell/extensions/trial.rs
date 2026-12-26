@@ -421,7 +421,7 @@ mod tests {
     fn findings_are_reported_by_the_objects_places() {
         let places = BTreeMap::from([("u-1".to_owned(), 0), ("u-2".to_owned(), 1)]);
         let done = json!({ "ok": true, "result": { "kind": "findings", "findings": [
-            { "severity": "error", "message": "Mezar numarası yok.", "featureId": "u-2",
+            { "severity": "error", "message": "Oda numarası yok.", "featureId": "u-2",
               "fix": { "title": "Numara ver", "command": "cad.entities.set", "args": {} } },
             { "severity": "info", "message": "Genel not." }
         ] } });

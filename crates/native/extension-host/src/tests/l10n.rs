@@ -9,8 +9,8 @@ const ID: &str = "tr.ornek.ceviri";
 /// A package written in English with a Turkish translation of its name, summary, menu item and a panel's title.
 fn translated(default: &str) -> Vec<u8> {
     let mut f = files(ID, "1.0.0", &[], |m| {
-        m["name"] = json!("Grave lookup");
-        m["summary"] = json!("Finds a grave.");
+        m["name"] = json!("Room lookup");
+        m["summary"] = json!("Finds a room.");
         m["contributions"]["contextMenus"][0]["label"] = json!("Underlay");
         m["l10n"] = json!({ "default": default, "files": { "tr": "l10n/tr.json" } });
     });
@@ -24,17 +24,17 @@ fn translated(default: &str) -> Vec<u8> {
     f.insert(
         "l10n/tr.json".to_owned(),
         serde_json::to_vec(&json!({
-            "name": "Mezar ara",
-            "summary": "Mezar bulur.",
+            "name": "Oda ara",
+            "summary": "Oda bulur.",
             "contributions.contextMenus.0.label": "Altlık",
             "requestedCapabilities.ui.contextMenu.reason": "Altlığı ekler.",
-            "ui.ara.body.no.label": "Mezar no"
+            "ui.ara.body.no.label": "Oda no"
         }))
         .unwrap(),
     );
     f.insert(
         "ui/ara.panel.json".to_owned(),
-        br#"{"title": "Grave lookup", "body": [{"id": "no", "label": "Grave no"}]}"#.to_vec(),
+        br#"{"title": "Room lookup", "body": [{"id": "no", "label": "Room no"}]}"#.to_vec(),
     );
     kentos_extensions::pack(&f, &Limits::default())
         .unwrap_or_else(|p| panic!("{p:#?}"))
@@ -49,7 +49,7 @@ fn an_extension_translated_to_the_interfaces_language_is_shown_in_it() {
     let m = r.manifest(ID).expect("installed");
     assert_eq!(
         (m.name.as_str(), m.summary.as_str()),
-        ("Mezar ara", "Mezar bulur.")
+        ("Oda ara", "Oda bulur.")
     );
     let reasons: Vec<&str> = m
         .requested_capabilities
@@ -73,17 +73,17 @@ fn an_extension_translated_to_the_interfaces_language_is_shown_in_it() {
     let panel = read(&r, "ui.ara");
     assert_eq!(
         (&panel["title"], &panel["body"][0]["label"]),
-        (&json!("Grave lookup"), &json!("Mezar no"))
+        (&json!("Room lookup"), &json!("Oda no"))
     );
     assert_eq!(
         read(&r, "ui.baska")["body"][0]["label"],
-        "Grave no",
+        "Room no",
         "another panel's places"
     );
     // A package written in the interface's language is shown as written: its translation is to another language.
     let temp = Temp::new("ceviri-tr");
     let mut r = open(&temp.0);
     install(&mut r, &translated("tr"));
-    assert_eq!(r.manifest(ID).expect("installed").name, "Grave lookup");
+    assert_eq!(r.manifest(ID).expect("installed").name, "Room lookup");
     assert!(r.texts(ID).is_none());
 }

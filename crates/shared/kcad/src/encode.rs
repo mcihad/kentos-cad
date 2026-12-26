@@ -1175,7 +1175,7 @@ mod tests {
         );
         let raised = ModuleVersions {
             modules: vec![("arch".into(), 4000)],
-            extensions: vec![("mezarlik-bs".into(), 3)],
+            extensions: vec![("mahal-listesi".into(), 3)],
         };
         let file = write(&raised);
         // A key as CBOR writes it (its text head, then its bytes): `document` is also in the format's value.
@@ -1202,7 +1202,7 @@ mod tests {
         // An extension's data alone is refused by its name.
         let ext = ModuleVersions {
             modules: Vec::new(),
-            extensions: vec![("mezarlik-bs".into(), 1)],
+            extensions: vec![("mahal-listesi".into(), 1)],
         };
         // Architecture data 2 (docs/adr/8070 §5): a block card's building element in a file that names version 1 only.
         let mut furnished = doc.clone();
@@ -1268,7 +1268,7 @@ mod tests {
         let refused = crate::decode(&write(&ext)).expect_err("an extension's data");
         assert_eq!(refused.code, Code::SchemaVersion);
         assert!(
-            refused.message.contains("`mezarlik-bs` eklentisinin"),
+            refused.message.contains("`mahal-listesi` eklentisinin"),
             "{}",
             refused.message
         );

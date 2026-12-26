@@ -555,12 +555,12 @@ fn the_assistants_workshop_opens_its_package_for_review() {
             .any(|t| t.name == "extension.workshop.review"),
         "Asistan is offered the workshop"
     );
-    let id = "tr.ornek.mezarlik";
+    let id = "tr.ornek.kapilar";
     let blueprint = agent_tools::call(
         &mut host,
         &mut guard,
         "extension.blueprint",
-        &json!({ "id": id, "name": "Mezarlık bilgi", "contributions": ["command", "drawingTool"] }),
+        &json!({ "id": id, "name": "Kapı bilgi", "contributions": ["command", "drawingTool"] }),
     )
     .unwrap();
     agent_tools::call(
@@ -641,7 +641,7 @@ fn the_assistants_workshop_opens_its_package_for_review() {
     )
     .unwrap();
     assert_eq!(preview["source"], "geliştirici klasörü", "{preview:#}");
-    assert_eq!(preview["name"], "Mezarlık bilgi");
+    assert_eq!(preview["name"], "Kapı bilgi");
     assert!(
         preview["note"]
             .as_str()
@@ -679,7 +679,7 @@ fn the_assistants_workshop_opens_its_package_for_review() {
     .unwrap();
     assert_eq!(reloaded["changed"], false, "{reloaded:#}");
     let look = ask(&mut app, "preview_extension", json!({ "id": id })).unwrap();
-    assert_eq!(look["name"], "Mezarlık bilgi");
+    assert_eq!(look["name"], "Kapı bilgi");
     let elsewhere = ask(
         &mut app,
         "reload_extension",

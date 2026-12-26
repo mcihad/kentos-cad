@@ -47,7 +47,7 @@ impl Default for Kept {
     fn default() -> Self {
         Self {
             symbol: LongName::EMPTY,
-            // MPYY's legend draws its signs about 3 mm on paper.
+            // A sign of a drawing is about 3 mm on paper.
             size: 3.0,
             world: false,
             angle: 0.0,

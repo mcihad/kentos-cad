@@ -1,0 +1,106 @@
+{
+  "format": "kentos.extension",
+  "schemaVersion": 1,
+  "id": "tr.ornek.mahal",
+  "version": "1.0.0",
+  "name": "Mahal Listesi",
+  "summary": "Katlar, bağımsız bölümler, odalar ve teslim kayıtları.",
+  "description": "Kat, bağımsız bölüm, oda ve teslim kaydı katmanlarını kurar, odaları arar ve teslim kaydı ile oda durumunun uyuşmadığı yerleri denetler.",
+  "authors": ["Örnek Mimarlık Bürosu"],
+  "publisherId": "ornek-belediye",
+  "license": "GPL-3.0-or-later",
+  "licenseFile": "LICENSE",
+  "links": {
+    "homepage": "https://www.ornek.example/mahal",
+    "source": "https://git.ornek.example/mimarlik/mahal",
+    "issues": "https://git.ornek.example/mimarlik/mahal/issues"
+  },
+  "keywords": ["mahal", "oda", "mimari"],
+  "changelogFile": "CHANGELOG.md",
+  "icon": "assets/mahal.svg",
+  "kind": "vertical",
+  "modules": ["mimari"],
+  "runtimes": ["desktop", "headless"],
+  "compatibility": {
+    "sdkProtocol": { "min": 1, "max": 1 },
+    "kentos": { "min": "0.1.0" },
+    "operatingSystems": ["windows", "macos", "linux"]
+  },
+  "dependencies": {
+    "extensions": [{ "id": "tr.ornek.kent-temel", "version": ">=1.2, <2" }]
+  },
+  "python": {
+    "projectFile": "pyproject.toml",
+    "lockFile": "uv.lock",
+    "optionalFeatures": { "grafik": { "extra": "charts", "label": "Doluluk grafikleri" } }
+  },
+  "schemaFile": "schema.json",
+  "l10n": { "default": "tr", "files": { "en": "l10n/en.json" } },
+  "entrypoints": {
+    "commands": [
+      { "id": "init-schema", "title": "Mahal katmanlarını kur", "icon": "layers", "handler": "mahal.logic:init_schema" },
+      { "id": "search", "title": "Oda ara", "handler": "mahal.logic:search" }
+    ],
+    "drawingTools": [
+      {
+        "id": "single-cabin",
+        "title": "Tek kabin",
+        "capture": "orientedRectangle",
+        "templateWidthM": 1.1,
+        "templateLengthM": 2.2,
+        "snapLayers": ["bagimsiz_bolum", "oda"],
+        "handler": "mahal.logic:on_single_cabin_placed"
+      }
+    ],
+    "audits": [
+      {
+        "id": "status-mismatch",
+        "title": "Teslim kaydı / oda durumu uyuşmazlığı",
+        "domain": "mimari",
+        "handler": "mahal.logic:audit_status_mismatch"
+      }
+    ],
+    "panels": [
+      { "id": "search-dock", "title": "Oda sorgulama", "side": "right", "definition": "ui/search_dock.panel.json" }
+    ]
+  },
+  "contributions": {
+    "ribbonTabs": [
+      {
+        "id": "mahal",
+        "label": "Mahal",
+        "module": "mimari",
+        "panels": [
+          { "label": "Proje ve katmanlar", "items": [{ "command": "init-schema", "size": "large" }] },
+          {
+            "label": "Kabin yerleşimi",
+            "items": [{ "drawingTool": "single-cabin", "size": "large", "when": { "layerSchema": "bagimsiz_bolum" } }]
+          },
+          {
+            "label": "Denetim ve rapor",
+            "items": [
+              { "audit": "status-mismatch", "size": "large" },
+              { "panel": "search-dock" }
+            ]
+          }
+        ]
+      }
+    ],
+    "contextMenus": [{ "command": "init-schema", "target": "layer", "when": { "documentOpen": true } }]
+  },
+  "requestedCapabilities": [
+    { "id": "document.write", "scope": "current-project", "reason": "Oda ve teslim kaydı katmanlarına yazar." },
+    { "id": "ui.ribbonTab", "scope": "plugin-owned", "reason": "Mahal sekmesini açar." },
+    { "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne katmanları kurmayı ekler." },
+    { "id": "ui.panel", "scope": "plugin-owned", "reason": "Oda sorgulama panelini açar." },
+    { "id": "audit.provider", "scope": "plugin-owned", "reason": "Teslim kaydı ile oda durumunu denetler." },
+    { "id": "drawingTool", "scope": "plugin-owned", "reason": "Tek kabini çizimde yerleştirme aracını ekler." },
+    {
+      "id": "network",
+      "scope": "plugin-owned",
+      "reason": "Büronun teslim kayıt servisini okur.",
+      "hosts": ["kayit.ornek.bel.tr"],
+      "sendsDataToAi": false
+    }
+  ]
+}

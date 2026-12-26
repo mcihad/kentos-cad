@@ -10,7 +10,6 @@ pub mod library;
 pub mod number;
 pub mod object_template;
 pub mod picture;
-pub mod plan_hatches;
 pub mod shapes;
 pub mod svg;
 mod svg_path;

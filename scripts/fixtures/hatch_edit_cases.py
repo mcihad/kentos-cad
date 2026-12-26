@@ -418,7 +418,7 @@ def pattern_cases():
              [{"op": "plan", "input": pat([4], {"name": "ANSI31"}),
                "result": R.completed({"hatches": [patterned(4, ansi)], "revision": "$current"}), "expect": UNCHANGED}]),
         refused("Desen: bilinmeyen ad", pat([14], {"name": "Yok"}), "unknown_pattern",
-                "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
+                "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
                 "edit.pattern.name"),
         refused("Desen: tarama yok", pat([], {"name": "ANSI31"}), "no_entities", "Tarama yok. En az bir taramanın kalıcı kimliğini verin.", "edit.uids"),
         refused("Desen: ölçekli ve çizimde birlikte olmaz", pat([14], {"name": "ANSI31", "basis": "world", "annotative": True}), "not_annotative",

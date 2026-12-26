@@ -1250,7 +1250,7 @@ fn an_extensions_environment_is_its_own_previewed_made_and_used_offline() {
     std::fs::create_dir_all(&package).unwrap();
     std::fs::write(
         package.join("pyproject.toml"),
-        "[project]\nname = \"mebis\"\n",
+        "[project]\nname = \"mahal\"\n",
     )
     .unwrap();
     std::fs::write(
@@ -1265,7 +1265,7 @@ fn an_extensions_environment_is_its_own_previewed_made_and_used_offline() {
     let key = extension::key_for(
         &package,
         "uv.lock",
-        "tr.ornek.mebis",
+        "tr.ornek.mahal",
         "1.0.0",
         &python,
         &["charts".into(), "charts".into(), " ".into()],

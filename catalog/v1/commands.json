@@ -33714,7 +33714,7 @@
             "description": "add, geometry: what the layer holds (docs/adr/0622 §5); `mixed`: any kind."
           },
           "id": {
-            "description": "Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer\nschema names its layers (`mezar_parsel`) and a template's layers have theirs (`parsel`). ASCII letters, digits,\n`_`, `-` and `.`, a letter first, 1–64; not one the tree has. Absent: one made (`layer-N`).",
+            "description": "Add's id for the new node (docs/adr/8057 §23): a name a program finds it by again, as an extension's layer\nschema names its layers (`bagimsiz_bolum`) and a template's layers have theirs (`parsel`). ASCII letters, digits,\n`_`, `-` and `.`, a letter first, 1–64; not one the tree has. Absent: one made (`layer-N`).",
             "type": [
               "string",
               "null"

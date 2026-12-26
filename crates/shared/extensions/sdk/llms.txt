@@ -41,9 +41,9 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
 (`document.write` ister). Biçim `kentos.layerSchema` 1, sözcükler KentOS'un:
 
 - `layers`: her biri `name` (çizimdeki **kimliği**, `layer.id`: küçük harf, rakam, `_`; çizim aracı ve denetim
-  katmanı bununla bulur: `ctx.add_feature("mezar_yeri", …)`, `facts.features("mezar_yeri")`; bir komut
-  `ctx.doc.layer("mezar_yeri")` ile, nesnelerini `ctx.doc.entities(layer="mezar_yeri")` ile okur), `title` (görünen
-  adı, `layer.name`: "Mezar yeri"; katman ağacında adla aramak kimliği bulmaz), `geometry` (point, line, area,
+  katmanı bununla bulur: `ctx.add_feature("oda", …)`, `facts.features("oda")`; bir komut
+  `ctx.doc.layer("oda")` ile, nesnelerini `ctx.doc.entities(layer="oda")` ile okur), `title` (görünen
+  adı, `layer.name`: "Oda"; katman ağacında adla aramak kimliği bulmaz), `geometry` (point, line, area,
   annotation, mixed; verilmezse her tür), `fields`: `{name, kind, alias, required, default, length, min, max, domain}`
   (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary).
 - `group` (isteğe bağlı): `{id, name}`, katmanlar altına girer. `domains`: `{id, name, kind, values: [{code, label}]}` ya

@@ -638,8 +638,7 @@ mod tests {
 }
 
 /// The grips of a selected parcel with one being moved, and the rollover
-/// card over it: as it is, with a layer named as long as the MPYY showcase's
-///, and that card at the drawing's bottom
+/// card over it: as it is, with a layer of a long name, and that card at the drawing's bottom
 /// right corner (`hover-card-corner`), the last two with large text too
 /// (`-buyuk`); and the value field beside the cursor, in the middle and at
 /// the drawing's top right corner (`deger-alani`). Not run by default:

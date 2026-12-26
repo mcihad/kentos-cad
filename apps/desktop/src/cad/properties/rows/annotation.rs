@@ -731,10 +731,7 @@ pub(super) fn hatch_rows(
     let now = choice_of(p);
     let name = match (now.and_then(|k| list.get(k)), &p.name) {
         (Some(c), _) => c.name.clone(),
-        // A plan legend's by its name and plan (docs/adr/9382).
-        (None, Some(n)) => {
-            kentos_interaction::hatch_options::legend_label(n).unwrap_or_else(|| n.clone())
-        }
+        (None, Some(n)) => n.clone(),
         (None, None) => "Desen".to_owned(),
     };
     let pick =

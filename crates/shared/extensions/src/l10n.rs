@@ -1,12 +1,12 @@
 //! An extension's translations (the package: "`l10n/<dil>.json` manifest, şerit ve panel
 //! metinlerinin çevirileri"; docs/adr/8057 §106).
 //!
-//! - **A translation** is a flat JSON object, as MEBİS's reference package writes it: each key a text's place, each
-//!   value the text in the file's language (`"entrypoints.commands.init-schema.title": "Set up the MEBİS layers"`). The
+//! - **A translation** is a flat JSON object, as Mahal's reference package writes it: each key a text's place, each
+//!   value the text in the file's language (`"entrypoints.commands.init-schema.title": "Set up the room layers"`). The
 //!   manifest's language (`l10n.default`) is the package's own and has no file; a text no key names stays as written.
 //! - **A place** is the dotted path to the text: an object's key, a list's item by its `id`, else its `name`, else its
 //!   `value` (a choice's), else its number. The manifest's places stand as they are (`name`, `summary`,
-//!   `contributions.ribbonTabs.mebis.label`); a panel's begin `ui.<panel>`, by its local
+//!   `contributions.ribbonTabs.mahal.label`); a panel's begin `ui.<panel>`, by its local
 //!   id, and the layer schema's `schema` ([`files`]).
 //! - **The texts** are what the user reads: a file's own `name` at its root (the manifest's), and every
 //!   [`TEXT_KEYS`] text wherever it stands. An id, a command, a value, an expression is never one.
@@ -14,7 +14,7 @@
 //!   translated to Turkish is shown in Turkish; one written in Turkish is shown as written.
 //! - **Gate 1** refuses a file of another shape and warns of a place no text stands at (the text moved, the
 //!   translation was left behind). A text left untranslated is no mistake: it is shown as written, and a translation
-//!   grows a step at a time (MEBİS's English names four of its 57 texts).
+//!   grows a step at a time (Mahal's English names four of its 57 texts).
 
 use std::collections::BTreeMap;
 

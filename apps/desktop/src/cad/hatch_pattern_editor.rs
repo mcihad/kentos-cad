@@ -356,7 +356,7 @@ pub fn view<'a>(
         row![
             label::caption("Ad").width(typography::scaled(90.0)),
             field(
-                "Örneğin MEZARLIK",
+                "Örneğin PARKE",
                 &e.name,
                 220.0,
                 Box::new(move |t| on(Edit::Name(t)))

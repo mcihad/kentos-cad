@@ -578,7 +578,7 @@ mod tests {
     fn the_problem_is_the_newest_error_until_new_files_or_a_retry() {
         let root = temp("sorun");
         let journal = Journal::new(&root);
-        let id = "tr.ornek.mebis";
+        let id = "tr.ornek.mahal";
         assert_eq!(journal.problem(id), None);
         journal
             .write(Record::error("integrity_mismatch", "Dosyalar değişmiş.").of(id, Some("1.0.0")));

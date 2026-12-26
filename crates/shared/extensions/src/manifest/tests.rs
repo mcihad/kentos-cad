@@ -5,12 +5,12 @@ use serde_json::{Value, json};
 
 use super::*;
 
-const MEBIS: &str = include_str!("../../../../../fixtures/extensions/v1/mebis/manifest.json");
+const MAHAL: &str = include_str!("../../../../../fixtures/extensions/v1/mahal/manifest.json");
 const ALTLIK: &str =
     include_str!("../../../../../fixtures/extensions/v1/ornek-altlik/manifest.json");
 
-fn mebis() -> Value {
-    serde_json::from_str(MEBIS).unwrap()
+fn mahal() -> Value {
+    serde_json::from_str(MAHAL).unwrap()
 }
 
 /// `value` with the field at `pointer` set (added when missing, removed when `Value::Null` is given for an object's
@@ -76,13 +76,13 @@ fn warnings(value: &Value) -> Vec<&'static str> {
 
 #[test]
 fn the_golden_manifests_pass_and_round_trip() {
-    for text in [MEBIS, ALTLIK] {
+    for text in [MAHAL, ALTLIK] {
         let manifest = Manifest::parse(text).unwrap_or_else(|p| panic!("{p:#?}"));
         let again = Manifest::parse(&serde_json::to_string(&manifest).unwrap()).unwrap();
         assert_eq!(again, manifest);
         assert_eq!(manifest.check().1, []);
     }
-    let m = Manifest::parse(MEBIS).unwrap();
+    let m = Manifest::parse(MAHAL).unwrap();
     assert_eq!(m.kind, ExtensionKind::Vertical);
     // init-schema, search (its panel's button, docs/adr/8057 §24), the drawing tool, the audit.
     assert_eq!(m.handlers().len(), 4);
@@ -111,13 +111,13 @@ fn the_golden_manifests_pass_and_round_trip() {
 #[test]
 fn the_format_and_a_newer_schema_are_judged_before_any_field() {
     refused(
-        &with(mebis(), "/format", json!("kentos.plugin")),
+        &with(mahal(), "/format", json!("kentos.plugin")),
         "manifest_format",
         "/format",
     );
-    refused(&without(mebis(), "/format"), "manifest_format", "/format");
+    refused(&without(mahal(), "/format"), "manifest_format", "/format");
     let newer = with(
-        with(mebis(), "/schemaVersion", json!(2)),
+        with(mahal(), "/schemaVersion", json!(2)),
         "/futureField",
         json!(true),
     );
@@ -129,7 +129,7 @@ fn the_format_and_a_newer_schema_are_judged_before_any_field() {
         p[0].message
     );
     refused(
-        &with(mebis(), "/schemaVersion", json!("1")),
+        &with(mahal(), "/schemaVersion", json!("1")),
         "manifest_schema_version",
         "/schemaVersion",
     );
@@ -148,31 +148,31 @@ fn the_format_and_a_newer_schema_are_judged_before_any_field() {
 #[test]
 fn an_unknown_field_is_refused_where_it_is_written() {
     refused(
-        &with(mebis(), "/channel", json!("beta")),
+        &with(mahal(), "/channel", json!("beta")),
         "manifest_unknown_field",
         "/channel",
     );
     refused(
-        &with(mebis(), "/entrypoints/commands/0/runtime", json!("python")),
+        &with(mahal(), "/entrypoints/commands/0/runtime", json!("python")),
         "manifest_unknown_field",
         "/entrypoints/commands/0/runtime",
     );
     // A kind of contribution KentOS does not have is a field as any other.
     refused(
-        &with(mebis(), "/entrypoints/processing", json!([])),
+        &with(mahal(), "/entrypoints/processing", json!([])),
         "manifest_unknown_field",
         "/entrypoints/processing",
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/contributions/ribbonTabs/0/panels/2/items/1/tooltip",
             json!("x"),
         ),
         "manifest_unknown_field",
         "/contributions/ribbonTabs/0/panels/2/items/1/tooltip",
     );
-    let p = Manifest::parse(&with(mebis(), "/chanel", json!(1)).to_string()).unwrap_err();
+    let p = Manifest::parse(&with(mahal(), "/chanel", json!(1)).to_string()).unwrap_err();
     assert!(
         p[0].message
             .starts_with("Bilinmeyen alan “chanel”. Buradaki alanlar: format, schemaVersion"),
@@ -184,28 +184,28 @@ fn an_unknown_field_is_refused_where_it_is_written() {
 #[test]
 fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
     refused(
-        &without(mebis(), "/license"),
+        &without(mahal(), "/license"),
         "manifest_missing_field",
         "/license",
     );
     refused(
-        &without(mebis(), "/entrypoints/audits/0/domain"),
+        &without(mahal(), "/entrypoints/audits/0/domain"),
         "manifest_missing_field",
         "/entrypoints/audits/0/domain",
     );
     refused(
-        &with(mebis(), "/kind", json!("plugin")),
+        &with(mahal(), "/kind", json!("plugin")),
         "manifest_bad_value",
         "/kind",
     );
     refused(
-        &with(mebis(), "/modules/0", json!("peyzaj")),
+        &with(mahal(), "/modules/0", json!("peyzaj")),
         "manifest_bad_value",
         "/modules/0",
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/requestedCapabilities/0/id",
             json!("filesystem.write"),
         ),
@@ -213,23 +213,23 @@ fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
         "/requestedCapabilities/0/id",
     );
     refused(
-        &with(mebis(), "/authors", json!("Biri")),
+        &with(mahal(), "/authors", json!("Biri")),
         "manifest_bad_type",
         "/authors",
     );
     refused(
-        &with(mebis(), "/compatibility/sdkProtocol/max", json!(-1)),
+        &with(mahal(), "/compatibility/sdkProtocol/max", json!(-1)),
         "manifest_bad_value",
         "/compatibility/sdkProtocol/max",
     );
     for value in [
-        with(mebis(), "/kind", json!("plugin")),
-        with(mebis(), "/authors", json!(1)),
+        with(mahal(), "/kind", json!("plugin")),
+        with(mahal(), "/authors", json!(1)),
     ] {
         let p = Manifest::parse(&value.to_string()).unwrap_err();
         assert!(!p[0].message.contains("expected"), "{}", p[0].message);
     }
-    let p = Manifest::parse(&with(mebis(), "/kind", json!("plugin")).to_string()).unwrap_err();
+    let p = Manifest::parse(&with(mahal(), "/kind", json!("plugin")).to_string()).unwrap_err();
     assert_eq!(
         p[0].message,
         "“plugin” geçerli bir değer değil; geçerli değerler: vertical, utility."
@@ -239,48 +239,48 @@ fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
 #[test]
 fn identity_version_and_texts_follow_their_forms() {
     for id in [
-        "mebis",
-        "Tr.ornek.mebis",
-        "tr..mebis",
-        "tr.ornek.mebis-",
-        "tr.ornek.mezarlık",
-        "tr.ornek.1mebis",
+        "mahal",
+        "Tr.ornek.mahal",
+        "tr..mahal",
+        "tr.ornek.mahal-",
+        "tr.ornek.kapılar",
+        "tr.ornek.1mahal",
     ] {
-        refused(&with(mebis(), "/id", json!(id)), "manifest_id", "/id");
+        refused(&with(mahal(), "/id", json!(id)), "manifest_id", "/id");
     }
     for version in ["1.0", "v1.0.0", "1.0.0+build.1", "01.0.0"] {
         refused(
-            &with(mebis(), "/version", json!(version)),
+            &with(mahal(), "/version", json!(version)),
             "manifest_version",
             "/version",
         );
     }
     let preview =
-        Manifest::parse(&with(mebis(), "/version", json!("1.1.0-beta.1")).to_string()).unwrap();
+        Manifest::parse(&with(mahal(), "/version", json!("1.1.0-beta.1")).to_string()).unwrap();
     assert!(preview.is_preview());
-    refused(&with(mebis(), "/name", json!("")), "manifest_text", "/name");
+    refused(&with(mahal(), "/name", json!("")), "manifest_text", "/name");
     refused(
-        &with(mebis(), "/summary", json!("iki\nsatır")),
+        &with(mahal(), "/summary", json!("iki\nsatır")),
         "manifest_text",
         "/summary",
     );
     refused(
-        &with(mebis(), "/name", json!("a".repeat(81))),
+        &with(mahal(), "/name", json!("a".repeat(81))),
         "manifest_text",
         "/name",
     );
     refused(
-        &with(mebis(), "/description", json!("<b>Kalın</b> açıklama")),
+        &with(mahal(), "/description", json!("<b>Kalın</b> açıklama")),
         "manifest_html",
         "/description",
     );
     assert_eq!(
-        found(&with(mebis(), "/description", json!("a < b ve 3 > 2"))),
+        found(&with(mahal(), "/description", json!("a < b ve 3 > 2"))),
         []
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/authors/0",
             json!("Ayşe Yılmaz <ayse@ornek.bel.tr>"),
         ),
@@ -288,12 +288,12 @@ fn identity_version_and_texts_follow_their_forms() {
         "/authors/0",
     );
     refused(
-        &with(mebis(), "/authors", json!([])),
+        &with(mahal(), "/authors", json!([])),
         "manifest_authors",
         "/authors",
     );
     refused(
-        &with(mebis(), "/publisherId", json!("Örnek")),
+        &with(mahal(), "/publisherId", json!("Örnek")),
         "manifest_publisher",
         "/publisherId",
     );
@@ -308,7 +308,7 @@ fn the_license_is_an_spdx_expression() {
         "GPL-2.0-or-later WITH Classpath-exception-2.0",
         "LicenseRef-Ornek-Belediye",
     ] {
-        assert_eq!(found(&with(mebis(), "/license", json!(good))), [], "{good}");
+        assert_eq!(found(&with(mahal(), "/license", json!(good))), [], "{good}");
     }
     for bad in [
         "",
@@ -320,7 +320,7 @@ fn the_license_is_an_spdx_expression() {
         "MIT WITH",
     ] {
         refused(
-            &with(mebis(), "/license", json!(bad)),
+            &with(mahal(), "/license", json!(bad)),
             "manifest_license",
             "/license",
         );
@@ -332,7 +332,7 @@ fn compatibility_ranges_are_whole() {
     let c = "/compatibility";
     refused(
         &with(
-            mebis(),
+            mahal(),
             &format!("{c}/sdkProtocol"),
             json!({"min": 2, "max": 1}),
         ),
@@ -341,7 +341,7 @@ fn compatibility_ranges_are_whole() {
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             &format!("{c}/sdkProtocol"),
             json!({"min": 0, "max": 1}),
         ),
@@ -349,13 +349,13 @@ fn compatibility_ranges_are_whole() {
         "/compatibility/sdkProtocol",
     );
     refused(
-        &with(mebis(), &format!("{c}/kentos"), json!({})),
+        &with(mahal(), &format!("{c}/kentos"), json!({})),
         "manifest_compat",
         "/compatibility/kentos",
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             &format!("{c}/kentos"),
             json!({"min": "0.3.0", "maxExclusive": "0.3.0"}),
         ),
@@ -363,13 +363,13 @@ fn compatibility_ranges_are_whole() {
         "/compatibility/kentos",
     );
     refused(
-        &with(mebis(), &format!("{c}/kentos/min"), json!("0.2")),
+        &with(mahal(), &format!("{c}/kentos/min"), json!("0.2")),
         "manifest_compat",
         "/compatibility/kentos/min",
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             &format!("{c}/operatingSystems"),
             json!(["linux", "linux"]),
         ),
@@ -378,7 +378,7 @@ fn compatibility_ranges_are_whole() {
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             &format!("{c}/operatingSystems/0"),
             json!("android"),
         ),
@@ -386,7 +386,7 @@ fn compatibility_ranges_are_whole() {
         "/compatibility/operatingSystems/0",
     );
     assert_eq!(
-        found(&without(mebis(), "/compatibility/kentos")),
+        found(&without(mahal(), "/compatibility/kentos")),
         [],
         "no KentOS range is every KentOS"
     );
@@ -396,22 +396,22 @@ fn compatibility_ranges_are_whole() {
 fn dependencies_name_other_extensions_with_ranges_and_cycles_are_found() {
     let d = "/dependencies/extensions/0";
     refused(
-        &with(mebis(), &format!("{d}/id"), json!("tr.ornek.mebis")),
+        &with(mahal(), &format!("{d}/id"), json!("tr.ornek.mahal")),
         "manifest_dependency_cycle",
         "/dependencies/extensions/0/id",
     );
     refused(
-        &with(mebis(), &format!("{d}/version"), json!("1.x")),
+        &with(mahal(), &format!("{d}/version"), json!("1.x")),
         "manifest_dependency",
         "/dependencies/extensions/0/version",
     );
     refused(
-        &with(mebis(), &format!("{d}/id"), json!("kent-temel")),
+        &with(mahal(), &format!("{d}/id"), json!("kent-temel")),
         "manifest_dependency",
         "/dependencies/extensions/0/id",
     );
     let twice = with(
-        mebis(),
+        mahal(),
         "/dependencies/extensions",
         json!([{"id": "tr.a.b", "version": "^1"}, {"id": "tr.a.b", "version": "^2"}]),
     );
@@ -448,28 +448,28 @@ fn dependencies_name_other_extensions_with_ranges_and_cycles_are_found() {
 fn contributions_point_at_what_exists() {
     let item = "/contributions/ribbonTabs/0/panels/2/items/1";
     refused(
-        &with(mebis(), &format!("{item}/panel"), json!("nope")),
+        &with(mahal(), &format!("{item}/panel"), json!("nope")),
         "manifest_item_unknown",
         &format!("{item}/panel"),
     );
     refused(
-        &with(mebis(), &format!("{item}/command"), json!("init-schema")),
+        &with(mahal(), &format!("{item}/command"), json!("init-schema")),
         "manifest_item_target",
         item,
     );
     refused(
-        &with(mebis(), item, json!({"size": "large"})),
+        &with(mahal(), item, json!({"size": "large"})),
         "manifest_item_target",
         item,
     );
     refused(
-        &with(mebis(), item, json!({"audit": "init-schema"})),
+        &with(mahal(), item, json!({"audit": "init-schema"})),
         "manifest_item_unknown",
         &format!("{item}/audit"),
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             item,
             json!({"builtin": "ext.tr.x.y", "label": "X"}),
         ),
@@ -477,47 +477,47 @@ fn contributions_point_at_what_exists() {
         &format!("{item}/builtin"),
     );
     refused(
-        &with(mebis(), item, json!({"builtin": "cad.layers.edit"})),
+        &with(mahal(), item, json!({"builtin": "cad.layers.edit"})),
         "manifest_item_label",
         item,
     );
     assert_eq!(
         found(&with(
-            mebis(),
+            mahal(),
             item,
             json!({"builtin": "cad.layers.edit", "label": "Katmanlar"})
         )),
         []
     );
     let twin = push(
-        mebis(),
+        mahal(),
         "/entrypoints/commands",
-        json!({"id": "init-schema", "title": "İkiz", "handler": "mebis.logic:x"}),
+        json!({"id": "init-schema", "title": "İkiz", "handler": "mahal.logic:x"}),
     );
     refused(&twin, "manifest_duplicate_id", "/entrypoints/commands/2/id");
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/entrypoints/commands/0/handler",
-            json!("mebis/logic.py"),
+            json!("mahal/logic.py"),
         ),
         "manifest_handler",
         "/entrypoints/commands/0/handler",
     );
     let bad_id = push(
-        mebis(),
+        mahal(),
         "/entrypoints/commands",
-        json!({"id": "Kötü_Kimlik", "title": "Kötü", "handler": "mebis.logic:x"}),
+        json!({"id": "Kötü_Kimlik", "title": "Kötü", "handler": "mahal.logic:x"}),
     );
     refused(&bad_id, "manifest_local_id", "/entrypoints/commands/2/id");
     refused(
-        &with(mebis(), "/kind", json!("utility")),
+        &with(mahal(), "/kind", json!("utility")),
         "manifest_utility_tab",
         "/contributions/ribbonTabs",
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/contributions/ribbonTabs/0/panels/1/items/0/when/capabilityGranted",
             json!("files.userSelected"),
         ),
@@ -526,7 +526,7 @@ fn contributions_point_at_what_exists() {
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/entrypoints/drawingTools/0/templateLengthM",
             json!(-2),
         ),
@@ -535,7 +535,7 @@ fn contributions_point_at_what_exists() {
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/entrypoints/panels/0/definition",
             json!("../ui/x.panel.json"),
         ),
@@ -544,7 +544,7 @@ fn contributions_point_at_what_exists() {
     );
     refused(
         &with(
-            mebis(),
+            mahal(),
             "/entrypoints/panels/0/definition",
             json!("ui/x.json"),
         ),
@@ -556,12 +556,12 @@ fn contributions_point_at_what_exists() {
 #[test]
 fn a_package_that_adds_nothing_is_refused() {
     let empty = without(
-        without(without(mebis(), "/entrypoints"), "/contributions"),
+        without(without(mahal(), "/entrypoints"), "/contributions"),
         "/python",
     );
     let empty = with(empty, "/requestedCapabilities", json!([]));
     refused(&empty, "manifest_empty", "");
-    let handlers_without_python = without(mebis(), "/python");
+    let handlers_without_python = without(mahal(), "/python");
     refused(
         &handlers_without_python,
         "manifest_python_missing",
@@ -573,38 +573,38 @@ fn a_package_that_adds_nothing_is_refused() {
 fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
     let r = "/requestedCapabilities";
     refused(
-        &with(mebis(), &format!("{r}/0/reason"), json!("  ")),
+        &with(mahal(), &format!("{r}/0/reason"), json!("  ")),
         "manifest_capability_reason",
         "/requestedCapabilities/0/reason",
     );
     refused(
-        &with(mebis(), &format!("{r}/0/reason"), json!("x".repeat(121))),
+        &with(mahal(), &format!("{r}/0/reason"), json!("x".repeat(121))),
         "manifest_text",
         "/requestedCapabilities/0/reason",
     );
     refused(
-        &with(mebis(), &format!("{r}/1/scope"), json!("current-project")),
+        &with(mahal(), &format!("{r}/1/scope"), json!("current-project")),
         "manifest_capability_scope",
         "/requestedCapabilities/1/scope",
     );
     refused(
-        &without(mebis(), &format!("{r}/6/sendsDataToAi")),
+        &without(mahal(), &format!("{r}/6/sendsDataToAi")),
         "manifest_capability_network",
         "/requestedCapabilities/6/sendsDataToAi",
     );
     let schemed = json!(["https://kayit.ornek.bel.tr", "kayit.ornek.bel.tr"]);
     refused(
-        &with(mebis(), &format!("{r}/6/hosts"), schemed),
+        &with(mahal(), &format!("{r}/6/hosts"), schemed),
         "manifest_capability_network",
         "/requestedCapabilities/6/hosts/0",
     );
     refused(
-        &with(mebis(), &format!("{r}/0/hosts"), json!(["a.b"])),
+        &with(mahal(), &format!("{r}/0/hosts"), json!(["a.b"])),
         "manifest_capability_network",
         "/requestedCapabilities/0",
     );
     let twice = push(
-        mebis(),
+        mahal(),
         r,
         json!({"id": "ui.ribbonTab", "scope": "plugin-owned", "reason": "Bir daha."}),
     );
@@ -613,7 +613,7 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
         "manifest_capability_duplicate",
         "/requestedCapabilities/7/id",
     );
-    let p = Manifest::parse(&without(mebis(), &format!("{r}/1")).to_string()).unwrap_err();
+    let p = Manifest::parse(&without(mahal(), &format!("{r}/1")).to_string()).unwrap_err();
     assert_eq!((p.len(), p[0].code), (1, "manifest_capability_missing"));
     assert!(
         p[0].message.contains("ui.ribbonTab (şerit sekmesi)"),
@@ -630,9 +630,9 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
 #[test]
 fn what_works_but_should_be_mended_is_a_warning() {
     let insecure = with(
-        mebis(),
+        mahal(),
         "/links/homepage",
-        json!("http://www.ornek.bel.tr/mebis"),
+        json!("http://www.ornek.example/mahal"),
     );
     assert_eq!(warnings(&insecure), ["manifest_link_insecure"]);
     let altlik: Value = serde_json::from_str(ALTLIK).unwrap();

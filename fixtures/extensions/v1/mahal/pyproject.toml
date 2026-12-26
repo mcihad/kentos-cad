@@ -1,9 +1,9 @@
-# The Python side of the MEBİS example extension (plan/eklenti.md §3.4). Python's version range has one source:
+# The Python side of the Mahal example extension. Python's version range has one source:
 # requires-python below; the manifest does not repeat it. `uv lock` writes uv.lock from this file.
 [project]
-name = "mebis"
+name = "mahal"
 version = "1.0.0"
-description = "Mezarlık Bilgi Sistemi örnek eklentisinin işlevleri"
+description = "Mahal Listesi örnek eklentisinin işlevleri"
 requires-python = ">=3.12,<3.15"
 dependencies = ["shapely>=2.0"]
 

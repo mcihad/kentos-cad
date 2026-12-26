@@ -59,7 +59,7 @@ const DOMAIN: [&str; 10] = [
 ];
 const CHOICE: [&str; 3] = ["code", "label", "description"];
 
-/// A layer's schema name: lowercase letters, digits and `_`, a letter first, at most 63 (`mezar_parsel`).
+/// A layer's schema name: lowercase letters, digits and `_`, a letter first, at most 63 (`bagimsiz_bolum`).
 fn is_layer_name(name: &str) -> bool {
     let b = name.as_bytes();
     !b.is_empty()
@@ -293,7 +293,7 @@ pub fn check(file: &str, value: &Value) -> Vec<Problem> {
                 {
                     c.add(
                         "/group/id".to_owned(),
-                        format!("“{id}” bir grup kimliği değil: küçük harf, rakam ve _, harfle başlar (ör. mezarlik)."),
+                        format!("“{id}” bir grup kimliği değil: küçük harf, rakam ve _, harfle başlar (ör. mahal)."),
                     );
                 }
                 c.optional_text("/group", g, "name");
@@ -390,7 +390,7 @@ pub fn check(file: &str, value: &Value) -> Vec<Problem> {
             if !is_layer_name(name) {
                 c.add(
                     format!("{at}/name"),
-                    format!("“{name}” bir katman şeması adı değil: küçük harf, rakam ve _, harfle başlar (ör. mezar_parsel)."),
+                    format!("“{name}” bir katman şeması adı değil: küçük harf, rakam ve _, harfle başlar (ör. bagimsiz_bolum)."),
                 );
             } else if !layers.insert(name.to_owned()) {
                 c.add(
@@ -475,21 +475,21 @@ mod tests {
 
     use super::*;
 
-    fn mebis() -> Value {
+    fn mahal() -> Value {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../fixtures/extensions/v1/mebis/schema.json");
+            .join("../../../fixtures/extensions/v1/mahal/schema.json");
         serde_json::from_str(&std::fs::read_to_string(path).expect("the fixture")).expect("JSON")
     }
 
     #[test]
     fn the_reference_schema_passes() {
-        let problems = check("schema.json", &mebis());
+        let problems = check("schema.json", &mahal());
         assert!(problems.is_empty(), "{problems:#?}");
     }
 
     #[test]
     fn each_mistake_is_said_where_it_is() {
-        let mut s = mebis();
+        let mut s = mahal();
         s["layers"][0]["geometry"] = json!("polygon");
         s["layers"][1]["fields"][0]["kind"] = json!("string");
         s["layers"][2]["fields"][2]["domain"] = json!("yok");

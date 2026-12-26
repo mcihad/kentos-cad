@@ -122,7 +122,7 @@ fn check_input(input: &LayersEdit) -> Result<(), Stop> {
                 codes::INVALID_LAYER_ID,
                 format!(
                     "“{id}” bir katman kimliği değil: harf, rakam, _, - ve . (ASCII), harfle başlar, en çok 64 \
-                     karakter (ör. mezar_parsel)."
+                     karakter (ör. bagimsiz_bolum)."
                 ),
                 "id",
             ));

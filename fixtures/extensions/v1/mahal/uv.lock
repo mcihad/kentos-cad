@@ -40,7 +40,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mebis"
+name = "mahal"
 version = "1.0.0"
 source = { virtual = "." }
 dependencies = [

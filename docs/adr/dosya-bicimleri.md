@@ -172,14 +172,9 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
 - Bir planın NCZ'si ile aynı planın DXF'i katman katman karşılaştırıldı: ortak nesneler aynıdır, NCZ'nin akıllı nesneleri
   DXF'te yoktur. (9216)
 - Numarası yalnız etiketinde olan parsele numara yazısı konur; aynı numara parselin içinde yazılıysa konmaz. (9217)
-- Sembol noktası yönetmelik lejantının işaretiyle gelir; noktaya verilen alan sembolü alanın kendi noktasına çizilir.
-  (9218)
-- Bindirme katmanının alanı ve çizgisi lejant sembolünü alır; bindirme alanı %60 saydamdır, saydamlık nesnenin kendi
-  sembolünde uygulanır. (9219)
-- Yerleşim ve yapılaşma akıllı nesneleri imar işareti olur; yol ve fonksiyon adı nesneleri de işarettir. (9379, 9384)
-- İmar işaretinin değerleri nesnenin özniteliğidir: yol genişliği, plan notu ve fonksiyon adı ayrı işaret türleridir.
-  (9378, 9383)
-- TAKS ve KAKS tek işarette birleşir (“TAKS/KAKS”). (9399)
+- Sembol noktası kodunu `Sembol` özniteliğinde taşıyan noktadır; akıllı nesneler (yerleşim, yapılaşma, yol, not, fonksiyon
+  adı) daire, çizgi ve yazı olarak çizilir, değerleri ilk nesnenin öznitelikleridir. Plan gösterimlerinin işaretleri
+  kaldırıldı (sahibin kararı, 26 Aralık 2026). (9511; yerine geçtiği: 9218, 9219, 9378, 9379, 9383, 9384, 9399)
 
 ## Paket
 
