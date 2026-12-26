@@ -27865,7 +27865,7 @@
             "status": "failed",
             "error": {
               "code": "invalid_color",
-              "message": "“#12” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın.",
+              "message": "“#12” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın.",
               "path": "rules[0].color"
             }
           },

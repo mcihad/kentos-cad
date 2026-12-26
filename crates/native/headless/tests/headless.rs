@@ -42,6 +42,11 @@ mod scales;
 mod cad_open;
 #[path = "headless/cad_save.rs"]
 mod cad_save;
+// The layer table in the file itself (docs/adr/9507).
+#[path = "headless/layer_table.rs"]
+mod layer_table;
+#[path = "headless/viewport_layers.rs"]
+mod viewport_layers;
 // Native pictures, masks and clippings (docs/adr/9503).
 #[path = "headless/cad_native.rs"]
 mod cad_native;

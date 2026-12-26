@@ -318,6 +318,7 @@ fn heights_come_from_the_vertices_the_file_gave_and_from_nothing_else() {
     assert_eq!((zs(8), zs(9), zs(10)), (None, None, None));
     // The heights are counted where every import says it: as a fact of the file.
     let mut result = ImportResult {
+        active_layer: None,
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,

@@ -1751,6 +1751,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "edit.color",
+   "kind": "command",
+   "title": "Renk",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "color",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": "Seçimin rengi komutla yazılır; seçim yoksa yeni nesnelerin rengi oturumundur.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "edit.copy",
    "kind": "command",
    "title": "Panoya kopyala",
@@ -2990,6 +3005,21 @@
    "desktop": "implemented"
   },
   {
+   "id": "layer.previous",
+   "kind": "command",
+   "title": "Önceki katman durumu",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "previous",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "layer.purge",
    "kind": "command",
    "title": "Kullanılmayanları temizle…",
@@ -3091,6 +3121,36 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": "Yalıt'ın gizlediklerini çizim oturum boyunca hatırlar; Python ve MCP aynı unisolate'i çağırır (ADR 0311 §2).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "layer.viewportIsolate",
+   "kind": "command",
+   "title": "Katmanı pencerede yalıt",
+   "level": "semantic",
+   "via": [
+    "cad.sheets.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.sheets.edit",
+   "mcp": "cad.sheets.edit",
+   "note": "Öbür görünüm pencerelerinin layerOverrides alanı yazılır; pafta işlemidir.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "layer.walk",
+   "kind": "command",
+   "title": "Katmanları gez…",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "isolate",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": "Pencere açıkken yalnız görünüm değişir; çizime ancak Çıkışta geri yükle kapalıyken yazılır.",
    "scope": "ribbon",
    "desktop": "implemented"
   },
@@ -6445,6 +6505,36 @@
    "desktop": "implemented"
   },
   {
+   "id": "tool.layerCurrent",
+   "kind": "tool",
+   "title": "Etkin katmana taşı",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "layer",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": "Araç etkin katmanı hedef verir; komut nesneleri ve katmanın kimliğini alır.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.layerDelete",
+   "kind": "tool",
+   "title": "Katmanı sil",
+   "level": "semantic",
+   "via": [
+    "cad.layers.edit"
+   ],
+   "operation": "remove",
+   "python": "kentos.cad.layers.edit",
+   "mcp": "cad.layers.edit",
+   "note": "Araç tıklanan nesnelerin katmanlarını bulur; komut katman katman çalışır, hepsi tek geri alma adımıdır.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "tool.layerFreeze",
    "kind": "command",
    "title": "Katmanı dondur",
@@ -6532,6 +6622,21 @@
    "mcp": "cad.layers.set",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
    "scope": "none",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.layerUnlock",
+   "kind": "tool",
+   "title": "Katman kilidini aç",
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "locked",
+   "python": "kentos.cad.layers.set",
+   "mcp": "cad.layers.set",
+   "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -7867,6 +7972,21 @@
    "python": "kentos.cad.entities.select",
    "mcp": "cad.entities.select",
    "note": "Seçim oturumundur; aynı sorgu cad.entities.select (ADR 0275).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.setByLayer",
+   "kind": "tool",
+   "title": "Katmana göre yap",
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "byLayer",
+   "python": "kentos.cad.entities.set",
+   "mcp": "cad.entities.set",
+   "note": null,
    "scope": "ribbon",
    "desktop": "implemented"
   },

@@ -33,6 +33,8 @@ fn screens() {
                     .settings
                     .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
                 app.apply_settings();
+                // The rows are pressed by their place in the tree.
+                app.cad.layer_table.tree = true;
                 let model = &app.document.as_ref().expect("open").model;
                 let slot_on = |layer: &str| {
                     model

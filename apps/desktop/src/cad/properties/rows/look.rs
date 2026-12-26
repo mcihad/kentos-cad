@@ -11,7 +11,12 @@ pub(super) fn color_text(current: Option<Option<&str>>) -> String {
         Some(Some(value)) => DRAW_COLORS
             .iter()
             .find(|(_, v)| *v == value)
-            .map_or_else(|| value.to_owned(), |(name, _)| (*name).to_owned()),
+            .map(|(name, _)| (*name).to_owned())
+            .or_else(|| kentos_commands::colour::index_words(value))
+            .or_else(|| {
+                (value == kentos_commands::colour::BY_BLOCK).then(|| "Bloğa göre".to_owned())
+            })
+            .unwrap_or_else(|| value.to_owned()),
     }
 }
 
@@ -48,6 +53,18 @@ pub(super) fn weight_editor(
             chosen: current == Some(None),
             enabled: true,
             message: set(None),
+        },
+        // Its own weight, the drawing's default (docs/adr/9507 §5).
+        Choice::Pick {
+            label: "Varsayılan".to_owned(),
+            swatch: None,
+            icon: None,
+            wide: false,
+            chosen: false,
+            enabled: true,
+            message: Message::Cad(crate::cad::Event::Properties(Event::DefaultWeight(
+                ids.to_vec(),
+            ))),
         },
         Choice::Separator,
     ];

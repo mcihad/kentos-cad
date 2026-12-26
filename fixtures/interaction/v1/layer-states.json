@@ -19,7 +19,7 @@
     {"run": "layer.states", "expect": {"dialog": "Katman durumları"}},
     {"dialog": "Katman durumları", "press": "Tüm katmanlar", "note": "Durum seçilir: adı ve parçaları alanlara gelir"},
     {"shot": "durumlar-pencere", "note": "Katman durumları: iki durum, şimdiki hâle uyan Durum 1 işaretli, Tüm katmanlar seçili"},
-    {"dialog": "Katman durumları", "press": "Uygula", "note": "Görünürlükler döner; stiller zaten aynı", "expect": {"dialog": "Katman durumları", "hiddenLayers": [], "canUndo": false, "logged": ["“Tüm katmanlar” katman durumu uygulandı: 8 görünürlük değişti."]}},
+    {"dialog": "Katman durumları", "press": "Uygula", "note": "Görünürlükler döner; stiller zaten aynı", "expect": {"dialog": "Katman durumları", "hiddenLayers": [], "canUndo": true, "logged": ["“Tüm katmanlar” katman durumu uygulandı: 8 görünürlük değişti."]}},
     {"dialog": "Katman durumları", "press": "Durum 1"},
     {"dialog": "Katman durumları", "press": "Uygula", "expect": {"hiddenLayers": ["Kadastro / Eski parsel", "Arşiv", "Arşiv / 2019", "Arşiv / 2020", "Yol", "Bina", "Lejant", "Kilitli"], "logged": ["“Durum 1” katman durumu uygulandı: 8 görünürlük değişti."]}},
     {"dialog": "Katman durumları", "fill": {"Ad": "Yalnız parsel"}, "press": "Yeniden adlandır", "expect": {"logged": ["“Durum 1” katman durumunun adı “Yalnız parsel” oldu."]}},

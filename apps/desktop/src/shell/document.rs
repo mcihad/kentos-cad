@@ -517,9 +517,9 @@ mod tests {
     }
 
     /// As the shared cases say (fixtures/document-ops/v1/layers.json): showing every
-    /// layer is an edit even when all were shown, and not an undo step.
+    /// layer is one undo step, and nothing when none was hidden.
     #[test]
-    fn showing_all_layers_is_an_edit_but_not_undoable() {
+    fn showing_all_layers_is_an_undo_step() {
         let snapshot = DocumentSnapshotV1::from_json(DEMO).expect("reads");
         let mut doc = Document::new(snapshot, None).expect("opens");
         let hidden = doc
@@ -531,7 +531,9 @@ mod tests {
         doc.model.show_all_layers();
         assert!(doc.dirty());
         assert!(doc.find(&hidden).is_some_and(|n| n.visible));
-        assert!(!doc.model.can_undo());
+        assert_eq!(doc.model.undo().as_deref(), Some("Bütün katmanları aç"));
+        assert!(doc.find(&hidden).is_some_and(|n| !n.visible));
+        doc.model.redo();
 
         let revision = doc.model.revision();
         doc.saved(PathBuf::from("cizim.dxf"), revision);

@@ -54,7 +54,7 @@ fn check_input(input: &LayersTranslate) -> Result<(), Stop> {
             return Err(fail(
                 codes::INVALID_COLOR,
                 format!(
-                    "“{color}” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın."
+                    "“{color}” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın."
                 ),
                 &format!("rules[{i}].color"),
             ));
@@ -284,6 +284,7 @@ pub(crate) fn write(
             }
             if let Some(w) = rule.line_weight {
                 style.line_weight = w;
+                style.line_weight_default = false;
             }
             style
         };
@@ -361,6 +362,7 @@ pub(crate) fn write(
             continue;
         }
         let set_input = EntitiesSetProperties {
+            line_weight_default: false,
             line_pattern: None,
             line_type: None,
             line_type_scale: None,
@@ -377,6 +379,8 @@ pub(crate) fn write(
             expected_revision: None,
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             attachments: None,
         };
         match set::execute(&mut ExecutionContext::new(doc), set_input) {
@@ -408,6 +412,7 @@ pub(crate) fn write(
             if *source == active {
                 doc.set_active_layer(&standard[r].0);
             }
+            doc.move_block_layers(source, &standard[r].0)?;
             doc.remove_layer(source)?;
         }
         Ok::<(), kentos_domain::Refusal>(())

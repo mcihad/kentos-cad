@@ -904,7 +904,7 @@ pub fn standard_problem(s: &DrawingStandard) -> Option<String> {
         seen.push(folded);
         if !layer_color_ok(&l.color) {
             return Some(format!(
-                "“{name}” katmanının rengi (“{}”) bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın",
+                "“{name}” katmanının rengi (“{}”) bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın",
                 l.color
             ));
         }

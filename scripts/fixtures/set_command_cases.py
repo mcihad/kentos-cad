@@ -262,6 +262,45 @@ cases.append({
     ],
 })
 
+DEFAULT_WEIGHT = 0.25
+
+
+def by_default(i):
+    """The object with the drawing's default line weight (docs/adr/9507 §5): the weight it draws with and the mark."""
+    e = weighted(i, DEFAULT_WEIGHT)
+    e["lineWeightDefault"] = True
+    return e
+
+
+cases.append({
+    "name": "Kalınlık Varsayılan (ADR 9507 §5): nesne varsayılan kalınlığı kendi kalınlığı olarak alır, sıfırdan ve açıkça yazılan 0,25'ten ayrıdır; verilen kalınlık işareti kaldırır",
+    "steps": [
+        {"op": "execute", "input": {"uids": uids(2, 3), "lineWeightDefault": True, "operation": "lineWeight"}, "result": done([2, 3]),
+         "expect": {"entities": {"2": by_default(2), "3": by_default(3)}, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(2), "lineWeightDefault": True, "operation": "lineWeight"}, "result": done([]), "expect": {"revision": "same"}},
+        {"op": "execute", "input": {"uids": uids(2), "lineWeight": 0.25, "operation": "lineWeight"}, "result": done([2]),
+         "expect": {"entities": {"2": weighted(2, 0.25)}, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(3), "lineWeight": 0, "operation": "lineWeight"}, "result": done([3]),
+         "expect": {"entities": {"3": weighted(3, 0)}, "revision": "changed"}},
+        {"op": "undo", "returns": "Kalınlık değiştir", "expect": {"entities": {"3": by_default(3)}}},
+        {"op": "undo", "returns": "Kalınlık değiştir", "expect": {"entities": {"2": by_default(2)}}},
+        {"op": "undo", "returns": "Kalınlık değiştir", "expect": {"entities": {"2": E(2), "3": E(3)}, "canUndo": False}},
+    ],
+})
+
+cases.append({
+    "name": "Renk numarası ve blok rengi (ADR 9507 §6): numara numara olarak saklanır, aynı rengin onaltılığı ayrı bir renktir",
+    "steps": [
+        {"op": "execute", "input": {"uids": uids(2), "color": "aci:3", "operation": "color"}, "result": done([2]),
+         "expect": {"entities": {"2": after(2, color="aci:3")}, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(2), "color": "#00FF00", "operation": "color"}, "result": done([2]),
+         "expect": {"entities": {"2": after(2, color="#00FF00")}, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(2), "color": "byBlock", "operation": "color"}, "result": done([2]),
+         "expect": {"entities": {"2": after(2, color="byBlock")}, "revision": "changed"}},
+        {"op": "undo", "returns": "Renk değiştir", "expect": {"entities": {"2": after(2, color="#00FF00")}}},
+    ],
+})
+
 cases.append({
     "name": "kalınlık 0 ile 100 mm arasında bir sayı olmalı; NaN da değildir: invalid_line_weight (yolu lineWeight); hiçbir şey yazılmaz",
     "steps": [
@@ -1069,6 +1108,112 @@ cases.append({
          "expect": {"ids": IDS}},
         {"op": "execute", "input": {"uids": uids(3), "color": GREEN, "operation": "color", "nameText": True}, "result": done([3]),
          "expect": {"ids": IDS}},
+    ],
+})
+
+# ── Katmana göre yap (docs/adr/9507 §13) ───────────────────────────────
+
+BY_LAYER = "Katmana göre yap"
+OWN_LOOK = {"color": "aci:1", "lineType": "dashed", "lineTypeScale": 2, "lineWeight": 0.5, "transparency": 0.4}
+S_INNER, S_OUTER, S_OTHER = (f"0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e{n}" for n in ("50", "51", "52"))
+ALL_PARTS = ["color", "lineType", "lineWeight", "transparency"]
+
+
+def piece(i, layer_id="su", **more):
+    return {"kind": "line", "id": i, "layerId": layer_id, "attrs": {}, "a": P(0, 0), "b": P(1, 0), **more}
+
+
+def placed(i, block, x, **more):
+    return {"kind": "insert", "id": i, "layerId": "yapi", "attrs": {}, "block": block, "p": P(487080 + x, 4420000), "scale": 1, "rotation": 0, **more}
+
+
+S_BLOCKS = [
+    {"id": S_INNER, "name": "İç", "base": P(0, 0), "entities": [piece(1, color="byBlock")]},
+    {"id": S_OUTER, "name": "Dış", "base": P(0, 0), "entities": [
+        piece(1, **OWN_LOOK), {**placed(2, S_INNER, 0), "p": P(1, 1)}, piece(3, byLayer=ALL_PARTS)]},
+    {"id": S_OTHER, "name": "Öbür", "base": P(0, 0), "entities": [piece(1, color="aci:3")]},
+]
+S_ENTITIES = [{**E(1), **OWN_LOOK}, E(2), placed(9, S_OUTER, 0, color="aci:5"), placed(10, S_OTHER, 10)]
+S_IDS = [e["id"] for e in S_ENTITIES]
+S_BY_ID = {e["id"]: e for e in S_ENTITIES}
+S_SETUP = {**SETUP, "entities": S_ENTITIES, "blocks": S_BLOCKS}
+
+
+def plain(e, parts=None):
+    """The object without a look of its own; a block's object says its parts follow its layer."""
+    out = {k: v for k, v in e.items() if k not in ("color", "lineType", "linePattern", "lineWeight", "lineWeightDefault", "transparency", "byLayer")}
+    return {**out, "byLayer": parts} if parts else out
+
+
+def definitions(changed):
+    """The definitions as the document holds them, those named in `changed` with every object following its layer."""
+    return [{k: ([plain(e, ALL_PARTS) for e in v] if k == "entities" and b["name"] in changed else v) for k, v in b.items() if k != "id"} for b in S_BLOCKS]
+
+
+def by_layer_done(slots, blocks=()):
+    out = done(slots)
+    if blocks:
+        out["output"]["blocks"] = list(blocks)
+    return out
+
+
+cases.append({
+    "name": "Katmana göre yap: nesnenin kendi rengi, çizgi tipi, kalınlığı ve saydamlığı kalkar; çizgi tipi ölçeği, sembolü ve etiketi kalır",
+    "setup": S_SETUP,
+    "steps": [
+        {"op": "plan", "input": {"uids": uids(1, 2), "byLayer": True, "operation": "byLayer"},
+         "result": {"status": "completed", "output": {"changed": [plain(S_BY_ID[1])], "revision": "$current"}, "warnings": []},
+         "expect": {"canUndo": False, "revision": "same"}},
+        {"op": "execute", "input": {"uids": uids(1, 2), "byLayer": True, "operation": "byLayer"}, "result": by_layer_done([1]),
+         "expect": {"entities": {"1": plain(S_BY_ID[1]), "2": E(2)}, "blocks": definitions(()), "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(1, 2), "byLayer": True, "operation": "byLayer"}, "result": done([]),
+         "note": "Görünüşü zaten katmanına göre: hiçbir şey yazılmaz.", "expect": {"revision": "same"}},
+        {"op": "undo", "returns": BY_LAYER, "expect": {"entities": {"1": S_BY_ID[1]}, "canUndo": False}},
+    ],
+})
+
+cases.append({
+    "name": "Katmana göre yap: blocks verilmezse yalnız yerleştirmenin rengi kalkar, tanımı kalır",
+    "setup": S_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": uids(9), "byLayer": True, "operation": "byLayer"}, "result": by_layer_done([9]),
+         "expect": {"entities": {"9": plain(S_BY_ID[9])}, "blocks": definitions(()), "revision": "changed"}},
+    ],
+})
+
+cases.append({
+    "name": "Katmana göre yap: blocks ile bloğun ve içindeki bloğun nesneleri de katmanına göre olur, seçilmeyen blok kalır; tek adım",
+    "setup": S_SETUP,
+    "steps": [
+        {"op": "plan", "input": {"uids": uids(1, 9), "byLayer": True, "blocks": True, "operation": "byLayer"},
+         "result": {"status": "completed", "output": {"changed": [plain(S_BY_ID[1]), plain(S_BY_ID[9])], "blocks": ["İç", "Dış"], "revision": "$current"}, "warnings": []},
+         "expect": {"blocks": definitions(()), "canUndo": False, "revision": "same"}},
+        {"op": "execute", "input": {"uids": uids(1, 9), "byLayer": True, "blocks": True, "operation": "byLayer"},
+         "result": by_layer_done([1, 9], ["İç", "Dış"]),
+         "expect": {"ids": S_IDS, "entities": {"1": plain(S_BY_ID[1]), "9": plain(S_BY_ID[9]), "10": S_BY_ID[10]},
+                    "blocks": definitions(("İç", "Dış")), "canUndo": True, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(9), "byLayer": True, "blocks": True, "operation": "byLayer"}, "result": done([]), "expect": {"revision": "same"}},
+        {"op": "undo", "returns": BY_LAYER, "expect": {"entities": {"1": S_BY_ID[1], "9": S_BY_ID[9]}, "blocks": definitions(()), "canUndo": False, "canRedo": True}},
+        {"op": "redo", "returns": BY_LAYER, "expect": {"entities": {"9": plain(S_BY_ID[9])}, "blocks": definitions(("İç", "Dış"))}},
+    ],
+})
+
+cases.append({
+    "name": "Katmana göre yap: yanında verilen özellik kaldırılandan sonra yazılır; byLayer false bir şey vermez; blocks tek başına bir şey vermez",
+    "setup": S_SETUP,
+    "steps": [
+        {"op": "execute", "input": {"uids": uids(1), "byLayer": True, "lineWeight": 0.7, "operation": "byLayer"}, "result": by_layer_done([1]),
+         "expect": {"entities": {"1": {**plain(S_BY_ID[1]), "lineWeight": 0.7}}, "revision": "changed"}},
+        {"op": "execute", "input": {"uids": uids(1), "byLayer": False, "operation": "byLayer"}, "result": failed("nothing_to_set", NOTHING_TO_SET), "expect": {"revision": "same"}},
+        {"op": "execute", "input": {"uids": uids(1), "blocks": True, "operation": "byLayer"}, "result": failed("nothing_to_set", NOTHING_TO_SET), "expect": {"revision": "same"}},
+    ],
+})
+
+cases.append({
+    "name": "Katmana göre yap: kilitli katmandaki nesne atlanır, uyarı verilir",
+    "steps": [
+        {"op": "execute", "input": {"uids": uids(1, 5), "byLayer": True, "operation": "byLayer"},
+         "result": done([1], [locked_skipped(1)]), "expect": {"entities": {"1": plain(E(1)), "5": E(5)}}},
     ],
 })
 

@@ -2220,7 +2220,10 @@ class LayerSetOperation(_StrEnum):
     - ``plot``: Yazdır (docs/adr/0260 §4): whether the node is printed.
     - ``frozen``: Dondur / Çöz (docs/adr/0311 §1): whether the node is frozen.
     - ``thawAll``: Bütün katmanları çöz: every node thawed.
+    - ``viewportFrozen``: Yeni görünüm pencerelerinde dondur (docs/adr/9507 §7): whether a viewport added later starts with it frozen.
+    - ``describe``: Açıklama (docs/adr/9507 §7): what is written about the node.
     - ``unisolate``: Yalıtımı kaldır: the nodes the last `isolate` hid, still hidden, shown again.
+    - ``previous``: Önceki katman durumu (docs/adr/9507 §11): the last change of the
     """
     RENAME = "rename"
     VISIBLE = "visible"
@@ -2231,10 +2234,13 @@ class LayerSetOperation(_StrEnum):
     PLOT = "plot"
     FROZEN = "frozen"
     THAW_ALL = "thawAll"
+    VIEWPORT_FROZEN = "viewportFrozen"
+    DESCRIBE = "describe"
     UNISOLATE = "unisolate"
+    PREVIOUS = "previous"
 
 
-LayerSetOperationName = Literal["rename", "visible", "locked", "active", "isolate", "showAll", "plot", "frozen", "thawAll", "unisolate"]
+LayerSetOperationName = Literal["rename", "visible", "locked", "active", "isolate", "showAll", "plot", "frozen", "thawAll", "viewportFrozen", "describe", "unisolate", "previous"]
 """The names of :class:`LayerSetOperation`, for a plain string."""
 
 
@@ -3889,6 +3895,7 @@ class PropertiesOperation(_StrEnum):
     - ``lineTypeScale``: Çizgi tipi ölçeği (docs/adr/0260 §2). “Çizgi tipi ölçeği”.
     - ``transparency``: Saydamlık (docs/adr/0260 §3): their own, or their source's.
     - ``wipeout``: Maske (docs/adr/0310 §1): areas made masks, their frames shown or
+    - ``byLayer``: Katmana göre yap (docs/adr/9507 §13): the look of the objects, and of their blocks' objects, taken from
     """
     LAYER = "layer"
     COLOR = "color"
@@ -3903,9 +3910,10 @@ class PropertiesOperation(_StrEnum):
     LINE_TYPE_SCALE = "lineTypeScale"
     TRANSPARENCY = "transparency"
     WIPEOUT = "wipeout"
+    BY_LAYER = "byLayer"
 
 
-PropertiesOperationName = Literal["layer", "color", "lineWeight", "symbol", "attributes", "label", "unlink", "template", "attachments", "lineType", "lineTypeScale", "transparency", "wipeout"]
+PropertiesOperationName = Literal["layer", "color", "lineWeight", "symbol", "attributes", "label", "unlink", "template", "attachments", "lineType", "lineTypeScale", "transparency", "wipeout", "byLayer"]
 """The names of :class:`PropertiesOperation`, for a plain string."""
 
 
@@ -6539,6 +6547,7 @@ class Entity(_Union):
         line_type: LineType | LineTypeName | None | Unset
         line_type_scale: float | None | Unset
         line_weight: float | None | Unset
+        line_weight_default: bool | Unset
         order: int | None | Unset
         symbol: str | None | Unset
         symbol_of: str | None | Unset
@@ -9367,6 +9376,8 @@ class ArcEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -9376,7 +9387,7 @@ class ArcEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -9398,6 +9409,7 @@ class ArcEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -9433,6 +9445,8 @@ class ArcEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -9468,6 +9482,7 @@ class ArcEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -12379,6 +12394,8 @@ class BeamEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         material: Its material; absent: Betonarme.
         member: A rail (docs/adr/8070 §8): a member of its type, written as an `IfcMember`; absent: the frame's beam. Only a
             beam's (not a lintel's or a bond beam's).
@@ -12398,7 +12415,7 @@ class BeamEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         tag: Its number ("K101").
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -12422,6 +12439,7 @@ class BeamEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     material: str | None | Unset = UNSET
     member: Member | None | Unset = UNSET
     offset: float | Unset = UNSET
@@ -12469,6 +12487,8 @@ class BeamEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.material is not UNSET:
             out["material"] = self.material
         if self.member is not UNSET:
@@ -12517,6 +12537,7 @@ class BeamEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             material=data.get("material", UNSET),
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
@@ -15791,6 +15812,8 @@ class CircleEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -15800,7 +15823,7 @@ class CircleEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -15820,6 +15843,7 @@ class CircleEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -15853,6 +15877,8 @@ class CircleEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -15886,6 +15912,7 @@ class CircleEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -16237,6 +16264,8 @@ class ColumnEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         material: Its material (docs/adr/8041 §2); absent: Betonarme. Where it meets a wall's layer of the same material the two
             are one section, hatched alike with no line between them.
         member: A post (docs/adr/8070 §8): a member of its type, written as an `IfcMember`; absent: the frame's column.
@@ -16251,7 +16280,7 @@ class ColumnEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         type: Its type's name.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
@@ -16279,6 +16308,7 @@ class ColumnEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     material: str | None | Unset = UNSET
     member: Member | None | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -16334,6 +16364,8 @@ class ColumnEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.material is not UNSET:
             out["material"] = self.material
         if self.member is not UNSET:
@@ -16387,6 +16419,7 @@ class ColumnEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             material=data.get("material", UNSET),
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             order=data.get("order", UNSET),
@@ -17022,6 +17055,8 @@ class ConstructionEntity(_Model):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -17031,7 +17066,7 @@ class ConstructionEntity(_Model):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -17049,6 +17084,7 @@ class ConstructionEntity(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -17081,6 +17117,8 @@ class ConstructionEntity(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -17112,6 +17150,7 @@ class ConstructionEntity(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -18108,6 +18147,8 @@ class DimensionEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mask: The value is drawn over the drawing's background (docs/adr/0147, as a
             text's mask, docs/adr/0145).
         options: Where the value goes when it does not fit and how it is written (docs/adr/0321 §1, §2).
@@ -18129,7 +18170,7 @@ class DimensionEntity(Entity):
         text_gap: The value's baseline over the dimension line; absent: `DEFAULT_TEXT_GAP`. Unit: 1.
         text_place: Where the value stands; absent: over the line.
         text_shift: Its value moved from its place (docs/adr/0321 §1).
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         unit: The unit lengths and coordinates are written in; absent: the project's.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
@@ -18169,6 +18210,7 @@ class DimensionEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mask: bool | Unset = UNSET
     options: DimensionOptions | None | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -18252,6 +18294,8 @@ class DimensionEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mask is not UNSET:
             out["mask"] = self.mask
         if self.options is not UNSET:
@@ -18330,6 +18374,7 @@ class DimensionEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mask=data.get("mask", UNSET),
             options=UNSET if "options" not in data else None if data["options"] is None else DimensionOptions.from_json(data["options"]),
             order=data.get("order", UNSET),
@@ -21248,6 +21293,8 @@ class EllipseEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -21257,7 +21304,7 @@ class EllipseEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -21280,6 +21327,7 @@ class EllipseEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -21316,6 +21364,8 @@ class EllipseEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -21352,6 +21402,7 @@ class EllipseEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -23502,6 +23553,8 @@ class EntitiesPropertiesSet(_Model):
         revision: The document's revision after the write, as decimal text (the same
             when nothing changed). Inside an open transaction or group the write
             joins it, and the revision changes when that ends.
+        blocks: The names of the block definitions whose objects changed (`blocks`), in the drawing's order; absent when none
+            did.
         text_ids: Their slots in the open document, in the same order. Unit: id.
         texts: The texts written for the points' names (`nameText`), their persistent ids, in the input's order; absent when
             none was written.
@@ -23509,6 +23562,7 @@ class EntitiesPropertiesSet(_Model):
     changed: list[str]
     ids: list[int]
     revision: str
+    blocks: list[str] | Unset = UNSET
     text_ids: list[int] | Unset = UNSET
     texts: list[str] | Unset = UNSET
 
@@ -23517,6 +23571,8 @@ class EntitiesPropertiesSet(_Model):
         out["changed"] = list(self.changed)
         out["ids"] = list(self.ids)
         out["revision"] = self.revision
+        if self.blocks is not UNSET:
+            out["blocks"] = list(self.blocks)
         if self.text_ids is not UNSET:
             out["textIds"] = list(self.text_ids)
         if self.texts is not UNSET:
@@ -23529,6 +23585,7 @@ class EntitiesPropertiesSet(_Model):
             changed=list(data["changed"]),
             ids=list(data["ids"]),
             revision=data["revision"],
+            blocks=list(data["blocks"]) if "blocks" in data else UNSET,
             text_ids=list(data["textIds"]) if "textIds" in data else UNSET,
             texts=list(data["texts"]) if "texts" in data else UNSET,
         )
@@ -23812,6 +23869,11 @@ class EntitiesSetProperties(_Model):
             §1), the whole list; empty: none. Absent: unchanged.
         attrs: Attributes by name, text in v1: a text sets the attribute (added when
             an object lacks it), null removes it. Absent or empty: none change.
+        blocks: With `byLayer`: the objects in the definitions of the blocks among them follow their own layers too, in every
+            block inside them, wherever those blocks are placed. Absent or false: the definitions stay.
+        by_layer: Katmana göre yap (docs/adr/9507 §13): `true` takes away their own colour (their block's too), line type,
+            pattern, line weight and transparency, so each follows its layer; the line type scale, the symbol and the
+            drawing order stay. It comes before the properties given beside it. Absent or false: unchanged.
         color: Their own colour (`EntityBase.color`, as `#E5484D`); null: their
             layer's (katmana göre). Absent: unchanged.
         expected_revision: The document revision the input was prepared against, as decimal text
@@ -23830,6 +23892,8 @@ class EntitiesSetProperties(_Model):
         line_weight: Their own line weight, paper mm (`EntityBase.line_weight`, 0 the
             thinnest, at most 100); null: their layer's (katmana göre). Absent:
             unchanged. Unit: paper-mm.
+        line_weight_default: `true`: their own line weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+            says.
         name_text: A point given a new name here (its `label`, or a map's `Ad` it mirrors) that no text writes the name of gets
             one in the same step (docs/adr/9314, 9316), as `cad.point.create`'s `nameText` writes it: up and right of the
             point, at the project's measure text height on paper, in its typeface, upright, on the point's layer, linked to
@@ -23850,6 +23914,8 @@ class EntitiesSetProperties(_Model):
     operation: PropertiesOperation | PropertiesOperationName
     attachments: list[Attachment] | None | Unset = UNSET
     attrs: dict[str, str | None] | None | Unset = UNSET
+    blocks: bool | Unset = UNSET
+    by_layer: bool | Unset = UNSET
     color: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -23858,6 +23924,7 @@ class EntitiesSetProperties(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     name_text: bool | Unset = UNSET
     symbol: str | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -23872,6 +23939,10 @@ class EntitiesSetProperties(_Model):
             out["attachments"] = None if self.attachments is None else [e0.to_json() for e0 in self.attachments]
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
+        if self.blocks is not UNSET:
+            out["blocks"] = self.blocks
+        if self.by_layer is not UNSET:
+            out["byLayer"] = self.by_layer
         if self.color is not UNSET:
             out["color"] = self.color
         if self.expected_revision is not UNSET:
@@ -23888,6 +23959,8 @@ class EntitiesSetProperties(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.name_text is not UNSET:
             out["nameText"] = self.name_text
         if self.symbol is not UNSET:
@@ -23907,6 +23980,8 @@ class EntitiesSetProperties(_Model):
             operation=_enum_in(PropertiesOperation, data["operation"]),
             attachments=UNSET if "attachments" not in data else None if data["attachments"] is None else [Attachment.from_json(e0) for e0 in data["attachments"]],
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
+            blocks=data.get("blocks", UNSET),
+            by_layer=data.get("byLayer", UNSET),
             color=data.get("color", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             label=data.get("label", UNSET),
@@ -23915,6 +23990,7 @@ class EntitiesSetProperties(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             name_text=data.get("nameText", UNSET),
             symbol=data.get("symbol", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -23931,17 +24007,22 @@ class EntitiesSetPropertiesPlan(_Model):
             its own slot (`id`), in the input's order.
         revision: The document revision the plan was made against. Give it as
             `expectedRevision` to write exactly this plan, or nothing.
+        blocks: The names of the block definitions execute would change (`blocks`), in the drawing's order; absent when none
+            would be.
         texts: The texts execute would write for the points' names (`nameText`), each linked to its point, with no slot
             (`id` 0), in the input's order; absent when none would be.
     """
     changed: list[Entity]
     revision: str
+    blocks: list[str] | Unset = UNSET
     texts: list[Entity] | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["changed"] = [e0.to_json() for e0 in self.changed]
         out["revision"] = self.revision
+        if self.blocks is not UNSET:
+            out["blocks"] = list(self.blocks)
         if self.texts is not UNSET:
             out["texts"] = [e0.to_json() for e0 in self.texts]
         return out
@@ -23951,6 +24032,7 @@ class EntitiesSetPropertiesPlan(_Model):
         return cls(
             changed=[Entity.from_json(e0) for e0 in data["changed"]],
             revision=data["revision"],
+            blocks=list(data["blocks"]) if "blocks" in data else UNSET,
             texts=[Entity.from_json(e0) for e0 in data["texts"]] if "texts" in data else UNSET,
         )
 
@@ -26325,6 +26407,8 @@ class GridEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -26334,7 +26418,7 @@ class GridEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -26358,6 +26442,7 @@ class GridEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -26400,6 +26485,8 @@ class GridEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -26436,6 +26523,7 @@ class GridEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -26840,6 +26928,8 @@ class HatchEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -26849,7 +26939,7 @@ class HatchEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -26873,6 +26963,7 @@ class HatchEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -26914,6 +27005,8 @@ class HatchEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -26951,6 +27044,7 @@ class HatchEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -28089,6 +28183,8 @@ class ImageEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mirror: The picture mirrored in its own x axis (Aynala), before the turn.
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
@@ -28100,7 +28196,7 @@ class ImageEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -28125,6 +28221,7 @@ class ImageEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mirror: bool | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -28168,6 +28265,8 @@ class ImageEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mirror is not UNSET:
             out["mirror"] = self.mirror
         if self.opacity is not UNSET:
@@ -28210,6 +28309,7 @@ class ImageEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mirror=data.get("mirror", UNSET),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
@@ -28833,6 +28933,8 @@ class InsertEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mirror: Mirrored in the definition's x axis, before the turn.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -28845,7 +28947,7 @@ class InsertEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         y_scale: The factor along the definition's y axis when it is not `scale` (docs/adr/0315 §3), positive and finite;
@@ -28873,6 +28975,7 @@ class InsertEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mirror: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     parameters: dict[str, ParamValue] | Unset = UNSET
@@ -28919,6 +29022,8 @@ class InsertEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mirror is not UNSET:
             out["mirror"] = self.mirror
         if self.order is not UNSET:
@@ -28964,6 +29069,7 @@ class InsertEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mirror=data.get("mirror", UNSET),
             order=data.get("order", UNSET),
             parameters=dict(data["parameters"]) if "parameters" in data else UNSET,
@@ -29416,6 +29522,7 @@ class LayerNode(_Model):
     """A node of the layer tree: a group or a layer.
     Attributes:
         derivation: What a processing tool made the layer from. Only a layer has it, never a group.
+        description: What the user writes about it (docs/adr/9507 §7): one line, 1 to 255 letters; absent: nothing.
         fields: A layer's fields: the schema of its objects'
             attributes, in the order the table and the form show them; empty, no
             schema (and nothing written). Only a layer has them, never a group.
@@ -29431,6 +29538,8 @@ class LayerNode(_Model):
             docs/adr/0260 §4). A group's covers what it holds. Only `false` is written.
         snap: A layer's own snapping (docs/adr/0163 §4): off, or only some kinds;
             absent, the general kinds. Only a layer has it, never a group.
+        viewport_frozen: Yeni görünüm pencerelerinde dondur (DXF's 70 bit 2; docs/adr/9507 §7): `true`, a viewport added to a sheet
+            starts with the node frozen in it. Only `true` is written.
     """
     id: str
     name: str
@@ -29441,11 +29550,13 @@ class LayerNode(_Model):
     style: LayerStyle
     children: list[LayerNode]
     derivation: LayerDerivation | None | Unset = UNSET
+    description: str | None | Unset = UNSET
     fields: list[LayerField] | Unset = UNSET
     frozen: bool | None | Unset = UNSET
     geometry: LayerGeometry | LayerGeometryName | None | Unset = UNSET
     plot: bool | None | Unset = UNSET
     snap: LayerSnap | None | Unset = UNSET
+    viewport_frozen: bool | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -29459,6 +29570,8 @@ class LayerNode(_Model):
         out["children"] = [e0.to_json() for e0 in self.children]
         if self.derivation is not UNSET:
             out["derivation"] = None if self.derivation is None else self.derivation.to_json()
+        if self.description is not UNSET:
+            out["description"] = self.description
         if self.fields is not UNSET:
             out["fields"] = [e0.to_json() for e0 in self.fields]
         if self.frozen is not UNSET:
@@ -29469,6 +29582,8 @@ class LayerNode(_Model):
             out["plot"] = self.plot
         if self.snap is not UNSET:
             out["snap"] = None if self.snap is None else self.snap.to_json()
+        if self.viewport_frozen is not UNSET:
+            out["viewportFrozen"] = self.viewport_frozen
         return out
 
     @classmethod
@@ -29483,11 +29598,13 @@ class LayerNode(_Model):
             style=LayerStyle.from_json(data["style"]),
             children=[LayerNode.from_json(e0) for e0 in data["children"]],
             derivation=UNSET if "derivation" not in data else None if data["derivation"] is None else LayerDerivation.from_json(data["derivation"]),
+            description=data.get("description", UNSET),
             fields=[LayerField.from_json(e0) for e0 in data["fields"]] if "fields" in data else UNSET,
             frozen=data.get("frozen", UNSET),
             geometry=UNSET if "geometry" not in data else None if data["geometry"] is None else _enum_in(LayerGeometry, data["geometry"]),
             plot=data.get("plot", UNSET),
             snap=UNSET if "snap" not in data else None if data["snap"] is None else LayerSnap.from_json(data["snap"]),
+            viewport_frozen=data.get("viewportFrozen", UNSET),
         )
 
 
@@ -29713,14 +29830,19 @@ class LayerStyle(_Model):
         line_type: Its built-in line type; with a `pattern`, the one nearest to it (what a reader without patterns draws).
         line_weight: Plot line weight in mm. Unit: paper-mm.
         line_pattern: A project line type by its name (docs/adr/0313 §1; `pattern` is a hatch's); absent: `line_type`.
+        line_weight_default: Varsayılan (docs/adr/9507 §5): the weight is the drawing's default, not one of its own; `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`, what it is drawn with. Only `true` is written.
+        transparency: How transparent the layer's objects are, above 0 to 0.9 (docs/adr/9507 §7); absent: not at all. Unit: 1.
     """
     color: str
     line_type: LineType | LineTypeName
     line_weight: float
     fill: str | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     pick_interior: bool | None | Unset = UNSET
     point: PointStyle | None | Unset = UNSET
+    transparency: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -29731,10 +29853,14 @@ class LayerStyle(_Model):
             out["fill"] = self.fill
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.pick_interior is not UNSET:
             out["pickInterior"] = self.pick_interior
         if self.point is not UNSET:
             out["point"] = None if self.point is None else self.point.to_json()
+        if self.transparency is not UNSET:
+            out["transparency"] = None if self.transparency is None else float(self.transparency)
         return out
 
     @classmethod
@@ -29745,8 +29871,10 @@ class LayerStyle(_Model):
             line_weight=float(data["lineWeight"]),
             fill=data.get("fill", UNSET),
             line_pattern=data.get("linePattern", UNSET),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             pick_interior=data.get("pickInterior", UNSET),
             point=UNSET if "point" not in data else None if data["point"] is None else PointStyle.from_json(data["point"]),
+            transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
         )
 
 
@@ -29827,11 +29955,11 @@ class LayersEdit(_Model):
       goes into, or a layer whose group it goes into; absent: the top),
       `index` (its place among the group's nodes, first on top; absent or
       past the end: last), `color`, `lineType`, `lineWeight` (absent: `fg`,
-      continuous, 0.18 mm), `visible` (absent: true), `locked` (absent:
+      continuous, 0.18 mm), `transparency` (absent: none), `visible` (absent: true), `locked` (absent:
       false), `activate` (a new layer becomes the active one in the same step;
       a group never does);
-    - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`; a locked
-      node takes it too (a look);
+    - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`,
+      `lineWeightDefault`, `transparency`; a locked node takes it too (a look);
     - `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);
     - `remove`: `layer`; the objects on it (on every layer under a group) go
       in the same step;
@@ -29857,9 +29985,10 @@ class LayersEdit(_Model):
     (style, move, remove, duplicate, merge and fields without `layer`),
     `no_layers` (merge without a source), `empty_name` (add and duplicate
     with a name that is empty or only white space), `nothing_to_set` (style
-    without a colour, line type or line weight), `invalid_color` (not
-    `#rrggbb` nor `fg`, `fg-dim`, `ink`, `paper`), `invalid_line_weight`
-    (not from 0 to 100 mm), `invalid_fields` (`fields_problem`); then
+    without a colour, line type, line weight or transparency), `invalid_color`
+    (not `#rrggbb`, `aci:1`–`aci:255` nor `fg`, `fg-dim`, `ink`, `paper`),
+    `invalid_line_weight` (not from 0 to 100 mm), `invalid_transparency` (not
+    from 0 to 0.9), `invalid_fields` (`fields_problem`); then
     `invalid_revision`, `revision_conflict` (status `conflict`); then, for the
     node: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`
     (move's `parent` a layer), `move_into_itself` (move's `parent` the node or
@@ -29887,7 +30016,10 @@ class LayersEdit(_Model):
         line_pattern: add, style: a project line type by its name (docs/adr/0313 §1), its nearest built-in written as the line type
             unless `lineType` is given; null: none (a `lineType` given alone takes it away too).
         line_weight: Plot line weight, mm. Unit: paper-mm.
+        line_weight_default: add, style: `true`, the weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+            says.
         name: Add's and duplicate's name, trimmed.
+        transparency: add, style: how transparent the layer's objects are, 0 to 0.9 (docs/adr/9507 §7); 0: not at all. Unit: 1.
     """
     operation: LayerEditOperation | LayerEditOperationName
     activate: bool | None | Unset = UNSET
@@ -29904,10 +30036,12 @@ class LayersEdit(_Model):
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     locked: bool | None | Unset = UNSET
     name: str | None | Unset = UNSET
     parent: str | None | Unset = UNSET
     renames: list[FieldRename] | None | Unset = UNSET
+    transparency: float | None | Unset = UNSET
     visible: bool | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -29941,6 +30075,8 @@ class LayersEdit(_Model):
             out["lineType"] = None if self.line_type is None else _enum_out(self.line_type)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.locked is not UNSET:
             out["locked"] = self.locked
         if self.name is not UNSET:
@@ -29949,6 +30085,8 @@ class LayersEdit(_Model):
             out["parent"] = self.parent
         if self.renames is not UNSET:
             out["renames"] = None if self.renames is None else [e0.to_json() for e0 in self.renames]
+        if self.transparency is not UNSET:
+            out["transparency"] = None if self.transparency is None else float(self.transparency)
         if self.visible is not UNSET:
             out["visible"] = self.visible
         return out
@@ -29971,10 +30109,12 @@ class LayersEdit(_Model):
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             locked=data.get("locked", UNSET),
             name=data.get("name", UNSET),
             parent=data.get("parent", UNSET),
             renames=UNSET if "renames" not in data else None if data["renames"] is None else [FieldRename.from_json(e0) for e0 in data["renames"]],
+            transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             visible=data.get("visible", UNSET),
         )
 
@@ -30121,10 +30261,9 @@ class LayersFound(_Model):
 @dataclass(kw_only=True, slots=True)
 class LayersSet(_Model):
     """Input of `cad.layers.set` v1: one of the tree's own changes, as the eye,
-    the lock and the name in the Katmanlar panel make it. Each is an edit of
-    the drawing (it gets dirty, its revision moves) but no undo step
-    (docs/adr/0020); making a layer active is kept in the file but is no
-    edit (the revision stays).
+    the lock and the name in the Katmanlar panel make it. Each is one undo step
+    of the drawing (docs/adr/9507 §11); making a layer active is kept in the
+    file but is no edit (the revision stays).
 
     - `rename`: `layer`, `name` (trimmed);
     - `plot`: `layer`, `value` (docs/adr/0260 §4): a node not printed is drawn
@@ -30144,24 +30283,34 @@ class LayersSet(_Model):
       drawn, picked, snapped to nor counted in the extent; a group's covers
       everything under it;
     - `thawAll`: every node thawed;
+    - `viewportFrozen`: `layer`, `value` (docs/adr/9507 §7): a viewport added
+      to a sheet later starts with the node frozen in it;
+    - `describe`: `layer`, `description` (trimmed; absent or empty: none);
+    - `previous`: the last change of the layers' colour, line type, weight or
+      flags in this session taken back as a new undo step, the objects drawn
+      since left alone; called again, the one before it. Names, layers added,
+      moved or deleted stay; none left changes nothing;
 
     The eye, the lock, the freeze, printing, the name and the active layer are the project's (kept in the file); only what `isolate` hid is the session's
     (docs/adr/0311 §2).
 
     Refusals (`CommandError.code`), checked in this order: `no_layer`
-    (rename, visible, locked, plot, frozen, active without `layer`),
+    (rename, visible, locked, plot, frozen, viewportFrozen, describe, active without `layer`),
     `no_layers` (isolate without a node), `empty_name` (rename with a name
-    empty or only white space), `no_value` (visible, locked, plot, frozen
-    without `value`); then `invalid_revision`, `revision_conflict` (status
+    empty or only white space), `no_value` (visible, locked, plot, frozen,
+    viewportFrozen without `value`), `invalid_description` (longer than 255
+    letters or more than one line); then `invalid_revision`, `revision_conflict` (status
     `conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`
     (active: a group), `layer_frozen` (active: a frozen layer, or one
     in a frozen group), `active_frozen` (frozen: the active layer, or a group
     holding it)).
     A change that changes nothing answers `changed` false.
     Attributes:
+        description: describe: what is written about the node; absent or empty: nothing.
         expected_revision: The document revision the input was prepared against, as decimal text.
     """
     operation: LayerSetOperation | LayerSetOperationName
+    description: str | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     layers: list[str] | None | Unset = UNSET
@@ -30171,6 +30320,8 @@ class LayersSet(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["operation"] = _enum_out(self.operation)
+        if self.description is not UNSET:
+            out["description"] = self.description
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.layer is not UNSET:
@@ -30187,6 +30338,7 @@ class LayersSet(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> LayersSet:
         return cls(
             operation=_enum_in(LayerSetOperation, data["operation"]),
+            description=data.get("description", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             layer=data.get("layer", UNSET),
             layers=UNSET if "layers" not in data else None if data["layers"] is None else list(data["layers"]),
@@ -30206,11 +30358,10 @@ class LayersStates(_Model):
       and `styles` (absent: what it kept);
     - `rename`: `state`, `name` (trimmed);
     - `remove`: `state`;
-    - `apply`: `state`: the visibility and the locks (when kept) of the
-      nodes it names that the tree still has become what it kept (the tree's
-      own changes, no undo step), their styles (when kept) in one undo step
-      “Katman durumu: <ad>”; their freeze and printing (when the state keeps
-      them, docs/adr/0311 §3) as the visibility;
+    - `apply`: `state`: the visibility, the locks, the styles, the freeze and
+      the printing (each when kept; docs/adr/0311 §3) of the nodes it names
+      that the tree still has become what it kept, in one undo step “Katman
+      durumu: <ad>” (docs/adr/9507 §11);
     - `export`: the states named in `states` (absent: every one) as a file
       (`file` in the answer), each node with its path; nothing written;
     - `import`: `file`'s states added: a node is found by its id, else by its
@@ -30436,6 +30587,8 @@ class LeaderEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mask: The note's box is filled with the drawing area's colour before the
             note is drawn, as a text's mask (docs/adr/0145).
         order: Its place in its layer's drawing order: lower first, equals in the
@@ -30450,7 +30603,7 @@ class LeaderEntity(Entity):
         text: The note, one line; absent: the arrow alone, no landing and no note.
             Never empty: no note is the field's absence.
         tip: The place on an object its first arm's tip follows (docs/adr/0326 §3); absent: a free tip.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -30477,6 +30630,7 @@ class LeaderEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mask: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -30526,6 +30680,8 @@ class LeaderEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mask is not UNSET:
             out["mask"] = self.mask
         if self.order is not UNSET:
@@ -30572,6 +30728,7 @@ class LeaderEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mask=data.get("mask", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
@@ -31314,6 +31471,8 @@ class LineEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -31323,7 +31482,7 @@ class LineEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -31342,6 +31501,7 @@ class LineEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -31374,6 +31534,8 @@ class LineEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -31406,6 +31568,7 @@ class LineEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -31728,6 +31891,8 @@ class MassEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         name: Its name ("Blok A", "Podyum"); absent: none.
         offset: Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
@@ -31739,7 +31904,7 @@ class MassEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -31759,6 +31924,7 @@ class MassEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     name: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -31795,6 +31961,8 @@ class MassEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.name is not UNSET:
             out["name"] = self.name
         if self.offset is not UNSET:
@@ -31831,6 +31999,7 @@ class MassEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             name=data.get("name", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
@@ -35030,6 +35199,8 @@ class NurbsEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         periodic: Periodic: kept as written.
@@ -35041,7 +35212,7 @@ class NurbsEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         tangents: The fit points' start and end tangent directions; null where none was given. Unit: 1.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         weights: Each control point's weight, above 0; absent: all 1 (not rational). Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
@@ -35065,6 +35236,7 @@ class NurbsEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     periodic: bool | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -35107,6 +35279,8 @@ class NurbsEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.periodic is not UNSET:
@@ -35149,6 +35323,7 @@ class NurbsEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             periodic=data.get("periodic", UNSET),
             symbol=data.get("symbol", UNSET),
@@ -35588,6 +35763,8 @@ class OpeningEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         number: Its mark (K1, P3).
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -35606,7 +35783,7 @@ class OpeningEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         type_version: The version of the project type `style` names it last took (docs/adr/0772 §1): it follows that type. Absent: it
             follows none (a KentOS type's values copied once, or none). Unit: version.
         wipeout: An area's mask: it fills with the drawing's background and covers
@@ -35641,6 +35818,7 @@ class OpeningEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     number: str | None | Unset = UNSET
     operation: OpeningOperation | OpeningOperationName | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -35708,6 +35886,8 @@ class OpeningEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.number is not UNSET:
             out["number"] = self.number
         if self.operation is not UNSET:
@@ -35773,6 +35953,7 @@ class OpeningEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             number=data.get("number", UNSET),
             operation=_enum_in(OpeningOperation, data["operation"]) if "operation" in data else UNSET,
             order=data.get("order", UNSET),
@@ -38398,6 +38579,7 @@ class PaperLayerOverride(_Model):
         line_type: A built-in line type (`continuous`, `dashed`, `dashdot`, `dotted`).
         line_weight: A line weight on the paper, micrometres. Unit: paper-um.
         plot: Printed in this viewport or not, whatever the layer's own Yazdır.
+        transparency: A transparency, percent: 0 opaque, at most 90 (docs/adr/9507 §8). Unit: percent.
     """
     layer: str
     color: str | None | Unset = UNSET
@@ -38406,6 +38588,7 @@ class PaperLayerOverride(_Model):
     line_type: str | None | Unset = UNSET
     line_weight: int | None | Unset = UNSET
     plot: bool | None | Unset = UNSET
+    transparency: int | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -38422,6 +38605,8 @@ class PaperLayerOverride(_Model):
             out["lineWeight"] = self.line_weight
         if self.plot is not UNSET:
             out["plot"] = self.plot
+        if self.transparency is not UNSET:
+            out["transparency"] = self.transparency
         return out
 
     @classmethod
@@ -38434,6 +38619,7 @@ class PaperLayerOverride(_Model):
             line_type=data.get("lineType", UNSET),
             line_weight=data.get("lineWeight", UNSET),
             plot=data.get("plot", UNSET),
+            transparency=data.get("transparency", UNSET),
         )
 
 
@@ -40086,6 +40272,8 @@ class PathEntity(_Model):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A polygon's or a polyline's parts past its first, whose own are the
@@ -40100,7 +40288,7 @@ class PathEntity(_Model):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         widths: A polyline's widths: the start and the end of the edge from each
             vertex, as many as `pts` (the last is the closing edge's, `[0, 0]`
             on an open polyline), in the drawing's length, not the paper's line
@@ -40125,6 +40313,7 @@ class PathEntity(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
     space_separator: ArchInfo | None | Unset = UNSET
@@ -40165,6 +40354,8 @@ class PathEntity(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.parts is not UNSET:
@@ -40205,6 +40396,7 @@ class PathEntity(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
             space_separator=UNSET if "spaceSeparator" not in data else None if data["spaceSeparator"] is None else ArchInfo.from_json(data["spaceSeparator"]),
@@ -41294,6 +41486,8 @@ class PointEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A multi-point object's points past its first, whose own are the
@@ -41305,7 +41499,7 @@ class PointEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -41323,6 +41517,7 @@ class PointEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[PointPart] | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -41355,6 +41550,8 @@ class PointEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.parts is not UNSET:
@@ -41388,6 +41585,7 @@ class PointEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [PointPart.from_json(e0) for e0 in data["parts"]],
             symbol=data.get("symbol", UNSET),
@@ -43388,6 +43586,8 @@ class RailingEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         offset: Its floor over its storey's, metres; absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -43398,7 +43598,7 @@ class RailingEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -43422,6 +43622,7 @@ class RailingEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -43464,6 +43665,8 @@ class RailingEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.offset is not UNSET:
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
@@ -43502,6 +43705,7 @@ class RailingEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
@@ -43655,6 +43859,8 @@ class RampEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
@@ -43666,7 +43872,7 @@ class RampEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -43690,6 +43896,7 @@ class RampEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     slope: float | None | Unset = UNSET
@@ -43733,6 +43940,8 @@ class RampEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.railings is not UNSET:
@@ -43773,6 +43982,7 @@ class RampEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             slope=UNSET if "slope" not in data else None if data["slope"] is None else float(data["slope"]),
@@ -45056,6 +45266,8 @@ class RoofEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         material: Its covering (çatı kaplaması); absent: Kiremit.
         offset: Its eaves' height over its storey's top (the next storey's floor), else over ±0.00, metres; absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
@@ -45072,7 +45284,7 @@ class RoofEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         thickness: Its build-up's thickness (kaplama, çıta, tahta, mertek), metres, measured upright; absent: 0.25. Unit: length.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -45094,6 +45306,7 @@ class RoofEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     material: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -45138,6 +45351,8 @@ class RoofEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.material is not UNSET:
             out["material"] = self.material
         if self.offset is not UNSET:
@@ -45184,6 +45399,7 @@ class RoofEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             material=data.get("material", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
@@ -48296,6 +48512,8 @@ class SlabEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         material: What it is made of (Betonarme); absent: not said.
         material_id: The project material it binds to (docs/adr/0785), by its id: its `material` is the material's name and follows
             it. Absent: its own text material.
@@ -48310,7 +48528,7 @@ class SlabEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -48335,6 +48553,7 @@ class SlabEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     material: str | None | Unset = UNSET
     material_id: str | None | Unset = UNSET
     offset: float | Unset = UNSET
@@ -48384,6 +48603,8 @@ class SlabEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.material is not UNSET:
             out["material"] = self.material
         if self.material_id is not UNSET:
@@ -48431,6 +48652,7 @@ class SlabEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             material=data.get("material", UNSET),
             material_id=data.get("materialId", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
@@ -49091,6 +49313,8 @@ class SpaceEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         method: What its rings stand for. Absent: the walls' inner faces.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -49106,7 +49330,7 @@ class SpaceEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         unit: The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor
             area of the building's program, by its id. Absent: none.
         void: A void (docs/adr/0708): a shaft, a lift shaft, an opening in the floor — no floor in it. Drawn crossed, its area
@@ -49135,6 +49359,7 @@ class SpaceEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     method: SpaceMethod | SpaceMethodName | Unset = UNSET
     name: str | None | Unset = UNSET
     number: str | None | Unset = UNSET
@@ -49190,6 +49415,8 @@ class SpaceEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.method is not UNSET:
             out["method"] = _enum_out(self.method)
         if self.name is not UNSET:
@@ -49247,6 +49474,7 @@ class SpaceEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             method=_enum_in(SpaceMethod, data["method"]) if "method" in data else UNSET,
             name=data.get("name", UNSET),
             number=data.get("number", UNSET),
@@ -50167,6 +50395,8 @@ class SplineEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -50176,7 +50406,7 @@ class SplineEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -50195,6 +50425,7 @@ class SplineEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -50227,6 +50458,8 @@ class SplineEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -50259,6 +50492,7 @@ class SplineEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -50302,6 +50536,8 @@ class StairEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         post: A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none. Unit: length.
@@ -50313,7 +50549,7 @@ class StairEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         winders: A balanced stair (balansmanlı, docs/adr/8045 §1, schema 241): this many treads balanced either side of each turn
             of its walking line instead of a landing there, every tread its tread on the walking line, those at the inner
             side narrowing towards the corner (PAİY 31/2-c: at least 0.10 m there, 0.27 m in their middle); absent: a
@@ -50344,6 +50580,7 @@ class StairEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     numbering: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     post: float | None | Unset = UNSET
@@ -50393,6 +50630,8 @@ class StairEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.numbering is not UNSET:
             out["numbering"] = self.numbering
         if self.order is not UNSET:
@@ -50440,6 +50679,7 @@ class StairEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             numbering=data.get("numbering", UNSET),
             order=data.get("order", UNSET),
             post=UNSET if "post" not in data else None if data["post"] is None else float(data["post"]),
@@ -52477,6 +52717,8 @@ class TableEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         merges: Merged ranges: each range's words in its top left cell, its others empty.
         oblique: How far its letters lean, degrees, positive with their tops to the
             right; within ±`MAX_OBLIQUE`, never 0 (upright is the field's absence). Unit: deg.
@@ -52495,7 +52737,7 @@ class TableEntity(Entity):
         table_style: The project's table style it follows, by its id (docs/adr/1126 §3): what the table does
             not set itself the style gives its drawing (`styled`); absent: none.
         text_style: The project's text style it follows, by its id; absent: Standart.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         z: Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object. Unit: elevation.
@@ -52529,6 +52771,7 @@ class TableEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     merges: list[CellRange] | Unset = UNSET
     oblique: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -52593,6 +52836,8 @@ class TableEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.merges is not UNSET:
             out["merges"] = [e0.to_json() for e0 in self.merges]
         if self.oblique is not UNSET:
@@ -52654,6 +52899,7 @@ class TableEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             merges=[CellRange.from_json(e0) for e0 in data["merges"]] if "merges" in data else UNSET,
             oblique=UNSET if "oblique" not in data else None if data["oblique"] is None else float(data["oblique"]),
             order=data.get("order", UNSET),
@@ -52973,6 +53219,8 @@ class TagEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
@@ -52984,7 +53232,7 @@ class TagEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         text: Its words: its template filled with its object's values, which the document writes.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -53007,6 +53255,7 @@ class TagEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     shape: TagShape | TagShapeName | Unset = UNSET
     size: float | None | Unset = UNSET
@@ -53050,6 +53299,8 @@ class TagEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.order is not UNSET:
             out["order"] = self.order
         if self.shape is not UNSET:
@@ -53091,6 +53342,7 @@ class TagEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             order=data.get("order", UNSET),
             shape=_enum_in(TagShape, data["shape"]) if "shape" in data else UNSET,
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
@@ -53612,6 +53864,8 @@ class TextEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mask: The text's box is filled with the drawing area's colour before the
             text is drawn: what lies under it does not show.
         oblique: How far its letters lean, degrees, positive with their tops to the
@@ -53633,7 +53887,7 @@ class TextEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         text_style: The project's text style it follows, by its id; absent: Standart.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         width_factor: The letters' width times this, the height kept (DXF's group 41); absent: 1. Finite, over 0, at most `MAX_WIDTH_FACTOR`. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
@@ -53667,6 +53921,7 @@ class TextEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mask: bool | Unset = UNSET
     oblique: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
@@ -53731,6 +53986,8 @@ class TextEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mask is not UNSET:
             out["mask"] = self.mask
         if self.oblique is not UNSET:
@@ -53791,6 +54048,7 @@ class TextEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mask=data.get("mask", UNSET),
             oblique=UNSET if "oblique" not in data else None if data["oblique"] is None else float(data["oblique"]),
             order=data.get("order", UNSET),
@@ -55176,6 +55434,8 @@ class ViewMarkEntity(_Model):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         mark: The mark's number; empty: a sheet frame's order on its sheet.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -55188,7 +55448,7 @@ class ViewMarkEntity(_Model):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
         words: The bubble's words, which the document writes.
@@ -55211,6 +55471,7 @@ class ViewMarkEntity(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     mark: str | Unset = UNSET
     order: int | None | Unset = UNSET
     radius: float | None | Unset = UNSET
@@ -55256,6 +55517,8 @@ class ViewMarkEntity(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.mark is not UNSET:
             out["mark"] = self.mark
         if self.order is not UNSET:
@@ -55301,6 +55564,7 @@ class ViewMarkEntity(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             mark=data.get("mark", UNSET),
             order=data.get("order", UNSET),
             radius=UNSET if "radius" not in data else None if data["radius"] is None else float(data["radius"]),
@@ -55931,6 +56195,8 @@ class WallEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
+        line_weight_default: Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then
+            `DEFAULT_LINE_WEIGHT`. Only `true` is written.
         offset: The base line offset: the justification line is the path moved this far to its left (negative: right). Unit: length.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
@@ -55942,7 +56208,7 @@ class WallEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
+        transparency: How transparent it is, 0 to 0.9; absent: its source's. Unit: 1.
         wipeout: An area's mask: it fills with the drawing's background and covers
             what is drawn before it; only an area has it.
     """
@@ -55972,6 +56238,7 @@ class WallEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
+    line_weight_default: bool | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
     style: str | None | Unset = UNSET
@@ -56027,6 +56294,8 @@ class WallEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.line_weight_default is not UNSET:
+            out["lineWeightDefault"] = self.line_weight_default
         if self.offset is not UNSET:
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
@@ -56073,6 +56342,7 @@ class WallEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            line_weight_default=data.get("lineWeightDefault", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
             style=data.get("style", UNSET),

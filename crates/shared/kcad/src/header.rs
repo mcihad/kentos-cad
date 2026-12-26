@@ -22,6 +22,7 @@ pub const EXTENSIONS: &[&str] = &[
     WORKING_ELEVATION,
     XYZ,
     GROUPS,
+    LAYER_PROPERTIES,
 ];
 
 /// `kentos.groups` (docs/adr/9508 §5): the drawing's object groups, `settings.groups`. Written only when it has one;
@@ -71,6 +72,12 @@ pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
 /// `zs` and `fitZs`, one per point (`null` a point without), the drawing's objects and the blocks'. Written only when an
 /// object has one; without it in the list they are unknown fields.
 pub const XYZ: &str = "kentos.xyz";
+
+/// `kentos.layer-properties` (docs/adr/9507): what a CAD layer has beside its look: `description` and `viewportFrozen`
+/// on a node of the layer tree, `transparency` and `lineWeightDefault` on a layer's style (the tree's and the layer
+/// states'), and `lineWeightDefault` on an object. Written only when one is there; without it in the list they are
+/// unknown fields.
+pub const LAYER_PROPERTIES: &str = "kentos.layer-properties";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

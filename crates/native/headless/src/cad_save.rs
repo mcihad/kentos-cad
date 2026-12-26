@@ -91,6 +91,8 @@ pub fn make_in(
     let grouped = crate::export::by_layer(doc, doc.entities());
     let mut input = crate::export::dxf_input(doc, &grouped);
     crate::cad_picture_files::link_from(doc, &mut input, folder);
+    // A saved drawing keeps the layers nothing is on yet.
+    input.layers = crate::export::every_layer(doc);
     // What DXF cannot say of a polyline is said in the report; the KentOS document keeps it.
     input.allow_polyline_loss = true;
     let mut step = |done: u64| watch.step(done, 1000).then_some(()).ok_or_else(stopped);

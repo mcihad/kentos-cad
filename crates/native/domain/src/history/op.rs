@@ -7,6 +7,7 @@ use kentos_contracts::{AssocArray, BlockDefinition, Entity, LayerField, LayerNod
 
 use super::ArchOp;
 use crate::identity::Uuid;
+use crate::layers::LayerFlags;
 use crate::store::Stored;
 use crate::units::UnitState;
 
@@ -47,6 +48,12 @@ pub(crate) enum Op {
         layer: String,
         before: Option<kentos_contracts::LayerGeometry>,
         after: Option<kentos_contracts::LayerGeometry>,
+    },
+    /// Nodes' flags (visibility, lock, freeze, printing, name, snapping),
+    /// before and after, of the nodes a change touched (docs/adr/9507 §11).
+    LayerFlags {
+        before: Arc<LayerFlags>,
+        after: Arc<LayerFlags>,
     },
     /// A layer or a group taken out of the tree with everything under it
     /// (`Document::remove_layer`), and its inverse, which puts it back; a
@@ -273,6 +280,10 @@ impl Op {
                 layer: layer.clone(),
                 before: *after,
                 after: *before,
+            },
+            Op::LayerFlags { before, after } => Op::LayerFlags {
+                before: after.clone(),
+                after: before.clone(),
             },
             Op::LayerRemove(place) => Op::LayerAdd(place.clone()),
             Op::LayerAdd(place) => Op::LayerRemove(place.clone()),

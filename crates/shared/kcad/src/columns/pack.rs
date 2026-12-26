@@ -148,6 +148,7 @@ impl Packer {
                 (LOOK_SYMBOL_PLACE, look.symbol_place.is_some()),
                 (LOOK_SYMBOL_OF, look.symbol_of.is_some()),
                 (LOOK_BACKGROUND, look.background.is_some()),
+                (LOOK_DEFAULT_WEIGHT, look.line_weight_default),
             ]
             .iter()
             .filter(|(_, on)| *on)

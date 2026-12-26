@@ -102,6 +102,8 @@ pub fn read_options(
 ) -> DxfReadOptions {
     let settings = doc.settings();
     DxfReadOptions {
+        // An import brings the layers its objects are on, as before (docs/adr/9507 §1).
+        empty_layers: false,
         scale_reference: None,
         allow_polyline_loss: false,
         max_entities: 0,
@@ -498,16 +500,19 @@ pub(crate) fn route_layers(
             LayerTarget::New {
                 plot: l.plot,
                 frozen: l.frozen,
+                viewport_frozen: l.viewport_frozen,
+                description: l.description.clone(),
                 name: l.name.clone(),
                 style: Box::new(LayerStyle {
                     color: l.color.clone(),
                     line_type: l.line_type,
                     line_pattern: l.line_pattern.clone(),
-                    // None or 0 is the default weight.
+                    // None is the drawing's default weight (docs/adr/9507 §5).
                     line_weight: l
                         .line_weight
-                        .filter(|w| *w != 0.0)
-                        .unwrap_or(default.line_weight),
+                        .unwrap_or(kentos_commands::line_weights::DEFAULT_LINE_WEIGHT),
+                    line_weight_default: l.line_weight.is_none(),
+                    transparency: l.transparency,
                     ..default
                 }),
                 visible: l.visible,

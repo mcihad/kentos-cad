@@ -661,6 +661,13 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Saydamlık",
                 "Yarı saydam dolgular ve resimler saydamlıklarıyla çizilir. Kapalıyken tam örtücü çizilir.",
             ),
+        integer("graphics.lockedLayerFade", 50)
+            .range(0.0, 90.0)
+            .hosts(&[Desktop])
+            .text(
+                "Kilitli katmanları soldur",
+                "Kilitli katmanlardaki nesneler çizim alanında bu kadar soluk çizilir, yüzde. 0: olduğu gibi çizilir. Pafta ve çıktılar soldurulmaz.",
+            ),
         choice(
             "graphics.highlightColor",
             "accent",

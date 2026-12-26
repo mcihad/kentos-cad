@@ -253,12 +253,12 @@ fn paragraph_format(body: &str) -> (kentos_contracts::ParagraphLayout, bool) {
 
 /// An MTEXT colour switch's value: `\C` an ACI index (0 and 256, by block
 /// and by layer, the text's own), `\c` a true colour written blue, green,
-/// red from the high byte (AutoCAD's order, as ezdxf reads it).
+/// red from the high byte.
 fn switch_color(body: &str, aci_index: bool) -> Option<Option<String>> {
     let v: i64 = body.trim().parse().ok()?;
     if aci_index {
         return Some(match v {
-            1..=255 => Some(aci::color(v as u8)),
+            1..=255 => Some(aci::fixed(v as u8)),
             _ => None,
         });
     }

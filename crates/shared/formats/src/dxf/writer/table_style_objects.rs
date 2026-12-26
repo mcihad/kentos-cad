@@ -49,7 +49,7 @@ fn colour(c: Option<&str>) -> (i64, bool) {
             let (dxf, _) = aci::from_app(c);
             (
                 i64::from(dxf.aci),
-                aci::color(dxf.aci).to_lowercase() != c.to_lowercase(),
+                aci::fixed(dxf.aci).to_lowercase() != c.to_lowercase(),
             )
         }
     }

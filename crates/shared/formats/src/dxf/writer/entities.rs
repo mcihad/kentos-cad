@@ -470,7 +470,11 @@ impl Writer<'_> {
         }
         // Its own line weight as the nearest one DXF has; the exact one goes in KentOS's data.
         if let Some(w) = base.line_weight {
-            let (dxf, rounded) = super::layers::line_weight(w);
+            let (dxf, rounded) = if kentos_contracts::default_weight(&base.look, Some(w)) {
+                (-3, false)
+            } else {
+                super::layers::line_weight(w)
+            };
             if rounded {
                 self.report.note(
                     "Nesne kalınlığı",
@@ -485,8 +489,7 @@ impl Writer<'_> {
             self.out.real(48, s);
         }
         if let Some(t) = base.look.transparency {
-            let alpha = ((1.0 - t) * 255.0).round().clamp(0.0, 255.0) as i64;
-            self.out.int(440, 0x0200_0000 | alpha);
+            self.out.int(440, super::super::layer_data::alpha_of(t));
         } else if self.defining && !follows(kentos_contracts::LookPart::Transparency) {
             // BYBLOCK: the insert's transparency (docs/adr/0312 §4).
             self.out.int(440, 0x0100_0000);

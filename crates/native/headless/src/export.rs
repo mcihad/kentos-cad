@@ -70,7 +70,33 @@ fn write_layer(doc: &Document, id: &str) -> Option<DxfWriteLayer> {
         locked: layers.is_locked(id),
         line_type: l.style.line_type,
         line_weight: l.style.line_weight,
+        line_weight_default: l.style.default_weight(),
+        transparency: l.style.transparency,
+        description: l.description.clone(),
+        viewport_frozen: viewport_frozen(doc, id).then_some(true),
     })
+}
+
+/// Whether the layer or a group above it starts frozen in a new viewport (docs/adr/9507 §7).
+fn viewport_frozen(doc: &Document, id: &str) -> bool {
+    let layers = doc.layers();
+    let mut at = layers.get(id);
+    while let Some(n) = at {
+        if n.viewport_frozen == Some(true) {
+            return true;
+        }
+        at = layers.parent(&n.id);
+    }
+    false
+}
+
+/// Every layer of the drawing, empty ones too, in the tree's order: a saved drawing's (docs/adr/9507 §1).
+pub(crate) fn every_layer(doc: &Document) -> Vec<DxfWriteLayer> {
+    doc.layers()
+        .leaves()
+        .iter()
+        .filter_map(|l| write_layer(doc, &l.id))
+        .collect()
 }
 
 /// What a DWG before 2004 does not hold of `doc`'s masked texts: its MTEXT has no background (docs/adr/9503).
@@ -354,6 +380,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
         pictures,
         views: settings.named_views.clone(),
         allow_polyline_loss: false,
+        active_layer: Some(doc.layers().active().to_owned()),
         layouts,
         // The project's own detail for its walls (docs/adr/0339 §4); absent: by the scale.
         wall_detail: settings.arch.as_ref().and_then(|a| a.detail),

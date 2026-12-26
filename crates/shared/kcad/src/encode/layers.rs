@@ -226,11 +226,13 @@ impl<'d> Encoder<'d> {
                 + usize::from(n.plot == Some(false))
                 + usize::from(n.frozen == Some(true))
                 + usize::from(n.geometry.is_some())
-                + usize::from(n.derivation.is_some()),
+                + usize::from(n.derivation.is_some())
+                + usize::from(n.description.is_some())
+                + usize::from(n.viewport_frozen.is_some()),
             true,
         )?;
         // id (2), name plot snap type (4), style (5), fields frozen locked (6), visible (7), children expanded
-        // geometry (8), derivation (10).
+        // geometry (8), derivation (10), description (11), viewportFrozen (14).
         self.key("id");
         self.at(Seg::Name("id"), |e| e.text(&n.id))?;
         self.key("name");
@@ -321,6 +323,27 @@ impl<'d> Encoder<'d> {
                     .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
                 e.plain(&value)
             })?;
+        }
+        // The extension `kentos.layer-properties` (docs/adr/9507 §7).
+        if let Some(text) = &n.description {
+            self.key("description");
+            self.at(
+                Seg::Name("description"),
+                |e| match kentos_contracts::layer_description_problem(text) {
+                    Some(problem) => Err(e.fail(Code::BadValue, &problem)),
+                    None => e.text(text),
+                },
+            )?;
+        }
+        if let Some(frozen) = n.viewport_frozen {
+            if !frozen {
+                return Err(self.fail(
+                    Code::BadValue,
+                    "viewportFrozen yalnız true yazılır; öbür katmanda alan yoktur",
+                ));
+            }
+            self.key("viewportFrozen");
+            self.w.bool(true);
         }
         self.close();
         Ok(())
@@ -500,9 +523,12 @@ impl<'d> Encoder<'d> {
             + usize::from(s.line_pattern.is_some())
             + usize::from(s.fill.is_some())
             + usize::from(s.point.is_some())
-            + usize::from(s.pick_interior.is_some());
+            + usize::from(s.pick_interior.is_some())
+            + usize::from(s.transparency.is_some())
+            + usize::from(s.default_weight());
         self.open(n, true)?;
-        // fill (4), color point (5), lineType (8), lineWeight (10), linePattern (11), pickInterior (12).
+        // fill (4), color point (5), lineType (8), lineWeight (10), linePattern (11), pickInterior transparency (12),
+        // lineWeightDefault (17).
         if let Some(fill) = &s.fill {
             self.key("fill");
             self.at(Seg::Name("fill"), |e| e.text(fill))?;
@@ -532,6 +558,18 @@ impl<'d> Encoder<'d> {
         if let Some(pick) = s.pick_interior {
             self.key("pickInterior");
             self.w.bool(pick);
+        }
+        // The extension `kentos.layer-properties` (docs/adr/9507 §5, §7).
+        if let Some(t) = s.transparency {
+            if let Some(problem) = kentos_contracts::layer_style_problem(s) {
+                return Err(self.fail(Code::BadValue, &problem));
+            }
+            self.key("transparency");
+            self.at(Seg::Name("transparency"), |e| e.float(t))?;
+        }
+        if s.default_weight() {
+            self.key("lineWeightDefault");
+            self.w.bool(true);
         }
         self.close();
         Ok(())

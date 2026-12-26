@@ -262,7 +262,7 @@ def more_cases() -> list:
         {"name": "Geçersiz kılınan renk renk değil: çekirdeğin yolu ve sözü", "steps": [add_plan, {
             "op": "execute", "input": {"ops": [{"op": "setItemProps", "id": "kat-plani-gorunum",
                                                 "patch": {"kind": {"layerOverrides": [{"layer": "cizim", "color": "kırmızı"}]}}}]},
-            "result": failed("bad_color", "“kırmızı” bir renk değil: #rrggbb ya da tema adı (fg, fg-dim, ink, paper) yazın.",
+            "result": failed("bad_color", "“kırmızı” bir renk değil: #rrggbb, renk numarası (aci:1 – aci:255) ya da tema adı (fg, fg-dim, ink, paper) yazın.",
                              f"{OVERRIDE_AT}.color"),
             "expect": {"sheets": [listed(PLAN)], "revision": "same"},
         }]},

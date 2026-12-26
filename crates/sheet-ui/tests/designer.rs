@@ -33,6 +33,7 @@ fn context() -> Context {
         capabilities: Capabilities {
             georeferenced: true,
             plot_scale: Some(1000),
+            frozen_layers: Vec::new(),
         },
         center: Some(GroundPoint {
             x: 500_000.0,

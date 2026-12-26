@@ -26,8 +26,9 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
 - [ ] `UX-05` Komutların soru sırasında kalanlar (gerisi ADR 9505): çizim araçları tek nesneyle biter ve Enter yeniler;
   çoklu çizgi ve dikdörtgende yarım genişlik ve genişlik; Buda'da Project; Esnet'te birden çok pencere; Köşe yuvarla ve
   Pah'ta Polyline ile açılı pah; yakınlaştırmada düz sayı (çizimin sınırına göre) ve `nXP`.
-- [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
-  açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
+- [ ] `UX-06` Katmanlar ([ADR 9507](docs/adr/katman-standart.md)): kalan: gruplar dosyada katman süzgeci olur; çizim sırası
+  nesnenin olur (ölçümüyle); yalıtımda kilitle ve soluklaştır; nesnenin renk numarasına göre baskı kalemi; saydamlığın ve
+  açıklamanın yeri başka programın yazdığı dosyayla sınanır.
 - [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
 - [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
   sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.

@@ -63,6 +63,8 @@ struct Part {
 
 struct Layer {
     style: LayerStyle,
+    /// How far it is faded, percent: a locked layer's (docs/adr/9507 §12).
+    fade: u8,
     name: String,
     /// Its parts by run of places (`place / run`), in document
     /// order; a layer built whole has one, at 0.
@@ -447,6 +449,14 @@ impl StyledCache {
         let shown = shown_layers(nodes);
         let mut layer_styles = HashMap::new();
         kentos_plot::layers::styles(nodes, &mut layer_styles);
+        // Locked itself or in a locked group.
+        let fade = |id: &str| {
+            if doc.layers().is_locked(id) {
+                look.view_colors.fade
+            } else {
+                0
+            }
+        };
         let shown_ids: HashSet<&str> = shown.iter().map(|n| n.id.as_str()).collect();
         // Changed layers that are hidden wait until they show.
         for id in dirty.keys() {
@@ -503,6 +513,7 @@ impl StyledCache {
                 || cached.is_none_or(|l| {
                     l.stale
                         || l.style != node.style
+                        || l.fade != fade(&node.id)
                         || l.name != node.name
                         || l.split != split
                         || l.run != run
@@ -594,7 +605,10 @@ impl StyledCache {
                             palette: &look.palette,
                             plot_scale: look.symbol_scale,
                             library,
-                            view: look.view_colors,
+                            view: kentos_native_style::color::ViewColors {
+                                fade: fade(&node.id),
+                                ..look.view_colors
+                            },
                             hold_weights: look.hold_weights,
                             fixed_weights: look.fixed_weights,
                             weight_scale: look.weight_scale,
@@ -657,6 +671,7 @@ impl StyledCache {
             let split = plan.split;
             let entry = self.layers.entry(id.clone()).or_insert_with(|| Layer {
                 style: plan.node.style.clone(),
+                fade: fade(id),
                 name: plan.node.name.clone(),
                 parts: BTreeMap::new(),
                 split,
@@ -667,6 +682,7 @@ impl StyledCache {
             entry.ordered = plan.ordered.clone();
             if plan.reset {
                 entry.style = plan.node.style.clone();
+                entry.fade = fade(id);
                 entry.name = plan.node.name.clone();
                 entry.split = split;
                 entry.run = plan.run;

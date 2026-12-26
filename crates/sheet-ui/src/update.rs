@@ -496,6 +496,7 @@ impl Designer {
                 Some(l) => json!({ "level": { "id": l.id, "below": on, "roof": false } }),
                 None => json!({}),
             }),
+            Message::FreezeElsewhere(layers) => self.freeze_elsewhere(&layers),
             Message::ViewportOverrideAdd(layer) => self.edit_overrides(|list| {
                 if !list.iter().any(|o| o.layer == layer) {
                     list.push(kentos_sheet::kinds::LayerOverride {
@@ -506,6 +507,7 @@ impl Designer {
                         line_type: None,
                         line_pattern: None,
                         line_weight: None,
+                        transparency: None,
                     });
                 }
             }),
@@ -516,6 +518,7 @@ impl Designer {
                     crate::message::OverrideEdit::Plot(p) => o.plot = p,
                     crate::message::OverrideEdit::Color(c) => o.color = c,
                     crate::message::OverrideEdit::Weight(w) => o.line_weight = w,
+                    crate::message::OverrideEdit::Transparency(t) => o.transparency = t,
                     crate::message::OverrideEdit::Line(l) => {
                         match l.as_deref().and_then(|l| l.strip_prefix("pattern:")) {
                             Some(name) => {

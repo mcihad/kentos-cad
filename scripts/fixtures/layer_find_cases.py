@@ -290,7 +290,7 @@ def find_cases():
                        PATTERN.format(p="[ab", why="[ ile açılan küme ] ile kapanmıyor"), "name", t, IDS))
     out.append(refused("örüntü: boş", {"name": "  "}, "invalid_pattern", PATTERN.format(p="  ", why="örüntü boş"), "name", t, IDS))
     out.append(refused("renk: geçersiz", {"color": "kırmızı"}, "invalid_color",
-                       "“kırmızı” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın.", "color", t, IDS))
+                       "“kırmızı” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın.", "color", t, IDS))
     out.append(refused("kalınlık: aralık dışı", {"lineWeight": -1}, "invalid_line_weight", "Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı (0 en ince çizgidir). Bir kalınlık ya da “Katmana göre” seçin.", "lineWeight", t, IDS))
     out.append(refused("grup: çizimde yok", {"group": "yok"}, "layer_not_found",
                        "“yok” kimlikli katman ya da grup çizimde yok. Var olan bir düğümün kimliğini verin.", "group", t, IDS))
@@ -418,7 +418,7 @@ def translate_cases():
     out.append(refused("örüntü okunmuyor", {"rules": [{"from": "A-[", "to": "B"}]}, "invalid_pattern",
                        PATTERN.format(p="A-[", why="[ ile açılan küme ] ile kapanmıyor"), "rules[0].from", lt, IDS))
     out.append(refused("renk geçersiz", {"rules": [{"from": "A-*", "to": "B", "color": "#12"}]}, "invalid_color",
-                       "“#12” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın.", "rules[0].color", lt, IDS))
+                       "“#12” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın.", "rules[0].color", lt, IDS))
     out.append(refused("kalınlık aralık dışı", {"rules": [{"from": "A-*", "to": "B", "lineWeight": 120}]}, "invalid_line_weight", "Çizgi kalınlığı 0 ile 100 mm arasında bir sayı olmalı (0 en ince çizgidir). Bir kalınlık ya da “Katmana göre” seçin.",
                        "rules[0].lineWeight", lt, IDS))
     out.append(T.conflict_case("sürüm çakışması: hiçbir şey yazılmaz",

@@ -482,8 +482,13 @@ fn the_journal_says_what_was_written_in_order() {
         ]
     );
     assert_eq!(rows[1].removed, vec![line]);
-    assert_eq!(rows[2].step, None, "the flags are no undo step");
-    assert_eq!(rows[2].parts.len(), 1);
+    assert!(rows[2].step.is_some(), "the flags are an undo step");
+    // The layer's flag first, then the object's removal (docs/adr/9507 §11).
+    doc.undo();
+    assert_eq!(
+        doc.journal_row(rows[2].seq).map(|r| r.status),
+        Some(CallStatus::Undone)
+    );
     doc.undo();
     assert_eq!(
         doc.journal_row(rows[1].seq).map(|r| r.status),

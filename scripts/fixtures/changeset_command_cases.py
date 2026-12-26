@@ -227,7 +227,7 @@ def cases() -> list:
         ],
     )
     case(
-        "Ayar ve görünürlük geri alma adımı değildir; nesneler tek adımdır",
+        "Ayar geri alma adımı değildir; görünürlük ve nesneler tek adımdır",
         [
             execute(
                 {"steps": [
@@ -244,7 +244,7 @@ def cases() -> list:
             ),
             {"op": "undo", "returns": LABEL,
              "expect": {"ids": [1, 2], "settings": {"plotScale": 500},
-                        "layers": [LAYERS[0], LAYERS[1], {**LAYERS[2], "visible": True}]}},
+                        "layers": LAYERS}},
         ],
     )
     case(

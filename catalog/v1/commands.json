@@ -29227,6 +29227,14 @@
               "null"
             ]
           },
+          "blocks": {
+            "description": "With `byLayer`: the objects in the definitions of the blocks among them follow their own layers too, in every\nblock inside them, wherever those blocks are placed. Absent or false: the definitions stay.",
+            "type": "boolean"
+          },
+          "byLayer": {
+            "description": "Katmana göre yap (docs/adr/9507 §13): `true` takes away their own colour (their block's too), line type,\npattern, line weight and transparency, so each follows its layer; the line type scale, the symbol and the\ndrawing order stay. It comes before the properties given beside it. Absent or false: unchanged.",
+            "type": "boolean"
+          },
           "color": {
             "description": "Their own colour (`EntityBase.color`, as `#E5484D`); null: their\nlayer's (katmana göre). Absent: unchanged.",
             "type": [
@@ -29294,6 +29302,10 @@
             ],
             "x-unit": "paper-mm"
           },
+          "lineWeightDefault": {
+            "description": "`true`: their own line weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`\nsays.",
+            "type": "boolean"
+          },
           "nameText": {
             "description": "A point given a new name here (its `label`, or a map's `Ad` it mirrors) that no text writes the name of gets\none in the same step (docs/adr/9314, 9316), as `cad.point.create`'s `nameText` writes it: up and right of the\npoint, at the project's measure text height on paper, in its typeface, upright, on the point's layer, linked to\nit without a scale. A point whose name a text writes already keeps it, and the text takes the new name. Other\nobjects are left alone. Absent or false: none is written.",
             "type": "boolean"
@@ -29355,6 +29367,13 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "description": "Output of `cad.entities.set` v1: the objects that changed.",
         "properties": {
+          "blocks": {
+            "description": "The names of the block definitions whose objects changed (`blocks`), in the drawing's order; absent when none\ndid.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "changed": {
             "description": "Their persistent ids, in the input's order (a repeated one once); an\nobject that already was as asked is not among them.",
             "items": {
@@ -29408,6 +29427,13 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "description": "What `cad.entities.set` would write (plan mode); nothing is written.",
         "properties": {
+          "blocks": {
+            "description": "The names of the block definitions execute would change (`blocks`), in the drawing's order; absent when none\nwould be.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "changed": {
             "description": "The objects that would change, each as execute would write it, with\nits own slot (`id`), in the input's order.",
             "items": {
@@ -33817,7 +33843,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.layers.edit` v1: one change of the layer tree as one undo\nstep named after it.\n\n- `add`: `kind` (absent: a layer), `name` (absent: “Yeni katman” or “Yeni\n  grup”, made one of its kind as “Yeni katman 2”), `parent` (a group it\n  goes into, or a layer whose group it goes into; absent: the top),\n  `index` (its place among the group's nodes, first on top; absent or\n  past the end: last), `color`, `lineType`, `lineWeight` (absent: `fg`,\n  continuous, 0.18 mm), `visible` (absent: true), `locked` (absent:\n  false), `activate` (a new layer becomes the active one in the same step;\n  a group never does);\n- `style`: `layer`, and any of `color`, `lineType`, `lineWeight`; a locked\n  node takes it too (a look);\n- `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);\n- `remove`: `layer`; the objects on it (on every layer under a group) go\n  in the same step;\n- `duplicate`: `layer`, `name` (absent: “<ad> kopyası”, made one of its\n  kind); the copy goes last into the layer's group with its style,\n  visibility and fields, unlocked, and copies of its objects;\n- `merge`: `layer` (the target), `layers` (the sources; the target among\n  them and repeats are passed over); the sources' objects go to the\n  target and the sources are removed. A source that is the active layer\n  gives that to the target first, outside the step (a tree change, as\n  the eye);\n- `fields`: `layer`, `fields` (absent: none), `renames` (keys moved on\n  its objects, all at once);\n- `purge`: `layers` (the layers and groups to take, by id; absent: every\n  one found), `blocks` (the definitions, by id; absent: every one\n  found); what something staying uses stays and is counted in `kept`;\n- `geometry`: `layer`, `geometry` (`point`, `line`, `area`, `annotation`, or\n  `mixed`: no type); refused with `layer_geometry_mismatch` when an object on\n  the layer is of a kind the type does not hold. Add's `geometry` gives the new\n  layer its type (a group takes none); a copy keeps its layer's.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer`\n(style, move, remove, duplicate, merge and fields without `layer`),\n`no_layers` (merge without a source), `empty_name` (add and duplicate\nwith a name that is empty or only white space), `nothing_to_set` (style\nwithout a colour, line type or line weight), `invalid_color` (not\n`#rrggbb` nor `fg`, `fg-dim`, `ink`, `paper`), `invalid_line_weight`\n(not from 0 to 100 mm), `invalid_fields` (`fields_problem`); then\n`invalid_revision`, `revision_conflict` (status `conflict`); then, for the\nnode: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`\n(move's `parent` a layer), `move_into_itself` (move's `parent` the node or\nunder it), `not_a_layer` (duplicate, merge's target and sources, fields: a\ngroup), `layer_locked` (move: the node or the\ngroup it goes into locked, by itself or a group above; duplicate, merge's\ntarget and sources: locked), `unknown_block` (purge's `blocks[i]`),\n`layer_refused` (what the drawing refuses: remove's last, active or\nlocked node, docs/adr/0072; fields' renames giving an object two\nattributes of one name). A change that changes nothing (the same style,\nthe same place, the same fields, nothing to purge) writes nothing and\nanswers `changed` false.",
+        "description": "Input of `cad.layers.edit` v1: one change of the layer tree as one undo\nstep named after it.\n\n- `add`: `kind` (absent: a layer), `name` (absent: “Yeni katman” or “Yeni\n  grup”, made one of its kind as “Yeni katman 2”), `parent` (a group it\n  goes into, or a layer whose group it goes into; absent: the top),\n  `index` (its place among the group's nodes, first on top; absent or\n  past the end: last), `color`, `lineType`, `lineWeight` (absent: `fg`,\n  continuous, 0.18 mm), `transparency` (absent: none), `visible` (absent: true), `locked` (absent:\n  false), `activate` (a new layer becomes the active one in the same step;\n  a group never does);\n- `style`: `layer`, and any of `color`, `lineType`, `lineWeight`,\n  `lineWeightDefault`, `transparency`; a locked node takes it too (a look);\n- `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);\n- `remove`: `layer`; the objects on it (on every layer under a group) go\n  in the same step;\n- `duplicate`: `layer`, `name` (absent: “<ad> kopyası”, made one of its\n  kind); the copy goes last into the layer's group with its style,\n  visibility and fields, unlocked, and copies of its objects;\n- `merge`: `layer` (the target), `layers` (the sources; the target among\n  them and repeats are passed over); the sources' objects go to the\n  target and the sources are removed. A source that is the active layer\n  gives that to the target first, outside the step (a tree change, as\n  the eye);\n- `fields`: `layer`, `fields` (absent: none), `renames` (keys moved on\n  its objects, all at once);\n- `purge`: `layers` (the layers and groups to take, by id; absent: every\n  one found), `blocks` (the definitions, by id; absent: every one\n  found); what something staying uses stays and is counted in `kept`;\n- `geometry`: `layer`, `geometry` (`point`, `line`, `area`, `annotation`, or\n  `mixed`: no type); refused with `layer_geometry_mismatch` when an object on\n  the layer is of a kind the type does not hold. Add's `geometry` gives the new\n  layer its type (a group takes none); a copy keeps its layer's.\n\nRefusals (`CommandError.code`), checked in this order: `no_layer`\n(style, move, remove, duplicate, merge and fields without `layer`),\n`no_layers` (merge without a source), `empty_name` (add and duplicate\nwith a name that is empty or only white space), `nothing_to_set` (style\nwithout a colour, line type, line weight or transparency), `invalid_color`\n(not `#rrggbb`, `aci:1`–`aci:255` nor `fg`, `fg-dim`, `ink`, `paper`),\n`invalid_line_weight` (not from 0 to 100 mm), `invalid_transparency` (not\nfrom 0 to 0.9), `invalid_fields` (`fields_problem`); then\n`invalid_revision`, `revision_conflict` (status `conflict`); then, for the\nnode: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`\n(move's `parent` a layer), `move_into_itself` (move's `parent` the node or\nunder it), `not_a_layer` (duplicate, merge's target and sources, fields: a\ngroup), `layer_locked` (move: the node or the\ngroup it goes into locked, by itself or a group above; duplicate, merge's\ntarget and sources: locked), `unknown_block` (purge's `blocks[i]`),\n`layer_refused` (what the drawing refuses: remove's last, active or\nlocked node, docs/adr/0072; fields' renames giving an object two\nattributes of one name). A change that changes nothing (the same style,\nthe same place, the same fields, nothing to purge) writes nothing and\nanswers `changed` false.",
         "properties": {
           "activate": {
             "type": [
@@ -33940,6 +33966,10 @@
             ],
             "x-unit": "paper-mm"
           },
+          "lineWeightDefault": {
+            "description": "add, style: `true`, the weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`\nsays.",
+            "type": "boolean"
+          },
           "locked": {
             "type": [
               "boolean",
@@ -33970,6 +34000,17 @@
               "array",
               "null"
             ]
+          },
+          "transparency": {
+            "description": "add, style: how transparent the layer's objects are, 0 to 0.9 (docs/adr/9507 §7); 0: not at all.",
+            "format": "double",
+            "maximum": 0.9,
+            "minimum": 0.0,
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "1"
           },
           "visible": {
             "type": [
@@ -34120,6 +34161,8 @@
           "nothing_to_set",
           "unknown_block",
           "layer_refused",
+          "invalid_layer_name",
+          "invalid_transparency",
           "line_type_not_found",
           "invalid_revision",
           "revision_conflict"
@@ -34192,7 +34235,7 @@
       "id": "cad.layers.set",
       "version": 1,
       "title": "Katman ağacı",
-      "summary": "Katmanlar panelinin göz, kilit, ad ve etkin katman değişikliklerini yapar (operation): rename (layer, name), visible ve locked (layer, value; grubun gizliliği ve kilidi altındakilerin hepsine geçer), active (layer: nesne alan, dondurulmamış bir katman; grup olmaz), isolate (layers: bu düğümler, üstlerindeki gruplar ve altlarındakiler görünür, gerisi gizlenir; gizlediklerini çizim oturum boyunca hatırlar), unisolate (isolate'in gizledikleri, hâlâ gizliyse yeniden görünür), showAll (hepsi görünür; dondurulmuş düğüm dondurulmuş kalır), plot (layer, value: yazdırılır mı), frozen (layer, value: dondurulmuş düğüm çizilmez, seçilmez, kenetlenmez, kapsama sayılmaz; etkin katman dondurulamaz) ve thawAll (hepsi çözülür). Bunlar ağacın kendi değişiklikleridir: çizimi kirli yapar ve sürümü değiştirir ama geri alma adımı değildir; etkin katman dosyada saklanır ama düzenleme sayılmaz; yalnız isolate'in hatırladıkları oturumundur. Değişmeyen hiçbir şey yazmaz (changed false). expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Katmanlar panelinin göz, kilit, ad ve etkin katman değişikliklerini yapar (operation): rename (layer, name), visible ve locked (layer, value; grubun gizliliği ve kilidi altındakilerin hepsine geçer), active (layer: nesne alan, dondurulmamış bir katman; grup olmaz), isolate (layers: bu düğümler, üstlerindeki gruplar ve altlarındakiler görünür, gerisi gizlenir; gizlediklerini çizim oturum boyunca hatırlar), unisolate (isolate'in gizledikleri, hâlâ gizliyse yeniden görünür), showAll (hepsi görünür; dondurulmuş düğüm dondurulmuş kalır), plot (layer, value: yazdırılır mı), frozen (layer, value: dondurulmuş düğüm çizilmez, seçilmez, kenetlenmez, kapsama sayılmaz; etkin katman dondurulamaz) thawAll (hepsi çözülür) ve previous (katmanların renk, çizgi tipi, kalınlık ve durumlarındaki son değişiklik geri gelir, arada çizilenler kalır; yinelenince bir öncekine gider; ad, eklenen, taşınan ve silinen katman yerinde kalır). Her değişiklik bir geri alma adımıdır; etkin katman dosyada saklanır ama düzenleme sayılmaz; yalnız isolate'in hatırladıkları oturumundur. Değişmeyen hiçbir şey yazmaz (changed false). expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -34202,12 +34245,19 @@
       "requires": [
         "document"
       ],
-      "undo": "none",
+      "undo": "step",
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.layers.set` v1: one of the tree's own changes, as the eye,\nthe lock and the name in the Katmanlar panel make it. Each is an edit of\nthe drawing (it gets dirty, its revision moves) but no undo step\n(docs/adr/0020); making a layer active is kept in the file but is no\nedit (the revision stays).\n\n- `rename`: `layer`, `name` (trimmed);\n- `plot`: `layer`, `value` (docs/adr/0260 §4): a node not printed is drawn\n  on screen but not on a sheet, its PDF or a print; a group's covers\n  everything under it;\n- `visible`, `locked`: `layer`, `value`; a group's lock holds for\n  everything under it, a hidden group hides everything under it;\n- `active`: `layer`, a layer holding objects;\n- `isolate`: `layers`: these nodes, the groups above them and everything\n  under them shown, the rest hidden; the drawing remembers the nodes it\n  hid (for this session, not in the file);\n- `unisolate`: the nodes the last `isolate` hid that are still hidden\n  shown again; those shown by hand meanwhile stay as they are; nothing\n  remembered changes nothing;\n- `showAll`: every node shown; a frozen node stays frozen;\n- `frozen`: `layer`, `value` (docs/adr/0311 §1): a frozen node is neither\n  drawn, picked, snapped to nor counted in the extent; a group's covers\n  everything under it;\n- `thawAll`: every node thawed;\n\nThe eye, the lock, the freeze, printing, the name and the active layer are the project's (kept in the file); only what `isolate` hid is the session's\n(docs/adr/0311 §2).\n\nRefusals (`CommandError.code`), checked in this order: `no_layer`\n(rename, visible, locked, plot, frozen, active without `layer`),\n`no_layers` (isolate without a node), `empty_name` (rename with a name\nempty or only white space), `no_value` (visible, locked, plot, frozen\nwithout `value`); then `invalid_revision`, `revision_conflict` (status\n`conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`\n(active: a group), `layer_frozen` (active: a frozen layer, or one\nin a frozen group), `active_frozen` (frozen: the active layer, or a group\nholding it)).\nA change that changes nothing answers `changed` false.",
+        "description": "Input of `cad.layers.set` v1: one of the tree's own changes, as the eye,\nthe lock and the name in the Katmanlar panel make it. Each is one undo step\nof the drawing (docs/adr/9507 §11); making a layer active is kept in the\nfile but is no edit (the revision stays).\n\n- `rename`: `layer`, `name` (trimmed);\n- `plot`: `layer`, `value` (docs/adr/0260 §4): a node not printed is drawn\n  on screen but not on a sheet, its PDF or a print; a group's covers\n  everything under it;\n- `visible`, `locked`: `layer`, `value`; a group's lock holds for\n  everything under it, a hidden group hides everything under it;\n- `active`: `layer`, a layer holding objects;\n- `isolate`: `layers`: these nodes, the groups above them and everything\n  under them shown, the rest hidden; the drawing remembers the nodes it\n  hid (for this session, not in the file);\n- `unisolate`: the nodes the last `isolate` hid that are still hidden\n  shown again; those shown by hand meanwhile stay as they are; nothing\n  remembered changes nothing;\n- `showAll`: every node shown; a frozen node stays frozen;\n- `frozen`: `layer`, `value` (docs/adr/0311 §1): a frozen node is neither\n  drawn, picked, snapped to nor counted in the extent; a group's covers\n  everything under it;\n- `thawAll`: every node thawed;\n- `viewportFrozen`: `layer`, `value` (docs/adr/9507 §7): a viewport added\n  to a sheet later starts with the node frozen in it;\n- `describe`: `layer`, `description` (trimmed; absent or empty: none);\n- `previous`: the last change of the layers' colour, line type, weight or\n  flags in this session taken back as a new undo step, the objects drawn\n  since left alone; called again, the one before it. Names, layers added,\n  moved or deleted stay; none left changes nothing;\n\nThe eye, the lock, the freeze, printing, the name and the active layer are the project's (kept in the file); only what `isolate` hid is the session's\n(docs/adr/0311 §2).\n\nRefusals (`CommandError.code`), checked in this order: `no_layer`\n(rename, visible, locked, plot, frozen, viewportFrozen, describe, active without `layer`),\n`no_layers` (isolate without a node), `empty_name` (rename with a name\nempty or only white space), `no_value` (visible, locked, plot, frozen,\nviewportFrozen without `value`), `invalid_description` (longer than 255\nletters or more than one line); then `invalid_revision`, `revision_conflict` (status\n`conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`\n(active: a group), `layer_frozen` (active: a frozen layer, or one\nin a frozen group), `active_frozen` (frozen: the active layer, or a group\nholding it)).\nA change that changes nothing answers `changed` false.",
         "properties": {
+          "description": {
+            "description": "describe: what is written about the node; absent or empty: nothing.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal text.",
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -34315,6 +34365,9 @@
           "no_value",
           "layer_frozen",
           "active_frozen",
+          "invalid_layer_name",
+          "invalid_description",
+          "layer_refused",
           "invalid_revision",
           "revision_conflict"
         ]
@@ -34348,7 +34401,7 @@
       "id": "cad.layers.states",
       "version": 1,
       "title": "Katman durumları",
-      "summary": "Projenin adlı katman durumlarını yönetir (operation): save ağacın şimdiki görünürlüğünü, istenirse kilitlerini (locks) ve katmanların stillerini (styles, verilmezse açık) yeni bir durum olarak kaydeder (name verilmezse “Durum n”); update durumu (state) şimdiki ağaçtan yeniden kaydeder; rename durumu yeniden adlandırır; remove siler; apply durumu uygular: adını verdiği ve ağaçta hâlâ olan düğümlerin görünürlüğü ve (saklandıysa) kilidi ağacın kendi değişikliği olarak, katmanların stilleri tek geri alma adımında (“Katman durumu: <ad>”) yazılır, saklandıysa dondurma ve yazdırma görünürlük gibi; ağaçta olmayan düğümler missing'de sayılır. export durumları (states, verilmezse hepsi) düğümlerinin yollarıyla bir dosya olarak verir (file; kentos.layer-states sürüm 1), çizimi değiştirmez; import dosyanın (file) durumlarını ekler: düğüm kimliğiyle, yoksa yoluyla (adlar büyük küçük harf ve Türkçe harfler katlanarak) bulunur; projede adı olan durum atlanır ya da replace ile üzerine yazılır (kimliği kalır), yenisi ilk boş durum-n kimliğini alır. Durumlar proje ayarıdır: kaydetmek, güncellemek, adlandırmak, silmek ve içe aktarmak çizimi kirli yapar, geri alma adımı değildir. Adlar baştaki ve sondaki boşluklar sayılmadan bir kez kullanılır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Projenin adlı katman durumlarını yönetir (operation): save ağacın şimdiki görünürlüğünü, istenirse kilitlerini (locks) ve katmanların stillerini (styles, verilmezse açık) yeni bir durum olarak kaydeder (name verilmezse “Durum n”); update durumu (state) şimdiki ağaçtan yeniden kaydeder; rename durumu yeniden adlandırır; remove siler; apply durumu uygular: adını verdiği ve ağaçta hâlâ olan düğümlerin görünürlüğü, saklandıysa kilidi, dondurması, yazdırması ve katmanların stilleri tek geri alma adımında (“Katman durumu: <ad>”) yazılır; ağaçta olmayan düğümler missing'de sayılır. export durumları (states, verilmezse hepsi) düğümlerinin yollarıyla bir dosya olarak verir (file; kentos.layer-states sürüm 1), çizimi değiştirmez; import dosyanın (file) durumlarını ekler: düğüm kimliğiyle, yoksa yoluyla (adlar büyük küçük harf ve Türkçe harfler katlanarak) bulunur; projede adı olan durum atlanır ya da replace ile üzerine yazılır (kimliği kalır), yenisi ilk boş durum-n kimliğini alır. Durumlar proje ayarıdır: kaydetmek, güncellemek, adlandırmak, silmek ve içe aktarmak çizimi kirli yapar, geri alma adımı değildir. Adlar baştaki ve sondaki boşluklar sayılmadan bir kez kullanılır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -34362,7 +34415,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.layers.states` v1 (docs/adr/0177 §4).\n\n- `save`: the tree as it is, as a new state: `name` (absent: the first\n  free “Durum n”), `locks` (absent: false), `styles` (absent: true); its\n  id the first free `durum-n`;\n- `update`: `state` saved again from the tree as it is, keeping `locks`\n  and `styles` (absent: what it kept);\n- `rename`: `state`, `name` (trimmed);\n- `remove`: `state`;\n- `apply`: `state`: the visibility and the locks (when kept) of the\n  nodes it names that the tree still has become what it kept (the tree's\n  own changes, no undo step), their styles (when kept) in one undo step\n  “Katman durumu: <ad>”; their freeze and printing (when the state keeps\n  them, docs/adr/0311 §3) as the visibility;\n- `export`: the states named in `states` (absent: every one) as a file\n  (`file` in the answer), each node with its path; nothing written;\n- `import`: `file`'s states added: a node is found by its id, else by its\n  path (the names from the top, case and Turkish letters folded), else\n  kept as it is and counted `missing` when applied; a state whose name\n  the project has is skipped, or with `replace` written over it (its id\n  kept); a new one gets the next free `durum-n`.\n\nThe states are the project's settings: saving, updating, renaming and\nremoving make the drawing dirty and are no undo step.\n\nRefusals (`CommandError.code`), checked in this order: `no_state`\n(update, rename, remove, apply without `state`), `empty_name` (rename,\nor save with a name, empty or only white space); then\n`no_file` (import without `file`), `invalid_states` (a file against its\nrules, `layer_states_file_problem`); then `invalid_revision`,\n`revision_conflict` (status `conflict`); `state_not_found` (`state`,\nexport's `states[i]`), `duplicate_name` (another state has the name,\nspaces at its ends aside).",
+        "description": "Input of `cad.layers.states` v1 (docs/adr/0177 §4).\n\n- `save`: the tree as it is, as a new state: `name` (absent: the first\n  free “Durum n”), `locks` (absent: false), `styles` (absent: true); its\n  id the first free `durum-n`;\n- `update`: `state` saved again from the tree as it is, keeping `locks`\n  and `styles` (absent: what it kept);\n- `rename`: `state`, `name` (trimmed);\n- `remove`: `state`;\n- `apply`: `state`: the visibility, the locks, the styles, the freeze and\n  the printing (each when kept; docs/adr/0311 §3) of the nodes it names\n  that the tree still has become what it kept, in one undo step “Katman\n  durumu: <ad>” (docs/adr/9507 §11);\n- `export`: the states named in `states` (absent: every one) as a file\n  (`file` in the answer), each node with its path; nothing written;\n- `import`: `file`'s states added: a node is found by its id, else by its\n  path (the names from the top, case and Turkish letters folded), else\n  kept as it is and counted `missing` when applied; a state whose name\n  the project has is skipped, or with `replace` written over it (its id\n  kept); a new one gets the next free `durum-n`.\n\nThe states are the project's settings: saving, updating, renaming and\nremoving make the drawing dirty and are no undo step.\n\nRefusals (`CommandError.code`), checked in this order: `no_state`\n(update, rename, remove, apply without `state`), `empty_name` (rename,\nor save with a name, empty or only white space); then\n`no_file` (import without `file`), `invalid_states` (a file against its\nrules, `layer_states_file_problem`); then `invalid_revision`,\n`revision_conflict` (status `conflict`); `state_not_found` (`state`,\nexport's `states[i]`), `duplicate_name` (another state has the name,\nspaces at its ends aside).",
         "properties": {
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal text.",
@@ -50142,6 +50195,12 @@
       "meaning": "Sembolün çizim nesnesi karşılığı olmayan bir parçası (resim) çizilmedi."
     },
     {
+      "code": "invalid_layer_name",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Katmanın adı kurallara uymuyor: DXF ve DWG'nin kabul etmediği bir karakter, 255'ten uzun, başka bir katmanın adı (harf büyüklüğüne bakılmaz) ya da adı değişmeyen bir katman (0, Defpoints)."
+    },
+    {
       "code": "empty_name",
       "kind": "failed",
       "retryable": false,
@@ -50337,7 +50396,7 @@
       "code": "layer_refused",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Belge değişikliği reddetti (silinemeyecek bir katman)."
+      "meaning": "Belge değişikliği reddetti (silinemeyecek bir katman, Defpoints'i yazdırmak)."
     },
     {
       "code": "invalid_layer_id",
@@ -50997,7 +51056,7 @@
       "code": "invalid_color",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Katmanın rengi #rrggbb ya da tema jetonu değil."
+      "meaning": "Katmanın rengi #rrggbb, renk numarası (aci:1–aci:255) ya da tema jetonu değil."
     },
     {
       "code": "not_a_group",
@@ -51010,6 +51069,12 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Düğüm kendine ya da altındaki bir gruba taşınıyor."
+    },
+    {
+      "code": "invalid_description",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Katmanın açıklaması tek satır olur, en çok 255 harf."
     },
     {
       "code": "no_value",
@@ -54805,7 +54870,7 @@
       "id": "layer-flags",
       "change": "Katmanın görünürlüğü, kilidi, dondurulması, yazdırılması ya da adı",
       "command": "cad.layers.set",
-      "undo": "outside",
+      "undo": "step",
       "dirty": true,
       "parts": [
         "layers"
@@ -55463,6 +55528,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -55507,7 +55576,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -59243,6 +59312,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "material": {
           "description": "Its material; absent: Betonarme.",
           "type": [
@@ -59334,7 +59407,7 @@
           ]
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -62233,6 +62306,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -62277,7 +62354,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -62908,6 +62985,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "material": {
           "description": "Its material (docs/adr/8041 §2); absent: Betonarme. Where it meets a wall's layer of the same material the two\nare one section, hatched alike with no line between them.",
           "type": [
@@ -62987,7 +63068,7 @@
           ]
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -64420,6 +64501,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -64463,7 +64548,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -66904,6 +66989,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mask": {
           "description": "The value is drawn over the drawing's background (docs/adr/0147, as a\ntext's mask, docs/adr/0145).",
           "type": "boolean"
@@ -67049,7 +67138,7 @@
           "description": "Its value moved from its place (docs/adr/0321 §1)."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -70527,6 +70616,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "major": {
           "$ref": "#/$defs/Vec2",
           "x-unit": "length"
@@ -70585,7 +70678,7 @@
           "x-unit": "rad"
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -74703,6 +74796,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "name": {
           "description": "Its label (A, B … 1, 2 …), on the wire `name`: an object's own `label` is another field.",
           "type": "string"
@@ -74754,7 +74851,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -75730,6 +75827,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -75779,7 +75880,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -77446,6 +77547,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mirror": {
           "description": "The picture mirrored in its own x axis (Aynala), before the turn.",
           "type": "boolean"
@@ -77509,7 +77614,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -77973,6 +78078,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mirror": {
           "description": "Mirrored in the definition's x axis, before the turn.",
           "type": "boolean"
@@ -78040,7 +78149,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -78874,6 +78983,13 @@
           ],
           "description": "What a processing tool made the layer from. Only a layer has it, never a group."
         },
+        "description": {
+          "description": "What the user writes about it (docs/adr/9507 §7): one line, 1 to 255 letters; absent: nothing.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "expanded": {
           "type": "boolean"
         },
@@ -78935,6 +79051,13 @@
         "type": {
           "$ref": "#/$defs/LayerNodeType"
         },
+        "viewportFrozen": {
+          "description": "Yeni görünüm pencerelerinde dondur (DXF's 70 bit 2; docs/adr/9507 §7): `true`, a viewport added to a sheet\nstarts with the node frozen in it. Only `true` is written.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "visible": {
           "type": "boolean"
         }
@@ -78988,8 +79111,23 @@
           "type": "string"
         },
         {
+          "const": "viewportFrozen",
+          "description": "Yeni görünüm pencerelerinde dondur (docs/adr/9507 §7): whether a viewport added later starts with it frozen.",
+          "type": "string"
+        },
+        {
+          "const": "describe",
+          "description": "Açıklama (docs/adr/9507 §7): what is written about the node.",
+          "type": "string"
+        },
+        {
           "const": "unisolate",
           "description": "Yalıtımı kaldır: the nodes the last `isolate` hid, still hidden, shown again.",
+          "type": "string"
+        },
+        {
+          "const": "previous",
+          "description": "Önceki katman durumu (docs/adr/9507 §11): the last change of the\nlayers' look or flags taken back, whatever was drawn since.",
           "type": "string"
         }
       ]
@@ -79178,6 +79316,10 @@
           "type": "number",
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Varsayılan (docs/adr/9507 §5): the weight is the drawing's default, not one of its own; `line_weight` is then\n`DEFAULT_LINE_WEIGHT`, what it is drawn with. Only `true` is written.",
+          "type": "boolean"
+        },
         "pickInterior": {
           "type": [
             "boolean",
@@ -79193,6 +79335,17 @@
               "type": "null"
             }
           ]
+        },
+        "transparency": {
+          "description": "How transparent the layer's objects are, above 0 to 0.9 (docs/adr/9507 §7); absent: not at all.",
+          "format": "double",
+          "maximum": 0.9,
+          "minimum": 0.0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "1"
         }
       },
       "required": [
@@ -79774,6 +79927,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mask": {
           "description": "The note's box is filled with the drawing area's colour before the\nnote is drawn, as a text's mask (docs/adr/0145).",
           "type": "boolean"
@@ -79849,7 +80006,7 @@
           "description": "The place on an object its first arm's tip follows (docs/adr/0326 §3); absent: a free tip."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -80395,6 +80552,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -80434,7 +80595,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -80793,6 +80954,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "name": {
           "description": "Its name (\"Blok A\", \"Podyum\"); absent: none.",
           "type": [
@@ -80852,7 +81017,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -85525,6 +85690,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -85588,7 +85757,7 @@
           "x-unit": "1"
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -86519,6 +86688,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "number": {
           "description": "Its mark (K1, P3).",
           "type": [
@@ -86627,7 +86800,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -91922,6 +92095,17 @@
             "boolean",
             "null"
           ]
+        },
+        "transparency": {
+          "description": "A transparency, percent: 0 opaque, at most 90 (docs/adr/9507 §8).",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "x-unit": "percent"
         }
       },
       "required": [
@@ -96721,6 +96905,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -96789,7 +96977,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -98297,6 +98485,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -98351,7 +98543,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -99616,6 +99808,11 @@
           "const": "wipeout",
           "description": "Maske (docs/adr/0310 §1): areas made masks, their frames shown or\nhidden, or ordinary areas again. “Maske”.",
           "type": "string"
+        },
+        {
+          "const": "byLayer",
+          "description": "Katmana göre yap (docs/adr/9507 §13): the look of the objects, and of their blocks' objects, taken from\ntheir layers (`byLayer`, `blocks`). “Katmana göre yap”.",
+          "type": "string"
         }
       ]
     },
@@ -100016,6 +100213,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "offset": {
           "description": "Its floor over its storey's, metres; absent: 0.",
           "format": "double",
@@ -100069,7 +100270,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -100284,6 +100485,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -100357,7 +100562,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -101879,6 +102084,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "material": {
           "description": "Its covering (çatı kaplaması); absent: Kiremit.",
           "type": [
@@ -101985,7 +102194,7 @@
           "x-unit": "length"
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -104973,6 +105182,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "material": {
           "description": "What it is made of (Betonarme); absent: not said.",
           "type": [
@@ -105059,7 +105272,7 @@
           "x-unit": "length"
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -106208,6 +106421,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "method": {
           "$ref": "#/$defs/SpaceMethod",
           "description": "What its rings stand for. Absent: the walls' inner faces."
@@ -106305,7 +106522,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -107367,6 +107584,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
           "format": "int32",
@@ -107414,7 +107635,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -107594,6 +107815,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "numbering": {
           "type": "boolean"
         },
@@ -107675,7 +107900,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -110087,6 +110312,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "merges": {
           "description": "Merged ranges: each range's words in its top left cell, its others empty.",
           "items": {
@@ -110203,7 +110432,7 @@
           ]
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -111100,6 +111329,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "of": {
           "description": "The object it tags, by its persistent id.",
           "type": "string"
@@ -111159,7 +111392,7 @@
           "type": "string"
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -112002,6 +112235,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mask": {
           "description": "The text's box is filled with the drawing area's colour before the\ntext is drawn: what lies under it does not show.",
           "type": "boolean"
@@ -112101,7 +112338,7 @@
           ]
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -114078,6 +114315,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "mark": {
           "description": "The mark's number; empty: a sheet frame's order on its sheet.",
           "type": "string"
@@ -114157,7 +114398,7 @@
           ]
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,
@@ -115072,6 +115313,10 @@
           ],
           "x-unit": "paper-mm"
         },
+        "lineWeightDefault": {
+          "description": "Its own line weight is the drawing's default (Varsayılan, docs/adr/9507 §5): the object's `line_weight` is then\n`DEFAULT_LINE_WEIGHT`. Only `true` is written.",
+          "type": "boolean"
+        },
         "offset": {
           "description": "The base line offset: the justification line is the path moved this far to its left (negative: right).",
           "format": "double",
@@ -115131,7 +115376,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "transparency": {
-          "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+          "description": "How transparent it is, 0 to 0.9; absent: its source's.",
           "format": "double",
           "maximum": 0.9,
           "minimum": 0.0,

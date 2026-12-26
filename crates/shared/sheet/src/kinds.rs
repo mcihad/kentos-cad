@@ -194,6 +194,38 @@ pub struct LayerOverride {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-um")))]
     pub line_weight: Option<Um>,
+    /// A transparency, percent: 0 opaque, at most 90 (docs/adr/9507 §8).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "percent")))]
+    pub transparency: Option<u8>,
+}
+
+impl LayerOverride {
+    /// A layer frozen in a viewport and otherwise its own.
+    pub fn frozen(layer: &str) -> Self {
+        Self {
+            layer: layer.to_owned(),
+            frozen: true,
+            plot: None,
+            color: None,
+            line_type: None,
+            line_pattern: None,
+            line_weight: None,
+            transparency: None,
+        }
+    }
+}
+
+impl ViewportItem {
+    /// Freezes `layers` in it; one it already draws otherwise keeps that look.
+    pub fn freeze(&mut self, layers: &[String]) {
+        for layer in layers {
+            match self.layer_overrides.iter_mut().find(|o| o.layer == *layer) {
+                Some(o) => o.frozen = true,
+                None => self.layer_overrides.push(LayerOverride::frozen(layer)),
+            }
+        }
+    }
 }
 
 impl Default for ViewportLayers {

@@ -268,6 +268,8 @@ fn one_line(x: f64) -> DocumentSnapshotV1 {
         y: 4_420_187.52,
     };
     doc.layers = vec![LayerNode {
+        viewport_frozen: None,
+        description: None,
         geometry: None,
         frozen: None,
         plot: None,
@@ -278,6 +280,8 @@ fn one_line(x: f64) -> DocumentSnapshotV1 {
         locked: false,
         expanded: false,
         style: LayerStyle {
+            line_weight_default: false,
+            transparency: None,
             line_pattern: None,
             color: "#ffffff".into(),
             line_type: LineType::Continuous,

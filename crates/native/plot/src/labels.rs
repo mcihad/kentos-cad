@@ -30,7 +30,7 @@ fn slot(s: &LabelSpot) -> Slot {
 }
 
 pub(crate) fn paper_color(c: Option<&str>) -> String {
-    match c {
+    match c.map(kentos_contracts::colour::drawn) {
         Some("fg" | "label" | "ink") | None => "#111111".into(),
         Some("fg-dim") => "#68717d".into(),
         Some("paper") => "#ffffff".into(),

@@ -451,6 +451,7 @@ impl App {
             return false;
         };
         let input = EntitiesSetProperties {
+            line_weight_default: false,
             line_pattern: None,
             line_type: None,
             line_type_scale: None,
@@ -467,6 +468,8 @@ impl App {
             expected_revision: None,
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             attachments: Some(list),
         };
         let said = kentos_interaction::properties::set_properties(model, input);

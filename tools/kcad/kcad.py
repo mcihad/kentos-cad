@@ -69,9 +69,12 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 XYZ_EXTENSION = "kentos.xyz"
 # `kentos.groups` (ADR 9508 §5): the drawing's object groups, `settings.groups`.
 GROUPS_EXTENSION = "kentos.groups"
+# `kentos.layer-properties` (ADR 9507): a layer's `description` and `viewportFrozen`, a layer style's `transparency` and
+# `lineWeightDefault`, an object's `lineWeightDefault`.
+LAYER_PROPERTIES_EXTENSION = "kentos.layer-properties"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, GROUPS_EXTENSION)
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, GROUPS_EXTENSION, LAYER_PROPERTIES_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -1450,6 +1453,7 @@ class _Schema:
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
+        self.layer_properties = LAYER_PROPERTIES_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -2989,6 +2993,8 @@ class _Schema:
                 **({"fields": (self.layer_fields_, False)} if self.layer_fields else {}),
                 **({"plot": (self.only_false, False)} if self.look else {}),
                 **({"frozen": (self.only_true, False)} if self.frozen else {}),
+                **({"description": (self.layer_description, False), "viewportFrozen": (self.only_true, False)}
+                   if self.layer_properties else {}),
                 # Schema 106: what the layer was derived from.
                 **({"derivation": (self.derivation_, False)} if self.derivations else {}),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
@@ -3763,8 +3769,15 @@ class _Schema:
                 self.fail("bad_value", f"kenet türü iki kez yazılmış: {k}")
         return s
 
+    def layer_description(self, v):
+        """A layer's description (ADR 9507 §7): one trimmed line of 1 to 255 letters."""
+        t = self.text(v)
+        if not t or t.strip() != t or len(t) > 255 or any(unicodedata.category(c) == "Cc" for c in t):
+            self.fail("bad_value", "katmanın açıklaması tek satır, kırpılmış ve 1–255 harf olur")
+        return t
+
     def layer_style(self, v):
-        return self.fields(
+        s = self.fields(
             {
                 "fill": (self.text, False),
                 "color": (self.text, True),
@@ -3773,8 +3786,15 @@ class _Schema:
                 "lineWeight": (self.float, True),
                 "pickInterior": (self.bool, False),
                 **({"linePattern": (self.text, False)} if self.patterns else {}),
+                **({"transparency": (self.float, False), "lineWeightDefault": (self.only_true, False)}
+                   if self.layer_properties else {}),
             }
         )(v)
+        if "lineWeightDefault" in s and s["lineWeight"] != 0.25:
+            self.fail("bad_value", "varsayılan kalınlık 0,25 mm yazılır")
+        if "transparency" in s and not 0.0 < s["transparency"] <= 0.9:
+            self.fail("bad_value", "katmanın saydamlığı 0'dan büyük, en çok 0,9 olur")
+        return s
 
     def line_type_scale_(self, v):
         """The project's line type scale (schema 56, docs/adr/0313 §3): above 0, at most 1000, never 1 (its absence)."""
@@ -3980,6 +4000,8 @@ class _Schema:
             if "symbolOf" in fields and (kind != "point" or "symbol" not in fields):
                 self.path.append("symbolOf")
                 self.fail("bad_value", "sembolün bağlı nesnesi yalnız kendi sembolü olan noktada olur")
+            if "lineWeightDefault" in fields and fields.get("lineWeight") != 0.25:
+                self.fail("bad_value", "varsayılan kalınlık 0,25 mm yazılır")
             # A background: a hatch's, `#RRGGBB` in capitals (ADR 9382).
             if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
                 self.path.append("background")
@@ -7342,6 +7364,8 @@ class _Schema:
             **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
             # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
             **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
+            # The drawing's default weight (the extension `kentos.layer-properties`, ADR 9507).
+            **({"lineWeightDefault": (self.only_true, False)} if self.layer_properties else {}),
             # What it is in the zoning plan (the extension `kentos.plan-parts`): the drawing's objects only.
         }
 

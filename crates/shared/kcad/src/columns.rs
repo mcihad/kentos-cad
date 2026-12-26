@@ -183,6 +183,8 @@ const LOOK_SYMBOL_PLACE: u32 = 256;
 const LOOK_SYMBOL_OF: u32 = 512;
 /// A hatch's background (docs/adr/9382): its `#RRGGBB` as text, after the symbol's object.
 const LOOK_BACKGROUND: u32 = 1024;
+/// Its own line weight is the drawing's default (docs/adr/9507 §5): the bit alone.
+const LOOK_DEFAULT_WEIGHT: u32 = 2048;
 /// A kind's optional fields, in the order the module's table names them.
 const OPT: [u32; 19] = [
     1 << 8,

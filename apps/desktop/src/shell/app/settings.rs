@@ -254,6 +254,7 @@ impl App {
         // So are Nokta's name series, code and height (UR2-060); a tab brought in front gets its own back (doc_tabs.rs).
         let _ = self.memory.take_point();
         self.selected_layer = None;
+        self.cad.layer_table.leave_drawing();
         // A linked photo's key is its path from the drawing's folder (attachments.rs); Bilgi's card was
         // on an object of the drawing left.
         self.cad.photos.clear();

@@ -324,9 +324,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 )?)
             }
             "customCrs" if has.custom_crs => custom_crs = Some(crs::crs_definition(r)?),
-            "layerStates" if has.layer_states => {
-                layer_states = layer_states_list(r, has.frozen, has.patterns)?
-            }
+            "layerStates" if has.layer_states => layer_states = layer_states_list(r, has)?,
             "annotation" if has.annotation => annotation = Some(annotation_heights(r)?),
             "variables" if has.variables => variables = variables::variables(r)?,
             "ucs" if has.ucs => ucs = Some(ucs::ucs(r)?),

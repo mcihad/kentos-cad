@@ -40,6 +40,7 @@ CATALOG = ROOT / "catalog/v1/commands.json"
 EDIT_RS = ROOT / "crates/shared/contracts/src/core/cad_edit.rs"
 CREATE_RS = ROOT / "crates/shared/commands/src/core/cad_create.rs"
 LAYER_TREE_RS = ROOT / "crates/shared/commands/src/core/cad_layer_tree.rs"
+PROPERTIES_RS = ROOT / "crates/shared/contracts/src/core/cad_properties.rs"
 OUT_JSON = ROOT / "docs/cad/manifest.json"
 OUT_MD = ROOT / "docs/cad/manifest.md"
 
@@ -136,6 +137,7 @@ def build() -> tuple[dict, str, list[str]]:
     operations = {
         "cad.entities.edit": enum_names(EDIT_RS, "EditOperation"),
         "cad.entities.create": enum_names(CREATE_RS, "CreateOperation"),
+        "cad.entities.set": enum_names(PROPERTIES_RS, "PropertiesOperation"),
         # The layer tree's commands (docs/adr/0248).
         "cad.layers.edit": enum_names(LAYER_TREE_RS, "LayerEditOperation"),
         "cad.layers.set": enum_names(LAYER_TREE_RS, "LayerSetOperation"),

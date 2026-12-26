@@ -102,7 +102,7 @@ pub const CHANGE_EFFECTS: [ChangeEffect; 17] = [
         id: "layer-flags",
         change: "Katmanın görünürlüğü, kilidi, dondurulması, yazdırılması ya da adı",
         command: Some("cad.layers.set"),
-        undo: U::Outside,
+        undo: U::Step,
         dirty: true,
         parts: &[P::Layers],
     },

@@ -379,7 +379,11 @@
       },
       "tool.layerIsolate",
       "tool.layerLock",
+      "tool.layerUnlock",
       "tool.layerMatch",
+      "tool.layerCurrent",
+      "tool.setByLayer",
+      "tool.layerDelete",
       "tool.copyToLayer",
       {
        "header": "Bütün katmanlar"
@@ -389,9 +393,12 @@
       "layer.showAll",
       "layer.unisolate",
       "layer.thawAll",
+      "layer.previous",
       "layer.merge",
       "layer.translate",
       "layer.list",
+      "layer.walk",
+      "layer.viewportIsolate",
       {
        "header": "Katman durumları"
       },
@@ -460,6 +467,7 @@
       }
      ],
      "overflow": [
+      "edit.color",
       "tool.identify"
      ]
     },

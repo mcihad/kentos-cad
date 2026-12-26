@@ -25,6 +25,7 @@ mod entity;
 mod groups;
 mod hatch;
 mod justify;
+mod layer_data;
 mod layouts;
 mod leaders;
 mod lexer;
@@ -35,6 +36,7 @@ pub mod polyline_policy;
 pub mod preflight;
 mod raster;
 mod spatial;
+mod viewport_layers;
 pub use polyline_policy::write_checked;
 mod strings;
 mod styles;
@@ -93,10 +95,17 @@ struct LayerDef {
     /// The table's pattern it draws with (docs/adr/0313 §6).
     pattern: Option<String>,
     line_weight: Option<f64>,
+    /// Frozen in new viewports: 70 bit 2 (docs/adr/9507 §7).
+    viewport_frozen: bool,
+    /// Its transparency and description, extended data of the format's own applications (docs/adr/9507 §7).
+    transparency: Option<f64>,
+    description: Option<String>,
     /// Printed: DXF's 290 (docs/adr/0260 §4); absent, printed.
     plot: bool,
     /// Frozen: 70 bit 1 (docs/adr/0311 §1); its eye is the colour's sign alone.
     frozen: bool,
+    /// A reference's own layer (70 bit 16): the reference brings it when it is loaded.
+    dependent: bool,
 }
 
 /// The product name of a DXF version.
@@ -474,6 +483,8 @@ struct Reader<'a> {
     units: Option<i64>,
     /// $LTSCALE (docs/adr/0313 §6).
     ltscale: Option<f64>,
+    /// $CLAYER: the active layer's name.
+    clayer: Option<Vec<u8>>,
     /// How clipped inserts' frames show ($XCLIPFRAME, docs/adr/9503).
     clip_frame: ClipFrame,
     layers: Vec<LayerDef>,
@@ -502,6 +513,7 @@ impl<'a> Reader<'a> {
                 3 if var == "$DWGCODEPAGE" => self.codepage = p.text().to_uppercase(),
                 70 if var == "$INSUNITS" => self.units = parse_int(p.text()),
                 40 if var == "$LTSCALE" => self.ltscale = parse_real(p.text()),
+                8 if var == "$CLAYER" => self.clayer = Some(p.value.to_vec()),
                 // 0 hidden, 1 shown and plotted, 2 shown only (docs/adr/9503); 290 in a 2007 file.
                 280 | 290 if var == "$XCLIPFRAME" => {
                     self.clip_frame = match parse_int(p.text()) {
@@ -552,8 +564,14 @@ impl<'a> Reader<'a> {
                         .unwrap_or_else(|| classify_name(&ltype));
                     let weight = g(370)
                         .and_then(|x| parse_int(x.text()))
-                        .filter(|&w| w > 0)
+                        .filter(|&w| w >= 0)
                         .map(|w| w as f64 / 100.0);
+                    // KentOS data keeps the exact weight while the number is still the one it rounds to.
+                    let weight = entity::xdata_of(&groups, self.dec)
+                        .and_then(|m| m.line_weight)
+                        .filter(|w| Some(writer::rounded_weight(*w)) == weight)
+                        .or(weight);
+                    let (transparency, description) = layer_data::read(&groups, self.dec);
                     // A pattern of the table (docs/adr/0313 §6), by the name it has there.
                     let pattern = self
                         .lib
@@ -566,10 +584,14 @@ impl<'a> Reader<'a> {
                         color,
                         visible: aci_ >= 0,
                         frozen: flags & 1 != 0,
+                        dependent: flags & 16 != 0,
                         locked: flags & 4 != 0,
                         line_type,
                         pattern,
                         line_weight: weight,
+                        viewport_frozen: flags & 2 != 0,
+                        transparency,
+                        description,
                         plot: g(290).and_then(|x| parse_int(x.text())) != Some(0),
                     };
                     let key = def.name.to_uppercase();
@@ -931,6 +953,7 @@ fn read_once(
         codepage: String::new(),
         units: None,
         ltscale: None,
+        clayer: None,
         clip_frame: ClipFrame::Hide,
         layers: Vec::new(),
         ltypes: HashMap::new(),
@@ -1140,11 +1163,13 @@ fn read_once(
         }
     }
     let mut out = em.out;
-    // Layers the objects landed on: the table's (in its order), then any it lacked.
+    // Layers the objects landed on: the table's (in its order), then any it lacked. A drawing opened as it is keeps the
+    // table's empty layers too (docs/adr/9507 §1); a reference's own come with the reference.
     let mut layers: Vec<ImportLayer> = Vec::new();
     let mut listed: HashSet<String> = HashSet::new();
     for l in &rd.layers {
-        if let Some(&count) = out.per_layer.get(&l.name) {
+        let count = out.per_layer.get(&l.name).copied();
+        if let Some(count) = count.or((opts.empty_layers && !l.dependent).then_some(0)) {
             listed.insert(l.name.clone());
             layers.push(ImportLayer {
                 line_pattern: l.pattern.clone(),
@@ -1154,6 +1179,9 @@ fn read_once(
                 locked: l.locked,
                 line_type: l.line_type,
                 line_weight: l.line_weight,
+                viewport_frozen: l.viewport_frozen.then_some(true),
+                transparency: l.transparency,
+                description: l.description.clone(),
                 plot: (!l.plot).then_some(false),
                 frozen: l.frozen.then_some(true),
                 count,
@@ -1229,6 +1257,13 @@ fn read_once(
             );
         }
     }
+    let active_layer = rd.clayer.as_deref().and_then(|name| {
+        let name = rd.dec.string(name);
+        layers
+            .iter()
+            .find(|l| l.name.to_uppercase() == name.trim().to_uppercase())
+            .map(|l| l.name.clone())
+    });
     for (name, &count) in extra {
         layers.push(ImportLayer {
             line_pattern: None,
@@ -1240,6 +1275,9 @@ fn read_once(
             locked: false,
             line_type: LineType::Continuous,
             line_weight: None,
+            viewport_frozen: None,
+            transparency: None,
+            description: None,
             count,
             kinds: BTreeMap::new(),
             bounds: None,
@@ -1502,6 +1540,7 @@ fn read_once(
         line_types,
         entities: out.entities,
         layers,
+        active_layer,
         report: out.report.import(),
         bounds: out.bounds,
         declared_crs: None,

@@ -166,7 +166,7 @@ fn changes_from_outside_reach_the_store_and_the_selection() {
 }
 
 #[test]
-fn layer_changes_are_edits_but_not_undo_steps_and_folding_is_neither() {
+fn layer_changes_are_undo_steps_and_folding_is_no_edit() {
     let mut app = with_demo();
     let group = app
         .document
@@ -180,14 +180,19 @@ fn layer_changes_are_edits_but_not_undo_steps_and_folding_is_neither() {
     assert!(!doc.dirty(), "folding is not an edit (web)");
 
     let _ = app.update(Message::LayerVisible(group.clone()));
-    let _ = app.update(Message::LayerLocked(group));
-    let _ = app.run("layer.showAll");
+    let _ = app.update(Message::LayerLocked(group.clone()));
     let doc = app.document.as_ref().expect("open");
     assert!(doc.dirty());
-    assert!(
-        !app.available("edit.undo"),
-        "visibility and lock are not undo steps (web)"
-    );
+    // Each is one step (docs/adr/9507 §11).
+    let state = |app: &App| {
+        let doc = app.document.as_ref().expect("open");
+        doc.find(&group).map(|n| (n.visible, n.locked))
+    };
+    assert_eq!(state(&app), Some((false, true)));
+    let _ = app.run("edit.undo");
+    assert_eq!(state(&app), Some((false, false)));
+    let _ = app.run("edit.undo");
+    assert_eq!(state(&app), Some((true, false)));
 }
 
 #[test]

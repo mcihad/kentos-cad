@@ -104,6 +104,8 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             plot_scale: Some(settings.plot_scale.round())
                 .filter(|s| *s >= 1.0)
                 .map(|s| s as u32),
+            // Nothing is added to a sheet here.
+            frozen_layers: Vec::new(),
         },
         ..RenderInputs::default()
     }

@@ -2,8 +2,7 @@
 //! the row's magnet (the general
 //! kinds, off, or kinds of its own; a group's from its layers) and the row
 //! menu's Kenet ▸. A group's magnet and menu write to all its layers (a group
-//! keeps none). The document's `set_layer_snap` is an edit, not an undo step,
-//! as a lock is.
+//! keeps none). The document's `set_layer_snap` is one undo step, as a lock is.
 
 use kentos_commands::{LayerNode, LayerNodeType, LayerSnap};
 use kentos_domain::LayerTree;

@@ -19,6 +19,7 @@
 mod apply;
 mod arch;
 mod forget;
+mod layers;
 mod op;
 
 pub(crate) use arch::ArchOp;

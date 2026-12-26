@@ -150,12 +150,12 @@ pub struct Stroke {
 }
 
 impl Stroke {
-    /// An object's stroke from its look.
-    pub fn of(look: &kentos_contracts::ObjectLook) -> Self {
+    /// An object's stroke from its look, on a layer of `layer`'s look (its transparency, docs/adr/9507 §7).
+    pub fn of(look: &kentos_contracts::ObjectLook, layer: &LayerStyle) -> Self {
         Self {
             line_type: look.line_type,
             scale: look.line_type_scale.unwrap_or(1.0),
-            opacity: 1.0 - look.transparency.unwrap_or(0.0),
+            opacity: 1.0 - look.transparency.or(layer.transparency).unwrap_or(0.0),
         }
     }
 

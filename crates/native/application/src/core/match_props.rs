@@ -194,6 +194,8 @@ fn write(
                 layer_id: has(MatchProperty::Layer).then(|| base.layer_id.clone()),
                 color: has(MatchProperty::Color).then(|| base.color.clone()),
                 line_weight: weight.then_some(base.line_weight),
+                line_weight_default: weight
+                    && kentos_commands::default_weight(&base.look, base.line_weight),
                 line_type: has(MatchProperty::LineType).then_some(base.look.line_type),
                 line_type_scale: has(MatchProperty::LineTypeScale)
                     .then_some(base.look.line_type_scale),
@@ -205,6 +207,8 @@ fn write(
                 attachments: None,
                 unlink: false,
                 name_text: false,
+                by_layer: false,
+                blocks: false,
                 operation: PropertiesOperation::Layer,
                 expected_revision: None,
             };

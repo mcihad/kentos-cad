@@ -179,6 +179,7 @@ impl Section {
                 "graphics.areaEdges",
                 "graphics.originAxes",
                 "graphics.transparency",
+                "graphics.lockedLayerFade",
                 "graphics.highlightColor",
                 "graphics.highlightWidth",
             ],
@@ -260,6 +261,18 @@ impl<'a> Fields<'a> {
         .units(PX)
         .range(range(key))
         .step(1.0)
+        .decimals(0)
+        .width(120)
+    }
+
+    /// A whole percentage.
+    fn percent(&self, key: &'static str, fallback: f64) -> NumberInput<'a, Message> {
+        NumberInput::new(self.value(key).as_f64().unwrap_or(fallback), move |v| {
+            Message::Settings(Edit::Value(key, Value::from(v.round() as i64)))
+        })
+        .units(kentos_ui::widget::number::units::PERCENT)
+        .range(range(key))
+        .step(10.0)
         .decimals(0)
         .width(120)
     }
@@ -493,6 +506,11 @@ impl App {
         let form = f.switch_field(form, "graphics.originAxes", None);
         let form = f
             .switch_field(form, "graphics.transparency", None)
+            .field(
+                Fields::title("graphics.lockedLayerFade"),
+                f.percent("graphics.lockedLayerFade", 50.0),
+            )
+            .help(Fields::help("graphics.lockedLayerFade"))
             .field(
                 Fields::title("graphics.highlightColor"),
                 choices(

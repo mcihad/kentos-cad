@@ -1,7 +1,7 @@
 //! Colours as the drawing writes them: layer and entity
-//! colours are data, `#rrggbb` (optionally with alpha) or a theme token that
-//! the host's palette resolves (`fg`, `fg-dim`, `ink`, `paper`), as the web
-//! does it. Nothing branches on a layer id.
+//! colours are data, `#rrggbb` (optionally with alpha), a number of the colour
+//! index (`aci:N`) or a theme token that the host's palette resolves (`fg`,
+//! `fg-dim`, `ink`, `paper`). Nothing branches on a layer id.
 
 /// An sRGB colour with straight alpha, 8 bits per channel.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -58,7 +58,7 @@ pub struct Palette {
 impl Palette {
     /// A layer or entity colour: a theme token or a hex value; `None` when it is neither.
     pub fn resolve(&self, color: &str) -> Option<Rgba8> {
-        match color.trim() {
+        match kentos_contracts::colour::drawn(color.trim()) {
             "fg" => Some(self.fg),
             "fg-dim" => Some(self.fg_dim),
             "ink" => Some(self.ink),

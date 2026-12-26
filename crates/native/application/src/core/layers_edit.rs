@@ -10,27 +10,28 @@
 //! `set_layer_style`, `move_layer`, `remove_layer` (docs/adr/0072),
 //! `set_layer_fields`, `layer_purge` (docs/adr/0177 §5),
 //! `set_layer_geometry` (a layer's type, docs/adr/0622 §5);
-//! a copy's objects are written by `cad.entities.create`, a merge's moved by
+//! a copy's objects are written by `cad.entities.transform`, a merge's moved by
 //! `cad.entities.set`, in the same step. The checks are in the contract's
 //! order (`kentos_commands::LayersEdit`).
 
 use std::collections::HashSet;
 
+use kentos_commands::line_weights::DEFAULT_LINE_WEIGHT;
 use kentos_commands::{
-    BlockId, CommandResult, CommandWarning, EntitiesCreate, EntitiesSetProperties, Entity,
-    LayerEditOperation, LayerNode, LayerNodeType, LayersEdit, LayersEdited, NewObject,
-    PropertiesOperation, fields_problem, layer_color_ok,
+    BlockId, CommandResult, CommandWarning, EntitiesSetProperties, EntitiesTransform,
+    LayerEditOperation, LayerNode, LayerNodeType, LayerStyle, LayersEdit, LayersEdited,
+    PropertiesOperation, Transform, colour, fields_problem, layer_color_ok,
 };
 use kentos_domain::layer_purge::{self, PurgeIds};
 use kentos_domain::{Document, NewLayer, Slot, default_style};
 
 use crate::checks::{self, Stop, error, fail};
 use crate::codes;
-use crate::geometry::{edit_geometry, shape};
-use crate::{ExecutionContext, create, set};
+use crate::{ExecutionContext, set, transform};
 
 /// The steps' names that are not the drawing's own.
 pub const LAYER_COLOR: &str = "Katman rengi";
+pub const LAYER_TRANSPARENCY: &str = "Katman saydamlığı";
 pub const LINE_TYPE: &str = "Çizgi tipi";
 pub const LINE_WEIGHT: &str = "Çizgi kalınlığı";
 pub const LAYER_STYLE: &str = "Katman stili";
@@ -42,26 +43,6 @@ pub const LAYER_GEOMETRY: &str = "Katman türü";
 /// A new layer's name, and a group's, when none is given.
 pub const NEW_LAYER: &str = "Yeni katman";
 pub const NEW_GROUP: &str = "Yeni grup";
-
-/// An object as `cad.entities.create` writes its copy in place: its
-/// geometry, its own colour, weight, attributes, label and symbol (Katmana
-/// kopyala, Kopyasını oluştur).
-pub fn new_object(e: &Entity) -> Option<NewObject> {
-    Some(NewObject {
-        line_type: None,
-        line_pattern: None,
-        geometry: edit_geometry(shape(e))?,
-        color: e.base().color.clone(),
-        line_weight: e.base().line_weight,
-        attrs: Some(e.base().attrs.clone()),
-        label: e.base().label.clone(),
-        label_of: None,
-        transparency: None,
-        order: None,
-        symbol: e.base().symbol.clone(),
-        background: None,
-    })
-}
 
 /// Merge's sources: the target and repeats passed over, in their order.
 fn sources(input: &LayersEdit) -> Vec<String> {
@@ -148,10 +129,12 @@ fn check_input(input: &LayersEdit) -> Result<(), Stop> {
         && input.line_type.is_none()
         && input.line_pattern.is_none()
         && input.line_weight.is_none()
+        && !input.line_weight_default
+        && input.transparency.is_none()
     {
         return Err(Stop::failed(error(
             codes::NOTHING_TO_SET,
-            "Değişecek bir şey yok: color, lineType ya da lineWeight verin.".into(),
+            "Değişecek bir şey yok: color, lineType, lineWeight ya da transparency verin.".into(),
             None,
         )));
     }
@@ -162,12 +145,13 @@ fn check_input(input: &LayersEdit) -> Result<(), Stop> {
             return Err(fail(
                 codes::INVALID_COLOR,
                 format!(
-                    "“{color}” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın."
+                    "“{color}” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın."
                 ),
                 "color",
             ));
         }
         checks::line_weight(input.line_weight, "lineWeight")?;
+        checks::transparency(input.transparency, "transparency")?;
     }
     if op == Op::Fields
         && let Some(problem) = input.fields.as_deref().and_then(fields_problem)
@@ -225,6 +209,15 @@ fn unlocked(doc: &Document, n: &LayerNode, what: &str, path: &str) -> Result<(),
     Ok(())
 }
 
+/// The new layer's name kept by the format's rule and by no other layer (docs/adr/9507 §14).
+fn name_free(doc: &Document, input: &LayersEdit) -> Result<(), Stop> {
+    let name = input.name.as_deref();
+    match name.and_then(|n| doc.layers().name_refused(None, n)) {
+        Some(problem) => Err(fail(codes::INVALID_LAYER_NAME, problem, "name")),
+        None => Ok(()),
+    }
+}
+
 /// What the drawing must hold for the input, in the contract's order.
 fn check_doc(doc: &Document, input: &LayersEdit) -> Result<(), Stop> {
     use LayerEditOperation as Op;
@@ -233,6 +226,9 @@ fn check_doc(doc: &Document, input: &LayersEdit) -> Result<(), Stop> {
         Op::Add => {
             if let Some(parent) = input.parent.as_deref() {
                 node(doc, parent, "parent")?;
+            }
+            if input.kind != Some(LayerNodeType::Group) {
+                name_free(doc, input)?;
             }
         }
         Op::Style | Op::Remove => {
@@ -272,6 +268,7 @@ fn check_doc(doc: &Document, input: &LayersEdit) -> Result<(), Stop> {
         Op::Duplicate => {
             let n = holding_layer(doc, layer, "layer")?;
             unlocked(doc, n, "kopyası oluşturulmaz", "layer")?;
+            name_free(doc, input)?;
         }
         Op::Merge => {
             let n = holding_layer(doc, layer, "layer")?;
@@ -459,6 +456,21 @@ fn passed_on<T, U>(result: CommandResult<T>, fallback: &str) -> CommandResult<U>
     }
 }
 
+/// The input's line weight and transparency written into `style` (docs/adr/9507 §5, §7).
+fn weight_into(style: &mut kentos_commands::LayerStyle, input: &LayersEdit) {
+    if let Some(w) = input.line_weight {
+        style.line_weight = w;
+        style.line_weight_default = false;
+    }
+    if input.line_weight_default {
+        style.line_weight = kentos_commands::line_weights::DEFAULT_LINE_WEIGHT;
+        style.line_weight_default = true;
+    }
+    if let Some(t) = input.transparency {
+        style.transparency = Some(t).filter(|t| *t > 0.0);
+    }
+}
+
 /// A layer's pattern as the input gives it (docs/adr/0313 §1): a name with its nearest built-in type (unless the
 /// line type is given), none, or a built-in type given alone taking it away.
 fn pattern_into(doc: &Document, style: &mut kentos_commands::LayerStyle, input: &LayersEdit) {
@@ -493,24 +505,24 @@ fn write(doc: &mut Document, input: LayersEdit) -> CommandResult<LayersEdited> {
             let given = [
                 input.color.is_some(),
                 input.line_type.is_some() || input.line_pattern.is_some(),
-                input.line_weight.is_some(),
+                input.line_weight.is_some() || input.line_weight_default,
+                input.transparency.is_some(),
             ];
             let label = match given {
-                [true, false, false] => LAYER_COLOR,
-                [false, true, false] => LINE_TYPE,
-                [false, false, true] => LINE_WEIGHT,
+                [true, false, false, false] => LAYER_COLOR,
+                [false, true, false, false] => LINE_TYPE,
+                [false, false, true, false] => LINE_WEIGHT,
+                [false, false, false, true] => LAYER_TRANSPARENCY,
                 _ => LAYER_STYLE,
             };
             pattern_into(doc, &mut style, &input);
-            if let Some(c) = input.color {
-                style.color = c;
+            if let Some(c) = &input.color {
+                style.color = colour::canonical(c).to_owned();
             }
             if let Some(t) = input.line_type {
                 style.line_type = t;
             }
-            if let Some(w) = input.line_weight {
-                style.line_weight = w;
-            }
+            weight_into(&mut style, &input);
             let changed = doc.set_layer_style(&layer, style, label);
             completed(done(doc, Some(layer), changed), Vec::new())
         }
@@ -566,17 +578,24 @@ fn add(doc: &mut Document, input: LayersEdit) -> CommandResult<LayersEdited> {
             LayerNodeType::Group => NEW_GROUP,
         }),
     };
-    let mut style = default_style();
+    // A new layer is in the ink's colour, continuous and in the default weight unless asked (docs/adr/9507 §14).
+    let mut style = match kind {
+        LayerNodeType::Layer => LayerStyle {
+            color: "ink".to_owned(),
+            line_weight: DEFAULT_LINE_WEIGHT,
+            line_weight_default: true,
+            ..default_style()
+        },
+        LayerNodeType::Group => default_style(),
+    };
     pattern_into(doc, &mut style, &input);
-    if let Some(c) = input.color {
-        style.color = c;
+    if let Some(c) = &input.color {
+        style.color = colour::canonical(c).to_owned();
     }
     if let Some(t) = input.line_type {
         style.line_type = t;
     }
-    if let Some(w) = input.line_weight {
-        style.line_weight = w;
-    }
+    weight_into(&mut style, &input);
     let new = NewLayer {
         // A program's own id (an extension's layer schema name), else one made (docs/adr/8057 §23).
         id: input.id.clone(),
@@ -612,9 +631,10 @@ fn duplicate(doc: &mut Document, id: &str, name: Option<&str>) -> CommandResult<
             .layers()
             .unique_name(&format!("{} kopyası", source.name)),
     };
-    let objects: Vec<NewObject> = objects_on(doc, id)
+    let uids: Vec<String> = objects_on(doc, id)
         .into_iter()
-        .filter_map(|slot| doc.get(slot).and_then(new_object))
+        .filter_map(|slot| doc.uid(slot))
+        .map(|uid| uid.to_string())
         .collect();
     let group = doc.begin_group(DUPLICATE);
     let mut new = NewLayer::layer(name);
@@ -630,19 +650,25 @@ fn duplicate(doc: &mut Document, id: &str, name: Option<&str>) -> CommandResult<
     };
     let mut made = 0;
     let mut warnings = Vec::new();
-    if !objects.is_empty() {
-        let input = EntitiesCreate {
-            layer_id: layer.clone(),
-            objects,
-            operation: None,
+    if !uids.is_empty() {
+        // The copies in place, each with everything of its own: its look, attributes, label and symbol.
+        let input = EntitiesTransform {
+            uids,
+            transform: Transform::Move {
+                dx: 0.0,
+                dy: 0.0,
+                dz: None,
+            },
+            copy: Some(true),
+            layer_id: Some(layer.clone()),
             expected_revision: None,
         };
-        match create::execute(&mut ExecutionContext::new(doc), input) {
+        match transform::execute(&mut ExecutionContext::new(doc), input) {
             CommandResult::Completed {
                 output,
                 warnings: w,
             } => {
-                made = output.ids.len();
+                made = output.created.len();
                 warnings.extend(w);
             }
             other => {
@@ -683,6 +709,7 @@ fn merge(doc: &mut Document, target: &str, from: &[String]) -> CommandResult<Lay
     let moved = uids.len();
     if !uids.is_empty() {
         let input = EntitiesSetProperties {
+            line_weight_default: false,
             line_pattern: None,
             line_type: None,
             line_type_scale: None,
@@ -699,6 +726,8 @@ fn merge(doc: &mut Document, target: &str, from: &[String]) -> CommandResult<Lay
             expected_revision: None,
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             attachments: None,
         };
         match set::execute(&mut ExecutionContext::new(doc), input) {
@@ -710,7 +739,10 @@ fn merge(doc: &mut Document, target: &str, from: &[String]) -> CommandResult<Lay
         }
     }
     for id in from {
-        if let Err(r) = doc.remove_layer(id) {
+        let removed = doc
+            .move_block_layers(id, target)
+            .and_then(|_| doc.remove_layer(id));
+        if let Err(r) = removed {
             doc.cancel_group(group);
             return refused(codes::LAYER_REFUSED, r.0, "layers");
         }

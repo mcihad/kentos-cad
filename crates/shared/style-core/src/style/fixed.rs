@@ -78,15 +78,22 @@ pub fn truth(v: &Json) -> Option<bool> {
     }
 }
 
-/// `/^(#[0-9a-f]{6}([0-9a-f]{2})?|ink|paper|fg|fg-dim)$/i`.
+/// `/^(#[0-9a-f]{6}([0-9a-f]{2})?|ink|paper|fg|fg-dim)$/i`, or a number of the colour index (`aci:1` … `aci:255`)
+/// or `byBlock`, an object's own (docs/adr/9507 §6).
 fn is_color(s: &str) -> bool {
     match s.strip_prefix('#') {
         Some(hex) => {
             (hex.len() == 6 || hex.len() == 8) && hex.bytes().all(|b| b.is_ascii_hexdigit())
         }
-        None => ["ink", "paper", "fg", "fg-dim"]
-            .iter()
-            .any(|c| s.eq_ignore_ascii_case(c)),
+        None => {
+            s == "byBlock"
+                || s.strip_prefix("aci:")
+                    .and_then(|n| n.parse::<u8>().ok())
+                    .is_some_and(|n| n > 0)
+                || ["ink", "paper", "fg", "fg-dim"]
+                    .iter()
+                    .any(|c| s.eq_ignore_ascii_case(c))
+        }
     }
 }
 

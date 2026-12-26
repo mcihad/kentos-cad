@@ -73,7 +73,7 @@ impl Keeper {
             .unwrap_or_default()
     }
 
-    fn text(&self, key: &str) -> &str {
+    pub(crate) fn text(&self, key: &str) -> &str {
         self.kept.get(key).and_then(Value::as_str).unwrap_or("")
     }
 
@@ -240,6 +240,7 @@ impl App {
             vec![fraction as f32, (1.0 - fraction) as f32],
         ));
         self.apply_sizes();
+        self.layer_table_kept();
         if visible != self.right_panel_shown() {
             self.toggle_right_panel();
         }

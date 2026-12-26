@@ -7,10 +7,12 @@
 //! implementation; the test below builds the same drawings here and compares them field by field, with the later
 //! decisions written down where they differ.
 
+use kentos_contracts::line_weights::DEFAULT_LINE_WEIGHT;
 use kentos_contracts::{
     AngleUnit, ArchSettings, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT, DOCUMENT_VERSION,
-    DocumentSnapshotV1, DrawingFont, DrawingUnit, LayerNode, LayerNodeType, LayerStyle, LineType,
-    PointStyle, PointSymbol, ProjectSettings, ProjectStyles, Vec2, Workspace, ground_floor,
+    DocumentSnapshotV1, DrawingFont, DrawingUnit, LAYER_ZERO, LayerNode, LayerNodeType, LayerStyle,
+    LineType, PointStyle, PointSymbol, ProjectSettings, ProjectStyles, Vec2, Workspace,
+    ground_floor,
 };
 use kentos_domain::default_style;
 
@@ -198,6 +200,8 @@ fn style(color: &str, line_weight: Option<f64>) -> LayerStyle {
 
 fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
     LayerNode {
+        viewport_frozen: None,
+        description: None,
         geometry: None,
         frozen: None,
         plot: None,
@@ -232,7 +236,7 @@ pub fn cad_tool_layers() -> Vec<kentos_contracts::ToolLayer> {
 }
 
 /// The technical drawing layers a new project starts with (docs/adr/0165
-/// §3): drawn edges in the drawing's ink, then dimensions, texts, hatches,
+/// §3): the layer `0` first, then drawn edges in the drawing's ink, then dimensions, texts, hatches,
 /// construction and centre lines, the usual drafting set.
 pub fn cad_layers() -> Vec<LayerNode> {
     let lined = |line_type, color: &str, weight| LayerStyle {
@@ -240,6 +244,7 @@ pub fn cad_layers() -> Vec<LayerNode> {
         ..style(color, Some(weight))
     };
     vec![
+        zero_layer(),
         node("cizim", "Çizim", style("ink", Some(0.35))),
         node("olcu", "Ölçü", style("#56B6C2", Some(0.18))),
         node("yazi", "Yazı", style("fg", None)),
@@ -251,6 +256,19 @@ pub fn cad_layers() -> Vec<LayerNode> {
         ),
         node("eksen", "Eksen", lined(LineType::Dashdot, "#E06C75", 0.18)),
     ]
+}
+
+/// The layer every drawing has (docs/adr/9507 §14), as the files make it: the ink's colour, the default weight.
+fn zero_layer() -> LayerNode {
+    node(
+        LAYER_ZERO,
+        LAYER_ZERO,
+        LayerStyle {
+            line_weight: DEFAULT_LINE_WEIGHT,
+            line_weight_default: true,
+            ..style("ink", None)
+        },
+    )
 }
 
 /// Kot noktası's layer: its points drawn as crosses.
@@ -312,6 +330,20 @@ mod tests {
             // every project is an architectural one (docs/adr/9500).
             want.settings.tool_layers = cad_tool_layers();
             want.settings.cad_work = Some(CadWork::Architecture);
+            // Every drawing has the layer `0`, in the ink's colour and the default weight (docs/adr/9507 §14).
+            want.layers.insert(
+                0,
+                node(
+                    "0",
+                    "0",
+                    LayerStyle {
+                        color: "ink".into(),
+                        line_weight: 0.25,
+                        line_weight_default: true,
+                        ..default_style()
+                    },
+                ),
+            );
             let got = new_project(&options).expect("builds");
             assert_eq!(got, want, "{options:?}");
         }

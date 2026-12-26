@@ -34,7 +34,7 @@ fn check(doc: &Document, input: &LayersFind) -> Result<(), Stop> {
         return Err(fail(
             codes::INVALID_COLOR,
             format!(
-                "“{color}” bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın."
+                "“{color}” bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın."
             ),
             "color",
         ));

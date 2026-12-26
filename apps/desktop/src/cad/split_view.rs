@@ -355,8 +355,9 @@ impl App {
         if let Some(doc) = &self.document {
             let states = &doc.settings().layer_states;
             let gone = |t: &Option<kentos_commands::LayerState>| {
-                t.as_ref()
-                    .is_some_and(|t| !states.iter().any(|s| s.id == t.id))
+                t.as_ref().is_some_and(|t| {
+                    t.id != crate::layer_walk::THEME && !states.iter().any(|s| s.id == t.id)
+                })
             };
             if gone(&self.viewport.theme) {
                 self.viewport.theme = None;

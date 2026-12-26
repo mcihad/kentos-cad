@@ -399,7 +399,7 @@ fn what_another_program_changed_wins_over_stale_kentos_data() {
     };
     assert_eq!(back.a0, std::f64::consts::FRAC_PI_2);
     assert_eq!(back.a1, 2.5);
-    assert_eq!(back.base.color.as_deref(), Some("#FF0000"));
+    assert_eq!(back.base.color.as_deref(), Some("aci:1"));
 }
 
 #[test]
@@ -474,6 +474,7 @@ fn names_and_attributes_that_dxf_cannot_hold_as_they_are() {
         }),
     ];
     let (text, report) = write(&DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         wall_detail: None,
@@ -544,6 +545,7 @@ fn names_and_attributes_that_dxf_cannot_hold_as_they_are() {
 #[test]
 fn nothing_to_write_is_still_a_file_others_open() {
     let (text, report) = write(&DxfWriteInput {
+        active_layer: None,
         allow_polyline_loss: false,
         layouts: Vec::new(),
         wall_detail: None,

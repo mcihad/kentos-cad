@@ -13,6 +13,8 @@ pub struct CadState {
     /// The selection's roles in the project: what the contextual tabs' role panels ask.
     /// Süzgeç ▾'s properties over the layer tree (layer_tree.rs, docs/adr/0311 §4).
     pub(crate) layer_props: crate::layer_tree::LayerProps,
+    /// How Katmanlar's table is shown and what is chosen in it (layer_table.rs, docs/adr/9507 §16).
+    pub(crate) layer_table: crate::layer_table::LayerTable,
     /// The menu open over the drawing (drawing_menus.rs).
     pub(crate) drawing_menu: Option<crate::drawing_menus::Open>,
     /// The text field over the drawing (text_field.rs) and what it asks of the
@@ -104,6 +106,8 @@ pub struct CadState {
     pub(crate) take_from: Option<crate::drawing_exchange::Window>,
     /// Katman listesi's window (layer_list.rs, docs/adr/0177 §6).
     pub(crate) layer_list: Option<crate::layer_list::Window>,
+    /// Katmanları gez's window (layer_walk.rs, docs/adr/9507 §13).
+    pub(crate) layer_walk: Option<crate::layer_walk::Walk>,
     /// Tablo ekle's choices, kept while the app runs (tables/insert.rs, docs/adr/0184).
     pub(crate) table_insert: crate::tables::insert::Insert,
     /// Tabloyu düzenle's window (tables/editor.rs).
@@ -200,6 +204,7 @@ pub enum Event {
     TableExport(crate::tables::export::Event),
     /// Süzgeç ▾ over the layer tree: a property turned over (docs/adr/0311 §4).
     LayerProps(crate::layer_tree::Prop),
+    LayerTable(crate::layer_table::Event),
     /// A split area's own controls: a view's theme, the comparison's divider (split_view.rs, docs/adr/0523).
     Split(crate::split_view::Event),
     /// The Kenet cell's menu: a Karelaj spacing, the settings (snap_menu.rs, docs/adr/0163 §6).
@@ -319,6 +324,7 @@ impl App {
             Event::TableUpdate(event) => return self.table_update_event(event),
             Event::TableExport(event) => return self.table_export_event(event),
             Event::LayerProps(prop) => self.layer_props(prop),
+            Event::LayerTable(event) => return self.layer_table_event(event),
             Event::Split(event) => return self.split_event(event),
             Event::Snap(event) => self.snap_event(event),
             Event::TemplateWork(inner) => return self.template_work_event(inner),

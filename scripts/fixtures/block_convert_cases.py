@@ -76,7 +76,8 @@ def main():
         dict(op="execute", command="cad.layers.set", input=dict(operation="locked", layer="a", value=True),
              result=dict(status="completed", output="$any", warnings=[])),
         dict(op="execute", input=baseline, result=dict(status="failed",error=dict(code="layer_locked",message="$any",path="layerId")),
-             expect=dict(ids=list(range(1,9)),canUndo=False,dirty=True,revision="same"))]))
+             # The lock is the undo step there is (docs/adr/9507 §11).
+             expect=dict(ids=list(range(1,9)),canUndo=True,dirty=True,revision="same"))]))
     # Convert one root, then use another untouched source to reach duplicate-name validation.
     cases.append(dict(name="var olan tanımın üzerine yazılmaz", steps=[
         dict(op="execute",input=dict(baseline,groups=[[uid(1)]]),result=dict(status="completed",output="$any",warnings=[])),

@@ -1124,6 +1124,9 @@ impl Emitter {
             .map(|i| {
                 let l = &self.layers[i];
                 ImportLayer {
+                    viewport_frozen: None,
+                    transparency: None,
+                    description: None,
                     line_pattern: None,
                     frozen: None,
                     plot: None,
@@ -1459,6 +1462,7 @@ pub fn read(
         e.base_mut().id = 0;
     }
     let mut result = ImportResult {
+        active_layer: None,
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,

@@ -364,6 +364,9 @@ impl App {
                 .into();
         };
         match panel {
+            Panel::Layers if !self.cad.layer_table.tree => {
+                column![self.layer_search_view(), self.layer_table_view(doc)].into()
+            }
             Panel::Layers => {
                 // The open tree as flat rows, built only as they scroll into view
                 //: a DXF can bring hundreds of layers.

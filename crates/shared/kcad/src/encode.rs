@@ -62,7 +62,8 @@ use names::{
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
-/// names its working elevation (docs/adr/9407 §4); none otherwise, so every other drawing's bytes are as before.
+/// names its working elevation (docs/adr/9407 §4), `kentos.layer-properties` when a layer or an object has what it
+/// brings (docs/adr/9507); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -131,7 +132,35 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     if !doc.settings.groups.is_empty() {
         out.push(crate::header::GROUPS);
     }
+    // A layer's description, freeze in new viewports, transparency or default weight, a layer state's, or an object's
+    // default weight, the drawing's or a block's (docs/adr/9507).
+    let default = |e: &Entity| {
+        let b = e.base();
+        kentos_contracts::default_weight(&b.look, b.line_weight)
+    };
+    let styled = |s: &kentos_contracts::LayerStyle| s.default_weight() || s.transparency.is_some();
+    if doc.layers.iter().any(layer_properties)
+        || doc
+            .settings
+            .layer_states
+            .iter()
+            .flat_map(|s| &s.nodes)
+            .any(|n| n.style.as_ref().is_some_and(styled))
+        || (0..objects.len()).any(|i| objects.get(i).is_some_and(default))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(default))
+    {
+        out.push(crate::header::LAYER_PROPERTIES);
+    }
     out
+}
+
+/// Whether a node or one under it has what `kentos.layer-properties` brings.
+fn layer_properties(n: &kentos_contracts::LayerNode) -> bool {
+    n.description.is_some()
+        || n.viewport_frozen.is_some()
+        || n.style.transparency.is_some()
+        || n.style.default_weight()
+        || n.children.iter().any(layer_properties)
 }
 
 /// The payload of a drawing; `watch` hears the objects as they are written

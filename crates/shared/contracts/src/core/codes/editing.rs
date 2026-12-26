@@ -234,12 +234,14 @@ codes! {
     // ── The layer tree, styles, settings (docs/adr/0248) ────────────────
     /// No layer named where one is needed.
     NO_LAYERS = "no_layers", Failed, false, "Katman gereken yerde katman verilmedi.";
-    /// A layer's colour that is not `#rrggbb` nor a theme token.
-    INVALID_COLOR = "invalid_color", Failed, false, "Katmanın rengi #rrggbb ya da tema jetonu değil.";
+    /// A layer's colour that is not `#rrggbb`, an index colour nor a theme token.
+    INVALID_COLOR = "invalid_color", Failed, false, "Katmanın rengi #rrggbb, renk numarası (aci:1–aci:255) ya da tema jetonu değil.";
     /// A node moved into a layer rather than a group.
     NOT_A_GROUP = "not_a_group", Failed, false, "Düğüm grup yerine bir katmanın içine taşınıyor.";
     /// A node moved into itself or a group under it.
     MOVE_INTO_ITSELF = "move_into_itself", Failed, false, "Düğüm kendine ya da altındaki bir gruba taşınıyor.";
+    /// A layer's description that is not one line of at most 255 letters.
+    INVALID_DESCRIPTION = "invalid_description", Failed, false, "Katmanın açıklaması tek satır olur, en çok 255 harf.";
     /// Visible or locked without its value.
     NO_VALUE = "no_value", Failed, false, "Değer verilmedi: görünürlük, kilit ya da ölçekli açıklamanın ölçekteki değerleri.";
     /// A layer state's operation without its state.

@@ -1180,6 +1180,7 @@ pub(crate) fn write(
                     color: l.color.clone(),
                     line_type: l.line_type,
                     line_weight: l.line_weight,
+                    line_weight_default: false,
                     ..style.clone()
                 };
                 let mut changed = false;
@@ -1199,6 +1200,7 @@ pub(crate) fn write(
                     color: l.color.clone(),
                     line_type: l.line_type,
                     line_weight: l.line_weight,
+                    line_weight_default: false,
                     ..kentos_domain::default_style()
                 };
                 // The addition must carry its print flag too: changing this after recording

@@ -67,8 +67,20 @@ impl App {
             } else {
                 "freeze"
             }))
+            .check(
+                "Yeni görünüm pencerelerinde dondur",
+                node.viewport_frozen == Some(true),
+                {
+                    let mut input =
+                        LayersSet::new(LayerSetOperation::ViewportFrozen, Some(id.clone()));
+                    input.value = Some(node.viewport_frozen != Some(true));
+                    event(Event::Set(input))
+                },
+            )
             .item("Bütün katmanları çöz", Message::Run("layer.thawAll"))
             .icon(icon("layersThawAll"))
+            .item("Önceki katman durumu", Message::Run("layer.previous"))
+            .icon(icon("layerPrevious"))
             .separator();
         visibility = visibility
             .item(
@@ -127,6 +139,8 @@ impl App {
                 .icon(icon("magnet"));
         }
         menu = menu.submenu("Sıra", order_menu).icon(icon("layerOrder"));
+        // Tümünü seç…, and the group of the chosen layers (layer_table.rs).
+        menu = self.layer_choice_menu(node, menu);
         menu = menu.separator();
         menu = menu
             .item("Yeniden adlandır", event(Event::Rename(id.clone())))

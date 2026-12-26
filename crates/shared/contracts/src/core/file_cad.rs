@@ -169,6 +169,35 @@ pub struct CadViewport {
     pub view_height: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub twist: f64,
+    /// The layers this viewport freezes or draws otherwise (docs/adr/9507 §8), each once.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub layers: Vec<CadViewportLayer>,
+}
+
+/// One layer in one viewport of a paper layout (docs/adr/9507 §8); an absent field keeps the layer's own.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct CadViewportLayer {
+    /// The layer: by its name in a file that was read, by its id in a drawing to write.
+    pub layer: String,
+    /// Not drawn in this viewport.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub frozen: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_type: Option<crate::LineType>,
+    /// A line type of the file by its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_pattern: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
+    pub line_weight: Option<f64>,
+    /// 0 opaque; at most 0.9.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub transparency: Option<f64>,
 }
 
 fn viewport_frame_yes() -> bool {
