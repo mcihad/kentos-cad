@@ -619,7 +619,7 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Overlay<'_, 
                 }
             }
             // Menü açıkken tekerlek menüyü kapatmaz ve alttaki öğelere geçmez
-            // (harita yakınlaşmaz): macOS'ta iki parmakla tıklamanın ardından
+            // (çizim yakınlaşmaz): macOS'ta iki parmakla tıklamanın ardından
             // izleme yüzeyi hemen küçük kaydırma olayları üretir; bunlar
             // menüyü açılır açılmaz kapatıyordu. Yerel menüler de böyledir.
             Event::Mouse(mouse::Event::WheelScrolled { delta }) => {

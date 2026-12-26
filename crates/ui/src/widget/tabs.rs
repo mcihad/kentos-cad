@@ -1,4 +1,4 @@
-//! Belge sekmeleri: açık çizimler ya da AutoCAD'in Model / Düzen sekmeleri
+//! Belge sekmeleri: açık çizimler ya da Model / Düzen sekmeleri
 //! gibi aynı alanı paylaşan görünümler.
 //!
 //! - Etkin sekme bağlandığı içerikle aynı zemindedir ve vurgu çizgisi

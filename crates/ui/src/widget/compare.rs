@@ -9,12 +9,11 @@
 //! └───────────────────┴─────────────────────┘
 //! ```
 //!
-//! CBS'deki kaydırma (swipe) aracı ve görüntü karşılaştırmaları gibi: iki
-//! zemin, iki tarih ya da iki çizim stili aynı yerde karşılaştırılır.
+//! İki seçenek, iki tarih ya da iki çizim stili aynı yerde karşılaştırılır.
 //! Ayraç tutamağından ya da çizgisinden sürüklenir; çift tıklamak ortaya
 //! alır. Fare olayları imlecin olduğu yana gider; bir yanda başlayan
 //! sürükleme ayracı geçse de o yanda sürer. İki içerik aynı görünümü
-//! paylaşıyorsa (ör. aynı harita görünümü) biri kaydırılınca öbürü de
+//! paylaşıyorsa (ör. aynı çizim görünümü) biri kaydırılınca öbürü de
 //! kayar.
 //!
 //! ```ignore
@@ -175,7 +174,7 @@ struct State {
     /// İmlecin son bulunduğu yan (0 birinci, 1 ikinci).
     side: Option<usize>,
     /// Basılı tuşun başladığı yan: bırakılana kadar fare olayları ona gider
-    /// (ör. haritayı sürüklerken ayracın öbür yanına geçmek).
+    /// (ör. çizimi sürüklerken ayracın öbür yanına geçmek).
     pressed: Option<usize>,
 }
 

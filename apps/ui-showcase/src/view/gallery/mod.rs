@@ -12,7 +12,7 @@
 
 mod ai;
 mod attributes;
-mod city;
+mod building;
 mod controls;
 mod feedback;
 mod foundations;
@@ -23,14 +23,13 @@ mod library;
 mod model;
 mod python;
 pub(crate) mod scene;
-mod spatial;
 
 use iced::widget::{column, container, scrollable, space};
-use iced::{Color, Element, Fill};
+use iced::{Color, Element, Fill, Theme};
 
 use kentos_ui::label;
 use kentos_ui::style;
-use kentos_ui::theme::typography;
+use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::Panel;
 
 use crate::app::Showcase;
@@ -57,9 +56,8 @@ impl Showcase {
             Page::Ai => self.ai_page(),
             Page::Feedback => self.feedback_page(),
             Page::Attributes => self.attributes_page(),
-            Page::Spatial => self.spatial_page(),
             Page::Library => self.library_page(),
-            Page::City => self.city_page(),
+            Page::Building => self.building_page(),
             Page::Model => self.model_page(),
         };
 
@@ -126,6 +124,11 @@ fn entry<'a>(
 /// Galerideki etkisiz örnek düğmelerin mesajı: komut satırına yazılır.
 fn pressed(name: &'static str) -> Message {
     Message::Gallery(Demo::Pressed(name))
+}
+
+/// Örneklerin çizim alanı zemini: alanların gömük rengi.
+fn stage(theme: &Theme) -> container::Style {
+    style::container::solid(Tokens::of(theme).field)(theme)
 }
 
 /// Rengi ve ince kenarıyla gösteren örnek kutu.

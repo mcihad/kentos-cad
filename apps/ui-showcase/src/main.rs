@@ -1,25 +1,16 @@
-//! KentOS CAD: kentos-ui bileşenlerinin vitrin uygulaması.
-//!
-//! Uygulama yalnızca durumu, mesajları, komut yorumlayıcısını ve örnek
-//! veriyi tutar; arayüzün tamamı kentos-ui bileşenleriyle kurulur.
+//! KentOS UI bileşenlerinin vitrini: her bileşen canlı örneği ve kullanım
+//! koduyla bir galeri sayfasındadır.
 
 mod ai;
 mod app;
 mod command;
 mod gallery;
-mod import;
-mod jobs;
-mod layer_tree;
 mod message;
 mod model_demo;
 mod models;
-mod properties;
 mod python;
-mod sample;
 mod settings;
-mod sheets;
 mod snapshot;
-mod table;
 mod view;
 
 use kentos_ui::theme::typography;
@@ -55,7 +46,7 @@ fn main() -> iced::Result {
         app::Showcase::update,
         app::Showcase::view,
     )
-    .title("KentOS CAD — Türkiye örnek verisi")
+    .title("KentOS UI — Bileşen vitrini")
     .theme(app::Showcase::theme)
     .default_font(typography::ui())
     .subscription(app::Showcase::subscription)

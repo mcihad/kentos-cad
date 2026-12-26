@@ -1,19 +1,18 @@
-// Renders every KentOS UI showcase scenario without a window and compares
-// the images with a recorded set (docs/baseline/2026-09-25).
+// Renders the KentOS UI showcase pages without a window and compares the
+// images with the recorded set.
 // Rendering uses the software rasterizer (tiny-skia), which gives the same
 // bytes for the same code, fonts and dependencies, so a match proves that a
 // move, rename or dependency change left the interface as it was. A mismatch
 // is a change to look at (the images are kept in --out), not a failure to
 // hide: record a new set only after reading the differences.
 //
-// Four scenes draw the wall clock (a creation time; progress and toast timer
-// bars that move with elapsed time), so their bytes can change from run to
+// Two pages draw progress and toast timer bars that move with elapsed time, so their bytes can change from run to
 // run; they are listed separately and do not fail the comparison. Fixing the
 // clock in snapshot mode is an open item (docs/adr/0016).
 //
 // The reference is apps/ui-showcase/snapshots.json. `--write` records the
 // current images as the new reference, after a deliberate change whose
-// differences were read (the pre-import record stays in docs/baseline).
+// differences were read.
 //
 //   node scripts/ui/snapshots.mjs [--bin target/debug/kentos-ui-showcase]
 //     [--compare apps/ui-showcase/snapshots.json] [--out .run/ui-snapshots] [--write]
@@ -33,7 +32,7 @@ const out = resolve(ROOT, opt('out', '.run/ui-snapshots'));
 mkdirSync(out, { recursive: true });
 
 const recorded = JSON.parse(readFileSync(compare, 'utf8'));
-const WALL_CLOCK = new Set(['onay', 'bildirimler', 'galeri-yerlesim', 'galeri-geri-bildirim']);
+const WALL_CLOCK = new Set(['yerlesim', 'geri-bildirim']);
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const same = [];
 const differ = [];

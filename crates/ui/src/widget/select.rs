@@ -16,7 +16,7 @@
 //! Seçeneklerin yanında renk örneği, ikon ve sağda ayrıntı (ör. nesne
 //! numarası) gösterilebilir. Uzun listelerde arama kutusu kendiliğinden
 //! çıkar ve açılışta odaklanır; arama Türkçe harf ve büyük/küçük harf
-//! duyarsızdır. Listenin altına ek komutlar eklenebilir (ör. haritadan
+//! duyarsızdır. Listenin altına ek komutlar eklenebilir (ör. çizimden
 //! seçme).
 //!
 //! ```ignore
@@ -200,7 +200,7 @@ impl<'a, Message: Clone + 'a> Select<'a, Message> {
         self
     }
 
-    /// Listenin altına eklenen komut (ör. haritadan seçme).
+    /// Listenin altına eklenen komut (ör. çizimden seçme).
     pub fn action(mut self, glyph: Icon, label: impl Into<String>, message: Message) -> Self {
         self.actions.push((glyph, label.into(), message));
         self

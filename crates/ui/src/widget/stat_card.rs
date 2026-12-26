@@ -1,12 +1,12 @@
 //! Gösterge kartı: bir sonucun değeri, birimi, önceki duruma göre değişimi
-//! ve küçük eğilim çizgisi (ör. afet senaryosunda etkilenen yapı sayısı,
-//! tahliye süresi).
+//! ve küçük eğilim çizgisi (ör. bir projenin beton metrajı, ısıtma
+//! ihtiyacı).
 //!
 //! ```text
 //!  ┌──────────────────────────────┐
-//!  │ Etkilenen yapı            ⚠  │
-//!  │ 1.284  yapı                  │
-//!  │ ⌃ +8,2 %  önceki senaryoya göre│
+//!  │ Beton                     ⚠  │
+//!  │ 1.284  m³                    │
+//!  │ ⌃ +8,2 %  önceki revizyona göre│
 //!  │ ╱╲__╱‾‾╲_╱‾                  │
 //!  └──────────────────────────────┘
 //! ```
@@ -154,7 +154,7 @@ impl<'a, Message: Clone + 'a> StatCard<'a, Message> {
         self
     }
 
-    /// Tıklanınca (ör. haritada ilgili katmanı göster).
+    /// Tıklanınca (ör. çizimde ilgili katmanı göster).
     pub fn on_press(mut self, message: Message) -> Self {
         self.on_press = Some(message);
         self

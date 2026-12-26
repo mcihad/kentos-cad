@@ -6,7 +6,7 @@
 //! ├──────────────────────────────────────────────────────────────────────┤
 //! │ adımın içeriği (sabit yükseklik: adımlar arasında kutu zıplamaz)      │
 //! ├──────────────────────────────────────────────────────────────────────┤
-//! │ Enlem ve boylam sütunlarını seçin.        [Vazgeç]   [Geri] [İleri]  │
+//! │ Ad ve alan sütunlarını seçin.             [Vazgeç]   [Geri] [İleri]  │
 //! └──────────────────────────────────────────────────────────────────────┘
 //! ```
 //!
@@ -48,7 +48,7 @@
 //!     .back(Message::Back)
 //!     .next(ready.then_some(Message::Next))
 //!     .finish("İçe aktar", ready.then_some(Message::Finish))
-//!     .hint("Enlem ve boylam sütunlarını seçin.")
+//!     .hint("Ad ve alan sütunlarını seçin.")
 //!     .on_cancel(Message::Cancel)
 //! ```
 

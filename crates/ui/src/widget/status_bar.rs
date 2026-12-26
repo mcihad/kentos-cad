@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! ┌────────────────────────────────────────────────────────────────────────────────┐
-//! │ ⌖ 41.00820° K  28.97840° D ˄ │ ↖ 2 seçili ˄       ▦ Izgara  ⋔ Yakalama │ 1:25.000 ˄ │
+//! │ ⌖ 12.250, 8.500 ˄ │ ↖ 2 seçili ˄       ▦ Izgara  ⋔ Yakalama │ 1:100 ˄             │
 //! └────────────────────────────────────────────────────────────────────────────────┘
 //! ```
 //!
@@ -31,7 +31,7 @@
 //!             .on_press(Message::ToggleGrid),
 //!     )
 //!     .spacer()
-//!     .push(Readout::new(label::mono_caption("EPSG:3857")).icon(Icon::Globe))
+//!     .push(Readout::new(label::caption("Metre")).icon(Icon::Measure))
 //! ```
 
 use iced::widget::text::{Fragment, IntoFragment};

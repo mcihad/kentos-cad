@@ -6,15 +6,10 @@
 
 use std::fmt;
 
-use kentos_ui::attribute::query::Edit;
-use kentos_ui::attribute::{
-    Condition, Date, DateTime, Field, ObjectId, Operator, Query, Time, Value, text,
-};
+use kentos_ui::attribute::{Date, DateTime, Field, ObjectId, Time, Value, text};
 use kentos_ui::icon::Icon;
-use kentos_ui::spatial::{SelectionMode, Tool};
 use kentos_ui::widget::Toast;
 use kentos_ui::widget::assets;
-use kentos_ui::widget::color::Ramp;
 use kentos_ui::widget::command_line::Entry;
 use kentos_ui::widget::docking::{self, Docks, Side};
 use kentos_ui::widget::floating::{self, Placement, Windows};
@@ -23,12 +18,10 @@ use kentos_ui::widget::material::{self, Look, Material, Pattern, Source};
 use kentos_ui::widget::object_browser::{self, Object3d};
 use kentos_ui::widget::rulers::{self, Guide, Guides};
 use kentos_ui::widget::table::SortOrder;
-use kentos_ui::widget::timeline::{self, Playback};
 use kentos_ui::widget::tree_view::Place;
 use kentos_ui::widget::viewports::{self, Arrangement, Views};
 
 use crate::message::Message;
-use crate::sample;
 
 // Parts of this file in their own files, at their old paths.
 #[path = "gallery/samples.rs"]
@@ -51,9 +44,8 @@ pub enum Page {
     Ai,
     Feedback,
     Attributes,
-    Spatial,
     Library,
-    City,
+    Building,
     Model,
 }
 
@@ -72,9 +64,8 @@ impl Page {
             Page::Ai => "AI Surface",
             Page::Feedback => "Geri bildirim",
             Page::Attributes => "Öznitelikler",
-            Page::Spatial => "Mekânsal",
             Page::Library => "Kitaplık",
-            Page::City => "Şehir ve afet",
+            Page::Building => "Yapı",
             Page::Model => "Model görüntüleyici",
         }
     }
@@ -93,16 +84,15 @@ impl Page {
             Page::Ai => Icon::Progress,
             Page::Feedback => Icon::Info,
             Page::Attributes => Icon::Properties,
-            Page::Spatial => Icon::Globe,
             Page::Library => Icon::Layers,
-            Page::City => Icon::Svg(CITY),
+            Page::Building => Icon::Svg(BUILDING),
             Page::Model => Icon::Cube,
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            Page::Colors => "Tema belirteçleri: arayüzün ve model alanının bütün renkleri.",
+            Page::Colors => "Tema belirteçleri: arayüzün bütün renkleri.",
             Page::Typography => "Tip ölçeği, yazı tipleri ve hazır metin biçimleri.",
             Page::Icons => "16×16 ızgarada çizilmiş vektör ikon seti, boyutları ve tonları.",
             Page::Buttons => "Düğme stilleri, şerit düğmeleri ve ipuçları.",
@@ -119,8 +109,8 @@ impl Page {
                  sekmeleri: çalışma alanının düzeni."
             }
             Page::Inputs => {
-                "Birimli sayı, vektör ve açı girişleri; renk seçici ve rampa; anahtar, radyo \
-                 grubu, aralık kaydırıcısı, etiket girişi, zaman çizelgesi ve form düzeni."
+                "Birimli sayı, vektör ve açı girişleri; renk seçici; anahtar, radyo grubu, \
+                 aralık kaydırıcısı, etiket girişi ve form düzeni."
             }
             Page::Python => {
                 "JetBrains Mono ile Python editörü ve canlı REPL: renkli kod, komut geçmişi ve animasyonlu çalıştırma."
@@ -133,17 +123,13 @@ impl Page {
                  durumları, adımlı sihirbaz ve özellikler penceresi."
             }
             Page::Attributes => {
-                "Nesne inceleyici, öznitelik tablosu, sorgu oluşturucu ve alan türleri."
+                "Nesne inceleyici, öznitelik tablosu, parçalı seçim ve alan türleri."
             }
-            Page::Spatial => "ViewCube, pusula, araçlar, nesne yakalama ve Türkçe biçimlendirme.",
             Page::Library => {
                 "Malzeme ve 3B nesne tarayıcıları: kitaplığın, projenin ve bulutun öğeleri, \
                  görüntü dosyası gerekmeden önizlenir."
             }
-            Page::City => {
-                "Dijital ikiz ve afet simülasyonu: gösterge kartları, sınıf ölçeği ve kat \
-                 seçici; örnekler bir deprem senaryosundan."
-            }
+            Page::Building => "Yapı modelinin gösterge kartları ve kat seçicisi.",
             Page::Model => {
                 "IFC modelinin görüntüleyicisi: yapı ve sınıf ağacı, 3B sahne, özellikler, görünürlük ve kesit; \
                  uygulamanın IFC modeli penceresi, uygulama olmadan."
@@ -152,8 +138,8 @@ impl Page {
     }
 }
 
-/// Şehir ve afet sayfasının ikonu: kent silueti.
-const CITY: &str = r#"<path d="M2.5 17h15M4 17V9.5l3-2V17M7 17V5h4.5v12M11.5 17v-6.5l4 1.5V17"/><path d="M8.5 8h1.5M8.5 11h1.5M8.5 14h1.5"/>"#;
+/// Yapı sayfasının ikonu.
+const BUILDING: &str = r#"<path d="M2.5 17h15M4 17V9.5l3-2V17M7 17V5h4.5v12M11.5 17v-6.5l4 1.5V17"/><path d="M8.5 8h1.5M8.5 11h1.5M8.5 14h1.5"/>"#;
 
 /// Örneklerle etkileşim.
 #[derive(Debug, Clone)]
@@ -164,21 +150,18 @@ pub enum Demo {
     Pressed(&'static str),
     RowSelected(usize),
     /// Veri tablosu örneği: başlığa basıldı (sütun).
-    ParcelSort(usize),
+    RoomSort(usize),
     /// Sütunun kenarı sürüklendi: sütun ve yeni genişlik.
-    ParcelWidth(usize, f32),
+    RoomWidth(usize, f32),
     /// Sütunun kenarına çift tıklandı.
-    ParcelFit(usize),
+    RoomFit(usize),
     /// Satıra basıldı (örnek verideki yeri).
-    ParcelRow(usize),
-    /// Durum ağacı örneği: dalın okuna basıldı (anahtar), süzgeç seçildi.
-    StatusToggle(String),
-    StatusFilter(Option<kentos_ui::widget::Status>),
+    RoomRow(usize),
     Toggled(usize),
     Checked(bool),
     OpacityChanged(f32),
     TextChanged(String),
-    CrsSelected(Crs),
+    ScaleSelected(PlotScale),
     CommandChanged(String),
     CommandSubmitted,
     /// Komut kutusu örneğinde öneri listesinden seçilen komut.
@@ -194,8 +177,7 @@ pub enum Demo {
     Inspector(inspector::Event),
     /// Çoklu seçim örneğinin inceleyicisi: üç yapı.
     Building(inspector::Event),
-    QueryEdited(Edit),
-    ModeSelected(SelectionMode),
+    ModeSelected(usize),
     /// Parçalı seçim örnekleri: örneğin sırası ve seçilen parça.
     Segment(usize, usize),
     /// Metin alanı örnekleri: alanın sırası ve yazılan.
@@ -213,9 +195,8 @@ pub enum Demo {
     ObjectSearch(String),
     ObjectCategory(Option<String>),
     ObjectLod(object_browser::LodFilter),
-    /// Şehir ve afet sayfası: kat, hasar sınıfı ve gösterge kartı seçimi.
+    /// Yapı sayfası: kat ve gösterge kartı seçimi.
     FloorChosen(Option<usize>),
-    ClassChosen(Option<usize>),
     CardChosen(usize),
     /// Tablo sütununa göre sırala ya da yönü çevir.
     Sorted(usize),
@@ -224,7 +205,7 @@ pub enum Demo {
     DatePicked(Option<Date>),
     MomentPicked(Option<DateTime>),
     TimePicked(Option<Time>),
-    RegionPicked(Option<usize>),
+    LevelPicked(Option<usize>),
     /// Ağaç örneği: klasörü aç/kapat.
     ProjectToggled(usize),
     /// Klasörün kutusu: içindekilerin hepsini işaretler ya da kaldırır.
@@ -265,26 +246,25 @@ pub enum Demo {
     Bearing(f64),
     Stroke(iced::Color),
     Fill(iced::Color),
-    RampChanged(Ramp, usize),
     /// Görünüm alanı örneği.
     Views(viewports::Event),
     Camera(usize, Camera),
     Shading(usize, Shading),
-    /// Şerit örneği: galerideki rampa ve daraltma.
-    RibbonRamp(usize),
+    /// Şerit örneği: galerideki ikon ve daraltma.
+    RibbonTile(usize),
     RibbonCollapsed,
     /// Temel kontroller ve form örneği.
     Switched(usize, bool),
     Method(usize),
     UnitSystem(usize),
-    Population((f64, f64)),
+    Areas((f64, f64)),
     Tags(Vec<String>),
     SheetName(String),
     Paper(usize),
-    Latitude(f64),
+    SheetRotation(f64),
     TitleBlock(bool),
     /// Sanal tablo örneği: satır seçildi ya da numarasıyla gidildi.
-    ParcelSelected(usize),
+    RoomSelected(usize),
     /// Taşınabilir ağaç örneği: kaynak ve hedef satır, yer.
     OutlineMoved(usize, usize, Place),
     OutlineOpened(usize),
@@ -305,20 +285,13 @@ pub enum Demo {
     /// Dairesel menü örneği.
     RadialOpened,
     RadialClosed,
-    RadialChosen(Tool),
+    RadialChosen(usize),
     /// Cetvel örneği: kılavuzlar, yakınlık (yüzde) ve y yönü.
     RulerGuide(rulers::Event),
     RulerZoom(f64),
     RulerGuidesCleared,
-    /// Pusula örneği: haritanın dönüşü (derece, saat yönünde) ve kuzeye
-    /// döndürme.
-    MapRotated(f64),
-    NorthReset,
-    /// Zaman çizelgesi örnekleri: proje takvimi ve animasyon; oynatılırken
-    /// zamanlayıcı.
-    Project(timeline::Event),
-    Animation(timeline::Event),
-    Tick(iced::time::Instant),
+    /// Pusula örneği: görünümün dönüşü (derece, saat yönünde).
+    ViewRotated(f64),
     /// Lejant örneği: daraltma ve satırı gizleme.
     LegendCollapsed,
     LegendItem(usize),
@@ -390,20 +363,20 @@ pub fn sample_toasts() -> [(&'static str, Toast<Message>); 5] {
     [
         (
             "Bilgi",
-            Toast::info("Katman eklendi").body("İstasyonlar: 24 nokta, EPSG:4326."),
+            Toast::info("Katman eklendi").body("Mobilya: 24 nesne, zemin kat."),
         ),
         (
             "Başarı",
-            Toast::success("Dışa aktarıldı").body("Türkiye.geojson: 60 öğe, 1,2 MB."),
+            Toast::success("Dışa aktarıldı").body("Zemin kat planı.dxf: 60 nesne, 1,2 MB."),
         ),
         (
             "Uyarı",
-            Toast::warning("3 kayıt atlandı").body("Geometrisi boş olan kayıtlar içe aktarılmadı."),
+            Toast::warning("3 nesne atlandı").body("Geometrisi boş olan nesneler okunmadı."),
         ),
         (
             "Hata",
-            Toast::error("Altlık haritaya bağlanılamadı")
-                .body("tiles.kentos.local yanıt vermedi; önbellekteki paftalar gösteriliyor.")
+            Toast::error("Dış referans bulunamadı")
+                .body("mobilya.dwg yerinde yok; son okunan hâli gösteriliyor.")
                 .action(
                     "Yeniden dene",
                     Message::Gallery(Demo::Pressed("Yeniden dene")),
@@ -425,18 +398,18 @@ pub enum DemoPane {
 }
 
 /// Veri tablosu örneğinin sütunları: başlık ve ilk genişlik.
-pub const PARCEL_COLUMNS: [&str; 4] = ["Ada", "Parsel", "Kullanım", "Alan (m²)"];
-pub const PARCEL_WIDTHS: [f32; 4] = [70.0, 70.0, 150.0, 100.0];
+pub const ROOM_COLUMNS: [&str; 4] = ["Kat", "No", "Mahal", "Alan (m²)"];
+pub const ROOM_WIDTHS: [f32; 4] = [70.0, 70.0, 150.0, 100.0];
 
 /// Veri tablosu örneğinin satırları.
-pub fn parcel_cells() -> [[String; 4]; 6] {
+pub fn room_cells() -> [[String; 4]; 6] {
     [
-        ["101", "7", "Konut", "400.50"],
-        ["101", "12", "Ticaret", "98.25"],
-        ["102", "3", "İşyeri", "1 200.00"],
-        ["102", "7", "Konut", "55.50"],
-        ["103", "1", "Park ve yeşil alan", "2 310.75"],
-        ["103", "4", "Eğitim tesisi alanı (ilköğretim)", "5 120.00"],
+        ["0", "7", "Giriş holü", "12.50"],
+        ["0", "12", "Mutfak", "14.25"],
+        ["1", "3", "Yatak odası", "15.00"],
+        ["1", "7", "Banyo", "5.50"],
+        ["2", "1", "Salon ve yemek alanı", "38.75"],
+        ["2", "4", "Teras (üstü açık, seramik kaplı)", "21.20"],
     ]
     .map(|row| row.map(str::to_owned))
 }
@@ -470,29 +443,65 @@ pub enum ProjectRow {
 /// referanslar, 3 plan kararları. Projenin kutusu bütün dosyaları kapsar.
 pub const PROJECT_FILES: [&[usize]; 4] = [&[0, 1, 2, 3, 4], &[0, 1], &[2, 3], &[4]];
 
-/// Açılır liste örneğindeki koordinat sistemleri.
+/// Açılır liste örneğindeki çıktı ölçekleri.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Crs {
-    Wgs84,
-    WebMercator,
-    Tm30,
-    Utm36,
+pub enum PlotScale {
+    S20,
+    S50,
+    S100,
+    S200,
 }
 
-impl Crs {
-    pub const ALL: [Crs; 4] = [Crs::Wgs84, Crs::WebMercator, Crs::Tm30, Crs::Utm36];
+impl PlotScale {
+    pub const ALL: [PlotScale; 4] = [
+        PlotScale::S20,
+        PlotScale::S50,
+        PlotScale::S100,
+        PlotScale::S200,
+    ];
 }
 
-impl fmt::Display for Crs {
+impl fmt::Display for PlotScale {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Crs::Wgs84 => "EPSG:4326 WGS 84",
-            Crs::WebMercator => "EPSG:3857 Web Mercator",
-            Crs::Tm30 => "EPSG:5254 TUREF / TM30",
-            Crs::Utm36 => "EPSG:32636 WGS 84 / UTM 36N",
+            PlotScale::S20 => "1:20",
+            PlotScale::S50 => "1:50",
+            PlotScale::S100 => "1:100",
+            PlotScale::S200 => "1:200",
         })
     }
 }
+
+/// Dairesel menü örneğinin araçları, tepeden saat yönünde.
+pub const RADIAL_TOOLS: [(Icon, &str); 8] = [
+    (Icon::Select, "Seç"),
+    (Icon::Line, "Çizgi"),
+    (Icon::Polyline, "Çoklu çizgi"),
+    (Icon::Polygon, "Alan"),
+    (Icon::Measure, "Ölç"),
+    (Icon::Point, "Nokta"),
+    (Icon::Circle, "Daire"),
+    (Icon::Rectangle, "Dikdörtgen"),
+];
+
+/// Lejant, tablo ve renk örneklerinin katmanları: adı, nesne sayısı, rengi.
+pub const LAYERS: [(&str, usize, iced::Color); 6] = [
+    ("Duvarlar", 128, iced::Color::from_rgb8(0xe8, 0x59, 0x4c)),
+    ("Kapılar", 34, iced::Color::from_rgb8(0xe2, 0xa9, 0x3b)),
+    ("Pencereler", 52, iced::Color::from_rgb8(0x4c, 0x9b, 0xe8)),
+    ("Mahaller", 21, iced::Color::from_rgb8(0x8f, 0xc9, 0x5a)),
+    ("Ölçüler", 240, iced::Color::from_rgb8(0x9b, 0x7b, 0xe8)),
+    ("Notlar", 17, iced::Color::from_rgb8(0xa0, 0xa4, 0xab)),
+];
+
+/// Aralık kaydırıcısı örneğinin mahal alanları, metrekare.
+pub const ROOM_AREAS: [f64; 24] = [
+    3.2, 4.1, 4.6, 5.8, 6.4, 7.5, 8.9, 9.2, 10.4, 11.6, 12.1, 12.8, 13.5, 14.0, 15.2, 16.8, 18.3,
+    19.5, 21.0, 24.6, 27.2, 31.5, 36.0, 42.4,
+];
+
+/// Başvuru alanı örneğinin gösterdiği projeler; sıra numarası kimliktir.
+pub const PROJECTS: [&str; 5] = ["Kuleli", "Çınar", "Liman", "Kent Kütüphanesi", "Sahil"];
 
 /// Galeri örneğindeki komut satırının geçmişi en fazla bu kadar satır tutar.
 const HISTORY_LIMIT: usize = 12;
@@ -503,14 +512,14 @@ pub struct Gallery {
     pub page: Page,
     pub row: usize,
     /// Veri tablosu örneği: sıralanan sütun ve yönü, sütun genişlikleri, seçili satır.
-    pub parcel_sort: Option<(usize, bool)>,
-    pub parcel_widths: [f32; 4],
-    pub parcel_row: Option<usize>,
+    pub room_sort: Option<(usize, bool)>,
+    pub room_widths: [f32; 4],
+    pub room_row: Option<usize>,
     pub toggles: [bool; 3],
     pub checked: bool,
     pub opacity: f32,
     pub text: String,
-    pub crs: Option<Crs>,
+    pub plot_scale: Option<PlotScale>,
     pub command: String,
     pub history: Vec<Entry>,
     pub command_expanded: bool,
@@ -528,10 +537,10 @@ pub struct Gallery {
     pub building_schema: Vec<Field>,
     pub building_values: Vec<Value>,
     pub building_varied: std::collections::BTreeSet<usize>,
-    pub query: Query,
-    pub mode: SelectionMode,
-    /// Parçalı seçim örneklerinin seçili parçaları (görünüm, taban harita,
-    /// hizalama, senaryo); senaryoda `None` çoklu seçimde farklı değerdir.
+    /// Parçalı seçim örneği: seçim yöntemi.
+    pub mode: usize,
+    /// Parçalı seçim örneklerinin seçili parçaları (görünüm, seçim penceresi,
+    /// hizalama, malzeme); malzemede `None` çoklu seçimde farklı değerdir.
     pub segments: [Option<usize>; 4],
     /// Metin alanı örneklerinin metinleri: arama, Y, X, ada/parsel, iki hücre.
     pub fields: [String; 6],
@@ -549,15 +558,12 @@ pub struct Gallery {
     pub object_query: String,
     pub object_category: Option<String>,
     pub object_lod: object_browser::LodFilter,
-    /// Şehir ve afet sayfası: seçili kat, hasar sınıfı ve gösterge kartı;
+    /// Yapı sayfası: seçili kat ve gösterge kartı;
     /// katların her seçimi için yapının ağı (önizleme önbelleği bozulmasın).
     pub floor: Option<usize>,
-    pub damage_class: Option<usize>,
     pub card: usize,
     pub building_floors: Vec<std::rc::Rc<kentos_ui::widget::mesh::Mesh>>,
-    /// Hasar sınıfları, su derinliği sınıfları ve yapının katları.
-    pub damage: Vec<kentos_ui::widget::class_scale::Class>,
-    pub depth: Vec<kentos_ui::widget::class_scale::Class>,
+    /// Yapının katları.
     pub floors: Vec<kentos_ui::widget::floor_picker::Floor>,
     pub sort: Option<(usize, SortOrder)>,
     pub search: String,
@@ -566,12 +572,9 @@ pub struct Gallery {
     pub picked_date: Option<Date>,
     pub picked_moment: Option<DateTime>,
     pub picked_time: Option<Time>,
-    pub picked_region: Option<usize>,
+    pub picked_level: Option<usize>,
 
     /// Ağaç örneği: açık klasörler, işaretli dosyalar ve seçili satır.
-    /// Durum ağacı örneği: başlangıca göre açılıp kapanan dallar ve seçili süzgeç.
-    pub status_toggled: std::collections::HashSet<String>,
-    pub status_filter: Option<kentos_ui::widget::Status>,
     pub project_open: [bool; 4],
     pub project_checked: [bool; 5],
     pub project_selected: Option<ProjectRow>,
@@ -607,30 +610,27 @@ pub struct Gallery {
     /// Renk seçici örneği: çizgi ve saydam dolgu rengi.
     pub stroke: iced::Color,
     pub fill: iced::Color,
-    /// Renk rampası örneği ve seçili durak.
-    pub ramp: Ramp,
-    pub stop: usize,
     /// Görünüm alanı örneği: düzen, bakışlar ve stiller.
     pub views: Views,
     pub cameras: [Camera; 4],
     pub shadings: [Shading; 4],
-    /// Şerit örneği: seçili rampa ve şeridin daraltılmış olması.
-    pub ribbon_ramp: usize,
+    /// Şerit örneği: seçili ikon ve şeridin daraltılmış olması.
+    pub ribbon_tile: usize,
     pub ribbon_collapsed: bool,
-    /// Temel kontroller: anahtarlar, seçim yöntemi, birim sistemi, nüfus
+    /// Temel kontroller: anahtarlar, seçim yöntemi, birim sistemi, alan
     /// aralığı ve etiketler.
     pub switches: [bool; 2],
     pub method: usize,
     pub unit_system: usize,
-    pub population: (f64, f64),
+    pub areas: (f64, f64),
     pub tags: Vec<String>,
-    /// Form örneği: pafta adı, kâğıt, enlem ve antet.
+    /// Form örneği: pafta adı, kâğıt, dönüklük ve antet.
     pub sheet_name: String,
     pub paper: usize,
-    pub latitude: f64,
+    pub sheet_rotation: f64,
     pub title_block: bool,
     /// Sanal tablo örneğinde seçili kayıt.
-    pub parcel: usize,
+    pub room: usize,
     /// Taşınabilir ağaç örneği: satırlar, seçili satır ve adlandırılan
     /// satırla yazılan ad.
     pub outline: Vec<Outline>,
@@ -642,16 +642,12 @@ pub struct Gallery {
     pub shapes_deleted: [bool; 3],
     /// Dairesel menü örneği: menü açık mı, seçilen araç.
     pub radial_open: bool,
-    pub radial_tool: Tool,
+    pub radial_tool: usize,
+    /// Pusula örneği: görünümün saat yönünde dönüşü, derece.
+    pub view_rotation: f64,
     /// Cetvel örneği: kâğıttaki kılavuzlar (mm) ve yakınlık (yüzde).
     pub ruler_guides: Guides,
     pub ruler_zoom: f64,
-    /// Pusula örneği: haritanın saat yönünde dönüşü, derece.
-    pub map_rotation: f64,
-    /// Zaman çizelgesi örnekleri ve son zamanlayıcı anı.
-    pub project: Playback,
-    pub animation: Playback,
-    pub last_tick: Option<iced::time::Instant>,
     /// Lejant örneği: daraltılmış mı, gizlenen satırlar.
     pub legend_collapsed: bool,
     pub legend_hidden: [bool; 6],
@@ -675,12 +671,12 @@ pub struct Document {
 /// Belge sekmeleri örneğinin açılıştaki çizimleri.
 fn sample_documents() -> Vec<Document> {
     [
-        ("Kadıköy imar planı.dwg", true),
-        ("Moda sahil düzenlemesi.dwg", false),
-        ("Fikirtepe kentsel dönüşüm alanı, 3. revizyon.dwg", false),
-        ("Hasanpaşa.dxf", true),
-        ("Rasimpaşa.dxf", false),
-        ("Acıbadem.dwg", false),
+        ("Kuleli iş merkezi.dwg", true),
+        ("Çınar konutları zemin kat.dwg", false),
+        ("Kent kütüphanesi uygulama projesi, 3. revizyon.dwg", false),
+        ("Vaziyet planı.dxf", true),
+        ("Mobilya.dxf", false),
+        ("Detaylar.dwg", false),
     ]
     .into_iter()
     .map(|(name, dirty)| Document {
@@ -693,7 +689,7 @@ fn sample_documents() -> Vec<Document> {
 /// Mini araç çubuğu örneğindeki şekiller: adı, alandaki yeri ve rengi.
 pub const SHAPES: [(&str, iced::Rectangle, iced::Color); 3] = [
     (
-        "Parsel 1204/7",
+        "Salon",
         iced::Rectangle {
             x: 48.0,
             y: 110.0,
@@ -703,7 +699,7 @@ pub const SHAPES: [(&str, iced::Rectangle, iced::Color); 3] = [
         iced::Color::from_rgb8(0xe2, 0xa9, 0x3b),
     ),
     (
-        "Yapı adası",
+        "Mutfak",
         iced::Rectangle {
             x: 268.0,
             y: 36.0,
@@ -713,7 +709,7 @@ pub const SHAPES: [(&str, iced::Rectangle, iced::Color); 3] = [
         iced::Color::from_rgb8(0xc7, 0x7d, 0xd8),
     ),
     (
-        "Park",
+        "Balkon",
         iced::Rectangle {
             x: 458.0,
             y: 132.0,
@@ -723,39 +719,6 @@ pub const SHAPES: [(&str, iced::Rectangle, iced::Color); 3] = [
         iced::Color::from_rgb8(0x8f, 0xc9, 0x5a),
     ),
 ];
-
-/// Proje takvimi örneğinin aşamaları: gün, ay, yıl ve adı.
-pub const MILESTONES: [(u8, u8, i32, &str); 7] = [
-    (15, 3, 2024, "İhale"),
-    (1, 6, 2024, "Yapı ruhsatı"),
-    (10, 9, 2024, "Yıkım"),
-    (20, 1, 2025, "Temel"),
-    (5, 8, 2025, "Kaba inşaat"),
-    (10, 2, 2026, "İnce işler"),
-    (30, 9, 2026, "İskân"),
-];
-
-/// Animasyon örneğinin kare sayısı (24 kare/saniye, 10 saniye) ve anahtar
-/// kareleri.
-pub const ANIMATION_FRAMES: u16 = 240;
-pub const KEYFRAMES: [u16; 5] = [0, 60, 120, 180, 240];
-
-/// Tarihin Türkiye saatiyle gece yarısı, Unix saniyesi.
-pub fn unix(day: u8, month: u8, year: i32) -> f64 {
-    Date::new(year, month, day).map_or(0.0, |date| {
-        (date.days_since_epoch() * 86_400) as f64 - 3.0 * 3_600.0
-    })
-}
-
-/// Proje takvimi: 2024 başından 2026 sonuna; 1× hızda saniyede bir ay,
-/// adım bir hafta. Oynatma başı temel atılan günde.
-fn project_playback() -> Playback {
-    let mut playback = Playback::new((unix(1, 1, 2024), unix(31, 12, 2026)), 30.0 * 86_400.0)
-        .with_step(7.0 * 86_400.0);
-
-    playback.update(timeline::Event::Seek(unix(20, 1, 2025)));
-    playback
-}
 
 /// Cetvel örneğinin açılıştaki kılavuzları: A5 kâğıdın 10 mm kenar payı.
 fn sample_guides() -> Guides {
@@ -774,47 +737,47 @@ fn sample_guides() -> Guides {
 }
 
 /// Sanal tablo örneğinin kayıt sayısı.
-pub const PARCELS: usize = 100_000;
+pub const ROOMS: usize = 100_000;
 
-/// Sanal tablo örneğinin mahalleleri ve kullanım kararları.
-const DISTRICTS: [&str; 8] = [
-    "Caferağa",
-    "Osmanağa",
-    "Rasimpaşa",
-    "Moda",
-    "Fikirtepe",
-    "Acıbadem",
-    "Hasanpaşa",
-    "Koşuyolu",
+/// Sanal tablo örneğinin mahal adları ve kullanımları.
+const ROOM_NAMES: [&str; 8] = [
+    "Salon",
+    "Mutfak",
+    "Yatak odası",
+    "Banyo",
+    "Hol",
+    "Teras",
+    "Kiler",
+    "Çalışma odası",
 ];
-const USES: [&str; 5] = ["Konut", "Ticaret", "Karma", "Kamu", "Yeşil alan"];
+const USES: [&str; 5] = ["Konut", "Ticaret", "Ofis", "Depo", "Ortak"];
 
 /// Sanal tablo örneğinin kaydı. Sıra numarasından üretilir; hiçbiri
 /// bellekte tutulmaz, tablo yalnızca görünen satırları ister.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Parcel {
-    pub block: usize,
-    pub lot: usize,
-    pub district: &'static str,
+pub struct Room {
+    pub storey: usize,
+    pub number: usize,
+    pub name: &'static str,
     pub usage: &'static str,
     /// Metrekare.
     pub area: f64,
 }
 
 /// Sıra numarasındaki kayıt; aynı numara hep aynı kaydı verir.
-pub fn parcel(index: usize) -> Parcel {
+pub fn room(index: usize) -> Room {
     // splitmix64: sıra numarasını dağıtır.
     let mut hash = (index as u64).wrapping_add(0x9e37_79b9_7f4a_7c15);
     hash = (hash ^ (hash >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
     hash = (hash ^ (hash >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
     hash ^= hash >> 31;
 
-    Parcel {
-        block: 101 + index / 40,
-        lot: 1 + index % 40,
-        district: DISTRICTS[index / 2_000 % DISTRICTS.len()],
+    Room {
+        storey: 1 + index / 40,
+        number: 1 + index % 40,
+        name: ROOM_NAMES[index % ROOM_NAMES.len()],
         usage: USES[(hash % USES.len() as u64) as usize],
-        area: 120.0 + ((hash >> 8) % 480_000) as f64 / 100.0,
+        area: 4.0 + ((hash >> 8) % 6_000) as f64 / 100.0,
     }
 }
 
@@ -928,14 +891,14 @@ impl Default for Gallery {
         Self {
             page: Page::Colors,
             row: 1,
-            parcel_sort: Some((3, true)),
-            parcel_widths: PARCEL_WIDTHS,
-            parcel_row: Some(2),
+            room_sort: Some((3, true)),
+            room_widths: ROOM_WIDTHS,
+            room_row: Some(2),
             toggles: [true, true, false],
             checked: true,
             opacity: 0.8,
             text: String::new(),
-            crs: Some(Crs::WebMercator),
+            plot_scale: Some(PlotScale::S100),
             command: String::new(),
             history: vec![
                 Entry::Output("Galeri örneği: komutlar burada çalıştırılmaz.".to_owned()),
@@ -963,20 +926,12 @@ impl Default for Gallery {
             building_schema: model_schema(),
             building_values: model_values(),
             building_varied: [0, 2, 4, 5, 7].into_iter().collect(),
-            query: Query {
-                conditions: vec![Condition {
-                    field: 2,
-                    operator: Operator::GreaterOrEqual,
-                    value: "10".to_owned(),
-                }],
-                ..Query::default()
-            },
-            mode: SelectionMode::New,
+            mode: 0,
             segments: [Some(1), Some(0), Some(0), None],
             fields: [
-                "Kadıköy".to_owned(),
-                "412350.250".to_owned(),
-                "4523180.500".to_owned(),
+                "Duvar".to_owned(),
+                "12.250".to_owned(),
+                "8.500".to_owned(),
                 "1204/7a".to_owned(),
                 "Kuleli İş Merkezi".to_owned(),
                 "96.5".to_owned(),
@@ -992,20 +947,15 @@ impl Default for Gallery {
             object_category: None,
             object_lod: object_browser::LodFilter::All,
             floor: Some(3),
-            damage_class: None,
             card: 0,
             building_floors: crate::models::floor_meshes(),
-            damage: crate::models::damage_classes(),
-            depth: crate::models::depth_classes(),
             floors: crate::models::building_floors(),
             sort: None,
             search: String::new(),
             picked_date: Date::new(2026, 10, 29),
             picked_moment: None,
             picked_time: Time::new(9, 0, 0),
-            picked_region: Some(0),
-            status_toggled: std::collections::HashSet::new(),
-            status_filter: None,
+            picked_level: Some(2),
             project_open: [true, true, true, false],
             project_checked: [true, true, true, false, true],
             project_selected: Some(ProjectRow::File(2)),
@@ -1025,17 +975,11 @@ impl Default for Gallery {
             length: 12.5,
             thickness: 0.018,
             scale: 100.0,
-            position: [412_350.25, 4_523_180.5, 42.0],
+            position: [12.25, 8.5, 0.9],
             rotation: 30.0,
             bearing: 135.0,
             stroke: iced::Color::from_rgb8(0xe2, 0xa9, 0x3b),
             fill: iced::Color::from_rgba8(0x4c, 0x9b, 0xe8, 0.4),
-            ramp: Ramp::presets()
-                .into_iter()
-                .find(|(name, _)| *name == "Arazi")
-                .map(|(_, ramp)| ramp)
-                .unwrap_or_else(|| Ramp::new([])),
-            stop: 2,
             views: Views::new(Arrangement::Quad),
             cameras: Camera::ALL,
             shadings: [
@@ -1044,18 +988,18 @@ impl Default for Gallery {
                 Shading::Hidden,
                 Shading::ShadedEdges,
             ],
-            ribbon_ramp: 0,
+            ribbon_tile: 0,
             ribbon_collapsed: false,
             switches: [true, false],
             method: 0,
             unit_system: 0,
-            population: (1_000_000.0, 6_000_000.0),
-            tags: vec!["park".to_owned(), "yeşil alan".to_owned()],
-            sheet_name: "Kadıköy imar planı".to_owned(),
+            areas: (8.0, 20.0),
+            tags: vec!["konut".to_owned(), "ruhsat".to_owned()],
+            sheet_name: "Zemin kat planı".to_owned(),
             paper: 1,
-            latitude: 40.99,
+            sheet_rotation: 0.0,
             title_block: true,
-            parcel: 0,
+            room: 0,
             outline: sample_outline(),
             outline_selected: Some(1),
             outline_renaming: None,
@@ -1063,13 +1007,10 @@ impl Default for Gallery {
             shapes_locked: [false, false, true],
             shapes_deleted: [false; 3],
             radial_open: false,
-            radial_tool: Tool::Select,
+            radial_tool: 0,
+            view_rotation: 30.0,
             ruler_guides: sample_guides(),
             ruler_zoom: 100.0,
-            map_rotation: 30.0,
-            project: project_playback(),
-            animation: Playback::new((0.0, f64::from(ANIMATION_FRAMES)), 24.0).with_step(1.0),
-            last_tick: None,
             legend_collapsed: false,
             legend_hidden: [false, false, false, false, true, false],
             asset: Some(0),
@@ -1083,12 +1024,6 @@ impl Default for Gallery {
 }
 
 impl Gallery {
-    /// Zaman çizelgesi örneklerinden biri oynatılıyor mu; zamanlayıcı
-    /// yalnızca o sürece çalışır.
-    pub fn is_playing(&self) -> bool {
-        self.project.playing || self.animation.playing
-    }
-
     /// Komut kutusu örneğine yazılanı geçmişe ekler; komutlar yalnızca asıl
     /// komut kutusunda çalışır.
     fn echo(&mut self, command: &str) {
@@ -1112,32 +1047,26 @@ impl Gallery {
         match demo {
             Demo::Pressed(name) => return Some(format!("Galeri: \"{name}\" düğmesine basıldı.")),
             Demo::RowSelected(row) => self.row = row,
-            Demo::ParcelSort(column) => {
-                self.parcel_sort = match self.parcel_sort {
+            Demo::RoomSort(column) => {
+                self.room_sort = match self.room_sort {
                     Some((c, false)) if c == column => Some((column, true)),
                     Some((c, true)) if c == column => None,
                     _ => Some((column, false)),
                 };
             }
-            Demo::ParcelWidth(column, width) => self.parcel_widths[column] = width,
-            Demo::ParcelFit(column) => {
+            Demo::RoomWidth(column, width) => self.room_widths[column] = width,
+            Demo::RoomFit(column) => {
                 let body = kentos_ui::theme::typography::body();
-                let widest = parcel_cells()
+                let widest = room_cells()
                     .iter()
                     .map(|row| {
                         kentos_ui::theme::typography::measured_width(&row[column], body, false)
                     })
                     .fold(0.0, f32::max);
-                self.parcel_widths[column] =
+                self.room_widths[column] =
                     kentos_ui::theme::typography::unscaled(widest.ceil() + 2.0);
             }
-            Demo::ParcelRow(row) => self.parcel_row = Some(row),
-            Demo::StatusToggle(key) => {
-                if !self.status_toggled.remove(&key) {
-                    self.status_toggled.insert(key);
-                }
-            }
-            Demo::StatusFilter(filter) => self.status_filter = filter,
+            Demo::RoomRow(row) => self.room_row = Some(row),
             Demo::Toggled(index) => {
                 if let Some(toggle) = self.toggles.get_mut(index) {
                     *toggle = !*toggle;
@@ -1146,7 +1075,7 @@ impl Gallery {
             Demo::Checked(checked) => self.checked = checked,
             Demo::OpacityChanged(opacity) => self.opacity = opacity,
             Demo::TextChanged(text) => self.text = text,
-            Demo::CrsSelected(crs) => self.crs = Some(crs),
+            Demo::ScaleSelected(scale) => self.plot_scale = Some(scale),
             Demo::CommandChanged(command) => self.command = command,
             Demo::CommandSubmitted => {
                 let command = std::mem::take(&mut self.command);
@@ -1182,13 +1111,13 @@ impl Gallery {
                 Some(inspector::Action::Pick(_)) => {
                     self.inspector.stop_picking();
                     return Some(
-                        "Galeri: haritadan seçim Giriş sekmesindeki nesne inceleyicide çalışır."
+                        "Galeri: çizimden seçme uygulamanın çiziminde çalışır; burada çizim yok."
                             .to_owned(),
                     );
                 }
                 Some(inspector::Action::Navigate { object, .. }) => {
                     return Some(format!(
-                        "Galeri: #{object} nesnesine gitme Giriş sekmesindeki nesne inceleyicide çalışır."
+                        "Galeri: #{object} nesnesine gidilirdi; burada çizim yok."
                     ));
                 }
                 Some(inspector::Action::CancelPick | inspector::Action::Copy(_)) | None => {}
@@ -1207,7 +1136,6 @@ impl Gallery {
                     }
                 }
             }
-            Demo::QueryEdited(edit) => self.query.apply(edit, &self.schema),
             Demo::ModeSelected(mode) => self.mode = mode,
             Demo::MaterialSelected(index) => self.material = Some(index),
             Demo::MaterialActivated(index) | Demo::MaterialApplied(index) => {
@@ -1232,7 +1160,6 @@ impl Gallery {
                 }
             }
             Demo::FloorChosen(floor) => self.floor = floor,
-            Demo::ClassChosen(class) => self.damage_class = class,
             Demo::CardChosen(card) => self.card = card,
             Demo::ObjectSearch(query) => self.object_query = query,
             Demo::ObjectCategory(category) => self.object_category = category,
@@ -1260,7 +1187,7 @@ impl Gallery {
             Demo::DatePicked(date) => self.picked_date = date,
             Demo::MomentPicked(moment) => self.picked_moment = moment,
             Demo::TimePicked(time) => self.picked_time = time,
-            Demo::RegionPicked(region) => self.picked_region = region,
+            Demo::LevelPicked(level) => self.picked_level = level,
             Demo::ProjectToggled(folder) => {
                 if let Some(open) = self.project_open.get_mut(folder) {
                     *open = !*open;
@@ -1374,10 +1301,6 @@ impl Gallery {
             Demo::Bearing(bearing) => self.bearing = bearing,
             Demo::Stroke(color) => self.stroke = color,
             Demo::Fill(color) => self.fill = color,
-            Demo::RampChanged(ramp, stop) => {
-                self.ramp = ramp;
-                self.stop = stop;
-            }
             Demo::Views(event) => self.views.update(event),
             Demo::Camera(view, camera) => {
                 if let Some(slot) = self.cameras.get_mut(view) {
@@ -1389,7 +1312,7 @@ impl Gallery {
                     *slot = shading;
                 }
             }
-            Demo::RibbonRamp(ramp) => self.ribbon_ramp = ramp,
+            Demo::RibbonTile(tile) => self.ribbon_tile = tile,
             Demo::RibbonCollapsed => self.ribbon_collapsed = !self.ribbon_collapsed,
             Demo::Switched(index, on) => {
                 if let Some(switch) = self.switches.get_mut(index) {
@@ -1398,13 +1321,13 @@ impl Gallery {
             }
             Demo::Method(method) => self.method = method,
             Demo::UnitSystem(system) => self.unit_system = system,
-            Demo::Population(range) => self.population = range,
+            Demo::Areas(range) => self.areas = range,
             Demo::Tags(tags) => self.tags = tags,
             Demo::SheetName(name) => self.sheet_name = name,
             Demo::Paper(paper) => self.paper = paper,
-            Demo::Latitude(latitude) => self.latitude = latitude,
+            Demo::SheetRotation(rotation) => self.sheet_rotation = rotation,
             Demo::TitleBlock(shown) => self.title_block = shown,
-            Demo::ParcelSelected(parcel) => self.parcel = parcel.min(PARCELS - 1),
+            Demo::RoomSelected(room) => self.room = room.min(ROOMS - 1),
             Demo::OutlineMoved(source, target, place) => {
                 self.outline_renaming = None;
 
@@ -1479,17 +1402,7 @@ impl Gallery {
             Demo::RulerGuide(event) => self.ruler_guides.update(event),
             Demo::RulerZoom(zoom) => self.ruler_zoom = zoom.clamp(25.0, 800.0),
             Demo::RulerGuidesCleared => self.ruler_guides.clear(),
-            Demo::MapRotated(rotation) => self.map_rotation = rotation.rem_euclid(360.0),
-            Demo::NorthReset => self.map_rotation = 0.0,
-            // Oynatma başlayınca ilk tur eski andan saymasın.
-            Demo::Project(event) => {
-                self.project.update(event);
-                self.last_tick = None;
-            }
-            Demo::Animation(event) => {
-                self.animation.update(event);
-                self.last_tick = None;
-            }
+            Demo::ViewRotated(rotation) => self.view_rotation = rotation,
             Demo::LegendCollapsed => self.legend_collapsed = !self.legend_collapsed,
             Demo::LegendItem(item) => {
                 if let Some(hidden) = self.legend_hidden.get_mut(item) {
@@ -1501,9 +1414,8 @@ impl Gallery {
                 self.asset = Some(asset);
 
                 return Some(format!(
-                    "Galeri: \"{}\" kullanıldı; Giriş sekmesindeki Kitaplık panelinde bloğu \
-                     haritaya yerleştirir.",
-                    crate::view::library::BLOCKS
+                    "Galeri: \"{}\" kullanıldı; uygulamada blok çizime yerleştirilir.",
+                    crate::view::blocks::BLOCKS
                         .get(asset)
                         .map_or("", |(name, _, _)| *name)
                 ));
@@ -1515,16 +1427,6 @@ impl Gallery {
             Demo::CompareVertical(vertical) => self.compare_vertical = vertical,
             // The app's: the model viewer's state is the showcase's (model_demo.rs).
             Demo::Model(_) => {}
-            Demo::Tick(now) => {
-                if let Some(last) = self.last_tick {
-                    let elapsed = now.saturating_duration_since(last);
-
-                    self.project.advance(elapsed);
-                    self.animation.advance(elapsed);
-                }
-
-                self.last_tick = Some(now);
-            }
         }
 
         None
@@ -1568,13 +1470,6 @@ impl Gallery {
             .get(record)
             .and_then(|values| values.get(field))
             .unwrap_or(&NULL)
-    }
-
-    /// Sorguyu sağlayan kayıtlar.
-    pub fn matches(&self, record: usize) -> bool {
-        self.records
-            .get(record)
-            .is_some_and(|values| self.query.matches(&self.schema, values))
     }
 }
 
@@ -1648,13 +1543,13 @@ mod tests {
     }
 
     #[test]
-    fn parcels_are_generated_from_their_index() {
-        assert_eq!(parcel(0), parcel(0));
-        assert_eq!((parcel(0).block, parcel(0).lot), (101, 1));
-        assert_eq!((parcel(41).block, parcel(41).lot), (102, 2));
-        assert!((0..PARCELS).step_by(997).all(|index| {
-            let area = parcel(index).area;
-            (120.0..4_920.0).contains(&area)
+    fn rooms_are_generated_from_their_index() {
+        assert_eq!(room(0), room(0));
+        assert_eq!((room(0).storey, room(0).number), (1, 1));
+        assert_eq!((room(41).storey, room(41).number), (2, 2));
+        assert!((0..ROOMS).step_by(997).all(|index| {
+            let area = room(index).area;
+            (4.0..64.0).contains(&area)
         }));
     }
 }

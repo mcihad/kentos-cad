@@ -1,17 +1,14 @@
-//! Blok kitaplığı: kentsel donatı, bitki, altyapı ve trafik sembolleri.
+//! Blok kitaplığı: bahçe ve kent donatısı, bitki, altyapı ve trafik sembolleri.
 //!
-//! Kitaplık panelinde ve galerideki varlık tarayıcısı örneğinde kullanılır.
-//! Önizlemeler tuvale plan görünüşüyle çizilir; çift tıklanan blok
-//! haritaya nokta olarak yerleştirilir.
+//! Varlık tarayıcısı örneğinde kullanılır; önizlemeler tuvale plan
+//! görünüşüyle çizilir.
 
 use iced::widget::canvas::{self, Frame, Geometry, Path, Stroke};
 use iced::widget::{Canvas, canvas as canvas_widget};
 use iced::{Color, Element, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
 
-use kentos_ui::theme::{Tokens, typography};
-use kentos_ui::widget::assets::{Asset, AssetBrowser};
+use kentos_ui::theme::Tokens;
 
-use crate::app::Showcase;
 use crate::message::Message;
 
 /// Bloklar: adı, kategorisi ve kaç çizgiden oluştuğu (liste görünümündeki
@@ -195,29 +192,4 @@ pub fn preview<'a>(index: usize, size: f32) -> Element<'a, Message> {
     let preview: Canvas<Preview, Message> = canvas_widget(Preview(index)).width(size).height(size);
 
     preview.into()
-}
-
-impl Showcase {
-    /// Kitaplık paneli: blokları arar, süzer; çift tıklanan blok Nokta
-    /// aracıyla haritaya yerleştirilir.
-    pub(super) fn library_panel(&self) -> Element<'_, Message> {
-        let size = typography::scaled(44.0).round();
-        let assets = BLOCKS
-            .iter()
-            .enumerate()
-            .map(|(index, (name, category, lines))| {
-                Asset::new(*name, *category, preview(index, size)).detail(format!("{lines} çizgi"))
-            });
-
-        iced::widget::container(
-            AssetBrowser::new(assets, self.library.selected, Message::LibrarySelected)
-                .on_activate(Message::BlockInserted)
-                .search(&self.library.search, Message::LibrarySearch)
-                .category(self.library.category.as_deref(), Message::LibraryCategory)
-                .view(self.library.view, Message::LibraryView)
-                .height(iced::Fill),
-        )
-        .padding([8, 8])
-        .into()
-    }
 }

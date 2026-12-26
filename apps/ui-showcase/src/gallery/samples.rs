@@ -23,16 +23,16 @@ pub(super) fn building_schema() -> Vec<Field> {
         Field::date("Ruhsat").description("Yapı ruhsatının verildiği tarih."),
         Field::time("Açılış").description("Ziyaretçilere açıldığı saat."),
         Field::datetime("Son denetim").description("Son yapı denetiminin tarihi ve saati."),
-        Field::object("Şehir", sample::CITIES).description("Yapının bulunduğu il."),
+        Field::object("Proje", "Projeler").description("Yapının ait olduğu proje."),
         Field::text("Ada/parsel")
             .read_only()
-            .description("Tapu kaydındaki ada ve parsel; kadastrodan gelir."),
+            .description("Tapu kaydındaki ada ve parsel."),
         Field::text("Not").multiline(),
     ]
 }
 
-/// Örnek yapı kayıtları. Şehir başvuruları Şehirler katmanının
-/// numaralarıdır (1 İstanbul, 2 Ankara, 3 İzmir, 4 Bursa, 5 Antalya).
+/// Örnek yapı kayıtları. Proje başvuruları [`PROJECTS`]'in sıra
+/// numaralarıdır (1'den).
 pub(super) fn building_records() -> Vec<Vec<Value>> {
     let date = |day, month, year| Date::new(year, month, day).map_or(Value::Null, Value::Date);
     let time = |hour, minute| Time::new(hour, minute, 0).map_or(Value::Null, Value::Time);
@@ -43,7 +43,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
         (Some(date), Some(time)) => Value::DateTime(DateTime::new(date, time)),
         _ => Value::Null,
     };
-    let city = |id| Value::Object(ObjectId(id));
+    let project = |id| Value::Object(ObjectId(id));
 
     vec![
         vec![
@@ -56,7 +56,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(12, 3, 2019),
             time(8, 30),
             moment(18, 9, 2026, 14, 30),
-            city(1),
+            project(1),
             "1204/7".into(),
             "Zemin katta ticari birimler var.\nÇatıda güneş panelleri kurulu.".into(),
         ],
@@ -70,7 +70,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(4, 11, 2021),
             Value::Null,
             moment(2, 9, 2026, 10, 0),
-            city(2),
+            project(2),
             "845/3".into(),
         ],
         vec![
@@ -83,7 +83,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(21, 6, 2012),
             time(7, 0),
             Value::Null,
-            city(3),
+            project(3),
             "77/12".into(),
         ],
         vec![
@@ -96,7 +96,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(15, 1, 2016),
             time(9, 0),
             moment(20, 8, 2026, 16, 45),
-            city(4),
+            project(4),
             "310/1".into(),
         ],
         vec![
@@ -109,7 +109,7 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(30, 5, 2018),
             time(10, 0),
             Value::Null,
-            city(5),
+            project(5),
             "56/9".into(),
         ],
         vec![
@@ -122,13 +122,13 @@ pub(super) fn building_records() -> Vec<Vec<Value>> {
             date(8, 8, 2023),
             Value::Null,
             moment(11, 9, 2026, 11, 20),
-            city(1),
+            project(1),
             "1204/8".into(),
         ],
     ]
 }
 
-/// Çoklu seçim örneğinin alanları: 3B şehir modelinde bir yapı.
+/// Çoklu seçim örneğinin alanları: modelde bir yapı.
 pub(super) fn model_schema() -> Vec<Field> {
     vec![
         Field::text("Ad").required(),
@@ -143,11 +143,10 @@ pub(super) fn model_schema() -> Vec<Field> {
         Field::real("Taban kotu", 2)
             .unit("m")
             .description("Yapının oturduğu zeminin deniz seviyesinden yüksekliği."),
-        Field::range("Hasar olasılığı", 0.0, 100.0, 5.0)
+        Field::range("Cam oranı", 0.0, 100.0, 5.0)
             .unit("%")
-            .description("Senaryo depreminde ağır hasar görme olasılığı (simülasyon sonucu)."),
-        Field::boolean("Tahliye noktası")
-            .description("Afet anında toplanma alanı olarak kullanılabilir mi."),
+            .description("Cephede pencere ve cam yüzeyin oranı."),
+        Field::boolean("Sığınak").description("Yapıda ortak sığınak var mı."),
         Field::date("Son denetim"),
     ]
 }
@@ -168,7 +167,7 @@ pub(super) fn model_values() -> Vec<Value> {
     ]
 }
 
-/// Malzeme tarayıcısı örneğinin kitaplığı: kentin yapı ve peyzaj
+/// Malzeme tarayıcısı örneğinin kitaplığı: yapı ve peyzaj
 /// malzemeleri; boyut desenin bir tekrarının gerçek ölçüsüdür.
 pub(super) fn sample_materials() -> Vec<Material> {
     let rgb = iced::Color::from_rgb8;

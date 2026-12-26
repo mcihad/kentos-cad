@@ -1,5 +1,4 @@
-//! Nesne inceleyici: CAD'deki Özellikler paleti ve ArcGIS'teki öznitelik
-//! bölmesi gibi, bir nesnenin özniteliklerini türlerine uygun, zengin
+//! Nesne inceleyici: CAD'deki Özellikler paleti gibi, bir nesnenin özniteliklerini türlerine uygun, zengin
 //! düzenleyicilerle gösterir.
 //!
 //! ```text
@@ -15,7 +14,7 @@
 //! │ ▾ Tarihler                                         3   │
 //! │  ▦  Ruhsat           │ 12.03.2019                  ▦ │
 //! │ ▾ Konum                                            2   │
-//! │  ⛓  Şehir            │ İstanbul                  ▾ ↗ │
+//! │  ⛓  Proje            │ Kuleli                    ▾ ↗ │
 //! │  🔒 Ada/parsel       │ 1204/7                          │
 //! ├──────────────────────────────────────────────────────────┤
 //! │ Yükseklik   Zorunlu  Değişti                            │  yardım
@@ -32,7 +31,7 @@
 //! | Aralık               | Kaydırıcı ve sayı girişi; adı sürüklenir           |
 //! | Tarih, tarih ve saat | Metin girişi ve takvim; saat ızgarasıyla           |
 //! | Saat                 | Metin girişi ve saat seçici                        |
-//! | Nesne başvurusu      | Aranabilir liste, haritadan seçme, başvuruya git   |
+//! | Nesne başvurusu      | Aranabilir liste, çizimden seçme, başvuruya git   |
 //!
 //! Her düzenleyici değer hücresini çizgiden çizgiye doldurur ([`Cell`], satır
 //! yüksekliği [`metrics::row`]; DESIGN.md §7.5, docs/adr/0804): yazılabilir hücre
@@ -136,7 +135,7 @@ pub enum Event {
     TextAction(PropertyId, text_editor::Action),
     /// Uzun metin düzenleyicisini kapatır; `apply` ise metin uygulanır.
     CloseEditor { id: PropertyId, apply: bool },
-    /// Haritadan varlık seçme isteği; seçim sürerken iptal eder.
+    /// Çizimden varlık seçme isteği; seçim sürerken iptal eder.
     Pick(PropertyId),
     /// Başvurulan nesneye git.
     Navigate(PropertyId, ObjectId),
@@ -171,7 +170,7 @@ pub enum Event {
 pub enum Action {
     /// Özelliğin değeri değişti.
     Change { id: PropertyId, value: Value },
-    /// Kullanıcı özelliğin değerini haritadan seçmek istiyor.
+    /// Kullanıcı özelliğin değerini çizimden seçmek istiyor.
     Pick(PropertyId),
     /// Çizimden seçim iptal edildi.
     CancelPick,
@@ -216,7 +215,7 @@ impl State {
     }
 
     /// İncelenen nesneyi bildirir. Nesne değiştiyse yazılmakta olan
-    /// metinler, açık düzenleyiciler, haritadan seçim ve ilk değerler
+    /// metinler, açık düzenleyiciler, çizimden seçim ve ilk değerler
     /// temizlenir; arama ve görünüm tercihleri korunur.
     pub fn inspect(&mut self, subject: Option<u64>) {
         if self.subject != subject {
@@ -609,7 +608,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
     }
 
     /// Nesne başvurusu: `candidates` aranabilir listede (nesne seçici)
-    /// gösterilir; `pickable` ise haritadan seçme komutu da eklenir (varlık
+    /// gösterilir; `pickable` ise çizimden seçme komutu da eklenir (varlık
     /// seçici). Değer varsa başvurulan nesneye gitme düğmesi gösterilir.
     pub fn object(
         mut self,
@@ -1057,7 +1056,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
         .into()
     }
 
-    /// Nesne başvurusu: aranabilir liste, haritadan seçme ve başvuruya git.
+    /// Nesne başvurusu: aranabilir liste, çizimden seçme ve başvuruya git.
     fn object_editor(
         &self,
         id: PropertyId,
@@ -1072,7 +1071,7 @@ impl<'a, Message: Clone + 'a> Inspector<'a, Message> {
                     container(
                         row![
                             icon(Icon::Target).size(13.0).tone(Tone::Accent),
-                            label::body("Haritada seçin").style(style::text::accent),
+                            label::body("Çizimde seçin").style(style::text::accent),
                         ]
                         .spacing(6)
                         .align_y(Center)

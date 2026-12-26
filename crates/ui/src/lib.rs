@@ -1,11 +1,11 @@
 //! # kentos-ui: KentOS UI bileşenleri
 //!
-//! [iced] üzerine kurulu, CBS ve CAD uygulamaları için bileşen kütüphanesi.
+//! [iced] üzerine kurulu, CAD uygulamaları için bileşen kütüphanesi.
 //!
 //! Katmanlar alttan üste:
 //!
 //! - [`attribute`]: öznitelik veri modeli; türlü değerler, alanlar, tarih
-//!   ve saat, sorgular. Arayüzden bağımsızdır.
+//!   ve saat. Arayüzden bağımsızdır.
 //! - [`theme`]: renk belirteçleri ([`Tokens`](theme::Tokens)), tip ölçeği
 //!   ve iced teması. Bileşenler renklerini temadan okur.
 //! - [`style`]: iced bileşenleri için stil fonksiyonları.
@@ -13,9 +13,6 @@
 //! - [`label`]: tip ölçeğine bağlı hazır metin biçimleri.
 //! - [`widget`]: uygulama çerçevesi; şerit (ribbon), uygulama menüsü, yan
 //!   paneller, tablo, özellik ızgarası, komut satırı, durum çubuğu.
-//! - [`spatial`]: CBS ve CAD bileşenleri; projeksiyon, katman modeli,
-//!   yakalama, çizim araçları, model alanı ve ViewCube (`spatial`
-//!   özelliği, varsayılan olarak açık).
 //! - `snapshot`: arayüzü pencere açmadan çizip PNG'ye yazar; ekran kapalı
 //!   ya da kilitliyken de çalışır (`snapshot` özelliği).
 //!
@@ -44,9 +41,6 @@ pub mod label;
 pub mod style;
 pub mod theme;
 pub mod widget;
-
-#[cfg(feature = "spatial")]
-pub mod spatial;
 
 #[cfg(feature = "snapshot")]
 pub mod snapshot;

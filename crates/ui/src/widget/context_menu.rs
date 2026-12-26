@@ -64,7 +64,7 @@
 //! ```ignore
 //! MenuButton::new(label::mono(scale), || {
 //!     Menu::new()
-//!         .check("1:25.000", current == 25_000, Message::Scale(25_000.0))
+//!         .check("1:100", current == 100, Message::Scale(100.0))
 //!         .check("1:50.000", current == 50_000, Message::Scale(50_000.0))
 //! })
 //! ```

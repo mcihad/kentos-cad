@@ -4,7 +4,7 @@
 //! On binlerce satırlı listeler (ör. bir katmanın bütün öğeleri) için:
 //! satırlar `view` ile yalnızca görünür olduklarında kurulur, çizilir ve
 //! olay alır. Kaydırma tekerlekle ve sağdaki ince çubukla yapılır;
-//! [`VirtualList::reveal`] verilen satırı görünür yapar (ör. haritada
+//! [`VirtualList::reveal`] verilen satırı görünür yapar (ör. çizimde
 //! seçilen öğenin satırı).
 //!
 //! ```ignore

@@ -1,7 +1,7 @@
 //! Sürüklenerek komşu alanın boyutunu değiştiren ince tutamak (sash).
 //!
 //! ```text
-//!   harita          ┃ yan panel
+//!   çizim          ┃ yan panel
 //!                   ┃◄──► sürükle: panelin genişliği değişir
 //!                   ┃     çift tık: varsayılan genişlik
 //! ```
@@ -109,7 +109,7 @@ impl<'a, Message: Clone + 'a> Sash<'a, Message> {
         self
     }
 
-    /// Pencerenin geri kalanında en az bu kadar yer kalır (ör. harita
+    /// Pencerenin geri kalanında en az bu kadar yer kalır (ör. çizim
     /// kaybolmasın).
     pub fn keep(mut self, pixels: f32) -> Self {
         self.keep = pixels;

@@ -16,7 +16,7 @@
 //!
 //! Katlar alttan üste verilir (ilk kat en alttaki); zemin katın sırası
 //! ([`FloorPicker::ground`]) bodrumları ayırır. Katın kesit karesi isteğe
-//! bağlı bir renk taşıyabilir (ör. afet simülasyonunda katın hasar sınıfı);
+//! bağlı bir renk taşıyabilir (ör. katın kullanımı);
 //! renk tek başına anlam taşımasın diye satırda notu da yazar. Seçili katı
 //! yeniden tıklamak ya da “Tümü” bütün katlara döner.
 //!
@@ -44,9 +44,9 @@ pub struct Floor {
     pub label: String,
     /// Döşemenin kotu (metre, zemine göre).
     pub elevation: f32,
-    /// Satırdaki kısa not (ör. “4 daire”, “Ağır hasar”).
+    /// Satırdaki kısa not (ör. “4 daire”, “Otopark”).
     pub note: Option<String>,
-    /// Kesit karesinin rengi (ör. hasar sınıfı); yoksa nötr.
+    /// Kesit karesinin rengi (ör. kullanım); yoksa nötr.
     pub tone: Option<Color>,
 }
 

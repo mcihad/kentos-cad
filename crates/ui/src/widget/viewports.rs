@@ -1,4 +1,4 @@
-//! Görünüm alanları: aynı modeli ya da haritayı birden çok görünümde
+//! Görünüm alanları: aynı modeli ya da çizimi birden çok görünümde
 //! gösteren bölmeler.
 //!
 //! ```text

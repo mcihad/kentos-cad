@@ -1,4 +1,4 @@
-//! ⌘ ile basılan tuşun metni (gis-usage-report GIS-025, docs/adr/1086): macOS'ta ⌘S, ⌘K gibi bir kısayolun harfi,
+//! ⌘ ile basılan tuşun metni (docs/adr/1086): macOS'ta ⌘S, ⌘K gibi bir kısayolun harfi,
 //! odaktaki metin kutusuna yazılmaz. iced'in metin girişi Komut tuşuna bakmadan olayın metnini ekler; bu sarmalayıcı
 //! ⌘ basılıyken gelen tuş olayını içindekilere metinsiz verir. Kısayollar uygulamanın aboneliğinde olayın aslını
 //! görür; Option ile yazılan harfler (Türkçe Q'da @) olduğu gibi kalır.
