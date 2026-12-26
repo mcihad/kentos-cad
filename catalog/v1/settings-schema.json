@@ -186,15 +186,15 @@
       "choices": [
         {
           "value": "both",
-          "label": "Tıkla-tıkla pencere, basılı sürüklerken kement"
+          "label": "Tıklama ve sürükleme"
         },
         {
           "value": "clicks",
-          "label": "Yalnız tıkla-tıkla pencere"
+          "label": "Yalnız tıklama"
         },
         {
           "value": "lasso",
-          "label": "Yalnız basılı sürüklenen kement"
+          "label": "Yalnız sürükleme"
         }
       ],
       "scope": "user",
@@ -204,7 +204,7 @@
       "version": 1,
       "group": "drafting",
       "title": "Bölge seçimi",
-      "description": "Boş yere tıklamak pencerenin ilk köşesini verir, basılı sürüklemek kement çizer.",
+      "description": "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
       "sensitive": false,
       "apply": "live"
     },

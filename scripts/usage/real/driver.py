@@ -304,6 +304,10 @@ for raw in open(sys.argv[1], encoding="utf-8"):
         burst(int(a[0]), int(a[1]), int(a[2]), int(a[3]), a[4], region)
     elif word == "key":
         key(a[0]); sync(80)
+    elif word in ("hold", "release"):
+        code = d.keysym_to_keycode(XK.string_to_keysym(MODS[a[0]]))
+        xtest.fake_input(d, X.KeyPress if word == "hold" else X.KeyRelease, code)
+        sync(80)
     elif word == "type":
         type_text(rest); sync(80)
     elif word == "shot":

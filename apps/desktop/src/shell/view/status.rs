@@ -71,9 +71,13 @@ impl App {
                 let p = self.prompt();
                 // The notes after the step in brackets, as the web's command line reads them;
                 // the axes as the project's type names them (docs/adr/0165 §4).
+                // A region drawn without a command has no name to show.
+                let step = LinePrompt::new(self.step_words(&p.step_with_notes()));
                 p.options.iter().fold(
-                    LinePrompt::new(self.step_words(&p.step_with_notes()))
-                        .command(p.title().unwrap_or_default()),
+                    match p.title() {
+                        Some(title) => step.command(title),
+                        None => step,
+                    },
                     |prompt, o| {
                         // An option's value reads after its name: `Döndür: 30°` (docs/adr/0032).
                         let name = match &o.value {

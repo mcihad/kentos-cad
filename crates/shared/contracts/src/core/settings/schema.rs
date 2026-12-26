@@ -147,15 +147,15 @@ fn settings() -> Vec<SettingDescriptor> {
             "drafting.pickDrag",
             "both",
             &[
-                ("both", "Tıkla-tıkla pencere, basılı sürüklerken kement"),
-                ("clicks", "Yalnız tıkla-tıkla pencere"),
-                ("lasso", "Yalnız basılı sürüklenen kement"),
+                ("both", "Tıklama ve sürükleme"),
+                ("clicks", "Yalnız tıklama"),
+                ("lasso", "Yalnız sürükleme"),
             ],
         )
         .hosts(&[Desktop])
         .text(
             "Bölge seçimi",
-            "Boş yere tıklamak pencerenin ilk köşesini verir, basılı sürüklemek kement çizer.",
+            "Boş yere tıklamak iki tıklı pencereyi başlatır, basılı sürüklemek kement çizer.",
         ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])

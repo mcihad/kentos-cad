@@ -205,6 +205,8 @@ pub struct CurveEditTool {
     settings: Vec<crate::tool_settings::Setting>,
     reference: Option<Vec2>,
     details_seen: Option<(u64, Option<Slot>, Option<Ask>, PointView)>,
+    /// The version of the selection it took its object from; none when it was started without one.
+    given: Option<u64>,
 }
 
 impl CurveEditTool {
@@ -779,6 +781,7 @@ impl Tool for CurveEditTool {
             && cx.doc.get(slot).is_some_and(|e| editable(e, cx.doc))
         {
             self.picked = Some(slot);
+            self.given = Some(cx.selection.version());
             self.point_view = if matches!(cx.doc.get(slot), Some(Entity::Nurbs(n)) if n.fit.is_some())
             {
                 PointView::Fit
@@ -789,6 +792,13 @@ impl Tool for CurveEditTool {
         self.see(cx);
         self.redraw(cx);
         Flow::Stay
+    }
+
+    /// The object it was started with does not stay selected (docs/adr/9506).
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        if self.given == Some(cx.selection.version()) {
+            cx.selection.clear();
+        }
     }
 
     fn snaps(&self) -> bool {

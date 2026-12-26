@@ -68,7 +68,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
   alanı içine tıklayınca da alır: gösterilen alanın kendisidir. (9506; 9234'ün seçimdeki yerine)
 - Çift tıklama nesnenin düzenleyicisini açar: yazı, ölçü ve kılavuzda yerinde alan, tabloda hücre penceresi, çoklu çizgi
   ve NURBS'te Eğriyi düzenle, taramada Taramayı düzenle, özniteliksiz blokta blok düzenleyicisi, ötekilerde
-  Öznitelikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz. (9506)
+  Öznitelikler. Aynı nesnenin iki ayrı yerine hızlı tıklamak ve Shift'li tıklama çift tıklama sayılmaz.
+  Düzenleyici bırakılınca nesne seçili kalmaz. (9506)
 - Kaynak: üreticinin 2026 yardımı, [seçim](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-0DD5DA73-9DC5-4424-8FED-7BBE3BE52A4D.htm),
   [PICKDRAG](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-46CBF4EF-E210-447D-AE6E-793249551640.htm), [PICKADD](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-47C2A568-30EE-4F07-916F-884CDE25CBCA.htm),
   [PICKAUTO](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-7BAAA374-8409-4296-B520-C5355941C836.htm), [PICKFIRST](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-258E01D5-83E8-40EB-9662-78C626A60844.htm).

@@ -300,8 +300,10 @@ impl App {
     /// its other side near the drawing's edges.
     pub(crate) fn hover_card_view(&self) -> Option<Element<'_, Message>> {
         let slot = self.hover_card?;
-        if self.session.is_running()
-            || self.session.grip_active()
+        // A text being edited stands where the card would cover it.
+        if self.session.takes_text()
+            || self.cad.text_field.is_some()
+            || self.cad.paragraph.is_some()
             || self.cad.scene_browse.is_some()
         {
             return None;

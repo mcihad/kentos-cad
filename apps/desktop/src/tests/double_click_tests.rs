@@ -48,6 +48,13 @@ fn a_polyline_opens_in_the_curve_editor_and_a_hatch_in_its_own() {
     click(&mut app, 7.5, 0.0);
     assert_eq!(app.session.tool_id(), "curveEdit");
     assert_eq!(selected(&app), [8]);
+    let _ = app.run("tool.cancel");
+    let _ = app.run("tool.cancel");
+    assert!(!app.session.is_running());
+    assert!(
+        selected(&app).is_empty(),
+        "the next Sil takes only what is picked for it"
+    );
 
     let mut app = hatch_drawing();
     let _ = app.run("tool.hatch");
