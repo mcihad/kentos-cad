@@ -31,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import arch_command_cases as acc  # noqa: E402  (refusals, numbers as Rust writes them)
-import point_editor_cases as pe  # noqa: E402  (the natural order)
+import natural_order_cases as natural  # noqa: E402  (the natural order)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
@@ -291,7 +291,7 @@ def rows_of(objs, src):
                 elif x[0] != "text" and y[0] != "text":
                     o = (x[1] > y[1]) - (x[1] < y[1])
                 else:
-                    o = pe.natural_cmp(a["texts"][j], b["texts"][j])
+                    o = natural.natural_cmp(a["texts"][j], b["texts"][j])
                 if s.get("descending"):
                     o = -o
             if o:

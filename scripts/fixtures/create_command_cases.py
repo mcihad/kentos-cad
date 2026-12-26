@@ -434,20 +434,6 @@ cases.append({
     ],
 })
 
-# The Hesap windows' “Çizime ekle”: named points, the name as their label and in their attributes (Ad, Tür, and
-# Z (m) when the window found an elevation), one step named after the window.
-def survey_point(x, y, name, kind, z=None):
-    geometry = {"kind": "point", "p": P(x, y), **({"z": z} if z is not None else {})}
-    attrs = {"Ad": name, "Tür": kind, **({"Z (m)": f"{z:.3f}"} if z is not None else {})}
-    return O(geometry, attrs=attrs, label=name)
-
-
-TRAVERSE = [survey_point(487012.304, 4420021.268, "P1", "Poligon noktası"), survey_point(487048.119, 4420040.442, "P2", "Poligon noktası")]
-POLAR = [survey_point(487030.5, 4420060.25, "101", "Alım noktası", 12.345)]
-FORWARD = [survey_point(487070.125, 4420015.5, "K1", "Kestirme noktası")]
-RESECTION = [survey_point(487080.75, 4420035.125, "S1", "Kestirme noktası")]
-
-
 # The drawing tools of ADR 0140 that add through this command name their steps.
 BETWEEN = [O(point(487005, 4420000)), O(point(487010, 4420000))]
 MEETING = [O(point(487004, 4420003))]

@@ -26,7 +26,7 @@ use crate::entity::Entity;
 pub const CAD_ENTITIES_CREATE: &str = "cad.entities.create";
 pub const CAD_ENTITIES_CREATE_VERSION: u32 = 1;
 
-/// The drawing tool or Hesap window whose step has its own name; without
+/// The drawing tool whose step has its own name; without
 /// one the step is “Ekle”, as for every object a drawing tool adds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

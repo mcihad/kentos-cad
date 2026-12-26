@@ -15,7 +15,7 @@ The rules:
 2. A label is trimmed.
 3. A value is read by its kind; an empty (blank) text is no value:
    - text: trimmed, at most 4 000 characters;
-   - number: as the Hesap windows read a number: trimmed, its first comma a point,
+   - number: as the number fields read a number: trimmed, its first comma a point,
      ^[-+]?(\\d+(\\.\\d*)?|\\.\\d+)(e[-+]?\\d+)?$ (any case), finite;
    - date: YYYY-AA-GG, or G.A.YYYY / GG.AA.YYYY written back as YYYY-AA-GG; a day of the calendar, years 1–9999;
    - true/false: "doğru" or "yanlış" (the form's switch writes them).

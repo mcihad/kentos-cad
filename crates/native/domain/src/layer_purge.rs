@@ -219,7 +219,7 @@ fn node_kind(n: &LayerNode) -> PurgeKind {
     }
 }
 
-/// Each node's path (“Kadastro / Bina”) and the locked ones, by their own
+/// Each node's path (“Mimari / Duvar”) and the locked ones, by their own
 /// lock or a group's above them.
 fn tree_facts(tree: &[LayerNode]) -> (Vec<(String, String)>, HashSet<String>) {
     fn go(

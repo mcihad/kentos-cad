@@ -1,6 +1,6 @@
 //! Blok öznitelikleri (the web's `ui/blocks/BlockAttributesDialog.ts`,
 //! docs/adr/0144 §7): the Bloklar panel's window for a block's attribute
-//! definitions, a table as the Hesap windows' (calc/grid.rs): tag, prompt,
+//! definitions, a table of entry cells (entry_grid.rs): tag, prompt,
 //! default, text height, turn and place (east Y and north X of the base
 //! point, in the block's own units), one row each (attribute_table.rs). A
 //! row's place is typed, or shown on an insert of the block (the selected
@@ -185,7 +185,7 @@ impl DialogWindow for BlockAttributesWindow {
     }
 }
 
-/// The table's cells and messages (calc/grid.rs).
+/// The table's cells and messages (entry_grid.rs).
 #[derive(Clone, Copy, Debug)]
 struct Sheet;
 

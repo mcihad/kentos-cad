@@ -99,7 +99,7 @@ pub fn cell_of(r: &ExchangeChecked, aspect: &str) -> ExchangeCell {
                 cell(r.format, S::Kept, 0, offset)
             }
         }
-        // GIS-039: a curve whose points between its vertices left the original is not kept, though its ends are; the
+        // A curve whose points between its vertices left the original is not kept, though its ends are; the
         // length and the area beyond what the tolerance allows likewise.
         "shape" => numeric(r, r.numeric.shape_above, r.numeric.shape),
         "length" => numeric(r, r.numeric.length_above, r.numeric.length),

@@ -35,7 +35,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import program_share_cases as ps  # noqa: E402  (the plan, its program, the shares)
 import program_cases as pc  # noqa: E402  (setup, refusals, the cases' list)
-import point_editor_cases as pe  # noqa: E402  (the natural order)
+import natural_order_cases as natural  # noqa: E402  (the natural order)
 
 P, refusal, Cases, LEVELS = pc.P, pc.refusal, pc.Cases, pc.LEVELS
 SP = ps.SP
@@ -234,7 +234,7 @@ def unit_rows(program, spaces, src):
                 o = -1
             else:
                 x, y = number_of(a["vals"][j]), number_of(b["vals"][j])
-                o = (x > y) - (x < y) if x is not None and y is not None else pe.natural_cmp(a["texts"][j], b["texts"][j])
+                o = (x > y) - (x < y) if x is not None and y is not None else natural.natural_cmp(a["texts"][j], b["texts"][j])
                 if s.get("descending"):
                     o = -o
             if o:

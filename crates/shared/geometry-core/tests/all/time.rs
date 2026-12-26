@@ -1,4 +1,4 @@
-//! Dates and times as text (`time`) against fixtures/temporal/v1/cases.json (`scripts/fixtures/temporal_cases.py`: the
+//! Dates and times as text (`time`) against fixtures/date-text/v1/cases.json (`scripts/fixtures/date_text_cases.py`: the
 //! grammar and the calendar in Python, no KentOS code): values read and moments written. Everything exactly: moments
 //! are whole milliseconds.
 
@@ -7,12 +7,12 @@ use serde_json::Value;
 
 fn fixture() -> Value {
     let path = format!(
-        "{}/../../../fixtures/temporal/v1/cases.json",
+        "{}/../../../fixtures/date-text/v1/cases.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let file: Value =
         serde_json::from_str(&std::fs::read_to_string(path).expect("the fixture")).expect("JSON");
-    assert_eq!(file["format"], "kentos.temporal-cases");
+    assert_eq!(file["format"], "kentos.date-text-cases");
     assert_eq!(file["version"], 1);
     file
 }

@@ -234,7 +234,7 @@ pub struct LayersFind {
 pub struct LayerFound {
     pub id: String,
     pub name: String,
-    /// Its names from the top of the tree, “Kadastro / Parsel”.
+    /// Its names from the top of the tree, “Mimari / Duvar”.
     pub path: String,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub objects: u32,
