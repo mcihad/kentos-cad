@@ -25,9 +25,6 @@ the kind and id the manifest names (PY-RUN-08).
 - What this KentOS cannot do yet raises :class:`NotAvailable`: KentOS says so calmly, as a missing ability rather
   than a failure of the extension's code.
 
-KentOS runs no İşlemler tools and no expression functions of extensions: ``@ext.processing`` and ``@ext.expr`` stay so
-that a module written with them still loads, and KentOS leaves those parts of the extension out, with a warning.
-
 A separate process is not a sandbox: an extension runs with the user's rights (PY-RUN-19, 20).
 """
 
@@ -71,19 +68,17 @@ __all__ = [
     "ZoningFacts",
     "audit",
     "command",
-    "expr",
     "map_tool",
     "marked",
     "point",
     "polygon",
     "polyline",
-    "processing",
 ]
 
 F = TypeVar("F", bound=Callable[..., Any])
 
 #: The kinds a function can be marked with, as the manifest names its entry points.
-KINDS = ("command", "processing", "audit", "mapTool", "expression")
+KINDS = ("command", "audit", "mapTool")
 
 
 def _mark(kind: str, local: str) -> Callable[[F], F]:
@@ -102,11 +97,6 @@ def command(local: str) -> Callable[[F], F]:
     return _mark("command", local)
 
 
-def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
-    return _mark("processing", local)
-
-
 def audit(local: str) -> Callable[[F], F]:
     """An audit rule (``entrypoints.audits``)."""
     return _mark("audit", local)
@@ -115,12 +105,6 @@ def audit(local: str) -> Callable[[F], F]:
 def map_tool(local: str) -> Callable[[F], F]:
     """A map tool (``entrypoints.mapTools``)."""
     return _mark("mapTool", local)
-
-
-def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions
-    work."""
-    return _mark("expression", local)
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -414,29 +398,20 @@ class CommandContext:
         """What a run that saw Durdur returns; its writes are taken back."""
         return CommandResult(cancelled=True)
 
-    def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with
-        those words rather than an error of its own."""
-        raise NotAvailable(f"KentOS işlem araçlarını çalıştırmaz (“{tool}”); eklentinin öbür işleri çalışır.")
-
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
         """Sets up the layers the package's ``schema.json`` declares (docs/adr/8057 §23), in the run's one undo step,
         and says what it did, a row each.
 
         Each layer's id is its schema name (``mezar_parsel``): a run finds it again. What is there is left as it is and
         only what is missing is added; a second run changes nothing. A field that links a value list takes the list's
-        values. What KentOS does not keep (relations, forms, subtypes, value groups) is said in its row
-        (``desteklenmiyor``). Needs the drawing and ``document.write``."""
+        values. Needs the drawing and ``document.write``."""
         if self.doc is None:
             raise NotAvailable(
                 "Açık çizim yok ya da eklentiye çizimi okuma ve yazma izni verilmedi: katman şeması kurulamaz."
             )
         rows = _install_schema(self.doc, self._package_json(path), path)
-        left = sum(1 for r in rows if r["Sonuç"] == _NOT_KEPT)
-        added = sum(1 for r in rows if r["Sonuç"] not in ("vardı", _NOT_KEPT))
+        added = sum(1 for r in rows if r["Sonuç"] != "vardı")
         said = f"{added} grup ve katman kuruldu" if added else "Katmanlar zaten kurulu: değişiklik yok"
-        if left:
-            said += f"; {left} tanım kurulmadı (KentOS desteklemiyor)"
         return CommandResult(title="Katman şeması", message=f"{said}.", rows=rows)
 
     def _package_json(self, path: str) -> Any:
@@ -468,19 +443,13 @@ def _walk_nodes(nodes: Iterable[Any]) -> Iterator[Any]:
         yield from _walk_nodes(getattr(n, "children", None) or [])
 
 
-#: The result of a definition KentOS does not keep.
-_NOT_KEPT = "desteklenmiyor"
-
-#: What a layer of a schema may declare that KentOS does not keep: its key and its name.
-_LAYER_LEFT = (("form", "Form"), ("subtypes", "Alt türler"), ("contingents", "Değer bileşimleri"))
-
 #: What a field takes from the value list it links.
 _LIST_KEYS = ("values", "min", "max", "minExclusive", "maxExclusive", "unit")
 
 
 def _install_schema(doc: Any, schema: Any, path: str) -> list[dict[str, Any]]:
     """What ``apply_declarative_schema`` writes: the group and the layers with their fields; what is there is kept. A
-    row each, and one for each definition KentOS does not keep."""
+    row each."""
     from kentos import cad
 
     if not isinstance(schema, dict) or not isinstance(schema.get("layers"), list) or not schema["layers"]:
@@ -528,9 +497,6 @@ def _install_schema(doc: Any, schema: Any, path: str) -> list[dict[str, Any]]:
             else:
                 result = "vardı"
         rows.append({"Tür": "Katman", "Kimlik": lid, "Ad": title, "Sonuç": result})
-        rows += [{"Tür": kind, "Kimlik": lid, "Ad": title, "Sonuç": _NOT_KEPT} for key, kind in _LAYER_LEFT if layer.get(key)]
-    rows += [{"Tür": "İlişki", "Kimlik": str(r.get("id")), "Ad": str(r.get("name") or r.get("id")), "Sonuç": _NOT_KEPT}
-             for r in schema.get("relations") or []]
     return rows
 
 
@@ -656,17 +622,6 @@ def polyline(pts: Iterable[Any]) -> dict[str, Any]:
 def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str, Any]:
     """An area, GeoJSON: its outline's vertices and its holes', each ring closed as GeoJSON writes it."""
     return {"type": "Polygon", "coordinates": [_ring(pts), *(_ring(h) for h in holes)]}
-
-
-class _NoTool:
-    """What an İşlemler tool's code names (its context, its inputs, what it returns): there so that a module annotated
-    with them still loads; KentOS does not run the tool."""
-
-    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
-        raise NotAvailable("KentOS eklentilerin işlem araçlarını çalıştırmaz; eklentinin öbür işleri çalışır.")
-
-
-FeatureInput = NewFeature = ProcessingContext = ToolAnswer = _NoTool
 
 
 class Shape:

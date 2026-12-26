@@ -401,10 +401,10 @@ mod tests {
                 .unwrap()
                 .contains("viewBox=\"0 0 20 20\"")
         );
-        assert_eq!(mebis.requested_capabilities.len(), 10);
+        assert_eq!(mebis.requested_capabilities.len(), 7);
         assert_eq!(
             mebis.digest,
-            "sha256:189bdebc4639c2017a9d931a836f77f923d92ab1728f37faf212bef48e4c1d6d"
+            "sha256:61e1b113db25bda1d0f8c6f696d57917ca100eb0c353671c02a763a24ed69856"
         );
         // The report card's lines (docs/adr/8057 §86): the lock's packages, its own project left out; the altlık has
         // no Python and no examples.

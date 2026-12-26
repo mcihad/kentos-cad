@@ -47,30 +47,6 @@ def on_single_grave_placed(ctx: ext.MapToolContext, shape) -> ext.CommandResult:
     return ctx.add_feature("mezar_yeri", shape, {"durum": "BOS"})
 
 
-@ext.processing("occupancy-by-island")
-def occupancy_by_island(ctx: ext.ProcessingContext, islands, graves) -> dict:
-    stats: dict[str, dict[str, int]] = {}
-    # read_features answers Durdur between the objects (ext.Stopped): what the run wrote is taken back.
-    for g in ctx.read_features(graves):
-        row = stats.setdefault(g.attrs.get("ada_no", "BELIRSIZ"), {"toplam": 0, "dolu": 0})
-        row["toplam"] += 1
-        row["dolu"] += g.attrs.get("durum") == "DOLU"
-    return {"report": [{"ada_no": k, **v} for k, v in stats.items()]}
-
-
-@ext.processing("empty-graves")
-def empty_graves(ctx: ext.ProcessingContext, graves) -> dict:
-    """Durumu 'BOS' olan mezar yerlerini çıktı katmanına yazar (mezar ve ada numarasıyla) ve sayısını verir: ilk araç
-    tablo, bu araç katman üretir."""
-    empty = [
-        ext.NewFeature(source=g, attrs={"mezar_no": g.attrs.get("mezar_no", ""), "ada_no": g.attrs.get("ada_no", "")})
-        for g in ctx.read_features(graves)
-        if g.attrs.get("durum") == "BOS"
-    ]
-    ctx.summary(f"{len(empty)} boş mezar yeri bulundu.")
-    return {"empty": empty, "count": len(empty)}
-
-
 @ext.audit("status-mismatch")
 def audit_status_mismatch(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
     findings = []
@@ -90,8 +66,3 @@ def audit_status_mismatch(facts: ext.AuditFacts) -> list[ext.AuditFinding]:
                 )
             )
     return findings
-
-
-@ext.expr("mezar-etiketi")
-def mebis_mezar_etiketi(mezar_no: str, durum: str, merhum_adi: str | None = None) -> str:
-    return f"{mezar_no}\n({merhum_adi})" if durum == "DOLU" and merhum_adi else f"{mezar_no} [{durum}]"

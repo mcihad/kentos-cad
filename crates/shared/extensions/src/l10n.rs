@@ -1,16 +1,15 @@
-//! An extension's translations (the package: "`l10n/<dil>.json` manifest, şerit, panel ve form
-//! metinlerinin çevirileri"; ADIM 22's lesson "`l10n` anahtarları panel ve form metinlerine bağlanır"; docs/adr/8057
-//! §106).
+//! An extension's translations (the package: "`l10n/<dil>.json` manifest, şerit ve panel
+//! metinlerinin çevirileri"; docs/adr/8057 §106).
 //!
 //! - **A translation** is a flat JSON object, as MEBİS's reference package writes it: each key a text's place, each
 //!   value the text in the file's language (`"entrypoints.commands.init-schema.title": "Set up the MEBİS layers"`). The
 //!   manifest's language (`l10n.default`) is the package's own and has no file; a text no key names stays as written.
 //! - **A place** is the dotted path to the text: an object's key, a list's item by its `id`, else its `name`, else its
 //!   `value` (a choice's), else its number. The manifest's places stand as they are (`name`, `summary`,
-//!   `contributions.ribbonTabs.mebis.label`); a panel's begin `ui.<panel>`, an İşlemler tool's `tools.<tool>`, the
-//!   layer schema's `schema` and a form's `forms.<form>`, each by its local id ([`files`]).
-//! - **The texts** are what the user reads: a file's own `name` at its root (the manifest's, a form package's), and
-//!   every [`TEXT_KEYS`] text wherever it stands. An id, a command, a value, an expression is never one.
+//!   `contributions.ribbonTabs.mebis.label`); a panel's begin `ui.<panel>`, by its local
+//!   id, and the layer schema's `schema` ([`files`]).
+//! - **The texts** are what the user reads: a file's own `name` at its root (the manifest's), and every
+//!   [`TEXT_KEYS`] text wherever it stands. An id, a command, a value, an expression is never one.
 //! - **When:** KentOS's interface speaks Turkish ([`INTERFACE`]): an extension written in another language and
 //!   translated to Turkish is shown in Turkish; one written in Turkish is shown as written.
 //! - **Gate 1** refuses a file of another shape and warns of a place no text stands at (the text moved, the
@@ -151,19 +150,12 @@ pub fn texts_at(value: &Value, prefix: &str) -> BTreeMap<String, String> {
     out
 }
 
-/// The package's files whose texts a translation reaches, each with its places' prefix: its panels (`ui.<id>`), its
-/// İşlemler tools (`tools.<id>`), its layer schema (`schema`) and its forms (`forms.<id>`). The manifest's are its own.
+/// The package's files whose texts a translation reaches, each with its places' prefix: its panels (`ui.<id>`)
+/// and its layer schema (`schema`). The manifest's are its own.
 pub fn files(manifest: &Manifest) -> Vec<(String, String)> {
-    let e = &manifest.entrypoints;
     let mut out: Vec<(String, String)> = Vec::new();
-    for p in &e.panels {
+    for p in &manifest.entrypoints.panels {
         out.push((p.definition.clone(), format!("ui.{}", p.id)));
-    }
-    for t in &e.processing {
-        out.push((t.descriptor.clone(), format!("tools.{}", t.id)));
-    }
-    for f in &e.forms {
-        out.push((f.definition.clone(), format!("forms.{}", f.id)));
     }
     if let Some(schema) = &manifest.schema_file {
         out.push((schema.clone(), "schema".to_owned()));

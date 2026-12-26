@@ -47,10 +47,9 @@ geliştirilir.
 Katmanı bir eklentinin aracı yaptıysa köken alanı eklentiyi, sürümünü ve ortamını söyler; alan çizimle
 saklanır.
 
-## §16. Eklentiden eklentiye çağrı ve önizlemede kod yok
+## §16. Önizlemede eklenti kodu çalışmaz
 
-Bir eklenti yalnız kendi araçlarını ve manifestinde bağımlılık olarak bildirdiği eklentilerinkini çalıştırabilir.
-Önizlemede eklenti kodu çalışmaz.
+Önizleme manifestten kurulur; eklentinin kodu yalnız çağrılınca çalışır.
 
 ## §17. Eklentinin denetim kuralı: bulgu, odak, düzeltme
 
@@ -424,7 +423,7 @@ Emekliye ayrılan eklenti bunu ve yerine geçeni söyler.
 
 Güncelleme yetkiyi kendiliğinden genişletmez: yeni ya da genişleyen yetenek işaretsiz gelir.
 
-## §122. Sabitlenen aracın dayanağı alınınca nedeni söylenir: izin, Python, ortam
+## §122. Kurulmayan katkının nedeni söylenir: izin, Python, ortam
 
 Bir katkı kurulmadıysa nedeni söylenir: verilmeyen yetenek ya da seçilmeyen Python.
 

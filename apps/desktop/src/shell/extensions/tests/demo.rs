@@ -1155,9 +1155,13 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
     );
     // A capability the user did not grant: not loaded, back to the review; the installed one as it was.
     edit("manifest.json", &|m| {
-        m["requestedCapabilities"].as_array_mut().unwrap().push(json!({
-            "id": "datasets.read", "scope": "plugin-owned", "reason": "Kendi veri kümelerini okur."
-        }));
+        m["requestedCapabilities"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({
+                "id": "network", "scope": "plugin-owned", "reason": "Yapı kayıtlarını okur.",
+                "hosts": ["kayit.ornek.bel.tr"], "sendsDataToAi": false
+            }));
         m["entrypoints"]["panels"][0]["title"] = json!("Yapı süz");
     });
     let refused = gis.ext_workshop_reload(VITRIN).unwrap_err();

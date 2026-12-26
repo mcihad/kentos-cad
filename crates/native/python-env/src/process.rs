@@ -1,5 +1,5 @@
 //! An extension version's process for the work that does not wait on the window (docs/adr/8057
-//! §7): İşlemler' tools, run from any thread (the window's run thread, a job's, a command's), each extension version in
+//! §7): audit rules and trials, run from any thread (the window's run thread, a job's, a command's), each extension version in
 //! a process of its own, kept between runs and closed when idle.
 //!
 //! - **Started as a command's:** `<env>/python -I -X pycache_prefix=<env>/pyc -m kentos.ext_host` (the caller gives the
@@ -85,10 +85,10 @@ pub enum Heard {
 }
 
 /// What a run's code asks of its host (a call: `method`, `params`) answered: the result, or why not (a code and the
-/// words). An extension's İşlemler tool asks KentOS to run a built-in tool on data it holds (docs/adr/8057 §47).
+/// words).
 pub type Answer<'a> = dyn FnMut(&str, &Value) -> Result<Value, (String, String)> + 'a;
 
-/// The answer of a run whose host answers nothing: a tool has no drawing, its inputs came as data (PY-TOOL-09).
+/// The answer of a run whose host answers nothing: a rule has no drawing, its inputs came as data (PY-TOOL-09).
 pub fn refuse_calls(_: &str, _: &Value) -> Result<Value, (String, String)> {
     Err((
         "capability".to_owned(),
@@ -505,8 +505,8 @@ impl Pool {
                             stream: m["stream"].as_str().unwrap_or("out").to_owned(),
                             text: m["text"].as_str().unwrap_or_default().to_owned(),
                         }),
-                        // What its code asks: answered by the run's host (a tool's built-in tools on its own data,
-                        // docs/adr/8057 §47), else refused; a tool has no drawing (PY-TOOL-09).
+                        // What its code asks: answered by the run's host (a trial's drawing), else refused; a rule
+                        // has no drawing (PY-TOOL-09).
                         "call" => {
                             let method = m["method"].as_str().unwrap_or_default();
                             let reply = match answer(method, &m["params"]) {

@@ -22,8 +22,8 @@ pub(crate) enum Kind {
 /// How `path` is read: none for a file not of text (an image, a GeoPackage).
 pub(crate) fn kind(path: &str) -> Option<Kind> {
     match paths::extension(path).as_str() {
-        "py" | "pyi" | "json" | "kform" | "toml" | "lock" | "svg" | "csv" | "cfg" | "ini"
-        | "yaml" | "yml" | "sql" | "xml" | "qml" | "css" => Some(Kind::Code),
+        "py" | "pyi" | "json" | "toml" | "lock" | "svg" | "csv" | "cfg" | "ini" | "yaml"
+        | "yml" | "sql" | "xml" | "qml" | "css" => Some(Kind::Code),
         "md" | "txt" | "rst" => Some(Kind::Prose),
         // LICENSE, NOTICE, .gitignore.
         "" => Some(Kind::Prose),
@@ -81,10 +81,7 @@ pub(crate) fn scan(
             return;
         }
     };
-    let data_file = matches!(
-        paths::extension(path).as_str(),
-        "json" | "kform" | "toml" | "lock"
-    );
+    let data_file = matches!(paths::extension(path).as_str(), "json" | "toml" | "lock");
     let mut found = 0usize;
     let (mut line, mut column) = (1usize, 0usize);
     for (offset, c) in text.char_indices() {

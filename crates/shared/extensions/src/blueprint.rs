@@ -486,10 +486,5 @@ mod tests {
         assert_eq!(Contribution::parse("mapTool"), Some(Contribution::MapTool));
         assert_eq!(Contribution::parse("panel"), Some(Contribution::Panel));
         assert_eq!(Contribution::parse("dialog"), None);
-        assert_eq!(
-            Contribution::parse("processing"),
-            None,
-            "what KentOS does not run has no example"
-        );
     }
 }

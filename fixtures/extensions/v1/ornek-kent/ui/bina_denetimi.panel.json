@@ -1,0 +1,9 @@
+{
+  "format": "kentos.ui.panel",
+  "schemaVersion": 1,
+  "title": "Bina denetimi",
+  "body": [
+    { "type": "text", "text": "Denetlenen binanın durumunu, kat sayısını ve malzemesini Bina katmanındaki nesnesine yazın." },
+    { "type": "text", "text": "Denetim bitince Mimari denetim ile çizimin tamamını yeniden denetleyin." }
+  ]
+}

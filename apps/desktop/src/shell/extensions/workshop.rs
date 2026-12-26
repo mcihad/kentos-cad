@@ -9,7 +9,7 @@
 //!   reads the new code. Not while one of its runs goes.
 //! - **Only the workshop's own:** an extension installed from a file, a catalog or another folder is not reloaded.
 //! - **The preview is the app's own model:** the ribbon tab as drawn (each button's `when` judged now), the panels'
-//!   components as KentOS draws them, the İşlemler tools and menu items the registry holds, and whether Python is ready.
+//!   components as KentOS draws them, the menu items the registry holds, and whether Python is ready.
 
 use std::collections::BTreeSet;
 use std::path::Path;

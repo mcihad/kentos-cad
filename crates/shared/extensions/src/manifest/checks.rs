@@ -145,7 +145,7 @@ impl Manifest {
             c.add(
                 "manifest_runtimes",
                 "/runtimes",
-                "Çalışma ortamı listesi boş; desktop, headless ya da cloud yazın.",
+                "Çalışma ortamı listesi boş; desktop ya da headless yazın.",
             );
         }
         if m.runtimes.iter().collect::<BTreeSet<_>>().len() != m.runtimes.len() {
@@ -206,13 +206,6 @@ impl Manifest {
             }
         }
         let ids = self.check_entrypoints(&mut c);
-        for (at, what) in self.left_out() {
-            c.warn(
-                "contribution_left_out",
-                at,
-                format!("Bu KentOS'ta {what} desteklenmiyor: paket açılır, bu katkı yok sayılır."),
-            );
-        }
         if !m.modules.is_empty() && !m.modules.contains(&Module::Mimari) {
             c.warn(
                 "manifest_modules_left_out",
@@ -343,7 +336,7 @@ impl Manifest {
         }
     }
 
-    /// The entrypoints' own rules; their local ids and kinds, ids unique across them and the data sources.
+    /// The entrypoints' own rules; their local ids and kinds, ids unique across them.
     pub(super) fn check_entrypoints<'m>(&'m self, c: &mut Checker<'_>) -> BTreeMap<&'m str, Kind> {
         let e = &self.entrypoints;
         let mut ids: BTreeMap<&str, Kind> = BTreeMap::new();
@@ -425,27 +418,11 @@ impl Manifest {
                 }
             }
         }
-        for (i, entry) in e.processing.iter().enumerate() {
-            claim(
-                c,
-                format!("/entrypoints/processing/{i}"),
-                &entry.id,
-                Kind::Processing,
-            );
-        }
         for (i, entry) in e.audits.iter().enumerate() {
             let at = format!("/entrypoints/audits/{i}");
             claim(c, at.clone(), &entry.id, Kind::Audit);
             c.line(&format!("{at}/title"), "Başlık", &entry.title, 80);
             c.handler(&format!("{at}/handler"), &entry.handler);
-        }
-        for (i, entry) in e.expressions.iter().enumerate() {
-            claim(
-                c,
-                format!("/entrypoints/expressions/{i}"),
-                &entry.id,
-                Kind::Expression,
-            );
         }
         for (i, entry) in e.panels.iter().enumerate() {
             let at = format!("/entrypoints/panels/{i}");
@@ -455,17 +432,6 @@ impl Manifest {
                 &format!("{at}/definition"),
                 &entry.definition,
                 Some(".panel.json"),
-            );
-        }
-        for (i, entry) in e.forms.iter().enumerate() {
-            claim(c, format!("/entrypoints/forms/{i}"), &entry.id, Kind::Form);
-        }
-        for (i, source) in self.contributions.data_sources.iter().enumerate() {
-            claim(
-                c,
-                format!("/contributions/dataSources/{i}"),
-                &source.id,
-                Kind::DataSource,
             );
         }
         ids
@@ -482,8 +448,7 @@ impl Manifest {
             ),
             None => {}
             Some(python) => {
-                let e = &self.entrypoints;
-                if handlers.is_empty() && e.processing.is_empty() && e.expressions.is_empty() {
+                if handlers.is_empty() {
                     c.warn(
                         "manifest_python_unused",
                         "/python",
@@ -575,15 +540,7 @@ impl Manifest {
                 }
                 for (k, item) in panel.items.iter().enumerate() {
                     let at = format!("{at}/items/{k}");
-                    let found = targets(
-                        &item.command,
-                        &item.map_tool,
-                        &item.processing,
-                        &item.audit,
-                        &item.panel,
-                        &item.form,
-                        &item.data_source,
-                    );
+                    let found = targets(&item.command, &item.map_tool, &item.audit, &item.panel);
                     c.item(&at, found, item.builtin.as_deref(), ids);
                     if let Some(label) = &item.label {
                         c.line(&format!("{at}/label"), "Düğme adı", label, 40);
@@ -606,15 +563,7 @@ impl Manifest {
         }
         for (i, item) in contributions.context_menus.iter().enumerate() {
             let at = format!("/contributions/contextMenus/{i}");
-            let found = targets(
-                &item.command,
-                &item.map_tool,
-                &item.processing,
-                &item.audit,
-                &item.panel,
-                &item.form,
-                &item.data_source,
-            );
+            let found = targets(&item.command, &item.map_tool, &item.audit, &item.panel);
             c.item(&at, found, item.builtin.as_deref(), ids);
             if let Some(label) = &item.label {
                 c.line(&format!("{at}/label"), "Menü adı", label, 60);
@@ -735,10 +684,7 @@ impl Manifest {
             );
         }
         for (i, request) in self.requested_capabilities.iter().enumerate() {
-            if request.id.is_contribution()
-                && request.id.is_supported()
-                && !needed.contains_key(&request.id)
-            {
+            if request.id.is_contribution() && !needed.contains_key(&request.id) {
                 c.warn(
                     "manifest_capability_unused",
                     format!("/requestedCapabilities/{i}"),
@@ -751,7 +697,7 @@ impl Manifest {
         }
     }
 
-    /// The capabilities what the manifest adds and KentOS runs needs, with the reason in words.
+    /// The capabilities what the manifest adds needs, with the reason in words.
     pub(super) fn needed_capabilities(&self) -> BTreeMap<Capability, &'static str> {
         let e = &self.entrypoints;
         let k = &self.contributions;

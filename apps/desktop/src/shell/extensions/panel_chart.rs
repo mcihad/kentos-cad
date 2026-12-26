@@ -1,5 +1,5 @@
-//! An extension panel's chart (docs/adr/8057 §25): the rows a command answered, read as KentOS's charts read an
-//! İşlemler table (`table_columns`: each column's kind from its cells), worked out by the panel's `chart` (its kind,
+//! An extension panel's chart (docs/adr/8057 §25): the rows a command answered, read as KentOS's charts read a
+//! table (`table_columns`: each column's kind from its cells), worked out by the panel's `chart` (its kind,
 //! category, value and aggregate) and painted as the Grafik tab paints its own (`charts::canvas::Still`).
 //!
 //! - **Worked out when its rows come**, not at every frame: a chart's model (its categories counted, its values
@@ -39,7 +39,7 @@ pub(crate) struct PanelChart {
     pub(crate) rows: usize,
 }
 
-/// A cell as an İşlemler table's: its text, a number as JSON writes it, none empty.
+/// A cell of a table: its text, a number as JSON writes it, none empty.
 fn cell_text(value: &Value) -> String {
     match value {
         Value::Null => String::new(),

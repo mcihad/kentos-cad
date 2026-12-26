@@ -19,9 +19,6 @@
 //! - [`verify`], [`blueprint`], [`sdk_pack`]: what an agent writing an extension is given: the folder's check, a
 //!   starting folder that passes it, and the SDK in one read (`kentos://sdk/ai-kek-pack`).
 //!
-//! What an older package may still add and this KentOS does not run (an İşlemler tool, an expression function, a form, a
-//! data source) is read and left out with a warning ([`Manifest::left_out`]): the package opens.
-//!
 //! Pure: no file system and no network. A host reads the file and hands the bytes over.
 
 pub mod archive;

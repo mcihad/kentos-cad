@@ -163,22 +163,6 @@ def unmarked(ctx):
     return ctx.message("çalışmamalıydı")
 
 
-# What KentOS does not run: the module holding them loads, its other functions work.
-@ext.processing("areas")
-def areas(ctx: ext.ProcessingContext, parcels: ext.FeatureInput) -> list[ext.NewFeature]:
-    return [ext.NewFeature(source=parcels[0])]
-
-
-@ext.expr("ada-parsel")
-def ada_parsel(ada, parsel):
-    return f"{ada}/{parsel}"
-
-
-@ext.command("runs-a-tool")
-def runs_a_tool(ctx):
-    ctx.run_tool("geometry.buffer", distance=1)
-
-
 @ext.command("asks-host")
 def asks_host(ctx):
     """Asks KentOS for something it refuses: the failure says KentOS's words."""
@@ -533,24 +517,6 @@ class ExtHostTest(unittest.TestCase):
         self.assertEqual(refused["type"], "refused")
         self.assertIn("kentos", refused["message"])
 
-    def test_the_parts_kentos_does_not_run_are_said_and_the_others_work(self) -> None:
-        # An İşlemler tool and an expression function: refused as a missing ability before their code is imported; a
-        # command of the same module, whose tool is annotated with the tools' own types, still runs.
-        self.kentos.hello()
-        for local, handler, kind in (("areas", "deneme.logic:areas", "processing"),
-                                     ("ada-parsel", "deneme.logic:ada_parsel", "expression")):
-            done, _ = self.kentos.invoke(local, handler, kind=kind)
-            self.assertFalse(done["ok"])
-            self.assertTrue(done.get("unavailable"), done)
-            self.assertIn("işlem araçlarını ve ifade işlevlerini", done["message"])
-        self.assertFalse(os.path.exists(self.imported), "nothing imported for them")
-        done, _ = self.kentos.invoke("count-layers", "deneme.logic:count_layers")
-        self.assertTrue(done["ok"], done)
-        # A command that asks for a tool ends with the same calm words.
-        done, _ = self.kentos.invoke("runs-a-tool", "deneme.logic:runs_a_tool")
-        self.assertTrue(done.get("unavailable"), done)
-        self.assertIn("geometry.buffer", done["message"])
-
     def audit(self, local: str, handler: str, facts: dict[str, Any]) -> dict[str, Any]:
         """An audit rule run on `facts` (docs/adr/8057 §17): its done."""
         self.kentos.runs += 1
@@ -618,9 +584,9 @@ class ExtHostTest(unittest.TestCase):
         self.assertEqual((made["kind"], made["attrs"]), ("polygon", {"durum": "BOS", "boyut": "1.1"}))
         self.assertEqual(len(made["pts"]), 4)
 
-    def test_a_processing_tool_is_not_run_as_a_command(self) -> None:
+    def test_a_map_tool_is_not_run_as_a_command(self) -> None:
         self.kentos.hello()
-        done, _ = self.kentos.invoke("areas", "deneme.logic:areas")
+        done, _ = self.kentos.invoke("place", "deneme.logic:place")
         self.assertTrue(done.get("refused"), done)
 
     def test_another_protocol_is_refused(self) -> None:

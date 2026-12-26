@@ -249,9 +249,6 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
     done: dict[str, Any] = {"type": "done", "id": run_id}
     try:
         kind = str(message.get("kind", ""))
-        if kind in ("processing", "expression"):
-            # KentOS leaves these parts of an extension out: nothing of theirs is imported or run.
-            raise ext.NotAvailable("KentOS eklentilerin işlem araçlarını ve ifade işlevlerini çalıştırmaz.")
         fn = resolve(str(message.get("handler", "")), kind, str(message.get("local", "")))
         link = ext._Link(channel.send, run_id, stop, channel.call)
         if kind == "audit":

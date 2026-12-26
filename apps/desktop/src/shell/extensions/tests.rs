@@ -96,8 +96,8 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     assert_eq!(
         actions,
         [
-            &Action::Unavailable(super::ribbon::NO_SOURCES.into()),
-            &Action::Unavailable(super::ribbon::NO_FORMS.into()),
+            &Action::Builtin("arch.underlays"),
+            &Action::OpenPanel(KENT.into(), "bina-denetimi".into()),
             &Action::Builtin("layer.showAll"),
         ]
     );
@@ -257,7 +257,7 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
 }
 
 /// The report card's signals filter the catalog (docs/adr/8057 §88): an agent's package and a person's, one that does
-/// not run on this KentOS, none offline (both fixtures ask for the network).
+/// not run on this KentOS, both offline (neither fixture asks for the network).
 #[test]
 fn the_report_cards_signals_filter_the_catalog() {
     let root = temp("sinyal");
@@ -298,7 +298,7 @@ fn the_report_cards_signals_filter_the_catalog() {
     assert_eq!(shown(&mut gis, Signal::ByAgent), ["tr.ornek.altlik"]);
     assert_eq!(shown(&mut gis, Signal::ByPerson), ["tr.ornek.kent-rehberi"]);
     assert_eq!(shown(&mut gis, Signal::Runs), ["tr.ornek.altlik"]);
-    assert!(shown(&mut gis, Signal::Offline).is_empty());
+    assert_eq!(shown(&mut gis, Signal::Offline).len(), 2);
     assert_eq!(shown(&mut gis, Signal::NoPackages).len(), 2);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&folder);
@@ -439,8 +439,8 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-/// The owner's wish (13 November): when an extension fails we know clearly what, where and why. A data source that
-/// cannot be reached is the extension's error with its name in Uyarılar, not a silent window; the manager opens on it,
+/// The owner's wish (13 November): when an extension fails we know clearly what, where and why. A panel that
+/// cannot be read is the extension's error with its name in Uyarılar, not a silent window; the manager opens on it,
 /// shows the problem first and copies a report; a start that cannot run it says so as an error with its name and which
 /// file changed, and the next start says it is not running.
 #[test]
@@ -454,21 +454,23 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     .expect("the demo file reads");
     gis.document = Some(crate::document::Document::new(snapshot, None).expect("opens"));
 
-    // Its data source, and the server does not answer.
+    // Its panel's description does not read.
     gis.extension_failed(
         KENT,
-        "veri kaynağı “Ortofoto (2026)”",
-        "source_unreachable",
-        "Servise bağlanılamadı.",
-        Some("Bağlantı reddedildi: harita.ornek.bel.tr:443"),
+        "panel “Rehber (2026)”",
+        "panel_invalid",
+        "Panelin tanımı okunamadı.",
+        Some("beklenmeyen alan: 4. satır"),
     );
     let said = gis.log.last().expect("said");
     assert_eq!(said.level, Level::Error);
     assert!(
         said.text.starts_with(
-            "Kent Rehberi eklentisi hata verdi — veri kaynağı “Ortofoto (2026)”: Servise bağlanılamadı"
-        ) && said.text.contains("[Bağlantı reddedildi: harita.ornek.bel.tr:443]")
-            && said.text.ends_with("Ayrıntı ve rapor: Eklentiler › Kent Rehberi."),
+            "Kent Rehberi eklentisi hata verdi — panel “Rehber (2026)”: Panelin tanımı okunamadı"
+        ) && said.text.contains("[beklenmeyen alan: 4. satır]")
+            && said
+                .text
+                .ends_with("Ayrıntı ve rapor: Eklentiler › Kent Rehberi."),
         "{}",
         said.text
     );
@@ -476,7 +478,7 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     let problem = view[0].problem.clone().expect("the problem");
     assert_eq!(
         (problem.code.as_str(), problem.version.as_deref()),
-        ("source_unreachable", Some("1.0.0"))
+        ("panel_invalid", Some("1.0.0"))
     );
     assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
     // The status bar's cell stays until it is mended; clicked, the manager on it.
@@ -509,20 +511,19 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
         "# Eklenti raporu: Kent Rehberi 1.0.0",
         "- Kimlik: `tr.ornek.kent-rehberi`",
         "## Sorun",
-        "veri kaynağı “Ortofoto (2026)” · source_unreachable",
-        "Bağlantı reddedildi: harita.ornek.bel.tr:443",
+        "panel “Rehber (2026)” · panel_invalid",
+        "beklenmeyen alan: 4. satır",
         "## Son kayıtlar (yeniden eskiye)",
         "installed",
     ] {
         assert!(report.contains(part), "{part}:\n{report}");
     }
-    // The server answers at last (the service window's Bağlan read it): the source works again, its error no longer
-    // stands and the cell goes.
+    // The panel reads at last: it works again, its error no longer stands and the cell goes.
     gis.extension_worked(
         KENT,
-        "veri kaynağı “Ortofoto (2026)”",
-        "source_connected",
-        "Servise bağlanıldı.",
+        "panel “Rehber (2026)”",
+        "panel_opened",
+        "Panel açıldı.",
     );
     assert!(
         gis.extensions.troubles.is_empty(),
@@ -545,17 +546,17 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
 
     // A file changed on disk: the next start says it as an error with the name and the file.
     drop(gis);
-    let form = root
+    let panel = root
         .join("packages")
         .join(KENT)
         .join("1.0.0")
-        .join("forms")
-        .join("bina_denetimi.kform");
-    let mut permissions = std::fs::metadata(&form).unwrap().permissions();
+        .join("ui")
+        .join("bina_denetimi.panel.json");
+    let mut permissions = std::fs::metadata(&panel).unwrap().permissions();
     #[allow(clippy::permissions_set_readonly_false)]
     permissions.set_readonly(false);
-    std::fs::set_permissions(&form, permissions).unwrap();
-    std::fs::write(&form, "{}").unwrap();
+    std::fs::set_permissions(&panel, permissions).unwrap();
+    std::fs::write(&panel, "{}").unwrap();
     let (_, notes) = Extensions::open(&root, false);
     let error = notes
         .iter()
@@ -563,7 +564,7 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
         .map(|(_, words)| words.as_str())
         .unwrap_or_default();
     assert!(
-        error.starts_with("Kent Rehberi eklentisi çalıştırılmadı: Kurulu dosyalar kurulduğu hâlinden farklı: forms/bina_denetimi.kform değişmiş."),
+        error.starts_with("Kent Rehberi eklentisi çalıştırılmadı: Kurulu dosyalar kurulduğu hâlinden farklı: ui/bina_denetimi.panel.json değişmiş."),
         "{notes:#?}"
     );
     // The start after: not running, said with its state.
@@ -600,23 +601,22 @@ fn komut_ara_finds_an_extensions_buttons() {
     let root = temp("ara");
     let mut gis = app(&root);
     install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    // After KentOS's own command whose alias is the very word (Raster ekle…, ORTOFOTO): an alias equal comes first.
-    gis.ribbon_search = "ortofoto".into();
+    gis.ribbon_search = "bina denetimi".into();
     let rows = gis.search_rows();
     let at = rows
         .iter()
-        .position(|r| r.title == "Ortofoto (2026)")
+        .position(|r| r.title == "Bina denetimi listesi")
         .expect("the extension's button");
     let row = &rows[at];
     assert_eq!(
         (row.detail.as_ref(), row.enabled, row.revealable),
         (
-            "Mimari harita servisi ve veri tablosu açmaz; bu veri kaynağı burada kullanılmaz. · Kent Rehberi eklentisi",
-            false,
+            "Kent Rehberi › Denetim · Kent Rehberi eklentisi",
+            true,
             true
         )
     );
-    // By the extension's name: its own buttons, not the KentOS command it also shows (Öznitelik tablosu).
+    // By the extension's name: its own buttons, not the KentOS commands it also shows (Tümünü göster).
     gis.ribbon_search = "kent rehberi".into();
     let titles: Vec<String> = gis
         .search_rows()
@@ -624,20 +624,16 @@ fn komut_ara_finds_an_extensions_buttons() {
         .map(|r| r.title.to_string())
         .collect();
     assert!(
-        titles.contains(&"Ortofoto (2026)".to_owned())
-            && titles.contains(&"Bina denetimi formu".to_owned()),
+        titles.contains(&"Bina denetimi listesi".to_owned()),
         "{titles:?}"
     );
-    assert!(
-        !titles.contains(&"Öznitelik tablosu".to_owned()),
-        "{titles:?}"
-    );
+    assert!(!titles.contains(&"Tümünü göster".to_owned()), "{titles:?}");
     // Alt+Enter: its tab, the button outlined.
-    gis.ribbon_search = "ortofoto".into();
+    gis.ribbon_search = "bina denetimi".into();
     let _ = gis.search_reveal(at);
     assert_eq!(gis.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
     let hit = gis.extensions.flash.expect("outlined");
-    assert_eq!((hit.panel, hit.item), (0, 0));
+    assert_eq!((hit.panel, hit.item), (1, 0));
     let _ = gis.ribbon(false);
     let _ = gis.extensions_event(Event::FlashEnd(hit.tab, hit.panel, hit.item));
     assert_eq!(gis.extensions.flash, None);
@@ -688,16 +684,14 @@ fn an_extensions_tab_and_its_buttons_have_key_tips() {
     // Typed: the tab opens, its buttons get tips; a builtin button too, where the program offers it.
     letter(&mut gis, "k");
     assert_eq!(gis.shown_tab(), tab);
-    // Ortofoto and the form are off here: their buttons get no tip.
-    assert_eq!(tip(&gis, TipKey::ExtItem(tab, 0, 0)), None);
-    assert_eq!(tip(&gis, TipKey::ExtItem(tab, 1, 0)), None);
+    assert!(tip(&gis, TipKey::ExtItem(tab, 0, 0)).is_some());
+    assert!(tip(&gis, TipKey::ExtItem(tab, 1, 0)).is_some());
     let _ = gis.ribbon(false);
-    // Ortofoto's data source is not used here: its button is off, so is its tip's control.
     let controls = gis.extension_tip_controls(tab);
     assert!(
-        !controls
+        controls
             .iter()
-            .any(|(_, label, _)| label == "Ortofoto (2026)")
+            .any(|(_, label, _)| label == "Bina denetimi listesi")
     );
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&bare_root);
@@ -788,13 +782,13 @@ fn a_packages_own_icons_are_drawn() {
     assert_eq!(
         tab.panels[1].items[0].icon,
         svg("denetim.svg"),
-        "the form's own icon"
+        "the button's own icon"
     );
     assert_ne!(tab.panels[0].items[0].icon, svg("denetim.svg"));
     assert_eq!(
         tab.panels[0].items[0].icon,
-        crate::icons::from_web(Some("serviceSettings")),
-        "a data source without one: the service icon"
+        crate::icons::from_web(Some("modelUnderlay")),
+        "a command without one: the command's icon"
     );
     assert_eq!(
         gis.extensions.icons.get(KENT),
@@ -874,9 +868,9 @@ fn the_manager_lists_by_part_word_and_program() {
     let _ = gis.extensions_event(Event::Install);
     assert_eq!(counts(&gis), [1, 1, 0, 2, 0]);
     // A word: its name, its summary, a publisher; nothing found says so.
-    let _ = gis.extensions_event(Event::Query("altlık".into()));
+    let _ = gis.extensions_event(Event::Query("altlık kısayolu".into()));
     assert_eq!(counts(&gis), [0, 1, 0, 1, 0]);
-    let _ = gis.extensions_event(Event::Query("öznitelik tablosu".into()));
+    let _ = gis.extensions_event(Event::Query("denetim listesi".into()));
     assert_eq!(counts(&gis), [1, 0, 0, 1, 0], "Kent Rehberi's summary");
     let _ = gis.extensions_event(Event::Query("yok böyle".into()));
     assert_eq!(counts(&gis), [0, 0, 0, 0, 0]);
@@ -900,9 +894,9 @@ fn the_manager_lists_by_part_word_and_program() {
     // Sorunlu: an extension with an error standing.
     gis.extension_failed(
         KENT,
-        "form “bina-denetimi”",
-        "form_invalid",
-        "Form okunamadı.",
+        "panel “bina-denetimi”",
+        "panel_invalid",
+        "Panel okunamadı.",
         None,
     );
     assert_eq!(counts(&gis)[4], 1);

@@ -174,8 +174,7 @@ pub(crate) struct Extensions {
     /// Each installed extension's own icon (its SVG in the package), read when the registry changes, not at every
     /// frame; the puzzle where none.
     pub(crate) icons: std::collections::BTreeMap<String, kentos_ui::icon::Icon>,
-    /// Why each Python extension's code does not run now (none: it runs), worked out with the ribbon's words: a
-    /// form's action button reads it at every frame (actions.rs).
+    /// Why each Python extension's code does not run now (none: it runs), worked out with the ribbon's words.
     pub(crate) python_reasons: std::collections::BTreeMap<String, Option<String>>,
     /// The last audit rule's run, its findings in Eklenti denetimi (audits.rs).
     pub(crate) audit: Option<audits::AuditState>,
@@ -207,7 +206,7 @@ pub(crate) struct Extensions {
     pub(crate) runner_generation: u64,
     /// The last run's result: the extension, its title, what it returned.
     pub(crate) result: Option<(String, String, serde_json::Value)>,
-    /// Their İşlemler tools: listed from the registry, run in the extension versions' processes (tools.rs).
+    /// The extension versions' processes (tools.rs).
     pub(crate) tools: tools::ExtTools,
     /// A map tool drawing (runner.rs): its extension, local id, title and what it captures;
     /// started again after each placement until Esc or a failure.
