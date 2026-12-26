@@ -432,7 +432,10 @@ impl<'l> Emitter<'l> {
         layer: &str,
         name: &str,
         placed: &Placed,
-        attrs: BTreeMap<String, String>,
+        (attrs, clipping): (
+            BTreeMap<String, String>,
+            Option<kentos_contracts::InsertClip>,
+        ),
     ) -> bool {
         let key = name.to_uppercase();
         let Some(&id) = self.kept.get(&key) else {
@@ -494,7 +497,7 @@ impl<'l> Emitter<'l> {
         base.attrs = attrs;
         self.push(Entity::Insert(InsertEntity {
             arch: Default::default(),
-            clipping: None,
+            clipping,
             parameters: Default::default(),
             attribute_places: Default::default(),
             base,

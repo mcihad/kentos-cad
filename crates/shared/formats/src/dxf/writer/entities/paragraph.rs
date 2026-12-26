@@ -8,7 +8,7 @@
 //! break, each run a group (`{…}`) with its formats' switches. The exact
 //! turn is KentOS's data when the direction written does not give it back.
 
-use kentos_contracts::{ParagraphLayout, TextAlign, TextEntity, TextRun, TextScript};
+use kentos_contracts::{ParagraphLayout, TextAlign, TextEntity, TextRun, TextScript, Vec2};
 use kentos_geometry_core::Vec2 as CoreVec2;
 use kentos_geometry_core::entity::TextPlace;
 use kentos_geometry_core::text::Font;
@@ -22,6 +22,20 @@ use crate::geom::v;
 use crate::math::sin_cos_deg;
 
 const WHAT: &str = "Çok satırlı yazı";
+
+/// A text of one line written as an MTEXT for its mask (docs/adr/9503): its own place beside the one the file has.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(crate) struct OneLine {
+    /// The MTEXT's insertion point and height, as the file has them.
+    pub at: Vec2,
+    pub size: f64,
+    /// The text's own.
+    pub p: Vec2,
+    pub height: f64,
+    pub rotation: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub align: Option<TextAlign>,
+}
 
 /// MTEXT's attachment point (71) of an alignment: 1 to 3 the top's left,
 /// centre and right, 4 to 6 the middle's, 7 to 9 the bottom's; none for a
@@ -187,8 +201,29 @@ pub(crate) fn paragraph_value(
 }
 
 impl Writer<'_> {
+    /// A text of one line over a mask as an MTEXT with its background (docs/adr/9503), as wide as a TEXT of it is
+    /// written (docs/adr/8046 §2); KentOS reads the same text back.
+    pub(super) fn masked_line(&mut self, t: &TextEntity) -> bool {
+        let mut meta = Self::base_meta(&t.base);
+        meta.fit = (self.styles.text(&t.face) == "Standard")
+            .then(|| super::super::arial_fit(&t.text, t.face.bold))
+            .flatten();
+        let Some(fit) = meta.fit else {
+            return self.mtext(t, meta, true);
+        };
+        let wide = TextEntity {
+            width_factor: Some((t.width_factor.unwrap_or(1.0) * fit * 1e6).round() / 1e6),
+            ..t.clone()
+        };
+        self.mtext(&wide, meta, true)
+    }
+
     /// A multi-line text (docs/adr/0182 §5) as an MTEXT; `meta` its KentOS data.
-    pub(super) fn paragraph(&mut self, t: &TextEntity, mut meta: Meta) -> bool {
+    pub(super) fn paragraph(&mut self, t: &TextEntity, meta: Meta) -> bool {
+        self.mtext(t, meta, false)
+    }
+
+    fn mtext(&mut self, t: &TextEntity, mut meta: Meta, one_line: bool) -> bool {
         if t.text.trim().is_empty() {
             self.report.skip(WHAT, "boş yazı yazılmadı", 0);
             return false;
@@ -229,11 +264,13 @@ impl Writer<'_> {
                     path: None,
                 };
                 let q = place.realigned(core_align(top), Font::from_id("arimo"));
-                self.report.note(
-                    WHAT,
-                    "taban hizalı yazı MTEXT'e üst hizasıyla yazıldı (MTEXT'in taban hizası yok); yeri aynı",
-                    0,
-                );
+                if !one_line {
+                    self.report.note(
+                        WHAT,
+                        "taban hizalı yazı MTEXT'e üst hizasıyla yazıldı (MTEXT'in taban hizası yok); yeri aynı",
+                        0,
+                    );
+                }
                 (n, v(q.x, q.y))
             }
         };
@@ -275,6 +312,18 @@ impl Writer<'_> {
             crate::dxf::capitals::drop(crate::dxf::capitals::attach_up(attach), t.height, share);
         let (fx, fy) = crate::dxf::capitals::lowered((p.x, p.y), sin_cos_deg(t.rotation), drop);
         meta.at = (drop != 0.0).then_some((p.x, p.y));
+        if one_line {
+            meta.at = None;
+            meta.one_line = serde_json::to_string(&OneLine {
+                at: v(fx, fy),
+                size: crate::dxf::capitals::written(t.height, share),
+                p: t.p,
+                height: t.height,
+                rotation: t.rotation,
+                align: t.align,
+            })
+            .ok();
+        }
         self.begin("MTEXT", &t.base);
         self.out.str(100, "AcDbMText");
         // Its plane's Z (docs/adr/9407 decision 27).

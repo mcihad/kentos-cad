@@ -281,13 +281,14 @@ fn write_kept(
         tell(Stage::Drawing { done, total });
         !stop.load(Ordering::Relaxed)
     });
-    let made = kentos_headless::cad_save::make(model, kept, file, &mut watch).map_err(|e| {
-        if stop.load(Ordering::Relaxed) {
-            SaveError::Stopped
-        } else {
-            SaveError::Failed(e.message)
-        }
-    })?;
+    let made = kentos_headless::cad_save::make_in(model, kept, file, path.parent(), &mut watch)
+        .map_err(|e| {
+            if stop.load(Ordering::Relaxed) {
+                SaveError::Stopped
+            } else {
+                SaveError::Failed(e.message)
+            }
+        })?;
     kentos_headless::cad_save::keep_backup(path).map_err(|e| {
         SaveError::Failed(format!(
             "{} kopyası (.bak) alınamadı: {}",

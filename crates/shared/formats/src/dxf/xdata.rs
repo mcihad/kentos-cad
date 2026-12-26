@@ -184,6 +184,17 @@ pub struct Meta {
     /// "_", a tag taken before "_2" …): tag → name. Read back, the ATTRIB under the tag takes the name, its value the
     /// file's.
     pub tag_names: BTreeMap<String, String>,
+    /// A picture's own fields without its source, as the contract's JSON (docs/adr/9503): the IMAGE's vectors round
+    /// them.
+    pub picture: Option<String>,
+    /// A mask's own outline and frame as JSON (docs/adr/9503): the WIPEOUT's box rounds its corners, its frame is every
+    /// mask's.
+    pub wipeout: Option<String>,
+    /// A clipped insert's own clipping as JSON (docs/adr/9503): the filter says no frame, and not that the outside is
+    /// kept.
+    pub clip: Option<String>,
+    /// A text of one line over a mask, written as an MTEXT: its own place, height and turn as JSON (docs/adr/9503).
+    pub one_line: Option<String>,
 }
 
 /// A STYLE record's `face` when KentOS wrote it for a styleless face
@@ -429,6 +440,16 @@ pub fn groups(meta: &Meta) -> Vec<(i32, String)> {
     if let Some(p) = &meta.symbol_place {
         item("symbolplace", &mut out, |o| string(p, o));
     }
+    for (tag, json) in [
+        ("picture", &meta.picture),
+        ("wipeout", &meta.wipeout),
+        ("clip", &meta.clip),
+        ("oneline", &meta.one_line),
+    ] {
+        if let Some(json) = json {
+            item(tag, &mut out, |o| string(json, o));
+        }
+    }
     if let Some(d) = &meta.dimension {
         item("dimension", &mut out, |o| {
             string(&d.style, o);
@@ -451,6 +472,11 @@ pub fn groups(meta: &Meta) -> Vec<(i32, String)> {
         });
     }
     out
+}
+
+/// Whether an object's KentOS data stays within what a DXF reader keeps.
+pub fn fits(meta: &Meta) -> bool {
+    size(&groups(meta)) <= MAX_BYTES
 }
 
 /// About how many bytes a DXF reader counts for these groups (the limit is 16 KB per object).
@@ -670,6 +696,10 @@ pub fn read(groups: &[(i32, String)]) -> Option<Meta> {
             "fields" => m.fields = text(a).or(m.fields),
             "hatch" => m.hatch = text(a).or(m.hatch),
             "symbolplace" => m.symbol_place = text(a).or(m.symbol_place),
+            "picture" => m.picture = text(a).or(m.picture),
+            "wipeout" => m.wipeout = text(a).or(m.wipeout),
+            "clip" => m.clip = text(a).or(m.clip),
+            "oneline" => m.one_line = text(a).or(m.one_line),
             "noteturn" => m.note_turn = real(a).or(m.note_turn),
             "arrowsize" => m.arrow_size = real(a).or(m.arrow_size),
             "dimension" => m.dimension = dimension(&values).or(m.dimension),
@@ -784,6 +814,10 @@ mod tests {
             table: Some(r#"{"p":{"x":1,"y":2},"cells":[["Ad","ğ ^ \\"]]}"#.into()),
             table_style: Some(r#"{"name":"Metraj ^","title":{"height":3.5}}"#.into()),
             table_style_ref: Some(0x2A7),
+            picture: Some(r#"{"p":{"x":500000.1,"y":4400000.2},"width":40,"height":20,"rotation":0.1}"#.into()),
+            wipeout: Some(r#"{"frame":false,"pts":[{"x":1,"y":2}]}"#.into()),
+            clip: Some(r#"{"clip":{"boundary":[{"x":1,"y":2}],"inverted":true}}"#.into()),
+            one_line: Some(r#"{"height":2.5}"#.into()),
             tag_names: BTreeMap::from([("Bakım_notu".into(), "Bakım notu".into())]),
             along: Some(r#"{"text":"Dere ^","height":2,"path":{"pts":[{"x":20,"y":0}],"bulges":[0.3]}}"#.into()),
             hatch: Some(r#"{"type":"pattern","angle":30,"spacing":1,"name":"ANSI31","scale":0.5,"lines":[{"angle":45,"origin":[0,0],"offset":[0,3.175]}]}"#.into()),

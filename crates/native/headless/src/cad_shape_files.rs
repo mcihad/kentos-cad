@@ -1,5 +1,5 @@
-//! SHX dependencies beside an exported DXF/DWG. Only embedded, checked bytes
-//! can be written; source filenames never authorize outside path lookups.
+//! SHX dependencies and embedded pictures (`cad_picture_files`) beside an exported DXF/DWG. Only embedded, checked
+//! bytes can be written; source filenames never authorize outside path lookups.
 use crate::{
     file_commands::{Refused, refuse},
     files,
@@ -19,11 +19,13 @@ pub(crate) struct Source {
     path: PathBuf,
     bytes: Option<Vec<u8>>,
     reused: bool,
+    /// An embedded picture's, not a shape file's.
+    picture: bool,
 }
 
 /// Equal existing resources are reused. A different file, directory or symlink
 /// is never replaced by a CAD export, even when replacing the drawing itself.
-fn existing(path: &Path, bytes: &[u8]) -> Result<bool, Refused> {
+fn existing(path: &Path, bytes: &[u8], picture: bool) -> Result<bool, Refused> {
     let meta = match fs::symlink_metadata(path) {
         Ok(m) => m,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
@@ -33,13 +35,23 @@ fn existing(path: &Path, bytes: &[u8]) -> Result<bool, Refused> {
         let mut actual = Vec::new();
         fs::File::open(path)
             .and_then(|f| {
-                f.take(shape_resource::MAX_BYTES as u64 + 1)
+                f.take((bytes.len() as u64).saturating_add(1))
                     .read_to_end(&mut actual)
             })
             .map_err(|e| refuse(codes::FILE_UNREADABLE, e.to_string(), "path"))?;
         if actual == bytes {
             return Ok(true);
         }
+    }
+    if picture {
+        return Err(refuse(
+            "picture_file_conflict",
+            format!(
+                "“{}” gömülü resimle aynı dosya değil; mevcut dosya değiştirilmedi. Çizimi başka bir klasöre yazın.",
+                path.display()
+            ),
+            "path",
+        ));
     }
     Err(refuse(
         "shape_resource_conflict",
@@ -110,6 +122,7 @@ fn source(doc: &Document, target: &Path, id: &str, named: &str) -> Result<Source
             path: PathBuf::new(),
             bytes: None,
             reused: false,
+            picture: false,
         });
     };
     let bytes = shape_resource::read(resource)
@@ -148,19 +161,36 @@ fn source(doc: &Document, target: &Path, id: &str, named: &str) -> Result<Source
             "path",
         ));
     }
-    let reused = existing(&path, &bytes)?;
+    let reused = existing(&path, &bytes, false)?;
     Ok(Source {
         file: name,
         path,
         bytes: Some(bytes),
         reused,
+        picture: false,
+    })
+}
+
+/// An embedded picture as the file beside `target` its IMAGE names (docs/adr/9503).
+fn beside(target: &Path, picture: crate::cad_picture_files::Embedded) -> Result<Source, Refused> {
+    let parent = target
+        .parent()
+        .ok_or_else(|| refuse(codes::INVALID_FILE_PATH, "Çıktı klasörü yok.", "path"))?;
+    let path = parent.join(&picture.file);
+    let reused = existing(&path, &picture.bytes, true)?;
+    Ok(Source {
+        file: picture.file,
+        path,
+        bytes: Some(picture.bytes),
+        reused,
+        picture: true,
     })
 }
 
 /// The bytes one export may put beside its drawing.
 const TOTAL: usize = 64 * 1024 * 1024;
 
-/// An export's SHX files, every one whole and usable, or the export is refused.
+/// An export's SHX and picture files, every one whole and usable, or the export is refused.
 pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused> {
     let mut out = Vec::new();
     let mut total = 0usize;
@@ -176,37 +206,53 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
         }
         out.push(made);
     }
+    for picture in crate::cad_picture_files::beside(doc) {
+        out.push(beside(target, picture)?);
+    }
     Ok(out)
 }
 
-/// A save's SHX files (docs/adr/9501): the ones that can go beside the drawing, and a note for each that cannot. The
-/// drawing keeps them in itself, so a damaged or conflicting one never stops the save.
+/// A save's SHX and picture files (docs/adr/9501, 9503): the ones that can go beside the drawing, and a note for each
+/// that cannot. The drawing keeps them in itself, so a damaged or conflicting one never stops the save.
 pub(crate) fn plan_save(doc: &Document, target: &Path) -> (Vec<Source>, Vec<ReportItem>) {
     let mut out = Vec::new();
     let mut left = Vec::new();
+    let mut take = |what: String, made: Result<Source, Refused>| {
+        match made {
+        Ok(made) => out.push(made),
+        Err(why) => left.push(ReportItem {
+            severity: None,
+            details: Vec::new(),
+            what,
+            count: 1,
+            reason: format!(
+                "Çizimin yanına yazılmadı; çizim onu kendi içinde korur, başka programlar görmez. {}",
+                why.message.replace("; CAD dosyası yazılmadı", "")
+            ),
+            lines: Vec::new(),
+        }),
+    }
+    };
     for (id, named) in named(doc) {
-        match source(doc, target, &id, &named) {
-            Ok(made) => out.push(made),
-            Err(why) => left.push(ReportItem {
-                severity: None,
-                details: Vec::new(),
-                what: format!("SHX dosyası “{named}”"),
-                count: 1,
-                reason: format!(
-                    "Çizimin yanına yazılmadı; çizim onu kendi içinde korur, başka programlar görmez. {}",
-                    why.message.replace("; CAD dosyası yazılmadı", "")
-                ),
-                lines: Vec::new(),
-            }),
-        }
+        take(
+            format!("SHX dosyası “{named}”"),
+            source(doc, target, &id, &named),
+        );
+    }
+    for picture in crate::cad_picture_files::beside(doc) {
+        take(
+            format!("Resim dosyası “{}”", picture.file),
+            beside(target, picture),
+        );
     }
     (out, left)
 }
 
-pub(crate) fn report(sources: &[Source]) -> Value {
-    json!(sources.iter().map(|s|json!({"file":s.file,"available":s.bytes.is_some(),
+/// The shape files of `sources`, or its pictures.
+pub(crate) fn report(sources: &[Source], pictures: bool) -> Vec<Value> {
+    sources.iter().filter(|s|s.picture==pictures).map(|s|json!({"file":s.file,"available":s.bytes.is_some(),
         "path":s.bytes.as_ref().map(|_|s.path.display().to_string()),"bytes":s.bytes.as_ref().map(Vec::len),
-        "sha256":s.bytes.as_ref().map(|b|sha256_hex(b)),"reused":s.reused})).collect::<Vec<_>>())
+        "sha256":s.bytes.as_ref().map(|b|sha256_hex(b)),"reused":s.reused})).collect()
 }
 
 /// Resources commit first, then the drawing. On failure only newly created,
@@ -221,13 +267,13 @@ pub(crate) fn commit(
             let Some(bytes) = &source.bytes else {
                 continue;
             };
-            if existing(&source.path, bytes)? {
+            if existing(&source.path, bytes, source.picture)? {
                 continue;
             }
             match files::write_bytes_with_overwrite(bytes, &source.path, false) {
                 Ok(_) => created.push(source),
                 Err(e) => {
-                    if !existing(&source.path, bytes)? {
+                    if !existing(&source.path, bytes, source.picture)? {
                         return Err(refuse(e.code, e.message, "path"));
                     }
                 }
@@ -238,7 +284,7 @@ pub(crate) fn commit(
     if result.is_err() {
         for source in created {
             if let Some(bytes) = &source.bytes
-                && existing(&source.path, bytes).unwrap_or(false)
+                && existing(&source.path, bytes, source.picture).unwrap_or(false)
             {
                 let _ = fs::remove_file(&source.path);
             }
@@ -279,18 +325,11 @@ mod tests {
         fs::create_dir(&root).unwrap();
         let target = root.join("out.dxf");
         let sources = plan(&doc, &target).unwrap();
-        let report = report(&sources);
-        let files: Vec<_> = report
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|s| s["file"].as_str().unwrap())
-            .collect();
-        assert_eq!(files, ["kentos-uni.shx", "kentos-big.shx"], "{report}");
+        let report = report(&sources, false);
+        let files: Vec<_> = report.iter().map(|s| s["file"].as_str().unwrap()).collect();
+        assert_eq!(files, ["kentos-uni.shx", "kentos-big.shx"], "{report:?}");
         assert!(
             report
-                .as_array()
-                .unwrap()
                 .iter()
                 .all(|s| s["available"] == true && s["reused"] == false)
         );

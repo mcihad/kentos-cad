@@ -41,6 +41,7 @@ use kentos_geometry_core::geom::table::{DROP, PAD, table_geom};
 
 use super::super::aci;
 use super::super::dimension::{self as dim, Definition};
+use super::super::links::Link;
 use super::super::xdata::{self, DimMeta, Meta};
 use super::blocks::{self, Written};
 use super::layers::Layers;
@@ -55,6 +56,7 @@ use crate::math::{PI, TAU, atan, atan2, cos, deg, hypot, norm_angle, rad, sin, s
 use crate::num::dxf_real;
 use crate::report::Report;
 use kentos_geometry_core::coords::Coords;
+pub(crate) use paragraph::OneLine;
 
 /// The elevation of each vertex of a run: none when no vertex has one, else one entry per vertex.
 type Zs = Option<Vec<Option<f64>>>;
@@ -62,12 +64,11 @@ type Zs = Option<Vec<Option<f64>>>;
 // The type's methods by topic.
 mod annotations;
 mod block_parts;
+mod clips;
 mod curves;
 mod hatches;
+mod pictures;
 use kinds::{finite, kind_label};
-
-/// A text's mask in DXF, said in the report (docs/adr/0145 §7).
-const MASK: &str = "DXF yazısının zemini yoktur: zemin KentOS verisi olarak yazıldı; başka programlar göstermez, KentOS geri okur";
 
 /// A path's elevations when it has an elevation somewhere and as many
 /// entries as vertices (else the path is flat).
@@ -244,6 +245,14 @@ pub(super) struct Writer<'a> {
     /// The architectural objects' pieces by their ids, drawn in an anonymous block whose INSERT carries the object
     /// (docs/adr/0347 §2); empty: the objects came as their pieces.
     pub wholes: &'a Wholes,
+    /// The pictures' files (docs/adr/9503).
+    pub pictures: &'a BTreeMap<String, kentos_contracts::DxfPicture>,
+    /// The objects pictures, masks and clipped inserts need beside them (docs/adr/9503).
+    pub attached: &'a mut super::attached::Attached,
+    /// The extension dictionary of the next object written (`head`).
+    pub dictionary: Option<u64>,
+    /// The address (its hyperlink) of the object being written (docs/adr/9503).
+    pub link: Option<Link>,
 }
 
 /// What the report says of a table, a dimension or a leader as `forms` writes it (docs/adr/0327 §6).
@@ -378,6 +387,7 @@ impl Writer<'_> {
     /// `begin` with the handle `h` taken before, and the object this one
     /// reacts to, when there is one (a leader's MTEXT its LEADER, docs/adr/0146 §8).
     fn head(&mut self, kind: &str, base: &EntityBase, h: u64, reactors: &[u64]) {
+        self.link = Link::of(&base.attachments);
         self.out.str(0, kind);
         self.out.handle(5, h);
         if !reactors.is_empty() {
@@ -385,6 +395,11 @@ impl Writer<'_> {
             for r in reactors {
                 self.out.handle(330, *r);
             }
+            self.out.str(102, "}");
+        }
+        if let Some(d) = self.dictionary.take() {
+            self.out.str(102, "{ACAD_XDICTIONARY");
+            self.out.handle(360, d);
             self.out.str(102, "}");
         }
         self.out.handle(330, self.owner);
@@ -521,6 +536,21 @@ impl Writer<'_> {
             }
         }
         self.out.xdata(&groups);
+        // Its web address, extended data of an application of its own (docs/adr/9503).
+        let Some(link) = self.link.take() else {
+            return;
+        };
+        match link.groups() {
+            Some(own) if xdata::size(&groups) + xdata::size(&own) <= xdata::MAX_BYTES => {
+                self.attached.link();
+                self.out.xdata(&own);
+            }
+            _ => self.report.note(
+                "Web adresi",
+                "DXF'in genişletilmiş veri sınırına sığmadığı için bağlantı olarak yazılmadı",
+                0,
+            ),
+        }
     }
 
     pub fn entity(&mut self, e: &Entity) {
@@ -594,6 +624,8 @@ impl Writer<'_> {
                 true
             }
             Entity::Polyline(p) => self.path(p, false),
+            // A mask is a WIPEOUT (docs/adr/9503).
+            Entity::Polygon(p) if p.base.look.wipeout.is_some() => self.mask(p),
             Entity::Polygon(p) => self.path(p, true),
             // A mass (docs/adr/8178): its footprint's rings as closed polylines; its height and bottom are KentOS's.
             Entity::Mass(m) => {
@@ -655,11 +687,9 @@ impl Writer<'_> {
             Entity::Text(t) if t.text.contains('\n') || !t.paragraph.is_plain() => {
                 self.paragraph(t, Self::base_meta(&t.base))
             }
-            Entity::Text(t) => {
-                let mut meta = Self::base_meta(&t.base);
-                meta.mask = t.mask;
-                self.text(t, &t.base, meta)
-            }
+            // A text over a mask is an MTEXT with its background too: a TEXT has none (docs/adr/9503).
+            Entity::Text(t) if t.mask => self.masked_line(t),
+            Entity::Text(t) => self.text(t, &t.base, Self::base_meta(&t.base)),
             Entity::Dimension(d) => self.dimension(d),
             Entity::Hatch(h) => self.hatch(h),
             Entity::Insert(i) => self.insert(i),
@@ -755,15 +785,8 @@ impl Writer<'_> {
                 );
                 false
             }
-            // DXF's IMAGE needs its file beside the drawing (docs/adr/0192, Kapsam dışı).
-            Entity::Image(_) => {
-                self.report.skip(
-                    "Resim",
-                    "DXF'e resim yazılmaz: DXF resmi ayrı bir dosyadan okur (IMAGE, IMAGEDEF); resmi ayrıca verin",
-                    0,
-                );
-                false
-            }
+            // A picture is an IMAGE naming its file (docs/adr/9503).
+            Entity::Image(i) => self.image(i),
         };
         if written && !self.defining {
             self.report.count(e.kind());
@@ -806,10 +829,79 @@ impl Writer<'_> {
             return false;
         }
         let extra = self.extra_attributes(i, &block.tags);
+        // Its clipping (docs/adr/9503): a filter in its extension dictionary.
+        let clipped = self.clipping(i, block.extent.as_ref());
+        let dictionary = clipped.as_ref().map(|_| self.handles.take());
+        self.dictionary = dictionary;
         let h = self.begin("INSERT", &i.base);
-        self.out.str(100, "AcDbBlockReference");
         // Attributes follow.
         let attributed = !block.tags.is_empty() || !extra.is_empty();
+        let mut m = Self::base_meta(&i.base);
+        self.insert_groups(i, name, block, attributed, &mut m);
+        // Its attributes' values go out once, as ATTRIBs (§7): another program edits those.
+        for (tag, _) in &block.tags {
+            m.attrs.remove(tag);
+        }
+        for (name, tag, _) in &extra {
+            m.attrs.remove(name);
+            // Docs/adr/4380: a name its tag does not hold is kept in KentOS's data, read back under the tag.
+            if tag != name {
+                m.tag_names.insert(tag.clone(), name.clone());
+            }
+        }
+        match block.extent {
+            Some(b) => {
+                for (x, y) in [
+                    (b.min_x, b.min_y),
+                    (b.max_x, b.min_y),
+                    (b.max_x, b.max_y),
+                    (b.min_x, b.max_y),
+                ] {
+                    self.grow(blocks::placed(i, block.base, v(x, y)));
+                }
+            }
+            None => self.grow(i.p),
+        }
+        if let Some(c) = &clipped {
+            m.clip.clone_from(&c.kept);
+            if !xdata::fits(&m) {
+                m.clip = None;
+            }
+        }
+        let kept = m.clip.is_some();
+        self.end(m);
+        if attributed {
+            self.attributes(i, h, &block.tags, &extra);
+        }
+        if let (Some(c), Some(d)) = (clipped, dictionary) {
+            self.attached.filter(self.handles, d, h, &c.ring);
+            if let Some(ring) = &c.other {
+                // The other half: a second insert, which a reader of KentOS's data takes with the first.
+                let (d, h) = (self.handles.take(), self.handles.take());
+                self.dictionary = Some(d);
+                self.head("INSERT", &i.base, h, &[]);
+                let mut m = Meta {
+                    arm: kept,
+                    ..Meta::default()
+                };
+                self.insert_groups(i, name, block, false, &mut m);
+                self.end(m);
+                self.attached.filter(self.handles, d, h, ring);
+            }
+        }
+        true
+    }
+
+    /// An INSERT's own groups, its exact turn in `m` when degrees lose a bit of it.
+    fn insert_groups(
+        &mut self,
+        i: &InsertEntity,
+        name: &str,
+        block: &Written,
+        attributed: bool,
+        m: &mut Meta,
+    ) {
+        self.out.str(100, "AcDbBlockReference");
         if attributed {
             self.out.int(66, 1);
         }
@@ -825,40 +917,10 @@ impl Writer<'_> {
         self.out.real(43, if block.heights { 1.0 } else { i.scale });
         let degrees = deg(i.rotation);
         self.out.real(50, degrees);
-        let mut m = Self::base_meta(&i.base);
         m.z = i.z == Some(0.0);
-        // Its attributes' values go out once, as ATTRIBs (§7): another program edits those.
-        for (tag, _) in &block.tags {
-            m.attrs.remove(tag);
-        }
-        for (name, tag, _) in &extra {
-            m.attrs.remove(name);
-            // Docs/adr/4380: a name its tag does not hold is kept in KentOS's data, read back under the tag.
-            if tag != name {
-                m.tag_names.insert(tag.clone(), name.clone());
-            }
-        }
         if turn_of(degrees) != i.rotation {
             m.turn = Some(i.rotation);
         }
-        match block.extent {
-            Some(b) => {
-                for (x, y) in [
-                    (b.min_x, b.min_y),
-                    (b.max_x, b.min_y),
-                    (b.max_x, b.max_y),
-                    (b.min_x, b.max_y),
-                ] {
-                    self.grow(blocks::placed(i, block.base, v(x, y)));
-                }
-            }
-            None => self.grow(i.p),
-        }
-        self.end(m);
-        if attributed {
-            self.attributes(i, h, &block.tags, &extra);
-        }
-        true
     }
 
     /// An insert's attributes no definition of its block holds (docs/adr/3980) that go out as invisible ATTRIBs: each

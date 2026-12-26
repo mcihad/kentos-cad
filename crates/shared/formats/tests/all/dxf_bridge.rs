@@ -216,10 +216,11 @@ fn a_wipeout_is_a_mask_where_its_clip_says() {
     );
 }
 
-/// An IMAGE's file is not in the drawing (docs/adr/9227): the SİVAS AVM DWG's logo, 2 409 × 3 435 pixels of 1.7118
-/// units, comes as its frame, a closed line where it was, and the report names its file (its IMAGEDEF's 1).
+/// An IMAGE is a picture linked to its file (docs/adr/9503): the SİVAS AVM DWG's logo, 2 409 × 3 435 pixels of 1.7118
+/// units, stands where it was, its file its IMAGEDEF's 1. One that names no file is its frame, a closed line, and the
+/// report says so.
 #[test]
-fn an_image_is_its_frame_and_its_file_is_named() {
+fn an_image_is_a_picture_linked_to_its_file() {
     let g = |code: i32, value: &str| (code, value.to_string());
     let entities = vec![
         g(0, "IMAGE"),
@@ -263,30 +264,25 @@ fn an_image_is_its_frame_and_its_file_is_named() {
         &options,
     )
     .expect("read");
-    let [Entity::Polyline(frame)] = r.entities.as_slice() else {
+    let [Entity::Image(i)] = r.entities.as_slice() else {
         panic!("{:?}", r.entities)
     };
-    assert!(frame.closed);
     let (w, h) = (2409.0 * 1.7117828025000665, 3435.0 * 1.7117828025000665);
-    let want = [
-        (1000.0, 2000.0 + h),
-        (1000.0 + w, 2000.0 + h),
-        (1000.0 + w, 2000.0),
-        (1000.0, 2000.0),
-    ];
-    for (p, (x, y)) in frame.pts.iter().zip(want) {
-        assert!(
-            (p.x - x).abs() < 1e-6 && (p.y - y).abs() < 1e-6,
-            "{p:?} ≠ ({x}, {y})"
-        );
-    }
-    let note = r
-        .report
-        .notes
-        .iter()
-        .find(|n| n.what == "Görüntü (IMAGE)")
-        .expect("said");
-    assert!(note.reason.contains("“DDS LOGO.jpg”"), "{}", note.reason);
+    let i = &i.image;
+    assert_eq!(i.file.as_deref(), Some("DDS LOGO.jpg"));
+    assert_eq!(
+        (i.p.x, i.p.y, i.rotation, i.mirror),
+        (1000.0, 2000.0, 0.0, false)
+    );
+    assert!(
+        (i.width - w).abs() < 1e-9 && (i.height - h).abs() < 1e-9,
+        "{i:?}"
+    );
+    assert_eq!(
+        (&i.clip, i.opacity, i.asset.as_deref()),
+        (&None, None, None)
+    );
+    assert!(r.report.notes.iter().all(|n| n.what != "Görüntü (IMAGE)"));
     assert!(skipped(&r, "IMAGE").is_none());
 
     // Its definition naming no file: the frame still shows where it was, and the report says the file is not named.
@@ -304,7 +300,19 @@ fn an_image_is_its_frame_and_its_file_is_named() {
     let [Entity::Polyline(unnamed)] = r.entities.as_slice() else {
         panic!("{:?}", r.entities)
     };
-    assert_eq!(unnamed.pts, frame.pts);
+    assert!(unnamed.closed);
+    let want = [
+        (1000.0, 2000.0 + h),
+        (1000.0 + w, 2000.0 + h),
+        (1000.0 + w, 2000.0),
+        (1000.0, 2000.0),
+    ];
+    for (p, (x, y)) in unnamed.pts.iter().zip(want) {
+        assert!(
+            (p.x - x).abs() < 1e-6 && (p.y - y).abs() < 1e-6,
+            "{p:?} ≠ ({x}, {y})"
+        );
+    }
     let note = r
         .report
         .notes
@@ -558,13 +566,10 @@ fn an_image_s_file_is_read_in_the_drawing_s_code_page() {
         ..Default::default()
     };
     let r = dxf::read(&bytes, &options).expect("read");
-    let note = r
-        .report
-        .notes
-        .iter()
-        .find(|n| n.what == "Görüntü (IMAGE)")
-        .expect("said");
-    assert!(note.reason.contains("“ŞEKİL.jpg”"), "{}", note.reason);
+    let [Entity::Image(i)] = r.entities.as_slice() else {
+        panic!("{:?}", r.entities)
+    };
+    assert_eq!(i.image.file.as_deref(), Some("ŞEKİL.jpg"));
 }
 
 /// A hatch's pattern name is one of the drawing's strings: read in its code page, as a layer's name is (docs/adr/9401

@@ -720,6 +720,37 @@ pub struct DxfWriteInput {
     /// cuts takes its hole out of its wall; a window over it is written dashed, its wall whole.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cut_height: Option<f64>,
+    /// The pictures' files by their source (`asset:` and the asset's id, `file:` and the linked path; docs/adr/9503):
+    /// an IMAGE names its file and has its size in pixels, which the drawing does not hold. A picture without its size
+    /// here is written as its frame.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub pictures: BTreeMap<String, DxfPicture>,
+    /// The project's named views (docs/adr/9503): each a VIEW record.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub views: Vec<crate::NamedView>,
+}
+
+/// A picture's file as DXF names it (docs/adr/9503).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct DxfPicture {
+    /// Its path as the file names it: absolute, or relative to the written drawing's folder.
+    pub path: String,
+    /// Its width and height in pixels.
+    pub width: u32,
+    pub height: u32,
+}
+
+impl DxfPicture {
+    /// The key `DxfWriteInput::pictures` keeps a picture's file under; none for a picture without a source.
+    pub fn key(image: &crate::ImageFields) -> Option<String> {
+        match (&image.asset, &image.file) {
+            (Some(id), _) => Some(format!("asset:{id}")),
+            (None, Some(path)) => Some(format!("file:{path}")),
+            (None, None) => None,
+        }
+    }
 }
 
 /// What a dimension or a leader becomes in DXF (docs/adr/0327 §6).

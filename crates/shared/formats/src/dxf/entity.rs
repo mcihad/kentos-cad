@@ -6,6 +6,7 @@
 
 use super::hatch::{Hatch, parse_hatch};
 use super::lexer::Pair;
+use super::raster::Raster;
 use super::strings::Decoder;
 use super::xdata::{self, Meta};
 use crate::num::{parse_int, parse_real};
@@ -217,12 +218,15 @@ pub enum Kind {
     /// wipeout).
     Wipeout {
         ring: Vec<P3>,
+        /// Its own groups (docs/adr/9503), which KentOS's data are checked against.
+        raster: Box<Raster>,
     },
-    /// An IMAGE (docs/adr/9227): its clip boundary in world coordinates (the image's whole rectangle when it is not
-    /// clipped) and its IMAGEDEF's handle (340), which names its file.
+    /// An IMAGE (docs/adr/9227, 9503): its clip boundary in world coordinates (the image's whole rectangle when it is
+    /// not clipped), its IMAGEDEF's handle (340), which names its file, and its own groups.
     Image {
         ring: Vec<P3>,
         def: Option<u64>,
+        shown: Box<ImageGroups>,
     },
     /// An OLE2FRAME (docs/adr/9231): an embedded document's frame, its upper left (10) and lower right (11) corners.
     OleFrame {
@@ -230,6 +234,20 @@ pub enum Kind {
         b: P3,
     },
     Unsupported(String),
+}
+
+/// An IMAGE's own groups (docs/adr/9503).
+#[derive(Clone, Debug)]
+pub struct ImageGroups {
+    pub raster: Raster,
+    /// Its insertion point and its two pixel vectors with their Zs.
+    pub p: P3,
+    pub u: P3,
+    pub v: P3,
+    /// Its clip keeps the outside (290).
+    pub inverted: bool,
+    /// Its brightness or contrast (281, 282) is not the picture's own.
+    pub toned: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -242,6 +260,10 @@ pub struct Parsed {
     pub handle: Option<u64>,
     /// KentOS's extended data, when a KentOS export wrote some (`xdata`).
     pub meta: Option<Meta>,
+    /// Its extension dictionary's handle (the `{ACAD_XDICTIONARY` group's 360), an insert's alone (docs/adr/9503).
+    pub dictionary: Option<u64>,
+    /// Its web address (docs/adr/9503).
+    pub link: Option<super::links::Link>,
 }
 
 /// Why an entity could not be read.
@@ -417,10 +439,19 @@ pub fn parse(
     fit_data_in_hatch_splines: bool,
 ) -> Result<Parsed, Unreadable> {
     let meta = xdata_of(list, dec);
+    let link = extended(list, dec).and_then(|g| super::links::Link::read(&g));
     let all = list;
     let list = own_groups(list);
     let common = common(list, dec)?;
     let g = Groups { list, dec };
+    // The group of an insert's extension dictionary, where its clipping is (docs/adr/9503).
+    let dictionary = (name == "INSERT")
+        .then(|| {
+            let at = list.iter().position(|p| p.is(102, "{ACAD_XDICTIONARY"))?;
+            let h = list[at..].iter().find(|p| p.code == 360)?;
+            u64::from_str_radix(h.text(), 16).ok()
+        })
+        .flatten();
     let kind = match name {
         "LINE" => Kind::Line {
             a: g.point_or_zero(10)?,
@@ -679,7 +710,8 @@ pub fn parse(
             let (width, height) = (g.num_or(13, 1.0)?, g.num_or(23, 1.0)?);
             let mut clip: Vec<P3> = points(list, 14)?;
             // An image not clipped (280 = 0) shows its whole rectangle; a wipeout is always its clip.
-            if name == "IMAGE" && (g.int(280) == 0 || clip.is_empty()) {
+            let bare = name == "IMAGE" && (g.int(280) == 0 || clip.is_empty());
+            if bare {
                 clip = vec![[-0.5, -0.5, 0.0], [width - 0.5, height - 0.5, 0.0]];
             }
             // A rectangular clip (71 = 1, or two points) gives two opposite corners.
@@ -687,6 +719,21 @@ pub fn parse(
                 let (a, b) = (clip[0], clip[1]);
                 clip = vec![a, [b[0], a[1], 0.0], b, [a[0], b[1], 0.0]];
             }
+            let raster = Raster {
+                p: crate::geom::v(insert[0], insert[1]),
+                u: crate::geom::v(u[0], u[1]),
+                v: crate::geom::v(v[0], v[1]),
+                px: (width, height),
+                clip: (!bare).then(|| {
+                    let mut c: Vec<_> = clip.iter().map(|p| crate::geom::v(p[0], p[1])).collect();
+                    // A boundary closes by its first corner again.
+                    if c.len() > 3 && c.first() == c.last() {
+                        c.pop();
+                    }
+                    c
+                }),
+                fade: g.int(283),
+            };
             let ring = clip
                 .iter()
                 .map(|c| {
@@ -704,9 +751,24 @@ pub fn parse(
                     .find(|p| p.code == 340)
                     .and_then(|p| u64::from_str_radix(p.text().trim(), 16).ok())
                     .filter(|h| *h != 0);
-                Kind::Image { ring, def }
+                let tone = |code: i32| g.has(code) && g.int(code) != 50;
+                Kind::Image {
+                    ring,
+                    def,
+                    shown: Box::new(ImageGroups {
+                        raster,
+                        p: insert,
+                        u,
+                        v,
+                        inverted: g.int(290) == 1,
+                        toned: tone(281) || tone(282),
+                    }),
+                }
             } else {
-                Kind::Wipeout { ring }
+                Kind::Wipeout {
+                    ring,
+                    raster: Box::new(raster),
+                }
             }
         }
         "OLE2FRAME" => Kind::OleFrame {
@@ -722,16 +784,19 @@ pub fn parse(
         name: name.to_string(),
         handle: u64::from_str_radix(g.string(5).trim(), 16).ok(),
         meta,
+        dictionary,
+        link,
     })
 }
 
 /// The KENTOS extended data among a record's groups (entity or table record).
 pub fn xdata_of(list: &[Pair<'_>], dec: Decoder) -> Option<Meta> {
+    xdata::read(&extended(list, dec)?)
+}
+
+/// A record's extended data, every application's.
+fn extended(list: &[Pair<'_>], dec: Decoder) -> Option<Vec<(i32, String)>> {
     let start = list.iter().position(|p| p.code == 1001)?;
-    let groups: Vec<(i32, String)> = list[start..]
-        .iter()
-        .filter(|p| p.code >= 1000)
-        .map(|p| (p.code, dec.string(p.value)))
-        .collect();
-    xdata::read(&groups)
+    let own = list[start..].iter().filter(|p| p.code >= 1000);
+    Some(own.map(|p| (p.code, dec.string(p.value))).collect())
 }

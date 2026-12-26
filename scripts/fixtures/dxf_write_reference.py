@@ -55,8 +55,12 @@ library and no KentOS code:
   and width factor implies being one (within 1e-8 m) and an average letter
   of 0.3 to 0.9 of its height; that width is its line's in Arial (Arimo's
   advances) at its height times its 41 (within 1e-8 m): a program that does
-  not justify draws it from 10 and ends at 11; its width factor is 41 (none for 1); a
-  masked TEXT has KentOS's "mask" item, no other has;
+  not justify draws it from 10 and ends at 11; its width factor is 41 (none for 1); no
+  TEXT is masked: a masked one is an MTEXT (docs/adr/9503) over the drawing's
+  background (90 3), attached as a multi-line text is and turned by its
+  direction, unwrapped (41 0), its words behind a width switch that is a
+  TEXT's 41, its own point, height, turn and alignment in KentOS's data
+  ("oneline") beside the point and height the file has;
 - a TEXT, an ATTRIB, a table's cell and a curved text's letter in KentOS's
   own face (Standard, which other programs draw as Arial) have their 41
   fitted (docs/adr/8046 §2): the width factor times Barlow's width as
@@ -555,7 +559,7 @@ def written_kinds(e: dict) -> list[str]:
         return ["LWPOLYLINE"] * (1 + len(e.get("holes") or []))
     if kind == "leader":
         return ["LEADER", "MTEXT"] if note_of(e) else ["LEADER"]
-    if is_paragraph(e):
+    if is_paragraph(e) or is_masked_line(e):
         return ["MTEXT"]
     if kind == "dimension":
         return [{"arcLength": "ARC_DIMENSION", "jogged": "LARGE_RADIAL_DIMENSION"}.get(e.get("style"), "DIMENSION")]
@@ -567,6 +571,11 @@ def is_paragraph(e: dict) -> bool:
     """A text written as an MTEXT (docs/adr/0182 §5): it has a line break, a box, a line spacing or letter formats;
     not one along a curve (docs/adr/0196 §5)."""
     return e["kind"] == "text" and "path" not in e and ("\n" in e["text"] or any(k in e for k in ("boxWidth", "lineSpacing", "runs")))
+
+
+def is_masked_line(e: dict) -> bool:
+    """A one-line text over a mask, an MTEXT with a background (docs/adr/9503): TEXT has none."""
+    return e["kind"] == "text" and bool(e.get("mask")) and not is_paragraph(e) and not is_curved(e)
 
 
 def is_curved(e: dict) -> bool:
@@ -666,6 +675,40 @@ def spacing_written(spacing: float | None, share: float | None) -> float | None:
     if share is None:
         return spacing
     return min(max((1.0 if spacing is None else spacing) / share, 0.25), 4.0)
+
+
+def check_masked_line(o: list[tuple[int, str]], e: dict, where: str, styled: tuple, spec: dict) -> None:
+    """A masked one-line text's MTEXT (docs/adr/9503), its place checked as a multi-line text's is."""
+    r = math.radians(e["rotation"])
+    h = e["height"]
+    share = text_share(e, styled, spec)
+    align = e.get("align")
+    n = ATTACH.get(align) or BASELINE_TOP[align]
+    ensure(group(o, 71) == str(n), f"{where}: attached as aligned, a baseline's as the top of its side")
+    d = 0.0 if share is None else (1.0 if n <= 3 else (0.5 if n <= 6 else -0.2)) * (1.0 - share) * h
+    got = point(o, 10)
+    if align in ATTACH or align is None:
+        # A baseline's box top is a height over it.
+        up = h if align is None else 0.0
+        want = (e["p"]["x"] - math.sin(r) * (up - d), e["p"]["y"] + math.cos(r) * (up - d))
+        ensure(abs(got[0] - want[0]) <= 1e-9 and abs(got[1] - want[1]) <= 1e-9, f"{where}: at {want}, not {got}")
+    ensure(float(group(o, 40)) == capitals(h, share), f"{where}: its capitals' height")
+    ensure(float(group(o, 41)) == 0.0 and group(o, 72) == "1", f"{where}: unwrapped, left to right")
+    way = point(o, 11)
+    ensure(abs(way[0] - math.cos(r)) <= 1e-12 and abs(way[1] - math.sin(r)) <= 1e-12, f"{where}: its direction")
+    ensure(group(o, 90) == "3" and 1.0 <= float(group(o, 45)) <= 5.0, f"{where}: over the drawing's background")
+    text, runs, factor = read_mtext("".join(v for c, v in o if c == 3) + (group(o, 1) or ""))
+    ensure(text == e["text"] and not runs, f"{where}: its words")
+    fit = arial_fit(e["text"], bool(e.get("bold"))) if standard(e, styled) else None
+    want = fitted(e.get("widthFactor"), e["text"], bool(e.get("bold"))) if fit else e.get("widthFactor")
+    ensure((factor or 1.0) == (want or 1.0), f"{where}: as wide as a TEXT of it ({want}), not {factor}")
+    items = kentos(o)
+    ensure("mask" not in items, f"{where}: the mask is the MTEXT's own")
+    got_fit = items.get("fit")
+    ensure((got_fit is None) if fit is None else (got_fit is not None and float(got_fit[0]) == fit), f"{where}: Arial's fit {fit} in KentOS's data")
+    own = json.loads("".join(items["oneline"]))
+    ensure([own["at"]["x"], own["at"]["y"], own["size"]] == [*got[:2], float(group(o, 40))], f"{where}: the file's point and height in KentOS's data")
+    ensure([own["p"], own["height"], own["rotation"], own.get("align")] == [e["p"], h, e["rotation"], align], f"{where}: its own place in KentOS's data")
 
 
 def check_paragraph(o: list[tuple[int, str]], e: dict, where: str, styled: tuple, spec: dict) -> None:
@@ -2027,7 +2070,7 @@ def check(name: str) -> list[str]:
         said.append(f"{len(curved)} eğri boyunca yazı ({sum(1 for _, e in curved if 'bulges' in e['path'])} yaylı)")
 
     # The drawing's texts (docs/adr/0145 §7), in the input's order.
-    texts = [e for e in spec["entities"] if e["kind"] == "text" and not is_paragraph(e) and not is_curved(e)]
+    texts = [e for e in spec["entities"] if e["kind"] == "text" and not is_paragraph(e) and not is_curved(e) and not is_masked_line(e)]
     written = [e for e in drawn if e[0] == (0, "TEXT")]
     ensure(len(written) == len(texts), f"{len(texts)} TEXTs")
     for n, (e, o) in enumerate(zip(texts, written)):
@@ -2045,18 +2088,30 @@ def check(name: str) -> list[str]:
         check_place(o, (e["p"]["x"], e["p"]["y"]), True, shown, "AcDbText", 73, e["text"], widths, where)
         got = kentos(o).get("at")
         ensure(got is None or [float(x) for x in got] == [e["p"]["x"], e["p"]["y"]], f"{where}: KentOS's point is its own")
-        ensure(("mask" in kentos(o)) == bool(e.get("mask")), f"{where}: KentOS's mask item exactly when masked")
+        ensure("mask" not in kentos(o), f"{where}: no TEXT is masked")
         got = kentos(o).get("fit")
         ensure((got is None) if fit is None else (got is not None and float(got[0]) == fit), f"{where}: Arial's fit {fit} in KentOS's data")
         check_face(o, e, styled, False, where)
     check_widths(widths)
     if texts:
         aligned = sum(1 for e in texts if e.get("align"))
-        said.append(f"{len(texts)} yazı ({aligned} hizalı, {sum(1 for e in texts if e.get('mask'))} zeminli)")
+        said.append(f"{len(texts)} yazı ({aligned} hizalı)")
+
+    # The masked ones (docs/adr/9503), in the input's order: MTEXTs of one line.
+    masked = [e for e in spec["entities"] if is_masked_line(e)]
+    written = [e for e in drawn if e[0] == (0, "MTEXT") and "oneline" in kentos(e)]
+    ensure(len(written) == len(masked), f"{len(masked)} masked texts")
+    for n, (e, o) in enumerate(zip(masked, written)):
+        where = f"zeminli yazı {n + 1} ({e['text']})"
+        ensure(group(o, 330) == "17" and group(o, 8) == layers[e["layerId"]], f"{where}: in model space, on its layer")
+        check_masked_line(o, e, where, styled, spec)
+        check_face(o, e, styled, True, where)
+    if masked:
+        said.append(f"{len(masked)} zeminli yazı")
 
     # The drawing's multi-line texts (docs/adr/0182 §5), in the input's order: MTEXTs that react to nothing.
     paragraphs = [e for e in spec["entities"] if is_paragraph(e)]
-    written = [e for e in drawn if e[0] == (0, "MTEXT") and (102, "{ACAD_REACTORS") not in e]
+    written = [e for e in drawn if e[0] == (0, "MTEXT") and (102, "{ACAD_REACTORS") not in e and "oneline" not in kentos(e)]
     ensure(len(written) == len(paragraphs), f"{len(paragraphs)} MTEXTs")
     for n, (e, o) in enumerate(zip(paragraphs, written)):
         where = f"çok satırlı yazı {n + 1}"

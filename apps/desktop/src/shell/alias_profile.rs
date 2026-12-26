@@ -35,7 +35,6 @@ pub struct Name {
 /// The standard names as loaded.
 #[derive(Debug)]
 pub struct Profile {
-    pub title: &'static str,
     /// In the file's order.
     pub names: Vec<Name>,
 }
@@ -60,7 +59,9 @@ struct RawProfile {
     format: String,
     #[allow(dead_code)]
     id: String,
-    title: String,
+    /// The file's own heading; not shown.
+    #[serde(rename = "title")]
+    _title: String,
     #[allow(dead_code)]
     source: String,
     names: Vec<RawName>,
@@ -87,7 +88,6 @@ fn load(text: &str) -> Result<Profile, String> {
         return Err(format!("unknown format {}", raw.format));
     }
     Ok(Profile {
-        title: leak(raw.title),
         names: raw
             .names
             .into_iter()

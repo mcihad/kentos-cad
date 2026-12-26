@@ -405,12 +405,26 @@ impl<'l> Emitter<'l> {
         // One multi-line text (docs/adr/0182 §5): its attachment point is its
         // box's (the first line's top, the box's middle or bottom; left,
         // centre or right), its width the box's, 44 its line spacing.
+        // A text of one line KentOS wrote as an MTEXT for its mask (docs/adr/9503): its own place while the file's is
+        // still the one it wrote.
+        let one = kept
+            .and_then(|m| m.one_line.as_deref())
+            .and_then(|json| serde_json::from_str::<super::super::writer::OneLine>(json).ok())
+            .filter(|o| {
+                let turned = (o.rotation - angle).rem_euclid(360.0);
+                (o.at.x, o.at.y, o.size) == (p[0], p[1], raw)
+                    && (turned < 1e-9 || 360.0 - turned < 1e-9)
+            });
+        let (anchor, angle, height, align) = match one {
+            Some(o) => (o.p, o.rotation, o.height, o.align),
+            None => (v(ax, ay), angle, height, Some(justify::attachment(attach))),
+        };
         let frame = Frame {
             m: ctx.tf,
-            anchor: v(ax, ay),
+            anchor,
             rotation: angle,
             height,
-            align: Some(justify::attachment(attach)),
+            align,
             width_factor: content.width_factor.unwrap_or(1.0),
             // Its point is in the world (docs/adr/9407 decision 27): its Z is its plane's while the plane is level.
             z: (ext[0] == 0.0 && ext[1] == 0.0)
