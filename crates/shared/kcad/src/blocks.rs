@@ -169,6 +169,15 @@ pub(crate) fn said(fault: &BlockFault, blocks: &[BlockDefinition]) -> Said {
                 format!("“{tag}” özniteliği blokta taşınabilir değil; yeri yazılmaz"),
             )
         }
+        BlockFault::BadLook { at, tag, problem } => {
+            let (list, path) = insert(at, "attributeLooks");
+            (
+                Code::BadValue,
+                list,
+                path,
+                format!("“{tag}” özniteliğinin görünümü: {problem}"),
+            )
+        }
         BlockFault::BadDynamic {
             definition,
             path,

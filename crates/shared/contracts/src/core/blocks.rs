@@ -93,6 +93,12 @@ pub enum BlockFault {
         at: Place,
         tag: String,
     },
+    /// An insert's own look of an attribute (docs/adr/9510) of a tag its block has not, or one that breaks its rules.
+    BadLook {
+        at: Place,
+        tag: String,
+        problem: String,
+    },
     /// A definition's dynamic part that breaks its rules (docs/adr/0318 §1): its path under the part and why.
     BadDynamic {
         definition: usize,
@@ -159,6 +165,9 @@ impl BlockFault {
             BlockFault::BadPlace { tag, .. } => format!(
                 "“{tag}” özniteliği bu blokta taşınabilir değil; yeri değiştirilemez. Blok tanımında özniteliği taşınabilir yapın."
             ),
+            BlockFault::BadLook { tag, problem, .. } => {
+                format!("“{tag}” özniteliğinin görünümü: {problem}")
+            }
             BlockFault::BadDynamic {
                 definition,
                 problem,
@@ -567,6 +576,32 @@ pub fn places<B: Borrow<BlockDefinition>, E: Borrow<Entity>>(
                 }
             }
         }
+        if let Entity::Insert(insert) = e
+            && !insert.attribute_looks.is_empty()
+            && let Some(&k) = index.get(&insert.block)
+        {
+            let block = blocks[k].borrow();
+            for (tag, look) in &insert.attribute_looks {
+                let has = block
+                    .attributes
+                    .iter()
+                    .any(|a| &a.tag == tag && !a.options.constant);
+                let problem = if !has {
+                    Some("blokta sabit olmayan böyle bir öznitelik yok".to_owned())
+                } else if look.is_empty() {
+                    Some("boş görünüm yazılmaz".to_owned())
+                } else {
+                    look.problem().map(|(_, words)| words)
+                };
+                if let Some(problem) = problem {
+                    return Err(BlockFault::BadLook {
+                        at: Place { definition, entity },
+                        tag: tag.clone(),
+                        problem,
+                    });
+                }
+            }
+        }
     }
     Ok(())
 }
@@ -694,6 +729,7 @@ mod tests {
             clipping: None,
             parameters: Default::default(),
             attribute_places: Default::default(),
+            attribute_looks: Default::default(),
             base: EntityBase {
                 look: Default::default(),
                 id: 1,

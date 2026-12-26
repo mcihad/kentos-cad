@@ -927,6 +927,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "no_units",
                 "duplicate_piece",
                 "invalid_attribute_options",
+                "invalid_color",
+                "invalid_line_weight",
                 "invalid_block_card",
                 "attribute_not_movable",
                 "invalid_field",

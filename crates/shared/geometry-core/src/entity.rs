@@ -65,10 +65,60 @@ impl Attrs {
     }
 }
 
-/// Where an insert shows its block's movable attributes (`attributePlaces`, docs/adr/0317 §1): each tag's point in the
+/// Where and how an insert shows its block's attributes away from the definition: its movable attributes' points
+/// (`attributePlaces`, docs/adr/0317 §1) and its own looks (`attributeLooks`, docs/adr/9510), by tag, in the
 /// definition's coordinates.
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct Places(pub Vec<(String, Vec2)>);
+pub struct Places {
+    pub points: Vec<(String, Vec2)>,
+    pub looks: Vec<(String, AttributeLook)>,
+}
+
+/// How an insert writes one attribute where that is not the definition's (docs/adr/9510).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct AttributeLook {
+    pub text: Option<AttributeText>,
+    pub color: Option<String>,
+    pub line_weight: Option<f64>,
+}
+
+/// An attribute's text options, as [`crate::block::Attribute`]'s.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AttributeText {
+    pub height: f64,
+    pub rotation: f64,
+    pub align: Option<TextAlign>,
+    pub width_factor: Option<f64>,
+}
+
+impl AttributeLook {
+    /// A look as the entity's JSON holds it; the parts that read.
+    fn of(v: &Json) -> AttributeLook {
+        let number = |v: &Json| match v {
+            Json::Num(n) if n.is_finite() => Some(*n),
+            _ => None,
+        };
+        let text = |v: &Json| {
+            Some(AttributeText {
+                height: number(v.get("height")).filter(|h| *h > 0.0)?,
+                rotation: number(v.get("rotation"))?,
+                align: match v.get("align") {
+                    Json::Str(name) => TextAlign::from_name(name),
+                    _ => None,
+                },
+                width_factor: number(v.get("widthFactor")).filter(|w| *w > 0.0),
+            })
+        };
+        AttributeLook {
+            text: text(v.get("text")),
+            color: match v.get("color") {
+                Json::Str(c) => Some(c.clone()),
+                _ => None,
+            },
+            line_weight: number(v.get("lineWeight")),
+        }
+    }
+}
 
 /// A dynamic block's insert's parameter values (`parameters`, docs/adr/0318 §3), sorted by name: those that differ
 /// from the definition's defaults.
@@ -158,7 +208,17 @@ impl Params {
 impl Places {
     /// The point `tag`'s text stands at, when the insert moved it.
     pub fn of(&self, tag: &str) -> Option<Vec2> {
-        self.0.iter().find(|(k, _)| k == tag).map(|(_, p)| *p)
+        self.points.iter().find(|(k, _)| k == tag).map(|(_, p)| *p)
+    }
+
+    /// How the insert writes `tag`, where that is its own.
+    pub fn look(&self, tag: &str) -> Option<&AttributeLook> {
+        self.looks.iter().find(|(k, _)| k == tag).map(|(_, l)| l)
+    }
+
+    /// None when it says nothing.
+    pub fn some(self) -> Option<Places> {
+        (!self.points.is_empty() || !self.looks.is_empty()).then_some(self)
     }
 }
 
@@ -1019,17 +1079,22 @@ impl FromJson for Entity {
         {
             *attrs = Some(Attrs(fields.clone()));
         }
-        // Its moved attributes (docs/adr/0317 §1): points by tag, those that read.
-        if let Shape::Insert { places, .. } = &mut shape
-            && let Json::Obj(fields) = v.get("attributePlaces")
-        {
-            let read: Vec<(String, Vec2)> = fields
-                .iter()
-                .filter_map(|(k, p)| Vec2::from_json(p).ok().map(|p| (k.clone(), p)))
-                .collect();
-            if !read.is_empty() {
-                *places = Some(Places(read));
+        // Its moved attributes (docs/adr/0317 §1): points by tag, those that read; and its own looks (docs/adr/9510).
+        if let Shape::Insert { places, .. } = &mut shape {
+            let mut read = Places::default();
+            if let Json::Obj(fields) = v.get("attributePlaces") {
+                read.points = fields
+                    .iter()
+                    .filter_map(|(k, p)| Vec2::from_json(p).ok().map(|p| (k.clone(), p)))
+                    .collect();
             }
+            if let Json::Obj(fields) = v.get("attributeLooks") {
+                read.looks = fields
+                    .iter()
+                    .map(|(k, l)| (k.clone(), AttributeLook::of(l)))
+                    .collect();
+            }
+            *places = read.some();
         }
         // Its parameter values (docs/adr/0318 §3): by name, those that read.
         if let Shape::Insert { params, .. } = &mut shape

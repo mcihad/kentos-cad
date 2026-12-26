@@ -157,6 +157,61 @@ pub enum LengthStyle {
     Fractional,
 }
 
+/// Which of the blocks' attributes the drawing shows (docs/adr/9510): each as its definition says, all of them, or
+/// none. Their values do not change.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum AttributeDisplay {
+    /// As its definition says: an invisible one does not show. No setting, here for a command to say so.
+    #[default]
+    Normal,
+    /// The invisible ones too.
+    On,
+    /// None shows.
+    Off,
+}
+
+impl AttributeDisplay {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Normal => "normal",
+            Self::On => "on",
+            Self::Off => "off",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        [Self::Normal, Self::On, Self::Off]
+            .into_iter()
+            .find(|d| d.name() == name)
+    }
+
+    /// Whether an attribute does not show, its definition's `invisible` given.
+    pub fn hides(self, invisible: bool) -> bool {
+        match self {
+            Self::Normal => invisible,
+            Self::On => false,
+            Self::Off => true,
+        }
+    }
+
+    /// The number $ATTMODE has for it.
+    pub fn mode(self) -> i64 {
+        match self {
+            Self::Off => 0,
+            Self::Normal => 1,
+            Self::On => 2,
+        }
+    }
+
+    pub fn from_mode(mode: i64) -> Option<Self> {
+        [Self::Normal, Self::On, Self::Off]
+            .into_iter()
+            .find(|d| d.mode() == mode)
+    }
+}
+
 /// Project settings (`ProjectSettingsData`): saved with the drawing, the same for everyone who opens it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -291,6 +346,10 @@ pub struct ProjectSettings {
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
+    /// Which of the blocks' attributes show (docs/adr/9510); absent: as their definitions say (the document's extension
+    /// `kentos.attribute-display`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute_display: Option<AttributeDisplay>,
 }
 
 /// What is wrong with a working elevation (docs/adr/9407 §4), or none: any finite number is one.
@@ -328,6 +387,11 @@ impl ProjectSettings {
     /// the project's, else 0.
     pub fn working_elevation(&self) -> f64 {
         self.working_elevation.unwrap_or(0.0)
+    }
+
+    /// Which of the blocks' attributes show (docs/adr/9510).
+    pub fn attribute_display(&self) -> AttributeDisplay {
+        self.attribute_display.unwrap_or_default()
     }
 
     /// The project's annotation heights (docs/adr/0205 §1): its own, every

@@ -33,11 +33,19 @@ pub(super) fn apply(
             .get(from)
             .zip(insert.attribute_places.get(to))
             .is_some_and(|(a, b)| a != b);
-        if protect_targets && !renames.contains_key(to) && (value_conflict || place_conflict) {
+        let look_conflict = insert
+            .attribute_looks
+            .get(from)
+            .zip(insert.attribute_looks.get(to))
+            .is_some_and(|(a, b)| a != b);
+        if protect_targets
+            && !renames.contains_key(to)
+            && (value_conflict || place_conflict || look_conflict)
+        {
             return Err(Stop::failed(error(
                 codes::DUPLICATE_TAG,
                 format!(
-                    "“{from}” → “{to}”: {context} hedef etikette başka bir değer veya özel konum var. Değerin üzerine yazılmadı; farklı bir etiket seçin ya da mevcut değerleri önce düzenleyin."
+                    "“{from}” → “{to}”: {context} hedef etikette başka bir değer, özel konum veya görünüm var. Değerin üzerine yazılmadı; farklı bir etiket seçin ya da mevcut değerleri önce düzenleyin."
                 ),
                 Some(format!("renames.{from}")),
             )));
@@ -62,8 +70,17 @@ pub(super) fn apply(
                 .map(|p| (from.clone(), to.clone(), *p))
         })
         .collect();
+    let looks: Vec<_> = renames
+        .iter()
+        .filter_map(|(from, to)| {
+            insert
+                .attribute_looks
+                .get(from)
+                .map(|l| (from.clone(), to.clone(), l.clone()))
+        })
+        .collect();
     let mut result = Renamed {
-        changed: !values.is_empty() || !places.is_empty(),
+        changed: !values.is_empty() || !places.is_empty() || !looks.is_empty(),
         tags: HashSet::new(),
     };
     for (from, _, _) in &values {
@@ -72,12 +89,18 @@ pub(super) fn apply(
     for (from, _, _) in &places {
         insert.attribute_places.remove(from);
     }
+    for (from, _, _) in &looks {
+        insert.attribute_looks.remove(from);
+    }
     for (from, to, value) in values {
         insert.base.attrs.insert(to, value);
         result.tags.insert(from);
     }
     for (_, to, place) in places {
         insert.attribute_places.insert(to, place);
+    }
+    for (_, to, look) in looks {
+        insert.attribute_looks.insert(to, look);
     }
     Ok(result)
 }

@@ -1119,6 +1119,7 @@ fn cad_blocks_edit() -> CommandDescriptor {
         summary: "Bir blok tanımını kimliğiyle değiştirir; tek geri alma adımı, adı işlemin: rename yeni ad (Blok değiştir), redefine içindekileri kalıcı kimlikleriyle verilen nesnelerden yeniden kurar (Blok değiştir), rebase taban noktasını taşır (Blok değiştir), remove kullanılmayan tanımı siler (Blok sil), purge kullanılmayan bütün tanımları siler (Blokları temizle), attributes tanımın öznitelik listesini bütün yazar (Blok değiştir; etiket boş olamaz, listede bir kez bulunur; boş liste öznitelikleri kaldırır). \
                   dynamic, parametre/eylem ve isteğe bağlı typeParameters/typeValues ortak tip kapsamını yazar; ortak değer değişimi bütün kök/iç kullanımlara uygulanır. Farklı örnek değerleri ortak tipe sessizce birleştirilmez; kilitli etkilenen kullanım ve uyumsuz girdi atomik reddedilir. Tip formülü yalnız ortak girdileri okur. Tanım değişince bütün yerleştirmeleri yenisini gösterir. Çizimde ya da başka bir tanımda yerleştirmesi olan tanım silinmez; tanım kendini içeremez, en çok 16 düzey iç içe olabilir. \
                   redefine'da replace ile nesneler silinir, yerine tanımın bir yerleştirmesi konur. Bir şey değiştirmeyen istek hiçbir şey yazmaz. \
+                  values verilen yerleştirmelerin (uids) kendi özniteliklerini yazar (Öznitelik düzenle): values etiketin değeri, looks yazı seçenekleri, rengi ve kalınlığı; boş görünüm tanımınkine döner, sync hepsini tanımınkine döndürür. \
                   Bloklar paneli bu komutla yazar. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
         aliases: vec![],
@@ -1146,6 +1147,16 @@ fn cad_blocks_edit() -> CommandDescriptor {
             CommandExample {
                 title: "Kullanılmayan bütün blokları temizle".into(),
                 input: json!({ "operation": "purge" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Bir yerleştirmenin öznitelikleri: numarası ve kotunun kırmızı yazısı".into(),
+                input: json!({
+                    "operation": "values",
+                    "uids": ["01925f3e-7c1c-7b22-8d33-4c5e6f708193"],
+                    "values": { "NO": "R-12" },
+                    "looks": { "KOT": { "color": "#ff0000" } }
+                }),
                 output: None,
             },
             CommandExample {

@@ -8,6 +8,8 @@
 pub(crate) mod annotation_scale;
 pub(crate) mod annotation_styles;
 pub(crate) mod annotative;
+pub(crate) mod attribute_display;
+pub(crate) mod attribute_edit;
 pub(crate) mod block_attributes;
 pub(crate) mod block_card;
 pub(crate) mod block_editor;

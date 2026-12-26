@@ -13,9 +13,11 @@ impl Spatial {
             .set_font(drawing_font(doc.settings().drawing_font));
         self.store.set_wall_view(self.wall_view_of(doc));
         self.blocks = doc.blocks().to_vec();
-        self.store.set_blocks(core_blocks_in(
+        self.attribute_display = doc.settings().attribute_display();
+        self.store.set_blocks(core_blocks_shown(
             &self.blocks,
             drawing_font(doc.settings().drawing_font),
+            self.attribute_display,
         ));
         // Before the objects: a tagged space is drawn without its label at once.
         self.tagged_spaces.clear();
@@ -336,16 +338,20 @@ impl Spatial {
         self.store
             .set_font(drawing_font(doc.settings().drawing_font));
         let blocks = doc.blocks();
-        if blocks.len() != self.blocks.len()
+        let display = doc.settings().attribute_display();
+        if display != self.attribute_display
+            || blocks.len() != self.blocks.len()
             || blocks
                 .iter()
                 .zip(&self.blocks)
                 .any(|(a, b)| !Arc::ptr_eq(a, b))
         {
             self.blocks = blocks.to_vec();
-            self.store.set_blocks(core_blocks_in(
+            self.attribute_display = display;
+            self.store.set_blocks(core_blocks_shown(
                 &self.blocks,
                 drawing_font(doc.settings().drawing_font),
+                self.attribute_display,
             ));
         }
         let mark = doc.change_mark();

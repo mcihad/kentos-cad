@@ -510,6 +510,7 @@ impl Fields {
                 clipping: None,
                 parameters: Default::default(),
                 attribute_places: Default::default(),
+                attribute_looks: Default::default(),
                 base,
                 block: need(self.block, "block")?,
                 p: need(place(self.p), "p")?,

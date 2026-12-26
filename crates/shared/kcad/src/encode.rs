@@ -62,7 +62,8 @@ use names::{
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
-/// names its working elevation (docs/adr/9407 §4); none otherwise, so every other drawing's bytes are as before.
+/// names its working elevation (docs/adr/9407 §4), `kentos.attribute-looks` when an insert writes an attribute its own
+/// way (docs/adr/9510); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -127,6 +128,16 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.blocks.iter().any(|b| b.entities.iter().any(raised))
     {
         out.push(crate::header::XYZ);
+    }
+    // An insert with attributes written its own way (docs/adr/9510), the drawing's or a block's.
+    let own = |e: &Entity| matches!(e, Entity::Insert(i) if !i.attribute_looks.is_empty());
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(own))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(own))
+    {
+        out.push(crate::header::ATTRIBUTE_LOOKS);
+    }
+    if doc.settings.attribute_display.is_some() {
+        out.push(crate::header::ATTRIBUTE_DISPLAY);
     }
     out
 }
@@ -534,6 +545,7 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.xref_paths.is_empty())
             + usize::from(s.heights.is_some())
             + usize::from(s.working_elevation.is_some())
+            + usize::from(s.attribute_display.is_some())
             + usize::from(s.drawing_font.is_some())
             + usize::from(s.drawing_unit.is_some())
             + usize::from(s.length_style.is_some())
@@ -825,6 +837,14 @@ impl<'d> Encoder<'d> {
             self.at(Seg::Name("dimensionStyles"), |e| {
                 e.dimension_styles(&s.dimension_styles)
             })?;
+        }
+        // The extension `kentos.attribute-display` (docs/adr/9510): which attributes show (16 letters, before the next).
+        if let Some(display) = s.attribute_display {
+            self.key("attributeDisplay");
+            if display == kentos_contracts::AttributeDisplay::Normal {
+                return Err(self.fail(Code::BadValue, "“normal” öntanımlıdır, yazılmaz"));
+            }
+            self.w.text(display.name());
         }
         // The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation (16 letters:
         // after the 15, before the 17); the header names the extension when it is written (`extensions`).

@@ -67,9 +67,14 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 # `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
 # points' and fit points' Zs, `zs` and `fitZs`.
 XYZ_EXTENSION = "kentos.xyz"
+# `kentos.attribute-looks` (ADR 9510): how an insert writes its attributes, `attributeLooks`.
+ATTRIBUTE_LOOKS_EXTENSION = "kentos.attribute-looks"
+# `kentos.attribute-display` (ADR 9510): which attributes show, `settings.attributeDisplay`.
+ATTRIBUTE_DISPLAY_EXTENSION = "kentos.attribute-display"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION)
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, ATTRIBUTE_LOOKS_EXTENSION,
+                    ATTRIBUTE_DISPLAY_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -1445,6 +1450,8 @@ class _Schema:
         self.hatch_tiles = HATCH_TILES_EXTENSION in extensions
         self.pattern_categories = PATTERN_CATEGORIES_EXTENSION in extensions
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
+        self.attribute_looks = ATTRIBUTE_LOOKS_EXTENSION in extensions
+        self.attribute_display = ATTRIBUTE_DISPLAY_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
         self.uids = []
@@ -1465,6 +1472,7 @@ class _Schema:
         # The definitions' ids and places, once read; where each insert inside them is.
         self.index = {}
         self.movable = {}
+        self.written = {}
         self.dynamics = {}
 
     def where(self):
@@ -2660,6 +2668,8 @@ class _Schema:
                 **({"heights": (self.heights_, False)} if self.heights else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
                 **({"pens": (self.pens_, False)} if self.pens else {}),
+                # The extension `kentos.attribute-display` (ADR 9510): “normal” is the default and is not written.
+                **({"attributeDisplay": (self.enum(("on", "off")), False)} if self.attribute_display else {}),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
                 # the others).
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
@@ -4002,6 +4012,7 @@ class _Schema:
             if kind == "insert" and self.inside is None:
                 self.values_rule(fields, self.dynamics.get(fields["block"]))
                 self.places_rule(fields, self.movable.get(fields["block"], set()))
+                self.looks_rule(fields, self.written.get(fields["block"], set()))
         finally:
             self.path.pop()
         # An opening's map is its own fields, as the contract's JSON has them (docs/adr/0341 §1).
@@ -4025,6 +4036,8 @@ class _Schema:
         blocks = self.array(self.definition)(v)
         self.check_blocks(blocks)
         self.index = {b["id"]: i for i, b in enumerate(blocks)}
+        # The attributes an insert has values of: all but the constant ones.
+        self.written = {b["id"]: {a["tag"] for a in b.get("attributes", []) if not a.get("constant")} for b in blocks}
         self.movable = {b["id"]: {a["tag"] for a in b.get("attributes", []) if a.get("movable")} for b in blocks}
         self.dynamics = {b["id"]: b.get("dynamic") for b in blocks}
         return blocks
@@ -4123,6 +4136,44 @@ class _Schema:
         if "underlay" in out and "page" not in out:
             self.fail("bad_value", "sayfası olmayan dış başvurunun altlık görünüşü olmaz")
         return out
+
+    def looks_of_attributes(self, v):
+        """How an insert writes its attributes (the extension `kentos.attribute-looks`, ADR 9510): tag → its text
+        options whole, its colour, its line weight; nothing empty."""
+        if type(v) is not dict:
+            self.fail("wrong_type", "eşlem olmalı")
+        if not v:
+            self.fail("bad_value", "boş öznitelik görünümleri yazılmaz")
+        text = self.fields({"height": (self.positive, True), "rotation": (self.float, True),
+                            "align": (self.enum(TEXT_ALIGNS), False), "widthFactor": (self.width_factor, False)})
+        out = {}
+        for tag, look in v.items():
+            self.path.append(tag)
+            one = self.fields({"text": (text, False), "color": (self.look_color, False),
+                               "lineWeight": (self.look_weight, False)})(look)
+            if not one:
+                self.fail("bad_value", "boş görünüm yazılmaz")
+            out[tag] = one
+            self.path.pop()
+        return out
+
+    def positive(self, v):
+        x = self.float(v)
+        if not x > 0.0:
+            self.fail("bad_value", f"{x}; sıfırdan büyük olmalı")
+        return x
+
+    def look_color(self, v):
+        c = self.text(v)
+        if c != "ink" and (len(c) != 7 or c[0] != "#" or any(ch not in "0123456789abcdefABCDEF" for ch in c[1:])):
+            self.fail("bad_value", f"renk “{c}”; #rrggbb ya da ink olmalı")
+        return c
+
+    def look_weight(self, v):
+        x = self.float(v)
+        if not 0.0 <= x <= 2.11:
+            self.fail("bad_value", f"çizgi kalınlığı {x}; 0 ile 2,11 mm arasında olmalı")
+        return x
 
     def insert_clipping(self, v):
         """An insert's clipping (schema 85, docs/adr/0351 §1): its corners in the definition, three or more, with an
@@ -7187,6 +7238,13 @@ class _Schema:
                 self.path.append("attributePlaces")
                 self.fail("bad_value", f"“{tag}” özniteliği blokta taşınabilir değil; yeri yazılmaz")
 
+    def looks_rule(self, fields, written):
+        """A look only of an attribute of the insert's block that is not constant (ADR 9510)."""
+        for tag in fields.get("attributeLooks", {}):
+            if tag not in written:
+                self.path.append("attributeLooks")
+                self.fail("bad_value", f"“{tag}”: blokta sabit olmayan böyle bir öznitelik yok")
+
     def y_scale(self, v):
         """An insert's own y factor (schema 57, docs/adr/0315 §3): positive."""
         x = self.float(v)
@@ -7242,6 +7300,8 @@ class _Schema:
                     self.path += [str(i), "entities", str(j), "insert"]
                     self.values_rule(e, blocks[ids[e["block"]]].get("dynamic"))
                     self.places_rule(e, movable)
+                    self.looks_rule(e, {a["tag"] for a in blocks[ids[e["block"]]].get("attributes", [])
+                                        if not a.get("constant")})
                     del self.path[-4:]
         depth = [0] * len(blocks)
         stack = []
@@ -7680,7 +7740,9 @@ ENTITY_KINDS = {
                          # Schema 131 (docs/adr/0733 §1): its level and phase, no field when none.
                          **({"arch": (lambda x: s.not_empty_arch(x), False)} if s.fixtures else {}),
                          # The extension `kentos.annotative-inserts` (ADR 9385): its scales, a text's point and turn apart.
-                         **({"annotative": (s.annotative_of("insert"), False)} if s.annotative_inserts else {})},
+                         **({"annotative": (s.annotative_of("insert"), False)} if s.annotative_inserts else {}),
+                         # The extension `kentos.attribute-looks` (ADR 9510): how it writes its attributes.
+                         **({"attributeLooks": (s.looks_of_attributes, False)} if s.attribute_looks else {})},
     # Schema 22 (docs/adr/0184): rows and columns of one-line cells, merged ranges, alignments, a heading row only when
     # true, lines by name (all: no field), a frame's width, a text's face, a source; only in the drawing.
     "table": lambda s: {

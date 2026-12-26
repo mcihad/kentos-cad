@@ -327,16 +327,17 @@ impl<'l> Emitter<'l> {
         }
     }
 
-    /// Where an insert of the block `name` shows its movable attributes away from the definition's places
-    /// (docs/adr/9510): each such ATTRIB's point in the definition's coordinates.
-    pub(super) fn moved_attributes(
+    /// Where and how an insert of the block `name` shows its attributes away from their definitions (docs/adr/9510):
+    /// a movable one's point, in the definition's coordinates, and each one's own text options, colour and weight.
+    pub(super) fn shown_attributes(
         &mut self,
         ctx: &Ctx,
+        insert: &Parsed,
         name: &str,
         placed: &Placed,
         attribs: &[Parsed],
-    ) -> std::collections::BTreeMap<String, Vec2> {
-        let mut out = std::collections::BTreeMap::new();
+    ) -> Shown {
+        let mut out = Shown::default();
         let Some((base, defined)) = self.attribute_points.get(&name.to_uppercase()).cloned() else {
             return out;
         };
@@ -344,7 +345,7 @@ impl<'l> Emitter<'l> {
         if sx == 0.0 || sy == 0.0 {
             return out;
         }
-        let (sn, cs) = crate::math::sin_cos_deg(placed.rotation);
+        let (own_color, own_weight) = (self.color_of(insert, ctx), self.weight_of(insert, ctx));
         for a in attribs {
             let Kind::Text {
                 p,
@@ -358,58 +359,85 @@ impl<'l> Emitter<'l> {
                 style,
                 tag,
                 lines,
-                locked: false,
+                locked,
                 ..
             } = &a.kind
             else {
                 continue;
             };
             let wanted = tag.trim().to_uppercase();
-            let Some((name, at, align)) = defined
-                .iter()
-                .find(|(file, ..)| *file == wanted)
-                .map(|(_, name, at, align)| (name, *at, *align))
-            else {
+            let Some(d) = defined.iter().find(|d| d.file == wanted) else {
                 continue;
+            };
+            let mut look = kentos_contracts::AttributeLook {
+                text: None,
+                color: self
+                    .color_of(a, ctx)
+                    .filter(|c| own_color.as_ref() != Some(c)),
+                line_weight: self.weight_of(a, ctx).filter(|w| own_weight != Some(*w)),
             };
             let multi = lines
                 .as_deref()
                 .and_then(|l| self.lines_text(ctx, a.common.extrusion, l, a));
+            let seen = if let Some(t) = multi {
+                Some((t.p, t.rotation, t.height, t.width_factor, t.align))
+            } else if matches!(*halign, justify::ALIGNED | justify::FIT) {
+                None
+            } else {
+                let words = text_codes(&caret_decode(text));
+                // The width KentOS writes a definition's text of this value with (docs/adr/8046 §2) is no width of
+                // its own.
+                let fitted = super::super::writer::arial_fit(&words, false)
+                    .map(|fit| (d.text.width_factor.unwrap_or(1.0) * fit * 1e6).round() / 1e6);
+                let fitted = fitted.is_some_and(|w| (w - *width).abs() < 2e-6);
+                let t = Text {
+                    ext: a.common.extrusion,
+                    p: *p,
+                    p2: *p2,
+                    height: *height,
+                    rotation: *rotation,
+                    text,
+                    halign: *halign,
+                    valign: *valign,
+                    width: *width,
+                    style,
+                };
+                self.text_frame(ctx, &t, &words, a).ok().and_then(|f| {
+                    let (p, rotation, height, widen) =
+                        mapped_text(f.m, f.anchor, f.rotation, f.height)?;
+                    let factor = if fitted {
+                        d.text.width_factor
+                    } else {
+                        width_factor_of(f.width_factor * widen)
+                    };
+                    Some((p, rotation, height, factor, f.align))
+                })
+            };
+            let Some((world, rotation, height, width_factor, align)) = seen else {
+                keep_look(&mut out, d, look);
+                continue;
+            };
             // The points compare only when both are the same corner of the text.
-            let mirrored = sx * sy < 0.0;
-            if let Some(t) = multi {
-                if same_corner(align, t.align, mirrored) {
-                    let far = t.height * 1e-3;
-                    note_moved(&mut out, (name, at), t.p, far, (base, placed), (sn, cs));
-                }
-                continue;
+            if d.movable && !*locked && same_corner(d.text.align, align, sx * sy < 0.0) {
+                note_moved(
+                    &mut out.places,
+                    (&d.tag, d.p),
+                    world,
+                    height * 1e-3,
+                    (base, placed),
+                );
             }
-            if !same_corner(align, justify::align_of(*halign, *valign), mirrored)
-                || matches!(*halign, justify::ALIGNED | justify::FIT)
-            {
-                continue;
+            // Its options in the definition's coordinates: only where the insert keeps a text's shape and reading.
+            if sx > 0.0 && (sx - sy).abs() <= 1e-9 * sx {
+                let t = kentos_contracts::AttributeText {
+                    height: height / sx,
+                    rotation: (rotation - placed.rotation).rem_euclid(360.0),
+                    align,
+                    width_factor,
+                };
+                look.text = (!same_text(&t, &d.text)).then_some(t);
             }
-            let words = text_codes(&caret_decode(text));
-            let t = Text {
-                ext: a.common.extrusion,
-                p: *p,
-                p2: *p2,
-                height: *height,
-                rotation: *rotation,
-                text,
-                halign: *halign,
-                valign: *valign,
-                width: *width,
-                style,
-            };
-            let Ok(f) = self.text_frame(ctx, &t, &words, a) else {
-                continue;
-            };
-            let Some((world, ..)) = mapped_text(f.m, f.anchor, f.rotation, f.height) else {
-                continue;
-            };
-            let far = f.height * 1e-3;
-            note_moved(&mut out, (name, at), world, far, (base, placed), (sn, cs));
+            keep_look(&mut out, d, look);
         }
         out
     }
@@ -637,6 +665,23 @@ impl<'l> Emitter<'l> {
     }
 }
 
+/// Whether an ATTRIB's text options are its definition's, to what a file's digits and a font's measure leave.
+fn same_text(a: &kentos_contracts::AttributeText, b: &kentos_contracts::AttributeText) -> bool {
+    let turn = (a.rotation - b.rotation).rem_euclid(360.0);
+    let (w, u) = (a.width_factor.unwrap_or(1.0), b.width_factor.unwrap_or(1.0));
+    (a.height - b.height).abs() <= 1e-5 * b.height
+        && turn.min(360.0 - turn) <= 1e-4
+        && a.align == b.align
+        && (w - u).abs() <= 1e-4
+}
+
+/// The insert's own look of the attribute, when it says something and can be kept.
+fn keep_look(out: &mut Shown, d: &Defined, look: kentos_contracts::AttributeLook) {
+    if !look.is_empty() && look.problem().is_none() {
+        out.looks.insert(d.tag.clone(), look);
+    }
+}
+
 /// Whether an insert's text with the alignment `seen` stands on the point its definition's `defined` names: in a
 /// `mirrored` insert a text that stays readable is held by the corner across.
 fn same_corner(
@@ -659,8 +704,8 @@ fn note_moved(
     world: Vec2,
     far: f64,
     (base, placed): (Vec2, &Placed),
-    (sn, cs): (f64, f64),
 ) {
+    let (sn, cs) = crate::math::sin_cos_deg(placed.rotation);
     let [sx, sy, _] = placed.scale;
     let (x, y) = (world.x - placed.p[0], world.y - placed.p[1]);
     let local = v(

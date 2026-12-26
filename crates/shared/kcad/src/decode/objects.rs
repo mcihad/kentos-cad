@@ -234,6 +234,8 @@ struct Fields {
     y_scale: Option<(f64, usize)>,
     /// Where an insert shows its movable attributes (docs/adr/0317 §1).
     attribute_places: Option<BTreeMap<String, Vec2>>,
+    /// How an insert writes its attributes (docs/adr/9510).
+    attribute_looks: Option<BTreeMap<String, kentos_contracts::AttributeLook>>,
     /// An insert's parameter values (docs/adr/0318 §3).
     parameters: Option<BTreeMap<String, kentos_contracts::ParamValue>>,
     mirror: Option<bool>,
@@ -380,12 +382,19 @@ pub(super) fn objects(
             && let Err(fault) =
                 kentos_contracts::blocks::places(blocks, std::slice::from_ref(&entity), None, index)
         {
+            let _ = insert;
+            r.push(Seg::Name("insert"));
+            if let kentos_contracts::blocks::BlockFault::BadLook { tag, problem, .. } = &fault {
+                r.push(Seg::Name("attributeLooks"));
+                return Err(r.fail(
+                    Code::BadValue,
+                    &format!("“{tag}” özniteliğinin görünümü: {problem}"),
+                ));
+            }
             let tag = match &fault {
                 kentos_contracts::blocks::BlockFault::BadPlace { tag, .. } => tag.clone(),
                 _ => String::new(),
             };
-            let _ = insert;
-            r.push(Seg::Name("insert"));
             r.push(Seg::Name("attributePlaces"));
             return Err(r.fail(
                 Code::BadValue,

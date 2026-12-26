@@ -134,6 +134,7 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         review_notes: _,
         heights: _,
         working_elevation: _,
+        attribute_display: _,
         tool_layers: _,
         pens: _,
     } = s;

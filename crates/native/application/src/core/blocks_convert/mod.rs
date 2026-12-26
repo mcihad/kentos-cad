@@ -269,6 +269,7 @@ fn check(
             mirror: m.mirror,
             parameters: Default::default(),
             attribute_places: Default::default(),
+            attribute_looks: Default::default(),
             clipping: None,
             arch: Default::default(),
             annotative: None,

@@ -62,6 +62,7 @@ pub(crate) fn drawing(
         dimension: read.dimension_styles,
         line_types: read.line_types,
         line_type_scale: read.line_type_scale,
+        attribute_display: None,
         table: read.table_styles,
     };
     crate::import_apply::apply_styled_import(&mut doc, read.entities, read.blocks, styles, &plan)?;

@@ -703,8 +703,26 @@ fn geometry_c(
             } else {
                 None
             };
+            let z = c.plane_z(has(7))?;
+            let attribute_looks = if has(8) {
+                let text = c.text(|| place("attributeLooks"))?;
+                let looks: std::collections::BTreeMap<String, kentos_contracts::AttributeLook> =
+                    serde_json::from_str(&text)
+                        .map_err(|_| broken("öznitelik görünümleri okunamadı"))?;
+                if looks.is_empty()
+                    || looks
+                        .values()
+                        .any(|l| l.is_empty() || l.problem().is_some())
+                {
+                    return Err(broken("öznitelik görünümleri geçersiz"));
+                }
+                looks
+            } else {
+                Default::default()
+            };
             Entity::Insert(InsertEntity {
                 annotative,
+                attribute_looks,
                 arch: arch.into(),
                 clipping,
                 parameters,
@@ -716,7 +734,7 @@ fn geometry_c(
                 y_scale,
                 rotation,
                 mirror: has(0),
-                z: c.plane_z(has(7))?,
+                z,
             })
         }
         _ => {

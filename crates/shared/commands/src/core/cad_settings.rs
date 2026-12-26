@@ -72,6 +72,9 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// - `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any
 ///   finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told
 ///   to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.
+/// - `attributeDisplay`: which of the blocks' attributes show (Öznitelik gösterimi, docs/adr/9510): `normal` as their
+///   definitions say (the default), `on` the invisible ones too, `off` none. On the screen, in print and in the DWG or
+///   DXF ($ATTMODE); no value and no object changes.
 /// - `standardDocs`: the entire ordered list of versioned drawing-standard
 ///   documents retained by the project; an empty list removes all bindings.
 ///   An ordered, byte-identical subset may remove unsupported existing
@@ -150,6 +153,9 @@ pub struct SettingsSet {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub working_elevation: Option<f64>,
+    /// Which of the blocks' attributes show (docs/adr/9510).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute_display: Option<crate::AttributeDisplay>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]

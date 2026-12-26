@@ -241,6 +241,7 @@ impl App {
                 lens_spots: Default::default(),
                 template_work: Default::default(),
                 attribute_values: None,
+                attribute_edit: None,
                 layer_merge: None,
                 layer_translate: None,
                 personal_patterns: None,

@@ -173,8 +173,8 @@ impl<'a> Side<'a> {
                 // The view windows after them: the sheet's own editor first, then each window with its boundary.
                 let mut from = held.last().map_or(0, |h| h.items.end);
                 let mut views = std::iter::once("").chain(sheet.views.iter().map(String::as_str));
-                for at in from..items.len() {
-                    if items[at].head.kind != "VIEWPORT" {
+                for (at, item) in items.iter().enumerate().skip(from) {
+                    if item.head.kind != "VIEWPORT" {
                         continue;
                     }
                     if let Some(key) = views.next().filter(|k| !k.is_empty()) {

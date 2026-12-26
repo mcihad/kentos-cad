@@ -173,6 +173,9 @@ pub enum BlockEditOperation {
     /// Where inserts (`uids`) show a movable attribute (`tag`): at `at`, a point of the drawing; absent, where the
     /// definition puts it (“Öznitelik konumu”, docs/adr/0317 §1).
     Place,
+    /// Inserts' (`uids`) own attributes (“Öznitelik düzenle”, docs/adr/9510): `values` by tag, and `looks` by tag, how
+    /// they are written; an empty look is the definition's again. The attributes not named stay.
+    Values,
     /// Its library card (“Blok kartı”, docs/adr/0317 §4): `category`, `tags`, `description` and its building element
     /// (`element`, docs/adr/8070 §5); its version is counted by the drawing.
     Card,
@@ -237,6 +240,7 @@ pub fn block_library_version<'a>(blocks: impl IntoIterator<Item = &'a BlockDefin
 /// - `export`: `blocks` (absent: every definition);
 /// - `import`: `library` (a `kentos.blocks` file's text), `replace`;
 /// - `units`: `block`, `units`, `rescale`;
+/// - `values`: `uids`, `values`, `looks`;
 /// - `update`: `block`, `entities` (its objects, local ids kept, 0 new), `base` and `attributes` when they change.
 ///
 /// What would change nothing (the same name, base point, objects or
@@ -333,6 +337,12 @@ pub struct BlocksEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub at: Option<Vec2>,
+    /// `values`: the attributes' values by tag; an empty one shows the definition's default. Never a constant attribute's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub values: Option<BTreeMap<String, String>>,
+    /// `values`: how the attributes are written, by tag, each whole; an empty one (`{}`) as the definition writes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub looks: Option<BTreeMap<String, crate::entity::AttributeLook>>,
     /// `card`: its category (empty: none).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
@@ -390,7 +400,7 @@ pub struct BlocksEdited {
     /// `export`: the file's text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub library: Option<String>,
-    /// `attributes`, `update`, `sync`, `fields`, `place`: what was done to the inserts' values (docs/adr/0317 §2).
+    /// `attributes`, `update`, `sync`, `fields`, `place`, `values`: what was done to the inserts' values (docs/adr/0317 §2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sync: Option<AttributeSync>,
     /// The document's revision after the write (the same when nothing was
@@ -419,6 +429,11 @@ pub struct AttributeSync {
     /// Places dropped: their attributes are no longer movable.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub places: u32,
+    /// The inserts' own looks taken off: `sync` gives every attribute its definition's, a definition change those of
+    /// the attributes it takes away or makes constant.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub looks: u32,
     /// Values a field wrote.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub fields: u32,

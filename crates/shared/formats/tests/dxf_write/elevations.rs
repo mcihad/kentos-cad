@@ -10,7 +10,8 @@ use super::*;
 /// text in KentOS's own face carries its Arial fit in its 41 and its KENTOS data (docs/adr/8046 §2), 134 bytes more; a
 /// TrueType text's 40 is its capitals' height (§3), 11 bytes more; so is a dimension's DIMTXT, 140 bytes more; an
 /// aligned text's point is lowered so its baseline stays, its own point kept, 1 bytes more; a spline's last knot, its
-/// chord's length, is the nearest double (docs/adr/9403 §6: a last place away in its six places), 12 bytes fewer.
+/// chord's length, is the nearest double (docs/adr/9403 §6: a last place away in its six places), 12 bytes fewer; the header names which attributes show
+/// (`$ATTMODE`, docs/adr/9510), 23 bytes more.
 #[test]
 fn a_drawing_without_elevations_is_written_byte_for_byte_as_before() {
     let old: Vec<Entity> = objects()
@@ -21,7 +22,7 @@ fn a_drawing_without_elevations_is_written_byte_for_byte_as_before() {
     if frozen::kept("dxf-without-elevations.dxf", &bytes) {
         return;
     }
-    assert_eq!(frozen::print(&bytes), (38300, 0xc991_46ae_9db3_425d));
+    assert_eq!(frozen::print(&bytes), (38323, 0x8ca5_2c3b_5a91_833e));
     // And it says nothing of elevations.
     assert!(
         report

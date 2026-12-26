@@ -20,8 +20,16 @@ use kentos_interaction::trim_white;
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+const PROMPT: &str = "drafting.attributePrompt";
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("draft.attributePrompt", |app, _id| app
+    .toggle_attribute_prompt())
+.checked(|app, _id| app.settings.bool(PROMPT))];
 
 /// The window's title, which a trace names it by.
 pub const VALUES_TITLE: &str = "Öznitelik değerleri";
@@ -115,8 +123,27 @@ impl Window {
 }
 
 impl App {
+    /// Whether placing a block asks its attributes' values, turned over and kept.
+    fn toggle_attribute_prompt(&mut self) {
+        let on = !self.settings.bool(PROMPT);
+        self.settings.choose(&[(PROMPT, on.into())]);
+        self.apply_settings();
+        self.say(
+            kentos_interaction::Level::Info,
+            if on {
+                "Blok ekle öznitelik değerlerini soracak."
+            } else {
+                "Blok ekle öznitelik değerlerini sormayacak; blok varsayılan değerleriyle yerleşir."
+            },
+        );
+    }
+
     /// Blok ekle's point for `block` (input.rs): the window asks its attributes' values.
     pub(crate) fn open_attribute_values(&mut self, block: BlockId) {
+        if !self.settings.bool(PROMPT) {
+            self.with_tool(|s, cx| s.values_given(Some(&BTreeMap::new()), cx));
+            return;
+        }
         let Some(b) = self.document.as_ref().and_then(|d| d.model.block(block)) else {
             return;
         };

@@ -1545,3 +1545,90 @@ fn an_attribute_s_modes_lines_and_places_come_back() {
         "{at:?} for {moved:?}"
     );
 }
+
+#[test]
+fn which_attributes_show_goes_out_and_back_as_the_header_s_variable() {
+    use kentos_contracts::AttributeDisplay;
+    for (display, mode) in [
+        (None, 1),
+        (Some(AttributeDisplay::On), 2),
+        (Some(AttributeDisplay::Off), 0),
+    ] {
+        let mut input = input(Vec::new());
+        input.attribute_display = display;
+        let (text, _) = write(&input);
+        let at = text.find("$ATTMODE").expect("the variable");
+        let number: Vec<&str> = text[at..].lines().skip(1).take(2).map(str::trim).collect();
+        assert_eq!(number, ["70", mode.to_string().as_str()]);
+        assert_eq!(read(&text).attribute_display, display);
+    }
+}
+
+#[test]
+fn an_insert_s_own_attribute_looks_go_out_as_its_attribs_and_come_back() {
+    use kentos_contracts::{AttributeLook, AttributeText, TextAlign};
+    let mut input = blocks_input();
+    let direk = input
+        .blocks
+        .iter_mut()
+        .find(|b| b.name == "Direk")
+        .expect("Direk");
+    let id = direk.id;
+    let first = direk.attributes[0].clone();
+    let named = |tag: &str| {
+        let mut a = first.clone();
+        a.tag = tag.to_owned();
+        a.value = Some("bir".to_owned());
+        a
+    };
+    direk.attributes = vec![named("YAZI"), named("RENK"), named("TANIM")];
+    let own = AttributeText {
+        height: first.height * 1.5,
+        rotation: 45.0,
+        align: Some(TextAlign::MiddleCenter),
+        width_factor: Some(0.8),
+    };
+    let Entity::Insert(mut placed) = insert("yol", 0, v(100.0, 200.0), 2.0, 30.0, false) else {
+        panic!("an insert")
+    };
+    placed.block = id;
+    placed.attribute_looks = [
+        (
+            "YAZI".to_owned(),
+            AttributeLook {
+                text: Some(own.clone()),
+                ..Default::default()
+            },
+        ),
+        (
+            "RENK".to_owned(),
+            AttributeLook {
+                text: None,
+                color: Some("#FF0000".to_owned()),
+                line_weight: Some(0.5),
+            },
+        ),
+    ]
+    .into();
+    input.entities = vec![Entity::Insert(placed)];
+    let r = read(&write(&input).0);
+    let Some(Entity::Insert(i)) = r.entities.first() else {
+        panic!("{:?}", r.entities)
+    };
+    let tags: Vec<&str> = i.attribute_looks.keys().map(String::as_str).collect();
+    assert_eq!(tags, ["RENK", "YAZI"], "the third is the definition's");
+    let colour = &i.attribute_looks["RENK"];
+    assert_eq!(
+        (&colour.text, colour.color.as_deref(), colour.line_weight),
+        (&None, Some("#FF0000"), Some(0.5))
+    );
+    let text = &i.attribute_looks["YAZI"];
+    assert_eq!((&text.color, text.line_weight), (&None, None));
+    let back = text.text.as_ref().expect("its text options");
+    assert!((back.height - own.height).abs() < 1e-9, "{back:?}");
+    assert!((back.rotation - own.rotation).abs() < 1e-9, "{back:?}");
+    assert_eq!(
+        (back.align, back.width_factor),
+        (own.align, own.width_factor)
+    );
+}

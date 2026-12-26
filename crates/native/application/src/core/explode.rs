@@ -193,7 +193,11 @@ fn check(doc: &Document, store: Option<&Store>, input: &EntitiesExplode) -> Resu
     let (open, locked) = checks::skip_locked(doc, found)?;
     let f = Format::of(doc.settings());
     let font = drawing_font(doc.settings().drawing_font);
-    let own_blocks: Option<Blocks> = store.is_none().then(|| crate::blocks::drawing_blocks(doc));
+    // The attributes as their definitions say, whichever show now (docs/adr/9510): a hidden value is not lost.
+    let store = store.filter(|_| doc.settings().attribute_display.is_none());
+    let own_blocks: Option<Blocks> = store
+        .is_none()
+        .then(|| crate::blocks::core_blocks_in(doc.blocks(), font));
     let blocks = store.map_or_else(|| own_blocks.as_ref(), |s| Some(s.blocks()));
     let mut changes = Vec::new();
     let mut not: Option<(usize, String)> = None;

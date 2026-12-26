@@ -854,6 +854,7 @@ impl Document {
                 rotation: f.rotation(),
                 mirror: !left,
                 attribute_places: BTreeMap::new(),
+                attribute_looks: Default::default(),
                 parameters,
                 clipping: None,
                 annotative: None,

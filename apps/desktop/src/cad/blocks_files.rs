@@ -89,6 +89,8 @@ pub(crate) fn input(operation: BlockEditOperation) -> BlocksEdit {
         renames: None,
         rename_nested: None,
         remove_tags: None,
+        values: None,
+        looks: None,
         tag: None,
         at: None,
         category: None,

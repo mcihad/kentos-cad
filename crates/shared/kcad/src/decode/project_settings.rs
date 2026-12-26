@@ -24,6 +24,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let mut xref_paths = Vec::new();
     let mut heights = None;
     let mut working_elevation = None;
+    let mut attribute_display = None;
     let (mut text_styles, mut dimension_styles) = (Vec::new(), Vec::new());
     let mut leader_styles = Vec::new();
     let mut wall_styles = Vec::new();
@@ -339,6 +340,22 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 }
                 working_elevation = Some(z);
             }
+            // The extension `kentos.attribute-display` (docs/adr/9510): which attributes show.
+            "attributeDisplay" if has.attribute_display => {
+                let at = r.position();
+                let name = text(r)?;
+                attribute_display = Some(
+                    kentos_contracts::AttributeDisplay::from_name(&name)
+                        .filter(|d| *d != kentos_contracts::AttributeDisplay::Normal)
+                        .ok_or_else(|| {
+                            r.fail_at(
+                                Code::BadValue,
+                                at,
+                                "öznitelik gösterimi “on” ya da “off” olmalı",
+                            )
+                        })?,
+                );
+            }
             "xrefPaths" if has.xref_paths => {
                 let at = r.position();
                 let paths = list(r, |r, _| text(r))?;
@@ -471,6 +488,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         pens,
         heights,
         working_elevation,
+        attribute_display,
         line_type_scale,
         line_types,
         hatch_patterns,

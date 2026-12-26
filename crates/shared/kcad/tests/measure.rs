@@ -86,6 +86,7 @@ fn drawing(n: usize) -> DocumentSnapshotV2 {
             review_notes: Vec::new(),
             heights: None,
             working_elevation: None,
+            attribute_display: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
             named_ucs: Vec::new(),

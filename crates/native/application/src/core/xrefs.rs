@@ -535,6 +535,7 @@ fn check(doc: &Document, input: &XrefsEdit) -> Result<(Plan, Vec<CommandWarning>
                 clipping: None,
                 parameters: Default::default(),
                 attribute_places: Default::default(),
+                attribute_looks: Default::default(),
                 base: EntityBase {
                     look: Default::default(),
                     id: 0,

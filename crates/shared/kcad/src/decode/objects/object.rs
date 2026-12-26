@@ -288,6 +288,19 @@ pub(crate) fn object(
                 }
                 f.clipping = Some(read);
             }
+            // How an insert writes its attributes (docs/adr/9510), checked with its block's rules.
+            "attributeLooks" => {
+                let (read, at): (BTreeMap<String, kentos_contracts::AttributeLook>, usize) =
+                    json_part(r, "öznitelik görünümleri")?;
+                if read.is_empty() {
+                    return Err(r.fail_at(
+                        Code::BadValue,
+                        at,
+                        "boş öznitelik görünümleri yazılmaz",
+                    ));
+                }
+                f.attribute_looks = Some(read);
+            }
             "grid" => {
                 let names: Vec<(&str, TableGrid)> =
                     TableGrid::ALL.iter().map(|g| (g.name(), *g)).collect();

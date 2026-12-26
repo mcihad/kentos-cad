@@ -1,0 +1,144 @@
+{
+  "format": "kentos.document",
+  "version": 2,
+  "name": "Öznitelik görünümü",
+  "settings": {
+    "srid": 5256,
+    "lengthDecimals": 3,
+    "areaDecimals": 2,
+    "areaUnit": "m2",
+    "angleUnit": "grad",
+    "plotScale": 1000.0
+  },
+  "origin": {
+    "x": 500000.0,
+    "y": 4400000.0
+  },
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+        "color": "fg",
+        "lineType": "continuous",
+        "lineWeight": 0.25
+      },
+      "children": []
+    }
+  ],
+  "activeLayer": "0",
+  "entities": [
+    {
+      "kind": "insert",
+      "id": 1,
+      "layerId": "0",
+      "attrs": {
+        "NO": "12",
+        "TIP": "B"
+      },
+      "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50",
+      "p": {
+        "x": 500000.0,
+        "y": 4400000.0
+      },
+      "scale": 1.0,
+      "rotation": 0.0,
+      "attributeLooks": {
+        "NO": {
+          "text": {
+            "height": 0.75,
+            "rotation": 30.0,
+            "align": "middleCenter",
+            "widthFactor": 0.8
+          },
+          "color": "#ff0000",
+          "lineWeight": 0.35
+        },
+        "TIP": {
+          "color": "#00ff00"
+        }
+      }
+    },
+    {
+      "kind": "insert",
+      "id": 2,
+      "layerId": "0",
+      "attrs": {
+        "NO": "13"
+      },
+      "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50",
+      "p": {
+        "x": 500010.0,
+        "y": 4400000.0
+      },
+      "scale": 1.0,
+      "rotation": 0.0
+    }
+  ],
+  "uids": [
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e51",
+    "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e52"
+  ],
+  "styles": {
+    "items": [],
+    "categories": []
+  },
+  "blocks": [
+    {
+      "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50",
+      "name": "DIREK",
+      "base": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "entities": [
+        {
+          "kind": "circle",
+          "id": 1,
+          "layerId": "",
+          "attrs": {},
+          "c": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "r": 0.5
+        }
+      ],
+      "attributes": [
+        {
+          "tag": "NO",
+          "p": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "height": 0.5,
+          "rotation": 0.0
+        },
+        {
+          "tag": "TIP",
+          "p": {
+            "x": 1.0,
+            "y": -1.0
+          },
+          "height": 0.5,
+          "rotation": 0.0
+        },
+        {
+          "tag": "MARKA",
+          "value": "K",
+          "p": {
+            "x": 1.0,
+            "y": -2.0
+          },
+          "height": 0.5,
+          "rotation": 0.0,
+          "constant": true
+        }
+      ]
+    }
+  ]
+}

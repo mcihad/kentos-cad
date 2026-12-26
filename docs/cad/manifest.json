@@ -854,6 +854,36 @@
    "desktop": "implemented"
   },
   {
+   "id": "block.attributeDisplay",
+   "kind": "command",
+   "title": "Öznitelik gösterimi",
+   "level": "semantic",
+   "via": [
+    "cad.settings.set"
+   ],
+   "operation": null,
+   "python": "kentos.cad.settings.set",
+   "mcp": "cad.settings.set",
+   "note": "attributeDisplay; çizimin ayarı (ADR 9510), DWG ve DXF'te $ATTMODE.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "block.attributeEdit",
+   "kind": "command",
+   "title": "Öznitelik düzenle",
+   "level": "semantic",
+   "via": [
+    "cad.blocks.edit"
+   ],
+   "operation": null,
+   "python": "kentos.cad.blocks.edit",
+   "mcp": "cad.blocks.edit",
+   "note": "values işlemi: değerler ve görünümler (ADR 9510).",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "block.attributes",
    "kind": "command",
    "title": "Blok öznitelikleri",
@@ -1260,6 +1290,19 @@
    "python": "kentos.cad.dimensions.edit",
    "mcp": "cad.dimensions.edit",
    "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "draft.attributePrompt",
+   "kind": "command",
+   "title": "Öznitelik sorusu",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Çizim yardımcıları oturumun durumu.",
    "scope": "ribbon",
    "desktop": "implemented"
   },

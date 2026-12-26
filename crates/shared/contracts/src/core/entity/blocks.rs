@@ -47,6 +47,14 @@ pub struct InsertEntity {
     )]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub attribute_places: BTreeMap<String, Vec2>,
+    /// How this insert writes an attribute where that is not its definition's (docs/adr/9510), by tag; absent: every
+    /// text as the definition writes it.
+    #[serde(
+        default,
+        rename = "attributeLooks",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pub attribute_looks: BTreeMap<String, AttributeLook>,
     /// Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
     /// a lookup's is not kept (its row's values are).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -443,6 +451,113 @@ pub struct AttributeOptions {
     /// place, the project's `@` values); the commands that place, sync and update fields write it as the value.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field: Option<String>,
+}
+
+/// How one insert writes one of its attributes where that is not the definition's (docs/adr/9510): each part absent
+/// where it is the definition's, never all of them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AttributeLook {
+    /// Its text options, all of them together.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub text: Option<AttributeText>,
+    /// Its colour (`#rrggbb`, or `ink`: black on paper, white on a dark screen); absent: the insert's, then its layer's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// Its line weight; absent: the insert's, then its layer's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 2.11)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
+    pub line_weight: Option<f64>,
+}
+
+/// An attribute's text options in its definition's coordinates and size, as an [`AttributeDefinition`]'s.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct AttributeText {
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub height: f64,
+    /// Degrees, counter-clockwise from east.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    pub rotation: f64,
+    /// Which point of the text its place is, as a text's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub align: Option<TextAlign>,
+    /// The letters' width times this, as a text's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 100.0)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub width_factor: Option<f64>,
+}
+
+impl AttributeText {
+    /// The text options the definition gives.
+    pub fn of(a: &AttributeDefinition) -> Self {
+        Self {
+            height: a.height,
+            rotation: a.rotation,
+            align: a.align,
+            width_factor: a.width_factor,
+        }
+    }
+}
+
+impl AttributeLook {
+    /// Whether it says nothing of its own: such a look is not kept.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// What is wrong with it: the field and the words; none when it can be kept.
+    pub fn problem(&self) -> Option<(&'static str, String)> {
+        if let Some(t) = &self.text {
+            if !(t.height.is_finite() && t.height > 0.0) {
+                return Some((
+                    "text.height",
+                    "Özniteliğin yazı yüksekliği sıfırdan büyük olmalı.".to_owned(),
+                ));
+            }
+            if !t.rotation.is_finite() {
+                return Some((
+                    "text.rotation",
+                    "Özniteliğin yazı açısı sonlu bir sayı olmalı.".to_owned(),
+                ));
+            }
+            if t.width_factor
+                .is_some_and(|w| !(w.is_finite() && w > 0.0 && w <= 100.0))
+            {
+                return Some((
+                    "text.widthFactor",
+                    "Özniteliğin genişlik çarpanı 0 ile 100 arasında olmalı.".to_owned(),
+                ));
+            }
+        }
+        if let Some(c) = &self.color
+            && c != "ink"
+            && !(c.len() == 7
+                && c.starts_with('#')
+                && c.bytes().skip(1).all(|b| b.is_ascii_hexdigit()))
+        {
+            return Some((
+                "color",
+                format!(
+                    "Renk “{c}” okunamadı; #rrggbb biçiminde ya da ana mürekkep için ink verin."
+                ),
+            ));
+        }
+        if self
+            .line_weight
+            .is_some_and(|w| !(w.is_finite() && (0.0..=2.11).contains(&w)))
+        {
+            return Some((
+                "lineWeight",
+                "Çizgi kalınlığı 0 ile 2,11 mm arasında olmalı.".to_owned(),
+            ));
+        }
+        None
+    }
 }
 
 /// The deepest nesting of blocks: a definition holding inserts of

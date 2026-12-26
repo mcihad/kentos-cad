@@ -932,14 +932,20 @@ pub fn shape(entity: &Entity) -> Shape {
                     .collect(),
             )),
             // And where it moved them (docs/adr/0317 §1).
-            places: (!i.attribute_places.is_empty()).then(|| {
-                kentos_geometry_core::entity::Places(
-                    i.attribute_places
-                        .iter()
-                        .map(|(k, p)| (k.clone(), v(p)))
-                        .collect(),
-                )
-            }),
+            // And how it writes them (docs/adr/9510).
+            places: kentos_geometry_core::entity::Places {
+                points: i
+                    .attribute_places
+                    .iter()
+                    .map(|(k, p)| (k.clone(), v(p)))
+                    .collect(),
+                looks: i
+                    .attribute_looks
+                    .iter()
+                    .map(|(k, l)| (k.clone(), kentos_formats::blocks::core_attribute_look(l)))
+                    .collect(),
+            }
+            .some(),
             z: i.z,
         },
     }

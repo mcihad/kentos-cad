@@ -368,6 +368,7 @@ pub(crate) fn block_rules_with_entities(
             rules::BlockFault::UnknownBlock { .. } => (codes::UNKNOWN_BLOCK, "uids"),
             rules::BlockFault::BadCard { .. } => (codes::INVALID_BLOCK_CARD, "card"),
             rules::BlockFault::BadPlace { .. } => (codes::ATTRIBUTE_NOT_MOVABLE, "uids"),
+            rules::BlockFault::BadLook { .. } => (codes::UNKNOWN_TAG, "uids"),
             rules::BlockFault::BadDynamic { .. } => (codes::INVALID_DYNAMIC_BLOCK, "dynamic"),
             rules::BlockFault::BadValues { .. } => (codes::INVALID_PARAMETER_VALUE, "uids"),
             rules::BlockFault::BadAttribute { attribute, .. } => {
@@ -438,6 +439,7 @@ pub(crate) fn replaced(
         clipping: None,
         parameters: Default::default(),
         attribute_places: Default::default(),
+        attribute_looks: Default::default(),
         base: EntityBase {
             look: Default::default(),
             id: 0,

@@ -748,16 +748,41 @@ pub(crate) fn shape(e: &Entity) -> Shape {
             mirror: i.mirror.then_some(true),
             attrs: None,
             // Where it moved its attributes (docs/adr/0317 §1).
-            places: (!i.attribute_places.is_empty()).then(|| {
-                kentos_geometry_core::entity::Places(
-                    i.attribute_places
-                        .iter()
-                        .map(|(k, p)| (k.clone(), core(*p)))
-                        .collect(),
-                )
-            }),
+            // And how it writes them (docs/adr/9510).
+            places: kentos_geometry_core::entity::Places {
+                points: i
+                    .attribute_places
+                    .iter()
+                    .map(|(k, p)| (k.clone(), core(*p)))
+                    .collect(),
+                looks: i
+                    .attribute_looks
+                    .iter()
+                    .map(|(k, l)| (k.clone(), core_attribute_look(l)))
+                    .collect(),
+            }
+            .some(),
             z: i.z,
         },
+    }
+}
+
+/// An insert's own look of an attribute for the core (docs/adr/9510).
+pub fn core_attribute_look(
+    l: &kentos_contracts::AttributeLook,
+) -> kentos_geometry_core::entity::AttributeLook {
+    kentos_geometry_core::entity::AttributeLook {
+        text: l
+            .text
+            .as_ref()
+            .map(|t| kentos_geometry_core::entity::AttributeText {
+                height: t.height,
+                rotation: t.rotation,
+                align: t.align.and_then(core_align),
+                width_factor: t.width_factor,
+            }),
+        color: l.color.clone(),
+        line_weight: l.line_weight,
     }
 }
 
@@ -1249,6 +1274,7 @@ mod tests {
                     clipping: None,
                     parameters: Default::default(),
                     attribute_places: Default::default(),
+                    attribute_looks: Default::default(),
                     base: object(
                         r#"{"kind":"point","id":2,"layerId":"","attrs":{},"p":{"x":0,"y":0}}"#,
                     )
@@ -1271,6 +1297,7 @@ mod tests {
             clipping: None,
             parameters: Default::default(),
             attribute_places: Default::default(),
+            attribute_looks: Default::default(),
             base: object(r#"{"kind":"point","id":7,"layerId":"a","attrs":{},"p":{"x":0,"y":0}}"#)
                 .base()
                 .clone(),

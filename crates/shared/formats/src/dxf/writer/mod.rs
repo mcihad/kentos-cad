@@ -273,6 +273,8 @@ struct Header<'a> {
     insunits: i64,
     /// $LTSCALE: the project's line type scale (docs/adr/0313 §6).
     ltscale: f64,
+    /// $ATTMODE: which attributes show (docs/adr/9510).
+    attributes: kentos_contracts::AttributeDisplay,
     /// Upright complex linetypes require R2013 (74 bit 8).
     upright_linetypes: bool,
     /// $XCLIPFRAME, when an insert is clipped (docs/adr/9503).
@@ -323,6 +325,8 @@ fn header(out: &mut Out, h: &Header) {
     }
     var(out, "$LTSCALE");
     out.real(40, h.ltscale);
+    var(out, "$ATTMODE");
+    out.int(70, h.attributes.mode());
     var(out, "$TEXTSTYLE");
     out.str(7, "Standard");
     var(out, "$CLAYER");
@@ -626,6 +630,7 @@ fn write_all(
                 extent,
                 tags,
                 modes: def.attributes.iter().map(|a| a.options.clone()).collect(),
+                widths: def.attributes.iter().map(|a| a.width_factor).collect(),
                 heights,
             },
         );
@@ -901,6 +906,7 @@ fn write_all(
             point_size: points.then_some(1.5 * paper / 1000.0),
             insunits: units::insunits_of(unit),
             ltscale: input.line_type_scale.unwrap_or(1.0),
+            attributes: input.attribute_display.unwrap_or_default(),
             upright_linetypes: input.line_types.iter().flat_map(|p| &p.elements).any(|e| {
                 e.text.as_ref().is_some_and(|t| t.place.upright)
                     || e.shape

@@ -109,6 +109,7 @@ pub fn for_export(
                 clipping: None,
                 parameters: Default::default(),
                 attribute_places: Default::default(),
+                attribute_looks: Default::default(),
                 base: EntityBase {
                     id: next,
                     ..h.base.clone()

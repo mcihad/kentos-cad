@@ -113,6 +113,12 @@ pub fn open_in(
             };
             if cad_own::digest(&now) == own.digest {
                 let mut document = cad_own::document(&own.document)?;
+                // Which attributes show is the file's header variable: another program may have turned it.
+                if document.settings().attribute_display != now.attribute_display {
+                    let mut settings = document.settings().clone();
+                    settings.attribute_display = now.attribute_display;
+                    document.set_settings(settings);
+                }
                 let order = document.uid_texts();
                 if let Some(links) = own.links.and_then(|l| Links::unpack(&l, &order)) {
                     let dwg = format == Format::Dwg;
@@ -431,6 +437,7 @@ fn read_by(
         dimension: result.dimension_styles,
         line_types: result.line_types,
         line_type_scale: result.line_type_scale,
+        attribute_display: result.attribute_display,
         table: result.table_styles,
         cad_source: Some(crate::cad_layouts::Source {
             file: path

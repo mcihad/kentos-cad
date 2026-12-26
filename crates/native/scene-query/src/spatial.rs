@@ -31,7 +31,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::blocks::{core_blocks_in, piece_entities_shown};
+use crate::blocks::{core_blocks_shown, piece_entities_shown};
 use crate::geometry::{drawing_font, shape};
 use kentos_commands::{BlockDefinition, Entity, LayerNode, LayerSnap};
 use kentos_domain::{ChangeMark, Changes, Document, LayerTree, Slot, Uuid};
@@ -79,6 +79,8 @@ pub struct Spatial {
     layers: Vec<(String, LayerFlags)>,
     /// The block definitions sent last.
     blocks: Vec<Arc<BlockDefinition>>,
+    /// Which attributes the store's inserts show (docs/adr/9510).
+    attribute_display: kentos_commands::AttributeDisplay,
     /// The spaces that have a tag, as sent last (docs/adr/0344's 27 October addendum).
     tagged_spaces: Vec<Slot>,
     /// How many times every object was read (a drawing opened, or the journal fell behind).
@@ -1240,5 +1242,37 @@ mod attribute_tests {
         assert_eq!(shown_text("", Some("KOT"), &attrs), "");
         // A plain text of the block is itself.
         assert_eq!(shown_text("Rögar", None, &attrs), "Rögar");
+    }
+
+    #[test]
+    fn the_drawing_s_display_decides_which_attributes_an_insert_draws() {
+        use kentos_commands::AttributeDisplay;
+        let block = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50";
+        let at = |tag: &str, y: f64, invisible: bool| {
+            serde_json::json!({"tag": tag, "value": tag, "p": {"x": 0.0, "y": y}, "height": 0.5,
+                "rotation": 0.0, "invisible": invisible})
+        };
+        let definition: kentos_commands::BlockDefinition =
+            serde_json::from_value(serde_json::json!({
+            "id": block, "name": "DIREK", "base": {"x": 0.0, "y": 0.0}, "entities": [],
+            "attributes": [at("NO", 0.0, false), at("TIP", 1.0, true)]}))
+            .expect("a definition");
+        let insert: kentos_commands::Entity = serde_json::from_value(serde_json::json!({
+            "kind": "insert", "id": 1, "layerId": "0", "attrs": {}, "block": block,
+            "p": {"x": 10.0, "y": 20.0}, "scale": 1.0, "rotation": 0.0}))
+        .expect("an insert");
+        for (display, expected) in [
+            (AttributeDisplay::Normal, 1),
+            (AttributeDisplay::On, 2),
+            (AttributeDisplay::Off, 0),
+        ] {
+            let blocks = crate::blocks::core_blocks_shown(
+                &[std::sync::Arc::new(definition.clone())],
+                kentos_geometry_core::text::Font::DEFAULT,
+                display,
+            );
+            let pieces = blocks.expand(&crate::geometry::shape(&insert));
+            assert_eq!(pieces.len(), expected, "{display:?}");
+        }
     }
 }

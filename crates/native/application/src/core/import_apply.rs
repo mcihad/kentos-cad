@@ -82,6 +82,8 @@ pub struct Styles {
     /// The file's line types with patterns and its line type scale (docs/adr/0313 §6).
     pub line_types: Vec<kentos_commands::LineTypeDef>,
     pub line_type_scale: Option<f64>,
+    /// Which attributes the opened file's drawing shows (docs/adr/9510); an import into another drawing says none.
+    pub attribute_display: Option<kentos_commands::AttributeDisplay>,
     /// The file's table styles (a DXF's TABLESTYLE objects, docs/adr/1128 §4), the tables naming them by their ids.
     pub table: Vec<kentos_commands::TableStyleDef>,
 }
@@ -101,6 +103,7 @@ struct ImportedStyles {
     /// (docs/adr/0313 §6).
     line_types: Vec<kentos_commands::LineTypeDef>,
     line_type_scale: Option<f64>,
+    attribute_display: Option<kentos_commands::AttributeDisplay>,
     /// The file's table styles the project takes (docs/adr/1128 §4), and the file's id → the project's.
     table: Vec<kentos_commands::TableStyleDef>,
     table_ids: HashMap<String, Option<String>>,
@@ -224,6 +227,7 @@ impl ImportedStyles {
         out.line_type_scale = styles.line_type_scale.filter(|s| {
             settings.line_type_scale.is_none() && *s <= kentos_commands::MAX_LINE_TYPE_SCALE
         });
+        out.attribute_display = styles.attribute_display;
         out
     }
 
@@ -251,6 +255,7 @@ impl ImportedStyles {
         if added != (0, 0)
             || !self.line_types.is_empty()
             || self.line_type_scale.is_some()
+            || self.attribute_display.is_some()
             || !self.table.is_empty()
         {
             let mut settings = doc.settings().clone();
@@ -260,6 +265,9 @@ impl ImportedStyles {
             settings.line_types.append(&mut self.line_types);
             if let Some(s) = self.line_type_scale.take() {
                 settings.line_type_scale = Some(s);
+            }
+            if let Some(display) = self.attribute_display.take() {
+                settings.attribute_display = Some(display);
             }
             doc.set_settings(settings);
         }
@@ -1443,6 +1451,7 @@ mod tests {
             arch: Default::default(),
             parameters: Default::default(),
             attribute_places: Default::default(),
+            attribute_looks: Default::default(),
             base: base(layer),
             block: BlockId((u128::from(n)).to_be_bytes()),
             p: Vec2 { x: 5.0, y: 5.0 },
@@ -1747,6 +1756,7 @@ mod tests {
             cad_source: None,
             layouts: Vec::new(),
             line_type_scale: None,
+            attribute_display: None,
             line_types: types,
             text: Vec::new(),
             dimension: Vec::new(),
@@ -1782,6 +1792,7 @@ mod tests {
             cad_source: None,
             layouts: Vec::new(),
             line_type_scale: None,
+            attribute_display: None,
             line_types: Vec::new(),
             text: vec![
                 text_style("dxf-text-1", "ADA NO"),

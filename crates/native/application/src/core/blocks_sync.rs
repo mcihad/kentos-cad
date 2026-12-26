@@ -39,6 +39,8 @@ pub(crate) struct Synced {
 /// The undo steps' names.
 pub const SYNC: &str = "Öznitelikleri eşitle";
 pub const FIELDS: &str = "Alanları güncelle";
+/// The undo step of an insert's own attributes edited (docs/adr/9510).
+pub const VALUES: &str = "Öznitelik düzenle";
 pub const PLACE: &str = "Öznitelik konumu";
 
 /// The fields of `attributes` read, each with its tag; the first that does not read refuses (`invalid_field`),
@@ -148,6 +150,16 @@ pub(crate) fn sync(
         let dropped = before - i.attribute_places.len();
         if dropped > 0 {
             report.places += u32::try_from(dropped).unwrap_or(u32::MAX);
+            changed = true;
+        }
+        // Its own looks (docs/adr/9510): asked for by itself, a sync writes every attribute as the definition does; a
+        // definition's change keeps those its attributes can still have.
+        let before = i.attribute_looks.len();
+        i.attribute_looks
+            .retain(|tag, _| protect_targets && tag_of(tag).is_some_and(|a| !a.options.constant));
+        let dropped = before - i.attribute_looks.len();
+        if dropped > 0 {
+            report.looks += u32::try_from(dropped).unwrap_or(u32::MAX);
             changed = true;
         }
         fitted.push((Slot(i.base.id), i, changed));

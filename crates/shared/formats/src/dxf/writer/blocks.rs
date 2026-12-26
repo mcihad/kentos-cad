@@ -33,6 +33,8 @@ pub(super) struct Written {
     pub tags: Vec<(String, String)>,
     /// Their options, in the same order.
     pub modes: Vec<kentos_contracts::AttributeOptions>,
+    /// Their width factors, in the same order.
+    pub widths: Vec<Option<f64>>,
     pub heights: bool,
 }
 

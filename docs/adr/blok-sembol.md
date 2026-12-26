@@ -20,6 +20,30 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Yerleştirme yalnız kendisine verilen değerleri tutar; tanım değişince değerler aynı adımda eşitlenir. (0317)
 - Öznitelik yeniden adlandırılınca örnek değerleri eski→yeni eşlemeyle taşınır; iç içe tanımlarda yalnız açıkça seçilirse.
   (0844, 0864)
+- Yerleştirmenin özniteliği tanımından başka yazılabilir: hizası, yüksekliği, genişlik çarpanı, açısı, rengi ve kalınlığı
+  (`attributeLooks`, uzantı `kentos.attribute-looks`). Tanımın aynısı olan görünüm tutulmaz; sabit özniteliğin görünümü
+  olmaz. DXF ve DWG'de ATTRIB'in kendi gruplarıdır, oradan geri okunur. (9510)
+- Değerler ve görünümler `cad.blocks.edit`'in `values` işlemidir; bir geri alma adımıdır, kilitli katmandaki yerleştirmeyi
+  atlar ve sayısını söyler. “Öznitelik düzenle” penceresinin üç sekmesi onu kullanır; öznitelikli bloğa çift tıklamak pencereyi açar. (9510)
+- Blok ekle'nin öznitelik sorusu kişinin ayarıdır (`drafting.attributePrompt`, `draft.attributePrompt`): kapalıyken blok
+  tanımın değerleriyle yerleşir. Sorular tanımdaki sıradadır; sabit ve önceden dolu öznitelik sorulmaz, doğrulanan iki kez
+  sorulur. Değerler her zaman pencerede sorulur, komut satırında değil. (9510)
+- Hangi özniteliklerin göründüğü çizimin ayarıdır (`attributeDisplay`: normal, hepsi, hiçbiri; uzantı
+  `kentos.attribute-display`), DXF ve DWG'de `$ATTMODE`'dur. Patlatma ona bakmaz: gizli değer patlatınca kaybolmaz, gizli
+  olan görünür yazıya dönmez. (9510)
+
+| Kanal | Öznitelik değeri ve görünümü | Öznitelik gösterimi | Öznitelik sorusu |
+|---|---|---|---|
+| Arayüz | var (`cad.blocks.edit` `values`) | var (`cad.settings.set` `attributeDisplay`) | var (kişinin ayarı) |
+| Python | var | var | yok: yalnız arayüzün sorusudur, `cad.blocks.insert` değerleri girdiyle alır |
+| MCP ve ajan | var | var | yok: aynı neden |
+| Eklenti | var | var | yok: aynı neden |
+
+Kaynak: Autodesk yardımı, [ATTDISP](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-Core/files/GUID-BCFF32DB-6860-4812-BEF1-3BB658126B26.htm)
+(Normal, ON, OFF), [ATTMODE](https://help.autodesk.com/cloudhelp/2022/ENU/AutoCAD-MAC-Core/files/GUID-D6DE0459-AE5C-4FFF-9E1C-2468D532C49D.htm) (0 hiçbiri,
+1 normal, 2 hepsi), [ATTREQ](https://help.autodesk.com/cloudhelp/2023/ENU/AutoCAD-Core/files/GUID-7A7229F8-C99D-42C5-8784-4231767611F8.htm),
+[EATTEDIT penceresi](https://help.autodesk.com/cloudhelp/2018/ENU/AutoCAD-Core/files/GUID-414DC467-291B-4A52-A70D-1165CDEA8B39.htm) (üç sekme). Orada önceden dolu
+öznitelik yalnız komut satırında sorulmaz, pencerede görünür; KentOS'un penceresi onu da sormaz, sonradan düzenlenir.
 
 ## Dinamik blok
 

@@ -527,6 +527,7 @@ pub(super) fn build(
                 arch: f.wall_arch.take().unwrap_or_default().into(),
                 parameters: f.parameters.take().unwrap_or_default(),
                 attribute_places: f.attribute_places.take().unwrap_or_default(),
+                attribute_looks: f.attribute_looks.take().unwrap_or_default(),
                 base,
                 block: required(r, f.block, "block")?,
                 p: required(r, f.p, "p")?,

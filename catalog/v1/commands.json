@@ -30094,7 +30094,7 @@
       "id": "cad.blocks.edit",
       "version": 1,
       "title": "Blok tanımını değiştir",
-      "summary": "Bir blok tanımını kimliğiyle değiştirir; tek geri alma adımı, adı işlemin: rename yeni ad (Blok değiştir), redefine içindekileri kalıcı kimlikleriyle verilen nesnelerden yeniden kurar (Blok değiştir), rebase taban noktasını taşır (Blok değiştir), remove kullanılmayan tanımı siler (Blok sil), purge kullanılmayan bütün tanımları siler (Blokları temizle), attributes tanımın öznitelik listesini bütün yazar (Blok değiştir; etiket boş olamaz, listede bir kez bulunur; boş liste öznitelikleri kaldırır). dynamic, parametre/eylem ve isteğe bağlı typeParameters/typeValues ortak tip kapsamını yazar; ortak değer değişimi bütün kök/iç kullanımlara uygulanır. Farklı örnek değerleri ortak tipe sessizce birleştirilmez; kilitli etkilenen kullanım ve uyumsuz girdi atomik reddedilir. Tip formülü yalnız ortak girdileri okur. Tanım değişince bütün yerleştirmeleri yenisini gösterir. Çizimde ya da başka bir tanımda yerleştirmesi olan tanım silinmez; tanım kendini içeremez, en çok 16 düzey iç içe olabilir. redefine'da replace ile nesneler silinir, yerine tanımın bir yerleştirmesi konur. Bir şey değiştirmeyen istek hiçbir şey yazmaz. Bloklar paneli bu komutla yazar. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Bir blok tanımını kimliğiyle değiştirir; tek geri alma adımı, adı işlemin: rename yeni ad (Blok değiştir), redefine içindekileri kalıcı kimlikleriyle verilen nesnelerden yeniden kurar (Blok değiştir), rebase taban noktasını taşır (Blok değiştir), remove kullanılmayan tanımı siler (Blok sil), purge kullanılmayan bütün tanımları siler (Blokları temizle), attributes tanımın öznitelik listesini bütün yazar (Blok değiştir; etiket boş olamaz, listede bir kez bulunur; boş liste öznitelikleri kaldırır). dynamic, parametre/eylem ve isteğe bağlı typeParameters/typeValues ortak tip kapsamını yazar; ortak değer değişimi bütün kök/iç kullanımlara uygulanır. Farklı örnek değerleri ortak tipe sessizce birleştirilmez; kilitli etkilenen kullanım ve uyumsuz girdi atomik reddedilir. Tip formülü yalnız ortak girdileri okur. Tanım değişince bütün yerleştirmeleri yenisini gösterir. Çizimde ya da başka bir tanımda yerleştirmesi olan tanım silinmez; tanım kendini içeremez, en çok 16 düzey iç içe olabilir. redefine'da replace ile nesneler silinir, yerine tanımın bir yerleştirmesi konur. Bir şey değiştirmeyen istek hiçbir şey yazmaz. values verilen yerleştirmelerin (uids) kendi özniteliklerini yazar (Öznitelik düzenle): values etiketin değeri, looks yazı seçenekleri, rengi ve kalınlığı; boş görünüm tanımınkine döner, sync hepsini tanımınkine döndürür. Bloklar paneli bu komutla yazar. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -30108,7 +30108,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.blocks.edit` v1: one change of the drawing's definitions, as\none undo step named after the operation. A definition is named by its id.\n\n- `rename`: `block`, `name`;\n- `redefine`: `block`, `uids` (the objects it is made of now, copied as\n  `cad.blocks.define` copies them), `base` (absent: kept), `replace` and\n  `layerId` as `cad.blocks.define` has them;\n- `rebase`: `block`, `base`;\n- `remove`: `block`;\n- `purge`: nothing; a definition only unused ones use goes too;\n- `attributes`: `block`, `attributes` (the whole list, in its order;\n  empty: none);\n- `duplicate`: `block`, `name` (the copy's);\n- `export`: `blocks` (absent: every definition);\n- `import`: `library` (a `kentos.blocks` file's text), `replace`;\n- `units`: `block`, `units`, `rescale`;\n- `update`: `block`, `entities` (its objects, local ids kept, 0 new), `base` and `attributes` when they change.\n\nWhat would change nothing (the same name, base point, objects or\nattributes; nothing unused to purge) writes nothing: the answer is\ncompleted, with nothing in `changed` and `removed`.\n\nRefusals (`CommandError.code`), checked in this order: `no_block` (none\ngiven where the operation needs one); `rename`: `empty_name`; `redefine`:\n`no_entities`, `invalid_uid` (each id in order), `not_finite` (the base\npoint), `no_layer`; `rebase`: `no_base`, `not_finite`; `attributes`:\n`no_attributes`, then each attribute in order: `empty_tag` (empty or only\nwhite space), `duplicate_tag` (a tag an earlier one has, exactly),\n`not_finite` (its point, east first, then its turn), `invalid_height` (not\nabove zero); then\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`unknown_block`; `rename`: `duplicate_block`; `redefine`:\n`entity_not_found`, `block_cycle` (an object is an\ninsert of this block or of one holding it), `block_too_deep`, with\n`replace` the layer checks of `cad.blocks.define`; `remove`: `block_in_use`\n(inserts of it in the drawing or in another definition).",
+        "description": "Input of `cad.blocks.edit` v1: one change of the drawing's definitions, as\none undo step named after the operation. A definition is named by its id.\n\n- `rename`: `block`, `name`;\n- `redefine`: `block`, `uids` (the objects it is made of now, copied as\n  `cad.blocks.define` copies them), `base` (absent: kept), `replace` and\n  `layerId` as `cad.blocks.define` has them;\n- `rebase`: `block`, `base`;\n- `remove`: `block`;\n- `purge`: nothing; a definition only unused ones use goes too;\n- `attributes`: `block`, `attributes` (the whole list, in its order;\n  empty: none);\n- `duplicate`: `block`, `name` (the copy's);\n- `export`: `blocks` (absent: every definition);\n- `import`: `library` (a `kentos.blocks` file's text), `replace`;\n- `units`: `block`, `units`, `rescale`;\n- `values`: `uids`, `values`, `looks`;\n- `update`: `block`, `entities` (its objects, local ids kept, 0 new), `base` and `attributes` when they change.\n\nWhat would change nothing (the same name, base point, objects or\nattributes; nothing unused to purge) writes nothing: the answer is\ncompleted, with nothing in `changed` and `removed`.\n\nRefusals (`CommandError.code`), checked in this order: `no_block` (none\ngiven where the operation needs one); `rename`: `empty_name`; `redefine`:\n`no_entities`, `invalid_uid` (each id in order), `not_finite` (the base\npoint), `no_layer`; `rebase`: `no_base`, `not_finite`; `attributes`:\n`no_attributes`, then each attribute in order: `empty_tag` (empty or only\nwhite space), `duplicate_tag` (a tag an earlier one has, exactly),\n`not_finite` (its point, east first, then its turn), `invalid_height` (not\nabove zero); then\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`unknown_block`; `rename`: `duplicate_block`; `redefine`:\n`entity_not_found`, `block_cycle` (an object is an\ninsert of this block or of one holding it), `block_too_deep`, with\n`replace` the layer checks of `cad.blocks.define`; `remove`: `block_in_use`\n(inserts of it in the drawing or in another definition).",
         "properties": {
           "at": {
             "anyOf": [
@@ -30240,6 +30240,16 @@
               "null"
             ]
           },
+          "looks": {
+            "additionalProperties": {
+              "$ref": "#/$defs/AttributeLook"
+            },
+            "description": "`values`: how the attributes are written, by tag, each whole; an empty one (`{}`) as the definition writes it.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
           "name": {
             "description": "`rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`\n(furniture and fixtures), `kentos-ofis`.",
             "type": [
@@ -30346,6 +30356,16 @@
               }
             ],
             "description": "`units`: the unit it is drawn in (docs/adr/0315 §4)."
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "`values`: the attributes' values by tag; an empty one shows the definition's default. Never a constant attribute's.",
+            "type": [
+              "object",
+              "null"
+            ]
           }
         },
         "required": [
@@ -30431,7 +30451,7 @@
                 "type": "null"
               }
             ],
-            "description": "`attributes`, `update`, `sync`, `fields`, `place`: what was done to the inserts' values (docs/adr/0317 §2)."
+            "description": "`attributes`, `update`, `sync`, `fields`, `place`, `values`: what was done to the inserts' values (docs/adr/0317 §2)."
           }
         },
         "required": [
@@ -30530,6 +30550,8 @@
           "no_units",
           "duplicate_piece",
           "invalid_attribute_options",
+          "invalid_color",
+          "invalid_line_weight",
           "invalid_block_card",
           "attribute_not_movable",
           "invalid_field",
@@ -30564,6 +30586,23 @@
           "title": "Kullanılmayan bütün blokları temizle",
           "input": {
             "operation": "purge"
+          }
+        },
+        {
+          "title": "Bir yerleştirmenin öznitelikleri: numarası ve kotunun kırmızı yazısı",
+          "input": {
+            "looks": {
+              "KOT": {
+                "color": "#ff0000"
+              }
+            },
+            "operation": "values",
+            "uids": [
+              "01925f3e-7c1c-7b22-8d33-4c5e6f708193"
+            ],
+            "values": {
+              "NO": "R-12"
+            }
           }
         },
         {
@@ -37516,7 +37555,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's viewport shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `attributeDisplay`: which of the blocks' attributes show (Öznitelik gösterimi, docs/adr/9510): `normal` as their\n  definitions say (the default), `on` the invisible ones too, `off` none. On the screen, in print and in the DWG or\n  DXF ($ATTMODE); no value and no object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's viewport shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -37557,6 +37596,17 @@
                 "type": "null"
               }
             ]
+          },
+          "attributeDisplay": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AttributeDisplay"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Which of the blocks' attributes show (docs/adr/9510)."
           },
           "autoSelect": {
             "description": "Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only\nthe active layer's. No object changes.",
@@ -58345,6 +58395,26 @@
       ],
       "type": "object"
     },
+    "AttributeDisplay": {
+      "description": "Which of the blocks' attributes the drawing shows (docs/adr/9510): each as its definition says, all of them, or\nnone. Their values do not change.",
+      "oneOf": [
+        {
+          "const": "normal",
+          "description": "As its definition says: an invisible one does not show. No setting, here for a command to say so.",
+          "type": "string"
+        },
+        {
+          "const": "on",
+          "description": "The invisible ones too.",
+          "type": "string"
+        },
+        {
+          "const": "off",
+          "description": "None shows.",
+          "type": "string"
+        }
+      ]
+    },
     "AttributeFilter": {
       "description": "One condition on an insert's attribute: its value (the insert's, else the definition's default) compared with\n`value`.",
       "properties": {
@@ -58366,6 +58436,42 @@
         "tag",
         "op"
       ],
+      "type": "object"
+    },
+    "AttributeLook": {
+      "additionalProperties": false,
+      "description": "How one insert writes one of its attributes where that is not the definition's (docs/adr/9510): each part absent\nwhere it is the definition's, never all of them.",
+      "properties": {
+        "color": {
+          "description": "Its colour (`#rrggbb`, or `ink`: black on paper, white on a dark screen); absent: the insert's, then its layer's.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lineWeight": {
+          "description": "Its line weight; absent: the insert's, then its layer's.",
+          "format": "double",
+          "maximum": 2.11,
+          "minimum": 0.0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "paper-mm"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeText"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Its text options, all of them together."
+        }
+      },
       "type": "object"
     },
     "AttributeOp": {
@@ -58407,6 +58513,13 @@
         },
         "inserts": {
           "description": "The inserts written.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "count"
+        },
+        "looks": {
+          "description": "The inserts' own looks taken off: `sync` gives every attribute its definition's, a definition change those of\nthe attributes it takes away or makes constant.",
           "format": "uint32",
           "minimum": 0,
           "type": "integer",
@@ -58454,6 +58567,50 @@
         "constant",
         "places",
         "fields"
+      ],
+      "type": "object"
+    },
+    "AttributeText": {
+      "additionalProperties": false,
+      "description": "An attribute's text options in its definition's coordinates and size, as an [`AttributeDefinition`]'s.",
+      "properties": {
+        "align": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TextAlign"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which point of the text its place is, as a text's."
+        },
+        "height": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "length"
+        },
+        "rotation": {
+          "description": "Degrees, counter-clockwise from east.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "widthFactor": {
+          "description": "The letters' width times this, as a text's.",
+          "format": "double",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "1"
+        }
+      },
+      "required": [
+        "height",
+        "rotation"
       ],
       "type": "object"
     },
@@ -59724,6 +59881,11 @@
         {
           "const": "place",
           "description": "Where inserts (`uids`) show a movable attribute (`tag`): at `at`, a point of the drawing; absent, where the\ndefinition puts it (“Öznitelik konumu”, docs/adr/0317 §1).",
+          "type": "string"
+        },
+        {
+          "const": "values",
+          "description": "Inserts' (`uids`) own attributes (“Öznitelik düzenle”, docs/adr/9510): `values` by tag, and `looks` by tag, how\nthey are written; an empty look is the definition's again. The attributes not named stay.",
           "type": "string"
         },
         {
@@ -77503,6 +77665,13 @@
             "$ref": "#/$defs/Attachment"
           },
           "type": "array"
+        },
+        "attributeLooks": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AttributeLook"
+          },
+          "description": "How this insert writes an attribute where that is not its definition's (docs/adr/9510), by tag; absent: every\ntext as the definition writes it.",
+          "type": "object"
         },
         "attributePlaces": {
           "additionalProperties": {
@@ -98658,6 +98827,17 @@
         },
         "areaUnit": {
           "$ref": "#/$defs/AreaUnit"
+        },
+        "attributeDisplay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AttributeDisplay"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which of the blocks' attributes show (docs/adr/9510); absent: as their definitions say (the document's extension\n`kentos.attribute-display`)."
         },
         "autoSelect": {
           "description": "Otomatik seçim (docs/adr/0622 §5): on, a click and a box select any shown layer's objects (with the list of\nthe ones under the click); off, only the active layer's. Absent: on\n([`ProjectSettings::auto_select`]).",

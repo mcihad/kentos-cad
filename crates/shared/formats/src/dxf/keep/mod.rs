@@ -20,14 +20,17 @@ use parts::File;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NeedsWhole(pub String);
 
+/// Objects in the drawing's order: each one's key and its records' handles.
+pub type Keyed = Vec<(String, Vec<u64>)>;
+
 /// The records of the file behind a drawing's objects: each object's key and its records' handles, in the drawing's
 /// order.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Links {
-    pub model: Vec<(String, Vec<u64>)>,
+    pub model: Keyed,
     pub blocks: Vec<BlockLinks>,
     /// A sheet's objects by its id.
-    pub sheets: Vec<(String, Vec<(String, Vec<u64>)>)>,
+    pub sheets: Vec<(String, Keyed)>,
     /// Records of one object with another's: a leader and its note.
     pub joined: Vec<(u64, u64)>,
 }

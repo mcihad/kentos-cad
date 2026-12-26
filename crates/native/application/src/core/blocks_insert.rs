@@ -286,6 +286,7 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
         clipping: None,
         parameters,
         attribute_places: Default::default(),
+        attribute_looks: Default::default(),
         base: EntityBase {
             look: Default::default(),
             id: 0,

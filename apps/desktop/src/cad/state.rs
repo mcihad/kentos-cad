@@ -28,6 +28,8 @@ pub struct CadState {
     pub(crate) personal_patterns: Option<std::path::PathBuf>,
     /// Blok öznitelikleri's window, while it is open or away for a point (block_attributes.rs).
     pub(crate) block_attributes: Option<crate::block_attributes::Window>,
+    /// Öznitelik düzenle on one insert (attribute_edit.rs).
+    pub(crate) attribute_edit: Option<crate::attribute_edit::Window>,
     pub(crate) block_card: Option<crate::block_card::Window>,
     pub(crate) block_parameter_groups: Option<crate::block_parameter_groups::Window>,
     pub(crate) block_type_values: Option<crate::block_type_values::Window>,

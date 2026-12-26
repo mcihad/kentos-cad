@@ -49,6 +49,47 @@
    "status": "implemented"
   },
   {
+   "id": "block.attributeDisplay",
+   "title": "Öznitelik gösterimi",
+   "icon": "blockAttributeDisplay",
+   "description": "Blokların özniteliklerinden hangilerinin göründüğünü sırayla değiştirir: normal (gizliler görünmez), hepsi, hiçbiri. Çizimin ayarıdır; çıktıda ve DWG ile DXF dosyasında da geçerlidir (cad.settings.set attributeDisplay).",
+   "aliases": [
+    "ATTDISP",
+    "OZNITELIKGOSTERIMI"
+   ],
+   "shortcuts": [],
+   "category": "Blok",
+   "status": "implemented"
+  },
+  {
+   "id": "block.attributeEdit",
+   "title": "Öznitelik düzenle",
+   "short": "Öznitelik",
+   "icon": "blockAttributeEdit",
+   "description": "Seçili yerleştirmenin özniteliklerini üç sekmede düzenler: değeri, yazısının hizası, yüksekliği, genişlik çarpanı ve açısı, rengi ve kalınlığı. Öznitelikli bir bloğa çift tıklamak da açar (cad.blocks.edit values).",
+   "aliases": [
+    "EATTEDIT",
+    "ATTEDIT",
+    "OZNITELIKDUZENLE"
+   ],
+   "shortcuts": [],
+   "category": "Blok",
+   "status": "implemented"
+  },
+  {
+   "id": "draft.attributePrompt",
+   "title": "Öznitelik sorusu",
+   "icon": "blockAttributeAsk",
+   "description": "Açıkken Blok ekle, öznitelikli bloğun değerlerini yerleştirmeden önce sorar; kapalıyken blok varsayılan değerleriyle yerleşir. Kişinin ayarıdır; Seçenekler'de de vardır.",
+   "aliases": [
+    "ATTREQ",
+    "OZNITELIKSORUSU"
+   ],
+   "shortcuts": [],
+   "category": "Blok",
+   "status": "implemented"
+  },
+  {
    "id": "block.insertFile",
    "title": "Dosyadan blok ekle…",
    "short": "Dosyadan blok",
@@ -9456,6 +9497,9 @@
   "blockDefine": "<rect x=\"3.5\" y=\"3.5\" width=\"13\" height=\"13\" rx=\"1\" stroke-dasharray=\"2.2 1.6\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"m10.8 13.2 2.2-4 2.2 4z\"/><rect x=\"2\" y=\"15\" width=\"3\" height=\"3\" fill=\"currentColor\" stroke=\"none\"/>",
   "blocks": "<rect x=\"3\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"11\" y=\"3\" width=\"6\" height=\"6\" rx=\"1\"/><rect x=\"3\" y=\"11\" width=\"6\" height=\"6\" rx=\"1\"/><circle cx=\"14\" cy=\"14\" r=\"3\"/>",
   "blockAttributes": "<rect x=\"3\" y=\"4.5\" width=\"7\" height=\"7\" rx=\"1.2\"/><circle cx=\"6.5\" cy=\"8\" r=\"1.8\"/><path d=\"M12.5 5.5h5M12.5 8.5h5M12.5 11.5h3.5M3 15.5h14.5\"/>",
+  "blockAttributeDisplay": "<rect x=\"3\" y=\"4.5\" width=\"7\" height=\"7\" rx=\"1.2\"/><circle cx=\"6.5\" cy=\"8\" r=\"1.8\"/><path d=\"M12.5 5.5h5M12.5 8.5h3M3 15.5h3.5\"/><path d=\"M8.5 15.2c1.4-2 3-3 5-3s3.6 1 5 3c-1.4 2-3 3-5 3s-3.6-1-5-3z\"/><circle cx=\"13.5\" cy=\"15.2\" r=\"1.2\"/>",
+  "blockAttributeEdit": "<rect x=\"3\" y=\"4.5\" width=\"7\" height=\"7\" rx=\"1.2\"/><circle cx=\"6.5\" cy=\"8\" r=\"1.8\"/><path d=\"M12.5 5.5h5M12.5 8.5h3M3 15.5h5.5\"/><path d=\"m11.5 16.8 5.6-5.6 1.9 1.9-5.6 5.6-2.4.5z\"/>",
+  "blockAttributeAsk": "<rect x=\"3\" y=\"4.5\" width=\"7\" height=\"7\" rx=\"1.2\"/><circle cx=\"6.5\" cy=\"8\" r=\"1.8\"/><path d=\"M3 15.5h7\"/><path d=\"M12.6 7.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1 .9-1 1.7\"/><circle cx=\"15\" cy=\"14.6\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>",
   "blockBase": "<rect x=\"2.5\" y=\"2.5\" width=\"10\" height=\"10\" rx=\"1.2\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"2.2\"/><rect x=\"1.3\" y=\"11.3\" width=\"2.4\" height=\"2.4\" stroke-width=\"1.1\"/><path d=\"M4.2 15.2c2.6 1.8 6.4 2 9.4.7\" stroke-width=\"1.1\" stroke-dasharray=\"1.6 1.4\"/><rect x=\"14.5\" y=\"14\" width=\"3\" height=\"3\" fill=\"currentColor\" stroke=\"none\"/>",
   "move": "<path d=\"M10 2.5v15M2.5 10h15\"/><path d=\"M7.8 4.7 10 2.5l2.2 2.2M7.8 15.3l2.2 2.2 2.2-2.2M4.7 7.8 2.5 10l2.2 2.2M15.3 7.8l2.2 2.2-2.2 2.2\"/>",
   "copy": "<rect x=\"3.5\" y=\"7.5\" width=\"9\" height=\"9\" rx=\"1\"/><path d=\"M7.5 7.5v-4h9v9h-4\"/>",

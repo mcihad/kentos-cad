@@ -123,6 +123,7 @@ pub fn item_insert(
         clipping: None,
         parameters: Default::default(),
         attribute_places: Default::default(),
+        attribute_looks: Default::default(),
         base: kentos_contracts::EntityBase {
             id: 0,
             layer_id: array.layer_id.clone(),

@@ -961,10 +961,10 @@ impl Writer<'_> {
         let layer = layers.name_of(&i.base.layer_id).unwrap_or("0").to_owned();
         let placing = self.placing;
         for (tag, t) in placing.attribute_texts(i) {
-            let mut named = block.tags.iter().zip(&block.modes);
-            let Some(((_, dxf), modes)) = named.find(|((own, _), _)| *own == tag) else {
+            let Some(at) = block.tags.iter().position(|(own, _)| *own == tag) else {
                 continue;
             };
+            let ((_, dxf), modes) = (&block.tags[at], &block.modes[at]);
             // A constant one's text is the definition's: no insert has an ATTRIB of it.
             if modes.constant {
                 continue;
@@ -975,12 +975,17 @@ impl Writer<'_> {
             self.out.handle(330, owner);
             self.out.str(100, "AcDbEntity");
             self.out.str(8, &layer);
-            if let Some(c) = &i.base.color {
+            // Its own look (docs/adr/9510), else the insert's.
+            let own = i.attribute_looks.get(&tag);
+            if let Some(c) = own.and_then(|l| l.color.as_ref()).or(i.base.color.as_ref()) {
                 let (dc, _) = aci::from_app(c);
                 self.out.int(62, i64::from(dc.aci));
                 if let Some(rgb) = dc.rgb {
                     self.out.int(420, rgb);
                 }
+            }
+            if let Some(w) = own.and_then(|l| l.line_weight) {
+                self.out.int(370, super::layers::line_weight(w).0);
             }
             let value = blocks::one_line(&t.text);
             // The insert's own value says what was lost: a single-line attribute shows its breaks as spaces.
@@ -990,6 +995,12 @@ impl Writer<'_> {
                 self.report.note("Öznitelik", blocks::ONE_LINE, 0);
             }
             self.out.str(100, "AcDbText");
+            // An attribute names no style: Standard, KentOS's own face (docs/adr/8046 §2), Arial's capitals (§3). A
+            // width factor of its own, not the definition's, goes out as it is: nothing in the file says the fit.
+            let own_width = own
+                .and_then(|l| l.text.as_ref())
+                .is_some_and(|t| t.width_factor != block.widths[at]);
+            let fit = super::arial_fit(&value, false).filter(|_| !own_width);
             let vertical = self.out.text(
                 &value,
                 &value,
@@ -999,9 +1010,7 @@ impl Writer<'_> {
                     rotation: t.rotation,
                     align: t.align,
                     width_factor: t.width_factor,
-                    // An attribute names no style: Standard, KentOS's own face (docs/adr/8046 §2), Arial's
-                    // capitals (§3).
-                    fit: super::arial_fit(&value, false),
+                    fit,
                     share: Some(super::super::capitals::ARIAL),
                     // In its insert's plane.
                     z: i.z,

@@ -46,6 +46,8 @@ struct Input {
     #[serde(default)]
     line_type_scale: Option<f64>,
     #[serde(default)]
+    attribute_display: Option<kentos_contracts::AttributeDisplay>,
+    #[serde(default)]
     annotations: kentos_contracts::DxfAnnotations,
     #[serde(default)]
     pictures: BTreeMap<String, kentos_contracts::DxfPicture>,
@@ -83,6 +85,7 @@ impl<'de> Deserialize<'de> for WriteInput {
             table_styles: i.table_styles,
             line_types: i.line_types,
             line_type_scale: i.line_type_scale,
+            attribute_display: i.attribute_display,
             pictures: i.pictures,
             views: i.views,
         }))

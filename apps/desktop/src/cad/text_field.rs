@@ -6,6 +6,7 @@
 //!   (`Tool::text_typed`);
 //! - a double click on a text, a dimension or a leader (its note, docs/adr/0146
 //!   §7), no command running, edits its value in place; the drawn text is hidden meanwhile;
+//! - a double click on an insert with attributes opens Öznitelik düzenle (attribute_edit.rs);
 //! - a double click on a zoning sign bound to its object (docs/adr/9383) selects that object and shows Öznitelikler.
 //!
 //! Enter keeps what is typed (trimmed), Esc drops it. As the web's blur, a
@@ -134,6 +135,13 @@ impl App {
         if matches!(entity, Entity::Table(_)) {
             self.last_click = None;
             let _ = self.open_table_editor(slot);
+            return;
+        }
+        // An insert's attributes open in Öznitelik düzenle (attribute_edit.rs, docs/adr/9510).
+        if matches!(entity, Entity::Insert(_)) {
+            if self.open_attribute_edit(slot) {
+                self.last_click = None;
+            }
             return;
         }
         if !matches!(

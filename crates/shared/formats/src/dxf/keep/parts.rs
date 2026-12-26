@@ -221,7 +221,10 @@ impl<'a> Scan<'a> {
         let mut parts = Vec::new();
         let follows =
             kind == "POLYLINE" || (kind == "INSERT" && head.groups().any(|g| g.is(66, "1")));
-        while follows {
+        if !follows {
+            return Item { head, parts };
+        }
+        loop {
             let at = self.groups.at;
             match self.next() {
                 Some((k @ ("VERTEX" | "ATTRIB"), at)) => parts.push(self.rec(k, at)),

@@ -333,6 +333,14 @@ fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2
         .extensions
         .iter()
         .any(|n| n == crate::header::ANNOTATIVE_INSERTS);
+    has.attribute_looks = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::ATTRIBUTE_LOOKS);
+    has.attribute_display = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::ATTRIBUTE_DISPLAY);
     has.hatch_tiles = r.extensions.iter().any(|n| n == crate::header::HATCH_TILES);
     has.pattern_categories = r
         .extensions

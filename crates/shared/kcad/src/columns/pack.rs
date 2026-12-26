@@ -919,6 +919,7 @@ impl Packer {
                 rotation,
                 mirror,
                 attribute_places,
+                attribute_looks,
                 parameters,
                 clipping,
                 arch,
@@ -965,6 +966,11 @@ impl Packer {
                     self.text(&serde_json::to_string(a).unwrap_or_default());
                 }
                 flags |= self.plane_z(*z, OPT[7]);
+                // How it writes its attributes (docs/adr/9510): their JSON text.
+                if !attribute_looks.is_empty() {
+                    flags |= OPT[8];
+                    self.text(&serde_json::to_string(attribute_looks).unwrap_or_default());
+                }
             }
             Entity::Image(ImageEntity {
                 base: _,

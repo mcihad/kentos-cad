@@ -210,6 +210,21 @@
       "apply": "live"
     },
     {
+      "key": "drafting.attributePrompt",
+      "type": "boolean",
+      "default": true,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "drafting",
+      "title": "Blok yerleştirirken öznitelikleri sor",
+      "description": "Açıkken Blok ekle, öznitelikli bir bloğun değerlerini yerleştirmeden önce sorar. Kapalıyken blok tanımının varsayılan değerleriyle yerleşir; değerleri çift tıklayınca açılan Öznitelik düzenle ile değişir.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "drafting.pythonEcho",
       "type": "boolean",
       "default": false,

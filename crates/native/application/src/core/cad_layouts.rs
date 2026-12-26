@@ -421,7 +421,7 @@ pub fn sheet_links(
     doc: &Document,
     parts: &[kentos_formats::dxf::trace::Part],
     usable: &[Vec<usize>],
-) -> Vec<(String, Vec<(String, Vec<u64>)>)> {
+) -> Vec<(String, kentos_formats::dxf::keep::Keyed)> {
     let Some((book, _)) = doc
         .sheets()
         .and_then(|s| kentos_sheet::project::read_project_sheets(s).ok())

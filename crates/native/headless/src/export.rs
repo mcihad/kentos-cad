@@ -386,6 +386,7 @@ fn named_input(
         notes,
         // The project's line types and their scale (docs/adr/0313 §6).
         line_type_scale: settings.line_type_scale,
+        attribute_display: settings.attribute_display,
         line_types,
         entities,
         layers: chosen

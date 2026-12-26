@@ -169,15 +169,25 @@ pub fn core_blocks(blocks: &[Arc<BlockDefinition>]) -> Blocks {
 
 /// Resolve inherited Unicode text geometry in the same face as the drawing.
 pub fn drawing_blocks(doc: &kentos_domain::Document) -> Blocks {
-    core_blocks_in(
+    core_blocks_shown(
         doc.blocks(),
         crate::geometry::drawing_font(doc.settings().drawing_font),
+        doc.settings().attribute_display(),
     )
 }
 
 pub fn core_blocks_in(
     blocks: &[Arc<BlockDefinition>],
     font: kentos_geometry_core::text::Font,
+) -> Blocks {
+    core_blocks_shown(blocks, font, kentos_commands::AttributeDisplay::Normal)
+}
+
+/// [`core_blocks_in`], the attributes showing as the drawing says (docs/adr/9510).
+pub fn core_blocks_shown(
+    blocks: &[Arc<BlockDefinition>],
+    font: kentos_geometry_core::text::Font,
+    display: kentos_commands::AttributeDisplay,
 ) -> Blocks {
     Blocks::new_in(
         blocks
@@ -220,7 +230,7 @@ pub fn core_blocks_in(
                             kentos_geometry_core::text::TextAlign::from_name(x.name())
                         }),
                         width_factor: a.width_factor,
-                        invisible: a.options.invisible,
+                        invisible: display.hides(a.options.invisible),
                         constant: a.options.constant,
                         movable: a.options.movable,
                         multiline: a.options.multiline,

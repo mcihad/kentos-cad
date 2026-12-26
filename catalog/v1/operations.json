@@ -409,6 +409,20 @@
     "cad.blocks.edit"
    ]
   },
+  "block.attributeDisplay": {
+   "level": "semantic",
+   "via": [
+    "cad.settings.set"
+   ],
+   "note": "attributeDisplay; çizimin ayarı (ADR 9510), DWG ve DXF'te $ATTMODE."
+  },
+  "block.attributeEdit": {
+   "level": "semantic",
+   "via": [
+    "cad.blocks.edit"
+   ],
+   "note": "values işlemi: değerler ve görünümler (ADR 9510)."
+  },
   "block.purge": {
    "level": "semantic",
    "via": [

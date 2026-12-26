@@ -124,6 +124,8 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/tarama-cizgi-tipi.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/sayisal-geometri.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/sayisal-geometri.md) karar 18) | KentOS, 4 Aralık 2026 |
+| `kentos.attribute-looks` | yerleştirmenin kendi özniteliklerini yazışı, nesnenin `attributeLooks`'u ([ADR 9510](../adr/blok-sembol.md)) | KentOS, 26 Aralık 2026 |
+| `kentos.attribute-display` | blokların hangi özniteliklerinin göründüğü, `settings.attributeDisplay` ([ADR 9510](../adr/blok-sembol.md)) | KentOS, 26 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -165,6 +167,15 @@ tanımlarının yerleştirmelerinde. Yazıcı adı listeye yalnız ölçekli bir
 `annotative` bilinmeyen alandır (`broken/annotative-inserts-without-extension.kcad`). Örnek `annotative-inserts.kcad`.
 Sütunlu aktarımda yerleştirme kümesinin isteğe bağlı 6. alanı: JSON metni.
 
+**`kentos.attribute-looks`:** blok yerleştirmesinin `attributeLooks`'u, tanımından başka yazılan özniteliklerin eşlemidir:
+etiket → `{ text?, color?, lineWeight? }`, en az biri. `text` yazı seçeneklerinin tamamıdır: `height` (tanımın
+koordinatlarında metre, 0'dan büyük), `rotation` (derece), `align?`, `widthFactor?`; olmayan `align` sol tabandır. `color`
+`#rrggbb` ya da `ink`, `lineWeight` kâğıtta mm (0–2,11). Etiket bloğun sabit olmayan bir özniteliğinindir. Çizimin ve blok tanımlarının
+yerleştirmelerinde olur; yazıcı adı listeye yalnız biri onu taşırken yazar. Ad listede değilken `attributeLooks` bilinmeyen
+alandır (`broken/attribute-looks-without-extension.kcad`); boş görünüm, 0 yükseklik, sabit ve bilinmeyen etiket `bad_value`
+(`attribute-looks-empty`, `-height-zero`, `-constant`, `-unknown-tag`). Örnek `attribute-looks.kcad`. Sütunlu aktarımda
+yerleştirme kümesinin isteğe bağlı 8. alanı: JSON metni.
+
 **`kentos.hatch-tiles`:** taramanın deseninin (`pattern`) ve projenin desenlerinin (`settings.hatchPatterns`)
 `tile`'ı karolu desenin çizimidir: `{ kind, size, asset, spacing?, stagger? }`, anahtarlar bu sırayla. `kind` `svg` ya da
 `raster`; `asset` stil kitaplığındaki öğenin kimliği (boş değil, başında ve sonunda boşluk yok, en çok 200 harf); `size`
@@ -181,9 +192,14 @@ listeye yalnız bir desenin kategorisi varken yazar. Ad listede değilken `categ
 (`broken/hatch-pattern-categories-without-extension.kcad`); boş parça `bad_value` (`-empty-part`). Örnek
 `hatch-pattern-categories.kcad`.
 
+**`kentos.attribute-display`:** ayarların `attributeDisplay`'i blokların özniteliklerinden hangilerinin göründüğüdür:
+`on` gizliler de, `off` hiçbiri; yokken tanımın dediği gibidir (`normal` yazılmaz, `bad_value`:
+`broken/attribute-display-normal.kcad`). Ad listede değilken bilinmeyen alandır
+(`broken/attribute-display-without-extension.kcad`). Örnek `attribute-display.kcad`.
+
 **`kentos.working-elevation`:** ayarların `workingElevation`'ı projenin çalışma kotudur: bir komut Z'li ve Z'siz
 köşeleri bir nesnede birleştirirken `work` seçilirse Z'siz köşelerin aldığı kot, çizimin biriminde. Değer sonlu bir
-float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). Ayarlarda 16 harfli tek anahtardır. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
+float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). Ayarlarda 16 harflidir, `attributeDisplay`'den sonra yazılır. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
 değilken `workingElevation` bilinmeyen alandır (`broken/working-elevation-without-extension.kcad`). Örnek
 `working-elevation.kcad`.
 

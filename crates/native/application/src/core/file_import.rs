@@ -677,6 +677,7 @@ fn write(
         dimension: result.dimension_styles,
         line_types: result.line_types,
         line_type_scale: result.line_type_scale,
+        attribute_display: None,
         table: result.table_styles,
     };
     match import_apply::apply_styled_import(doc, result.entities, result.blocks, styles, &plan) {

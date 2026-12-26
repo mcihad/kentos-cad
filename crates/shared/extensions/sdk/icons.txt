@@ -50,6 +50,9 @@ audit
 auto-select
 bcf-issues
 beam
+block-attribute-ask
+block-attribute-display
+block-attribute-edit
 block-attributes
 block-base
 block-card

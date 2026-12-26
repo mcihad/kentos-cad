@@ -1733,6 +1733,7 @@ pub fn read(
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,
+        attribute_display: None,
         line_types: Vec::new(),
         entities,
         layers,

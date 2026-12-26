@@ -158,6 +158,14 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Hızlı sağ tık Enter",
                 "Açıkken sağ tuşa kısaca basmak çalışan komutu onaylar (Enter), basılı tutmak menüyü açar. Kapalıyken sağ tık her zaman o anki işin menüsünü açar. Tutamaçla taşırken sağ tık hiçbir zaman noktayı imlecin yerine bırakmaz.",
             ),
+        // On by default (docs/adr/9510): placing a block asks the values of its attributes; off, they are the
+        // definition's and are edited afterwards.
+        boolean("drafting.attributePrompt", true)
+            .hosts(&[Desktop])
+            .text(
+                "Blok yerleştirirken öznitelikleri sor",
+                "Açıkken Blok ekle, öznitelikli bir bloğun değerlerini yerleştirmeden önce sorar. Kapalıyken blok tanımının varsayılan değerleriyle yerleşir; değerleri çift tıklayınca açılan Öznitelik düzenle ile değişir.",
+            ),
         // Off by default (docs/adr/0622 §7): on, every product command the drawing runs, and every selection
         // made, is written to the Python console as the SDK's code; the console's own runs are not.
         boolean("drafting.pythonEcho", false)

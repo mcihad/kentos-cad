@@ -138,6 +138,7 @@ fn drawing_with(n: usize, edit: impl FnOnce(&mut DocumentSnapshotV1)) -> Documen
             review_notes: Vec::new(),
             heights: None,
             working_elevation: None,
+            attribute_display: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
             named_ucs: Vec::new(),

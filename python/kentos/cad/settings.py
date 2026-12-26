@@ -16,6 +16,8 @@ from .types import (  # noqa: F401
     ArchSettings,
     AreaUnit,
     AreaUnitName,
+    AttributeDisplay,
+    AttributeDisplayName,
     DrawingFont,
     DrawingUnit,
     DrawingUnitName,
@@ -103,6 +105,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         arch: ArchSettings | None | Unset = UNSET,
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
+        attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -180,6 +183,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
                 These suggestions do not rename or renumber existing rooms. Settings retain the existing history policy.
             area_decimals: Unit: count.
             area_unit:
+            attribute_display: Which of the blocks' attributes show (docs/adr/9510).
             auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
                 the active layer's. No object changes.
             drawing_font:
@@ -214,6 +218,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             arch=arch,
             area_decimals=area_decimals,
             area_unit=area_unit,
+            attribute_display=attribute_display,
             auto_select=auto_select,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -239,6 +244,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         arch: ArchSettings | None | Unset = UNSET,
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
+        attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -262,6 +268,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             arch=arch,
             area_decimals=area_decimals,
             area_unit=area_unit,
+            attribute_display=attribute_display,
             auto_select=auto_select,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -287,6 +294,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         arch: ArchSettings | None | Unset = UNSET,
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
+        attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -310,6 +318,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             arch=arch,
             area_decimals=area_decimals,
             area_unit=area_unit,
+            attribute_display=attribute_display,
             auto_select=auto_select,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,
@@ -335,6 +344,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         arch: ArchSettings | None | Unset = UNSET,
         area_decimals: int | None | Unset = UNSET,
         area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET,
+        attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET,
         auto_select: bool | None | Unset = UNSET,
         drawing_font: DrawingFont | None | Unset = UNSET,
         drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET,
@@ -363,6 +373,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             arch=arch,
             area_decimals=area_decimals,
             area_unit=area_unit,
+            attribute_display=attribute_display,
             auto_select=auto_select,
             drawing_font=drawing_font,
             drawing_unit=drawing_unit,

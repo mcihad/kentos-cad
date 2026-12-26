@@ -447,8 +447,8 @@ impl<'l> Emitter<'l> {
                     return;
                 }
                 let clip = self.clip_of(e, name);
-                let moved = self.moved_attributes(ctx, name, &placed, attribs);
-                let own = (attrs, moved, clip.clone());
+                let shown = self.shown_attributes(ctx, e, name, &placed, attribs);
+                let own = (attrs, shown, clip.clone());
                 if self.keep_insert(ctx, e, &layer, name, &placed, own) {
                     // Its values are the insert's attributes (docs/adr/0144 §7): the insert shows
                     // those its definition defines; any other shown one comes in as a text too.

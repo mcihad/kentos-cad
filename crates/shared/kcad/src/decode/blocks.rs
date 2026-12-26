@@ -49,7 +49,8 @@ pub(super) fn definitions(r: &mut Reader<'_>, has: Features) -> Result<Definitio
                 BlockFault::UnknownBlock { at }
                 | BlockFault::BadScale { at }
                 | BlockFault::BadValues { at, .. }
-                | BlockFault::BadPlace { at, .. } => at
+                | BlockFault::BadPlace { at, .. }
+                | BlockFault::BadLook { at, .. } => at
                     .definition
                     .and_then(|d| inserts.get(&(d, at.entity)).copied()),
                 _ => None,
@@ -69,7 +70,8 @@ pub(super) fn definitions(r: &mut Reader<'_>, has: Features) -> Result<Definitio
                 BlockFault::UnknownBlock { at }
                 | BlockFault::BadScale { at }
                 | BlockFault::BadValues { at, .. }
-                | BlockFault::BadPlace { at, .. } => at.definition.unwrap_or_default(),
+                | BlockFault::BadPlace { at, .. }
+                | BlockFault::BadLook { at, .. } => at.definition.unwrap_or_default(),
             };
             let said = crate::blocks::said(&fault, &list);
             for seg in said.path {

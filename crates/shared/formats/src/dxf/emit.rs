@@ -603,8 +603,23 @@ pub struct Placed {
     pub array: (i64, i64, f64, f64),
 }
 
-/// A movable attribute of a definition: its tag in the file (upper case), its name, point and alignment.
-type AttributePoint = (String, String, Vec2, Option<kentos_contracts::TextAlign>);
+/// An attribute of a definition an insert has a value of, as its ATTRIBs are compared with it.
+#[derive(Clone)]
+struct Defined {
+    /// Its tag in the file, upper case.
+    file: String,
+    tag: String,
+    p: Vec2,
+    movable: bool,
+    text: kentos_contracts::AttributeText,
+}
+
+/// Where and how an insert shows its attributes away from their definitions.
+#[derive(Default)]
+struct Shown {
+    places: BTreeMap<String, Vec2>,
+    looks: BTreeMap<String, kentos_contracts::AttributeLook>,
+}
 
 pub struct Emitter<'l> {
     pub lib: &'l Library,
@@ -616,8 +631,8 @@ pub struct Emitter<'l> {
     explode: bool,
     /// A definition's objects are being read: they are not the drawing's.
     defining: bool,
-    /// The movable attributes of the definitions read, by the block's name, with its base point.
-    attribute_points: HashMap<String, (Vec2, Vec<AttributePoint>)>,
+    /// The attributes of the definitions read, by the block's name, with its base point.
+    attribute_points: HashMap<String, (Vec2, Vec<Defined>)>,
     /// Leaders and notes waiting for each other (docs/adr/0146 §8).
     pending: notes::Pending,
     /// The project's typeface: a style's KentOS has no family for (docs/adr/0183 §7).
@@ -1023,13 +1038,19 @@ impl<'l> Emitter<'l> {
                 .out
                 .attributes
                 .iter()
-                .filter(|a| a.options.movable && !a.options.constant)
+                .filter(|a| !a.options.constant)
                 .map(|a| {
                     let file = named
                         .iter()
                         .find(|(_, name)| **name == a.tag)
                         .map_or_else(|| a.tag.to_uppercase(), |(file, _)| file.clone());
-                    (file, a.tag.clone(), a.p, a.align)
+                    Defined {
+                        file,
+                        tag: a.tag.clone(),
+                        p: a.p,
+                        movable: a.options.movable,
+                        text: kentos_contracts::AttributeText::of(a),
+                    }
                 })
                 .collect::<Vec<_>>();
             if !points.is_empty() {

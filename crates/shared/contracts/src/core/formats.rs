@@ -258,6 +258,9 @@ pub struct ImportResult {
     /// The file's line type scale ($LTSCALE), when other than 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type_scale: Option<f64>,
+    /// Which attributes the file's drawing shows ($ATTMODE, docs/adr/9510), when not as their definitions say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute_display: Option<crate::AttributeDisplay>,
 }
 
 // ── DXF ─────────────────────────────────────────────────────────────────
@@ -645,6 +648,9 @@ pub struct DxfWriteInput {
     /// The project's line type scale ($LTSCALE); absent: 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type_scale: Option<f64>,
+    /// Which attributes show ($ATTMODE, docs/adr/9510); absent: as their definitions say.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub attribute_display: Option<crate::AttributeDisplay>,
     /// How tables, dimensions and leaders are written (docs/adr/0327 §6); absent: native entities with KentOS's data.
     #[serde(default, skip_serializing_if = "DxfAnnotations::is_default")]
     pub annotations: DxfAnnotations,

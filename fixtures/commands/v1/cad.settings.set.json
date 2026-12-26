@@ -7679,6 +7679,167 @@
       ]
     },
     {
+      "name": "Öznitelik gösterimi (ADR 9510): hepsi, hiçbiri, normal; normal öntanımlıdır, yazılmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "attributeDisplay": "on"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "attributeDisplay"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "dirty": true,
+            "revision": "changed",
+            "canUndo": false,
+            "settings": {
+              "attributeDisplay": "on"
+            },
+            "entities": {
+              "1": {
+                "kind": "text",
+                "id": 1,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500000,
+                  "y": 4400000
+                },
+                "text": "T1",
+                "height": 2.5,
+                "rotation": 0
+              },
+              "2": {
+                "kind": "text",
+                "id": 2,
+                "layerId": "yazi",
+                "attrs": {},
+                "p": {
+                  "x": 500010,
+                  "y": 4400000
+                },
+                "text": "T2",
+                "height": 7.0,
+                "rotation": 0
+              },
+              "3": {
+                "kind": "text",
+                "id": 3,
+                "layerId": "kilitli",
+                "attrs": {},
+                "p": {
+                  "x": 500020,
+                  "y": 4400000
+                },
+                "text": "T3",
+                "height": 2.5,
+                "rotation": 0
+              },
+              "4": {
+                "kind": "line",
+                "id": 4,
+                "layerId": "yazi",
+                "attrs": {},
+                "a": {
+                  "x": 500000,
+                  "y": 4400010
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400010
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "attributeDisplay": "on"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "settings": {
+              "attributeDisplay": "on"
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "attributeDisplay": "off"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "attributeDisplay"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "settings": {
+              "attributeDisplay": "off"
+            },
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "attributeDisplay": "normal"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "attributeDisplay"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "settings": {
+              "attributeDisplay": null
+            },
+            "revision": "changed"
+          }
+        }
+      ]
+    },
+    {
       "name": "Araç katmanları: yazı ve tarama kendi katmanlarına çizilir",
       "steps": [
         {

@@ -431,12 +431,15 @@
        "size": "small"
       },
       {
-       "command": "block.attributes",
+       "command": "block.attributeEdit",
        "size": "small"
       }
      ],
      "overflow": [
       "block.panel",
+      "block.attributes",
+      "block.attributeDisplay",
+      "draft.attributePrompt",
       "block.sync"
      ]
     },
@@ -728,11 +731,17 @@
        "size": "large"
       },
       {
+       "command": "block.attributeEdit",
+       "size": "large"
+      },
+      {
        "command": "block.edit",
        "size": "large"
       }
      ],
      "overflow": [
+      "block.attributeDisplay",
+      "draft.attributePrompt",
       "block.sync",
       "block.card",
       "block.schedule",
@@ -4010,6 +4019,10 @@
       },
       {
        "command": "block.panel",
+       "size": "large"
+      },
+      {
+       "command": "block.attributeEdit",
        "size": "large"
       },
       {

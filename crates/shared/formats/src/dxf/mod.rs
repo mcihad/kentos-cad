@@ -475,6 +475,8 @@ struct Reader<'a> {
     units: Option<i64>,
     /// $LTSCALE (docs/adr/0313 §6).
     ltscale: Option<f64>,
+    /// $ATTMODE (docs/adr/9510).
+    attributes: Option<i64>,
     /// How clipped inserts' frames show ($XCLIPFRAME, docs/adr/9503).
     clip_frame: ClipFrame,
     layers: Vec<LayerDef>,
@@ -503,6 +505,7 @@ impl<'a> Reader<'a> {
                 3 if var == "$DWGCODEPAGE" => self.codepage = p.text().to_uppercase(),
                 70 if var == "$INSUNITS" => self.units = parse_int(p.text()),
                 40 if var == "$LTSCALE" => self.ltscale = parse_real(p.text()),
+                70 if var == "$ATTMODE" => self.attributes = parse_int(p.text()),
                 // 0 hidden, 1 shown and plotted, 2 shown only (docs/adr/9503); 290 in a 2007 file.
                 280 | 290 if var == "$XCLIPFRAME" => {
                     self.clip_frame = match parse_int(p.text()) {
@@ -959,6 +962,7 @@ fn read_once(
         codepage: String::new(),
         units: None,
         ltscale: None,
+        attributes: None,
         clip_frame: ClipFrame::Hide,
         layers: Vec::new(),
         ltypes: HashMap::new(),
@@ -1528,6 +1532,10 @@ fn read_once(
     let mut result = ImportResult {
         source_handles,
         layouts,
+        attribute_display: rd
+            .attributes
+            .and_then(kentos_contracts::AttributeDisplay::from_mode)
+            .filter(|d| *d != kentos_contracts::AttributeDisplay::Normal),
         line_type_scale: rd
             .ltscale
             .filter(|s| s.is_finite() && *s > 0.0 && *s != 1.0),

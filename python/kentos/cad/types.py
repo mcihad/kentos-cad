@@ -469,6 +469,23 @@ AttachmentSourceName = Literal["asset", "file", "url"]
 """The names of :class:`AttachmentSource`, for a plain string."""
 
 
+class AttributeDisplay(_StrEnum):
+    """Which of the blocks' attributes the drawing shows (docs/adr/9510): each as its definition says, all of them, or
+    none. Their values do not change.
+
+    - ``normal``: As its definition says: an invisible one does not show. No setting, here for a command to say so.
+    - ``on``: The invisible ones too.
+    - ``off``: None shows.
+    """
+    NORMAL = "normal"
+    ON = "on"
+    OFF = "off"
+
+
+AttributeDisplayName = Literal["normal", "on", "off"]
+"""The names of :class:`AttributeDisplay`, for a plain string."""
+
+
 class AttributeOp(_StrEnum):
     """How an attribute's value is compared (docs/adr/0317 §3). Text comparisons fold Turkish case; `lt` and `gt` compare
     numbers (a value that is not a number does not match).
@@ -564,6 +581,7 @@ class BlockEditOperation(_StrEnum):
     - ``sync``: Its inserts' attribute values made to fit its definition (“Öznitelikleri eşitle”, ATTSYNC; docs/adr/0317 §2):
     - ``fields``: Its inserts' fields filled again (“Alanları güncelle”, UPDATEFIELD; docs/adr/0317 §1); every block's when no
     - ``place``: Where inserts (`uids`) show a movable attribute (`tag`): at `at`, a point of the drawing; absent, where the
+    - ``values``: Inserts' (`uids`) own attributes (“Öznitelik düzenle”, docs/adr/9510): `values` by tag, and `looks` by tag, how
     - ``card``: Its library card (“Blok kartı”, docs/adr/0317 §4): `category`, `tags`, `description` and its building element
     - ``dynamic``: Its parameters and actions (“Dinamik blok”, docs/adr/0318 §1): `dynamic`, or none to make it a plain block;
     """
@@ -581,11 +599,12 @@ class BlockEditOperation(_StrEnum):
     SYNC = "sync"
     FIELDS = "fields"
     PLACE = "place"
+    VALUES = "values"
     CARD = "card"
     DYNAMIC = "dynamic"
 
 
-BlockEditOperationName = Literal["rename", "redefine", "rebase", "remove", "purge", "attributes", "duplicate", "export", "import", "units", "update", "sync", "fields", "place", "card", "dynamic"]
+BlockEditOperationName = Literal["rename", "redefine", "rebase", "remove", "purge", "attributes", "duplicate", "export", "import", "units", "update", "sync", "fields", "place", "values", "card", "dynamic"]
 """The names of :class:`BlockEditOperation`, for a plain string."""
 
 
@@ -11774,6 +11793,38 @@ class AttributeFilter(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class AttributeLook(_Model):
+    """How one insert writes one of its attributes where that is not the definition's (docs/adr/9510): each part absent
+    where it is the definition's, never all of them.
+    Attributes:
+        color: Its colour (`#rrggbb`, or `ink`: black on paper, white on a dark screen); absent: the insert's, then its layer's.
+        line_weight: Its line weight; absent: the insert's, then its layer's. Unit: paper-mm.
+        text: Its text options, all of them together.
+    """
+    color: str | None | Unset = UNSET
+    line_weight: float | None | Unset = UNSET
+    text: AttributeText | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.color is not UNSET:
+            out["color"] = self.color
+        if self.line_weight is not UNSET:
+            out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
+        if self.text is not UNSET:
+            out["text"] = None if self.text is None else self.text.to_json()
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AttributeLook:
+        return cls(
+            color=data.get("color", UNSET),
+            line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
+            text=UNSET if "text" not in data else None if data["text"] is None else AttributeText.from_json(data["text"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class AttributeSync(_Model):
     """What syncing a block's inserts with its definition did (docs/adr/0317 §2): each list in the definition's order,
     then the inserts' (a tag once).
@@ -11785,6 +11836,8 @@ class AttributeSync(_Model):
         constant: The constant attributes' tags whose own values were taken off.
         places: Places dropped: their attributes are no longer movable. Unit: count.
         fields: Values a field wrote. Unit: count.
+        looks: The inserts' own looks taken off: `sync` gives every attribute its definition's, a definition change those of
+            the attributes it takes away or makes constant. Unit: count.
         parameters: Parameter values dropped: the block's dynamic part no longer has them or they no longer fit (docs/adr/0318). Unit: count.
     """
     inserts: int
@@ -11794,6 +11847,7 @@ class AttributeSync(_Model):
     constant: list[str]
     places: int
     fields: int
+    looks: int | Unset = UNSET
     parameters: int | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -11805,6 +11859,8 @@ class AttributeSync(_Model):
         out["constant"] = list(self.constant)
         out["places"] = self.places
         out["fields"] = self.fields
+        if self.looks is not UNSET:
+            out["looks"] = self.looks
         if self.parameters is not UNSET:
             out["parameters"] = self.parameters
         return out
@@ -11819,7 +11875,42 @@ class AttributeSync(_Model):
             constant=list(data["constant"]),
             places=data["places"],
             fields=data["fields"],
+            looks=data.get("looks", UNSET),
             parameters=data.get("parameters", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AttributeText(_Model):
+    """An attribute's text options in its definition's coordinates and size, as an [`AttributeDefinition`]'s.
+    Attributes:
+        height: Unit: length.
+        rotation: Degrees, counter-clockwise from east. Unit: deg.
+        align: Which point of the text its place is, as a text's.
+        width_factor: The letters' width times this, as a text's. Unit: 1.
+    """
+    height: float
+    rotation: float
+    align: TextAlign | TextAlignName | None | Unset = UNSET
+    width_factor: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["height"] = float(self.height)
+        out["rotation"] = float(self.rotation)
+        if self.align is not UNSET:
+            out["align"] = None if self.align is None else _enum_out(self.align)
+        if self.width_factor is not UNSET:
+            out["widthFactor"] = None if self.width_factor is None else float(self.width_factor)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AttributeText:
+        return cls(
+            height=float(data["height"]),
+            rotation=float(data["rotation"]),
+            align=UNSET if "align" not in data else None if data["align"] is None else _enum_in(TextAlign, data["align"]),
+            width_factor=UNSET if "widthFactor" not in data else None if data["widthFactor"] is None else float(data["widthFactor"]),
         )
 
 
@@ -13443,6 +13534,7 @@ class BlocksEdit(_Model):
     - `export`: `blocks` (absent: every definition);
     - `import`: `library` (a `kentos.blocks` file's text), `replace`;
     - `units`: `block`, `units`, `rescale`;
+    - `values`: `uids`, `values`, `looks`;
     - `update`: `block`, `entities` (its objects, local ids kept, 0 new), `base` and `attributes` when they change.
 
     What would change nothing (the same name, base point, objects or
@@ -13481,6 +13573,7 @@ class BlocksEdit(_Model):
         expected_revision: The document revision the input was prepared against, as decimal text.
         layer_id: `redefine` with `replace`: the layer the insert goes on.
         library: `import`: a `kentos.blocks` file's text.
+        looks: `values`: how the attributes are written, by tag, each whole; an empty one (`{}`) as the definition writes it.
         name: `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
             (furniture and fixtures), `kentos-ofis`.
         publication: `card`: publisher-assigned family/type/release; absent keeps it.
@@ -13499,6 +13592,7 @@ class BlocksEdit(_Model):
         tags: `card`: the words it is found by.
         uids: `redefine`: the objects it is made of now, by persistent id.
         units: `units`: the unit it is drawn in (docs/adr/0315 §4).
+        values: `values`: the attributes' values by tag; an empty one shows the definition's default. Never a constant attribute's.
     """
     operation: BlockEditOperation | BlockEditOperationName
     at: Vec2 | None | Unset = UNSET
@@ -13515,6 +13609,7 @@ class BlocksEdit(_Model):
     expected_revision: str | None | Unset = UNSET
     layer_id: str | None | Unset = UNSET
     library: str | None | Unset = UNSET
+    looks: dict[str, AttributeLook] | None | Unset = UNSET
     name: str | None | Unset = UNSET
     publication: BlockPublication | None | Unset = UNSET
     remove_tags: list[str] | None | Unset = UNSET
@@ -13527,6 +13622,7 @@ class BlocksEdit(_Model):
     tags: list[str] | None | Unset = UNSET
     uids: list[str] | None | Unset = UNSET
     units: BlockUnits | BlockUnitsName | None | Unset = UNSET
+    values: dict[str, str] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -13559,6 +13655,8 @@ class BlocksEdit(_Model):
             out["layerId"] = self.layer_id
         if self.library is not UNSET:
             out["library"] = self.library
+        if self.looks is not UNSET:
+            out["looks"] = None if self.looks is None else {k0: e0.to_json() for k0, e0 in self.looks.items()}
         if self.name is not UNSET:
             out["name"] = self.name
         if self.publication is not UNSET:
@@ -13583,6 +13681,8 @@ class BlocksEdit(_Model):
             out["uids"] = None if self.uids is None else list(self.uids)
         if self.units is not UNSET:
             out["units"] = None if self.units is None else _enum_out(self.units)
+        if self.values is not UNSET:
+            out["values"] = None if self.values is None else dict(self.values)
         return out
 
     @classmethod
@@ -13603,6 +13703,7 @@ class BlocksEdit(_Model):
             expected_revision=data.get("expectedRevision", UNSET),
             layer_id=data.get("layerId", UNSET),
             library=data.get("library", UNSET),
+            looks=UNSET if "looks" not in data else None if data["looks"] is None else {k0: AttributeLook.from_json(e0) for k0, e0 in data["looks"].items()},
             name=data.get("name", UNSET),
             publication=UNSET if "publication" not in data else None if data["publication"] is None else BlockPublication.from_json(data["publication"]),
             remove_tags=UNSET if "removeTags" not in data else None if data["removeTags"] is None else list(data["removeTags"]),
@@ -13615,6 +13716,7 @@ class BlocksEdit(_Model):
             tags=UNSET if "tags" not in data else None if data["tags"] is None else list(data["tags"]),
             uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
             units=UNSET if "units" not in data else None if data["units"] is None else _enum_in(BlockUnits, data["units"]),
+            values=UNSET if "values" not in data else None if data["values"] is None else dict(data["values"]),
         )
 
 
@@ -13674,7 +13776,7 @@ class BlocksEdited(_Model):
         insert: `redefine` with `replace`: the insert's persistent id and its slot.
         library: `export`: the file's text.
         skipped: `import`: the file's names the drawing has, kept as they are.
-        sync: `attributes`, `update`, `sync`, `fields`, `place`: what was done to the inserts' values (docs/adr/0317 §2).
+        sync: `attributes`, `update`, `sync`, `fields`, `place`, `values`: what was done to the inserts' values (docs/adr/0317 §2).
     """
     changed: list[str]
     removed: list[str]
@@ -28674,6 +28776,8 @@ class InsertEntity(Entity):
             level view, a sheet's map and a phase view read them; absent: on no level, shown on every one.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        attribute_looks: How this insert writes an attribute where that is not its definition's (docs/adr/9510), by tag; absent: every
+            text as the definition writes it.
         attribute_places: Where this insert shows a movable attribute (docs/adr/0317 §1): its tag's text at this point of the
             definition's coordinates rather than the definition's. Only a movable attribute's tag; absent: every text where
             the definition puts it. Unit: length.
@@ -28724,6 +28828,7 @@ class InsertEntity(Entity):
     annotative: Annotative | None | Unset = UNSET
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    attribute_looks: dict[str, AttributeLook] | Unset = UNSET
     attribute_places: dict[str, Vec2] | Unset = UNSET
     background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -28760,6 +28865,8 @@ class InsertEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.attribute_looks is not UNSET:
+            out["attributeLooks"] = {k0: e0.to_json() for k0, e0 in self.attribute_looks.items()}
         if self.attribute_places is not UNSET:
             out["attributePlaces"] = {k0: _vec2_out(e0) for k0, e0 in self.attribute_places.items()}
         if self.background is not UNSET:
@@ -28815,6 +28922,7 @@ class InsertEntity(Entity):
             annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            attribute_looks={k0: AttributeLook.from_json(e0) for k0, e0 in data["attributeLooks"].items()} if "attributeLooks" in data else UNSET,
             attribute_places={k0: Vec2.from_json(e0) for k0, e0 in data["attributePlaces"].items()} if "attributePlaces" in data else UNSET,
             background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -42422,6 +42530,8 @@ class ProjectSettings(_Model):
         approved_sheet_templates: The sheet template revisions the bound office standards approved, as `cad.standards.install` recorded them
             (docs/adr/1100 §3): which revision new sheets are made from; existing sheets keep their own origin.
         arch: The project's levels and the detail its walls are drawn at (docs/adr/0339 §3); absent: no level, by the scale.
+        attribute_display: Which of the blocks' attributes show (docs/adr/9510); absent: as their definitions say (the document's extension
+            `kentos.attribute-display`).
         auto_select: Otomatik seçim (docs/adr/0622 §5): on, a click and a box select any shown layer's objects (with the list of
             the ones under the click); off, only the active layer's. Absent: on
             ([`ProjectSettings::auto_select`]).
@@ -42479,6 +42589,7 @@ class ProjectSettings(_Model):
     annotation: AnnotationHeights | None | Unset = UNSET
     approved_sheet_templates: list[ApprovedSheetTemplate] | Unset = UNSET
     arch: ArchSettings | None | Unset = UNSET
+    attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET
     auto_select: bool | None | Unset = UNSET
     cad_work: CadWork | CadWorkName | None | Unset = UNSET
     custom_crs: CrsDefinition | None | Unset = UNSET
@@ -42523,6 +42634,8 @@ class ProjectSettings(_Model):
             out["approvedSheetTemplates"] = [e0.to_json() for e0 in self.approved_sheet_templates]
         if self.arch is not UNSET:
             out["arch"] = None if self.arch is None else self.arch.to_json()
+        if self.attribute_display is not UNSET:
+            out["attributeDisplay"] = None if self.attribute_display is None else _enum_out(self.attribute_display)
         if self.auto_select is not UNSET:
             out["autoSelect"] = self.auto_select
         if self.cad_work is not UNSET:
@@ -42595,6 +42708,7 @@ class ProjectSettings(_Model):
             annotation=UNSET if "annotation" not in data else None if data["annotation"] is None else AnnotationHeights.from_json(data["annotation"]),
             approved_sheet_templates=[ApprovedSheetTemplate.from_json(e0) for e0 in data["approvedSheetTemplates"]] if "approvedSheetTemplates" in data else UNSET,
             arch=UNSET if "arch" not in data else None if data["arch"] is None else ArchSettings.from_json(data["arch"]),
+            attribute_display=UNSET if "attributeDisplay" not in data else None if data["attributeDisplay"] is None else _enum_in(AttributeDisplay, data["attributeDisplay"]),
             auto_select=data.get("autoSelect", UNSET),
             cad_work=UNSET if "cadWork" not in data else None if data["cadWork"] is None else _enum_in(CadWork, data["cadWork"]),
             custom_crs=UNSET if "customCrs" not in data else None if data["customCrs"] is None else CrsDefinition.from_json(data["customCrs"]),
@@ -45809,6 +45923,9 @@ class SettingsSet(_Model):
     - `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any
       finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told
       to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.
+    - `attributeDisplay`: which of the blocks' attributes show (Öznitelik gösterimi, docs/adr/9510): `normal` as their
+      definitions say (the default), `on` the invisible ones too, `off` none. On the screen, in print and in the DWG or
+      DXF ($ATTMODE); no value and no object changes.
     - `standardDocs`: the entire ordered list of versioned drawing-standard
       documents retained by the project; an empty list removes all bindings.
       An ordered, byte-identical subset may remove unsupported existing
@@ -45837,6 +45954,7 @@ class SettingsSet(_Model):
             Copy existing levels/detail/phase when changing suggestions; this is not a nested patch.
             These suggestions do not rename or renumber existing rooms. Settings retain the existing history policy.
         area_decimals: Unit: count.
+        attribute_display: Which of the blocks' attributes show (docs/adr/9510).
         auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
             the active layer's. No object changes.
         expected_revision: The document revision the input was prepared against, as decimal text.
@@ -45855,6 +45973,7 @@ class SettingsSet(_Model):
     arch: ArchSettings | None | Unset = UNSET
     area_decimals: int | None | Unset = UNSET
     area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET
+    attribute_display: AttributeDisplay | AttributeDisplayName | None | Unset = UNSET
     auto_select: bool | None | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
     drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
@@ -45880,6 +45999,8 @@ class SettingsSet(_Model):
             out["areaDecimals"] = self.area_decimals
         if self.area_unit is not UNSET:
             out["areaUnit"] = None if self.area_unit is None else _enum_out(self.area_unit)
+        if self.attribute_display is not UNSET:
+            out["attributeDisplay"] = None if self.attribute_display is None else _enum_out(self.attribute_display)
         if self.auto_select is not UNSET:
             out["autoSelect"] = self.auto_select
         if self.drawing_font is not UNSET:
@@ -45917,6 +46038,7 @@ class SettingsSet(_Model):
             arch=UNSET if "arch" not in data else None if data["arch"] is None else ArchSettings.from_json(data["arch"]),
             area_decimals=data.get("areaDecimals", UNSET),
             area_unit=UNSET if "areaUnit" not in data else None if data["areaUnit"] is None else _enum_in(AreaUnit, data["areaUnit"]),
+            attribute_display=UNSET if "attributeDisplay" not in data else None if data["attributeDisplay"] is None else _enum_in(AttributeDisplay, data["attributeDisplay"]),
             auto_select=data.get("autoSelect", UNSET),
             drawing_font=data.get("drawingFont", UNSET),
             drawing_unit=UNSET if "drawingUnit" not in data else None if data["drawingUnit"] is None else _enum_in(DrawingUnit, data["drawingUnit"]),
@@ -75741,12 +75863,16 @@ __all__ = [
     "AttachmentsInspect",
     "AttachmentsInspected",
     "AttributeDefinition",
+    "AttributeDisplay",
+    "AttributeDisplayName",
     "AttributeExtractValue",
     "AttributeFilter",
     "AttributeIfcChange",
+    "AttributeLook",
     "AttributeOp",
     "AttributeOpName",
     "AttributeSync",
+    "AttributeText",
     "AttributesTableSource",
     "AuditCode",
     "AuditCodeName",

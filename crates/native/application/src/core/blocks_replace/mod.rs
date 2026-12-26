@@ -208,6 +208,8 @@ fn check(doc: &Document, input: &BlocksReplace) -> Result<Checked, Stop> {
         i.attribute_places
             .retain(|tag, _| movable.contains(tag.as_str()));
         places += u32::try_from(before - i.attribute_places.len()).unwrap_or(u32::MAX);
+        i.attribute_looks
+            .retain(|tag, _| kept.contains(tag.as_str()));
         replaced.push((*slot, i));
     }
     // The new block's fields, with the values the inserts keep.

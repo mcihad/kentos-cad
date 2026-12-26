@@ -307,6 +307,8 @@ impl App {
                     renames: None,
                     rename_nested: None,
                     remove_tags: None,
+                    values: None,
+                    looks: None,
                     tag: None,
                     at: None,
                     category: Some(w.category.trim().to_owned()),

@@ -21,6 +21,8 @@ pub const EXTENSIONS: &[&str] = &[
     PATTERN_CATEGORIES,
     WORKING_ELEVATION,
     XYZ,
+    ATTRIBUTE_LOOKS,
+    ATTRIBUTE_DISPLAY,
 ];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
@@ -66,6 +68,15 @@ pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
 /// `zs` and `fitZs`, one per point (`null` a point without), the drawing's objects and the blocks'. Written only when an
 /// object has one; without it in the list they are unknown fields.
 pub const XYZ: &str = "kentos.xyz";
+
+/// `kentos.attribute-looks` (docs/adr/9510): how an insert writes its own attributes, `attributeLooks` on inserts, the
+/// drawing's and the blocks'. Written only when an insert has one; without it in the list `attributeLooks` is an
+/// unknown field.
+pub const ATTRIBUTE_LOOKS: &str = "kentos.attribute-looks";
+
+/// `kentos.attribute-display` (docs/adr/9510): which of the blocks' attributes show, `settings.attributeDisplay`.
+/// Written only when not as their definitions say; without it in the list `attributeDisplay` is an unknown field.
+pub const ATTRIBUTE_DISPLAY: &str = "kentos.attribute-display";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

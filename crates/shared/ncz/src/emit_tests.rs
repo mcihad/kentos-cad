@@ -406,6 +406,7 @@ fn heights_come_from_the_vertices_the_file_gave_and_from_nothing_else() {
         layouts: Vec::new(),
         source_handles: Vec::new(),
         line_type_scale: None,
+        attribute_display: None,
         line_types: Vec::new(),
         entities: out.clone(),
         layers: Vec::new(),

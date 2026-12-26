@@ -167,6 +167,10 @@ pub(crate) struct Features {
     pub(crate) hatch_backgrounds: bool,
     /// The extension `kentos.annotative-inserts` (docs/adr/9385): an insert's scales; set from the header.
     pub(crate) annotative_inserts: bool,
+    /// The extension `kentos.attribute-looks` (docs/adr/9510): how an insert writes its attributes; from the header.
+    pub(crate) attribute_looks: bool,
+    /// The extension `kentos.attribute-display` (docs/adr/9510): which attributes show; from the header.
+    pub(crate) attribute_display: bool,
     /// The extension `kentos.hatch-tiles` (docs/adr/9388): a tile pattern's drawing; set from the header.
     pub(crate) hatch_tiles: bool,
     /// The extension `kentos.hatch-pattern-categories` (docs/adr/9389): a project pattern's category; from the header.
@@ -452,6 +456,8 @@ impl Features {
             symbol_of: false,
             hatch_backgrounds: false,
             annotative_inserts: false,
+            attribute_looks: false,
+            attribute_display: false,
             hatch_tiles: false,
             pattern_categories: false,
             working_elevation: false,
@@ -660,6 +666,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                     || (has.clipping && key == "clipping")
                     || (has.fixtures && key == "arch")
                     || (has.annotative_inserts && key == "annotative")
+                    || (has.attribute_looks && key == "attributeLooks")
             }
             Kind::Leader => {
                 matches!(

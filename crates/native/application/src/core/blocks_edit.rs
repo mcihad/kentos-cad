@@ -238,6 +238,7 @@ pub fn label(operation: BlockEditOperation) -> &'static str {
         BlockEditOperation::Sync => crate::blocks_sync::SYNC,
         BlockEditOperation::Fields => crate::blocks_sync::FIELDS,
         BlockEditOperation::Place => crate::blocks_sync::PLACE,
+        BlockEditOperation::Values => crate::blocks_sync::VALUES,
         BlockEditOperation::Card | BlockEditOperation::Dynamic => labels::BLOCK_CHANGE,
     }
 }
@@ -301,7 +302,10 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
     // Every operation names its block but these: `purge` and `fields` take every one, `place` its inserts'.
     let needs_block = !matches!(
         input.operation,
-        BlockEditOperation::Purge | BlockEditOperation::Fields | BlockEditOperation::Place
+        BlockEditOperation::Purge
+            | BlockEditOperation::Fields
+            | BlockEditOperation::Place
+            | BlockEditOperation::Values
     );
     if needs_block && input.block.is_none() {
         return Err(Stop::failed(error(
@@ -356,6 +360,7 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
                 checks::point(at, "Özniteliğin yerinin", "at")?;
             }
         }
+        BlockEditOperation::Values => crate::blocks_values::input(input, uids)?,
         BlockEditOperation::Remove
         | BlockEditOperation::Purge
         | BlockEditOperation::Duplicate
@@ -376,6 +381,14 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
     }
     if input.operation == BlockEditOperation::Place {
         return place(doc, input, uids);
+    }
+    if input.operation == BlockEditOperation::Values {
+        let (synced, warning) = crate::blocks_values::check(doc, input, uids)?;
+        return Ok(Checked {
+            warnings: warning.into_iter().collect(),
+            sync: Some(synced),
+            ..Checked::nothing()
+        });
     }
     if input.operation == BlockEditOperation::Fields && input.block.is_none() {
         return fields_all(doc);
@@ -399,6 +412,7 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
                 | BlockEditOperation::Duplicate
                 | BlockEditOperation::Export
                 | BlockEditOperation::Place
+                | BlockEditOperation::Values
                 | BlockEditOperation::Purge
                 | BlockEditOperation::Import
         )
@@ -641,6 +655,7 @@ fn check(doc: &Document, input: &BlocksEdit) -> Result<Checked, Stop> {
             }
         }
         BlockEditOperation::Place
+        | BlockEditOperation::Values
         | BlockEditOperation::Purge
         | BlockEditOperation::Duplicate
         | BlockEditOperation::Export

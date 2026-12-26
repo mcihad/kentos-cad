@@ -39,6 +39,7 @@ fn insert(x: f64) -> Entity {
         clipping: None,
         parameters: Default::default(),
         attribute_places: Default::default(),
+        attribute_looks: Default::default(),
         base: base("a"),
         block: BLOCK,
         p: Vec2 { x, y: 0.0 },

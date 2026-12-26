@@ -313,3 +313,70 @@ fn the_kentos_document_survives_every_dwg_version() {
         );
     }
 }
+
+/// An insert's own attribute looks and which attributes the drawing shows (docs/adr/9510) come back from every DWG
+/// version that has line weights.
+#[test]
+fn own_attribute_looks_and_the_attributes_shown_survive_the_dwg_versions() {
+    use kentos_contracts::{AttributeDisplay, AttributeLook, AttributeText, Entity, TextAlign};
+    let mut input = kentos_formats::dxf::input_from_json(
+        r##"{"entities": [{"id": 1, "layerId": "a", "kind": "insert", "attrs": {"NO": "7"},
+                "block": "018f3a2b-0000-7000-8000-000000000001", "p": {"x": 100.0, "y": 50.0}, "scale": 2.0,
+                "rotation": 0.5}],
+            "blocks": [{"id": "018f3a2b-0000-7000-8000-000000000001", "name": "DIREK", "base": {"x": 0, "y": 0},
+                "entities": [{"kind": "circle", "id": 1, "layerId": "", "attrs": {}, "c": {"x": 0, "y": 0}, "r": 0.5}],
+                "attributes": [{"tag": "NO", "value": "?", "p": {"x": 1, "y": 0}, "height": 0.5, "rotation": 0}]}],
+            "layers": [{"id": "a", "name": "Duvar", "path": [], "color": "#00ff00", "visible": true, "locked": false,
+                        "lineType": "continuous", "lineWeight": 0.25}],
+            "scale": 100.0, "lengthDecimals": 2, "grads": false, "attributeDisplay": "on"}"##,
+    )
+    .expect("an input");
+    let Some(Entity::Insert(placed)) = input.entities.first_mut() else {
+        panic!("an insert")
+    };
+    let own = AttributeLook {
+        text: Some(AttributeText {
+            height: 0.75,
+            rotation: 15.0,
+            align: Some(TextAlign::MiddleCenter),
+            width_factor: Some(0.8),
+        }),
+        color: Some("#ff0000".to_owned()),
+        line_weight: Some(0.5),
+    };
+    placed.attribute_looks = [("NO".to_owned(), own)].into();
+    let (dxf, _) = kentos_formats::dxf::write_with(&input, None);
+    for version in [
+        DwgVersion::AC1015,
+        DwgVersion::AC1018,
+        DwgVersion::AC1021,
+        DwgVersion::AC1024,
+        DwgVersion::AC1027,
+        DwgVersion::AC1032,
+    ] {
+        let dwg = kentos_dwg::encode(&dxf, version).expect("written");
+        let read = kentos_dwg::read(&dwg, &DxfReadOptions::default()).expect("reads");
+        assert_eq!(
+            read.attribute_display,
+            Some(AttributeDisplay::On),
+            "{version:?}"
+        );
+        let Some(Entity::Insert(i)) = read.entities.first() else {
+            panic!("{version:?}: {:?}", read.entities)
+        };
+        let look = i
+            .attribute_looks
+            .get("NO")
+            .unwrap_or_else(|| panic!("{version:?}: {i:?} {:?}", read.blocks));
+        assert_eq!(look.color.as_deref(), Some("#FF0000"), "{version:?}");
+        assert_eq!(look.line_weight, Some(0.5), "{version:?}");
+        let text = look.text.as_ref().expect("its text options");
+        assert!((text.height - 0.75).abs() < 1e-9, "{version:?}: {text:?}");
+        assert!((text.rotation - 15.0).abs() < 1e-9, "{version:?}: {text:?}");
+        assert_eq!(
+            (text.align, text.width_factor),
+            (Some(TextAlign::MiddleCenter), Some(0.8)),
+            "{version:?}"
+        );
+    }
+}

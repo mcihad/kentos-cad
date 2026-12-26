@@ -252,6 +252,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
                 if let (Entity::Insert(was), Entity::Insert(now)) = (entity, &mut next) {
                     if was.block == now.block {
                         now.attribute_places = was.attribute_places.clone();
+                        now.attribute_looks = was.attribute_looks.clone();
                         now.parameters = was.parameters.clone();
                         now.clipping = was.clipping.clone();
                     }

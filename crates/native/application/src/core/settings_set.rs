@@ -209,7 +209,8 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
         || input.standard_docs.is_some()
         || input.tool_layers.is_some()
         || input.pens.is_some()
-        || input.working_elevation.is_some();
+        || input.working_elevation.is_some()
+        || input.attribute_display.is_some();
     if !given {
         return Err(Stop::failed(error(
             codes::NOTHING_TO_SET,
@@ -446,6 +447,11 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     // docs/adr/9407 §4: the working elevation; 0 is the default and is not written.
     if let Some(z) = input.working_elevation {
         s.working_elevation = (z != 0.0).then_some(z);
+    }
+    // docs/adr/9510: as the definitions say is the default and is not written.
+    if let Some(display) = input.attribute_display {
+        s.attribute_display =
+            (display != kentos_commands::AttributeDisplay::Normal).then_some(display);
     }
     if !s.has_system() {
         let ellipsoidal = s
@@ -700,6 +706,10 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
     key(
         before.working_elevation != after.working_elevation,
         "workingElevation",
+    );
+    key(
+        before.attribute_display != after.attribute_display,
+        "attributeDisplay",
     );
     SettingsChanged {
         changed,

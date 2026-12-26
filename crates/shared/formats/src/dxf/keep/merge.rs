@@ -871,11 +871,7 @@ impl<'a, 'b> Merge<'a, 'b> {
         // After its handle.
         let own = if f.head.kind == "DIMSTYLE" { 105 } else { 5 };
         let mut groups = Groups::new(&head);
-        while let Some(g) = groups.next() {
-            if g.code == own {
-                break;
-            }
-        }
+        let _ = groups.find(|g| g.code == own);
         let at = groups.at;
         head.splice(at..at, braces);
         head.extend_from_slice(&data);

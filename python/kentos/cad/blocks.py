@@ -14,6 +14,7 @@ from .types import (  # noqa: F401
     ArchInfo,
     AttributeDefinition,
     AttributeFilter,
+    AttributeLook,
     BlockDefined,
     BlockEditOperation,
     BlockEditOperationName,
@@ -462,9 +463,11 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
     yerleştirmeleri yenisini gösterir. Çizimde ya da başka bir tanımda yerleştirmesi
     olan tanım silinmez; tanım kendini içeremez, en çok 16 düzey iç içe olabilir.
     redefine'da replace ile nesneler silinir, yerine tanımın bir yerleştirmesi konur.
-    Bir şey değiştirmeyen istek hiçbir şey yazmaz. Bloklar paneli bu komutla yazar.
-    expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-    conflict olur.
+    Bir şey değiştirmeyen istek hiçbir şey yazmaz. values verilen yerleştirmelerin
+    (uids) kendi özniteliklerini yazar (Öznitelik düzenle): values etiketin değeri,
+    looks yazı seçenekleri, rengi ve kalınlığı; boş görünüm tanımınkine döner, sync
+    hepsini tanımınkine döndürür. Bloklar paneli bu komutla yazar. expectedRevision
+    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.blocks.edit"
@@ -495,6 +498,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
         library: str | None | Unset = UNSET,
+        looks: Mapping[str, AttributeLook] | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         publication: BlockPublication | None | Unset = UNSET,
         remove_tags: Sequence[str] | None | Unset = UNSET,
@@ -507,6 +511,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         tags: Sequence[str] | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         units: BlockUnits | BlockUnitsName | None | Unset = UNSET,
+        values: Mapping[str, str] | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> BlocksEdited:
@@ -524,8 +529,11 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         gösterir. Çizimde ya da başka bir tanımda yerleştirmesi olan tanım silinmez; tanım
         kendini içeremez, en çok 16 düzey iç içe olabilir. redefine'da replace ile nesneler
         silinir, yerine tanımın bir yerleştirmesi konur. Bir şey değiştirmeyen istek hiçbir
-        şey yazmaz. Bloklar paneli bu komutla yazar. expectedRevision verilmişse ve çizim o
-        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+        şey yazmaz. values verilen yerleştirmelerin (uids) kendi özniteliklerini yazar
+        (Öznitelik düzenle): values etiketin değeri, looks yazı seçenekleri, rengi ve
+        kalınlığı; boş görünüm tanımınkine döner, sync hepsini tanımınkine döndürür. Bloklar
+        paneli bu komutla yazar. expectedRevision verilmişse ve çizim o sürümde değilse
+        hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -547,6 +555,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision: The document revision the input was prepared against, as decimal text.
             layer_id: `redefine` with `replace`: the layer the insert goes on.
             library: `import`: a `kentos.blocks` file's text.
+            looks: `values`: how the attributes are written, by tag, each whole; an empty one (`{}`) as the definition writes it.
             name: `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
                 (furniture and fixtures), `kentos-ofis`.
             publication: `card`: publisher-assigned family/type/release; absent keeps it.
@@ -565,6 +574,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             tags: `card`: the words it is found by.
             uids: `redefine`: the objects it is made of now, by persistent id.
             units: `units`: the unit it is drawn in (docs/adr/0315 §4).
+            values: `values`: the attributes' values by tag; an empty one shows the definition's default. Never a constant attribute's.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -593,6 +603,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision=expected_revision,
             layer_id=layer_id,
             library=library,
+            looks=_opt(looks, lambda x: dict(x)),
             name=name,
             publication=publication,
             remove_tags=_opt(remove_tags, lambda x: list(x)),
@@ -605,6 +616,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             tags=_opt(tags, lambda x: list(x)),
             uids=_opt(uids, lambda x: list(x)),
             units=units,
+            values=_opt(values, lambda x: dict(x)),
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -627,6 +639,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
         library: str | None | Unset = UNSET,
+        looks: Mapping[str, AttributeLook] | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         publication: BlockPublication | None | Unset = UNSET,
         remove_tags: Sequence[str] | None | Unset = UNSET,
@@ -639,6 +652,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         tags: Sequence[str] | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         units: BlockUnits | BlockUnitsName | None | Unset = UNSET,
+        values: Mapping[str, str] | None | Unset = UNSET,
     ) -> BlocksEditPlan:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -659,6 +673,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision=expected_revision,
             layer_id=layer_id,
             library=library,
+            looks=_opt(looks, lambda x: dict(x)),
             name=name,
             publication=publication,
             remove_tags=_opt(remove_tags, lambda x: list(x)),
@@ -671,6 +686,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             tags=_opt(tags, lambda x: list(x)),
             uids=_opt(uids, lambda x: list(x)),
             units=units,
+            values=_opt(values, lambda x: dict(x)),
         ))
 
     def validate(
@@ -693,6 +709,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
         library: str | None | Unset = UNSET,
+        looks: Mapping[str, AttributeLook] | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         publication: BlockPublication | None | Unset = UNSET,
         remove_tags: Sequence[str] | None | Unset = UNSET,
@@ -705,6 +722,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         tags: Sequence[str] | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         units: BlockUnits | BlockUnitsName | None | Unset = UNSET,
+        values: Mapping[str, str] | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -725,6 +743,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision=expected_revision,
             layer_id=layer_id,
             library=library,
+            looks=_opt(looks, lambda x: dict(x)),
             name=name,
             publication=publication,
             remove_tags=_opt(remove_tags, lambda x: list(x)),
@@ -737,6 +756,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             tags=_opt(tags, lambda x: list(x)),
             uids=_opt(uids, lambda x: list(x)),
             units=units,
+            values=_opt(values, lambda x: dict(x)),
         ))
 
     def answer(
@@ -759,6 +779,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         expected_revision: str | None | Unset = UNSET,
         layer_id: str | None | Unset = UNSET,
         library: str | None | Unset = UNSET,
+        looks: Mapping[str, AttributeLook] | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
         publication: BlockPublication | None | Unset = UNSET,
         remove_tags: Sequence[str] | None | Unset = UNSET,
@@ -771,6 +792,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
         tags: Sequence[str] | None | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
         units: BlockUnits | BlockUnitsName | None | Unset = UNSET,
+        values: Mapping[str, str] | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -796,6 +818,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision=expected_revision,
             layer_id=layer_id,
             library=library,
+            looks=_opt(looks, lambda x: dict(x)),
             name=name,
             publication=publication,
             remove_tags=_opt(remove_tags, lambda x: list(x)),
@@ -808,6 +831,7 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             tags=_opt(tags, lambda x: list(x)),
             uids=_opt(uids, lambda x: list(x)),
             units=units,
+            values=_opt(values, lambda x: dict(x)),
         ), op=op, request_id=request_id, expected=expected)
 
 

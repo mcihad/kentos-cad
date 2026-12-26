@@ -34,6 +34,7 @@ pub mod blocks_proxy;
 pub mod blocks_query;
 pub mod blocks_replace;
 pub mod blocks_sync;
+pub mod blocks_values;
 pub mod break_join;
 pub mod cad_layouts;
 /// Opening external CAD files into a new native drawing.

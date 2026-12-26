@@ -593,6 +593,13 @@ pub fn scale_insert_details(i: &mut crate::InsertEntity, s: Scale) {
     for p in i.attribute_places.values_mut() {
         s.point(p);
     }
+    for text in i
+        .attribute_looks
+        .values_mut()
+        .filter_map(|l| l.text.as_mut())
+    {
+        text.height = s.apply(text.height);
+    }
     if let Some(clip) = &mut i.clipping {
         s.points(&mut clip.boundary);
     }

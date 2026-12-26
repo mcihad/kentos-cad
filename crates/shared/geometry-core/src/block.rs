@@ -85,6 +85,21 @@ impl Attribute {
         self.shape_at(self.p, text)
     }
 
+    /// It with the text options an insert writes it with (docs/adr/9510).
+    fn looking(&self, places: Option<&Places>) -> std::borrow::Cow<'_, Attribute> {
+        let own = places.and_then(|p| p.look(&self.tag)).and_then(|l| l.text);
+        match own {
+            None => std::borrow::Cow::Borrowed(self),
+            Some(t) => std::borrow::Cow::Owned(Attribute {
+                height: t.height,
+                rotation: t.rotation,
+                align: t.align,
+                width_factor: t.width_factor,
+                ..self.clone()
+            }),
+        }
+    }
+
     /// The text a value shows (docs/adr/0317 §1): a single-line attribute's line breaks are spaces.
     pub fn shown(&self, value: &str) -> String {
         if self.multiline {
@@ -138,9 +153,20 @@ fn attribute_piece(
         .and_then(|p| p.of(tag))
         .filter(|_| a.movable)
         .unwrap_or(a.p);
+    let own = a.looking(places);
     transform_shape(
-        &a.shape_at(at, value.to_owned()),
+        &own.shape_at(at, value.to_owned()),
         &translation(-flat.base.x, -flat.base.y),
+    )
+}
+
+/// The colour and the line weight a piece draws with: an attribute's own on the insert (docs/adr/9510), else the piece's.
+fn piece_ink(piece: &Piece, places: Option<&Places>) -> (Option<String>, Option<f64>) {
+    let own = piece.attribute.as_ref().and_then(|tag| places?.look(tag));
+    (
+        own.and_then(|l| l.color.clone())
+            .or_else(|| piece.color.clone()),
+        own.and_then(|l| l.line_weight).or(piece.line_weight),
     )
 }
 
@@ -590,6 +616,7 @@ impl Blocks {
             if piece.annotation_origin.is_none() {
                 continue;
             }
+            let (color, line_weight) = piece_ink(piece, places);
             batch.push(Piece {
                 shape: lifted(
                     plane,
@@ -600,8 +627,8 @@ impl Blocks {
                         self.font,
                     ),
                 ),
-                color: piece.color.clone(),
-                line_weight: piece.line_weight,
+                color,
+                line_weight,
                 by_layer: piece.by_layer.clone(),
                 gates: piece.gates.clone(),
                 stroke: piece.stroke.clone(),
@@ -633,10 +660,11 @@ impl Blocks {
                         self.font,
                     ),
                 );
+                let (color, line_weight) = piece_ink(piece, places);
                 Piece {
                     shape,
-                    color: piece.color.clone(),
-                    line_weight: piece.line_weight,
+                    color,
+                    line_weight,
                     by_layer: piece.by_layer.clone(),
                     gates: piece.gates.clone(),
                     stroke: piece.stroke.clone(),
@@ -992,10 +1020,27 @@ impl Blocks {
             .chain(shown.into_iter().map(|(a, at, text)| {
                 // An attribute's text on the insert's layer, in its colour and line weight.
                 let mut rest = vec![("attrs".to_owned(), Json::Obj(Vec::new()))];
+                let own = places.and_then(|p| p.look(&a.tag));
+                let own_color = own.and_then(|l| l.color.clone()).map(Json::Str);
+                let own_weight = own.and_then(|l| l.line_weight).map(Json::Num);
                 for (key, value) in [
                     ("layerId", &layer),
-                    ("color", &color),
-                    ("lineWeight", &weight),
+                    (
+                        "color",
+                        if own_color.is_some() {
+                            &own_color
+                        } else {
+                            &color
+                        },
+                    ),
+                    (
+                        "lineWeight",
+                        if own_weight.is_some() {
+                            &own_weight
+                        } else {
+                            &weight
+                        },
+                    ),
                 ] {
                     if let Some(v) = value {
                         rest.push((key.to_owned(), v.clone()));
@@ -1004,7 +1049,12 @@ impl Blocks {
                 Entity {
                     shape: lifted(
                         plane,
-                        place_in(&a.shape_at(at, text), &m, similar, self.font),
+                        place_in(
+                            &a.looking(places).shape_at(at, text),
+                            &m,
+                            similar,
+                            self.font,
+                        ),
                     ),
                     rest,
                 }
@@ -1435,6 +1485,13 @@ fn flat_of(
             // What the nested insert's own `byLayer` parts follow: its layer (docs/adr/0315 §2).
             let insert_mask = own_follows.as_ref().map_or(0, |(_, m)| *m);
             for piece in &inner.pieces {
+                // The nested insert's own look of its attribute (docs/adr/9510).
+                let (color, line_weight) = piece_ink(piece, places.as_ref());
+                let piece = &Piece {
+                    color,
+                    line_weight,
+                    ..piece.clone()
+                };
                 // A nested insert's attribute shows its value where it put it, fixed in this definition; its pieces
                 // in its plane.
                 let shape = lifted(

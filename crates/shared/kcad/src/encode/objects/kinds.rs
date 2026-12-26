@@ -271,6 +271,13 @@ impl<'d> Encoder<'d> {
                 if !e.attribute_places.is_empty() {
                     f.push(("attributePlaces", Val::Places(&e.attribute_places)));
                 }
+                // How it writes them (docs/adr/9510), checked with the block rules: no map when none.
+                if !e.attribute_looks.is_empty() {
+                    f.push((
+                        "attributeLooks",
+                        Val::Json(serde_json::to_value(&e.attribute_looks).unwrap_or_default()),
+                    ));
+                }
                 // Its parameter values (docs/adr/0318 §3): no map when none.
                 if !e.parameters.is_empty() {
                     f.push(("parameters", Val::Params(&e.parameters)));
