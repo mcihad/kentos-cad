@@ -200,24 +200,12 @@ def finite(v):
     return f64(v)
 
 
-def three(v):
-    assert len(v) == 3, v
-    return array([finite(x) for x in v])
-
-
-def helmert(h):
-    assert h["convention"] in ("positionVector", "coordinateFrame"), h
-    assert "accuracy" not in h or h["accuracy"] >= 0, h
-    return cmap(fields(h, {"translation": (three, True), "rotation": (three, True), "scale": (finite, True),
-                           "convention": (text, True), "accuracy": (finite, False)}, "helmert"))
-
-
 def custom_datum(d):
     e = d["ellipsoid"]
     assert d["name"].strip() and e["name"].strip() and e["semiMajor"] > 0 and e["inverseFlattening"] > 1, d
     ellipsoid = cmap(fields(e, {"name": (text, True), "semiMajor": (finite, True), "inverseFlattening": (finite, True)},
                             "ellipsoid"))
-    return cmap(fields(d, {"name": (text, True), "ellipsoid": (lambda _: ellipsoid, True), "toWgs84": (helmert, False)},
+    return cmap(fields(d, {"name": (text, True), "ellipsoid": (lambda _: ellipsoid, True),},
                        "customDatum"))
 
 
@@ -242,15 +230,12 @@ def crs_base(b):
 
 def crs_system(s):
     kind = s["kind"]
-    if kind in ("tm", "geographic"):
-        assert ("datum" in s) != ("customDatum" in s), s
     if kind == "tm":
+        assert ("datum" in s) != ("customDatum" in s), s
         assert s["scaleFactor"] > 0 and -180 <= s["centralMeridian"] <= 180 and -90 <= s.get("latitudeOfOrigin", 0.0) <= 90, s
         table = {"kind": (text, True), "datum": (enum(REGISTRY_DATUMS), False), "customDatum": (custom_datum, False),
                  "latitudeOfOrigin": (finite, False), "centralMeridian": (finite, True), "scaleFactor": (finite, True),
                  "falseEasting": (finite, True), "falseNorthing": (finite, True)}
-    elif kind == "geographic":
-        table = {"kind": (text, True), "datum": (enum(REGISTRY_DATUMS), False), "customDatum": (custom_datum, False)}
     else:
         assert kind == "local", s
         table = {"kind": (text, True), "base": (crs_base, True), "plane": (plane, True)}
@@ -262,35 +247,9 @@ def crs_definition(d):
     return cmap(fields(d, {"name": (text, True), "system": (crs_system, True)}, "definition"))
 
 
-def grid_choice(g):
-    assert re.fullmatch(r"[0-9a-f]{64}", g["id"]) and g["size"] > 0 and ("accuracy" not in g or g["accuracy"] >= 0), g
-    return cmap(fields(g, {"id": (text, True), "file": (text, True), "size": (uint, True), "accuracy": (finite, False)},
-                       "grid"))
-
-
-def datum_transforms(ts):
-    pairs = []
-    out = []
-    for t in ts:
-        assert t["from"] in REGISTRY_DATUMS and t["to"] in REGISTRY_DATUMS and t["from"] != t["to"], t
-        assert ("helmert" in t) != ("grid" in t) and t["name"].strip(), t
-        pair = frozenset((t["from"], t["to"]))
-        assert pair not in pairs, "bir datum çifti için en çok bir seçim"
-        pairs.append(pair)
-        out.append(cmap(fields(t, {"from": (text, True), "to": (text, True), "name": (text, True),
-                                   "helmert": (helmert, False), "grid": (grid_choice, False)}, "datumTransform")))
-    return array(out)
-
-
 def settings(s):
-    second = s.get("secondSrid")
-    has_system = s["srid"] != 0 or "customCrs" in s
-    # A second coordinate system is another system than the project's own; a project without one has none (docs/adr/0167
-    # §1; a definition of its own is one, 0168 §1).
-    assert second is None or (second != 0 and has_system and second != s["srid"]), "ikinci sistem projeninkinden başka olmalı"
     assert "customCrs" not in s or s["srid"] == 0, "kendi tanımı yalnız srid 0 projede"
     assert "lengthStyle" not in s or s.get("drawingUnit") in ("in", "ft"), "ayak ve inç biçimi yalnız inç ya da ayak biriminde"
-    assert "secondCustomCrs" not in s or (second is None and has_system), "ikinci tanım ikinci EPSG koduyla birlikte olmaz"
     return cmap(
         fields(
             s,
@@ -307,14 +266,9 @@ def settings(s):
                 "drawingFont": (enum(DRAWING_FONTS), False),
                 # Schema 50 (docs/adr/0262 §1): inches and feet too, written only in schema 50.
                 "drawingUnit": (enum(("mm", "cm", "m", "in", "ft")), False),
-                "secondSrid": (uint, False),
-                # Schema 98: the map's system.
-                "mapSrid": (uint, False),
                 # Schema 102 (docs/adr/0622 §5): Otomatik seçim, written only when the project chose.
                 "autoSelect": (boolean, False),
                 "customCrs": (crs_definition, False),
-                "secondCustomCrs": (crs_definition, False),
-                "datumTransforms": (datum_transforms, False),
                 "layerStates": (layer_states, False),
                 "textStyles": (text_styles, False),
                 "dimensionStyles": (dimension_styles, False),
@@ -358,9 +312,8 @@ def settings(s):
                 "hatchPatterns": (opaque, False),
                 # Schema 84 (docs/adr/0349 §1): the external references' search paths, in order.
                 "xrefPaths": (lambda ps: array([text(p) for p in ps]), False),
-                # Schema 85 (docs/adr/0519 §1): what the elevations are and the coordinates' epoch.
+                # Schema 85 (docs/adr/0519 §1): what the elevations are.
                 "heights": (heights, False),
-                "coordinateEpoch": (finite, False),
             },
             "settings",
         )
@@ -369,12 +322,10 @@ def settings(s):
 
 def heights(h):
     """What the elevations are (schema 85, docs/adr/0519 §1): the kind, and for orthometric heights the vertical
-    system and the geoid model (its name and its file's SHA-256)."""
+    system."""
     assert h["kind"] in ("ellipsoidal", "orthometric"), h
-    assert h["kind"] == "orthometric" or ("verticalSrid" not in h and "geoid" not in h), h
-    return cmap(fields(h, {"kind": (text, True), "verticalSrid": (uint, False),
-                           "geoid": (lambda g: cmap(fields(g, {"name": (text, True), "sha256": (text, False)}, "geoid")),
-                                     False)}, "heights"))
+    assert h["kind"] == "orthometric" or "verticalSrid" not in h, h
+    return cmap(fields(h, {"kind": (text, True), "verticalSrid": (uint, False)}, "heights"))
 
 
 def annotation(h):
@@ -2393,9 +2344,8 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     drawing or a block definition (docs/adr/0182 §1), 19 with layer states (docs/adr/0177 §4), 18 with a text that writes an
     object's label (docs/adr/0175 §4), 17
     with a multi-part polyline or a multi-point object, in the drawing or
-    a block definition (docs/adr/0174), 16 with the survey settings' ground height or reduction to the grid,
- 15 with their traverse tolerances, 14 with survey settings, 13 with the project's
-    own systems or datum choices (docs/adr/0168), 12 with a second coordinate system (docs/adr/0167 §1), 11 with a local
+    a block definition (docs/adr/0174), 15 with the survey settings' traverse
+    tolerances, 14 with survey settings, 13 with the project's own system (docs/adr/0168), 11 with a local
     project's drawing unit (docs/adr/0165 §2), 10 with a layer's own snapping (docs/adr/0163 §4), 9 with one of
     schema 9's dimension kinds, a dimension's mask or a
     slope's elevations, in the drawing or a block definition (docs/adr/0147), 8 with a leader, in the drawing or a
@@ -2496,13 +2446,11 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
     # Schema 100 (docs/adr/0594 §1): a georeference record's targets' system as a definition.
     if any(e["kind"] == "raster" and "crs" in e.get("georef", {}) for e in entities):
         return 100
-    if "mapSrid" in (settings or {}):
-        return 98
     # Schema 88: a raster's georeference record.
     if any(e["kind"] == "raster" and "georef" in e for e in entities):
         return 88
-    # Schema 86 (docs/adr/0519 §1): what the elevations are, the coordinates' epoch.
-    if "heights" in (settings or {}) or "coordinateEpoch" in (settings or {}):
+    # Schema 86 (docs/adr/0519 §1): what the elevations are.
+    if "heights" in (settings or {}):
         return 86
     # Schema 85 (docs/adr/0351): an insert's clipping, a PDF underlay's page or look.
     clipped = lambda es: any(e["kind"] == "insert" and "clipping" in e for e in es)  # noqa: E731
@@ -2768,10 +2716,8 @@ def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False,
         return 18
     if line_parts(entities) or any(line_parts(b["entities"]) for b in blocks or []):
         return 17
-    if settings and any(k in settings for k in ("customCrs", "secondCustomCrs", "datumTransforms")):
+    if settings and "customCrs" in settings:
         return 13
-    if settings and "secondSrid" in settings:
-        return 12
     if settings and "drawingUnit" in settings:
         return 11
     if snaps(layers):
@@ -3058,12 +3004,12 @@ def broken(minimal_content, minimal_file):
     files["parts-on-polyline.kcad"] = in_schema(5, path("polyline", 3, parts=array([cmap({"pts": square(5)})])))
     files["part-elevation-wrong-length.kcad"] = in_schema(5, path("polygon", 4, parts=array([cmap({"pts": square(5), "zs": elevations([1.0, 2.0])})])))
     files["part-without-points.kcad"] = in_schema(5, path("polygon", 4, parts=array([cmap({"bulges": array([f64(0.5)])})])))
-    # A polyline's and a point's parts are schema 17's (docs/adr/0174): in schema 16 unknown fields. A polyline's part
+    # A polyline's and a point's parts are schema 17's (docs/adr/0174): in schema 15 unknown fields. A polyline's part
     # has two vertices or more and no holes; a point's part its place.
     two = lambda dx: array([point({"x": one["p"]["x"] + dx + x, "y": one["p"]["y"]}) for x in (0, 1)])
-    files["polyline-parts-in-schema-16.kcad"] = in_schema(16, path("polyline", 3, parts=array([cmap({"pts": two(5)})])))
+    files["polyline-parts-in-schema-15.kcad"] = in_schema(15, path("polyline", 3, parts=array([cmap({"pts": two(5)})])))
     point_with = lambda **extra: cmap({"point": cmap({**common, "p": point(one["p"]), **extra})})
-    files["point-parts-in-schema-16.kcad"] = in_schema(16, point_with(parts=array([cmap({"p": point({"x": one["p"]["x"] + 1.0, "y": one["p"]["y"]})})])))
+    files["point-parts-in-schema-15.kcad"] = in_schema(15, point_with(parts=array([cmap({"p": point({"x": one["p"]["x"] + 1.0, "y": one["p"]["y"]})})])))
     files["polyline-part-one-point.kcad"] = in_schema(17, path("polyline", 3, parts=array([cmap({"pts": array([point(one["p"])])})])))
     files["polyline-part-holes.kcad"] = in_schema(17, path("polyline", 3, parts=array([cmap({"pts": two(5), "holes": array([])})])))
     files["point-part-without-place.kcad"] = in_schema(17, point_with(parts=array([cmap({"z": f64(100.0)})])))
@@ -3834,27 +3780,16 @@ def broken(minimal_content, minimal_file):
     # mm, cm and m are units.
     files["drawing-unit-in-schema-10.kcad"] = container(root(cmap({**parts, "settings": cmap({**settings_parts(m["settings"]), "drawingUnit": text("mm")})}), version=uint(10)))
     files["drawing-unit-unknown.kcad"] = container(root(cmap({**parts, "settings": cmap({**settings_parts(m["settings"]), "drawingUnit": text("km")})}), version=uint(11)))
-    # A second coordinate system is schema 12's (docs/adr/0167 §1): in schema 11 it is an unknown field; it is another
-    # system than the project's own, and a local project has none.
-    with_second = lambda second, **more: cmap({**parts, "settings": cmap({**settings_parts({**m["settings"], **more}), "secondSrid": uint(second)})})
-    files["second-srid-in-schema-11.kcad"] = container(root(with_second(2322), version=uint(11)))
-    files["second-srid-zero.kcad"] = container(root(with_second(0), version=uint(12)))
-    files["second-srid-same.kcad"] = container(root(with_second(m["settings"]["srid"]), version=uint(12)))
-    files["second-srid-local.kcad"] = container(root(with_second(2322, srid=0), version=uint(12)))
     files["srid-range.kcad"] = container(with_parts({**parts, "settings": cmap({**settings_parts(m["settings"]), "srid": uint(1 << 32)})}))
-    # The project's own systems and datum choices are schema 13's (docs/adr/0168): unknown fields in schema 12; a
-    # definition of the project's own only without an EPSG code, a second one only instead of a second EPSG code and with
-    # a system to be the second of; every definition and choice by its rules.
+    # The project's own system is schema 13's (docs/adr/0168): an unknown field in schema 11; a definition of the
+    # project's own only without an EPSG code, by its rules.
     tm = {"kind": text("tm"), "datum": text("TUREF"), "centralMeridian": f64(30.0), "scaleFactor": f64(1.0),
           "falseEasting": f64(200000.0), "falseNorthing": f64(0.0)}
     definition = lambda system, name="Tanım": cmap({"name": text(name), "system": cmap(system)})
     with_settings = lambda version, srid=0, **more: container(root(cmap({**parts, "settings": cmap(
         {**settings_parts({**m["settings"], "srid": srid}), **more})}), version=uint(version)))
-    files["custom-crs-in-schema-12.kcad"] = with_settings(12, customCrs=definition(tm))
+    files["custom-crs-in-schema-11.kcad"] = with_settings(11, customCrs=definition(tm))
     files["custom-crs-with-srid.kcad"] = with_settings(13, srid=5254, customCrs=definition(tm))
-    files["second-custom-with-second-srid.kcad"] = with_settings(13, srid=5254, secondSrid=uint(2320),
-                                                                 secondCustomCrs=definition(tm))
-    files["second-custom-without-system.kcad"] = with_settings(13, srid=0, secondCustomCrs=definition(tm))
     files["custom-crs-kind-unknown.kcad"] = with_settings(13, customCrs=definition({**tm, "kind": text("lambert")}))
     files["custom-crs-field-of-other-kind.kcad"] = with_settings(13, customCrs=definition(
         {**tm, "plane": cmap({"kind": text("similarity"), "east": f64(0.0), "north": f64(0.0), "rotation": f64(0.0),
@@ -3874,21 +3809,6 @@ def broken(minimal_content, minimal_file):
     files["custom-crs-local-base.kcad"] = with_settings(13, customCrs=definition(
         {"kind": text("local"), "base": local_base, "plane": cmap({"kind": text("similarity"), "east": f64(0.0),
                                                                    "north": f64(0.0), "rotation": f64(0.0), "scale": f64(1.0)})}))
-    files["custom-crs-rotation-two.kcad"] = with_settings(13, customCrs=definition({**{k: v for k, v in tm.items() if k != "datum"},
-        "customDatum": cmap({"name": text("D"), "ellipsoid": cmap({"name": text("E"), "semiMajor": f64(6378000.0),
-                                                                    "inverseFlattening": f64(298.0)}),
-                             "toWgs84": cmap({"translation": array([f64(1.0)] * 3), "rotation": array([f64(0.0)] * 2),
-                                              "scale": f64(0.0), "convention": text("positionVector")})})}))
-    seven = cmap({"translation": array([f64(1.0)] * 3), "rotation": array([f64(0.0)] * 3), "scale": f64(0.0),
-                  "convention": text("positionVector")})
-    choice = lambda a, b, **more: cmap({"from": text(a), "to": text(b), "name": text("Seçim"), **more})
-    files["datum-transform-same.kcad"] = with_settings(13, srid=5254, datumTransforms=array([choice("ED50", "ED50", helmert=seven)]))
-    files["datum-transform-twice.kcad"] = with_settings(13, srid=5254, datumTransforms=array(
-        [choice("ED50", "TUREF", helmert=seven), choice("TUREF", "ED50", helmert=seven)]))
-    files["datum-transform-both.kcad"] = with_settings(13, srid=5254, datumTransforms=array([choice(
-        "ED50", "TUREF", helmert=seven, grid=cmap({"id": text("a" * 64), "file": text("g.gsb"), "size": uint(10)}))]))
-    files["datum-transform-grid-id.kcad"] = with_settings(13, srid=5254, datumTransforms=array([choice(
-        "ED50", "TUREF", grid=cmap({"id": text("A" * 64), "file": text("g.gsb"), "size": uint(10)}))]))
     # The layer states are schema 19's (docs/adr/0177 §4): an unknown field in schema 18; an id and a name, neither empty
     # nor twice; in a state, no node empty or twice; a visibility that is a bool.
     node = lambda n, **more: cmap({"node": text(n), "visible": b"\xf5", **more})
@@ -4014,10 +3934,8 @@ def build():
     out["dimensions.kcad"] = container(document(load("dimensions.json")))
     out["layer-snap.kcad"] = container(document(load("layer-snap.json")))
     out["drawing-unit.kcad"] = container(document(load("drawing-unit.json")))
-    out["second-crs.kcad"] = container(document(load("second-crs.json")))
     out["custom-crs.kcad"] = container(document(load("custom-crs.json")))
-    out["custom-second-crs.kcad"] = container(document(load("custom-second-crs.json")))
-    out["custom-geographic.kcad"] = container(document(load("custom-geographic.json")))
+    out["custom-crs-affine.kcad"] = container(document(load("custom-crs-affine.json")))
     out["multi-part-lines.kcad"] = container(document(load("multi-part-lines.json")))
     out["linked-texts.kcad"] = container(document(load("linked-texts.json")))
     out["layer-states.kcad"] = container(document(load("layer-states.json")))
@@ -4450,9 +4368,9 @@ def build():
     out["broken/underlay-page-zero.kcad"] = clip_broken(lambda d: d["blocks"][2]["xref"].update(page=0))
     out["broken/underlay-default-written.kcad"] = clip_broken(lambda d: d["blocks"][2]["xref"].update(
         underlay={"plot": True}))
-    # Heights and the epoch (docs/adr/0519 §1): schema 86's; in schema 85 unknown fields; a kind a project does not keep,
-    # a vertical system KentOS does not know, a geoid of an ellipsoidal height, a bad SHA-256, an epoch out of its
-    # years and an ellipsoidal height of a local project refused.
+    # Heights (docs/adr/0519 §1): schema 86's; in schema 85 an unknown field; a kind a project does not keep, a
+    # vertical system KentOS does not know, one of an ellipsoidal height and an ellipsoidal height of a local project
+    # refused.
     out["heights.kcad"] = container(document(load("heights.json")))
     heights_payload = document(load("heights.json"))
     assert heights_payload.count(b"\x67version\x18\x56") == 1, "the heights are schema 86"
@@ -4463,9 +4381,7 @@ def build():
         change(d)
         global heights
         keep = heights
-        heights = lambda h: cmap(fields(h, {"kind": (text, True), "verticalSrid": (uint, False),  # noqa: E731
-                                            "geoid": (lambda g: cmap(fields(g, {"name": (text, True), "sha256": (text, False)}, "geoid")), False)},
-                                       "heights"))
+        heights = lambda h: cmap(fields(h, {"kind": (text, True), "verticalSrid": (uint, False)}, "heights"))  # noqa: E731
         try:
             return container(document(d))
         finally:
@@ -4473,11 +4389,9 @@ def build():
 
     out["broken/heights-unknown-kind.kcad"] = heights_broken(lambda d: d["settings"]["heights"].update(kind="unknown"))
     out["broken/heights-vertical-unknown.kcad"] = heights_broken(lambda d: d["settings"]["heights"].update(verticalSrid=5703))
-    out["broken/heights-ellipsoidal-geoid.kcad"] = heights_broken(lambda d: d["settings"]["heights"].update(kind="ellipsoidal"))
-    out["broken/heights-geoid-sha.kcad"] = heights_broken(lambda d: d["settings"]["heights"]["geoid"].update(sha256="ABC"))
-    out["broken/heights-epoch-years.kcad"] = heights_broken(lambda d: d["settings"].update(coordinateEpoch=1850.0))
+    out["broken/heights-ellipsoidal-vertical.kcad"] = heights_broken(lambda d: d["settings"]["heights"].update(kind="ellipsoidal"))
     out["broken/heights-local-ellipsoidal.kcad"] = heights_broken(
-        lambda d: (d["settings"].update(srid=0, heights={"kind": "ellipsoidal"}), d["settings"].pop("coordinateEpoch")))
+        lambda d: d["settings"].update(srid=0, heights={"kind": "ellipsoidal"}))
     # Georeference records: schema 88's; in schema 87 an unknown field; an unknown field of the
     # record, a default written, an output grid on a placing method, a grid that is not the raster's, a check point
     # left out, too few control points, a check error without check points refused.
@@ -4508,20 +4422,6 @@ def build():
     wh_false = copy.deepcopy(load("withheld-fields.json"))
     wh_false["layers"][0]["fields"][0]["withheld"] = False
     out["broken/withheld-false.kcad"] = container(document(wh_false))
-    # Schema 98: the map's system; schema 97 refuses it, and the project's own system or a local project's are refused.
-    mapped = copy.deepcopy(minimal)
-    mapped["name"] = "Harita sistemi"
-    mapped["settings"].update(srid=5256, mapSrid=3857)
-    out["map-srid.json"] = json_text(mapped).encode("utf-8")
-    mapped_data = document(mapped)
-    assert mapped_data.count(b"\x67version\x18\x62") == 1, "the map's system is schema 98"
-    out["map-srid.kcad"] = container(mapped_data)
-    out["broken/map-srid-in-schema-97.kcad"] = container(
-        mapped_data.replace(b"\x67version\x18\x62", b"\x67version\x18\x61"))
-    for name, change in (("own", {"mapSrid": 5256}), ("local", {"srid": 0})):
-        broken_mapped = copy.deepcopy(mapped)
-        broken_mapped["settings"].update(change)
-        out[f"broken/map-srid-{name}.kcad"] = container(document(broken_mapped))
     # Schema 106: a layer's derivation record, a drawn elevation's; schema 105 refuses it, and a short digest, a layer
     # named twice and a group's record are refused.
     derived = load("layer-derivation.json")
@@ -5921,10 +5821,6 @@ def build():
     assert typed_payload.count(text("autoSelect") + b"\xf4") == 1
     out["broken/auto-select-not-boolean.kcad"] = container(
         typed_payload.replace(text("autoSelect") + b"\xf4", text("autoSelect") + b"\x00", 1))
-
-    def recorded(d):
-        return next(n for n in d["layers"] if "sourceCrs" in n)["sourceCrs"]
-
     def rec_time(d):
         return next(n for n in d["layers"] if n["id"] == "parsel")["time"]
 

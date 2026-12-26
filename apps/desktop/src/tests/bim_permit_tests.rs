@@ -65,7 +65,6 @@ pub fn declared_building() -> App {
     snap.settings.heights = Some(kentos_commands::HeightReference {
         kind: kentos_commands::HeightKind::Orthometric,
         vertical_srid: Some(5775),
-        geoid: None,
     });
     let mut app = opened(snap);
     let doc = &app.document.as_ref().expect("a drawing").model;

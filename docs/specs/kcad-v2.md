@@ -184,7 +184,7 @@ listeye yalnız bir desenin kategorisi varken yazar. Ad listede değilken `categ
 **`kentos.working-elevation`:** ayarların `workingElevation`'ı projenin çalışma kotudur: bir komut Z'li ve Z'siz
 köşeleri bir nesnede birleştirirken `work` seçilirse Z'siz köşelerin aldığı kot, çizimin biriminde. Değer sonlu bir
 float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). Ayarlarda 16 harfli tek anahtardır:
-`secondCustomCrs`'ten sonra. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
+. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
 değilken `workingElevation` bilinmeyen alandır (`broken/working-elevation-without-extension.kcad`). Örnek
 `working-elevation.kcad`.
 
@@ -335,11 +335,8 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 11**, şema 10'un kendisi ve yerel projenin çizim birimidir: proje ayarlarının `drawingUnit` alanı (§6.4; ADR 0165 §2). Yazıcı `11`'i **yalnız ayarlar bir birim adlandırırken** yazar (uygulamalar metreyi yazmaz). Başka her çizim şema 2–10'dur ve eskisiyle bayt bayt aynıdır. Şema 2–10 yükünde `drawingUnit` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/drawing-unit-in-schema-10.kcad`): eski okuyucu milimetreyle yazılıp okunan bir çizimin sayılarını sessizce metre diye göstermez, dosyayı açmaz. Geometri her şemada metrededir; birim yalnız yazılan ve gösterilen sayıların birimidir. Şema 11 şema 10'u kapsar.
 
-**Şema 12**, şema 11'in kendisi ve projenin ikinci koordinat sistemidir: proje ayarlarının `secondSrid` alanı (§6.4; ADR 0167 §1). Yazıcı `12`'yi **yalnız projenin ikinci sistemi varken** yazar. Başka her çizim şema 2–11'dir ve eskisiyle bayt bayt aynıdır. Şema 2–11 yükünde `secondSrid` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/second-srid-in-schema-11.kcad`): eski okuyucu dosyayı açıp bir sonraki kayıtta ikinci sistemi sessizce düşürmez, dosyayı açmaz. Şema 12 şema 11'i kapsar.
+**Şema 13**, şema 11'in kendisi ve projenin kendi koordinat sistemidir: proje ayarlarının `customCrs` alanı (§6.4, §6.4.1; ADR 0168). Yazıcı `13`'ü **yalnız bu alan varken** yazar. Başka her çizim şema 2–11'dir ve eskisiyle bayt bayt aynıdır. Şema 2–11 yükünde bu alan bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/custom-crs-in-schema-11.kcad`): eski okuyucu kendi sistemi olan bir projeyi koordinat sistemi yokmuş gibi açmaz. Şema 13 şema 11'i kapsar.
 
-**Şema 13**, şema 12'nin kendisi ve projenin kendi koordinat sistemleriyle datum seçimleridir: proje ayarlarının `customCrs`, `secondCustomCrs` ve `datumTransforms` alanları (§6.4, §6.4.1; ADR 0168). Yazıcı `13`'ü **yalnız bu alanlardan biri varken** yazar. Başka her çizim şema 2–12'dir ve eskisiyle bayt bayt aynıdır. Şema 2–12 yükünde bu alanlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/custom-crs-in-schema-12.kcad`): eski okuyucu kendi sistemi olan bir projeyi koordinat sistemi yokmuş gibi açmaz. Şema 13 şema 12'yi kapsar.
-
-**Şema 17**, şema 16'nın kendisi ve çok parçalı çoklu çizgiyle çok noktalı nesnedir: `polyline`'ın ve `point`'in `parts`'ı (§6.6; ADR 0174). Yazıcı `17`'yi **yalnız belgenin ya da bir blok tanımının bir çoklu çizgisinin ya da noktasının `parts` alanı varken** yazar. Başka her çizim şema 2–16'dır ve eskisiyle bayt bayt aynıdır. Şema 2–16 yükünde çoklu çizginin ve noktanın `parts`'ı bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/polyline-parts-in-schema-16.kcad`, `point-parts-in-schema-16.kcad`): eski okuyucu çok parçalı çizgiyi sessizce ilk parçasına indirmez, dosyayı açmaz. Şema 17 şema 16'yı kapsar. Örnek dosya `multi-part-lines.kcad`.
 
 **Şema 18**, şema 17'nin kendisi ve bir nesnenin etiketini yazan yazıdır: `text`'in `labelOf`'u ve `labelScale`'i (§6.6; ADR 0175 §4). Yazıcı `18`'i **yalnız belgenin bir yazısında bu alanlar varken** yazar. Başka her çizim şema 2–17'dir ve eskisiyle bayt bayt aynıdır. Şema 2–17 yükünde yazının `labelOf`'u ve `labelScale`'i bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/text-label-of-in-schema-17.kcad`): eski okuyucu bağlı yazıyı sessizce bağsız açmaz, dosyayı açmaz. Bir blok tanımının yazısında iki alan her şemada bilinmeyen alandır (`block-text-label-of.kcad`): tanımın nesnelerinin kalıcı kimliği yoktur. Şema 18 şema 17'yi kapsar. Örnek dosya `linked-texts.kcad`.
 
@@ -437,11 +434,9 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 85**, şema 84'ün kendisi, yerleştirmenin kırpma sınırı ve PDF altlığıdır (ADR 0351 §1, §2): yerleştirmenin (`insert`) `clipping`'i bir sözlüktür: `boundary` tanımın koordinatlarında en az 3, en çok 10 000 köşe (`{x, y}`, ondalık), alanı sıfır olmayan, kendiliğinden kapanan halka; `inverted` yalnız true; `frame` yalnız `show` ya da `plot` (varsayılan `hide` yazılmaz) (değilse `bad_value`: `broken/clipping-two-corners.kcad`, `clipping-no-area.kcad`, `clipping-frame-hide-written.kcad`, `clipping-inverted-false-written.kcad`). Blok tanımının `xref`'inde (§6.9) `page` PDF'in sayfasıdır, 1'den (`broken/underlay-page-zero.kcad`); `underlay` altlığın görünüşüdür: `fade` 1–80, `monochrome` yalnız true, `plot` yalnız false; hiçbir şeyi değiştirmeyen görünüş yazılmaz (`broken/underlay-default-written.kcad`), sayfası olmayan dış başvurunun görünüşü olmaz (`broken/underlay-without-page.kcad`), soldurma 80'i aşmaz (`broken/underlay-fade-past.kcad`). Yazıcı `85`'i **yalnız kırpılmış bir yerleştirme ya da PDF altlığı varken** yazar. Başka her çizim şema 2–84'tür ve eskisiyle bayt bayt aynıdır. Şema 2–84 yükünde bu alanlar bilinmeyen alandır (`unknown_field`, `broken/clipping-in-schema-84.kcad`). Örnek dosya `clipping.kcad`.
 
-**Şema 86**, şema 85'in kendisi ve kotların ne olduğu ile koordinat epokudur (ADR 0519 §1): proje ayarlarının `heights`'i (§6.4) harita: `kind` (`ellipsoidal` ya da `orthometric`; `unknown` yazılmaz), yalnız ortometrikte `verticalSrid` (KentOS'un bildiği düşey sistemlerden biri: 5775, 3855, 5773, 5714, 8050, 5735) ve `geoid` (`name` kırpılmış, boş değil, en çok 128 harf; `sha256` küçük harfli 64 onaltılık rakam); ve `coordinateEpoch` float, 1900 ile 2100 arasında ondalık yıl. Elipsoit yüksekliği ve epok koordinat sistemi ister (srid 0 ve kendi tanımı olmayan projede `bad_value`). Yazıcı `86`'yı **yalnız proje ikisinden birini anarken** yazar. Başka her çizim şema 2–85'tür ve eskisiyle bayt bayt aynıdır. Şema 2–85 yükünde ikisi de bilinmeyen alandır (`unknown_field`, `broken/heights-in-schema-85.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/heights-unknown-kind.kcad`, `heights-vertical-unknown.kcad`, `heights-ellipsoidal-geoid.kcad`, `heights-geoid-sha.kcad`, `heights-epoch-years.kcad`, `heights-local-ellipsoidal.kcad`). Örnek dosya `heights.kcad`.
+**Şema 86**, şema 85'in kendisi ve kotların ne olduğudur (ADR 0519 §1): proje ayarlarının `heights`'i (§6.4) harita: `kind` (`ellipsoidal` ya da `orthometric`; `unknown` yazılmaz), yalnız ortometrikte `verticalSrid` (KentOS'un bildiği düşey sistemlerden biri: 5775, 3855, 5773, 5714, 8050, 5735). Elipsoit yüksekliği koordinat sistemi ister (srid 0 ve kendi tanımı olmayan projede `bad_value`). Yazıcı `86`'yı **yalnız proje onu anarken** yazar. Başka her çizim şema 2–85'tür ve eskisiyle bayt bayt aynıdır. Şema 2–85 yükünde o bilinmeyen alandır (`unknown_field`, `broken/heights-in-schema-85.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/heights-unknown-kind.kcad`, `heights-vertical-unknown.kcad`, `heights-ellipsoidal-vertical.kcad`, `heights-local-ellipsoidal.kcad`). Örnek dosya `heights.kcad`.
 
 **Şema 88**, şema 87'nin kendisi ve rasterin oturtma kaydıdır (ADR 0518 §1): rasterin `georef`'i (§6.6), sözleşmenin JSON'u: yöntem, kontrol ve denetim noktaları, hedeflerin sistemi, kaynak ve SHA-256 özeti, m0, denetimin hataları, yeniden örneklenmişte çıktı ızgarası. Yazıcı `88`'i **yalnız oturtma kaydı olan bir raster varken** yazar. Başka her çizim şema 2–87'dir ve eskisiyle bayt bayt aynıdır. Şema 2–87 yükünde `georef` bilinmeyen alandır (`unknown_field`, `broken/georef-in-schema-87.kcad`). Örnek dosya `georef.kcad`.
-
-**Şema 98**, şema 97'nin kendisi ve projenin harita sistemidir (ADR 0583): ayarların `mapSrid`'i (görünümün EPSG kodu; sıfır, projenin kendi kodu ve sistemsiz projede olmaz). Yazıcı `98`'i **yalnız harita sistemi olan projede** yazar. Başka her çizim şema 2–97'dir ve eskisiyle bayt bayt aynıdır. Şema 2–97 yükünde bu anahtar bilinmeyen alandır (`unknown_field`, `broken/map-srid-in-schema-97.kcad`); geçersiz `mapSrid` `bad_value`'dur (`broken/map-srid-own.kcad`, `broken/map-srid-local.kcad`). Örnek dosya `map-srid.kcad`.
 
 **Şema 100**, şema 99'un kendisi ve oturtma kaydında hedeflerin sisteminin tanımıdır (ADR 0594 §1): `georef`'in `crs`'i (§6.6). Yazıcı `100`'ü **yalnız hedeflerinin sistemi tanımla verilmiş oturtma kaydı varken** yazar. Başka her çizim şema 2–99'dur ve eskisiyle bayt bayt aynıdır. Şema 2–99 yükünde `crs` bilinmeyen alandır (`unknown_field`, `broken/georef-crs-in-schema-99.kcad`); `srid` ile birlikte (`broken/georef-crs-and-srid.kcad`) ya da boş (`broken/georef-crs-empty.kcad`) `bad_value`'dur. Örnek dosya `georef-crs.kcad`.
 
@@ -931,14 +926,13 @@ Yanlış CBOR türü (float yerine tam sayı, nokta yerine harita) `wrong_type`'
 | `areaUnit` | numaralı metin | evet | `m2`, `donum`, `ha` |
 | `annotation` | harita (§6.4.6) | | şema 30'da: projenin yazı yükseklikleri, kâğıtta mm (ADR 0205 §1) |
 | `angleUnit` | numaralı metin | evet | `grad`, `deg` |
-| `customCrs` | harita (§6.4.1) | | şema 13'te: projenin kendi sistemi bir tanımsa o (ADR 0168 §1); o zaman `srid` 0'dır, değilse `bad_value` (`broken/custom-crs-with-srid.kcad`). Böyle projenin ikinci sistemi olabilir (`secondSrid`), çizim birimi metredir |
+| `customCrs` | harita (§6.4.1) | | şema 13'te: projenin kendi sistemi bir tanımsa o (ADR 0168 §1); o zaman `srid` 0'dır, değilse `bad_value` (`broken/custom-crs-with-srid.kcad`). Böyle projenin çizim birimi metredir |
 | `lineTypes` | dizi | | şema 56'da: projenin desenli çizgi tipleri, penceredeki sırasıyla (ADR 0313 §1). Her öğe `LineTypeDef`'in kanonik haritasıdır: `name` (boş olamaz, büyük küçük harf ve kenar boşlukları gözetmeden eşsiz: `broken/line-types-same-name.kcad`), isteğe bağlı `description` ve `source`, `unit` (`paper` yazılmaz, `drawing`), `elements` (1–12 öğe; her biri `length` float ve karmaşık öğede `text` {`text`, `style`, yer} ya da `shape` {`name`, `file`, yer}; yer `scale` (1 yazılmaz), `rotation`, `absolute`, `upright`, `x`, `y`, sıfır ve `false` yazılmaz). Boş dizi yazılmaz (`broken/line-types-empty.kcad`) |
 | `plotScale` | float | evet | çizim ölçeği paydası (1:1000 → `1000.0`) |
 | `variables` | dizi (§6.4.9) | | şema 37'de: projenin `@` değişkenleri, penceredeki sırasıyla (ADR 0214 §2.3); boş dizi yazılmaz |
 | `workspace` | numaralı metin | | projenin türü: `cad`, `gis`, `plan3d`, `disaster`; eski dosyaların `hybrid`'i (kalkan Hibrit modu) okunur ve olduğu gibi yazılır, alanın yokluğu gibi türü sorulmamış proje demektir (ADR 0165 §1) |
 | `cadWork` | numaralı metin | | şema 135'te: CAD projesinin işi, `architecture`; yalnız `workspace` `cad` iken (ADR 0801) |
 | `drawingFont` | numaralı metin | | `barlow`, `arimo`, `overpass`, `quicksand`, `architects-daughter`, `courier-prime`, `plex-mono` |
-| `secondSrid` | u32 | | şema 12'de: projenin ikinci koordinat sisteminin EPSG kodu; koordinatları projeninkilerin yanında gösterilir, çizim dönüştürülmez (ADR 0167 §1). 0 olamaz, `srid` ile aynı olamaz, koordinat sistemi olmayan projede (`srid` 0, `customCrs` yok) bulunmaz; değilse `bad_value` (`broken/second-srid-zero.kcad`, `broken/second-srid-same.kcad`, `broken/second-srid-local.kcad`). Okuyucu sistemi tanımasa da alanı korur; değerleri gösterilmez |
 | `drawingUnit` | numaralı metin | | şema 11'de: yerel projenin çizim birimi, `mm`, `cm`, `m` (yokluğu metre); şema 50'de `in` ve `ft` de (ADR 0262). Uzunluklar ve koordinatlar bu birimle yazılır ve gösterilir; geometri metrede saklanır. Koordinat sistemi olan projede birim sistemindir (ADR 0165 §2) |
 | `layerStates` | dizi (§6.4.3) | | şema 19'da: projenin adlı katman durumları, menüdeki sırasıyla (ADR 0177 §4) |
 | `textStyles` | dizi (§6.4.4) | | şema 21'de: projenin adlı yazı stilleri, penceredeki sırasıyla (ADR 0183 §1, §2) |
@@ -948,22 +942,19 @@ Yanlış CBOR türü (float yerine tam sayı, nokta yerine harita) `wrong_type`'
 | `lengthDecimals` | u32 | evet | uzunluk gösterim basamağı |
 | `lengthStyle` | numaralı metin | | şema 50'de: `architectural`, `engineering`, `fractional`; yalnız `drawingUnit` `in` ya da `ft` iken (ADR 0262 §2) |
 | `xrefPaths` | metin dizisi | | şema 84'te: dış başvuruların kaynaklarının arandığı klasörler, sırasıyla; mutlak ya da projenin dosyasının klasöründen göreli (ADR 0349 §1) |
-| `heights` | harita | | şema 85'te: kotların ne olduğu: `kind` (`ellipsoidal`, `orthometric`), ortometrikte `verticalSrid` ve `geoid` (`name`, `sha256`) (ADR 0519 §1) |
-| `coordinateEpoch` | f64 | | şema 85'te: koordinat epoku, 1900–2100 arasında ondalık yıl; yalnız sistemli projede (ADR 0519 §1) |
+| `heights` | harita | | şema 85'te: kotların ne olduğu: `kind` (`ellipsoidal`, `orthometric`), ortometrikte `verticalSrid` (ADR 0519 §1) |
 | `ucs` | harita (§6.4.11) | | şema 49'da: geçerli kullanıcı koordinat sistemi (ADR 0261 §1); yoksa dünya, dünya yazılmaz |
 | `namedUcs` | dizi (§6.4.11) | | şema 49'da: adlı UCS'ler, kaydedildikleri sırayla; boş dizi yazılmaz |
 | `namedViews` | dizi (§6.4.12) | | şema 52'de: adlı görünümler, kaydedildikleri sırayla; boş dizi yazılmaz |
-| `datumTransforms` | dizi (§6.4.1) | | şema 13'te: projenin datum seçimleri, kayıttaki her datum çifti için en çok biri (ADR 0168 §3); değilse `bad_value` (`broken/datum-transform-twice.kcad`) |
-| `secondCustomCrs` | harita (§6.4.1) | | şema 13'te: ikinci sistem bir tanımsa o (ADR 0168 §1); `secondSrid` ile birlikte bulunmaz, projenin bir sistemi olmalıdır (`srid` ya da `customCrs`); değilse `bad_value` (`broken/second-custom-with-second-srid.kcad`, `broken/second-custom-without-system.kcad`) |
 
-#### 6.4.1 Koordinat sistemi tanımları ve datum seçimleri
+#### 6.4.1 Koordinat sistemi tanımı
 
 Şema 13'te (ADR 0168). Bir **tanım** haritadır: `name` (boş olmayan metin) ve `system` (harita). Sistemin anahtarları, `kind`'ına göre:
 
 | Anahtar | Tür | Zorunlu | Değerler |
 |---|---|---|---|
-| `kind` | numaralı metin | evet | `tm`, `geographic`, `local` |
-| `datum` | numaralı metin | | `tm` ve `geographic`'te: kayıttaki datum, `TUREF`, `ED50`, `WGS84`; |
+| `kind` | numaralı metin | evet | `tm`, `local` |
+| `datum` | numaralı metin | | `tm`'de: kayıttaki datum, `TUREF`, `ED50`, `WGS84`; |
 | `customDatum` | harita | | ya da projenin datumu (aşağıda); ikisinden tam biri |
 | `scaleFactor` | float | `tm` | 0'dan büyük |
 | `falseEasting`, `falseNorthing` | float | `tm` | m |
@@ -974,11 +965,9 @@ Yanlış CBOR türü (float yerine tam sayı, nokta yerine harita) `wrong_type`'
 
 Bir sistemde türünün olmayan anahtar `unknown_field`'dır (`broken/custom-crs-field-of-other-kind.kcad`).
 
-**Projenin datumu** haritadır: `name` (metin), `toWgs84` (isteğe bağlı yedi parametre; yoksa datum kendi içinde kalır) ve `ellipsoid` (`name`, `semiMajor` 0'dan büyük, `inverseFlattening` 1'den büyük). **Yedi parametre** (`toWgs84`, `helmert`) haritadır: `scale` (float, ppm), isteğe bağlı `accuracy` (float, m, 0 ya da büyük), `rotation` (3 float, ″), `convention` (`positionVector`, `coordinateFrame`), `translation` (3 float, m).
+**Projenin datumu** haritadır: `name` (metin) ve `ellipsoid` (`name`, `semiMajor` 0'dan büyük, `inverseFlattening` 1'den büyük).
 
-Bir **datum seçimi** haritadır: `to` ve `from` (kayıttaki iki ayrı datum), `name` (metin) ve ya `helmert` (yedi parametre) ya `grid` (harita: `id` küçük harfli 64 onaltılık rakamla dosyanın SHA-256'sı, `file` metin, `size` u64 0'dan büyük, isteğe bağlı `accuracy`); tam biri. Izgaranın kendisi dosyada değildir, cihazın kitaplığındadır (ADR 0168 §4).
-
-Bütün sayılar sonludur. Bu kurallardan biri tutmazsa `bad_value` (`broken/custom-crs-two-datums.kcad`, `custom-crs-flat-ellipsoid.kcad`, `custom-crs-folded-plane.kcad`, `custom-crs-local-base.kcad`, `custom-crs-rotation-two.kcad`, `datum-transform-same.kcad`, `datum-transform-both.kcad`, `datum-transform-grid-id.kcad`). Örnek dosyalar `custom-crs.kcad` (yerel sistem, kayıttaki taban, iki datum seçimi), `custom-second-crs.kcad` (ikinci sistemin tanımı: afin, projenin datumlu TM tabanı) ve `custom-geographic.kcad` (WGS 84'e bağı olmayan datumla coğrafi sistem).
+Bütün sayılar sonludur. Bu kurallardan biri tutmazsa `bad_value` (`broken/custom-crs-two-datums.kcad`, `custom-crs-flat-ellipsoid.kcad`, `custom-crs-folded-plane.kcad`, `custom-crs-local-base.kcad`). Örnek dosyalar `custom-crs.kcad` (yerel sistem, kayıttaki taban) ve `custom-crs-affine.kcad` (afin, projenin datumlu TM tabanı).
 
 #### 6.4.3 Katman durumları
 

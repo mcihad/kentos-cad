@@ -394,10 +394,6 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     ) {
         return Some(crate::SCHEMA_WITH_GEOREF_CRS);
     }
-    // Schema 98: the map's system.
-    if doc.settings.map_srid.is_some() {
-        return Some(crate::SCHEMA_WITH_MAP_SRID);
-    }
     // Schema 88: a raster's georeference record.
     if objs
         .iter()
@@ -405,8 +401,8 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_GEOREF);
     }
-    // Schema 86 (docs/adr/0519 §1): what the elevations are, the coordinates' epoch.
-    if doc.settings.heights.is_some() || doc.settings.coordinate_epoch.is_some() {
+    // Schema 86 (docs/adr/0519 §1): what the elevations are.
+    if doc.settings.heights.is_some() {
         return Some(crate::SCHEMA_WITH_HEIGHTS);
     }
     // Schema 85 (docs/adr/0351): an insert's clipping, a PDF underlay.
@@ -945,11 +941,8 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
         return SCHEMA_WITH_LINE_PARTS;
     }
     let s = &doc.settings;
-    if s.custom_crs.is_some() || s.second_custom_crs.is_some() || !s.datum_transforms.is_empty() {
+    if s.custom_crs.is_some() {
         return SCHEMA_WITH_CUSTOM_CRS;
-    }
-    if doc.settings.second_srid.is_some() {
-        return SCHEMA_WITH_SECOND_SRID;
     }
     if doc.settings.drawing_unit.is_some() {
         return SCHEMA_WITH_DRAWING_UNIT;

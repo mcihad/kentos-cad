@@ -3,14 +3,14 @@
   "version": 2,
   "name": "Eski belediye paftası",
   "settings": {
-    "srid": 5254,
+    "srid": 0,
     "lengthDecimals": 3,
     "areaDecimals": 2,
     "areaUnit": "m2",
     "angleUnit": "grad",
     "plotScale": 1000.0,
     "workspace": "gis",
-    "secondCustomCrs": {
+    "customCrs": {
       "name": "Belediye sistemi",
       "system": {
         "kind": "local",
@@ -25,21 +25,6 @@
                   "name": "Bessel 1841",
                   "semiMajor": 6377397.155,
                   "inverseFlattening": 299.1528128
-                },
-                "toWgs84": {
-                  "translation": [
-                    598.1,
-                    73.7,
-                    418.2
-                  ],
-                  "rotation": [
-                    0.202,
-                    0.045,
-                    -2.455
-                  ],
-                  "scale": 6.7,
-                  "convention": "positionVector",
-                  "accuracy": 1.5
                 }
               },
               "latitudeOfOrigin": 36.0,

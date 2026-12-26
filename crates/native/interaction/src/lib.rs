@@ -194,8 +194,6 @@ mod format {
 pub mod grip_edit;
 #[path = "core/grip_menu.rs"]
 pub mod grip_menu;
-#[path = "core/ground.rs"]
-pub mod ground;
 #[path = "core/hatch.rs"]
 pub mod hatch;
 #[path = "core/hatch_edit.rs"]

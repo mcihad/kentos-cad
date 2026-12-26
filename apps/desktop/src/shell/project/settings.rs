@@ -1031,14 +1031,12 @@ impl App {
     fn crs_section<'a>(&'a self, s: &'a State) -> Element<'a, Message> {
         column![crs::picker(
             s.settings.srid,
-            s.initial.srid,
             &s.query,
             |srid| event(Event::Crs(srid)),
             |q| event(Event::Search(q)),
             crs::Defined {
                 definition: s.defined.as_ref(),
                 chosen: s.settings.custom_crs.is_some() && s.settings.srid == crs::LOCAL_SRID,
-                was: s.initial.custom_crs.is_some() && s.initial.srid == crs::LOCAL_SRID,
                 changed: (s.settings.srid, s.settings.custom_crs.as_ref())
                     != (s.initial.srid, s.initial.custom_crs.as_ref()),
                 on_pick: event(Event::Defined),

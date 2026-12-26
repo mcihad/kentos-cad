@@ -1,8 +1,6 @@
 {
   "format": "kentos.crs-registry",
   "version": 1,
-  "source": "src/geo/crs.ts",
-  "defaultSrid": 5256,
   "systems": [
     {
       "srid": 0,
@@ -10,7 +8,6 @@
       "kind": "local",
       "datum": "LOCAL",
       "unit": "metre",
-      "axisOrder": "en",
       "area": "Koordinat sistemi yok: teknik çizim, başlangıç 0,0"
     },
     {
@@ -25,7 +22,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "25.5°–28.5° D (3° dilim)"
     },
     {
@@ -40,7 +36,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "28.5°–31.5° D (3° dilim)"
     },
     {
@@ -55,7 +50,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "31.5°–34.5° D (3° dilim)"
     },
     {
@@ -70,7 +64,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "34.5°–37.5° D (3° dilim)"
     },
     {
@@ -85,7 +78,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "37.5°–40.5° D (3° dilim)"
     },
     {
@@ -100,7 +92,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "40.5°–43.5° D (3° dilim)"
     },
     {
@@ -115,18 +106,7 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "43.5°–46.5° D (3° dilim)"
-    },
-    {
-      "srid": 5252,
-      "name": "TUREF",
-      "kind": "geographic",
-      "datum": "TUREF",
-      "ellipsoid": "GRS80",
-      "unit": "degree",
-      "axisOrder": "latlon",
-      "area": "Türkiye, coğrafi (enlem/boylam)"
     },
     {
       "srid": 2319,
@@ -140,7 +120,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "25.5°–28.5° D (3° dilim)"
     },
     {
@@ -155,7 +134,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "28.5°–31.5° D (3° dilim)"
     },
     {
@@ -170,7 +148,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "31.5°–34.5° D (3° dilim)"
     },
     {
@@ -185,7 +162,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "34.5°–37.5° D (3° dilim)"
     },
     {
@@ -200,7 +176,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "37.5°–40.5° D (3° dilim)"
     },
     {
@@ -215,7 +190,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "40.5°–43.5° D (3° dilim)"
     },
     {
@@ -230,7 +204,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "ne",
       "area": "43.5°–46.5° D (3° dilim)"
     },
     {
@@ -245,7 +218,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "24°–30° D (6° dilim)"
     },
     {
@@ -260,7 +232,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "30°–36° D (6° dilim)"
     },
     {
@@ -275,7 +246,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "36°–42° D (6° dilim)"
     },
     {
@@ -290,7 +260,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "42°–48° D (6° dilim)"
     },
     {
@@ -305,7 +274,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "24°–30° D (6° dilim)"
     },
     {
@@ -320,7 +288,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "30°–36° D (6° dilim)"
     },
     {
@@ -335,7 +302,6 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "36°–42° D (6° dilim)"
     },
     {
@@ -350,83 +316,7 @@
       "falseEasting": 500000,
       "falseNorthing": 0,
       "unit": "metre",
-      "axisOrder": "en",
       "area": "42°–48° D (6° dilim)"
-    },
-    {
-      "srid": 4326,
-      "name": "WGS 84",
-      "kind": "geographic",
-      "datum": "WGS84",
-      "ellipsoid": "WGS84",
-      "unit": "degree",
-      "axisOrder": "latlon",
-      "area": "Dünya, coğrafi (enlem/boylam)"
-    },
-    {
-      "srid": 3857,
-      "name": "WGS 84 / Pseudo-Mercator",
-      "kind": "projected",
-      "datum": "WGS84",
-      "ellipsoid": "WGS84",
-      "projection": "Pseudo-Mercator",
-      "unit": "metre",
-      "axisOrder": "en",
-      "area": "Web haritaları (altlık karolar)"
-    }
-  ],
-  "zoneSuggestions": [
-    {
-      "lon": 20,
-      "srid": 5253
-    },
-    {
-      "lon": 25.9,
-      "srid": 5253
-    },
-    {
-      "lon": 27,
-      "srid": 5253
-    },
-    {
-      "lon": 28.4999,
-      "srid": 5253
-    },
-    {
-      "lon": 28.5,
-      "srid": 5253
-    },
-    {
-      "lon": 28.5001,
-      "srid": 5254
-    },
-    {
-      "lon": 32.85,
-      "srid": 5255
-    },
-    {
-      "lon": 36,
-      "srid": 5256
-    },
-    {
-      "lon": 38.7,
-      "srid": 5257
-    },
-    {
-      "lon": 41.2,
-      "srid": 5258
-    },
-    {
-      "lon": 43.5,
-      "srid": 5258
-    },
-    {
-      "lon": 44.8,
-      "srid": 5259
-    },
-    {
-      "lon": 50,
-      "srid": 5259
     }
   ]
 }

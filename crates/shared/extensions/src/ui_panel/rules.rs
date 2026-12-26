@@ -84,8 +84,8 @@ pub fn input_type(kind: &str) -> Option<FieldType> {
         "numberField" => FieldType::Number,
         "checkbox" => FieldType::Bool,
         "dateField" | "dateTimeField" | "textField" | "timeField" | "select" | "multiSelect"
-        | "layerPicker" | "fieldPicker" | "featurePicker" | "filePicker" | "crsPicker"
-        | "pointPicker" | "shapePicker" => FieldType::Text,
+        | "layerPicker" | "fieldPicker" | "featurePicker" | "filePicker" | "pointPicker"
+        | "shapePicker" | "relationPicker" => FieldType::Text,
         _ => return None,
     })
 }

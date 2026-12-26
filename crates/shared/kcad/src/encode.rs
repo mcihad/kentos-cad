@@ -45,7 +45,6 @@ use crate::{
     SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_DIMENSION_REFS,
     SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS,
     SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LAYER_FIELDS,
-    SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS,
     SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LOOK, SCHEMA_WITH_MEASURES,
     SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS,
     SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_RASTERS,
@@ -535,15 +534,11 @@ impl<'d> Encoder<'d> {
             + usize::from(s.cad_work.is_some())
             + usize::from(!s.xref_paths.is_empty())
             + usize::from(s.heights.is_some())
-            + usize::from(s.coordinate_epoch.is_some())
             + usize::from(s.working_elevation.is_some())
             + usize::from(s.drawing_font.is_some())
             + usize::from(s.drawing_unit.is_some())
             + usize::from(s.length_style.is_some())
-            + usize::from(s.second_srid.is_some())
             + usize::from(s.custom_crs.is_some())
-            + usize::from(s.second_custom_crs.is_some())
-            + usize::from(!s.datum_transforms.is_empty())
             + usize::from(!s.layer_states.is_empty())
             + usize::from(!s.text_styles.is_empty())
             + usize::from(!s.dimension_styles.is_empty())
@@ -563,7 +558,6 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.approved_sheet_templates.is_empty())
             + usize::from(!s.table_styles.is_empty())
             + usize::from(!s.standard_exceptions.is_empty())
-            + usize::from(s.map_srid.is_some())
             + usize::from(!s.line_types.is_empty())
             + usize::from(!s.hatch_patterns.is_empty())
             + usize::from(s.line_type_scale.is_some())
@@ -618,17 +612,7 @@ impl<'d> Encoder<'d> {
             self.key("heights");
             self.at(Seg::Name("heights"), |e| e.heights(s, h))?;
         }
-        // Schema 98: the map's system (between the 7-letter keys).
-        if let Some(srid) = s.map_srid {
-            self.key("mapSrid");
-            if srid == 0 || srid == s.srid || s.srid == 0 {
-                return Err(self.fail(
-                    Code::BadValue,
-                    "mapSrid yerel sistem ya da projenin kendi sistemi olamaz; projeninki için alan yazılmaz",
-                ));
-            }
-            self.w.uint(u64::from(srid));
-        }
+        // Schema 188: a map project's work structure, as its JSON; a map project's
         self.key("areaUnit");
         self.w.text(area_unit(s.area_unit));
         if !s.named_ucs.is_empty() {
@@ -692,19 +676,6 @@ impl<'d> Encoder<'d> {
         if !s.named_views.is_empty() {
             self.key("namedViews");
             self.at(Seg::Name("namedViews"), |e| e.named_views(&s.named_views))?;
-        }
-        if let Some(second) = s.second_srid {
-            self.key("secondSrid");
-            self.at(Seg::Name("secondSrid"), |e| {
-                if s.second() != Some(second) {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz",
-                    ));
-                }
-                e.w.uint(u64::from(second));
-                Ok(())
-            })?;
         }
         if !s.text_styles.is_empty() {
             self.key("textStyles");
@@ -850,44 +821,10 @@ impl<'d> Encoder<'d> {
         }
         self.key("lengthDecimals");
         self.w.uint(u64::from(s.length_decimals));
-        // Schema 85 (docs/adr/0519 §1): the coordinates' epoch.
-        if let Some(epoch) = s.coordinate_epoch {
-            self.key("coordinateEpoch");
-            self.at(Seg::Name("coordinateEpoch"), |e| {
-                if let Some(why) = kentos_contracts::epoch_problem(epoch) {
-                    return Err(e.fail(Code::BadValue, &why));
-                }
-                if !s.has_system() {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "koordinat epoku bir koordinat sistemi ister",
-                    ));
-                }
-                e.float(epoch)
-            })?;
-        }
-        if !s.datum_transforms.is_empty() {
-            self.key("datumTransforms");
-            self.at(Seg::Name("datumTransforms"), |e| {
-                e.datum_transforms(&s.datum_transforms)
-            })?;
-        }
         if !s.dimension_styles.is_empty() {
             self.key("dimensionStyles");
             self.at(Seg::Name("dimensionStyles"), |e| {
                 e.dimension_styles(&s.dimension_styles)
-            })?;
-        }
-        if let Some(d) = &s.second_custom_crs {
-            self.key("secondCustomCrs");
-            self.at(Seg::Name("secondCustomCrs"), |e| {
-                if s.second_srid.is_some() || !s.has_system() {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "ikinci sistem ya EPSG kodu ya tanımdır; koordinat sistemi olmayan projenin ikinci sistemi olmaz",
-                    ));
-                }
-                e.crs_definition(d)
             })?;
         }
         // The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation (16 letters:
@@ -1100,7 +1037,7 @@ mod tests {
     #[test]
     fn the_fixed_keys_are_in_encoded_order() {
         // The maps whose keys the writer writes by hand, in the order it writes them.
-        let maps: [&[&str]; 32] = [
+        let maps: [&[&str]; 29] = [
             &["format", "version", "document"],
             &["format", "modules", "version", "document"],
             &["ext", "arch"],
@@ -1124,14 +1061,11 @@ mod tests {
                 "customCrs",
                 "plotScale",
                 "workspace",
-                "secondSrid",
                 "drawingFont",
                 "drawingUnit",
                 "layerStates",
                 "areaDecimals",
                 "lengthDecimals",
-                "datumTransforms",
-                "secondCustomCrs",
             ],
             &["format", "version", "sourceSha256"],
             // A layer state and its node (docs/adr/0177 §4).
@@ -1217,11 +1151,8 @@ mod tests {
             &["srid", "definition"],
             &["name", "toWgs84", "ellipsoid"],
             &["name", "semiMajor", "inverseFlattening"],
-            &["scale", "accuracy", "rotation", "convention", "translation"],
             &["east", "kind", "north", "scale", "rotation"],
             &["a", "b", "c", "d", "e", "f", "kind"],
-            &["to", "from", "grid", "name", "helmert"],
-            &["id", "file", "size", "accuracy"],
         ];
         for keys in maps {
             assert!(

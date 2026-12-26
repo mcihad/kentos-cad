@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::crs::{CrsDefinition, DatumTransform, choices_problem};
+use crate::crs::CrsDefinition;
 use crate::entity::{Entity, Vec2};
 use crate::identity::{EntityId, ProjectId};
 use crate::layer::{LayerNode, LayerState, sanitized_layer_states};
@@ -223,27 +223,10 @@ pub struct ProjectSettings {
     /// project without a coordinate system (SRID 0) has another.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_unit: Option<DrawingUnit>,
-    /// The project's second coordinate system (docs/adr/0167 §1): its
-    /// coordinates are shown beside the project's own; absent: none. Never
-    /// the project's own system, never a local project's.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub second_srid: Option<u32>,
-    /// The map's system: the view drawn in it, the objects staying in the project's; absent:
-    /// the project's own. Changing it changes no coordinate.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub map_srid: Option<u32>,
     /// The project's own coordinate system when it is a definition
     /// (docs/adr/0168 §1); `srid` is then 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_crs: Option<CrsDefinition>,
-    /// The second system when it is a definition (instead of `second_srid`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub second_custom_crs: Option<CrsDefinition>,
-    /// The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub datum_transforms: Vec<DatumTransform>,
     /// The project's named layer states (docs/adr/0177 §4), in the menu's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layer_states: Vec<LayerState>,
@@ -309,15 +292,10 @@ pub struct ProjectSettings {
     /// plotted or measured. Numbered; their stamps say which state of an object each was written for.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub review_notes: Vec<crate::ReviewNote>,
-    /// What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system
-    /// and the geoid model; absent: not said, and no command takes them for either.
+    /// What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights and the vertical
+    /// system; absent: not said, and no command takes them for either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heights: Option<crate::HeightReference>,
-    /// The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not
-    /// said. Only a project with a coordinate system has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
-    pub coordinate_epoch: Option<f64>,
     /// The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
     /// command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
     /// drawing's unit (the document's extension `kentos.working-elevation`).
@@ -431,20 +409,9 @@ impl ProjectSettings {
         }
     }
 
-    /// The second coordinate system's SRID, when the project may have one: a
-    /// system other than its own, and the project has one (docs/adr/0167 §1).
-    pub fn second(&self) -> Option<u32> {
-        self.second_srid
-            .filter(|s| *s != 0 && *s != self.srid && self.has_system())
-    }
-
     /// The settings as a project keeps them (docs/adr/0167 §1, 0168 §1–§3):
     /// its own definition only without an EPSG code and where its rules
-    /// hold, a second system only where it may be (an EPSG code before a
-    /// definition), a unit only without a system, the datum choices only
-    /// when they all hold, the layer states that hold (docs/adr/0177 §4), the
-    /// annotation heights that hold and are not their kind's default
-    /// (docs/adr/0205 §1), a work only in a CAD project.
+    /// hold, a unit only without a system, the survey settings that hold,
     pub fn sanitized(mut self) -> Self {
         // A work is a CAD project's.
         self.cad_work = self.cad_work();
@@ -456,21 +423,8 @@ impl ProjectSettings {
         {
             self.custom_crs = None;
         }
-        self.second_srid = self.second();
-        if self.second_srid.is_some()
-            || !self.has_system()
-            || self
-                .second_custom_crs
-                .as_ref()
-                .is_some_and(|d| d.problem().is_some())
-        {
-            self.second_custom_crs = None;
-        }
         if self.custom_crs.is_some() {
             self.drawing_unit = None;
-        }
-        if choices_problem(&self.datum_transforms).is_some() {
-            self.datum_transforms.clear();
         }
         self.layer_states = sanitized_layer_states(std::mem::take(&mut self.layer_states));
         self.text_styles = crate::sanitized_text_styles(std::mem::take(&mut self.text_styles));
@@ -506,19 +460,13 @@ impl ProjectSettings {
             }
         }
         self.xref_paths = crate::sanitized_xref_paths(std::mem::take(&mut self.xref_paths));
-        // Heights and an epoch that hold; ellipsoidal heights and an epoch only with a system (docs/adr/0519 §1).
+        // Heights that hold; ellipsoidal ones only with a system (docs/adr/0519 §1).
         if self.heights.as_ref().is_some_and(|h| {
             h.problem().is_some()
                 || h.kind == crate::HeightKind::Unknown
                 || (h.kind == crate::HeightKind::Ellipsoidal && !self.has_system())
         }) {
             self.heights = None;
-        }
-        if self
-            .coordinate_epoch
-            .is_some_and(|e| crate::epoch_problem(e).is_some() || !self.has_system())
-        {
-            self.coordinate_epoch = None;
         }
         // A feet-and-inches style is an inch or foot drawing's; decimal is no setting (docs/adr/0262 §2).
         if self.length_style == Some(LengthStyle::Decimal) || !self.unit().imperial() {

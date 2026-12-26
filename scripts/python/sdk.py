@@ -812,7 +812,7 @@ read and written again is the same JSON. An optional field left out is
 fields means the same, and for a few (``color``, ``symbol``, ``label`` of
 ``cad.entities.set``) means "remove it".
 Coordinates are x east (Y), y north (X). Coordinates, lengths and areas are
-metres (m²) in the project's plane, degrees in a geographic system, whatever
+metres (m²) in the project's plane, whatever
 the project's drawing unit: 4000 mm is written 4.0 (docs/adr/0245).
 """
 

@@ -5,15 +5,8 @@
 use crate::geometry::shape;
 use kentos_commands::{AngleUnit, Bounds, DrawingUnit, Entity, ProjectSettings};
 use kentos_domain::{Document, Slot, Uuid};
-use kentos_geometry_core::coords::Coords;
-use kentos_geometry_core::crs::System;
-use kentos_geometry_core::crs::ground::ground_measures;
-use kentos_geometry_core::crs::measure::Ring;
-use kentos_geometry_core::entity::{ellipse_geom, entity_area, entity_bounds, entity_length};
-use kentos_geometry_core::geom::curve_outline::{ellipse_outline, spline_outline};
-use kentos_geometry_core::geom::ellipse::is_full_ellipse;
-use kentos_geometry_core::vec2::Vec2 as P;
-use serde::{Deserialize, Serialize};
+use kentos_geometry_core::entity::{entity_area, entity_bounds, entity_length};
+use serde::Serialize;
 
 /// The most objects one page gives; a program reads on with the cursor.
 pub const PAGE_MAX: usize = 10_000;
@@ -53,15 +46,15 @@ pub struct Page<'a> {
 }
 
 /// The units of the values a drawing gives and takes (docs/adr/0245):
-/// coordinates, lengths and areas are in the project's plane (metres, or
-/// degrees in a geographic system) whatever the drawing unit, which is only
-/// how the windows read and write them (docs/adr/0165 §2).
+/// coordinates, lengths and areas are metres in the project's plane whatever
+/// the drawing unit, which is only how the windows read and write them
+/// (docs/adr/0165 §2).
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Units {
-    /// Coordinates and lengths: `m`, or `degree` in a geographic system.
+    /// Coordinates and lengths: `m`.
     pub length: &'static str,
-    /// Areas: `m2`, or `degree2`.
+    /// Areas: `m2`.
     pub area: &'static str,
     /// The project's drawing unit (`mm`, `cm`, `m`): a local project's own, else metres.
     pub drawing: DrawingUnit,
@@ -69,41 +62,15 @@ pub struct Units {
 
 /// The units of a project with these settings.
 pub fn units(settings: &ProjectSettings) -> Units {
-    let degrees = kentos_project::systems::own(settings).is_some_and(|s| s.geographic());
     Units {
-        length: if degrees { "degree" } else { "m" },
-        area: if degrees { "degree2" } else { "m2" },
+        length: "m",
+        area: "m2",
         drawing: settings.drawing_unit.unwrap_or(DrawingUnit::M),
     }
 }
 
-/// How a measure is taken (docs/adr/0256 §4).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Method {
-    /// In the project's plane: metres, degrees in a geographic system; arcs,
-    /// circles and ellipses from their source (CLAUDE.md §23.3).
-    #[default]
-    Plane,
-    /// On the project's ellipsoid: geodesics, metres.
-    Ellipsoid,
-}
-
-impl Method {
-    /// The method a request names; none: the plane.
-    pub fn named(name: Option<&str>) -> Result<Method, QueryError> {
-        match name {
-            None | Some("plane") => Ok(Method::Plane),
-            Some("ellipsoid") => Ok(Method::Ellipsoid),
-            Some(other) => Err(QueryError::new(
-                "invalid_input",
-                format!("method plane ya da ellipsoid olmalı (“{other}” verildi)."),
-            )),
-        }
-    }
-}
-
-/// What a measure was taken in and how (docs/adr/0256 §4).
+/// What a measure was taken in (docs/adr/0256 §4): the project's plane, arcs, circles and ellipses from their source
+/// (CLAUDE.md §23.3).
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Basis {
@@ -112,20 +79,18 @@ pub struct Basis {
     pub srid: u32,
     /// Its name: “TUREF / TM33”, a definition's, “Yerel (koordinat sistemi yok)”.
     pub system: String,
-    /// `local`, `projected` or `geographic`.
+    /// `local` or `projected`.
     pub kind: &'static str,
     /// The frame the coordinates and the box are in: `world`, the drawing's
     /// own (the wire's; docs/adr/0256 §5).
     pub frame: &'static str,
-    pub method: Method,
 }
 
-/// The basis of a measure taken by `method` in a project with these settings.
-pub fn basis(settings: &ProjectSettings, method: Method) -> Basis {
+/// The basis of a measure taken in a project with these settings.
+pub fn basis(settings: &ProjectSettings) -> Basis {
     let named = kentos_project::systems::own(settings);
     let (system, kind) = match &named {
         None => ("Yerel (koordinat sistemi yok)".to_owned(), "local"),
-        Some(n) if n.geographic() => (n.name.clone(), "geographic"),
         Some(n) => (n.name.clone(), "projected"),
     };
     Basis {
@@ -133,34 +98,18 @@ pub fn basis(settings: &ProjectSettings, method: Method) -> Basis {
         system,
         kind,
         frame: "world",
-        method,
-    }
-}
-
-/// The units of a measure taken by `method`: the plane's, or metres on the
-/// ellipsoid whatever the system.
-pub fn units_by(settings: &ProjectSettings, method: Method) -> Units {
-    match method {
-        Method::Plane => units(settings),
-        Method::Ellipsoid => Units {
-            length: "m",
-            area: "m2",
-            drawing: settings.drawing_unit.unwrap_or(DrawingUnit::M),
-        },
     }
 }
 
 /// An object's measures from its source geometry (not a drawn
-/// approximation; CLAUDE.md §23.3), in the units `units` names, taken as
-/// `basis` says: by default metres in the project's plane, never the
-/// drawing unit.
+/// approximation; CLAUDE.md §23.3), in the units `units` names: metres in the
+/// project's plane (`basis`), never the drawing unit.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Measure {
     pub uid: String,
     pub kind: String,
-    /// Area of a closed shape (`units.area`); none for an open one, and on
-    /// the ellipsoid for an object no ring stands for.
+    /// Area of a closed shape (`units.area`); none for an open one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub area: Option<f64>,
     /// Length of a line or path, perimeter of a closed shape (`units.length`); none for a point or text.
@@ -193,7 +142,7 @@ pub struct Totals {
     pub length: f64,
 }
 
-/// Many objects' measures taken one way (docs/adr/0256 §4): each object,
+/// Many objects' measures (docs/adr/0256 §4): each object,
 /// the sums, and the units and basis once.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -342,31 +291,22 @@ pub fn page<'a>(doc: &'a Document, filter: &Filter) -> Result<Page<'a>, QueryErr
     Ok(Page { items, next })
 }
 
+/// An object's measures.
 pub fn measure(doc: &Document, uid: &str) -> Result<Measure, QueryError> {
-    measure_by(doc, uid, Method::Plane)
-}
-
-/// An object's measures taken by `method`.
-pub fn measure_by(doc: &Document, uid: &str, method: Method) -> Result<Measure, QueryError> {
-    let way = Way::of(doc.settings(), method)?;
-    let item = item(doc, uid, &way, &std::cell::OnceCell::new())?;
+    let item = item(doc, uid, &std::cell::OnceCell::new())?;
     Ok(Measure {
         uid: item.uid,
         kind: item.kind,
         area: item.area,
         length: item.length,
         bounds: item.bounds,
-        units: units_by(doc.settings(), method),
-        basis: basis(doc.settings(), method),
+        units: units(doc.settings()),
+        basis: basis(doc.settings()),
     })
 }
 
-/// Many objects' measures taken by `method`, at most [`MEASURE_MAX`].
-pub fn measure_many(
-    doc: &Document,
-    uids: &[String],
-    method: Method,
-) -> Result<Measures, QueryError> {
+/// Many objects' measures, at most [`MEASURE_MAX`].
+pub fn measure_many(doc: &Document, uids: &[String]) -> Result<Measures, QueryError> {
     if uids.len() > MEASURE_MAX {
         return Err(QueryError::new(
             "invalid_input",
@@ -376,11 +316,10 @@ pub fn measure_many(
             ),
         ));
     }
-    let way = Way::of(doc.settings(), method)?;
     let blocks = std::cell::OnceCell::new();
     let items = uids
         .iter()
-        .map(|uid| item(doc, uid, &way, &blocks))
+        .map(|uid| item(doc, uid, &blocks))
         .collect::<Result<Vec<_>, _>>()?;
     let totals = Totals {
         count: items.len(),
@@ -390,31 +329,9 @@ pub fn measure_many(
     Ok(Measures {
         items,
         totals,
-        units: units_by(doc.settings(), method),
-        basis: basis(doc.settings(), method),
+        units: units(doc.settings()),
+        basis: basis(doc.settings()),
     })
-}
-
-/// How the measures are taken: in the plane, or on the project's system's
-/// ellipsoid.
-enum Way {
-    Plane,
-    Ellipsoid(System),
-}
-
-impl Way {
-    fn of(settings: &ProjectSettings, method: Method) -> Result<Way, QueryError> {
-        if method == Method::Plane {
-            return Ok(Way::Plane);
-        }
-        let Some(system) = kentos_project::systems::own(settings).and_then(|n| n.system) else {
-            return Err(QueryError::new(
-                "method_unavailable",
-                "Projenin koordinat sistemi yok: elipsoit ölçüsü verilemez; method plane kullanın.",
-            ));
-        };
-        Ok(Way::Ellipsoid(system))
-    }
 }
 
 fn measured_bounds(
@@ -446,7 +363,6 @@ fn measured_bounds(
 fn item(
     doc: &Document,
     uid: &str,
-    way: &Way,
     blocks: &std::cell::OnceCell<kentos_geometry_core::block::Blocks>,
 ) -> Result<MeasureItem, QueryError> {
     let slot = slot_of(doc, uid)?;
@@ -458,17 +374,14 @@ fn item(
     };
     let s = shape(e);
     let b = measured_bounds(doc, e, &s, blocks);
-    let (area, length) = match way {
+    let (area, length) = match &s {
         // A space's or a slab's rings as one area object: its area net of its holes and its rings' length, what
         // Metraj reads (docs/adr/0776 §2: the API gave none, an agent had to ask cad.spaces.quantities).
-        Way::Plane => match &s {
-            kentos_geometry_core::entity::Shape::Space { parts, .. } => {
-                let p = kentos_geometry_core::geom::space::as_polygon(parts);
-                (entity_area(&p), entity_length(&p))
-            }
-            _ => (entity_area(&s), entity_length(&s)),
-        },
-        Way::Ellipsoid(system) => on_ellipsoid(e, system)?,
+        kentos_geometry_core::entity::Shape::Space { parts, .. } => {
+            let p = kentos_geometry_core::geom::space::as_polygon(parts);
+            (entity_area(&p), entity_length(&p))
+        }
+        _ => (entity_area(&s), entity_length(&s)),
     };
     Ok(MeasureItem {
         uid: uid.to_owned(),
@@ -482,151 +395,6 @@ fn item(
             max_y: b.max_y,
         },
     })
-}
-
-fn pt(v: kentos_commands::Vec2) -> P {
-    P::new(v.x, v.y)
-}
-
-fn ring(pts: &[kentos_commands::Vec2], bulges: Option<&Vec<f64>>) -> Ring {
-    Ring {
-        pts: Coords::plane(pts.iter().copied().map(pt).collect()),
-        bulges: bulges.cloned(),
-    }
-}
-
-/// The rings an object stands on the ellipsoid as: each part's (its outer
-/// ring first, then its holes) and whether it is closed; none for an
-/// object no ring stands for (a point, a text …). An ellipse and a spline
-/// by their chords within 0.1 mm (docs/adr/0149 §5.3).
-fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
-    Some(match e {
-        Entity::Line(l) => vec![(vec![ring(&[l.a, l.b], None)], false)],
-        Entity::Polyline(p) => {
-            let mut parts = vec![(vec![ring(&p.pts, p.bulges.as_ref())], false)];
-            for part in p.parts.iter().flatten() {
-                parts.push((vec![ring(&part.pts, part.bulges.as_ref())], false));
-            }
-            parts
-        }
-        Entity::Polygon(p) => {
-            let mut outer = vec![ring(&p.pts, p.bulges.as_ref())];
-            outer.extend(
-                p.holes
-                    .iter()
-                    .flatten()
-                    .map(|h| ring(&h.pts, h.bulges.as_ref())),
-            );
-            let mut parts = vec![(outer, true)];
-            for part in p.parts.iter().flatten() {
-                let mut rings = vec![ring(&part.pts, part.bulges.as_ref())];
-                rings.extend(
-                    part.holes
-                        .iter()
-                        .flatten()
-                        .map(|h| ring(&h.pts, h.bulges.as_ref())),
-                );
-                parts.push((rings, true));
-            }
-            parts
-        }
-        // A whole circle: two half circles (a bulge of 1 is a half turn).
-        Entity::Circle(c) => vec![(
-            vec![Ring {
-                pts: Coords::plane(vec![P::new(c.c.x + c.r, c.c.y), P::new(c.c.x - c.r, c.c.y)]),
-                bulges: Some(vec![1.0, 1.0]),
-            }],
-            true,
-        )],
-        Entity::Arc(a) => {
-            let mut sweep = a.a1 - a.a0;
-            while sweep <= 0.0 {
-                sweep += std::f64::consts::TAU;
-            }
-            let at = |t: f64| {
-                P::new(
-                    a.c.x + a.r * kentos_num::cos(t),
-                    a.c.y + a.r * kentos_num::sin(t),
-                )
-            };
-            vec![(
-                vec![Ring {
-                    pts: Coords::plane(vec![at(a.a0), at(a.a1)]),
-                    bulges: Some(vec![kentos_num::tan(sweep / 4.0)]),
-                }],
-                false,
-            )]
-        }
-        Entity::Hatch(h) => {
-            let mut rings = vec![ring(&h.ring, None)];
-            rings.extend(h.holes.iter().flatten().map(|hole| ring(hole, None)));
-            vec![(rings, true)]
-        }
-        Entity::Ellipse(el) => {
-            let g = ellipse_geom(pt(el.c), pt(el.major), el.ratio, el.t0, el.t1);
-            let closed = is_full_ellipse(&g);
-            vec![(
-                vec![Ring {
-                    pts: Coords::plane(ellipse_outline(&g)),
-                    bulges: None,
-                }],
-                closed,
-            )]
-        }
-        // A NURBS curve's chords within 0,1 mm (docs/adr/0259 §5).
-        Entity::Nurbs(_) => {
-            let s = shape(e);
-            let closed = matches!(
-                s,
-                kentos_geometry_core::entity::Shape::Nurbs { closed: true, .. }
-            );
-            // A closed curve's ring leaves out the end that returns to its start.
-            let mut pts = kentos_geometry_core::geom::nurbs::outline(&s);
-            if closed && pts.len() > 3 {
-                pts.pop();
-            }
-            vec![(
-                vec![Ring {
-                    pts: Coords::plane(pts),
-                    bulges: None,
-                }],
-                closed,
-            )]
-        }
-        Entity::Spline(sp) => {
-            let pts: Vec<P> = sp.pts.iter().copied().map(pt).collect();
-            vec![(
-                vec![Ring {
-                    pts: Coords::plane(spline_outline(&pts, sp.closed)),
-                    bulges: None,
-                }],
-                sp.closed,
-            )]
-        }
-        _ => return None,
-    })
-}
-
-/// An object's area and length on the ellipsoid.
-fn on_ellipsoid(e: &Entity, system: &System) -> Result<(Option<f64>, Option<f64>), QueryError> {
-    let Some(parts) = rings_of(e) else {
-        return Ok((None, None));
-    };
-    let (mut area, mut length, mut closed_any) = (0.0, 0.0, false);
-    for (rings, closed) in &parts {
-        let m = ground_measures(system, rings, *closed, None).map_err(|_| {
-            QueryError::new(
-                "out_of_system",
-                "Ölçülen yerin bir noktası projenin sisteminin ulaştığı yerin dışında; değer verilemedi.",
-            )
-        })?;
-        if *closed {
-            closed_any = true;
-            area += m.ellipsoid_area.unwrap_or(0.0);
-        }
-        length += m.ellipsoid_length;
-    }
-    Ok((closed_any.then_some(area), Some(length)))
 }
 
 /// Why a query or a measure was refused: a stable code and, for people, the cause and how to fix it (the headless

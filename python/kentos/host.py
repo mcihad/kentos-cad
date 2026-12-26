@@ -177,11 +177,11 @@ class DesktopSession(_document.SessionBase):
     def entity(self, uid: str) -> str:
         return self._ask("entity", uid=uid)
 
-    def measure(self, uid: str, method: str | None = None) -> str:
-        return self._ask("measure", uid=uid, method=method)
+    def measure(self, uid: str) -> str:
+        return self._ask("measure", uid=uid)
 
-    def measure_many(self, uids: str, method: str | None = None) -> str:
-        return self._ask("measureMany", uids=json.loads(uids), method=method)
+    def measure_many(self, uids: str) -> str:
+        return self._ask("measureMany", uids=json.loads(uids))
 
     def relax(self, on: bool) -> None:
         self._channel.call("relax", {"on": on})

@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BASELINE = Path(__file__).with_suffix(".baseline.json")
 
 LEFT_OUT = (
-    "crates/vendor/", "crates/shared/geographiclib-rs/", "crates/shared/num/", "crates/shared/linalg/", "crates/ui/",
+    "crates/vendor/", "crates/shared/num/", "crates/shared/linalg/", "crates/ui/",
     "crates/sheet-ui/", "crates/model-view-ui/", "crates/render/", "apps/ui-showcase/",
     "crates/shared/geometry-core/src/vec2.rs",
 )

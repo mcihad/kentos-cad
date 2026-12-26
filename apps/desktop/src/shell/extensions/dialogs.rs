@@ -29,12 +29,11 @@ use crate::app::{App, Message};
 use crate::exchange::words;
 
 /// What a dialog may hold: a panel's fields and words.
-const FIELDS: [&str; 15] = [
+const FIELDS: [&str; 14] = [
     "text",
     "section",
     "divider",
     "filePicker",
-    "crsPicker",
     "textField",
     "numberField",
     "dateField",
@@ -74,13 +73,11 @@ fn words_of(params: &Value, key: &str, default: &str) -> String {
 
 /// A dialog's fields (`params`: `title`, `body`, `ok`, `cancel`) checked as the window checks them: its panel and its
 /// two buttons' words; or why not, the call's error. `granted` says whether the user gave the extension a capability
-/// (a file picker's); `srid` is the drawing's, a coordinate picker's first choice. The window's and a trial's
-/// (docs/adr/8057 §52) dialogs alike.
+/// (a file picker's). The window's and a trial's (docs/adr/8057 §52) dialogs alike.
 pub(crate) fn dialog_panel(
     ext: &str,
     params: &Value,
     granted: &dyn Fn(kentos_extensions::manifest::Capability) -> bool,
-    srid: Option<u32>,
 ) -> Result<(OpenPanel, String, String), HeadlessError> {
     let title = params
         .get("title")
@@ -151,7 +148,6 @@ pub(crate) fn dialog_panel(
     let definition = ui_panel::read(&panel)
         .ok_or_else(|| refused("invalid_input", "Pencerenin alanları okunamadı."))?;
     let mut panel = OpenPanel::new(ext, "dialog", definition);
-    panel.default_crs(srid);
     // A wizard: its tabs are its steps, two at least (docs/adr/8057 §60).
     if params.get("steps") == Some(&Value::Bool(true)) {
         if panel.tabs().len() < 2 {
@@ -200,8 +196,7 @@ impl App {
                 .and_then(|r| r.grant(ext))
                 .is_some_and(|g| g.capabilities.contains(&capability))
         };
-        let srid = self.document.as_ref().map(|d| d.model.settings().srid);
-        let (panel, ok, cancel) = dialog_panel(ext, params, &granted, srid)?;
+        let (panel, ok, cancel) = dialog_panel(ext, params, &granted)?;
         self.extensions.dialog = Some(ExtDialog {
             ext: ext.to_owned(),
             call,
@@ -414,8 +409,7 @@ mod tests {
             { "type": "textField", "id": "ayirici", "label": "Ayırıcı", "required": true, "tab": "Sütunlar" },
             { "type": "textField", "id": "yer", "label": "Dosya", "required": true, "tab": "Dosya" }
         ] });
-        let (panel, ok, cancel) =
-            dialog_panel("tr.ornek.x", &params, &|_| true, None).expect("a wizard");
+        let (panel, ok, cancel) = dialog_panel("tr.ornek.x", &params, &|_| true).expect("a wizard");
         assert!(panel.steps);
         let mut app = crate::files_testing::app_with_drawing();
         app.extensions.dialog = Some(ExtDialog {
@@ -446,7 +440,7 @@ mod tests {
         let one = json!({ "title": "Tek", "steps": true, "body": [
             { "type": "textField", "id": "a", "label": "A", "tab": "Bir" }
         ] });
-        let refused = dialog_panel("tr.ornek.x", &one, &|_| true, None).expect_err("refused");
+        let refused = dialog_panel("tr.ornek.x", &one, &|_| true).expect_err("refused");
         assert!(
             refused.message.contains("en az iki sekmesi"),
             "{}",

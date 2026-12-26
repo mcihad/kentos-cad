@@ -83,7 +83,6 @@ pub(crate) fn kunye_snapshot() -> DocumentSnapshotV2 {
     snap.settings.heights = Some(kentos_commands::HeightReference {
         kind: kentos_commands::HeightKind::Orthometric,
         vertical_srid: Some(5775),
-        geoid: None,
     });
     if let Some(arch) = snap.settings.arch.as_mut() {
         arch.site = Some(kentos_commands::SitePlan {

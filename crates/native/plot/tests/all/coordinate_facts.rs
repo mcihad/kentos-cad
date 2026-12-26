@@ -1,11 +1,11 @@
 //! The coordinate facts on a sheet: a TUREF / TM36 project (EPSG:5256) with
-//! orthometric heights on the TG-20 geoid and the epoch 2005.0, its sheet's texts reading `@datum`, `@elipsoit`,
-//! `@projeksiyon`, `@kot_sistemi`, `@epok`, `@epsg_kodu`. The expected words are EPSG's record of 5256 (TUREF, GRS 1980,
+//! orthometric heights in the Antalya system (EPSG:5775), its sheet's texts reading `@datum`, `@elipsoit`,
+//! `@projeksiyon`, `@kot_sistemi`, `@epsg_kodu`. The expected words are EPSG's record of 5256 (TUREF, GRS 1980,
 //! Transverse Mercator, natural origin 36° E, scale factor 1), not KentOS's. A text that names ED50 or another EPSG
 //! code is found by the print check; one that names the project's datum beside another (a conversion note) is not; a
 //! project's own variable `datum` comes before the fact.
 
-use kentos_contracts::{DocumentSnapshotV1, DrawingFont, GeoidModel, HeightKind, HeightReference};
+use kentos_contracts::{DocumentSnapshotV1, DrawingFont, HeightKind, HeightReference};
 use kentos_domain::Document;
 use kentos_plot::book::base_inputs;
 use kentos_project::new_project::{NewProject, new_project};
@@ -30,13 +30,8 @@ fn drawing(own_datum: bool) -> Document {
     .expect("a new project");
     snapshot.settings.heights = Some(HeightReference {
         kind: HeightKind::Orthometric,
-        vertical_srid: None,
-        geoid: Some(GeoidModel {
-            name: "TG-20".into(),
-            sha256: None,
-        }),
+        vertical_srid: Some(5775),
     });
-    snapshot.settings.coordinate_epoch = Some(2005.0);
     if own_datum {
         snapshot.settings.variables = serde_json::from_value(json!([
             {"name": "datum", "label": "Kurumun yazımı", "kind": "text", "value": "ITRF96 (TUREF)"}
@@ -53,7 +48,6 @@ fn drawing(own_datum: bool) -> Document {
             text("elipsoit", 40000, "Elipsoit: [% @elipsoit %]"),
             text("projeksiyon", 60000, "[% @projeksiyon %]"),
             text("kot", 80000, "Kot: [% @kot_sistemi %]"),
-            text("epok", 100000, "Epok: [% @epok %]"),
             text("kod", 120000, "[% @koordinat_sistemi %] ([% @epsg_kodu %])"),
             text("eski", 140000, "Koordinatlar ED50 / UTM 36 (EPSG:23036)"),
             text("not", 160000, "ED50'den TUREF'e dönüştürülmüştür."),
@@ -95,7 +89,7 @@ fn said<'a>(all: &'a [(String, String)], id: &str) -> &'a str {
 }
 
 #[test]
-fn a_sheet_reads_the_project_s_datum_projection_heights_and_epoch() {
+fn a_sheet_reads_the_project_s_datum_projection_and_heights() {
     let all = texts(&drawing(false));
     assert_eq!(said(&all, "datum"), "Datum: TUREF (ITRF96)");
     assert_eq!(said(&all, "elipsoit"), "Elipsoit: GRS80");
@@ -104,11 +98,9 @@ fn a_sheet_reads_the_project_s_datum_projection_heights_and_epoch() {
         said(&all, "projeksiyon"),
         "Transverse Mercator, DOM 36°, ölçek katsayısı 1"
     );
-    assert_eq!(said(&all, "kot"), "Kot: Ortometrik yükseklik (geoit TG-20)");
-    assert!(
-        said(&all, "epok").starts_with("Epok: 2005"),
-        "{}",
-        said(&all, "epok")
+    assert_eq!(
+        said(&all, "kot"),
+        "Kot: Ortometrik yükseklik (Antalya height)"
     );
     assert_eq!(said(&all, "kod"), "TUREF / TM36 (EPSG:5256)");
 }

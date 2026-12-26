@@ -103,12 +103,8 @@ SCHEMA_WITH_DIMENSIONS = 9
 SCHEMA_WITH_LAYER_SNAP = 10
 # Schema 11: schema 10 and a local project's drawing unit, the settings' `drawingUnit` (docs/adr/0165 §2).
 SCHEMA_WITH_DRAWING_UNIT = 11
-# Schema 12: schema 11 and the project's second coordinate system, the settings' `secondSrid` (docs/adr/0167 §1).
-SCHEMA_WITH_SECOND_SRID = 12
-# Schema 13: schema 12 and the project's own coordinate systems and datum choices, the settings' `customCrs`,
-# `secondCustomCrs` and `datumTransforms` (docs/adr/0168).
+# Schema 13: schema 11 and the project's own coordinate system, the settings' `customCrs` (docs/adr/0168).
 SCHEMA_WITH_CUSTOM_CRS = 13
-# Schema 17: schema 16 and multi-part polylines and points, a polyline's and a point's `parts` (docs/adr/0174).
 SCHEMA_WITH_LINE_PARTS = 17
 # Schema 18: schema 17 and the text that writes an object's label, a text's `labelOf` and `labelScale` (docs/adr/0175 §4).
 SCHEMA_WITH_LINKED_TEXTS = 18
@@ -309,14 +305,12 @@ SCHEMA_WITH_XREF_PATHS = 84
 SCHEMA_WITH_CLIPPING = 85
 MAX_CLIPPING_CORNERS = 10_000
 MAX_UNDERLAY_FADE = 80
-# Schema 86: schema 85 and the settings' `heights` and `coordinateEpoch` (docs/adr/0519 §1).
+# Schema 86: schema 85 and the settings' `heights` (docs/adr/0519 §1).
 SCHEMA_WITH_HEIGHTS = 86
 # The vertical systems a project may name (kentos_contracts::VERTICAL_SYSTEMS, EPSG's registry).
 VERTICAL_SRIDS = (5775, 3855, 5773, 5714, 8050, 5735)
 # Schema 88: schema 87 and a raster's georeference record `georef`.
 SCHEMA_WITH_GEOREF = 88
-# Schema 98: a layer's `sourceCrs` and the settings' `mapSrid`.
-SCHEMA_WITH_SOURCE_CRS = 98
 # Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition.
 SCHEMA_WITH_GEOREF_CRS = 100
 # Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds) and the settings' `autoSelect` (Otomatik seçim).
@@ -780,19 +774,11 @@ NEWEST_SCHEMA = SCHEMA_WITH_NAME_LINKS
 WHITE_SPACE = set("\t\n\x0b\x0c\r \x85\xa0\u1680\u2028\u2029\u202f\u205f\u3000") | {chr(c) for c in range(0x2000, 0x200B)}
 
 
-# ── The project's coordinate systems' rules (spec §6.4.1; kentos_contracts::crs) ────────────────────────────────
+# ── The project's coordinate system's rules (spec §6.4.1; kentos_contracts::crs) ────────────────────────────────
 
 
 def finite_all(values):
     return all(math.isfinite(x) for x in values)
-
-
-def helmert_problem(h):
-    if not finite_all(h["translation"] + h["rotation"] + [h["scale"]]):
-        return "yedi parametre sonlu sayılar olmalı"
-    if "accuracy" in h and not (math.isfinite(h["accuracy"]) and h["accuracy"] >= 0):
-        return "doğruluk 0 ya da büyük bir sayı olmalı"
-    return None
 
 
 def datum_problem(s):
@@ -808,7 +794,7 @@ def datum_problem(s):
     ok = math.isfinite(e["semiMajor"]) and e["semiMajor"] > 0 and math.isfinite(e["inverseFlattening"]) and e["inverseFlattening"] > 1
     if not ok:
         return "elipsoidin büyük yarı ekseni 0'dan, ters basıklığı 1'den büyük olmalı"
-    return helmert_problem(d["toWgs84"]) if "toWgs84" in d else None
+    return None
 
 
 def plane_problem(p):
@@ -837,8 +823,6 @@ def crs_problem(d, base=False):
         return datum_problem(s)
     if base:
         return "yerel sistemin tabanı bir TM izdüşümü olmalı"
-    if s["kind"] == "geographic":
-        return datum_problem(s)
     b = s["base"]
     if ("srid" in b) == ("definition" in b):
         return "yerel sistemin tabanı ya bir EPSG kodu ya bir tanımdır, yalnız biri"
@@ -1182,35 +1166,6 @@ def _default_fits(f, d):
     if "min" in f and _number(d) < _number(f["min"]):
         return False
     return not ("max" in f and _number(d) > _number(f["max"]))
-
-
-def choices_problem(choices):
-    """What is wrong with a project's datum choices together (kentos_contracts::crs::choices_problem), or None."""
-    pairs = []
-    for t in choices:
-        if t["from"] == t["to"]:
-            return "datum seçimi iki ayrı datum arasında olur"
-        if not t["name"].strip():
-            return "datum seçiminin adı boş olamaz"
-        if ("helmert" in t) == ("grid" in t):
-            return "datum seçimi ya yedi parametre ya ızgaradır, yalnız biri"
-        if "helmert" in t:
-            problem = helmert_problem(t["helmert"])
-            if problem:
-                return problem
-        else:
-            g = t["grid"]
-            if not re.fullmatch(r"[0-9a-f]{64}", g["id"]):
-                return "ızgaranın kimliği küçük harfli 64 onaltılık rakamla SHA-256 olmalı"
-            if g["size"] == 0:
-                return "ızgaranın boyu 0 olamaz"
-            if "accuracy" in g and not (math.isfinite(g["accuracy"]) and g["accuracy"] >= 0):
-                return "doğruluk 0 ya da büyük bir sayı olmalı"
-        pair = frozenset((t["from"], t["to"]))
-        if pair in pairs:
-            return "bir datum çifti için en çok bir seçim olur"
-        pairs.append(pair)
-    return None
 
 
 def parameter_name_ok(name):
@@ -1851,7 +1806,6 @@ class _Schema:
         self.clipping = version >= SCHEMA_WITH_CLIPPING
         self.heights = version >= SCHEMA_WITH_HEIGHTS
         self.georef = version >= SCHEMA_WITH_GEOREF
-        self.source_crs = version >= SCHEMA_WITH_SOURCE_CRS
         self.georef_crs = version >= SCHEMA_WITH_GEOREF_CRS
         self.layer_geometry = version >= SCHEMA_WITH_LAYER_GEOMETRY
         self.tile_tables = version >= SCHEMA_WITH_RASTER_TILES
@@ -1928,7 +1882,6 @@ class _Schema:
         self.dimensions = version >= SCHEMA_WITH_DIMENSIONS
         self.layer_snap = version >= SCHEMA_WITH_LAYER_SNAP
         self.drawing_unit = version >= SCHEMA_WITH_DRAWING_UNIT
-        self.second_srid = version >= SCHEMA_WITH_SECOND_SRID
         self.custom_crs = version >= SCHEMA_WITH_CUSTOM_CRS
         self.layer_states = version >= SCHEMA_WITH_LAYER_STATES
         self.annotation = version >= SCHEMA_WITH_ANNOTATION
@@ -2793,7 +2746,6 @@ class _Schema:
                 "plotScale": (self.float, True),
                 "workspace": (self.enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
                 **({"cadWork": (self.enum(("architecture",)), False)} if self.cad_work else {}),
-                **({"secondSrid": (self.uint(32), False)} if self.second_srid else {}),
                 "drawingFont": (self.enum(("barlow", "arimo", "overpass", "quicksand", "architects-daughter", "courier-prime", "plex-mono")), False),
                 **({"drawingUnit": (self.enum(("mm", "cm", "m", "in", "ft") if self.imperial else ("mm", "cm", "m")), False)} if self.drawing_unit else {}),
                 "areaDecimals": (self.uint(32), True),
@@ -2801,8 +2753,6 @@ class _Schema:
                 **(
                     {
                         "customCrs": (self.crs_definition, False),
-                        "secondCustomCrs": (self.crs_definition, False),
-                        "datumTransforms": (self.datum_transforms, False),
                     }
                     if self.custom_crs
                     else {}
@@ -2826,9 +2776,8 @@ class _Schema:
                 **({"approvedSheetTemplates": (self.approved_sheet_templates_, False)}
                    if self.approved_sheet_templates else {}),
                 **({"tableStyles": (self.table_style_defs_, False)} if self.table_style_defs else {}),
-                **({"mapSrid": (self.uint(32), False)} if self.source_crs else {}),
                 **({"autoSelect": (self.bool, False)} if self.layer_geometry else {}),
-                **({"heights": (self.heights_, False), "coordinateEpoch": (self.epoch_, False)} if self.heights else {}),
+                **({"heights": (self.heights_, False)} if self.heights else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
                 **({"pens": (self.pens_, False)} if self.pens else {}),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
@@ -2836,17 +2785,6 @@ class _Schema:
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
             }
         )(v)
-        # A second coordinate system is another system than the project's own; a project without one has none (a
-        # definition of its own is one, docs/adr/0168 §1).
-        has_system = s["srid"] != 0 or "customCrs" in s
-        second = s.get("secondSrid")
-        if second is not None and (second == 0 or not has_system or second == s["srid"]):
-            self.path.append("secondSrid")
-            self.fail("bad_value", "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz")
-        # The map's system is another EPSG system than the project's; a project without one has none.
-        if "mapSrid" in s and (s["mapSrid"] == 0 or s["srid"] == 0 or s["mapSrid"] == s["srid"]):
-            self.path.append("mapSrid")
-            self.fail("bad_value", "harita sistemi projeninkinden başka bir EPSG sistemi olmalı; yerel projenin harita sistemi olmaz")
         # A feet-and-inches style is an inch or foot drawing's (docs/adr/0262 §2).
         if "lengthStyle" in s and s.get("drawingUnit") not in ("in", "ft"):
             self.path.append("lengthStyle")
@@ -2854,20 +2792,14 @@ class _Schema:
         if "customCrs" in s and s["srid"] != 0:
             self.path.append("customCrs")
             self.fail("bad_value", "projenin kendi tanımı yalnız EPSG kodu olmayan (srid 0) projede olur")
-        if "secondCustomCrs" in s and ("secondSrid" in s or not has_system):
-            self.path.append("secondCustomCrs")
-            self.fail("bad_value", "ikinci sistem ya EPSG kodu ya tanımdır; koordinat sistemi olmayan projenin ikinci sistemi olmaz")
         # A work is a CAD project's: not a CBS project's, nor one's whose type is not asked.
         if "cadWork" in s and s.get("workspace") != "cad":
             self.path.append("cadWork")
             self.fail("bad_value", "iş yalnız CAD projesinin olur; başka türde ya da türü seçilmemiş projede yazılmaz")
-        # Ellipsoidal heights and an epoch rest on a datum (docs/adr/0519 §1).
-        if not has_system and s.get("heights", {}).get("kind") == "ellipsoidal":
+        # Ellipsoidal heights rest on a datum (docs/adr/0519 §1).
+        if s["srid"] == 0 and "customCrs" not in s and s.get("heights", {}).get("kind") == "ellipsoidal":
             self.path.append("heights")
             self.fail("bad_value", "elipsoit yüksekliği bir koordinat sistemi ister")
-        if not has_system and "coordinateEpoch" in s:
-            self.path.append("coordinateEpoch")
-            self.fail("bad_value", "koordinat epoku bir koordinat sistemi ister")
         # A view's template is one of the project's (docs/adr/0783 §2).
         ids = {t["id"] for t in s.get("viewTemplates", [])}
         for w in s.get("namedViews", []):
@@ -2878,32 +2810,15 @@ class _Schema:
 
     def heights_(self, v):
         # What the elevations are (schema 85, docs/adr/0519 §1): ellipsoidal or orthometric; only an orthometric height
-        # names a vertical system (one of VERTICAL_SRIDS) and a geoid model (a trimmed name of at most 128 letters, a
-        # lower-case 64-digit SHA-256).
-        h = self.fields({"kind": (self.text, True), "verticalSrid": (self.uint(32), False),
-                         "geoid": (self.fields({"name": (self.text, True), "sha256": (self.text, False)}), False)})(v)
+        # names a vertical system (one of VERTICAL_SRIDS).
+        h = self.fields({"kind": (self.text, True), "verticalSrid": (self.uint(32), False)})(v)
         if h["kind"] not in ("ellipsoidal", "orthometric"):
             self.fail("bad_value", f"“{h['kind']}” bir yükseklik türü değil")
-        if h["kind"] != "orthometric" and ("verticalSrid" in h or "geoid" in h):
-            self.fail("bad_value", "düşey sistem ve geoit yalnız ortometrik yüksekliğin olur")
+        if h["kind"] != "orthometric" and "verticalSrid" in h:
+            self.fail("bad_value", "düşey sistem yalnız ortometrik yüksekliğin olur")
         if "verticalSrid" in h and h["verticalSrid"] not in VERTICAL_SRIDS:
             self.fail("bad_value", f"EPSG:{h['verticalSrid']} bilinen düşey sistemlerden değil")
-        g = h.get("geoid")
-        if g is not None:
-            name = g["name"]
-            if not name or name != name.strip() or len(name) > 128:
-                self.fail("bad_value", "geoit modelinin adı kırpılmış, boş olmayan ve en çok 128 harf olmalı")
-            sha = g.get("sha256")
-            if sha is not None and not (len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)):
-                self.fail("bad_value", "geoit dosyasının özeti küçük harfli 64 onaltılık rakam olmalı")
         return h
-
-    def epoch_(self, v):
-        # The coordinates' epoch (schema 85): a decimal year from 1900 to 2100.
-        e = self.float(v)
-        if not (1900.0 <= e <= 2100.0):
-            self.fail("bad_value", "koordinat epoku 1900 ile 2100 arasında olmalı")
-        return e
 
     def xref_paths_(self, v):
         # The external references' search paths (schema 84, docs/adr/0349 §1): not empty, each trimmed, not blank, at most
@@ -3879,34 +3794,13 @@ class _Schema:
             self.fail("bad_value", "standart belgelerinin toplamı 4 MiB sınırını aşıyor")
         return documents
 
-    # The project's coordinate systems and datum choices (schema 13, spec §6.4.1, docs/adr/0168).
-
-    def three(self, v):
-        a = self.array(self.float)(v)
-        if len(a) != 3:
-            self.fail("bad_value", f"3 sayı olmalı, {len(a)} var")
-        return a
-
-    def helmert(self, v):
-        h = self.fields(
-            {
-                "scale": (self.float, True),
-                "accuracy": (self.float, False),
-                "rotation": (self.three, True),
-                "convention": (self.enum(("positionVector", "coordinateFrame")), True),
-                "translation": (self.three, True),
-            }
-        )(v)
-        return {k: h[k] for k in ("translation", "rotation", "scale", "convention", "accuracy") if k in h}
+    # The project's coordinate system (schema 13, spec §6.4.1, docs/adr/0168).
 
     def custom_datum(self, v):
         ellipsoid = self.fields({"name": (self.text, True), "semiMajor": (self.float, True), "inverseFlattening": (self.float, True)})
-        d = self.fields({"name": (self.text, True), "toWgs84": (self.helmert, False), "ellipsoid": (ellipsoid, True)})(v)
+        d = self.fields({"name": (self.text, True), "ellipsoid": (ellipsoid, True)})(v)
         e = d["ellipsoid"]
-        out = {"name": d["name"], "ellipsoid": {"name": e["name"], "semiMajor": e["semiMajor"], "inverseFlattening": e["inverseFlattening"]}}
-        if "toWgs84" in d:
-            out["toWgs84"] = d["toWgs84"]
-        return out
+        return {"name": d["name"], "ellipsoid": {"name": e["name"], "semiMajor": e["semiMajor"], "inverseFlattening": e["inverseFlattening"]}}
 
     def crs_plane(self, v):
         similarity = ("east", "north", "rotation", "scale")
@@ -3929,12 +3823,11 @@ class _Schema:
     def crs_system(self, v):
         allowed = {
             "tm": ("kind", "datum", "customDatum", "latitudeOfOrigin", "centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"),
-            "geographic": ("kind", "datum", "customDatum"),
             "local": ("kind", "base", "plane"),
         }
         s = self.fields(
             {
-                "kind": (self.enum(("tm", "geographic", "local")), True),
+                "kind": (self.enum(("tm", "local")), True),
                 "datum": (self.enum(REGISTRY_DATUMS), False),
                 "customDatum": (self.custom_datum, False),
                 "latitudeOfOrigin": (self.float, False),
@@ -3951,7 +3844,7 @@ class _Schema:
         if stray:
             self.path.append(stray[0])
             self.fail("unknown_field", f"“{kind}” sisteminde bu alan olmaz")
-        required = {"tm": ("centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"), "geographic": (), "local": ("base", "plane")}[kind]
+        required = {"tm": ("centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"), "local": ("base", "plane")}[kind]
         for k in required:
             if k not in s:
                 self.path.append(k)
@@ -3968,25 +3861,6 @@ class _Schema:
         if problem:
             self.fail("bad_value", problem)
         return d
-
-    def datum_transform(self, v):
-        grid = self.fields({"id": (self.text, True), "file": (self.text, True), "size": (self.uint(64), True), "accuracy": (self.float, False)})
-        t = self.fields({"to": (self.enum(REGISTRY_DATUMS), True), "from": (self.enum(REGISTRY_DATUMS), True), "grid": (grid, False),
-                         "name": (self.text, True), "helmert": (self.helmert, False)})(v)
-        out = {"from": t["from"], "to": t["to"], "name": t["name"]}
-        if "helmert" in t:
-            out["helmert"] = t["helmert"]
-        if "grid" in t:
-            g = t["grid"]
-            out["grid"] = {k: g[k] for k in ("id", "file", "size", "accuracy") if k in g}
-        return out
-
-    def datum_transforms(self, v):
-        all_ = self.array(self.datum_transform)(v)
-        problem = choices_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
 
     def layer_snap_(self, v):
         """A layer's own snapping (schema 10): exactly one of `off` (true only) and a non-empty list of known,

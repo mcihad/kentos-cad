@@ -2,7 +2,7 @@
 """Kaynak dosyalarının boyu (CLAUDE.md §8, ADR 8054 §7): hiçbir Rust dosyası 2 000 satırı geçmez.
 
 Masaüstünün çekirdeği (apps/desktop/src) bu sınırı kendi sınamasıyla tutar (src/tests/source_size_tests.rs). Bu betik
-aynı sınırı çalışma alanının öbür crate'lerine ve programlarına uygular (crates/, apps/; crates/vendor/ ve betikle yazılan geographiclib-rs kopyası dış koddur).
+aynı sınırı çalışma alanının öbür crate'lerine ve programlarına uygular (crates/, apps/; crates/vendor/ dış koddur).
 
 - Yeni bir dosya sınırı geçemez.
 - Modül bildirimleri (`mod x;`, `#[path = …]`) sayılmaz: içeriği alt dosyaya veren satırlardır.
@@ -28,10 +28,9 @@ MOST_LINES = 2_000
 def sources():
     listed = subprocess.run(['git', 'ls-files', '*.rs'], cwd=ROOT, capture_output=True, text=True, check=True)
     for path in listed.stdout.splitlines():
-        # Outside code: crates/vendor/ and the release copies a script writes and checks (geographiclib-rs,
-        # scripts/vendor/geographiclib.py --check); a hand split of theirs would break the check.
+        # Outside code: crates/vendor/.
         # A file deleted from the tree but still in the index has no size.
-        if (ROOT / path).is_file() and path.startswith(('crates/', 'apps/')) and not path.startswith(('crates/vendor/', 'crates/shared/geographiclib-rs/')):
+        if (ROOT / path).is_file() and path.startswith(('crates/', 'apps/')) and not path.startswith('crates/vendor/'):
             # Deleted but not committed yet: git still lists it.
             if (ROOT / path).exists():
                 yield path

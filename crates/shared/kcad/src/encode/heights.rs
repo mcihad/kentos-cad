@@ -57,25 +57,9 @@ impl<'d> Encoder<'d> {
                 "elipsoit yüksekliği bir koordinat sistemi ister; yerel projede yalnız ortometrik yükseklik olur",
             ));
         }
-        self.open(
-            1 + usize::from(h.geoid.is_some()) + usize::from(h.vertical_srid.is_some()),
-            true,
-        )?;
+        self.open(1 + usize::from(h.vertical_srid.is_some()), true)?;
         self.key("kind");
         self.w.text(kind);
-        if let Some(g) = &h.geoid {
-            self.key("geoid");
-            self.at(Seg::Name("geoid"), |e| {
-                e.open(1 + usize::from(g.sha256.is_some()), true)?;
-                e.key("name");
-                e.text(&g.name)?;
-                if let Some(sha) = &g.sha256 {
-                    e.key("sha256");
-                    e.text(sha)?;
-                }
-                Ok(())
-            })?;
-        }
         if let Some(v) = h.vertical_srid {
             self.key("verticalSrid");
             self.w.uint(u64::from(v));

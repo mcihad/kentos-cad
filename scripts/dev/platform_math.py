@@ -42,7 +42,7 @@ PORT = re.compile(r"\b(js_[a-z0-9_]+|jsmath|truthy|stable_sort|cmp_nan_equal|sor
 
 # Not computing crates: the interface works in pixels; the vendored code is its authors'; the base holds the rule.
 LEFT_OUT = (
-    "crates/vendor/", "crates/shared/geographiclib-rs/", "crates/shared/num/", "crates/ui/", "crates/sheet-ui/",
+    "crates/vendor/", "crates/shared/num/", "crates/ui/", "crates/sheet-ui/",
     "crates/model-view-ui/", "crates/render/", "apps/ui-showcase/",
 )
 

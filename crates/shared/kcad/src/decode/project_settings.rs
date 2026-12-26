@@ -4,8 +4,8 @@ use super::*;
 
 pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSettings, KcadError> {
     let (mut srid, mut area_unit, mut angle_unit, mut plot_scale) = (None, None, None, None);
-    let (mut drawing_unit, mut second_srid) = (None, None);
-    let (mut custom_crs, mut second_custom_crs, mut datum_transforms) = (None, None, Vec::new());
+    let mut drawing_unit = None;
+    let mut custom_crs = None;
     let mut layer_states = Vec::new();
     let (mut line_types, mut line_type_scale) = (Vec::new(), None);
     let mut hatch_patterns = Vec::new();
@@ -19,11 +19,10 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let mut approved_sheet_templates = Vec::new();
     let mut table_styles = Vec::new();
     let mut standard_exceptions = Vec::new();
-    let mut map_srid: Option<u32> = None;
     let mut auto_select: Option<bool> = None;
     let mut length_style = None;
     let mut xref_paths = Vec::new();
-    let (mut heights, mut coordinate_epoch) = (None, None);
+    let mut heights = None;
     let mut working_elevation = None;
     let (mut text_styles, mut dimension_styles) = (Vec::new(), Vec::new());
     let mut leader_styles = Vec::new();
@@ -60,24 +59,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "toolLayers" if has.tool_layers => tool_layers = styles::tool_layers(r)?,
             // The extension `kentos.pens` (docs/adr/9369): the project's named pens, read whole and checked.
             "pens" if has.pens => pens = styles::pens(r)?,
-            // Schema 98: the map's system.
-            "mapSrid" if has.map_srid => {
-                let at = r.position();
-                let v = r.uint(u64::from(u32::MAX))?;
-                // `srid` comes first in the encoded order: the project's own system is known.
-                let own = srid;
-                let map = u32::try_from(v)
-                    .ok()
-                    .filter(|&m| m > 0 && Some(m) != own && own != Some(0))
-                    .ok_or_else(|| {
-                        r.fail_at(
-                            Code::BadValue,
-                            at,
-                            "harita sistemi projeninkinden başka bir EPSG sistemi olmalı; yerel projenin harita sistemi olmaz",
-                        )
-                    })?;
-                map_srid = Some(map);
-            }
             "standardDocs" if has.standard_docs => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -353,10 +334,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 )?)
             }
             "customCrs" if has.custom_crs => custom_crs = Some(crs::crs_definition(r)?),
-            "secondCustomCrs" if has.custom_crs => {
-                second_custom_crs = Some(crs::crs_definition(r)?)
-            }
-            "datumTransforms" if has.custom_crs => datum_transforms = crs::datum_transforms(r)?,
             "layerStates" if has.layer_states => {
                 layer_states = layer_states_list(r, has.frozen, has.patterns)?
             }
@@ -365,14 +342,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "ucs" if has.ucs => ucs = Some(ucs::ucs(r)?),
             "namedUcs" if has.ucs => named_ucs = ucs::named_ucs(r)?,
             "heights" if has.heights => heights = Some(height_reference(r)?),
-            "coordinateEpoch" if has.heights => {
-                let at = r.position();
-                let e = r.float()?;
-                if let Some(why) = kentos_contracts::epoch_problem(e) {
-                    return Err(r.fail_at(Code::BadValue, at, &why));
-                }
-                coordinate_epoch = Some(e);
-            }
             // The extension `kentos.working-elevation` (docs/adr/9407 §4): the project's working elevation.
             "workingElevation" if has.working_elevation => {
                 let at = r.position();
@@ -454,20 +423,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                     has.dimension_text_styles,
                 )?
             }
-            // `srid` and `customCrs` come first in the encoded order: the project's own system is known.
-            "secondSrid" if has.second_srid => {
-                let at = r.position();
-                let second = r.uint(u64::from(u32::MAX))? as u32;
-                if second == 0 || (srid == Some(0) && custom_crs.is_none()) || srid == Some(second)
-                {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz",
-                    ));
-                }
-                second_srid = Some(second);
-            }
             "areaDecimals" => area_decimals = Some(r.uint(u64::from(u32::MAX))? as u32),
             "lengthDecimals" => length_decimals = Some(r.uint(u64::from(u32::MAX))? as u32),
             _ => return Err(unknown(r)),
@@ -476,8 +431,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     })?;
     let srid = required(r, srid, "srid")?;
     // A definition of its own is the system of a project without an EPSG
-    // code; a second definition is no second EPSG code, and needs a system to
-    // be the second of (docs/adr/0168 §1).
+    // code (docs/adr/0168 §1).
     let relation = |key: &'static str, what: &str, r: &mut Reader<'_>| {
         r.push(Seg::Name(key));
         let e = r.fail(Code::BadValue, what);
@@ -499,15 +453,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             r,
         ));
     }
-    if second_custom_crs.is_some() && (second_srid.is_some() || (srid == 0 && custom_crs.is_none()))
-    {
-        return Err(relation(
-            "secondCustomCrs",
-            "ikinci sistem ya EPSG kodu ya tanımdır; koordinat sistemi olmayan projenin ikinci sistemi olmaz",
-            r,
-        ));
-    }
-    // Ellipsoidal heights and an epoch rest on a datum: a project without a system has neither (docs/adr/0519 §1).
+    // Ellipsoidal heights rest on a datum: a project without a system has none (docs/adr/0519 §1).
     let system = srid != 0 || custom_crs.is_some();
     if !system
         && heights
@@ -517,13 +463,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         return Err(relation(
             "heights",
             "elipsoit yüksekliği bir koordinat sistemi ister; yerel projede yalnız ortometrik yükseklik olur",
-            r,
-        ));
-    }
-    if !system && coordinate_epoch.is_some() {
-        return Err(relation(
-            "coordinateEpoch",
-            "koordinat epoku bir koordinat sistemi ister",
             r,
         ));
     }
@@ -543,7 +482,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         tool_layers,
         pens,
         heights,
-        coordinate_epoch,
         working_elevation,
         line_type_scale,
         line_types,
@@ -558,10 +496,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         cad_work,
         drawing_font,
         drawing_unit,
-        second_srid,
         custom_crs,
-        second_custom_crs,
-        datum_transforms,
         layer_states,
         text_styles,
         dimension_styles,
@@ -579,7 +514,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         table_styles,
         standard_exceptions,
         review_notes,
-        map_srid,
         auto_select,
         length_style,
         xref_paths,

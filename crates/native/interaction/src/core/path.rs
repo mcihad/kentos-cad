@@ -89,7 +89,6 @@ use crate::continuation;
 use crate::draw_z;
 use crate::faces;
 use crate::format::Format;
-use crate::ground;
 use crate::holes;
 use crate::log::Level;
 use crate::points::{self, SAME, wire, wire_all};
@@ -325,8 +324,6 @@ pub struct Path {
     memory: Memory,
     /// The project's units, as of the last call (Adım boyu's value in the prompt).
     format: Format,
-    /// A geographic project's system: Mesafe ölç and Alan hesapla measure on its ellipsoid.
-    geographic: Option<kentos_geometry_core::crs::System>,
     /// İçine tıkla: where the pointer is and the region around it.
     inside: Option<(Vec2, Option<Region>)>,
     /// The faces of the visible line work, kept while the drawing and the view stand.
@@ -396,7 +393,6 @@ impl Path {
             pressed_at: None,
             memory: Memory::default(),
             format: Format::default(),
-            geographic: None,
             inside: None,
             faces: FaceCache::default(),
             measured: None,
@@ -464,30 +460,9 @@ impl Path {
         }
         self.memory = *cx.memory;
         self.format = cx.format();
-        self.geographic = matches!(self.shape, Shape::MeasureLength | Shape::MeasureArea)
-            .then(|| ground::geographic_system(cx.doc.settings()))
-            .flatten();
         if self.shape == Shape::Wall {
             self.wall_offer = wall::offered(cx.doc.settings());
         }
-    }
-
-    /// A geographic project's measure on its ellipsoid: the path's length and the ring's area; none in a
-    /// projected project or beyond the system.
-    fn on_ellipsoid(
-        &self,
-        pts: &[Vec2],
-        bulges: Option<&[f64]>,
-        closed: bool,
-    ) -> Option<(f64, Option<f64>)> {
-        let system = self.geographic.as_ref()?;
-        let ring = Ring {
-            pts: Coords::plane(pts.to_vec()),
-            bulges: bulges.map(<[f64]>::to_vec),
-        };
-        kentos_geometry_core::crs::ground::ground_measures(system, &[ring], closed, None)
-            .ok()
-            .map(|m| (m.ellipsoid_length, m.ellipsoid_area))
     }
 
     /// Whether Çoklu çizgi offers Genişlik (docs/adr/0258): not a room's separator.
@@ -847,33 +822,6 @@ impl Path {
                 self.tracing() && Some(*from) == self.last() && Some(*to) == end
             })
             .map(|(_, _, w)| w)
-    }
-}
-
-/// A geographic project's measure: its drawing is in degrees, so the path's length or the area and its
-/// perimeter are taken on the system's ellipsoid and said so, in metres; none in a projected project.
-fn measured_on_ellipsoid(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Option<String> {
-    let f = cx.format();
-    Some(
-        match ground::on_geographic_ellipsoid(cx.doc.settings(), rings, closed)? {
-            Ok((length, Some(area))) if closed => {
-                format!(
-                    "Elipsoit üstünde: Alan {}   Çevre {}",
-                    f.area(area),
-                    f.length(length)
-                )
-            }
-            Ok((length, _)) => format!("Elipsoit üstünde: uzunluk {}", f.length(length)),
-            Err(()) => ground::UNREACHED.to_owned(),
-        },
-    )
-}
-
-/// An area and its perimeter as the box says them: on a geographic project's ellipsoid, else on the plane as given.
-fn area_and_perimeter(rings: &[Ring], area: f64, perimeter: f64, cx: &Context<'_>) -> (f64, f64) {
-    match ground::on_geographic_ellipsoid(cx.doc.settings(), rings, true) {
-        Some(Ok((length, Some(on_ellipsoid)))) => (on_ellipsoid, length),
-        _ => (area, perimeter),
     }
 }
 
@@ -1730,10 +1678,7 @@ impl Tool for Path {
                         format!("Yay boyu {}", format.length(a.r * a.sweep.abs())),
                     ],
                     (None, None) => vec![
-                        self.on_ellipsoid(&[last, end], None, false).map_or_else(
-                            || format.length(dist(last, end)),
-                            |(l, _)| format.length(l),
-                        ),
+                        format.length(dist(last, end)),
                         format!(
                             "{} {}",
                             format.direction_name(),
@@ -1742,16 +1687,11 @@ impl Tool for Path {
                     ],
                 };
                 if self.shape == Shape::MeasureLength {
-                    let total = self
-                        .on_ellipsoid(&pts, Some(&bulges), false)
-                        .map_or_else(|| bulge_path_length(&pts, Some(&bulges), false), |(l, _)| l);
+                    let total = bulge_path_length(&pts, Some(&bulges), false);
                     lines.push(format!("Toplam {}", format.length(total)));
                 }
                 if area_shape {
-                    let area = self
-                        .on_ellipsoid(&pts, Some(&bulges), true)
-                        .and_then(|(_, a)| a)
-                        .unwrap_or_else(|| bulge_ring_area(&pts, Some(&bulges)).abs());
+                    let area = bulge_ring_area(&pts, Some(&bulges)).abs();
                     lines.push(format!("Alan {}", format.area(area)));
                 }
                 // Duvar: the loop so far, to the cursor and back to its first corner, on the walls' path

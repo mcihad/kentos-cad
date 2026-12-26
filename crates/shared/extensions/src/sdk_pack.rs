@@ -82,7 +82,7 @@ listesi, `multiple: false` ise tek kimlik ya da None; kod her birini `ctx.doc.en
 alan ve nesne seçimi temizlenir), `filePicker` (`id`, `label`, `filters`: `[{name, extensions}]`; okunacak dosyanın yolu
 yazılır ya da Seç… ile seçilir, değeri mutlak yol ya da None; manifest `files.userSelected` ister; `save: true`
 yazılacak yeri sorar: `defaultName`, `files.userSelectedWrite`),
-`crsPicker` (`id`, `label`, `value`; KentOS'un sistemlerinden, verilmezse çizimin; değeri `EPSG:<kod>`), `pointPicker`
+`pointPicker`
 (`id`, `label`, `value`; "x, y" yazılır ya da Çizimden seç, değeri [x, y]), `shapePicker` (`id`, `label`, `shape`:
 line, polygon, rectangle, circle; çizimde çizilir, değeri GeoJSON), `attachments` (`id`, `label`, `of`: bir `featurePicker`; o kaydın ekleri,
 Aç ve KentOS'un ekle düğmeleri), `button` (`id`,

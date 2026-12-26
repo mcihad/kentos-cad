@@ -1,14 +1,8 @@
-//! Projection arithmetic (docs/adr/0165 §3): a latitude and longitude on an
-//! ellipsoid to a transverse Mercator grid (the TM3 zones, UTM), for a new
-//! project's start view on a province's centre. Karney (2011), “Transverse
-//! Mercator with an accuracy of a few nanometers”, the Krüger series to the
-//! sixth order in n, as PROJ's `tmerc`; the cases are PROJ's
-//! (fixtures/geodesy/v1/tm-forward.json, scripts/fixtures/tm_cases.py).
-//! `libm` keeps every platform bit for bit equal. The way back is
-//! `tm_inverse`; the projection's scale at a point, `tm_scale`
-//! (the reference is PROJ's `get_factors`, scripts/fixtures/ground_cases.py).
+//! Projection arithmetic (docs/adr/0165 §3): a latitude and longitude on an ellipsoid to a transverse Mercator grid (the
+//! TM3 zones, UTM) and back. Karney (2011), “Transverse Mercator with an accuracy of a few nanometers”, the Krüger
+//! series to the sixth order in n, as PROJ's `tmerc`; the cases are PROJ's (fixtures/geodesy/v1/tm-forward.json,
+//! scripts/fixtures/tm_cases.py). `libm` keeps every platform bit for bit equal.
 
-use crate::api::Op;
 use crate::op;
 use crate::vec2::Vec2;
 use kentos_num::PI;
@@ -26,15 +20,6 @@ pub struct Tm {
     pub semi_major: f64,
     pub inverse_flattening: f64,
 }
-
-crate::json_struct!(Tm {
-    central_meridian => "centralMeridian",
-    scale_factor => "scaleFactor",
-    false_easting => "falseEasting",
-    false_northing => "falseNorthing",
-    semi_major => "semiMajor",
-    inverse_flattening => "inverseFlattening",
-});
 
 /// The rectifying radius A (Karney 2011, eq. 14) and the Krüger series'
 /// coefficients α₁…α₆ (eq. 35) of an ellipsoid of semi-major axis `a` and
@@ -58,32 +43,6 @@ fn kruger(a: f64, n: f64) -> (f64, [f64; 6]) {
     (a_big, alpha)
 }
 
-/// A point on the conformal sphere's transverse Mercator: the conformal
-/// latitude's tangent τ′, the sphere's (ξ′, η′), and sin φ and cos λ.
-struct Sphere {
-    t: f64,
-    xi_p: f64,
-    eta_p: f64,
-    sin_phi: f64,
-    cos_lambda: f64,
-}
-
-fn sphere(p: &Tm, e: f64, lat: f64, lon: f64) -> Sphere {
-    let rad = PI / 180.0;
-    let phi = lat * rad;
-    let lambda = (lon - p.central_meridian) * rad;
-    let s = kentos_num::sin(phi);
-    let t = kentos_num::sinh(kentos_num::atanh(s) - e * kentos_num::atanh(e * s));
-    let c = kentos_num::cos(lambda);
-    Sphere {
-        t,
-        xi_p: kentos_num::atan2(t, c),
-        eta_p: kentos_num::atanh(kentos_num::sin(lambda) / libm::sqrt(1.0 + t * t)),
-        sin_phi: s,
-        cos_lambda: c,
-    }
-}
-
 /// The point at `lat`, `lon` (degrees) on the projection's grid: east and
 /// north, the core's x and y. None for parameters that make no projection,
 /// or a point the projection cannot reach (on the equator 90° from the
@@ -102,7 +61,13 @@ pub fn tm_forward(p: &Tm, lat: f64, lon: f64) -> Option<Vec2> {
     let e = libm::sqrt(f * (2.0 - f));
     let n = f / (2.0 - f);
     let (a_big, alpha) = kruger(p.semi_major, n);
-    let Sphere { xi_p, eta_p, .. } = sphere(p, e, lat, lon);
+    // The point on the conformal sphere's transverse Mercator: the conformal latitude's tangent, then (ξ′, η′).
+    let rad = PI / 180.0;
+    let lambda = (lon - p.central_meridian) * rad;
+    let s = kentos_num::sin(lat * rad);
+    let t = kentos_num::sinh(kentos_num::atanh(s) - e * kentos_num::atanh(e * s));
+    let xi_p = kentos_num::atan2(t, kentos_num::cos(lambda));
+    let eta_p = kentos_num::atanh(kentos_num::sin(lambda) / libm::sqrt(1.0 + t * t));
     let (mut xi, mut eta) = (xi_p, eta_p);
     for (j, a) in alpha.iter().enumerate() {
         let k = 2.0 * (j as f64 + 1.0);
@@ -113,45 +78,6 @@ pub fn tm_forward(p: &Tm, lat: f64, lon: f64) -> Option<Vec2> {
     let east = p.false_easting + k0a * eta;
     let north = p.false_northing + k0a * xi;
     (east.is_finite() && north.is_finite()).then(|| Vec2::new(east, north))
-}
-
-/// The projection's point scale at `lat`, `lon` (degrees): Karney (2011),
-/// eqs. 25 and 28, the Krüger series' derivative |dζ/dζ′| times the
-/// conformal sphere's scale, as GeographicLib's `TransverseMercator`
-/// gives it. The same in every direction (the projection is conformal).
-/// None where `tm_forward` has no point, and at the poles.
-pub fn tm_scale(p: &Tm, lat: f64, lon: f64) -> Option<f64> {
-    if !(p.semi_major > 0.0
-        && p.inverse_flattening > 1.0
-        && p.scale_factor > 0.0
-        && lat.is_finite()
-        && lon.is_finite()
-        && lat.abs() < 90.0)
-    {
-        return None;
-    }
-    let f = 1.0 / p.inverse_flattening;
-    let e2 = f * (2.0 - f);
-    let n = f / (2.0 - f);
-    let (a_big, alpha) = kruger(p.semi_major, n);
-    let Sphere {
-        t,
-        xi_p,
-        eta_p,
-        sin_phi,
-        cos_lambda,
-    } = sphere(p, libm::sqrt(e2), lat, lon);
-    let (mut re, mut im) = (1.0, 0.0);
-    for (j, a) in alpha.iter().enumerate() {
-        let k = 2.0 * (j as f64 + 1.0);
-        re += k * a * kentos_num::cos(k * xi_p) * kentos_num::cosh(k * eta_p);
-        im -= k * a * kentos_num::sin(k * xi_p) * kentos_num::sinh(k * eta_p);
-    }
-    let cos_phi = kentos_num::cos(lat * (PI / 180.0));
-    let on_sphere =
-        libm::sqrt(1.0 - e2 * sin_phi * sin_phi) / cos_phi / kentos_num::hypot(t, cos_lambda);
-    let k = p.scale_factor * (a_big / p.semi_major) * kentos_num::hypot(re, im) * on_sphere;
-    (k.is_finite() && k > 0.0).then_some(k)
 }
 
 /// The latitude and longitude (degrees) of the grid point `east`, `north`:
@@ -217,10 +143,6 @@ pub fn tm_inverse(p: &Tm, east: f64, north: f64) -> Option<(f64, f64)> {
     let lon = p.central_meridian + lambda * deg;
     (lat.is_finite() && lon.is_finite()).then_some((lat, lon))
 }
-
-pub(crate) static OPS: &[Op] = &[op!("tmForward", |p: Tm, lat: f64, lon: f64| {
-    tm_forward(&p, lat, lon)
-})];
 
 #[cfg(test)]
 mod tests {

@@ -66,23 +66,14 @@ pub const SCHEMA_WITH_LAYER_SNAP: u32 = 10;
 /// refuses a drawing that names one rather than read its millimetres as metres.
 pub const SCHEMA_WITH_DRAWING_UNIT: u32 = 11;
 
-/// Document schema 12 (docs/specs/kcad-v2.md §6.1): schema 11 and the
-/// project's second coordinate system, the settings' `secondSrid`
-/// (docs/adr/0167 §1). A writer writes it only when the project has one: any
-/// other drawing stays 11 or older, byte for byte, and a reader of those still
-/// opens it; one of those refuses a drawing that has one rather than drop it
-/// unseen at the next save.
-pub const SCHEMA_WITH_SECOND_SRID: u32 = 12;
-
-/// Document schema 13 (docs/specs/kcad-v2.md §6.1): schema 12 and the
-/// project's own coordinate systems and datum choices, the settings'
-/// `customCrs`, `secondCustomCrs` and `datumTransforms` (docs/adr/0168). A
-/// writer writes it only when the project has one of them: any other drawing
-/// stays 12 or older, byte for byte; a reader of those refuses a drawing that
-/// has one rather than open a project of its own system as one without any.
+/// Document schema 13 (docs/specs/kcad-v2.md §6.1): schema 11 and the
+/// project's own coordinate system, the settings' `customCrs`
+/// (docs/adr/0168). A writer writes it only when the project has one: any
+/// other drawing stays 11 or older, byte for byte; a reader of those refuses a
+/// drawing that has one rather than open a project of its own system as one
+/// without any.
 pub const SCHEMA_WITH_CUSTOM_CRS: u32 = 13;
 
-/// Document schema 17 (docs/specs/kcad-v2.md §6.1): schema 16 and the
 /// multi-part polyline and multi-point object, a polyline's and a point's
 /// `parts` (docs/adr/0174). A writer writes it only when one of them has
 /// them: any other drawing stays 16 or older, byte for byte; a reader of
@@ -377,14 +368,12 @@ pub const SCHEMA_WITH_XREF_PATHS: u32 = 84;
 /// Schema 85 (docs/adr/0351 §1, §2): an insert's `clipping` (its JSON) and an external reference's `page` and
 /// `underlay` (a PDF underlay), written only when the drawing has one.
 pub const SCHEMA_WITH_CLIPPING: u32 = 85;
-/// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind, vertical system and
-/// geoid model) and `coordinateEpoch`, written only when the project names one.
+/// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind and vertical
+/// system), written only when the project names one.
 pub const SCHEMA_WITH_HEIGHTS: u32 = 86;
 /// Schema 88: a raster's `georef`, the record of how it was georeferenced (its JSON), written only
 /// when a raster has one.
 pub const SCHEMA_WITH_GEOREF: u32 = 88;
-/// Schema 98: the settings' `mapSrid` (the map's system), written only when the project has one.
-pub const SCHEMA_WITH_MAP_SRID: u32 = 98;
 /// Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition when it is no
 /// EPSG code, written only when a record has one.
 pub const SCHEMA_WITH_GEOREF_CRS: u32 = 100;

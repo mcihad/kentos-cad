@@ -137,7 +137,6 @@ macro_rules! command_table {
             CAD_SHAPES_EDIT(crate::CAD_SHAPES_EDIT_VERSION) desktop: crate::ShapesEdit => crate::ShapesEdited, crate::EntitiesEditPlan;
             CAD_ENTITIES_VERTEX(crate::CAD_ENTITIES_VERTEX_VERSION) desktop: crate::EntitiesVertex => crate::EntitiesVertexed, crate::EntitiesVertexPlan;
             CAD_ENTITIES_PICK(crate::CAD_ENTITIES_PICK_VERSION) desktop: crate::EntitiesPick => crate::EntitiesPicked, crate::EntitiesPicked;
-            CAD_CRS_TRANSFORM(crate::CAD_CRS_TRANSFORM_VERSION) desktop: crate::CrsTransform => crate::CrsTransformed, crate::CrsTransformed;
             CAD_ENTITIES_ISOLATE(crate::CAD_ENTITIES_ISOLATE_VERSION) desktop: crate::EntitiesIsolate => crate::EntitiesIsolated, crate::EntitiesIsolated;
             CAD_ENTITIES_SELECT(crate::CAD_ENTITIES_SELECT_VERSION) desktop: crate::EntitiesSelect => crate::EntitiesSelected, crate::EntitiesSelected;
             CAD_SNAP_FIND(crate::CAD_SNAP_FIND_VERSION) desktop: crate::SnapFind => crate::SnapFound, crate::SnapFound;

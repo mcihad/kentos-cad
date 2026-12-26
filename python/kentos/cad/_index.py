@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from . import annotations, arc, arch, areas, arrays, assets, attachments, bcf, beams, blocks, casework, changeset, circle, columns, constraints, constructions, crs, curves, delivery, dimensions, dimensionsets, donut, drawing, elementtypes, elevations, entities, extract, fields, file, fonts, form, grids, hatches, hatchpatterns, ifc, images, inserts, layers, leaders, legends, levels, library, line, linetypes, masses, materials, modules, navigator, north, nurbs, openings, openingtypes, options, parameters, photos, plotstyles, point, points, polygon, polyline, program, railings, ramps, rectangle, revcloud, review, revisions, roofs, schedules, sections, sector, settings, shapes, sheets, site, slabs, snap, spaces, stairs, standards, styles, symbols, tables, tags, templates, texts, ucs, underlay, units, viewmarks, views, walls, xrefs
+from . import annotations, arc, arch, areas, arrays, assets, attachments, bcf, beams, blocks, casework, changeset, circle, columns, constraints, constructions, curves, delivery, dimensions, dimensionsets, donut, drawing, elementtypes, elevations, entities, extract, fields, file, fonts, form, grids, hatches, hatchpatterns, ifc, images, inserts, layers, leaders, legends, levels, library, line, linetypes, masses, materials, modules, navigator, north, nurbs, openings, openingtypes, options, parameters, photos, plotstyles, point, points, polygon, polyline, program, railings, ramps, rectangle, revcloud, review, revisions, roofs, schedules, sections, sector, settings, shapes, sheets, site, slabs, snap, spaces, stairs, standards, styles, symbols, tables, tags, templates, texts, ucs, underlay, units, viewmarks, views, walls, xrefs
 
 COMMANDS: dict[str, Any] = {
     "cad.annotations.scales": annotations.scales,
@@ -51,7 +51,6 @@ COMMANDS: dict[str, Any] = {
     "cad.constraints.edit": constraints.edit,
     "cad.constraints.query": constraints.query,
     "cad.constructions.create": constructions.create,
-    "cad.crs.transform": crs.transform,
     "cad.curves.construct": curves.construct,
     "cad.curves.edit": curves.edit,
     "cad.delivery.edit": delivery.edit,
@@ -242,4 +241,4 @@ COMMANDS: dict[str, Any] = {
 }
 """The command id → its wrapper (``kentos.cad.polygon.create`` …)."""
 
-NAMESPACES = ("annotations", "arc", "arch", "areas", "arrays", "assets", "attachments", "bcf", "beams", "blocks", "casework", "changeset", "circle", "columns", "constraints", "constructions", "crs", "curves", "delivery", "dimensions", "dimensionsets", "donut", "drawing", "elementtypes", "elevations", "entities", "extract", "fields", "file", "fonts", "form", "grids", "hatches", "hatchpatterns", "ifc", "images", "inserts", "layers", "leaders", "legends", "levels", "library", "line", "linetypes", "masses", "materials", "modules", "navigator", "north", "nurbs", "openings", "openingtypes", "options", "parameters", "photos", "plotstyles", "point", "points", "polygon", "polyline", "program", "railings", "ramps", "rectangle", "revcloud", "review", "revisions", "roofs", "schedules", "sections", "sector", "settings", "shapes", "sheets", "site", "slabs", "snap", "spaces", "stairs", "standards", "styles", "symbols", "tables", "tags", "templates", "texts", "ucs", "underlay", "units", "viewmarks", "views", "walls", "xrefs",)
+NAMESPACES = ("annotations", "arc", "arch", "areas", "arrays", "assets", "attachments", "bcf", "beams", "blocks", "casework", "changeset", "circle", "columns", "constraints", "constructions", "curves", "delivery", "dimensions", "dimensionsets", "donut", "drawing", "elementtypes", "elevations", "entities", "extract", "fields", "file", "fonts", "form", "grids", "hatches", "hatchpatterns", "ifc", "images", "inserts", "layers", "leaders", "legends", "levels", "library", "line", "linetypes", "masses", "materials", "modules", "navigator", "north", "nurbs", "openings", "openingtypes", "options", "parameters", "photos", "plotstyles", "point", "points", "polygon", "polyline", "program", "railings", "ramps", "rectangle", "revcloud", "review", "revisions", "roofs", "schedules", "sections", "sector", "settings", "shapes", "sheets", "site", "slabs", "snap", "spaces", "stairs", "standards", "styles", "symbols", "tables", "tags", "templates", "texts", "ucs", "underlay", "units", "viewmarks", "views", "walls", "xrefs",)

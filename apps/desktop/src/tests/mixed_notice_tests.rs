@@ -240,7 +240,7 @@ fn the_working_elevation_is_typed_and_shown_in_the_drawings_unit_to_its_last_dig
     // A local millimetre drawing: typed and shown in millimetres, kept in metres as the geometry is.
     let model = &mut app.document.as_mut().expect("a drawing").model;
     let mut s = model.settings().clone();
-    (s.srid, s.second_srid, s.custom_crs) = (0, None, None);
+    (s.srid, s.custom_crs) = (0, None);
     s.drawing_unit = Some(kentos_commands::DrawingUnit::Mm);
     model.set_settings(s);
     type_elevation(&mut app, "1250");

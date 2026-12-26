@@ -380,12 +380,9 @@ mod tests {
             settings.variables = variables_of(&s["variables"]);
             // A definition of the project's own: the registry's TM30 under another name.
             if let Some(custom) = s.get("customCrs") {
-                let base = crate::crs::system(5254)
-                    .and_then(|r| r.transform_system())
-                    .expect("TUREF / TM30");
-                settings.custom_crs =
-                    crate::systems::definition_from(custom["name"].as_str().unwrap_or(""), &base);
-                assert!(settings.custom_crs.is_some());
+                let own = serde_json::json!({"name": custom["name"], "system": {"kind": "tm", "datum": "TUREF",
+                    "centralMeridian": 30.0, "scaleFactor": 1.0, "falseEasting": 500000.0, "falseNorthing": 0.0}});
+                settings.custom_crs = serde_json::from_value(own).expect("a definition");
             }
             let now = case["now"].as_str().expect("now");
             let wall = kentos_geometry_core::time::read(now)

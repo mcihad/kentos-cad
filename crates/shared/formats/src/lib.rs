@@ -25,12 +25,7 @@
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 // Without every codec some shared helpers go unused; the full build still finds dead code (docs/adr/8054 §11).
 #![cfg_attr(
-    not(all(
-        feature = "dxf",
-        feature = "pdf",
-        feature = "geotiff",
-        feature = "spreadsheet"
-    )),
+    not(all(feature = "dxf", feature = "pdf", feature = "spreadsheet")),
     allow(dead_code)
 )]
 
@@ -43,8 +38,6 @@ pub(crate) mod exact;
 pub mod exif;
 pub mod extract;
 pub mod geom;
-#[cfg(feature = "geotiff")]
-pub mod geotiff;
 pub mod import;
 mod import_bounds;
 pub mod lin;
@@ -56,7 +49,6 @@ pub mod pat;
 #[cfg(feature = "pdf")]
 pub mod pdf;
 pub mod report;
-pub mod reproject;
 pub mod spaces;
 #[cfg(feature = "spreadsheet")]
 pub mod table_file;

@@ -85,7 +85,7 @@ impl App {
         if self.drawing_included(s).is_empty() && !layouts_only {
             return Some(Hold::Nothing);
         }
-        if !(s.crs.matches(&self.project_system()) || self.drawing_moves(s)) {
+        if !s.crs.matches(&self.project_system()) {
             return Some(Hold::System);
         }
         None
@@ -158,12 +158,11 @@ mod tests {
             "the approximation does not hold it"
         );
         assert!(
-            s.trace_control(Control::Press(RUN), &app.project_system(), None)
-                .is_err(),
+            s.trace_control(Control::Press(RUN)).is_err(),
             "the button says the acceptance"
         );
         assert!(
-            s.trace_control(Control::Press(ACCEPT), &app.project_system(), None)
+            s.trace_control(Control::Press(ACCEPT))
                 .is_ok_and(|m| m.is_some())
         );
         send(&mut app, X::DrawingImport(Event::Run));
@@ -192,8 +191,7 @@ mod tests {
         let s = window(&app);
         assert_eq!(app.drawing_footer(s), None);
         assert!(
-            s.trace_control(Control::Press(ACCEPT), &app.project_system(), None)
-                .is_err(),
+            s.trace_control(Control::Press(ACCEPT)).is_err(),
             "nothing to accept"
         );
         send(&mut app, X::DrawingImport(Event::ToggleAll));

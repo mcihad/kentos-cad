@@ -1,7 +1,6 @@
 //! The path tool's clicks: points, closing, rays, picks and switching (path.rs's Path).
 
 use super::*;
-use kentos_geometry_core::coords::Coords;
 
 impl Path {
     pub(super) fn on_point(&mut self, p: Vec2, cx: &mut Context<'_>) {
@@ -181,16 +180,10 @@ impl Path {
         self.pts.push(p);
         self.bulges.push(0.0);
         let f = cx.format();
-        let ray = [Ring {
-            pts: Coords::plane(vec![first, p]),
-            bulges: None,
-        }];
-        let length =
-            measured_on_ellipsoid(&ray, false, cx).unwrap_or_else(|| f.length(dist(first, p)));
         let text = format!(
             "{}: {}, {} {}",
             self.pts.len() - 1,
-            length,
+            f.length(dist(first, p)),
             f.direction_name().to_lowercase(),
             f.direction(bearing_grad(first, p))
         );
@@ -199,19 +192,11 @@ impl Path {
             .iter()
             .enumerate()
             .map(|(i, &q)| {
-                let ray = [Ring {
-                    pts: Coords::plane(vec![first, q]),
-                    bulges: None,
-                }];
-                let length = measured_on_ellipsoid(&ray, false, cx)
-                    .unwrap_or_else(|| f.length(dist(first, q)));
-                let length = length
-                    .trim_start_matches("Elipsoit üstünde: uzunluk ")
-                    .to_owned();
                 (
                     format!("{}. ışın", i + 1),
                     format!(
-                        "{length}, {} {}",
+                        "{}, {} {}",
+                        f.length(dist(first, q)),
                         f.direction_name().to_lowercase(),
                         f.direction(bearing_grad(first, q))
                     ),
@@ -228,19 +213,11 @@ impl Path {
             return;
         };
         let f = cx.format();
-        let rings: Vec<Ring> = std::iter::once(&region.outer)
-            .chain(&region.holes)
-            .cloned()
-            .collect();
-        let text = measured_on_ellipsoid(&rings, true, cx).unwrap_or_else(|| {
-            format!(
-                "Alan {}   Çevre {}",
-                f.area(net_area(&region)),
-                f.length(perimeter(&region))
-            )
-        });
-        cx.say(Level::Success, text);
-        let (area, around) = area_and_perimeter(&rings, net_area(&region), perimeter(&region), cx);
+        let (area, around) = (net_area(&region), perimeter(&region));
+        cx.say(
+            Level::Success,
+            format!("Alan {}   Çevre {}", f.area(area), f.length(around)),
+        );
         *cx.measured = Some(crate::measured::area(cx.doc.settings(), &f, area, around));
         self.measured = Some(region);
     }

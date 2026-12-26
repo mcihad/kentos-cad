@@ -6,7 +6,6 @@ checks and their order, the codes, paths and words) and from the ADRs' meaning o
 - a coordinate system is assigned, never a transformation: the objects stay where they are (CLAUDE.md §5); it takes
   the place of a defined system (docs/adr/0168 §1) and makes the unit metres (docs/adr/0165 §2); the systems are the
   registry's (fixtures/crs/v1/registry.json, data), 0 a local project;
-- a second system is another registered system than the project's own, for a project with one (docs/adr/0167 §1);
 - the plot scale's change gives the texts at the old general height the new one, the scale and they in one undo step
   “Çizim ölçeği” (docs/adr/0205 §3, 13.11.2026): one undo gives both back; a text without its own height on paper is at
   the project's height for texts (2.5 mm by default), on paper, times the scale over a thousand;
@@ -59,7 +58,7 @@ IDS = [e["id"] for e in ENTITIES]
 E = {str(e["id"]): e for e in ENTITIES}
 
 SETTINGS = {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": SCALE,
-            "workspace": "cad", "drawingFont": "barlow", "secondSrid": 4326}
+            "workspace": "cad", "drawingFont": "barlow"}
 
 
 def setup(**over):
@@ -107,7 +106,7 @@ FLAGS = {"ids": IDS, "dirty": True, "revision": "changed", "canUndo": False}
 
 
 def refused(name, input_, code, message, path=None, setup_doc=None):
-    c = {"name": name, "steps": [step("execute", input_, failed(code, message, path), {**UNCHANGED, "settings": {k: SETTINGS[k] for k in ("srid", "secondSrid", "plotScale")}})]}
+    c = {"name": name, "steps": [step("execute", input_, failed(code, message, path), {**UNCHANGED, "settings": {k: SETTINGS[k] for k in ("srid", "plotScale")}})]}
     if setup_doc is not None:
         c["setup"] = setup_doc
         c["steps"][0]["expect"].pop("settings")
@@ -243,34 +242,34 @@ def cases():
                                {**FLAGS, "settings": {"lengthDecimals": 2, "areaDecimals": 4, "areaUnit": "donum", "angleUnit": "deg", "drawingFont": "arimo"}})]})
     out.append({"name": "Aynı değerler bir şey değiştirmez",
                 "steps": [step("execute", {"lengthDecimals": 3, "areaUnit": "m2", "srid": 5256}, done([]), {**UNCHANGED, "settings": {"srid": 5256}})]})
-    out.append({"name": "Koordinat sistemi atanır, dönüştürülmez: nesneler yerinde; ikinci sistem kalır",
+    out.append({"name": "Koordinat sistemi atanır, dönüştürülmez: nesneler yerinde",
                 "steps": [step("execute", {"srid": 5255}, done(["srid"]),
-                               {**FLAGS, "entities": {"4": E["4"]}, "settings": {"srid": 5255, "secondSrid": 4326}})]})
-    out.append({"name": "Yerel proje (0): ikinci sistem düşer; birim verilebilir",
-                "steps": [step("execute", {"srid": 0, "drawingUnit": "mm"}, done(["srid", "secondSrid", "drawingUnit"]),
-                               {**FLAGS, "settings": {"srid": 0, "secondSrid": None, "drawingUnit": "mm"}})]})
+                               {**FLAGS, "entities": {"4": E["4"]}, "settings": {"srid": 5255}})]})
+    out.append({"name": "Yerel proje (0): birim verilebilir",
+                "steps": [step("execute", {"srid": 0, "drawingUnit": "mm"}, done(["srid", "drawingUnit"]),
+                               {**FLAGS, "settings": {"srid": 0, "drawingUnit": "mm"}})]})
     out.append({"name": "Yerel projeye sistem atanınca birim metre olur",
-                "setup": setup(srid=0, secondSrid=None, drawingUnit="cm"),
+                "setup": setup(srid=0, drawingUnit="cm"),
                 "steps": [step("execute", {"srid": 5256}, done(["srid", "drawingUnit"]), {**FLAGS, "settings": {"srid": 5256, "drawingUnit": None}})]})
     out.append({"name": "Birim metre: yazılmaz",
-                "setup": setup(srid=0, secondSrid=None, drawingUnit="cm"),
+                "setup": setup(srid=0, drawingUnit="cm"),
                 "steps": [step("execute", {"drawingUnit": "m"}, done(["drawingUnit"]), {**FLAGS, "settings": {"drawingUnit": None}})]})
     # Feet and inches (docs/adr/0262): a local project's in and ft, and the length styles they allow.
     out.append({"name": "İnç birimi ve mimari biçim (ADR 0262)",
-                "setup": setup(srid=0, secondSrid=None),
+                "setup": setup(srid=0),
                 "steps": [step("execute", {"drawingUnit": "in", "lengthStyle": "architectural"}, done(["drawingUnit", "lengthStyle"]),
                                {**FLAGS, "settings": {"drawingUnit": "in", "lengthStyle": "architectural"}})]})
     out.append({"name": "Ayak birimi, mühendislik biçimi; ondalık biçim yazılmaz",
-                "setup": setup(srid=0, secondSrid=None),
+                "setup": setup(srid=0),
                 "steps": [step("execute", {"drawingUnit": "ft", "lengthStyle": "engineering"}, done(["drawingUnit", "lengthStyle"]),
                                {**FLAGS, "settings": {"drawingUnit": "ft", "lengthStyle": "engineering"}}),
                           step("execute", {"lengthStyle": "decimal"}, done(["lengthStyle"]), {"settings": {"drawingUnit": "ft", "lengthStyle": None}, "revision": "changed"})]})
     out.append({"name": "Metrik birime dönünce ayak ve inç biçimi ondalık olur",
-                "setup": setup(srid=0, secondSrid=None, drawingUnit="in", lengthStyle="fractional"),
+                "setup": setup(srid=0, drawingUnit="in", lengthStyle="fractional"),
                 "steps": [step("execute", {"drawingUnit": "mm"}, done(["drawingUnit", "lengthStyle"]),
                                {**FLAGS, "settings": {"drawingUnit": "mm", "lengthStyle": None}})]})
     out.append({"name": "İnç projesine sistem atanınca birim metre, biçim ondalık olur",
-                "setup": setup(srid=0, secondSrid=None, drawingUnit="in", lengthStyle="architectural"),
+                "setup": setup(srid=0, drawingUnit="in", lengthStyle="architectural"),
                 "steps": [step("execute", {"srid": 5256}, done(["srid", "drawingUnit", "lengthStyle"]),
                                {**FLAGS, "settings": {"srid": 5256, "drawingUnit": None, "lengthStyle": None}})]})
     texts, locked = followers(500)
@@ -417,36 +416,29 @@ def cases():
                        "invalid_arch",
                        "Geleneksel mimari öğeler yalnız kesme taş yığma binada okunur; taşıyıcı sistem Betonarme. Taşıyıcı "
                        "sistemi Kesme taş yığma seçin ya da geleneksel mimari öğeleri kaldırın.", "arch.structure.traditional"))
-    # What the elevations are and the coordinates' epoch (docs/adr/0519 §1): assigned, no elevation moves; unknown and 0
-    # take them away; ellipsoidal heights and an epoch need a system, and go with it.
-    ortho = {"kind": "orthometric", "verticalSrid": 5775, "geoid": {"name": "TG-20"}}
-    out.append({"name": "Kotlar ve epok (ADR 0519): atanır, kotlar değişmez; bilinmiyor ve 0 kaldırır",
-                "steps": [step("execute", {"heights": ortho, "coordinateEpoch": 2023.5}, done(["heights", "coordinateEpoch"]),
-                               {**FLAGS, "entities": {"4": E["4"]}, "settings": {"heights": ortho, "coordinateEpoch": 2023.5}}),
-                          step("execute", {"heights": {"kind": "unknown"}, "coordinateEpoch": 0}, done(["heights", "coordinateEpoch"]),
-                               {"settings": {"heights": None, "coordinateEpoch": None}, "revision": "changed"})]})
+    # What the elevations are (docs/adr/0519 §1): assigned, no elevation moves; unknown takes it away; ellipsoidal
+    # heights need a system, and go with it.
+    ortho = {"kind": "orthometric", "verticalSrid": 5775}
+    out.append({"name": "Kotlar (ADR 0519): atanır, kotlar değişmez; bilinmiyor kaldırır",
+                "steps": [step("execute", {"heights": ortho}, done(["heights"]),
+                               {**FLAGS, "entities": {"4": E["4"]}, "settings": {"heights": ortho}}),
+                          step("execute", {"heights": {"kind": "unknown"}}, done(["heights"]),
+                               {"settings": {"heights": None}, "revision": "changed"})]})
     out.append({"name": "Yerel projede ortometrik kot olur",
-                "setup": setup(srid=0, secondSrid=None),
+                "setup": setup(srid=0),
                 "steps": [step("execute", {"heights": {"kind": "orthometric", "verticalSrid": 5714}}, done(["heights"]),
                                {**FLAGS, "settings": {"heights": {"kind": "orthometric", "verticalSrid": 5714}}})]})
-    out.append({"name": "Sistem kalkınca elipsoit yüksekliği ve epok da kalkar",
-                "setup": setup(heights={"kind": "ellipsoidal"}, coordinateEpoch=2020.0),
-                "steps": [step("execute", {"srid": 0}, done(["srid", "secondSrid", "heights", "coordinateEpoch"]),
-                               {**FLAGS, "settings": {"srid": 0, "secondSrid": None, "heights": None, "coordinateEpoch": None}})]})
+    out.append({"name": "Sistem kalkınca elipsoit yüksekliği de kalkar",
+                "setup": setup(heights={"kind": "ellipsoidal"}),
+                "steps": [step("execute", {"srid": 0}, done(["srid", "heights"]),
+                               {**FLAGS, "settings": {"srid": 0, "heights": None}})]})
     heights_words = "Yükseklik tanımı: "
     out.append(refused("elipsoit yüksekliği düşey sistem anmaz", {"heights": {"kind": "ellipsoidal", "verticalSrid": 3855}},
-                       "invalid_heights", heights_words + "düşey sistem ve geoit modeli yalnız ortometrik yüksekliğin olur; "
+                       "invalid_heights", heights_words + "düşey sistem yalnız ortometrik yüksekliğin olur; "
                        "elipsoit yüksekliğinin elipsoidi yatay sistemindir.", "heights.kind"))
     out.append(refused("bilinmeyen düşey sistem", {"heights": {"kind": "orthometric", "verticalSrid": 5703}}, "invalid_heights",
                        heights_words + "EPSG:5703 KentOS'un bildiği düşey sistemlerden değil (Antalya, EGM2008, EGM96, MSL, "
                        "Karadeniz).", "heights.verticalSrid"))
-    out.append(refused("geoit dosyasının özeti SHA-256 değil",
-                       {"heights": {"kind": "orthometric", "geoid": {"name": "TG-20", "sha256": "ABC"}}}, "invalid_heights",
-                       heights_words + "geoit dosyasının özeti küçük harfli 64 onaltılık rakamla SHA-256 olmalı.",
-                       "heights.geoid.sha256"))
-    out.append(refused("epok 1850", {"coordinateEpoch": 1850}, "invalid_epoch",
-                       "Epok: koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi); 0 epoku kaldırır.",
-                       "coordinateEpoch"))
     # docs/adr/9407 §4: the working elevation (Çalışma kotu) a vertex without a Z takes when a command joins it with
     # vertices that have one and is told to (`mixedDimensions: work`); any finite number, 0 the default (not written).
     # No object changes.
@@ -484,12 +476,10 @@ def cases():
                        "ölçü için verilen “olcu” çizimde bir katman değil; var olan bir katmanın kimliğini verin.",
                        "toolLayers[0].layer"))
     out.extend(pen_cases())
-    need = ("Koordinat sistemi olmayan yerel projede elipsoit yüksekliği ve koordinat epoku olmaz: ikisi de bir datumun "
-            "elipsoidine ve zamanına bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.")
+    need = ("Koordinat sistemi olmayan yerel projede elipsoit yüksekliği olmaz: bir datumun elipsoidine bağlıdır. "
+            "Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.")
     out.append(refused("yerel projede elipsoit yüksekliği", {"srid": 0, "heights": {"kind": "ellipsoidal"}},
                        "heights_need_system", need, "heights.kind"))
-    out.append(refused("yerel projede epok", {"srid": 0, "coordinateEpoch": 2023.5}, "heights_need_system", need,
-                       "coordinateEpoch"))
     out.append(refused("girdinin kuralları sürümden önce", {"lengthDecimals": 7, "expectedRevision": "on iki"}, "invalid_decimals",
                        "Gösterilen basamak 0 ile 4 arasında bir tam sayı olmalı.", "lengthDecimals"))
     out.append(refused("geçersiz beklenen sürüm", {"srid": 5255, "expectedRevision": "on iki"}, "invalid_revision", INVALID_REVISION, "expectedRevision"))
@@ -675,7 +665,7 @@ def level_state_cases(levels, walled):
 def room_choice_cases():
     """Optional project suggestions: settings history stays unchanged; no source is renamed."""
     levels=[dict(id='zemin',name='Zemin kat',elevation=0.0),dict(id='kat-1',name='1. kat',elevation=3.0)]
-    base=setup(workspace='cad',srid=0,secondSrid=None)
+    base=setup(workspace='cad',srid=0)
     profiles=[dict(spaceNames=['Mutfak','mutfak','Çalışma'],spaceUsages=['Konut','Ofis'],levels=levels,
                    spaceNumberPrefixes={'zemin':'Z-','kat-1':'01-'}),dict(spaceNames=['Mutfak','mutfak']),
               dict(spaceUsages=['Konut']),dict(levels=levels,spaceNumberPrefixes={'zemin':'ç'*253}),

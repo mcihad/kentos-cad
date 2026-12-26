@@ -166,10 +166,6 @@ fn samples() -> Vec<(&'static str, Value)> {
             json!({ "type": "filePicker", "id": "x", "label": "Dosya" }),
         ),
         (
-            "crsPicker",
-            json!({ "type": "crsPicker", "id": "x", "label": "Sistem" }),
-        ),
-        (
             "pointPicker",
             json!({ "type": "pointPicker", "id": "x", "label": "Nokta" }),
         ),

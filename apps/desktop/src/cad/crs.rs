@@ -1,9 +1,8 @@
 //! “Bu koordinatlar hangi sistemde?”. A file that says nothing of its system (DXF, a coordinate list)
 //! starts at the project's system; one that says (an NCZ's MPROJ;
 //! [`CrsQuestion::declare`]) starts at what it says, or at no choice when that could not be read: a statement is never
-//! guessed into a system. Another system than the project's blocks the import, as coordinates are never reprojected
-//! silently (CLAUDE.md §5); the import window may move them into the project's system when the user
-//! ticks “Projenin sistemine çevir”, the way and its accuracy said first. The user may say the file
+//! guessed into a system. Another system than the project's blocks the import, as coordinates are never turned from one
+//! system into another (CLAUDE.md §5). The user may say the file
 //! is in the project's system after all (a file that claims WGS 84 but holds TM coordinates); the window then says what
 //! that means. Where the extent is known, coordinates that cannot be in the chosen system are pointed out. The systems
 //! are the registry's (fixtures/crs/v1/registry.json), in its order and grouped by datum; a new project and the
@@ -12,10 +11,8 @@
 use iced::widget::{Column, button, column, container, row, scrollable, text};
 use iced::{Center, Element, Fill, Length};
 use kentos_commands::{
-    Bounds, Convention, CrsDefinition, CrsPlane, CrsSystem, DatumRef, DeclaredCrs, ProjectSettings,
+    Bounds, CrsDefinition, CrsPlane, CrsSystem, DatumRef, DeclaredCrs, ProjectSettings,
 };
-use kentos_geometry_core::crs as core;
-use kentos_interaction::Format;
 use kentos_num::text::shortest;
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::typography;
@@ -84,14 +81,11 @@ pub enum Note {
 
 /// The project's system as the question sees it: its SRID and, when its
 /// system is its own definition (then the SRID is 0, docs/adr/0168 §1), the
-/// definition's title; the system as the transforms read it and the
-/// project's datum choices, for a move into it.
+/// definition's title.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Project {
     pub srid: u32,
     pub defined: Option<String>,
-    pub system: Option<core::System>,
-    pub choices: Vec<core::Choice>,
 }
 
 impl Project {
@@ -99,8 +93,6 @@ impl Project {
         Self {
             srid: settings.srid,
             defined: own_definition(settings).map(definition_title),
-            system: kentos_project::systems::own(settings).and_then(|n| n.system),
-            choices: kentos_project::systems::choices(settings),
         }
     }
 
@@ -126,14 +118,9 @@ impl From<u32> for Project {
         Self {
             srid,
             defined: None,
-            system: system(srid).and_then(System::transform_system),
-            choices: Vec::new(),
         }
     }
 }
-
-/// The check box that moves the coordinates into the project's system.
-pub const CONVERT: &str = "Projenin sistemine çevir";
 
 /// The answer to the question: the source's system.
 #[derive(Debug, Clone, PartialEq)]
@@ -142,10 +129,6 @@ pub struct CrsQuestion {
     pub srid: Option<u32>,
     statement: Option<Statement>,
     bounds: Option<Bounds>,
-    /// The window can move the coordinates into the project's system.
-    pub convertible: bool,
-    /// The user asked for the move (“Projenin sistemine çevir”).
-    pub convert: bool,
 }
 
 impl CrsQuestion {
@@ -155,43 +138,7 @@ impl CrsQuestion {
             srid: Some(project),
             statement: None,
             bounds: None,
-            convertible: false,
-            convert: false,
         }
-    }
-
-    /// A question whose window can move the coordinates into the project's system.
-    pub fn convertible(project: u32) -> Self {
-        Self {
-            convertible: true,
-            ..Self::new(project)
-        }
-    }
-
-    /// The move the coordinates would take into the project's system: the
-    /// chosen system and the project's as the transforms read them, and the
-    /// project's datum choices; none when the window cannot move them, none is
-    /// needed (the same system, a local project) or a system is not known.
-    pub fn move_between(
-        &self,
-        own: &Project,
-    ) -> Option<(core::System, core::System, Vec<core::Choice>)> {
-        if !self.convertible || self.matches(own) || own.local() {
-            return None;
-        }
-        let from = system(self.srid?)?.transform_system()?;
-        let to = own.system.clone()?;
-        Some((from, to, own.choices.clone()))
-    }
-
-    /// How the move goes at the middle of the coordinates: its accuracy and
-    /// EPSG steps, or why it does not reach there.
-    pub fn way(&self, own: &Project) -> Option<Result<core::Transformed, core::Unreached>> {
-        let (from, to, choices) = self.move_between(own)?;
-        let b = self.bounds?;
-        let mid =
-            kentos_geometry_core::Vec2::new((b.min_x + b.max_x) / 2.0, (b.min_y + b.max_y) / 2.0);
-        Some(core::transform_in(&from, &to, mid, &choices))
     }
 
     /// The user's answer.
@@ -211,8 +158,8 @@ impl CrsQuestion {
         self.bounds = bounds;
     }
 
-    /// The extent of the coordinates of a file that says nothing of its system (a DXF, a DWG): where the move into the
-    /// project's system goes, the choice left as it is.
+    /// The extent of the coordinates of a file that says nothing of its system (a DXF, a DWG), the choice left
+    /// as it is.
     pub fn extent(&mut self, bounds: Option<Bounds>) {
         self.bounds = bounds;
     }
@@ -241,21 +188,13 @@ impl CrsQuestion {
         })
     }
 
-    /// Coordinates that cannot be in the chosen system (degrees in a metre system, or the reverse).
-    fn implausible(&self, chosen: &System, format: &Format) -> Option<String> {
+    /// Coordinates that cannot be in the chosen system (degrees in a metre system).
+    fn implausible(&self, chosen: &System) -> Option<String> {
         let b = self.bounds.as_ref()?;
         let degrees = b.min_x.abs() <= 180.0
             && b.max_x.abs() <= 180.0
             && b.min_y.abs() <= 90.0
             && b.max_y.abs() <= 90.0;
-        if chosen.kind == "geographic" && !degrees {
-            return Some(format!(
-                "Koordinatlar boylam, enlem aralığının dışında ({} … {}): {} olamaz. Dosyayı yazan program metre koordinatı yazmış olabilir; sistemini biliyorsanız onu seçin.",
-                format.coord(b.min_x),
-                format.coord(b.max_x),
-                chosen.name
-            ));
-        }
         if chosen.kind == "projected" && degrees {
             return Some(format!(
                 "Koordinatların hepsi ±180, ±90 içinde: derece (boylam, enlem) gibi görünüyor; {} sisteminde anlamsız bir yere düşer. Dosyanın sistemini denetleyin.",
@@ -266,7 +205,7 @@ impl CrsQuestion {
     }
 
     /// The lines under the list.
-    pub fn notes(&self, own: &Project, format: &Format) -> Vec<Note> {
+    pub fn notes(&self, own: &Project) -> Vec<Note> {
         let project = own.srid;
         let project_name = own.name();
         let mut notes: Vec<Note> = self.said().map(Note::Hint).into_iter().collect();
@@ -275,7 +214,7 @@ impl CrsQuestion {
             && system(srid).is_none()
         {
             notes.push(Note::Warn(format!(
-                "Dosyanın dediği EPSG:{srid} KentOS'ta tanımlı değil. Koordinatlar gerçekte projenin sisteminde ise onu seçin; değilse bu dosya dönüştürülmeden alınamaz."
+                "Dosyanın dediği EPSG:{srid} KentOS'ta tanımlı değil. Koordinatlar gerçekte projenin sisteminde ise onu seçin; değilse bu dosya alınamaz."
             )));
         }
         let Some(source) = self.srid.and_then(system) else {
@@ -297,34 +236,6 @@ impl CrsQuestion {
                 source.name, source.srid
             )));
         }
-        // A window that can move the coordinates says how, or why not.
-        if let Some(way) = self.way(own) {
-            notes.push(match way {
-                Ok(t) => {
-                    let how = accuracy_text(&t);
-                    if self.convert {
-                        let line = format!(
-                            "Koordinatlar içe aktarılırken {} sisteminden projenin sistemine ({project_name}) çevrilecek; dönüşüm: {how}. Z'ler düşey datum aynı kalırsa olduğu gibi kalır, değişirse sorulur.",
-                            source.name
-                        );
-                        if t.unofficial { Note::Warn(line) } else { Note::Hint(line) }
-                    } else {
-                        Note::Info(format!(
-                            "Koordinatlar {} sisteminde, proje {project_name} sisteminde: içe aktarmak için çevrilmeleri gerekir (dönüşüm: {how}). Koordinatlar sessizce çevrilmez; çevirmek için “Projenin sistemine çevir”i işaretleyin. Dosya aslında projenin sistemindeyse listede onu seçin.",
-                            source.name
-                        ))
-                    }
-                }
-                Err(why) => Note::Warn(format!(
-                    "Koordinatlar projenin sistemine ({project_name}) çevrilemez: ortaları {}; bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse listede onu seçin.",
-                    kentos_formats::reproject::why(why)
-                )),
-            });
-            if let Some(odd) = self.implausible(source, format) {
-                notes.push(Note::Warn(odd));
-            }
-            return notes;
-        }
         match system(project) {
             _ if own.local() && source.srid != project => notes.push(Note::Info(format!(
                 "Proje yerel (koordinat sistemi yok): {} koordinatları olduğu gibi alınır; dönüştürülmez, yuvarlanmaz ve bir konuma bağlanmaz.",
@@ -335,31 +246,18 @@ impl CrsQuestion {
             ))),
             // The project's own definition (docs/adr/0168 §1): no file's EPSG code is it.
             _ if own.defined.is_some() => notes.push(Note::Warn(format!(
-                "Koordinatlar dönüştürülemez. Projenin sistemi kendi tanımı: {project_name}. {} koordinatları içe aktarılırken bu sisteme dönüştürülmez; bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse listede onu seçin.",
+                "Koordinatlar dönüştürülmez. Projenin sistemi kendi tanımı: {project_name}. {} koordinatları içe aktarılırken bu sisteme dönüştürülmez; bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse listede onu seçin.",
                 source.name
             ))),
             None => notes.push(Note::Warn(format!(
-                "Proje EPSG:{project} sisteminde; bu sistem bu sürümde tanımlı değil. Koordinatlar dönüştürülemez, bu yüzden içe aktarma kapalı."
+                "Proje EPSG:{project} sisteminde; bu sistem bu sürümde tanımlı değil. Koordinatlar dönüştürülmez, bu yüzden içe aktarma kapalı."
             ))),
-            Some(target) => {
-                let what = if source.datum != target.datum {
-                    format!(
-                        "{} → {} datum dönüşümü",
-                        datum_label(&source.datum),
-                        datum_label(&target.datum)
-                    )
-                } else if source.kind != target.kind {
-                    "coğrafi ile projeksiyonlu sistem arasında dönüşüm".to_owned()
-                } else {
-                    "dilim dönüşümü".to_owned()
-                };
-                notes.push(Note::Warn(format!(
-                    "Koordinatlar dönüştürülemez. Proje {project_name} (EPSG:{project}) sisteminde. {} koordinatlarını almak için {what} gerekir; bu dosya türü içe aktarılırken çevrilmez ve koordinatlar sessizce dönüştürülmez, bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse onu seçin; proje de bu sistemdeyse projenin sistemini Proje ayarları → Koordinat sistemi'nden atayın.",
-                    source.name
-                )));
-            }
+            Some(_) => notes.push(Note::Warn(format!(
+                "Koordinatlar dönüştürülmez. Proje {project_name} (EPSG:{project}) sisteminde, dosya {} (EPSG:{}) sisteminde; bu yüzden içe aktarma kapalı. Dosya aslında projenin sistemindeyse onu seçin; proje de bu sistemdeyse projenin sistemini Proje ayarları → Koordinat sistemi'nden atayın.",
+                source.name, source.srid
+            ))),
         }
-        if let Some(odd) = self.implausible(source, format) {
+        if let Some(odd) = self.implausible(source) {
             notes.push(Note::Warn(odd));
         }
         notes
@@ -369,7 +267,6 @@ impl CrsQuestion {
     pub fn view<'a, Message: Clone + 'a>(
         &self,
         own: &Project,
-        format: &Format,
         on_pick: impl Fn(u32) -> Message + 'a,
     ) -> Element<'a, Message> {
         let project = own.srid;
@@ -401,7 +298,7 @@ impl CrsQuestion {
         })
         .placeholder("Sistemi seçin…");
         let mut parts = column![label::caption("Bu koordinatlar hangi sistemde?"), pick].spacing(6);
-        for note in self.notes(own, format) {
+        for note in self.notes(own) {
             parts = parts.push(match note {
                 Note::Hint(hint) => Element::from(label::caption(hint)),
                 Note::Info(info) => Banner::info(info).into(),
@@ -409,36 +306,6 @@ impl CrsQuestion {
             });
         }
         parts.into()
-    }
-
-    /// Whether the window offers [`CONVERT`]: it can move the coordinates and the move reaches them.
-    pub fn offers_convert(&self, own: &Project) -> bool {
-        matches!(self.way(own), Some(Ok(_)))
-    }
-
-    /// “Projenin sistemine çevir” under the question, when the window offers it.
-    pub fn convert_view<'a, Message: Clone + 'a>(
-        &self,
-        own: &Project,
-        on_toggle: impl Fn(bool) -> Message + 'a,
-    ) -> Option<Element<'a, Message>> {
-        if !self.offers_convert(own) {
-            return None;
-        }
-        let check = if self.convert {
-            kentos_ui::widget::tree_view::Check::Checked
-        } else {
-            kentos_ui::widget::tree_view::Check::Unchecked
-        };
-        Some(
-            row![
-                kentos_ui::widget::tree_view::check_box(check, Some(on_toggle(!self.convert))),
-                label::body(CONVERT),
-            ]
-            .spacing(8)
-            .align_y(Center)
-            .into(),
-        )
     }
 }
 
@@ -471,8 +338,6 @@ pub struct Defined<'a, Message> {
     pub definition: Option<&'a CrsDefinition>,
     /// It is the draft's system.
     pub chosen: bool,
-    /// The project's system was a definition when the window opened.
-    pub was: bool,
     /// The draft's system is another than the project's (an edited definition too).
     pub changed: bool,
     pub on_pick: Message,
@@ -484,7 +349,6 @@ pub struct Defined<'a, Message> {
 /// save, never a transformation.
 pub fn picker<'a, Message: Clone + 'a>(
     value: u32,
-    initial: u32,
     query: &str,
     on_pick: impl Fn(u32) -> Message + 'a,
     on_search: impl Fn(String) -> Message + 'a,
@@ -631,11 +495,7 @@ pub fn picker<'a, Message: Clone + 'a>(
     for (k, v) in details {
         card = card.push(row![container(label::caption(k)).width(110), label::body(v)].spacing(8));
     }
-    let projected = match own {
-        Some(d) => !matches!(d.system, CrsSystem::Geographic(_)),
-        None => chosen.kind == "projected",
-    };
-    if projected {
+    if own.is_some() || !chosen.is_local() {
         card = card.push(label::caption(
             "Eksen sırası: Y sağa değer, X yukarı değer.",
         ));
@@ -647,31 +507,9 @@ pub fn picker<'a, Message: Clone + 'a>(
 
     let mut notes = Column::new().spacing(6);
     if changed {
-        // A datum's change is said between the registry's systems only.
-        let before = system(initial).filter(|_| !defined.was);
-        let datum_note = match before {
-            Some(b) if own.is_none() && b.datum != chosen.datum => format!(
-                " {} → {} geçişi için datum dönüşümü gerekir (geliştirme aşamasında).",
-                datum_label(&b.datum),
-                datum_label(&chosen.datum)
-            ),
-            _ => String::new(),
-        };
         notes = notes.push(Banner::warning(format!(
-            "Koordinatlar dönüştürülmez. Kaydettiğinizde proje yalnızca {name} olarak etiketlenir; mevcut Y/X değerleri aynı kalır.{datum_note}"
+            "Koordinatlar dönüştürülmez. Kaydettiğinizde proje yalnızca {name} olarak etiketlenir; mevcut Y/X değerleri aynı kalır."
         )));
-    }
-    let kind = match own {
-        Some(d) => match d.system {
-            CrsSystem::Geographic(_) => "geographic",
-            _ => "projected",
-        },
-        None => chosen.kind.as_str(),
-    };
-    if kind == "geographic" {
-        notes = notes.push(Banner::info(
-            "Coğrafi sistemlerde birim derecedir. Çizim ve ölçüm araçları metre cinsinden projeksiyonlu bir sistem bekler.",
-        ));
     }
     if own.is_none() && chosen.is_local() {
         notes = notes.push(Banner::info(
@@ -708,9 +546,8 @@ fn registry_details(chosen: &System) -> Vec<(&'static str, String)> {
     let mut details: Vec<(&'static str, String)> = vec![(
         "Tür",
         match chosen.kind.as_str() {
-            "projected" => "Projeksiyonlu (metre)",
             "local" => "Yerel: koordinat sistemi yok (metre)",
-            _ => "Coğrafi (derece)",
+            _ => "Projeksiyonlu (metre)",
         }
         .to_owned(),
     )];
@@ -744,21 +581,18 @@ fn registry_details(chosen: &System) -> Vec<(&'static str, String)> {
 }
 
 /// A definition's card rows (docs/adr/0168 §6):
-/// its kind, its datum (a project's own with its ellipsoid and its link to
-/// WGS 84), its projection's values or a local system's base and plane.
+/// its kind, its datum (a project's own with its ellipsoid), its projection's values or a local system's base and plane.
 pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
     let mut out: Vec<(&'static str, String)> = vec![(
         "Tür",
         match d.system {
             CrsSystem::Tm(_) => "TM izdüşümü (metre)",
-            CrsSystem::Geographic(_) => "Coğrafi (derece)",
             CrsSystem::Local(_) => "Yerel, taban sisteme bağlı (metre)",
         }
         .to_owned(),
     )];
     let datum = match &d.system {
         CrsSystem::Tm(t) => t.datum(),
-        CrsSystem::Geographic(g) => g.datum(),
         CrsSystem::Local(_) => None,
     };
     match datum {
@@ -780,22 +614,6 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
         Some(DatumRef::Custom(c)) => {
             out.push(("Datum", format!("{} (projenin)", c.name)));
             out.push(("Elipsoid", c.ellipsoid.name.clone()));
-            out.push((
-                "WGS 84'e",
-                match &c.to_wgs84 {
-                    Some(h) => format!(
-                        "7 parametre, {}{}",
-                        match h.convention {
-                            Convention::PositionVector => "konum vektörü",
-                            Convention::CoordinateFrame => "koordinat çerçevesi",
-                        },
-                        h.accuracy
-                            .map(|a| format!(", ±{} m", shortest(a)))
-                            .unwrap_or_default()
-                    ),
-                    None => "bağı yok".to_owned(),
-                },
-            ));
         }
         None => {}
     }
@@ -819,7 +637,6 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
                 out.push(("Başlangıç enlemi", format!("{}°", shortest(lat))));
             }
         }
-        CrsSystem::Geographic(_) => {}
         CrsSystem::Local(l) => {
             out.push((
                 "Taban",
@@ -846,25 +663,6 @@ pub fn grouped(v: f64) -> String {
     kentos_num::text::thousands_signed(v)
 }
 
-/// How sure a point moved between two systems is: “±2.1 m, EPSG:1783 +
-/// EPSG:5260; resmî dönüşüm değil” (an EPSG operation of ED50 was used,
-/// docs/adr/0167 §5), “±1 m, EPSG:5261”, “doğruluğu bilinmiyor, Bölge 7”
-/// (a step's accuracy is not written, docs/adr/0168 §2), or “kesin, yalnız
-/// projeksiyon” within one datum.
-fn accuracy_text(t: &core::Transformed) -> String {
-    if t.via.is_empty() {
-        return "kesin, yalnız projeksiyon".to_owned();
-    }
-    let mut text = match t.accuracy {
-        Some(a) => format!("±{a} m, {}", t.via),
-        None => format!("doğruluğu bilinmiyor, {}", t.via),
-    };
-    if t.unofficial {
-        text.push_str("; resmî dönüşüm değil");
-    }
-    text
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -888,13 +686,13 @@ mod tests {
         assert_eq!(codes("EPSG:5256"), [5256]);
         assert!(codes("tm36").contains(&5256) && codes("tm36").contains(&2322));
         assert_eq!(codes("").len(), systems().len());
-        assert!(codes("coğrafi").contains(&4326));
+        assert!(codes("koordinat sistemi yok").contains(&0));
         assert_eq!(grouped(500_000.0), "500.000");
         assert_eq!(grouped(25_000.0), "25.000");
     }
 
     fn warnings(q: &CrsQuestion, project: u32) -> Vec<String> {
-        q.notes(&project.into(), &Format::default())
+        q.notes(&project.into())
             .into_iter()
             .filter_map(|n| match n {
                 Note::Warn(w) => Some(w),
@@ -910,18 +708,12 @@ mod tests {
         let mut zone = CrsQuestion::new(5256);
         zone.pick(5254);
         let zone = warnings(&zone, 5256).join(" ");
-        assert!(zone.contains("dilim dönüşümü"), "{zone}");
-        let mut datum = CrsQuestion::new(5256);
-        datum.pick(2322);
-        let datum = warnings(&datum, 5256).join(" ");
         assert!(
-            datum.contains("ED50 → TUREF (ITRF96) datum dönüşümü"),
-            "{datum}"
+            zone.contains(
+                "Proje TUREF / TM36 (EPSG:5256) sisteminde, dosya TUREF / TM30 (EPSG:5254)"
+            ),
+            "{zone}"
         );
-        let mut kind = CrsQuestion::new(5256);
-        kind.pick(5252);
-        let kind = warnings(&kind, 5256).join(" ");
-        assert!(kind.contains("coğrafi ile projeksiyonlu"), "{kind}");
     }
 
     /// A local project (SRID 0, docs/adr/0165 §2) takes any file's coordinates
@@ -932,7 +724,7 @@ mod tests {
         q.declare(LOCAL_SRID, statement(Some(5256), "EPSG:5256"), None);
         assert!(q.matches(&LOCAL_SRID.into()));
         assert!(warnings(&q, LOCAL_SRID).is_empty());
-        let notes = q.notes(&LOCAL_SRID.into(), &Format::default());
+        let notes = q.notes(&LOCAL_SRID.into());
         assert!(
             notes.iter().any(|n| matches!(n, Note::Info(i)
                 if i.starts_with("Proje yerel (koordinat sistemi yok): TUREF / TM36 (EPSG:5256)"))),
@@ -963,14 +755,14 @@ mod tests {
         let mut q = CrsQuestion::new(LOCAL_SRID);
         assert!(q.matches(&own));
         assert!(
-            q.notes(&own, &Format::default()).iter().any(
+            q.notes(&own).iter().any(
                 |n| matches!(n, Note::Hint(h) if h.starts_with("Projenin sistemi (Şantiye (özel sistem))"))
             )
         );
         q.declare(LOCAL_SRID, statement(Some(5256), "EPSG:5256"), None);
         assert!(!q.matches(&own));
         let w = q
-            .notes(&own, &Format::default())
+            .notes(&own)
             .into_iter()
             .filter_map(|n| match n {
                 Note::Warn(w) => Some(w),
@@ -1008,28 +800,32 @@ mod tests {
             max_x: 32.9,
             max_y: 40.0,
         };
-        // WGS 84, which a TM36 project cannot take in.
+        // UTM 36N, which a TM36 project does not take in.
         let mut q = CrsQuestion::new(5256);
-        q.declare(5256, statement(Some(4326), "WGS 84"), Some(degrees));
-        assert_eq!(q.srid, Some(4326));
+        q.declare(
+            5256,
+            statement(Some(32636), "WGS 84 / UTM 36N"),
+            Some(degrees),
+        );
+        assert_eq!(q.srid, Some(32636));
         assert!(!q.matches(&5256.into()));
-        let notes = q.notes(&5256.into(), &Format::default());
+        let notes = q.notes(&5256.into());
         assert!(
-            matches!(&notes[0], Note::Hint(h) if h.starts_with("Dosyanın bildirdiği sistem: “WGS 84”"))
+            matches!(&notes[0], Note::Hint(h) if h.starts_with("Dosyanın bildirdiği sistem: “WGS 84 / UTM 36N”"))
         );
         // The user says it is TM36 after all: allowed, and what it means is said;
         // degrees in a metre system are pointed out.
         q.pick(5256);
         assert!(q.matches(&5256.into()));
         let w = warnings(&q, 5256).join(" ");
-        assert!(w.contains("Dosya EPSG:4326 diyor"), "{w}");
+        assert!(w.contains("Dosya EPSG:32636 diyor"), "{w}");
         assert!(w.contains("derece (boylam, enlem) gibi görünüyor"), "{w}");
         // A statement that names no code: no answer until the user gives one.
         q.declare(5256, statement(None, "Garip_Sistem"), None);
         assert_eq!(q.srid, None);
         assert!(!q.matches(&5256.into()));
         assert!(
-            q.notes(&5256.into(), &Format::default()).iter().any(
+            q.notes(&5256.into()).iter().any(
                 |n| matches!(n, Note::Info(i) if i.starts_with("Koordinatların hangi sistemde"))
             )
         );
@@ -1044,18 +840,5 @@ mod tests {
         // Nothing said: the project's system.
         q.declare(5256, None, None);
         assert!(q.matches(&5256.into()));
-        // Metres in a geographic system.
-        let metres = Bounds {
-            min_x: 452_000.0,
-            min_y: 4_420_000.0,
-            max_x: 453_000.0,
-            max_y: 4_421_000.0,
-        };
-        q.declare(5256, statement(Some(4326), "WGS 84"), Some(metres));
-        assert!(
-            warnings(&q, 5256)
-                .join(" ")
-                .contains("boylam, enlem aralığının dışında")
-        );
     }
 }

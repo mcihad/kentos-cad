@@ -309,7 +309,6 @@ mod tests {
     /// A drawing in grads.
     fn grads() -> Format {
         Format::of(&kentos_commands::ProjectSettings {
-            map_srid: None,
             auto_select: None,
             leader_styles: Vec::new(),
             wall_styles: Vec::new(),
@@ -324,7 +323,6 @@ mod tests {
             standard_exceptions: Vec::new(),
             review_notes: Vec::new(),
             heights: None,
-            coordinate_epoch: None,
             working_elevation: None,
             tool_layers: Vec::new(),
             pens: Vec::new(),
@@ -342,10 +340,7 @@ mod tests {
             cad_work: None,
             drawing_font: None,
             drawing_unit: None,
-            second_srid: None,
             custom_crs: None,
-            second_custom_crs: None,
-            datum_transforms: Vec::new(),
             layer_states: Vec::new(),
             dimension_styles: Vec::new(),
             annotation: None,

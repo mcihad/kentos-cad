@@ -219,7 +219,7 @@ codes! {
     /// What the reader could not take (the report says each).
     IMPORT_LOSSES = "import_losses", Warning, false, "Okuyucu dosyanın bazı nesnelerini ya da özelliklerini alamadı; rapor nedenlerini söyler.";
     /// The file's coordinate system is not the project's, and moving was not asked.
-    CRS_MISMATCH = "crs_mismatch", Failed, false, "Dosyanın koordinat sistemi projeninkinden başka; çevirmeyi isteyin ya da projeyi o sistemde açın.";
+    CRS_MISMATCH = "crs_mismatch", Failed, false, "Dosyanın koordinat sistemi projeninkinden başka; dosyayı projenin sistemine çevirip verin ya da projeye o sistemi atayın.";
     /// A finding's lasting key no finding of the drawing as it is now has (docs/adr/0589, 0732).
     FINDING_NOT_FOUND = "finding_not_found", Failed, false, "Çizimin bugünkü denetiminde bu anahtarla bulgu ya da istisna yok; önce denetleyin (cad.arch.audit).";
     /// An exception whose finding changed since it was marked: its objects' geometry (docs/adr/0589 §3), or its words

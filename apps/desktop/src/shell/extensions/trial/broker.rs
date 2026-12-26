@@ -68,7 +68,6 @@ pub(crate) fn run(ground: Ground<'_>, spec: &Spec, call: &mut Call<'_>) -> Value
     if let Some(origin) = &spec.panel {
         report["from"] = json!({ "panel": origin.panel, "button": origin.button });
     }
-    let srid = doc.settings().srid;
     // A panel's button: the agent's values set in the panel and checked as the button checks them.
     let mut params = spec.params.clone();
     if let Some(origin) = &spec.panel {
@@ -80,11 +79,9 @@ pub(crate) fn run(ground: Ground<'_>, spec: &Spec, call: &mut Call<'_>) -> Value
             .flatten()
             .ok_or_else(|| format!("“{}” panelinin tanımı okunamadı.", origin.panel))
             .and_then(|definition| {
-                let panel = panels.entry(origin.panel.clone()).or_insert_with(|| {
-                    let mut panel = OpenPanel::new(&rights.ext, &origin.panel, definition);
-                    panel.default_crs(Some(srid));
-                    panel
-                });
+                let panel = panels
+                    .entry(origin.panel.clone())
+                    .or_insert_with(|| OpenPanel::new(&rights.ext, &origin.panel, definition));
                 let given = spec.params.as_object().cloned().unwrap_or_default();
                 let values = fill(panel, &given, &layers)?;
                 panel.said = None;
@@ -127,7 +124,6 @@ pub(crate) fn run(ground: Ground<'_>, spec: &Spec, call: &mut Call<'_>) -> Value
         panels,
         origin: spec.panel.as_ref().map(|o| o.panel.as_str()),
         title: &spec.title,
-        srid,
         selection,
         selected: false,
         dialogs: &spec.dialogs,
@@ -422,7 +418,6 @@ struct Broker<'a> {
     /// The panel it started from; none from the ribbon.
     origin: Option<&'a str>,
     title: &'a str,
-    srid: u32,
     selection: Selection,
     /// Its code selected objects: the report says which.
     selected: bool,
@@ -497,12 +492,10 @@ impl Broker<'_> {
     /// `ctx.dialog` / `ctx.confirm`: checked as the window checks it, answered with the agent's next answer.
     fn dialog(&mut self, params: &Value) -> Result<Value, HeadlessError> {
         let capabilities = &self.rights.capabilities;
-        let (mut panel, _, _) = super::super::dialogs::dialog_panel(
-            &self.rights.ext,
-            params,
-            &|c| capabilities.contains(&c),
-            Some(self.srid),
-        )?;
+        let (mut panel, _, _) =
+            super::super::dialogs::dialog_panel(&self.rights.ext, params, &|c| {
+                capabilities.contains(&c)
+            })?;
         let fields: Vec<&str> = panel
             .definition
             .body
@@ -557,8 +550,7 @@ impl Broker<'_> {
                         format!("“{local}” paneli açılamadı: tanım dosyası okunamadı (eklentinin günlüğünde)."),
                     )
                 })?;
-                let mut panel = OpenPanel::new(&self.rights.ext, &local, definition);
-                panel.default_crs(Some(self.srid));
+                let panel = OpenPanel::new(&self.rights.ext, &local, definition);
                 self.panels.insert(local.clone(), panel);
             }
             self.touched.insert(local);

@@ -27,7 +27,6 @@ Crate'lerin `Cargo.toml`'larından ve indirilen paketlerin lisans alanından oku
 | acadrust | MPL-2.0 | dwg | 8053 |
 | bytemuck | Zlib OR Apache-2.0 OR MIT | native-style, render-scene3d, render-wgpu, ui | 0016 |
 | ctor | Apache-2.0 OR MIT | yalnız sınama: cad, desktop-arch | — |
-| geographiclib-rs (kopya: `crates/shared/geographiclib-rs`) | MIT | geometry-core | 0171 |
 | glam | MIT OR Apache-2.0 | ui | 0016 |
 | iced | MIT | desktop, desktop-arch, model-view-ui, sheet-ui, ui, ui-showcase | 0016 |
 | iced_runtime | MIT | desktop, ui | 0016 |

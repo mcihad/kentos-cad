@@ -47,19 +47,12 @@ impl Path {
             // Rays have no total: what each said is all there is.
             Shape::MeasureLength if self.fixed() => {}
             Shape::MeasureLength => {
-                let path = Ring {
-                    pts: Coords::plane(pts.clone()),
-                    bulges: bulges.clone(),
-                };
-                let text = match measured_on_ellipsoid(std::slice::from_ref(&path), false, cx) {
-                    Some(said) => format!("{said} ({} kenar)", pts.len() - 1),
-                    None => format!(
-                        "Toplam uzunluk {} ({} kenar)",
-                        cx.format()
-                            .length(bulge_path_length(&pts, bulges.as_deref(), false)),
-                        pts.len() - 1
-                    ),
-                };
+                let text = format!(
+                    "Toplam uzunluk {} ({} kenar)",
+                    cx.format()
+                        .length(bulge_path_length(&pts, bulges.as_deref(), false)),
+                    pts.len() - 1
+                );
                 cx.say(Level::Success, text);
                 *cx.measured = Some(crate::measured::path(
                     cx.doc.settings(),
@@ -69,23 +62,12 @@ impl Path {
                 ));
             }
             Shape::MeasureArea => {
-                let ring = Ring {
-                    pts: Coords::plane(pts.clone()),
-                    bulges: bulges.clone(),
-                };
-                let text = measured_on_ellipsoid(std::slice::from_ref(&ring), true, cx)
-                    .unwrap_or_else(|| {
-                        let area = bulge_ring_area(&pts, bulges.as_deref()).abs();
-                        let perimeter = bulge_path_length(&pts, bulges.as_deref(), true);
-                        let f = cx.format();
-                        format!("Alan {}   Çevre {}", f.area(area), f.length(perimeter))
-                    });
-                cx.say(Level::Success, text);
-                let (area, perimeter) = area_and_perimeter(
-                    std::slice::from_ref(&ring),
-                    bulge_ring_area(&pts, bulges.as_deref()).abs(),
-                    bulge_path_length(&pts, bulges.as_deref(), true),
-                    cx,
+                let area = bulge_ring_area(&pts, bulges.as_deref()).abs();
+                let perimeter = bulge_path_length(&pts, bulges.as_deref(), true);
+                let f = cx.format();
+                cx.say(
+                    Level::Success,
+                    format!("Alan {}   Çevre {}", f.area(area), f.length(perimeter)),
                 );
                 *cx.measured = Some(crate::measured::area(
                     cx.doc.settings(),

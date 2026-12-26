@@ -94,7 +94,7 @@ yeni tür aynı işte buraya yazılır.
 - **Basit girdi:** `textField`, `numberField` (`step` §59, `units` §64), `dateField` ve `timeField` (değerleri `2026-11-15` ve
   `14:30`), `dateTimeField` (yerel saat, dilimi yok), `select`, `multiSelect` (değeri liste), `checkbox`.
 - **Çizimden girdi:** `layerPicker`, `fieldPicker` (katman seçicinin alanları), `featurePicker` (seçili nesneler),
-  `pointPicker` (§57), `shapePicker` (§62), `crsPicker` (§45), `relationPicker` (§67).
+  `pointPicker` (§57), `shapePicker` (§62), `relationPicker` (§67).
 - **Dosya:** `filePicker` (§41, §44), `attachments` (§68), `image` (§40, §115).
 - **Veri görünüşü:** `table` (en çok 500 satır; `uid`'li satır nesneyi gösterir), `tree`, `card`, `stats`, `chart`,
   `relationList` (§67).
@@ -182,10 +182,6 @@ Yeni olgu aynı sürümde gelir, anlam değişirse sürüm değişir.
 
 Yazılacak yer `filePicker`'ın `save` kipidir ve ayrı yetenek ister (`files.userSelectedWrite`): okuma izni yazmaya
 genişlemez.
-
-## §45. Koordinat sistemi seçici: `crsPicker`
-
-`crsPicker`'ın değeri `EPSG:<kod>`'dur.
 
 ## §51. Türkiye mevzuatının ilk kuralları: `tr.kentos.mevzuat`
 

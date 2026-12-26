@@ -23,7 +23,7 @@ use crate::message::Message;
 
 /// The ready names every expression of a sheet may read; the coordinate facts and the map's
 /// north last.
-pub const READY: [&str; 19] = [
+pub const READY: [&str; 18] = [
     "@proje_adi",
     "@pafta_adi",
     "@sayfa",
@@ -39,7 +39,6 @@ pub const READY: [&str; 19] = [
     "@elipsoit",
     "@projeksiyon",
     "@kot_sistemi",
-    "@epok",
     "@yakinsama",
     "@manyetik_sapma",
     "@grid_manyetik",

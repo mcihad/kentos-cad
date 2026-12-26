@@ -36,12 +36,10 @@ serde_json = { workspace = true }
 # none of them, so it compiles the objects' own rules (blocks, walls, spaces, openings, grids, units, numbers, texts,
 # reports) without the readers and writers. `default` is every codec.
 [features]
-default = ["dxf", "pdf", "spreadsheet", "geotiff"]
+default = ["dxf", "pdf", "spreadsheet"]
 # ASCII DXF in and out (`dxf`).
 dxf = []
 # The PDF underlay reader (`pdf`).
 pdf = []
 # Spreadsheets: CSV, XLSX and ODS tables in (`table_file`, `xml_scan`) and out (`workbook`).
 spreadsheet = []
-# The coordinate systems' geoid models and velocity grids (`geotiff`).
-geotiff = []

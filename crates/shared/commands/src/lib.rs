@@ -59,8 +59,6 @@ pub mod cad_constructions;
 pub mod cad_corner;
 #[path = "core/cad_create.rs"]
 pub mod cad_create;
-#[path = "core/cad_crs.rs"]
-pub mod cad_crs;
 #[path = "core/cad_curve_edit.rs"]
 pub mod cad_curve_edit;
 #[path = "core/cad_curves.rs"]
@@ -268,7 +266,6 @@ pub use cad_constraints::*;
 pub use cad_constructions::*;
 pub use cad_corner::*;
 pub use cad_create::*;
-pub use cad_crs::*;
 pub use cad_curve_edit::*;
 pub use cad_curves::*;
 pub use cad_dimension_sets::*;

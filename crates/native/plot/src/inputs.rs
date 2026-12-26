@@ -687,8 +687,6 @@ mod tests {
             (p.central_meridian, p.false_easting, p.semi_major),
             (27.0, 500_000.0, 6_378_137.0)
         );
-        // A geographic system has none.
-        assert!(crs_info(4326).is_some_and(|c| c.tm.is_none()));
         assert!(crs_info(1).is_none());
     }
 

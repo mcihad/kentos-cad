@@ -61,7 +61,6 @@ fn declare(snap: &mut kentos_commands::DocumentSnapshotV2) {
     snap.settings.heights = Some(kentos_commands::HeightReference {
         kind: kentos_commands::HeightKind::Orthometric,
         vertical_srid: Some(5775),
-        geoid: None,
     });
 }
 

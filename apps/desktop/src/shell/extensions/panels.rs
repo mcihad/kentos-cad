@@ -377,12 +377,6 @@ impl OpenPanel {
                         .choices
                         .insert(id.clone(), value.clone().or(first).unwrap_or_default());
                 }
-                // Its own value; none waits for the drawing's system (panel_crs.rs `default_crs`).
-                Component::CrsPicker { id, value, .. } => {
-                    panel
-                        .choices
-                        .insert(id.clone(), value.clone().unwrap_or_default());
-                }
                 // A point as typed, to the millimetre (panel_points.rs, docs/adr/8057 §57).
                 Component::PointPicker { id, value, .. } => {
                     panel.texts.insert(
@@ -555,8 +549,7 @@ impl OpenPanel {
             }
             Component::Select { .. }
             | Component::LayerPicker { .. }
-            | Component::FieldPicker { .. }
-            | Component::CrsPicker { .. } => {
+            | Component::FieldPicker { .. } => {
                 self.choices.get(id).filter(|v| !v.is_empty()).cloned()
             }
             Component::MultiSelect { .. } => joined(self.multi.get(id)),
@@ -595,15 +588,12 @@ impl OpenPanel {
             | Component::TimeField { label, .. }
             | Component::DateTimeField { label, .. }
             | Component::FilePicker { label, .. }
-            | Component::CrsPicker { label, .. }
             | Component::PointPicker { label, .. }
             | Component::ShapePicker { label, .. } => label,
             _ => return None,
         };
         match c {
-            Component::LayerPicker { .. }
-            | Component::FieldPicker { .. }
-            | Component::CrsPicker { .. } => self
+            Component::LayerPicker { .. } | Component::FieldPicker { .. } => self
                 .choices
                 .get(id)
                 .is_none_or(String::is_empty)
@@ -725,11 +715,6 @@ impl OpenPanel {
                     id.clone(),
                     json!(self.choices.get(id).cloned().unwrap_or_default()),
                 );
-            }
-            // A coordinate system's `EPSG:<code>`, none when none is chosen (panel_crs.rs).
-            Component::CrsPicker { id, .. } => {
-                let chosen = self.choices.get(id).filter(|v| !v.is_empty());
-                out.insert(id.clone(), chosen.map_or(Value::Null, |v| json!(v)));
             }
             // The chosen values, in the options' order.
             Component::MultiSelect { id, options, .. } => {
@@ -1131,7 +1116,6 @@ impl App {
             return Task::none();
         };
         let mut panel = OpenPanel::new(ext, local, definition);
-        panel.default_crs(self.document.as_ref().map(|d| d.model.settings().srid));
         panel.side = entry.side;
         self.extensions.panels.push(panel);
         self.extensions.active_panel = self.extensions.panels.len() - 1;

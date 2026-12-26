@@ -275,20 +275,15 @@ fn a_millimetre_cad_project_is_drawn_and_measured_in_metres() {
         serde_json::to_value(&m.units).expect("units"),
         json!({ "length": "m", "area": "m2", "drawing": "mm" })
     );
-    // A geographic project's values are degrees.
-    let wgs = kentos_headless::new_drawing(&json!({ "srid": 4326 })).expect("a project");
-    let s = Session::new(&wgs).expect("a new project");
-    assert_eq!(s.summary()["units"]["length"], "degree");
     // A unit for a project with a system is refused, not dropped.
     let refused = kentos_headless::new_drawing(&json!({ "srid": 5256, "drawingUnit": "cm" }))
         .expect_err("refused");
     assert_eq!(refused.code, "invalid_input");
 }
 
-/// docs/adr/0256 §4, §5: a measure says what it was taken in and how; a
-/// batch gives each object, the sums and the basis once; the ellipsoid's
-/// and the ground's need a system and a height; the summary gives the axes'
-/// and angles' conventions.
+/// docs/adr/0256 §4, §5: a measure says what it was taken in; a batch gives
+/// each object, the sums and the basis once; the summary gives the axes' and
+/// angles' conventions.
 #[test]
 fn a_measure_says_its_basis_and_a_batch_sums() {
     let choices = kentos_headless::new_drawing(&json!({ "name": "Oda", "drawingUnit": "mm" }))
@@ -324,35 +319,24 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
     let m = s.measure(&room).expect("measures");
     assert_eq!(
         serde_json::to_value(&m.basis).expect("basis"),
-        json!({ "srid": 0, "system": "Yerel (koordinat sistemi yok)", "kind": "local", "frame": "world", "method": "plane" })
+        json!({ "srid": 0, "system": "Yerel (koordinat sistemi yok)", "kind": "local", "frame": "world" })
     );
     let many = s
-        .measure_many(
-            &[room.clone(), wall.clone()],
-            kentos_headless::Method::Plane,
-        )
+        .measure_many(&[room.clone(), wall.clone()])
         .expect("measures");
     assert_eq!(
         (many.totals.count, many.totals.area, many.totals.length),
         (2, 12.0, 16.5)
     );
     assert_eq!(many.items[1].area, None);
-    // No system: no ellipsoid.
-    let refused = s
-        .measure_by(&room, kentos_headless::Method::Ellipsoid)
-        .expect_err("no system");
-    assert_eq!(refused.code, "method_unavailable");
     // Over the rpc, as the desktop's console and its agents ask.
     let mut doc = s.document().clone();
-    let answer = kentos_headless::rpc::call(
-        &mut doc,
-        "measureMany",
-        &json!({ "uids": [room, wall], "method": null }),
-    )
-    .expect("answers");
+    let answer =
+        kentos_headless::rpc::call(&mut doc, "measureMany", &json!({ "uids": [room, wall] }))
+            .expect("answers");
     assert_eq!(answer["totals"]["area"], 12.0);
 
-    // A drawing on TUREF / TM33: the plane's and the ellipsoid's.
+    // A drawing on TUREF / TM36.
     let tm = kentos_headless::new_drawing(&json!({ "srid": 5256 })).expect("a project");
     let mut s = Session::new(&tm).expect("a new project");
     assert_eq!(
@@ -378,14 +362,7 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
     );
     let plane = s.measure(&square).expect("plane");
     assert_eq!(plane.area, Some(10_000.0));
-    let ellipsoid = s
-        .measure_by(&square, kentos_headless::Method::Ellipsoid)
-        .expect("ellipsoid");
-    assert_eq!(ellipsoid.basis.kind, "projected");
-    assert_eq!(ellipsoid.basis.method, kentos_headless::Method::Ellipsoid);
-    // On the central meridian the projection's scale is k0 = 1: the ellipsoid's area is the plane's over k0².
-    let area = ellipsoid.area.expect("an area");
-    assert!((area - 10_000.0).abs() < 1.0, "{area}");
+    assert_eq!(plane.basis.kind, "projected");
 }
 
 #[test]

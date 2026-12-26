@@ -17,8 +17,7 @@
       "angleUnit": "grad",
       "plotScale": 1000,
       "workspace": "cad",
-      "drawingFont": "barlow",
-      "secondSrid": 4326
+      "drawingFont": "barlow"
     },
     "origin": {
       "x": 500000,
@@ -320,7 +319,7 @@
       ]
     },
     {
-      "name": "Koordinat sistemi atanır, dönüştürülmez: nesneler yerinde; ikinci sistem kalır",
+      "name": "Koordinat sistemi atanır, dönüştürülmez: nesneler yerinde",
       "steps": [
         {
           "op": "execute",
@@ -366,15 +365,14 @@
               }
             },
             "settings": {
-              "srid": 5255,
-              "secondSrid": 4326
+              "srid": 5255
             }
           }
         }
       ]
     },
     {
-      "name": "Yerel proje (0): ikinci sistem düşer; birim verilebilir",
+      "name": "Yerel proje (0): birim verilebilir",
       "steps": [
         {
           "op": "execute",
@@ -387,7 +385,6 @@
             "output": {
               "changed": [
                 "srid",
-                "secondSrid",
                 "drawingUnit"
               ],
               "followed": 0,
@@ -408,7 +405,6 @@
             "canUndo": false,
             "settings": {
               "srid": 0,
-              "secondSrid": null,
               "drawingUnit": "mm"
             }
           }
@@ -1553,7 +1549,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1589,7 +1584,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1625,7 +1619,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1662,7 +1655,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1698,7 +1690,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1734,7 +1725,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1770,7 +1760,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1806,7 +1795,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           },
@@ -1845,7 +1833,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1881,7 +1868,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1917,7 +1903,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1953,7 +1938,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -1991,7 +1975,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -2161,7 +2144,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -3707,7 +3689,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -4037,7 +4018,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -4390,7 +4370,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -4562,7 +4541,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -4884,7 +4862,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -5365,7 +5342,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -5410,7 +5386,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -5448,7 +5423,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -5487,7 +5461,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -5509,7 +5482,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "arch": {
             "levels": [
               {
@@ -5741,7 +5713,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -5786,7 +5757,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6005,7 +5975,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6156,7 +6125,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6312,7 +6280,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6458,7 +6425,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6825,7 +6791,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6880,7 +6845,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6935,7 +6899,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -6990,7 +6953,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -7044,7 +7006,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -7052,26 +7013,21 @@
       ]
     },
     {
-      "name": "Kotlar ve epok (ADR 0519): atanır, kotlar değişmez; bilinmiyor ve 0 kaldırır",
+      "name": "Kotlar (ADR 0519): atanır, kotlar değişmez; bilinmiyor kaldırır",
       "steps": [
         {
           "op": "execute",
           "input": {
             "heights": {
               "kind": "orthometric",
-              "verticalSrid": 5775,
-              "geoid": {
-                "name": "TG-20"
-              }
-            },
-            "coordinateEpoch": 2023.5
+              "verticalSrid": 5775
+            }
           },
           "result": {
             "status": "completed",
             "output": {
               "changed": [
-                "heights",
-                "coordinateEpoch"
+                "heights"
               ],
               "followed": 0,
               "locked": 0,
@@ -7108,12 +7064,8 @@
             "settings": {
               "heights": {
                 "kind": "orthometric",
-                "verticalSrid": 5775,
-                "geoid": {
-                  "name": "TG-20"
-                }
-              },
-              "coordinateEpoch": 2023.5
+                "verticalSrid": 5775
+              }
             }
           }
         },
@@ -7122,15 +7074,13 @@
           "input": {
             "heights": {
               "kind": "unknown"
-            },
-            "coordinateEpoch": 0
+            }
           },
           "result": {
             "status": "completed",
             "output": {
               "changed": [
-                "heights",
-                "coordinateEpoch"
+                "heights"
               ],
               "followed": 0,
               "locked": 0,
@@ -7140,8 +7090,7 @@
           },
           "expect": {
             "settings": {
-              "heights": null,
-              "coordinateEpoch": null
+              "heights": null
             },
             "revision": "changed"
           }
@@ -7301,7 +7250,7 @@
       ]
     },
     {
-      "name": "Sistem kalkınca elipsoit yüksekliği ve epok da kalkar",
+      "name": "Sistem kalkınca elipsoit yüksekliği de kalkar",
       "setup": {
         "format": "kentos.document",
         "version": 1,
@@ -7315,11 +7264,9 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "heights": {
             "kind": "ellipsoidal"
-          },
-          "coordinateEpoch": 2020.0
+          }
         },
         "origin": {
           "x": 500000,
@@ -7427,9 +7374,7 @@
             "output": {
               "changed": [
                 "srid",
-                "secondSrid",
-                "heights",
-                "coordinateEpoch"
+                "heights"
               ],
               "followed": 0,
               "locked": 0,
@@ -7449,9 +7394,7 @@
             "canUndo": false,
             "settings": {
               "srid": 0,
-              "secondSrid": null,
-              "heights": null,
-              "coordinateEpoch": null
+              "heights": null
             }
           }
         }
@@ -7472,7 +7415,7 @@
             "status": "failed",
             "error": {
               "code": "invalid_heights",
-              "message": "Yükseklik tanımı: düşey sistem ve geoit modeli yalnız ortometrik yüksekliğin olur; elipsoit yüksekliğinin elipsoidi yatay sistemindir.",
+              "message": "Yükseklik tanımı: düşey sistem yalnız ortometrik yüksekliğin olur; elipsoit yüksekliğinin elipsoidi yatay sistemindir.",
               "path": "heights.kind"
             }
           },
@@ -7489,7 +7432,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -7528,85 +7470,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
-              "plotScale": 1000
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "geoit dosyasının özeti SHA-256 değil",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "heights": {
-              "kind": "orthometric",
-              "geoid": {
-                "name": "TG-20",
-                "sha256": "ABC"
-              }
-            }
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "invalid_heights",
-              "message": "Yükseklik tanımı: geoit dosyasının özeti küçük harfli 64 onaltılık rakamla SHA-256 olmalı.",
-              "path": "heights.geoid.sha256"
-            }
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "canUndo": false,
-            "canRedo": false,
-            "dirty": false,
-            "revision": "same",
-            "settings": {
-              "srid": 5256,
-              "secondSrid": 4326,
-              "plotScale": 1000
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "epok 1850",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "coordinateEpoch": 1850
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "invalid_epoch",
-              "message": "Epok: koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi); 0 epoku kaldırır.",
-              "path": "coordinateEpoch"
-            }
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "canUndo": false,
-            "canRedo": false,
-            "dirty": false,
-            "revision": "same",
-            "settings": {
-              "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -7795,7 +7658,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           },
@@ -7834,7 +7696,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           },
@@ -7914,7 +7775,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "toolLayers": [
             {
               "tool": "text",
@@ -8098,7 +7958,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -8139,7 +7998,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -8180,7 +8038,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -8201,8 +8058,7 @@
           "angleUnit": "grad",
           "plotScale": 1000,
           "workspace": "cad",
-          "drawingFont": "barlow",
-          "secondSrid": 4326
+          "drawingFont": "barlow"
         },
         "origin": {
           "x": 500000,
@@ -8517,7 +8373,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -8951,7 +8806,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -9249,7 +9103,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -9520,7 +9373,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -9778,7 +9630,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -10063,7 +9914,6 @@
           "plotScale": 1000,
           "workspace": "cad",
           "drawingFont": "barlow",
-          "secondSrid": 4326,
           "pens": [
             {
               "name": "İnce",
@@ -10315,7 +10165,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10356,7 +10205,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10397,7 +10245,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10438,7 +10285,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10479,7 +10325,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10524,7 +10369,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10569,7 +10413,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10866,7 +10709,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10888,7 +10730,7 @@
             "status": "failed",
             "error": {
               "code": "heights_need_system",
-              "message": "Koordinat sistemi olmayan yerel projede elipsoit yüksekliği ve koordinat epoku olmaz: ikisi de bir datumun elipsoidine ve zamanına bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.",
+              "message": "Koordinat sistemi olmayan yerel projede elipsoit yüksekliği olmaz: bir datumun elipsoidine bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.",
               "path": "heights.kind"
             }
           },
@@ -10905,44 +10747,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
-              "plotScale": 1000
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "yerel projede epok",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "srid": 0,
-            "coordinateEpoch": 2023.5
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "heights_need_system",
-              "message": "Koordinat sistemi olmayan yerel projede elipsoit yüksekliği ve koordinat epoku olmaz: ikisi de bir datumun elipsoidine ve zamanına bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.",
-              "path": "coordinateEpoch"
-            }
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "canUndo": false,
-            "canRedo": false,
-            "dirty": false,
-            "revision": "same",
-            "settings": {
-              "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -10979,7 +10783,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }
@@ -11016,7 +10819,6 @@
             "revision": "same",
             "settings": {
               "srid": 5256,
-              "secondSrid": 4326,
               "plotScale": 1000
             }
           }

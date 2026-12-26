@@ -191,7 +191,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0400 | [arayuz](arayuz.md) |
 | 0500 | [sayisal-geometri](sayisal-geometri.md) |
 | 0506 | [dosya-bicimleri](dosya-bicimleri.md) |
-| 0519 | [cekirdek-belge](cekirdek-belge.md) |
+| 0519 | [koordinat](koordinat.md) |
 | 0523 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 0540 | [komutlar](komutlar.md) |
 | 0576 | [arayuz](arayuz.md) |

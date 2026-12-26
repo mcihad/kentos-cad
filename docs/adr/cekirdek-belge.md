@@ -74,10 +74,6 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
 - Yeni çizimin birimi ve ölçeği arayüzde, Python'da ve MCP'de aynı sihirbaz kuralından (`NewRequest`) geçer; pencerenin
   soramadığı birleşim reddedilir, düşürülmez. (0245)
 
-## Koordinat sistemi
-
-- Yatay sistem, düşey sistem ve epok ayrı tutulur. (0519)
-
 ## Kayıt, sağlık ve kurtarma
 
 - Kayıt önce geçici dosyaya yazılır, diske indirilir, geri okunur, ancak sonra adı verilir; süreç ölümü ya da dolu disk

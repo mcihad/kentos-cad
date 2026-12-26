@@ -95,9 +95,7 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             ellipsoid: facts.ellipsoid,
             projection: facts.projection,
             heights: facts.heights,
-            second_crs: facts.second,
             epsg: facts.epsg,
-            epoch: facts.epoch,
             // The drawing's own variables, read after the book's, and what the drawing says of
             // itself for a title block (docs/adr/8037).
             variables: crate::inputs::drawing_variables(doc),

@@ -25,10 +25,7 @@ pub(crate) struct Features {
     pub(crate) layer_snap: bool,
     /// Schema 11: a local project's drawing unit (the settings' `drawingUnit`).
     pub(crate) drawing_unit: bool,
-    /// Schema 12: the project's second coordinate system (the settings' `secondSrid`).
-    pub(crate) second_srid: bool,
-    /// Schema 13: the project's own systems and datum choices (the settings'
-    /// `customCrs`, `secondCustomCrs`, `datumTransforms`).
+    /// Schema 13: the project's own system (the settings' `customCrs`).
     pub(crate) custom_crs: bool,
     /// Schema 19: the settings' layer states (docs/adr/0177 §4).
     pub(crate) layer_states: bool,
@@ -153,15 +150,13 @@ pub(crate) struct Features {
     pub(crate) phases: bool,
     pub(crate) xrefs: bool,
     pub(crate) xref_paths: bool,
-    /// Schema 98: the map's system.
-    pub(crate) map_srid: bool,
     /// Schema 102: a layer's type and the project's Otomatik seçim (docs/adr/0622 §5).
     pub(crate) layer_geometry: bool,
     /// Schema 100: a georeference record's `crs` (docs/adr/0594 §1).
     pub(crate) georef_crs: bool,
     /// Schema 85: an insert's clipping and a PDF underlay's page and look (docs/adr/0351).
     pub(crate) clipping: bool,
-    /// Schema 86: the settings' heights and coordinate epoch (docs/adr/0519).
+    /// Schema 86: the settings' heights (docs/adr/0519).
     pub(crate) heights: bool,
     /// Schema 88: a raster's georeference record.
     pub(crate) georef: bool,
@@ -375,7 +370,6 @@ impl Features {
             dimensions: schema >= SCHEMA_WITH_DIMENSIONS,
             layer_snap: schema >= SCHEMA_WITH_LAYER_SNAP,
             drawing_unit: schema >= SCHEMA_WITH_DRAWING_UNIT,
-            second_srid: schema >= SCHEMA_WITH_SECOND_SRID,
             custom_crs: schema >= SCHEMA_WITH_CUSTOM_CRS,
             layer_states: schema >= SCHEMA_WITH_LAYER_STATES,
             line_parts: schema >= SCHEMA_WITH_LINE_PARTS,
@@ -468,7 +462,6 @@ impl Features {
             phases: schema >= crate::SCHEMA_WITH_PHASES,
             xrefs: schema >= crate::SCHEMA_WITH_XREFS,
             xref_paths: schema >= crate::SCHEMA_WITH_XREF_PATHS,
-            map_srid: schema >= crate::SCHEMA_WITH_MAP_SRID,
             layer_geometry: schema >= crate::SCHEMA_WITH_LAYER_GEOMETRY,
             georef_crs: schema >= crate::SCHEMA_WITH_GEOREF_CRS,
             clipping: schema >= crate::SCHEMA_WITH_CLIPPING,

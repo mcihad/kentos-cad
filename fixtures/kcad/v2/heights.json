@@ -12,13 +12,8 @@
     "workspace": "gis",
     "heights": {
       "kind": "orthometric",
-      "verticalSrid": 5775,
-      "geoid": {
-        "name": "TG-20",
-        "sha256": "3b0c6e7c1f2a4d5e8b9a0c1d2e3f405162738495a6b7c8d9e0f1a2b3c4d5e6f7"
-      }
-    },
-    "coordinateEpoch": 2023.5
+      "verticalSrid": 5775
+    }
   },
   "origin": {
     "x": 0.0,

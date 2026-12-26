@@ -24,7 +24,6 @@ pub const VERSION: u64 = 1;
 pub const MOST_COMPONENTS: usize = 100;
 
 pub mod behaviour;
-pub mod crs;
 mod files;
 /// The components' Python builders, `kentos.ui_panel` (docs/adr/8057 §34), made from [`json_schema`].
 #[cfg(feature = "schema")]
@@ -193,20 +192,6 @@ pub enum Component {
         /// The name the save window offers (`parseller.csv`).
         #[serde(default, rename = "defaultName")]
         default_name: Option<String>,
-    },
-    /// A coordinate system of KentOS's list (docs/adr/8057 §45): its value `EPSG:<code>`, `value` when given, else
-    /// the open drawing's own (none for a drawing without one). The code reads it as it is (`pyproj.CRS(value)` too);
-    /// KentOS's `cad.crs.transform` takes its code (`CrsSide(srid=…)`).
-    CrsPicker {
-        id: String,
-        label: String,
-        /// The user must give it: left empty, it is said by its label and nothing runs.
-        #[serde(default)]
-        required: bool,
-        #[serde(default)]
-        value: Option<String>,
-        #[serde(default, rename = "onChange")]
-        on_change: Option<String>,
     },
     /// A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with "Çizimden seç" (snaps
     /// apply); its value `[x, y]` in the drawing's plane, metres, none when empty.
@@ -473,7 +458,6 @@ impl Component {
             | Component::FieldPicker { id, .. }
             | Component::FeaturePicker { id, .. }
             | Component::FilePicker { id, .. }
-            | Component::CrsPicker { id, .. }
             | Component::PointPicker { id, .. }
             | Component::ShapePicker { id, .. }
             | Component::Attachments { id, .. }
@@ -500,7 +484,6 @@ impl Component {
             | Component::FieldPicker { on_change, .. }
             | Component::FeaturePicker { on_change, .. }
             | Component::FilePicker { on_change, .. }
-            | Component::CrsPicker { on_change, .. }
             | Component::PointPicker { on_change, .. }
             | Component::ShapePicker { on_change, .. }
             | Component::DateField { on_change, .. }
@@ -521,7 +504,6 @@ impl Component {
             | Component::FieldPicker { required, .. }
             | Component::FeaturePicker { required, .. }
             | Component::FilePicker { required, .. }
-            | Component::CrsPicker { required, .. }
             | Component::PointPicker { required, .. }
             | Component::ShapePicker { required, .. }
             | Component::MultiSelect { required, .. }
@@ -543,7 +525,6 @@ impl Component {
                 | Component::FieldPicker { .. }
                 | Component::FeaturePicker { .. }
                 | Component::FilePicker { .. }
-                | Component::CrsPicker { .. }
                 | Component::PointPicker { .. }
                 | Component::ShapePicker { .. }
                 | Component::DateField { .. }
@@ -705,7 +686,7 @@ fn keys_of(kind: &str) -> Option<&'static [&'static str]> {
             "save",
             "defaultName",
         ],
-        "crsPicker" | "pointPicker" => &["id", "label", "value", "onChange", "required"],
+        "pointPicker" => &["id", "label", "value", "onChange", "required"],
         "shapePicker" => &["id", "label", "shape", "onChange", "required"],
         "attachments" => &["id", "label", "of"],
         "checkbox" => &["id", "label", "value", "onChange"],
@@ -733,7 +714,7 @@ fn keys_of(kind: &str) -> Option<&'static [&'static str]> {
 }
 
 const TYPES: &str = "text, section, divider, textField, numberField, dateField, timeField, dateTimeField, select, \
-                     multiSelect, layerPicker, fieldPicker, featurePicker, filePicker, crsPicker, pointPicker, \
+                     multiSelect, layerPicker, fieldPicker, featurePicker, filePicker, pointPicker, \
                      shapePicker, checkbox, button, table, tree, card, stats, chart, image, attachments";
 
 /// What a shape picker asks the user to draw (docs/adr/8057 §62).
@@ -1460,8 +1441,6 @@ pub fn check(file: &str, value: &Value, commands: &[&str]) -> Vec<Problem> {
             }
             // Its kinds, and where a file is to be written (files.rs, docs/adr/8057 §41, §44).
             "filePicker" => files::check(c, &at, &mut add),
-            // Its value a system of KentOS's list (crs.rs, docs/adr/8057 §45).
-            "crsPicker" => crs::check(c, &at, &mut add),
             // The record whose attachments it shows (docs/adr/8057 §68).
             "attachments" => {
                 if !c

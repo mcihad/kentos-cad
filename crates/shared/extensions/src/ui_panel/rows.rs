@@ -36,7 +36,6 @@ pub const ROW_KINDS: [&str; 15] = [
     "checkbox",
     "layerPicker",
     "fieldPicker",
-    "crsPicker",
     "pointPicker",
     "filePicker",
     "button",
