@@ -280,8 +280,9 @@ denetler (`scripts/dev/ribbon_rules.py`).
 - **Gruplar:** sekme başına başlıklı gruplar; aralarında 1 px çizgi. Grubun adı altta, ortada, küçük (`--fs-2xs`) ve
   üçüncül renktedir; her grupta ortadadır. Grubun seyrek araçları ya da ayarı varsa, başlık hizasında sağ alt köşede
   yazılı bir “Diğer ▾” düğmesi durur; grubun adı soluk, “Diğer ▾” adların rengindedir (yazısız bir ok görülmüyordu,
-  [ADR 9395](docs/adr/arayuz.md)). Açtığı panelde sırayla grubun görünür araçları (grubun adı altında), seyrek araçlar (katalogdaki
-  bölümleriyle) ve en sonda grubun ayarı vardır. İpucu kaç araç olduğunu söyler (“12 araç daha ve grubun ayarı”).
+  [ADR 9395](docs/adr/arayuz.md)). Açtığı panelde yalnız şeritte yeri olmayan araçlar (katalogdaki
+  bölümleriyle) ve en sonda grubun ayarı vardır; şeritte görünen araç orada yinelenmez ([ADR 9513](docs/adr/arayuz.md)). Grup dar
+  pencerede tek düğmeye katlanınca bütün araçları o düğmenin panelindedir. İpucu kaç araç olduğunu söyler (“12 araç daha ve grubun ayarı”).
   Tek düğmelik grup yoktur.
 - **Izgara:** bir grup büyük düğmelerden ve üçlü dolu küçük sütunlardan oluşur. Küçük düğme dizisinin bir ya da iki
   artanı dizinin başında büyük çizilir; katalog her modülde kendisi dolu yazılır. Bir sütunun küçük düğmeleri sütunun en

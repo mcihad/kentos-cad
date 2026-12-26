@@ -111,10 +111,11 @@ impl<'a, Message> Column<'a, Message> {
         self
     }
 
-    /// A column of icons headed by one: the title is read in its tip. Sorted, the icon takes the accent in the arrow's
+    /// A column of icons headed by one, centred: the title is read in its tip. Sorted, the icon takes the accent in the arrow's
     /// place.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self.align = Horizontal::Center;
         self
     }
 

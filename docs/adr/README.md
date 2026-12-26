@@ -2,7 +2,7 @@
 
 Her alanın kararı tek dosyadadır. Maddenin sonundaki numara, kodun da andığı eski ADR numarasıdır: `(0341 §3)`. Bir
 numaranın hangi dosyada olduğunu aşağıdaki dizinden bulun, sonra dosyada numarayı arayın. Yeni karar ilgili dosyaya madde
-olarak yazılır; numarası 9513'den sürer.
+olarak yazılır; numarası 9514'ten sürer.
 
 ## Dosyalar
 
@@ -548,5 +548,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9509 | [arayuz](arayuz.md) |
 | 9511 | [dosya-bicimleri](dosya-bicimleri.md), [tarama-cizgi-tipi](tarama-cizgi-tipi.md) |
 | 9512 | [dosya-bicimleri](dosya-bicimleri.md) |
+| 9513 | [arayuz](arayuz.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

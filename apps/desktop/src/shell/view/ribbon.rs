@@ -395,7 +395,7 @@ impl App {
         any.then_some(group)
     }
 
-    /// The group's commands last run, first in its long corner and folded panels (usage review G30-45).
+    /// The group's commands last run, first in its folded panel when that is long (usage review G30-45).
     fn with_recent(
         &self,
         group: Group<'static, Message>,

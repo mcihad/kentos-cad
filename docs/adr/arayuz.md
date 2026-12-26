@@ -41,6 +41,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 - Ana araçlar en son küçülür; düğme kendi adı kadar yer tutar. (9300 §3)
 - Grup büyük düğmelerden ve üçlü dolu küçük sütunlardan oluşur; tek düğmelik grup yoktur. (9390 §1)
 - Seyrek araçlar grubun köşesindeki "Diğer ▾" panelindedir; bir komuta en çok iki tıkla ulaşılır. (9368, 9391, 9395)
+- "Diğer ▾" yalnız şeritte yeri olmayan araçları ve grubun ayarını gösterir; görünen araç orada yinelenmez (sahibin isteği,
+  26 Aralık 2026). Tek düğmeye katlanan grubun paneli bütün araçlarını gösterir: o zaman hiçbiri şeritte değildir. (9513)
 - Bölünmüş düğmenin yüzü ailenin adını taşır, seçilen yol altında yazılır; yalnız menü açan düğmenin çizgisi yoktur.
   (9392, 9364 §3)
 - Pasif düğme nedenini ve çaresini söyler; bütünüyle pasif grup katlanır. (9393)

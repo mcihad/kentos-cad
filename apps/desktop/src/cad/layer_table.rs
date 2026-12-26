@@ -114,9 +114,9 @@ impl Col {
         match self {
             // The dock at its first width shows as far as the colour.
             Col::Status => 18.0,
-            Col::Name => 96.0,
-            // Icons under an icon.
-            Col::On | Col::Freeze | Col::Lock | Col::Plot | Col::Snap => NARROWEST,
+            Col::Name => 92.0,
+            // Icons under an icon: a small button's width.
+            Col::On | Col::Freeze | Col::Lock | Col::Plot | Col::Snap => 22.0,
             Col::Color => 92.0,
             Col::LineType => 96.0,
             Col::Weight => 76.0,
