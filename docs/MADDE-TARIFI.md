@@ -67,7 +67,7 @@ Kod yazılmadan önce kararlar yazılır. Kurallar, bağımsız başvuru yalnız
 eşitlikte hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
 
 - Karar, alanının dosyasına kısa maddelerle yazılır (dizin: [docs/adr/README.md](adr/README.md)). Bir madde bir karardır.
-- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9501'den sürer ve dizine eklenir. Bölümleri: Karar
+- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9502'den sürer ve dizine eklenir. Bölümleri: Karar
   (kapsam ve kapsam dışı, veri modeli, kesin kurallar, arayüz, komutlar ve otomasyon, performans) ve Doğrulama.
 - Bağlamın hikâyesi, ölçüm günlüğü ve dosya listesi yazılmaz; onlar commit'tedir.
 

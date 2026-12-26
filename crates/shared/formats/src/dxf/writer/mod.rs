@@ -58,7 +58,7 @@ use template::MODEL_SPACE;
 /// formats module is loaded over the network (CLAUDE.md §20).
 #[derive(Default)]
 pub(crate) struct Out {
-    s: String,
+    pub(super) s: String,
 }
 
 impl Out {
@@ -367,6 +367,11 @@ fn header(out: &mut Out, h: &Header) {
 /// Writes the objects and their layers as a DXF 2007 file, with what
 /// was written by kind and what changed on the way (Turkish, for the user).
 pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
+    write_with(input, None)
+}
+
+/// [`write`] with the KentOS document the file keeps beside its own drawing (`dxf::own`, docs/adr/9501).
+pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<u8>, ExportReport) {
     // A local project's drawing is written in its unit (docs/adr/0165 §2).
     let unit = input.unit.unwrap_or(DrawingUnit::M);
     let to = units::to_unit(unit);
@@ -748,6 +753,8 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
     template::block_record_table(&mut tables, &records, &papers);
     tables.str(0, "ENDSEC");
 
+    let own = own.map(|o| super::own::write(o, &mut handles));
+
     // The header is written last: it holds the next free handle.
     let mut out = Out::default();
     header(
@@ -789,6 +796,8 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
         &papers,
         &table_styles.s,
         &table_style_objects::entries(&input.table_styles, &style_names),
+        own.as_ref()
+            .map(|(dictionary, objects)| (*dictionary, objects.as_str())),
     );
     out.str(0, "EOF");
     (out.s.into_bytes(), report.export())

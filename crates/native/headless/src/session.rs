@@ -49,7 +49,7 @@ impl Session {
         Ok(Self::of(doc, None, false))
     }
 
-    /// A `.kcad` file (v2/v1), or a DWG/DXF/NCZ opened as a new CAD drawing.
+    /// A `.kcad` file (v2/v1), a DWG or DXF KentOS saved, or another program's DWG, DXF or NCZ as a new drawing.
     pub fn open(path: &Path) -> Result<Self, HeadlessError> {
         Self::open_in(path, None)
     }
@@ -77,7 +77,7 @@ impl Session {
         {
             let bytes = kentos_native_application::file_import::read_cad_bytes(path)
                 .map_err(|e| HeadlessError::new("file_unreadable", e.message))?;
-            let opened = kentos_native_application::cad_open::read_in(
+            let opened = kentos_native_application::cad_open::open_in(
                 path,
                 &bytes,
                 format,
@@ -85,6 +85,13 @@ impl Session {
                 &mut kentos_formats::watch::Quiet,
             )
             .map_err(|e| HeadlessError::new(e.code, e.message))?;
+            // A DWG or DXF KentOS saved: its own drawing, and a save writes the file again (docs/adr/9501).
+            if opened.kept == kentos_native_application::cad_own::Kept::Whole {
+                let grids = kentos_native_application::project_grids::find(&opened.document, path);
+                let mut session = Self::of(opened.document, Some(path.to_path_buf()), false);
+                session.grids = grids;
+                return Ok(session);
+            }
             if opened.unit.as_ref().is_some_and(|u| u.assumed) {
                 return Err(HeadlessError::new(
                     "source_unit_required",
@@ -150,9 +157,10 @@ impl Session {
         &self.doc
     }
 
-    /// Saves as `.kcad` v2 to `path`, or where it was read from. A v1 file
-    /// is not written over: its drawing goes to a new path. The drawing is
-    /// clean afterwards; the answer says where and how much.
+    /// Saves to `path`, or where it was read from, as the kind its name says: a DWG or a DXF that keeps the whole
+    /// KentOS document in itself (docs/adr/9501), a `.kcad` v2 otherwise. A v1 file and another program's CAD
+    /// drawing are not written over: the drawing goes to a new path. The drawing is clean afterwards; the answer
+    /// says where and how much, and for a CAD file what other programs do not see (`report`).
     pub fn save(&mut self, path: Option<&Path>) -> Result<Value, HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(
@@ -160,10 +168,13 @@ impl Session {
                 "Açık bir işlem grubu varken kaydedilmez: önce grubu bitirin ya da iptal edin.",
             ));
         }
-        if path.is_some_and(|p| kentos_native_application::cad_open::Format::of(p).is_some()) {
+        if path.is_some_and(|p| {
+            kentos_native_application::cad_open::Format::of(p)
+                == Some(kentos_native_application::cad_open::Format::Ncz)
+        }) {
             return Err(HeadlessError::new(
                 "invalid_file_path",
-                "Kaydet yalnız KentOS (.kcad) biçimindedir. DWG/DXF/NCZ kaynağı üzerine yazılmaz; yeni bir .kcad yolu verin.",
+                "NCZ yalnız okunur. Çizimi .dwg, .dxf ya da .kcad uzantılı bir yola kaydedin.",
             ));
         }
         let target = match (path, &self.path) {
@@ -181,20 +192,41 @@ impl Session {
             (None, None) => {
                 return Err(HeadlessError::new(
                     "no_path",
-                    "Kaydedilecek KentOS dosyası henüz seçilmedi; .kcad uzantılı bir yol verin.",
+                    "Çizimin dosyası henüz seçilmedi; .dwg, .dxf ya da .kcad uzantılı bir yol verin.",
                 ));
             }
         };
         let revision = self.doc.revision();
-        let bytes = files::write(&self.doc, &target)?;
+        let cad = crate::cad_save::CadFile::of(&target);
+        let (bytes, report) = match cad {
+            None => (files::write(&self.doc, &target)?, None),
+            Some(file) => {
+                // Another program's drawing holds what KentOS does not read: it is not replaced by a plain save.
+                if crate::file_commands::foreign_cad(&target) {
+                    return Err(HeadlessError::new(
+                        "source_overwrite",
+                        format!(
+                            "{} KentOS'un kaydetmediği bir çizim; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Başka bir ad verin.",
+                            target.display()
+                        ),
+                    ));
+                }
+                let (bytes, report) = crate::cad_save::write(&self.doc, &target, file)?;
+                (bytes, Some(report))
+            }
+        };
         self.doc.mark_saved(revision);
         self.path = Some(target.clone());
         self.legacy = false;
-        Ok(json!({
+        let mut answer = json!({
             "path": target.display().to_string(),
             "bytes": bytes,
             "revision": revision.to_string(),
-        }))
+        });
+        if let Some(report) = report {
+            answer["report"] = serde_json::to_value(report).unwrap_or(Value::Null);
+        }
+        Ok(answer)
     }
 
     /// The whole drawing as a DXF R2007 (AC1021) file at `path` (docs/adr/0252),

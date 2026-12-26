@@ -780,7 +780,7 @@ impl App {
             return Task::none();
         };
         let title = if doc.legacy && !choose {
-            "Yeni biçimde kaydet (KCAD v2)"
+            "Yeni biçimde kaydet"
         } else {
             "Farklı kaydet"
         };
@@ -793,28 +793,33 @@ impl App {
                 Picker::Dialog => None,
             });
         if let Some(path) = known {
-            let path = if kentos_native_application::cad_open::Format::of(&path).is_some() {
-                path.with_extension("kcad")
-            } else {
-                path
-            };
             return self.start_saving(path);
         }
-        let suggested = doc.name().trim_end_matches(".kcad").to_owned();
+        let (folder, suggested) = doc.suggested_file();
+        let kind = suggested.rsplit('.').next().unwrap_or("dwg").to_owned();
         Task::perform(
             async move {
-                let file = rfd::AsyncFileDialog::new()
+                // The suggested name's kind first: it is the filter the dialog opens with.
+                let mut kinds = [
+                    ("DWG çizimi (.dwg)", "dwg"),
+                    ("DXF çizimi (.dxf)", "dxf"),
+                    ("KentOS çizimi (.kcad)", "kcad"),
+                ];
+                kinds.sort_by_key(|(_, k)| *k != kind);
+                let mut dialog = rfd::AsyncFileDialog::new()
                     .set_title(title)
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .set_file_name(format!("{suggested}.kcad"))
-                    .save_file()
-                    .await?;
-                let path = file.path().to_path_buf();
-                Some(if path.extension().is_some_and(|e| e == "kcad") {
-                    path
-                } else {
-                    path.with_extension("kcad")
-                })
+                    .set_file_name(&suggested);
+                for (words, k) in kinds {
+                    dialog = dialog.add_filter(words, &[k]);
+                }
+                if let Some(folder) = folder {
+                    dialog = dialog.set_directory(folder);
+                }
+                let file = dialog.save_file().await?;
+                Some(crate::document::with_kind(
+                    file.path().to_path_buf(),
+                    &suggested,
+                ))
             },
             |path| Message::Saving(saving::Event::Picked(path)),
         )

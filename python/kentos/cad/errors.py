@@ -169,7 +169,9 @@ class UnknownObject(HostError):
 class FileError(HostError):
     """A file that cannot be read or written (``file_unreadable``,
     ``file_unwritable``), an old v1 file a save would write over
-    (``legacy_file``), a save with nowhere to go (``no_path``)."""
+    (``legacy_file``), another program's drawing it would write over
+    (``source_overwrite``), a path of a kind that is not written
+    (``invalid_file_path``), a save with nowhere to go (``no_path``)."""
 
 
 class NotRunHere(HostError):
@@ -196,6 +198,8 @@ _HOST: dict[str, type[HostError]] = {
     "file_unwritable": FileError,
     "legacy_file": FileError,
     "no_path": FileError,
+    "source_overwrite": FileError,
+    "invalid_file_path": FileError,
     "not_in_console": NotRunHere,
     "no_desktop": NotRunHere,
     "no_document": NotRunHere,

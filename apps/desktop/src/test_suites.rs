@@ -612,5 +612,8 @@ mod underlay_scenes;
 #[path = "tests/source_size_tests.rs"]
 mod source_size_tests;
 #[cfg(test)]
+#[path = "tests/cad_save_tests.rs"]
+mod cad_save_tests;
+#[cfg(test)]
 #[path = "tests/other_names_tests.rs"]
 mod other_names_tests;

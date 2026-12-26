@@ -38,6 +38,8 @@ pub enum Stage {
     Encoding { done: usize, total: usize },
     /// The bytes are read back and compared with the drawing.
     Verifying,
+    /// A DWG or DXF is made of the drawing and read back: thousandths.
+    Drawing { done: u64, total: u64 },
     /// The bytes go to the temporary file.
     Writing { done: u64, total: u64 },
     /// The file is flushed to the disk and read back.
@@ -60,6 +62,10 @@ impl Stage {
                 0.3 * part(*done as f64, *total as f64) as f32,
             ),
             Stage::Verifying => ("Yazılan baytlar geri okunuyor".to_owned(), 0.4),
+            Stage::Drawing { done, total } => (
+                "CAD dosyası hazırlanıyor ve geri okunuyor".to_owned(),
+                0.4 + 0.2 * part(*done as f64, *total as f64) as f32,
+            ),
             Stage::Writing { done, total } => (
                 format!(
                     "Dosyaya yazılıyor: {} / {} MB",
@@ -231,6 +237,59 @@ pub fn write_shared(
     write_bytes(&bytes, path, stop, tell, faults)
 }
 
+/// Writes the drawing as a DWG or DXF that keeps its KentOS document (docs/adr/9501), read back before it is a file;
+/// the file it replaces stays beside it as `.bak`. Another program's drawing is not replaced: what KentOS does not read
+/// of it would be lost.
+fn write_cad(
+    model: &kentos_domain::Document,
+    head: &DocumentSnapshotV2,
+    objects: &[Arc<kentos_commands::Entity>],
+    (path, file): (&Path, kentos_headless::cad_save::CadFile),
+    stop: &AtomicBool,
+    tell: &mut dyn FnMut(Stage),
+    faults: &Faults,
+) -> Result<(), SaveError> {
+    if kentos_headless::file_commands::foreign_cad(path) {
+        return Err(SaveError::Failed(format!(
+            "{} başka bir programın çizimi; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin.",
+            path.display()
+        )));
+    }
+    let kcad = encode_shared(head, objects, stop, tell)?;
+    let mut watch = kentos_formats::watch::Steps(|done, total| {
+        tell(Stage::Drawing { done, total });
+        !stop.load(Ordering::Relaxed)
+    });
+    let made = kentos_headless::cad_save::make(model, kcad, file, &mut watch).map_err(|e| {
+        if stop.load(Ordering::Relaxed) {
+            SaveError::Stopped
+        } else {
+            SaveError::Failed(e.message)
+        }
+    })?;
+    kentos_headless::cad_save::keep_backup(path).map_err(|e| {
+        SaveError::Failed(format!(
+            "{} kopyası (.bak) alınamadı: {}",
+            path.display(),
+            disk_failure(path, &e)
+        ))
+    })?;
+    // A stop inside the write is told apart from a failure: the shape files' writer knows only words.
+    let mut ended = Ok(());
+    kentos_headless::cad_save::with_shapes(model, path, || {
+        ended = write_bytes(&made.bytes, path, stop, tell, faults);
+        match &ended {
+            Ok(()) => Ok(()),
+            Err(SaveError::Stopped) => Err(String::new()),
+            Err(SaveError::Failed(why)) => Err(why.clone()),
+        }
+    })
+    .map_err(|why| match ended {
+        Err(e) => e,
+        Ok(()) => SaveError::Failed(why),
+    })
+}
+
 /// Writes checked bytes as the file `path` (see the module comment).
 fn write_bytes(
     bytes: &[u8],
@@ -384,8 +443,11 @@ impl App {
     /// so the file holds the drawing of this moment and a later edit stays
     /// unsaved. One save at a time.
     pub(crate) fn start_saving(&mut self, path: PathBuf) -> Task<Message> {
-        if kentos_native_application::cad_open::Format::of(&path).is_some() {
-            self.error("Kaydet yalnız KentOS (.kcad) biçimindedir. Kaynak CAD dosyası üzerine yazılmaz; .kcad uzantılı bir dosya seçin.");
+        use kentos_native_application::cad_open::Format;
+        if Format::of(&path) == Some(Format::Ncz) {
+            self.error(
+                "NCZ yalnız okunur. Çizimi .dwg, .dxf ya da .kcad uzantılı bir dosyaya kaydedin.",
+            );
             self.save_then_dropped();
             return Task::none();
         }
@@ -464,15 +526,26 @@ impl App {
             };
             // The objects are shared with the document, not copied (docs/adr/0654).
             let (mut snapshot, objects) = model.to_snapshot_v2_shared();
-            drop(model);
             crate::active_level::with_level_state(&mut snapshot.settings, &level.0, level.1);
             // External references get their path from the file's folder (docs/adr/0348).
             let Target::File(path) = &target;
             kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
-            let done = Event::Done {
-                id,
-                result: write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults),
+            let result = match kentos_headless::cad_save::CadFile::of(path) {
+                Some(file) => write_cad(
+                    &model,
+                    &snapshot,
+                    &objects,
+                    (path, file),
+                    &stop,
+                    &mut tell,
+                    &faults,
+                ),
+                None => {
+                    drop(model);
+                    write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults)
+                }
             };
+            let done = Event::Done { id, result };
             let _ = iced::futures::executor::block_on(iced::futures::SinkExt::send(
                 &mut out,
                 Message::Saving(done),
@@ -679,6 +752,7 @@ mod tests {
                 let now = match s {
                     Stage::Encoding { .. } => "encoding",
                     Stage::Verifying => "verifying",
+                    Stage::Drawing { .. } => "drawing",
                     Stage::Writing { .. } => "writing",
                     Stage::Checking => "checking",
                 };

@@ -410,11 +410,13 @@ def _conventions(raw: Mapping[str, Any] | None) -> Conventions:
 
 @dataclass(frozen=True, slots=True)
 class Saved:
-    """Where a save went, how many bytes, at which revision."""
+    """Where a save went, how many bytes, at which revision; for a DWG or a DXF what other programs do not see of the
+    drawing (the writer's report: ``counts``, ``notes``, ``skipped``). KentOS reads all of it back."""
 
     path: Path
     bytes: int
     revision: str
+    report: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -540,8 +542,9 @@ class Document:
 
     @classmethod
     def open(cls, path: str | os.PathLike[str], *, file_unit: FileUnit | FileUnitName | None = None) -> Document:
-        """Open KCAD (v2/v1), DWG, DXF or NCZ. External CAD opens as its own
-        drawing; save to a new ``.kcad`` path to preserve the source file.
+        """Open KCAD (v2/v1), DWG, DXF or NCZ. A DWG or DXF saved here opens
+        as the same drawing and saves over itself. Another program's file opens as its own drawing; save it to a new
+        path, its source is not replaced.
 
         ``file_unit`` explicitly interprets the external source's numbers, overriding
         its declaration once. Unitless sources raise ``HostError`` with code
@@ -560,11 +563,13 @@ class Document:
     # ------------------------------------------------------------ keeping
 
     def save(self, path: str | os.PathLike[str] | None = None) -> Saved:
-        """Saves as ``.kcad`` v2 to ``path``, or where it was read from. The bytes are read back before they replace
-        the old ones; a failed save leaves them as they were. Saved to a path, the drawing is that file's from then
-        on."""
+        """Saves to ``path``, or where it was read from, as the kind its name says: ``.dwg``, ``.dxf`` or ``.kcad``.
+        A DWG or DXF keeps the whole KentOS drawing in itself, so it opens here as it was; the file before it stays
+        beside it as ``.bak``. The bytes are read back before they replace the old ones; a failed save leaves them as
+        they were. Another program's DWG or DXF is not replaced (``source_overwrite``) and an NCZ is only read
+        (``invalid_file_path``). Saved to a path, the drawing is that file's from then on."""
         raw = json.loads(_host(self._session.save, None if path is None else os.fspath(path)))
-        return Saved(Path(raw["path"]), int(raw["bytes"]), str(raw["revision"]))
+        return Saved(Path(raw["path"]), int(raw["bytes"]), str(raw["revision"]), raw.get("report"))
 
     def to_bytes(self) -> bytes:
         """The ``.kcad`` v2 bytes of the drawing as it is now, verified."""

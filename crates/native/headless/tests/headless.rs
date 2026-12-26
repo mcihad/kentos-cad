@@ -32,6 +32,8 @@ mod scales;
 
 #[path = "headless/cad_open.rs"]
 mod cad_open;
+#[path = "headless/cad_save.rs"]
+mod cad_save;
 
 #[path = "headless/walls_rectangle.rs"]
 mod walls_rectangle;

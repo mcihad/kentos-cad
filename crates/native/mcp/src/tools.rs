@@ -52,7 +52,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.open",
             "Çizim aç",
-            "KCAD (v2/v1), DWG, DXF ya da NCZ çizimini açar; tutamacını ve özetini verir. Dış CAD dosyası yeni bir CAD çizimidir; kaynak üzerine yazılmaz, kaydetmek için .kcad yolu gerekir.",
+            "KCAD (v2/v1), DWG, DXF ya da NCZ çizimini açar; tutamacını ve özetini verir. KentOS'un kaydettiği DWG ya da DXF aynı çizim olarak açılır ve kendi üzerine kaydedilir. Başka programın dosyası yeni bir çizimdir; kaynak üzerine yazılmaz, kaydetmek için yeni bir yol gerekir.",
             object(
                 json!({ "path": { "type": "string", "description": "Dosyanın yolu." },
                     "fileUnit": { "type": "string", "enum": kentos_commands::FileUnit::ALL,
@@ -100,7 +100,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.save",
             "Çizimi kaydet",
-            "KCAD v2 olarak kaydeder: verilen yola ya da açıldığı dosyaya. Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının üzerine yazılmaz.",
+            "Verilen yola ya da açıldığı dosyaya, uzantısının biçiminde kaydeder: .dwg, .dxf ya da .kcad. DWG ve DXF çizimin bütün KentOS verisini içinde taşır; önceki dosya .bak olarak kalır, öbür programların görmediği cevabın report'undadır. Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının ve başka programın çiziminin üzerine yazılmaz.",
             object(
                 json!({ "drawing": drawing_arg(), "path": { "type": "string", "description": "Nereye; yoksa açıldığı dosya." } }),
                 &["drawing"],

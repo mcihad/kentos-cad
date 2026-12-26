@@ -262,3 +262,53 @@ fn the_reports_name_the_codec_revision_the_lock_records() {
         )
     );
 }
+
+/// The KentOS document a DXF keeps (docs/adr/9501) goes into every DWG version and comes back byte for byte, and the
+/// drawing beside it reads as it does without one.
+#[test]
+fn the_kentos_document_survives_every_dwg_version() {
+    use kentos_formats::dxf::own::{self, Own};
+    let input = kentos_formats::dxf::input_from_json(
+        r##"{"entities": [{"id": 1, "layerId": "a", "kind": "line", "attrs": {}, "a": {"x": 0.0, "y": 0.0}, "b": {"x": 5.0, "y": 0.0}}],
+            "layers": [{"id": "a", "name": "Duvar", "path": [], "color": "#ff0000", "visible": true, "locked": false,
+                        "lineType": "continuous", "lineWeight": 0.25}],
+            "scale": 100.0, "lengthDecimals": 2, "grads": false}"##,
+    )
+    .expect("an input");
+    // Every byte value, over a record's and a part's border.
+    let own = Own {
+        digest: "0f".repeat(32),
+        document: (0..600_001u32)
+            .map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8)
+            .collect(),
+    };
+    let (dxf, _) = kentos_formats::dxf::write_with(&input, Some(&own));
+    let (plain, _) = kentos_formats::dxf::write_with(&input, None);
+    for version in [
+        DwgVersion::AC1014,
+        DwgVersion::AC1015,
+        DwgVersion::AC1018,
+        DwgVersion::AC1021,
+        DwgVersion::AC1024,
+        DwgVersion::AC1027,
+        DwgVersion::AC1032,
+    ] {
+        let dwg = kentos_dwg::encode(&dxf, version).expect("written");
+        let bridge = kentos_dwg::bridge(&dwg, &mut kentos_formats::watch::Quiet).expect("read");
+        assert_eq!(
+            own::read(bridge.dxf()),
+            Some(Ok(own.clone())),
+            "{version:?}"
+        );
+        let entities = |bytes: &[u8]| {
+            kentos_dwg::read(bytes, &DxfReadOptions::default())
+                .expect("reads")
+                .entities
+        };
+        assert_eq!(
+            entities(&dwg),
+            entities(&kentos_dwg::encode(&plain, version).expect("written")),
+            "{version:?}"
+        );
+    }
+}

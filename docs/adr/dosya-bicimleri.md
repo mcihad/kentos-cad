@@ -1,8 +1,7 @@
 # Dosya biçimleri: KCAD, DXF, DWG, PDF, NCZ ve paket
 
 Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'in bayt düzeni
-[kcad-v2.md](../specs/kcad-v2.md)'dedir. DWG ve DXF'yi açıp aynı dosyaya kaydetmek hedeftir, bugün yapılmış değildir
-([9500](9500-only-mimari.md)).
+[kcad-v2.md](../specs/kcad-v2.md)'dedir. Kaydet DWG, DXF ve KCAD yazar (9501, aşağıda).
 
 ## KCAD
 
@@ -25,8 +24,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 - Okuyucunun birim, düzlem, blok, katman ve kâğıt kararları raporun yapılı bir bölümündedir. (1010)
 - Çoklu çizginin kaybı (genişlik, düşey kenar) açık kabul ister; kabul “Kabul et ve içe aktar” düğmesinin basışıdır.
   Pasif düğme nedenini yanında söyler. (0588, 9405)
-- Aç, yeni proje gerektirmeden KCAD, DWG, DXF ve NCZ açar; dış dosya kendi çiziminde açılır ve ilk kayıt KCAD olarak
-  sorulur. (0624)
+- Aç, yeni proje gerektirmeden KCAD, DWG, DXF ve NCZ açar; dış dosya kendi çiziminde açılır ve ilk kayıt
+  yeni bir dosya adı sorar. (0624, 9501)
 - Dışa aktarma kaybı denetimi (`file.exchange.check`) dosyayı bir kopyadan yazıp boş bir kopyaya geri okur; köşe konumu,
   eğri biçimi, uzunluk ve alan ayrı ölçülür, anlamsal kayıp ayrıca sayılır. Açık çizim değişmez. (1660, 1096)
 - Denetim blokların, tabloların ve ilişkilerin değişmesini de söyler; destek matrisi (`file.exchange.matrix`) biçimlerin ne
@@ -46,6 +45,30 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 - Yazılarının ortanca boyu bildirilen birimde milimetrenin altında kalan dosya da metre okunur ve sorulur; bildirilen birim
   raporda kalır. (9213)
 - İçe aktarma koordinatları istenirse projenin sistemine taşır. (1109)
+
+## DWG ve DXF'e kaydetmek (9501)
+
+- Kaydet ve Farklı kaydet DWG, DXF ve KCAD yazar; yeni çizimde ilk önerilen DWG'dir. Dosya iki şeyi birlikte taşır: her
+  programın okuduğu sıradan nesneler ve kök sözlüğün `KENTOS` sözlüğünde `.kcad` belgesinin bütün baytları (`BELGE` künyesi ve
+  256 KiB'lik `BELGE_0001`… parçaları).
+- Künyede çizimin dosyadan geri okunan hâlinin özeti durur (sayılar 7 ondalıkla). Açarken özet yeniden hesaplanır: aynıysa
+  belge KentOS verisidir ve birebir döner; değişikse çizim başka programın bıraktığı hâliyle açılır ve bu söylenir. Nesne nesne
+  birleştirme yapılmadı (DWG-04).
+- Kayıt yazılanı geri okur: çizim de belge de tutmazsa dosyaya dokunulmaz. Önceki dosya `<ad>.bak` olarak kalır. Var olan DWG
+  sürümünü korur, yeni DWG 2018 biçimindedir (AC1032).
+- KentOS'un kaydetmediği DWG ya da DXF'nin üzerine Kaydet yazmaz (`source_overwrite`): okunmayan nesneleri kaybolurdu. Farklı
+  kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
+- Dış başvurunun kendi nesneleri DWG'ye yazılmaz, yalnız adı ve yolu yazılır; yazım denetimi onları saymaz.
+- Kurtarma kopyası KCAD kalır. Dışa aktarma ayrı iştir ve KentOS belgesini taşımaz.
+- Sınama: `fixtures/kcad/v2`'nin bütün çizimleri DXF ve DWG'ye yazılıp birebir geri açılır; kodekle üç sürümde yeniden kaydedilen
+  sekiz çizim de belgesini korur. Başka bir CAD programında denenmedi (DWG-07).
+
+| Kanal | Aç | Kaydet | Yol |
+|---|---|---|---|
+| Arayüz | var | var | `cad_open::open_in`, `cad_save::make` |
+| Python | var | var | `Document.open`, `Document.save` (`Session`) |
+| MCP ve ajan | var | var | `drawing.open`, `drawing.save` (`Session`) |
+| Eklenti | yok | yok | dosya işleri eklentiye kapalıdır (§9.2) |
 
 ## DXF
 

@@ -27,6 +27,7 @@ mod layouts;
 mod leaders;
 mod lexer;
 mod ordering;
+pub mod own;
 pub mod polyline_policy;
 pub mod preflight;
 mod spatial;
@@ -41,7 +42,7 @@ pub mod xdata;
 /// and unit): the desktop's DXF export gives each dimension without its own
 /// text the value it shows, as the web does with the same function.
 pub use dimension::layout as dimension_layout;
-pub use writer::{WriteInput, input_from_json, write};
+pub use writer::{WriteInput, input_from_json, write, write_with};
 
 /// Current export keeps a dimension's measured geometry, but does not encode its object association.
 /// Shared by the writer's loss report and the desktop's pre-export disclosure.

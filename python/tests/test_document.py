@@ -201,6 +201,35 @@ class Refusals(unittest.TestCase):
             new().save()
         self.assertEqual(caught.exception.code, "no_path")
 
+    def test_a_dwg_and_a_dxf_keep_the_drawing_and_save_over_themselves(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("plan.dwg", "plan.dxf"):
+                path = Path(tmp) / name
+                doc = new()
+                shape = cad.polygon.create(doc, layer_id=doc.active_layer, pts=SQUARE).uid
+                saved = doc.save(path)
+                self.assertEqual(saved.path, path)
+                self.assertIsNotNone(saved.report)
+                first = path.read_bytes()
+                again = cad.Document.open(path)
+                self.assertEqual(again.to_bytes(), doc.to_bytes(), "the same drawing")
+                self.assertEqual([r.uid for r in again.page().items], [shape])
+                cad.line.create(again, layer_id=again.active_layer, a=(0, 0), b=(10, 0))
+                again.save()
+                self.assertEqual((Path(tmp) / f"{name}.bak").read_bytes(), first)
+                self.assertEqual(len(cad.Document.open(path).page().items), 2)
+
+    def test_another_programs_drawing_and_an_ncz_are_not_written_over(self) -> None:
+        source = Path(__file__).parents[2] / "fixtures/formats/v1/dxf-units/mm.dxf"
+        with tempfile.TemporaryDirectory() as tmp:
+            office = Path(tmp) / "ofis.dxf"
+            office.write_bytes(source.read_bytes())
+            for path, code in ((office, "source_overwrite"), (Path(tmp) / "x.ncz", "invalid_file_path")):
+                with self.assertRaises(cad.FileError) as caught:
+                    new().save(path)
+                self.assertEqual(caught.exception.code, code)
+            self.assertEqual(office.read_bytes(), source.read_bytes())
+
 
 class Reading(unittest.TestCase):
     def test_pages_kinds_boxes_and_layers(self) -> None:

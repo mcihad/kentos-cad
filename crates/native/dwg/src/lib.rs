@@ -452,6 +452,13 @@ pub struct Bridge {
     unread: Unread,
 }
 
+impl Bridge {
+    /// The DXF text the drawing was decoded into: what the KentOS dictionary is read from (`dxf::own`).
+    pub fn dxf(&self) -> &[u8] {
+        &self.dxf
+    }
+}
+
 /// [`read_watched`]'s first half: the DWG decoded, the objects KentOS does not read dropped and the rest written as
 /// DXF text (the watch's first 40 %).
 pub fn bridge(bytes: &[u8], watch: &mut dyn Watch) -> Result<Bridge, Error> {
@@ -672,13 +679,24 @@ pub fn read_bridge(
     Ok(result)
 }
 
-/// A document's entities other than viewports, and its viewports.
+/// A document's entities other than viewports, and its viewports. An external reference's own objects are not counted:
+/// a DWG names the referenced file and keeps nothing of it.
 fn counted(doc: &acadrust::CadDocument) -> (usize, usize) {
-    let viewports = doc
-        .entities()
-        .filter(|e| matches!(e, acadrust::entities::EntityType::Viewport(_)))
-        .count();
-    (doc.entities().count() - viewports, viewports)
+    let referenced: std::collections::HashSet<_> = doc
+        .block_records
+        .iter()
+        .filter(|b| b.flags.is_xref || b.flags.is_xref_overlay)
+        .flat_map(|b| b.entity_handles.iter().copied())
+        .collect();
+    let mut counts = (0, 0);
+    for e in doc.entities() {
+        if matches!(e, acadrust::entities::EntityType::Viewport(_)) {
+            counts.1 += 1;
+        } else if !referenced.contains(&e.common().handle) {
+            counts.0 += 1;
+        }
+    }
+    counts
 }
 
 /// Whether what was read back holds everything written: every entity, no more, and every viewport. DWG wants each

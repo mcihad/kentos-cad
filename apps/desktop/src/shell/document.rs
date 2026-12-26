@@ -34,6 +34,27 @@ pub struct Document {
     /// Its file as this drawing last read or wrote it (its time and size): a save over a file that changed since
     /// (another tab, another program) is refused rather than losing that work.
     pub disk: Option<DiskStamp>,
+    /// Another program's DWG, DXF or NCZ this drawing was opened from (docs/adr/9501): Save asks for a file of its own,
+    /// beside it.
+    pub source: Option<PathBuf>,
+}
+
+/// The files Kaydet writes, the usual one first.
+pub const SAVED_KINDS: [&str; 3] = ["dwg", "dxf", "kcad"];
+
+/// `path` with one of the kinds Kaydet writes: a name typed without one gets `suggested`'s.
+pub fn with_kind(path: PathBuf, suggested: &str) -> PathBuf {
+    let known = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| SAVED_KINDS.iter().any(|k| e.eq_ignore_ascii_case(k)));
+    if known {
+        return path;
+    }
+    let kind = suggested.rsplit('.').next().unwrap_or("dwg");
+    let mut name = path.into_os_string();
+    name.push(format!(".{kind}"));
+    PathBuf::from(name)
 }
 
 /// A file's last change and size.
@@ -61,6 +82,7 @@ impl Document {
             path,
             session: session(),
             disk: None,
+            source: None,
         })
     }
 
@@ -72,6 +94,7 @@ impl Document {
             path,
             session: session(),
             disk: None,
+            source: None,
         })
     }
 
@@ -91,7 +114,53 @@ impl Document {
             session: session(),
             legacy: false,
             disk: None,
+            source: None,
         }
+    }
+
+    /// The drawing a DWG or DXF KentOS saved keeps (docs/adr/9501): on its file, saved over it.
+    pub fn of_file(model: kentos_domain::Document, path: PathBuf) -> Self {
+        Self {
+            path: Some(path),
+            ..Self::of_model(model)
+        }
+    }
+
+    /// What a new file of this drawing is called and where the dialog starts: DWG, or the kind of file it has. Beside
+    /// another program's drawing the name says whose it is, so the source is never what the user agrees to replace.
+    pub fn suggested_file(&self) -> (Option<PathBuf>, String) {
+        let kind = |p: &Path| {
+            p.extension()
+                .and_then(|e| e.to_str())
+                .map(str::to_ascii_lowercase)
+                .filter(|e| SAVED_KINDS.contains(&e.as_str()))
+        };
+        if let Some(source) = self.source.as_deref().filter(|_| self.path.is_none()) {
+            let stem = source.file_stem().unwrap_or_default().to_string_lossy();
+            let kind = kind(source).unwrap_or_else(|| "dwg".to_owned());
+            return (
+                source.parent().map(Path::to_path_buf),
+                format!("{stem} (KentOS).{kind}"),
+            );
+        }
+        let name = self.name();
+        let stem = SAVED_KINDS
+            .iter()
+            .find_map(|k| name.strip_suffix(&format!(".{k}")))
+            .unwrap_or(name);
+        let kind = self
+            .path
+            .as_deref()
+            .filter(|_| !self.legacy)
+            .and_then(kind)
+            .unwrap_or_else(|| "dwg".to_owned());
+        (
+            self.path
+                .as_deref()
+                .and_then(Path::parent)
+                .map(Path::to_path_buf),
+            format!("{stem}.{kind}"),
+        )
     }
 
     /// A save of `revision` to `path` finished: the drawing is clean unless it

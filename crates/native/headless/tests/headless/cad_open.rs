@@ -7,7 +7,7 @@ fn source(name: &str) -> PathBuf {
 }
 
 #[test]
-fn cad_sources_open_without_new_project_and_save_only_as_native_files() {
+fn cad_sources_open_without_new_project_and_are_never_saved_over() {
     let dir = scratch("cad-direct-open");
     for name in [
         "dxf-units/mm.dxf",
@@ -32,7 +32,12 @@ fn cad_sources_open_without_new_project_and_save_only_as_native_files() {
             s.save(Some(&path))
                 .expect_err("must not overwrite source")
                 .code,
-            "invalid_file_path"
+            // An NCZ is only read; a DWG or DXF of another program is not replaced by a plain save (docs/adr/9501).
+            if name.ends_with(".ncz") {
+                "invalid_file_path"
+            } else {
+                "source_overwrite"
+            }
         );
         let target = dir.join(format!(
             "{}.kcad",

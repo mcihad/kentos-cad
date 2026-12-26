@@ -938,7 +938,7 @@
    "id": "file.save",
    "title": "Kaydet",
    "icon": "save",
-   "description": "Çizimi .kcad dosyasına yazar; dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
+   "description": "Çizimi dosyasına yazar: DWG, DXF ya da KCAD. Duvar, mahal ve pafta gibi KentOS verileri DWG ve DXF’in içinde saklanır; önceki dosya .bak olarak kalır. Dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
    "aliases": [
     "KAYDET",
     "SAVE"
@@ -956,7 +956,7 @@
    "id": "file.saveAs",
    "title": "Farklı kaydet…",
    "icon": "saveAs",
-   "description": "Çizimi yeni bir .kcad dosyasına yazar ve bundan sonra oraya kaydeder.",
+   "description": "Çizimi yeni bir DWG, DXF ya da KCAD dosyasına yazar ve bundan sonra oraya kaydeder.",
    "aliases": [
     "FARKLIKAYDET",
     "SAVEAS"

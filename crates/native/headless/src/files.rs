@@ -65,15 +65,19 @@ pub fn from_bytes(bytes: &[u8]) -> Result<(Document, bool), HeadlessError> {
 /// Writes `doc` as `.kcad` v2 to `path`; the bytes written. External references get
 /// their path from the file's folder (docs/adr/0348).
 pub fn write(doc: &Document, path: &Path) -> Result<usize, HeadlessError> {
+    write_bytes(&encoded(doc, path)?, path)
+}
+
+/// The bytes [`write`] writes: `doc` as `.kcad` v2 for a file at `path`, read back to the same drawing.
+pub fn encoded(doc: &Document, path: &Path) -> Result<Vec<u8>, HeadlessError> {
     let mut snapshot = doc.to_snapshot_v2();
     kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
-    let bytes = kentos_kcad::encode_verified(&snapshot).map_err(|e| {
+    kentos_kcad::encode_verified(&snapshot).map_err(|e| {
         HeadlessError::new(
             "file_unwritable",
             format!("çizim KCAD v2'ye yazılamadı: {e}"),
         )
-    })?;
-    write_bytes(&bytes, path)
+    })
 }
 
 /// Writes `bytes` to `path` through a temporary file beside it, read back

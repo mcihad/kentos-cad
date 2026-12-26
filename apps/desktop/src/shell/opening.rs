@@ -195,7 +195,7 @@ fn read_source(
                 });
                 !stop.load(Ordering::Relaxed)
             });
-            let opened = match kentos_native_application::cad_open::read_in(
+            let opened = match kentos_native_application::cad_open::open_in(
                 path, &data, format, file_unit, &mut watch,
             ) {
                 Ok(opened) => opened,
@@ -205,8 +205,12 @@ fn read_source(
             if stop.load(Ordering::Relaxed) {
                 return Ok(None);
             }
+            // A DWG or DXF KentOS saved is the drawing's own file, as a .kcad is.
+            if opened.kept == kentos_native_application::cad_own::Kept::Whole {
+                return Ok(Some(Document::of_file(opened.document, path.to_path_buf())));
+            }
             let mut notes = vec![format!(
-                "{} ayrı bir CAD çizimi olarak açıldı. Kaydet, KentOS (.kcad) dosyası oluşturur; kaynak dosya korunur.",
+                "{} ayrı bir CAD çizimi olarak açıldı. Kaydet yeni bir dosya adı sorar; kaynak dosya korunur.",
                 path.display()
             )];
             if let Some(unit) = &opened.unit {
@@ -238,7 +242,10 @@ fn read_source(
             );
             let report = crate::open_report_window::OpenReport::of(file, &opened.report);
             tell(Stage::Source(notes, Box::new(report)));
-            Ok(Some(Document::of_model(opened.document)))
+            Ok(Some(Document {
+                source: Some(path.to_path_buf()),
+                ..Document::of_model(opened.document)
+            }))
         }
     }
 }
@@ -634,7 +641,7 @@ impl App {
         if external {
             self.recent.add(
                 &source,
-                "CAD çizimi — kaynak korunur, KCAD olarak kaydedilir".into(),
+                "CAD çizimi: kaynak korunur, kaydı yeni dosyaya yapılır".into(),
             );
         }
         for note in notes {

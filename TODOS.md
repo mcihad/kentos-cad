@@ -8,16 +8,12 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 
 ## 1. DWG ve DXF ile çalışmak (öncelik)
 
-Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Bugün Kaydet yalnız
-`.kcad` yazar, DWG ve DXF ayrıca dışa aktarılır ([dosya biçimleri](docs/adr/dosya-bicimleri.md)).
+Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet bugün DWG,
+DXF ve KCAD yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501](docs/adr/dosya-bicimleri.md)).
 
-- [ ] `DWG-02` KentOS'un kendi verisi (duvar, oda, tip, ilişki, pafta) dosyada `KENTOS` sözlüğünde, parçalı kayıtlarla
-  saklanır; başka program dosyayı açar, KentOS geri okur.
-- [ ] `DWG-03` Kaydet dosyanın bütününü yazar: nesneler, katmanlar, stiller, bloklar, ölçüler, dış başvurular, paftalar.
 - [ ] `DWG-04` Açılan dosyanın nesne kimlikleri ve özgün verisi taşınır; değişmeyen nesne olduğu gibi geri yazılır.
-- [ ] `DWG-05` Güvenli kayıt: geçici dosya, `.bak`, yazılanı geri okuyup karşılaştırma, kayıpların listesi. Eksik ya da
-  onarılmış açılan dosyanın üstüne yazılmaz.
-- [ ] `DWG-06` DWG ve DXF, Kaydet ve Farklı kaydet'in biçimleri olur; `.kcad` kurtarma kopyası ve eski dosyalar için kalır.
+- [~] `DWG-05` Güvenli kayıt var (geçici dosya, `.bak`, geri okuma, başka programın dosyasını koruma). Kalan: kayıpların
+  listesinin pencerede gösterilmesi; başka programda değişmiş, eksik ya da onarılmış açılan KentOS dosyasının üstüne yazmayı durdurmak.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 

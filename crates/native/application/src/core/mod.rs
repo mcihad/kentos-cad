@@ -38,6 +38,7 @@ pub mod break_join;
 pub mod cad_layouts;
 /// Opening external CAD files into a new native drawing.
 pub mod cad_open;
+pub mod cad_own;
 pub(crate) mod cad_paper;
 pub(crate) mod cad_source;
 pub mod call;

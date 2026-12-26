@@ -1,5 +1,6 @@
 //! Open a source CAD drawing, without an existing project and without writing its source.
 //! Model lengths are normalised once to metres; paper geometry stays in paper units.
+use crate::cad_own::{self, Kept};
 use crate::import_apply::{self, ImportPlan, LayerTarget, Styles};
 use kentos_commands::{DrawingFont, DrawingUnit, DxfReadOptions, ImportReport, LayerStyle};
 use kentos_domain::Document;
@@ -28,6 +29,8 @@ pub struct Opened {
     pub document: Document,
     pub report: ImportReport,
     pub unit: Option<kentos_commands::UnitDecision>,
+    /// The KentOS document the file keeps ([`open_in`]; docs/adr/9501).
+    pub kept: Kept,
 }
 
 /// Why a CAD file did not open: a code of the catalog's table and the words.
@@ -67,6 +70,78 @@ pub fn read(
     read_in(path, bytes, format, None, watch).map_err(|r| r.message)
 }
 
+/// Opens a file as the drawing it is (docs/adr/9501): a DWG or DXF KentOS saved gives back its KentOS document, whole,
+/// while the file still draws it; any other file, and one another program changed since, is read as [`read_in`] does,
+/// the change said in the report.
+pub fn open_in(
+    path: &Path,
+    bytes: &[u8],
+    format: Format,
+    file_unit: Option<kentos_commands::FileUnit>,
+    watch: &mut dyn Watch,
+) -> Result<Opened, Refused> {
+    let mut bridge = None;
+    let own = match format {
+        Format::Dxf => kentos_formats::dxf::own::read(bytes),
+        Format::Dwg if bytes.len() <= MAX_OPEN_BYTES => {
+            let made = kentos_dwg::bridge(bytes, watch).map_err(|e| refused(e.code, e.message))?;
+            let own = kentos_formats::dxf::own::read(made.dxf());
+            bridge = Some(made);
+            own
+        }
+        _ => None,
+    };
+    let (kept, said) = match own {
+        None => (Kept::None, None),
+        Some(Err(why)) => (Kept::Cut, Some(why)),
+        Some(Ok(own)) => {
+            let options = cad_own::options();
+            let now = match &bridge {
+                Some(made) => kentos_dwg::read_bridge(made, &options, watch)
+                    .map_err(|e| refused(e.code, e.message))?,
+                None => kentos_formats::dxf::read_checked_watched_within(
+                    bytes,
+                    &options,
+                    watch,
+                    MAX_OPEN_BYTES,
+                )
+                .map_err(|e| refused("import_unreadable", e.message))?,
+            };
+            if cad_own::digest(&now) == own.digest {
+                return Ok(Opened {
+                    document: cad_own::document(&own.document)?,
+                    report: ImportReport::default(),
+                    unit: None,
+                    kept: Kept::Whole,
+                });
+            }
+            (
+                Kept::Changed,
+                Some(
+                    "dosya son KentOS kaydından sonra başka bir programda değiştirilmiş: çizim dosyadaki hâliyle açıldı. Duvar, mahal, ilişki ve pafta gibi KentOS verileri bu hâle uymadığı için alınmadı; dosyanın içinde duruyor. Bu dosyanın üzerine kaydetmek onları siler: başka bir ad verin."
+                        .to_owned(),
+                ),
+            )
+        }
+    };
+    let mut opened = read_by(path, bytes, format, file_unit, bridge, watch)?;
+    opened.kept = kept;
+    if let Some(reason) = said {
+        opened.report.notes.insert(
+            0,
+            kentos_commands::ReportItem {
+                severity: Some(kentos_commands::ReportSeverity::Warning),
+                details: Vec::new(),
+                what: "KentOS verisi".into(),
+                count: 1,
+                reason,
+                lines: Vec::new(),
+            },
+        );
+    }
+    Ok(opened)
+}
+
 /// [`read`] with the unit the file's numbers are in (`file_unit`, whatever the file names; docs/adr/0726 §2) and
 /// the refusal's code: `cad_file_too_large`, `cancelled`, `unsupported_cad_version` (a DWG's signature),
 /// `import_unreadable`.
@@ -75,6 +150,18 @@ pub fn read_in(
     bytes: &[u8],
     format: Format,
     file_unit: Option<kentos_commands::FileUnit>,
+    watch: &mut dyn Watch,
+) -> Result<Opened, Refused> {
+    read_by(path, bytes, format, file_unit, None, watch)
+}
+
+/// [`read_in`] of a DWG already decoded.
+fn read_by(
+    path: &Path,
+    bytes: &[u8],
+    format: Format,
+    file_unit: Option<kentos_commands::FileUnit>,
+    mut bridge: Option<kentos_dwg::Bridge>,
     watch: &mut dyn Watch,
 ) -> Result<Opened, Refused> {
     if bytes.len() > MAX_OPEN_BYTES {
@@ -104,7 +191,6 @@ pub fn read_in(
     };
     // A DWG is decoded once for both reads below (its unit, then at its scale): the second decoding of a 32 MB DWG
     // cost 9 of its 24 s (12 November 2026).
-    let mut bridge: Option<kentos_dwg::Bridge> = None;
     let mut read_at = |options: &DxfReadOptions, watch: &mut dyn Watch| match format {
         Format::Dxf => {
             kentos_formats::dxf::read_checked_watched_within(bytes, options, watch, MAX_OPEN_BYTES)
@@ -341,6 +427,7 @@ pub fn read_in(
         document,
         report,
         unit,
+        kept: Kept::None,
     })
 }
 

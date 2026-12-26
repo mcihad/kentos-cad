@@ -678,12 +678,14 @@ fn material(out: &mut Out, handle: &str, name: &str) {
 }
 
 /// OBJECTS: the root dictionary and what it names; `table_styles` the TABLESTYLE objects written for the project's
-/// table styles and `table_entries` their names and handles in ACAD_TABLESTYLE (docs/adr/1128 §3).
+/// table styles and `table_entries` their names and handles in ACAD_TABLESTYLE (docs/adr/1128 §3); `own` KentOS's own
+/// dictionary and its objects (`dxf::own`).
 pub fn objects(
     out: &mut Out,
     papers: &[Paper<'_>],
     table_styles: &str,
     table_entries: &[(String, String)],
+    own: Option<(u64, &str)>,
 ) {
     out.section("OBJECTS");
     fixed(
@@ -711,6 +713,10 @@ pub fn objects(
     ] {
         out.str(3, name);
         out.str(350, target);
+    }
+    if let Some((dictionary, _)) = own {
+        out.str(3, crate::dxf::own::DICTIONARY);
+        out.handle(350, dictionary);
     }
     dictionary(out, "B", &[]);
     dictionary(out, "C", &[]);
@@ -861,5 +867,8 @@ pub fn objects(
             (273, "9"),
         ],
     );
+    if let Some((_, objects)) = own {
+        out.s.push_str(objects);
+    }
     out.str(0, "ENDSEC");
 }

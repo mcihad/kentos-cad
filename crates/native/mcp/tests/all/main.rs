@@ -66,6 +66,7 @@ mod active_level;
 mod agent_veil;
 mod arch_audit_exceptions;
 mod bim_package;
+mod cad_save;
 mod crs_area_polygons_measured_k;
 mod crs_point_notes;
 mod dimension_levels;
