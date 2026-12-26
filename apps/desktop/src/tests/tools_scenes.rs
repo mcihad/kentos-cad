@@ -907,7 +907,7 @@ fn choose_car(app: &mut App) {
     app.selection.set([kentos_domain::Slot(2)]);
 }
 
-/// Daire dilimi, Ara nokta, Kesişim noktası, Açı ölç, Koordinat oku, Zincir ve Baz ölçü.
+/// Daire dilimi, Ara nokta, Kesişim noktası, Açı ölç, Zincir ve Baz ölçü.
 fn second_phase() -> Vec<Scene> {
     vec![
         ("dilim-onizleme", |app| {
@@ -1042,14 +1042,6 @@ fn second_phase() -> Vec<Scene> {
             forget(app);
             click(app, [38.0, 30.0]);
             hover(app, [26.0, 16.0]);
-        }),
-        ("koordinat-oku", |app| {
-            open(app, points_ground());
-            run(app, "crs.query");
-            click(app, [12.0, 8.0]);
-            click(app, [30.0, 20.0]);
-            click(app, [54.0, 8.0]);
-            hover(app, [40.0, 26.0]);
         }),
         ("zincir-onizleme", |app| {
             open(app, points_ground());

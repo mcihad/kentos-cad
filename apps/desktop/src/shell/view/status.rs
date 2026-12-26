@@ -227,7 +227,7 @@ impl App {
                 .icon(Icon::Crosshair)
                 .tip(if f.ucs.is_some() {
                     format!(
-                        "İmleç koordinatı kullanıcı koordinat sisteminde (UCS): {} UCS'in x ekseni boyunca, {} y ekseni boyunca; Koordinat oku dünyayı da verir",
+                        "İmleç koordinatı kullanıcı koordinat sisteminde (UCS): {} UCS'in x ekseni boyunca, {} y ekseni boyunca",
                         f.east_label(),
                         f.north_label()
                     )

@@ -1,4 +1,4 @@
-//! Ölçü kutusu (docs/adr/9328): the last measurement of Mesafe ölç, Alan hesapla, Açı ölç and Koordinat oku as the host
+//! Ölçü kutusu (docs/adr/9328): the last measurement of Mesafe ölç, Alan hesapla and Açı ölç as the host
 //! shows it in a box of its own, beside the log where the tools said it before:
 //!
 //! - what was measured and its values, a row each with its unit: every part of a path and the total, an area and its
@@ -158,33 +158,6 @@ pub fn angle(settings: &ProjectSettings, f: &Format, inner: f64, outer: f64) -> 
     }
 }
 
-/// Koordinat oku's point: its east and north by their names and its Z, then `more` (its place in the
-/// drawing's UCS).
-pub fn point(
-    settings: &ProjectSettings,
-    f: &Format,
-    at: Vec2,
-    z: Option<f64>,
-    more: Vec<(String, String)>,
-) -> Measurement {
-    let mut rows = vec![
-        (format!("{} (doğu)", f.east_label()), f.coord(at.x)),
-        (format!("{} (kuzey)", f.north_label()), f.coord(at.y)),
-    ];
-    if let Some(z) = z {
-        rows.push(("Z".to_owned(), f.length_bare(z)));
-    }
-    rows.extend(more);
-    Measurement {
-        tool: crate::coordinate::ID,
-        title: "Koordinat",
-        rows,
-        units: f.length_unit_name().to_owned(),
-        method: "Çizimin koordinatları, kenetlenen noktada".to_owned(),
-        system: system_of(settings),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -246,7 +219,7 @@ mod tests {
     }
 
     #[test]
-    fn an_angle_says_its_unit_by_name_and_a_point_its_axes() {
+    fn an_angle_says_its_unit_by_name() {
         let s = tm36();
         let f = Format::of(&s);
         let m = angle(
@@ -261,29 +234,5 @@ mod tests {
         );
         assert!(m.rows[0].1.starts_with("100"), "{}", m.rows[0].1);
         assert_eq!(m.units, "gon (bir tur 400 g)");
-        let p = point(&s, &f, Vec2::new(500_000.0, 4_320_000.0), None, Vec::new());
-        assert_eq!(p.rows[0].0, "X (doğu)");
-        assert_eq!(p.rows[1].0, "Y (kuzey)");
-    }
-
-    /// The third axis is Z after the plan's two (docs/adr/9407 decision 36): X, Y, Z; a point without Z has two rows.
-    #[test]
-    fn a_point_s_rows_end_with_its_z() {
-        let s = tm36();
-        let f = Format::of(&s);
-        let at = Vec2::new(500_000.0, 4_320_000.0);
-        let names = |f: &Format, z| -> Vec<String> {
-            point(&s, f, at, z, Vec::new())
-                .rows
-                .into_iter()
-                .map(|(name, _)| name)
-                .collect()
-        };
-        assert_eq!(names(&f, Some(812.4)), ["X (doğu)", "Y (kuzey)", "Z"]);
-        assert_eq!(
-            point(&s, &f, at, Some(812.4), Vec::new()).rows[2].1,
-            f.length_bare(812.4)
-        );
-        assert_eq!(names(&f, None), ["X (doğu)", "Y (kuzey)"]);
     }
 }

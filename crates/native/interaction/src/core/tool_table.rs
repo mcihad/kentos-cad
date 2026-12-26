@@ -297,7 +297,6 @@ tools! {
     select_similar::ID => select_similar::SelectSimilar::new(),
     // docs/adr/0142: Kot ver.
     set_elevation::ID => set_elevation::SetElevation::tool(),
-    crate::coordinate::ID => crate::coordinate::CrsQuery::new(),
     // docs/adr/0173 §5: Delik ekle, sil, doldur.
     crate::holes::ADD_ID => Path::new(path::Shape::Hole),
     crate::holes::REMOVE_ID => crate::holes::HoleClick::remove(),

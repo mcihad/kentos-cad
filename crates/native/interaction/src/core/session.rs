@@ -9,7 +9,7 @@
 //! | Onay (confirm) | [`Session::confirm`]: the tool commits one undo step and stays for the next object |
 //! | İptal (cancel) | [`Session::exit`]: the draft is dropped, nothing reaches the drawing or its history |
 //! | Askıda (suspended) | [`Session::nest`]: the point calculator runs over a command waiting for a point (or a grip being moved); its point goes to the command as if clicked, Esc brings the command back as it was (docs/adr/0083) |
-//! | Şeffaf (transparent) | [`Session::start_over`]: Kaydır, Pencere yakınlaştır, Görünümü döndür (docs/adr/0285), Mesafe ölç, Açı ölç and Koordinat oku run over a command (or a grip being moved) and give it back as it was, its locks and references with it (docs/adr/0283) |
+//! | Şeffaf (transparent) | [`Session::start_over`]: Kaydır, Pencere yakınlaştır, Görünümü döndür (docs/adr/0285), Mesafe ölç and Açı ölç run over a command (or a grip being moved) and give it back as it was, its locks and references with it (docs/adr/0283) |
 //!
 //! “Repeat the last command” and what a key means are the host's: it asks
 //! [`Session::last`] and routes keys by ADR 0018's order. So is the object
@@ -23,6 +23,7 @@ use kentos_geometry_core::tools::locks::{LockText, parse_lock_text};
 use kentos_geometry_core::tools::point_text::point_name;
 
 use crate::Vec2;
+use crate::angle;
 use crate::format::Format;
 use crate::locks::{LockPick, NO_LOCK_EDGE, Toward, picked_edge};
 use crate::log::Level;
@@ -34,7 +35,6 @@ use crate::prompt::{Prompt, fold_tr};
 use crate::select::{Select, SelectBox};
 use crate::spatial::Spatial;
 use crate::tool::{Context, Cursor, Draft, Flow, Pointer, Preview, Tool, View, screen_scale};
-use crate::{angle, coordinate};
 
 pub use crate::tool_table::TOOLS;
 
@@ -46,7 +46,6 @@ pub const TRANSPARENT: &[&str] = &[
     navigate::ZOOM_WINDOW_ID,
     path::MEASURE_ID,
     angle::ID,
-    coordinate::ID,
     crate::view_twist::ID,
 ];
 
@@ -188,7 +187,7 @@ impl Session {
     }
 
     /// Whether the tool with this id runs over a command without ending it
-    /// (docs/adr/0283): Kaydır, Pencere yakınlaştır, Mesafe ölç, Açı ölç, Koordinat oku.
+    /// (docs/adr/0283): Kaydır, Pencere yakınlaştır, Mesafe ölç, Açı ölç.
     pub fn is_transparent(id: &str) -> bool {
         TRANSPARENT.contains(&id)
     }

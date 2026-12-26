@@ -62,7 +62,7 @@
 //! - docs/adr/0142: vertex elevations. Kot ver ([`set_elevation`]) gives the
 //!   vertices of lines, polylines, areas and points theirs (Sabit, Artır,
 //!   Sıfırla) through `cad.entities.edit`; [`elevation`] reads them for
-//!   Öznitelikler, the grip's tag, Koordinat oku and the hover card, and
+//!   Öznitelikler, the grip's tag and the hover card, and
 //!   builds what Kot ver and Öznitelikler write;
 //! - the geometry store kept in step with the document ([`Spatial`]): what
 //!   a click picks, a box selects and a point snaps to;
@@ -134,8 +134,6 @@ pub mod area_cut;
 pub mod constraint_marks;
 #[path = "core/constraint_tool.rs"]
 pub mod constraint_tool;
-#[path = "viewer_tools/coordinate.rs"]
-pub mod coordinate;
 #[path = "core/copy_base.rs"]
 pub mod copy_base;
 #[path = "core/corner/mod.rs"]

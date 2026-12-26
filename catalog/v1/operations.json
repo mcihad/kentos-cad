@@ -454,9 +454,6 @@
    ],
    "note": "srid: atanır, koordinatlar dönüştürülmez."
   },
-  "crs.query": {
-   "level": "query"
-  },
   "attachment.add": {
    "level": "semantic",
    "via": [

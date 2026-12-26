@@ -93,7 +93,7 @@ fn closest(name: &str) -> Icon {
         "table" => Icon::Table,
         "processing" => Icon::Hash,
         "contours" | "profile" | "slope" | "volume" => Icon::Cube,
-        "crs" | "crsQuery" | "cloud" | "server" => Icon::Globe,
+        "crs" | "cloud" | "server" => Icon::Globe,
         "projectType" => Icon::Layout,
         // Help and settings
         "info" => Icon::Info,

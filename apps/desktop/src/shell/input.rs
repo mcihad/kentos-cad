@@ -39,9 +39,6 @@ use crate::viewport;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // Koordinat oku: a tool that reads the clicked point into the log (docs/adr/0140).
-    command_row!("crs.query", |app, _id| app
-        .start_tool(kentos_interaction::coordinate::ID)),
     command_row!("draft.lock.parallel", |app, _id| {
         app.with_tool(|s, cx| s.pick_lock_edge(kentos_interaction::LockPick::Parallel, cx));
     })
@@ -476,14 +473,8 @@ impl App {
     /// A started tool's name as the log says it: its command's title; a tool
     /// with no command of its own says its own name, never its id.
     fn tool_name(&self, id: &str) -> String {
-        let command = catalog().get(&format!("tool.{id}")).or_else(|| {
-            // Koordinat oku and XYZ sor are menu commands, not `tool.<id>`.
-            match id {
-                kentos_interaction::coordinate::ID => catalog().get("crs.query"),
-                _ => None,
-            }
-        });
-        command
+        catalog()
+            .get(&format!("tool.{id}"))
             .map(|command| command.title)
             .or_else(|| self.session.label())
             .unwrap_or(id)

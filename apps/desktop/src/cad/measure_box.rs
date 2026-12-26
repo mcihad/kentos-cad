@@ -1,4 +1,4 @@
-//! Ölçü kutusu (docs/adr/9328, 9351): Mesafe ölç's, Alan hesapla's, Açı ölç's and Koordinat oku's measurement in a box
+//! Ölçü kutusu (docs/adr/9328, 9351): Mesafe ölç's, Alan hesapla's and Açı ölç's measurement in a box
 //! of its own at the drawing area's lower left:
 //!
 //! - **While measuring** (Mesafe ölç and Alan hesapla, a point given): the measurement as it stands, the cursor's part

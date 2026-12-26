@@ -1,4 +1,4 @@
-//! Daire dilimi, Ara nokta, Kesişim noktası, Açı ölç and Koordinat oku through
+//! Daire dilimi, Ara nokta, Kesişim noktası and Açı ölç through
 //! the session, over the native document (docs/adr/0140, phase 2): what each
 //! asks for, what its preview draws, what it writes and in which undo step,
 //! the values it keeps, nothing to do said plainly, Esc and the methods.
@@ -7,8 +7,8 @@
 
 use crate::common;
 
-use common::{Bench, E, N, rel};
-use kentos_commands::{Entity, EntityBase, PointEntity, Vec2 as Wire};
+use common::{Bench, rel};
+use kentos_commands::Entity;
 use kentos_interaction::{Level, MarkerShape, Tone};
 
 const EMPTY: &str = include_str!("../../../../../fixtures/interaction/v1/empty.kcad");
@@ -667,74 +667,6 @@ fn an_arm_on_the_vertex_is_refused_and_esc_steps_back() {
     assert!(b.undo_step());
     assert!(!b.undo_step());
     // Enter with nothing leaves.
-    b.confirm();
-    assert_eq!(b.session.tool_id(), "select");
-}
-
-// ── Koordinat oku ───────────────────────────────────────────────────────────
-
-fn with_point(b: &mut Bench, at: [f64; 2], z: Option<f64>) {
-    let point = Entity::Point(PointEntity {
-        base: EntityBase {
-            look: Default::default(),
-            id: 0,
-            layer_id: "cizim".to_owned(),
-            color: None,
-            attrs: Default::default(),
-            label: None,
-            symbol: None,
-            line_weight: None,
-            label_pins: Vec::new(),
-            attachments: Vec::new(),
-        },
-        p: Wire {
-            x: E + at[0],
-            y: N + at[1],
-        },
-        z,
-        parts: None,
-    });
-    b.doc.add(point).expect("a slot");
-}
-
-#[test]
-fn every_click_reads_its_point_and_esc_ends() {
-    let mut b = Bench::new("crsQuery");
-    assert_eq!(
-        b.session.prompt().text(),
-        "Koordinat oku: okunacak noktaya tıklayın [Esc: bitir]"
-    );
-    b.click(12.0, 3.5);
-    assert_eq!(b.last_level(), Some(Level::Info));
-    assert_eq!(b.last_text(), Some("X=487012.000, Y=4420003.500"));
-    b.click(-2.0, 0.0);
-    assert_eq!(b.last_text(), Some("X=486998.000, Y=4420000.000"));
-    assert_eq!(b.doc.len(), 0, "it writes nothing");
-    assert!(b.session.is_running(), "it stays for the next click");
-    // The cursor carries the numbers, and a ring stays where the last was read.
-    b.move_to(1.0, 2.0);
-    let p = preview(&b);
-    assert_eq!(
-        p.tag.expect("a tag").lines,
-        ["X 487001.000", "Y 4420002.000"]
-    );
-    assert_eq!(p.markers.len(), 1);
-    assert!(!b.run(|s, cx| s.cancel(cx)));
-    assert_eq!(b.session.tool_id(), "select");
-}
-
-#[test]
-fn a_snapped_point_with_an_elevation_says_it() {
-    let mut b = Bench::on(EMPTY);
-    with_point(&mut b, [5.0, 5.0], Some(12.5));
-    with_point(&mut b, [9.0, 9.0], None);
-    b.start("crsQuery");
-    // Near the first: the snap is on it, its Z follows.
-    b.click(5.02, 5.02);
-    assert_eq!(b.last_text(), Some("X=487005.000, Y=4420005.000, Z=12.500"));
-    b.click(9.02, 9.02);
-    assert_eq!(b.last_text(), Some("X=487009.000, Y=4420009.000"));
-    // Enter leaves.
     b.confirm();
     assert_eq!(b.session.tool_id(), "select");
 }

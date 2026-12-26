@@ -371,7 +371,6 @@
     { "name": "ATTSYNC", "classic": "ATTSYNC", "command": "block.sync" },
     { "name": "BCOUNT", "classic": "BCOUNT", "command": "block.schedule" },
     { "name": "COUNT", "classic": "COUNT", "command": "block.schedule" },
-    { "name": "ID", "classic": "ID", "command": "crs.query" },
     { "name": "UCS", "classic": "UCS", "command": "tool.ucsOrigin" },
     { "name": "PLAN", "classic": "PLAN", "command": "view.twistUcs" },
     { "name": "ORTHO", "classic": "ORTHO", "command": "draft.ortho" },

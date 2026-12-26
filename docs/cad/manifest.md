@@ -19,16 +19,16 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 | semantic | 404 | 51 | 455 |
 | geometry | 1 | 0 | 1 |
 | none | 4 | 0 | 4 |
-| query | 18 | 1 | 19 |
+| query | 17 | 1 | 18 |
 | session | 102 | 58 | 160 |
 | host | 11 | 16 | 27 |
-| **toplam** | 540 | 126 | 666 |
+| **toplam** | 539 | 126 | 665 |
 
 Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).
 
 ## Python ve AI'ın arayüz gibi yapamadıkları
 
-666 satırdan 9'i: geometry 1, none 4, query 4.
+665 satırdan 8'i: geometry 1, none 4, query 3.
 
 ### Sonucu çağıran hesaplar (geometry) — 1
 
@@ -45,11 +45,10 @@ Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satır
 | `file.saveSelection` | Seçilenleri dosyaya kaydet… | ribbon | — |  |
 | `file.takeFrom` | Başka çizimden al… | ribbon | — |  |
 
-### Okuma, Python'da yok (query) — 4
+### Okuma, Python'da yok (query) — 3
 
 | Öğe | Ad | Kapsam | Komut | Not |
 |---|---|---|---|---|
-| `crs.query` | Koordinat oku | ribbon | — |  |
 | `data.search` | Veride ara | ribbon | — |  |
 | `tool.measure` | Mesafe ölç | ribbon | — | İki nokta arası uzunluk: noktalardan hesap; ölçme API'si nesne ister. |
 | `tool.measureAngle` | Açı ölç | ribbon | — |  |

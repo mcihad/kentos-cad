@@ -3,13 +3,13 @@
 //! the next segment waits; and docs/adr/0268's: Shift held over a polyline, ortho ruling for the moment and polar
 //! tracking (on) shown out of use in the status bar; docs/adr/0269's: the one-shot Merkez through an arc's curve,
 //! and Ekleme noktası on a text; docs/adr/0271's: Tab on the second candidate where two lines meet a parcel;
-//! docs/adr/0272's: Koordinat oku on a parcel's corner, the log saying the snap's object and place; docs/adr/0274's:
+//! docs/adr/0274's:
 //! inside a room block turned 30°, the midpoint of a nested, mirrored door's swing; docs/adr/0276's: a Ctrl click
 //! on a parcel's corner where a wall crosses it (the corner ringed, the log saying the parcel's id and corner, the
 //! chip for the wall), and the shortcuts window with Ctrl + tık and the drawing keys; docs/adr/0279's: the grip menu of a parcel's corner; docs/adr/0280's: two hot corners turning the parcel; docs/adr/0281's: an ambiguous start and a start of one command typed; docs/adr/0283's: Pencere yakınlaştır run over a polyline being drawn, and the polyline back after it with its preview in the new view; docs/adr/0286's: Öznitelikler of a mixed selection with a locked wall and shared attributes. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=giris-birim,giris-oncelik,kenet-merkez,kenet-ekleme,kenet-dolasma,kenet-oku,kenet-blok-ici,secim-alt-nesne,kisayollar,tutamac-menusu,tutamac-kipleri,komut-adlari,seffaf-pencere,seffaf-donus,oznitelik-coklu,oznitelik-ortak,dikdortgen-komut,otele-delikli,kose-cizgiler,kose-yol-ucu cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=giris-birim,giris-oncelik,kenet-merkez,kenet-ekleme,kenet-dolasma,kenet-blok-ici,secim-alt-nesne,kisayollar,tutamac-menusu,tutamac-kipleri,komut-adlari,seffaf-pencere,seffaf-donus,oznitelik-coklu,oznitelik-ortak,dikdortgen-komut,otele-delikli,kose-cizgiler,kose-yol-ucu cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -137,30 +137,6 @@ fn cycling(app: &mut App) {
     click(app, [6.0, 6.0]);
     hover(app, [0.15, 0.3]);
     app.cycle_snap(false);
-}
-
-/// Koordinat oku clicked on the parcel's third corner: the log says “Kenet: Uç nokta · Kapalı alan … · 3. köşe”.
-fn reading(app: &mut App) {
-    let mut o = Objects::new();
-    o.path(
-        "cizim",
-        &[[0.0, 0.0], [12.0, 0.0], [12.0, 9.0], [0.0, 9.0]],
-        true,
-    );
-    open(app, o);
-    make_cad(app);
-    app.viewport.camera.fit(
-        &kentos_render_wgpu::Bounds {
-            min_x: E - 6.0,
-            min_y: N - 4.0,
-            max_x: E + 18.0,
-            max_y: N + 12.0,
-        },
-        24.0,
-    );
-    run(app, "crs.query");
-    click(app, [12.1, 9.05]);
-    hover(app, [12.1, 9.05]);
 }
 
 /// A door (a leaf and its swing) inside a room (walls, a column), the door twice: as it is and turned a quarter,
@@ -592,7 +568,6 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("kose-cizgiler", corner_lines),
         ("kose-yol-ucu", corner_path_end),
         ("kenet-blok-ici", in_blocks),
-        ("kenet-oku", reading),
         ("kenet-dolasma", cycling),
         ("giris-birim", units),
         ("giris-oncelik", priority),
