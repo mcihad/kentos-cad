@@ -104,7 +104,7 @@ class KuralSeti(unittest.TestCase):
     def test_gun_yoksa_kapsanan_hallerin_ilk_gunleri_denenir(self):
         self.assertEqual(y.adaylar([("PAİY", "34/1"), ("PAİY", "34/8")]), [date(2021, 7, 11), date(2026, 7, 1)])
         self.assertEqual(y.adaylar([("PAİY", "34/1"), ("PAİY", "34/8"), ("Sivas", "34/1")]),
-                         [date(2021, 7, 11), date(2022, 11, 10), date(2026, 7, 1)])
+                         [date(2021, 7, 11), date(2022, 11, 10), date(2026, 5, 16), date(2026, 7, 1)])
 
 
 class EklentiYuzu(unittest.TestCase):

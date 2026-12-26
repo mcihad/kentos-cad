@@ -1,5 +1,13 @@
 # Değişiklikler
 
+## 0.53.0 — 26 Aralık 2026
+
+- Sivas İmar Yönetmeliği'nin 16.5.2026 değişikliği (RG 33255, yayımı günü yürürlükte; docs/adr/9514): 28/1-c konut
+  bölgesinde bodrum hariç 3 kata kadar 4,00 m; 28/1-b karma alanda konutu olan binanın zemin katı 4,50 m, olmayanınki
+  5,00 m; 28/1-ç'de asma katlı zemin kat da 4,50 m; 34/1'de yalnız bağımsız bölüm bulunan bodrum sayılır. Başvurusu
+  16.5.2026'dan önce olan proje 10.11.2022 metniyle okunur. 11 yeni bağımsız durum.
+- Başvuru günü yazılmamışken ileti aynı sonucu veren ardışık hâlleri tek dönem olarak sayar.
+
 ## 0.52.0 — 19 Kasım 2026
 
 - Çatı örtüsünü aşan duvarlar (`cati_olculeri`; docs/adr/8165): PAİY 40/5'in merdiven evi, ışıklık, alın ve kalkan

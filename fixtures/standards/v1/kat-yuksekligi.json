@@ -1,7 +1,7 @@
 {
  "format": "kentos.regulationCases",
  "version": 1,
- "about": "Kat yüksekliğinin bağımsız durumları (docs/adr/8083): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 28/1-c'nin 1.10.2017 (RG 3.7.2017/30113) ve 12.8.2023 (RG 32277 ek ibare) hâllerinden ve Sivas İmar Yönetmeliği 28/1-c'den (RG 10.11.2022/32009) elle çıkarıldı; kuralın kodundan üretilmedi. Bölgeli durumlar (docs/adr/8085) 28/1-a, b, ç'den ve 4/1-d'den, plan notlu durumlar (docs/adr/8084) PAİY 28/1'in kat yüksekliklerini plana bırakmasından ve 69/3'ten elle. Olgular KentOS'un ölçüsüdür (building.storeys: kot, kattan kata yükseklik, yatak odaları; building.planNotes: projenin yazdığı plan notları). Geleneksel kesme taş yığma binanın durumları (docs/adr/8094) 28/1-d'nin RG 9.10.2021/31623 metninden ve Sivas 28/1-d'den elle (building.structuralSystem, building.traditional: projenin beyanı). Binanın kendi ±0,00'ı durumu (docs/adr/8154) ADR 8072'den elle (katın zero'su).",
+ "about": "Kat yüksekliğinin bağımsız durumları (docs/adr/8083): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 28/1-c'nin 1.10.2017 (RG 3.7.2017/30113) ve 12.8.2023 (RG 32277 ek ibare) hâllerinden ve Sivas İmar Yönetmeliği 28/1-c'den (RG 10.11.2022/32009) elle çıkarıldı; kuralın kodundan üretilmedi. Bölgeli durumlar (docs/adr/8085) 28/1-a, b, ç'den ve 4/1-d'den, plan notlu durumlar (docs/adr/8084) PAİY 28/1'in kat yüksekliklerini plana bırakmasından ve 69/3'ten elle. Olgular KentOS'un ölçüsüdür (building.storeys: kot, kattan kata yükseklik, yatak odaları; building.planNotes: projenin yazdığı plan notları). Geleneksel kesme taş yığma binanın durumları (docs/adr/8094) 28/1-d'nin RG 9.10.2021/31623 metninden ve Sivas 28/1-d'den elle (building.structuralSystem, building.traditional: projenin beyanı). Binanın kendi ±0,00'ı durumu (docs/adr/8154) ADR 8072'den elle (katın zero'su). Sivas'ın 16.5.2026 değişikliğinin durumları (docs/adr/9514) RG 16.5.2026/33255 2 nci maddenin b, c ve ç metninden elle.",
  "cases": [
   {
    "id": "iki-kat-380-2026",
@@ -583,10 +583,10 @@
   },
   {
    "id": "sivas-iki-kat-380",
-   "neden": "Sivas, iki katlı konut 3,80 m, 2026: PAİY 4,00 ile geçer; Sivas 28/1-c 3,60 (4,00'ı yok) daha sıkı, bağlar → kalır, PAİY yanında.",
+   "neden": "Sivas, iki katlı konut 3,80 m, başvuru 2.4.2026 (16.5.2026 değişikliğinden önce): PAİY 4,00 ile geçer; Sivas 28/1-c 3,60 (4,00'ı yok) daha sıkı, bağlar → kalır, PAİY yanında.",
    "permit": {
     "particulars": {
-     "basvuru_tarihi": "02.07.2026"
+     "basvuru_tarihi": "02.04.2026"
     }
    },
    "building": {
@@ -735,7 +735,7 @@
   },
   {
    "id": "sivas-tarihsiz",
-   "neden": "Sivas, iki kat 3,80 m, tarih yok: 2017 (3,60), 2022 (PAİY ve Sivas 3,60), 2023 (Sivas 3,60 bağlar) → istenen hep 3,60, sonuç değişmiyor → en yeni hâlle.",
+   "neden": "Sivas, iki kat 3,80 m, tarih yok: 16.5.2026'dan önce istenen 3,60 (Sivas bağlar), sonra 4,00 → sonuç güne bağlı → eksik veri.",
    "permit": {
     "particulars": {}
    },
@@ -784,26 +784,32 @@
    "expect": {
     "findings": [
      {
-      "code": "paiy_storey_height_over",
+      "code": "regulation_date_needed",
+      "state": "missingData",
       "has": [
-       "3.80 m > 3.60 m (konut bölgesi, 2 kat) — Sivas 28/1-c; PAİY 28/1-c (12.8.2023): 4.00 m"
+       "1.10.2017–15.5.2026 başvurusunda",
+       "3.80 m > 3.60 m",
+       "16.5.2026 ve sonrası başvurusunda bulgu yok"
       ]
      },
      {
-      "code": "paiy_storey_height_over",
+      "code": "regulation_date_needed",
+      "state": "missingData",
       "has": [
-       "3.80 m > 3.60 m (konut bölgesi, 2 kat) — Sivas 28/1-c; PAİY 28/1-c (12.8.2023): 4.00 m"
+       "1.10.2017–15.5.2026 başvurusunda",
+       "3.80 m > 3.60 m",
+       "16.5.2026 ve sonrası başvurusunda bulgu yok"
       ]
      }
     ],
     "rules": {
      "PAİY 28/1-c": [
-      "passed",
-      "12.8.2023"
+      "missingData",
+      null
      ],
      "Sivas 28/1-c": [
-      "failed",
-      "10.11.2022"
+      "missingData",
+      null
      ]
     }
    }
@@ -1432,7 +1438,7 @@
   },
   {
    "id": "plan-sivas-380",
-   "neden": "Sivas, konut, iki kat 3,80 m; plan notu katlarda en çok 3,80 m: plan Sivas'ın 3,60'ının da önüne geçer (69/3) → geçer; iki yönetmelik kapsam dışı.",
+   "neden": "Sivas, konut, iki kat 3,80 m; plan notu katlarda en çok 3,80 m: plan iki yönetmeliğin de önüne geçer (69/3) → geçer; iki yönetmelik kapsam dışı.",
    "permit": {
     "particulars": {
      "basvuru_tarihi": "02.07.2026"
@@ -1500,7 +1506,7 @@
      ],
      "Sivas 28/1-c": [
       "outOfScope",
-      "10.11.2022"
+      "16.5.2026"
      ]
     }
    }
@@ -3770,7 +3776,7 @@
       "state": "missingData",
       "has": [
        "1.10.2017–8.10.2021 başvurusunda",
-       "9.10.2021–11.8.2023 başvurusunda bulgu yok"
+       "9.10.2021 ve sonrası başvurusunda bulgu yok"
       ]
      },
      {
@@ -3778,7 +3784,7 @@
       "state": "missingData",
       "has": [
        "1.10.2017–8.10.2021 başvurusunda",
-       "9.10.2021–11.8.2023 başvurusunda bulgu yok"
+       "9.10.2021 ve sonrası başvurusunda bulgu yok"
       ]
      }
     ],
@@ -4036,6 +4042,607 @@
      "Plan notu: kat yüksekliği": [
       "passed",
       null
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-iki-kat-380-degisiklikten-sonra",
+   "neden": "Sivas, aynı bina, başvuru 2.7.2026: 16.5.2026'dan Sivas 28/1-c de bodrum hariç 3 katı geçmeyen binada 4,00 → 3,80 ikisinde de geçer.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 3.8
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 3.8,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.8
+     }
+    ],
+    "units": 2,
+    "dwellings": 2,
+    "commons": 1,
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [],
+    "rules": {
+     "PAİY 28/1-c": [
+      "passed",
+      "12.8.2023"
+     ],
+     "Sivas 28/1-c": [
+      "passed",
+      "16.5.2026"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-dort-kat-380-degisiklikten-sonra",
+   "neden": "Sivas, dört katlı konut 3,80 m, başvuru 2.7.2026: 4,00 yalnız 3 katı geçmeyen binada; iki yönetmelikte de 3,60 → dört kat da kalır.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 3.8
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 3.8,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.8
+     },
+     {
+      "level": "k02",
+      "name": "2. kat",
+      "elevation": 7.6,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000012"
+      ],
+      "height": 3.8
+     },
+     {
+      "level": "k03",
+      "name": "3. kat",
+      "elevation": 11.4,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000013"
+      ],
+      "height": 3.8
+     }
+    ],
+    "units": 4,
+    "dwellings": 4,
+    "commons": 1,
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "3.80 m > 3.60 m (konut bölgesi, 4 kat)"
+      ]
+     },
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "3.80 m > 3.60 m (konut bölgesi, 4 kat)"
+      ]
+     },
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "3.80 m > 3.60 m (konut bölgesi, 4 kat)"
+      ]
+     },
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "3.80 m > 3.60 m (konut bölgesi, 4 kat)"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-c": [
+      "failed",
+      "12.8.2023"
+     ],
+     "Sivas 28/1-c": [
+      "failed",
+      "16.5.2026"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-karma-konutlu-480-once",
+   "neden": "Sivas, karma alan, üstünde konut olan binanın dükkân zemini 4,80 m, başvuru 2.4.2026: Sivas 28/1-b zeminde 5,00 (uyar), PAİY 4,50 (uymaz) → çelişki.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.04.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 4.8
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 4.8,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "dwellingRooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.6
+     }
+    ],
+    "units": 2,
+    "dwellings": 1,
+    "commons": 1,
+    "zone": "mixed",
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "regulation_conflict",
+      "has": [
+       "kat yüksekliği 4.80 m (karma alan, zemin kat)",
+       "Sivas 28/1-b en çok 5.00 m ister, uyuyor",
+       "PAİY 28/1-b (1.10.2017) en çok 4.50 m ister, uymuyor"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-b": [
+      "failed",
+      "1.10.2017"
+     ],
+     "Sivas 28/1-b": [
+      "passed",
+      "10.11.2022"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-karma-konutlu-480-sonra",
+   "neden": "Aynı bina, başvuru 2.7.2026: içinde konut olan binanın zemin katı 16.5.2026'dan Sivas'ta da 4,50 → iki yönetmelikte de kalır.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 4.8
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 4.8,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "dwellingRooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.6
+     }
+    ],
+    "units": 2,
+    "dwellings": 1,
+    "commons": 1,
+    "zone": "mixed",
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "4.80 m > 4.50 m (karma alan, zemin kat)"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-b": [
+      "failed",
+      "1.10.2017"
+     ],
+     "Sivas 28/1-b": [
+      "failed",
+      "16.5.2026"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-karma-konutsuz-480-sonra",
+   "neden": "Karma alanda konutu olmayan bina, zemin 4,80 m, başvuru 2.7.2026: Sivas'ta konut kullanımı olmayan binanın zemini 5,00 (uyar), PAİY 4,50 (uymaz) → çelişki.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 4.8
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 4.8,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 4.0
+     }
+    ],
+    "units": 2,
+    "dwellings": 0,
+    "commons": 1,
+    "zone": "mixed",
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "regulation_conflict",
+      "has": [
+       "kat yüksekliği 4.80 m (karma alan, zemin kat)",
+       "Sivas 28/1-b en çok 5.00 m ister, uyuyor",
+       "PAİY 28/1-b (1.10.2017) en çok 4.50 m ister, uymuyor"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-b": [
+      "failed",
+      "1.10.2017"
+     ],
+     "Sivas 28/1-b": [
+      "passed",
+      "16.5.2026"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-zemin-ticaret-asma-520-once",
+   "neden": "Sivas, zemininde ticaret yapılabilen konut alanı, asma katlı zemin 5,20 m, başvuru 2.4.2026: Sivas 28/1-ç asma katlı zeminde 5,50 (uyar), PAİY 12.8.2023'ten 4,50 (uymaz) → çelişki.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.04.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 2.6
+     },
+     {
+      "level": "k00a",
+      "name": "Asma kat",
+      "elevation": 2.6,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000019"
+      ],
+      "height": 2.6,
+      "mezzanine": true
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 5.2,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "dwellingRooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.6
+     }
+    ],
+    "units": 2,
+    "dwellings": 1,
+    "commons": 1,
+    "zone": "residentialShops",
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "regulation_conflict",
+      "has": [
+       "5.20 m",
+       "Sivas 28/1-ç en çok 5.50 m ister, uyuyor",
+       "en çok 4.50 m ister, uymuyor"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-ç": [
+      "failed",
+      "12.8.2023"
+     ],
+     "Sivas 28/1-ç": [
+      "passed",
+      "10.11.2022"
+     ]
+    }
+   }
+  },
+  {
+   "id": "sivas-zemin-ticaret-asma-520-sonra",
+   "neden": "Aynı bina, başvuru 2.7.2026: Sivas 28/1-ç'den asma katlı zemin kat ibaresi 16.5.2026'da çıktı, zemin 4,50 → iki yönetmelikte de kalır.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     {
+      "level": "k00",
+      "name": "Zemin kat",
+      "elevation": 0.0,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000010"
+      ],
+      "height": 2.6
+     },
+     {
+      "level": "k00a",
+      "name": "Asma kat",
+      "elevation": 2.6,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 0,
+      "bedrooms": 0,
+      "dwellingRooms": 0,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000019"
+      ],
+      "height": 2.6,
+      "mezzanine": true
+     },
+     {
+      "level": "k01",
+      "name": "1. kat",
+      "elevation": 5.2,
+      "units": 1,
+      "common": 0,
+      "annexes": 0,
+      "other": 0,
+      "technical": 0,
+      "inhabited": 1,
+      "bedrooms": 1,
+      "dwellingRooms": 1,
+      "elevators": 0,
+      "rooms": [
+       "00000000-0000-4000-8000-000000000011"
+      ],
+      "height": 3.6
+     }
+    ],
+    "units": 2,
+    "dwellings": 1,
+    "commons": 1,
+    "zone": "residentialShops",
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_storey_height_over",
+      "has": [
+       "5.20 m > 4.50 m"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 28/1-ç": [
+      "failed",
+      "12.8.2023"
+     ],
+     "Sivas 28/1-ç": [
+      "failed",
+      "16.5.2026"
      ]
     }
    }

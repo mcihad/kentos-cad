@@ -1,7 +1,7 @@
 {
   "format": "kentos.regulationCases",
   "version": 1,
-  "about": "Bina yüksekliği ile kat adedinin tahvilinin bağımsız durumları (docs/adr/8157): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 9/1-c (1,20 m subasman), 9/1-a ve 28/1'in (konut 3,60 m, 12.8.2023'ten bodrum hariç 3 katı geçmeyen binada 4,00 m; ticaret zemin 4,50, asma katlı zemin 5,50, öbür 4,00; geleneksel kesme taş yığma 4,50) ve Sivas İmar Yönetmeliği 28/1-c'nin (3,60 m) metninden elle hesaplandı; kuralın kodundan üretilmedi. Planın değerleri projenin plan notlarıdır (building.planNotes).",
+  "about": "Bina yüksekliği ile kat adedinin tahvilinin bağımsız durumları (docs/adr/8157): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 9/1-c (1,20 m subasman), 9/1-a ve 28/1'in (konut 3,60 m, 12.8.2023'ten bodrum hariç 3 katı geçmeyen binada 4,00 m; ticaret zemin 4,50, asma katlı zemin 5,50, öbür 4,00; geleneksel kesme taş yığma 4,50) ve Sivas İmar Yönetmeliği 28/1-c'nin (3,60 m; 16.5.2026'dan 3 kata kadar 4,00 m) metninden elle hesaplandı; kuralın kodundan üretilmedi. Planın değerleri projenin plan notlarıdır (building.planNotes).",
   "cases": [
     {
       "id": "yukseklik-2-kat",
@@ -1582,10 +1582,10 @@
     },
     {
       "id": "sivas",
-      "neden": "Sivas seçili: PAİY 28/1-c 3 katta 4,00 m → 12,50 m'de 2 kat; Sivas 28/1-c 3,60 m → 3 kat (12,00 m); sıkı olan PAİY bağlar, binada 3 kat → uzman incelemesi.",
+      "neden": "Sivas seçili, başvuru 2.4.2026 (16.5.2026 değişikliğinden önce): PAİY 28/1-c 3 katta 4,00 m → 12,50 m'de 2 kat; Sivas 28/1-c 3,60 m → 3 kat (12,00 m); sıkı olan PAİY bağlar, binada 3 kat → uzman incelemesi.",
       "permit": {
         "particulars": {
-          "basvuru_tarihi": "02.07.2026"
+          "basvuru_tarihi": "02.04.2026"
         }
       },
       "building": {
@@ -1665,6 +1665,102 @@
               "PAİY 28/1",
               "2 kata karşılık gelir",
               "Sivas ile 3 kat",
+              "binada 3 kat"
+            ],
+            "state": "expertReview"
+          }
+        ],
+        "rules": {
+          "PAİY 9/1-c": [
+            "expertReview",
+            "1.10.2017"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sivas-degisiklikten-sonra",
+      "neden": "Aynı bina, başvuru 2.7.2026: Sivas 28/1-c de 3 kata kadar 4,00 m (RG 16.5.2026/33255) → iki yönetmelikte de 1,20 + 3 × 4,00 = 13,20 > 12,50, 2 kat (9,20 m); binada 3 kat → uzman incelemesi.",
+      "permit": {
+        "particulars": {
+          "basvuru_tarihi": "02.07.2026"
+        }
+      },
+      "building": {
+        "storeys": [
+          {
+            "level": "k00",
+            "name": "Zemin kat",
+            "elevation": 0.0,
+            "units": 1,
+            "common": 0,
+            "annexes": 0,
+            "other": 0,
+            "technical": 0,
+            "inhabited": 1,
+            "bedrooms": 1,
+            "dwellingRooms": 1,
+            "elevators": 0,
+            "rooms": [
+              "00000000-0000-4000-8000-000000000052"
+            ],
+            "height": 3.0
+          },
+          {
+            "level": "k01",
+            "name": "1. kat",
+            "elevation": 3.0,
+            "units": 1,
+            "common": 0,
+            "annexes": 0,
+            "other": 0,
+            "technical": 0,
+            "inhabited": 1,
+            "bedrooms": 1,
+            "dwellingRooms": 1,
+            "elevators": 0,
+            "rooms": [
+              "00000000-0000-4000-8000-000000000053"
+            ],
+            "height": 3.0
+          },
+          {
+            "level": "k02",
+            "name": "2. kat",
+            "elevation": 6.0,
+            "units": 1,
+            "common": 0,
+            "annexes": 0,
+            "other": 0,
+            "technical": 0,
+            "inhabited": 1,
+            "bedrooms": 1,
+            "dwellingRooms": 1,
+            "elevators": 0,
+            "rooms": [
+              "00000000-0000-4000-8000-000000000054"
+            ],
+            "height": 3.0
+          }
+        ],
+        "units": 1,
+        "dwellings": 1,
+        "planNotes": [
+          {
+            "key": "buildingHeight",
+            "value": 12.5,
+            "source": "UİP 12.3.2019, plan notu 3"
+          }
+        ],
+        "zone": "residential",
+        "local": "sivas"
+      },
+      "expect": {
+        "findings": [
+          {
+            "code": "paiy_height_storeys_conversion",
+            "has": [
+              "2 kata karşılık gelir",
               "binada 3 kat"
             ],
             "state": "expertReview"

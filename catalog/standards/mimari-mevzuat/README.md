@@ -63,7 +63,7 @@ mevzuatının mimari çizimdeki kuralları, projenin başvuru gününde yürürl
   duvarında boşluk yok, kaçınılamayan kapı ve sabit ışık penceresi en az yarı süre, kapı kendiliğinden kapanan ve duman
   sızdırmaz (25/2).
 - **Kat yüksekliği** (`kat_yuksekligi`, docs/adr/8083, 8084): konut projesinde zemin ve normal katlar 3,60 m;
-  12.8.2023'ten bodrum hariç 3 kata kadar 4,00 m (PAİY 28/1-c); Sivas 3,60 m. Parselin bölgesine göre ticaret (28/1-a),
+  12.8.2023'ten bodrum hariç 3 kata kadar 4,00 m (PAİY 28/1-c); Sivas 3,60 m, 16.5.2026'dan o da 3 kata kadar 4,00 m (docs/adr/9514). Parselin bölgesine göre ticaret (28/1-a),
   karma (28/1-b), zemin katı ticaretli konut alanı (28/1-ç) ve asma katlı zemin kat (docs/adr/8085); konut bölgesinde
   zemin dahil 3 kata kadar geleneksel kesme taş yığma binada 9.10.2021'den 4,50 m (28/1-d, projenin taşıyıcı sistem
   beyanıyla, docs/adr/8094). Projenin plan notu (zemin kat, kat yüksekliği) hepsinin önüne geçer (69/3).

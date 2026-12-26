@@ -561,8 +561,8 @@ fn a_four_storey_building_s_stairs_ramp_shafts_and_elevator_are_said() {
     for line in [
         (
             "regulation_date_needed",
-            "Başvuru tarihi künyede yok: kapı kuralı başvuru gününe göre değişiyor — 1.10.2017–9.11.2022 başvurusunda \
-             bulgu yok · 10.11.2022–12.8.2025 başvurusunda bulgu yok · 13.8.2025 ve sonrası başvurusunda Tuvalet kapısının \
+            "Başvuru tarihi künyede yok: kapı kuralı başvuru gününe göre değişiyor — 1.10.2017–12.8.2025 başvurusunda \
+             bulgu yok · 13.8.2025 ve sonrası başvurusunda Tuvalet kapısının \
              net genişliği 0.86 m: Sivas 39/1-c en az 0.80 m ister, uyuyor; PAİY 39/1-c (13.8.2025) en az 0.90 m ister, \
              uymuyor",
         ),
@@ -634,7 +634,7 @@ fn a_four_storey_building_s_stairs_ramp_shafts_and_elevator_are_said() {
     assert!(
         dated[0]
             .1
-            .contains("10.11.2022–30.6.2026 başvurusunda Binada asansör yok (3 kat)"),
+            .contains("10.11.2022 ve sonrası başvurusunda Binada asansör yok (3 kat)"),
         "{dated:#?}"
     );
     crate::regulation_dates_tests::dated(&mut app, Some("02.07.2026"));

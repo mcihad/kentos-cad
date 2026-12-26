@@ -33,14 +33,14 @@ yoktur, ayrı bir işte alınacaktır.
 
 ## 2025–2026 değişiklikleri: KentOS kurallarını etkileyenler
 
-KentOS'taki kural paketlerinin en yeni sürüm tarihi 1.7.2026'dır. Aşağıdakiler pakette yoktur ya da eski kalmıştır.
+KentOS'taki kural paketlerinin en yeni sürüm tarihi 1.7.2026'dır. Sivas satırı dışındakiler pakette yoktur ya da eski kalmıştır.
 
 | Mevzuat | Değişiklik | KentOS'a etkisi |
 |---|---|---|
 | IMAR-02 PAİY | 24.12.2026/33470: 5/35; 28/8 sanayi yapısında asma kat; 57/2-b yeni belgeler (1.1.2027); 57/31 mesleki sorumluluk sigortası (1.1.2028); 58/1 esaslı tadilatta yangın ve deprem güncel mevzuata, kalanı ruhsat tarihindekine göre; 59/1 balkonda, 59/4-c terasta cam panel; 64/1 yaşam döngüsü analizi (1.1.2027); Geç. 3/10 kalktı; Ek-9 ve Ek-10 formları (1.7.2027) | `mimari-mevzuat` kat yüksekliği kuralı (28/1) 28/8'i bilmez; öbürleri için kural yok |
 | IMAR-02 PAİY Geç. 7 | Ofisin konuta dönüştürülmesi: yürütmesi durduruldu (Danıştay 6. D., 12.10.2026, E.2026/3769) | kural yok; yazılacaksa bu durumla |
 | YANGIN-02 yeni yangın yönetmeliği | 27.11.2026/33443; 1.1.2028'de yürürlüğe girer, bugünkünü kaldırır. Kaçış uzaklığı, merdiven sayısı, kapı, koridor, yağmurlama eşikleri değişir | bütün yangın kuralları (`arch/fire_audit.rs`, iki paket) yalnız bugünkü yönetmeliğe göre; ruhsat başvuru tarihine göre iki sürüm gerekir (yeni yönetmelik Geç. 4/2) |
-| Sivas İmar Yönetmeliği (YEREL-23) | 16.5.2026/33255: 23/1-f, 28/1-b, 28/1-c, 28/1-ç, 34/1, 40/4, 41/2 değişti; 23/3 ve 40/5-f kalktı | paketin Sivas sürümü 10.11.2022'dir ve bitişi boştur; bugün **eski sınır okunur**: 28/1-b konutlu karma binada zemin 5,00 (yeni 4,50); 28/1-c üç kata kadar 3,60 (yeni 4,00); 28/1-ç asma katlı zemin 5,50 (yeni metinde asma kat yok); 34/1 ortak alanlı bodrumu da sayar (yeni metin yalnız bağımsız bölümlü bodrumu) |
+| Sivas İmar Yönetmeliği (YEREL-23) | 16.5.2026/33255: 23/1-f, 28/1-b, 28/1-c, 28/1-ç, 34/1, 40/4, 41/2 değişti; 23/3 ve 40/5-f kalktı | pakette iki sürüm var, başvuru gününe göre okunur (ADR 9514): 28/1-b, c, ç ve 34/1. Okunmayan: 23/1-f (yan bahçe, kat kat) ve 41/2'nin ön bahçede yol kotu cümlesi |
 | TESISAT-01 Otopark | 27.12.2025/33120: 10/1 parsel eşiği 250 → 500 m²; Ek-1 hastane 75 → 85 m² | kodda hastane satırı yok; eklenirse yeni değerle |
 | TESISAT-02 Sığınak | 7.11.2025/33070: 5–8, 10, 12, 14–17, 19, 23 | kod 7/a–c ve 8'i yeni metinden okur. Resmî bina 1000 m², konaklama 50 yatak, bakım ve sağlık 25 yatak, sanayi 2000 m² istisnaları (7/b, ç, d) sorulmaz; konut dışı kişi sayısı emsal alanı yerine brüt alanla bulunur |
 | ENERJI-02 Enerji performansı | 24.6.2025/32936; 16.5.2026/33255: 27/A, 27/B (en az 10 000 m² yapıda yaşam döngüsü değerlendirmesi, 1.1.2027); 25.12.2026/33471: 5/1 | kural yok |
@@ -1165,7 +1165,7 @@ Trabzon'un yönetmeliği listede yoktur; belediyenin kendi sitesinden ayrıca ba
 | YEREL-20 | [Van Büyükşehir Belediyesi İmar Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39504&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 39504) | 5.5.2022/31826 | görülmedi | avan, ruhsat, iskân / Mim | maddeleri incelenmedi | ölçüyle, modelden bilgi ister | yok | kimlik |
 | YEREL-21 | [Aydın Büyükşehir Belediyesi İmar Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=40945&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 40945) | 1.9.2024/32649 | görülmedi | avan, ruhsat, iskân / Mim | maddeleri incelenmedi | ölçüyle, modelden bilgi ister | yok | kimlik |
 | YEREL-22 | [Ordu Büyükşehir Belediyesi İmar Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=41086&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 41086) | 3.12.2024/32741 | görülmedi | avan, ruhsat, iskân / Mim | maddeleri incelenmedi | ölçüyle, modelden bilgi ister | yok | kimlik |
-| YEREL-23 | [Sivas Belediyesi İmar Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39823&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 39823) | 10.11.2022/32009 | 16.5.2026/33255 | avan, ruhsat, iskân / Mim | 22, 23, 28, 31, 34, 39–42 | ölçüyle, modelden bilgi ister | kısmen: `mimari-mevzuat` (22/k, 28/1, 34/1, 34/8, 39/1, 40/5, 42/5); 31/1-a çekirdekte; 2022 metni | madde |
+| YEREL-23 | [Sivas Belediyesi İmar Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39823&MevzuatTur=7&MevzuatTertip=5) | Yönetmelik (no 39823) | 10.11.2022/32009 | 16.5.2026/33255 | avan, ruhsat, iskân / Mim | 22, 23, 28, 31, 34, 39–42 | ölçüyle, modelden bilgi ister | kısmen: `mimari-mevzuat` (22/k, 28/1, 34/1, 34/8, 39/1, 40/5, 42/5), 2022 ve 2026 metinleri; 31/1-a çekirdekte | madde |
 
 ### İncelenen örnek yerler
 
@@ -1298,7 +1298,7 @@ Başlık başına bakılan öbür liste:
 
 ## Sonraki adım
 
-1. **Düzelt:** Sivas'ın 16.5.2026 değişikliği; paket bugün eski sınırla denetliyor.
+1. **Yapıldı (26.12.2026):** Sivas'ın 16.5.2026 değişikliği pakette ayrı sürüm (ADR 9514); kalanı 23/1-f ve 41/2'nin yol kotu.
 2. **Çekirdek metinler:** PAİY (24.12.2026 hâli), Otopark, Sığınak; kuralların çoğu bugün buradan okunuyor.
 3. **Yangın:** iki yönetmelik, yürürlük tarihiyle; yenisi 1.1.2028'de başlar, o güne yetişmelidir.
 4. **Erişilebilirlik ve asansör:** ölçüyle denetlenir, bugün hemen hiç yok; TS 9111 satın alınmalı.

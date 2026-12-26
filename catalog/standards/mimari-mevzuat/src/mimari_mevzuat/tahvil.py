@@ -73,7 +73,7 @@ def yukseklik(bina: dict[str, Any], n: int, gun: date, subasman: float, yon: str
         not_ = zemin_notu if zemin_mi else kat_notu
         if not_ is not None:
             return float(not_["value"])
-        return kat_yuksekligi.sinir(hal, n, zemin_mi, asma and zemin_mi, konut).deger if hal is not None else None
+        return kat_yuksekligi.sinir(hal, n, zemin_mi, asma and zemin_mi, konut, konut).deger if hal is not None else None
 
     z = en_cok(True)
     k = en_cok(False) if n > 1 else 0.0
