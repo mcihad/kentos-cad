@@ -20,4 +20,3 @@ pub mod scales;
 pub mod systems;
 pub mod variable_form;
 pub mod variables;
-pub mod wkt2;

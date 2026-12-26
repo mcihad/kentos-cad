@@ -1546,69 +1546,6 @@ fn an_element_s_tag_is_its_number_else_its_type_s_code_else_its_id() {
     }
 }
 
-/// The project's accepted survey points are survey annotations in the site (docs/adr/8124; EK-7 Tablo 7.9): named by
-/// their mark, their source said, their height over ±0.00; without ±0.00's height none is written.
-#[test]
-fn an_accepted_survey_point_is_a_survey_annotation_of_the_site() {
-    let mut snap: DocumentSnapshotV2 = kentos_kcad::decode(include_bytes!(
-        "../../../../../../fixtures/arch/v1/section-building.kcad"
-    ))
-    .unwrap();
-    let uid = "0192f5a1-8124-7000-8000-000000000001";
-    let id = snap.entities.iter().map(|e| e.base().id).max().unwrap_or(0) + 1;
-    let layer = snap.entities[0].base().layer_id.clone();
-    snap.entities.push(
-        serde_json::from_value(
-            serde_json::json!({"kind": "point", "id": id, "layerId": layer, "attrs": {},
-            "p": {"x": -3.0, "y": -4.0}, "z": 1285.10}),
-        )
-        .unwrap(),
-    );
-    snap.uids
-        .push(kentos_commands::EntityId::parse(uid).unwrap());
-    snap.settings.map_survey = Some(
-        serde_json::from_value(serde_json::json!({"points": [{"id": "kn-1", "mark": "P1",
-            "uid": uid, "result": {"revision": 1, "solutions": ["sc-1"], "method": "single", "lat": 39.75, "lon": 37.02,
-            "height": 1320.0, "srid": 5254, "antenna": [], "x": 412345.0, "y": 4401234.0, "z": 1285.10,
-            "chain": "complete"}}]}))
-        .unwrap(),
-    );
-    let doc = Document::from_snapshot_v2(snap.clone()).unwrap();
-    assert!(
-        arch_ifc::surveys(&doc).is_empty(),
-        "±0.00 of unknown height: the height is not guessed"
-    );
-    snap.settings
-        .arch
-        .get_or_insert_with(Default::default)
-        .site
-        .get_or_insert_with(Default::default)
-        .datum = Some(1285.40);
-    let doc = Document::from_snapshot_v2(snap).unwrap();
-    let (b, _) = arch_ifc::building(&doc, "2026-11-11T12:00:00", "KentOS Mimari");
-    assert_eq!(b.surveys.len(), 1);
-    let s = &b.surveys[0];
-    assert_eq!(s.name, "P1");
-    assert!(
-        s.description.contains("kn-1")
-            && s.description.contains("Tek çözüm")
-            && s.description.contains("sc-1")
-    );
-    assert!(
-        (s.at[2] - -0.30).abs() < 1e-9 && s.at[0] == -3.0 && s.at[1] == -4.0,
-        "{:?}",
-        s.at
-    );
-    let text = kentos_ifc::building::write(&b);
-    assert_eq!(text.matches("IFCANNOTATION(").count(), 1);
-    assert!(
-        text.contains("'P1','Ölçüm noktası kn-1") || text.contains("'P1','\\X2\\"),
-        "its name and source"
-    );
-    assert!(text.contains(".SURVEY.)"));
-    assert!(text.contains("'Annotation','Point'"));
-}
-
 /// A room's own emsal state (docs/adr/8125) wins over its words: one room counted out with its article, one an emsal
 /// increase (DİĞER) with the administration's rule; the report sums the increase apart, the model writes its zone
 /// DIGER with the basis as its description. Every room has its kind and `IsExternal`.

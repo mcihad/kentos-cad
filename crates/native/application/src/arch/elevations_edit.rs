@@ -426,14 +426,11 @@ fn stamp(
         document_revision: revision,
         engine: format!("KentOS {}", env!("CARGO_PKG_VERSION")),
         at: elevations::utc_now(),
-        extension: None,
-        environment: None,
     };
-    let Some(mut info) = doc.layers().info_of(layer) else {
+    if doc.layers().get(layer).is_none() {
         return Err("İç görünüşün katmanı bulunamadı.".into());
-    };
-    info.derivation = Some(derivation);
-    doc.set_layer_info(layer, info, ELEVATION_STEP)
+    }
+    doc.set_layer_derivation(layer, Some(derivation), ELEVATION_STEP)
         .map(|_| ())
         .map_err(|r| r.to_string())
 }
@@ -614,7 +611,7 @@ fn write_execute(
             }
         }
         Checked::Release { layer, name, .. } => {
-            let Some(mut info) = doc.layers().info_of(&layer) else {
+            if doc.layers().get(&layer).is_none() {
                 doc.cancel_group(group);
                 return fail(
                     codes::LAYER_NOT_FOUND,
@@ -622,9 +619,8 @@ fn write_execute(
                     "operation.layer",
                 )
                 .into();
-            };
-            info.derivation = None;
-            if let Err(r) = doc.set_layer_info(&layer, info, ELEVATION_STEP) {
+            }
+            if let Err(r) = doc.set_layer_derivation(&layer, None, ELEVATION_STEP) {
                 return refused(doc, group, r.to_string());
             }
             doc.end_group(group);

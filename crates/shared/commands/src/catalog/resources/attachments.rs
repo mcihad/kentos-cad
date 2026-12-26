@@ -1,5 +1,4 @@
-//! The catalog's descriptors of forms and the records behind them: domains, attachments, the schema, records,
-//! relations, joins and datasets.
+//! The catalog's descriptors of attachments.
 
 use super::*;
 use serde_json::json;

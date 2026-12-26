@@ -71,12 +71,7 @@ pub use schemas::*;
 /// The modules a root's `modules` may name: key, name for people, and the version of its data this build reads (0: not
 /// raised). A file with a newer one, an unknown module or an extension's data is refused before its document is read,
 /// as written by a newer KentOS (docs/adr/8054 §10).
-pub const MODULE_VERSIONS: [(&str, &str, u16); 4] = [
-    ("arch", "mimari", ARCH_WITH_MASSES),
-    ("gis", "CBS", GIS_WITH_LAYER_ORIGINS),
-    ("map", "harita", 0),
-    ("road", "yol", 0),
-];
+pub const MODULE_VERSIONS: [(&str, &str, u16); 1] = [("arch", "mimari", ARCH_WITH_MASSES)];
 
 /// Architecture data version 1 (docs/adr/8068): the fire resistance classes (an object's `arch.fireRating`, an
 /// opening's `fireRating`, a wall style's and a door or window type's), the exit roles (`exit`), a material's
@@ -881,32 +876,10 @@ fn arch_version_of<'a>(
     }
 }
 
-/// GIS data version 1 (docs/adr/8057 §15): a layer's derivation names the extension whose tool made it and where its
-/// code ran (`extension`, `environment`). The first module version raised: the document schema stays as it is.
-pub const GIS_WITH_EXTENSION_DERIVATIONS: u16 = 1;
-/// GIS data version 2: a data layer (`data` of a layer node): a table of a GeoPackage or a database
-/// drawn as it is now, its rows never in the file. The document schema stays as it is.
-pub const GIS_WITH_DATA_LAYERS: u16 = 2;
-/// GIS data version 3: how the data layers' edit sessions go together (the settings'
-/// `editGrouping`: `layer`, `source` or `all`). The document schema stays as it is.
-pub const GIS_WITH_EDIT_GROUPING: u16 = 3;
-/// GIS data version 4: a layer whose tree row says how many objects it and each of its style's
-/// classes hold (`classCounts` of a layer node, only `true`). The document schema stays as it is.
-pub const GIS_WITH_CLASS_COUNTS: u16 = 4;
-/// GIS data version 5: a data layer whose rows are texts (`text` of a data layer: which columns hold
-/// their words, height, angle, alignment and width factor). The document schema stays as it is.
-pub const GIS_WITH_TEXT_TABLES: u16 = 5;
-/// GIS data version 6: a relation by a parent key (`parentKey` of a relation: the parent field whose
-/// value the child field holds). The document schema stays as it is.
-pub const GIS_WITH_RELATION_KEYS: u16 = 6;
-/// GIS data version 7: where a layer's objects were copied from (`origin` of a layer node: the format,
-/// file or database address, table, the file's SHA-256 and when an import read it). The document schema stays as it is.
-pub const GIS_WITH_LAYER_ORIGINS: u16 = 7;
-
 /// A payload root's `modules` (schema 254): the versions above 0 of each module's and each `.kek` extension's data.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ModuleVersions {
-    /// By module key (`arch`, `gis`, `map`, `road`).
+    /// By module key (`arch`).
     pub modules: Vec<(String, u16)>,
     /// By extension id.
     pub extensions: Vec<(String, u16)>,
@@ -928,8 +901,9 @@ impl ModuleVersions {
 /// The largest drawing order a file holds: 2³¹ − 1; the smallest is −2³¹.
 pub const MAX_ORDER: u64 = i32::MAX as u64;
 
-/// The document schemas this codec reads, oldest first.
-pub const SCHEMAS: [u32; 255] = [
+/// The document schemas that brought a field this codec reads, oldest first. A file may be written in any schema from
+/// the first to the last ([`schema_is_read`]): a number between two of these brings nothing of its own.
+pub const SCHEMAS: [u32; 177] = [
     kentos_contracts::DOCUMENT_VERSION_2,
     SCHEMA_WITH_LINE_WEIGHTS,
     SCHEMA_WITH_ELEVATIONS,
@@ -942,9 +916,6 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_DRAWING_UNIT,
     SCHEMA_WITH_SECOND_SRID,
     SCHEMA_WITH_CUSTOM_CRS,
-    SCHEMA_WITH_SURVEY,
-    SCHEMA_WITH_TRAVERSE_TOLERANCES,
-    SCHEMA_WITH_GROUND,
     SCHEMA_WITH_LINE_PARTS,
     SCHEMA_WITH_LINKED_TEXTS,
     SCHEMA_WITH_LAYER_STATES,
@@ -955,22 +926,14 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_IMAGES,
     SCHEMA_WITH_TEXT_PATHS,
     SCHEMA_WITH_LAYER_FIELDS,
-    SCHEMA_WITH_TOPOLOGY,
-    SCHEMA_WITH_SURVEY_SIGMAS,
     SCHEMA_WITH_RASTERS,
     SCHEMA_WITH_ANNOTATION,
     SCHEMA_WITH_POINT_CLOUDS,
-    SCHEMA_WITH_SERVICES,
-    SCHEMA_WITH_NETWORKS,
-    SCHEMA_WITH_TEMPORAL,
-    SCHEMA_WITH_FILTERS,
-    SCHEMA_WITH_LABELS,
     SCHEMA_WITH_VARIABLES,
     SCHEMA_WITH_MULTIDIM,
     SCHEMA_WITH_MEASURES,
     SCHEMA_WITH_ATTACHMENTS,
     SCHEMA_WITH_COMPOSE,
-    SCHEMA_WITH_ADDRESSES,
     SCHEMA_WITH_DIMENSION_REFS,
     SCHEMA_WITH_SHEETS,
     SCHEMA_WITH_REQUESTS,
@@ -1000,9 +963,8 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_HATCH_BOUNDARIES,
     SCHEMA_WITH_HATCH_GAPS,
     SCHEMA_WITH_HATCH_EXTRAS,
-    SCHEMA_WITH_FORMS,
+    SCHEMA_WITH_FIELD_RULES,
     SCHEMA_WITH_CONSTRAINTS,
-    SCHEMA_WITH_SOURCES,
     SCHEMA_WITH_WALLS,
     SCHEMA_WITH_WALL_JOINS,
     SCHEMA_WITH_OPENINGS,
@@ -1015,26 +977,13 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_XREF_PATHS,
     SCHEMA_WITH_CLIPPING,
     SCHEMA_WITH_HEIGHTS,
-    SCHEMA_WITH_NETWORK_TURNS,
     SCHEMA_WITH_GEOREF,
-    SCHEMA_WITH_JOIN_VIEWS,
-    SCHEMA_WITH_RECORDED_TIME,
-    SCHEMA_WITH_SOURCE_BASES,
-    SCHEMA_WITH_SOURCE_FIELD_BASES,
-    SCHEMA_WITH_NETWORK_TERMINALS,
-    SCHEMA_WITH_NETWORK_CONFIGS,
-    SCHEMA_WITH_NETWORK_PROFILES,
-    SCHEMA_WITH_TIMED_CLOSURES,
-    SCHEMA_WITH_LINEAR_EVENTS,
-    SCHEMA_WITH_SOURCE_CRS,
-    SCHEMA_WITH_EXCEPTION_DIGESTS,
+    SCHEMA_WITH_MAP_SRID,
     SCHEMA_WITH_GEOREF_CRS,
-    SCHEMA_WITH_LINEAGE,
     SCHEMA_WITH_LAYER_GEOMETRY,
     SCHEMA_WITH_RASTER_TILES,
     SCHEMA_WITH_FIELD_KINDS,
-    SCHEMA_WITH_JOIN_SOURCES,
-    SCHEMA_WITH_DATASETS,
+    SCHEMA_WITH_DERIVATIONS,
     SCHEMA_WITH_WITHHELD_FIELDS,
     SCHEMA_WITH_SPACE_COLUMNS,
     SCHEMA_WITH_SPACE_SCOPE,
@@ -1060,11 +1009,7 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_DIMENSION_SET_SCALES,
     SCHEMA_WITH_AUDIT_EXCEPTIONS,
     SCHEMA_WITH_FIXTURES,
-    SCHEMA_WITH_PROFILE_FILES,
-    SCHEMA_WITH_FIELD_COLUMNS,
-    SCHEMA_WITH_TABLE_CONSTRAINTS,
     SCHEMA_WITH_CAD_WORK,
-    SCHEMA_WITH_LAYER_INDEXES,
     SCHEMA_WITH_ARCH_BONDS,
     SCHEMA_WITH_BUILDING_PARTS,
     SCHEMA_WITH_OPENING_TYPES,
@@ -1089,24 +1034,9 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_BLOCK_PARAMETER_GROUPS,
     SCHEMA_WITH_BLOCK_TYPE_VALUES,
     SCHEMA_WITH_LATTICE_ARRAYS,
-    SCHEMA_WITH_ROAD_WORK,
     SCHEMA_WITH_TEXT_ENGINE,
     SCHEMA_WITH_SHAPE_RESOURCES,
     SCHEMA_WITH_STANDARD_DOCS,
-    SCHEMA_WITH_ROAD_PAVEMENT,
-    SCHEMA_WITH_ROAD_PIVOT,
-    SCHEMA_WITH_SECTION_BREAKS,
-    SCHEMA_WITH_VOLUME_CURVE,
-    SCHEMA_WITH_CORRIDOR_SAMPLING,
-    SCHEMA_WITH_HAUL_SORTING,
-    SCHEMA_WITH_PROFILE_CROSSINGS,
-    SCHEMA_WITH_VOLUME_HISTORY,
-    SCHEMA_WITH_HAUL_APPROVAL,
-    SCHEMA_WITH_HAUL_NETWORK,
-    SCHEMA_WITH_VOLUME_STATES,
-    SCHEMA_WITH_CUT_BENCHES,
-    SCHEMA_WITH_SLOPE_TRANSITIONS,
-    SCHEMA_WITH_VOLUME_GRID,
     SCHEMA_WITH_REVIEW_NOTES,
     SCHEMA_WITH_LONG_PATTERNS,
     SCHEMA_WITH_EXTRACTION,
@@ -1115,35 +1045,9 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_TABLE_STYLES,
     SCHEMA_WITH_DIMENSION_TEXT_STYLES,
     SCHEMA_WITH_LEADER_TEXT_STYLES,
-    SCHEMA_WITH_MAP_WORK,
-    SCHEMA_WITH_TOPOLOGY_REVIEWS,
     SCHEMA_WITH_STANDARD_EXCEPTIONS,
-    SCHEMA_WITH_ROAD_GRADES,
-    SCHEMA_WITH_ROAD_OVE,
-    SCHEMA_WITH_MAP_WORK_RELATIVE,
-    SCHEMA_WITH_MAP_SURVEY,
-    SCHEMA_WITH_MAP_SURFACES,
-    SCHEMA_WITH_SURFACE_EDITS,
-    SCHEMA_WITH_MAP_PLATFORMS,
-    SCHEMA_WITH_MAP_DRAWINGS,
-    SCHEMA_WITH_GNSS_NETWORK,
-    SCHEMA_WITH_ROAD_SPEED,
-    SCHEMA_WITH_ROAD_PLACES,
-    SCHEMA_WITH_ROAD_CLOUD_HEIGHTS,
-    SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS,
-    SCHEMA_WITH_ROAD_APPROVAL_SOURCES,
-    SCHEMA_WITH_CUTFILL_DRAWINGS,
-    SCHEMA_WITH_WORK_STAMPS,
-    SCHEMA_WITH_KNOWN_VELOCITIES,
     SCHEMA_WITH_BOUNDARY_BONDS,
-    SCHEMA_WITH_DRAWING_PROVENANCE,
-    SCHEMA_WITH_APPROVED_OBJECTS,
-    SCHEMA_WITH_APPROVED_PARTS,
-    SCHEMA_WITH_PIPE_PROFILE_DRAWINGS,
-    SCHEMA_WITH_APPROVED_VALUES,
-    SCHEMA_WITH_SURFACE_PASTES,
     SCHEMA_WITH_REVIEW_DECISIONS,
-    SCHEMA_WITH_PARCEL_REGISTER,
     SCHEMA_WITH_PLAN_CUT,
     SCHEMA_WITH_LINE_GROUPS,
     SCHEMA_WITH_ELLIPSE_TAGS,
@@ -1173,19 +1077,16 @@ pub const SCHEMAS: [u32; 255] = [
     SCHEMA_WITH_GRID_BONDS,
     SCHEMA_WITH_COLUMN_SIDE_BONDS,
     SCHEMA_WITH_MODULE_SCOPE,
-    SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS,
-    SCHEMA_WITH_WORK_PROFILES,
-    SCHEMA_WITH_GNSS_SESSIONS,
-    SCHEMA_WITH_PARCEL_DRAFTS,
-    SCHEMA_WITH_ZONING_DRAFTS,
     SCHEMA_WITH_CLOUD_POSES,
-    SCHEMA_WITH_KEPT_ADJUSTMENTS,
-    SCHEMA_WITH_MONITORING_REVIEWS,
     SCHEMA_WITH_MODULE_VERSIONS,
     SCHEMA_WITH_TOOL_LAYERS,
-    SCHEMA_WITH_LAYER_MOBILE,
     SCHEMA_WITH_NAME_LINKS,
 ];
+
+/// Whether this codec reads a document of the schema.
+pub fn schema_is_read(schema: u32) -> bool {
+    schema >= SCHEMAS[0] && schema <= SCHEMAS[SCHEMAS.len() - 1]
+}
 
 /// The file a drawing is saved as.
 pub fn encode(doc: &DocumentSnapshotV2) -> Result<Vec<u8>, KcadError> {

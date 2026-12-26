@@ -1,6 +1,6 @@
 //! `file.exchange.check` v1 (docs/adr/1660): Dışa aktarma kaybı denetimi. The drawing's layers written to
 //! DXF by KentOS's writer (`file.export.dxf` on a copy of the drawing), read back by KentOS's
-//! reader (`file.import.dxf`) into an empty copy (the settings and layers; no objects, block definitions or relations, so
+//! reader (`file.import.dxf`) into an empty copy (the settings and layers; no objects or block definitions, so
 //! those read back are the reader's own, docs/adr/2380), and compared:
 //!
 //! - **Matching:** an object read back with an original's persistent id is that one's; the others by their class
@@ -9,8 +9,8 @@
 //! - **Numeric:** each vertex read back measured to the original's geometry exactly (points, lines, arcs of
 //!   polylines and areas, circles, arcs; an ellipse, a spline or a NURBS by its outline of 1024 pieces), the heights
 //!   and measures vertex by vertex where the counts agree, the length's and the area's differences.
-//! - **Semantic:** the losses of [`EXCHANGE_LOSSES`], each with its detail and the originals' ids; the blocks', the
-//!   tables' and the project's relations' by `exchange_parts` (docs/adr/2380).
+//! - **Semantic:** the losses of [`EXCHANGE_LOSSES`], each with its detail and the originals' ids; the blocks' and the
+//!   tables' by `exchange_parts` (docs/adr/2380).
 //!
 //! The file is written in a folder of its own under the system's temporary folder and removed with it, whatever the
 //! outcome. The open drawing is not changed: the writer runs on a copy.
@@ -520,11 +520,10 @@ pub(crate) fn trip(
             Some(format!("export.{}", e["path"].as_str().unwrap_or(""))),
         ));
     }
-    // The reader into an empty copy: the settings and layers; no objects, and no block definitions or relations, so the
-    // blocks and relations read back are the reader's own (docs/adr/2380).
+    // The reader into an empty copy: the settings and layers; no objects, and no block definitions, so the
+    // blocks read back are the reader's own (docs/adr/2380).
     let mut bare = doc.to_snapshot_v2_of(|_| false);
     bare.blocks.clear();
-    bare.settings.relations.clear();
     let Ok(mut empty) = Document::from_snapshot_v2(bare) else {
         return Err(refused(
             codes::EXCHANGE_UNREADABLE,
@@ -808,17 +807,6 @@ fn compare(
         {
             losses.add("extra", e.kind(), "");
         }
-    }
-    // The project's relations between the layers written (docs/adr/2380).
-    let asked: std::collections::HashSet<String> = input
-        .layers
-        .iter()
-        .flat_map(|l| doc.layers().leaves_of(l).into_iter().map(|n| n.id.clone()))
-        .collect();
-    for name in parts::relations_lost(doc, back, |id| {
-        input.layers.is_empty() || asked.contains(id)
-    }) {
-        losses.add("relationLost", name, "");
     }
     ExchangeChecked {
         format: input.format,

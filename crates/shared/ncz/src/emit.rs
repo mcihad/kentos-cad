@@ -367,7 +367,6 @@ impl Emitter {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         }
     }
@@ -1637,7 +1636,6 @@ fn parcel_numbers(entities: &[Entity]) -> (Vec<Entity>, usize, usize) {
                     label: None,
                     symbol: None,
                     line_weight: None,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
                 p: at,

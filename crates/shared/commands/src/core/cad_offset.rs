@@ -78,7 +78,7 @@ pub enum OffsetBy {
 /// `entity_not_found` (each id in order), `layer_locked` (an object on a
 /// locked layer, by itself or a group above it, at `uids[i]`: nothing is
 /// written), `not_offsettable` (an object of another kind, at `uids[i]`),
-/// the target layer's `layer_not_found`, `not_a_layer`, `service_layer` and
+/// the target layer's `layer_not_found`, `not_a_layer` and
 /// `layer_locked` at `layerId`, then `offset_failed`; on the desktop also
 /// `slots_exhausted`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

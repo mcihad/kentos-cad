@@ -33,9 +33,9 @@ def kare(x0: float, y0: float, x1: float, y1: float) -> list[tuple[float, float]
 
 def main() -> None:
     doc = cad.Document.new("Eklenti vitrini", srid=5256)
-    # Vitrin'in işlevleri katmanları kimliğiyle ya da adıyla bulur: "parsel" ve "yapi".
-    parsel_katmani = cad.layers.edit(doc, operation="add", name="parsel").layer
-    yapi_katmani = cad.layers.edit(doc, operation="add", name="yapi").layer
+    # Vitrin'in işlevleri katmanları kimliğiyle bulur: "parsel" ve "yapi".
+    parsel_katmani = cad.layers.edit(doc, operation="add", id="parsel", name="Parsel sınırı").layer
+    yapi_katmani = cad.layers.edit(doc, operation="add", id="yapi", name="Yapı").layer
     # Parsel katmanının alanları: ada ve parsel.
     cad.layers.edit(doc, operation="fields", layer=parsel_katmani,
                     fields=[cad.LayerField(name="ada", kind="text"), cad.LayerField(name="parsel", kind="text")])

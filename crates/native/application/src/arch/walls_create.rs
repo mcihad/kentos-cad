@@ -184,7 +184,6 @@ fn entity(
             label: n.label.clone(),
             symbol: None,
             line_weight: input.line_weight,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         wall: Box::new(wall),

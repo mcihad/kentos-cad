@@ -61,7 +61,7 @@ pub struct ProjectAuditFacts {
     /// The facts' version, 1. A reader ignores a field it does not know: a later KentOS may add facts in the same
     /// version, and a change of meaning is a new one.
     pub schema_version: u32,
-    /// The project's topology tolerance, m (its Topoloji settings): areas nearer than it touch, and a piece no wider
+    /// In metres: areas nearer than it touch, and a piece no wider
     /// than it is neither an overlap nor a gap.
     pub tolerance: f64,
     /// The layers holding objects, in the layer tree's order.

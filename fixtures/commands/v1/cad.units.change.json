@@ -17,12 +17,7 @@
       "angleUnit": "deg",
       "plotScale": 50,
       "workspace": "cad",
-      "drawingUnit": "mm",
-      "topology": {
-        "tolerance": 0.001,
-        "rules": [],
-        "exceptions": []
-      }
+      "drawingUnit": "mm"
     },
     "origin": {
       "x": 5.0,
@@ -2327,10 +2322,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -4572,12 +4563,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "mm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "mm"
         },
         "origin": {
           "x": 5.0,
@@ -5373,10 +5359,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -6134,12 +6116,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "cm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "cm"
         },
         "origin": {
           "x": 5.0,
@@ -6935,10 +6912,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -7696,12 +7669,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "cm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "cm"
         },
         "origin": {
           "x": 5.0,
@@ -8497,10 +8465,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -9257,12 +9221,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "cad",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "workspace": "cad"
         },
         "origin": {
           "x": 5.0,
@@ -10058,10 +10017,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -10818,12 +10773,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "cad",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "workspace": "cad"
         },
         "origin": {
           "x": 5.0,
@@ -11619,10 +11569,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -12380,12 +12326,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "mm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "mm"
         },
         "origin": {
           "x": 5.0,
@@ -13181,10 +13122,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -13942,12 +13879,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "in",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "in"
         },
         "origin": {
           "x": 5.0,
@@ -14743,10 +14675,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -15504,12 +15432,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "ft",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "ft"
         },
         "origin": {
           "x": 5.0,
@@ -16305,10 +16228,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -17066,12 +16985,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "in",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "in"
         },
         "origin": {
           "x": 5.0,
@@ -18618,12 +18532,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "cad",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "workspace": "cad"
         },
         "origin": {
           "x": 5.0,
@@ -22049,10 +21958,6 @@
               {
                 "code": "point_clouds_kept",
                 "message": "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-              },
-              {
-                "code": "tolerances_kept",
-                "message": "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
               }
             ]
           },
@@ -22869,12 +22774,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "mm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "mm"
         },
         "origin": {
           "x": 5.0,
@@ -23744,12 +23644,7 @@
           "angleUnit": "deg",
           "plotScale": 50,
           "workspace": "cad",
-          "drawingUnit": "mm",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "drawingUnit": "mm"
         },
         "origin": {
           "x": 5.0,
@@ -24686,12 +24581,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "cad",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "workspace": "cad"
         },
         "origin": {
           "x": 5.0,
@@ -25526,12 +25416,7 @@
           "areaUnit": "m2",
           "angleUnit": "deg",
           "plotScale": 50,
-          "workspace": "gis",
-          "topology": {
-            "tolerance": 0.001,
-            "rules": [],
-            "exceptions": []
-          }
+          "workspace": "gis"
         },
         "origin": {
           "x": 5.0,

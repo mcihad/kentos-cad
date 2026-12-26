@@ -505,9 +505,9 @@ fn constraints_are_said_not_written_to_dxf() {
 
 #[test]
 fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
-    // docs/adr/0506: a linked picture (relative to the project's folder), a raster with its world file, a missing file
-    // and the links of an earlier project's bound layers; the package copies the files once each, rewrites their
-    // links, says what it left; moved elsewhere and opened, the pictures are found beside it.
+    // docs/adr/0506: a linked picture (relative to the project's folder), a raster with its world file and a
+    // missing file. The package copies the files once each, rewrites their links, says what it left; moved elsewhere and
+    // opened, the pictures are found beside it.
     let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures");
     let dir = scratch("package");
     let work = dir.join("is");
@@ -517,9 +517,8 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
         work.join("foto/logo.png"),
     )
     .expect("copied");
-    let mut s = new_drawing();
-    let other = drawing_layer(&mut s);
-    // Pictures and the bound layers' links: written into the drawing as a project file keeps them.
+    let s = new_drawing();
+    // Pictures: written into the drawing as a project file keeps them.
     let mut snapshot = serde_json::to_value(s.document().to_snapshot_v2()).expect("json");
     let layer = snapshot["activeLayer"].clone();
     let raster = fixtures
@@ -545,20 +544,6 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             0x3000 + k
         )));
     }
-    let gpkg = work.join("kadastro.gpkg").display().to_string();
-    let link = |id: &str, kind: &str, path: &str, layer: &Value| {
-        json!({ "id": id, "kind": kind, "path": path, "table": "parsel", "layer": layer,
-                "revision": "a".repeat(64), "digest": "b".repeat(64), "writable": false })
-    };
-    snapshot["settings"]["sources"] = json!([
-        link("kaynak-1", "geopackage", &gpkg, &layer),
-        link(
-            "kaynak-2",
-            "postgis",
-            "postgresql://cbs@veri.belediye.local/kent",
-            &json!(other)
-        ),
-    ]);
     let typed: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a snapshot");
     let project = work.join("proje.dxf");
@@ -609,11 +594,7 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
             )
         })
         .collect();
-    let want_left = vec![
-        "missing:/yok/kayip.jpg".to_owned(),
-        format!("kept:{gpkg}"),
-        "database:postgresql://cbs@veri.belediye.local/kent".to_owned(),
-    ];
+    let want_left = vec!["missing:/yok/kayip.jpg".to_owned()];
     assert_eq!(left, want_left);
     assert_eq!(done["warnings"][0]["code"], "package_left", "{done}");
     for f in &files {

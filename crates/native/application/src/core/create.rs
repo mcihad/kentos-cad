@@ -293,8 +293,8 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
             )));
         }
     }
-    // The values given to the layer's fields in their canonical text, and its (and the record's
-    // subtype's) defaults where an object gives none.
+    // The values given to the layer's fields in their canonical text, and its defaults where an
+    // object gives none.
     let mut attrs = Vec::with_capacity(input.objects.len());
     for (i, object) in input.objects.iter().enumerate() {
         let given: BTreeMap<String, Option<String>> = object
@@ -455,7 +455,6 @@ fn entities(
                     label: object.label.clone(),
                     symbol: object.symbol.clone(),
                     line_weight: object.line_weight,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
             );

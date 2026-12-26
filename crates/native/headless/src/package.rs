@@ -9,14 +9,11 @@
 //! substitute face is said as left out; KentOS's own faces come with it. `paket.json` lists all of it. `leaveOut` keeps
 //! an object's files or an external reference's source out (docs/adr/0596 §3, `package_leave`).
 //!
-//! A layer of an earlier project bound to a GeoPackage or a database keeps its link as the file says it: its source is
-//! not read, not copied and is said as left.
-//!
 //! Asked (`exchange`, docs/adr/2780), the package's objects go in DXF too, made and tried back in the scratch folder
 //! (`package_exchange`) and copied into `devir/` like the rest; its matrix in the answer and `paket.json`.
 //!
-//! The grids the project names (docs/adr/3180: the datum choices' NTv2 grids, the heights' geoid model, the survey
-//! campaigns' velocity grids) go from the device's grid library into `izgaralar/` under their SHA-256, their notes
+//! The grids the project names (docs/adr/3180: the datum choices' NTv2 grids, the heights' geoid model)
+//! go from the device's grid library into `izgaralar/` under their SHA-256, their notes
 //! beside them; a grid named without its SHA-256 or not kept on this device is left out, said.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,8 +23,7 @@ use std::path::{Path, PathBuf};
 use kentos_commands::encoding::{sha256_hex, sha256_reader_hex};
 use kentos_commands::{
     CommandWarning, DocumentSnapshotV2, FontMatch, FontsReport, LeftWhy, MAX_PACKAGE_NAME,
-    PackageLeft, PackageProject, PackageWay, PackagedFile, PackagedKind, ProjectPackaged,
-    SourceKind, codes,
+    PackageLeft, PackageProject, PackagedFile, PackagedKind, ProjectPackaged, codes,
 };
 use kentos_domain::Document;
 use kentos_native_application::links::find_in;
@@ -297,20 +293,6 @@ fn plan_at(
         Some(f) => Some(PathBuf::from(f)),
         None => None,
     };
-    // A bound layer's source is never read here: only its link, kept as it is.
-    for (way, at) in [
-        (input.geopackages, "geopackages"),
-        (input.databases, "databases"),
-    ] {
-        if way.is_some_and(|w| w != PackageWay::Keep) {
-            return Err(refuse(
-                codes::INVALID_INPUT,
-                "Bağlı katmanın kaynağını (GeoPackage, veritabanı) pakete kopyalamak ya da gömmek desteklenmiyor: \
-                 bağ olduğu gibi kalır. Alanı vermeyin ya da keep verin.",
-                at,
-            ));
-        }
-    }
     // What is left out (docs/adr/0596 §3).
     let leave = Leave::read(doc, &input.leave_out)?;
     // The open files' question (docs/adr/2780): its tolerance and layers, before anything is made.
@@ -355,7 +337,6 @@ fn plan_at(
                                 .to_owned(),
                             why: LeftWhy::Excluded,
                             at: format!("xref:{name}"),
-                            objects: None,
                         });
                     } else {
                         xref(
@@ -383,23 +364,6 @@ fn plan_at(
             }
         }
     }
-    // The links of bound layers in earlier projects, kept as they are and said.
-    for link in &doc.settings().sources {
-        left.push(PackageLeft {
-            kind: PackagedKind::Source,
-            path: link.path.clone(),
-            why: if link.kind == SourceKind::Postgis {
-                LeftWhy::Database
-            } else {
-                LeftWhy::Kept
-            },
-            at: link.id.clone(),
-            objects: None,
-        });
-    }
-    if let Some(Value::Array(layers)) = value.get("layers") {
-        data_links(layers, &mut left);
-    }
     grid_files(
         &value,
         kentos_native_application::crs_models::device_dir().as_deref(),
@@ -415,7 +379,6 @@ fn plan_at(
                 path: f.file.clone().unwrap_or_default(),
                 why: LeftWhy::Substituted,
                 at: format!("stil:{}", f.name),
-                objects: None,
             });
         }
     }
@@ -477,8 +440,6 @@ fn plan_at(
             bytes: size,
             sha256: sha,
             links: *links,
-            table: None,
-            rows: None,
         });
         planned.push((from.clone(), rel.clone()));
     }
@@ -489,11 +450,8 @@ fn plan_at(
             .map(|l| {
                 let why = match l.why {
                     LeftWhy::Missing => "yerinde yok",
-                    LeftWhy::Database => "veritabanı",
                     LeftWhy::Address => "adres",
                     LeftWhy::Substituted => "yerine başka yüzle çizilir",
-                    LeftWhy::Unreadable => "okunamadı",
-                    LeftWhy::Kept => "bağlı bırakıldı",
                     LeftWhy::Excluded => "dışarıda bırakıldı",
                 };
                 format!("{} ({why})", l.path)
@@ -535,7 +493,6 @@ fn plan_at(
             project_sha256,
             files: files_out,
             left,
-            embedded: Vec::new(),
             manifest: target.join(MANIFEST).display().to_string(),
             manifest_sha256: sha256_hex(&manifest),
             faces: fonts.faces,
@@ -553,43 +510,12 @@ fn plan_at(
     })
 }
 
-/// Each data layer of an earlier project in the snapshot's tree (groups' `children` inside): its link stays in the
-/// project file and is said, a GeoPackage as kept, a database as the database it is.
-fn data_links(layers: &[Value], left: &mut Vec<PackageLeft>) {
-    for node in layers {
-        if let Some(Value::Array(children)) = node.get("children") {
-            data_links(children, left);
-        }
-        let Some(data) = node.get("data").filter(|d| d.is_object()) else {
-            continue;
-        };
-        let text = |v: &Value, key: &str| {
-            v.get(key)
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned()
-        };
-        left.push(PackageLeft {
-            kind: PackagedKind::Source,
-            path: text(data, "address"),
-            why: if text(data, "driver") == "gpkg" {
-                LeftWhy::Kept
-            } else {
-                LeftWhy::Database
-            },
-            at: format!("veri:{}", text(node, "id")),
-            objects: None,
-        });
-    }
-}
-
 /// A grid the project names: its SHA-256 (none when the setting gives none), its name, the setting naming it and the
 /// extensions the library keeps such a grid with.
 type NamedGrid = (Option<String>, String, String, &'static [&'static str]);
 
 /// The grids the project names (docs/adr/3180), in the settings' order: each datum choice's NTv2 grid
-/// (`datumTransforms[i].grid`), the heights' geoid model (`heights.geoid`), each survey campaign's velocity grid
-/// (`mapSurvey.campaigns[i].velocity`).
+/// (`datumTransforms[i].grid`), the heights' geoid model (`heights.geoid`).
 fn named_grids(value: &Value) -> Vec<NamedGrid> {
     let text = |v: &Value, key: &str| v.get(key).and_then(Value::as_str).map(str::to_owned);
     let mut out: Vec<NamedGrid> = Vec::new();
@@ -619,19 +545,6 @@ fn named_grids(value: &Value) -> Vec<NamedGrid> {
             &["gtx", "tif"],
         ));
     }
-    if let Some(Value::Array(list)) = value.pointer("/settings/mapSurvey/campaigns") {
-        for (i, c) in list.iter().enumerate() {
-            if let Some(g) = c.get("velocity").filter(|g| g.is_object()) {
-                let at = format!("mapSurvey.campaigns[{i}].velocity");
-                out.push((
-                    text(g, "sha256"),
-                    text(g, "name").unwrap_or_default(),
-                    at,
-                    &["tif", "gtx"],
-                ));
-            }
-        }
-    }
     out
 }
 
@@ -657,7 +570,6 @@ fn grid_files(value: &Value, dir: Option<&Path>, copies: &mut Copies, left: &mut
                 path: name,
                 why: LeftWhy::Missing,
                 at,
-                objects: None,
             });
             continue;
         };
@@ -756,7 +668,6 @@ fn xref(
             path,
             why: LeftWhy::Missing,
             at: format!("xref:{name}"),
-            objects: None,
         }),
     }
 }
@@ -795,7 +706,6 @@ fn walk_entity(
                 path: kept,
                 why: LeftWhy::Excluded,
                 at: at.clone(),
-                objects: None,
             });
             return;
         }
@@ -817,7 +727,6 @@ fn walk_entity(
                 path: kept,
                 why: LeftWhy::Missing,
                 at: at.clone(),
-                objects: None,
             }),
         }
     };
@@ -831,7 +740,6 @@ fn walk_entity(
             path: url.to_owned(),
             why: LeftWhy::Address,
             at: at.clone(),
-            objects: None,
         });
     }
     if let Some(Value::Array(parts)) = e.get_mut("sources") {
@@ -845,7 +753,6 @@ fn walk_entity(
                     path: url.to_owned(),
                     why: LeftWhy::Address,
                     at: at.clone(),
-                    objects: None,
                 });
             }
         }
@@ -993,8 +900,8 @@ mod tests {
     }
 
     /// docs/adr/3180: the grids the settings name, from a library folder: the geoid and the NTv2 grid copied under their
-    /// SHA-256 (the geoid's note too), the geoid named twice copied once with two links; the velocity grid the library
-    /// lacks and a geoid named without its SHA-256 left out with the settings naming them.
+    /// SHA-256 (the geoid's note too), the NTv2 grid named twice copied once with two links; a grid the library lacks and
+    /// a geoid named without its SHA-256 left out with the settings naming them.
     #[test]
     fn the_grids_the_project_names_come_from_the_library() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures");
@@ -1009,14 +916,12 @@ mod tests {
         let geoid = put("geoid/v1/tg.gtx", "gtx");
         fs::write(dir.join(format!("{geoid}.json")), r#"{"kind":"geoid"}"#).expect("a note");
         let ntv2 = put("geodesy/v1/ntv2/tr.gsb", "gsb");
-        let velocity = "a".repeat(64);
+        let absent = "a".repeat(64);
         let value = serde_json::json!({ "settings": {
-            "datumTransforms": [{ "from": "ED50", "to": "TUREF", "name": "Bölge", "grid": { "id": ntv2, "file": "tr.gsb", "size": 1 } }],
-            "heights": { "kind": "orthometric", "geoid": { "name": "TG-20", "sha256": geoid } },
-            "mapSurvey": { "campaigns": [
-                { "id": "k-1", "name": "Bir", "velocity": { "name": "Hız", "sha256": velocity } },
-                { "id": "k-2", "name": "İki", "velocity": { "name": "TG-20 yine", "sha256": geoid } }
-            ] }
+            "datumTransforms": [{ "from": "ED50", "to": "TUREF", "name": "Bölge", "grid": { "id": ntv2, "file": "tr.gsb", "size": 1 } },
+                { "from": "ED50", "to": "TUREF", "name": "Bölge yine", "grid": { "id": ntv2, "file": "tr.gsb", "size": 1 } },
+                { "from": "ED50", "to": "WGS84", "name": "Yok", "grid": { "id": absent, "file": "yok.gsb", "size": 1 } }],
+            "heights": { "kind": "orthometric", "geoid": { "name": "TG-20", "sha256": geoid } }
         } });
         let (mut copies, mut left) = (Copies::default(), Vec::new());
         grid_files(&value, Some(&dir), &mut copies, &mut left);
@@ -1024,8 +929,8 @@ mod tests {
         assert_eq!(
             got,
             [
-                (format!("izgaralar/{ntv2}.gsb"), 1),
-                (format!("izgaralar/{geoid}.gtx"), 2),
+                (format!("izgaralar/{ntv2}.gsb"), 2),
+                (format!("izgaralar/{geoid}.gtx"), 1),
                 (format!("izgaralar/{geoid}.json"), 0)
             ]
         );
@@ -1034,7 +939,7 @@ mod tests {
             .iter()
             .map(|l| (l.path.as_str(), l.at.as_str()))
             .collect();
-        assert_eq!(said, [("Hız", "mapSurvey.campaigns[0].velocity")]);
+        assert_eq!(said, [("yok.gsb", "datumTransforms[2].grid")]);
         // A geoid named without its SHA-256: left out, no library looked in.
         let unnamed = serde_json::json!({ "settings": { "heights": { "kind": "orthometric", "geoid": { "name": "TG-20" } } } });
         let (mut copies, mut left) = (Copies::default(), Vec::new());

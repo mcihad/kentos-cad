@@ -22,7 +22,6 @@ mod forget;
 mod op;
 
 pub(crate) use arch::ArchOp;
-pub use op::{LayerInfo, Temporal};
 pub(crate) use op::{LayerPlace, Op};
 
 use std::collections::VecDeque;
@@ -468,9 +467,7 @@ impl Document {
     /// What keeps the linked texts with their objects (linked.rs,
     /// docs/adr/0175 §4), the associative hatches with theirs (hatch_ties.rs,
     /// docs/adr/0186 §6) and the dimensions with the places their points
-    /// name (dimension_ties.rs, docs/adr/0249 §3) and the records of a layer
-    /// whose form enforces its rules complete
-    /// (form_follow.rs) after `ops`, applied and joined to them.
+    /// name (dimension_ties.rs, docs/adr/0249 §3) after `ops`, applied and joined to them.
     pub(crate) fn follow_into(&mut self, ops: &mut Vec<Op>) {
         // Then: the openings with their walls (docs/adr/0341 §3), before the texts linked to them.
         let openings = self.follow_openings(ops);

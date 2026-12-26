@@ -1,8 +1,7 @@
 //! The rule every schema change keeps (docs/adr/0265, docs/specs/kcad-v2.md §3.1):
 //! each schema the codec reads has a sample written in it that every reader opens, and each schema after the
 //! first has a sample of its newest feature in the schema before, which the readers refuse; the version past the
-//! newest is refused as `schema_version`. A schema added without both fails here; one that changes a unit instead of
-//! adding a field (191) has its older samples read in the new unit instead.
+//! newest is refused as `schema_version`. A schema added without both fails here.
 
 use std::collections::BTreeSet;
 
@@ -51,7 +50,7 @@ fn every_schema_has_a_sample_and_the_one_before_refuses_its_feature() {
             refused.insert(n);
         }
     }
-    for (index, &s) in SCHEMAS.iter().enumerate() {
+    for &s in &SCHEMAS {
         // Schema 254 (docs/adr/8054 §10) adds a rule, not a field: `modules`, each module's own version of its data.
         // No module has raised its version yet, so this build refuses every `modules` and no valid sample can carry
         // one; its samples are the refused ones (`modules-*.kcad`, read by `fixtures`) and the one in 253 below.
@@ -59,17 +58,11 @@ fn every_schema_has_a_sample_and_the_one_before_refuses_its_feature() {
             written.contains(&s) || s == kentos_kcad::SCHEMA_WITH_MODULE_VERSIONS,
             "schema {s} has no sample written in it"
         );
-        // Schema 191 adds no field: it changes the unit of fields older schemas had. Nothing of it can
-        // be refused in 186; instead each older road sample, as its own schema's writer wrote it in percent, reads as
-        // today's drawing in grades (the `*-percent.kcad` files, read by `fixtures`).
-        if s == kentos_kcad::SCHEMA_WITH_ROAD_GRADES {
-            continue;
-        }
-        if let Some(&previous) = index.checked_sub(1).and_then(|i| SCHEMAS.get(i)) {
+        if s != SCHEMAS[0] {
             assert!(
-                refused.contains(&previous),
+                refused.contains(&(s - 1)),
                 "schema {s}'s feature has no sample refused in schema {}",
-                previous
+                s - 1
             );
         }
     }

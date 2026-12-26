@@ -19,10 +19,9 @@ use kentos_kcad::Code;
 use kentos_kcad::contracts::{
     AngleUnit, AreaUnit, AttributeDefinition, BlockDefinition, BlockId, Bounds, CircleEntity,
     DocumentSnapshotV2, DrawingFont, DrawingUnit, Entity, EntityBase, EntityId, HatchEntity,
-    HatchPattern, HatchPatternType, InsertEntity, LabelInk, LabelPlacement, LabelStyle, LayerNode,
-    LayerNodeType, LayerStyle, LineEntity, LineType, MigrationSource, PathEntity, PointEntity,
-    PointStyle, PointSymbol, ProjectId, ProjectSettings, ProjectStyles, RingGeometry, TextEntity,
-    Vec2, Workspace,
+    HatchPattern, HatchPatternType, InsertEntity, LayerNode, LayerNodeType, LayerStyle, LineEntity,
+    LineType, MigrationSource, PathEntity, PointEntity, PointStyle, PointSymbol, ProjectId,
+    ProjectSettings, ProjectStyles, RingGeometry, TextEntity, Vec2, Workspace,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -249,7 +248,6 @@ fn base(rng: &mut Rng, layer: &str) -> EntityBase {
         label: rng.chance(30).then(|| rng.text()),
         symbol: rng.chance(10).then(|| rng.text()),
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     }
 }
@@ -288,26 +286,8 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
     if !group {
         ids.push(id.clone());
     }
-    let label = rng.chance(40).then(|| LabelStyle {
-        placement: LabelPlacement::Along,
-        size: rng.float(),
-        grow: rng.chance(50).then(|| rng.float()),
-        max_size: rng.chance(50).then(|| rng.float()),
-        weight: rng.chance(50).then_some(500),
-        template: rng.chance(50).then(|| rng.text()),
-        min_feature_px: rng.chance(50).then(|| rng.float()),
-        min_scale: rng.chance(50).then(|| rng.float()),
-        max_scale: rng.chance(50).then(|| rng.float()),
-        ink: rng.chance(50).then_some(LabelInk::FgDim),
-        ..LabelStyle::default()
-    });
     LayerNode {
-        mobile: None,
-        source_crs: None,
         geometry: None,
-        table_styles: Vec::new(),
-        subtypes: None,
-        contingents: Vec::new(),
         frozen: None,
         plot: None,
         id,
@@ -330,12 +310,10 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
                 symbol: PointSymbol::Cross,
                 size: rng.float(),
             }),
-            label,
             pick_interior: rng.chance(30).then(|| rng.chance(50)),
             renderer: rng
                 .chance(30)
                 .then(|| json!({ "type": "single", "x": opaque(rng, 2) })),
-            labels: None,
         },
         children: if group {
             (0..1 + rng.below(3))
@@ -346,22 +324,8 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
         },
         snap: None,
         fields: Vec::new(),
-        service: None,
-        data: None,
-        feed: None,
-        time: None,
-        scenario: None,
-        replaces: None,
-        actions: Vec::new(),
-        card: None,
         compose: None,
-        filter: None,
-        rules: Vec::new(),
-        indexes: Vec::new(),
-        dataset: None,
         derivation: None,
-        class_counts: None,
-        origin: None,
     }
 }
 
@@ -373,12 +337,7 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
     if ids.is_empty() {
         ids.push("son".to_owned());
         layers.push(LayerNode {
-            mobile: None,
-            source_crs: None,
             geometry: None,
-            table_styles: Vec::new(),
-            subtypes: None,
-            contingents: Vec::new(),
             frozen: None,
             plot: None,
             id: "son".to_owned(),
@@ -394,30 +353,14 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
                 line_weight: 0.18,
                 fill: None,
                 point: None,
-                label: None,
                 pick_interior: None,
                 renderer: None,
-                labels: None,
             },
             children: Vec::new(),
             snap: None,
             fields: Vec::new(),
-            service: None,
-            data: None,
-            feed: None,
-            time: None,
-            scenario: None,
-            replaces: None,
-            actions: Vec::new(),
-            card: None,
             compose: None,
-            filter: None,
-            rules: Vec::new(),
-            indexes: Vec::new(),
-            dataset: None,
             derivation: None,
-            class_counts: None,
-            origin: None,
         });
     }
     let mut entities = Vec::new();
@@ -515,7 +458,6 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
         settings: ProjectSettings {
             map_srid: None,
             auto_select: None,
-            edit_grouping: None,
             leader_styles: Vec::new(),
             wall_styles: Vec::new(),
             arch: None,
@@ -523,7 +465,6 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             line_types: Vec::new(),
             length_style: None,
             xref_paths: Vec::new(),
-            profile_files: Vec::new(),
             standard_docs: Vec::new(),
             approved_sheet_templates: Vec::new(),
             table_styles: Vec::new(),
@@ -532,24 +473,11 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             heights: None,
             coordinate_epoch: None,
             working_elevation: None,
-            road: None,
-            map_work: None,
-            map_survey: None,
-            parcel_register: None,
-            zoning_plan: None,
-            survey_adjustments: Vec::new(),
-            monitoring_reviews: Vec::new(),
             tool_layers: Vec::new(),
             pens: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),
-            forms: Vec::new(),
-            relations: Vec::new(),
-            join_views: Vec::new(),
-            linear_events: Vec::new(),
-            lineage: Vec::new(),
-            source_bases: Vec::new(),
             ucs: None,
             srid: rng.next() as u32,
             length_decimals: rng.below(10) as u32,
@@ -568,18 +496,11 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             second_custom_crs: None,
             datum_transforms: Vec::new(),
             layer_states: Vec::new(),
-            survey: None,
             dimension_styles: Vec::new(),
-            topology: None,
             annotation: None,
             text_styles: Vec::new(),
-            connections: Vec::new(),
-            networks: Vec::new(),
             variables: Vec::new(),
-            address_locators: Vec::new(),
-            domains: Vec::new(),
             hatch_patterns: Vec::new(),
-            sources: Vec::new(),
         },
         origin: point(rng),
         home_view: rng.chance(50).then(|| Bounds {

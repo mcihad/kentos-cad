@@ -18,7 +18,7 @@ fn opened(app: &mut App, shot: &mut kentos_ui::snapshot::Snapshot) {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
         settings.workspace = Some(kentos_commands::Workspace::Cad);
-        settings.cad_work = Some(kentos_commands::CadWork::Map);
+        settings.cad_work = Some(kentos_commands::CadWork::Architecture);
         settings.plot_scale = 500.0;
         doc.model.set_settings(settings);
     }

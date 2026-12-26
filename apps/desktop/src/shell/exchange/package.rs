@@ -182,20 +182,6 @@ impl App {
                     0 => {}
                     n => extra += &format!(", {n} dış başvuru kaynağı"),
                 }
-                match count(&|f| f.kind == kentos_commands::PackagedKind::WorkFile) {
-                    0 => {}
-                    n => extra += &format!(", {n} harita işi dosyası"),
-                }
-                match count(&|f| {
-                    matches!(
-                        f.kind,
-                        kentos_commands::PackagedKind::Profile
-                            | kentos_commands::PackagedKind::Mapping
-                    )
-                }) {
-                    0 => {}
-                    n => extra += &format!(", {n} profil ve eşleme dosyası"),
-                }
                 // docs/adr/3180: the grids the project names, their notes not counted.
                 match count(&|f| f.kind == kentos_commands::PackagedKind::Grid && f.links > 0) {
                     0 => {}
@@ -235,18 +221,12 @@ impl App {
                         }
                     );
                 }
-                // The links whose files did not come (GIS-046): not there, or not readable. The package is whole only
+                // The links whose files did not come : not there. The package is whole only
                 // without them; each is said with what keeps it and how to bind it again.
                 let missing: Vec<&kentos_commands::PackageLeft> = out
                     .left
                     .iter()
-                    .filter(|l| {
-                        matches!(
-                            l.why,
-                            kentos_commands::LeftWhy::Missing
-                                | kentos_commands::LeftWhy::Unreadable
-                        )
-                    })
+                    .filter(|l| l.why == kentos_commands::LeftWhy::Missing)
                     .collect();
                 let whole = if missing.is_empty() {
                     " Klasör başka bilgisayarda açılınca dış başvurular, bağlı dosyalar ve katmanlar kaynaklarını bulur.".to_owned()
@@ -385,27 +365,22 @@ impl App {
     }
 }
 
-/// The plan's files and links, in words: “veri/qa.gpkg ← /iş/qa.gpkg”, “Ortofoto.tif: yerinde yok”.
+/// The plan's files and links, in words: “veri/cephe.png ← /iş/cephe.png”, “Ortofoto.tif: yerinde yok”.
 fn preview_of(out: &ProjectPackaged) -> Preview {
     let kind = |k: kentos_commands::PackagedKind| match k {
-        kentos_commands::PackagedKind::Source => "kaynak",
         kentos_commands::PackagedKind::Picture => "resim ya da raster",
         kentos_commands::PackagedKind::Sidecar => "raster yanı",
         kentos_commands::PackagedKind::Table => "tablo",
         kentos_commands::PackagedKind::Attachment => "ek",
         kentos_commands::PackagedKind::Xref => "dış başvuru",
         kentos_commands::PackagedKind::Font => "yazı tipi",
-        kentos_commands::PackagedKind::Profile | kentos_commands::PackagedKind::Mapping => "profil",
-        kentos_commands::PackagedKind::WorkFile => "harita işi",
-        _ => "dosya",
+        kentos_commands::PackagedKind::Exchange => "devir dosyası",
+        kentos_commands::PackagedKind::Grid => "ızgara",
     };
     let why = |w: kentos_commands::LeftWhy| match w {
         kentos_commands::LeftWhy::Missing => "yerinde yok",
-        kentos_commands::LeftWhy::Database => "veritabanına bağlı kalır",
         kentos_commands::LeftWhy::Address => "adres",
         kentos_commands::LeftWhy::Substituted => "yerine başka yüz",
-        kentos_commands::LeftWhy::Unreadable => "okunamadı",
-        kentos_commands::LeftWhy::Kept => "bağlı kalır",
         kentos_commands::LeftWhy::Excluded => "dışarıda bırakıldı",
     };
     Preview {

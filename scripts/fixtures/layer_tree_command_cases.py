@@ -10,8 +10,7 @@ The expectations are built here from the contract's rules (crates/shared/command
 their order, the codes, paths and words, the steps' names) and from the ADRs' meaning of each change (docs/adr/0072 a
 layer removed with its objects, 0076 a layer added, 0177 a copy, a merge, the purge and the states, 0199 the fields,
 0020 the tree's own changes), with the tree, the objects and the states modelled below as plain JSON, without KentOS
-code. The purge's rule is written again here from docs/adr/0177 §5 (and §1 of 0248: a layer drawn from a map service
-is in use), the states' from §4. The desktop (crates/native/application/tests/all/fixtures.rs) and Python
+code. The purge's rule is written again here from docs/adr/0177 §5, the states' from §4. The desktop (crates/native/application/tests/all/fixtures.rs) and Python
 (python/tests/test_command_cases.py) run them; the web will on its return.
 
     python3 scripts/fixtures/layer_tree_command_cases.py           # writes the files
@@ -40,7 +39,6 @@ FIELDS = _load("layer_field_cases")
 STYLE = {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}
 BLUE = {"color": "#0090FF", "lineType": "continuous", "lineWeight": 0.35}
 DEFAULT = {"color": "fg", "lineType": "continuous", "lineWeight": 0.18}
-OSM = {"kind": "xyz", "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "maxZoom": 19}
 ADA = {"name": "Ada", "kind": "text"}
 X, Y = 500000, 4400000
 
@@ -81,7 +79,6 @@ def edit_layers():
         node("yol", "Yol"),
         node("bos", "Boş"),
         node("arsiv", "Arşiv", "group", [node("eski", "Eski")], expanded=False),
-        node("altlik", "OpenStreetMap", service=OSM),
         node("koruma", "Koruma alanı", "group", [node("sit", "Sit alanı")], locked=True),
         node("gizli", "Gizli", visible=False),
     ]
@@ -284,13 +281,13 @@ def edited(layer=None, changed_=True, objects=0, removed_=(), blocks=(), kept=0)
 
 
 def purge_rule(nodes, entities, blocks, active, asked_layers, asked_groups, asked_blocks):
-    """docs/adr/0177 §5 over the asked ones alone (0248 §1: a layer drawn from a map service stays): what goes, in the
+    """docs/adr/0177 §5 over the asked ones alone: what goes, in the
     order it goes (layers in the tree's order, groups deepest first, definitions in rounds), and how many asked stay."""
     can = set()
     for n, _ in walk(nodes):
         if locked(nodes, n["id"]):
             continue
-        if n["type"] == "layer" and n["id"] != active and "service" not in n:
+        if n["type"] == "layer" and n["id"] != active:
             can.add(("layers", n["id"]))
         if n["type"] == "group":
             can.add(("groups", n["id"]))
@@ -500,8 +497,6 @@ def edit_cases():
                        "“Bina” katmanı kilitli; kopyası oluşturulmaz. Kilidini Katmanlar panelinden açın.", "layer", t))
     out.append(refused("Kopyasını oluştur: grup", {"operation": "duplicate", "layer": "kadastro"}, "not_a_layer",
                        "“Kadastro” bir katman grubu; bu işlem yalnız katmanın olur. Grubun bir katmanını verin.", "layer", t))
-    out.append(refused("Kopyasını oluştur: servis katmanı", {"operation": "duplicate", "layer": "altlik"}, "service_layer",
-                       "“OpenStreetMap” servisten çizilir ve nesne tutmaz; bu işlem nesneleri olan katmanın olur.", "layer", t))
 
     # merge
     merged_entities = {str(e["id"]): dict(e, layerId="yol") for e in on(ENTITIES, "parsel")}
@@ -556,7 +551,7 @@ def edit_cases():
     for i in gl + gg:
         if get(after, i) is not None:
             after = removed(after, i)
-    out.append({"name": "Temizle: boş katmanlar, boş kalan grup ve kullanılmayan blok; kilitli ve servis katmanı kalır; adımı “Kullanılmayanları temizle”",
+    out.append({"name": "Temizle: boş katmanlar, boş kalan grup ve kullanılmayan blok; kilitli katman kalır; adımı “Kullanılmayanları temizle”",
                 "steps": [step("execute", {"operation": "purge"}, edited(None, removed_=gl + gg, blocks=gb),
                                {"ids": IDS, "layers": after, "blocks": blocks_without_ids({b["id"] for b in BLOCKS} - set(gb)), "canUndo": True}),
                           step("undo", returns="Kullanılmayanları temizle", expect={"layers": t, "blocks": blocks_without_ids({AGAC, LAMBA})})]})
@@ -602,8 +597,6 @@ def edit_cases():
                        "geometry", t))
     out.append(refused("Katman türü: grup", {"operation": "geometry", "layer": "kadastro", "geometry": "area"}, "not_a_layer",
                        "“Kadastro” bir katman grubu; bu işlem yalnız katmanın olur. Grubun bir katmanını verin.", "layer", t))
-    out.append(refused("Katman türü: servis katmanı", {"operation": "geometry", "layer": "altlik", "geometry": "area"}, "service_layer",
-                       "“OpenStreetMap” servisten çizilir ve nesne tutmaz; bu işlem nesneleri olan katmanın olur.", "layer", t))
     out.append(refused("Katman türü: tür verilmedi", {"operation": "geometry", "layer": "bos"}, "nothing_to_set",
                        "Katmanın türünü verin (geometry): point, line, area, annotation ya da mixed.", None, t))
     out.append(refused("Katman türü: katman verilmedi", {"operation": "geometry", "geometry": "point"}, "no_layer",
@@ -777,8 +770,6 @@ def set_cases():
     out.append(refused("Yalıt: çizimde olmayan düğüm", {"operation": "isolate", "layers": ["parsel", "yok"]}, "layer_not_found", not_found("yok"), "layers[1]", t))
     out.append(refused("Etkin katman: grup", {"operation": "active", "layer": "kadastro"}, "not_a_layer",
                        "“Kadastro” bir katman grubu; etkin katman yalnız bir katman olur. Grubun bir katmanını verin.", "layer", t))
-    out.append(refused("Etkin katman: servis katmanı", {"operation": "active", "layer": "altlik"}, "service_layer",
-                       "“OpenStreetMap” servisten çizilir ve nesne tutmaz; etkin katman nesneleri alan bir katman olur.", "layer", t))
     out.append(refused("geçersiz beklenen sürüm", {"operation": "showAll", "expectedRevision": "on iki"}, "invalid_revision", INVALID_REVISION, "expectedRevision", t))
     out.append(conflict_case("sürüm çakışması: hiçbir şey yazılmaz",
                              step("execute", {"operation": "locked", "layer": "yol", "value": True}, set_result(), {"revision": "changed"}),

@@ -9,7 +9,7 @@ use std::path::Path;
 use kentos_commands::encoding::sha256_reader_hex;
 use kentos_commands::{
     AssetCounts, AssetKind, AssetState, AssetStatus, AssetVia, AssetsCheck, AssetsChecked, BlockId,
-    CommandResult, Entity, SourceKind, TableSource,
+    CommandResult, Entity, TableSource,
 };
 use kentos_domain::{Document, Slot};
 
@@ -50,7 +50,6 @@ impl Walk<'_> {
         digest: Option<&str>,
         uid: Option<String>,
         block: Option<BlockId>,
-        source: Option<String>,
         name: Option<String>,
     ) {
         if !self.wants(kind) {
@@ -82,7 +81,6 @@ impl Walk<'_> {
             kind,
             uid,
             block,
-            source,
             name: name.unwrap_or_else(|| file_name(path)),
             path: path.to_owned(),
             relative: relative.map(str::to_owned),
@@ -111,7 +109,6 @@ impl Walk<'_> {
             kind,
             uid,
             block,
-            source: None,
             name: name.unwrap_or_else(|| file_name(url.split(['?', '#']).next().unwrap_or(url))),
             path: url.to_owned(),
             relative: None,
@@ -139,7 +136,6 @@ impl Walk<'_> {
                         uid.clone(),
                         block,
                         None,
-                        None,
                     );
                 }
             }
@@ -154,7 +150,6 @@ impl Walk<'_> {
                         None,
                         uid.clone(),
                         block,
-                        None,
                         None,
                     );
                 }
@@ -173,7 +168,6 @@ impl Walk<'_> {
                             None,
                             uid.clone(),
                             block,
-                            None,
                             None,
                         );
                     }
@@ -198,7 +192,6 @@ impl Walk<'_> {
                         uid.clone(),
                         block,
                         None,
-                        None,
                     );
                 }
             }
@@ -215,7 +208,6 @@ impl Walk<'_> {
                     None,
                     uid.clone(),
                     block,
-                    None,
                     name.clone(),
                 );
             }
@@ -254,7 +246,6 @@ pub fn check_in(doc: &Document, input: &AssetsCheck) -> AssetsChecked {
                 kind: AssetKind::Xref,
                 uid: None,
                 block: Some(b.id),
-                source: None,
                 name: b.name.clone(),
                 path: x.path.clone(),
                 relative: x.relative.clone(),
@@ -275,7 +266,6 @@ pub fn check_in(doc: &Document, input: &AssetsCheck) -> AssetsChecked {
             Some(&x.digest),
             None,
             Some(b.id),
-            None,
             Some(b.name.clone()),
         );
     }
@@ -292,40 +282,6 @@ pub fn check_in(doc: &Document, input: &AssetsCheck) -> AssetsChecked {
         }
         for e in &b.entities {
             w.entity(e, None, Some(b.id));
-        }
-    }
-    // Bound layers' sources.
-    if w.wants(AssetKind::Source) {
-        for s in &doc.settings().sources {
-            if s.kind == SourceKind::Postgis {
-                w.out.push(AssetStatus {
-                    kind: AssetKind::Source,
-                    uid: None,
-                    block: None,
-                    source: Some(s.id.clone()),
-                    name: s.table.clone(),
-                    path: s.path.clone(),
-                    relative: None,
-                    found: None,
-                    via: AssetVia::Database,
-                    state: AssetState::Database,
-                    digest: None,
-                    current: None,
-                    tried: Vec::new(),
-                });
-                continue;
-            }
-            w.file(
-                AssetKind::Source,
-                &s.path,
-                s.relative.as_deref(),
-                &[],
-                Some(&s.revision),
-                None,
-                None,
-                Some(s.id.clone()),
-                None,
-            );
         }
     }
     let mut counts = AssetCounts::default();

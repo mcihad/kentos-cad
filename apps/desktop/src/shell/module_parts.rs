@@ -86,7 +86,7 @@ impl ModuleStates {
     }
 }
 
-/// A module's marks over the drawing (cad/marks.rs), drawn after the shell's own and before a topology finding.
+/// A module's marks over the drawing (cad/marks.rs), drawn after the shell's own.
 pub trait ModuleMarks: Send + Sync {
     fn draw(
         &self,

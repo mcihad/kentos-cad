@@ -34,8 +34,6 @@ pub(super) fn width_factor_words(w: f64) -> String {
 /// One field of an object, before the fields are sorted by key.
 pub(super) enum Val<'d> {
     Text(&'d str),
-    /// An object's labels pinned by hand.
-    Pins(&'d [kentos_contracts::LabelPin]),
     /// An object's photos and documents (docs/adr/0225 §1).
     Attachments(&'d [kentos_contracts::Attachment]),
     Name(&'static str),
@@ -264,17 +262,6 @@ impl<'d> Encoder<'d> {
         if let Some(s) = &base.symbol {
             f.push(("symbol", Val::Text(s)));
         }
-        // Labels pinned by hand: the drawing's objects only.
-        if !base.label_pins.is_empty() {
-            if uid.is_none() {
-                self.path.push(Seg::Name(kind));
-                return Err(self.fail(
-                    Code::BadValue,
-                    "blok tanımının nesnesinde etiket iğnesi olmaz",
-                ));
-            }
-            f.push(("labelPins", Val::Pins(&base.label_pins)));
-        }
         // Photos and documents (docs/adr/0225 §1): the drawing's objects only.
         if !base.attachments.is_empty() {
             if uid.is_none() {
@@ -360,15 +347,6 @@ impl<'d> Encoder<'d> {
         }
         if let Some(colour) = &look.background {
             f.push(("background", Val::Text(colour)));
-        }
-        // What it is in the zoning plan: the header names `kentos.plan-parts`.
-        if let Some(problem) = kentos_contracts::plan_part_problem(look, kind, uid.is_none()) {
-            self.path.push(Seg::Name(kind));
-            self.path.push(Seg::Name("planPart"));
-            return Err(self.fail(Code::BadValue, &problem));
-        }
-        if let Some(part) = look.plan_part {
-            f.push(("planPart", Val::Text(part.name())));
         }
         match entity {
             Entity::Point(e) => {
@@ -903,7 +881,6 @@ impl<'d> Encoder<'d> {
             | Entity::Table(_)
             | Entity::Image(_)
             | Entity::Raster(_)
-            | Entity::Record(_)
             | Entity::PointCloud(_)
             | Entity::Leader(_) => self.object_b(entity, uid, f)?,
         }
@@ -1014,7 +991,6 @@ impl<'d> Encoder<'d> {
     pub(super) fn val(&mut self, v: Val<'d>) -> Result<(), KcadError> {
         match v {
             Val::Text(t) => self.text(t),
-            Val::Pins(pins) => self.label_pins(pins),
             Val::Attachments(list) => self.attachments(list),
             Val::Name(t) => {
                 self.w.text(t);

@@ -224,73 +224,17 @@ impl<'d> Encoder<'d> {
         self.open(
             8 + usize::from(n.snap.is_some())
                 + usize::from(fields)
-                + usize::from(n.service.is_some())
-                + usize::from(n.data.is_some())
-                + usize::from(n.feed.is_some())
-                + usize::from(n.time.is_some())
-                + usize::from(n.scenario.is_some())
-                + usize::from(n.replaces.is_some())
-                + usize::from(n.filter.is_some())
-                + usize::from(!n.actions.is_empty())
-                + usize::from(n.card.is_some())
                 + usize::from(compose.is_some())
                 + usize::from(n.plot == Some(false))
-                + usize::from(n.mobile.is_some())
                 + usize::from(n.frozen == Some(true))
-                + usize::from(!n.table_styles.is_empty())
-                + usize::from(n.subtypes.is_some())
-                + usize::from(!n.contingents.is_empty())
-                + usize::from(!n.rules.is_empty())
-                + usize::from(!n.indexes.is_empty())
-                + usize::from(n.source_crs.is_some())
                 + usize::from(n.geometry.is_some())
-                + usize::from(n.dataset.is_some())
-                + usize::from(n.derivation.is_some())
-                + usize::from(n.class_counts.is_some())
-                + usize::from(n.origin.is_some()),
+                + usize::from(n.derivation.is_some()),
             true,
         )?;
-        // id (2), card data feed name plot snap time type (4), rules style (5), fields filter frozen locked mobile origin (6),
-        // actions compose dataset indexes service visible (7), children expanded geometry replaces scenario
-        // subtypes (8), sourceCrs (9), derivation (10), classCounts contingents tableStyles (11).
-        if usize::from(n.service.is_some())
-            + usize::from(n.feed.is_some())
-            + usize::from(n.data.is_some())
-            > 1
-        {
-            return Err(self.fail(
-                Code::BadValue,
-                "katman tek bir yerden gelir: bir harita servisinden, bir servisin nesnelerinden ya da bir veri tablosundan",
-            ));
-        }
+        // id (2), name plot snap type (4), style (5), fields frozen locked (6), compose visible (7), children expanded
+        // geometry (8), derivation (10).
         self.key("id");
         self.at(Seg::Name("id"), |e| e.text(&n.id))?;
-        if let Some(card) = &n.card {
-            self.key("card");
-            self.at(Seg::Name("card"), |e| e.info_card(n.kind, card))?;
-        }
-        // GIS data 2: a data layer's table, as its JSON, checked whole.
-        if let Some(d) = &n.data {
-            self.key("data");
-            self.at(Seg::Name("data"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun veri tablosu olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some(problem) = d.problem() {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(d)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if let Some(feed) = &n.feed {
-            self.key("feed");
-            self.at(Seg::Name("feed"), |e| e.feed(n.kind, feed))?;
-        }
         self.key("name");
         self.at(Seg::Name("name"), |e| e.text(&n.name))?;
         // Yazdır (docs/adr/0260 §4): only `false` is written.
@@ -311,44 +255,16 @@ impl<'d> Encoder<'d> {
             self.key("snap");
             self.at(Seg::Name("snap"), |e| e.layer_snap(n.kind, snap))?;
         }
-        if let Some(time) = &n.time {
-            self.key("time");
-            self.at(Seg::Name("time"), |e| e.layer_time(n.kind, time))?;
-        }
         self.key("type");
         self.w.text(match n.kind {
             LayerNodeType::Group => "group",
             LayerNodeType::Layer => "layer",
         });
-        // Schema 72: the record rules, as their JSON, fitting the fields.
-        if !n.rules.is_empty() {
-            self.key("rules");
-            self.at(Seg::Name("rules"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun kayıt kuralları olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some((_, problem)) =
-                    kentos_contracts::layer_rules_problem(&n.fields, &n.rules)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&n.rules)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         self.key("style");
         self.at(Seg::Name("style"), |e| e.layer_style(&n.style))?;
         if fields {
             self.key("fields");
             self.at(Seg::Name("fields"), |e| e.layer_fields(n.kind, &n.fields))?;
-        }
-        if let Some(filter) = &n.filter {
-            self.key("filter");
-            self.at(Seg::Name("filter"), |e| e.layer_filter(n.kind, filter))?;
         }
         // Dondur (docs/adr/0311 §1): only `true` is written.
         match n.frozen {
@@ -366,92 +282,9 @@ impl<'d> Encoder<'d> {
         }
         self.key("locked");
         self.w.bool(n.locked);
-        // Schema 256: the node on the mobile clients; shown, the default, is not written.
-        match n.mobile {
-            Some(kentos_contracts::LayerMobile::Edit) => {
-                self.key("mobile");
-                self.w.text("edit");
-            }
-            Some(kentos_contracts::LayerMobile::Hide) => {
-                self.key("mobile");
-                self.w.text("hide");
-            }
-            Some(kentos_contracts::LayerMobile::Show) => {
-                return Err(self.fail(
-                    Code::BadValue,
-                    "mobile yalnız edit ya da hide yazılır; mobilde gösterilen katmanda alan yoktur",
-                ));
-            }
-            None => {}
-        }
-        // GIS data 7: where the layer's objects were copied from, as its JSON, only by a layer.
-        if let Some(o) = &n.origin {
-            self.key("origin");
-            self.at(Seg::Name("origin"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(
-                        e.fail(Code::BadValue, "grubun kaynağı olmaz; yalnız katmanın olur")
-                    );
-                }
-                if let Some(problem) = kentos_contracts::layer_origin_problem(o) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(o)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if !n.actions.is_empty() {
-            self.key("actions");
-            self.at(Seg::Name("actions"), |e| {
-                e.layer_actions(n.kind, &n.actions)
-            })?;
-        }
         if let Some(c) = compose {
             self.key("compose");
             self.at(Seg::Name("compose"), |e| e.layer_compose(n.kind, c))?;
-        }
-        // Schema 106: the layer as a dataset, as its JSON.
-        if let Some(d) = &n.dataset {
-            self.key("dataset");
-            self.at(Seg::Name("dataset"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun veri kümesi bilgisi olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::dataset_problem(d) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(d)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 136: the indexes, as their JSON, fitting the fields.
-        if !n.indexes.is_empty() {
-            self.key("indexes");
-            self.at(Seg::Name("indexes"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun dizinleri olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some((_, problem)) =
-                    kentos_contracts::layer_indexes_problem(&n.fields, &n.indexes)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&n.indexes)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if let Some(service) = &n.service {
-            self.key("service");
-            self.at(Seg::Name("service"), |e| e.service(n.kind, service))?;
         }
         self.key("visible");
         self.w.bool(n.visible);
@@ -477,51 +310,6 @@ impl<'d> Encoder<'d> {
                 })
             })?;
         }
-        if let Some(base) = &n.replaces {
-            self.key("replaces");
-            self.at(Seg::Name("replaces"), |e| e.replaces(n.kind, base))?;
-        }
-        if let Some(scenario) = &n.scenario {
-            self.key("scenario");
-            self.at(Seg::Name("scenario"), |e| e.scenario(n.kind, scenario))?;
-        }
-        // Schema 72: the subtypes, as their JSON, on a layer whose fields they fit.
-        if let Some(subtypes) = &n.subtypes {
-            self.key("subtypes");
-            self.at(Seg::Name("subtypes"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun alt türleri olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some((_, problem)) = kentos_contracts::subtypes_problem(&n.fields, subtypes)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(subtypes)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 98: the system its objects came from, as its JSON (the only 9-letter key).
-        if let Some(c) = &n.source_crs {
-            self.key("sourceCrs");
-            self.at(Seg::Name("sourceCrs"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun kaynak sistemi olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::layer_crs_problem(c) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(c)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         // Schema 106: what a processing tool made the layer from, as its JSON.
         if let Some(d) = &n.derivation {
             self.key("derivation");
@@ -536,67 +324,6 @@ impl<'d> Encoder<'d> {
                     return Err(e.fail(Code::BadValue, &problem));
                 }
                 let value = serde_json::to_value(d)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // GIS data 4: Nesne sayısını göster; only `true` is written, only by a layer.
-        match n.class_counts {
-            Some(true) if n.kind == LayerNodeType::Group => {
-                return Err(self.fail(
-                    Code::BadValue,
-                    "grubun nesne sayısı gösterilmez; yalnız katmanınki gösterilir",
-                ));
-            }
-            Some(true) => {
-                self.key("classCounts");
-                self.w.bool(true);
-            }
-            Some(false) => {
-                return Err(self.fail(
-                    Code::BadValue,
-                    "classCounts yalnız true yazılır; sayısı gösterilmeyen katmanda alan yoktur",
-                ));
-            }
-            None => {}
-        }
-        // Schema 72: the value combinations, as their JSON, fitting the fields.
-        if !n.contingents.is_empty() {
-            self.key("contingents");
-            self.at(Seg::Name("contingents"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun değer bileşimleri olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some((_, problem)) = kentos_contracts::contingents_problem(
-                    &n.fields,
-                    n.subtypes.as_ref(),
-                    &n.contingents,
-                ) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&n.contingents)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 72: the table's rules, as their JSON, on a layer.
-        if !n.table_styles.is_empty() {
-            self.key("tableStyles");
-            self.at(Seg::Name("tableStyles"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun koşullu biçimi olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some((_, problem)) = kentos_contracts::table_styles_problem(&n.table_styles)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&n.table_styles)
                     .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
                 e.plain(&value)
             })?;
@@ -676,15 +403,10 @@ impl<'d> Encoder<'d> {
             + usize::from(f.default.is_some())
             + usize::from(f.multiple)
             + usize::from(f.required)
-            + usize::from(f.split.is_some())
-            + usize::from(f.merge.is_some())
-            + usize::from(f.domain.is_some())
-            + usize::from(f.unique)
             + usize::from(f.min_exclusive)
             + usize::from(f.max_exclusive)
             + usize::from(f.unit.is_some())
-            + usize::from(f.withheld)
-            + usize::from(f.column.is_some());
+            + usize::from(f.withheld);
         self.open(n, true)?;
         if let Some(id) = &f.id {
             self.key("id");
@@ -711,37 +433,13 @@ impl<'d> Encoder<'d> {
             self.key("alias");
             self.at(Seg::Name("alias"), |e| e.text(alias))?;
         }
-        // Schema 72: the merge and split policies, in the keys' canonical order.
-        if let Some(merge) = f.merge {
-            self.key("merge");
-            self.w.text(merge_name(merge));
-        }
         if let Some(scale) = f.scale {
             self.key("scale");
             self.w.uint(u64::from(scale));
         }
-        if let Some(split) = f.split {
-            self.key("split");
-            self.w.text(split_name(split));
-        }
-        // Schema 133: the bound table's column, what the table makes and what it refers to.
-        if let Some(c) = &f.column {
-            self.key("column");
-            self.at(Seg::Name("column"), |e| e.field_column(c))?;
-        }
-        // Schema 72: the value list it links.
-        if let Some(domain) = &f.domain {
-            self.key("domain");
-            self.at(Seg::Name("domain"), |e| e.text(domain))?;
-        }
         if let Some(length) = f.length {
             self.key("length");
             self.w.uint(u64::from(length));
-        }
-        // Schema 72.
-        if f.unique {
-            self.key("unique");
-            self.w.bool(true);
         }
         if let Some(values) = &f.values {
             self.key("values");
@@ -750,25 +448,14 @@ impl<'d> Encoder<'d> {
                 for (i, c) in values.iter().enumerate() {
                     e.at(Seg::Index(i), |e| {
                         e.open(
-                            2 + usize::from(c.retired)
-                                + usize::from(c.description.is_some())
-                                + usize::from(c.from.is_some())
-                                + usize::from(c.until.is_some()),
+                            2 + usize::from(c.retired) + usize::from(c.description.is_some()),
                             true,
                         )?;
-                        // code from (4), label until (5), retired (7), description (11).
+                        // code (4), label (5), retired (7), description (11).
                         e.key("code");
                         e.at(Seg::Name("code"), |e| e.text(&c.code))?;
-                        if let Some(from) = &c.from {
-                            e.key("from");
-                            e.at(Seg::Name("from"), |e| e.text(from))?;
-                        }
                         e.key("label");
                         e.at(Seg::Name("label"), |e| e.text(&c.label))?;
-                        if let Some(until) = &c.until {
-                            e.key("until");
-                            e.at(Seg::Name("until"), |e| e.text(until))?;
-                        }
                         if c.retired {
                             e.key("retired");
                             e.w.bool(true);
@@ -824,13 +511,11 @@ impl<'d> Encoder<'d> {
         let n = 3
             + usize::from(s.line_pattern.is_some())
             + usize::from(s.fill.is_some())
-            + usize::from(s.label.is_some())
-            + usize::from(s.labels.is_some())
             + usize::from(s.point.is_some())
             + usize::from(s.renderer.is_some())
             + usize::from(s.pick_interior.is_some());
         self.open(n, true)?;
-        // fill (4), color label point (5), labels (6), lineType renderer (8), lineWeight (10), linePattern (11),
+        // fill (4), color point (5), lineType renderer (8), lineWeight (10), linePattern (11),
         // pickInterior (12).
         if let Some(fill) = &s.fill {
             self.key("fill");
@@ -838,10 +523,6 @@ impl<'d> Encoder<'d> {
         }
         self.key("color");
         self.at(Seg::Name("color"), |e| e.text(&s.color))?;
-        if let Some(label) = &s.label {
-            self.key("label");
-            self.at(Seg::Name("label"), |e| e.label_style(label))?;
-        }
         if let Some(p) = &s.point {
             self.key("point");
             self.at(Seg::Name("point"), |e| {
@@ -853,10 +534,6 @@ impl<'d> Encoder<'d> {
                 e.close();
                 Ok(())
             })?;
-        }
-        if let Some(labels) = &s.labels {
-            self.key("labels");
-            self.at(Seg::Name("labels"), |e| e.layer_labels(labels))?;
         }
         self.key("lineType");
         self.w.text(line_type(s.line_type));

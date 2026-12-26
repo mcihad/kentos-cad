@@ -119,6 +119,9 @@ pub fn execute(
     answer(cx.doc, &input)
 }
 
+/// What two drawn places may miss each other by and still be one, metres.
+const TOPOLOGY_TOLERANCE: f64 = 0.001;
+
 /// A side as the transformation reads it.
 struct Side {
     system: core::System,
@@ -665,10 +668,7 @@ pub fn answer(doc: &Document, input: &CrsTransform) -> CommandResult<CrsTransfor
         transformation_vertical: height_accuracy,
         combined: rss(p.uncertainty.horizontal, op.accuracy),
         combined_vertical: rss(p.uncertainty.vertical, height_accuracy),
-        topology_tolerance: settings
-            .topology
-            .as_ref()
-            .map_or(kentos_commands::TOPOLOGY_TOLERANCE, |t| t.tolerance()),
+        topology_tolerance: TOPOLOGY_TOLERANCE,
         display_decimals: decimals,
         display_step: kentos_num::powi(10f64, -i32::try_from(decimals).unwrap_or(0)),
     };

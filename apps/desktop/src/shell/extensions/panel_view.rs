@@ -578,26 +578,6 @@ impl App {
                         super::panel_points::point_field(p, id, on(id), event, enter.clone()),
                     );
                 }
-                // A record of a relation's parent layer, by its words (panel_relations.rs, docs/adr/8057 §67).
-                Component::RelationPicker {
-                    id,
-                    label: words,
-                    relation,
-                    display,
-                    ..
-                } => {
-                    form = form.field(
-                        words.clone(),
-                        super::panel_relations::relation_select(
-                            self,
-                            p,
-                            id,
-                            relation,
-                            display.as_deref(),
-                            event,
-                        ),
-                    );
-                }
                 // A line or an area drawn on the map (panel_points.rs, docs/adr/8057 §62).
                 Component::ShapePicker {
                     id, label: words, ..
@@ -741,24 +721,6 @@ impl App {
                         p,
                         words.as_deref(),
                         of,
-                    ));
-                }
-                // The records a relation ties to the record a picker holds, read from the drawing (§67).
-                Component::RelationList {
-                    id,
-                    label: words,
-                    relation,
-                    of,
-                    columns,
-                } => {
-                    tables.push(super::panel_relations::relation_table(
-                        self,
-                        p,
-                        id,
-                        words.as_deref(),
-                        relation,
-                        of,
-                        columns,
                     ));
                 }
                 Component::Tree {
@@ -943,9 +905,8 @@ pub(super) fn keyed<'a>(
         .into()
 }
 
-/// Rows as a table, a page of [`PAGE_ROWS`] with its pager: a command's (a table component's) or a relation list's
-/// (panel_relations.rs); `empty` said when there are none. A row's `uid` makes it show its object.
-pub(super) fn rows_table<'a>(
+/// A command's rows as a table, a page of [`PAGE_ROWS`] with its pager; `empty` said when there are none. A row's `uid` makes it show its object.
+fn rows_table<'a>(
     p: &OpenPanel,
     id: &str,
     words: Option<&str>,

@@ -1,11 +1,7 @@
-//! A layer field's stable id: a field a form binds keeps
-//! its key when it is renamed; an unbound field takes no id, so a drawing
-//! without forms is written as it was.
+//! A layer field's stable id: a field given an id keeps it when it is renamed; a field without one takes none.
 
 use kentos_domain::Document;
-use kentos_domain::contracts::{
-    DocumentSnapshotV1, FormBody, FormField, FormItem, LayerField, LayerFieldKind, ProjectForm,
-};
+use kentos_domain::contracts::{DocumentSnapshotV1, LayerField, LayerFieldKind};
 
 fn drawing() -> Document {
     let text = r#"{"format":"kentos.document","version":1,"name":"Deneme","settings":{"srid":5256,"lengthDecimals":3,
@@ -23,23 +19,13 @@ fn drawing() -> Document {
     doc
 }
 
-fn bind(doc: &mut Document, key: &str) {
-    let mut settings = doc.settings().clone();
-    settings.forms = vec![ProjectForm {
-        withdrawn: false,
-        id: "f".into(),
-        name: "Form".into(),
-        layer: "a".into(),
-        draft: FormBody {
-            revision: 1,
-            items: vec![FormItem::Field(FormField::new("k", key))],
-            ..Default::default()
-        },
-        releases: Vec::new(),
-        enforce: false,
-        comments: Vec::new(),
-    }];
-    doc.set_settings(settings);
+/// Gives the field its own name as its id, as an imported table does.
+fn identify(doc: &mut Document, name: &str) {
+    let mut next = doc.layers().get("a").expect("layer").fields.clone();
+    for f in next.iter_mut().filter(|f| f.name == name) {
+        f.id = Some(name.into());
+    }
+    assert_eq!(doc.set_layer_fields("a", next, &[]), Ok(true));
 }
 
 fn fields(doc: &Document) -> Vec<(Option<String>, String)> {
@@ -65,7 +51,7 @@ fn renamed(doc: &mut Document, from: &str, to: &str, extra: Option<&str>) {
 }
 
 #[test]
-fn an_unbound_field_takes_no_id_when_renamed() {
+fn a_field_without_an_id_takes_none_when_renamed() {
     let mut doc = drawing();
     renamed(&mut doc, "Kat", "Kat sayısı", None);
     assert_eq!(
@@ -75,9 +61,9 @@ fn an_unbound_field_takes_no_id_when_renamed() {
 }
 
 #[test]
-fn a_bound_field_keeps_its_key_when_renamed_and_after() {
+fn a_field_keeps_its_id_when_renamed_and_after() {
     let mut doc = drawing();
-    bind(&mut doc, "Kat");
+    identify(&mut doc, "Kat");
     renamed(&mut doc, "Kat", "Kat sayısı", None);
     assert_eq!(
         fields(&doc),
@@ -99,7 +85,7 @@ fn a_bound_field_keeps_its_key_when_renamed_and_after() {
 #[test]
 fn a_new_field_with_the_old_name_gets_a_fresh_id() {
     let mut doc = drawing();
-    bind(&mut doc, "Kat");
+    identify(&mut doc, "Kat");
     renamed(&mut doc, "Kat", "Kat sayısı", Some("Kat"));
     assert_eq!(
         fields(&doc),
@@ -109,13 +95,4 @@ fn a_new_field_with_the_old_name_gets_a_fresh_id() {
             (Some("Kat-2".into()), "Kat".into()),
         ]
     );
-}
-
-#[test]
-fn undo_takes_the_id_back() {
-    let mut doc = drawing();
-    bind(&mut doc, "Kat");
-    renamed(&mut doc, "Kat", "Kat sayısı", None);
-    assert!(doc.undo().is_some());
-    assert_eq!(fields(&doc), [(None, "Durum".into()), (None, "Kat".into())]);
 }

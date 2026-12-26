@@ -186,26 +186,6 @@ fn a_stopped_measure_gives_nothing() {
     assert!(asked.get() > 2, "asked as it went");
 }
 
-/// The tolerance is the project's: an overlap no wider than it is none.
-#[test]
-fn the_tolerance_is_the_project_s() {
-    let mut v = snapshot();
-    v["entities"][2]["pts"] = json!([
-        { "x": 19.8, "y": 0 }, { "x": 29.8, "y": 0 }, { "x": 29.8, "y": 10 }, { "x": 19.8, "y": 10 }
-    ]);
-    let tight = facts(v.clone());
-    let areas: Vec<f64> = tight.layers[0].overlaps.iter().map(|o| o.area).collect();
-    assert_eq!(areas, [2.0], "0.2 × 10 m");
-    v["settings"]["topology"] = json!({ "tolerance": 0.5 });
-    let loose = facts(v);
-    assert_eq!(loose.tolerance, 0.5);
-    assert!(
-        loose.layers[0].overlaps.is_empty(),
-        "{:?}",
-        loose.layers[0].overlaps
-    );
-}
-
 /// Every problem the facts name is one the geometry core finds.
 #[test]
 fn every_problem_named_is_the_core_s() {

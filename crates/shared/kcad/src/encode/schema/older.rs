@@ -168,31 +168,9 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_ARCH_BONDS);
     }
-    // Schema 136: a layer's indexes.
-    if indexed(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_LAYER_INDEXES);
-    }
     // Schema 135: what a CAD project is drawn for.
     if doc.settings.cad_work.is_some() {
         return Some(crate::SCHEMA_WITH_CAD_WORK);
-    }
-    // Schema 134: a bound table's constraints in its link, a field's list from one of them.
-    if checked(&doc.layers)
-        || doc
-            .settings
-            .sources
-            .iter()
-            .any(|s| !s.checks.is_empty() || !s.uniques.is_empty())
-    {
-        return Some(crate::SCHEMA_WITH_TABLE_CONSTRAINTS);
-    }
-    // Schema 133: a layer field's bound column, what the table makes and refers to.
-    if columns(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_FIELD_COLUMNS);
-    }
-    // Schema 132: the data profiles and mappings the project carries.
-    if !doc.settings.profile_files.is_empty() {
-        return Some(crate::SCHEMA_WITH_PROFILE_FILES);
     }
     // Schema 131 (docs/adr/0733): a block insert's level and phase, a space's skirting finish, a schedule's fixtures,
     // new fields, type filter, headings or subtotals.
@@ -392,18 +370,9 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if withheld(&doc.layers) {
         return Some(crate::SCHEMA_WITH_WITHHELD_FIELDS);
     }
-    // Schema 106: a layer's dataset description or derivation record.
-    if described(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_DATASETS);
-    }
-    // Schema 105: a join view reading a source's table or summing its joined records.
-    if doc
-        .settings
-        .join_views
-        .iter()
-        .any(|v| v.source.is_some() || !v.aggregates.is_empty())
-    {
-        return Some(crate::SCHEMA_WITH_JOIN_SOURCES);
+    // Schema 106: a layer's derivation record.
+    if derived(&doc.layers) {
+        return Some(crate::SCHEMA_WITH_DERIVATIONS);
     }
     if wide(&doc.layers) {
         return Some(crate::SCHEMA_WITH_FIELD_KINDS);
@@ -419,84 +388,15 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     if doc.settings.auto_select.is_some() || typed(&doc.layers) {
         return Some(crate::SCHEMA_WITH_LAYER_GEOMETRY);
     }
-    // Schema 101 (docs/adr/0598 §1): what the split and merged objects came from.
-    if !doc.settings.lineage.is_empty() {
-        return Some(crate::SCHEMA_WITH_LINEAGE);
-    }
     // Schema 100 (docs/adr/0594 §1): a georeference record's targets' system as a definition.
     if objs.iter().any(
         |e| matches!(e, Entity::Raster(r) if r.raster.georef.as_ref().is_some_and(|g| g.crs.is_some())),
     ) {
         return Some(crate::SCHEMA_WITH_GEOREF_CRS);
     }
-    // Schema 99 (docs/adr/0589): a topology exception's geometry digest.
-    if doc
-        .settings
-        .topology
-        .as_ref()
-        .is_some_and(|t| t.exceptions.iter().any(|x| x.digest.is_some()))
-    {
-        return Some(crate::SCHEMA_WITH_EXCEPTION_DIGESTS);
-    }
-    // Schema 98: a layer's source system, the map's system.
-    if doc.settings.map_srid.is_some() || source_crs(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_SOURCE_CRS);
-    }
-    // Schema 97: the project's links of event layers to their routes.
-    if !doc.settings.linear_events.is_empty() {
-        return Some(crate::SCHEMA_WITH_LINEAR_EVENTS);
-    }
-    // Schema 96: a closure's weekdays or hours.
-    if doc
-        .settings
-        .networks
-        .iter()
-        .filter_map(|n| n.closures.as_ref())
-        .any(|c| c.days.is_some() || c.hours.is_some())
-    {
-        return Some(crate::SCHEMA_WITH_TIMED_CLOSURES);
-    }
-    // Schema 95: a network's vehicle profiles or dated closures.
-    if doc
-        .settings
-        .networks
-        .iter()
-        .any(|n| !n.profiles.is_empty() || n.closures.is_some())
-    {
-        return Some(crate::SCHEMA_WITH_NETWORK_PROFILES);
-    }
-    // Schema 94: a device's configurations, the subnetworks' keepCurrent.
-    if doc.settings.networks.iter().any(|n| {
-        n.terminals.as_ref().is_some_and(|t| {
-            t.devices
-                .iter()
-                .any(|d| d.by.is_some() || !d.configs.is_empty())
-        }) || n.subnetworks.as_ref().is_some_and(|s| s.keep_current)
-    }) {
-        return Some(crate::SCHEMA_WITH_NETWORK_CONFIGS);
-    }
-    // Schema 93: a network's terminals or subnetworks.
-    if doc
-        .settings
-        .networks
-        .iter()
-        .any(|n| n.terminals.is_some() || n.subnetworks.is_some())
-    {
-        return Some(crate::SCHEMA_WITH_NETWORK_TERMINALS);
-    }
-    // Schema 91: the bound layers' bases.
-    if doc.settings.source_bases.iter().any(|b| b.fields.is_some()) {
-        return Some(crate::SCHEMA_WITH_SOURCE_FIELD_BASES);
-    }
-    if !doc.settings.source_bases.is_empty() {
-        return Some(crate::SCHEMA_WITH_SOURCE_BASES);
-    }
-    if recorded(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_RECORDED_TIME);
-    }
-    // Schema 89: the project's join views.
-    if !doc.settings.join_views.is_empty() {
-        return Some(crate::SCHEMA_WITH_JOIN_VIEWS);
+    // Schema 98: the map's system.
+    if doc.settings.map_srid.is_some() {
+        return Some(crate::SCHEMA_WITH_MAP_SRID);
     }
     // Schema 88: a raster's georeference record.
     if objs
@@ -504,12 +404,6 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
         .any(|e| matches!(e, Entity::Raster(r) if r.raster.georef.is_some()))
     {
         return Some(crate::SCHEMA_WITH_GEOREF);
-    }
-    // Schema 87: a network's turns or levels, a speed cost's time profile.
-    if doc.settings.networks.iter().any(|n| {
-        n.turns.is_some() || n.levels.is_some() || n.costs.iter().any(|c| !c.periods.is_empty())
-    }) {
-        return Some(crate::SCHEMA_WITH_NETWORK_TURNS);
     }
     // Schema 86 (docs/adr/0519 §1): what the elevations are, the coordinates' epoch.
     if doc.settings.heights.is_some() || doc.settings.coordinate_epoch.is_some() {
@@ -601,25 +495,13 @@ pub(super) fn schema_older(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u
     {
         return Some(crate::SCHEMA_WITH_WALLS);
     }
-    // Schema 74: a layer bound to its source.
-    if !doc.settings.sources.is_empty() {
-        return Some(crate::SCHEMA_WITH_SOURCES);
-    }
-    // Schema 72: a form, a value list or a relation of the
-    // project, a layer field's stable id, its several values, its link to a list, a retired value or its date-and-time
-    // or time kind, a layer's table rules, or a record without a geometry.
     // Schema 73 (docs/adr/0334): constraints or parameters.
     if !doc.constraints.is_empty() {
         return Some(crate::SCHEMA_WITH_CONSTRAINTS);
     }
-    // The project's value lists and relations and a field's link to a list are schema 72's too.
-    if !doc.settings.forms.is_empty()
-        || !doc.settings.domains.is_empty()
-        || !doc.settings.relations.is_empty()
-        || keyed(&doc.layers)
-        || objs.iter().any(|e| matches!(e, Entity::Record(_)))
-    {
-        return Some(crate::SCHEMA_WITH_FORMS);
+    // Schema 72: a layer field's stable id, its several values, a retired value or its date-and-time or time kind.
+    if keyed(&doc.layers) {
+        return Some(crate::SCHEMA_WITH_FIELD_RULES);
     }
     // Schema 71 (docs/adr/0331): the project's hatch patterns, a pattern's own origin, an annotative hatch.
     if !doc.settings.hatch_patterns.is_empty()
@@ -918,16 +800,12 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     {
         return SCHEMA_WITH_DIMENSION_REFS;
     }
-    // Schema 42: the project's address data.
-    if !doc.settings.address_locators.is_empty() {
-        return SCHEMA_WITH_ADDRESSES;
-    }
     // Schema 41 (docs/adr/0226 §3, §4): a layer's composition.
     if composed(&doc.layers) {
         return SCHEMA_WITH_COMPOSE;
     }
-    // Schema 40 (docs/adr/0225): an object's attachment, a layer's action or card.
-    if objs.iter().any(|e| !e.base().attachments.is_empty()) || informed(&doc.layers) {
+    // Schema 40 (docs/adr/0225): an object's attachment.
+    if objs.iter().any(|e| !e.base().attachments.is_empty()) {
         return SCHEMA_WITH_ATTACHMENTS;
     }
     // Schema 39: a vertex measure of an object of the drawing or of a block definition.
@@ -949,40 +827,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     // Schema 37: the project's variables.
     if !doc.settings.variables.is_empty() {
         return SCHEMA_WITH_VARIABLES;
-    }
-    // Schema 36: the label engine's fields, a layer's labelling, an object's pins (a layer
-    // state's style counts too).
-    if labelled(&doc.layers)
-        || objs.iter().any(|e| !e.base().label_pins.is_empty())
-        || doc
-            .settings
-            .layer_states
-            .iter()
-            .flat_map(|s| &s.nodes)
-            .any(|n| {
-                n.style.as_ref().is_some_and(|st| {
-                    st.labels.is_some() || st.label.as_ref().is_some_and(labels::has_engine_fields)
-                })
-            })
-    {
-        return SCHEMA_WITH_LABELS;
-    }
-    // Schema 35: a layer's filter.
-    if filters(&doc.layers) {
-        return SCHEMA_WITH_FILTERS;
-    }
-    // Schema 34: a layer's time, a scenario, a scenario layer's base layer.
-    if temporal(&doc.layers) {
-        return SCHEMA_WITH_TEMPORAL;
-    }
-    // Schema 33: the project's networks.
-    if !doc.settings.networks.is_empty() {
-        return SCHEMA_WITH_NETWORKS;
-    }
-    // Schema 32: a layer drawn from a service, a layer's
-    // feed, or the project's connections.
-    if services(&doc.layers) || !doc.settings.connections.is_empty() {
-        return SCHEMA_WITH_SERVICES;
     }
     // Schema 31: a point cloud, or a raster read from an address; the drawing's only.
     if objs.iter().any(|e| match e {
@@ -1018,17 +862,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     // A raster is the drawing's only.
     if objs.iter().any(|e| matches!(e, Entity::Raster(_))) {
         return SCHEMA_WITH_RASTERS;
-    }
-    if doc
-        .settings
-        .survey
-        .as_ref()
-        .is_some_and(SurveySettings::has_sigmas)
-    {
-        return SCHEMA_WITH_SURVEY_SIGMAS;
-    }
-    if doc.settings.topology.is_some() {
-        return SCHEMA_WITH_TOPOLOGY;
     }
     if schemas(&doc.layers) {
         return SCHEMA_WITH_LAYER_FIELDS;
@@ -1112,15 +945,6 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
         return SCHEMA_WITH_LINE_PARTS;
     }
     let s = &doc.settings;
-    if s.survey.as_ref().is_some_and(SurveySettings::has_ground) {
-        return SCHEMA_WITH_GROUND;
-    }
-    if s.survey.as_ref().is_some_and(SurveySettings::has_traverse) {
-        return SCHEMA_WITH_TRAVERSE_TOLERANCES;
-    }
-    if s.survey.is_some() {
-        return SCHEMA_WITH_SURVEY;
-    }
     if s.custom_crs.is_some() || s.second_custom_crs.is_some() || !s.datum_transforms.is_empty() {
         return SCHEMA_WITH_CUSTOM_CRS;
     }

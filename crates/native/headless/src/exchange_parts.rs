@@ -1,16 +1,13 @@
-//! What a round trip did to the blocks, the tables and the project's relations (`file.exchange.check`, docs/adr/2380).
-//! The reader reads into a copy with no block definitions and no relations, so what comes back is
-//! its own:
+//! What a round trip did to the blocks and the tables (`file.exchange.check`, docs/adr/2380).
+//! The reader reads into a copy with no block definitions, so what comes back is its own:
 //!
 //! - a block read back is changed when its definition is another (its name, its base, its objects' kinds and places
 //!   within the tolerance, in order) or the insert's scale, rotation or mirror is another;
 //! - a table read back is changed when its cells, its rows' and columns' sizes (within the tolerance) or its merged
-//!   cells are others;
-//! - a relation of the project between layers written is lost when the reader made none of the same layers and field,
-//!   or made one whose keys do not reach objects of the parent layer by their persistent ids.
+//!   cells are others.
 
 use kentos_commands::{InsertEntity, TableEntity};
-use kentos_domain::{Document, Uuid};
+use kentos_domain::Document;
 
 use crate::exchange_check::{places, to_original};
 
@@ -67,42 +64,6 @@ pub(crate) fn table_changed(
         return Some("sizes");
     }
     (a.merges != b.merges).then_some("merges")
-}
-
-/// The names of the project's relations between layers written (`written`) that the trip lost, in the project's order.
-pub(crate) fn relations_lost(
-    doc: &Document,
-    back: &Document,
-    written: impl Fn(&str) -> bool,
-) -> Vec<String> {
-    let mut lost = Vec::new();
-    for r in &doc.settings().relations {
-        if !(written(&r.parent) && written(&r.child)) {
-            continue;
-        }
-        let made = back
-            .settings()
-            .relations
-            .iter()
-            .any(|m| m.parent == r.parent && m.child == r.child && m.field == r.field);
-        // Every child read back with a key reaches an object of the parent layer by its persistent id.
-        let reaches = || {
-            back.entities()
-                .filter(|e| e.base().layer_id == r.child)
-                .all(|e| match e.base().attrs.get(&r.field).map(|v| v.trim()) {
-                    None | Some("") => true,
-                    Some(key) => Uuid::parse_str(key)
-                        .ok()
-                        .and_then(|u| back.slot_of(u))
-                        .and_then(|s| back.get(s))
-                        .is_some_and(|p| p.base().layer_id == r.parent),
-                })
-        };
-        if !(made && reaches()) {
-            lost.push(r.name.clone());
-        }
-    }
-    lost
 }
 
 #[cfg(test)]
@@ -177,10 +138,9 @@ mod tests {
         }
     }
 
-    /// DXF keeps the block (its definition read back the same) and the table (its cells and sizes) and has no place for
-    /// the project's relation.
+    /// DXF keeps the block (its definition read back the same) and the table (its cells and sizes).
     #[test]
-    fn the_blocks_tables_and_relations_rows_by_format() {
+    fn the_blocks_and_tables_rows_by_format() {
         let m = matrix(&drawing());
         let cell = |aspect: &str, f: ExchangeFormat| {
             let row = m.rows.iter().find(|r| r.aspect == aspect).expect(aspect);
@@ -193,17 +153,13 @@ mod tests {
         let f = ExchangeFormat::Dxf;
         assert_eq!(cell("blocks", f).state, ExchangeState::Kept);
         assert_eq!(cell("tables", f).state, ExchangeState::Kept);
-        let relations = cell("relations", f);
-        assert_eq!(relations.state, ExchangeState::Lost);
-        assert_eq!(relations.detail.as_deref(), Some("Parselin malikleri"));
         let rows: Vec<&str> = m.rows.iter().map(|r| r.aspect.as_str()).collect();
         assert_eq!(rows, kentos_commands::EXCHANGE_ASPECTS);
     }
 
-    /// The rules seen to bite: a block whose circle or rotation is another, a table with another cell or column, a
-    /// relation not made or whose key reaches no parcel.
+    /// The rules seen to bite: a block whose circle or rotation is another, a table with another cell or column.
     #[test]
-    fn a_changed_block_table_or_relation_is_seen() {
+    fn a_changed_block_or_table_is_seen() {
         let doc = drawing();
         let (a, t) = (insert(&doc), table(&doc));
         assert!(!block_changed(&doc, &a, &doc, &a, 0.001));
@@ -225,23 +181,5 @@ mod tests {
             v["entities"][i]["columns"][0] = 10.5.into();
         });
         assert_eq!(table_changed(&t, &table(&wide), 0.001), Some("sizes"));
-        let all = |_: &str| true;
-        assert!(relations_lost(&doc, &doc, all).is_empty());
-        let none = variant(|v| v["settings"]["relations"] = Value::Array(Vec::new()));
-        assert_eq!(relations_lost(&doc, &none, all), ["Parselin malikleri"]);
-        // The key holds a spot height's id: it reaches no object of the parcel layer.
-        let astray = variant(|v| {
-            let point = v["uids"][0].clone();
-            let i = v["entities"]
-                .as_array()
-                .expect("entities")
-                .iter()
-                .position(|e| e["layerId"] == "malik")
-                .expect("malik");
-            v["entities"][i]["attrs"]["parsel_id"] = point;
-        });
-        assert_eq!(relations_lost(&doc, &astray, all), ["Parselin malikleri"]);
-        // A relation between layers not written is not counted.
-        assert!(relations_lost(&doc, &none, |id: &str| id != "malik").is_empty());
     }
 }

@@ -43,10 +43,6 @@ fn source(fx: &Value, c: &Value, root: &Path) -> Document {
     if c["resourceLayerVisible"] == true {
         model["layers"][1]["visible"] = json!(true);
     }
-    if c["service"] == true {
-        model["layers"][1]["service"] =
-            json!({"kind":"xyz","url":"https://invalid.example/{z}/{x}/{y}.png"});
-    }
     if c["fontMissing"] == true {
         model["settings"]["textStyles"] =
             json!([{"id":"font-style","name":"Özgün","font":"barlow","fontFile":"romans.shx"}]);

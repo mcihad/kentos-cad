@@ -2,8 +2,7 @@
 //! withdrawn. A finding is named as `cad.standards.check` gives it for the drawing as it is now (its kind, subject and
 //! layer) against the standard the check is given with its source; the acceptance keeps the source's revision and what
 //! the drawing had, so it lapses once either changes. The accepted findings are the project's settings
-//! (`standardExceptions`): writing them makes the drawing dirty and is no undo step, as topology exceptions
-//! (docs/adr/0589 §3).
+//! (`standardExceptions`): writing them makes the drawing dirty and is no undo step (docs/adr/0589 §3).
 
 use serde::{Deserialize, Serialize};
 

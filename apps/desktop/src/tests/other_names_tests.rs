@@ -54,29 +54,14 @@ const NAMES: [&str; 32] = [
 ];
 
 /// (file ending, name, why): a name kept because it is a protocol, a service type or a file signature.
-const ALLOWED: [(&str, &str, &str); 22] = [
+const ALLOWED: [(&str, &str, &str); 7] = [
     ("contracts/src/core/shape_resource.rs", "AutoCAD-86", "the first bytes of an SHX shape file, read to recognise it"),
-    ("contracts/src/gis/service.rs", "ArcGIS", "the ArcGIS REST service kind, its token kind and the parameters it asks for"),
-    ("commands/src/catalog/annotation.rs", "ArcGIS REST", "the service kind a layer is added from"),
-    ("shell/services/feed_window.rs", "ArcGIS", "the service kind's name in the feed window and the `where` text its query takes"),
-    ("shell/services/window.rs", "ArcGIS", "the service kind's name in the service window"),
-    ("shell/services/info.rs", "ArcGIS", "the service kind the identify tool reads"),
-    ("python/kentos/services.py", "ArcGIS", "the service kind and its query words"),
-    ("python/kentos/cad/layers.py", "ArcGIS REST", "the service kind a layer is added from"),
-    ("python/kentos/cad/types.py", "ArcGIS", "the service kind and its query words, generated from the contracts"),
-    ("catalog/v1/desktop.json", "ArcGIS", "the service kind, its token kind and its identify records"),
     ("geometry-core/src/text/shx.rs", "AutoCAD-86", "the first bytes of an SHX shape file, and the message that lists the signatures read"),
     ("formats/src/dxf/mod.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("formats/src/dxf/preflight.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("dwg/src/lib.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("formats/src/raster/write.rs", "GDALMetadata", "the element a GeoTIFF's metadata tag (42112) holds, as its registration names it"),
     ("formats/src/raster/cog.rs", "GDAL_STRUCTURAL_METADATA_SIZE", "the key a cloud optimized GeoTIFF's header block starts with"),
-    ("services/src/caps/arcgis.rs", "ArcGIS", "the service kind whose description is read, in its errors"),
-    ("services/src/caps/mod.rs", "ArcGIS", "the service kind an address may be, said when the answer is JSON"),
-    ("services/src/auth.rs", "ArcGIS", "the service kind whose token is asked for"),
-    ("services/src/feed.rs", "ArcGIS REST", "the service kind a feed's address must be"),
-    ("services/src/geocode/providers.rs", "ArcGIS World", "the geocoding service a setting belongs to"),
-    ("services/src/geocode/read.rs", "ArcGIS", "the geocoding service that did not answer"),
 ];
 
 fn root() -> PathBuf {

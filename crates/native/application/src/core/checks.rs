@@ -175,7 +175,14 @@ pub(crate) fn object_attrs(
 /// A new object's empty fields filled with their defaults.
 pub(crate) fn new_defaults(doc: &Document, layer: &str, out: &mut BTreeMap<String, String>) {
     if let Some(node) = doc.layers().get(layer) {
-        kentos_commands::new_record_defaults(&node.fields, node.subtypes.as_ref(), out, |_| false);
+        for f in &node.fields {
+            let empty = out
+                .get(&f.name)
+                .is_none_or(|v| kentos_commands::trim_white(v).is_empty());
+            if let Some(d) = f.default.as_ref().filter(|d| empty && !d.is_empty()) {
+                out.insert(f.name.clone(), d.clone());
+            }
+        }
     }
 }
 
@@ -334,16 +341,6 @@ pub(crate) fn layer_at(doc: &Document, id: &str, path: &str) -> Result<Vec<Comma
             codes::NOT_A_LAYER,
             format!(
                 "“{name}” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin."
-            ),
-            at(),
-        )));
-    }
-    // A layer drawn from a map service holds no objects.
-    if node.service.is_some() {
-        return Err(Stop::failed(error(
-            codes::SERVICE_LAYER,
-            format!(
-                "“{name}” bir servis katmanı; çizimi servisten gelir, ona nesne eklenmez. Başka bir katmanı etkinleştirin."
             ),
             at(),
         )));

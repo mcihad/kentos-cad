@@ -352,7 +352,7 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
     .expect("answers");
     assert_eq!(answer["totals"]["area"], 12.0);
 
-    // A drawing on TUREF / TM33: the plane's and the ellipsoid's, and the ground's with a height.
+    // A drawing on TUREF / TM33: the plane's and the ellipsoid's.
     let tm = kentos_headless::new_drawing(&json!({ "srid": 5256 })).expect("a project");
     let mut s = Session::new(&tm).expect("a new project");
     assert_eq!(
@@ -386,10 +386,6 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
     // On the central meridian the projection's scale is k0 = 1: the ellipsoid's area is the plane's over k0².
     let area = ellipsoid.area.expect("an area");
     assert!((area - 10_000.0).abs() < 1.0, "{area}");
-    let ground = s
-        .measure_by(&square, kentos_headless::Method::Ground)
-        .expect_err("no height");
-    assert_eq!(ground.code, "method_unavailable");
 }
 
 #[test]

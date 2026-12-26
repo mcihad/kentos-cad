@@ -234,15 +234,10 @@ fn mode_label(w: Option<Workspace>) -> &'static str {
     }
 }
 
-/// A project type's name (an older template's among them).
+/// A project type's name.
 pub(crate) fn type_label(t: ProjectType) -> &'static str {
     match t {
         ProjectType::Cad => "Genel CAD",
-        ProjectType::Gis => "CBS",
-        ProjectType::LandReadjustment => "18 uygulaması",
-        ProjectType::ZoningPlan => "İmar planı",
-        ProjectType::Subdivision => "İfraz / tevhit",
-        ProjectType::Road => "Yol",
         ProjectType::Architecture => "Mimari",
     }
 }

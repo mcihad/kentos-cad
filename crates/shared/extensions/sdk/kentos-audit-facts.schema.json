@@ -3181,7 +3181,7 @@
       "const": 1
     },
     "tolerance": {
-      "description": "The project's topology tolerance, m (its Topoloji settings): areas nearer than it touch, and a piece no wider\nthan it is neither an overlap nor a gap.",
+      "description": "In metres: areas nearer than it touch, and a piece no wider\nthan it is neither an overlap nor a gap.",
       "format": "double",
       "type": "number"
     }

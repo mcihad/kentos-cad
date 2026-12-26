@@ -61,12 +61,12 @@ impl Path {
                     ),
                 };
                 cx.say(Level::Success, text);
-                let mut m =
-                    crate::measured::path(cx.doc.settings(), &cx.format(), &pts, bulges.as_deref());
-                m.rows
-                    .extend(ground_rows(std::slice::from_ref(&path), false, cx));
-                *cx.measured = Some(m);
-                say_ground(&[path], false, cx);
+                *cx.measured = Some(crate::measured::path(
+                    cx.doc.settings(),
+                    &cx.format(),
+                    &pts,
+                    bulges.as_deref(),
+                ));
             }
             Shape::MeasureArea => {
                 let ring = Ring {
@@ -87,11 +87,12 @@ impl Path {
                     bulge_path_length(&pts, bulges.as_deref(), true),
                     cx,
                 );
-                let mut m = crate::measured::area(cx.doc.settings(), &cx.format(), area, perimeter);
-                m.rows
-                    .extend(ground_rows(std::slice::from_ref(&ring), true, cx));
-                *cx.measured = Some(m);
-                say_ground(&[ring], true, cx);
+                *cx.measured = Some(crate::measured::area(
+                    cx.doc.settings(),
+                    &cx.format(),
+                    area,
+                    perimeter,
+                ));
                 self.measured = Some(Region {
                     outer: Ring {
                         pts: Coords::plane(pts),

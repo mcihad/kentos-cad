@@ -196,25 +196,6 @@
         "children": []
       },
       {
-        "id": "altlik",
-        "name": "OpenStreetMap",
-        "type": "layer",
-        "visible": true,
-        "locked": false,
-        "expanded": true,
-        "style": {
-          "color": "fg",
-          "lineType": "continuous",
-          "lineWeight": 0.25
-        },
-        "children": [],
-        "service": {
-          "kind": "xyz",
-          "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-          "maxZoom": 19
-        }
-      },
-      {
         "id": "arsiv",
         "name": "Arşiv",
         "type": "group",
@@ -807,19 +788,6 @@
                   "plot": true
                 },
                 {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
                   "id": "eski-duvar",
                   "name": "duvar-1",
                   "path": "Arşiv / duvar-1",
@@ -1056,25 +1024,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -1291,19 +1240,6 @@
                   "id": "bos",
                   "name": "Boş",
                   "path": "Boş",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
                   "objects": 0,
                   "color": "fg",
                   "lineType": "continuous",
@@ -1623,25 +1559,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -2053,25 +1970,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -2481,25 +2379,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -2883,25 +2762,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -3244,25 +3104,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -3687,25 +3528,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -4009,19 +3831,6 @@
                   "plot": true
                 },
                 {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
                   "id": "eski-duvar",
                   "name": "duvar-1",
                   "path": "Arşiv / duvar-1",
@@ -4258,25 +4067,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -4443,19 +4233,6 @@
                   "id": "bos",
                   "name": "Boş",
                   "path": "Boş",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
                   "objects": 0,
                   "color": "fg",
                   "lineType": "continuous",
@@ -4736,25 +4513,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -5088,25 +4846,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -5436,25 +5175,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -5788,25 +5508,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -6058,19 +5759,6 @@
                   "plot": true
                 },
                 {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
                   "id": "eski-duvar",
                   "name": "duvar-1",
                   "path": "Arşiv / duvar-1",
@@ -6307,25 +5995,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -6531,19 +6200,6 @@
                   "id": "bos",
                   "name": "Boş",
                   "path": "Boş",
-                  "objects": 0,
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25,
-                  "on": true,
-                  "frozen": false,
-                  "locked": false,
-                  "plot": true
-                },
-                {
-                  "id": "altlik",
-                  "name": "OpenStreetMap",
-                  "path": "OpenStreetMap",
                   "objects": 0,
                   "color": "fg",
                   "lineType": "continuous",
@@ -6824,25 +6480,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -7200,25 +6837,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -7591,25 +7209,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -7954,25 +7553,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -8082,7 +7662,7 @@
       ]
     },
     {
-      "name": "Nesnesizler: servis katmanı boş sayılmaz",
+      "name": "Nesnesizler",
       "steps": [
         {
           "op": "execute",
@@ -8341,25 +7921,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -8745,25 +8306,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -9107,25 +8649,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -9498,25 +9021,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -9918,25 +9422,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -10279,25 +9764,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -10582,25 +10048,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -10889,25 +10336,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -11192,25 +10620,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",
@@ -11499,25 +10908,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "arsiv",
                 "name": "Arşiv",
                 "type": "group",
@@ -11802,25 +11192,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "arsiv",

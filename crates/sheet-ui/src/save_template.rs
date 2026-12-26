@@ -26,7 +26,7 @@ pub struct Origin {
     pub revision: u32,
 }
 
-/// The project types a template may be for (an older template keeps its others).
+/// The project types a template may be for.
 pub const PROJECT_TYPES: [ProjectType; 2] = [ProjectType::Architecture, ProjectType::Cad];
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -299,23 +299,14 @@ impl Designer {
                 .spacing(3),
             );
         // The project types it is for (design §11a).
-        let mut types = column![].spacing(4);
-        let others = d
-            .project_types
-            .iter()
-            .filter(|t| !PROJECT_TYPES.contains(t));
-        let all: Vec<ProjectType> = PROJECT_TYPES.iter().chain(others).copied().collect();
-        for chunk in all.chunks(3) {
-            let mut r = row![].spacing(14);
-            for t in chunk.iter().copied() {
-                r = r.push(
-                    Switch::new(d.project_types.contains(&t), move |on| {
-                        sm(SaveMessage::ProjectType(t, on))
-                    })
-                    .label(type_label(t)),
-                );
-            }
-            types = types.push(r);
+        let mut types = row![].spacing(14);
+        for t in PROJECT_TYPES {
+            types = types.push(
+                Switch::new(d.project_types.contains(&t), move |on| {
+                    sm(SaveMessage::ProjectType(t, on))
+                })
+                .label(type_label(t)),
+            );
         }
         let mut col = column![caption("İş türleri"), types].spacing(3);
         if d.project_types.is_empty() {

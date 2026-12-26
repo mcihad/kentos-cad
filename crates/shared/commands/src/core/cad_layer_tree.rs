@@ -151,8 +151,7 @@ pub struct FieldRename {
 /// node: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`
 /// (move's `parent` a layer), `move_into_itself` (move's `parent` the node or
 /// under it), `not_a_layer` (duplicate, merge's target and sources, fields: a
-/// group), `service_layer` (duplicate, merge's target and sources, fields: a
-/// layer drawn from a map service), `layer_locked` (move: the node or the
+/// group), `layer_locked` (move: the node or the
 /// group it goes into locked, by itself or a group above; duplicate, merge's
 /// target and sources: locked), `unknown_block` (purge's `blocks[i]`),
 /// `layer_refused` (what the drawing refuses: remove's last, active or
@@ -345,8 +344,7 @@ pub enum LayerSetOperation {
 /// empty or only white space), `no_value` (visible, locked, plot, frozen
 /// without `value`); then `invalid_revision`, `revision_conflict` (status
 /// `conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`
-/// (active: a group), `service_layer` (active: a layer drawn from a map
-/// service holds no objects), `layer_frozen` (active: a frozen layer, or one
+/// (active: a group), `layer_frozen` (active: a frozen layer, or one
 /// in a frozen group), `active_frozen` (frozen: the active layer, or a group
 /// holding it)).
 /// A change that changes nothing answers `changed` false.

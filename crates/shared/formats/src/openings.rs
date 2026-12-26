@@ -121,7 +121,6 @@ pub fn plain_pieces(base: &EntityBase, o: &OpeningFields, view: View) -> Vec<Ent
     let place: Vec<CoreVec2> = o.place.iter().map(core).collect();
     let mut plain = base.clone();
     plain.attachments.clear();
-    plain.label_pins.clear();
     plain.label = None;
     let back = |p: CoreVec2| Vec2 { x: p.x, y: p.y };
     opening::pieces_at(&place, &spec(o), view)

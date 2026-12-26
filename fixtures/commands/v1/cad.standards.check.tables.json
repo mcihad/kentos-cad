@@ -381,25 +381,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -1497,25 +1478,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -2503,25 +2465,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -3533,25 +3476,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -4553,25 +4477,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -5649,25 +5554,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -6655,25 +6541,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -7703,25 +7570,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -8691,25 +8539,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -9749,25 +9578,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -10805,25 +10615,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -11861,25 +11652,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -12919,25 +12691,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -13977,25 +13730,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -15035,25 +14769,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -16093,25 +15808,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -17151,25 +16847,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -18209,25 +17886,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -19229,25 +18887,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -20226,25 +19865,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -20767,25 +20387,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -21308,25 +20909,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -21849,25 +21431,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -22390,25 +21953,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",
@@ -22932,25 +22476,6 @@
        "lineWeight": 0.13
       },
       "children": []
-     },
-     {
-      "id": "altlik",
-      "name": "OpenStreetMap",
-      "type": "layer",
-      "visible": true,
-      "locked": false,
-      "expanded": true,
-      "style": {
-       "color": "fg",
-       "lineType": "continuous",
-       "lineWeight": 0.25
-      },
-      "children": [],
-      "service": {
-       "kind": "xyz",
-       "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-       "maxZoom": 19
-      }
      }
     ],
     "activeLayer": "kat1",

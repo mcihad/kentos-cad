@@ -233,9 +233,6 @@ verilemediğini söyler.
 
 `units` sayının başka birimle yazılmasını sağlar; kod değeri alanın kendi biriminde alır.
 
-## §67. İlişki seçicisi ve listesi: `relationPicker`, `relationList`
-
-`relationPicker` ve `relationList` projenin bir ilişkisinin kayıtlarını çizimden okur; Python çalışmaz.
 
 ## §68. Panelde ek listesi: `attachments`
 

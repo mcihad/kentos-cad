@@ -74,7 +74,7 @@ ENTS = [POLY, LINE, AREA, LOCKED, TEXT, ISLAND, TWO]
 def setup():
     return {"format": "kentos.document", "version": 2, "name": "Eğimle kot",
             "settings": {"srid": 5254, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                         "plotScale": 1000.0, "workspace": "cad", "cadWork": "map"},
+                         "plotScale": 1000.0, "workspace": "cad", "cadWork": "architecture"},
             "origin": {"x": X0, "y": Y0}, "layers": [layer("0", "0"), layer("tasarim", "Tasarım"),
                                                      layer("kilitli", "Kilitli", locked=True)],
             "activeLayer": "tasarim", "entities": copy.deepcopy(ENTS), "uids": [uid(i + 1) for i in range(len(ENTS))],

@@ -304,8 +304,7 @@ pub struct TranslateRule {
 /// `empty_name` (`rules[i].to`), `invalid_pattern` (`rules[i].from`),
 /// `invalid_color`, `invalid_line_weight` (`rules[i]…`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
-/// `layer_not_found`, `not_a_group` (`parent`); `service_layer` (a rule's
-/// `to` names a layer drawn from a service); `layer_locked` (a source or a
+/// `layer_not_found`, `not_a_group` (`parent`); `layer_locked` (a source or a
 /// standard layer taking part locked, by itself or a group above: nothing
 /// is written).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

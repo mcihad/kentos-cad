@@ -42,40 +42,12 @@ impl Document {
                 self.layers.replace_fields(layer, after);
                 return;
             }
-            Op::LayerTemporal { layer, after, .. } => {
-                self.layers.replace_temporal(layer, after);
-                return;
-            }
-            Op::LayerFilter { layer, after, .. } => {
-                self.layers.replace_filter(layer, after.as_deref());
-                return;
-            }
-            Op::LayerInfo { layer, after, .. } => {
-                self.layers.replace_info(layer, after);
+            Op::LayerDerivation { layer, after, .. } => {
+                self.layers.replace_derivation(layer, after.as_deref());
                 return;
             }
             Op::LayerGeometry { layer, after, .. } => {
                 self.layers.replace_geometry(layer, *after);
-                return;
-            }
-            Op::LayerTableStyles { layer, after, .. } => {
-                self.layers.replace_table_styles(layer, after);
-                return;
-            }
-            Op::LayerSubtypes { layer, after, .. } => {
-                self.layers.replace_subtypes(layer, after.as_deref());
-                return;
-            }
-            Op::LayerContingents { layer, after, .. } => {
-                self.layers.replace_contingents(layer, after);
-                return;
-            }
-            Op::LayerRules { layer, after, .. } => {
-                self.layers.replace_rules(layer, after);
-                return;
-            }
-            Op::LayerIndexes { layer, after, .. } => {
-                self.layers.replace_indexes(layer, after);
                 return;
             }
             // A node still holding objects stays: taking it away would leave

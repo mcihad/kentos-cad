@@ -235,7 +235,6 @@ fn a_grip_that_would_break_the_shape_is_left_where_it_was() {
                 label: None,
                 symbol: None,
                 line_weight: None,
-                label_pins: Vec::new(),
                 attachments: Vec::new(),
             },
             c: Wire { x: E, y: N + 20.0 },

@@ -366,7 +366,6 @@ fn read_by(
     let plan = ImportPlan {
         label: "CAD dosyası aç".into(),
         group: None,
-        source_srid: (srid != 0).then_some(srid),
         layers: result
             .layers
             .iter()

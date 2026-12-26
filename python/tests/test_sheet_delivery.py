@@ -5,8 +5,6 @@ import kentos.cad as cad
 ROOT=Path(__file__).resolve().parents[2]
 from drawing_files import read_file,write_drawing
 FX=json.loads((ROOT/'fixtures/sheet/v1/delivery.json').read_text())
-# The fixture's cases of what KentOS no longer has: the project's data profiles, bound sources.
-GONE=('project data profile and mapping','bound GeoPackage stays portable')
 def resolve(v,work):
  if isinstance(v,str):return v.replace('$work',str(work))
  if isinstance(v,list):return [resolve(x,work) for x in v]
@@ -21,7 +19,6 @@ def source(c,work):
   path.write_bytes((ROOT/'fixtures'/f['fixture']).read_bytes() if 'fixture' in f else f['text'].encode())
  model=copy.deepcopy(FX['model']);model['entities']+=resolve(c['entities'],work)
  if c.get('fontMissing'):model['settings']['textStyles']=[dict(id='font-style',name='Özgün',font='barlow',fontFile='romans.shx')]
- if c.get('service'):model['layers'][1]['service']=dict(kind='xyz',url='https://invalid.example/{z}/{x}/{y}.png')
  doc=cad.Document.from_bytes(json.dumps(model).encode());book=copy.deepcopy(FX['book'])
  if c.get('profile'):
   p=copy.deepcopy(FX['profile']);captured=copy.deepcopy(p);captured['name']='Önceki baskı';captured['entries'][0]['style']['lineWeight']=350
@@ -62,13 +59,11 @@ def local_links(saved,folder):
   if 'xref' in block:
    x=block['xref'];path=folder/x['relative'];assert path.is_file();assert hashlib.sha256(path.read_bytes()).hexdigest()==x['digest']
   else:entities(block.get('entities',[]))
- for s in saved['settings'].get('sources',[]):
-  assert (folder/s['relative']).is_file();assert hashlib.sha256((folder/s['relative']).read_bytes()).hexdigest()==s['revision']
 
 class SheetDelivery(unittest.TestCase):
  def test_independent_deliveries_relocation_and_tamper_through_typed_api(self):
   self.assertGreaterEqual(len(FX['cases']),20)
-  for n,c in enumerate(c for c in FX['cases'] if c['name'] not in GONE):
+  for n,c in enumerate(FX['cases']):
    with self.subTest(c['name']),tempfile.TemporaryDirectory(prefix='kentos-delivery-python-') as name:
     root=Path(name);work=root/'work';target=root/'delivery';doc=source(c,work)
     if c.get('target') in ('empty','nonempty'):target.mkdir()

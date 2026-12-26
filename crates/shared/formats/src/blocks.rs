@@ -128,7 +128,6 @@ impl Placing {
                     label: None,
                     symbol: None,
                     line_weight: None,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 };
                 Some((
@@ -758,8 +757,6 @@ pub(crate) fn shape(e: &Entity) -> Shape {
                 opacity: f.opacity,
             }
         }
-        // A record has no geometry.
-        Entity::Record(_) => Shape::Record {},
         Entity::Wall(w) => crate::walls::core_wall(&w.wall),
         Entity::Opening(o) => crate::openings::core_opening(&o.opening),
         Entity::Space(s) => crate::spaces::core_space(&s.space),
@@ -852,7 +849,6 @@ fn entity(s: &Shape) -> Option<Entity> {
         label: None,
         symbol: None,
         line_weight: None,
-        label_pins: Vec::new(),
         attachments: Vec::new(),
     };
     let path =
@@ -1137,8 +1133,7 @@ fn entity(s: &Shape) -> Option<Entity> {
         | Shape::Table { .. }
         | Shape::Image { .. }
         | Shape::Raster { .. }
-        | Shape::PointCloud { .. }
-        | Shape::Record {} => {
+        | Shape::PointCloud { .. } => {
             return None;
         }
         // A block holds no wall (docs/adr/0339 §4).

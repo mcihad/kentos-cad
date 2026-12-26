@@ -81,7 +81,6 @@ def layers():
         node("anot", "A-NOT"),
         node("kat1", "Kat1"),
         node("cizgi", "Noktalı çizgiler", style=NOKTA),
-        node("altlik", "OpenStreetMap", service=T.OSM),
     ]
 
 
@@ -125,7 +124,7 @@ def plot_text(p):
 
 
 def leaves(nodes):
-    return [n for n, _ in walk(nodes) if n["type"] == "layer" and "service" not in n]
+    return [n for n, _ in walk(nodes) if n["type"] == "layer"]
 
 
 def standard_index(st, name):
@@ -387,9 +386,6 @@ def check_cases():
                                                     node("kat1", "Kat1")],
                                               entities=[ent(1, "wall", 0), ent(2, "kat1", 1)])),
         check_case("Projenin yazı tipi standartta varsa bulgu yok", INPUT, STANDARD, doc=setup(drawingFont="arimo")),
-        check_case("Servis katmanı denetlenmez", INPUT, STANDARD,
-                   doc=setup(tree=[node("altlik", "OpenStreetMap", service=T.OSM), node("kat1", "A-YAZI", style=YAZI)],
-                             entities=[ent(1, "kat1", 0)])),
         check_case("Boş çizim: bütün standart katmanlar ve stiller eksik",
                    INPUT, STANDARD, doc=setup(tree=[node("kat1", "A-YAZI", style=YAZI)], entities=[ent(1, "kat1", 0)],
                                               textStyles=[], dimensionStyles=[], drawingFont="barlow")),
@@ -504,11 +500,6 @@ def apply_cases():
     out.append({**refused("birleşecek katman kilitli", {"standard": STANDARD}, "layer_locked",
                           "“kapı_eski” katmanı kilitli; çevrilemez. Kilidini Katmanlar panelinden açın ya da kuralı (“kapı*,kapi*”) daraltın.",
                           "standard", lt, IDS), "setup": setup(tree=lt)})
-    servis = {**STANDARD, "layers": [{"name": "OpenStreetMap", "color": "fg", "lineType": "continuous", "lineWeight": 0.18,
-                                       "from": "kat#"}]}
-    out.append({**refused("standart katman servisten", {"standard": servis}, "service_layer",
-                          "“OpenStreetMap” servisten çizilir ve nesne tutmaz; katmanlar ona çevrilemez. Kurala başka bir ad verin.",
-                          "standard", t, IDS), "setup": d})
     out.append({**refused("geçersiz beklenen sürüm", {"standard": STANDARD, "expectedRevision": "on iki"}, "invalid_revision",
                           INVALID_REVISION, "expectedRevision", t, IDS), "setup": d})
     out.append({**T.conflict_case("sürüm çakışması: hiçbir şey yazılmaz",

@@ -572,15 +572,7 @@ def field_problem(f):
                 return f"“{name}” çok değerli; değer listesinin kodlarında ve etiketlerinde “;” olamaz."
             codes.add(code)
             labels.add(folded(trim(label)))
-    # sharing and summing keep the total to the last digit; the least and greatest are numbers'.
-    units = k == "integer" or (k == "decimal" and "scale" in f)
-    if f.get("split") == "ratio" and not units:
-        return f"“{name}” alanı oranla paylaştırılamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
-    if f.get("merge") == "sum" and not units:
-        return f"“{name}” alanı toplanamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
-    if f.get("merge") in ("min", "max") and k not in ("integer", "decimal"):
-        return f"“{name}” alanında en küçüğü ve en büyüğü yalnız sayı alanlarında olur."
-    # docs/adr/0438 §3–§5: the range's left-out ends, the unit, unique, a value's description and days.
+    # docs/adr/0438 §3–§5: the range's left-out ends, the unit, a value's description.
     if f.get("minExclusive") and "min" not in f:
         return f"“{name}” alanının alt ucu en azı olmadan hariç tutulamaz."
     if f.get("maxExclusive") and "max" not in f:
@@ -595,19 +587,10 @@ def field_problem(f):
             return f"“{name}” alanında birim yalnız sayı alanlarında olur."
         if trim(u) == "" or trim(u) != u or len(u) > 16 or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in u):
             return f"“{name}” alanının birimi boş olamaz, en çok 16 karakterdir, boşlukla başlayıp bitmez."
-    if f.get("unique") and k == "boolean":
-        return f"“{name}” evet/hayır alanı; tekil olamaz (iki değeri var)."
-    if f.get("unique") and f.get("multiple"):
-        return f"“{name}” çok değerli; tekil olamaz."
     for v in f.get("values", []):
         code = v["code"]
         if "description" in v and (trim(v["description"]) == "" or len(v["description"]) > 500):
             return f"“{name}” alanının “{code}” değerinin açıklaması boş olamaz ve en çok 500 karakterdir."
-        for key, word in (("from", "başlangıcı"), ("until", "bitişi")):
-            if key in v and parse_date(v[key]) != v[key]:
-                return f"“{name}” alanının “{code}” değerinin geçerlilik {word} “{v[key]}” bir tarih değil (YYYY-AA-GG)."
-        if "from" in v and "until" in v and v["from"] > v["until"]:
-            return f"“{name}” alanının “{code}” değerinin geçerliliği bitişinden sonra başlıyor."
     # at least one value is offered; the default is not retired.
     if f.get("values") and all(v.get("retired") for v in f["values"]):
         return f"“{name}” alanının bütün değerleri kullanımdan kalkmış; en az biri sunulmalı."
@@ -804,12 +787,6 @@ PROBLEMS = [
     ("saatte-liste", [{**TM, "values": [{"code": "08:00:00", "label": "Sabah"}]}]),
     ("saat-varsayılanı", [{**TM, "default": "08:30:00"}, {**DT, "default": "2026-10-16T08:30:00"}]),
     ("saat-varsayılanı-tek-biçim", [{**TM, "default": "8:30"}]),
-    ("paylaştırma-ve-toplam", [{"name": "Pay", "kind": "integer", "split": "ratio", "merge": "sum"},
-                               {"name": "Alan", "kind": "decimal", "scale": 2, "split": "ratio", "merge": "max"},
-                               {"name": "Not", "kind": "text", "split": "clear", "merge": "first"}]),
-    ("basamaksız-ondalık-paylaşılmaz", [{"name": "Alan", "kind": "decimal", "split": "ratio"}]),
-    ("metin-toplanmaz", [{"name": "Ad", "kind": "text", "merge": "sum"}]),
-    ("tarihte-en-küçük-yok", [{"name": "Tarih", "kind": "date", "merge": "min"}]),
     ("kalkmış-değer", [{"name": "Tür", "kind": "text", "values": [{"code": "K", "label": "Konut"}, {"code": "E", "label": "Eski", "retired": True}]}]),
     ("bütün-değerler-kalkmış", [{"name": "Tür", "kind": "text", "values": [{"code": "E", "label": "Eski", "retired": True}]}]),
     ("kalkmış-varsayılan", [{"name": "Tür", "kind": "text", "values": [{"code": "K", "label": "Konut"}, {"code": "E", "label": "Eski", "retired": True}],
@@ -831,7 +808,7 @@ INFER = [
     ("tarih-ile-tarih-saat", [{"T": "2026-10-16"}, {"T": "2026-10-16 10:00"}]),
 ]
 
-# ranges with left-out ends and units, unique, values' descriptions and days.
+# ranges with left-out ends and units, values' descriptions.
 EXCL = {"name": "Kat", "kind": "integer", "min": "0", "max": "60", "minExclusive": True}
 EXCL_BOTH = {"name": "Oran", "kind": "decimal", "min": "0", "max": "1", "minExclusive": True, "maxExclusive": True}
 AREA_U = {"name": "Taban alanı", "kind": "decimal", "scale": 2, "min": "0", "minExclusive": True, "unit": "m²"}
@@ -848,17 +825,8 @@ PROBLEMS += [
     ("metinde-birim", [{"name": "Ad", "kind": "text", "unit": "m"}]),
     ("boş-birim", [{"name": "Alan", "kind": "decimal", "unit": " "}]),
     ("uzun-birim", [{"name": "Alan", "kind": "decimal", "unit": "metrekare-yüzölçümü"}]),
-    ("tekil", [{"name": "Ada/Parsel", "kind": "text", "unique": True}, {"name": "No", "kind": "integer", "unique": True}]),
-    ("evet-hayır-tekil-olmaz", [{"name": "Ruhsat", "kind": "boolean", "unique": True}]),
-    ("çok-değerli-tekil-olmaz", [{**MANY, "unique": True}]),
-    ("değer-açıklaması-ve-günleri", [{"name": "Durum", "kind": "text", "values": [
-        {"code": "iyi", "label": "İyi", "description": "Kusur yok."},
-        {"code": "yeni", "label": "Yeni sınıf", "from": "2026-01-01"},
-        {"code": "eski", "label": "Eski sınıf", "from": "2020-01-01", "until": "2025-12-31"}]}]),
+    ("değer-açıklaması", [{"name": "Durum", "kind": "text", "values": [{"code": "iyi", "label": "İyi", "description": "Kusur yok."}]}]),
     ("boş-açıklama", [{"name": "Durum", "kind": "text", "values": [{"code": "iyi", "label": "İyi", "description": "  "}]}]),
-    ("geçersiz-gün", [{"name": "Durum", "kind": "text", "values": [{"code": "iyi", "label": "İyi", "until": "2026-02-30"}]}]),
-    ("ters-günler", [{"name": "Durum", "kind": "text", "values": [{"code": "iyi", "label": "İyi", "from": "2026-05-01",
-                                                                    "until": "2026-01-01"}]}]),
 ]
 
 DISPLAY = [(BOOL, "true"), (BOOL, "false"), (BOOL, "evet"), (DATE, "2026-10-07"), (DATE, "07.10.2026"), (LIST_T, "T"), (LIST_T, "X"), (LIST_N, "2"), (DEC, "12.50"),
@@ -903,13 +871,11 @@ PROBLEMS += [
                                                    "values": [{"code": "9007199254740993", "label": "Büyük"}]}]),
     ("büyük-tam-sayı-tek-biçim", [{"name": "Sıra", "kind": "bigint", "min": "+5"}]),
     ("büyük-tam-sayı-sınırı", [{"name": "Sıra", "kind": "bigint", "max": "9223372036854775808"}]),
-    ("büyük-tam-sayı-toplanmaz", [{"name": "Sıra", "kind": "bigint", "merge": "sum"}]),
     ("an-aralığı", [INS_R]),
     ("an-ters-aralık", [{"name": "An", "kind": "instant", "min": "2026-01-01T03:00:00+03:00", "max": "2025-12-31T23:59:59Z"}]),
     ("an-eşit-uçlar-hariç", [{"name": "An", "kind": "instant", "min": "2026-01-01T03:00:00+03:00", "max": "2026-01-01T00:00:00Z",
                               "maxExclusive": True}]),
     ("an-aralığı-tek-biçim", [{"name": "An", "kind": "instant", "min": "2026-01-01T00:00:00+00:00"}]),
-    ("an-tekil", [{"name": "An", "kind": "instant", "unique": True}]),
     ("uuid-aralık-olmaz", [{"name": "Kimlik", "kind": "uuid", "min": UUID_A}]),
     ("uuid-birim-olmaz", [{"name": "Kimlik", "kind": "uuid", "unit": "x"}]),
     ("json-liste-olmaz", [{"name": "Ek", "kind": "json", "values": [{"code": "1", "label": "Bir"}]}]),

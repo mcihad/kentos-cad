@@ -117,7 +117,7 @@ pub fn find(doc: &Document, input: &LayersFind) -> Vec<LayerFound> {
                 locked: tree.is_locked(&n.id),
                 plot: tree.printed(&n.id),
             };
-            let empty = objects == 0 && n.service.is_none();
+            let empty = objects == 0;
             let keep = input
                 .name
                 .as_deref()

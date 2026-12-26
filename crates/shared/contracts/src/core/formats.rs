@@ -368,7 +368,7 @@ pub struct DxfReadOptions {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub enum ClosedPolylines {
-    /// An area: what a GIS project wants of a parcel's boundary.
+    /// An area.
     #[default]
     Area,
     /// A closed line: a CAD drawing's polyline stays a line.

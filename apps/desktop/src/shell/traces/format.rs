@@ -275,10 +275,6 @@ pub struct Expect {
     /// The drawing's journal (docs/adr/0253 §3): edits made without a
     /// command, command rows done, and that it replays to the same drawing.
     pub(super) journal: Option<JournalExpect>,
-    /// The label pins of the objects named, by id: each pin's class (`null` the
-    /// object's first label), place from the object's anchor (`clickTolerance`), turn (1e-9) and
-    /// whether it hides the label; `[]` none.
-    pub(super) label_pins: Option<std::collections::BTreeMap<String, Vec<PinExpect>>>,
     /// Bilgi's card (docs/adr/0225 §5): only the fields written, each exactly; `null` when it is closed, and
     /// absent differ.
     #[serde(default, deserialize_with = "present")]
@@ -317,20 +313,6 @@ pub struct InfoCardExpect {
     pub(super) title: Option<String>,
     pub(super) rows: Option<Vec<String>>,
     pub(super) attachments: Option<usize>,
-}
-
-/// A label pin as a step expects it: absent fields are absent in the pin.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct PinExpect {
-    #[serde(default)]
-    pub(super) class: Option<String>,
-    #[serde(default)]
-    pub(super) at: Option<[f64; 2]>,
-    #[serde(default)]
-    pub(super) rotation: Option<f64>,
-    #[serde(default)]
-    pub(super) hidden: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]

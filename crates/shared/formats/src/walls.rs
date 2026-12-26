@@ -329,7 +329,6 @@ fn plain_of(base: &EntityBase, pieces: Vec<kentos_geometry_core::block::Piece>) 
     for piece in pieces {
         let mut b = base.clone();
         b.attachments.clear();
-        b.label_pins.clear();
         b.label = None;
         if piece.color.is_some() {
             b.color = piece.color.clone();
@@ -483,7 +482,6 @@ mod tests {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         let uid = "0192f5a1-2590-7000-8000-000000000071".to_owned();
@@ -603,7 +601,6 @@ mod tests {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         let uid = "0192f5a1-2590-7000-8000-000000000072".to_owned();

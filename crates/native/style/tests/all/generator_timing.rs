@@ -80,7 +80,6 @@ fn build(entities: &[Entity], store: &Store, style: &LayerStyle) -> StyledLayer 
         plot_scale: 1000.0,
         screen: false,
         hairlines: false,
-        screen_widths: false,
         clip: None,
         library: &library,
         view: View::default(),

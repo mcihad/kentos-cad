@@ -323,7 +323,6 @@ pub(super) const ENTRIES: &[Entry] = &[
             "invalid_input",
             "invalid_tolerance",
             "layer_not_found",
-            "source_unreachable",
             "input_too_large",
             "nothing_to_export",
             "exchange_unreadable",

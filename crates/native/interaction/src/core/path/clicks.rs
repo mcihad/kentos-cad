@@ -241,10 +241,7 @@ impl Path {
         });
         cx.say(Level::Success, text);
         let (area, around) = area_and_perimeter(&rings, net_area(&region), perimeter(&region), cx);
-        let mut m = crate::measured::area(cx.doc.settings(), &f, area, around);
-        m.rows.extend(ground_rows(&rings, true, cx));
-        *cx.measured = Some(m);
-        say_ground(&rings, true, cx);
+        *cx.measured = Some(crate::measured::area(cx.doc.settings(), &f, area, around));
         self.measured = Some(region);
     }
 

@@ -34,15 +34,7 @@
      "size": 6
     }
    },
-   "children": [],
-   "card": {
-    "title": "{Ad}",
-    "fields": [
-     "Tarih",
-     "Yön",
-     "Kamera"
-    ]
-   }
+   "children": []
   },
   {
    "id": "parsel",
@@ -57,26 +49,7 @@
     "lineWeight": 0.35,
     "fill": "#3E63DD14"
    },
-   "children": [],
-   "actions": [
-    {
-     "name": "Haritada aç",
-     "target": "https://www.openstreetmap.org/?mlat={$enlem}&mlon={$boylam}#map=19/{$enlem}/{$boylam}"
-    },
-    {
-     "name": "Tapu belgesi",
-     "target": "belgeler/tapu-{Ada}-{Parsel}.pdf"
-    }
-   ],
-   "card": {
-    "title": "Parsel {Ada}/{Parsel}",
-    "fields": [
-     "Mahalle",
-     "Nitelik",
-     "Malik"
-    ],
-    "text": "Hesaplanan alan: {yuvarla($alan, 2)} m²\nÇevre: {yuvarla($çevre, 2)} m"
-   }
+   "children": []
   },
   {
    "id": "yapi",

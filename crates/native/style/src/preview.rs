@@ -186,10 +186,8 @@ pub fn preview(
         line_weight: 0.25,
         fill: None,
         point: None,
-        label: None,
         pick_interior: None,
         renderer: Some(json!({ "type": "single", "symbols": { kind.class().key(): symbol } })),
-        labels: None,
     };
     let opts = BuildOptions {
         line_types: None,
@@ -198,7 +196,6 @@ pub fn preview(
         plot_scale: 1000.0,
         screen: false,
         hairlines: false,
-        screen_widths: false,
         clip: None,
         library,
         view: Default::default(),

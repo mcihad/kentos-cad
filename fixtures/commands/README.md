@@ -121,8 +121,6 @@ Yalnız yazılan alanlar denetlenir.
 | `blocks` | çizimin blok tanımları sırasıyla, her biri kimliği hariç, alan alan eşit (ADR 0144) |
 | `blockIds` | `{ "ad": kimlik }`: o adlı bloğun kimliği; `"new"`: kurulumdakilerin ve `captureBlock`'un sakladıklarının hiçbiri değildir; `"$block:ad"` ya da kimliğin kendisi |
 | `layers` | katman ağacının tamamı, her düğüm bütün alanlarıyla (ADR 0208 §15) |
-| `connections` | projenin bağlantıları (ADR 0208 §2) |
-| `networks` | projenin ağları (ADR 0209 §2) |
 | `activeLayer` | etkin katmanın kimliği; `"$layer"` da olur (ADR 0248) |
 | `name` | çizimin adı (ADR 0248 §6) |
 | `settings` | `{ "anahtar": değer }`: projenin ayarlarından yalnız verilenler, alan alan eşit; yazılmayan (boş liste, verilmeyen değer) `null` (ADR 0248) |

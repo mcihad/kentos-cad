@@ -40,7 +40,6 @@ fn the_package_carries_the_open_files_and_their_matrix_over_mcp() {
     };
     assert_eq!(state("blocks"), "kept");
     assert_eq!(state("tables"), "kept");
-    assert_eq!(state("relations"), "lost");
     let manifest: Value =
         serde_json::from_slice(&std::fs::read(out.join("paket.json")).unwrap()).unwrap();
     assert_eq!(manifest["exchange"]["rows"], json!(rows));

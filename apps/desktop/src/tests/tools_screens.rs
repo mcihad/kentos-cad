@@ -301,7 +301,6 @@ fn mm_labels(app: &mut App) {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         slots.push(
@@ -324,13 +323,7 @@ fn mm_labels(app: &mut App) {
         );
     }
     // A plain style: the sample's parcel band would hide two-metre rooms.
-    let mut style = kentos_domain::default_style();
-    style.label = Some(
-        serde_json::from_str(
-            r#"{"placement":"center","size":12,"text":"Ad || ' ' || $alan || ' mm²'"}"#,
-        )
-        .expect("a label style"),
-    );
+    let style = kentos_domain::default_style();
     doc.model.set_layer_style(&layer, style, "Etiketler");
     crate::elevation_scenes::select(app, &slots[..1]);
     crate::elevation_scenes::panel_room(app);

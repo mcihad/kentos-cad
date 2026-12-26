@@ -1,14 +1,9 @@
-//! Attachments, actions and information cards in the project file
-//! (docs/adr/0225, docs/specs/kcad-v2.md §6.5, §6.6): document schema 40 is
-//! written only for a drawing with an object's attachment or a layer's action
-//! or card; every other drawing keeps its schema and its bytes. They come
-//! back as they were, a card's switches written only off; the writer refuses
-//! what the reader would; the reader's errors name their places; the typed
-//! columns carry attachments.
+//! Attachments in the project file (docs/adr/0225, docs/specs/kcad-v2.md §6.6): document schema 40 is
+//! written only for a drawing with an object's attachment; every other drawing keeps its schema and its
+//! bytes. They come back as they were; the writer refuses what the reader would; the reader's errors name
+//! their places; the typed columns carry them.
 
-use kentos_kcad::contracts::{
-    Attachment, DocumentSnapshotV2, Entity, InfoCard, LayerAction, LayerNodeType,
-};
+use kentos_kcad::contracts::{Attachment, DocumentSnapshotV2, Entity};
 use kentos_kcad::{Code, Quiet};
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../fixtures/kcad/v2/");
@@ -52,15 +47,8 @@ fn attached(attachments: Vec<Attachment>) -> DocumentSnapshotV2 {
     doc
 }
 
-fn action(name: &str, target: &str) -> LayerAction {
-    LayerAction {
-        name: name.into(),
-        target: target.into(),
-    }
-}
-
 #[test]
-fn only_a_drawing_with_attachments_actions_or_a_card_is_schema_40() {
+fn only_a_drawing_with_attachments_is_schema_40() {
     let of = |doc: &DocumentSnapshotV2| schema(&kentos_kcad::encode_verified(doc).expect("writes"));
     let data = read("attachments.kcad");
     assert_eq!(schema(&data), 40);
@@ -71,22 +59,8 @@ fn only_a_drawing_with_attachments_actions_or_a_card_is_schema_40() {
         of(&attached(vec![linked("Tapu", "belgeler/101-5.pdf")])),
         40
     );
-    let mut doc = content("minimal.json");
-    doc.layers[0].actions = vec![action("Parsel sorgu", "https://a.org/{Ada}")];
-    assert_eq!(of(&doc), 40);
-    let mut doc = content("minimal.json");
-    doc.layers[0].card = Some(InfoCard {
-        actions: false,
-        ..InfoCard::default()
-    });
-    assert_eq!(of(&doc), 40);
-    // A default card is a card too: a field the file holds.
-    let mut doc = content("minimal.json");
-    doc.layers[0].card = Some(InfoCard::default());
-    assert_eq!(of(&doc), 40);
-    // The newest drawings before it keep their schemas.
+    // The newest drawing before it keeps its schema.
     assert_eq!(of(&content("measures.json")), 39);
-    assert_eq!(of(&content("filters.json")), 35);
 }
 
 #[test]
@@ -105,13 +79,6 @@ fn they_come_back_as_they_were() {
         Some("2019 tapusu\nAsıl nüsha kurumda")
     );
     assert!(parcel[1].asset.is_some() && parcel[2].url.is_some());
-    let parsel = &again.layers[0];
-    assert_eq!(parsel.actions.len(), 3);
-    let card = parsel.card.as_ref().expect("a card");
-    assert!(card.attachments && card.actions);
-    assert_eq!(card.fields, ["Malik", "Nitelik"]);
-    let direk = again.layers[1].card.as_ref().expect("a card");
-    assert!(!direk.attachments && direk.actions && direk.title.is_none());
 }
 
 #[test]
@@ -140,26 +107,6 @@ fn the_writer_refuses_what_the_reader_would() {
         e.message.contains("blok tanımının nesnesinde ek olmaz"),
         "{e}"
     );
-    // A group has neither actions nor a card; a layer drawn from a service neither.
-    let mut doc = content("minimal.json");
-    doc.layers[0].kind = LayerNodeType::Group;
-    doc.layers[0].card = Some(InfoCard::default());
-    assert_eq!(refused(doc).code, Code::BadValue);
-    let mut doc = content("services.json");
-    let tiles = doc
-        .layers
-        .iter_mut()
-        .flat_map(|n| n.children.iter_mut())
-        .find(|n| n.service.is_some())
-        .expect("a service layer");
-    tiles.actions = vec![action("A", "https://a.org")];
-    let e = refused(doc);
-    assert_eq!(e.code, Code::BadValue);
-    assert!(e.message.contains("nesneleri olan katmanda"), "{e}");
-    // Two actions of one name, whatever its case.
-    let mut doc = content("minimal.json");
-    doc.layers[0].actions = vec![action("Sorgu", "a"), action("SORGU", "b")];
-    assert_eq!(refused(doc).code, Code::BadValue);
 }
 
 #[test]
@@ -190,18 +137,6 @@ fn the_readers_errors_name_their_places() {
             "broken/attachments-in-block.kcad",
             Code::UnknownField,
             "circle/attachments",
-        ),
-        (
-            "broken/actions-in-schema-39.kcad",
-            Code::UnknownField,
-            "layers/0/actions",
-        ),
-        ("broken/actions-on-group.kcad", Code::BadValue, "layers/0"),
-        ("broken/card-switch-on.kcad", Code::BadValue, "card"),
-        (
-            "broken/card-unknown-field.kcad",
-            Code::UnknownField,
-            "card/color",
         ),
     ] {
         let e = refused(file);

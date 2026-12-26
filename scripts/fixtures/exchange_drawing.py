@@ -7,8 +7,7 @@ and one object's own colour. Written as a KentOS document (v2, persistent ids) t
 fixtures/exchange/v1/devir.json.
 
 The second drawing (docs/adr/2380), fixtures/exchange/v1/devir-blok.json, is the first with a block (“Rögar”: a
-circle and a letter, inserted with an attribute on Baca), a table (two rows, two columns on Yazı) and a relation of the
-project (“Parselin malikleri”: Malik's points hold the parcel's persistent id in `parsel_id`).
+circle and a letter, inserted with an attribute on Baca) and a table (two rows, two columns on Yazı).
 
     python3 scripts/fixtures/exchange_drawing.py [--check]
 """
@@ -64,34 +63,29 @@ def document():
         ents.append({**e, "id": n})
     return {"format": "kentos.document", "version": 2, "name": "Aktarım örneği", "settings": {
         "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
-        "plotScale": 1000.0, "workspace": "cad", "cadWork": "map", "drawingFont": "barlow"},
+        "plotScale": 1000.0, "workspace": "cad", "cadWork": "architecture", "drawingFont": "barlow"},
         "origin": {"x": X0, "y": Y0}, "layers": layers, "activeLayer": "0", "entities": ents,
         "uids": [uid(n) for n in range(1, len(ents) + 1)], "styles": {"items": [], "categories": []}}
 
 
 def block_document():
-    """The first drawing with a block, a table and a relation (docs/adr/2380)."""
+    """The first drawing with a block and a table (docs/adr/2380)."""
     d = document()
-    d["name"] = "Aktarım örneği: blok, tablo, ilişki"
-    d["layers"].append(layer("malik", "Malik"))
+    d["name"] = "Aktarım örneği: blok ve tablo"
     d["blocks"] = [{"id": BLOCK_ID, "name": "Rögar", "base": {"x": 0.0, "y": 0.0}, "entities": [
         {"kind": "circle", "id": 1, "layerId": "0", "attrs": {}, "c": {"x": 0.0, "y": 0.0}, "r": 0.75},
         {"kind": "text", "id": 2, "layerId": "0", "attrs": {}, "p": {"x": -0.16, "y": -0.18}, "text": "R",
          "height": 0.5, "rotation": 0.0}]}]
-    parcel = d["uids"][6]
     more = [
         {"kind": "insert", "layerId": "baca", "attrs": {"Ad": "R-1"}, "block": BLOCK_ID, "p": P(90.0, 80.0),
          "scale": 1.0, "rotation": 0.0},
         {"kind": "table", "layerId": "yazi", "attrs": {}, "p": P(160.0, 40.0), "rotation": 0.0, "height": 1.0,
          "rows": [2.0, 2.0], "columns": [10.0, 12.0], "cells": [["Ada", "Parsel"], ["101", "7"]]},
-        {"kind": "point", "layerId": "malik", "attrs": {"Ad": "Malik 1", "parsel_id": parcel}, "p": P(125.0, 30.0)},
     ]
     for e in more:
         n = len(d["entities"]) + 1
         d["entities"].append({**e, "id": n})
         d["uids"].append(uid(n))
-    d["settings"]["relations"] = [{"id": "parsel-malik", "name": "Parselin malikleri", "parent": "parsel",
-                                   "child": "malik", "field": "parsel_id"}]
     return d
 
 

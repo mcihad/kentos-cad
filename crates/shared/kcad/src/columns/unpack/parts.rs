@@ -612,11 +612,9 @@ fn geometry_c(
             }
             Entity::Nurbs(e)
         }
-        // A record: nothing more.
-        20 => Entity::Record(kentos_contracts::RecordEntity { base }),
         // A wall (docs/adr/0339 §4): its path, then the rest of its source as one JSON text; checked as the file's
         // reader checks it.
-        21 => {
+        20 => {
             let pts = c.points()?;
             let bulges = if c.int()? & 1 != 0 {
                 Some(c.numbers()?)
@@ -642,17 +640,17 @@ fn geometry_c(
                 wall: Box::new(wall),
             })
         }
-        24..=27 => {
+        23..=26 => {
             let what = match kind {
-                24 => "aksın alanları",
-                25 => "kolonun alanları",
-                26 => "merdivenin alanları",
+                23 => "aksın alanları",
+                24 => "kolonun alanları",
+                25 => "merdivenin alanları",
                 _ => "rampanın alanları",
             };
             let text = c.text(|| what.into())?;
             let parsed = |s: &str| -> Result<Entity, KcadError> {
                 Ok(match kind {
-                    24 => {
+                    23 => {
                         let grid: kentos_contracts::GridFields =
                             serde_json::from_str(s).map_err(|_| broken(what))?;
                         if let Some((_, problem)) = grid.problem() {
@@ -663,7 +661,7 @@ fn geometry_c(
                             grid: Box::new(grid),
                         })
                     }
-                    25 => {
+                    24 => {
                         let column: kentos_contracts::ColumnFields =
                             serde_json::from_str(s).map_err(|_| broken(what))?;
                         if let Some((_, problem)) = column.problem() {
@@ -674,7 +672,7 @@ fn geometry_c(
                             column: Box::new(column),
                         })
                     }
-                    26 => {
+                    25 => {
                         let stair: kentos_contracts::StairFields =
                             serde_json::from_str(s).map_err(|_| broken(what))?;
                         if let Some((_, problem)) = stair.problem() {
@@ -700,7 +698,7 @@ fn geometry_c(
             };
             parsed(&text)?
         }
-        28 => {
+        27 => {
             let text = c.text(|| "etiketin alanları".into())?;
             let tag: kentos_contracts::TagFields =
                 serde_json::from_str(&text).map_err(|_| broken("etiketin alanları"))?;
@@ -709,7 +707,7 @@ fn geometry_c(
             }
             Entity::Tag(kentos_contracts::TagEntity { base, tag })
         }
-        29 => {
+        28 => {
             let text = c.text(|| "görünüm işaretinin alanları".into())?;
             let mark: kentos_contracts::ViewMarkFields =
                 serde_json::from_str(&text).map_err(|_| broken("görünüm işaretinin alanları"))?;
@@ -721,7 +719,7 @@ fn geometry_c(
                 mark: Box::new(mark),
             })
         }
-        30 => {
+        29 => {
             let text = c.text(|| "döşemenin alanları".into())?;
             let slab: kentos_contracts::SlabFields =
                 serde_json::from_str(&text).map_err(|_| broken("döşemenin alanları"))?;
@@ -733,7 +731,7 @@ fn geometry_c(
                 slab: Box::new(slab),
             })
         }
-        31 => {
+        30 => {
             let text = c.text(|| "kirişin alanları".into())?;
             let beam: kentos_contracts::BeamFields =
                 serde_json::from_str(&text).map_err(|_| broken("kirişin alanları"))?;
@@ -745,7 +743,7 @@ fn geometry_c(
                 beam: Box::new(beam),
             })
         }
-        32 => {
+        31 => {
             let text = c.text(|| "çatının alanları".into())?;
             let roof: kentos_contracts::RoofFields =
                 serde_json::from_str(&text).map_err(|_| broken("çatının alanları"))?;
@@ -757,7 +755,7 @@ fn geometry_c(
                 roof: Box::new(roof),
             })
         }
-        34 => {
+        33 => {
             let text = c.text(|| "kütlenin alanları".into())?;
             let mass: kentos_contracts::MassFields =
                 serde_json::from_str(&text).map_err(|_| broken("kütlenin alanları"))?;
@@ -769,7 +767,7 @@ fn geometry_c(
                 mass: Box::new(mass),
             })
         }
-        33 => {
+        32 => {
             let text = c.text(|| "korkuluğun alanları".into())?;
             let railing: kentos_contracts::RailingFields =
                 serde_json::from_str(&text).map_err(|_| broken("korkuluğun alanları"))?;
@@ -781,7 +779,7 @@ fn geometry_c(
                 railing: Box::new(railing),
             })
         }
-        23 => {
+        22 => {
             let text = c.text(|| "mahalin alanları".into())?;
             let space: kentos_contracts::SpaceFields =
                 serde_json::from_str(&text).map_err(|_| broken("mahalin alanları"))?;
@@ -793,7 +791,7 @@ fn geometry_c(
                 space: Box::new(space),
             })
         }
-        22 => {
+        21 => {
             let place = c.points()?;
             let text = c.text(|| "açıklığın alanları".into())?;
             let mut v: serde_json::Value =

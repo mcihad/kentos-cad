@@ -1,7 +1,7 @@
 //! Every project-level field is carried by the file (docs/adr/0265 §1, its ek in docs/adr/0430): the writer picks the oldest
 //! schema that holds a drawing, so a key it writes must be one that schema's reader reads. The fixtures test reads each
-//! sample as a whole; a drawing that has one feature alone can pick a schema too old for it (a project with value lists
-//! and no form, a field linked to a list and no id), and only a test that carries each feature on its own sees that.
+//! sample as a whole; a drawing that has one feature alone can pick a schema too old for it (a range with a
+//! left-out end and no field id), and only a test that carries each feature on its own sees that.
 //!
 //! The samples are the fixtures' own (`fixtures/kcad/v2/*.json`, written by the independent writer): for every key of
 //! the settings, of the snapshot, of a layer and of a layer field that any of them has, the first sample's value is put
@@ -109,43 +109,28 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         drawing_font: _,
         line_types: _,
         hatch_patterns: _,
-        sources: _,
-        source_bases: _,
         line_type_scale: _,
         drawing_unit: _,
         second_srid: _,
         custom_crs: _,
         second_custom_crs: _,
         datum_transforms: _,
-        survey: _,
         layer_states: _,
         text_styles: _,
         dimension_styles: _,
         leader_styles: _,
         wall_styles: _,
         arch: _,
-        topology: _,
         annotation: _,
-        connections: _,
-        networks: _,
         variables: _,
-        address_locators: _,
         ucs: _,
         named_ucs: _,
         named_views: _,
         view_templates: _,
-        forms: _,
-        domains: _,
-        relations: _,
-        join_views: _,
-        linear_events: _,
-        lineage: _,
         map_srid: _,
         auto_select: _,
-        edit_grouping: _,
         length_style: _,
         xref_paths: _,
-        profile_files: _,
         standard_docs: _,
         approved_sheet_templates: _,
         table_styles: _,
@@ -154,13 +139,6 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         heights: _,
         coordinate_epoch: _,
         working_elevation: _,
-        road: _,
-        map_work: _,
-        map_survey: _,
-        parcel_register: _,
-        zoning_plan: _,
-        survey_adjustments: _,
-        monitoring_reviews: _,
         tool_layers: _,
         pens: _,
     } = s;
@@ -176,52 +154,31 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         "drawingFont",
         "lineTypes",
         "hatchPatterns",
-        "sources",
-        "sourceBases",
         "lineTypeScale",
         "drawingUnit",
         "secondSrid",
         "customCrs",
         "secondCustomCrs",
         "datumTransforms",
-        "survey",
         "layerStates",
         "textStyles",
         "dimensionStyles",
         "leaderStyles",
         "wallStyles",
         "arch",
-        "topology",
         "annotation",
-        "connections",
-        "networks",
         "variables",
-        "addressLocators",
         "ucs",
         "namedUcs",
         "namedViews",
-        "forms",
-        "domains",
-        "relations",
-        "joinViews",
-        "linearEvents",
-        "lineage",
         "mapSrid",
         "autoSelect",
-        "editGrouping",
         "lengthStyle",
         "xrefPaths",
-        "profileFiles",
         "standardDocs",
         "reviewNotes",
         "heights",
         "coordinateEpoch",
-        "road",
-        "mapWork",
-        "mapSurvey",
-        "parcelRegister",
-        "surveyAdjustments",
-        "monitoringReviews",
         "toolLayers",
     ]
 }
@@ -244,7 +201,7 @@ fn every_settings_field_has_a_fixture_and_is_carried_alone() {
         };
         let outcome = match carry(&alone, "settings") {
             Ok(Carried::Refused) => {
-                // The writer's own rules need what the fixture has beside it (a bound layer's source, a drawing unit):
+                // The writer's own rules need what the fixture has beside it (a second system's first, a drawing unit):
                 // the key goes in with its fixture's whole settings, the objects and the layers.
                 let whole = drawings()
                     .into_iter()
@@ -360,7 +317,7 @@ fn every_layer_key_is_carried_alone() {
         doc["layers"] = json!([layer]);
         let outcome = match carry(&doc, "layers") {
             Ok(Carried::Refused) => {
-                // A key that needs its kind (a scenario is a group) or its fields: the node as it is, alone.
+                // A key that needs its kind or its fields: the node as it is, alone.
                 let mut doc = minimal();
                 let mut alone = node.clone();
                 alone["children"] = json!([]);
@@ -409,15 +366,10 @@ fn every_layer_field_key_is_carried_alone() {
             required: _,
             default: _,
             multiple: _,
-            split: _,
-            merge: _,
-            domain: _,
-            unique: _,
             min_exclusive: _,
             max_exclusive: _,
             unit: _,
             withheld: _,
-            column: _,
         } = f;
     };
     for key in [
@@ -431,15 +383,10 @@ fn every_layer_field_key_is_carried_alone() {
         "required",
         "default",
         "multiple",
-        "split",
-        "merge",
-        "domain",
-        "unique",
         "minExclusive",
         "maxExclusive",
         "unit",
         "withheld",
-        "column",
     ] {
         let Some((value, field, node)) = seen.get(key) else {
             failed.push(format!("field.{key}: no fixture has it"));
@@ -459,7 +406,7 @@ fn every_layer_field_key_is_carried_alone() {
         alone[key] = value.clone();
         let outcome = match carry(&with(alone, None), "layers") {
             Ok(Carried::Refused) => {
-                // The key beside the field it was written with (a range needs its kind) and its project's lists.
+                // The key beside the field it was written with (a range needs its kind) and its project's settings.
                 let owner = drawings()
                     .into_iter()
                     .find(|(_, v)| {
@@ -478,73 +425,4 @@ fn every_layer_field_key_is_carried_alone() {
         }
     }
     assert!(failed.is_empty(), "\n{}", failed.join("\n"));
-}
-
-// ── A project saved and opened again ────────────────────────────────────────────────────────────────────────────
-
-/// The writer and the verifying read the apps' Save runs (`encode_verified`): a drawing is saved, and what comes back is
-/// what was saved, in the settings, the layers and the objects.
-fn saved_and_opened(snap: &DocumentSnapshotV2) -> DocumentSnapshotV2 {
-    let bytes =
-        kentos_kcad::encode_verified(snap).expect("Save writes it and reads it back the same");
-    kentos_kcad::decode(&bytes).expect("opens")
-}
-
-#[test]
-fn a_project_with_lists_relations_and_forms_is_saved_and_opened_again() {
-    // The forms' sample with the value lists of the lists' sample and a field linked to one of them: all three.
-    let lists = drawings()
-        .into_iter()
-        .find(|(n, _)| n == "domains.json")
-        .expect("domains.json")
-        .1;
-    let mut doc = drawings()
-        .into_iter()
-        .find(|(n, _)| n == "forms.json")
-        .expect("forms.json")
-        .1;
-    doc["settings"]["domains"] = lists["settings"]["domains"].clone();
-    doc["layers"][0]["fields"][0]["domain"] = json!("durum");
-    let snap: DocumentSnapshotV2 = serde_json::from_value(doc).expect("a snapshot");
-    assert!(
-        !snap.settings.forms.is_empty()
-            && !snap.settings.relations.is_empty()
-            && !snap.settings.domains.is_empty()
-    );
-    let back = saved_and_opened(&snap);
-    assert_eq!(
-        serde_json::to_value(&back).unwrap(),
-        serde_json::to_value(&snap).unwrap()
-    );
-}
-
-#[test]
-fn the_profile_projects_are_saved_and_opened_again() {
-    // fixtures/profiles/v1: a municipality's project (value lists, relations, linked fields), another institution's
-    // names for it and the park project: each as the apps hold it (the v1 sample migrated), saved and opened.
-    let dir = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../fixtures/profiles/v1/"
-    );
-    let mut saved = 0;
-    for name in ["belediye.json", "sivas.json", "park-r1.json"] {
-        let text = std::fs::read_to_string(format!("{dir}{name}"))
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
-        let v1 = kentos_kcad::contracts::DocumentSnapshotV1::from_json(&text)
-            .unwrap_or_else(|e| panic!("{name}: {e}"));
-        let v2 = kentos_kcad::contracts::migrate_v1(v1).unwrap_or_else(|e| panic!("{name}: {e:?}"));
-        let back = saved_and_opened(&v2);
-        assert_eq!(
-            serde_json::to_value(&back.settings).unwrap(),
-            serde_json::to_value(&v2.settings).unwrap(),
-            "{name}"
-        );
-        assert_eq!(
-            serde_json::to_value(&back.layers).unwrap(),
-            serde_json::to_value(&v2.layers).unwrap(),
-            "{name}"
-        );
-        saved += 1;
-    }
-    assert_eq!(saved, 3);
 }

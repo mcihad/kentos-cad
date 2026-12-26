@@ -3140,64 +3140,6 @@
       "want": "“Vardiya” alanının varsayılanı “8:30” alanın kurallarına uymuyor."
     },
     {
-      "name": "paylaştırma-ve-toplam",
-      "fields": [
-        {
-          "name": "Pay",
-          "kind": "integer",
-          "split": "ratio",
-          "merge": "sum"
-        },
-        {
-          "name": "Alan",
-          "kind": "decimal",
-          "scale": 2,
-          "split": "ratio",
-          "merge": "max"
-        },
-        {
-          "name": "Not",
-          "kind": "text",
-          "split": "clear",
-          "merge": "first"
-        }
-      ],
-      "want": null
-    },
-    {
-      "name": "basamaksız-ondalık-paylaşılmaz",
-      "fields": [
-        {
-          "name": "Alan",
-          "kind": "decimal",
-          "split": "ratio"
-        }
-      ],
-      "want": "“Alan” alanı oranla paylaştırılamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
-    },
-    {
-      "name": "metin-toplanmaz",
-      "fields": [
-        {
-          "name": "Ad",
-          "kind": "text",
-          "merge": "sum"
-        }
-      ],
-      "want": "“Ad” alanı toplanamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
-    },
-    {
-      "name": "tarihte-en-küçük-yok",
-      "fields": [
-        {
-          "name": "Tarih",
-          "kind": "date",
-          "merge": "min"
-        }
-      ],
-      "want": "“Tarih” alanında en küçüğü ve en büyüğü yalnız sayı alanlarında olur."
-    },
-    {
       "name": "kalkmış-değer",
       "fields": [
         {
@@ -3409,60 +3351,7 @@
       "want": "“Alan” alanının birimi boş olamaz, en çok 16 karakterdir, boşlukla başlayıp bitmez."
     },
     {
-      "name": "tekil",
-      "fields": [
-        {
-          "name": "Ada/Parsel",
-          "kind": "text",
-          "unique": true
-        },
-        {
-          "name": "No",
-          "kind": "integer",
-          "unique": true
-        }
-      ],
-      "want": null
-    },
-    {
-      "name": "evet-hayır-tekil-olmaz",
-      "fields": [
-        {
-          "name": "Ruhsat",
-          "kind": "boolean",
-          "unique": true
-        }
-      ],
-      "want": "“Ruhsat” evet/hayır alanı; tekil olamaz (iki değeri var)."
-    },
-    {
-      "name": "çok-değerli-tekil-olmaz",
-      "fields": [
-        {
-          "name": "Kullanım",
-          "kind": "text",
-          "values": [
-            {
-              "code": "K",
-              "label": "Konut"
-            },
-            {
-              "code": "T",
-              "label": "Ticaret"
-            },
-            {
-              "code": "İ",
-              "label": "İşyeri"
-            }
-          ],
-          "multiple": true,
-          "unique": true
-        }
-      ],
-      "want": "“Kullanım” çok değerli; tekil olamaz."
-    },
-    {
-      "name": "değer-açıklaması-ve-günleri",
+      "name": "değer-açıklaması",
       "fields": [
         {
           "name": "Durum",
@@ -3472,17 +3361,6 @@
               "code": "iyi",
               "label": "İyi",
               "description": "Kusur yok."
-            },
-            {
-              "code": "yeni",
-              "label": "Yeni sınıf",
-              "from": "2026-01-01"
-            },
-            {
-              "code": "eski",
-              "label": "Eski sınıf",
-              "from": "2020-01-01",
-              "until": "2025-12-31"
             }
           ]
         }
@@ -3505,41 +3383,6 @@
         }
       ],
       "want": "“Durum” alanının “iyi” değerinin açıklaması boş olamaz ve en çok 500 karakterdir."
-    },
-    {
-      "name": "geçersiz-gün",
-      "fields": [
-        {
-          "name": "Durum",
-          "kind": "text",
-          "values": [
-            {
-              "code": "iyi",
-              "label": "İyi",
-              "until": "2026-02-30"
-            }
-          ]
-        }
-      ],
-      "want": "“Durum” alanının “iyi” değerinin geçerlilik bitişi “2026-02-30” bir tarih değil (YYYY-AA-GG)."
-    },
-    {
-      "name": "ters-günler",
-      "fields": [
-        {
-          "name": "Durum",
-          "kind": "text",
-          "values": [
-            {
-              "code": "iyi",
-              "label": "İyi",
-              "from": "2026-05-01",
-              "until": "2026-01-01"
-            }
-          ]
-        }
-      ],
-      "want": "“Durum” alanının “iyi” değerinin geçerliliği bitişinden sonra başlıyor."
     },
     {
       "name": "büyük-tam-sayı-aralığı-ve-listesi",
@@ -3585,17 +3428,6 @@
         }
       ],
       "want": "“Sıra” alanının en çoğu “9223372036854775808” alanın türüne uymuyor."
-    },
-    {
-      "name": "büyük-tam-sayı-toplanmaz",
-      "fields": [
-        {
-          "name": "Sıra",
-          "kind": "bigint",
-          "merge": "sum"
-        }
-      ],
-      "want": "“Sıra” alanı toplanamaz: bu tam sayı ya da ondalık basamağı verilmiş ondalık sayı alanında olur."
     },
     {
       "name": "an-aralığı",
@@ -3644,17 +3476,6 @@
         }
       ],
       "want": "“An” alanının en azı “2026-01-01T00:00:00+00:00” alanın türüne uymuyor."
-    },
-    {
-      "name": "an-tekil",
-      "fields": [
-        {
-          "name": "An",
-          "kind": "instant",
-          "unique": true
-        }
-      ],
-      "want": null
     },
     {
       "name": "uuid-aralık-olmaz",

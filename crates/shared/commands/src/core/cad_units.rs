@@ -41,8 +41,7 @@ pub enum UnitGeometry {
 /// view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
 /// paper sizes and a route's measures stay. A point cloud's points are in
 /// its files and stay (`point_clouds_kept`); the sheet book stays
-/// (`sheets_kept`); the topology tolerance and the networks' tolerances are
-/// the project's precision and stay (`tolerances_kept`).
+/// (`sheets_kept`).
 ///
 /// Refusals (`CommandError.code`), checked in this order: `same_unit`
 /// (`from` is `to`), `invalid_revision`, `revision_conflict` (status

@@ -166,8 +166,7 @@ pub struct StepReport {
     /// what it was is listed too: `ObjectChange::changed` says).
     pub objects: Vec<ObjectChange>,
     /// Layers and groups by id: added (with everything under them), changed
-    /// (their style, fields, service, time, filter, card, composition or
-    /// place), removed.
+    /// (their style, fields, derivation or place), removed.
     pub layers: IdChanges<String>,
     pub blocks: IdChanges<BlockId>,
     /// The associative arrays it added, changed or removed (docs/adr/0300).
@@ -628,15 +627,8 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
             ),
             Op::LayerStyle { layer, .. }
             | Op::LayerFields { layer, .. }
-            | Op::LayerTemporal { layer, .. }
-            | Op::LayerFilter { layer, .. }
-            | Op::LayerInfo { layer, .. }
+            | Op::LayerDerivation { layer, .. }
             | Op::LayerGeometry { layer, .. }
-            | Op::LayerTableStyles { layer, .. }
-            | Op::LayerSubtypes { layer, .. }
-            | Op::LayerContingents { layer, .. }
-            | Op::LayerRules { layer, .. }
-            | Op::LayerIndexes { layer, .. }
             | Op::LayerMove { layer, .. } => report.layers.change(layer.clone()),
             Op::LayerAdd(place) => {
                 let mut ids = Vec::new();

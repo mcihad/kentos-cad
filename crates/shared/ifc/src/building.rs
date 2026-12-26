@@ -332,17 +332,6 @@ pub struct Storey {
     pub unentered: Vec<(&'static str, &'static str)>,
 }
 
-/// A survey point (docs/adr/8124; EK-7 Tablo 7.9, IFC 4.3 `IfcAnnotationTypeEnum.SURVEY`: "survey points, survey
-/// lines or survey areas"): its id, its name (its mark), its source in words (the measurement it was accepted from) and
-/// its place in the site's axes, over ±0.00.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct SurveyPoint {
-    pub id: u128,
-    pub name: String,
-    pub description: String,
-    pub at: [f64; 3],
-}
-
 /// A postal address (`IfcPostalAddress`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Address {
@@ -465,8 +454,6 @@ pub struct Building {
     pub groups: Vec<Group>,
     /// The grids (EK-6 Tablo 6.36's axes, docs/adr/8070 §4).
     pub grids: Vec<Grid>,
-    /// The survey points the project measured (docs/adr/8124; EK-7 Tablo 7.9 `IfcAnnotation` SURVEY), in the site.
-    pub surveys: Vec<SurveyPoint>,
     /// Each room's coverings (docs/adr/8127; IFC 4.3 `IfcRelCoversSpaces`): a room by its index into
     /// [`Building::spaces`], its coverings by theirs into [`Building::elements`].
     pub covers: Vec<(usize, Vec<usize>)>,
@@ -1584,33 +1571,6 @@ pub fn write(b: &Building) -> String {
             "IFCRELREFERENCEDINSPATIALSTRUCTURE({g},$,$,$,({}),#{})",
             Step::refs(list),
             storeys[j]
-        ));
-    }
-    // The survey points (docs/adr/8124; EK-7 Tablo 7.9): each an `IfcAnnotation` SURVEY in the site, a point; its name
-    // its mark, its description its source.
-    if !b.surveys.is_empty() {
-        let context = w.st.add(format!(
-            "IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Annotation','Model',*,*,*,*,#{model},$,.MODEL_VIEW.,$)"
-        ));
-        let mut points = Vec::new();
-        for s in &b.surveys {
-            let place = w.placement(Some(site_place), 0.0);
-            let p = w.point3(s.at);
-            let rep = w.st.add(format!(
-                "IFCSHAPEREPRESENTATION(#{context},'Annotation','Point',(#{p}))"
-            ));
-            let shape = w.st.add(format!("IFCPRODUCTDEFINITIONSHAPE($,$,(#{rep}))"));
-            let g = w.id(Some(s.id));
-            points.push(w.st.add(format!(
-                "IFCANNOTATION({g},$,{},{},$,#{place},#{shape},.SURVEY.)",
-                text(&s.name),
-                text(&s.description)
-            )));
-        }
-        let g = w.st.derived("contained", &[site], "survey");
-        w.st.add(format!(
-            "IFCRELCONTAINEDINSPATIALSTRUCTURE({g},$,$,$,({}),#{site})",
-            Step::refs(&points)
         ));
     }
     let mut material_ids: Vec<(String, usize)> = Vec::new();

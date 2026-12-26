@@ -82,23 +82,7 @@ class CarriageTests(unittest.TestCase):
     def held(doc: cad.Document) -> dict[str, object]:
         """What a project holds, as JSON: its settings, its layers and its objects."""
         settings = json.loads(dumps(doc.settings.to_json()))
-        # Save writes where a bound file is from the drawing's folder (`relative`, docs/adr/0506): not carried, made.
-        for source in settings.get("sources", []):
-            source.pop("relative", None)
-        # So it writes where a map work's file is (docs/adr/0506): not carried, made.
-        for item in (settings.get("mapWork") or {}).get("items", []):
-            if isinstance(item.get("file"), dict):
-                item["file"].pop("relative", None)
         layers = [json.loads(dumps(n.to_json())) for n in doc.layers()]
-
-        # So it writes a data layer's file.
-        def without_relative(nodes: list) -> None:
-            for n in nodes:
-                if isinstance(n.get("data"), dict):
-                    n["data"].pop("relative", None)
-                without_relative(n.get("children", []))
-
-        without_relative(layers)
         return {
             "settings": settings,
             "layers": layers,

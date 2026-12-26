@@ -5,7 +5,7 @@
 //! - **What:** every layer holding objects, in the tree's order: its objects counted by geometry, its areas' area and
 //!   its lines' length (arcs exact), and what three rules find on it: Geçerli olmalı (each
 //!   problem of its lines and areas), Çakışmamalı (each pair of its areas covering each other) and Boşluk olmamalı
-//!   (what its areas' union closes in), at the project's tolerance. The facts are the
+//!   (what its areas' union closes in); within [`TOLERANCE`]. The facts are the
 //!   drawing's; what they mean is the rule's Python to say.
 //! - **The same everywhere:** the objects go to the core by persistent id, not in the drawing's order, so the same
 //!   objects give the same bytes whatever order they were drawn or read in; past `most` of them (by id) the rest are
@@ -23,7 +23,7 @@
 use std::collections::BTreeMap;
 use std::panic::AssertUnwindSafe;
 
-use kentos_commands::{Entity, LayerNode, TOPOLOGY_TOLERANCE};
+use kentos_commands::{Entity, LayerNode};
 use kentos_domain::Document;
 use kentos_extensions::audit_facts::{
     Gap, InvalidGeometry, LayerFacts, ObjectCounts, Overlap, ProjectAuditFacts, Totals,
@@ -40,17 +40,15 @@ use kentos_native_application::geometry::shape;
 /// vertex: 200 000 parcels of 8 corners, some 8 s on the audit's own thread.
 pub const MOST_OBJECTS: usize = 200_000;
 
+/// What two edges or areas may miss each other by and still meet, metres.
+const TOLERANCE: f64 = 0.001;
+
 /// The facts of `doc`'s objects, at most `most` of them by persistent id; none when `stopped` said to stop.
 pub fn project_facts(
     doc: &Document,
     most: usize,
     stopped: &dyn Fn() -> bool,
 ) -> Option<ProjectAuditFacts> {
-    let tolerance = doc
-        .settings()
-        .topology
-        .as_ref()
-        .map_or(TOPOLOGY_TOLERANCE, |t| t.tolerance());
     let leaves = doc.layers().leaves();
     let leaf: BTreeMap<&str, usize> = leaves
         .iter()
@@ -96,7 +94,7 @@ pub fn project_facts(
         shapes: &shapes,
         layers: &layers,
     };
-    let findings = check(&objects, &rules, tolerance, stopped)?;
+    let findings = check(&objects, &rules, TOLERANCE, stopped)?;
     let uid = |i: usize| uids.get(i).cloned().unwrap_or_default();
     for f in findings {
         let (Some(rule), Some(&at)) = (rules.get(f.rule), of_rule.get(f.rule)) else {
@@ -130,7 +128,7 @@ pub fn project_facts(
             _ => {}
         }
     }
-    let facts = ProjectAuditFacts::new(tolerance, facts.into_iter().flatten().collect(), cut);
+    let facts = ProjectAuditFacts::new(TOLERANCE, facts.into_iter().flatten().collect(), cut);
     let facts = match std::panic::catch_unwind(AssertUnwindSafe(|| permit::measure(doc))) {
         Ok(Some(found)) => facts.with_permit(found),
         Ok(None) | Err(_) => facts,

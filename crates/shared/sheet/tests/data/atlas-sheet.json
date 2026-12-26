@@ -9,7 +9,7 @@
     "tags": ["atlas", "genel bakış", "nesne bilgisi"],
     "papers": [{ "paper": "a4", "orientation": "portrait" }, { "paper": "a3", "orientation": "portrait" }],
     "workspaces": ["gis"],
-    "projectTypes": ["gis"],
+    "projectTypes": ["cad"],
     "created": "2026-10-02T00:00:00Z",
     "updated": "2026-10-02T00:00:00Z",
     "author": "KentOS"

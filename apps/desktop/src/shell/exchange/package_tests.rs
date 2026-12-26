@@ -97,8 +97,6 @@ fn the_message_counts_the_grids() {
             bytes: 1,
             sha256: String::new(),
             links,
-            table: None,
-            rows: None,
         });
     }
     send(
@@ -355,12 +353,9 @@ fn a_missing_document_is_said_and_the_package_is_not_called_whole() {
         .expect("an object");
     // The whole one first.
     let mut whole = planned.output.clone();
-    whole.left.retain(|l| {
-        !matches!(
-            l.why,
-            kentos_commands::LeftWhy::Missing | kentos_commands::LeftWhy::Unreadable
-        )
-    });
+    whole
+        .left
+        .retain(|l| l.why != kentos_commands::LeftWhy::Missing);
     send(
         &mut app,
         Event::Package(P::Done(Ok(Box::new((whole, Vec::new()))))),
@@ -377,7 +372,6 @@ fn a_missing_document_is_said_and_the_package_is_not_called_whole() {
         path: "belgeler/tapu-101-5.pdf".into(),
         why: kentos_commands::LeftWhy::Missing,
         at: uid,
-        objects: None,
     });
     let before = app.log.lines().count();
     send(

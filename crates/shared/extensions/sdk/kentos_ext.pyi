@@ -161,8 +161,8 @@ class AuditFacts:
 
 
 class ProjectAuditFacts:
-    """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps their union closes in, worked out once in Rust at the project's topology tolerance."""
-    #: The project's topology tolerance (m): areas nearer than it touch, a piece no wider is no overlap or gap.
+    """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps their union closes in, worked out once in Rust within `tolerance`."""
+    #: In metres: areas nearer than it touch, a piece no wider is no overlap or gap.
     tolerance: float
     #: KentOS measured only the first objects of a very large drawing (by persistent id): a rule may say so.
     cut: bool

@@ -304,9 +304,6 @@ pub(crate) fn inspect_captured(
                 Severity::Warning));
         }
         for layer in &shown {
-            if layer.service.is_some() {
-                out.push(finding(&m.item,"plot_provider_unsupported",format!("“{}” harita servisi bu çıktı hattında çizilemiyor; eksik pafta üretilmeyecek.",layer.name),"Servisi yerel, desteklenen bir altlığa dönüştürün veya bu viewportta baskıdan çıkarın.",Severity::Error));
-            }
             for e in doc.by_layer(&layer.id) {
                 if !spatial.store().view_shown(f64::from(e.base().id)) {
                     continue;
@@ -641,11 +638,7 @@ mod tests {
             "../../../../fixtures/sheet/v1/native-preflight.json"
         ))
         .unwrap();
-        for name in [
-            "raster-visible-refused",
-            "cloud-visible-refused",
-            "visible-map-service-refused",
-        ] {
+        for name in ["raster-visible-refused", "cloud-visible-refused"] {
             let c = fx["cases"]
                 .as_array()
                 .unwrap()
@@ -654,12 +647,10 @@ mod tests {
                 .unwrap();
             let mut model = fx["model"].clone();
             model["layers"][1]["visible"] = json!(true);
-            if let Some(e) = c.get("entity") {
-                model["entities"].as_array_mut().unwrap().push(e.clone());
-            } else {
-                model["layers"][1]["service"] =
-                    json!({"kind":"xyz","url":"https://invalid.example/{z}/{x}/{y}.png"});
-            }
+            model["entities"]
+                .as_array_mut()
+                .unwrap()
+                .push(c["entity"].clone());
             let doc = Document::from_snapshot(serde_json::from_value(model).unwrap()).unwrap();
             let mut book = fx["book"].clone();
             if let Some(center) = c.get("center") {

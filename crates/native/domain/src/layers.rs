@@ -8,10 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use kentos_contracts::{
-    FeatureFeed, LayerField, LayerNode, LayerNodeType, LayerSnap, LayerStyle, LineType,
-    ServiceLayer,
-};
+use kentos_contracts::{LayerField, LayerNode, LayerNodeType, LayerSnap, LayerStyle, LineType};
 
 #[derive(Clone, Debug)]
 pub struct LayerTree {
@@ -45,35 +42,13 @@ pub struct NewLayer {
     /// A layer's fields: an import's file gives them
     /// (§6), Başka çizimden al keeps them; a group keeps none.
     pub fields: Vec<LayerField>,
-    /// A layer drawn from a map service, or where its objects came from;
-    /// a group keeps neither.
-    pub service: Option<ServiceLayer>,
-    pub feed: Option<FeatureFeed>,
-    /// A data layer's table: its rows stay in the source; a group keeps none.
-    pub data: Option<kentos_contracts::DataLayer>,
-    /// A layer's time setting, a group's scenario and a scenario layer's
-    /// base layer: Senaryo oluştur's copies keep their
-    /// source's time and stand for it; a group keeps only `scenario`.
-    pub time: Option<kentos_contracts::LayerTime>,
-    pub scenario: Option<kentos_contracts::ScenarioInfo>,
-    pub replaces: Option<String>,
-    /// A layer's filter, kept by the node it makes
-    /// (Başka çizimden al's layers); a group keeps none.
-    pub filter: Option<kentos_contracts::LayerFilter>,
     /// Yazdır (docs/adr/0260 §4): `Some(false)` not printed.
     pub plot: Option<bool>,
     /// Dondur (docs/adr/0311 §1): `Some(true)` frozen (a DXF's frozen layer).
     pub frozen: Option<bool>,
-    /// A layer's actions and information card (docs/adr/0225 §4, §5), kept
-    /// by the node it makes (Başka çizimden al's layers); a group keeps none.
-    pub actions: Vec<kentos_contracts::LayerAction>,
-    pub card: Option<kentos_contracts::InfoCard>,
     /// A layer's composition (docs/adr/0226 §3, §4), kept by the node it makes;
     /// a group keeps none.
     pub compose: Option<kentos_contracts::LayerCompose>,
-    /// The system a layer's objects came from: an import's file or a bound table says it;
-    /// a group keeps none.
-    pub source_crs: Option<kentos_contracts::LayerSourceCrs>,
     /// What a layer holds (docs/adr/0622 §5); a group keeps none.
     pub geometry: Option<kentos_contracts::LayerGeometry>,
 }
@@ -92,17 +67,7 @@ impl NewLayer {
             style: default_style(),
             snap: None,
             fields: Vec::new(),
-            service: None,
-            data: None,
-            feed: None,
-            time: None,
-            scenario: None,
-            replaces: None,
-            actions: Vec::new(),
-            card: None,
             compose: None,
-            filter: None,
-            source_crs: None,
             geometry: None,
         }
     }
@@ -125,10 +90,8 @@ pub fn default_style() -> LayerStyle {
         line_weight: 0.18,
         fill: None,
         point: None,
-        label: None,
         pick_interior: None,
         renderer: None,
-        labels: None,
     }
 }
 
@@ -592,48 +555,17 @@ impl LayerTree {
         }
     }
 
-    pub(crate) fn replace_temporal(&mut self, id: &str, t: &crate::history::Temporal) {
-        if let Some(node) = self.node_mut(id) {
-            node.time.clone_from(&t.time);
-            node.scenario.clone_from(&t.scenario);
-            node.replaces.clone_from(&t.replaces);
-        }
-    }
-
-    /// A layer's filter, as an undo or a redo puts it.
-    pub(crate) fn replace_filter(
+    /// A layer's derivation record, as an undo or a redo puts it.
+    pub(crate) fn replace_derivation(
         &mut self,
         id: &str,
-        filter: Option<&kentos_contracts::LayerFilter>,
+        derivation: Option<&kentos_contracts::LayerDerivation>,
     ) {
         if let Some(node) = self.node_mut(id) {
-            node.filter = filter.cloned();
+            node.derivation = derivation.cloned();
         }
     }
 
-    /// A layer's actions and card as they are now (docs/adr/0225 §4, §5); None for an unknown id.
-    pub fn info_of(&self, id: &str) -> Option<crate::history::LayerInfo> {
-        self.get(id).map(|n| crate::history::LayerInfo {
-            actions: n.actions.clone(),
-            card: n.card.clone(),
-            dataset: n.dataset.clone(),
-            derivation: n.derivation.clone(),
-            origin: n.origin.clone(),
-        })
-    }
-
-    /// A layer's actions and card, as an undo or a redo puts them.
-    pub(crate) fn replace_info(&mut self, id: &str, info: &crate::history::LayerInfo) {
-        if let Some(node) = self.node_mut(id) {
-            node.actions.clone_from(&info.actions);
-            node.card.clone_from(&info.card);
-            node.dataset.clone_from(&info.dataset);
-            node.derivation.clone_from(&info.derivation);
-            node.origin.clone_from(&info.origin);
-        }
-    }
-
-    /// A layer's composition, as an undo or a redo puts it (docs/adr/0226 §3, §4).
     /// A layer's type, as an undo or a redo puts it (docs/adr/0622 §5).
     pub(crate) fn replace_geometry(
         &mut self,
@@ -642,53 +574,6 @@ impl LayerTree {
     ) {
         if let Some(node) = self.node_mut(id) {
             node.geometry = geometry;
-        }
-    }
-
-    /// A layer's table rules, as an undo or a redo puts them.
-    pub(crate) fn replace_table_styles(
-        &mut self,
-        id: &str,
-        styles: &[kentos_contracts::TableStyle],
-    ) {
-        if let Some(node) = self.node_mut(id) {
-            node.table_styles = styles.to_vec();
-        }
-    }
-
-    /// A layer's subtypes, as an undo or a redo puts them.
-    pub(crate) fn replace_subtypes(
-        &mut self,
-        id: &str,
-        subtypes: Option<&kentos_contracts::LayerSubtypes>,
-    ) {
-        if let Some(node) = self.node_mut(id) {
-            node.subtypes = subtypes.cloned();
-        }
-    }
-
-    /// A layer's record rules, as an undo or a redo puts them.
-    pub(crate) fn replace_rules(&mut self, id: &str, rules: &[kentos_contracts::LayerRule]) {
-        if let Some(node) = self.node_mut(id) {
-            node.rules = rules.to_vec();
-        }
-    }
-
-    /// A layer's indexes, as an undo or a redo puts them.
-    pub(crate) fn replace_indexes(&mut self, id: &str, indexes: &[kentos_contracts::LayerIndex]) {
-        if let Some(node) = self.node_mut(id) {
-            node.indexes = indexes.to_vec();
-        }
-    }
-
-    /// A layer's value combinations, as an undo or a redo puts them.
-    pub(crate) fn replace_contingents(
-        &mut self,
-        id: &str,
-        groups: &[kentos_contracts::FieldGroup],
-    ) {
-        if let Some(node) = self.node_mut(id) {
-            node.contingents = groups.to_vec();
         }
     }
 
@@ -704,15 +589,7 @@ impl LayerTree {
             None => self.next_id(),
         };
         LayerNode {
-            mobile: None,
-            source_crs: new
-                .source_crs
-                .clone()
-                .filter(|_| new.kind == LayerNodeType::Layer),
             geometry: new.geometry.filter(|_| new.kind == LayerNodeType::Layer),
-            table_styles: Vec::new(),
-            subtypes: None,
-            contingents: Vec::new(),
             plot: new.plot.filter(|p| !p),
             frozen: new.frozen.filter(|f| *f),
             id,
@@ -727,28 +604,10 @@ impl LayerTree {
             } else {
                 Vec::new()
             },
-            service: new.service.filter(|_| new.kind == LayerNodeType::Layer),
-            data: new.data.filter(|_| new.kind == LayerNodeType::Layer),
-            feed: new.feed.filter(|_| new.kind == LayerNodeType::Layer),
-            time: new.time.filter(|_| new.kind == LayerNodeType::Layer),
-            scenario: new.scenario.filter(|_| new.kind == LayerNodeType::Group),
-            replaces: new.replaces.filter(|_| new.kind == LayerNodeType::Layer),
-            filter: new.filter.filter(|_| new.kind == LayerNodeType::Layer),
-            actions: if new.kind == LayerNodeType::Layer {
-                new.actions
-            } else {
-                Vec::new()
-            },
-            card: new.card.filter(|_| new.kind == LayerNodeType::Layer),
             compose: new.compose.filter(|_| new.kind == LayerNodeType::Layer),
             style: new.style,
             children: Vec::new(),
-            rules: Vec::new(),
-            indexes: Vec::new(),
-            dataset: None,
             derivation: None,
-            class_counts: None,
-            origin: None,
         }
     }
 
@@ -872,8 +731,7 @@ fn visit_mut(
 }
 
 /// What a node keeps outside the undo history (docs/adr/0253 §1): its
-/// visibility, lock, fold, name and snapping, its style's classes switched on and off and whether their counts are
-/// shown.
+/// visibility, lock, fold, name and snapping, its style's classes switched on and off.
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
     visible: bool,
@@ -882,7 +740,6 @@ struct NodeFlags {
     name: String,
     snap: Option<LayerSnap>,
     renderer: Option<serde_json::Value>,
-    class_counts: Option<bool>,
 }
 
 /// Every node's flags, by id: what a failed command's step puts back.
@@ -903,7 +760,6 @@ impl LayerTree {
                         name: node.name.clone(),
                         snap: node.snap.clone(),
                         renderer: node.style.renderer.clone(),
-                        class_counts: node.class_counts,
                     },
                 );
                 walk(&node.children, out);
@@ -925,7 +781,6 @@ impl LayerTree {
                 f.name.clone_into(&mut node.name);
                 node.snap = f.snap.clone();
                 node.style.renderer = f.renderer.clone();
-                node.class_counts = f.class_counts;
             }
         });
     }

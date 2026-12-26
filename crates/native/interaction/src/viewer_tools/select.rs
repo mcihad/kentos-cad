@@ -1167,10 +1167,9 @@ pub(crate) fn grip_at(screen: [f64; 2], cx: &Context<'_>) -> Option<(Slot, usize
 }
 
 /// The tag of the grip of a vertex the pointer rests on: the vertex's
-/// elevation (docs/adr/0142); none when it has none.
-/// An edge's middle has none. Grips are looked for only while a selected
-/// object has an elevation anywhere: a drawing without
-/// one pays nothing for the tag on every pointer move.
+/// elevation (docs/adr/0142); none without one. An edge's middle has none.
+/// Grips are looked for only while a selected object has an elevation
+/// anywhere: a drawing without pays nothing for the tag on every pointer move.
 fn grip_tag_at(p: &Pointer, cx: &Context<'_>) -> Option<GripTag> {
     let doc = &*cx.doc;
     let ids = cx.selection.ids();

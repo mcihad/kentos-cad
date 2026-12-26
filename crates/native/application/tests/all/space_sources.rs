@@ -444,7 +444,6 @@ fn dxf_import_relinks_present_sources_and_preserves_missing_source_warning() {
                 .map(|l| (l.name.clone(), LayerTarget::Existing("cizim".into())))
                 .collect(),
             group: None,
-            source_srid: None,
         };
         let applied =
             import_apply::apply_import(&mut doc, read.entities, read.blocks, &plan).unwrap();

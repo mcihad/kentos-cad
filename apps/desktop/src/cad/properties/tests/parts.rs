@@ -108,7 +108,7 @@ fn read(rows: &[Row]) -> Vec<Vec<(String, String)>> {
 
 /// The sections whose rows keep their own order, read or changed: the layer's fields, the form's, the block's, and the
 /// states that offer what to do about them.
-const WHOLE: [&str; 11] = [
+const WHOLE: [&str; 10] = [
     "picked-piece",
     "fields",
     "attrs",
@@ -119,7 +119,6 @@ const WHOLE: [&str; 11] = [
     "elevation",
     "module",
     "section",
-    "topology",
 ];
 
 fn whole(id: &str) -> bool {

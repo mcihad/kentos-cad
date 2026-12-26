@@ -489,11 +489,6 @@ fn is_common(t: &TemplateMeta) -> bool {
 fn type_label(t: ProjectType) -> &'static str {
     match t {
         ProjectType::Cad => "Genel CAD",
-        ProjectType::Gis => "CBS",
-        ProjectType::LandReadjustment => "18 uygulaması",
-        ProjectType::ZoningPlan => "İmar planı",
-        ProjectType::Subdivision => "İfraz / tevhit",
-        ProjectType::Road => "Yol",
         ProjectType::Architecture => "Mimari",
     }
 }
@@ -557,7 +552,7 @@ pub fn rank_templates(
 
 /// The gallery's order in a program whose projects have `project_types`: the templates made for one of its types, then those made for no type (its mode's and the
 /// common ones, as `rank_templates` ranks them); a template made for other types only is not shown by default, as
-/// another mode's is, badged with its type (“İmar planı şablonu”). No types: `rank_templates` for none, as before.
+/// another mode's is, badged with its type (“Mimari şablonu”). No types: `rank_templates` for none, as before.
 pub fn rank_templates_for_types(
     templates: &[TemplateMeta],
     workspace: Option<Workspace>,
@@ -794,18 +789,13 @@ mod tests {
             .iter()
             .map(|t| t.meta.clone())
             .collect();
-        // A user's own, made for another type and for another mode (an older template).
-        let own = |id: &str, workspace, types: &[ProjectType]| TemplateMeta {
-            id: id.into(),
-            workspaces: vec![workspace],
-            project_types: types.to_vec(),
+        // A user's own, made for another mode.
+        metas.push(TemplateMeta {
+            id: "u:harita".into(),
+            workspaces: vec![Workspace::Gis],
+            project_types: Vec::new(),
             ..metas[0].clone()
-        };
-        let (plan, map) = (
-            own("u:plan", Workspace::Cad, &[ZoningPlan]),
-            own("u:harita", Workspace::Gis, &[]),
-        );
-        metas.extend([plan, map]);
+        });
         let ranked = rank_templates_for_types(&metas, Some(Workspace::Cad), &[Architecture]);
         let shown: Vec<&str> = ranked
             .iter()
@@ -830,7 +820,6 @@ mod tests {
                 .find(|r| r.id == id)
                 .and_then(|r| r.badge.as_deref())
         };
-        assert_eq!(badge("u:plan"), Some("İmar planı şablonu"));
         assert_eq!(badge("u:harita"), Some("Başka türün şablonu"));
         assert_eq!(badge("sys:cad-teknik"), Some("Genel CAD şablonu"));
         assert_eq!(badge("sys:cad-mimari"), None);

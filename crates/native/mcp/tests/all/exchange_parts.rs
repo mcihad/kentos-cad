@@ -1,12 +1,12 @@
-//! The blocks, the tables and the project's relations of the exchange round trip through a real AI host
-//! (docs/adr/2380): fixtures/exchange/v1/devir-blok.json opened as a .kcad file over MCP. `file.exchange.matrix` keeps
-//! the block and the table in DXF and loses the relation; `file.exchange.check` names the relation lost.
+//! The blocks and the tables of the exchange round trip through a real AI host
+//! (docs/adr/2380): fixtures/exchange/v1/devir-blok.json opened over MCP. `file.exchange.matrix` keeps
+//! the block and the table in DXF; `file.exchange.check` finds neither changed.
 use crate::call;
 use kentos_mcp::Server;
 use serde_json::json;
 
 #[test]
-fn blocks_tables_and_relations_over_mcp() {
+fn blocks_and_tables_over_mcp() {
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_str(include_str!(
         "../../../../../fixtures/exchange/v1/devir-blok.json"
     ))
@@ -42,7 +42,6 @@ fn blocks_tables_and_relations_over_mcp() {
     };
     assert_eq!(state("blocks", "dxf"), "kept");
     assert_eq!(state("tables", "dxf"), "kept");
-    assert_eq!(state("relations", "dxf"), "lost");
     let c = call(
         &mut server,
         "file.exchange.check",
@@ -53,8 +52,6 @@ fn blocks_tables_and_relations_over_mcp() {
         .as_array()
         .unwrap()
         .clone();
-    let lost = losses.iter().find(|l| l["kind"] == "relationLost").unwrap();
-    assert_eq!(lost["detail"], "Parselin malikleri");
     assert!(
         losses
             .iter()

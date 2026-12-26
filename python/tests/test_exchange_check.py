@@ -81,8 +81,8 @@ def run_command(name: str, doc: cad.Document, args: dict) -> dict:
     return out.output.to_json() if out.output is not None else {}
 
 
-class BlocksTablesRelations(unittest.TestCase):
-    """docs/adr/2380 on fixtures/exchange/v1/devir-blok.json: a block, a table and a relation of the project. What the
+class BlocksAndTables(unittest.TestCase):
+    """docs/adr/2380 on fixtures/exchange/v1/devir-blok.json: a block and a table. What the
     file holds is read by ezdxf (the block and the table's anonymous block), no KentOS code; the check's rows are held
     against it."""
 
@@ -92,7 +92,7 @@ class BlocksTablesRelations(unittest.TestCase):
     def test_the_rows_say_what_the_files_hold(self) -> None:
         m = self.matrix()
         rows = {r["aspect"]: {c["format"]: c["state"] for c in r["cells"]} for r in m["rows"]}
-        for aspect, state in (("blocks", "kept"), ("tables", "kept"), ("relations", "lost")):
+        for aspect, state in (("blocks", "kept"), ("tables", "kept")):
             self.assertEqual(rows[aspect], {"dxf": state}, aspect)
 
     def test_the_dxf_holds_the_block_and_draws_the_table_by_ezdxf(self) -> None:
@@ -145,7 +145,6 @@ FIRST = {
     "style": [("styleLost", "lost")],
     "identity": [("identityLost", "lost")],
     "extra": [("extra", "added")],
-    "relations": [("relationLost", "lost")],
 }
 # Docs/adr/2380: an object kind's row (inserts, tables): lost when not written, else converted when read back as
 # another kind or changed.
@@ -199,7 +198,7 @@ class MatrixFromTheChecks(unittest.TestCase):
                                   op="execute").output.to_json()
                 self.assertEqual(c, alone, c["format"])
             aspects = ["objects", "kinds", "curves", "z", "m", "attributes", "style", "identity", "position", "shape",
-                       "length", "area", "extra", "blocks", "tables", "relations"]
+                       "length", "area", "extra", "blocks", "tables"]
             self.assertEqual([r["aspect"] for r in m["rows"]], aspects)
             for row in m["rows"]:
                 for cell, c in zip(row["cells"], m["checks"]):

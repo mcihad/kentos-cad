@@ -463,7 +463,7 @@ pub struct BlocksEditPlan {
 /// its size (factor 1) and, drawn in another unit than the drawing's, is said so (`block_units_differ`).
 ///
 /// Attribute values are the given ones by tag (an attribute left out shows its default); a tag the block does
-/// not have is refused. `attrs` are the insert's other data (an object template's, a GIS record's), not checked
+/// not have is refused. `attrs` are the insert's other data (an object template's), not checked
 /// against the block's tags; a value under a tag of both is the attribute's.
 ///
 /// Refusals, in this order: `no_block` (neither `block` nor `name`), `not_finite` (`at`, then `rotation`),

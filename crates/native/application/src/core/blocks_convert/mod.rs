@@ -259,7 +259,6 @@ fn check(
                     order: old.base().look.order,
                     ..Default::default()
                 },
-                label_pins: Vec::new(),
                 attachments: Vec::new(),
             },
             block: block.id,

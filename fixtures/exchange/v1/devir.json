@@ -10,7 +10,7 @@
   "angleUnit": "deg",
   "plotScale": 1000.0,
   "workspace": "cad",
-  "cadWork": "map",
+  "cadWork": "architecture",
   "drawingFont": "barlow"
  },
  "origin": {

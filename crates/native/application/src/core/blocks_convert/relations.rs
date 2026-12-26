@@ -52,9 +52,9 @@ pub(super) fn appearance(
             ));
         }
     }
-    if node.style.label.is_some() || node.style.labels.is_some() || node.style.renderer.is_some() {
+    if node.style.renderer.is_some() {
         return Err(refuse(
-            "Katman nesneye göre etiket veya kural tabanlı görünüş üretiyor. Aynı görünüş alt nesneler için doğrulanmadan dönüşüm yapılmaz.",
+            "Katman kural tabanlı görünüş üretiyor. Aynı görünüş alt nesneler için doğrulanmadan dönüşüm yapılmaz.",
             format!("layers.{layer}.style"),
         ));
     }
@@ -82,7 +82,6 @@ pub(super) fn appearance(
         };
         if (!b.attrs.is_empty() && !declared_values)
             || b.label.is_some()
-            || !b.label_pins.is_empty()
             || !b.attachments.is_empty()
             || b.symbol.is_some()
         {

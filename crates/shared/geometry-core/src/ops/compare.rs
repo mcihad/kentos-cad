@@ -471,8 +471,6 @@ fn defs(shape: &Shape) -> Defs {
             others.extend(aligns.iter().flatten().map(|a| Other::Text(a.clone())));
             others.extend([Other::Flag(*header == Some(true)), text(grid.as_deref())]);
         }
-        // A record's attributes are compared, it has no geometry.
-        Shape::Record {} => {}
         // Its path, its lengths and the rest of its source (docs/adr/0339).
         Shape::Wall { pts, bulges, wall } => {
             comps.push(if wall.closed {

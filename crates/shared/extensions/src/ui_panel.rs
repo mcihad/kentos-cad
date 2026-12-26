@@ -29,7 +29,6 @@ mod files;
 /// The components' Python builders, `kentos.ui_panel` (docs/adr/8057 §34), made from [`json_schema`].
 #[cfg(feature = "schema")]
 pub mod python;
-pub mod relations;
 pub mod rows;
 pub mod rules;
 pub mod tabs;
@@ -45,7 +44,7 @@ pub use rules::Rules;
 pub struct PanelDefinition {
     pub title: String,
     pub body: Vec<Component>,
-    /// Its outputs (tables, trees, cards, figures, charts, pictures, relation and attachment lists) under a sash, in
+    /// Its outputs (tables, trees, cards, figures, charts, pictures, attachment lists) under a sash, in
     /// a scroller of their own: the form stays in sight as long results scroll, and the user drags the sash to share
     /// the height (docs/adr/8057 §69). Off, the panel is one scroller, the outputs under the form.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -236,22 +235,6 @@ pub enum Component {
         #[serde(default, rename = "onChange")]
         on_change: Option<String>,
     },
-    /// A record of a project relation's parent layer, chosen by its words (relations.rs, docs/adr/8057 §67): its
-    /// value the record's persistent id, as the relation's child field holds it; none when none is chosen.
-    RelationPicker {
-        id: String,
-        label: String,
-        /// The project relation's id: its parent layer's records are offered.
-        relation: String,
-        /// The parent layer's field whose value names a record; none: its label, else its first field with a value.
-        #[serde(default)]
-        display: Option<String>,
-        /// The user must give it: left empty, it is said by its label and nothing runs.
-        #[serde(default)]
-        required: bool,
-        #[serde(default, rename = "onChange")]
-        on_change: Option<String>,
-    },
     /// The objects selected in the drawing, taken when the user asks: of the layer the panel's layer picker `layer`
     /// holds and of `geometry`'s type, when given. Its value is their persistent ids (`multiple`, the default), else
     /// one id or none.
@@ -355,25 +338,10 @@ pub enum Component {
         #[serde(default)]
         primary: bool,
     },
-    /// The records a project relation ties to the record component `of` holds (relations.rs, docs/adr/8057 §67): its
-    /// child layer's records naming it, read from the drawing as it is (no Python), a row each; a row's click shows
-    /// the record. `of` is a feature picker (its first object) or a relation picker.
-    RelationList {
-        id: String,
-        #[serde(default)]
-        label: Option<String>,
-        /// The project relation's id.
-        relation: String,
-        /// The component holding the parent record.
-        of: String,
-        /// The child layer's fields shown, by name, at most six; none: its first four.
-        #[serde(default, skip_serializing_if = "Vec::is_empty")]
-        columns: Vec<String>,
-    },
     /// The attachments of the record component `of` holds (docs/adr/8057 §68): its photos, documents and addresses as
     /// Öznitelikler shows them, a photo's picture once decoded; Aç opens one, and KentOS's own Dosya ekle… and Adres
     /// ekle… add one (the user's edit) where the record's layer is not locked. `of` is a feature picker (its first
-    /// object) or a relation picker.
+    /// object).
     Attachments {
         id: String,
         #[serde(default)]
@@ -508,8 +476,6 @@ impl Component {
             | Component::CrsPicker { id, .. }
             | Component::PointPicker { id, .. }
             | Component::ShapePicker { id, .. }
-            | Component::RelationPicker { id, .. }
-            | Component::RelationList { id, .. }
             | Component::Attachments { id, .. }
             | Component::DateField { id, .. }
             | Component::TimeField { id, .. }
@@ -537,7 +503,6 @@ impl Component {
             | Component::CrsPicker { on_change, .. }
             | Component::PointPicker { on_change, .. }
             | Component::ShapePicker { on_change, .. }
-            | Component::RelationPicker { on_change, .. }
             | Component::DateField { on_change, .. }
             | Component::TimeField { on_change, .. }
             | Component::DateTimeField { on_change, .. }
@@ -559,7 +524,6 @@ impl Component {
             | Component::CrsPicker { required, .. }
             | Component::PointPicker { required, .. }
             | Component::ShapePicker { required, .. }
-            | Component::RelationPicker { required, .. }
             | Component::MultiSelect { required, .. }
             | Component::DateField { required, .. }
             | Component::TimeField { required, .. }
@@ -582,7 +546,6 @@ impl Component {
                 | Component::CrsPicker { .. }
                 | Component::PointPicker { .. }
                 | Component::ShapePicker { .. }
-                | Component::RelationPicker { .. }
                 | Component::DateField { .. }
                 | Component::TimeField { .. }
                 | Component::DateTimeField { .. }
@@ -744,8 +707,6 @@ fn keys_of(kind: &str) -> Option<&'static [&'static str]> {
         ],
         "crsPicker" | "pointPicker" => &["id", "label", "value", "onChange", "required"],
         "shapePicker" => &["id", "label", "shape", "onChange", "required"],
-        "relationPicker" => &["id", "label", "relation", "display", "onChange", "required"],
-        "relationList" => &["id", "label", "relation", "of", "columns"],
         "attachments" => &["id", "label", "of"],
         "checkbox" => &["id", "label", "value", "onChange"],
         "dateField" | "timeField" | "dateTimeField" => {
@@ -773,8 +734,7 @@ fn keys_of(kind: &str) -> Option<&'static [&'static str]> {
 
 const TYPES: &str = "text, section, divider, textField, numberField, dateField, timeField, dateTimeField, select, \
                      multiSelect, layerPicker, fieldPicker, featurePicker, filePicker, crsPicker, pointPicker, \
-                     shapePicker, relationPicker, checkbox, button, table, tree, card, stats, chart, image, relationList, \
-                     attachments";
+                     shapePicker, checkbox, button, table, tree, card, stats, chart, image, attachments";
 
 /// What a shape picker asks the user to draw (docs/adr/8057 §62).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1025,11 +985,8 @@ pub fn check(file: &str, value: &Value, commands: &[&str]) -> Vec<Problem> {
     let mut tables = shows.clone();
     tables.extend(of_type("chart"));
     let layer_pickers = of_type("layerPicker");
-    // What a relation list's parent may be held by (relations.rs).
-    let parents: BTreeSet<&str> = ["featurePicker", "relationPicker"]
-        .into_iter()
-        .flat_map(of_type)
-        .collect();
+    // What the record of an attachment list may be held by.
+    let holders: BTreeSet<&str> = of_type("featurePicker").into_iter().collect();
     // What the components' rules read: the inputs by id, typed (rules.rs).
     let inputs = rules::inputs_of(body);
     let mut ids = BTreeSet::new();
@@ -1505,19 +1462,16 @@ pub fn check(file: &str, value: &Value, commands: &[&str]) -> Vec<Problem> {
             "filePicker" => files::check(c, &at, &mut add),
             // Its value a system of KentOS's list (crs.rs, docs/adr/8057 §45).
             "crsPicker" => crs::check(c, &at, &mut add),
-            // Its relation, and a list's parent (relations.rs, docs/adr/8057 §67).
-            "relationPicker" | "relationList" => relations::check(kind, c, &at, &parents, &mut add),
             // The record whose attachments it shows (docs/adr/8057 §68).
             "attachments" => {
                 if !c
                     .get("of")
                     .and_then(Value::as_str)
-                    .is_some_and(|of| parents.contains(of))
+                    .is_some_and(|of| holders.contains(of))
                 {
                     add(
                         format!("{at}/of"),
-                        "of bu paneldeki bir nesne seçicinin (featurePicker) ya da ilişki seçicinin (relationPicker) \
-                         kimliği olmalı: ekler onun tuttuğu kaydındır."
+                        "of bu paneldeki bir nesne seçicinin (featurePicker) kimliği olmalı: ekler onun tuttuğu kaydındır."
                             .to_owned(),
                     );
                 }

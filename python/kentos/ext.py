@@ -754,13 +754,13 @@ class AuditFacts:
 class ProjectAuditFacts:
     """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``;
     docs/adr/8057 §36): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps
-    their union closes in, worked out once in Rust at the project's topology tolerance. Areas in m² to 4 decimals, lengths and places in metres to 3; a place is ``(x, y)`` in the project's
-    plane, as the features' GeoJSON gives it."""
+    their union closes in, worked out once in Rust within `tolerance`. Areas in m² to 4 decimals, lengths and places in metres to 3; a
+    place is ``(x, y)`` in the project's plane, as the features' GeoJSON gives it."""
 
     __slots__ = ("tolerance", "cut", "_layers", "architecture", "permit", "cad", "building")
 
     def __init__(self, raw: dict[str, Any]) -> None:
-        #: The project's topology tolerance (m): areas nearer than it touch, a piece no wider is no overlap or gap.
+        #: In metres: areas nearer than it touch, a piece no wider is no overlap or gap.
         self.tolerance: float = float(raw.get("tolerance") or 0.0)
         #: KentOS measured only the first objects of a very large drawing (by persistent id): a rule may say so.
         self.cut: bool = bool(raw.get("cut"))

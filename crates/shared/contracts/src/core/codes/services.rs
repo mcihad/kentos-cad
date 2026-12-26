@@ -34,8 +34,4 @@ codes! {
     /// Damage in an IFC file that did not stop its reading: a record that does not decode, a reference to nothing, a
     /// cycle, a GlobalId missing or said twice.
     IFC_READ_FINDINGS = "ifc_read_findings", Warning, false, "Dosyada okumayı durdurmayan bozukluklar var; bulgular listesi onları kayıt ve satırıyla verir.";
-    /// A road drawing that cannot be kept: the project keeps at most 1000 drawings, a drawing at most 1 000 000
-    /// objects.
-    /// A road drawing the project does not keep.
-    UNKNOWN_DRAWING = "unknown_drawing", Failed, false, "Yol çizimi projede yok.";
 }

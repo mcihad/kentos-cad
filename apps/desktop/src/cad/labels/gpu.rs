@@ -1,7 +1,7 @@
 //! The drawing's text on the GPU (docs/adr/9212 §4, stages 2 to 4): every text the labels paint goes to the drawing
 //! area's renderer as glyphs, flat quads, rings and lines (`kentos_render_wgpu::glyphs`) instead of onto the canvas:
 //! text objects, a block's texts, multi-line texts with their masks, dimension values, a table's cells with their fills,
-//! the label engine's labels with their frames and callouts, SHX texts' strokes, Unicode-profile texts, the bands of the
+//! SHX texts' strokes, Unicode-profile texts, the bands of the
 //! texts too small to read and a text being written. Placing and layout stay the canvas's own, to the glyph: a piece is
 //! shaped as the canvas shapes it (`shaped`: Iced's text at [`REFERENCE`]) and each glyph's face is found among the
 //! drawing's faces by its bytes. A piece with a glyph from a face that is not the drawing's (the text system fell back to

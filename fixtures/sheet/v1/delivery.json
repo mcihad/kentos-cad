@@ -1021,15 +1021,6 @@
    "issue": "package_incomplete"
   },
   {
-   "name": "hidden map service is not a complete offline source",
-   "files": [],
-   "entities": [],
-   "deps": [],
-   "ready": false,
-   "service": true,
-   "issue": "package_incomplete"
-  },
-  {
    "name": "nonportable resource name is reported",
    "files": [
     {

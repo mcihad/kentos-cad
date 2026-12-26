@@ -26,7 +26,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-# The geoid models and velocity grids of the shared cases (docs/adr/0631), as a device's grid folder keeps them: under
+# The geoid models of the shared cases (docs/adr/0631), as a device's grid folder keeps them: under
 # their SHA-256. The native module reads `KENTOS_GRID_DIR` when a call names one.
 _GRIDS = Path(tempfile.mkdtemp(prefix="kentos-grids-"))
 for _f in (Path(__file__).resolve().parents[2] / "fixtures/geoid/v1").iterdir():
@@ -497,8 +497,8 @@ class Case:
 
     def block_ids(self, value: Any, at: str) -> Any:
         """An expected object with its block ids (`$blockOf:Ad`, `$block:name`) and the persistent ids of the objects it
-        names (`$uidOf:12`: a linked text's object, docs/adr/0175 §4; `$uid:name`: a captured one, a relation's
-        parent) and an external reference's source file (`$fixture:`, docs/adr/0348) filled in; nothing else
+        names (`$uidOf:12`: a linked text's object, docs/adr/0175 §4; `$uid:name`: a captured one)
+        and an external reference's source file (`$fixture:`, docs/adr/0348) filled in; nothing else
         is a placeholder."""
         if isinstance(value, str):
             placeholder = (

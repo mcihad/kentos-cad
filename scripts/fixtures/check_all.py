@@ -6,8 +6,7 @@
     scripts/fixtures/py scripts/fixtures/check_all.py --list    # which scripts, without running them
 
 A generator is a `scripts/<dir>/<name>.py` that takes `--check`: the flag is compared with its arguments or given to
-argparse (read from the script's syntax tree, not its text), or the script only checks whatever it is given
-(CHECK_ONLY). Each runs from the repository's root with this Python, one process per script, `-j` at a time; `--check`
+argparse (read from the script's syntax tree, not its text). Each runs from the repository's root with this Python, one process per script, `-j` at a time; `--check`
 writes nothing. The result is
 
 - green: exit 0;
@@ -35,12 +34,6 @@ import warnings
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-
-# Scripts that only check, whatever their arguments: `--check` is the common form's flag and they ignore it. Each was
-# read: none writes a file without `--files`/`--written`.
-CHECK_ONLY = {
-    "scripts/fixtures/service_rules_cases.py",
-}
 
 # Scripts whose `--check` needs more than itself; not run here, listed in the summary with the reason.
 OTHER_FORM = {
@@ -93,7 +86,7 @@ def generators() -> tuple[list[str], dict[str, str]]:
         except SyntaxError as e:
             other[rel] = f"does not parse: {e}"
             continue
-        if rel in CHECK_ONLY or takes_check(tree):
+        if takes_check(tree):
             found.append(rel)
         else:
             other[rel] = "--check only in its text, not in its arguments"

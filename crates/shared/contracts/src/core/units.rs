@@ -666,7 +666,7 @@ pub fn scale_entity(e: &mut Entity, s: Scale) {
             s.height(&mut e.mark.radius);
         }
         // A cloud's points are in its files, which no unit scales.
-        Entity::PointCloud(_) | Entity::Record(_) => {}
+        Entity::PointCloud(_) => {}
     }
     if let Some(Some(a)) = crate::annotative_field(e) {
         for entry in &mut a.scales {

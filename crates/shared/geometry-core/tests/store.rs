@@ -293,7 +293,7 @@ fn check(path: &std::path::Path) {
             "inRect" => json!(store.in_rect(&rect(&a[0]), a[1].as_bool().unwrap())),
             "overlapping" => json!(store.overlapping(&rect(&a[0]), except(&a[1])).iter().map(|it| it.id).collect::<Vec<_>>()),
             "edgesIn" => json!(store.edges_in(&rect(&a[0]), except(&a[1])).iter().map(edge).collect::<Vec<_>>()),
-            // The drawing's text; the objects' labels are the label engine's since docs/adr/0212 (its own cases).
+            // The drawing's text only; the recorded answers also hold the objects' labels, which the store does not draw.
             "labels" => json!(store.texts_only(&rect(&a[0]), num(&a[1]), a[2].as_f64())),
             "grips" => json!(store.grips(&ids(&a[0]))),
             "trim" | "extend" => {

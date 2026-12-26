@@ -279,18 +279,4 @@ pub struct RenderInputs {
     /// The export's resolution (the preflight's pictures); none: the sheet's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dpi: Option<u16>,
-    /// The layers the drawing's maps would draw that the host cannot reach now (docs/adr/9187): a map service
-    /// offline, a data layer's source gone. The preflight says each; the sheet prints without them.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub unreachable: Vec<UnreachableLayer>,
-}
-
-/// A layer a map would draw that cannot be reached now (docs/adr/9187).
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct UnreachableLayer {
-    /// The layer's name as the layer tree says it.
-    pub name: String,
-    /// Why, in words: “harita servisi yanıt vermiyor (…)”, “kaynağına ulaşılamıyor (…)”.
-    pub why: String,
 }

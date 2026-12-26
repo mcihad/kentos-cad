@@ -10,27 +10,6 @@ use crate::identity::Uuid;
 use crate::store::Stored;
 use crate::units::UnitState;
 
-/// A node's time setting, scenario and base layer, as
-/// their undo step keeps them.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Temporal {
-    pub time: Option<kentos_contracts::LayerTime>,
-    pub scenario: Option<kentos_contracts::ScenarioInfo>,
-    pub replaces: Option<String>,
-}
-
-/// A layer's actions and card (docs/adr/0225 §4, §5) and its description as a dataset and derivation record,
-/// as their undo step keeps them.
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct LayerInfo {
-    pub actions: Vec<kentos_contracts::LayerAction>,
-    pub card: Option<kentos_contracts::InfoCard>,
-    pub dataset: Option<kentos_contracts::DatasetInfo>,
-    pub derivation: Option<kentos_contracts::LayerDerivation>,
-    /// Where its objects were copied from.
-    pub origin: Option<kentos_contracts::LayerOrigin>,
-}
-
 #[derive(Clone, Debug)]
 pub(crate) enum Op {
     /// A paper book written inside an explicit model/script group (ADR 0590).
@@ -57,59 +36,17 @@ pub(crate) enum Op {
         before: Vec<LayerField>,
         after: Vec<LayerField>,
     },
-    /// A node's time setting, scenario and base layer, before and after.
-    LayerTemporal {
+    /// A layer's derivation record, before and after.
+    LayerDerivation {
         layer: String,
-        before: Box<Temporal>,
-        after: Box<Temporal>,
-    },
-    /// A layer's filter, before and after.
-    LayerFilter {
-        layer: String,
-        before: Option<Box<kentos_contracts::LayerFilter>>,
-        after: Option<Box<kentos_contracts::LayerFilter>>,
-    },
-    /// A layer's actions and card (docs/adr/0225 §4, §5), before and after.
-    LayerInfo {
-        layer: String,
-        before: Box<LayerInfo>,
-        after: Box<LayerInfo>,
+        before: Option<Box<kentos_contracts::LayerDerivation>>,
+        after: Option<Box<kentos_contracts::LayerDerivation>>,
     },
     /// A layer's type (docs/adr/0622 §5), before and after.
     LayerGeometry {
         layer: String,
         before: Option<kentos_contracts::LayerGeometry>,
         after: Option<kentos_contracts::LayerGeometry>,
-    },
-    /// A layer's table rules (Koşullu biçim), before and after.
-    LayerTableStyles {
-        layer: String,
-        before: Vec<kentos_contracts::TableStyle>,
-        after: Vec<kentos_contracts::TableStyle>,
-    },
-    /// A layer's subtypes (Alt türler), before and after.
-    LayerSubtypes {
-        layer: String,
-        before: Option<Box<kentos_contracts::LayerSubtypes>>,
-        after: Option<Box<kentos_contracts::LayerSubtypes>>,
-    },
-    /// A layer's value combinations (Değer bileşimleri), before and after.
-    LayerContingents {
-        layer: String,
-        before: Vec<kentos_contracts::FieldGroup>,
-        after: Vec<kentos_contracts::FieldGroup>,
-    },
-    /// A layer's record rules (Kayıt kuralları), before and after.
-    LayerRules {
-        layer: String,
-        before: Vec<kentos_contracts::LayerRule>,
-        after: Vec<kentos_contracts::LayerRule>,
-    },
-    /// A layer's indexes (Dizinler), before and after.
-    LayerIndexes {
-        layer: String,
-        before: Vec<kentos_contracts::LayerIndex>,
-        after: Vec<kentos_contracts::LayerIndex>,
     },
     /// A layer or a group taken out of the tree with everything under it
     /// (`Document::remove_layer`), and its inverse, which puts it back; a
@@ -314,29 +251,11 @@ impl Op {
                 before: after.clone(),
                 after: before.clone(),
             },
-            Op::LayerTemporal {
+            Op::LayerDerivation {
                 layer,
                 before,
                 after,
-            } => Op::LayerTemporal {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerFilter {
-                layer,
-                before,
-                after,
-            } => Op::LayerFilter {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerInfo {
-                layer,
-                before,
-                after,
-            } => Op::LayerInfo {
+            } => Op::LayerDerivation {
                 layer: layer.clone(),
                 before: after.clone(),
                 after: before.clone(),
@@ -349,51 +268,6 @@ impl Op {
                 layer: layer.clone(),
                 before: *after,
                 after: *before,
-            },
-            Op::LayerTableStyles {
-                layer,
-                before,
-                after,
-            } => Op::LayerTableStyles {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerSubtypes {
-                layer,
-                before,
-                after,
-            } => Op::LayerSubtypes {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerContingents {
-                layer,
-                before,
-                after,
-            } => Op::LayerContingents {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerRules {
-                layer,
-                before,
-                after,
-            } => Op::LayerRules {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
-            },
-            Op::LayerIndexes {
-                layer,
-                before,
-                after,
-            } => Op::LayerIndexes {
-                layer: layer.clone(),
-                before: after.clone(),
-                after: before.clone(),
             },
             Op::LayerRemove(place) => Op::LayerAdd(place.clone()),
             Op::LayerAdd(place) => Op::LayerRemove(place.clone()),

@@ -214,8 +214,6 @@ codes! {
     POINT_CLOUDS_KEPT = "point_clouds_kept", Warning, false, "Nokta bulutlarının noktaları dosyalarındadır; ölçeklenmedi.";
     /// The sheet book is the paper's: a unit change does not scale its maps.
     SHEETS_KEPT = "sheets_kept", Warning, false, "Pafta kitabı ölçeklenmedi; paftaların görünüm pencerelerini yeni boylara göre ayarlayın.";
-    /// The project's tolerances are its precision: a unit change keeps them.
-    TOLERANCES_KEPT = "tolerances_kept", Warning, false, "Projenin toleransları değişmedi.";
 
     // ── Names ───────────────────────────────────────────────────────────
     /// A name longer than 80 characters.

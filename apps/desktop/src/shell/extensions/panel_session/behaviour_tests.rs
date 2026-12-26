@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::super::panels::OpenPanel;
 use crate::app::{App, Message};
 
-const RECORDS: &str = include_str!("../../../../../../fixtures/kcad/v2/records.json");
+const BUILDING: &str = include_str!("../../../../../../fixtures/extensions/v1/building.json");
 
 /// The focusable widgets and text inputs an operation met, shown ones only (as Tab counts them).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -56,15 +56,12 @@ impl Operation for Survey {
 /// The building the measured components hold.
 const BINA: &str = "0192f5a1-25a0-7000-8000-000000000301";
 
-/// The records drawing with its owners' relation and an attachment on the building (as the relation and attachment
-/// tests have them): every component draws its content, rows and buttons included.
+/// The building's drawing with an attachment on it (as the attachment tests have it): every component draws its content, rows and buttons included.
 fn app() -> App {
     let (mut app, _) = App::boot(None);
-    let mut snapshot: Value = serde_json::from_str(RECORDS).expect("reads");
-    snapshot["settings"]["relations"] = json!([{ "id": "malikler", "name": "Malikler", "parent": "bina",
-        "child": "malik", "field": "Bina" }]);
+    let mut snapshot: Value = serde_json::from_str(BUILDING).expect("reads");
     snapshot["entities"][0]["attachments"] =
-        json!([{ "name": "Kat planı", "url": "https://harita.ornek.bel.tr/a-blok" }]);
+        json!([{ "name": "Kat planı", "url": "https://ornek.bel.tr/a-blok" }]);
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a drawing");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
@@ -181,10 +178,6 @@ fn samples() -> Vec<(&'static str, Value)> {
             json!({ "type": "shapePicker", "id": "x", "label": "Alan", "shape": "polygon" }),
         ),
         (
-            "relationPicker",
-            json!({ "type": "relationPicker", "id": "x", "label": "Tesis", "relation": "malikler" }),
-        ),
-        (
             "checkbox",
             json!({ "type": "checkbox", "id": "x", "label": "Onay" }),
         ),
@@ -215,11 +208,6 @@ fn samples() -> Vec<(&'static str, Value)> {
         (
             "image",
             json!({ "type": "image", "id": "x", "label": "Görsel", "height": 80 }),
-        ),
-        (
-            "relationList",
-            json!({ "type": "relationList", "id": "x", "label": "Kayıtlar", "relation": "malikler",
-            "of": "nesne" }),
         ),
         (
             "attachments",

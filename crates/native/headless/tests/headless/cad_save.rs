@@ -15,7 +15,7 @@ fn samples() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "kcad"))
         .collect();
     all.sort();
-    assert!(all.len() > 200, "{} samples", all.len());
+    assert!(all.len() > 150, "{} samples", all.len());
     all
 }
 

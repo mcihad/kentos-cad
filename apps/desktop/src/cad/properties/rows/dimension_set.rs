@@ -103,8 +103,7 @@ pub(super) fn rows(doc: &Document, slot: Slot, locked: bool) -> Vec<Row> {
                 .leaves()
                 .into_iter()
                 .filter(|layer| {
-                    layer.service.is_none()
-                        && !model.layers().is_locked(&layer.id)
+                    !model.layers().is_locked(&layer.id)
                         && layer
                             .geometry
                             .is_none_or(|geometry| geometry.admits("dimension"))

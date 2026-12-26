@@ -7,63 +7,14 @@ use super::*;
 pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, KcadError> {
     let (mut id, mut name, mut kind, mut style) = (None, None, None, None);
     let (mut locked, mut visible, mut children, mut expanded) = (None, None, None, None);
-    let (mut snap, mut fields, mut service, mut feed) = (None, None, None, None);
-    let (mut time, mut scenario, mut replaces) = (None, None, None);
-    let mut filter = None;
-    let (mut actions, mut card, mut compose) = (None, None, None);
+    let (mut snap, mut fields) = (None, None);
+    let mut compose = None;
     let (mut plot, mut frozen) = (None, None);
-    let mut mobile = None;
-    let mut table_styles = Vec::new();
-    let mut subtypes: Option<(usize, kentos_contracts::LayerSubtypes)> = None;
-    let mut source_crs: Option<kentos_contracts::LayerSourceCrs> = None;
-    let mut dataset: Option<kentos_contracts::DatasetInfo> = None;
     let mut derivation: Option<kentos_contracts::LayerDerivation> = None;
-    let mut data: Option<kentos_contracts::DataLayer> = None;
     let mut geometry: Option<kentos_contracts::LayerGeometry> = None;
-    let mut contingents: Option<(usize, Vec<kentos_contracts::FieldGroup>)> = None;
-    let mut rules: Option<(usize, Vec<kentos_contracts::LayerRule>)> = None;
-    let mut indexes: Option<(usize, Vec<kentos_contracts::LayerIndex>)> = None;
-    let mut class_counts: Option<bool> = None;
-    let mut origin: Option<kentos_contracts::LayerOrigin> = None;
     map(r, |r, key| {
         match key {
             "id" => id = Some(text(r)?),
-            // GIS data 7: where the layer's objects were copied from; before it an unknown field.
-            "origin" if has.gis >= crate::GIS_WITH_LAYER_ORIGINS => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::LayerOrigin = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("katmanın kaynağı okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "katmanın kaynağı yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::layer_origin_problem(&read) {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                origin = Some(read);
-            }
-            // GIS data 4: Nesne sayısını göster; before it an unknown field.
-            "classCounts" if has.gis >= crate::GIS_WITH_CLASS_COUNTS => {
-                if !r.bool()? {
-                    return Err(r.fail(
-                        Code::BadValue,
-                        "classCounts yalnız true yazılır; sayısı gösterilmeyen katmanda alan yoktur",
-                    ));
-                }
-                class_counts = Some(true);
-            }
             "name" => name = Some(text(r)?),
             "frozen" if has.frozen => {
                 if !r.bool()? {
@@ -74,155 +25,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 frozen = Some(true);
             }
-            "card" if has.attachments => card = Some(info::info_card(r)?),
-            "actions" if has.attachments => actions = Some(info::layer_actions(r)?),
             "compose" if has.compose => compose = Some(compose::layer_compose(r)?),
-            // Schema 72: the table's rules, read whole and checked.
-            "tableStyles" if has.forms => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let list: Vec<kentos_contracts::TableStyle> = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("koşullu biçim okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&list).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "koşullu biçim yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                if list.is_empty() {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "boş liste yazılmaz; kural yoksa alan hiç yazılmaz",
-                    ));
-                }
-                if let Some((_, problem)) = kentos_contracts::table_styles_problem(&list) {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                table_styles = list;
-            }
-            // Schema 72: the subtypes, read whole; checked with the fields below.
-            "subtypes" if has.forms => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::LayerSubtypes = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                    let words = e.to_string();
-                    let code = if words.contains("unknown field") {
-                        Code::UnknownField
-                    } else {
-                        Code::BadValue
-                    };
-                    r.fail_at(code, at, &format!("alt türler okunamadı: {words}"))
-                })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "alt türler yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                subtypes = Some((at, read));
-            }
-            // Schema 72: the value combinations, read whole; checked below.
-            "contingents" if has.forms => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: Vec<kentos_contracts::FieldGroup> = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("değer bileşimleri okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "değer bileşimleri yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                if read.is_empty() {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "boş liste yazılmaz; grup yoksa alan hiç yazılmaz",
-                    ));
-                }
-                contingents = Some((at, read));
-            }
-            // Schema 72: the record rules, read whole; checked below.
-            "rules" if has.forms => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: Vec<kentos_contracts::LayerRule> = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("kayıt kuralları okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "kayıt kuralları yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                if read.is_empty() {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "boş liste yazılmaz; kural yoksa alan hiç yazılmaz",
-                    ));
-                }
-                rules = Some((at, read));
-            }
-            // Schema 136: the indexes, read whole; checked below.
-            "indexes" if has.layer_indexes => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: Vec<kentos_contracts::LayerIndex> = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("dizinler okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "dizinler yazıcının biçiminde değil (varsayılan değerinde bir alan yazılmış)",
-                    ));
-                }
-                if read.is_empty() {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "boş liste yazılmaz; dizin yoksa alan hiç yazılmaz",
-                    ));
-                }
-                indexes = Some((at, read));
-            }
             // Schema 102 (docs/adr/0622 §5): what the layer holds.
             "geometry" if has.layer_geometry => {
                 let at = r.position();
@@ -242,71 +45,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     }
                 });
             }
-            // Schema 106: the layer as a dataset and what it was derived from, read whole.
-            "dataset" if has.datasets => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::DatasetInfo = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("veri kümesi bilgisi okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "veri kümesi bilgisi yazıcının biçiminde değil (boş bir alan yazılmış)",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::dataset_problem(&read) {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                dataset = Some(read);
-            }
-            // GIS data 2: a data layer's table, read whole and checked; before it an unknown field.
-            "data" if has.gis >= crate::GIS_WITH_DATA_LAYERS => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::DataLayer = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(
-                            code,
-                            at,
-                            &format!("veri katmanının tablosu okunamadı: {words}"),
-                        )
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "veri katmanının tablosu yazıcının biçiminde değil (boş ya da yanlış bir alan yazılmış)",
-                    ));
-                }
-                // GIS data 5: a table of texts; before it an unknown field.
-                if read.text.is_some() && has.gis < crate::GIS_WITH_TEXT_TABLES {
-                    return Err(r.fail_at(
-                        Code::UnknownField,
-                        at,
-                        "veri katmanının yazı eşlemesi (text) CBS verisi 5'ten önce yazılmaz",
-                    ));
-                }
-                if let Some(problem) = read.problem() {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                data = Some(read);
-            }
-            "derivation" if has.datasets => {
+            "derivation" if has.derivations => {
                 let at = r.position();
                 let value = r.opaque()?;
                 let read: kentos_contracts::LayerDerivation = serde_json::from_value(value.clone())
@@ -329,58 +68,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 if let Some(problem) = kentos_contracts::derivation_problem(&read) {
                     return Err(r.fail_at(Code::BadValue, at, &problem));
                 }
-                // GIS data 1 (docs/adr/8057 §15): the extension that made it and where its code ran.
-                if has.gis < crate::GIS_WITH_EXTENSION_DERIVATIONS
-                    && (read.extension.is_some() || read.environment.is_some())
-                {
-                    return Err(r.fail_at(
-                        Code::UnknownField,
-                        at,
-                        "türetim kaydında extension ve environment CBS verisi sürüm 1'den önce yok",
-                    ));
-                }
                 derivation = Some(read);
-            }
-            // Schema 98: the system its objects came from, read whole and checked.
-            "sourceCrs" if has.source_crs => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::LayerSourceCrs = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("kaynak sistemi okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "kaynak sistemi yazıcının biçiminde değil (boş bir alan yazılmış)",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::layer_crs_problem(&read) {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                source_crs = Some(read);
-            }
-            // Schema 256: the node on the mobile clients; shown, the default, is never written.
-            "mobile" if has.layer_mobile => {
-                let at = r.position();
-                mobile = Some(match text(r)?.as_str() {
-                    "edit" => kentos_contracts::LayerMobile::Edit,
-                    "hide" => kentos_contracts::LayerMobile::Hide,
-                    other => {
-                        return Err(r.fail_at(
-                            Code::BadValue,
-                            at,
-                            &format!("mobile “{other}” olamaz: edit ya da hide yazılır (gösterilen katmanda alan yoktur)"),
-                        ));
-                    }
-                });
             }
             "plot" if has.look => {
                 if r.bool()? {
@@ -391,23 +79,15 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 plot = Some(false);
             }
-            "filter" if has.filters => filter = Some(filter::layer_filter(r)?),
-            "time" if has.temporal => time = Some(temporal::layer_time(r, has.recorded_time)?),
-            "scenario" if has.temporal => scenario = Some(temporal::scenario(r)?),
-            "replaces" if has.temporal => replaces = Some(text(r)?),
             "snap" if has.layer_snap => snap = Some(layer_snap(r)?),
             "fields" if has.layer_fields => {
                 fields = Some(layer_fields(
                     r,
-                    has.forms,
+                    has.field_rules,
                     has.field_kinds,
                     has.withheld_fields,
-                    has.field_columns,
-                    has.table_constraints,
                 )?)
             }
-            "service" if has.services => service = Some(services::service_layer(r)?),
-            "feed" if has.services => feed = Some(services::feature_feed(r)?),
             "type" => {
                 kind = Some(named(
                     r,
@@ -417,7 +97,7 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                     ],
                 )?)
             }
-            "style" => style = Some(layer_style(r, has.labels, has.patterns)?),
+            "style" => style = Some(layer_style(r, has.patterns)?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),
             "children" => children = Some(list(r, |r, _| layer(r, has))?),
@@ -426,126 +106,22 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
         }
         Ok(())
     })?;
-    if !table_styles.is_empty() && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(
-            Code::BadValue,
-            "grubun koşullu biçimi olmaz; yalnız katmanın olur",
-        ));
-    }
-    if let Some((at, read)) = &subtypes {
-        if kind == Some(LayerNodeType::Group) {
-            return Err(r.fail_at(
-                Code::BadValue,
-                *at,
-                "grubun alt türleri olmaz; yalnız katmanın olur",
-            ));
-        }
-        let none = Vec::new();
-        let fields_now: &Vec<_> = fields.as_ref().unwrap_or(&none);
-        if let Some((_, problem)) = kentos_contracts::subtypes_problem(fields_now, read) {
-            return Err(r.fail_at(Code::BadValue, *at, &problem));
-        }
-    }
-    if let Some((at, read)) = &contingents {
-        if kind == Some(LayerNodeType::Group) {
-            return Err(r.fail_at(
-                Code::BadValue,
-                *at,
-                "grubun değer bileşimleri olmaz; yalnız katmanın olur",
-            ));
-        }
-        let none = Vec::new();
-        let fields_now: &Vec<_> = fields.as_ref().unwrap_or(&none);
-        if let Some((_, problem)) = kentos_contracts::contingents_problem(
-            fields_now,
-            subtypes.as_ref().map(|(_, s)| s),
-            read,
-        ) {
-            return Err(r.fail_at(Code::BadValue, *at, &problem));
-        }
-    }
-    if let Some((at, read)) = &rules {
-        if kind == Some(LayerNodeType::Group) {
-            return Err(r.fail_at(
-                Code::BadValue,
-                *at,
-                "grubun kayıt kuralları olmaz; yalnız katmanın olur",
-            ));
-        }
-        let none = Vec::new();
-        let fields_now: &Vec<_> = fields.as_ref().unwrap_or(&none);
-        if let Some((_, problem)) = kentos_contracts::layer_rules_problem(fields_now, read) {
-            return Err(r.fail_at(Code::BadValue, *at, &problem));
-        }
-    }
-    if let Some((at, read)) = &indexes {
-        if kind == Some(LayerNodeType::Group) {
-            return Err(r.fail_at(
-                Code::BadValue,
-                *at,
-                "grubun dizinleri olmaz; yalnız katmanın olur",
-            ));
-        }
-        let none = Vec::new();
-        let fields_now: &Vec<_> = fields.as_ref().unwrap_or(&none);
-        if let Some((_, problem)) = kentos_contracts::layer_indexes_problem(fields_now, read) {
-            return Err(r.fail_at(Code::BadValue, *at, &problem));
-        }
-    }
-    if source_crs.is_some() && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(
-            Code::BadValue,
-            "grubun kaynak sistemi olmaz; yalnız katmanın olur",
-        ));
-    }
     if geometry.is_some() && kind == Some(LayerNodeType::Group) {
         return Err(r.fail(
             Code::BadValue,
             "grubun türü olmaz; nokta, çizgi, alan ya da açıklama yalnız katmanın türüdür",
         ));
     }
-    if data.is_some() && kind == Some(LayerNodeType::Group) {
+    if derivation.is_some() && kind == Some(LayerNodeType::Group) {
         return Err(r.fail(
             Code::BadValue,
-            "grubun veri tablosu olmaz; yalnız katmanın olur",
+            "grubun türetim kaydı olmaz; yalnız katmanın olur",
         ));
-    }
-    if data.is_some() && (service.is_some() || feed.is_some()) {
-        return Err(r.fail(
-            Code::BadValue,
-            "katman tek bir yerden gelir: bir harita servisinden, bir servisin nesnelerinden ya da bir veri tablosundan",
-        ));
-    }
-    if class_counts.is_some() && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(
-            Code::BadValue,
-            "grubun nesne sayısı gösterilmez; yalnız katmanınki gösterilir",
-        ));
-    }
-    if (dataset.is_some() || derivation.is_some()) && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(
-            Code::BadValue,
-            "grubun veri kümesi bilgisi ve türetim kaydı olmaz; yalnız katmanın olur",
-        ));
-    }
-    if origin.is_some() && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(Code::BadValue, "grubun kaynağı olmaz; yalnız katmanın olur"));
     }
     Ok(LayerNode {
-        data,
-        dataset,
         derivation,
-        class_counts,
-        origin,
-        source_crs,
         geometry,
-        rules: rules.map(|(_, c)| c).unwrap_or_default(),
-        indexes: indexes.map(|(_, c)| c).unwrap_or_default(),
-        contingents: contingents.map(|(_, c)| c).unwrap_or_default(),
-        subtypes: subtypes.map(|(_, s)| s),
-        table_styles,
         plot,
-        mobile,
         frozen,
         id: required(r, id, "id")?,
         name: required(r, name, "name")?,
@@ -573,84 +149,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
             }
             (fields, _) => fields.unwrap_or_default(),
         },
-        service: match (service, kind) {
-            (Some(_), _) if feed.is_some() => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "katman hem servisten çizilir hem nesnelerini bir kaynaktan alır; ikisi birden olmaz",
-                ));
-            }
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun servisi olmaz; servis yalnız katmanındır",
-                ));
-            }
-            (service, _) => service,
-        },
-        feed: match (feed, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun veri kaynağı olmaz; kaynak yalnız katmanındır",
-                ));
-            }
-            (feed, _) => feed,
-        },
-        time: match (time, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun zamanı olmaz; zaman yalnız katmanındır",
-                ));
-            }
-            (time, _) => time,
-        },
-        scenario: match (scenario, kind) {
-            (Some(_), Some(LayerNodeType::Layer)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "katman senaryo olmaz; yalnız grup senaryodur",
-                ));
-            }
-            (scenario, _) => scenario,
-        },
-        replaces: match (replaces, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grup bir katmanın yerine geçmez; yalnız katman geçer",
-                ));
-            }
-            (replaces, _) => replaces,
-        },
-        filter: match (filter, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun süzgeci olmaz; süzgeç yalnız katmanındır",
-                ));
-            }
-            (filter, _) => filter,
-        },
-        actions: match (actions, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun eylemi olmaz; eylemler yalnız katmanındır",
-                ));
-            }
-            (actions, _) => actions.unwrap_or_default(),
-        },
-        card: match (card, kind) {
-            (Some(_), Some(LayerNodeType::Group)) => {
-                return Err(r.fail(
-                    Code::BadValue,
-                    "grubun bilgi kartı olmaz; kart yalnız katmanındır",
-                ));
-            }
-            (card, _) => card,
-        },
         compose: match (compose, kind) {
             (Some(_), Some(LayerNodeType::Group)) => {
                 return Err(r.fail(
@@ -671,13 +169,9 @@ pub(super) fn layer_fields(
     ids: bool,
     wide: bool,
     withheld: bool,
-    columns: bool,
-    constraints: bool,
 ) -> Result<Vec<LayerField>, KcadError> {
     let at = r.position();
-    let all = list(r, |r, _| {
-        layer_field(r, ids, wide, withheld, columns, constraints)
-    })?;
+    let all = list(r, |r, _| layer_field(r, ids, wide, withheld))?;
     match layer_fields_problem(&all) {
         Some(problem) => Err(r.fail_at(Code::BadValue, at, &problem)),
         None => Ok(all),
@@ -690,18 +184,13 @@ pub(super) fn layer_field(
     ids: bool,
     wide: bool,
     withholds: bool,
-    columns: bool,
-    constraints: bool,
 ) -> Result<LayerField, KcadError> {
     let mut id = None;
     let mut withheld = None;
-    let mut column = None;
     let (mut name, mut kind, mut alias, mut length, mut scale) = (None, None, None, None, None);
     let (mut min, mut max, mut values, mut default, mut must) = (None, None, None, None, None);
     let mut many = None;
-    let (mut split, mut merge) = (None, None);
-    let mut domain = None;
-    let (mut unique, mut min_out, mut max_out, mut unit) = (None, None, None, None);
+    let (mut min_out, mut max_out, mut unit) = (None, None, None);
     let count = |r: &mut Reader<'_>| r.uint(u64::from(u32::MAX)).map(|n| n as u32);
     map(r, |r, key| {
         match key {
@@ -729,34 +218,12 @@ pub(super) fn layer_field(
             "default" => default = Some(text(r)?),
             "required" => must = Some(r.bool()?),
             "multiple" if ids => many = Some(r.bool()?),
-            // Schema 72: the value list it links.
-            "domain" if ids => domain = Some(text(r)?),
-            // Schema 72: unique, the range's left-out ends, the unit.
-            "unique" if ids => unique = Some(r.bool()?),
+            // Schema 72: the range's left-out ends, the unit.
             "minExclusive" if ids => min_out = Some(r.bool()?),
             "maxExclusive" if ids => max_out = Some(r.bool()?),
             "unit" if ids => unit = Some(text(r)?),
             // Schema 107: its values do not leave the drawing.
             "withheld" if withholds => withheld = Some(r.bool()?),
-            // Schema 133: the bound table's column, what the table makes and what it refers to.
-            "column" if columns => column = Some(field_column(r, constraints)?),
-            // Schema 72: the split and merge policies.
-            "split" if ids => {
-                let all: Vec<(&str, kentos_contracts::SplitPolicy)> =
-                    kentos_contracts::SplitPolicy::ALL
-                        .into_iter()
-                        .map(|p| (crate::encode::split_name(p), p))
-                        .collect();
-                split = Some(named(r, &all)?)
-            }
-            "merge" if ids => {
-                let all: Vec<(&str, kentos_contracts::MergePolicy)> =
-                    kentos_contracts::MergePolicy::ALL
-                        .into_iter()
-                        .map(|p| (crate::encode::merge_name(p), p))
-                        .collect();
-                merge = Some(named(r, &all)?)
-            }
             _ => return Err(unknown(r)),
         }
         Ok(())
@@ -767,10 +234,10 @@ pub(super) fn layer_field(
             "required ve multiple yalnız true yazılır; değilse yazılmaz",
         ));
     }
-    if unique == Some(false) || min_out == Some(false) || max_out == Some(false) {
+    if min_out == Some(false) || max_out == Some(false) {
         return Err(r.fail(
             Code::BadValue,
-            "unique, minExclusive ve maxExclusive yalnız true yazılır; değilse yazılmaz",
+            "minExclusive ve maxExclusive yalnız true yazılır; değilse yazılmaz",
         ));
     }
     if withheld == Some(false) {
@@ -793,75 +260,23 @@ pub(super) fn layer_field(
         required: must == Some(true),
         default,
         multiple: many == Some(true),
-        split,
-        merge,
-        domain,
-        unique: unique == Some(true),
         min_exclusive: min_out == Some(true),
         max_exclusive: max_out == Some(true),
         unit,
-        column,
-    })
-}
-
-/// A field's bound column (schema 133): `made` and `refers`, from schema 134 `check`,
-/// at least one; their texts are checked with the field's (`field_problem`).
-pub(super) fn field_column(
-    r: &mut Reader<'_>,
-    constraints: bool,
-) -> Result<FieldColumn, KcadError> {
-    let (mut made, mut refers, mut check) = (None, None, None);
-    map(r, |r, key| {
-        match key {
-            "made" => made = Some(text(r)?),
-            "check" if constraints => check = Some(text(r)?),
-            "refers" => {
-                let (mut table, mut column, mut label) = (None, None, None);
-                map(r, |r, key| {
-                    match key {
-                        "table" => table = Some(text(r)?),
-                        "column" => column = Some(text(r)?),
-                        "label" => label = Some(text(r)?),
-                        _ => return Err(unknown(r)),
-                    }
-                    Ok(())
-                })?;
-                refers = Some(ColumnRefers {
-                    table: required(r, table, "table")?,
-                    column: required(r, column, "column")?,
-                    label,
-                });
-            }
-            _ => return Err(unknown(r)),
-        }
-        Ok(())
-    })?;
-    if made.is_none() && refers.is_none() && check.is_none() {
-        return Err(r.fail(
-            Code::BadValue,
-            "column boş olamaz: made, refers ya da check yazılır; hiçbiri yoksa column yazılmaz",
-        ));
-    }
-    Ok(FieldColumn {
-        made,
-        refers,
-        check,
     })
 }
 
 /// A value of a field's list; `later`: schema 72's `retired` is read.
 pub(super) fn field_choice(r: &mut Reader<'_>, later: bool) -> Result<FieldChoice, KcadError> {
     let (mut code, mut label, mut retired) = (None, None, None);
-    let (mut description, mut from, mut until) = (None, None, None);
+    let mut description = None;
     map(r, |r, key| {
         match key {
             "code" => code = Some(text(r)?),
             "label" => label = Some(text(r)?),
             "retired" if later => retired = Some(r.bool()?),
-            // Schema 72: what it means and its days.
+            // Schema 72: what it means.
             "description" if later => description = Some(text(r)?),
-            "from" if later => from = Some(text(r)?),
-            "until" if later => until = Some(text(r)?),
             _ => return Err(unknown(r)),
         }
         Ok(())
@@ -877,8 +292,6 @@ pub(super) fn field_choice(r: &mut Reader<'_>, later: bool) -> Result<FieldChoic
         label: required(r, label, "label")?,
         retired: retired == Some(true),
         description,
-        from,
-        until,
     })
 }
 
@@ -920,22 +333,15 @@ pub(crate) fn line_type_named(r: &mut Reader<'_>) -> Result<LineType, KcadError>
     )
 }
 
-pub(super) fn layer_style(
-    r: &mut Reader<'_>,
-    engine: bool,
-    patterns: bool,
-) -> Result<LayerStyle, KcadError> {
-    let (mut fill, mut color, mut label, mut point_) = (None, None, None, None);
+pub(super) fn layer_style(r: &mut Reader<'_>, patterns: bool) -> Result<LayerStyle, KcadError> {
+    let (mut fill, mut color, mut point_) = (None, None, None);
     let mut pattern = None;
-    let mut labels = None;
     let (mut line_type, mut renderer, mut line_weight, mut pick_interior) =
         (None, None, None, None);
     map(r, |r, key| {
         match key {
             "fill" => fill = Some(text(r)?),
             "color" => color = Some(text(r)?),
-            "label" => label = Some(labels::label_style(r, engine)?),
-            "labels" if engine => labels = Some(labels::layer_labels(r)?),
             "point" => point_ = Some(point_style(r)?),
             "lineType" => line_type = Some(line_type_named(r)?),
             "linePattern" if patterns => pattern = Some(text(r)?),
@@ -961,10 +367,8 @@ pub(super) fn layer_style(
         line_weight: required(r, line_weight, "lineWeight")?,
         fill,
         point: point_,
-        label,
         pick_interior,
         renderer,
-        labels,
     })
 }
 

@@ -12,7 +12,6 @@ def source(fx,c,root):
  if 'entity' in c:model['entities'].append(resolve(c['entity'],root))
  if 'unit' in c:model['settings']['drawingUnit']=c['unit']
  if c.get('resourceLayerVisible'):model['layers'][1]['visible']=True
- if c.get('service'):model['layers'][1]['service']=dict(kind='xyz',url='https://invalid.example/{z}/{x}/{y}.png')
  if c.get('fontMissing'):model['settings']['textStyles']=[dict(id='font-style',name='Özgün',font='barlow',fontFile='romans.shx')]
  doc=cad.Document.from_bytes(json.dumps(model).encode())
  if c.get('noBook'):return doc

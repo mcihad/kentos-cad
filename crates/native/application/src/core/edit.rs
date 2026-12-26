@@ -529,7 +529,6 @@ fn inherited(base: &EntityBase, id: u32, keep_data: bool, whole: bool) -> Entity
         label: if keep_data { base.label.clone() } else { None },
         symbol: if whole { base.symbol.clone() } else { None },
         line_weight: base.line_weight,
-        label_pins: Vec::new(),
         attachments: if keep_data {
             base.attachments.clone()
         } else {

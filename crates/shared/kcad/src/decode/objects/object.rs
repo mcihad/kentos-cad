@@ -50,7 +50,6 @@ pub(crate) fn object(
             && (has.roofs || *kind != Kind::Roof)
             && (has.railing_objects || *kind != Kind::Railing)
             && (has.module_versions || *kind != Kind::Mass)
-            && (has.forms || *kind != Kind::Record)
     }) else {
         return Err(r.fail(
             Code::UnknownKind,
@@ -122,10 +121,6 @@ pub(crate) fn object(
     if kind == Kind::Opening && !has.uids {
         return Err(r.fail(Code::BadValue, "blok tanımında açıklık olamaz"));
     }
-    // Nor a record without a geometry.
-    if kind == Kind::Record && !has.uids {
-        return Err(r.fail(Code::BadValue, "blok tanımında geometrisiz kayıt olamaz"));
-    }
     let mut f = Fields {
         name_links: has.name_links,
         ..Fields::default()
@@ -146,8 +141,7 @@ pub(crate) fn object(
             }
             "color" => f.color = Some(text(r)?),
             "label" => f.label = Some(text(r)?),
-            "labelPins" => f.label_pins = Some(super::super::labels::label_pins(r)?),
-            "attachments" => f.attachments = Some(super::super::info::attachments(r)?),
+            "attachments" => f.attachments = Some(super::super::attachments::attachments(r)?),
             "symbol" => f.symbol = Some(text(r)?),
             "layerId" => f.layer_id = Some(text(r)?),
             "lineWeight" => {
@@ -174,12 +168,6 @@ pub(crate) fn object(
             "symbolPlace" => f.object_look.symbol_place = Some(symbol_place(r)?),
             "symbolOf" => f.object_look.symbol_of = Some(EntityId(id16(r)?)),
             "background" => f.object_look.background = Some(text(r)?),
-            "planPart" => {
-                f.object_look.plan_part = Some(super::super::named(
-                    r,
-                    &kentos_contracts::PlanPart::ALL.map(|p| (p.name(), p)),
-                )?)
-            }
             "byLayer" => {
                 f.object_look.by_layer = list(r, |r, _| {
                     super::super::named(r, &kentos_contracts::LookPart::ALL.map(|p| (p.name(), p)))

@@ -13,23 +13,17 @@
 //! `objects.rs`, the block definitions in `blocks.rs`, the enumerations'
 //! names in `names.rs`.
 
-mod addresses;
 mod arch_maps;
 mod arrays;
+mod attachments;
 mod blocks;
 mod compose;
 mod crs;
-mod filter;
-mod info;
-mod labels;
 mod names;
-mod networks;
 mod objects;
 mod requests;
-mod services;
 mod sheets;
 mod styles;
-mod temporal;
 mod ucs;
 mod variables;
 mod views;
@@ -38,8 +32,8 @@ use kentos_contracts::{
     AnnotationHeights, AnnotationKind, DOCUMENT_FORMAT, DOCUMENT_VERSION, DOCUMENT_VERSION_2,
     DimensionStyle, DimensionStyleDef, DocumentSnapshotV2, Entity, HeightKind, HeightReference,
     LayerField, LayerNode, LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle,
-    LengthStyle, MigrationSource, ProjectSettings, SurveySettings, TopologyDecision, TopologyScope,
-    TopologySettings, Vec2, Workspace, layer_fields_problem, layer_states_problem,
+    LengthStyle, MigrationSource, ProjectSettings, Vec2, Workspace, layer_fields_problem,
+    layer_states_problem,
 };
 use serde_json::Value;
 
@@ -47,20 +41,17 @@ use crate::cbor::{MAX_DEPTH, MAX_ITEMS, MAX_STRING, Seg, Writer, key_order, rend
 use crate::error::{Code, KcadError};
 use crate::watch::{Step, Watch, report};
 use crate::{
-    ModuleVersions, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ARRAYS,
-    SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_CUSTOM_CRS,
-    SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT,
-    SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_FILTERS, SCHEMA_WITH_GROUND, SCHEMA_WITH_HATCH_PATTERNS,
-    SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LABELS, SCHEMA_WITH_LAYER_FIELDS,
+    ModuleVersions, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_ATTACHMENTS,
+    SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_DIMENSION_REFS,
+    SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS,
+    SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_LAYER_FIELDS,
     SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS,
     SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LOOK, SCHEMA_WITH_MEASURES,
-    SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS,
-    SCHEMA_WITH_PARTS, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_RASTERS,
-    SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_SERVICES, SCHEMA_WITH_SHEETS,
-    SCHEMA_WITH_STYLES, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_SURVEY_SIGMAS,
-    SCHEMA_WITH_TABLES, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS,
-    SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_UCS, SCHEMA_WITH_VARIABLES,
-    SCHEMA_WITH_VIEWS,
+    SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS,
+    SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_RASTERS,
+    SCHEMA_WITH_REQUESTS, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES,
+    SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_TABLES, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS,
+    SCHEMA_WITH_UCS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_VIEWS,
 };
 use names::{
     angle_unit, area_unit, drawing_font, drawing_unit, length_style, line_type, point_symbol,
@@ -73,8 +64,7 @@ use names::{
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
 /// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
 /// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385), `kentos.working-elevation` when the project
-/// names its working elevation (docs/adr/9407 §4), `kentos.plan-parts` when an object is a part of the zoning plan;
-/// none otherwise, so every other drawing's bytes are as before.
+/// names its working elevation (docs/adr/9407 §4); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -140,17 +130,6 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     {
         out.push(crate::header::XYZ);
     }
-    // An object of the zoning plan, the drawing's only, or how the plan is worked out.
-    let planned = |e: &Entity| e.base().look.plan_part.is_some();
-    if (0..objects.len()).any(|i| objects.get(i).is_some_and(planned))
-        || doc
-            .settings
-            .zoning_plan
-            .as_ref()
-            .is_some_and(|z| z.design.is_some())
-    {
-        out.push(crate::header::PLAN_PARTS);
-    }
     out
 }
 
@@ -175,15 +154,6 @@ pub(crate) fn payload(
 /// The module versions a document needs (`modules`, schema 254). A module's new data raises its own version here and in
 /// its reader's `MODULE_VERSIONS`; the document schema stays (docs/adr/8054 §10).
 fn modules_of(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> ModuleVersions {
-    // GIS 1 (docs/adr/8057 §15): a derivation that names an extension or its environment.
-    fn extended(nodes: &[kentos_contracts::LayerNode]) -> bool {
-        nodes.iter().any(|n| {
-            n.derivation
-                .as_ref()
-                .is_some_and(|d| d.extension.is_some() || d.environment.is_some())
-                || extended(&n.children)
-        })
-    }
     let mut out = ModuleVersions::default();
     // Architecture 1 (docs/adr/8068): fire resistance, exit roles, strengths, the building's performance; 2
     // (docs/adr/8070 §5): a block card's building element; 3 (§7) a curtain wall; 4 (§8) a post, a rail, a column's
@@ -192,57 +162,6 @@ fn modules_of(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> ModuleVersions {
     let arch = crate::arch_version_of(doc, objects.iter());
     if arch > 0 {
         out.modules.push(("arch".to_owned(), arch));
-    }
-    // GIS 2: a data layer.
-    fn data(nodes: &[kentos_contracts::LayerNode]) -> bool {
-        nodes.iter().any(|n| n.data.is_some() || data(&n.children))
-    }
-    // GIS 4: a layer's class counts shown.
-    fn counted(nodes: &[kentos_contracts::LayerNode]) -> bool {
-        nodes
-            .iter()
-            .any(|n| n.class_counts.is_some() || counted(&n.children))
-    }
-    // GIS 5: a data layer whose rows are texts.
-    fn texts(nodes: &[kentos_contracts::LayerNode]) -> bool {
-        nodes
-            .iter()
-            .any(|n| n.data.as_ref().is_some_and(|d| d.text.is_some()) || texts(&n.children))
-    }
-    // GIS 7: where a layer's objects were copied from.
-    fn origins(nodes: &[kentos_contracts::LayerNode]) -> bool {
-        nodes
-            .iter()
-            .any(|n| n.origin.is_some() || origins(&n.children))
-    }
-    // GIS 3: the data layers' edit grouping.
-    // GIS 6: a relation by a parent key.
-    if origins(&doc.layers) {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_LAYER_ORIGINS));
-    } else if doc
-        .settings
-        .relations
-        .iter()
-        .any(|r| r.parent_key.is_some())
-    {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_RELATION_KEYS));
-    } else if texts(&doc.layers) {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_TEXT_TABLES));
-    } else if counted(&doc.layers) {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_CLASS_COUNTS));
-    } else if doc.settings.edit_grouping.is_some() {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_EDIT_GROUPING));
-    } else if data(&doc.layers) {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_DATA_LAYERS));
-    } else if extended(&doc.layers) {
-        out.modules
-            .push(("gis".to_owned(), crate::GIS_WITH_EXTENSION_DERIVATIONS));
     }
     out
 }
@@ -279,17 +198,6 @@ impl<'a> Objs<'a> {
         match self {
             Objs::Plain(l) => kentos_contracts::blocks::check(blocks, l),
             Objs::Shared(l) => kentos_contracts::blocks::check_of(blocks, l),
-        }
-    }
-    /// `kentos_contracts::service_links` over these objects.
-    fn service_fault(
-        self,
-        layers: &[LayerNode],
-        connections: &[kentos_contracts::ServiceConnection],
-    ) -> Option<kentos_contracts::ServiceLinkFault> {
-        match self {
-            Objs::Plain(l) => kentos_contracts::service_links(layers, connections, l),
-            Objs::Shared(l) => kentos_contracts::service_links_of(layers, connections, l),
         }
     }
 }
@@ -373,40 +281,6 @@ impl<'d> Encoder<'d> {
     }
 
     /// A key of a map whose keys are fixed; the caller writes them in order.
-    /// A field's bound column (schema 133): `made`, then (schema 134) `check`, then
-    /// `refers` (`label`, `table`, `column`).
-    fn field_column(&mut self, c: &kentos_contracts::FieldColumn) -> Result<(), KcadError> {
-        self.open(
-            usize::from(c.made.is_some())
-                + usize::from(c.check.is_some())
-                + usize::from(c.refers.is_some()),
-            true,
-        )?;
-        if let Some(made) = &c.made {
-            self.key("made");
-            self.at(Seg::Name("made"), |e| e.text(made))?;
-        }
-        if let Some(check) = &c.check {
-            self.key("check");
-            self.at(Seg::Name("check"), |e| e.text(check))?;
-        }
-        if let Some(r) = &c.refers {
-            self.key("refers");
-            self.at(Seg::Name("refers"), |e| {
-                e.open(2 + usize::from(r.label.is_some()), true)?;
-                if let Some(label) = &r.label {
-                    e.key("label");
-                    e.at(Seg::Name("label"), |e| e.text(label))?;
-                }
-                e.key("table");
-                e.at(Seg::Name("table"), |e| e.text(&r.table))?;
-                e.key("column");
-                e.at(Seg::Name("column"), |e| e.text(&r.column))
-            })?;
-        }
-        Ok(())
-    }
-
     fn key(&mut self, k: &'static str) {
         self.w.text(k);
     }
@@ -534,40 +408,6 @@ impl<'d> Encoder<'d> {
             self.path.push(Seg::Name(said.list));
             self.path.extend(said.path);
             return Err(self.fail(said.code, &said.what));
-        }
-        // Schema 32's links, as a reader checks them.
-        if let Some(fault) = self
-            .objs
-            .service_fault(&doc.layers, &doc.settings.connections)
-        {
-            match fault {
-                kentos_contracts::ServiceLinkFault::Object { index } => {
-                    self.path.push(Seg::Name("entities"));
-                    self.path.push(Seg::Index(index));
-                }
-                _ => self.path.push(Seg::Name("layers")),
-            }
-            return Err(self.fail(Code::BadValue, &fault.words()));
-        }
-        // Schema 34's tree rules, as a reader checks them.
-        if let Some(problem) = kentos_contracts::scenarios_problem(&doc.layers) {
-            self.path.push(Seg::Name("layers"));
-            return Err(self.fail(Code::BadValue, &problem));
-        }
-        // Schema 35's tree rule, as a reader checks it.
-        if let Some(problem) = kentos_contracts::filters_problem(&doc.layers) {
-            self.path.push(Seg::Name("layers"));
-            return Err(self.fail(Code::BadValue, &problem));
-        }
-        // Schema 36's tree rule, as a reader checks it.
-        if let Some(problem) = kentos_contracts::labels_problem(&doc.layers) {
-            self.path.push(Seg::Name("layers"));
-            return Err(self.fail(Code::BadValue, &problem));
-        }
-        // Schema 40's tree rule (docs/adr/0225 §4, §5), as a reader checks it.
-        if let Some(problem) = kentos_contracts::infos_problem(&doc.layers) {
-            self.path.push(Seg::Name("layers"));
-            return Err(self.fail(Code::BadValue, &problem));
         }
         let optional = usize::from(!doc.arrays.is_empty())
             + usize::from(!doc.blocks.is_empty())
@@ -704,52 +544,30 @@ impl<'d> Encoder<'d> {
             + usize::from(s.custom_crs.is_some())
             + usize::from(s.second_custom_crs.is_some())
             + usize::from(!s.datum_transforms.is_empty())
-            + usize::from(s.survey.is_some())
             + usize::from(!s.layer_states.is_empty())
             + usize::from(!s.text_styles.is_empty())
             + usize::from(!s.dimension_styles.is_empty())
             + usize::from(!s.leader_styles.is_empty())
             + usize::from(!s.wall_styles.is_empty())
             + usize::from(s.arch.is_some())
-            + usize::from(s.topology.is_some())
             + usize::from(has_heights(s))
-            + usize::from(!s.connections.is_empty())
-            + usize::from(!s.networks.is_empty())
             + usize::from(!s.variables.is_empty())
-            + usize::from(!s.address_locators.is_empty())
             + usize::from(s.ucs.is_some())
             + usize::from(!s.named_ucs.is_empty())
             + usize::from(!s.named_views.is_empty())
             + usize::from(!s.view_templates.is_empty())
-            + usize::from(!s.forms.is_empty())
-            + usize::from(!s.domains.is_empty())
-            + usize::from(!s.relations.is_empty())
-            + usize::from(!s.join_views.is_empty())
-            + usize::from(!s.linear_events.is_empty())
-            + usize::from(!s.profile_files.is_empty())
             + usize::from(!s.standard_docs.is_empty())
             + usize::from(!s.review_notes.is_empty())
-            + usize::from(s.parcel_register.is_some())
-            + usize::from(s.zoning_plan.is_some())
-            + usize::from(!s.survey_adjustments.is_empty())
-            + usize::from(!s.monitoring_reviews.is_empty())
             + usize::from(!s.tool_layers.is_empty())
             + usize::from(!s.pens.is_empty())
             + usize::from(!s.approved_sheet_templates.is_empty())
             + usize::from(!s.table_styles.is_empty())
             + usize::from(!s.standard_exceptions.is_empty())
-            + usize::from(!s.lineage.is_empty())
             + usize::from(s.map_srid.is_some())
-            + usize::from(!s.sources.is_empty())
-            + usize::from(!s.source_bases.is_empty())
             + usize::from(!s.line_types.is_empty())
             + usize::from(!s.hatch_patterns.is_empty())
             + usize::from(s.line_type_scale.is_some())
-            + usize::from(s.auto_select.is_some())
-            + usize::from(s.edit_grouping.is_some())
-            + usize::from(s.road.is_some())
-            + usize::from(s.map_work.is_some())
-            + usize::from(s.map_survey.is_some());
+            + usize::from(s.auto_select.is_some());
         self.open(n, true)?;
         if let Some(u) = &s.ucs {
             self.key("ucs");
@@ -781,49 +599,8 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 159: a road project's terrain surfaces' definitions, as their JSON (after `pens`,
-        // before `srid`); a road project's only.
-        if let Some(v) = &s.road {
-            self.key("road");
-            self.at(Seg::Name("road"), |e| {
-                if v.is_empty() {
-                    return Err(e.fail(Code::BadValue, "boş yol ayarı yazılmaz"));
-                }
-                // A map project's terrain surfaces are written there too, nothing else of a road.
-                let map = s.cad_work == Some(kentos_contracts::CadWork::Map);
-                if s.cad_work != Some(kentos_contracts::CadWork::Road) && !(map && v.map_drawn_only()) {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        if map {
-                            "harita projesinde yol ayarlarından yalnız arazi yüzeyleri, platformlar ve onlardan yapılan çizimler yazılır (cadWork map)"
-                        } else {
-                            "yol ayarları yalnız yol projesinin olur (cadWork road); arazi yüzeyleri harita projesinin de olur"
-                        },
-                    ));
-                }
-                if let Some((field, words)) = v.problem() {
-                    return Err(e.fail(Code::BadValue, &format!("{field}: {words}")));
-                }
-                e.json(&serde_json::to_value(v).unwrap_or_default())
-            })?;
-        }
         self.key("srid");
         self.w.uint(u64::from(s.srid));
-        if !s.forms.is_empty() {
-            self.key("forms");
-            self.at(Seg::Name("forms"), |e| {
-                if let Some(problem) = kentos_contracts::forms_problem(&s.forms) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.forms)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if let Some(v) = &s.survey {
-            self.key("survey");
-            self.at(Seg::Name("survey"), |e| e.survey(v))?;
-        }
         // Schema 135: what a CAD project is drawn for (the first of the 7-letter keys); a CAD
         // project's only.
         if let Some(w) = s.cad_work {
@@ -836,34 +613,10 @@ impl<'d> Encoder<'d> {
             }
             self.w.text(w.id());
         }
-        // Schema 72: the project's value lists, written whole and checked.
-        if !s.domains.is_empty() {
-            self.key("domains");
-            self.at(Seg::Name("domains"), |e| {
-                if let Some((_, problem)) = kentos_contracts::domains_problem(&s.domains) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.domains)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         // Schema 85 (docs/adr/0519 §1): what the elevations are.
         if let Some(h) = &s.heights {
             self.key("heights");
             self.at(Seg::Name("heights"), |e| e.heights(s, h))?;
-        }
-        // Schema 101 (docs/adr/0598 §1): what the split and merged objects came from, written whole and checked.
-        if !s.lineage.is_empty() {
-            self.key("lineage");
-            self.at(Seg::Name("lineage"), |e| {
-                if let Some(problem) = kentos_contracts::lineage_problem(&s.lineage) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.lineage)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
         }
         // Schema 98: the map's system (between the 7-letter keys).
         if let Some(srid) = s.map_srid {
@@ -876,51 +629,11 @@ impl<'d> Encoder<'d> {
             }
             self.w.uint(u64::from(srid));
         }
-        // Schema 188: a map project's work structure, as its JSON (after mapSrid); a map project's
-        // only.
-        if let Some(v) = &s.map_work {
-            self.key("mapWork");
-            self.at(Seg::Name("mapWork"), |e| {
-                if v.is_empty() {
-                    return Err(e.fail(Code::BadValue, "boş harita işi yazılmaz"));
-                }
-                if s.cad_work != Some(kentos_contracts::CadWork::Map) {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "harita işi yalnız harita projesinin olur (cadWork map)",
-                    ));
-                }
-                if let Some((field, words)) = v.problem() {
-                    return Err(e.fail(Code::BadValue, &format!("{field}: {words}")));
-                }
-                e.json(&serde_json::to_value(v).unwrap_or_default())
-            })?;
-        }
-        // Schema 74: the layers bound to their sources, written whole and checked.
-        if !s.sources.is_empty() {
-            self.key("sources");
-            self.at(Seg::Name("sources"), |e| {
-                if let Some(problem) = kentos_contracts::sources_problem(&s.sources, &[]) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.sources)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         self.key("areaUnit");
         self.w.text(area_unit(s.area_unit));
         if !s.named_ucs.is_empty() {
             self.key("namedUcs");
             self.at(Seg::Name("namedUcs"), |e| e.named_ucs(&s.named_ucs))?;
-        }
-        if !s.networks.is_empty() {
-            self.key("networks");
-            self.at(Seg::Name("networks"), |e| e.networks(&s.networks))?;
-        }
-        if let Some(t) = &s.topology {
-            self.key("topology");
-            self.at(Seg::Name("topology"), |e| e.topology(t))?;
         }
         self.key("angleUnit");
         self.w.text(angle_unit(s.angle_unit));
@@ -936,54 +649,12 @@ impl<'d> Encoder<'d> {
                 e.crs_definition(d)
             })?;
         }
-        if !s.join_views.is_empty() {
-            self.key("joinViews");
-            self.at(Seg::Name("joinViews"), |e| {
-                if let Some(problem) = kentos_contracts::join_views_problem(&s.join_views) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.join_views)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         if !s.line_types.is_empty() {
             self.key("lineTypes");
             self.at(Seg::Name("lineTypes"), |e| e.line_types(&s.line_types))?;
         }
-        // Schema 194: a map project's GNSS archive, as its JSON (after lineTypes); a map project's
-        // only.
-        if let Some(v) = &s.map_survey {
-            self.key("mapSurvey");
-            self.at(Seg::Name("mapSurvey"), |e| {
-                if v.is_empty() {
-                    return Err(e.fail(Code::BadValue, "boş GNSS arşivi yazılmaz"));
-                }
-                if s.cad_work != Some(kentos_contracts::CadWork::Map) {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "GNSS arşivi yalnız harita projesinin olur (cadWork map)",
-                    ));
-                }
-                if let Some((field, words)) = v.problem() {
-                    return Err(e.fail(Code::BadValue, &format!("{field}: {words}")));
-                }
-                e.json(&serde_json::to_value(v).unwrap_or_default())
-            })?;
-        }
         self.key("plotScale");
         self.at(Seg::Name("plotScale"), |e| e.float(s.plot_scale))?;
-        if !s.relations.is_empty() {
-            self.key("relations");
-            self.at(Seg::Name("relations"), |e| {
-                if let Some(problem) = kentos_contracts::relations_problem(&s.relations) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.relations)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         if !s.variables.is_empty() {
             self.key("variables");
             self.at(Seg::Name("variables"), |e| e.variables(&s.variables))?;
@@ -1062,25 +733,6 @@ impl<'d> Encoder<'d> {
                 e.json(&serde_json::to_value(&s.wall_styles).unwrap_or_default())
             })?;
         }
-        // Schema 250: a zoning plan's kept symbol choices and plan change drafts, as their JSON.
-        if let Some(data) = &s.zoning_plan {
-            self.key("zoningPlan");
-            self.at(Seg::Name("zoningPlan"), |e| {
-                if data.is_empty() {
-                    return Err(e.fail(Code::BadValue, "boş imar planı verisi yazılmaz"));
-                }
-                if let Some(problem) = kentos_contracts::zoning_plan_problem(data) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(data)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if !s.connections.is_empty() {
-            self.key("connections");
-            self.at(Seg::Name("connections"), |e| e.connections(&s.connections))?;
-        }
         if let Some(f) = s.drawing_font {
             self.key("drawingFont");
             self.w.text(drawing_font(f));
@@ -1120,20 +772,7 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
-        // Schema 91: the bound layers' bases.
-        if !s.source_bases.is_empty() {
-            self.key("sourceBases");
-            self.at(Seg::Name("sourceBases"), |e| {
-                if let Some(problem) = kentos_contracts::bases_problem(&s.source_bases, &s.sources)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.source_bases)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 185 (docs/adr/1126 §2): the table styles, as their JSON (after sourceBases: the keys' canonical order).
+        // Schema 185 (docs/adr/1126 §2): the table styles, as their JSON.
         if !s.table_styles.is_empty() {
             self.key("tableStyles");
             self.at(Seg::Name("tableStyles"), |e| {
@@ -1147,16 +786,6 @@ impl<'d> Encoder<'d> {
         }
         self.key("areaDecimals");
         self.w.uint(u64::from(s.area_decimals));
-        // GIS 3: the data layers' edit grouping, only when the project chose one (after `areaDecimals`:
-        // the keys go in their encoded bytes' order).
-        if let Some(g) = s.edit_grouping {
-            self.key("editGrouping");
-            self.w.text(match g {
-                kentos_contracts::EditGrouping::Layer => "layer",
-                kentos_contracts::EditGrouping::Source => "source",
-                kentos_contracts::EditGrouping::All => "all",
-            });
-        }
         // Schema 67 (docs/adr/0326 §4): the leader styles, as their JSON.
         if !s.leader_styles.is_empty() {
             self.key("leaderStyles");
@@ -1169,32 +798,6 @@ impl<'d> Encoder<'d> {
                     return Err(e.fail(Code::BadValue, &format!("{field}: {words}")));
                 }
                 e.json(&serde_json::to_value(&s.leader_styles).unwrap_or_default())
-            })?;
-        }
-        // Schema 97: the project's links of event layers to their routes (written between the
-        // 12-letter keys: canonical order is by length, then bytes).
-        if !s.linear_events.is_empty() {
-            self.key("linearEvents");
-            self.at(Seg::Name("linearEvents"), |e| {
-                if let Some(problem) = kentos_contracts::event_links_problem(&s.linear_events) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.linear_events)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 132: the data profiles and mappings the project carries, each its document as text
-        // (after `linearEvents`, the last of the 12-letter keys).
-        if !s.profile_files.is_empty() {
-            self.key("profileFiles");
-            self.at(Seg::Name("profileFiles"), |e| {
-                if let Some(problem) = kentos_contracts::profile_files_problem(&s.profile_files) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.profile_files)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
             })?;
         }
         if !s.standard_docs.is_empty() {
@@ -1247,27 +850,6 @@ impl<'d> Encoder<'d> {
         }
         self.key("lengthDecimals");
         self.w.uint(u64::from(s.length_decimals));
-        // Schema 216: the parcel register, as its JSON.
-        if let Some(register) = &s.parcel_register {
-            self.key("parcelRegister");
-            self.at(Seg::Name("parcelRegister"), |e| {
-                if register.is_empty() {
-                    return Err(e.fail(Code::BadValue, "boş parsel kayıtları yazılmaz"));
-                }
-                if let Some(problem) = kentos_contracts::parcel_register_problem(register) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(register)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        if !s.address_locators.is_empty() {
-            self.key("addressLocators");
-            self.at(Seg::Name("addressLocators"), |e| {
-                e.address_locators(&s.address_locators)
-            })?;
-        }
         // Schema 85 (docs/adr/0519 §1): the coordinates' epoch.
         if let Some(epoch) = s.coordinate_epoch {
             self.key("coordinateEpoch");
@@ -1319,35 +901,6 @@ impl<'d> Encoder<'d> {
                 e.float(z)
             })?;
         }
-        // Schema 253: the monitoring reviews the project keeps, as their JSON (17 letters: before
-        // surveyAdjustments, bytewise).
-        if !s.monitoring_reviews.is_empty() {
-            self.key("monitoringReviews");
-            self.at(Seg::Name("monitoringReviews"), |e| {
-                if let Some(problem) =
-                    kentos_contracts::monitoring_reviews_problem(&s.monitoring_reviews)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.monitoring_reviews)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 252: the adjustments the project keeps, as their JSON.
-        if !s.survey_adjustments.is_empty() {
-            self.key("surveyAdjustments");
-            self.at(Seg::Name("surveyAdjustments"), |e| {
-                if let Some(problem) =
-                    kentos_contracts::kept_adjustments_problem(&s.survey_adjustments)
-                {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(&s.survey_adjustments)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
         // Schema 190 (docs/adr/1129): the accepted standards findings, as their JSON (18 letters: before the longest).
         if !s.standard_exceptions.is_empty() {
             self.key("standardExceptions");
@@ -1376,6 +929,28 @@ impl<'d> Encoder<'d> {
                 e.plain(&value)
             })?;
         }
+        self.close();
+        Ok(())
+    }
+
+    /// The v1 document a drawing was migrated from.
+    fn source(&mut self, s: &MigrationSource) -> Result<(), KcadError> {
+        let digest = parse_hex32(&s.source_sha256);
+        let Some(digest) =
+            digest.filter(|_| s.format == DOCUMENT_FORMAT && s.version == DOCUMENT_VERSION)
+        else {
+            return Err(self.fail(
+                Code::BadValue,
+                "göç kaynağı kentos.document sürüm 1 ve 64 küçük onaltılık haneli bir SHA-256 olmalı",
+            ));
+        };
+        self.open(3, true)?;
+        self.key("format");
+        self.w.text(DOCUMENT_FORMAT);
+        self.key("version");
+        self.w.uint(u64::from(DOCUMENT_VERSION));
+        self.key("sourceSha256");
+        self.w.bytes(&digest);
         self.close();
         Ok(())
     }
@@ -1512,15 +1087,6 @@ fn place_count(p: &kentos_contracts::PatternPlace) -> usize {
 
 /// Whether the settings give an annotation height (docs/adr/0205 §1): a
 /// field with none is not written.
-/// Whether a surface of the road settings pastes another.
-pub(crate) fn road_has_pastes(r: &kentos_contracts::RoadSettings) -> bool {
-    r.surfaces.iter().any(|s| {
-        s.edits
-            .iter()
-            .any(|e| matches!(e, kentos_contracts::SurfaceEdit::Paste { .. }))
-    })
-}
-
 fn has_heights(s: &ProjectSettings) -> bool {
     s.annotation
         .as_ref()
@@ -1534,10 +1100,10 @@ mod tests {
     #[test]
     fn the_fixed_keys_are_in_encoded_order() {
         // The maps whose keys the writer writes by hand, in the order it writes them.
-        let maps: [&[&str]; 33] = [
+        let maps: [&[&str]; 32] = [
             &["format", "version", "document"],
             &["format", "modules", "version", "document"],
-            &["ext", "gis", "map", "arch", "road"],
+            &["ext", "arch"],
             &[
                 "name",
                 "blocks",
@@ -1553,8 +1119,6 @@ mod tests {
             ],
             &[
                 "srid",
-                "forms",
-                "survey",
                 "areaUnit",
                 "angleUnit",
                 "customCrs",
@@ -1587,12 +1151,8 @@ mod tests {
                 "name",
                 "unit",
                 "alias",
-                "merge",
                 "scale",
-                "split",
-                "domain",
                 "length",
-                "unique",
                 "values",
                 "default",
                 "multiple",
@@ -1601,7 +1161,7 @@ mod tests {
                 "maxExclusive",
                 "minExclusive",
             ],
-            &["code", "from", "label", "until", "retired", "description"],
+            &["code", "label", "retired", "description"],
             &[
                 "fill",
                 "color",
@@ -1662,18 +1222,6 @@ mod tests {
             &["a", "b", "c", "d", "e", "f", "kind"],
             &["to", "from", "grid", "name", "helmert"],
             &["id", "file", "size", "accuracy"],
-            // The survey settings.
-            &[
-                "index",
-                "faceHz",
-                "twoWay",
-                "faceSlope",
-                "refraction",
-                "groundHeight",
-                "reduceToGrid",
-                "traverseAngle",
-                "traverseCoord",
-            ],
         ];
         for keys in maps {
             assert!(
@@ -1709,11 +1257,11 @@ mod tests {
             write(&ModuleVersions::default()),
             crate::encode(&doc).expect("encoded")
         );
-        let road = ModuleVersions {
-            modules: vec![("road".into(), 1), ("arch".into(), 2)],
+        let raised = ModuleVersions {
+            modules: vec![("arch".into(), 4000)],
             extensions: vec![("mezarlik-bs".into(), 3)],
         };
-        let file = write(&road);
+        let file = write(&raised);
         // A key as CBOR writes it (its text head, then its bytes): `document` is also in the format's value.
         let at = |key: &str| {
             let mut coded = vec![0x60 + key.len() as u8];
@@ -1727,14 +1275,11 @@ mod tests {
                 && at("modules") < at("version")
                 && at("version") < at("document")
         );
-        assert!(
-            at("arch") < at("road") && at("ext") < at("arch"),
-            "canonical keys: ext, arch, road"
-        );
+        assert!(at("ext") < at("arch"), "canonical keys: ext, arch");
         let refused = crate::decode(&file).expect_err("a newer module");
         assert_eq!(refused.code, Code::SchemaVersion);
         assert!(
-            refused.message.contains("mimari verisi") || refused.message.contains("yol verisi"),
+            refused.message.contains("mimari verisi"),
             "{}",
             refused.message
         );
@@ -1832,32 +1377,9 @@ fn parse_hex32(text: &str) -> Option<[u8; 32]> {
     Some(out)
 }
 
-/// A split policy's name in the file.
-pub(crate) fn split_name(p: kentos_contracts::SplitPolicy) -> &'static str {
-    match p {
-        kentos_contracts::SplitPolicy::Copy => "copy",
-        kentos_contracts::SplitPolicy::Clear => "clear",
-        kentos_contracts::SplitPolicy::Default => "default",
-        kentos_contracts::SplitPolicy::Ratio => "ratio",
-    }
-}
-
-/// A merge policy's name in the file.
-pub(crate) fn merge_name(p: kentos_contracts::MergePolicy) -> &'static str {
-    match p {
-        kentos_contracts::MergePolicy::First => "first",
-        kentos_contracts::MergePolicy::Clear => "clear",
-        kentos_contracts::MergePolicy::Sum => "sum",
-        kentos_contracts::MergePolicy::Min => "min",
-        kentos_contracts::MergePolicy::Max => "max",
-    }
-}
-
 mod schema;
 pub(crate) use schema::*;
 
 mod layers;
 
-mod map;
-
-mod gis;
+mod heights;

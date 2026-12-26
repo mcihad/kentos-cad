@@ -522,7 +522,6 @@ fn check(doc: &Document, input: &WallsEdit) -> Result<Work, Stop> {
                         // Its slot is the document's to give (0 in a plan).
                         second.base.id = 0;
                         second.base.label = None;
-                        second.base.label_pins.clear();
                         second.base.attachments.clear();
                         work.added.push(checked(second, *at)?);
                         work.origins.push(*slot);

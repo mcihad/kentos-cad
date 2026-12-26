@@ -56,7 +56,7 @@ class LayerSchemaTests(unittest.TestCase):
         self.assertEqual([f.name for f in yeri.fields], ["mezar_no", "durum"])
         self.assertTrue(yeri.fields[0].required)
         # The value list the field links is the field's own values.
-        self.assertIs(yeri.fields[1].domain, cad.UNSET)
+        self.assertNotIn("domain", yeri.fields[1].to_json())
         self.assertEqual([(v.code, v.label) for v in yeri.fields[1].values], [("BOS", "Boş"), ("DOLU", "Dolu")])
         group = doc.layer("mezarlik")
         self.assertEqual([c.id for c in group.children], ["mezar_yeri", "defin_kaydi"])

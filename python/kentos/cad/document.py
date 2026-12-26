@@ -273,9 +273,7 @@ class Basis:
     frame: str
     """The frame the coordinates and the box are in: ``world``, the drawing's own."""
     method: str
-    """``plane`` (the project's plane), ``ellipsoid`` (geodesics on its ellipsoid) or ``ground``."""
-    height: float | None = None
-    """The ground's mean ellipsoidal height, m (``ground``)."""
+    """``plane`` (the project's plane), or ``ellipsoid`` (geodesics on its ellipsoid)."""
 
 
 def _basis(raw: Mapping[str, Any] | None) -> Basis:
@@ -287,7 +285,6 @@ def _basis(raw: Mapping[str, Any] | None) -> Basis:
         kind=str(raw.get("kind", "")),
         frame=str(raw.get("frame", "world")),
         method=str(raw.get("method", "plane")),
-        height=raw.get("height"),
     )
 
 
@@ -861,9 +858,8 @@ class Document:
     def measure(self, uid: str, method: str = "plane") -> Measure:
         """An object's area, length and box from its source geometry.
 
-        ``method``: ``plane`` (the project's plane, the default), ``ellipsoid``
-        (on its coordinate system's ellipsoid, metres) or ``ground`` (at the
-        project's mean ellipsoidal height); ``basis`` says which
+        ``method``: ``plane`` (the project's plane, the default) or ``ellipsoid``
+        (on its coordinate system's ellipsoid, metres); ``basis`` says which
         (docs/adr/0256 §4)."""
         raw = json.loads(_host(self._session.measure, uid, method))
         return Measure(

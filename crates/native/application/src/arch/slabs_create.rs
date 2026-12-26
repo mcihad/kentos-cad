@@ -230,7 +230,6 @@ fn entity(input: &SlabsCreate, slab: SlabFields, attrs: Attrs) -> Entity {
             label: None,
             symbol: None,
             line_weight: input.line_weight,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         slab: Box::new(slab),

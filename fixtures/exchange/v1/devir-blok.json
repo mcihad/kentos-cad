@@ -1,7 +1,7 @@
 {
  "format": "kentos.document",
  "version": 2,
- "name": "Aktarım örneği: blok, tablo, ilişki",
+ "name": "Aktarım örneği: blok ve tablo",
  "settings": {
   "srid": 5256,
   "lengthDecimals": 3,
@@ -10,17 +10,8 @@
   "angleUnit": "deg",
   "plotScale": 1000.0,
   "workspace": "cad",
-  "cadWork": "map",
-  "drawingFont": "barlow",
-  "relations": [
-   {
-    "id": "parsel-malik",
-    "name": "Parselin malikleri",
-    "parent": "parsel",
-    "child": "malik",
-    "field": "parsel_id"
-   }
-  ]
+  "cadWork": "architecture",
+  "drawingFont": "barlow"
  },
  "origin": {
   "x": 487000.0,
@@ -114,20 +105,6 @@
   {
    "id": "yazi",
    "name": "Yazı",
-   "type": "layer",
-   "visible": true,
-   "locked": false,
-   "expanded": true,
-   "style": {
-    "color": "fg",
-    "lineType": "continuous",
-    "lineWeight": 0.25
-   },
-   "children": []
-  },
-  {
-   "id": "malik",
-   "name": "Malik",
    "type": "layer",
    "visible": true,
    "locked": false,
@@ -363,19 +340,6 @@
     ]
    ],
    "id": 10
-  },
-  {
-   "kind": "point",
-   "layerId": "malik",
-   "attrs": {
-    "Ad": "Malik 1",
-    "parsel_id": "0192f660-1660-7000-8000-000000000007"
-   },
-   "p": {
-    "x": 487125.0,
-    "y": 4420030.0
-   },
-   "id": 11
   }
  ],
  "uids": [
@@ -388,8 +352,7 @@
   "0192f660-1660-7000-8000-000000000007",
   "0192f660-1660-7000-8000-000000000008",
   "0192f660-1660-7000-8000-000000000009",
-  "0192f660-1660-7000-8000-00000000000a",
-  "0192f660-1660-7000-8000-00000000000b"
+  "0192f660-1660-7000-8000-00000000000a"
  ],
  "styles": {
   "items": [],

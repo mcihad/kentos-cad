@@ -11,9 +11,8 @@ use std::f64::consts::PI;
 
 use kentos_contracts::{
     AngleUnit, ArchSettings, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT, DOCUMENT_VERSION,
-    DocumentSnapshotV1, DrawingFont, DrawingUnit, LabelPlacement, LabelStyle, LayerNode,
-    LayerNodeType, LayerStyle, LineType, PointStyle, PointSymbol, ProjectSettings, ProjectStyles,
-    Vec2, Workspace, ground_floor,
+    DocumentSnapshotV1, DrawingFont, DrawingUnit, LayerNode, LayerNodeType, LayerStyle, LineType,
+    PointStyle, PointSymbol, ProjectSettings, ProjectStyles, Vec2, Workspace, ground_floor,
 };
 use kentos_domain::default_style;
 
@@ -48,7 +47,6 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
     ProjectSettings {
         map_srid: None,
         auto_select: None,
-        edit_grouping: None,
         leader_styles: Vec::new(),
         wall_styles: Vec::new(),
         arch: None,
@@ -56,7 +54,6 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         line_types: Vec::new(),
         length_style: None,
         xref_paths: Vec::new(),
-        profile_files: Vec::new(),
         standard_docs: Vec::new(),
         approved_sheet_templates: Vec::new(),
         table_styles: Vec::new(),
@@ -65,23 +62,10 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         heights: None,
         coordinate_epoch: None,
         working_elevation: None,
-        road: None,
-        map_work: None,
-        map_survey: None,
-        parcel_register: None,
-        zoning_plan: None,
-        survey_adjustments: Vec::new(),
-        monitoring_reviews: Vec::new(),
         tool_layers: Vec::new(),
         pens: Vec::new(),
         named_ucs: Vec::new(),
         named_views: Vec::new(),
-        forms: Vec::new(),
-        relations: Vec::new(),
-        join_views: Vec::new(),
-        linear_events: Vec::new(),
-        lineage: Vec::new(),
-        source_bases: Vec::new(),
         ucs: None,
         srid,
         length_decimals: 3,
@@ -99,18 +83,11 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         datum_transforms: Vec::new(),
         layer_states: Vec::new(),
         view_templates: Vec::new(),
-        survey: None,
         dimension_styles: Vec::new(),
-        topology: None,
         annotation: None,
         text_styles: Vec::new(),
-        connections: Vec::new(),
-        networks: Vec::new(),
         variables: Vec::new(),
-        address_locators: Vec::new(),
-        domains: Vec::new(),
         hatch_patterns: Vec::new(),
-        sources: Vec::new(),
     }
 }
 
@@ -246,12 +223,7 @@ fn style(color: &str, line_weight: Option<f64>) -> LayerStyle {
 
 fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
     LayerNode {
-        mobile: None,
-        source_crs: None,
         geometry: None,
-        table_styles: Vec::new(),
-        subtypes: None,
-        contingents: Vec::new(),
         frozen: None,
         plot: None,
         id: id.to_owned(),
@@ -264,22 +236,8 @@ fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
         children: Vec::new(),
         snap: None,
         fields: Vec::new(),
-        service: None,
-        data: None,
-        feed: None,
-        time: None,
-        scenario: None,
-        replaces: None,
-        actions: Vec::new(),
-        card: None,
         compose: None,
-        filter: None,
-        rules: Vec::new(),
-        indexes: Vec::new(),
-        dataset: None,
         derivation: None,
-        class_counts: None,
-        origin: None,
     }
 }
 
@@ -321,8 +279,7 @@ pub fn cad_layers() -> Vec<LayerNode> {
     ]
 }
 
-/// Kot noktası's layer: its points drawn as crosses, its labels off (docs/adr/9311), their style kept for the day the
-/// layer turns them on.
+/// Kot noktası's layer: its points drawn as crosses.
 fn elevation_layer() -> LayerNode {
     node(
         "kot",
@@ -332,15 +289,8 @@ fn elevation_layer() -> LayerNode {
                 symbol: PointSymbol::Cross,
                 size: 7.0,
             }),
-            label: Some(LabelStyle {
-                placement: LabelPlacement::Beside,
-                size: 10.5,
-                min_scale: Some(2.2),
-                ..LabelStyle::default()
-            }),
             ..style("#9CCB7E", None)
-        }
-        .labels_off(),
+        },
     )
 }
 
