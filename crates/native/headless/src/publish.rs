@@ -672,7 +672,7 @@ fn work(
                 "{name} eski: plan, {what} çıkarıldığından beri değişti; paftada eski {what} basılır."
             ),
             false,
-            format!("{it} seçip Öznitelikler › Durum › Yeniden çiz ile güncelleyin."),
+            format!("{it} seçip Özellikler › Durum › Yeniden çiz ile güncelleyin."),
         ));
     }
     let resource_plan = if input.resources {

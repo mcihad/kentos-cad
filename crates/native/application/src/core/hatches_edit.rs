@@ -526,7 +526,7 @@ fn check(doc: &Document, store: &Store, input: &HatchesEdit) -> Result<Checked, 
                         else {
                             return Err(fail(
                                 codes::ISLAND_NOT_FOUND,
-                                "Verilen nesne taramanın adalarından biri değil; ilişkideki adaları Öznitelikler gösterir.".into(),
+                                "Verilen nesne taramanın adalarından biri değil; ilişkideki adaları Özellikler gösterir.".into(),
                                 &format!("edit.uids[{i}]"),
                             ));
                         };
