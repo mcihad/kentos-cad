@@ -1,7 +1,7 @@
 //! Ölçü kutusu (docs/adr/9328) through the real app, on a right triangle: A (0, 0),
 //! C (30, 0), B (30, 40) from the scenes' origin; AC 30 m, CB 40 m, AB 50 m, the right angle at C. Mesafe ölç says
 //! every part and the total, Alan hesapla the area and the perimeter, Açı ölç the angle and its explement in the
-//! project's unit by name; each with how it was reckoned and the system.
+//! project's unit by name, Koordinat oku the east and the north by name; each with how it was reckoned and the system.
 //! The box shows while its tool runs; Kopyala writes it out; × puts it away.
 
 use iced::keyboard::key::{Code, Named, Physical};
@@ -151,6 +151,24 @@ fn the_right_angle_reads_100_gon_or_90_degrees_and_a_point_its_east_and_north() 
     let m = app.measure_shown().expect("the box shows").clone();
     assert!(m.rows[0].1.starts_with("90"), "{:?}", m.rows);
     assert_eq!(m.units, "derece (bir tur 360°)");
+    // Koordinat oku: A's east and north by name.
+    key(&mut app, Named::Escape, Code::Escape);
+    run(&mut app, "crs.query");
+    let f = app.format();
+    let p = app
+        .viewport
+        .camera
+        .world_to_screen(kentos_render_wgpu::Vec2::new(E + A[0], N + A[1]));
+    let p = Point::new(p[0] as f32, p[1] as f32);
+    let _ = app.update(Message::Viewport(Event::Moved(p)));
+    let _ = app.update(Message::Viewport(Event::Pressed(p)));
+    let _ = app.update(Message::Viewport(Event::Released(p)));
+    let m = app.measure_shown().expect("the box shows").clone();
+    assert_eq!(m.title, "Koordinat");
+    assert_eq!(m.rows[0].0, "X (doğu)");
+    assert_eq!(m.rows[1].0, "Y (kuzey)");
+    let east: f64 = m.rows[0].1.replace(',', ".").parse().unwrap_or(f64::NAN);
+    assert!((east - E).abs() < 0.5, "{:?} ({})", m.rows, f.coord(E));
 }
 
 /// A project with the triangle drawn as a parcel, the view on it, the Ölçme tab open and `tool` run over A, C, B.

@@ -9,7 +9,7 @@
 #
 # The road selected: Öznitelikler's rows Başlangıç Y, Başlangıç X, Z (başlangıç), Bitiş Y, Bitiş X, Z (bitiş). The
 # footpath: its Z row's range with “(eksik kot)” under it. The kerb's third grip: the tag “Z 104.000 m”. The point's
-# hover card: “Z 101.300 m”.
+# hover card: “Z 101.300 m”. Koordinat oku on the kerb's third vertex: Y (doğu), X (kuzey), Z; the log Y=…, X=…, Z=….
 fit KentOS Mimari — z-eksen.dxf
 wait 3000
 click 496 745   # the road axis
@@ -34,3 +34,16 @@ wait 400
 move 1080 386   # the point 101
 wait 1800
 shot gm34-03-kart
+move 760 600
+wait 300
+type KOORDINATOKU
+key Return
+wait 600
+click 586 431   # the kerb's third vertex
+wait 900
+shot gm34-04-koordinat-oku
+key Escape
+wait 400
+click 1083 852   # Geçmiş: the log
+wait 800
+shot gm34-05-gecmis

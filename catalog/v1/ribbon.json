@@ -475,6 +475,11 @@
          "label": "Alan hesapla"
         },
         {
+         "command": "crs.query",
+         "title": "Koordinat oku",
+         "label": "Koordinat oku"
+        },
+        {
          "command": "tool.measureAngle",
          "title": "Açı ölç",
          "label": "Açı ölç"

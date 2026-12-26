@@ -1165,6 +1165,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "crs.query",
+   "kind": "command",
+   "title": "Koordinat oku",
+   "level": "query",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": null,
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "crs.set",
    "kind": "command",
    "title": "Koordinat sistemi…",

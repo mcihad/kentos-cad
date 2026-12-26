@@ -558,7 +558,7 @@ pub struct App {
     /// The last call that asked about vertices with Zs and vertices without in one object (docs/adr/9407 §4): its card
     /// over the drawing gives the answers.
     pub(crate) mixed: crate::mixed_notice::MixedNotice,
-    /// The last measurement of Mesafe ölç, Alan hesapla and Açı ölç, shown in its box while its tool runs
+    /// The last measurement of Mesafe ölç, Alan hesapla, Açı ölç and Koordinat oku, shown in its box while its tool runs
     /// (measure_box.rs, docs/adr/9328).
     pub(crate) measured: Option<kentos_interaction::measured::Measurement>,
     /// Seçim süzgeci's kinds, as `kentos_interaction::selectable::bit`s: the

@@ -1,5 +1,5 @@
 //! Transparent tools through the session (docs/adr/0283): Kaydır, Pencere
-//! yakınlaştır, Mesafe ölç and Açı ölç run over a command
+//! yakınlaştır, Mesafe ölç, Açı ölç and Koordinat oku run over a command
 //! without ending it (`'pan`, `'zoom`, `'dist`); the point
 //! calculator does too (docs/adr/0083). When they end, the command is back
 //! with its points, options, prompt, locks and preview as they were, and

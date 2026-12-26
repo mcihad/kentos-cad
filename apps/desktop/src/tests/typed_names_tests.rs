@@ -11,9 +11,10 @@ use crate::tools_scenes::{far_ground, open, run};
 use crate::viewport::Event;
 
 /// Names of tools, and the tool each starts (the session's id for it).
-const TOOL_NAMES: [(&str, &str); 12] = [
+const TOOL_NAMES: [(&str, &str); 13] = [
     ("ALANSOR", "area"),
     ("CETVEL", "measure"),
+    ("XYZSOR", "crsQuery"),
     ("KUTU", "rectangle"),
     ("AYRISTIR", "explode"),
     ("KOSEYUVARLAT", "fillet"),

@@ -1,6 +1,6 @@
 //! Geometri işlemleri: the processing tools' buffers,
-//! clipping, overlays, dissolving, validity and repair and simplifying
-//! of whole layers, over the core's overlay (areas exact with
+//! clipping, overlays, dissolving, validity and repair, simplifying and
+//! reprojecting of whole layers, over the core's overlay (areas exact with
 //! their arcs, `geom::overlay`). An object is taken as areas, paths or points
 //! (`class_of`); what the tools get back are shapes for their output layer.
 //! The tools work in plan and keep the Zs (docs/adr/9407 §3): a vertex they
