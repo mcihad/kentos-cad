@@ -48,12 +48,6 @@
     "lockFile": "uv.lock"
   },
   "entrypoints": {
-    "forms": [
-      {
-        "id": "tesis",
-        "definition": "forms/tesis.kform"
-      }
-    ],
     "commands": [
       {
         "id": "katman-ozeti",
@@ -129,11 +123,6 @@
         "id": "alandaki-yapilar",
         "title": "Alandaki yapılar",
         "handler": "vitrin.logic:alandaki_yapilar"
-      },
-      {
-        "id": "bakim-ekle",
-        "title": "Bakım ekle",
-        "handler": "vitrin.logic:bakim_ekle"
       }
     ],
     "panels": [
@@ -168,10 +157,10 @@
         "definition": "ui/alandaki-yapilar.panel.json"
       },
       {
-        "id": "bakim-paneli",
-        "title": "Bakım kayıtları",
+        "id": "tesis-paneli",
+        "title": "Tesis ekleri",
         "side": "right",
-        "definition": "ui/bakim-kayitlari.panel.json"
+        "definition": "ui/tesis-ekleri.panel.json"
       }
     ],
     "processing": [
@@ -326,7 +315,7 @@
                 "icon": "select-polygon"
               },
               {
-                "panel": "bakim-paneli",
+                "panel": "tesis-paneli",
                 "icon": "join"
               }
             ]

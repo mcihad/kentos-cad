@@ -437,7 +437,6 @@ impl Canvas {
             Shape::Raster { .. } => self.area(&[crate::entity::entity_vertices(s)], c),
             // A cloud's plan, filled.
             Shape::PointCloud { .. } => self.area(&[crate::entity::entity_vertices(s)], c),
-            Shape::Record {} => {}
             // Its rings (docs/adr/0342).
             Shape::Space { parts, .. } => {
                 for a in parts {

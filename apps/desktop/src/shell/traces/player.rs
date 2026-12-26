@@ -478,8 +478,6 @@ pub struct Observation {
     pub layer_counts: std::collections::BTreeMap<String, String>,
     /// The layers' Katman çizimi by path, where they have one (docs/adr/0226 §3, §4).
     pub layer_compose: std::collections::BTreeMap<String, serde_json::Value>,
-    /// Every object's label pins, by its id, where it has any.
-    pub label_pins: BTreeMap<u32, Vec<kentos_commands::LabelPin>>,
     /// The project's named views, in order (docs/adr/0789 §2).
     pub named_views: Vec<kentos_commands::NamedView>,
     /// The colour and line weight new objects take now.
@@ -1454,13 +1452,6 @@ impl<'a> Player<'a> {
                 layer_paths(layers, |n| n.compose.is_some())
                     .into_iter()
                     .zip(composed(layers.nodes()))
-                    .collect()
-            }),
-            label_pins: doc.map_or_else(BTreeMap::new, |d| {
-                d.model
-                    .entities()
-                    .filter(|e| !e.base().label_pins.is_empty())
-                    .map(|e| (e.base().id, e.base().label_pins.clone()))
                     .collect()
             }),
             named_views: doc.map_or_else(Vec::new, |d| d.model.settings().named_views.clone()),

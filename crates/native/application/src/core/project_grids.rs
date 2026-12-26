@@ -108,18 +108,6 @@ pub fn named(settings: &ProjectSettings) -> Vec<(String, String, GridKind, Strin
     {
         put(id, &g.name, GridKind::Geoid, "heights.geoid".into());
     }
-    if let Some(s) = &settings.map_survey {
-        for (i, c) in s.campaigns.iter().enumerate() {
-            if let Some(v) = &c.velocity {
-                put(
-                    &v.sha256,
-                    &v.name,
-                    GridKind::Velocity,
-                    format!("mapSurvey.campaigns[{i}].velocity"),
-                );
-            }
-        }
-    }
     out
 }
 

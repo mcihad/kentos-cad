@@ -231,14 +231,14 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "Nesnenin (uid) ya da en çok 1000 nesnenin (uids) alanı, uzunluğu ya da çevresi ve kutusu; kaynak geometriden. \
              Birimleri units'te, nasıl ölçüldüğü basis'te (srid, system, kind, frame: world, method): method plane projenin \
              düzleminde metre ve m² (coğrafi sistemde derece; çizim birimi mm olsa da), ellipsoid sistemin elipsoidi üstünde \
-             metre, ground projenin ortalama elipsoit yüksekliğinde zeminde. uids'te nesneler items'ta, toplamlar totals'ta.",
+             metre. uids'te nesneler items'ta, toplamlar totals'ta.",
             object(
                 json!({
                     "drawing": drawing_arg(),
                     "uid": uid,
                     "uids": { "type": "array", "items": { "type": "string" }, "maxItems": 1000,
                               "description": "Toplu ölçü: nesnelerin kalıcı kimlikleri (uid yerine)." },
-                    "method": { "type": "string", "enum": ["plane", "ellipsoid", "ground"],
+                    "method": { "type": "string", "enum": ["plane", "ellipsoid"],
                                 "description": "Nasıl ölçülür; varsayılan plane." },
                 }),
                 &["drawing"],

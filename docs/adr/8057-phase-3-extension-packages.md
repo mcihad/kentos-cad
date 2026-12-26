@@ -304,10 +304,6 @@ Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.
 
 Konusu buluttu ya da sunucuydu; ikisi de kaldırıldı ([9500](9500-only-mimari.md)).
 
-## §67. İlişki seçicisi ve listesi: `relationPicker`, `relationList`
-
-`relationPicker` ve `relationList` projenin bir ilişkisinin kayıtlarını çizimden okur; Python çalışmaz.
-
 ## §68. Panelde ek listesi: `attachments`
 
 `attachments` seçilen kaydın fotoğraflarını, belgelerini ve adreslerini gösterir.
@@ -462,7 +458,7 @@ Ajanın kendi Python'unu çalıştırması ayrı yetkidir: her seferinde sorar (
 
 İskelet sık kullanılan paketleri önerir; ajan listede olmayan adı uydurmaz, sorar.
 
-## §106. Eklentinin çevirisi manifeste, panellere ve formlara bağlandı
+## §106. Eklentinin çevirisi manifeste ve panellere bağlandı
 
 Eklentinin çevirisi (`l10n/<dil>.json`) manifestin ve panelin metinlerine bağlıdır.
 
@@ -486,10 +482,6 @@ Hata ayıklama raporu ortamı, sürümleri, şemaları ve kodun anlamını yazar
 ## §111. Komut geçmişinin Python'u ve yeniden oynatması anahtar taşımaz
 
 Komut geçmişinin Python'u ve yeniden oynatması da anahtarları gizler.
-
-## §112. İskeletin taşınabilir form şablonu
-
-İskelet form şablonu da yazabiliyordu; form motoru kaldırıldı ([9500](9500-only-mimari.md)).
 
 ## §113. Uyumluluk matrisi keşfedilebilir: SDK'da bir bölüm, ortak katalogda eklenti başına
 

@@ -33,7 +33,7 @@ T = _load("layer_tree_command_cases")
 node, setup, step, completed, failed, VALID, unchanged, refused = (T.node, T.setup, T.step, T.completed, T.failed, T.VALID,
                                                                    T.unchanged, T.refused)
 walk, get, parent_of, removed, inserted, changed = T.walk, T.get, T.parent_of, T.removed, T.inserted, T.changed
-STYLE, BLUE, DEFAULT, OSM, X, Y = T.STYLE, T.BLUE, T.DEFAULT, T.OSM, T.X, T.Y
+STYLE, BLUE, DEFAULT, X, Y = T.STYLE, T.BLUE, T.DEFAULT, T.X, T.Y
 fold = T.fold
 INVALID_REVISION, CONFLICT = T.INVALID_REVISION, T.CONFLICT
 
@@ -181,7 +181,6 @@ def layers():
         node("ic", "İç mekân"),
         node("isik", "Işık"),
         node("bos", "Boş"),
-        node("altlik", "OpenStreetMap", service=OSM),
         node("arsiv", "Arşiv", "group", [node("eski-duvar", "duvar-1"), node("eski-yol", "yol 2")], frozen=True),
         node("koruma", "Koruma", "group", [node("sit", "duvar sit")], locked=True),
     ]
@@ -235,7 +234,7 @@ def find(nodes, q):
         if n["type"] != "layer":
             continue
         f = found_of(nodes, n)
-        empty = f["objects"] == 0 and "service" not in n
+        empty = f["objects"] == 0
         ok = (("name" not in q or matches(q["name"], n["name"]))
               and ("color" not in q or fold(q["color"]) == fold(n["style"]["color"]))
               and ("lineType" not in q or q["lineType"] == n["style"]["lineType"])
@@ -280,7 +279,7 @@ def find_cases():
         find_case("Dondurulmuşlar: kendisi ya da grubundan", {"frozen": True}),
         find_case("Kilitliler: kendisi ya da grubundan", {"locked": True}),
         find_case("Yazdırılmayanlar", {"plot": False}),
-        find_case("Nesnesizler: servis katmanı boş sayılmaz", {"empty": True}),
+        find_case("Nesnesizler", {"empty": True}),
         find_case("Renk: büyük küçük harf ayırmadan", {"color": "#e5484d"}),
         find_case("Çizgi tipi ve kalınlık", {"lineType": "dashed", "lineWeight": 0.18}),
         find_case("Grup: yalnız altındakiler, adla birlikte", {"group": "mimari", "name": "A-*"}),
@@ -312,8 +311,6 @@ def translate(nodes, entities, active, rules, parent=None):
     targets = [next((n for n in hold if fold(n["name"]) == fold(r["to"].strip())), None) for r in rules]
     sources = []
     for n in hold:
-        if "service" in n:
-            continue
         r = next((i for i, rule in enumerate(rules) if matches(rule["from"], n["name"])), None)
         if r is not None and fold(n["name"]) != fold(rules[r]["to"].strip()):
             sources.append((n, r))
@@ -406,7 +403,6 @@ def translate_cases():
         translated("Yeni katmanlar verilen grubun sonuna eklenir", [{"from": "Wall", "to": "A-WALL"}], parent="mimari"),
         translated("Birden çok kural, birden çok yeni katman sırasıyla",
                    [{"from": "Wall", "to": "B-1"}, {"from": "duvar-1", "to": "B-2"}]),
-        translated("Servis katmanı kaynak olmaz", [{"from": "Open*", "to": "Altlık"}]),
         translated("Hiçbir katman uymazsa değişen yok", [{"from": "yok*", "to": "Yok"}]),
         translated("Nesnesiz katman da çevrilir", [{"from": "Boş", "to": "A-DUVAR"}]),
         translated("Dondurulmuş ve gizli katman da çevrilir", [{"from": "Kat2", "to": "A-DUVAR"}, {"from": "a-pen*", "to": "A-DUVAR"}]),
@@ -440,8 +436,6 @@ def translate_cases():
                        "rules[0].from", lt, IDS))
     out.append(refused("standart katman kilitli", {"rules": [{"from": "Kat1", "to": "a-aks"}]}, "layer_locked",
                        "Standart katman “A-AKS” kilitli; katmanlar ona çevrilemez. Kilidini Katmanlar panelinden açın.", "rules[0].to", lt, IDS))
-    out.append(refused("standart katman servisten", {"rules": [{"from": "Kat1", "to": "OpenStreetMap"}]}, "service_layer",
-                       "“OpenStreetMap” servisten çizilir ve nesne tutmaz; katmanlar ona çevrilemez. Kurala başka bir ad verin.", "rules[0].to", lt, IDS))
     out.append(refused("grup çizimde yok", {"rules": [{"from": "Kat1", "to": "B"}], "parent": "yok"}, "layer_not_found",
                        "“yok” kimlikli katman ya da grup çizimde yok. Var olan bir grubun kimliğini verin.", "parent", lt, IDS))
     out.append(refused("grup değil", {"rules": [{"from": "Kat1", "to": "B"}], "parent": "kat2"}, "not_a_group",

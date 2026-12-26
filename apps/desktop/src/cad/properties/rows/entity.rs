@@ -242,11 +242,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         )
         .editor(edit(layer_editor(doc, &ids, Some(&base.layer_id)))),
     ];
-    // A record is not drawn: no colour or transparency.
-    let drawn = e.has_geometry();
-    if drawn {
-        general.push(Row::text("Renk", color_text(color)).editor(edit(color_editor(&ids, color))));
-    }
+    general.push(Row::text("Renk", color_text(color)).editor(edit(color_editor(&ids, color))));
     if e.draws_lines() {
         let weight = Some(base.line_weight);
         general.push(
@@ -265,9 +261,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         );
         general.push(line_type_scale_row(&ids, Some(base.look.line_type_scale)).editor_if(!locked));
     }
-    if drawn {
-        general.push(transparency_row(&ids, Some(base.look.transparency)).editor_if(!locked));
-    }
+    general.push(transparency_row(&ids, Some(base.look.transparency)).editor_if(!locked));
     // An area's mask (docs/adr/0310 §5).
     if matches!(e, Entity::Polygon(_)) {
         general.push(wipeout_row(&ids, Some(base.look.wipeout)).editor_if(!locked));
@@ -505,8 +499,6 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         // A picture's source, place, size, turn, see-through share, clip and mirror (docs/adr/0192 §4).
         Entity::Image(_) => geo.extend(shapes::image(&kit)),
         Entity::Raster(_) | Entity::PointCloud(_) => {}
-        // A record has no geometry: its attributes are its rows.
-        Entity::Record(_) => {}
         // Its note, height, turn, arrowhead and mask, its corners and length (docs/adr/0146 §7).
         Entity::Leader(l) => {
             geo.extend(leader_rows(&[l], &ids, locked, &f));
@@ -526,109 +518,104 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         title: "Genel".into(),
         rows: general,
     }];
-    // A record has no geometry: no section for it.
-    if drawn {
-        sections.push(Section {
-            id: "geometry".into(),
-            title: "Geometri".into(),
-            rows: geo,
-        });
-    }
+    sections.push(Section {
+        id: "geometry".into(),
+        title: "Geometri".into(),
+        rows: geo,
+    });
     // A roof's layers (docs/adr/8071 §8).
     if let Entity::Roof(r) = e {
         sections.push(roof_layers::section(&kit, &r.roof));
     }
-    if drawn {
-        if let Some(layer) = layers.get(&base.layer_id) {
-            let look = kentos_commands::resolve_look(
-                kentos_commands::OwnLook {
-                    color: base.color.as_deref(),
-                    line_weight: base.line_weight,
-                    look: &base.look,
-                },
-                &layer.style,
-                None,
-            );
-            let source = |from: kentos_commands::LookSource| match from {
-                kentos_commands::LookSource::Own => "Nesne".to_owned(),
-                kentos_commands::LookSource::Layer => {
-                    format!("Katman: {}", layer_path(layers, &base.layer_id))
-                }
-                kentos_commands::LookSource::Block => "Blok".to_owned(),
-            };
-            let pattern = if let Some(name) = base.look.line_pattern.as_deref() {
-                Some(name)
-            } else if base.look.line_type.is_none() {
-                layer.style.line_pattern.as_deref()
-            } else {
-                None
-            };
-            let type_name = pattern.map_or_else(
-                || crate::ribbon_panels::line_type_text(Some(look.line_type)).to_owned(),
-                str::to_owned,
-            );
-            let mut appearance = vec![
-                Row::text("Renk", format!("{} · {}", look.color, source(look.from[0]))),
-                Row::text(
-                    "Saydamlık",
-                    format!(
-                        "%{} · {}",
-                        (look.transparency * 100.0).round(),
-                        if look.from[4] == kentos_commands::LookSource::Own {
-                            "Nesne"
-                        } else {
-                            "Varsayılan"
-                        }
-                    ),
+    if let Some(layer) = layers.get(&base.layer_id) {
+        let look = kentos_commands::resolve_look(
+            kentos_commands::OwnLook {
+                color: base.color.as_deref(),
+                line_weight: base.line_weight,
+                look: &base.look,
+            },
+            &layer.style,
+            None,
+        );
+        let source = |from: kentos_commands::LookSource| match from {
+            kentos_commands::LookSource::Own => "Nesne".to_owned(),
+            kentos_commands::LookSource::Layer => {
+                format!("Katman: {}", layer_path(layers, &base.layer_id))
+            }
+            kentos_commands::LookSource::Block => "Blok".to_owned(),
+        };
+        let pattern = if let Some(name) = base.look.line_pattern.as_deref() {
+            Some(name)
+        } else if base.look.line_type.is_none() {
+            layer.style.line_pattern.as_deref()
+        } else {
+            None
+        };
+        let type_name = pattern.map_or_else(
+            || crate::ribbon_panels::line_type_text(Some(look.line_type)).to_owned(),
+            str::to_owned,
+        );
+        let mut appearance = vec![
+            Row::text("Renk", format!("{} · {}", look.color, source(look.from[0]))),
+            Row::text(
+                "Saydamlık",
+                format!(
+                    "%{} · {}",
+                    (look.transparency * 100.0).round(),
+                    if look.from[4] == kentos_commands::LookSource::Own {
+                        "Nesne"
+                    } else {
+                        "Varsayılan"
+                    }
                 ),
-            ];
-            if e.draws_lines() {
-                appearance.insert(
-                    1,
-                    Row::text(
-                        "Çizgi tipi",
-                        format!("{type_name} · {}", source(look.from[1])),
-                    ),
-                );
-                appearance.insert(
-                    2,
-                    Row::text(
-                        "Çizgi kalınlığı",
-                        format!(
-                            "{} · {}",
-                            weight_label(look.line_weight),
-                            source(look.from[3])
-                        ),
-                    ),
-                );
-                appearance.push(Row::text(
-                    "Çizgi tipi ölçeği",
+            ),
+        ];
+        if e.draws_lines() {
+            appearance.insert(
+                1,
+                Row::text(
+                    "Çizgi tipi",
+                    format!("{type_name} · {}", source(look.from[1])),
+                ),
+            );
+            appearance.insert(
+                2,
+                Row::text(
+                    "Çizgi kalınlığı",
                     format!(
                         "{} · {}",
-                        plain_number(look.line_type_scale),
-                        if look.from[2] == kentos_commands::LookSource::Own {
-                            "Nesne"
-                        } else {
-                            "Varsayılan"
-                        }
+                        weight_label(look.line_weight),
+                        source(look.from[3])
                     ),
-                ));
-            }
-            sections.push(Section {
-                id: "modelAppearance".into(),
-                title: "Temel model görünüşü".into(),
-                rows: appearance,
-            });
+                ),
+            );
+            appearance.push(Row::text(
+                "Çizgi tipi ölçeği",
+                format!(
+                    "{} · {}",
+                    plain_number(look.line_type_scale),
+                    if look.from[2] == kentos_commands::LookSource::Own {
+                        "Nesne"
+                    } else {
+                        "Varsayılan"
+                    }
+                ),
+            ));
         }
-        // Where each value comes from, the standard's word on it and what a reset reaches (docs/adr/1100 §5).
-        let explained = kentos_native_application::appearance_origin::explain(&doc.model, slot);
-        if !explained.is_empty() {
-            sections.push(Section {
-                id: "valueOrigin".into(),
-                title: "Bu değer nereden geliyor?".into(),
-                rows: origin_rows(&explained),
-            });
-        }
+        sections.push(Section {
+            id: "modelAppearance".into(),
+            title: "Temel model görünüşü".into(),
+            rows: appearance,
+        });
+    }
+    // Where each value comes from, the standard's word on it and what a reset reaches (docs/adr/1100 §5).
+    let explained = kentos_native_application::appearance_origin::explain(&doc.model, slot);
+    if !explained.is_empty() {
+        sections.push(Section {
+            id: "valueOrigin".into(),
+            title: "Bu değer nereden geliyor?".into(),
+            rows: origin_rows(&explained),
+        });
     }
     // The kitchen run the object is part of (docs/adr/0727 §6).
     let in_run = casework::section(doc, slot, locked);
@@ -699,17 +686,10 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
         .map(|n| n.fields.clone())
         .unwrap_or_default();
     if !fields.is_empty() {
-        let subtypes = layers.get(&base.layer_id).and_then(|n| n.subtypes.clone());
-        let groups = layers
-            .get(&base.layer_id)
-            .map(|n| n.contingents.clone())
-            .unwrap_or_default();
         let rows = field_rows(
             &|name| Field::Attribute(slot, name.to_owned()),
             base,
             &fields,
-            subtypes.as_ref(),
-            &groups,
             locked,
         );
         sections.push(Section {

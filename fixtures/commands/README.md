@@ -31,23 +31,6 @@ Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz
 | `v1/cad.styles.edit.json` | `cad.styles.edit` v1 (ADR 0248: yazı ve ölçü stilleri; masaüstünün) |
 | `v1/cad.settings.set.json` | `cad.settings.set` v1 (ADR 0248: proje ayarları anahtarla; masaüstünün) |
 | `v1/cad.sheets.edit.json` | `cad.sheets.edit` v1 (ADR 0252: pafta çekirdeğinin işlemleri; masaüstünün) |
-| `v1/cad.addresses.define.json` | `cad.addresses.define` v1 (ADR 0229: adres verisinin tanımı; masaüstünün) |
-| `v1/cad.layers.service.json` | `cad.layers.service` v1 (ADR 0208 §15: servis katmanı ve veri kaynağı; masaüstünün) |
-| `v1/cad.network.define.json` | `cad.network.define` v1 (ADR 0209 §11: projenin ağları; ADR 0562: cihazın yapılandırmaları ve güncel tutan alt ağlar; masaüstünün) |
-| `v1/cad.subnetworks.find.json` | `cad.subnetworks.find` v1 (ADR 0557 §3: ağın alt ağları, yetim, paylaşılan ve eski nesneler; ADR 0562 §2: cihazın yapılandırması noktanın özniteliğinden; masaüstünün) |
-| `v1/cad.subnetworks.update.json` | `cad.subnetworks.update` v1 (ADR 0557 §3: alt ağ adlarını özniteliğe tek adımda yazar; ADR 0562 §2: yapılandırmalı cihazlar; masaüstünün) |
-| `v1/cad.subnetworks.follow.json` | başka komutların yazmasından sonra alt ağ adlarının aynı adımda yeniden yazılması (ADR 0562 §3: `keepCurrent`, `subnetwork_dirty`; dosyanın komutu `cad.subnetworks.update`, adımlar kendi komutlarıyla; masaüstünün) |
-| `v1/cad.linearref.define.json` | `cad.linearref.define` v1 (ADR 0569 §2: olay bağını yaz ya da sil, bağın kuralları, uyarılar, sürüm; masaüstünün) |
-| `v1/cad.linearref.follow.json` | başka komutların yazmasından sonra olayların aynı adımda rotalarında yeniden yerleştirilmesi (ADR 0569 §3: rota taşınır, ölçü ya da rota değişir, elle taşınan geri döner, `events_dirty`; dosyanın komutu `cad.linearref.define`, adımlar kendi komutlarıyla; masaüstünün) |
-| `v1/cad.layers.time.json` | `cad.layers.time` v1 (ADR 0210 §11: katmanın zaman ayarı; masaüstünün) |
-| `v1/cad.scenarios.edit.json` | `cad.scenarios.edit` v1 (ADR 0210 §11: senaryolar; masaüstünün) |
-| `v1/cad.layers.filter.json` | `cad.layers.filter` v1 (ADR 0211 §5: katman süzgeci; masaüstünün) |
-| `v1/cad.layers.labels.json` | `cad.layers.labels` v1 (ADR 0212 §5: katmanın etiketlemesi; masaüstünün) |
-| `v1/cad.labels.pin.json` | `cad.labels.pin` v1 (ADR 0212 §5: etiket iğneleri; masaüstünün) |
-| `v1/cad.labels.report.json` | `cad.labels.report` v1 (ADR 0533 §6: bir pencerenin etiketlerinin yerleşimi sayılarla; masaüstünün) |
-| `v1/cad.layers.renderer.json` | `cad.layers.renderer` v1 (ADR 0213 §5: Katman stili'nin işleyicileri; masaüstünün) |
-| `v1/cad.layers.info.json` | `cad.layers.info` v1 (ADR 0225 §4, §5: eylemler ve bilgi kartı; masaüstünün) |
-| `v1/cad.layers.compose.json` | `cad.layers.compose` v1 (ADR 0226 §3: Katman çizimi; masaüstünün) |
 | `v1/cad.entities.offset.json` | `cad.entities.offset` v1 (ADR 0246: Ötele; masaüstünün) |
 | `v1/cad.dimensions.reassociate.json` | `cad.dimensions.reassociate` v1 (ADR 0249 §3: Ölçüyü yeniden bağla; masaüstünün) |
 | `v1/cad.entities.trim.json` | `cad.entities.trim` v1 (ADR 0250: Buda; masaüstünün) |
@@ -64,11 +47,6 @@ Her dosyanın durum sayısı dosyanın kendisindedir (`cases`); burada yazılmaz
 | `v1/cad.dimensions.create.json` | `cad.dimensions.create` v1 (ADR 0255: Ölçülendirme'nin on türü; masaüstünün) |
 | `v1/cad.units.change.json` | `cad.units.change` v1 (ADR 0256 §1: birim değiştirme, boylar ya da sayılar korunur; masaüstünün) |
 | `v1/file.publish.sheets.json` | `file.publish.sheets` v1; dosya host'u: seçim/sıra, PDF içeriği/fiziksel boy, adlar, atomik ret/eksik kaynak (ADR 0615) |
-| `v1/file.import.shp.json` | `file.import.shp` v1 (ADR 0563: Shapefile ve zip arşivi, dosyanın sistemi, çevirme; dosyalar `fixtures/gis-import/v1` ve `formats/v1/gis`, GDAL/OGR, `tools/formats/gis.py` ve PROJ'dan; masaüstünün) |
-| `v1/file.import.geojson.json` | `file.import.geojson` v1 (ADR 0563: RFC 7946 ve crs üyesi, kentos katmanları; masaüstünün) |
-| `v1/file.import.kml.json` | `file.import.kml` v1 (ADR 0563: KML ve KMZ, klasörler katman; masaüstünün) |
-| `v1/cad.stac.search.json` | `cad.stac.search` v1 (ADR 0528 §3: STAC araması, kayıtlı cevaplarla `fixtures/services/v1/stac`; Python'da `KENTOS_STAC_RECORDED`; masaüstünün) |
-| `v1/cad.stac.prepare.json` | `cad.stac.prepare` v1 (ADR 0528 §6: STAC varlıklarını adresli raster olarak hazırla; masaüstünün) |
 
 Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin ve işlemlerin tanımından şu betikler yazar (`--check` farkı arar): `edge_command_cases.py` (Buda, Uzat, Köşe yuvarla, Pah), `offset_command_cases.py`, `reshape_command_cases.py` (Esnet, Kır, Birleştir, Böl), `region_command_cases.py` (Alan oluştur, Tarama), `dimension_create_cases.py` (Ölçü ekle), `units_change_cases.py` (Birimi değiştir), `changeset_command_cases.py` (değişiklik kümesi) ve öbürlerinin kendi betikleri (`scripts/fixtures/`).
 
@@ -153,8 +131,6 @@ Yalnız yazılan alanlar denetlenir.
 | `blocks` | çizimin blok tanımları sırasıyla, her biri kimliği hariç, alan alan eşit (ADR 0144) |
 | `blockIds` | `{ "ad": kimlik }`: o adlı bloğun kimliği; `"new"`: kurulumdakilerin ve `captureBlock`'un sakladıklarının hiçbiri değildir; `"$block:ad"` ya da kimliğin kendisi |
 | `layers` | katman ağacının tamamı, her düğüm bütün alanlarıyla (ADR 0208 §15) |
-| `connections` | projenin bağlantıları (ADR 0208 §2) |
-| `networks` | projenin ağları (ADR 0209 §2) |
 | `activeLayer` | etkin katmanın kimliği; `"$layer"` da olur (ADR 0248) |
 | `name` | çizimin adı (ADR 0248 §6) |
 | `settings` | `{ "anahtar": değer }`: projenin ayarlarından yalnız verilenler, alan alan eşit; yazılmayan (boş liste, verilmeyen değer) `null` (ADR 0248) |

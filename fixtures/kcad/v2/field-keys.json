@@ -1,0 +1,134 @@
+{
+ "format": "kentos.document",
+ "version": 2,
+ "name": "Alan kuralları",
+ "settings": {
+  "srid": 0,
+  "lengthDecimals": 3,
+  "areaDecimals": 2,
+  "areaUnit": "m2",
+  "angleUnit": "grad",
+  "plotScale": 1000.0,
+  "workspace": "gis"
+ },
+ "origin": {
+  "x": 0.0,
+  "y": 0.0
+ },
+ "layers": [
+  {
+   "id": "bina",
+   "name": "Bina",
+   "type": "layer",
+   "visible": true,
+   "locked": false,
+   "expanded": true,
+   "style": {
+    "color": "fg",
+    "lineType": "continuous",
+    "lineWeight": 0.25
+   },
+   "children": [],
+   "fields": [
+    {
+     "id": "durum",
+     "name": "Durum",
+     "kind": "text",
+     "values": [
+      {
+       "code": "iyi",
+       "label": "İyi",
+       "description": "Taşıyıcı sistemde kusur yok."
+      },
+      {
+       "code": "inceleme",
+       "label": "Ek inceleme gerekli"
+      },
+      {
+       "code": "eski",
+       "label": "Eski sınıflama",
+       "retired": true
+      }
+     ]
+    },
+    {
+     "name": "Kat",
+     "kind": "integer",
+     "min": "0",
+     "max": "60",
+     "minExclusive": true
+    },
+    {
+     "name": "Taban alanı",
+     "kind": "decimal",
+     "scale": 2,
+     "min": "0",
+     "max": "5000",
+     "maxExclusive": true,
+     "unit": "m²"
+    },
+    {
+     "name": "Kullanım",
+     "kind": "text",
+     "values": [
+      {
+       "code": "konut",
+       "label": "Konut"
+      },
+      {
+       "code": "dukkan",
+       "label": "Dükkân"
+      }
+     ],
+     "default": "konut; dukkan",
+     "multiple": true
+    },
+    {
+     "name": "Tespit",
+     "kind": "datetime"
+    },
+    {
+     "name": "Vardiya",
+     "kind": "time"
+    }
+   ]
+  }
+ ],
+ "activeLayer": "bina",
+ "uids": [
+  "0192f5a1-25a0-7000-8000-000000000201"
+ ],
+ "styles": {
+  "items": [],
+  "categories": []
+ },
+ "entities": [
+  {
+   "kind": "polygon",
+   "id": 1,
+   "layerId": "bina",
+   "attrs": {
+    "Durum": "iyi",
+    "Kat": "3"
+   },
+   "pts": [
+    {
+     "x": 0.0,
+     "y": 0.0
+    },
+    {
+     "x": 12.0,
+     "y": 0.0
+    },
+    {
+     "x": 12.0,
+     "y": 9.0
+    },
+    {
+     "x": 0.0,
+     "y": 9.0
+    }
+   ]
+  }
+ ]
+}

@@ -302,7 +302,6 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
             label: input.label.clone().filter(|l| !l.is_empty()),
             symbol: input.symbol.clone(),
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         block: block.id,

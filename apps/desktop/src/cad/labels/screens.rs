@@ -429,7 +429,6 @@ fn perf() {
                 label: Some(format!("N{i}")),
                 symbol: None,
                 line_weight: None,
-                label_pins: Vec::new(),
                 attachments: Vec::new(),
             },
             p: kentos_commands::Vec2 {

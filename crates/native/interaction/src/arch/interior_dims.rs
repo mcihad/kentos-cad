@@ -59,7 +59,6 @@ impl InteriorDimensions {
             .into_iter()
             .filter(|l| {
                 !cx.doc.layers().is_locked(&l.id)
-                    && l.service.is_none()
                     && l.geometry.is_none_or(|g| g.admits("dimension"))
             })
             .map(|l| OptionChoice {

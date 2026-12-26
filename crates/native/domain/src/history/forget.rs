@@ -26,15 +26,8 @@ impl Document {
                 Op::DimensionSetViolation { uid } => uids.contains(uid),
                 Op::LayerStyle { .. }
                 | Op::LayerFields { .. }
-                | Op::LayerTemporal { .. }
-                | Op::LayerFilter { .. }
-                | Op::LayerInfo { .. }
+                | Op::LayerDerivation { .. }
                 | Op::LayerGeometry { .. }
-                | Op::LayerTableStyles { .. }
-                | Op::LayerSubtypes { .. }
-                | Op::LayerContingents { .. }
-                | Op::LayerRules { .. }
-                | Op::LayerIndexes { .. }
                 | Op::LayerRemove(_)
                 | Op::LayerAdd(_)
                 | Op::LayerMove { .. }

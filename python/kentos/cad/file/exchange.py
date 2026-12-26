@@ -40,13 +40,11 @@ class _FileExchangeCheck(LocalCommand[ExchangeCheck, ExchangeChecked, ExchangeCh
     identityLost (kalıcı kimlik korunmadı), extra (eşleşmeyen geri okunan), blockChanged
     (blok başka tanımla geri okundu: ad, taban, nesnelerin türü ve yeri, ekin ölçeği,
     dönüklüğü, aynası; blok adıyla), tableChanged (tablonun cells, sizes ya da merges'i
-    değişti), relationLost (yazılan katmanlar arasındaki proje ilişkisi geri okunmadı ya
-    da anahtarı ana nesneye ulaşmıyor; ilişkinin adıyla); her biri sayısı ve özgün
-    nesnelerin kimlikleriyle (en çok 100). Yazıcının ve okuyucunun uyarıları writer ve
-    reader'da. Sonuç KentOS'un yazıcısıyla okuyucusunun birlikte yaptığıdır; başka bir
-    programın okuduğu kendisinindir. Retler: invalid_tolerance, layer_not_found
-    (layers[i]), yazıcının kendi reddi (export.<alan>), exchange_unreadable,
-    file_unwritable.
+    değişti); her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100). Yazıcının
+    ve okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla
+    okuyucusunun birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler:
+    invalid_tolerance, layer_not_found (layers[i]), yazıcının kendi reddi
+    (export.<alan>), exchange_unreadable, file_unwritable.
     """
     __slots__ = ()
     id = "file.exchange.check"
@@ -83,13 +81,11 @@ class _FileExchangeCheck(LocalCommand[ExchangeCheck, ExchangeChecked, ExchangeCh
         styleLost (color, lineWeight, symbol), identityLost (kalıcı kimlik korunmadı), extra
         (eşleşmeyen geri okunan), blockChanged (blok başka tanımla geri okundu: ad, taban,
         nesnelerin türü ve yeri, ekin ölçeği, dönüklüğü, aynası; blok adıyla), tableChanged
-        (tablonun cells, sizes ya da merges'i değişti), relationLost (yazılan katmanlar
-        arasındaki proje ilişkisi geri okunmadı ya da anahtarı ana nesneye ulaşmıyor;
-        ilişkinin adıyla); her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100).
-        Yazıcının ve okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla
-        okuyucusunun birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler:
-        invalid_tolerance, layer_not_found (layers[i]), yazıcının kendi reddi
-        (export.<alan>), exchange_unreadable, file_unwritable.
+        (tablonun cells, sizes ya da merges'i değişti); her biri sayısı ve özgün nesnelerin
+        kimlikleriyle (en çok 100). Yazıcının ve okuyucunun uyarıları writer ve reader'da.
+        Sonuç KentOS'un yazıcısıyla okuyucusunun birlikte yaptığıdır; başka bir programın
+        okuduğu kendisinindir. Retler: invalid_tolerance, layer_not_found (layers[i]),
+        yazıcının kendi reddi (export.<alan>), exchange_unreadable, file_unwritable.
 
         Args:
             doc: The drawing it works on.
@@ -188,9 +184,8 @@ class _FileExchangeMatrix(LocalCommand[ExchangeMatrix, ExchangeMatrixed, Exchang
     yoksa değişen, yoksa eklenen; adlarıyla), style, identity (kalıcı kimlik), position
     (toleransı aşan köşeler; en büyük kayma), extra (eşleşmeyen geri okunan), blocks ve
     tables (yazılmayan ekler ya da tablolar kaybolur, başka türe dönen ya da değişen
-    dönüşür), relations (geri okunmayan proje ilişkileri, adlarıyla). Hücre: format,
-    state (kept, approximated, converted, added, lost), count, detail. Her biçimin
-    denetim cevabı da checks'te. Açık çizim değişmez. Retler:
+    dönüşür). Hücre: format, state (kept, approximated, converted, added, lost), count,
+    detail. Her biçimin denetim cevabı da checks'te. Açık çizim değişmez. Retler:
     file.exchange.check'inkiler (invalid_tolerance, layer_not_found, yazıcının kendi
     reddi, exchange_unreadable, file_unwritable), biçimin yolu formats[i] altında.
     """
@@ -222,11 +217,11 @@ class _FileExchangeMatrix(LocalCommand[ExchangeMatrix, ExchangeMatrixed, Exchang
         m, attributes (kaybolan, yoksa değişen, yoksa eklenen; adlarıyla), style, identity
         (kalıcı kimlik), position (toleransı aşan köşeler; en büyük kayma), extra
         (eşleşmeyen geri okunan), blocks ve tables (yazılmayan ekler ya da tablolar
-        kaybolur, başka türe dönen ya da değişen dönüşür), relations (geri okunmayan proje
-        ilişkileri, adlarıyla). Hücre: format, state (kept, approximated, converted, added,
-        lost), count, detail. Her biçimin denetim cevabı da checks'te. Açık çizim değişmez.
-        Retler: file.exchange.check'inkiler (invalid_tolerance, layer_not_found, yazıcının
-        kendi reddi, exchange_unreadable, file_unwritable), biçimin yolu formats[i] altında.
+        kaybolur, başka türe dönen ya da değişen dönüşür). Hücre: format, state (kept,
+        approximated, converted, added, lost), count, detail. Her biçimin denetim cevabı da
+        checks'te. Açık çizim değişmez. Retler: file.exchange.check'inkiler
+        (invalid_tolerance, layer_not_found, yazıcının kendi reddi, exchange_unreadable,
+        file_unwritable), biçimin yolu formats[i] altında.
 
         Args:
             doc: The drawing it works on.

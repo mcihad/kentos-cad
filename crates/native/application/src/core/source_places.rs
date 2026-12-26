@@ -86,8 +86,5 @@ mod tests {
             resolve(Path::new("/is/proje"), "../ortak/k.kcad"),
             PathBuf::from("/is/ortak/k.kcad")
         );
-        for case in ["veri/k.kcad", "../ortak/k.kcad", "../../k.kcad"] {
-            assert_eq!(kentos_commands::relative_problem(case), None, "{case}");
-        }
     }
 }

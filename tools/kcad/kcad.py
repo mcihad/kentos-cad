@@ -67,14 +67,9 @@ WORKING_ELEVATION_EXTENSION = "kentos.working-elevation"
 # `kentos.xyz` (ADR 9407 decision 18): the plane's Z of nine kinds, `z`; a spline's Zs, `zs`; a NURBS curve's control
 # points' and fit points' Zs, `zs` and `fitZs`.
 XYZ_EXTENSION = "kentos.xyz"
-# `kentos.plan-parts`: what an object is in the drawing's zoning plan, `planPart`.
-PLAN_PARTS_EXTENSION = "kentos.plan-parts"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
                     ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION,
-                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION, PLAN_PARTS_EXTENSION)
-# A zoning plan's parts and the kinds that can be each.
-PLAN_PARTS = {"boundary": ("polygon", "polyline", "circle"), "road": ("line", "polyline", "arc", "circle"),
-              "divider": ("line", "polyline", "arc"), "block": ("polygon",), "area": ("polygon",), "edge": ("polygon",)}
+                    WORKING_ELEVATION_EXTENSION, XYZ_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -113,12 +108,6 @@ SCHEMA_WITH_SECOND_SRID = 12
 # Schema 13: schema 12 and the project's own coordinate systems and datum choices, the settings' `customCrs`,
 # `secondCustomCrs` and `datumTransforms` (docs/adr/0168).
 SCHEMA_WITH_CUSTOM_CRS = 13
-# Schema 14: schema 13 and the project's survey constants and tolerances, the settings' `survey`.
-SCHEMA_WITH_SURVEY = 14
-# Schema 15: schema 14 and the survey settings' traverse tolerances, `twoWay`, `traverseAngle`, `traverseCoord`.
-SCHEMA_WITH_TRAVERSE_TOLERANCES = 15
-# Schema 16: schema 15 and the survey settings' ground, `groundHeight` and `reduceToGrid`.
-SCHEMA_WITH_GROUND = 16
 # Schema 17: schema 16 and multi-part polylines and points, a polyline's and a point's `parts` (docs/adr/0174).
 SCHEMA_WITH_LINE_PARTS = 17
 # Schema 18: schema 17 and the text that writes an object's label, a text's `labelOf` and `labelScale` (docs/adr/0175 §4).
@@ -142,11 +131,6 @@ SCHEMA_WITH_IMAGES = 24
 SCHEMA_WITH_TEXT_PATHS = 25
 # Schema 26: schema 25 and a layer's fields, a layer node's `fields`.
 SCHEMA_WITH_LAYER_FIELDS = 26
-# Schema 27: schema 26 and the project's topology rules, tolerance and exceptions, the settings' `topology`.
-SCHEMA_WITH_TOPOLOGY = 27
-# Schema 28: schema 27 and the survey settings' a priori standard deviations, `sigmaDirection`, `sigmaDistance`,
-# `sigmaPpm`, `sigmaCentering`, `sigmaZenith`, `sigmaLevelling`.
-SCHEMA_WITH_SURVEY_SIGMAS = 28
 # Schema 29: schema 28 and the `raster` kind, only in the drawing.
 SCHEMA_WITH_RASTERS = 29
 # Schema 30: schema 29 and the project's annotation heights, the settings' `annotation`; a dimension's and a dimension
@@ -155,18 +139,6 @@ SCHEMA_WITH_RASTERS = 29
 SCHEMA_WITH_ANNOTATION = 30
 # Schema 31: schema 30 and the `pointcloud` kind, only in the drawing, and a raster's `url`.
 SCHEMA_WITH_POINT_CLOUDS = 31
-# Schema 32: schema 31 and map services: a layer node's `service` and `feed`, the settings'
-# `connections` (without their secrets).
-SCHEMA_WITH_SERVICES = 32
-# Schema 33: schema 32 and the settings' `networks`.
-SCHEMA_WITH_NETWORKS = 33
-# Schema 34: schema 33 and a layer node's `time`, a group's `scenario`, a scenario layer's `replaces`.
-SCHEMA_WITH_TEMPORAL = 34
-# Schema 35: schema 34 and a layer node's `filter`.
-SCHEMA_WITH_FILTERS = 35
-# Schema 36: schema 35 and the label engine: a label style's engine fields, a layer style's
-# `labels`, an object's `labelPins`.
-SCHEMA_WITH_LABELS = 36
 # Schema 37: schema 36 and the settings' `variables`, the project's `@` values.
 SCHEMA_WITH_VARIABLES = 37
 # A project's variables' bounds (kentos_contracts::variables).
@@ -184,8 +156,6 @@ SCHEMA_WITH_MEASURES = 39
 SCHEMA_WITH_ATTACHMENTS = 40
 # Schema 41: schema 40 and a layer's `compose`: its opacity, blending mode and mask (docs/adr/0226 §3, §4).
 SCHEMA_WITH_COMPOSE = 41
-# Schema 42: schema 41 and the settings' `addressLocators`, the project's address data.
-SCHEMA_WITH_ADDRESSES = 42
 # Schema 43: schema 42 and a dimension's `refs`, the places on objects its points follow; only in the drawing
 # (docs/adr/0249 §4).
 SCHEMA_WITH_DIMENSION_REFS = 43
@@ -299,8 +269,6 @@ PARAMETER_NAME_MAX = 64
 PARAMETER_FUNCTIONS = {"sin": 1, "cos": 1, "tan": 1, "asin": 1, "acos": 1, "atan": 1, "sqrt": 1, "abs": 1, "round": 1,
                        "floor": 1, "ceil": 1, "min": 2, "max": 2}
 LITERAL_UNITS = ("mm", "cm", "km", "m", "ft", "in", "deg", "grad", "rad")
-# Schema 74: schema 73 and the settings' `sources`: layers bound to a table of a file.
-SCHEMA_WITH_SOURCES = 74
 # Schema 75: schema 74, the `wall` kind (its path, width, justification, offset, style, components, ends, fill, height
 # and architectural information) and the settings' `wallStyles` and `arch` (docs/adr/0339).
 SCHEMA_WITH_WALLS = 75
@@ -320,7 +288,6 @@ SCHEMA_WITH_SPACES = 78
 # (docs/adr/0343 §1).
 SCHEMA_WITH_ARCH_ELEMENTS = 79
 ARCH_ELEMENTS = ("grid", "column", "stair", "ramp")
-ARCH_NAMES = {"grid": "aks", "column": "kolon", "stair": "merdiven", "ramp": "rampa"}
 # Schema 80: schema 79, the `tag` kind (its fields as one map under `tag`) and a table's schedule of the drawing's
 # openings, spaces, columns or walls under `schedule` (docs/adr/0344 §1, §3).
 SCHEMA_WITH_TAGS = 80
@@ -344,50 +311,22 @@ MAX_CLIPPING_CORNERS = 10_000
 MAX_UNDERLAY_FADE = 80
 # Schema 86: schema 85 and the settings' `heights` and `coordinateEpoch` (docs/adr/0519 §1).
 SCHEMA_WITH_HEIGHTS = 86
-# Schema 87: schema 86 and a network's `turns` and `levels` and a speed cost's `periods`.
-SCHEMA_WITH_NETWORK_TURNS = 87
 # The vertical systems a project may name (kentos_contracts::VERTICAL_SYSTEMS, EPSG's registry).
 VERTICAL_SRIDS = (5775, 3855, 5773, 5714, 8050, 5735)
 # Schema 88: schema 87 and a raster's georeference record `georef`.
 SCHEMA_WITH_GEOREF = 88
-# Schema 89: schema 88 and the settings' join views `joinViews`.
-SCHEMA_WITH_JOIN_VIEWS = 89
-# Schema 90: schema 89 and a layer time's `recordedStart` and `recordedEnd`, its versions' system time.
-SCHEMA_WITH_RECORDED_TIME = 90
-# Schema 91: schema 90 and the settings' `sourceBases`, each bound layer's objects' hashes when the layer and its table
-# last matched.
-SCHEMA_WITH_SOURCE_BASES = 91
-# Schema 92: schema 91 and a source base's `fields`, what each object held besides its hashes.
-SCHEMA_WITH_SOURCE_FIELD_BASES = 92
-# Schema 93: schema 92 and a network's `terminals` and `subnetworks`.
-SCHEMA_WITH_NETWORK_TERMINALS = 93
-# Schema 94: schema 93 and a network device's `by` and `configs` and the subnetworks' `keepCurrent`.
-SCHEMA_WITH_NETWORK_CONFIGS = 94
-# Schema 95: schema 94 and a network's vehicle `profiles` and dated `closures`.
-SCHEMA_WITH_NETWORK_PROFILES = 95
-# Schema 96: schema 95 and a closure's `days` and `hours`.
-SCHEMA_WITH_TIMED_CLOSURES = 96
-# Schema 97: schema 96 and the settings' links of event layers to their routes `linearEvents`.
-SCHEMA_WITH_LINEAR_EVENTS = 97
 # Schema 98: a layer's `sourceCrs` and the settings' `mapSrid`.
 SCHEMA_WITH_SOURCE_CRS = 98
-# Schema 99 (docs/adr/0589 §3): a topology exception's `digest`, its objects' geometry when marked.
-SCHEMA_WITH_EXCEPTION_DIGESTS = 99
 # Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition.
 SCHEMA_WITH_GEOREF_CRS = 100
-# Schema 101 (docs/adr/0598 §1): the settings' `lineage`, what the split and merged objects came from.
-SCHEMA_WITH_LINEAGE = 101
 # Schema 102 (docs/adr/0622 §5): a layer's `geometry` (what it holds) and the settings' `autoSelect` (Otomatik seçim).
 SCHEMA_WITH_LAYER_GEOMETRY = 102
 # Schema 103: a raster's `tiles`, the GeoPackage tile table it shows from its file.
 SCHEMA_WITH_RASTER_TILES = 103
 # Schema 104: a layer field of the kinds bigint, instant, uuid, json, binary.
 SCHEMA_WITH_FIELD_KINDS = 104
-# Schema 105: a join view's `source` (a source's table) and `aggregates` (its summing columns).
-SCHEMA_WITH_JOIN_SOURCES = 105
-# Schema 106: a layer's `dataset` (its description as a dataset) and `derivation` (what a tool made
-# it from).
-SCHEMA_WITH_DATASETS = 106
+# Schema 106: a layer's `derivation` (what a tool made it from).
+SCHEMA_WITH_DERIVATIONS = 106
 # Schema 107: a layer field's `withheld` (its values do not leave the drawing).
 SCHEMA_WITH_WITHHELD_FIELDS = 107
 MAX_TILE_TABLE_NAME = 256
@@ -453,21 +392,9 @@ SCHEMA_WITH_AUDIT_EXCEPTIONS = 130
 # schedule's fixtures, new fields, type filter, headings and subtotals, written only when one is.
 SCHEMA_WITH_FIXTURES = 131
 SCHEDULE_EXTRA_FIELDS = ("floorFinish", "baseFinish", "wallFinish", "ceilingFinish", "baseboard", "category", "space")
-# Schema 132: the data profiles and mappings a project carries inside its file (`profileFiles`), written
-# only when it carries one: each a profile or a mapping, its name and its document as text.
-SCHEMA_WITH_PROFILE_FILES = 132
-# Schema 133: a layer field's bound column (`column`): the default the table makes for a new row itself
-# (`made`) and the table its foreign key refers to (`refers`: table, column, label), written only when a field has one.
-SCHEMA_WITH_FIELD_COLUMNS = 133
-# Schema 134: a bound table's CHECK and unique constraints in its link (`checks`, `uniques`) and the
-# CHECK a field's bound column takes its list from (`column.check`), written only when a link or a field has one.
-SCHEMA_WITH_TABLE_CONSTRAINTS = 134
 # Schema 135: what a CAD project is drawn for (`cadWork`: `architecture`, `map`, `detail`), its KentOS
 # program and its ribbon; written only when a CAD project has one, and only a CAD project has one.
 SCHEMA_WITH_CAD_WORK = 135
-# Schema 136: a layer's indexes (`indexes`: name, fields' keys, `unique`, `nullsEqual`), its keys when
-# unique; written only when a layer has one.
-SCHEMA_WITH_LAYER_INDEXES = 136
 # Schema 137 (docs/adr/0770): constraints naming a wall's line (`wall`: edge, line) or an opening's jamb (`jamb`: end),
 # the architectural bonds: only distance, parallel, symmetric and fix, their parts all architectural.
 SCHEMA_WITH_ARCH_BONDS = 137
@@ -534,24 +461,9 @@ SCHEMA_WITH_BLOCK_PUBLICATIONS = 158  # ADR 0856: component family/type/release
 SCHEMA_WITH_BLOCK_PARAMETER_GROUPS = 159  # ADR 0858: ordered property headings
 SCHEMA_WITH_BLOCK_TYPE_VALUES = 160  # ADR 0863: common drawing-type parameter values
 SCHEMA_WITH_LATTICE_ARRAYS = 161  # ADR 0882: independently directed grid axes
-SCHEMA_WITH_ROAD_WORK = 162  # cadWork may be road (KentOS Yol)
 SCHEMA_WITH_SHAPE_RESOURCES = 164
 SCHEMA_WITH_STANDARD_DOCS = 165
 SCHEMA_WITH_TEXT_ENGINE = 163  # ADR 0914: opt-in frozen Unicode text layout
-SCHEMA_WITH_ROAD_PAVEMENT = 166  # a road template's pavement and a volume's rule
-SCHEMA_WITH_ROAD_PIVOT = 167  # a superelevation's axis of rotation
-SCHEMA_WITH_SECTION_BREAKS = 168  # a sample line set's clip, breaks method and curve step
-SCHEMA_WITH_VOLUME_CURVE = 169  # an earthwork volume's curve correction
-SCHEMA_WITH_CORRIDOR_SAMPLING = 170  # a corridor's vertical chord height and sampling check
-SCHEMA_WITH_HAUL_SORTING = 171  # a mass haul diagram's unsuitable cut and barriers
-SCHEMA_WITH_PROFILE_CROSSINGS = 172  # a profile's crossings
-SCHEMA_WITH_VOLUME_HISTORY = 173  # a volume's numbered approvals and their history
-SCHEMA_WITH_HAUL_APPROVAL = 174  # a mass haul diagram's approved plan and its history
-SCHEMA_WITH_HAUL_NETWORK = 175  # a mass haul diagram's haul road network and its sites off the road
-SCHEMA_WITH_VOLUME_STATES = 176  # a volume factor row's soil densities and source
-SCHEMA_WITH_CUT_BENCHES = 177  # a template side's cut and fill slope benches
-SCHEMA_WITH_SLOPE_TRANSITIONS = 178  # a corridor region's slope transition
-SCHEMA_WITH_VOLUME_GRID = 179  # an earthwork volume on a grid and its cell
 SCHEMA_WITH_REVIEW_NOTES = 180  # docs/adr/1000 §2: the review notes a drawing carries
 SCHEMA_WITH_LONG_PATTERNS = 181  # docs/adr/1001 §1: a pattern past a LIN file's 12 elements, up to 256
 # docs/adr/1030: a table's parts (`breaks`), cells of several lines and a data extraction table (`schedule` of kind
@@ -568,74 +480,14 @@ SCHEMA_WITH_SHX_FONTS = 184
 SCHEMA_WITH_TABLE_STYLES = 185
 SCHEMA_WITH_DIMENSION_TEXT_STYLES = 186
 SCHEMA_WITH_LEADER_TEXT_STYLES = 187
-# a map project's work structure (`settings.mapWork`).
-SCHEMA_WITH_MAP_WORK = 188
-# the topology quality profile and an exception's decision, reason, rule version and scope.
-SCHEMA_WITH_TOPOLOGY_REVIEWS = 189
 # docs/adr/1129: the standards findings the project accepts with a reason (`settings.standardExceptions`).
 SCHEMA_WITH_STANDARD_EXCEPTIONS = 190
-# a road project's grades (cross slopes, superelevation, a culvert's fall, a pad's grade, a benched
-# ground's slope) as rise over run; an older file's are percent and are divided by 100 as they are read.
-SCHEMA_WITH_ROAD_GRADES = 191
-# an alignment PI's `ove`, an ove clothoid into the next PI's curve.
-SCHEMA_WITH_ROAD_OVE = 192
-# a map work item's file keeps its path from the project file's folder (`relative`).
-SCHEMA_WITH_MAP_WORK_RELATIVE = 193
-# a map project's GNSS archive (`settings.mapSurvey`).
-SCHEMA_WITH_MAP_SURVEY = 194
-# a map project's terrain surfaces (`settings.road` holding `surfaces` only).
-SCHEMA_WITH_MAP_SURFACES = 195
-# a terrain surface's edits (`settings.road.surfaces[].edits`).
-SCHEMA_WITH_SURFACE_EDITS = 196
-# a map project's graded pads (`settings.road.platforms`).
-SCHEMA_WITH_MAP_PLATFORMS = 197
-# Schema 198: a map project's drawings kept with their sources' stamps (`settings.road.drawings`).
-SCHEMA_WITH_MAP_DRAWINGS = 198
-# Schema 199: a GNSS archive's baselines, known points and network adjustments, and its points made by a
-# network (`settings.mapSurvey`).
-SCHEMA_WITH_GNSS_NETWORK = 199
-# Docs/adr/0985: an alignment's design speed and a PI's own, km/h.
-SCHEMA_WITH_ROAD_SPEED = 200
-# Docs/adr/1028: an alignment's places beyond its start and its end.
-SCHEMA_WITH_ROAD_PLACES = 201
-# Docs/adr/1029: a cloud record's vertical system, as its files name it.
-SCHEMA_WITH_ROAD_CLOUD_HEIGHTS = 202
-# Docs/adr/1032: a cloud record's heights, the clouds' as the call said them and the project's.
-SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS = 203
-# Docs/adr/1041: a volume approval's sources and algorithm, what its figures were computed from.
-SCHEMA_WITH_ROAD_APPROVAL_SOURCES = 204
-# Schema 205: two surfaces' cut and fill zones kept as a drawing.
-SCHEMA_WITH_CUTFILL_DRAWINGS = 205
-# Schema 206: a map work item's approval stamp and derivations from an item without a file.
-SCHEMA_WITH_WORK_STAMPS = 206
-# Schema 207: a GNSS archive's known point's own velocity, Earth-centred X, Y, Z in m/yr.
-SCHEMA_WITH_KNOWN_VELOCITIES = 207
 # Schema 208: a constraint naming a boundary edge (`boundary`: part, ring, index), the map bond: a distance from a
 # straight segment or another boundary edge to it (docs/adr/2580).
 SCHEMA_WITH_BOUNDARY_BONDS = 208
-# Schema 209: a road drawing's record keeps the command's version that drew it (`version`) and the drawing's revision
-# its write made (`revision`, decimal digits).
-SCHEMA_WITH_DRAWING_PROVENANCE = 209
-# Schema 210: a map work item's approval keeps its objects' digests (`approvedObjects`: [persistent id, object digest]
-# by id, the list its `approved` stamp is the SHA-256 of).
-SCHEMA_WITH_APPROVED_OBJECTS = 210
-# Schema 211: a map work item's approval keeps its objects' parts' digests (`approvedParts`: geometry, attributes, layer
-# and look, 16 hex digits each, one to one with `approvedObjects`).
-SCHEMA_WITH_APPROVED_PARTS = 211
-# Schema 212: a utility network's pipe run profile kept as a drawing, the network its source.
-SCHEMA_WITH_PIPE_PROFILE_DRAWINGS = 212
-# Schema 213: a map work item's approval keeps its objects' values (`approvedValues`: each the text its object digest is
-# the SHA-256 of, one to one with `approvedObjects`, at most 4 MiB together).
-SCHEMA_WITH_APPROVED_VALUES = 213
-MAX_APPROVED_VALUES_BYTES = 4 * 1024 * 1024
-# Schema 214: a terrain surface's edit that pastes another surface of the project (`{"op": "paste", "terrain": <id>}`).
-SCHEMA_WITH_SURFACE_PASTES = 214
 # Schema 215: a review note records a decision a command took on a reviewer's word (`decision`: its command,
 # candidate, source, accept, class, fields, reject and asset).
 SCHEMA_WITH_REVIEW_DECISIONS = 215
-# Schema 216: the parcel register (`settings.parcelRegister`): documents, boundaries and parcels whose rings are chains
-# of boundaries.
-SCHEMA_WITH_PARCEL_REGISTER = 216
 # Docs/adr/8012: the project's plan cut height, the height its plans are cut at.
 SCHEMA_WITH_PLAN_CUT = 217
 # Docs/adr/8013: how the project's plan lines are weighted (lineGroups: own, byScale).
@@ -697,52 +549,15 @@ SCHEMA_WITH_COLUMN_SIDE_BONDS = 244
 # Docs/adr/8050: a room module's columns, stairs, ramps, slabs and room separators, and its kitchen runs (`runs` of a
 # module, its recipes; of an instance, its runs' ids).
 SCHEMA_WITH_MODULE_SCOPE = 245
-# Harita's schemas, written as 238–245 on map-cad-bitir beside Mimari's own on main, follow Mimari's from 246 (the
-# merge of 12 November 2026).
-# Docs/adr/4740: a sheet's contour lines kept as a drawing (`road.terrains.sheetcontours`), a layer as a drawing's source
-# (`layer`), and drawing again whole (`road.rebuildWhole`).
-SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS = 246
-# Docs/adr/4880: a map work item's typed layers' profile (`profile`: a data profile's name and its classes).
-SCHEMA_WITH_WORK_PROFILES = 247
-# Docs/adr/4920: a GNSS archive's baseline sessions with their cross-correlations (`baselineSessions`), an adjustment's
-# sessions, the known points' place limits kept with their source (`tolerance`) and a network point's velocity.
-SCHEMA_WITH_GNSS_SESSIONS = 248
-# Docs/adr/5020: the parcel register's stated lengths (`lengths`), drafts (`drafts`) and a document's approval
-# (`approval`).
-SCHEMA_WITH_PARCEL_DRAFTS = 249
-# Docs/adr/5040: a zoning plan's kept symbol choices and plan change drafts (`settings.zoningPlan`).
-SCHEMA_WITH_ZONING_DRAFTS = 250
 # Docs/adr/5100: a point cloud file's place in the drawing, kept without writing the file (`pose`).
 SCHEMA_WITH_CLOUD_POSES = 251
-# Docs/adr/5200: the adjustments the project keeps (`surveyAdjustments`).
-SCHEMA_WITH_KEPT_ADJUSTMENTS = 252
-# Docs/adr/5220: the reviews the project keeps of its monitoring jobs (`monitoringReviews`).
-SCHEMA_WITH_MONITORING_REVIEWS = 253
 # Docs/adr/8054 §10: the payload root's module versions (`modules`): each module's and each .kek extension's own
 # version of the data it adds, before `version` and the document.
 SCHEMA_WITH_MODULE_VERSIONS = 254
 # Usage review UR-003: the layer each annotation tool draws on (`toolLayers`).
 SCHEMA_WITH_TOOL_LAYERS = 255
-# a layer's or group's place on the mobile clients (`mobile`: `edit` or `hide`).
-SCHEMA_WITH_LAYER_MOBILE = 256
 # docs/adr/9314: a text linked to a point without a scale (`labelOf` alone), the point's name that moves with it.
 SCHEMA_WITH_NAME_LINKS = 257
-# The modules a root's `modules` may name: their names for people and the version of their data this reader knows
-# (0: not raised). A newer one, an unknown module or an extension's data is a newer KentOS's file.
-# GIS 1 (docs/adr/8057 §15): a layer's derivation names the extension whose tool made it and where its code ran.
-GIS_WITH_EXTENSION_DERIVATIONS = 1
-# GIS 2: a data layer (`data` of a layer node), a table drawn as it is now, its rows not in the file.
-GIS_WITH_DATA_LAYERS = 2
-# GIS data 3: the settings' `editGrouping`, how the data layers' edit sessions go together.
-GIS_WITH_EDIT_GROUPING = 3
-# GIS data 4: a layer's `classCounts`, the tree saying how many objects it and its classes hold.
-GIS_WITH_CLASS_COUNTS = 4
-# GIS data 5: a data layer whose rows are texts (`text` of a data layer).
-GIS_WITH_TEXT_TABLES = 5
-# GIS data 6: a relation by a parent key (`parentKey` of a relation).
-GIS_WITH_RELATION_KEYS = 6
-# GIS data 7: where a layer's objects were copied from (`origin` of a layer node).
-GIS_WITH_LAYER_ORIGINS = 7
 ARCH_WITH_BLOCK_ELEMENTS = 2
 # Architecture data 3 (docs/adr/8070 §7): a curtain wall's grid (`curtain` of a wall).
 ARCH_WITH_CURTAINS = 3
@@ -766,47 +581,9 @@ ARCH_WITH_GROUND = 43
 ARCH_WITH_COLOR_PLAN = 44
 # Architecture data 45 (docs/adr/8178): a mass (`mass`), a massing study's prism, the drawing's only.
 ARCH_WITH_MASSES = 45
-MODULE_VERSIONS = {"arch": ("mimari", ARCH_WITH_MASSES), "gis": ("CBS", GIS_WITH_LAYER_ORIGINS), "map": ("harita", 0),
-                   "road": ("yol", 0)}
+MODULE_VERSIONS = {"arch": ("mimari", ARCH_WITH_MASSES)}
 # The plan cut height's range in metres (docs/adr/8012).
 CUT_HEIGHT_RANGE = (0.3, 3.0)
-def grades_from_percent(road):
-    """A road project's settings written before schema 191: its grades were percent, each is divided
-    by 100 (the same IEEE division KentOS makes). Anything not shaped as expected is left for the checks to refuse."""
-    if not isinstance(road, dict):
-        return road
-    road = copy.deepcopy(road)
-
-    def scale(o, k):
-        if isinstance(o, dict) and isinstance(o.get(k), (int, float)) and not isinstance(o.get(k), bool):
-            o[k] = o[k] / 100
-
-    def items(o, k):
-        x = o.get(k) if isinstance(o, dict) else None
-        return [i for i in x if isinstance(i, dict)] if isinstance(x, list) else []
-
-    for t in items(road, "templates"):
-        for side in (t.get("left"), t.get("right")):
-            for c in items(side, "components"):
-                scale(c, "slope")
-            for b in ("bench", "fillBench"):
-                scale(side.get(b) if isinstance(side, dict) else None, "fall")
-    for d in items(road, "superelevations"):
-        scale(d, "normalLeft")
-        scale(d, "normalRight")
-        m = d.get("method")
-        for c in items(m, "curves"):
-            scale(c, "rate")
-        for r in items(m, "rows"):
-            scale(r, "left")
-            scale(r, "right")
-    for c in items(road, "culverts"):
-        scale(c, "slope")
-    for p in items(road, "platforms"):
-        scale(p, "grade")
-    for v in items(road, "volumes"):
-        scale(v.get("bench"), "slope")
-    return road
 
 
 SHX_FORMS_164 = (b"AutoCAD-86 shapes 1.0\r\n\x1a", b"AutoCAD-86 shapes 1.1\r\n\x1a")
@@ -839,52 +616,8 @@ SCHEDULE_SPECIAL_FIELDS = ("operation", "leaves", "drum", "pocket")
 SCHEMA_WITH_MULTI_SLIDE = 150
 MULTI_SLIDE_TYPE_FIELDS = ("tracks",)
 SCHEDULE_MULTI_SLIDE_FIELDS = ("tracks", "panels")
-MAX_TABLE_CONSTRAINTS = 256
-MAX_CHECK_SQL = 8000
-MAX_CONSTRAINT_NAME = 256
 
 
-def table_constraints_problem(checks, uniques):
-    """What is wrong with a link's constraints: at most 256 of each, a CHECK's text not blank, not
-    padded and at most 8000 characters, names and columns' names not blank, not padded, not long, without a control
-    character, a unique constraint with a column and each column once."""
-    def bad(n):
-        return not n.strip() or n.strip() != n or len(n) > MAX_CONSTRAINT_NAME or any(
-            unicodedata.category(ch) == "Cc" for ch in n)
-
-    def columns(cs, need):
-        if need and not cs:
-            return "sütunu yok"
-        if len(cs) > MAX_TABLE_CONSTRAINTS:
-            return "çok sütunu var"
-        if any(bad(c) for c in cs):
-            return "sütunlarından birinin adı boş, çok uzun ya da denetim karakteri taşıyor"
-        if len(set(cs)) != len(cs):
-            return "bir sütunu iki kez geçiyor"
-        return None
-
-    if len(checks) > MAX_TABLE_CONSTRAINTS or len(uniques) > MAX_TABLE_CONSTRAINTS:
-        return f"en çok {MAX_TABLE_CONSTRAINTS} CHECK ve {MAX_TABLE_CONSTRAINTS} tekil kısıt tutulur"
-    for i, c in enumerate(checks, 1):
-        if "name" in c and bad(c["name"]):
-            return f"{i}. CHECK kısıtı: adı boş, çok uzun ya da denetim karakteri taşıyor"
-        if not c["sql"].strip() or c["sql"].strip() != c["sql"] or len(c["sql"]) > MAX_CHECK_SQL:
-            return f"{i}. CHECK kısıtı: metni boş, başında ya da sonunda boşluk var ya da {MAX_CHECK_SQL} karakteri aşıyor"
-        why = columns(c["columns"], False)
-        if why:
-            return f"{i}. CHECK kısıtı: {why}"
-    for i, u in enumerate(uniques, 1):
-        if "name" in u and bad(u["name"]):
-            return f"{i}. tekil kısıt: adı boş, çok uzun ya da denetim karakteri taşıyor"
-        why = columns(u["columns"], True)
-        if why:
-            return f"{i}. tekil kısıt: {why}"
-    return None
-MAX_MADE = 1000
-MAX_REFERS_NAME = 256
-MAX_PROJECT_PROFILE_FILES = 256
-MAX_PROFILE_TEXT_BYTES = 4 * 1024 * 1024
-PROFILE_NAME = re.compile(r"[a-z0-9-]{1,64}")
 # Rust's `char::is_whitespace`, the Unicode White_Space property: what a text of nothing but is blank.
 WHITE_SPACE = frozenset(
     "\u0009\u000a\u000b\u000c\u000d\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006"
@@ -899,12 +632,6 @@ LEVEL_VIEWS = ("all", "active", "below")
 RECESS_FORMS = ("niche", "flue")
 MAX_RECESS_DEPTH = 10.0
 MAX_GEOREF_CRS = 16 * 1024
-# The most bytes a base's field records take decoded, and the most vertex hashes a record keeps.
-MAX_FIELD_BASE_BYTES = 8 * 1024 * 1024
-MAX_BASE_VERTICES = 128
-# A base's rows: 16 bytes of lasting id, the layer's 8-byte hash and the table's, at most this many.
-BASE_ROW = 32
-MAX_BASE_ROWS = 200_000
 GEOREF_METHODS = ("helmert", "affine", "projective", "poly2", "poly3", "thinPlate")
 # The fewest control points each method is fitted to.
 GEOREF_NEED = {"helmert": 2, "affine": 3, "projective": 4, "poly2": 6, "poly3": 10, "thinPlate": 3}
@@ -953,11 +680,6 @@ SUBREF_INDEX_LIMIT = 10_000_000
 SUBREF_BROKEN = ("object_gone", "kind_changed", "no_such_place", "vertex_gone", "ambiguous", "piece_gone")
 # A block path's most levels (the block core's MAX_DEPTH, docs/adr/0263 §3).
 SUBREF_PATH_DEPTH = 16
-# Address data's bounds and levels (kentos_contracts::address).
-ADDRESS_LOCATOR_LIMIT = 16
-ADDRESS_MIN_SCORES = (50, 100)
-ADDRESS_REACH_LIMIT = 10_000.0
-AREA_LEVELS = ("neighbourhood", "district", "province")
 # A composition's bounds and modes (kentos_contracts::layer_compose); `normal` is never written.
 MAX_MASK_SIZE = 10.0
 MAX_MASK_TARGETS = 64
@@ -967,52 +689,10 @@ MAX_ATTACHMENTS = 64
 MAX_ATTACHMENT_NAME = 256
 MAX_ATTACHMENT_NOTE = 1000
 MAX_ATTACHMENT_LINK = 4096
-MAX_ACTIONS = 32
-MAX_ACTION_NAME = 100
-MAX_ACTION_TARGET = 4096
-MAX_CARD_TITLE = 1000
-MAX_CARD_TEXT = 10000
-MAX_CARD_FIELDS = 200
 # A dataset's bounds (kentos_contracts::raster).
 MAX_DATASET_NAME = 256
 MAX_DATASET_DIMS = 8
 MAX_DIM_VALUES = 100_000
-# The label engine's bounds (kentos_contracts::labels).
-LABEL_CLASSES_MAX = 64
-LABEL_EXPRESSION_MAX = 10_000
-LABEL_NAME_MAX = 100
-LABEL_WORDS_MAX = 500
-LABEL_PINS_MAX = 64
-# A filter's bounds (kentos_contracts::layer_filter).
-FILTER_EXPRESSION_MAX = 10_000
-FILTER_OBJECTS_MAX = 100_000
-# A time setting's field names and a scenario's note (kentos_contracts::temporal).
-TIME_FIELD_MAX = 64
-SCENARIO_NOTE_MAX = 500
-# Networks' bounds and names (kentos_contracts::network).
-NETWORK_KINDS = ("road", "utility")
-NETWORK_CONNECTS = ("ends", "vertices")
-JUNCTION_ROLES = ("junction", "source", "valve")
-NETWORK_COST_KINDS = ("speed", "field")
-DIRECTION_KINDS = ("both", "digitized", "field")
-U_TURNS = ("allowed", "deadEnds", "never")
-SUBNETWORK_REACHES = ("downstream", "connected")
-# Map services' bounds and names (kentos_contracts::service).
-SERVICE_KINDS = ("xyz", "wms", "wmts", "ogcTiles", "arcgis", "google", "vector")
-FEED_KINDS = ("wfs", "ogcFeatures", "arcgis", "geojson")
-AUTH_KINDS = ("none", "query", "header", "basic", "bearer", "arcgis", "oauth2", "google")
-GOOGLE_MAP_TYPES = ("roadmap", "satellite", "terrain", "hybrid")
-WMS_VERSIONS = ("1.1.1", "1.3.0")
-WFS_VERSIONS = ("1.0.0", "1.1.0", "2.0.0")
-MAX_SERVICE_URL = 4096
-MAX_SERVICE_LAYERS = 64
-MAX_TILE_MATRICES = 40
-MAX_SERVICE_PARAMS = 32
-MAX_SUBDOMAINS = 16
-MAX_ZOOM = 30
-MAX_FEED_LIMIT = 500_000
-MAX_CONNECTIONS = 256
-MAX_AUTH_NAMES = 8
 # A point cloud's bounds (kentos_contracts::pointcloud): its files, a path's or an address's letters, a point's size,
 # its opacity; its files' formats, looks, units (px is the field's absence) and shapes (round is the field's absence).
 MAX_CLOUD_SOURCES = 4096
@@ -1030,22 +710,6 @@ MAX_ANNOTATION_MM = 100.0
 MIN_LEADER_ARROW = 0.1
 MAX_LEADER_ARROW = 10.0
 LINE_TYPES = ("continuous", "dashed", "dashdot", "dotted")
-# The topology rules' kinds: whether each is between two layers and what value it takes.
-TOPOLOGY_KINDS = {
-    "mustNotOverlap": (False, None),
-    "mustNotHaveGaps": (False, None),
-    "mustNotHaveSlivers": (False, "length"),
-    "mustNotHaveDuplicates": (False, None),
-    "mustNotHaveDangles": (False, None),
-    "mustNotHaveShortEdges": (False, "length"),
-    "mustNotHaveSmallAngles": (False, "angle"),
-    "mustBeValid": (False, None),
-    "mustNotHaveMissingVertices": (False, None),
-    "mustNotOverlapWith": (True, None),
-    "mustBeCoveredBy": (True, None),
-    "boundaryMustBeCoveredBy": (True, None),
-    "mustBeOnEndOf": (True, None),
-}
 # A picture's bounds (kentos_contracts::image): its opacity, its clip's corners, a side (m), a linked file's letters.
 MIN_IMAGE_OPACITY = 0.1
 MAX_IMAGE_OPACITY = 1.0
@@ -1108,43 +772,10 @@ TEXT_ALIGNS = ("baselineCenter", "baselineRight", "bottomLeft", "bottomCenter", 
 # The widest a text's letters may be drawn, times their width.
 MAX_WIDTH_FACTOR = 100.0
 MAX_BLOCK_DEPTH = 16
-def field_records_ok(raw, count):
-    """Whether `raw` is `count` whole field records: two 8-byte shape hashes, a flag byte (1:
-    attributes, 2: vertices), a 2-byte attribute count and that many (4-byte name hash, 8-byte value hash) in strictly
-    rising name hash order, a 2-byte vertex count (at most 128) and that many 4-byte hashes in strictly rising order;
-    what a flag does not name is empty."""
-    at = 0
-
-    def take(n):
-        nonlocal at
-        if at + n > len(raw):
-            raise ValueError
-        part = raw[at:at + n]
-        at += n
-        return part
-
-    try:
-        for _ in range(count):
-            take(16)
-            flags = take(1)[0]
-            if flags & ~3:
-                return False
-            na = int.from_bytes(take(2), "big")
-            names = [int.from_bytes(take(12)[:4], "big") for _ in range(na)]
-            nv = int.from_bytes(take(2), "big")
-            if nv > MAX_BASE_VERTICES:
-                return False
-            vertices = [int.from_bytes(take(4), "big") for _ in range(nv)]
-            if any(a >= b for a, b in zip(names, names[1:])) or any(a >= b for a, b in zip(vertices, vertices[1:])):
-                return False
-            if (not flags & 1 and na) or (not flags & 2 and nv):
-                return False
-    except ValueError:
-        return False
-    return at == len(raw)
 
 
-SCHEMAS = (DOCUMENT_VERSION, SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_PARTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_LEADERS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_GROUND, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_RASTERS, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_SERVICES, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_FILTERS, SCHEMA_WITH_LABELS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_MEASURES, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_NURBS, SCHEMA_WITH_LOOK, SCHEMA_WITH_UCS, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_VIEWS, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_WIPEOUTS, SCHEMA_WITH_FROZEN, SCHEMA_WITH_PATTERNS, SCHEMA_WITH_BLOCK_EXTRAS, SCHEMA_WITH_BLOCK_CARDS, SCHEMA_WITH_DYNAMIC_BLOCKS, SCHEMA_WITH_DIMENSION_RULES, SCHEMA_WITH_DIMENSION_OPTIONS, SCHEMA_WITH_DIMENSION_MARKS, SCHEMA_WITH_OVERRIDES, SCHEMA_WITH_ANNOTATIVE, SCHEMA_WITH_PARAGRAPH_LAYOUT, SCHEMA_WITH_TEXT_FIELDS, SCHEMA_WITH_MULTILEADER, SCHEMA_WITH_TABLE_CELLS, SCHEMA_WITH_HATCH_BOUNDARIES, SCHEMA_WITH_HATCH_GAPS, SCHEMA_WITH_HATCH_EXTRAS, SCHEMA_WITH_FORMS, SCHEMA_WITH_CONSTRAINTS, SCHEMA_WITH_SOURCES, SCHEMA_WITH_WALLS, SCHEMA_WITH_WALL_JOINS, SCHEMA_WITH_OPENINGS, SCHEMA_WITH_SPACES, SCHEMA_WITH_ARCH_ELEMENTS, SCHEMA_WITH_TAGS, SCHEMA_WITH_VIEWMARKS, SCHEMA_WITH_PHASES, SCHEMA_WITH_XREFS, SCHEMA_WITH_XREF_PATHS, SCHEMA_WITH_CLIPPING, SCHEMA_WITH_HEIGHTS, SCHEMA_WITH_NETWORK_TURNS, SCHEMA_WITH_GEOREF, SCHEMA_WITH_JOIN_VIEWS, SCHEMA_WITH_RECORDED_TIME, SCHEMA_WITH_SOURCE_BASES, SCHEMA_WITH_SOURCE_FIELD_BASES, SCHEMA_WITH_NETWORK_TERMINALS, SCHEMA_WITH_NETWORK_CONFIGS, SCHEMA_WITH_NETWORK_PROFILES, SCHEMA_WITH_TIMED_CLOSURES, SCHEMA_WITH_LINEAR_EVENTS, SCHEMA_WITH_SOURCE_CRS, SCHEMA_WITH_EXCEPTION_DIGESTS, SCHEMA_WITH_GEOREF_CRS, SCHEMA_WITH_LINEAGE, SCHEMA_WITH_LAYER_GEOMETRY, SCHEMA_WITH_RASTER_TILES, SCHEMA_WITH_FIELD_KINDS, SCHEMA_WITH_JOIN_SOURCES, SCHEMA_WITH_DATASETS, SCHEMA_WITH_WITHHELD_FIELDS, SCHEMA_WITH_SPACE_COLUMNS, SCHEMA_WITH_SPACE_SCOPE, SCHEMA_WITH_SPACE_SOURCES, SCHEMA_WITH_SPACE_SEPARATORS, SCHEMA_WITH_SPACE_CHOICES, SCHEMA_WITH_DIMENSION_SETS, SCHEMA_WITH_DIMENSION_SET_EDGES, SCHEMA_WITH_RAILINGS, SCHEMA_WITH_SPACE_VOIDS, SCHEMA_WITH_STAIR_ARCS, SCHEMA_WITH_DIMENSION_CROSS, SCHEMA_WITH_RECESSES, SCHEMA_WITH_LEVEL_STATE, SCHEMA_WITH_DIMENSION_LEVELS, SCHEMA_WITH_SCHEDULE_COLUMNS, SCHEMA_WITH_SLABS, SCHEMA_WITH_RAMP_LEVELS, SCHEMA_WITH_STAIR_LEVELS, SCHEMA_WITH_GRID_COLUMN_FORMS, SCHEMA_WITH_CASEWORK, SCHEMA_WITH_DIMENSION_SET_SPANS, SCHEMA_WITH_DIMENSION_SET_SCALES, SCHEMA_WITH_AUDIT_EXCEPTIONS, SCHEMA_WITH_FIXTURES, SCHEMA_WITH_PROFILE_FILES, SCHEMA_WITH_FIELD_COLUMNS, SCHEMA_WITH_TABLE_CONSTRAINTS, SCHEMA_WITH_CAD_WORK, SCHEMA_WITH_LAYER_INDEXES, SCHEMA_WITH_ARCH_BONDS, SCHEMA_WITH_BUILDING_PARTS, SCHEMA_WITH_OPENING_TYPES, SCHEMA_WITH_BUILDING_PROGRAM, SCHEMA_WITH_VIEW_RECIPES, SCHEMA_WITH_MODULES, SCHEMA_WITH_RECIPE_DETAIL, SCHEMA_WITH_SPECIAL_DOORS, SCHEMA_WITH_MODULE_UNITS, SCHEMA_WITH_VIEW_TEMPLATES, SCHEMA_WITH_PROGRAM_SHARES, SCHEMA_WITH_MATERIALS, SCHEMA_WITH_OPTIONS, SCHEMA_WITH_MULTI_SLIDE, SCHEMA_WITH_UNIT_SCHEDULES, SCHEMA_WITH_MODULE_STOREYS, SCHEMA_WITH_SLIDE_MORE, SCHEMA_WITH_OPTION_COMBOS, SCHEMA_WITH_INSTANCE_STOREYS, SCHEMA_WITH_ARC_EDGE_BONDS, SCHEMA_WITH_BLOCK_PUBLICATIONS, SCHEMA_WITH_BLOCK_PARAMETER_GROUPS, SCHEMA_WITH_BLOCK_TYPE_VALUES, SCHEMA_WITH_LATTICE_ARRAYS, SCHEMA_WITH_ROAD_WORK, SCHEMA_WITH_TEXT_ENGINE, SCHEMA_WITH_SHAPE_RESOURCES, SCHEMA_WITH_STANDARD_DOCS, SCHEMA_WITH_ROAD_PAVEMENT, SCHEMA_WITH_ROAD_PIVOT, SCHEMA_WITH_SECTION_BREAKS, SCHEMA_WITH_VOLUME_CURVE, SCHEMA_WITH_CORRIDOR_SAMPLING, SCHEMA_WITH_HAUL_SORTING, SCHEMA_WITH_PROFILE_CROSSINGS, SCHEMA_WITH_VOLUME_HISTORY, SCHEMA_WITH_HAUL_APPROVAL, SCHEMA_WITH_HAUL_NETWORK, SCHEMA_WITH_VOLUME_STATES, SCHEMA_WITH_CUT_BENCHES, SCHEMA_WITH_SLOPE_TRANSITIONS, SCHEMA_WITH_VOLUME_GRID, SCHEMA_WITH_REVIEW_NOTES, SCHEMA_WITH_LONG_PATTERNS, SCHEMA_WITH_EXTRACTION, SCHEMA_WITH_APPROVED_SHEET_TEMPLATES, SCHEMA_WITH_SHX_FONTS, SCHEMA_WITH_TABLE_STYLES, SCHEMA_WITH_DIMENSION_TEXT_STYLES, SCHEMA_WITH_LEADER_TEXT_STYLES, SCHEMA_WITH_MAP_WORK, SCHEMA_WITH_TOPOLOGY_REVIEWS, SCHEMA_WITH_STANDARD_EXCEPTIONS, SCHEMA_WITH_ROAD_GRADES, SCHEMA_WITH_ROAD_OVE, SCHEMA_WITH_MAP_WORK_RELATIVE, SCHEMA_WITH_MAP_SURVEY, SCHEMA_WITH_MAP_SURFACES, SCHEMA_WITH_SURFACE_EDITS, SCHEMA_WITH_MAP_PLATFORMS, SCHEMA_WITH_MAP_DRAWINGS, SCHEMA_WITH_GNSS_NETWORK, SCHEMA_WITH_ROAD_SPEED, SCHEMA_WITH_ROAD_PLACES, SCHEMA_WITH_ROAD_CLOUD_HEIGHTS, SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS, SCHEMA_WITH_ROAD_APPROVAL_SOURCES, SCHEMA_WITH_CUTFILL_DRAWINGS, SCHEMA_WITH_WORK_STAMPS, SCHEMA_WITH_KNOWN_VELOCITIES, SCHEMA_WITH_BOUNDARY_BONDS, SCHEMA_WITH_DRAWING_PROVENANCE, SCHEMA_WITH_APPROVED_OBJECTS, SCHEMA_WITH_APPROVED_PARTS, SCHEMA_WITH_PIPE_PROFILE_DRAWINGS, SCHEMA_WITH_APPROVED_VALUES, SCHEMA_WITH_SURFACE_PASTES, SCHEMA_WITH_REVIEW_DECISIONS, SCHEMA_WITH_PARCEL_REGISTER, SCHEMA_WITH_PLAN_CUT, SCHEMA_WITH_LINE_GROUPS, SCHEMA_WITH_ELLIPSE_TAGS, SCHEMA_WITH_OPENING_CODES, SCHEMA_WITH_PAIY_AREAS, SCHEMA_WITH_ZONING, SCHEMA_WITH_LAND_SHARES, SCHEMA_WITH_SITE_PLAN, SCHEMA_WITH_LOCAL_RULES, SCHEMA_WITH_SPRINKLERS, SCHEMA_WITH_PROVISION_TABLES, SCHEMA_WITH_ROOM_LIST, SCHEMA_WITH_OPENING_SPECS, SCHEMA_WITH_OPENING_PHASES, SCHEMA_WITH_RENOVATION_VIEW, SCHEMA_WITH_SLAB_LAYERS, SCHEMA_WITH_ROOM_HEIGHTS, SCHEMA_WITH_BEAMS, SCHEMA_WITH_COLUMN_MATERIAL, SCHEMA_WITH_BEAM_ROLES, SCHEMA_WITH_ROOFS, SCHEMA_WITH_ROOF_PARTS, SCHEMA_WITH_ROOF_EDGES, SCHEMA_WITH_ROOF_DOWNPIPES, SCHEMA_WITH_STAIR_WINDERS, SCHEMA_WITH_RAILING_OBJECTS, SCHEMA_WITH_GRID_BONDS, SCHEMA_WITH_COLUMN_SIDE_BONDS, SCHEMA_WITH_MODULE_SCOPE, SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS, SCHEMA_WITH_WORK_PROFILES, SCHEMA_WITH_GNSS_SESSIONS, SCHEMA_WITH_PARCEL_DRAFTS, SCHEMA_WITH_ZONING_DRAFTS, SCHEMA_WITH_CLOUD_POSES, SCHEMA_WITH_KEPT_ADJUSTMENTS, SCHEMA_WITH_MONITORING_REVIEWS, SCHEMA_WITH_MODULE_VERSIONS, SCHEMA_WITH_TOOL_LAYERS, SCHEMA_WITH_LAYER_MOBILE, SCHEMA_WITH_NAME_LINKS)
+# The newest document schema; a file may be written in any schema from the first to it.
+NEWEST_SCHEMA = SCHEMA_WITH_NAME_LINKS
 # Unicode's White_Space characters: a block's name is not made of these alone.
 WHITE_SPACE = set("\t\n\x0b\x0c\r \x85\xa0\u1680\u2028\u2029\u202f\u205f\u3000") | {chr(c) for c in range(0x2000, 0x200B)}
 
@@ -1292,530 +923,6 @@ def _control(text):
     return any(unicodedata.category(c) == "Cc" for c in text)
 
 
-def http_problem(what, text):
-    """Why `text` is no HTTP or HTTPS address of at most MAX_SERVICE_URL letters without control characters
-    (kentos_contracts::service::http_problem)."""
-    lower = text.strip().lower()
-    rest = lower[8:] if lower.startswith("https://") else lower[7:] if lower.startswith("http://") else None
-    if rest is None or not rest or rest.startswith("/"):
-        return f"{what} bir HTTP ya da HTTPS adresi olmalı (http:// ya da https:// ile başlamalı); “{text}” değil."
-    if len(text) > MAX_SERVICE_URL or _control(text):
-        return f"{what} en çok {MAX_SERVICE_URL} harf olmalı ve denetim karakteri içermemeli."
-    return None
-
-
-def _token(name):
-    return 0 < len(name) <= 64 and all(c.isascii() and (c.isalnum() or c in "-_.") for c in name)
-
-
-def _plain(text, most):
-    return len(text) <= most and not _control(text)
-
-
-def grid_problem(g):
-    if g["srid"] == 0:
-        return "Karo ızgarasının sistemi bir EPSG kodu olmalı."
-    ms = g["matrices"]
-    if not 0 < len(ms) <= MAX_TILE_MATRICES:
-        return f"Karo ızgarasının 1 ile {MAX_TILE_MATRICES} arasında matrisi olmalı."
-    for i, m in enumerate(ms, 1):
-        if not m["id"] or not _plain(m["id"], 128):
-            return f"{i}. matrisin adı 1 ile 128 harf arasında olmalı."
-        if any(o["id"] == m["id"] for o in ms[: i - 1]):
-            return f"“{m['id']}” matrisi iki kez var."
-        if not (math.isfinite(m["resolution"]) and m["resolution"] > 0):
-            return f"{i}. matrisin pikseli sıfırdan büyük, sonlu olmalı."
-        if not all(1 <= m[k] <= 4096 for k in ("tileWidth", "tileHeight")):
-            return f"{i}. matrisin karosu 1 ile 4096 piksel arasında olmalı."
-        if not all(1 <= m[k] <= 1 << 40 for k in ("matrixWidth", "matrixHeight")):
-            return f"{i}. matrisin karo sayısı 1 ile 2⁴⁰ arasında olmalı."
-    return None
-
-
-def service_problem(s):
-    """A layer's map service by the contract's rules (kentos_contracts::service::ServiceLayer::problem), in their order."""
-    kind = s["kind"]
-    if kind == "google":
-        if s["url"]:
-            return "Google katmanının adresi boş olmalı; karoların adresi oturumdan gelir."
-        if s.get("style") not in GOOGLE_MAP_TYPES:
-            return "Google katmanının harita türü bir Google harita türü olmalı."
-        if "connection" not in s:
-            return "Google katmanının API anahtarı bir bağlantıda olmalı."
-    else:
-        p = http_problem("Servisin adresi", s["url"])
-        if p:
-            return p
-    u = s["url"]
-    layers = s.get("layers", [])
-    if kind == "xyz":
-        if not ("{quadkey}" in u or ("{z}" in u and "{x}" in u and ("{y}" in u or "{-y}" in u))):
-            return "XYZ şablonunda {z}, {x} ve {y} (ya da {-y}) ya da {quadkey} olmalı."
-        if "{s}" in u and not s.get("subdomains"):
-            return "Şablonda {s} var; alt alanları verin."
-    elif kind == "wms":
-        if not layers:
-            return "WMS katmanı en az bir katman adı istemeli."
-        if "srid" not in s:
-            return "WMS katmanının istenen sistemi (srid) olmalı."
-        if "version" in s and s["version"] not in WMS_VERSIONS:
-            return "WMS sürümü 1.1.1 ya da 1.3.0 olmalı."
-    elif kind == "wmts":
-        if len(layers) != 1:
-            return "WMTS katmanı tek bir katman göstermeli."
-        if "grid" not in s or "matrixSet" not in s:
-            return "WMTS katmanının karo ızgarası ve matris kümesinin adı olmalı."
-    elif kind == "ogcTiles":
-        if "grid" not in s or "template" not in s:
-            return "OGC API Tiles katmanının ızgarası ve karo şablonu olmalı."
-    elif kind == "arcgis":
-        if "srid" not in s and "grid" not in s:
-            return "ArcGIS katmanının ızgarası ya da istenen sistemi olmalı."
-    if len(layers) > MAX_SERVICE_LAYERS or any(not l or not _plain(l, 256) for l in layers):
-        return "Katman adları en çok 64 tane ve 1 ile 256 harf arasında olmalı."
-    for key, most in (("style", 256), ("format", 128), ("attribution", 512), ("version", 16), ("preset", 64), ("connection", 64), ("matrixSet", 256)):
-        if key in s and (not s[key] or not _plain(s[key], most)):
-            return f"{key} 1 ile {most} harf arasında olmalı ve denetim karakteri içermemeli."
-    if "template" in s:
-        p = http_problem("Karo şablonu", s["template"])
-        if p:
-            return p
-    if s.get("srid") == 0:
-        return "İstenen sistem bir EPSG kodu olmalı."
-    if "grid" in s:
-        p = grid_problem(s["grid"])
-        if p:
-            return p
-    if "tileSize" in s and not 64 <= s["tileSize"] <= 4096:
-        return "Karonun boyu 64 ile 4096 piksel arasında olmalı."
-    lo, hi = s.get("minZoom", 0), s.get("maxZoom", MAX_ZOOM)
-    if lo > hi or hi > MAX_ZOOM:
-        return "Katlar 0 ile 30 arasında olmalı, en küçüğü en büyüğünden büyük olmamalı."
-    subs = s.get("subdomains", [])
-    if len(subs) > MAX_SUBDOMAINS or not all(_token(x) for x in subs):
-        return "Alt alanlar en çok 16 tane; her biri harf, rakam ve tire olmalı."
-    params = s.get("params", [])
-    if len(params) > MAX_SERVICE_PARAMS:
-        return "En çok 32 ek parametre olabilir."
-    for p in params:
-        if not _token(p["name"]) or not _plain(p["value"], 1024):
-            return f"Ek parametre “{p['name']}”: adı ve değeri uygun değil."
-    o = s.get("opacity")
-    if o is not None and not (math.isfinite(o) and 0.1 <= o <= 1.0):
-        return f"Servis katmanının donukluğu 0.1 ile 1 arasında olmalı; {o} verildi."
-    b = s.get("bbox")
-    if b is not None:
-        w, so, e, n = b
-        if not (all(math.isfinite(x) for x in b) and -180 <= w <= e <= 180 and -90 <= so <= n <= 90):
-            return "Servisin kapsamı WGS 84 derecesinde batı, güney, doğu ve kuzey olmalı."
-    return None
-
-
-def feed_problem(f):
-    """A layer's feed by the contract's rules (kentos_contracts::service::FeatureFeed::problem), in their order."""
-    p = http_problem("Verinin adresi", f["url"])
-    if p:
-        return p
-    if "name" not in f and f["kind"] in ("wfs", "ogcFeatures", "arcgis"):
-        return "Kaynağın tür, koleksiyon ya da katman adı (name) olmalı."
-    if "name" in f and (not f["name"] or not _plain(f["name"], 256)):
-        return "Tür adı 1 ile 256 harf arasında olmalı."
-    if "version" in f:
-        if f["kind"] != "wfs":
-            return "Sürüm yalnız WFS kaynağının olur."
-        if f["version"] not in WFS_VERSIONS:
-            return "WFS sürümü 1.0.0, 1.1.0 ya da 2.0.0 olmalı."
-    if f.get("srid") == 0:
-        return "İstenen sistem bir EPSG kodu olmalı."
-    b = f.get("bbox")
-    if b is not None and not (all(math.isfinite(x) for x in b) and b[0] <= b[2] and b[1] <= b[3]):
-        return "İstenen alan sonlu dört sayı olmalı, en küçükler en büyüklerden büyük olmamalı."
-    if "limit" in f and not 1 <= f["limit"] <= MAX_FEED_LIMIT:
-        return "En çok nesne 1 ile 500000 arasında olmalı."
-    for key, most in (("filter", 8192), ("key", 128), ("connection", 64), ("fetched", 40)):
-        if key in f and (not f[key] or not _plain(f[key], most)):
-            return f"{key} 1 ile {most} harf arasında olmalı ve denetim karakteri içermemeli."
-    return None
-
-
-def origin_problem(origin):
-    """Why `origin` is no lower-case `http(s)://host[:port]` without a path (kentos_contracts::service::origin_problem)."""
-    rest = origin[8:] if origin.startswith("https://") else origin[7:] if origin.startswith("http://") else None
-    bad = f"Bağlantının kökeni şema ve makine olmalı, yolu olmamalı; “{origin}” değil."
-    if rest is None or any(c in rest for c in "/?#@"):
-        return bad
-    if rest.startswith("["):
-        close = rest.find("]")
-        if close < 0:
-            return bad
-        host, after = rest[: close + 1], rest[close + 1:]
-        if after and not after.startswith(":"):
-            return bad
-        port = after[1:] if after else None
-        ok = len(host) > 2 and all(c in "0123456789abcdef:." for c in host[1:-1])
-    else:
-        host, _, port = rest.rpartition(":") if ":" in rest else (rest, "", None)
-        port = port if ":" in rest else None
-        ok = 0 < len(host) <= 253 and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-." for c in host)
-    if port is not None and not (port.isdigit() and 0 < int(port) <= 65535):
-        ok = False
-    return None if ok else bad
-
-
-def connections_problem(list_):
-    """The project's connections by the contract's rules (kentos_contracts::service::connections_problem)."""
-    if len(list_) > MAX_CONNECTIONS:
-        return "Projenin en çok 256 bağlantısı olabilir."
-    for i, c in enumerate(list_):
-        cid = c["id"]
-        if not (0 < len(cid) <= 64 and all(ch.isascii() and (ch.isalnum() or ch in "-_") for ch in cid)):
-            return "Bağlantının kimliği 1 ile 64 harf, rakam, tire ya da alt çizgi olmalı."
-        if not c["name"].strip() or not _plain(c["name"], 128):
-            return "Bağlantının adı 1 ile 128 harf arasında olmalı."
-        p = origin_problem(c["origin"])
-        if p:
-            return p
-        names = c.get("names", [])
-        named = c["auth"] in ("query", "header")
-        if named and not 0 < len(names) <= MAX_AUTH_NAMES:
-            return "Parametre ya da başlık bağlantısının 1 ile 8 arasında adı olmalı."
-        if not named and names:
-            return "Bu doğrulama türü ad taşımaz."
-        if not all(_token(n) for n in names):
-            return "Parametre ve başlık adları harf, rakam, tire, nokta ve alt çizgiden olmalı."
-        token = c.get("tokenUrl")
-        if token is None and c["auth"] == "oauth2":
-            return "OAuth 2 bağlantısının belirteç adresi olmalı."
-        if token is not None:
-            if c["auth"] not in ("arcgis", "oauth2"):
-                return "Belirteç adresi yalnız ArcGIS ve OAuth 2 bağlantısının olur."
-            p = http_problem("Belirteç adresi", token)
-            if p:
-                return p
-        if "scope" in c:
-            if c["auth"] != "oauth2":
-                return "Kapsam yalnız OAuth 2 bağlantısının olur."
-            if not c["scope"] or not _plain(c["scope"], 256):
-                return "Kapsam 1 ile 256 harf arasında olmalı."
-        if any(o["id"] == cid for o in list_[:i]):
-            return f"“{cid}” kimlikli bağlantı iki kez var."
-    return None
-
-
-def caseless(s):
-    """A text as the networks' rules compare it: trimmed, upper and lower case the same in Turkish (I is ı's, İ is i's)."""
-    out = []
-    for ch in s.strip():
-        if ch == "I":
-            out.append("ı")
-        elif ch == "İ":
-            out.append("i")
-        else:
-            low = ch.lower()
-            out.append(low if len(low) == 1 else ch)
-    return "".join(out)
-
-
-def network_problem(n):
-    """A network by the rules of docs/adr/0209 §2 (kentos_contracts::network::NetworkDef::problem)."""
-    nid = n["id"]
-    if not (1 <= len(nid) <= 40 and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in nid)):
-        return "Ağın kimliği 1–40 küçük harf, rakam ya da tire olmalı."
-    name = n["name"]
-    if not name.strip() or name.strip() != name or len(name) > 80:
-        return "Ağın adı boş, kırpılmamış ya da 80 karakterden uzun."
-
-    def bad_expression(e):
-        return e is not None and (not e.strip() or len(e) > 1000)
-
-    edges, junctions = n["edges"], n.get("junctions", [])
-    if not edges:
-        return "Ağın kenar katmanı yok."
-    if len(edges) > 16 or len(junctions) > 16:
-        return "Ağın en çok 16 kenar ve 16 düğüm katmanı olur."
-    seen = []
-    for e in edges:
-        key = (e["layer"], e.get("filter"))
-        if not e["layer"] or bad_expression(e.get("filter")) or key in seen:
-            return "Kenar katmanı boş, süzgeci boş ya da uzun, ya da aynı süzgeçle iki kez var."
-        seen.append(key)
-    seen = []
-    for j in junctions:
-        key = (j["layer"], j.get("filter"))
-        if not j["layer"] or bad_expression(j.get("filter")) or bad_expression(j.get("closed")) or key in seen:
-            return "Düğüm katmanı boş, ifadesi boş ya da uzun, ya da aynı süzgeçle iki kez var."
-        seen.append(key)
-    tol = n["tolerance"]
-    if not (math.isfinite(tol) and 0.0001 <= tol <= 10.0):
-        return "Ağın toleransı 0,0001 ile 10 m arasında olmalı."
-    d = n["direction"]
-    if d["kind"] == "field":
-        if not d["field"].strip() or len(d["field"]) > 64:
-            return "Yön alanı boş ya da çok uzun."
-        lists = [d.get("forward", []), d.get("backward", []), d.get("closed", [])]
-        if not any(lists):
-            return "Yön alanının en az bir değeri olmalı."
-        values = []
-        for lst in lists:
-            if len(lst) > 16:
-                return "Yön listesinde en çok 16 değer olur."
-            for v in lst:
-                if not v.strip() or len(v) > 40:
-                    return "Yön değeri boş ya da 40 karakterden uzun."
-                if caseless(v) in values:
-                    return "Yön değeri iki kez var."
-                values.append(caseless(v))
-    costs = n.get("costs", [])
-    if len(costs) > 8:
-        return "Ağın en çok 8 ek maliyeti olur."
-    names = []
-    for c in costs:
-        cname = c["name"]
-        if not cname.strip() or cname.strip() != cname or len(cname) > 40:
-            return "Maliyetin adı boş, kırpılmamış ya da uzun."
-        if caseless(cname) == caseless("Uzunluk") or caseless(cname) in names:
-            return "Maliyetin adı Uzunluk ya da iki kez var."
-        names.append(caseless(cname))
-        if not c["field"].strip() or len(c["field"]) > 64:
-            return "Maliyetin alanı boş ya da çok uzun."
-        unit, speed = c.get("unit", ""), c.get("speed")
-        if c["kind"] == "speed":
-            if unit or speed is None or not (math.isfinite(speed) and 0.0 < speed <= 1000.0):
-                return "Süre maliyeti birim almaz; varsayılan hızı 0 ile 1000 km/sa arasında olmalı."
-        elif speed is not None or len(unit) > 12 or unit.strip() != unit:
-            return "Alan maliyeti hız almaz; birimi kırpılmış ve en çok 12 karakter olmalı."
-        if c.get("periods"):
-            if c["kind"] != "speed":
-                return "Zaman profili yalnız hızla maliyette olur."
-            p = periods_problem(c["periods"])
-            if p:
-                return f"Maliyetin zaman profili: {p}"
-    if bad_expression(n.get("closed")):
-        return "Kapalı kenarlar ifadesi boş ya da uzun."
-
-    def bad_field(f):
-        return not f.strip() or f.strip() != f or len(f) > 64
-
-    t = n.get("turns")
-    if t is not None:
-        for key in ("straight", "right", "left", "back"):
-            d = t.get(key, 0.0)
-            if not (math.isfinite(d) and 0.0 <= d <= 3600.0):
-                return "Dönüş gecikmesi 0 ile 3600 sn arasında olmalı."
-        layers = t.get("layers", [])
-        if len(layers) > 4:
-            return "En çok 4 dönüş katmanı olur."
-        seen = []
-        for l_ in layers:
-            key = (l_["layer"], l_.get("filter"))
-            if not l_["layer"] or bad_expression(l_.get("filter")) or ("field" in l_ and bad_field(l_["field"])) or key in seen:
-                return "Dönüş katmanı boş, süzgeci ya da alanı bozuk, ya da aynı süzgeçle iki kez var."
-            seen.append(key)
-    lv = n.get("levels")
-    if lv is not None and (bad_field(lv["start"]) or bad_field(lv["end"]) or ("inside" in lv and bad_field(lv["inside"]))):
-        return "Seviye alanı boş, kırpılmamış ya da çok uzun."
-    tm = n.get("terminals")
-    if tm is not None:
-        p = terminals_problem(n, tm, bad_field)
-        if p:
-            return p
-    p = profiles_problem(n.get("profiles", []), bad_field)
-    if p:
-        return p
-    cl = n.get("closures")
-    if cl is not None:
-        if bad_field(cl["from"]) or bad_field(cl["to"]):
-            return "Kapanmanın tarih alanı boş, kırpılmamış ya da çok uzun."
-        if cl["from"] == cl["to"]:
-            return "Kapanmanın ilk ve son gününün alanı aynı."
-        for key, what in (("days", "haftanın günleri"), ("hours", "saat")):
-            if key in cl and bad_field(cl[key]):
-                return f"Kapanmanın {what} alanı boş, kırpılmamış ya da çok uzun."
-        names = [cl[key] for key in ("from", "to", "days", "hours") if key in cl]
-        if len(set(names)) != len(names):
-            return "Kapanmanın iki alanı aynı."
-    sn = n.get("subnetworks")
-    if sn is not None:
-        p = subnetworks_problem(n, sn, bad_field)
-        if p:
-            return p
-    return None
-
-
-def profiles_problem(profiles, bad_field):
-    """A network's vehicle profiles (kentos_contracts::network::NetworkDef::profiles_problem): at most
-    8, each named once (Turkish case aside), at most 8 limits and 8 forbidding fields, a limit's value above zero, a
-    forbidding field's 1–16 trimmed values, a top speed in (0, 300] km/h."""
-    if len(profiles) > 8:
-        return "En çok 8 araç profili olur."
-    seen = []
-    for p in profiles:
-        name = p["name"]
-        if not name.strip() or name.strip() != name or len(name) > 40:
-            return "Araç profilinin adı boş, kırpılmamış ya da çok uzun."
-        key = network_caseless(name)
-        if key in seen:
-            return "Araç profili iki kez var."
-        seen.append(key)
-        limits, forbidden = p.get("limits", []), p.get("forbidden", [])
-        if len(limits) > 8 or len(forbidden) > 8:
-            return "Araç profilinin sınırı ya da yasağı çok."
-        for l_ in limits:
-            if bad_field(l_["field"]):
-                return "Araç profilinin sınır alanı bozuk."
-            if not (math.isfinite(l_["value"]) and l_["value"] > 0):
-                return "Araç profilinin sınırı sıfırdan büyük olmalı."
-        for f in forbidden:
-            if bad_field(f["field"]):
-                return "Araç profilinin yasak alanı bozuk."
-            vs = f["values"]
-            if not 1 <= len(vs) <= 16 or any(not v.strip() or v.strip() != v or len(v) > 40 for v in vs):
-                return "Araç profilinin yasak değerleri bozuk."
-        t = p.get("topSpeed")
-        if t is not None and not (math.isfinite(t) and 0 < t <= 300):
-            return "Araç profilinin en yüksek hızı 0 ile 300 km/sa arasında olmalı."
-    return None
-
-
-def network_caseless(text):
-    """Trimmed, case folded with Turkish I and İ (kentos_contracts::network::network_caseless)."""
-    return "".join({"I": "ı", "İ": "i"}.get(c, c.lower()) for c in text.strip())
-
-
-def network_id_holds(i):
-    return 1 <= len(i) <= 40 and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in i)
-
-
-def terminals_problem(n, t, bad_field):
-    """A network's terminals (kentos_contracts::network::NetworkDef::terminals_problem)."""
-    if bad_field(t["start"]) or bad_field(t["end"]):
-        return "Terminal alanı boş, kırpılmamış ya da çok uzun."
-    if t["start"] == t["end"]:
-        return "Başlangıç ve bitiş terminal alanları aynı."
-    devices = t["devices"]
-    if not devices or len(devices) > 16:
-        return "Terminalli cihaz yok ya da çok."
-    layers = [j["layer"] for j in n.get("junctions", [])]
-    for i, d in enumerate(devices):
-        if d["layer"] not in layers:
-            return "Cihazın katmanı ağın düğüm katmanlarından biri değil."
-        if any(o["layer"] == d["layer"] for o in devices[:i]):
-            return "Cihazın katmanı iki kez var."
-        p = terminal_set_problem(d["terminals"], d["paths"])
-        if p:
-            return p
-        p = configs_problem(d, bad_field)
-        if p:
-            return p
-    return None
-
-
-def terminal_set_problem(terms, paths):
-    """A device's (or a configuration's) terminals and paths (kentos_contracts::network::terminal_set_problem)."""
-    if not 2 <= len(terms) <= 8:
-        return "Cihazın terminalleri 2–8 olmalı."
-    keys = []
-    for tm in terms:
-        if not network_id_holds(tm["id"]):
-            return "Terminal kimliği 1–40 küçük harf, rakam ya da tire olmalı."
-        name = tm["name"]
-        if not name.strip() or name.strip() != name or len(name) > 40:
-            return "Terminal adı boş, kırpılmamış ya da 40 karakterden uzun."
-        mine = [network_caseless(tm["id"])]
-        if network_caseless(name) != mine[0]:
-            mine.append(network_caseless(name))
-        for k in mine:
-            if k in keys:
-                return "Cihazın terminalleri karışıyor."
-            keys.append(k)
-    if not paths or len(paths) > 16:
-        return "Cihazın yolu yok ya da çok."
-    ids = [tm["id"] for tm in terms]
-    for path in paths:
-        if len(path) < 2:
-            return "Yol en az iki terminal içermeli."
-        for m, x in enumerate(path):
-            if x not in ids:
-                return "Yoldaki terminal cihazın terminali değil."
-            if x in path[:m]:
-                return "Yolda terminal iki kez var."
-    return None
-
-
-def configs_problem(d, bad_field):
-    """A device's configurations (kentos_contracts::network::NetworkDef::configs_problem)."""
-    configs = d.get("configs", [])
-    if "by" not in d:
-        return "Cihazın yapılandırmaları var ama hangi öznitelikle seçildiği yok." if configs else None
-    if not configs:
-        return "Cihazın yapılandırma özniteliği var ama yapılandırması yok."
-    if bad_field(d["by"]):
-        return "Cihazın yapılandırma özniteliği boş, kırpılmamış ya da çok uzun."
-    if len(configs) > 16:
-        return "Cihazın yapılandırması çok."
-    seen = []
-    for c in configs:
-        v = c["value"]
-        if not v.strip() or v.strip() != v or len(v) > 40:
-            return "Cihazın yapılandırma değeri boş, kırpılmamış ya da 40 karakterden uzun."
-        key = network_caseless(v)
-        if key in seen:
-            return "Cihazın yapılandırması iki kez var."
-        seen.append(key)
-        p = terminal_set_problem(c["terminals"], c["paths"])
-        if p:
-            return p
-    return None
-
-
-def subnetworks_problem(n, s, bad_field):
-    """A network's subnetworks (kentos_contracts::network::NetworkDef::subnetworks_problem)."""
-    if not any(j["role"] == "source" for j in n.get("junctions", [])):
-        return "Alt ağların denetleyicisi yok."
-    if bad_field(s["attribute"]):
-        return "Alt ağ özniteliği boş, kırpılmamış ya da çok uzun."
-    if "name" in s and bad_field(s["name"]):
-        return "Alt ağ adı alanı boş, kırpılmamış ya da çok uzun."
-    reads = [s["name"]] if "name" in s else []
-    if "terminals" in n:
-        reads += [n["terminals"]["start"], n["terminals"]["end"]]
-        reads += [d["by"] for d in n["terminals"]["devices"] if "by" in d]
-    d = n["direction"]
-    if d["kind"] == "field":
-        reads.append(d["field"])
-    for p in n.get("profiles", []):
-        reads += [l_["field"] for l_ in p.get("limits", [])] + [f["field"] for f in p.get("forbidden", [])]
-    if "closures" in n:
-        reads += [n["closures"][key] for key in ("from", "to", "days", "hours") if key in n["closures"]]
-    if s["attribute"] in reads:
-        return "Alt ağ özniteliği ağın okuduğu bir alanın üstüne yazar."
-    return None
-
-
-def periods_problem(periods):
-    """A speed cost's time profile (kentos_contracts::network::periods_problem): at most 24 periods within the day, in
-    the day's order without overlapping, each a factor (0–10) or a field, not both; not the whole day closed."""
-    if len(periods) > 24:
-        return "en çok 24 dönem"
-    last = 0
-    for i, p in enumerate(periods):
-        if p["from"] >= p["to"] or p["to"] > 1440:
-            return f"{i + 1}. dönem günün içinde değil"
-        if i > 0 and p["from"] < last:
-            return f"{i + 1}. dönem bir öncekiyle örtüşüyor"
-        last = p["to"]
-        factor, field = p.get("factor"), p.get("field")
-        if (factor is None) == (field is None):
-            return f"{i + 1}. dönemin ya çarpanı ya hız alanı olur"
-        if factor is not None and not (math.isfinite(factor) and 0.0 <= factor <= 10.0):
-            return f"{i + 1}. dönemin çarpanı 0 ile 10 arasında olmalı"
-        if field is not None and (not field.strip() or field.strip() != field or len(field) > 64):
-            return f"{i + 1}. dönemin hız alanı bozuk"
-    if sum(p["to"] - p["from"] for p in periods if p.get("factor") == 0.0) == 1440:
-        return "bütün gün kapalı"
-    return None
-
-
 def variable_key(name):
     """A variable's name as names are compared: case and the Turkish letters' marks aside (ı and i alike)."""
     marks = {"ı": "I", "i": "I", "İ": "I", "ğ": "G", "Ğ": "G", "ü": "U", "Ü": "U", "ş": "S", "Ş": "S", "ö": "O", "Ö": "O", "ç": "C", "Ç": "C"}
@@ -1864,304 +971,6 @@ def variables_problem(list_):
     return None
 
 
-def address_field_problem(name):
-    """A field's name as the address data's rules take one: not blank, trimmed, at most 64 characters, no control ones."""
-    if not name.strip():
-        return "alan boş"
-    if name.strip() != name or len(name) > 64 or any(unicodedata.category(c) == "Cc" for c in name):
-        return "alan kırpılmamış, 64 karakterden uzun ya da denetim karakterli"
-    return None
-
-
-def address_locator_problem(l_):
-    """A locator by the rules of docs/adr/0229 §2 (kentos_contracts::address::AddressLocator::problem)."""
-    lid = l_["id"]
-    if not (1 <= len(lid) <= 40 and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in lid)):
-        return "Adres verisinin kimliği 1–40 küçük harf, rakam ya da tire olmalı."
-    name = l_["name"]
-    if not name.strip() or name.strip() != name or len(name) > 80:
-        return "Adres verisinin adı boş, kırpılmamış ya da 80 karakterden uzun."
-    doors, streets, areas = l_.get("doors"), l_.get("streets"), l_.get("areas", [])
-    if doors is None and streets is None and not areas:
-        return "Adres verisinin kaynağı yok."
-    if doors is not None:
-        if not doors["layer"]:
-            return "Kapı katmanının kimliği boş."
-        for key in ("street", "door", "neighbourhood", "district", "province", "postcode", "building", "code"):
-            if key in doors and address_field_problem(doors[key]):
-                return f"Kapıların {key} {address_field_problem(doors[key])}."
-    if streets is not None:
-        if not streets["layer"]:
-            return "Yol katmanının kimliği boş."
-        for key in ("name", "neighbourhood", "district"):
-            if key in streets and address_field_problem(streets[key]):
-                return f"Yolların {key} {address_field_problem(streets[key])}."
-    if len(areas) > 3:
-        return "Bölge katmanları en çok üç."
-    levels = []
-    for a in areas:
-        if not a["layer"]:
-            return "Bölge katmanının kimliği boş."
-        if address_field_problem(a["name"]):
-            return f"Bölgenin adı {address_field_problem(a['name'])}."
-        if "district" in a:
-            if a["level"] != "neighbourhood":
-                return "Yalnız mahalle alanlarının ilçesi yazılır."
-            if address_field_problem(a["district"]):
-                return f"Mahalle alanlarının ilçesi {address_field_problem(a['district'])}."
-        if a["level"] in levels:
-            return "Bir bölge düzeyi iki kez var."
-        levels.append(a["level"])
-    if not (ADDRESS_MIN_SCORES[0] <= l_["minScore"] <= ADDRESS_MIN_SCORES[1]):
-        return "En düşük puan 50 ile 100 arasında olmalı."
-    reach = l_["reach"]
-    if not (math.isfinite(reach) and 0.0 < reach <= ADDRESS_REACH_LIMIT):
-        return "Uzaklık 0'dan büyük, en çok 10 000 m olmalı."
-    return None
-
-
-def address_locators_problem(list_):
-    """A project's address data (kentos_contracts::address::address_locators_problem): at most 16, each holding, ids
-    and names once."""
-    if len(list_) > ADDRESS_LOCATOR_LIMIT:
-        return "Projenin en çok 16 adres verisi olur."
-    for i, l_ in enumerate(list_):
-        p = address_locator_problem(l_)
-        if p:
-            return p
-        if any(o["id"] == l_["id"] for o in list_[:i]):
-            return f"“{l_['id']}” kimlikli adres verisi iki kez var."
-        if any(caseless(o["name"]) == caseless(l_["name"]) for o in list_[:i]):
-            return f"“{l_['name']}” adlı adres verisi iki kez var."
-    return None
-
-
-def networks_problem(list_):
-    """A project's networks (kentos_contracts::network::networks_problem): at most 32, each holding, ids and names once."""
-    if len(list_) > 32:
-        return "Projenin en çok 32 ağı olur."
-    for i, n in enumerate(list_):
-        p = network_problem(n)
-        if p:
-            return p
-        if any(o["id"] == n["id"] for o in list_[:i]):
-            return f"“{n['id']}” kimlikli ağ iki kez var."
-        if any(caseless(o["name"]) == caseless(n["name"]) for o in list_[:i]):
-            return f"“{n['name']}” adlı ağ iki kez var."
-    return None
-
-
-def time_field_problem(what, name):
-    if name.strip() != name:
-        return f"{what} alanının adının başında ya da sonunda boşluk var"
-    if not name:
-        return f"{what} alanının adı boş"
-    if len(name) > TIME_FIELD_MAX:
-        return f"{what} alanının adı {TIME_FIELD_MAX} karakterden uzun"
-    return None
-
-
-def layer_time_problem(t):
-    """A layer's time setting (kentos_contracts::temporal::LayerTime::problem): its fields' names trimmed, 1–64 characters;
-    the end another field than the start."""
-    for what, key in (("başlangıç", "start"), ("bitiş", "end"), ("kimlik", "key")):
-        if key in t:
-            p = time_field_problem(what, t[key])
-            if p:
-                return p
-    if t.get("end") == t["start"]:
-        return "başlangıç ve bitiş aynı alan olamaz"
-    for what, key in (("kayıt başlangıcı", "recordedStart"), ("kayıt bitişi", "recordedEnd")):
-        if key in t:
-            p = time_field_problem(what, t[key])
-            if p:
-                return p
-    if "recordedEnd" in t and "recordedStart" not in t:
-        return "kayıt bitişi kayıt başlangıcı ister"
-    valid = {t["start"], t.get("end"), t.get("key")} - {None}
-    for key in ("recordedStart", "recordedEnd"):
-        if t.get(key) in valid:
-            return f"kayıt zamanının “{t[key]}” alanı geçerlilik zamanının ya da kimliğin alanı olamaz"
-    if "recordedStart" in t and t.get("recordedStart") == t.get("recordedEnd"):
-        return "kayıt başlangıcı ve bitişi aynı alan olamaz"
-    return None
-
-
-def scenario_problem(s):
-    """A scenario's note (kentos_contracts::temporal::ScenarioInfo::problem): trimmed, 1–500 characters."""
-    note = s.get("note")
-    if note is None:
-        return None
-    if note.strip() != note or not note:
-        return "senaryonun notu boş ya da başında veya sonunda boşluk var"
-    if len(note) > SCENARIO_NOTE_MAX:
-        return f"senaryonun notu {SCENARIO_NOTE_MAX} karakterden uzun"
-    return None
-
-
-def layer_filter_problem(f):
-    """A layer's filter (kentos_contracts::layer_filter::LayerFilter::problem): a condition or a list
-    of objects or both; the condition trimmed, 1–10 000 characters; the list at most 100 000 ids, each once (the reader
-    refuses an empty one: an empty list is not written)."""
-    if "expression" not in f and not f.get("objects"):
-        return "süzgeçte ne ifade ne nesne listesi var"
-    e = f.get("expression")
-    if e is not None:
-        if e.strip() != e or not e:
-            return "süzgecin ifadesi boş ya da başında veya sonunda boşluk var"
-        if len(e) > FILTER_EXPRESSION_MAX:
-            return f"süzgecin ifadesi {FILTER_EXPRESSION_MAX} karakterden uzun"
-    objects = f.get("objects")
-    if objects is not None:
-        if not objects:
-            return "süzgecin nesne listesi boş; boş liste yazılmaz"
-        if len(objects) > FILTER_OBJECTS_MAX:
-            return f"süzgecin listesinde {len(objects)} nesne var; en çok {FILTER_OBJECTS_MAX}"
-        seen = set()
-        for x in objects:
-            if x in seen:
-                return f"süzgecin listesinde {x} iki kez var"
-            seen.add(x)
-    return None
-
-
-def label_color_ok(c):
-    """A colour a label may name (kentos_contracts::labels::label_color_ok): `#rrggbb`, `#rrggbbaa` or a theme name."""
-    if c in ("fg", "fg-dim", "label", "ink", "paper"):
-        return True
-    if not c.startswith("#"):
-        return False
-    h = c[1:]
-    return len(h) in (6, 8) and all(ch in "0123456789abcdefABCDEF" for ch in h)
-
-
-def label_style_problem(s):
-    """A label style with the label engine's fields (kentos_contracts::labels::style_problem): its
-    numbers in their ranges, its colours and expressions as the rules say."""
-
-    def out(x, lo, hi):
-        return not (lo <= x <= hi)
-
-    def bad_expr(e):
-        return e is not None and (e.strip() != e or not e or len(e) > LABEL_EXPRESSION_MAX)
-
-    def bad_color(c):
-        return c is not None and not label_color_ok(c)
-
-    for k, lo, hi in (("size", 1, 200), ("grow", 0, 1000), ("maxSize", 1, 200), ("minFeaturePx", 0, 100_000), ("minScale", 0, 1e9),
-                      ("maxScale", 0, 1e9), ("distance", 0, 500), ("repeat", 20, 100_000), ("maxAngle", 5, 90), ("shrink", 0.5, 1),
-                      ("duplicates", 1, 10_000)):
-        if k in s and out(s[k], lo, hi):
-            return f"{k} {lo}–{hi} arasında olmalı"
-    if "weight" in s and out(s["weight"], 100, 900):
-        return "kalınlık 100–900 olmalı"
-    if "priority" in s and s["priority"] > 10:
-        return "öncelik 0–10 olmalı"
-    if bad_expr(s.get("text")):
-        return "metnin ifadesi boş, uzun ya da başında veya sonunda boşluk var"
-    if bad_color(s.get("color")):
-        return "yazının rengi renk değil"
-    h = s.get("halo")
-    if h is not None and (out(h["width"], 0, 10) or bad_color(h.get("color"))):
-        return "hale geçersiz"
-    b = s.get("background")
-    if b is not None and (bad_color(b.get("fill")) or bad_color(b.get("stroke")) or ("padding" in b and out(b["padding"], 0, 50))):
-        return "zemin geçersiz"
-    h = s.get("shadow")
-    if h is not None and (out(h["dx"], -50, 50) or out(h["dy"], -50, 50) or bad_color(h.get("color")) or ("opacity" in h and out(h["opacity"], 0, 1))):
-        return "gölge geçersiz"
-    c = s.get("callout")
-    if c is not None and (bad_color(c.get("color")) or ("width" in c and out(c["width"], 0.1, 10)) or ("minLength" in c and out(c["minLength"], 0, 1000))):
-        return "çağrı çizgisi geçersiz"
-    k = s.get("stack")
-    if k is not None:
-        if out(k["chars"], 2, 500):
-            return "yığmanın satırı 2–500 harf olmalı"
-        if "at" in k and (not k["at"] or len(k["at"]) > 20):
-            return "yığmanın bölme karakterleri 1–20 harf olmalı"
-    a = s.get("abbreviate")
-    if a is not None:
-        words = a["words"]
-        if not words or len(words) > LABEL_WORDS_MAX:
-            return f"kısaltma sözlüğü 1–{LABEL_WORDS_MAX} sözcük olmalı"
-        seen = set()
-        for w in words:
-            for t in (w["word"], w["short"]):
-                if not t or len(t) > 100 or any(ch.isspace() for ch in t):
-                    return "kısaltma sözlüğünün sözcüğü ve kısası 1–100 harf, boşluksuz olmalı"
-            if w["word"] in seen:
-                return f"kısaltma sözlüğünde “{w['word']}” iki kez var"
-            seen.add(w["word"])
-    return None
-
-
-def layer_labels_problem(l):
-    """A layer's labelling (kentos_contracts::labels::layer_labels_problem): 1–64 named classes in rules, none
-    otherwise; each class's name trimmed, 1–100 characters, once; its condition and style by their rules; an
-    obstacle's weight 1–10."""
-    classes = l.get("classes", [])
-    if l["mode"] == "rules":
-        if not classes or len(classes) > LABEL_CLASSES_MAX:
-            return f"kurallı etiketlemede 1–{LABEL_CLASSES_MAX} sınıf olmalı"
-    elif classes:
-        return "sınıflar yalnız kurallı etiketlemede olur"
-    names = set()
-    for c in classes:
-        n = c["name"]
-        if not n or n.strip() != n or len(n) > LABEL_NAME_MAX:
-            return "sınıfın adı geçersiz"
-        if n in names:
-            return f"“{n}” adlı sınıf iki kez var"
-        names.add(n)
-        w = c.get("when")
-        if w is not None and (w.strip() != w or not w or len(w) > LABEL_EXPRESSION_MAX):
-            return f"“{n}” sınıfının koşulu geçersiz"
-        p = label_style_problem(c["style"])
-        if p:
-            return f"“{n}” sınıfı: {p}"
-    o = l.get("obstacle")
-    if o is not None and not 1 <= o["weight"] <= 10:
-        return "engelin ağırlığı 1–10 olmalı"
-    return None
-
-
-def pins_problem(pins):
-    """An object's pins (kentos_contracts::labels::pins_problem): at most 64, one a class, a place or hidden (true
-    only), a turn only with a place, the numbers finite and in their ranges."""
-    if len(pins) > LABEL_PINS_MAX:
-        return f"en çok {LABEL_PINS_MAX} etiket iğnesi"
-    classes = []
-    for p in pins:
-        c = p.get("class")
-        if c is not None and (c.strip() != c or not c or len(c) > LABEL_NAME_MAX):
-            return "etiket iğnesinin sınıfı geçerli bir ad değil"
-        if c in classes:
-            return "aynı sınıfın iki etiket iğnesi var"
-        classes.append(c)
-        if "at" not in p and "rotation" in p:
-            return "etiket iğnesinin açısı yerle birlikte verilir"
-        if "at" not in p and p.get("hidden") is not True:
-            return "etiket iğnesi ya bir yer ya da gizli olur"
-        if p.get("hidden") is False:
-            return "etiket iğnesinin hidden'ı yalnız true yazılır"
-        if "at" in p and any(not (abs(p["at"][k]) <= 1e7) for k in ("x", "y")):
-            return "etiket iğnesinin yeri sonlu ve 10 000 km'den yakın olmalı"
-        if "rotation" in p and not abs(p["rotation"]) <= 360:
-            return "etiket iğnesinin açısı −360–360 derece olmalı"
-    return None
-
-
-def labels_problem(layers):
-    """The tree's labelling (kentos_contracts::labels::labels_problem): no group labels."""
-    for n in layers:
-        if n["type"] == "group" and "labels" in n["style"]:
-            return f"“{n['name']}” bir grup; grubun etiketlemesi olmaz, etiketleme katmanındır"
-        p = labels_problem(n["children"])
-        if p:
-            return p
-    return None
-
-
 def _control(text, allowed=""):
     """A control character (Unicode Cc) other than those allowed."""
     return any(unicodedata.category(c) == "Cc" and c not in allowed for c in text)
@@ -2194,61 +1003,6 @@ def attachments_problem(xs):
                 return f"“{name}” ekinin adresi http:// ya da https:// ile başlamalı ve boşluk içermemeli"
         if "note" in a and (len(a["note"]) > MAX_ATTACHMENT_NOTE or _control(a["note"], "\n")):
             return f"“{name}” ekinin notu uzun ya da denetim karakteri içeriyor"
-    return None
-
-
-def actions_problem(xs):
-    """A layer's actions (docs/adr/0225 §4): at most 32; each a trimmed name (at most 100 characters, no control
-    character, once whatever its case) and a target (not blank, at most 4 096 characters, no control character)."""
-    if len(xs) > MAX_ACTIONS:
-        return f"katmanın {len(xs)} eylemi var; en çok {MAX_ACTIONS}"
-    seen = set()
-    for a in xs:
-        name = a["name"]
-        if not name.strip() or name.strip() != name:
-            return "eylemin adı boş ya da başında veya sonunda boşluk var"
-        if len(name) > MAX_ACTION_NAME or _control(name):
-            return f"“{name}” eyleminin adı uzun ya da denetim karakteri içeriyor"
-        if name.lower() in seen:
-            return f"“{name}” adlı iki eylem var"
-        seen.add(name.lower())
-        t = a["target"]
-        if not t.strip():
-            return f"“{name}” eyleminin hedefi boş"
-        if len(t) > MAX_ACTION_TARGET or _control(t):
-            return f"“{name}” eyleminin hedefi uzun ya da denetim karakteri içeriyor"
-    return None
-
-
-def card_problem(c):
-    """A layer's information card (docs/adr/0225 §5): a title not blank, at most 1 000 characters, one line; a text not
-    blank, at most 10 000 characters, line breaks only; at most 200 fields, none blank, each once."""
-    if "title" in c and (not c["title"].strip() or len(c["title"]) > MAX_CARD_TITLE or _control(c["title"])):
-        return "kartın başlığı boş, uzun ya da satır sonu içeriyor"
-    if "text" in c and (not c["text"].strip() or len(c["text"]) > MAX_CARD_TEXT or _control(c["text"], "\n")):
-        return "kartın metni boş, uzun ya da denetim karakteri içeriyor"
-    fs = c.get("fields", [])
-    if len(fs) > MAX_CARD_FIELDS:
-        return f"kart {len(fs)} alan gösteriyor; en çok {MAX_CARD_FIELDS}"
-    if any(not f.strip() for f in fs):
-        return "kartın alanlarında boş ad var"
-    if len(set(fs)) != len(fs):
-        return "kart bir alanı iki kez gösteriyor"
-    return None
-
-
-def infos_problem(layers):
-    """The tree's actions and cards (kentos_contracts::layer_info::infos_problem, docs/adr/0225 §4, §5): only on a layer
-    that holds objects (not a group, not a layer drawn from a service), each by its rule."""
-    for n in layers:
-        if ("actions" in n or "card" in n) and (n["type"] != "layer" or "service" in n):
-            return f"“{n['name']}”: eylemler ve bilgi kartı yalnız nesneleri olan katmanda olur"
-        p = actions_problem(n.get("actions", [])) or (card_problem(n["card"]) if "card" in n else None)
-        if p:
-            return f"“{n['name']}”: {p}"
-        p = infos_problem(n["children"])
-        if p:
-            return p
     return None
 
 
@@ -2294,270 +1048,6 @@ def composes_problem(layers):
         p = composes_problem(n["children"])
         if p:
             return p
-    return None
-
-
-def filters_problem(layers):
-    """The tree's filters (kentos_contracts::layer_filter::filters_problem): a filter only on a layer
-    that holds objects (not a group, not a layer drawn from a service), and every filter by its rule."""
-    for n in layers:
-        if "filter" in n:
-            if n["type"] == "group":
-                return f"“{n['name']}” bir grup; grubun süzgeci olmaz, süzgeç katmanındır"
-            if "service" in n:
-                return f"“{n['name']}” servisten çizilir; nesnesi olmayan katmanın süzgeci olmaz"
-            p = layer_filter_problem(n["filter"])
-            if p:
-                return f"“{n['name']}” katmanının süzgeci: {p}"
-        p = filters_problem(n["children"])
-        if p:
-            return p
-    return None
-
-
-def scenarios_problem(layers):
-    """The tree's time settings and scenarios (kentos_contracts::temporal::scenarios_problem): a time
-    only on a layer that holds objects; a scenario only a group, never inside another; `replaces` only on a layer inside
-    a scenario, not empty, not itself, naming a base layer (a layer outside every scenario) when the node is in the tree,
-    each base layer replaced at most once in a scenario. A `replaces` naming no node is left out."""
-    where = {}
-
-    def index(nodes, inside):
-        for n in nodes:
-            where[n["id"]] = (n, inside)
-            index(n["children"], inside or "scenario" in n)
-
-    index(layers, False)
-    replaced = set()
-
-    def walk(nodes, scenario):
-        for n in nodes:
-            if "time" in n:
-                if n["type"] == "group":
-                    return f"“{n['name']}” bir grup; grubun zamanı olmaz, zaman katmanındır"
-                if "service" in n:
-                    return f"“{n['name']}” servisten çizilir; nesnesi olmayan katmanın zamanı olmaz"
-                p = layer_time_problem(n["time"])
-                if p:
-                    return f"“{n['name']}” katmanının zamanı: {p}"
-            if "scenario" in n:
-                if n["type"] == "layer":
-                    return f"“{n['name']}” bir katman; yalnız grup senaryo olur"
-                if scenario is not None:
-                    return f"“{n['name']}” senaryosu “{scenario['name']}” senaryosunun içinde; senaryo iç içe olmaz"
-                p = scenario_problem(n["scenario"])
-                if p:
-                    return f"“{n['name']}” senaryosu: {p}"
-            if "replaces" in n:
-                target = n["replaces"]
-                if scenario is None:
-                    return f"“{n['name']}” bir senaryonun içinde değil; yalnız senaryo katmanı bir katmanın yerine geçer"
-                if n["type"] == "group":
-                    return f"“{n['name']}” bir grup; yalnız katman bir katmanın yerine geçer"
-                if not target:
-                    return f"“{n['name']}” katmanının yerine geçtiği katman boş"
-                if target == n["id"]:
-                    return f"“{n['name']}” katmanı kendi yerine geçemez"
-                if target in where:
-                    base, inside = where[target]
-                    if base["type"] != "layer" or inside or "scenario" in base:
-                        return (f"“{n['name']}” katmanı “{base['name']}” düğümünün yerine geçiyor; yalnız bir ana katmanın "
-                                "(senaryo dışındaki katmanın) yerine geçilir")
-                    if (scenario["id"], target) in replaced:
-                        return f"“{scenario['name']}” senaryosunda “{base['name']}” katmanının yerine iki katman geçiyor"
-                    replaced.add((scenario["id"], target))
-            p = walk(n["children"], n if "scenario" in n else scenario)
-            if p:
-                return p
-        return None
-
-    return walk(layers, None)
-
-
-def service_links_problem(layers, connections, entities):
-    """The drawing's services' links (kentos_contracts::service::service_links): a connection named is the project's;
-    an object is on no layer drawn from a service. Returns (place, words) or None."""
-    known = {c["id"] for c in connections}
-    served = set()
-
-    def walk(nodes):
-        for n in nodes:
-            yield n
-            yield from walk(n["children"])
-
-    for n in walk(layers):
-        for owner in ("service", "feed"):
-            c = n.get(owner, {}).get("connection")
-            if c is not None and c not in known:
-                return ("layers", f"“{n['name']}” katmanının bağlantısı “{c}” projenin bağlantıları arasında yok")
-        if "service" in n:
-            served.add(n["id"])
-    for i, e in enumerate(entities):
-        if e["layerId"] in served:
-            return (f"entities/{i}", "nesne bir servis katmanında; servis katmanı nesne tutmaz")
-    return None
-
-
-def contingents_problem(fields, subtypes, groups):
-    """The contract's `contingents_problem`: at most 50 groups, each named once, 2–8 single-valued
-    listed fields each once, 1–10000 rows of a cell per field, codes of the fields' lists, subtypes of the layer's, no
-    row twice."""
-    def key(f):
-        return f.get("id") or f["name"]
-
-    if len(groups) > 50:
-        return "bir katmanın en çok 50 değer grubu olur"
-    names = set()
-    for g in groups:
-        if not g["name"] or len(g["name"]) > 64 or g["name"].strip() != g["name"] or g["name"] in names:
-            return f"“{g['name']}” bir grup adı olamaz ya da iki kez var"
-        names.add(g["name"])
-        if not 2 <= len(g["fields"]) <= 8 or len(set(g["fields"])) != len(g["fields"]):
-            return f"“{g['name']}” grubunun alanları olamaz"
-        listed = []
-        for k in g["fields"]:
-            f = next((x for x in fields if key(x) == k), None)
-            if f is None or not f.get("values") or (f.get("multiple") and f["kind"] == "text"):
-                return f"“{k}” alanı “{g['name']}” grubuna giremez"
-            listed.append([c["code"] for c in f["values"]])
-        if not 1 <= len(g["rows"]) <= 10000:
-            return f"“{g['name']}” grubunun bileşimleri olamaz"
-        seen = []
-        codes = [t["code"] for t in (subtypes or {}).get("types", [])]
-        for r in g["rows"]:
-            if len(r["cells"]) != len(g["fields"]):
-                return f"“{g['name']}” grubunda hücre sayısı alanlarınkinden farklı"
-            if any(c["kind"] == "code" and c["code"] not in ok for c, ok in zip(r["cells"], listed)):
-                return f"“{g['name']}” grubunda listede olmayan bir kod var"
-            if "subtype" in r and r["subtype"] not in codes:
-                return f"“{g['name']}” grubunda olmayan bir alt tür var"
-            if r in seen:
-                return f"“{g['name']}” grubunda bir bileşim iki kez var"
-            seen.append(r)
-    return None
-
-
-def subtypes_problem(fields, st):
-    """The contract's `subtypes_problem`: the subtype field a single-valued listed field, the
-    subtypes its codes, each once, labels within 64 characters; each rule a field of the layer, not the subtype field,
-    once; values of the field's list, each once, not none; a default not empty and offered by its subtype."""
-    def key(f):
-        return f.get("id") or f["name"]
-
-    def many(f):
-        return bool(f.get("multiple")) and f["kind"] == "text"
-
-    sorter = next((f for f in fields if key(f) == st["field"]), None)
-    if sorter is None or not sorter.get("values") or many(sorter):
-        return f"“{st['field']}” alt tür alanı olamaz: katmanın tek değerli, listeli bir alanı olmalı"
-    if not st["types"] or len(st["types"]) > 256:
-        return "bir katmanın 1–256 alt türü olur"
-    codes = [c["code"] for c in sorter["values"]]
-    seen = set()
-    for t in st["types"]:
-        if t["code"] not in codes or t["code"] in seen:
-            return f"“{t['code']}” alt türü listede yok ya da iki kez var"
-        seen.add(t["code"])
-        lab = t.get("label", "")
-        if len(lab) > 64 or lab.strip() != lab:
-            return f"“{lab}” bir alt tür adı olamaz"
-        named = set()
-        for r in t.get("fields", []):
-            f = next((x for x in fields if key(x) == r["field"]), None)
-            if f is None or key(f) == key(sorter) or r["field"] in named:
-                return f"“{r['field']}” alanının “{t['code']}” alt türündeki kuralı olamaz"
-            named.add(r["field"])
-            if "values" in r:
-                listed = [c["code"] for c in f.get("values") or []]
-                if not f.get("values") or not r["values"] or len(set(r["values"])) != len(r["values"]) or any(
-                        c not in listed for c in r["values"]):
-                    return f"“{r['field']}” alanının “{t['code']}” alt türündeki değerleri olamaz"
-            if "default" in r:
-                d = r["default"]
-                parts = [p.strip() for p in d.split(";") if p.strip()] if many(f) else [d]
-                if not d or (f.get("values") and "values" in r and any(p not in r["values"] for p in parts)):
-                    return f"“{r['field']}” alanının “{t['code']}” alt türündeki varsayılanı olamaz"
-    return None
-
-
-def _is_date(s):
-    """A real calendar day written `YYYY-AA-GG`."""
-    import datetime
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
-        return False
-    try:
-        datetime.date(int(s[:4]), int(s[5:7]), int(s[8:]))
-    except ValueError:
-        return False
-    return True
-
-
-def layer_rules_problem(fields, rules):
-    """The contract's `layer_rules_problem`: at most 64 rules, each its id once, a name, an
-    expression and a message within their lengths, its fields the layer's, each once (the expressions are the forms
-    core's to compile)."""
-    keys = [f.get("id", f["name"]) for f in fields]
-    if len(rules) > 64:
-        return "bir katmanın en çok 64 kayıt kuralı olur"
-    seen = set()
-    for r in rules:
-        for k, most in (("id", 64), ("name", 64)):
-            t = r[k]
-            if not t.strip(JS_SPACE) or t.strip(JS_SPACE) != t or len(t) > most or any(unicodedata.category(c) == "Cc" for c in t):
-                return f"kuralın {k} geçersiz"
-        if r["id"] in seen:
-            return f"“{r['id']}” kuralı iki kez var"
-        seen.add(r["id"])
-        if not r["rule"].strip(JS_SPACE) or len(r["rule"]) > 2000:
-            return f"“{r['name']}” kuralının ifadesi geçersiz"
-        if not r["message"].strip(JS_SPACE) or len(r["message"]) > 500:
-            return f"“{r['name']}” kuralının iletisi geçersiz"
-        named = r.get("fields", [])
-        if any(k not in keys for k in named) or len(set(named)) != len(named):
-            return f"“{r['name']}” kuralının alanları geçersiz"
-    return None
-
-
-def fold_tr(text):
-    """The contract's `fold`: I is ı's, İ is i's, any other letter its lowercase when that is one letter."""
-    out = []
-    for c in text:
-        if c == "I":
-            out.append("ı")
-        elif c == "İ":
-            out.append("i")
-        else:
-            low = c.lower()
-            out.append(low if len(low) == 1 else c)
-    return "".join(out)
-
-
-def layer_indexes_problem(fields, indexes):
-    """The contract's `layer_indexes_problem`: at most 64 indexes, each its name once (folded the
-    Turkish way) within its length, 1–32 fields of the layer by their keys, each once, none holding bytes,
-    `nullsEqual` only with `unique`, no two over the same fields in the same order."""
-    kinds = {f.get("id", f["name"]): f["kind"] for f in fields}
-    if len(indexes) > 64:
-        return "bir katmanın en çok 64 dizini olur"
-    seen = []
-    for x in indexes:
-        t = x["name"]
-        if not t.strip(JS_SPACE) or t.strip(JS_SPACE) != t or len(t) > 64 or any(unicodedata.category(c) == "Cc" for c in t):
-            return "dizinin adı geçersiz"
-        if fold_tr(t) in [fold_tr(o["name"]) for o in seen]:
-            return f"“{t}” dizini iki kez var"
-        named = x["fields"]
-        if not 1 <= len(named) <= 32:
-            return f"“{t}” dizininin 1–32 alanı olur"
-        if any(k not in kinds for k in named) or len(set(named)) != len(named):
-            return f"“{t}” dizininin alanları geçersiz"
-        if any(kinds[k] == "binary" for k in named):
-            return f"“{t}” dizini bayt tutan alana kurulmaz"
-        if x.get("nullsEqual") and not x.get("unique"):
-            return f"“{t}” dizini tekil değil; boşlar aynı sayılmaz"
-        if any(o["fields"] == named for o in seen):
-            return f"“{t}” dizini başka bir dizinin alanlarını aynı sırayla tutar"
-        seen.append(x)
     return None
 
 
@@ -2614,16 +1104,11 @@ def fields_problem(fields):
                 return f"“{name}” çok değerli; değer listesinde “;” olamaz"
             if all(c.get("retired") for c in vs):
                 return f"“{name}” alanının bütün değerleri kullanımdan kalkmış"
-            # Schema 60: a value's description and days.
+            # Schema 60: a value's description.
             for c in vs:
                 if "description" in c and (not c["description"].strip(JS_SPACE) or len(c["description"]) > 500):
                     return f"“{name}” alanının “{c['code']}” değerinin açıklaması geçersiz"
-                for k in ("from", "until"):
-                    if k in c and not _is_date(c[k]):
-                        return f"“{name}” alanının “{c['code']}” değerinin geçerlilik tarihi geçersiz"
-                if "from" in c and "until" in c and c["from"] > c["until"]:
-                    return f"“{name}” alanının “{c['code']}” değerinin geçerliliği bitişinden sonra başlıyor"
-        # Schema 60: the range's left-out ends, the unit, unique.
+        # Schema 60: the range's left-out ends, the unit.
         if f.get("minExclusive") and "min" not in f:
             return f"“{name}” alanının alt ucu en azı olmadan hariç tutulamaz"
         if f.get("maxExclusive") and "max" not in f:
@@ -2638,34 +1123,10 @@ def fields_problem(fields):
             if kind not in ("integer", "decimal", "bigint") or not u.strip(JS_SPACE) or u.strip(JS_SPACE) != u or len(u) > 16 \
                     or any(unicodedata.category(c) == "Cc" for c in u):
                 return f"“{name}” alanının birimi geçersiz"
-        if f.get("unique") and (kind == "boolean" or f.get("multiple")):
-            return f"“{name}” alanı tekil olamaz"
-        units = kind in ("integer", "bigint") or (kind == "decimal" and "scale" in f)
-        if f.get("split") == "ratio" and not units:
-            return f"“{name}” alanı oranla paylaştırılamaz"
-        if f.get("merge") == "sum" and not units:
-            return f"“{name}” alanı toplanamaz"
-        if f.get("merge") in ("min", "max") and kind not in ("integer", "decimal"):
-            return f"“{name}” alanında en küçüğü ve en büyüğü yalnız sayı alanlarında olur"
         if f.get("multiple") and kind != "text":
             return f"“{name}” alanı çok değerli olamaz"
         if "default" in f and not _default_fits(f, f["default"]):
             return f"“{name}” alanının varsayılanı alanın kurallarına uymuyor"
-        # Schema 133: the bound column's texts: not blank, not padded, no control character.
-        if "column" in f:
-            c = f["column"]
-
-            def bad(s, most):
-                return not s.strip(JS_SPACE) or s.strip(JS_SPACE) != s or len(s) > most \
-                    or any(unicodedata.category(ch) == "Cc" for ch in s)
-
-            if "made" in c and bad(c["made"], MAX_MADE):
-                return f"“{name}” alanında veritabanının verdiği değerin metni geçersiz"
-            r = c.get("refers")
-            if r and any(bad(r[k], MAX_REFERS_NAME) for k in ("table", "column", "label") if k in r):
-                return f"“{name}” alanının başvurduğu tablonun adı geçersiz"
-            if "check" in c and bad(c["check"], MAX_CHECK_SQL):
-                return f"“{name}” alanının değerlerini veren kısıtın adı geçersiz"
         retired = [c["code"] for c in f.get("values", []) if c.get("retired")]
         parts = f["default"].split("; ") if f.get("multiple") and "default" in f else [f.get("default")]
         if "default" in f and any(p in retired for p in parts):
@@ -2679,419 +1140,10 @@ def fields_problem(fields):
             fid = f["id"]
             if not fid.strip(JS_SPACE) or fid.strip(JS_SPACE) != fid or len(fid) > 64 or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in fid):
                 return f"“{name}” alanının kimliği geçersiz"
-        # Schema 60: the value list it links, by its id.
-        if "domain" in f and (not f["domain"] or len(f["domain"]) > 64):
-            return f"“{name}” alanının değer listesi kimliği geçersiz"
         stable = f.get("id", name)
         if stable in keys:
             return f"“{stable}” kimliği iki alanda var"
         keys.add(stable)
-    return None
-
-
-MOST_DOMAINS = 200
-
-
-def domains_problem(domains):
-    """The contract's `domains_problem`: at most 200 lists, ids and names that hold (names unique,
-    folded to lower case), a description within 500 characters, a coded list or a range, never both, not every code
-    retired, the values and bounds a field of the list's kind could hold."""
-    if len(domains) > MOST_DOMAINS:
-        return f"projede en çok {MOST_DOMAINS} değer listesi olur"
-    ids, names = set(), set()
-    for d in domains:
-        for k in ("id", "name"):
-            t = d[k]
-            if not t.strip() or t.strip() != t or len(t) > 64 or any(unicodedata.category(c) == "Cc" for c in t):
-                return f"değer listesinin {k} geçersiz"
-        if "description" in d and (not d["description"].strip() or len(d["description"]) > 500):
-            return f"“{d['name']}” listesinin açıklaması geçersiz"
-        ranged = "min" in d or "max" in d
-        if ("values" in d) == ranged:
-            return f"“{d['name']}” listesi ya kod listesi ya aralık olmalı"
-        if "values" in d and all(c.get("retired") for c in d["values"]):
-            return f"“{d['name']}” listesinin bütün kodları kullanımdan kalkmış"
-        probe = {"name": d["name"], "kind": d["kind"],
-                 **{k: d[k] for k in ("values", "min", "max", "minExclusive", "maxExclusive", "unit") if k in d}}
-        problem = fields_problem([probe])
-        if problem:
-            return problem
-        if d["id"] in ids:
-            return f"“{d['id']}” kimlikli iki değer listesi var"
-        if d["name"].lower() in names:
-            return f"“{d['name']}” adlı iki değer listesi var"
-        ids.add(d["id"])
-        names.add(d["name"].lower())
-    return None
-
-
-# The forms' bounds (kentos_contracts::forms).
-MOST_FORMS = 100
-MOST_FORM_ITEMS = 500
-MOST_FORM_RELEASES = 50
-MOST_FORM_NAME = 64
-# docs/adr/8057 §12: `ext.`, an extension's id (128) and its tool's (63).
-MOST_EXTENSION_TOOL = 196
-_EXTENSION_PART = re.compile(r"[a-z](?:[a-z0-9-]*[a-z0-9])?")
-_PIN_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
-
-
-def _action_tool_ok(tool):
-    """A registered processing tool's id: dotted parts of ASCII letters and digits, a letter
-    first, at most 64; an extension's tool `ext.<eklenti>.<araç>` (docs/adr/8057 §12) in lower-case letters, digits
-    and hyphens, at most 196."""
-    if tool.startswith("ext."):
-        parts = tool[4:].split(".")
-        return len(tool) <= MOST_EXTENSION_TOOL and len(parts) >= 3 and all(
-            len(p) <= 63 and _EXTENSION_PART.fullmatch(p) for p in parts)
-    parts = tool.split(".")
-    return len(tool) <= MOST_FORM_NAME and len(parts) >= 2 and all(
-        p and p[0].isascii() and p[0].isalpha() and all(c.isascii() and c.isalnum() for c in p) for p in parts)
-
-
-def _action_pin_ok(pin, tool):
-    """An extension tool's pin: that tool's extension, a version and a sha256 digest (docs/adr/8057 §12)."""
-    if not tool.startswith("ext.") or not _action_tool_ok(tool):
-        return False
-    version = pin["version"]
-    return (pin["extension"] == tool[4:].rsplit(".", 1)[0] and 0 < len(version) <= MOST_FORM_NAME
-            and all(c.isascii() and (c.isalnum() or c in ".-+") for c in version)
-            and _PIN_DIGEST.fullmatch(pin["digest"]) is not None)
-MOST_FORM_TEXT = 1000
-MOST_FORM_RULE = 2000
-MOST_FORM_CHECKS = 20
-MOST_FORM_DEPTH = 4
-
-
-def canonical_json(v):
-    """The canonical JSON of docs/adr/0253 §2 for the values a form holds (texts, whole numbers, true, lists, maps): no
-    white space, keys by their UTF-8 bytes (code points), only the escapes JSON requires."""
-    if v is True:
-        return "true"
-    if v is False:
-        return "false"
-    if v is None:
-        return "null"
-    if type(v) is int:
-        return str(v)
-    if type(v) is str:
-        out = ['"']
-        for c in v:
-            o = ord(c)
-            if c == '"':
-                out.append('\\"')
-            elif c == "\\":
-                out.append("\\\\")
-            elif c in "\b\f\n\r\t":
-                out.append({"\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t"}[c])
-            elif o < 0x20:
-                out.append("\\u%04x" % o)
-            else:
-                out.append(c)
-        out.append('"')
-        return "".join(out)
-    if type(v) is list:
-        return "[" + ",".join(canonical_json(x) for x in v) + "]"
-    if type(v) is dict:
-        return "{" + ",".join(canonical_json(k) + ":" + canonical_json(v[k]) for k in sorted(v, key=lambda k: k.encode("utf-8"))) + "}"
-    raise ValueError(f"formda beklenmeyen değer: {v!r}")
-
-
-def _form_id_ok(i):
-    return 1 <= len(i) <= MOST_FORM_NAME and all(c.isalnum() or c in "-_." for c in i)
-
-
-def _form_name_ok(n):
-    t = n.strip()
-    return bool(t) and t == n and len(n) <= MOST_FORM_NAME and not any(unicodedata.category(c) == "Cc" for c in n)
-
-
-def _form_text_ok(t, most):
-    return len(t) <= most and not any(unicodedata.category(c) == "Cc" and c != "\n" for c in t)
-
-
-def _rule_ok(r):
-    return bool(r.strip()) and _form_text_ok(r, MOST_FORM_RULE)
-
-
-def body_problem(body):
-    """The contract's `body_problem`: unique ids that hold, tabs only at the top and alone there, four levels, 500 items,
-    names, texts and rules within their lengths, one or two columns, checks with a rule and a message."""
-    walked = []
-
-    def walk(items, depth):
-        for i in items:
-            walked.append((depth, i))
-            walk(i.get("items", []), depth + 1)
-
-    walk(body["items"], 0)
-    if len(walked) > MOST_FORM_ITEMS:
-        return "formda çok öğe var"
-    tops = [i for i in body["items"] if i["type"] == "tab"]
-    if tops and len(tops) != len(body["items"]):
-        return "formun üstünde sekmelerle başka öğeler var"
-    # a form of steps is one of two or more tabs.
-    if body.get("steps") and len(tops) < 2:
-        return "adım adım form en az iki sekmeden olur"
-    seen = set()
-    for depth, i in walked:
-        iid = i["id"]
-        if not _form_id_ok(iid):
-            return f"“{iid}” bir öğe kimliği olamaz"
-        if iid in seen:
-            return f"“{iid}” kimliği iki kez kullanılmış"
-        seen.add(iid)
-        if depth >= MOST_FORM_DEPTH:
-            return f"“{iid}” çok derinde"
-        t = i["type"]
-        if t == "tab" and (depth > 0 or not _form_name_ok(i["label"])):
-            return f"“{iid}” sekmesi yalnız üstte ve adlı olur"
-        if t == "tab" and "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
-            return f"“{iid}” sekmesinin kuralı geçersiz"
-        if t == "group":
-            if "label" in i and not _form_name_ok(i["label"]):
-                return f"“{iid}” grubunun adı geçersiz"
-            if "columns" in i and i["columns"] not in (1, 2):
-                return f"“{iid}” grubu bir ya da iki sütun olur"
-            if "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
-                return f"“{iid}” grubunun kuralı geçersiz"
-        if t == "note" and (not i["text"].strip() or not _form_text_ok(i["text"], MOST_FORM_TEXT)):
-            return f"“{iid}” notu geçersiz"
-        if t == "related":
-            # the objects of another layer whose field holds this record's id.
-            if "label" in i and not _form_name_ok(i["label"]):
-                return f"“{iid}” öğesinin adı geçersiz"
-            if any(not i[k].strip() or len(i[k]) > MOST_FORM_NAME for k in ("layer", "field")):
-                return f"“{iid}” öğesinin katmanı ve alanı yazılmalı"
-            if "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
-                return f"“{iid}” öğesinin kuralı geçersiz"
-            cols = i.get("columns", [])
-            if "columns" in i and not cols:
-                return f"“{iid}” öğesinin boş sütun listesi yazılmaz"
-            if len(cols) > 8 or len(set(cols)) != len(cols) or any(not c.strip() for c in cols):
-                return f"“{iid}” öğesinin sütunları geçersiz"
-            acts = i.get("actions", [])
-            if len(set(acts)) != len(acts):
-                return f"“{iid}” öğesinin eylemleri birer kez yazılır"
-        if t == "attachments":
-            if "label" in i and not _form_name_ok(i["label"]):
-                return f"“{iid}” öğesinin adı geçersiz"
-            lo, hi = i.get("min"), i.get("max")
-            if any(n is not None and n > 100 for n in (lo, hi)) or (lo is not None and hi is not None and lo > hi):
-                return f"“{iid}” öğesinin sayıları geçersiz"
-            if "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
-                return f"“{iid}” öğesinin kuralı geçersiz"
-        if t in ("location", "divider") and "label" in i and not _form_name_ok(i["label"]):
-            return f"“{iid}” öğesinin adı geçersiz"
-        if t in ("location", "divider", "action") and "visibleWhen" in i and not _rule_ok(i["visibleWhen"]):
-            return f"“{iid}” öğesinin kuralı geçersiz"
-        if t == "action":
-            # a tool by its id, a step by its label, the others no target.
-            kind = i.get("kind", "tool")
-            if not _form_name_ok(i["label"]):
-                return f"“{iid}” eylemi geçersiz"
-            if kind == "tool":
-                tool = i.get("tool")
-                if tool is None or "step" in i or not _action_tool_ok(tool):
-                    return f"“{iid}” eylemi geçersiz"
-                if "pin" in i and not _action_pin_ok(i["pin"], tool):
-                    return f"“{iid}” eyleminin sabitlemesi geçersiz"
-            elif kind == "step":
-                if "tool" in i or "step" not in i or not _form_name_ok(i["step"]) or "runs" in i or "pin" in i:
-                    return f"“{iid}” eylemi geçersiz"
-            elif "tool" in i or "step" in i or "runs" in i or "pin" in i:
-                return f"“{iid}” eylemi geçersiz"
-        if t == "field":
-            if not i["field"].strip() or len(i["field"]) > MOST_FORM_NAME:
-                return f"“{iid}” öğesinin alanı yazılmamış"
-            if "label" in i and not _form_name_ok(i["label"]):
-                return f"“{iid}” alanının etiketi geçersiz"
-            if any(k in i and not _form_text_ok(i[k], MOST_FORM_TEXT) for k in ("help", "placeholder", "default")):
-                return f"“{iid}” alanının bir metni çok uzun"
-            if any(k in i and not _rule_ok(i[k]) for k in ("visibleWhen", "requiredWhen", "readOnlyWhen", "defaultExpr",
-                                                         "calculate", "choiceFilter")):
-                return f"“{iid}” öğesinin kuralı geçersiz"
-            lk = i.get("lookup")
-            if lk is not None:
-                # a field's list from another layer; its order,
-                # columns, page, copies, stamp and tolerance.
-                names = [lk["layer"], lk["key"]] + ([lk["label"]] if "label" in lk else []) + \
-                    [n for m in lk.get("matches", []) for n in (m["field"], m["record"])] + \
-                    ([lk["sort"]["field"]] if "sort" in lk else []) + lk.get("columns", []) + \
-                    [n for c in lk.get("copy", []) for n in (c["from"], c["to"])] + \
-                    ([lk["stamp"]] if "stamp" in lk else [])
-                if any(not n.strip() or len(n) > MOST_FORM_NAME for n in names) \
-                        or len(lk.get("matches", [])) > MOST_FORM_CHECKS \
-                        or len(lk.get("copy", [])) > MOST_FORM_CHECKS \
-                        or ("filter" in lk and not _rule_ok(lk["filter"])):
-                    return f"“{iid}” alanının listesi geçersiz"
-                tol = lk.get("spatial", {}).get("tolerance")
-                if len(lk.get("columns", [])) > 4 or not 0 < lk.get("limit", 1) <= 1000 \
-                        or (tol is not None and (tol != tol or tol in (float("inf"), float("-inf")) or tol < 0)):
-                    return f"“{iid}” alanının listesinin sınırları geçersiz"
-            if "minSearch" in i and not 0 < i["minSearch"] <= 10:
-                return f"“{iid}” alanının aramaya başlama harf sayısı geçersiz"
-            checks = i.get("checks", [])
-            if len(checks) > MOST_FORM_CHECKS or any(not _rule_ok(c["rule"]) or not c["message"].strip() or not _form_text_ok(c["message"], MOST_FORM_TEXT) for c in checks):
-                return f"“{iid}” alanının denetimi geçersiz"
-    # at most 50 scenarios, each named once, 1–64 characters, no white space at its ends.
-    tests = body.get("tests", [])
-    if len(tests) > 50:
-        return f"Bir formda en çok 50 senaryo olur; {len(tests)} var."
-    names = set()
-    for t in tests:
-        n = t["name"]
-        if not n.strip() or n.strip() != n or len(n) > 64:
-            return f"“{n}” bir senaryo adı olamaz"
-        if n in names:
-            return f"“{n}” senaryosu formda iki kez var."
-        names.add(n)
-    return None
-
-
-def relations_problem(relations):
-    """The contract's `relations_problem`: at most 100, ids and names that hold, ids unique, the
-    layers and the field written."""
-    if len(relations) > 100:
-        return "projede çok ilişki var"
-    ids = set()
-    for r in relations:
-        if not _form_id_ok(r["id"]) or r["id"] in ids:
-            return f"“{r['id']}” bir ilişki kimliği olamaz ya da iki kez kullanılmış"
-        ids.add(r["id"])
-        if not _form_name_ok(r["name"]):
-            return f"“{r['id']}” ilişkisinin adı geçersiz"
-        if any(not r[k].strip() or len(r[k]) > MOST_FORM_NAME for k in ("parent", "child", "field")):
-            return f"“{r['id']}” ilişkisinin katmanları ve alanı yazılmalı"
-        # A parent key is never blank: none is not written.
-        if "parentKey" in r and (not r["parentKey"].strip() or len(r["parentKey"]) > MOST_FORM_NAME):
-            return f"“{r['id']}” ilişkisinin üst anahtarı boş olamaz"
-    return None
-
-
-def join_views_problem(views):
-    """The contract's `join_views_problem`: at most 50, each view's id and name holding, its layers
-    and keys written, at most 200 fields none empty or twice, ids unique."""
-    if len(views) > 50:
-        return "projede çok birleşik görünüm var"
-    ids = set()
-    for v in views:
-        if not _form_id_ok(v["id"]):
-            return f"“{v['id']}” bir görünüm kimliği olamaz"
-        if not _form_name_ok(v["name"]):
-            return f"“{v['id']}” görünümünün adı geçersiz"
-        if any(not v[k] for k in ("layer", "key", "withKey")):
-            return f"“{v['name']}” görünümünün katmanları ve anahtarları yazılmalı"
-        # the joined records are a layer's (`with`) or a source's table's (`source`), never both.
-        source = v.get("source")
-        if (source is None) == (not v["with"]):
-            return f"“{v['name']}” görünümü ya bir katmanla ya bir kaynak tablosuyla birleşir"
-        if source is not None:
-            if not source["path"].strip() or not source["table"].strip():
-                return f"“{v['name']}” görünümünün kaynak tablosunun yolu ya da adı yazılmamış"
-            low = source["path"].lower()
-            for scheme in ("postgresql://", "postgres://"):
-                if low.startswith(scheme) and ":" in low[len(scheme):].split("@", 1)[0] and "@" in low[len(scheme):]:
-                    return f"“{v['name']}” görünümünün kaynak adresinde parola var"
-        # at most 20 summing columns, names holding and unique, a field for all but a count.
-        aggregates = v.get("aggregates", [])
-        if len(aggregates) > 20:
-            return f"“{v['name']}” görünümünde çok toplama sütunu var"
-        names = set()
-        for a in aggregates:
-            if not _form_name_ok(a["name"]) or a["name"] in names:
-                return f"“{v['name']}” görünümünün toplama sütunlarının adları geçersiz"
-            names.add(a["name"])
-            if "field" not in a and a["how"] != "count":
-                return f"“{a['name']}” toplama sütunu bir alan ister"
-            if "field" in a and not a["field"]:
-                return f"“{a['name']}” toplama sütununun alanı boş"
-        fields = v.get("fields", [])
-        if len(fields) > 200 or any(not f for f in fields) or len(set(fields)) != len(fields):
-            return f"“{v['name']}” görünümünün alanları geçersiz"
-        if v["id"] in ids:
-            return f"“{v['id']}” kimlikli iki birleşik görünüm var"
-        ids.add(v["id"])
-    return None
-
-
-def event_links_problem(links):
-    """The contract's `event_links_problem`: at most 50 links, each link's id and name holding, an
-    event layer, 1-16 distinct route layers none the event layer, the field names written, a point link's measure or
-    a line link's from and to (never the other's), a tolerance of zero or more; ids unique, an event layer of one
-    link only and never another link's route layer."""
-    if len(links) > 50:
-        return "projede çok olay bağı var"
-    ids, layers = set(), set()
-    for l in links:
-        if not _form_id_ok(l["id"]):
-            return f"“{l['id']}” bir bağ kimliği olamaz"
-        if not _form_name_ok(l["name"]):
-            return f"“{l['id']}” bağının adı geçersiz"
-        routes = l["routes"]
-        if not l["events"] or not 1 <= len(routes) <= 16 or any(not r for r in routes) or len(set(routes)) != len(routes) \
-                or l["events"] in routes:
-            return f"“{l['name']}” bağının katmanları geçersiz"
-        names = [l["routeField"], l["eventRoute"]] + [l[k] for k in ("measure", "from", "to", "offset") if k in l]
-        if any(not n for n in names):
-            return f"“{l['name']}” bağının bir alanı boş"
-        if l["kind"] == "point":
-            if "measure" not in l or "from" in l or "to" in l:
-                return f"“{l['name']}” nokta bağının ölçü alanı yanlış"
-        elif "from" not in l or "to" not in l or "measure" in l:
-            return f"“{l['name']}” çizgi bağının ölçü alanları yanlış"
-        if "tolerance" in l and not l["tolerance"] >= 0:
-            return f"“{l['name']}” bağının toleransı geçersiz"
-        if l["id"] in ids:
-            return f"“{l['id']}” kimlikli iki olay bağı var"
-        if l["events"] in layers:
-            return f"“{l['events']}” katmanının olayları iki bağda"
-        ids.add(l["id"])
-        layers.add(l["events"])
-    for l in links:
-        if any(l["events"] in m["routes"] for m in links):
-            return f"“{l['events']}” katmanı hem olay hem rota katmanı"
-    return None
-
-
-def forms_problem(forms):
-    """The contract's `forms_problem`: at most 100 forms with ids and names that hold, ids unique, a layer, bodies that
-    hold, releases numbered on from the first with their body's digest (the first 32 hex digits of the SHA-256 of its
-    canonical JSON), at most 50, `enforce` only with a release."""
-    if len(forms) > MOST_FORMS:
-        return "projede çok form var"
-    ids = set()
-    for f in forms:
-        if not _form_id_ok(f["id"]) or f["id"] in ids:
-            return f"“{f['id']}” bir form kimliği olamaz ya da iki kez kullanılmış"
-        ids.add(f["id"])
-        if not _form_name_ok(f["name"]):
-            return f"“{f['id']}” formunun adı geçersiz"
-        if not f["layer"].strip():
-            return f"“{f['name']}” formunun katmanı yazılmamış"
-        problem = body_problem(f["draft"])
-        if problem:
-            return problem
-        releases = f.get("releases", [])
-        if len(releases) > MOST_FORM_RELEASES:
-            return f"“{f['name']}” formunun çok yayını var"
-        for k, r in enumerate(releases):
-            if r["version"] == 0 or r["version"] != releases[0]["version"] + k:
-                return f"“{f['name']}” formunun yayınları sırayla numaralanmamış"
-            problem = body_problem(r["body"])
-            if problem:
-                return problem
-            if r["digest"] != hashlib.sha256(canonical_json(r["body"]).encode("utf-8")).hexdigest()[:32]:
-                return f"“{f['name']}” formunun {r['version']}. yayınının özeti içeriğine uymuyor"
-            if "note" in r and not _form_text_ok(r["note"], MOST_FORM_TEXT):
-                return f"“{f['name']}” formunun yayın notu çok uzun"
-        if f.get("enforce") and not releases:
-            return f"“{f['name']}” formu yayınlanmadan kuralları uygulanamaz"
-        # at most 200 comments, numbered once, with a text.
-        comments = f.get("comments", [])
-        if len(comments) > 200 or len({c["id"] for c in comments}) != len(comments) or any(
-                c["id"] == 0 or not c["text"].strip() or not _form_text_ok(c["text"], MOST_FORM_TEXT) for c in comments):
-            return f"“{f['name']}” formunun yorumları geçersiz"
     return None
 
 
@@ -3159,7 +1211,6 @@ def choices_problem(choices):
             return "bir datum çifti için en çok bir seçim olur"
         pairs.append(pair)
     return None
-
 
 
 def parameter_name_ok(name):
@@ -3542,7 +1593,6 @@ class _Schema:
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.working_elevation = WORKING_ELEVATION_EXTENSION in extensions
         self.xyz = XYZ_EXTENSION in extensions
-        self.plan_parts = PLAN_PARTS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -3653,14 +1703,6 @@ class _Schema:
         names = ("minX", "minY", "maxX", "maxY")
         return {n: self.at(i, self.float, x) for i, (n, x) in enumerate(zip(names, v))}
 
-    def keyed(self, of):
-        """A map of text keys to values `of` reads."""
-        def read(v):
-            if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
-            return {k: self.at(k, of, x) for k, x in v.items()}
-        return read
-
     def attrs(self, v):
         if type(v) is not dict:
             self.fail("wrong_type", "harita olmalı")
@@ -3711,8 +1753,8 @@ class _Schema:
         if v.get("format") != DOCUMENT_FORMAT:
             self.fail("schema_format", f"KentOS çizimi değil (format ≠ {DOCUMENT_FORMAT})")
         version = v.get("version")
-        if type(version) is not int or version not in SCHEMAS:
-            self.fail("schema_version", f"belge şeması sürümü {version!r} okunamıyor (desteklenen: {', '.join(map(str, SCHEMAS))})")
+        if type(version) is not int or not DOCUMENT_VERSION <= version <= NEWEST_SCHEMA:
+            self.fail("schema_version", f"belge şeması sürümü {version!r} okunamıyor (desteklenen: {DOCUMENT_VERSION}–{NEWEST_SCHEMA})")
         # In an older schema these fields are unknown ones.
         self.weights = version >= SCHEMA_WITH_LINE_WEIGHTS
         self.elevations = version >= SCHEMA_WITH_ELEVATIONS
@@ -3730,7 +1772,6 @@ class _Schema:
         self.measures = version >= SCHEMA_WITH_MEASURES
         self.attachments = version >= SCHEMA_WITH_ATTACHMENTS
         self.compose = version >= SCHEMA_WITH_COMPOSE
-        self.addresses = version >= SCHEMA_WITH_ADDRESSES
         self.dim_refs = version >= SCHEMA_WITH_DIMENSION_REFS
         self.sheets = version >= SCHEMA_WITH_SHEETS
         self.requests = version >= SCHEMA_WITH_REQUESTS
@@ -3761,19 +1802,6 @@ class _Schema:
         self.table_style_defs = version >= SCHEMA_WITH_TABLE_STYLES
         self.dimension_text_styles = version >= SCHEMA_WITH_DIMENSION_TEXT_STYLES
         self.leader_text_styles = version >= SCHEMA_WITH_LEADER_TEXT_STYLES
-        self.map_work = version >= SCHEMA_WITH_MAP_WORK
-        self.map_work_relative = version >= SCHEMA_WITH_MAP_WORK_RELATIVE
-        self.map_survey = version >= SCHEMA_WITH_MAP_SURVEY
-        self.map_surfaces = version >= SCHEMA_WITH_MAP_SURFACES
-        self.surface_edits = version >= SCHEMA_WITH_SURFACE_EDITS
-        self.map_platforms = version >= SCHEMA_WITH_MAP_PLATFORMS
-        self.map_drawings = version >= SCHEMA_WITH_MAP_DRAWINGS
-        self.cutfill_drawings = version >= SCHEMA_WITH_CUTFILL_DRAWINGS
-        self.pipe_profile_drawings = version >= SCHEMA_WITH_PIPE_PROFILE_DRAWINGS
-        self.sheet_contour_drawings = version >= SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS
-        self.work_stamps = version >= SCHEMA_WITH_WORK_STAMPS
-        self.known_velocities = version >= SCHEMA_WITH_KNOWN_VELOCITIES
-        self.gnss_network = version >= SCHEMA_WITH_GNSS_NETWORK
         self.standard_exceptions = version >= SCHEMA_WITH_STANDARD_EXCEPTIONS
         self.long_patterns = version >= SCHEMA_WITH_LONG_PATTERNS
         self.shape_resources = version >= SCHEMA_WITH_SHAPE_RESOURCES
@@ -3786,7 +1814,6 @@ class _Schema:
         self.hatch_extras = version >= SCHEMA_WITH_HATCH_EXTRAS
         self.forms = version >= SCHEMA_WITH_FORMS
         self.constraints = version >= SCHEMA_WITH_CONSTRAINTS
-        self.sources = version >= SCHEMA_WITH_SOURCES
         self.walls = version >= SCHEMA_WITH_WALLS
         self.wall_joins = version >= SCHEMA_WITH_WALL_JOINS
         self.openings = version >= SCHEMA_WITH_OPENINGS
@@ -3823,42 +1850,15 @@ class _Schema:
         self.xref_paths = version >= SCHEMA_WITH_XREF_PATHS
         self.clipping = version >= SCHEMA_WITH_CLIPPING
         self.heights = version >= SCHEMA_WITH_HEIGHTS
-        self.network_turns = version >= SCHEMA_WITH_NETWORK_TURNS
         self.georef = version >= SCHEMA_WITH_GEOREF
-        self.join_views = version >= SCHEMA_WITH_JOIN_VIEWS
-        self.recorded_time = version >= SCHEMA_WITH_RECORDED_TIME
-        self.source_bases = version >= SCHEMA_WITH_SOURCE_BASES
-        self.source_field_bases = version >= SCHEMA_WITH_SOURCE_FIELD_BASES
-        self.network_terminals = version >= SCHEMA_WITH_NETWORK_TERMINALS
-        self.network_configs = version >= SCHEMA_WITH_NETWORK_CONFIGS
-        self.network_profiles = version >= SCHEMA_WITH_NETWORK_PROFILES
-        self.timed_closures = version >= SCHEMA_WITH_TIMED_CLOSURES
-        self.linear_events = version >= SCHEMA_WITH_LINEAR_EVENTS
-        self.profile_files = version >= SCHEMA_WITH_PROFILE_FILES
         self.source_crs = version >= SCHEMA_WITH_SOURCE_CRS
-        self.exception_digests = version >= SCHEMA_WITH_EXCEPTION_DIGESTS
-        self.topology_reviews = version >= SCHEMA_WITH_TOPOLOGY_REVIEWS
         self.georef_crs = version >= SCHEMA_WITH_GEOREF_CRS
-        self.lineage = version >= SCHEMA_WITH_LINEAGE
         self.layer_geometry = version >= SCHEMA_WITH_LAYER_GEOMETRY
         self.tile_tables = version >= SCHEMA_WITH_RASTER_TILES
         self.field_kinds = version >= SCHEMA_WITH_FIELD_KINDS
-        self.join_sources = version >= SCHEMA_WITH_JOIN_SOURCES
-        self.datasets = version >= SCHEMA_WITH_DATASETS
+        self.derivations = version >= SCHEMA_WITH_DERIVATIONS
         self.withheld_fields = version >= SCHEMA_WITH_WITHHELD_FIELDS
-        self.field_columns = version >= SCHEMA_WITH_FIELD_COLUMNS
-        self.table_constraints = version >= SCHEMA_WITH_TABLE_CONSTRAINTS
         self.cad_work = version >= SCHEMA_WITH_CAD_WORK
-        self.road_work = version >= SCHEMA_WITH_ROAD_WORK
-        self.road_pavement = version >= SCHEMA_WITH_ROAD_PAVEMENT
-        self.road_pivot = version >= SCHEMA_WITH_ROAD_PIVOT
-        self.road_grades = version >= SCHEMA_WITH_ROAD_GRADES
-        self.road_ove = version >= SCHEMA_WITH_ROAD_OVE
-        self.road_speed = version >= SCHEMA_WITH_ROAD_SPEED
-        self.road_places = version >= SCHEMA_WITH_ROAD_PLACES
-        self.road_cloud_heights = version >= SCHEMA_WITH_ROAD_CLOUD_HEIGHTS
-        self.road_cloud_conversions = version >= SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS
-        self.road_approval_sources = version >= SCHEMA_WITH_ROAD_APPROVAL_SOURCES
         self.plan_cut = version >= SCHEMA_WITH_PLAN_CUT
         self.line_groups = version >= SCHEMA_WITH_LINE_GROUPS
         self.ellipse_tags = version >= SCHEMA_WITH_ELLIPSE_TAGS
@@ -3888,20 +1888,7 @@ class _Schema:
         self.grid_bonds = version >= SCHEMA_WITH_GRID_BONDS
         self.column_side_bonds = version >= SCHEMA_WITH_COLUMN_SIDE_BONDS
         self.module_scope = version >= SCHEMA_WITH_MODULE_SCOPE
-        self.section_breaks = version >= SCHEMA_WITH_SECTION_BREAKS
-        self.volume_curve = version >= SCHEMA_WITH_VOLUME_CURVE
-        self.corridor_sampling = version >= SCHEMA_WITH_CORRIDOR_SAMPLING
-        self.haul_sorting = version >= SCHEMA_WITH_HAUL_SORTING
-        self.profile_crossings = version >= SCHEMA_WITH_PROFILE_CROSSINGS
-        self.volume_history = version >= SCHEMA_WITH_VOLUME_HISTORY
-        self.haul_approval = version >= SCHEMA_WITH_HAUL_APPROVAL
-        self.haul_network = version >= SCHEMA_WITH_HAUL_NETWORK
-        self.volume_states = version >= SCHEMA_WITH_VOLUME_STATES
-        self.cut_benches = version >= SCHEMA_WITH_CUT_BENCHES
-        self.slope_transitions = version >= SCHEMA_WITH_SLOPE_TRANSITIONS
-        self.volume_grid = version >= SCHEMA_WITH_VOLUME_GRID
         self.extraction = version >= SCHEMA_WITH_EXTRACTION
-        self.layer_indexes = version >= SCHEMA_WITH_LAYER_INDEXES
         self.arc_edge_bonds = version >= SCHEMA_WITH_ARC_EDGE_BONDS
         self.block_publications = version >= SCHEMA_WITH_BLOCK_PUBLICATIONS
         self.block_parameter_groups = version >= SCHEMA_WITH_BLOCK_PARAMETER_GROUPS
@@ -3909,24 +1896,11 @@ class _Schema:
         self.lattice_arrays = version >= SCHEMA_WITH_LATTICE_ARRAYS
         self.arch_bonds = version >= SCHEMA_WITH_ARCH_BONDS
         self.boundary_bonds = version >= SCHEMA_WITH_BOUNDARY_BONDS
-        self.drawing_provenance = version >= SCHEMA_WITH_DRAWING_PROVENANCE
-        self.approved_objects = version >= SCHEMA_WITH_APPROVED_OBJECTS
-        self.approved_parts = version >= SCHEMA_WITH_APPROVED_PARTS
-        self.approved_values = version >= SCHEMA_WITH_APPROVED_VALUES
-        self.work_profiles = version >= SCHEMA_WITH_WORK_PROFILES
-        self.gnss_sessions = version >= SCHEMA_WITH_GNSS_SESSIONS
-        self.parcel_drafts = version >= SCHEMA_WITH_PARCEL_DRAFTS
-        self.surface_pastes = version >= SCHEMA_WITH_SURFACE_PASTES
         self.review_decisions = version >= SCHEMA_WITH_REVIEW_DECISIONS
-        self.parcel_register = version >= SCHEMA_WITH_PARCEL_REGISTER
-        self.zoning_drafts = version >= SCHEMA_WITH_ZONING_DRAFTS
         self.cloud_poses = version >= SCHEMA_WITH_CLOUD_POSES
-        self.kept_adjustments = version >= SCHEMA_WITH_KEPT_ADJUSTMENTS
-        self.monitoring_reviews = version >= SCHEMA_WITH_MONITORING_REVIEWS
         self.tool_layers = version >= SCHEMA_WITH_TOOL_LAYERS
         # A module's data versions (schema 254): what a mass (architecture data 45) needs.
         self.module_data = version >= SCHEMA_WITH_MODULE_VERSIONS
-        self.layer_mobile = version >= SCHEMA_WITH_LAYER_MOBILE
         self.name_links = version >= SCHEMA_WITH_NAME_LINKS
         self.building_parts = version >= SCHEMA_WITH_BUILDING_PARTS
         self.opening_types = version >= SCHEMA_WITH_OPENING_TYPES
@@ -3956,22 +1930,11 @@ class _Schema:
         self.drawing_unit = version >= SCHEMA_WITH_DRAWING_UNIT
         self.second_srid = version >= SCHEMA_WITH_SECOND_SRID
         self.custom_crs = version >= SCHEMA_WITH_CUSTOM_CRS
-        self.survey_fields = version >= SCHEMA_WITH_SURVEY
-        self.traverse_tolerances = version >= SCHEMA_WITH_TRAVERSE_TOLERANCES
-        self.ground = version >= SCHEMA_WITH_GROUND
         self.layer_states = version >= SCHEMA_WITH_LAYER_STATES
-        self.topology = version >= SCHEMA_WITH_TOPOLOGY
-        self.survey_sigmas = version >= SCHEMA_WITH_SURVEY_SIGMAS
         self.annotation = version >= SCHEMA_WITH_ANNOTATION
-        self.services = version >= SCHEMA_WITH_SERVICES
-        self.networks = version >= SCHEMA_WITH_NETWORKS
-        self.temporal = version >= SCHEMA_WITH_TEMPORAL
-        self.filters = version >= SCHEMA_WITH_FILTERS
-        self.labels = version >= SCHEMA_WITH_LABELS
         self.variables = version >= SCHEMA_WITH_VARIABLES
         modules = {"modules": (self.module_versions, False)} if version >= SCHEMA_WITH_MODULE_VERSIONS else {}
-        # The GIS data's version (docs/adr/8057 §15); `module_versions` reads it before the document.
-        self.gis_version = 0
+        # The architecture data's version; `module_versions` reads it before the document.
         self.arch_version = 0
         checked = self.fields({"format": (self.text, True), **modules, "version": (self.uint(32), True), "document": (self.document, True)})(v)
         return checked["document"]
@@ -4012,7 +1975,6 @@ class _Schema:
             name, known = MODULE_VERSIONS[k]
             if x > known:
                 self.fail("schema_version", f"{name} verisi sürüm {x}; bu okuyucunun bildiği: {known}")
-        self.gis_version = m.get("gis", 0)
         self.arch_version = m.get("arch", 0)
         if ext:
             first, x = next(iter(ext.items()))
@@ -4047,32 +2009,6 @@ class _Schema:
         # Schema 73's rules (docs/adr/0334 §1), once the objects are known.
         if "constraints" in d:
             self.check_constraints(d["constraints"], set(self.uids))
-        # Schema 32's links.
-        links = service_links_problem(d["layers"], d["settings"].get("connections", []), d["entities"])
-        if links:
-            place, words = links
-            self.path.extend(place.split("/"))
-            self.fail("bad_value", words)
-        # Schema 34's tree rules.
-        tree = scenarios_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
-        # Schema 35's tree rule.
-        tree = filters_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
-        # Schema 36's tree rule.
-        tree = labels_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
-        # Schema 40's tree rule (docs/adr/0225 §4, §5).
-        tree = infos_problem(d["layers"])
-        if tree:
-            self.path.append("layers")
-            self.fail("bad_value", tree)
         # Schema 41's tree rule (docs/adr/0226 §3, §4).
         tree = composes_problem(d["layers"])
         if tree:
@@ -4856,7 +2792,7 @@ class _Schema:
                 "angleUnit": (self.enum(("grad", "deg")), True),
                 "plotScale": (self.float, True),
                 "workspace": (self.enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
-                **({"cadWork": (self.enum(("architecture", "map", "detail") + (("road",) if self.road_work else ())), False)} if self.cad_work else {}),
+                **({"cadWork": (self.enum(("architecture",)), False)} if self.cad_work else {}),
                 **({"secondSrid": (self.uint(32), False)} if self.second_srid else {}),
                 "drawingFont": (self.enum(("barlow", "arimo", "overpass", "quicksand", "architects-daughter", "courier-prime", "plex-mono")), False),
                 **({"drawingUnit": (self.enum(("mm", "cm", "m", "in", "ft") if self.imperial else ("mm", "cm", "m")), False)} if self.drawing_unit else {}),
@@ -4871,50 +2807,28 @@ class _Schema:
                     if self.custom_crs
                     else {}
                 ),
-                **({"survey": (self.survey, False)} if self.survey_fields else {}),
                 **({"layerStates": (self.layer_states_, False)} if self.layer_states else {}),
                 **({"textStyles": (self.text_styles, False), "dimensionStyles": (self.dimension_styles, False)} if self.styles else {}),
                 **({"leaderStyles": (self.leader_styles, False)} if self.multileader else {}),
-                **({"topology": (self.topology_, False)} if self.topology else {}),
                 **({"annotation": (self.annotation_, False)} if self.annotation else {}),
-                **({"connections": (self.connections_, False)} if self.services else {}),
-                **({"networks": (self.networks_, False)} if self.networks else {}),
                 **({"variables": (self.variables_, False)} if self.variables else {}),
-                **({"addressLocators": (self.address_locators_, False)} if self.addresses else {}),
                 **({"ucs": (self.ucs_, False), "namedUcs": (self.named_ucs_, False)} if self.ucs else {}),
                 **({"lengthStyle": (self.enum(("architectural", "engineering", "fractional")), False)} if self.imperial else {}),
                 **({"namedViews": (self.named_views_, False)} if self.views else {}),
                 **({"viewTemplates": (self.view_templates_, False)} if self.view_templates else {}),
                 **({"lineTypes": (self.line_types_, False), "lineTypeScale": (self.line_type_scale_, False)} if self.patterns else {}),
-                **({"sources": (self.sources_, False)} if self.sources else {}),
-                **({"sourceBases": (self.source_bases_, False)} if self.source_bases else {}),
                 **({"wallStyles": (self.wall_styles_, False), "arch": (self.arch_, False)} if self.walls else {}),
-                **({"forms": (self.forms_, False), "relations": (self.relations_, False),
-                    "domains": (self.domains_, False)} if self.forms else {}),
                 **({"hatchPatterns": (self.hatch_patterns_, False)} if self.hatch_extras else {}),
                 **({"xrefPaths": (self.xref_paths_, False)} if self.xref_paths else {}),
-                **({"joinViews": (self.join_views_, False)} if self.join_views else {}),
-                **({"linearEvents": (self.linear_events_, False)} if self.linear_events else {}),
-                **({"profileFiles": (self.profile_files_, False)} if self.profile_files else {}),
                 **({"standardDocs": (self.standard_docs_, False)} if self.standard_docs else {}),
                 **({"reviewNotes": (self.review_notes_, False)} if self.review_notes else {}),
                 **({"standardExceptions": (self.standard_exceptions_, False)} if self.standard_exceptions else {}),
                 **({"approvedSheetTemplates": (self.approved_sheet_templates_, False)}
                    if self.approved_sheet_templates else {}),
                 **({"tableStyles": (self.table_style_defs_, False)} if self.table_style_defs else {}),
-                **({"lineage": (self.lineage_, False)} if self.lineage else {}),
                 **({"mapSrid": (self.uint(32), False)} if self.source_crs else {}),
                 **({"autoSelect": (self.bool, False)} if self.layer_geometry else {}),
-                **({"editGrouping": (self.enum(("layer", "source", "all")), False)}
-                   if getattr(self, "gis_version", 0) >= GIS_WITH_EDIT_GROUPING else {}),
                 **({"heights": (self.heights_, False), "coordinateEpoch": (self.epoch_, False)} if self.heights else {}),
-                **({"road": (self.road_, False)} if self.road_work else {}),
-                **({"mapWork": (self.map_work_, False)} if self.map_work else {}),
-                **({"mapSurvey": (self.map_survey_, False)} if self.map_survey else {}),
-                **({"parcelRegister": (self.parcel_register_, False)} if self.parcel_register else {}),
-                **({"zoningPlan": (self.zoning_plan_, False)} if self.zoning_drafts else {}),
-                **({"surveyAdjustments": (self.kept_adjustments_, False)} if self.kept_adjustments else {}),
-                **({"monitoringReviews": (self.monitoring_reviews_, False)} if self.monitoring_reviews else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
                 **({"pens": (self.pens_, False)} if self.pens else {}),
                 # The extension `kentos.working-elevation` (ADR 9407 §4): any finite float64 (the CBOR reading refuses
@@ -4922,25 +2836,6 @@ class _Schema:
                 **({"workingElevation": (self.float, False)} if self.working_elevation else {}),
             }
         )(v)
-        # A map's work structure is a map project's.
-        # A map's GNSS archive is a map project's.
-        if "mapSurvey" in s and s.get("cadWork") != "map":
-            self.path.append("mapSurvey")
-            self.fail("bad_value", "GNSS arşivi yalnız harita projesinin olur (cadWork map)")
-        if "mapWork" in s and s.get("cadWork") != "map":
-            self.path.append("mapWork")
-            self.fail("bad_value", "harita işi yalnız harita projesinin olur (cadWork map)")
-        # A road's settings are a road project's; since schema 195 a map project's terrain surfaces
-        # are written there too, and nothing else of a road.
-        if "road" in s and s.get("cadWork") != "road":
-            on_map = s.get("cadWork") == "map" and self.map_surfaces
-            # Since schema 197 its graded pads, since 198 what its commands drew from them.
-            allowed = ({"surfaces", "platforms", "drawings", "autoRebuild", "rebuildWhole"} if self.map_drawings
-                       else {"surfaces", "platforms"} if self.map_platforms else {"surfaces"})
-            if not (on_map and set(s["road"]) <= allowed):
-                self.path.append("road")
-                self.fail("bad_value", "harita projesinde yol ayarlarından yalnız arazi yüzeyleri, platformlar ve onlardan yapılan çizimler yazılır (cadWork map)"
-                          if on_map else "yol ayarları yalnız yol projesinin olur (cadWork road)")
         # A second coordinate system is another system than the project's own; a project without one has none (a
         # definition of its own is one, docs/adr/0168 §1).
         has_system = s["srid"] != 0 or "customCrs" in s
@@ -4948,15 +2843,6 @@ class _Schema:
         if second is not None and (second == 0 or not has_system or second == s["srid"]):
             self.path.append("secondSrid")
             self.fail("bad_value", "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz")
-        # A base is a link's, one a link.
-        bases = s.get("sourceBases", [])
-        links = {x["id"] for x in s.get("sources", [])}
-        seen = set()
-        for i, b in enumerate(bases):
-            if b["source"] not in links or b["source"] in seen:
-                self.path.extend(["sourceBases", str(i)])
-                self.fail("bad_value", f"“{b['source']}” bağı yok ya da ikinci tabanı")
-            seen.add(b["source"])
         # The map's system is another EPSG system than the project's; a project without one has none.
         if "mapSrid" in s and (s["mapSrid"] == 0 or s["srid"] == 0 or s["mapSrid"] == s["srid"]):
             self.path.append("mapSrid")
@@ -5045,90 +2931,6 @@ class _Schema:
                 self.path.append(kind)
                 self.fail("bad_value", f"{kind} yüksekliği {mm:g} mm; sıfırdan büyük, en çok 100 olmalı")
         return h
-
-    def topology_(self, v):
-        # The project's topology settings (schema 27, spec §6.4.5): a tolerance within [1e-6, 1] m; rules
-        # with an id neither empty nor twice, a known kind, a layer, another layer only between two layers (neither empty
-        # nor the rule's own), a value only for a kind that takes one (finite, above zero, an angle below a right
-        # angle); exceptions of a rule there is, with objects; not all empty.
-        rule = self.fields({"id": (self.text, True), "kind": (self.enum(tuple(TOPOLOGY_KINDS)), True), "layer": (self.text, True),
-                            "other": (self.text, False), "value": (self.float, False)})
-        def digest(x):
-            # Schema 99 (docs/adr/0589 §3): the objects' geometry when marked, 16 lowercase hexadecimal digits.
-            d = self.text(x)
-            if len(d) != 16 or any(c not in "0123456789abcdef" for c in d):
-                self.fail("bad_value", "istisnanın geometri özeti 16 küçük onaltılık rakam değil")
-            return d
-
-        def rule_digest(x):
-            # Schema 190: the rule's version when marked, 16 lowercase hexadecimal digits.
-            d = self.text(x)
-            if len(d) != 16 or any(c not in "0123456789abcdef" for c in d):
-                self.fail("bad_value", "istisnanın kural sürümü 16 küçük onaltılık rakam değil")
-            return d
-
-        def reason(x):
-            r = self.text(x)
-            if not r.strip():
-                self.fail("bad_value", "istisnanın gerekçe boş")
-            if len(r) > 500:
-                self.fail("bad_value", "istisnanın gerekçe 500 karakteri aşıyor")
-            return r
-
-        reviews = {"decision": (self.enum(("exception", "error")), False), "reason": (reason, False),
-                   "ruleDigest": (rule_digest, False), "scope": (self.enum(("finding", "objects")), False)}
-        exception = self.fields({"at": (self.point, True), "rule": (self.text, True), "objects": (self.array(self.id16), True),
-                                 **({"digest": (digest, False)} if self.exception_digests else {}),
-                                 **(reviews if self.topology_reviews else {})})
-        # Schema 190: the quality profile.
-        profile = self.fields({"name": (self.text, True), "edition": (self.text, False), "precision": (self.float, True),
-                               "acceptance": (self.float, True)})
-        t = self.fields({"rules": (self.array(rule), False), "tolerance": (self.float, False), "exceptions": (self.array(exception), False),
-                         **({"profile": (profile, False)} if self.topology_reviews else {})})(v)
-        rules, exceptions = t.get("rules", []), t.get("exceptions", [])
-        if not rules and not exceptions and "tolerance" not in t and "profile" not in t:
-            self.fail("bad_value", "topoloji ayarı boş; ayarı olmayan proje alanı yazmaz")
-        if "tolerance" in t and not (1e-6 <= t["tolerance"] <= 1):
-            self.fail("bad_value", f"topoloji toleransı {t['tolerance']} m; 0,000001 ile 1 arasında olmalı")
-        ids = set()
-        for r in rules:
-            between, value = TOPOLOGY_KINDS[r["kind"]]
-            if not r["id"]:
-                self.fail("bad_value", "topoloji kuralının kimliği boş")
-            if r["id"] in ids:
-                self.fail("bad_value", f"“{r['id']}” kimlikli topoloji kuralı iki kez var")
-            ids.add(r["id"])
-            if not r["layer"]:
-                self.fail("bad_value", f"“{r['id']}” kuralının katmanı boş")
-            if between and "other" not in r:
-                self.fail("bad_value", f"“{r['id']}” kuralının öbür katmanı yok")
-            if between and (not r["other"] or r["other"] == r["layer"]):
-                self.fail("bad_value", f"“{r['id']}” kuralının öbür katmanı boş ya da kendi katmanı")
-            if not between and "other" in r:
-                self.fail("bad_value", f"“{r['id']}” kuralı tek katmanlıdır; öbür katmanı olmaz")
-            if "value" in r:
-                if value is None:
-                    self.fail("bad_value", f"“{r['id']}” kuralı değer almaz")
-                if not (r["value"] > 0 and (value != "angle" or r["value"] < math.pi / 2)):
-                    self.fail("bad_value", f"“{r['id']}” kuralının değeri {r['value']}; sıfırdan büyük olmalı (açı dik açıdan küçük)")
-        for x in exceptions:
-            if x["rule"] not in ids:
-                self.fail("bad_value", f"istisnanın kuralı “{x['rule']}” yok")
-            if not x["objects"]:
-                self.fail("bad_value", "istisnanın nesnesi yok")
-        if "profile" in t:
-            p, tol = t["profile"], t.get("tolerance", 0.001)
-            if not p["name"].strip() or len(p["name"]) > 200:
-                self.fail("bad_value", "kalite profilinin adı boş ya da 200 karakterden uzun")
-            if "edition" in p and (not p["edition"].strip() or len(p["edition"]) > 50):
-                self.fail("bad_value", "kalite profilinin sürümü boş ya da 50 karakterden uzun")
-            if not (1e-9 <= p["precision"] <= 0.5):
-                self.fail("bad_value", f"kalite profilinin depolama hassasiyeti {p['precision']} m; 0,000000001 ile 0,5 arasında olmalı")
-            if tol < 2 * p["precision"]:
-                self.fail("bad_value", "topoloji toleransı depolama hassasiyetinin iki katından küçük")
-            if not (math.isfinite(p["acceptance"]) and p["acceptance"] >= p["precision"]):
-                self.fail("bad_value", "kalite profilinin kabul eşiği depolama hassasiyetinden küçük")
-        return t
 
     def layer_states_(self, v):
         # The project's named layer states (schema 19, spec §6.4.3, docs/adr/0177 §4): an id and a name, neither empty
@@ -5373,43 +3175,6 @@ class _Schema:
 
         return read
 
-    def survey(self, v):
-        # The project's survey constants and tolerances (schema 14, spec §6.4.2): at least one, k
-        # within [−1, 1], tolerances above zero; schema 16's ground height within [−500, 9000] m, the reduction to the
-        # grid only with one; schema 28's a priori standard deviations above zero, the parts per million
-        # and the centering not below.
-        table = {"index": (self.float, False), "faceHz": (self.float, False), "faceSlope": (self.float, False), "refraction": (self.float, False)}
-        if self.traverse_tolerances:
-            # Schema 15: the traverse tolerances.
-            table.update({"twoWay": (self.float, False), "traverseAngle": (self.float, False), "traverseCoord": (self.float, False)})
-        if self.ground:
-            # Schema 16: the mean ellipsoidal height and the reduction to the grid.
-            table.update({"groundHeight": (self.float, False), "reduceToGrid": (self.bool, False)})
-        if self.survey_sigmas:
-            # Schema 28: the a priori standard deviations of a network adjustment.
-            table.update({k: (self.float, False) for k in ("sigmaDirection", "sigmaDistance", "sigmaPpm", "sigmaCentering", "sigmaZenith", "sigmaLevelling")})
-        s = self.fields(table)(v)
-        if not s:
-            self.fail("bad_value", "ölçme ayarları boş; ayarı olmayan proje alanı yazmaz")
-        k = s.get("refraction")
-        if k is not None and not -1.0 <= k <= 1.0:
-            self.fail("bad_value", f"kırılma katsayısı k {k}; −1 ile 1 arasında olmalı")
-        h = s.get("groundHeight")
-        if h is not None and not -500.0 <= h <= 9000.0:
-            self.fail("bad_value", f"ortalama elipsoit yüksekliği {h} m; −500 ile 9000 arasında olmalı")
-        if s.get("reduceToGrid") is True and h is None:
-            self.fail("bad_value", "uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister")
-        for key in ("faceHz", "index", "faceSlope", "twoWay", "traverseAngle", "traverseCoord"):
-            if key in s and not s[key] > 0.0:
-                self.fail("bad_value", f"{key} toleransı {s[key]}; sıfırdan büyük olmalı")
-        for key in ("sigmaDirection", "sigmaDistance", "sigmaZenith", "sigmaLevelling"):
-            if key in s and not s[key] > 0.0:
-                self.fail("bad_value", f"{key} önsel doğruluğu {s[key]}; sıfırdan büyük olmalı")
-        for key in ("sigmaPpm", "sigmaCentering"):
-            if key in s and not s[key] >= 0.0:
-                self.fail("bad_value", f"{key} {s[key]}; sıfırdan küçük olamaz")
-        return s
-
     def source(self, v):
         s = self.fields({"format": (self.text, True), "version": (self.uint(32), True), "sourceSha256": (self.sha256, True)})(v)
         if s["format"] != DOCUMENT_FORMAT or s["version"] != 1:
@@ -5423,35 +3188,11 @@ class _Schema:
                 "name": (self.text, True),
                 **({"snap": (self.layer_snap_, False)} if self.layer_snap else {}),
                 **({"fields": (self.layer_fields_, False)} if self.layer_fields else {}),
-                **({"service": (self.service_, False), "feed": (self.feed_, False)} if self.services else {}),
-                **({"time": (self.layer_time_, False), "scenario": (self.scenario_, False), "replaces": (self.text, False)} if self.temporal else {}),
-                **({"filter": (self.layer_filter_, False)} if self.filters else {}),
-                **({"actions": (self.layer_actions_, False), "card": (self.info_card_, False)} if self.attachments else {}),
                 **({"compose": (self.layer_compose_, False)} if self.compose else {}),
                 **({"plot": (self.only_false, False)} if self.look else {}),
                 **({"frozen": (self.only_true, False)} if self.frozen else {}),
-                # Schema 256: the node on the mobile clients; shown, the default, is never written.
-                **({"mobile": (self.layer_mobile_, False)} if self.layer_mobile else {}),
-                # Schema 60: the attribute table's rules.
-                **({"tableStyles": (self.table_styles_, False)} if self.forms else {}),
-                # Schema 60: the subtypes.
-                **({"subtypes": (self.subtypes_, False)} if self.forms else {}),
-                # Schema 60: the value groups.
-                **({"contingents": (self.contingents_, False)} if self.forms else {}),
-                # Schema 60: the record rules.
-                **({"rules": (self.layer_rules_, False)} if self.forms else {}),
-                # Schema 136: the indexes.
-                **({"indexes": (self.layer_indexes_, False)} if self.layer_indexes else {}),
-                # Schema 98: the system its objects came from.
-                **({"sourceCrs": (self.source_crs_, False)} if self.source_crs else {}),
-                # Schema 106: the layer as a dataset and what it was derived from.
-                **({"dataset": (self.dataset_, False), "derivation": (self.derivation_, False)} if self.datasets else {}),
-                # GIS data 2: a data layer's table.
-                **({"data": (self.data_layer_, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_DATA_LAYERS else {}),
-                # GIS data 4: Nesne sayısını göster, only true.
-                **({"classCounts": (self.only_true, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_CLASS_COUNTS else {}),
-                # GIS data 7: where the layer's objects were copied from.
-                **({"origin": (self.layer_origin_, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_LAYER_ORIGINS else {}),
+                # Schema 106: what the layer was derived from.
+                **({"derivation": (self.derivation_, False)} if self.derivations else {}),
                 # Schema 102 (docs/adr/0622 §5): what the layer holds.
                 **({"geometry": (self.enum(("point", "line", "area", "annotation")), False)} if self.layer_geometry else {}),
                 "type": (self.enum(("group", "layer")), True),
@@ -5466,300 +3207,22 @@ class _Schema:
             self.fail("bad_value", "grubun keneti olmaz; kenet yalnız katmanındır")
         if "fields" in n and n["type"] == "group":
             self.fail("bad_value", "grubun alanları olmaz; alanlar yalnız katmanındır")
-        if "service" in n and "feed" in n:
-            self.fail("bad_value", "katman hem servisten çizilir hem nesnelerini bir kaynaktan alır; ikisi birden olmaz")
-        if "service" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun servisi olmaz; servis yalnız katmanındır")
-        if "feed" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun veri kaynağı olmaz; kaynak yalnız katmanındır")
-        if "time" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun zamanı olmaz; zaman yalnız katmanındır")
-        if "scenario" in n and n["type"] == "layer":
-            self.fail("bad_value", "katman senaryo olmaz; yalnız grup senaryodur")
-        if "replaces" in n and n["type"] == "group":
-            self.fail("bad_value", "grup bir katmanın yerine geçmez; yalnız katman geçer")
-        if "filter" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun süzgeci olmaz; süzgeç yalnız katmanındır")
-        if "actions" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun eylemi olmaz; eylemler yalnız katmanındır")
-        if "card" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun bilgi kartı olmaz; kart yalnız katmanındır")
         if "compose" in n and n["type"] == "group":
             self.fail("bad_value", "grubun katman çizimi olmaz; katman çizimi yalnız katmanındır")
-        if "tableStyles" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun koşullu biçimi olmaz; yalnız katmanın olur")
-        if ("dataset" in n or "derivation" in n) and n["type"] == "group":
-            self.fail("bad_value", "grubun veri kümesi bilgisi ve türetim kaydı olmaz; yalnız katmanın olur")
-        if "data" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun veri tablosu olmaz; yalnız katmanın olur")
-        if "classCounts" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun nesne sayısı gösterilmez; yalnız katmanınki gösterilir")
-        if "origin" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun kaynağı olmaz; yalnız katmanın olur")
-        if sum(k in n for k in ("service", "feed", "data")) > 1:
-            self.fail("bad_value", "katman tek bir yerden gelir: bir harita servisinden, bir servisin nesnelerinden ya da bir veri tablosundan")
-        if "sourceCrs" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun kaynak sistemi olmaz; yalnız katmanın olur")
+        if "derivation" in n and n["type"] == "group":
+            self.fail("bad_value", "grubun türetim kaydı olmaz; yalnız katmanın olur")
         if "geometry" in n and n["type"] == "group":
             self.fail("bad_value", "grubun türü olmaz; nokta, çizgi, alan ya da açıklama yalnız katmanın türüdür")
-        if "contingents" in n:
-            if n["type"] == "group":
-                self.fail("bad_value", "grubun değer bileşimleri olmaz; yalnız katmanın olur")
-            problem = contingents_problem(n.get("fields", []), n.get("subtypes"), n["contingents"])
-            if problem:
-                self.fail("bad_value", problem)
-        if "indexes" in n:
-            if n["type"] == "group":
-                self.fail("bad_value", "grubun dizinleri olmaz; yalnız katmanın olur")
-            problem = layer_indexes_problem(n.get("fields", []), n["indexes"])
-            if problem:
-                self.fail("bad_value", problem)
-        if "rules" in n:
-            if n["type"] == "group":
-                self.fail("bad_value", "grubun kayıt kuralları olmaz; yalnız katmanın olur")
-            problem = layer_rules_problem(n.get("fields", []), n["rules"])
-            if problem:
-                self.fail("bad_value", problem)
-        if "subtypes" in n:
-            if n["type"] == "group":
-                self.fail("bad_value", "grubun alt türleri olmaz; yalnız katmanın olur")
-            problem = subtypes_problem(n.get("fields", []), n["subtypes"])
-            if problem:
-                self.fail("bad_value", problem)
         return n
 
     # Schema 60's record rules: rule by rule; `warning` only true, the list not empty.
 
     # Schema 136's indexes: index by index; `unique` and `nullsEqual` only true, the list not empty.
 
-    def layer_indexes_(self, v):
-        def only_true(x):
-            if self.bool(x) is not True:
-                self.fail("bad_value", "unique ve nullsEqual yalnız true yazılır")
-            return True
-
-        index = self.fields({"name": (self.text, True), "fields": (self.array(self.text), True),
-                             "unique": (only_true, False), "nullsEqual": (only_true, False)})
-        out = self.array(index)(v)
-        if not out:
-            self.fail("bad_value", "boş liste yazılmaz; dizin yoksa alan hiç yazılmaz")
-        return out
-
-    def layer_rules_(self, v):
-        def only_true(x):
-            if self.bool(x) is not True:
-                self.fail("bad_value", "warning yalnız true yazılır")
-            return True
-
-        def nonempty_texts(x):
-            out = self.array(self.text)(x)
-            if not out:
-                self.fail("bad_value", "boş alan listesi yazılmaz")
-            return out
-
-        rule = self.fields({"id": (self.text, True), "name": (self.text, True), "rule": (self.text, True),
-                            "message": (self.text, True), "warning": (only_true, False),
-                            "fields": (nonempty_texts, False)})
-        out = self.array(rule)(v)
-        if not out:
-            self.fail("bad_value", "boş liste yazılmaz; kural yoksa alan hiç yazılmaz")
-        return out
-
     # Schema 60's value groups: field by field; `restrictive` only true, the list not empty.
-
-    def contingents_(self, v):
-        def only_true(x):
-            if self.bool(x) is not True:
-                self.fail("bad_value", "restrictive yalnız true yazılır")
-            return True
-
-        def cell(x):
-            c = self.fields({"kind": (self.enum(("any", "empty", "code")), True), "code": (self.text, False)})(x)
-            if (c["kind"] == "code") != ("code" in c):
-                self.fail("bad_value", "kod yalnız code hücresinde yazılır, orada zorunludur")
-            return c
-
-        row = self.fields({"cells": (self.array(cell), True), "subtype": (self.text, False)})
-        group = self.fields({"name": (self.text, True), "fields": (self.array(self.text), True),
-                             "restrictive": (only_true, False), "rows": (self.array(row), True)})
-        out = self.array(group)(v)
-        if not out:
-            self.fail("bad_value", "boş liste yazılmaz; grup yoksa alan hiç yazılmaz")
-        return out
 
     # Schema 60's subtypes: field by field; `required` only true, the label and the lists not
     # written empty. Their fit to the layer's fields is checked with the layer.
-
-    def dataset_(self, v):
-        """Schema 106: a layer's description as a dataset; an absent part is not written, nothing
-        empty is."""
-        def line(x):
-            t = self.text(x)
-            if not (1 <= len(t) <= 200) or t.strip() != t or any(unicodedata.category(c) == "Cc" for c in t):
-                self.fail("bad_value", "satır boş, baş ya da sonda boşluklu, 200 karakterden uzun ya da denetim karakterli")
-            return t
-
-        def long_text(x):
-            t = self.text(x)
-            if not (1 <= len(t) <= 10000) or not t.strip():
-                self.fail("bad_value", "metin boş ya da 10000 karakterden uzun")
-            return t
-
-        def email(x):
-            t = line(x)
-            user, at, host = t.partition("@")
-            if not at or not user or "." not in host or host.startswith(".") or host.endswith(".") or any(c.isspace() for c in t):
-                self.fail("bad_value", f"“{t}” bir e-posta adresi değil")
-            return t
-
-        def party(x):
-            p = self.fields({"name": (line, False), "organisation": (line, False), "email": (email, False)})(x)
-            if not p:
-                self.fail("bad_value", "sorumlunun adı, kurumu ya da e-postası yazılmalı")
-            return p
-
-        def keywords(x):
-            lst = self.array(line)(x)
-            if not lst or len(lst) > 50 or len(set(lst)) != len(lst):
-                self.fail("bad_value", "anahtar sözcükler boş, 50'den çok ya da yinelenmiş")
-            return lst
-
-        def day(x):
-            t = self.text(x)
-            if not _is_date(t):
-                self.fail("bad_value", f"“{t}” bir gün değil (YYYY-AA-GG)")
-            return t
-
-        def scale(x):
-            n = self.uint(32)(x)
-            if n == 0:
-                self.fail("bad_value", "ölçeğin paydası sıfırdan büyük olur")
-            return n
-
-        def metres(x):
-            f = self.float(x)
-            if not (math.isfinite(f) and f > 0):
-                self.fail("bad_value", "değer sıfırdan büyük bir metre olur")
-            return f
-
-        d = self.fields({
-            "title": (line, False), "description": (long_text, False), "responsible": (party, False),
-            "license": (line, False), "constraints": (long_text, False), "keywords": (keywords, False),
-            "updated": (day, False), "scale": (scale, False), "resolution": (metres, False),
-            "accuracy": (metres, False), "completeness": (long_text, False), "statement": (long_text, False),
-        })(v)
-        if not d:
-            self.fail("bad_value", "boş veri kümesi bilgisi yazılmaz")
-        return d
-
-    def data_layer_(self, v):
-        """GIS data 2: where a data layer's rows are. A flag is written only when true; a database's
-        address carries no password and names a server and a database; a file's relative path uses `/`."""
-        def text_(x):
-            t = self.text(x)
-            if not t.strip() or len(t) > 2048:
-                self.fail("bad_value", "boş ya da 2048 karakterden uzun metin")
-            return t
-
-        def flag(x):
-            if x is not True:
-                self.fail("bad_value", "bayrak yalnız true yazılır")
-            return x
-
-        def srid(x):
-            n = self.uint(32)(x)
-            if n == 0:
-                self.fail("bad_value", "tanımsız sistemin EPSG kodu yazılmaz")
-            return n
-
-        types = ("GEOMETRY", "POINT", "LINESTRING", "POLYGON", "MULTIPOINT", "MULTILINESTRING", "MULTIPOLYGON",
-                 "GEOMETRYCOLLECTION", "CIRCULARSTRING", "COMPOUNDCURVE", "CURVEPOLYGON", "MULTICURVE", "MULTISURFACE")
-        geometry = self.fields({"column": (text_, True), "typeName": (self.enum(types), True), "srid": (srid, False),
-                                "z": (flag, False), "m": (flag, False)})
-        def extent(x):
-            if type(x) is not list or len(x) != 4:
-                self.fail("bad_value", "tablonun kutusu dört sayıdır")
-            b = [self.float(n) for n in x]
-            if any(n != n or n in (float("inf"), float("-inf")) for n in b) or b[0] > b[2] or b[1] > b[3]:
-                self.fail("bad_value", "tablonun kutusu dört sonlu sayıdır, en küçükler en büyüklerden önce")
-            return b
-
-        # GIS data 5: which columns hold a text's words, height, angle, alignment and width factor.
-        text_map = self.fields({"text": (text_, True), "height": (text_, False), "angle": (text_, False),
-                                "align": (text_, False), "width": (text_, False)})
-        texts = {"text": (text_map, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_TEXT_TABLES else {}
-        d = self.fields({"driver": (self.enum(("gpkg", "postgis")), True), "address": (text_, True),
-                         "relative": (text_, False), "table": (text_, True), "key": (text_, True),
-                         "geometry": (geometry, False), "extent": (extent, False), "readOnly": (flag, False),
-                         **texts})(v)
-        if "extent" in d and "geometry" not in d:
-            self.fail("bad_value", "geometrisiz tablonun kutusu olmaz")
-        if d["driver"] == "postgis":
-            a = d["address"]
-            if not (a.startswith("postgresql://") or a.startswith("postgres://")):
-                self.fail("bad_value", "veritabanı adresi postgresql:// ile başlar")
-            rest = a.split("://", 1)[1]
-            authority, _, tail = rest.partition("/")
-            user, at, host = authority.rpartition("@")
-            database, _, query = tail.partition("?")
-            if (at and ":" in user) or any(kv.split("=", 1)[0].lower() == "password" for kv in query.split("&") if kv):
-                self.fail("bad_value", "adreste parola var; parola projeye yazılmaz")
-            if not host.strip() or not database.strip():
-                self.fail("bad_value", "adreste sunucu ya da veritabanı yok")
-            if "relative" in d:
-                self.fail("bad_value", "veritabanının göreli yolu olmaz")
-        if "\\" in d.get("relative", ""):
-            self.fail("bad_value", "göreli yol / ile yazılır")
-        if "geometry" in d and d["geometry"]["column"] == d["key"]:
-            self.fail("bad_value", "geometri sütunu anahtar olamaz")
-        if "text" in d:
-            columns = [d["text"][k] for k in ("text", "height", "angle", "align", "width") if k in d["text"]]
-            if len(set(columns)) != len(columns):
-                self.fail("bad_value", "bir sütun yazının iki parçası olamaz")
-            if d.get("geometry", {}).get("typeName") not in ("POINT", "MULTIPOINT"):
-                self.fail("bad_value", "yazıların tablosunun geometrisi nokta olmalı (POINT ya da MULTIPOINT)")
-            if d["key"] in columns or d["geometry"]["column"] in columns:
-                self.fail("bad_value", "yazı sütunu anahtar ya da geometri olamaz")
-        return d
-
-    def layer_origin_(self, v):
-        """GIS data 7: where a layer's objects were copied from: the format, the file or database address
-        (no password), the table, the file's SHA-256 and when it was read (UTC, to the second)."""
-        def word(x):
-            t = self.text(x)
-            if not t or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789" for c in t):
-                self.fail("bad_value", "kaynağın biçimi küçük harflerle bir sözcük olur")
-            return t
-
-        def address(x):
-            t = self.text(x)
-            if not t.strip() or t.strip() != t:
-                self.fail("bad_value", "kaynağın adresi boş ya da baş veya sonda boşluklu olamaz")
-            auth = t.split("://", 1)[1].split("/", 1)[0] if "://" in t else ""
-            if "password=" in t or ("@" in auth and ":" in auth.split("@", 1)[0]):
-                self.fail("bad_value", "kaynağın adresi parola taşımaz")
-            return t
-
-        def table(x):
-            t = self.text(x)
-            if not t.strip():
-                self.fail("bad_value", "kaynağın tablosu boş olamaz")
-            return t
-
-        def hex64(x):
-            t = self.text(x)
-            if len(t) != 64 or any(c not in "0123456789abcdef" for c in t):
-                self.fail("bad_value", "kaynağın özeti 64 haneli küçük harfli SHA-256 olur")
-            return t
-
-        def instant(x):
-            t = self.text(x)
-            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", t):
-                self.fail("bad_value", "kaynağın okunduğu zaman 2026-11-23T09:30:00Z biçiminde olur")
-            return t
-
-        return self.fields({"driver": (word, True), "address": (address, True), "table": (table, False),
-                            "sha256": (hex64, False), "at": (instant, True)})(v)
 
     def derivation_(self, v):
         """Schema 106: what a processing tool made the layer from."""
@@ -5793,120 +3256,14 @@ class _Schema:
                 self.fail("bad_value", "değerler boş olmayan bir harita olur")
             return self.any(x)
 
-        def environment(x):
-            t = nonempty(x)
-            if len(t) > 200 or t.strip() != t or any(c < " " for c in t):
-                self.fail("bad_value", "ortam en çok 200 karakterlik tek satırdır")
-            return t
-
-        # GIS data 1 (docs/adr/8057 §15): the extension whose tool made the layer, and where its code ran.
-        extended = {
-            "extension": (self.fields({"extension": (nonempty, True), "version": (nonempty, True),
-                                       "digest": (nonempty, True)}), False),
-            "environment": (environment, False),
-        } if getattr(self, "gis_version", 0) >= GIS_WITH_EXTENSION_DERIVATIONS else {}
-        d = self.fields({
+        return self.fields({
             "tool": (nonempty, True), "label": (nonempty, True), "toolVersion": (self.uint(32), True),
             "parameters": (parameters, False), "inputs": (inputs, False), "documentRevision": (revision, True),
-            "engine": (nonempty, True), "at": (nonempty, True), **extended,
+            "engine": (nonempty, True), "at": (nonempty, True),
         })(v)
-        pin = d.get("extension")
-        if pin is not None:
-            tool = d["tool"]
-            if not (tool.startswith("ext.") and tool[4:].rsplit(".", 1)[0] == pin["extension"]) \
-                    or re.fullmatch(r"sha256:[0-9a-f]{64}", pin["digest"]) is None \
-                    or not all(c.isascii() and (c.isalnum() or c in ".-+") for c in pin["version"]):
-                self.fail("bad_value", "türetim kaydının eklentisi aracına uymuyor")
-        return d
-
-    def source_crs_(self, v):
-        """Schema 98: the system a layer's objects came from; `srid` and `area` written only when
-        known."""
-        def nonempty(x):
-            t = self.text(x)
-            if t.strip() == "":
-                self.fail("bad_value", "boş metin yazılmaz")
-            return t
-
-        def axis(x):
-            if x not in ("en", "ne", "latlon"):
-                self.fail("bad_value", f"eksen sırası “{x}” olamaz: en, ne ya da latlon")
-            return x
-
-        def unit(x):
-            if x not in ("metre", "degree"):
-                self.fail("bad_value", f"birim “{x}” olamaz: metre ya da degree")
-            return x
-
-        def srid(x):
-            n = self.uint(32)(x)
-            if n == 0:
-                self.fail("bad_value", "yerel sistemin EPSG kodu yoktur; srid yazılmaz")
-            return n
-
-        def wkt(x):
-            t = nonempty(x)
-            if len(t) > 16384:
-                self.fail("bad_value", "WKT 16384 karakterden uzun")
-            return t
-
-        return self.fields({"srid": (srid, False), "name": (nonempty, True), "wkt": (wkt, True),
-                            "axisOrder": (axis, True), "unit": (unit, True), "area": (self.text, False)})(v)
-
-    def subtypes_(self, v):
-        def only_true(x):
-            if self.bool(x) is not True:
-                self.fail("bad_value", "required yalnız true yazılır")
-            return True
-
-        def label(x):
-            t = self.text(x)
-            if t == "":
-                self.fail("bad_value", "boş ad yazılmaz; ad yoksa alan hiç yazılmaz")
-            return t
-
-        rule = self.fields({"field": (self.text, True), "values": (self.array(self.text), False),
-                            "default": (self.text, False), "required": (only_true, False)})
-
-        def rules(x):
-            out = self.array(rule)(x)
-            if not out:
-                self.fail("bad_value", "boş liste yazılmaz; kural yoksa alan hiç yazılmaz")
-            return out
-
-        kind = self.fields({"code": (self.text, True), "label": (label, False), "fields": (rules, False)})
-        return self.fields({"field": (self.text, True), "types": (self.array(kind), True)})(v)
 
     # Schema 60's table rules: field by field, then the rules' rule; `bold` only true, the list not
     # empty, at most 50.
-
-    def table_styles_(self, v):
-        def only_true(v):
-            if self.bool(v) is not True:
-                self.fail("bad_value", "bold yalnız true yazılır")
-            return True
-
-        rule = self.fields({"field": (self.text, False), "condition": (self.text, True), "background": (self.text, False),
-                            "color": (self.text, False), "bold": (only_true, False)})
-        rules = self.array(rule)(v)
-        if not rules:
-            self.fail("bad_value", "boş liste yazılmaz; kural yoksa alan hiç yazılmaz")
-        if len(rules) > 50:
-            self.fail("bad_value", f"Bir katmanın tablosunda en çok 50 biçim kuralı olur; {len(rules)} verildi.")
-        hexed = lambda c: len(c) == 7 and c[0] == "#" and all(x in "0123456789abcdefABCDEF" for x in c[1:])  # noqa: E731
-        for i, r in enumerate(rules, 1):
-            if not r["condition"].strip():
-                self.fail("bad_value", f"{i}. kuralın koşulu boş.")
-            if len(r["condition"]) > 2000:
-                self.fail("bad_value", f"{i}. kuralın koşulu en çok 2000 karakter olabilir.")
-            if "field" in r and not r["field"].strip():
-                self.fail("bad_value", f"{i}. kuralın alanı boş; satır için alanı vermeyin.")
-            for key, word in (("background", "zemin"), ("color", "yazı")):
-                if key in r and not hexed(r[key]):
-                    self.fail("bad_value", f"{i}. kuralın {word} rengi “{r[key]}” #RRGGBB biçiminde değil.")
-            if "background" not in r and "color" not in r and not r.get("bold"):
-                self.fail("bad_value", f"{i}. kural hiçbir şey vermiyor: zemin rengi, yazı rengi ya da kalınlık verin.")
-        return rules
 
     # Schema 41's composition (docs/adr/0226 §3, §4): read field by field, then checked by the contract's rule; what says
     # nothing (an opacity of 1, the normal mode, a mask's switch off) is not written.
@@ -5941,28 +3298,6 @@ class _Schema:
     # Schema 40's actions, card and attachments (docs/adr/0225): read field by field, then checked by the contract's rules;
     # an empty list and a card's switch written on are not written.
 
-    def layer_actions_(self, v):
-        xs = self.array(self.fields({"name": (self.text, True), "target": (self.text, True)}))(v)
-        if not xs:
-            self.fail("bad_value", "katmanın eylem listesi boş; boş liste yazılmaz")
-        p = actions_problem(xs)
-        if p:
-            self.fail("bad_value", p)
-        return xs
-
-    def info_card_(self, v):
-        c = self.fields(
-            {"text": (self.text, False), "title": (self.text, False), "fields": (self.array(self.text), False), "actions": (self.bool, False), "attachments": (self.bool, False)}
-        )(v)
-        if "fields" in c and not c["fields"]:
-            self.fail("bad_value", "kartın alan listesi boş; boş liste yazılmaz")
-        if c.get("actions") is True or c.get("attachments") is True:
-            self.fail("bad_value", "kartın düğmesi açıkken yazılmaz; yalnız kapalısı (false) yazılır")
-        p = card_problem(c)
-        if p:
-            self.fail("bad_value", p)
-        return c
-
     def attachments_(self, v):
         xs = self.array(self.fields({"url": (self.text, False), "file": (self.text, False), "name": (self.text, True), "note": (self.text, False), "asset": (self.text, False)}))(v)
         if not xs:
@@ -5974,42 +3309,9 @@ class _Schema:
 
     # Schema 35's layer filter: read field by field, then checked by the contract's rule.
 
-    def layer_filter_(self, v):
-        f = self.fields({"objects": (self.array(self.id16), False), "expression": (self.text, False)})(v)
-        p = layer_filter_problem(f)
-        if p:
-            self.fail("bad_value", p)
-        return f
-
     # Schema 34's time settings and scenarios: read field by field, then checked by the contract's rules.
 
-    def layer_time_(self, v):
-        t = self.fields({"start": (self.text, True), "end": (self.text, False), "key": (self.text, False), "cumulative": (self.only_true, False),
-                         **({"recordedStart": (self.text, False), "recordedEnd": (self.text, False)} if self.recorded_time else {})})(v)
-        p = layer_time_problem(t)
-        if p:
-            self.fail("bad_value", p)
-        return t
-
-    def scenario_(self, v):
-        s = self.fields({"note": (self.text, False)})(v)
-        p = scenario_problem(s)
-        if p:
-            self.fail("bad_value", p)
-        return s
-
     # Schema 32's map services: read field by field, then checked whole by the contract's rules.
-
-    def nonempty_texts(self, v):
-        texts = self.array(self.text)(v)
-        if not texts:
-            self.fail("bad_value", "boş liste yazılmaz")
-        return texts
-
-    def layer_mobile_(self, v):
-        if self.text(v) not in ("edit", "hide"):
-            self.fail("bad_value", f"mobile “{v}” olamaz: edit ya da hide yazılır (gösterilen katmanda alan yoktur)")
-        return v
 
     def only_false(self, v):
         if self.bool(v) is not False:
@@ -6020,261 +3322,6 @@ class _Schema:
         if self.bool(v) is not True:
             self.fail("bad_value", "false yazılmaz; alan yalnız true iken vardır")
         return True
-
-    def tile_grid(self, v):
-        matrix = self.fields(
-            {
-                "id": (self.text, True),
-                "x0": (self.float, True),
-                "y0": (self.float, True),
-                "resolution": (self.float, True),
-                "tileWidth": (self.uint(32), True),
-                "tileHeight": (self.uint(32), True),
-                "matrixWidth": (self.uint(64), True),
-                "matrixHeight": (self.uint(64), True),
-            }
-        )
-        return self.fields({"srid": (self.uint(32), True), "matrices": (self.array(matrix), True)})(v)
-
-    def service_(self, v):
-        s = self.fields(
-            {
-                "kind": (self.enum(SERVICE_KINDS), True),
-                "url": (self.text, True),
-                "layers": (self.nonempty_texts, False),
-                "style": (self.text, False),
-                "format": (self.text, False),
-                "srid": (self.uint(32), False),
-                "grid": (self.tile_grid, False),
-                "matrixSet": (self.text, False),
-                "template": (self.text, False),
-                "tileSize": (self.uint(32), False),
-                "minZoom": (self.uint(32), False),
-                "maxZoom": (self.uint(32), False),
-                "subdomains": (self.nonempty_texts, False),
-                "yFlip": (self.only_true, False),
-                "transparent": (self.only_true, False),
-                "version": (self.text, False),
-                "params": (self.array(self.fields({"name": (self.text, True), "value": (self.text, True)})), False),
-                "dynamic": (self.only_true, False),
-                "attribution": (self.text, False),
-                "opacity": (self.float, False),
-                "connection": (self.text, False),
-                "preset": (self.text, False),
-                "bbox": (self.array(self.float), False),
-            }
-        )(v)
-        if "params" in s and not s["params"]:
-            self.fail("bad_value", "boş parametre listesi yazılmaz")
-        if "bbox" in s and len(s["bbox"]) != 4:
-            self.fail("bad_value", f"servisin kapsamı 4 sayı olmalı, {len(s['bbox'])} var")
-        problem = service_problem(s)
-        if problem:
-            self.fail("bad_value", problem)
-        return s
-
-    def feed_(self, v):
-        f = self.fields(
-            {
-                "kind": (self.enum(FEED_KINDS), True),
-                "url": (self.text, True),
-                "name": (self.text, False),
-                "srid": (self.uint(32), False),
-                "filter": (self.text, False),
-                "bbox": (self.array(self.float), False),
-                "limit": (self.uint(64), False),
-                "version": (self.text, False),
-                "key": (self.text, False),
-                "connection": (self.text, False),
-                "fetched": (self.text, False),
-            }
-        )(v)
-        if "bbox" in f and len(f["bbox"]) != 4:
-            self.fail("bad_value", f"istenen alan 4 sayı olmalı, {len(f['bbox'])} var")
-        problem = feed_problem(f)
-        if problem:
-            self.fail("bad_value", problem)
-        return f
-
-    def connections_(self, v):
-        conn = self.fields(
-            {
-                "id": (self.text, True),
-                "name": (self.text, True),
-                "origin": (self.text, True),
-                "auth": (self.enum(AUTH_KINDS), True),
-                "names": (self.nonempty_texts, False),
-                "tokenUrl": (self.text, False),
-                "scope": (self.text, False),
-            }
-        )
-        all_ = self.array(conn)(v)
-        if not all_:
-            self.fail("bad_value", "boş bağlantı listesi yazılmaz")
-        problem = connections_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
-
-    def address_locators_(self, v):
-        """The project's address data (schema 42): read field by field, an area list and a field's
-        name never empty; then checked whole."""
-
-        def field(v):
-            t = self.text(v)
-            if not t:
-                self.fail("bad_value", "boş alan adı yazılmaz")
-            return t
-
-        optional = ("neighbourhood", "district", "province", "postcode", "building", "code")
-        doors = self.fields({"layer": (self.text, True), "street": (field, True), "door": (field, True), **{k: (field, False) for k in optional}})
-        streets = self.fields({"layer": (self.text, True), "name": (field, True), "neighbourhood": (field, False), "district": (field, False)})
-        area = self.fields({"layer": (self.text, True), "level": (self.enum(AREA_LEVELS), True), "name": (field, True), "district": (field, False)})
-
-        def areas(v):
-            all_ = self.array(area)(v)
-            if not all_:
-                self.fail("bad_value", "boş bölge listesi yazılmaz")
-            return all_
-
-        locator = self.fields(
-            {
-                "id": (self.text, True),
-                "name": (self.text, True),
-                "doors": (doors, False),
-                "streets": (streets, False),
-                "areas": (areas, False),
-                "minScore": (self.uint(32), True),
-                "reach": (self.float, True),
-            }
-        )
-        all_ = self.array(locator)(v)
-        if not all_:
-            self.fail("bad_value", "boş adres verisi listesi yazılmaz")
-        problem = address_locators_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
-
-    def networks_(self, v):
-        """The project's networks (schema 33): read field by field, lists only when not empty, a
-        direction's field and values only with a field direction; then checked whole. A field direction's lists come
-        back as the contract's JSON form writes them: all three, an empty one too."""
-
-        def direction(v):
-            d = self.fields(
-                {
-                    "kind": (self.enum(DIRECTION_KINDS), True),
-                    "field": (self.text, False),
-                    "forward": (self.nonempty_texts, False),
-                    "backward": (self.nonempty_texts, False),
-                    "closed": (self.nonempty_texts, False),
-                }
-            )(v)
-            if d["kind"] != "field":
-                if len(d) > 1:
-                    self.fail("bad_value", "yönün alanı ve değerleri yalnız alanla yönde yazılır")
-                return d
-            if "field" not in d:
-                self.fail("missing_field", "alanla yönün alanı yok")
-            return {"kind": "field", "field": d["field"], "forward": d.get("forward", []), "backward": d.get("backward", []), "closed": d.get("closed", [])}
-
-        def nonempty(item, words):
-            def read(v):
-                all_ = self.array(item)(v)
-                if not all_:
-                    self.fail("bad_value", words)
-                return all_
-
-            return read
-
-        def unit(v):
-            u = self.text(v)
-            if not u:
-                self.fail("bad_value", "boş birim yazılmaz")
-            return u
-
-        edge = self.fields({"layer": (self.text, True), "filter": (self.text, False)})
-        junction = self.fields(
-            {"layer": (self.text, True), "role": (self.enum(JUNCTION_ROLES), True), "filter": (self.text, False), "closed": (self.text, False)}
-        )
-        def delay(v):
-            d = self.float(v)
-            if d == 0.0:
-                self.fail("bad_value", "sıfır gecikme yazılmaz")
-            return d
-
-        period = self.fields(
-            {"from": (self.uint(32), True), "to": (self.uint(32), True), "factor": (self.float, False), "field": (self.text, False)}
-        )
-        turn_layer = self.fields({"layer": (self.text, True), "filter": (self.text, False), "field": (self.text, False)})
-        turned = self.network_turns
-        cost = self.fields(
-            {
-                "name": (self.text, True),
-                "kind": (self.enum(NETWORK_COST_KINDS), True),
-                "field": (self.text, True),
-                "unit": (unit, False),
-                "speed": (self.float, False),
-                **({"periods": (nonempty(period, "boş dönem listesi yazılmaz"), False)} if turned else {}),
-            }
-        )
-        turns = self.fields(
-            {
-                "uTurns": (self.enum(U_TURNS), True),
-                "straight": (delay, False),
-                "right": (delay, False),
-                "left": (delay, False),
-                "back": (delay, False),
-                "layers": (nonempty(turn_layer, "boş dönüş katmanı listesi yazılmaz"), False),
-            }
-        )
-        levels = self.fields({"start": (self.text, True), "end": (self.text, True), "inside": (self.text, False)})
-        terminal = self.fields({"id": (self.text, True), "name": (self.text, True)})
-        config = self.fields({"value": (self.text, True), "terminals": (self.array(terminal), True),
-                              "paths": (self.array(self.array(self.text)), True)})
-        device = self.fields({"layer": (self.text, True), "terminals": (self.array(terminal), True),
-                              "paths": (self.array(self.array(self.text)), True),
-                              **({"by": (self.text, False), "configs": (nonempty(config, "boş yapılandırma listesi yazılmaz"), False)}
-                                 if self.network_configs else {})})
-        terminals = self.fields({"start": (self.text, True), "end": (self.text, True), "devices": (self.array(device), True)})
-        subnetworks = self.fields({"name": (self.text, False), "attribute": (self.text, True),
-                                   "reach": (self.enum(SUBNETWORK_REACHES), True),
-                                   **({"keepCurrent": (self.true_only, False)} if self.network_configs else {})})
-        limit = self.fields({"field": (self.text, True), "value": (self.float, True)})
-        forbid = self.fields({"field": (self.text, True),
-                              "values": (lambda x: self.nonempty_texts(x), True)})
-        profile = self.fields({"name": (self.text, True),
-                               "limits": (nonempty(limit, "boş sınır listesi yazılmaz"), False),
-                               "forbidden": (nonempty(forbid, "boş yasak listesi yazılmaz"), False),
-                               "topSpeed": (self.float, False), "bothWays": (self.true_only, False)})
-        closures = self.fields({"from": (self.text, True), "to": (self.text, True),
-                                **({"days": (self.text, False), "hours": (self.text, False)} if self.timed_closures else {})})
-        network = self.fields(
-            {
-                "id": (self.text, True),
-                "name": (self.text, True),
-                "kind": (self.enum(NETWORK_KINDS), True),
-                "edges": (self.array(edge), True),
-                "junctions": (nonempty(junction, "boş düğüm katmanı listesi yazılmaz"), False),
-                "connect": (self.enum(NETWORK_CONNECTS), True),
-                "tolerance": (self.float, True),
-                "direction": (direction, True),
-                "costs": (nonempty(cost, "boş maliyet listesi yazılmaz"), False),
-                "closed": (self.text, False),
-                **({"turns": (turns, False), "levels": (levels, False)} if turned else {}),
-                **({"terminals": (terminals, False), "subnetworks": (subnetworks, False)} if self.network_terminals else {}),
-                **({"profiles": (nonempty(profile, "boş araç profili listesi yazılmaz"), False),
-                    "closures": (closures, False)} if self.network_profiles else {}),
-            }
-        )
-        all_ = self.array(network)(v)
-        if not all_:
-            self.fail("bad_value", "boş ağ listesi yazılmaz")
-        problem = networks_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
 
     def ucs_frame(self, more=None):
         """A UCS's origin and angle (schema 49, docs/adr/0261 §1): the origin within 10 000 km, the angle in [0, 2π)."""
@@ -6504,17 +3551,6 @@ class _Schema:
             self.fail("bad_value", problem)
         return all_
 
-    def field_column_(self, v):
-        """A field's bound column (schema 133): `made` and `refers` (its table and column, a label),
-        at least one."""
-        refers = self.fields({"table": (self.text, True), "column": (self.text, True), "label": (self.text, False)})
-        c = self.fields({"made": (self.text, False), "refers": (refers, False),
-                         # Schema 134: the CHECK its list comes from.
-                         **({"check": (self.text, False)} if self.table_constraints else {})})(v)
-        if not c:
-            self.fail("bad_value", "column boş yazılmaz")
-        return c
-
     def layer_fields_(self, v):
         """A layer's fields (schema 26): each its name and kind and what it has, `required` only
         true; the list checked whole."""
@@ -6523,7 +3559,7 @@ class _Schema:
                 **({"id": (self.text, False)} if self.forms else {}),
                 "max": (self.text, False),
                 "min": (self.text, False),
-                # Schema 60: a date and time, a time of day.
+                # Schema 72: a date and time, a time of day.
                 "kind": (self.enum(FIELD_KINDS + (("datetime", "time") if self.forms else ())
                                    + (WIDE_KINDS if self.field_kinds else ())), True),
                 "name": (self.text, True),
@@ -6532,24 +3568,16 @@ class _Schema:
                 "length": (self.uint(32), False),
                 # Schema 60: a retired value.
                 "values": (self.array(self.fields({"code": (self.text, True), "label": (self.text, True),
-                                                   **({"retired": (self.bool, False), "description": (self.text, False),
-                                                       "from": (self.text, False), "until": (self.text, False)}
+                                                   **({"retired": (self.bool, False), "description": (self.text, False)}
                                                       if self.forms else {})})), False),
                 "default": (self.text, False),
                 # Schema 60: a listed text field holding several codes.
                 **({"multiple": (self.bool, False)} if self.forms else {}),
-                # Schema 60: the split and merge policies.
-                **({"split": (self.enum(("copy", "clear", "default", "ratio")), False),
-                    "merge": (self.enum(("first", "clear", "sum", "min", "max")), False)} if self.forms else {}),
-                # Schema 60: the value list it links.
-                **({"domain": (self.text, False)} if self.forms else {}),
-                # Schema 60: unique, the left-out ends, the unit.
-                **({"unique": (self.bool, False), "minExclusive": (self.bool, False),
+                # Schema 60: the left-out ends, the unit.
+                **({"minExclusive": (self.bool, False),
                     "maxExclusive": (self.bool, False), "unit": (self.text, False)} if self.forms else {}),
                 # Schema 107: its values do not leave the drawing.
                 **({"withheld": (self.bool, False)} if self.withheld_fields else {}),
-                # Schema 133: the bound table's column.
-                **({"column": (self.field_column_, False)} if self.field_columns else {}),
                 "required": (self.bool, False),
             }
         )
@@ -6558,8 +3586,8 @@ class _Schema:
             self.fail("bad_value", "withheld yalnız true yazılır")
         if any(f.get("required") is False or f.get("multiple") is False for f in all_):
             self.fail("bad_value", "required ve multiple yalnız true yazılır")
-        if any(f.get(k) is False for f in all_ for k in ("unique", "minExclusive", "maxExclusive")):
-            self.fail("bad_value", "unique, minExclusive ve maxExclusive yalnız true yazılır")
+        if any(f.get(k) is False for f in all_ for k in ("minExclusive", "maxExclusive")):
+            self.fail("bad_value", "minExclusive ve maxExclusive yalnız true yazılır")
         if any(c.get("retired") is False for f in all_ for c in f.get("values", [])):
             self.fail("bad_value", "retired yalnız true yazılır")
         problem = fields_problem(all_)
@@ -6568,368 +3596,6 @@ class _Schema:
         return all_
 
     # The project's forms (schema 60, spec §6.11).
-
-    def forms_(self, v):
-        """The project's forms: each its id, name, layer, draft, releases and `enforce` (true only), each item by its
-        type's fields; the list checked whole (`forms_problem`)."""
-
-        def true_(x):
-            if self.bool(x) is not True:
-                self.fail("bad_value", "yalnız true yazılır")
-            return True
-
-        def nonempty(read):
-            def check(x):
-                lst = read(x)
-                if not lst:
-                    self.fail("bad_value", "boş liste yazılmaz")
-                return lst
-            return check
-
-        widgets = ("text", "textArea", "number", "date", "check", "switch", "list", "radio", "segmented", "slider",
-                   "color", "checkList", "search", "chips", "tree")
-        # when a check is asked (save or submit; as the value changes it is written not at all).
-        check = self.fields({"rule": (self.text, True), "message": (self.text, True), "warning": (true_, False),
-                             "on": (self.enum(("save", "submit", "leave")), False)})
-        # a field's list from another layer, its chain's matches.
-        match = self.fields({"field": (self.text, True), "record": (self.text, True),
-                             # compared folded.
-                             "fold": (true_, False)})
-        # the list's order, columns, page, copies, stamp, duplicates and geometry.
-        sort = self.fields({"field": (self.text, True), "descending": (true_, False)})
-        copy = self.fields({"from": (self.text, True), "to": (self.text, True)})
-
-        def tolerance(v):
-            if type(v) not in (int, float) or type(v) is bool:
-                self.fail("wrong_type", "sayı olmalı")
-            return v
-
-        spatial = self.fields({"relation": (self.enum(("contains", "within", "intersects", "nearest")), True),
-                               "tolerance": (tolerance, False)})
-        lookup = self.fields({
-            "layer": (self.text, True),
-            "key": (self.text, True),
-            "label": (self.text, False),
-            "matches": (nonempty(self.array(match)), False),
-            "filter": (self.text, False),
-            "sort": (sort, False),
-            "columns": (nonempty(self.array(self.text)), False),
-            "limit": (self.uint(32), False),
-            "copy": (nonempty(self.array(copy)), False),
-            "stamp": (self.text, False),
-            # "warn" is the default and is not written.
-            "duplicates": (self.enum(("first", "refuse")), False),
-            "spatial": (spatial, False),
-        })
-
-        def item(x):
-            if type(x) is not dict:
-                self.fail("wrong_type", "harita olmalı")
-            shapes = {
-                "tab": {"id": (self.text, True), "label": (self.text, True), "items": (items, True),
-                        # a tab's visibility rule.
-                        "visibleWhen": (self.text, False)},
-                "group": {
-                    "id": (self.text, True),
-                    "label": (self.text, False),
-                    "columns": (self.uint(8), False),
-                    "visibleWhen": (self.text, False),
-                    "collapsed": (true_, False),
-                    # two columns filled a row at a time.
-                    "across": (true_, False),
-                    "items": (items, True),
-                },
-                "field": {
-                    "id": (self.text, True),
-                    "field": (self.text, True),
-                    "label": (self.text, False),
-                    "help": (self.text, False),
-                    "placeholder": (self.text, False),
-                    "widget": (self.enum(widgets), False),
-                    "readOnly": (true_, False),
-                    "required": (true_, False),
-                    "visibleWhen": (self.text, False),
-                    "requiredWhen": (self.text, False),
-                    "readOnlyWhen": (self.text, False),
-                    "default": (self.text, False),
-                    "defaultExpr": (self.text, False),
-                    "calculate": (self.text, False),
-                    "choiceFilter": (self.text, False),
-                    "unique": (true_, False),
-                    "reuseLast": (true_, False),
-                    "overridable": (true_, False),
-                    "suggest": (true_, False),
-                    "lookup": (lookup, False),
-                    # a searched list's letters before it searches.
-                    "minSearch": (self.uint(32), False),
-                    "checks": (nonempty(self.array(check)), False),
-                    # the field shown again, read-only.
-                    "mirror": (true_, False),
-                    # kept out of the recorder's examples.
-                    "redact": (true_, False),
-                },
-                "note": {"id": (self.text, True), "text": (self.text, True)},
-                "related": {
-                    "id": (self.text, True),
-                    "label": (self.text, False),
-                    "layer": (self.text, True),
-                    "field": (self.text, True),
-                    "visibleWhen": (self.text, False),
-                    # a table of the other layer's fields; a list is not written.
-                    "view": (self.enum(("table", "cards", "chart")), False),
-                    "columns": (self.array(self.text), False),
-                    # the fewest and most related objects.
-                    "min": (self.uint(32), False),
-                    "max": (self.uint(32), False),
-                    # what the item lets do with the children.
-                    "actions": (self.array(self.enum(("create", "update", "delete", "link", "unlink", "view",
-                                                      "show"))), False),
-                },
-                # the record's photos and documents.
-                "attachments": {
-                    "id": (self.text, True),
-                    "label": (self.text, False),
-                    "accept": (self.enum(("any", "photo", "document")), False),
-                    "min": (self.uint(32), False),
-                    "max": (self.uint(32), False),
-                    "visibleWhen": (self.text, False),
-                },
-                # the record's place.
-                "location": {
-                    "id": (self.text, True),
-                    "label": (self.text, False),
-                    "visibleWhen": (self.text, False),
-                },
-                # a divider and an action opening a registered processing tool.
-                "divider": {
-                    "id": (self.text, True),
-                    "label": (self.text, False),
-                    "visibleWhen": (self.text, False),
-                },
-                "action": {
-                    "id": (self.text, True),
-                    "label": (self.text, True),
-                    # its kind, its target and where a tool runs.
-                    "kind": (self.enum(("recompute", "step", "show")), False),
-                    "tool": (self.text, False),
-                    "step": (self.text, False),
-                    "runs": (self.enum(("here", "background")), False),
-                    # docs/adr/8057 §12: the extension an extension tool was chosen with.
-                    "pin": (self.fields({
-                        "extension": (self.text, True),
-                        "version": (self.text, True),
-                        "digest": (self.text, True),
-                    }), False),
-                    "visibleWhen": (self.text, False),
-                },
-            }
-            kind = x.get("type")
-            if kind not in shapes:
-                self.path.append("type")
-                self.fail("bad_value", f"“{kind}” bilinmiyor ({', '.join(shapes)})")
-            return {"type": kind, **self.fields({"type": (self.text, True), **shapes[kind]})(x)}
-
-        def items(x):
-            return self.array(item)(x)
-
-        # the designer's scenarios.
-        strings = self.attrs
-        expect = self.fields({"attrs": (strings, False), "shown": (self.array(self.text), False),
-                              "required": (self.array(self.text), False), "readOnly": (self.array(self.text), False),
-                              "issues": (self.array(self.text), False)})
-        scenario = self.fields({"name": (self.text, True), "values": (strings, False), "new": (true_, False),
-                                "expect": (expect, True)})
-        # the records' workflow; its fit to the layer's fields is the preflight's.
-        step = self.fields({"label": (self.text, True), "from": (nonempty(self.array(self.text)), False),
-                            "to": (self.text, True), "valid": (true_, False), "reason": (self.text, False)})
-        workflow = self.fields({"field": (self.text, True), "initial": (self.text, True),
-                                "locked": (nonempty(self.array(self.text)), False), "steps": (nonempty(self.array(step)), True),
-                                # the field each step appends its line to.
-                                "log": (self.text, False),
-                                # the states a record may be kept incomplete in.
-                                "drafts": (nonempty(self.array(self.text)), False),
-                                # the field the steps' notes are written to.
-                                "notes": (self.text, False)})
-        words = self.fields({"label": (self.text, False), "help": (self.text, False), "placeholder": (self.text, False),
-                             "choices": (lambda v: nonempty(self.keyed(self.text))(v), False)})
-        translation = self.fields({"name": (self.text, False),
-                                   "items": (lambda v: nonempty(self.keyed(words))(v), False)})
-        body = self.fields({"revision": (self.uint(32), True), "items": (items, True), "clearHidden": (true_, False),
-                            "steps": (true_, False),
-                            "tests": (nonempty(self.array(scenario)), False), "workflow": (workflow, False),
-                            # the form's words in other languages, by tag.
-                            "translations": (lambda v: nonempty(self.keyed(translation))(v), False)})
-        release = self.fields(
-            {"version": (self.uint(32), True), "digest": (self.text, True), "body": (body, True), "note": (self.text, False),
-             # the bound fields' digest at publishing.
-             "fields": (self.text, False)}
-        )
-        form = self.fields(
-            {
-                "id": (self.text, True),
-                "name": (self.text, True),
-                "layer": (self.text, True),
-                "draft": (body, True),
-                "releases": (nonempty(self.array(release)), False),
-                # withdrawn; written only as true.
-                "withdrawn": (true_, False),
-                "enforce": (true_, False),
-                # the reviewers' comments.
-                "comments": (nonempty(self.array(self.fields({
-                    "id": (self.uint(32), True), "item": (self.text, False), "author": (self.text, False),
-                    "at": (self.text, False), "text": (self.text, True), "resolved": (true_, False)}))), False),
-            }
-        )
-        all_ = nonempty(self.array(form))(v)
-        problem = forms_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
-
-    def domains_(self, v):
-        """Schema 60: the project's value lists, each its id, name, kind and its values or bounds;
-        the list checked whole (`domains_problem`)."""
-        choice = self.fields({"code": (self.text, True), "label": (self.text, True), "retired": (self.bool, False),
-                              "description": (self.text, False), "from": (self.text, False),
-                              "until": (self.text, False)})
-        domain = self.fields({
-            "id": (self.text, True),
-            "name": (self.text, True),
-            "description": (self.text, False),
-            "kind": (self.enum(FIELD_KINDS + ("datetime", "time")), True),
-            "values": (self.array(choice), False),
-            "min": (self.text, False),
-            "max": (self.text, False),
-            "minExclusive": (self.bool, False),
-            "maxExclusive": (self.bool, False),
-            "unit": (self.text, False),
-        })
-        lst = self.array(domain)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        if any(c.get("retired") is False for d in lst for c in d.get("values", [])):
-            self.fail("bad_value", "retired yalnız true yazılır")
-        problem = domains_problem(lst)
-        if problem:
-            self.fail("bad_value", problem)
-        return lst
-
-    def join_views_(self, v):
-        """Schema 89: the project's join views; `keep` written only when not `all`, `fields` only when
-        some."""
-        def keep(x):
-            if x != "matched":
-                self.fail("bad_value", f"“{x}” bilinmiyor (matched; all yazılmaz)")
-            return x
-
-        def fields(x):
-            lst = self.array(self.text)(x)
-            if not lst:
-                self.fail("bad_value", "boş alan listesi yazılmaz")
-            return lst
-
-        def how(x):
-            if x not in ("count", "sum", "min", "max", "mean"):
-                self.fail("bad_value", f"“{x}” bilinmiyor (count, sum, min, max, mean)")
-            return x
-
-        def aggregates(x):
-            lst = self.array(self.fields({"name": (self.text, True), "how": (how, True),
-                                          "field": (self.text, False)}))(x)
-            if not lst:
-                self.fail("bad_value", "boş toplama listesi yazılmaz")
-            return lst
-
-        # Schema 105: a source's table and the summing columns; before it unknown fields.
-        extra = {"source": (self.fields({"path": (self.text, True), "table": (self.text, True)}), False),
-                 "aggregates": (aggregates, False)} if self.join_sources else {}
-        view = self.fields({
-            "id": (self.text, True),
-            "name": (self.text, True),
-            "layer": (self.text, True),
-            "key": (self.text, True),
-            "with": (self.text, True),
-            "withKey": (self.text, True),
-            "keep": (keep, False),
-            "fields": (fields, False),
-            **extra,
-        })
-        lst = self.array(view)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        problem = join_views_problem(lst)
-        if problem:
-            self.fail("bad_value", problem)
-        return lst
-
-    def linear_events_(self, v):
-        """Schema 97: the project's links of event layers to their routes; `side` written only when
-        `left`, `tolerance` only when given."""
-        def kind(x):
-            if x not in ("point", "line"):
-                self.fail("bad_value", f"“{x}” bilinmiyor (point, line)")
-            return x
-
-        def side(x):
-            if x != "left":
-                self.fail("bad_value", f"“{x}” bilinmiyor (left; right yazılmaz)")
-            return x
-
-        link = self.fields({
-            "id": (self.text, True),
-            "name": (self.text, True),
-            "events": (self.text, True),
-            "kind": (kind, True),
-            "routes": (self.array(self.text), True),
-            "routeField": (self.text, True),
-            "eventRoute": (self.text, True),
-            "measure": (self.text, False),
-            "from": (self.text, False),
-            "to": (self.text, False),
-            "offset": (self.text, False),
-            "side": (side, False),
-            "tolerance": (self.float, False),
-        })
-        lst = self.array(link)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        problem = event_links_problem(lst)
-        if problem:
-            self.fail("bad_value", problem)
-        return lst
-
-    def profile_files_(self, v):
-        """Schema 132: the profiles and mappings a project carries: each its kind, a name of small
-        letters, digits and `-` (1–64), a text not blank and at most 4 MiB in UTF-8; at most 256, in order of their names
-        (a profile before a mapping of the same name), none twice. The text's document is the profile commands' to read,
-        not the file format's."""
-        def kind(x):
-            if x not in ("profile", "mapping"):
-                self.fail("bad_value", f"“{x}” bilinmiyor (profile, mapping)")
-            return x
-
-        entry = self.fields({"kind": (kind, True), "name": (self.text, True), "text": (self.text, True)})
-        lst = self.array(entry)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz; profil yoksa alan hiç yazılmaz")
-        if len(lst) > MAX_PROJECT_PROFILE_FILES:
-            self.fail("bad_value", f"{len(lst)} profil ve eşleme; en çok {MAX_PROJECT_PROFILE_FILES} olur")
-        for f in lst:
-            if not PROFILE_NAME.fullmatch(f["name"]):
-                self.fail("bad_value", f"“{f['name']}” bir profil ya da eşleme adı olamaz: küçük harf, rakam ve tire, en çok 64")
-            if all(c in WHITE_SPACE for c in f["text"]):
-                self.fail("bad_value", f"“{f['name']}” boş metinle yazılmaz")
-            size = len(f["text"].encode("utf-8"))
-            if size > MAX_PROFILE_TEXT_BYTES:
-                self.fail("bad_value", f"“{f['name']}” {size} bayt; en çok {MAX_PROFILE_TEXT_BYTES} bayt olur")
-        order = {"profile": 0, "mapping": 1}
-        keys = [(f["name"].encode("utf-8"), order[f["kind"]]) for f in lst]
-        for a, b in zip(keys, keys[1:]):
-            if a == b:
-                self.fail("bad_value", "aynı profil ya da eşleme iki kez yazılmış")
-            if a > b:
-                self.fail("bad_value", "profiller ve eşlemeler adlarının sırasıyla yazılır (aynı adda önce profil)")
-        return lst
 
     def tool_layers_(self, v):
         """Schema 255 (usage review UR-003): the layer each annotation tool draws on, never empty: each a tool
@@ -6973,951 +3639,6 @@ class _Schema:
             names.add(name_key(name))
             weights.add(weight)
         return lst
-
-    def monitoring_reviews_(self, v):
-        """Schema 253: the reviews the project keeps of its monitoring jobs, never empty, at most 1000:
-        each a name (a short label of at most 120 characters, unique); the job (its layers, the names' attribute and the
-        control marks short labels, its days Gregorian days YYYY-MM-DD, at most 1000 earlier epochs, the limits finite
-        and not below nought, the confidence between 0 and 1, the thresholds' limits above nought with a source of at
-        most 500 characters); the digest (64 lowercase hex); the marks (at most 100 000, names unique short labels, the
-        movement and the speed finite and not below nought, the height movement finite, the limits beyond only with a
-        state and of the four kinds); the reviewer (role, title and name short labels, a day, phrase, signature, a note
-        of at most 500 characters)."""
-        def label_ok(t):
-            return t != "" and t.strip() == t and len(t) <= 120 and not any(unicodedata.category(c) == "Cc" for c in t)
-
-        def text_ok(t):
-            return (t != "" and t.strip() == t and len(t) <= 500
-                    and not any(unicodedata.category(c) == "Cc" and c != "\n" for c in t))
-
-        def day_ok(t):
-            if len(t) != 10 or t[4] != "-" or t[7] != "-" or not (t[:4] + t[5:7] + t[8:]).isdigit() or not t.isascii():
-                return False
-            y, m, d = int(t[:4]), int(t[5:7]), int(t[8:])
-            leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
-            days = {1: 31, 2: 29 if leap else 28, 3: 31, 4: 30, 5: 31, 6: 30, 7: 31, 8: 31, 9: 30, 10: 31, 11: 30, 12: 31}
-            return m in days and 1 <= d <= days[m]
-
-        limits = ("horizontal", "vertical", "horizontalRate", "verticalRate")
-        level = self.fields({k: (self.float, False) for k in limits})
-        thresholds = self.fields({"warning": (level, True), "alarm": (level, True), "source": (self.text, True)})
-        epoch = self.fields({"layer": (self.text, True), "date": (self.text, False)})
-        job = self.fields({"measured": (self.text, True), "design": (self.text, True), "epochs": (self.array(epoch), False),
-                           "date": (self.text, False), "field": (self.text, False),
-                           "control": (self.array(self.text), False), "horizontal": (self.float, False),
-                           "vertical": (self.float, False), "confidence": (self.float, False),
-                           "thresholds": (thresholds, False)})
-        states = ("normal", "warning", "alarm")
-        mark = self.fields({"name": (self.text, True), "horizontal": (self.float, True), "vertical": (self.float, False),
-                            "speed": (self.float, False), "state": (self.enum(states), False),
-                            "exceeded": (self.array(self.text), False)})
-        reviewer = self.fields({"role": (self.enum(("responsible", "control", "staff", "approver")), True),
-                                "title": (self.text, True), "name": (self.text, True), "date": (self.text, True),
-                                "phrase": (self.enum(("checked", "seen")), True),
-                                "signature": (self.enum(("wet", "electronic")), True), "note": (self.text, False)})
-        review = self.fields({"name": (self.text, True), "job": (job, True), "digest": (self.text, True),
-                              "marks": (self.array(mark), True), "reviewer": (reviewer, True)})
-        out = self.array(review)(v)
-        if not out:
-            self.fail("bad_value", "boş izleme incelemeleri yazılmaz")
-        if len(out) > 1000:
-            self.fail("bad_value", "en çok 1000 izleme incelemesi olur")
-        names = set()
-        for r in out:
-            if not label_ok(r["name"]) or r["name"] in names:
-                self.fail("bad_value", f"“{r['name']}” izleme incelemesinin adı geçersiz ya da iki kez")
-            names.add(r["name"])
-            j = r["job"]
-            not_below = all(math.isfinite(j[k]) and j[k] >= 0 for k in ("horizontal", "vertical") if k in j)
-            levels_ok = "thresholds" not in j or (
-                all(math.isfinite(lv[k]) and lv[k] > 0 for lv in (j["thresholds"]["warning"], j["thresholds"]["alarm"])
-                    for k in limits if k in lv) and text_ok(j["thresholds"]["source"]))
-            if (not label_ok(j["measured"]) or not label_ok(j["design"]) or len(j.get("epochs", [])) > 1000
-                    or not all(label_ok(e["layer"]) and ("date" not in e or day_ok(e["date"])) for e in j.get("epochs", []))
-                    or ("date" in j and not day_ok(j["date"])) or ("field" in j and not label_ok(j["field"]))
-                    or not all(label_ok(c) for c in j.get("control", [])) or not not_below
-                    or ("confidence" in j and not (math.isfinite(j["confidence"]) and 0 < j["confidence"] < 1))
-                    or not levels_ok):
-                self.fail("bad_value", f"“{r['name']}” izleme incelemesinin işi geçersiz")
-            if len(r["digest"]) != 64 or any(c not in "0123456789abcdef" for c in r["digest"]):
-                self.fail("bad_value", "izleme incelemesinin özeti 64 küçük onaltılık hane olmalı")
-            if len(r["marks"]) > 100_000:
-                self.fail("bad_value", "izleme incelemesi en çok 100 000 nokta tutar")
-            seen = set()
-            for m in r["marks"]:
-                fine = lambda x: math.isfinite(x) and x >= 0  # noqa: E731
-                if (not label_ok(m["name"]) or m["name"] in seen or not fine(m["horizontal"])
-                        or ("vertical" in m and not math.isfinite(m["vertical"])) or ("speed" in m and not fine(m["speed"]))
-                        or ("state" not in m and m.get("exceeded")) or any(k not in limits for k in m.get("exceeded", []))):
-                    self.fail("bad_value", f"izleme incelemesinin “{m['name']}” noktası geçersiz")
-                seen.add(m["name"])
-            w = r["reviewer"]
-            if (not label_ok(w["title"]) or not label_ok(w["name"]) or not day_ok(w["date"])
-                    or ("note" in w and not text_ok(w["note"]))):
-                self.fail("bad_value", "izleme incelemesinin inceleyeni geçersiz")
-        return out
-
-    def kept_adjustments_(self, v):
-        """Schema 252: the adjustments the project keeps, never empty: each a name (a short label of at most
-        120 characters, unique), a kind (horizontal, height), the revision it was made on (a whole number's text), its
-        points (at most 100 000; a name unique in it; a horizontal one's place and no height, a height one's height and no
-        place; σ finite and not below nought), f, and m0 (finite, not below nought) and the test only with f above
-        nought."""
-        def label_ok(t):
-            return t != "" and t.strip() == t and len(t) <= 120 and not any(unicodedata.category(c) == "Cc" for c in t)
-
-        place = self.fields({"x": (self.float, True), "y": (self.float, True)})
-        point = self.fields({"name": (self.text, True), "at": (place, False), "h": (self.float, False),
-                             "sigma": (self.float, True)})
-        record = self.fields({"name": (self.text, True), "kind": (self.enum(("horizontal", "height")), True),
-                              "revision": (self.text, True), "points": (self.array(point), True),
-                              "f": (self.uint(32), True), "m0": (self.float, False), "passed": (self.bool, False)})
-        out = self.array(record)(v)
-        if not out:
-            self.fail("bad_value", "boş dengeleme kayıtları yazılmaz")
-        if len(out) > 1000:
-            self.fail("bad_value", "en çok 1000 dengeleme kaydı olur")
-        names = set()
-        for r in out:
-            if not label_ok(r["name"]) or r["name"] in names:
-                self.fail("bad_value", f"“{r['name']}” dengeleme kaydının adı geçersiz ya da iki kez")
-            names.add(r["name"])
-            if not r["revision"].isdigit() or not r["revision"].isascii():
-                self.fail("bad_value", "dengeleme kaydının sürümü tamsayı yazısı olmalı")
-            if len(r["points"]) > 100_000:
-                self.fail("bad_value", "dengeleme kaydı en çok 100 000 nokta tutar")
-            seen = set()
-            for p in r["points"]:
-                horizontal = r["kind"] == "horizontal"
-                placed = ("at" in p and "h" not in p) if horizontal else ("h" in p and "at" not in p)
-                if (not label_ok(p["name"]) or p["name"] in seen or not placed or not math.isfinite(p["sigma"])
-                        or p["sigma"] < 0 or (horizontal and not all(math.isfinite(c) for c in p["at"].values()))
-                        or (not horizontal and not math.isfinite(p["h"]))):
-                    self.fail("bad_value", f"dengeleme kaydının “{p['name']}” noktası geçersiz")
-                seen.add(p["name"])
-            if ("m0" in r and not (math.isfinite(r["m0"]) and r["m0"] >= 0)) or (
-                    r["f"] == 0 and ("m0" in r or "passed" in r)):
-                self.fail("bad_value", "dengeleme kaydının m0'ı ya da testi geçersiz")
-        return out
-
-    def zoning_plan_(self, v):
-        """Schema 250: a zoning plan's data, never empty: symbol choices (level, use and symbol, each a
-        short label of at most 200 characters; a level and use once; at most 1000) and plan change drafts (at most 100;
-        an id of at most 64 characters, once; a plan id (200); the revision a run of digits; a reason of at most 4000
-        characters; 1–10000 changes, each a decision area's lowercase UUID, one of the nine fields a draft changes,
-        a value before (empty or a short label) and after (a short label) that differ, an area's field once)."""
-        def label_ok(t, most):
-            return t != "" and t.strip() == t and len(t) <= most and not any(unicodedata.category(c) == "Cc" for c in t)
-
-        fields_ = ("Kullanim", "Nizam", "TAKS", "KAKS", "KatAdedi", "Hmax", "OnCekme", "YanCekme", "ArkaCekme")
-        pick = self.fields({"level": (self.text, True), "use": (self.text, True), "symbol": (self.text, True)})
-        change = self.fields({"area": (self.text, True), "field": (self.text, True), "before": (self.text, False),
-                              "after": (self.text, True)})
-        draft = self.fields({"id": (self.text, True), "plan": (self.text, True), "revision": (self.text, True),
-                             "reason": (self.text, True), "changes": (self.array(change), True)})
-        data = self.fields({"symbols": (self.array(pick), False), "drafts": (self.array(draft), False)})(v)
-        symbols, drafts = data.get("symbols", []), data.get("drafts", [])
-        if not (symbols or drafts):
-            self.fail("bad_value", "boş imar planı verisi yazılmaz")
-        if len(symbols) > 1000 or len(drafts) > 100:
-            self.fail("bad_value", "imar planı verisi sınırlarını aşıyor")
-        seen = set()
-        for s in symbols:
-            if not all(label_ok(s[k], 200) for k in ("level", "use", "symbol")):
-                self.fail("bad_value", "sembol seçiminin kademesi, kullanımı ya da sembolü geçersiz")
-            if (s["level"], s["use"]) in seen:
-                self.fail("bad_value", "aynı kademe ve kullanımın sembolü iki kez yazılmış")
-            seen.add((s["level"], s["use"]))
-        ids = set()
-        for d in drafts:
-            if not label_ok(d["id"], 64) or d["id"] in ids:
-                self.fail("bad_value", "taslağın kimliği geçersiz ya da yinelenmiş")
-            ids.add(d["id"])
-            if not label_ok(d["plan"], 200) or re.fullmatch(r"[0-9]+", d["revision"]) is None:
-                self.fail("bad_value", "taslağın planı ya da sürümü geçersiz")
-            if not (d["reason"] != "" and d["reason"].strip() == d["reason"] and len(d["reason"]) <= 4000):
-                self.fail("bad_value", "taslağın gerekçesi boş ya da geçersiz")
-            if not 1 <= len(d["changes"]) <= 10_000:
-                self.fail("bad_value", "taslakta 1–10000 değişiklik olur")
-            pairs = set()
-            for c in d["changes"]:
-                before = c.get("before", "")
-                if re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", c["area"]) is None:
-                    self.fail("bad_value", "değişikliğin karar alanı bir UUID değil")
-                if c["field"] not in fields_:
-                    self.fail("bad_value", f"taslak “{c['field']}” alanını değiştirmez")
-                if (c["area"], c["field"]) in pairs:
-                    self.fail("bad_value", "aynı karar alanının aynı alanı iki kez değişiyor")
-                pairs.add((c["area"], c["field"]))
-                if not ((before == "" or label_ok(before, 200)) and label_ok(c["after"], 200)) or before == c["after"]:
-                    self.fail("bad_value", "değişikliğin değerleri geçersiz ya da aynı")
-        return v
-
-    def parcel_register_(self, v):
-        """Schema 216: the parcel register, never empty: documents (number 1 or more, unique; a name,
-        unique, a short label of at most 120 characters; kind (120) and date (64) short labels; a note of at most 4000
-        characters), boundaries (number unique; two places, the lesser by east then north first, not one place; a finite
-        bulge; made by a document and closed by a later one) and parcels (number unique; İl, İlçe, Mahalle short labels
-        or none, Ada and Parsel short labels; made by a document and closed by a later one; a stated area that is a
-        plain decimal; an area (lowercase UUID) while current and none once closed; rings of three boundaries or more,
-        parts 0, 1, 2 … in order, each opening with its outline, the holes after it, each boundary ending where the next
-        starts). The current parcels hold different areas and identities and use current boundaries only; every boundary
-        is some parcel's, a current one a current parcel's."""
-        def text_ok(t):
-            return (t != "" and t.strip() == t and len(t) <= 4000
-                    and not any(unicodedata.category(c) == "Cc" and c not in "\n\t" for c in t))
-
-        def label_ok(t, most):
-            return t != "" and t.strip() == t and len(t) <= most and not any(unicodedata.category(c) == "Cc" for c in t)
-
-        def maybe(t, most):
-            return t == "" or label_ok(t, most)
-
-        def decimal_ok(t):
-            return re.fullmatch(r"[0-9]+([.,][0-9]+)?", t) is not None and len(t) <= 64
-
-        def uuid_ok(t):
-            return re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", t) is not None
-
-        def signed(x):
-            if type(x) is not int:
-                self.fail("wrong_type", "tam sayı olmalı")
-            if not -(1 << 31) <= x < (1 << 31):
-                self.fail("bad_value", f"{x} aralık dışında")
-            return x
-
-        place = self.fields({"x": (self.float, True), "y": (self.float, True)})
-        # Schema 249: a document's approval, the stated lengths, the drafts.
-        drafts_ok = self.parcel_drafts
-        approval = self.fields({"reference": (self.text, True), "date": (self.text, False), "by": (self.text, False)})
-        document = self.fields({"number": (self.uint(32), True), "name": (self.text, True), "kind": (self.text, False),
-                                "date": (self.text, False), "note": (self.text, False),
-                                **({"approval": (approval, False)} if drafts_ok else {})})
-        boundary = self.fields({"number": (self.uint(32), True), "from": (place, True), "to": (place, True),
-                                "bulge": (self.float, False), "createdBy": (self.uint(32), True),
-                                "closedBy": (self.uint(32), False)})
-        ring = self.fields({"part": (self.uint(32), False), "hole": (self.bool, False),
-                            "edges": (self.array(signed), True)})
-        parcel = self.fields({"number": (self.uint(32), True), "il": (self.text, False), "ilce": (self.text, False),
-                              "mahalle": (self.text, False), "ada": (self.text, True), "parsel": (self.text, True),
-                              "createdBy": (self.uint(32), True), "closedBy": (self.uint(32), False),
-                              "statedArea": (self.text, False), "uid": (self.text, False),
-                              "rings": (self.array(ring), True)})
-        stated = self.fields({"boundary": (self.uint(32), True), "document": (self.uint(32), True),
-                              "length": (self.text, True)})
-        edge_length = self.fields({"ring": (self.uint(32), False), "edge": (self.uint(32), True),
-                                   "length": (self.text, True)})
-        draft_ring = self.fields({"part": (self.uint(32), False), "hole": (self.bool, False),
-                                  "pts": (self.array(place), True), "bulges": (self.array(self.float), False)})
-        draft_parcel = self.fields({"uid": (self.text, True), "il": (self.text, False), "ilce": (self.text, False),
-                                    "mahalle": (self.text, False), "ada": (self.text, True), "parsel": (self.text, True),
-                                    "statedArea": (self.text, False), "rings": (self.array(draft_ring), True),
-                                    "lengths": (self.array(edge_length), False)})
-        draft = self.fields({"number": (self.uint(32), True), "name": (self.text, True), "kind": (self.text, False),
-                             "date": (self.text, False), "note": (self.text, False),
-                             "create": (self.array(draft_parcel), False), "close": (self.array(self.uint(32)), False)})
-        reg = self.fields({"documents": (self.array(document), True), "boundaries": (self.array(boundary), True),
-                           "parcels": (self.array(parcel), True),
-                           **({"lengths": (self.array(stated), False), "drafts": (self.array(draft), False)}
-                              if drafts_ok else {})})(v)
-        docs, bounds, parcels = reg["documents"], reg["boundaries"], reg["parcels"]
-        if not (docs or bounds or parcels or reg.get("drafts")):
-            self.fail("bad_value", "boş parsel kayıtları yazılmaz")
-        if len(docs) > 10_000 or len(parcels) > 100_000 or len(bounds) > 1_000_000:
-            self.fail("bad_value", "parsel kayıtları sınırlarını aşıyor")
-        numbers, names = set(), set()
-        for d in docs:
-            if d["number"] == 0 or d["number"] in numbers:
-                self.fail("bad_value", f"{d['number']}. parsel belgesinin numarası sıfır ya da yinelenmiş")
-            numbers.add(d["number"])
-            if not (label_ok(d["name"], 120) and maybe(d.get("kind", ""), 120) and maybe(d.get("date", ""), 64)
-                    and (d.get("note", "") == "" or text_ok(d["note"]))):
-                self.fail("bad_value", f"{d['number']}. parsel belgesinin alanları geçersiz")
-            if d["name"] in names:
-                self.fail("bad_value", f"“{d['name']}” adlı parsel belgesi iki kez yazılmış")
-            names.add(d["name"])
-            a = d.get("approval")
-            if a is not None and not (label_ok(a["reference"], 64) and maybe(a.get("date", ""), 64)
-                                      and maybe(a.get("by", ""), 120)):
-                self.fail("bad_value", f"{d['number']}. parsel belgesinin onayı geçersiz")
-
-        def lived(x):
-            made, closed = x["createdBy"], x.get("closedBy")
-            return made in numbers and (closed is None or (closed in numbers and closed > made))
-
-        by = {}
-        for b in bounds:
-            n = b["number"]
-            if n == 0 or n in by:
-                self.fail("bad_value", f"{n}. sınırın numarası sıfır ya da yinelenmiş")
-            by[n] = b
-            a, z = (b["from"]["x"], b["from"]["y"]), (b["to"]["x"], b["to"]["y"])
-            if not all(math.isfinite(c) for c in a + z) or a == z or not math.isfinite(b.get("bulge", 0.0)):
-                self.fail("bad_value", f"{n}. sınırın uçları ya da yayı geçersiz")
-            if a > z:
-                self.fail("bad_value", f"{n}. sınırın başı küçük uç değil")
-            if not lived(b):
-                self.fail("bad_value", f"{n}. sınırın belgeleri geçersiz")
-        seen, areas, keys, used, used_now = set(), set(), set(), set(), set()
-        for p in parcels:
-            n = p["number"]
-            if n == 0 or n in seen:
-                self.fail("bad_value", f"{n}. parsel kaydının numarası sıfır ya da yinelenmiş")
-            seen.add(n)
-            if not (label_ok(p["ada"], 120) and label_ok(p["parsel"], 120)
-                    and all(maybe(p.get(k, ""), 120) for k in ("il", "ilce", "mahalle"))):
-                self.fail("bad_value", f"{n}. parsel kaydının kimliği geçersiz")
-            if not lived(p):
-                self.fail("bad_value", f"{n}. parsel kaydının belgeleri geçersiz")
-            if p.get("statedArea", "") != "" and not decimal_ok(p["statedArea"]):
-                self.fail("bad_value", f"{n}. parsel kaydının belgedeki alanı düz bir ondalık değil")
-            current = "closedBy" not in p
-            if current != ("uid" in p) or (current and not uuid_ok(p["uid"])):
-                self.fail("bad_value", f"{n}. parsel kaydının alanı geçersiz")
-            if current:
-                if p["uid"] in areas:
-                    self.fail("bad_value", f"“{p['uid']}” alanı iki güncel parsel kaydını çiziyor")
-                areas.add(p["uid"])
-                key = "/".join(p.get(k, "") for k in ("il", "ilce", "mahalle", "ada", "parsel"))
-                if key in keys:
-                    self.fail("bad_value", f"{key} kimlikli iki güncel parsel kaydı var")
-                keys.add(key)
-            rings = p["rings"]
-            if not rings:
-                self.fail("bad_value", f"{n}. parsel kaydının halkası yok")
-            part = 0
-            for i, r in enumerate(rings):
-                rp, hole = r.get("part", 0), r.get("hole", False)
-                opens = rp == 0 if i == 0 else rp == part + 1
-                goes_on = i > 0 and rp == part
-                if not ((opens and not hole) or (goes_on and hole)):
-                    self.fail("bad_value", f"{n}. parsel kaydının parçaları sırasız")
-                part = rp
-                edges = r["edges"]
-                if len(edges) < 3 or any(e == 0 or abs(e) not in by for e in edges):
-                    self.fail("bad_value", f"{n}. parsel kaydının halkası geçersiz bir sınır taşıyor")
-                starts = [by[abs(e)]["from"] if e > 0 else by[abs(e)]["to"] for e in edges]
-                ends = [by[abs(e)]["to"] if e > 0 else by[abs(e)]["from"] for e in edges]
-                if any(ends[k] != starts[(k + 1) % len(edges)] for k in range(len(edges))):
-                    self.fail("bad_value", f"{n}. parsel kaydının halkası uç uca değmiyor")
-                for e in edges:
-                    used.add(abs(e))
-                    if current:
-                        if "closedBy" in by[abs(e)]:
-                            self.fail("bad_value", f"{n}. güncel parsel kaydı kapanmış bir sınırı kullanıyor")
-                        used_now.add(abs(e))
-        for b in bounds:
-            if b["number"] not in used or ("closedBy" not in b and b["number"] not in used_now):
-                self.fail("bad_value", f"{b['number']}. sınırı hiçbir parsel kullanmıyor")
-        # Schema 249: each stated length a boundary's, of a document not before it, a plain decimal above
-        # 0, once per boundary and document; drafts numbered apart, named apart from the documents and each other, each
-        # making or closing something, closing recorded parcels once, its parcels' areas once, identities, rings of three
-        # vertices or more (finite, no two in one place, a bulge per edge or none, parts in order) and lengths on their
-        # edges once.
-        def length_ok(t):
-            return decimal_ok(t) and any(c in "123456789" for c in t)
-
-        lengths = reg.get("lengths", [])
-        if len(lengths) > 1_000_000:
-            self.fail("bad_value", "parsel kayıtları sınırlarını aşıyor")
-        pairs = set()
-        for x in lengths:
-            b = by.get(x["boundary"])
-            if b is None or x["document"] not in numbers or x["document"] < b["createdBy"]:
-                self.fail("bad_value", f"{x['boundary']}. sınırın ölçüsü geçersiz")
-            if not length_ok(x["length"]) or (x["boundary"], x["document"]) in pairs:
-                self.fail("bad_value", f"{x['boundary']}. sınırın ölçüsü geçersiz")
-            pairs.add((x["boundary"], x["document"]))
-        drafts = reg.get("drafts", [])
-        if len(docs) + len(drafts) > 10_000:
-            self.fail("bad_value", "parsel kayıtları sınırlarını aşıyor")
-        draft_numbers = set()
-        for d in drafts:
-            if d["number"] == 0 or d["number"] in draft_numbers:
-                self.fail("bad_value", f"{d['number']}. belge taslağının numarası sıfır ya da yinelenmiş")
-            draft_numbers.add(d["number"])
-            if not (label_ok(d["name"], 120) and maybe(d.get("kind", ""), 120) and maybe(d.get("date", ""), 64)
-                    and (d.get("note", "") == "" or text_ok(d["note"]))) or d["name"] in names:
-                self.fail("bad_value", f"{d['number']}. belge taslağının alanları geçersiz")
-            names.add(d["name"])
-            create, close = d.get("create", []), d.get("close", [])
-            if not create and not close:
-                self.fail("bad_value", f"{d['number']}. belge taslağı boş")
-            if len(set(close)) != len(close) or any(c not in seen for c in close):
-                self.fail("bad_value", f"{d['number']}. belge taslağının kapatacakları geçersiz")
-            uids = set()
-            for q in create:
-                if not uuid_ok(q["uid"]) or q["uid"] in uids:
-                    self.fail("bad_value", f"{d['number']}. belge taslağının alanı geçersiz")
-                uids.add(q["uid"])
-                if not (label_ok(q["ada"], 120) and label_ok(q["parsel"], 120)
-                        and all(maybe(q.get(k, ""), 120) for k in ("il", "ilce", "mahalle"))):
-                    self.fail("bad_value", f"{d['number']}. belge taslağının kimliği geçersiz")
-                if q.get("statedArea", "") != "" and not decimal_ok(q["statedArea"]):
-                    self.fail("bad_value", f"{d['number']}. belge taslağının alanı düz ondalık değil")
-                rings = q["rings"]
-                if not rings:
-                    self.fail("bad_value", f"{d['number']}. belge taslağının halkası yok")
-                part = 0
-                for i, r in enumerate(rings):
-                    rp, hole = r.get("part", 0), r.get("hole", False)
-                    opens = rp == 0 if i == 0 else rp == part + 1
-                    if not ((opens and not hole) or (i > 0 and rp == part and hole)):
-                        self.fail("bad_value", f"{d['number']}. belge taslağının parçaları sırasız")
-                    part = rp
-                    pts = [(t["x"], t["y"]) for t in r["pts"]]
-                    bulges = r.get("bulges", [])
-                    n = len(pts)
-                    if (n < 3 or bulges and len(bulges) != n
-                            or not all(math.isfinite(c) for t in pts for c in t)
-                            or not all(math.isfinite(w) for w in bulges)
-                            or any(pts[k] == pts[(k + 1) % n] for k in range(n))):
-                        self.fail("bad_value", f"{d['number']}. belge taslağının halkası geçersiz")
-                taken = set()
-                for x in q.get("lengths", []):
-                    ring = x.get("ring", 0)
-                    if ring >= len(rings) or x["edge"] >= len(rings[ring]["pts"]) or (ring, x["edge"]) in taken:
-                        self.fail("bad_value", f"{d['number']}. belge taslağının kenar ölçüsü geçersiz")
-                    taken.add((ring, x["edge"]))
-                    if not length_ok(x["length"]):
-                        self.fail("bad_value", f"{d['number']}. belge taslağının kenar ölçüsü geçersiz")
-        return reg
-
-    def map_survey_(self, v):
-        """Schema 194: a map project's GNSS archive, never empty, its empty lists unwritten: its
-        campaigns (kp-N), sessions (os-N, of a campaign; a mark; times YYYY-MM-DDThh:mm:ss[.f]Z, the end not before the
-        start; an antenna 0–100 m, slant with 0 < radius < height, a radius and an offset only when slant; a file with
-        its SHA-256 (rinex, nmea or gpx); positions only from an NMEA or GPX file, at most 86 400), solutions (cz-N, of a
-        session; latitude ±90, longitude ±180, an EPSG code, an epoch 1900–2100, the antenna applied 0–100 m, σ above 0,
-        a covariance whose leading minors are above 0, positions from..to within the session's), accepted points (kn-N,
-        a mark once, an object once, revisions 1, 2 … with the result last, its solutions of its mark) and uses (kb-N,
-        objects once, points with a revision they had). Ids are unique across the lists."""
-        def numbered(t, prefix):
-            n = t[len(prefix):] if t.startswith(prefix) else ""
-            return n != "" and n[0] != "0" and len(n) <= 9 and all(c in "0123456789" for c in n)
-
-        def named(t, most=200):
-            return 0 < len(t) <= most and t.strip() == t
-
-        def when(t):
-            m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?Z", t)
-            if not m:
-                return None
-            y, mo, d, h, mi, s = (int(m.group(k)) for k in range(1, 7))
-            leap = (y % 4 == 0 and y % 100 != 0) or y % 400 == 0
-            days = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-            if not (1900 <= y <= 2100 and 1 <= mo <= 12 and 1 <= d <= days[mo - 1] and h <= 23 and mi <= 59 and s <= 60):
-                return None
-            return (y, mo, d, h, mi, s, (m.group(7) or "").rstrip("0"))
-
-        def finite(x):
-            return x == x and x not in (float("inf"), float("-inf"))
-
-        def fail(words):
-            self.fail("bad_value", words)
-
-        number = self.float
-        u32 = self.uint(32)
-        texts = self.array(self.text)
-        file_ = self.fields({"path": (self.text, True), "revision": (self.text, True),
-                             "format": (self.enum(("rinex", "nmea", "gpx", "report", "gvx", "text")), True)})
-        grid = self.fields({"name": (self.text, True), "sha256": (self.text, True)})
-        campaign = self.fields({"id": (self.text, True), "name": (self.text, True), "work": (self.text, False),
-                                "operator": (self.text, False), "epoch": (number, False), "velocity": (grid, False)})
-        antenna = self.fields({"type": (self.text, False), "serial": (self.text, False), "height": (number, True),
-                               "reference": (self.enum(("arp", "slant")), False), "radius": (number, False),
-                               "offset": (number, False), "east": (number, False), "north": (number, False)})
-        receiver = self.fields({"type": (self.text, True), "serial": (self.text, False), "firmware": (self.text, False)})
-        facts = self.fields({"version": (self.text, True), "markerNumber": (self.text, False),
-                             "interval": (number, False), "approximate": (self.array(number), False)})
-        position = self.fields({"kind": (self.text, True), "name": (self.text, False), "lat": (number, True),
-                                "lon": (number, True), "height": (number, False), "geoid": (number, False),
-                                "ellipsoidal": (number, False), "time": (self.text, False), "fix": (self.text, False),
-                                "satellites": (u32, False), "hdop": (number, False), "line": (u32, True)})
-        session = self.fields({
-            "id": (self.text, True), "campaign": (self.text, True), "mark": (self.text, True),
-            "start": (self.text, False), "end": (self.text, False),
-            "timeSystem": (self.enum(("gps", "utc", "glo", "gal", "bdt", "qzs", "irn")), False),
-            "receiver": (receiver, False), "antenna": (antenna, False), "operator": (self.text, False),
-            "file": (file_, False), "rinex": (facts, False), "observations": (self.array(position), False)})
-        solution = self.fields({
-            "id": (self.text, True), "session": (self.text, True),
-            "kind": (self.enum(("receiver", "processed", "ppp")), True),
-            "lat": (number, True), "lon": (number, True), "height": (number, True), "srid": (u32, True),
-            "epoch": (number, False), "antennaApplied": (number, True), "fix": (self.text, False),
-            "epochs": (u32, False), "satellites": (u32, False), "hdop": (number, False),
-            "sigma": (self.array(number), False), "covariance": (self.array(number), False),
-            "correction": (self.text, False), "age": (number, False), "report": (file_, False),
-            "recipe": (self.text, False), "from": (u32, False), "to": (u32, False), "fixes": (texts, False),
-            "excluded": (self.text, False), "adjust": (self.bool, False)})
-        used = self.fields({"session": (self.text, True), "height": (number, True)})
-        result = self.fields({
-            "revision": (u32, True), "solutions": (texts, True),
-            "method": (self.enum(("single", "mean", "weighted", "network")), True), "lat": (number, True),
-            "lon": (number, True), "height": (number, True), "srid": (u32, True), "epoch": (number, False),
-            "targetEpoch": (number, False), "antenna": (self.array(used), True), "sigma": (self.array(number), False),
-            "x": (number, True), "y": (number, True), "z": (number, False),
-            "chain": (self.enum(("complete", "limited")), True), "reasons": (texts, False),
-            "adjustment": (self.text, False),
-            **({"velocity": (self.fields({"enu": (self.array(number), True), "grid": (grid, True)}), False)}
-               if self.gnss_sessions else {})})
-        point = self.fields({"id": (self.text, True), "mark": (self.text, True), "uid": (self.text, True),
-                             "result": (result, True), "history": (self.array(result), False)})
-        revision = self.fields({"point": (self.text, True), "revision": (u32, True)})
-        use = self.fields({"id": (self.text, True), "operation": (self.text, True), "uids": (texts, True),
-                           "points": (self.array(revision), True)})
-        baseline = self.fields({
-            "id": (self.text, True), "campaign": (self.text, True), "from": (self.text, True), "to": (self.text, True),
-            "d": (self.array(number), True), "covariance": (self.array(number), True), "start": (self.text, False),
-            "end": (self.text, False),
-            "solution": (self.enum(("postProcessed", "singleBaseRtk", "networkRtk")), False),
-            "software": (self.text, False), "epochs": (u32, False), "satellites": (u32, False),
-            "file": (file_, False), "source": (self.text, False), "recipe": (self.text, False),
-            "excluded": (self.text, False), "adjust": (self.bool, True)})
-        known = self.fields({
-            "id": (self.text, True), "mark": (self.text, True), "lat": (number, True), "lon": (number, True),
-            "height": (number, True), "srid": (u32, True), "epoch": (number, False),
-            "sigma": (self.array(number), False),
-            **({"velocity": (self.array(number), False)} if self.known_velocities else {}),
-            "source": (self.text, False), "excluded": (self.text, False)})
-        adjustment = self.fields({
-            "id": (self.text, True), "baselines": (texts, True), "known": (texts, True), "hold": (self.text, True),
-            "scale": (number, True), "class": (self.text, False), "rules": (self.text, False),
-            "rulesPassed": (self.bool, False), "freeM0": (number, False), "freeDof": (u32, True),
-            "m0": (number, False), "dof": (u32, True), "srid": (u32, True), "epoch": (number, False),
-            **({"sessions": (texts, False)} if self.gnss_sessions else {})})
-        # Schema 248: baseline sessions and the kept place limits.
-        block = self.fields({"row": (self.text, True), "col": (self.text, True), "r": (self.array(number), True)})
-        bsession = self.fields({
-            "id": (self.text, True), "campaign": (self.text, True), "name": (self.text, True),
-            "start": (self.text, False), "end": (self.text, False), "baselines": (texts, True),
-            "blocks": (self.array(block), True), "file": (file_, False)})
-        tolerance = self.fields({"horizontal": (number, False), "vertical": (number, False), "source": (self.text, True)})
-        w = self.fields({"campaigns": (self.array(campaign), False), "sessions": (self.array(session), False),
-                         "solutions": (self.array(solution), False), "points": (self.array(point), False),
-                         "uses": (self.array(use), False), "baselines": (self.array(baseline), False),
-                         "known": (self.array(known), False), "adjustments": (self.array(adjustment), False),
-                         **({"baselineSessions": (self.array(bsession), False), "tolerance": (tolerance, False)}
-                            if self.gnss_sessions else {})})(v)
-        if not any(w.values()):
-            fail("boş GNSS arşivi yazılmaz")
-        if any(k in w and not w[k] for k in w):
-            fail("boş liste yazılmaz")
-        names = ("campaigns", "sessions", "solutions", "points", "uses", "baselines", "known", "adjustments")
-        lists = {k: w.get(k, []) for k in names}
-        for k, most in (("campaigns", 1000), ("sessions", 10_000), ("solutions", 100_000), ("points", 10_000),
-                        ("uses", 10_000), ("baselines", 100_000), ("known", 10_000), ("adjustments", 1000)):
-            if len(lists[k]) > most:
-                fail(f"en çok {most} kayıt olur")
-        networked = any(r.get("method") == "network" or "adjustment" in r
-                        for p in lists["points"] for r in [p["result"], *p.get("history", [])])
-        if not self.gnss_network and (networked or any(lists[k] for k in ("baselines", "known", "adjustments"))):
-            fail("GNSS arşivinin bazları, bilinen noktaları ve ağ dengelemeleri şema 199'dan önce yazılmaz")
-        ids = set()
-        prefix = {"campaigns": "kp-", "sessions": "os-", "solutions": "cz-", "baselines": "bz-", "known": "bn-",
-                  "adjustments": "da-", "points": "kn-", "uses": "kb-"}
-        for k, p in prefix.items():
-            for r in lists[k]:
-                if not numbered(r["id"], p) or r["id"] in ids:
-                    fail("kaydın kimliği geçersiz ya da yinelenmiş")
-                ids.add(r["id"])
-        camps = {c["id"]: c for c in lists["campaigns"]}
-        for c in lists["campaigns"]:
-            if not named(c["name"]) or ("operator" in c and not named(c["operator"])):
-                fail("ad ya da operatör geçersiz")
-            if "work" in c and not numbered(c["work"], "is-"):
-                fail("bağlı harita işi öğesi is-N olur")
-            if "epoch" in c and not (finite(c["epoch"]) and 1900 <= c["epoch"] <= 2100):
-                fail("epok 1900–2100 olur")
-            g = c.get("velocity")
-            if g and (not named(g["name"]) or not re.fullmatch(r"[0-9a-f]{64}", g["sha256"])):
-                fail("hız ızgarası geçersiz")
-        sessions = {}
-        for s in lists["sessions"]:
-            sessions[s["id"]] = s
-            if s["campaign"] not in camps or not named(s["mark"]) or ("operator" in s and not named(s["operator"])):
-                fail("oturumun arazi ölçümü, işareti ya da operatörü geçersiz")
-            a, b = (when(s[k]) if k in s else None for k in ("start", "end"))
-            if ("start" in s and a is None) or ("end" in s and b is None) or (a and b and b < a):
-                fail("oturumun zamanları geçersiz")
-            r = s.get("receiver")
-            if r and (not named(r["type"]) or any(k in r and not named(r[k]) for k in ("serial", "firmware"))):
-                fail("alıcı geçersiz")
-            an = s.get("antenna")
-            if an:
-                slant = an.get("reference") == "slant"
-                if not (finite(an["height"]) and 0 <= an["height"] <= 100):
-                    fail("anten yüksekliği 0–100 m olur")
-                if slant and not ("radius" in an and finite(an["radius"]) and 0 < an["radius"] < an["height"]):
-                    fail("eğik yükseklikte yarıçap 0 ile yükseklik arasında olur")
-                if not slant and ("radius" in an or "offset" in an or an.get("reference") == "arp"):
-                    fail("yarıçap ve ofset yalnız eğik yükseklikte; arp yazılmaz")
-                for k in ("offset", "east", "north"):
-                    if k in an and not (finite(an[k]) and abs(an[k]) <= 100):
-                        fail("anten değeri en çok 100 m olur")
-                if any(k in an and not named(an[k]) for k in ("type", "serial")):
-                    fail("antenin türü ya da seri no'su geçersiz")
-            f = s.get("file")
-            if f and (f["path"].strip() == "" or f["path"].strip() != f["path"]
-                      or not re.fullmatch(r"[0-9a-f]{64}", f["revision"]) or f["format"] not in ("rinex", "nmea", "gpx")):
-                fail("oturumun dosyası geçersiz")
-            obs = s.get("observations", [])
-            if len(obs) > 86_400 or (obs and not (f and f["format"] in ("nmea", "gpx"))):
-                fail("ham ölçümler yalnız NMEA ya da GPX dosyasından, en çok 86 400")
-            if any(not (finite(o["lat"]) and finite(o["lon"])) for o in obs):
-                fail("ham ölçümün konumu sonlu olmalı")
-        sols = {}
-        for x in lists["solutions"]:
-            sols[x["id"]] = x
-            s = sessions.get(x["session"])
-            if s is None:
-                fail("çözümün oturumu arşivde olmalı")
-            if not (finite(x["lat"]) and -90 <= x["lat"] <= 90 and finite(x["lon"]) and -180 <= x["lon"] <= 180):
-                fail("enlem ya da boylam aralık dışında")
-            if not (finite(x["height"]) and abs(x["height"]) <= 100_000) or x["srid"] == 0:
-                fail("yükseklik ya da çerçeve geçersiz")
-            if "epoch" in x and not (finite(x["epoch"]) and 1900 <= x["epoch"] <= 2100):
-                fail("epok 1900–2100 olur")
-            if not (finite(x["antennaApplied"]) and 0 <= x["antennaApplied"] <= 100):
-                fail("uygulanmış anten yüksekliği 0–100 m olur")
-            if "hdop" in x and not (finite(x["hdop"]) and x["hdop"] >= 0):
-                fail("HDOP eksi olamaz")
-            if "sigma" in x and (len(x["sigma"]) != 3 or not all(finite(g) and g > 0 for g in x["sigma"])):
-                fail("σ üç pozitif sayı olur")
-            if "covariance" in x:
-                c = x["covariance"]
-                if len(c) != 6 or not all(finite(g) for g in c):
-                    fail("kovaryans altı sayı olur")
-                nn, ne, nu, ee, eu, uu = c
-                m2 = nn * ee - ne * ne
-                m3 = nn * (ee * uu - eu * eu) - ne * (ne * uu - eu * nu) + nu * (ne * eu - ee * nu)
-                if not (nn > 0 and m2 > 0 and m3 > 0):
-                    fail("kovaryans pozitif tanımlı olmalı")
-            if "age" in x and not (finite(x["age"]) and x["age"] >= 0):
-                fail("düzeltme yaşı eksi olamaz")
-            for k, most in (("fix", 200), ("correction", 200), ("recipe", 2000), ("excluded", 500)):
-                if k in x and not named(x[k], most):
-                    fail("metin geçersiz")
-            rep = x.get("report")
-            if rep and (rep["format"] != "report" or not re.fullmatch(r"[0-9a-f]{64}", rep["revision"])):
-                fail("işleme raporu geçersiz")
-            if ("from" in x) != ("to" in x) or ("from" in x and not (
-                    x["from"] <= x["to"] < len(s.get("observations", [])))):
-                fail("ham ölçüm aralığı oturumun içinde olmalı")
-            if x.get("adjust") is False:
-                fail("varsayılan değer yazılmaz")
-        def pd(c):
-            nn, ne, nu, ee, eu, uu = c
-            m2 = nn * ee - ne * ne
-            m3 = nn * (ee * uu - eu * eu) - ne * (ne * uu - eu * nu) + nu * (ne * eu - ee * nu)
-            return nn > 0 and m2 > 0 and m3 > 0
-
-        # Schema 199: baselines (bz-N: a campaign's, from one mark to another, ΔX ΔY ΔZ each at most
-        # 2·10⁷ m and not all 0, a positive definite covariance, times as a session's, a file gvx or text), known points
-        # (bn-N: a mark with one known point not excluded, latitude ±90, longitude ±180, an EPSG code, an epoch
-        # 1900–2100, σ above 0) and network adjustments (da-N: their baselines and known points in the archive and once,
-        # the held one among its known points, a variance factor above 0, a class and its package together, the rules'
-        # outcome only with them, m0 not below 0).
-        bases = {}
-        for b in lists["baselines"]:
-            bases[b["id"]] = b
-            if b["campaign"] not in camps or not named(b["from"]) or not named(b["to"]) or b["from"] == b["to"]:
-                fail("bazın arazi ölçümü ya da uçları geçersiz")
-            if len(b["d"]) != 3 or not all(finite(x) and abs(x) <= 2e7 for x in b["d"]) or all(x == 0 for x in b["d"]):
-                fail("bazın bileşenleri geçersiz")
-            if len(b["covariance"]) != 6 or not all(finite(x) for x in b["covariance"]) or not pd(b["covariance"]):
-                fail("bazın kovaryansı pozitif tanımlı olmalı")
-            a, z = (when(b[k]) if k in b else None for k in ("start", "end"))
-            if ("start" in b and a is None) or ("end" in b and z is None) or (a and z and z < a):
-                fail("bazın zamanları geçersiz")
-            for k, most in (("software", 200), ("source", 200), ("recipe", 2000), ("excluded", 500)):
-                if k in b and not named(b[k], most):
-                    fail("metin geçersiz")
-            f = b.get("file")
-            if f and (f["path"].strip() == "" or f["path"].strip() != f["path"]
-                      or not re.fullmatch(r"[0-9a-f]{64}", f["revision"]) or f["format"] not in ("gvx", "text")):
-                fail("bazın dosyası geçersiz")
-        knowns = {}
-        held_marks = set()
-        for k in lists["known"]:
-            knowns[k["id"]] = k
-            if not named(k["mark"]):
-                fail("bilinen noktanın işareti geçersiz")
-            if "excluded" not in k:
-                if k["mark"] in held_marks:
-                    fail("bir işaretin dışlanmamış tek bilinen noktası olur")
-                held_marks.add(k["mark"])
-            if not (finite(k["lat"]) and -90 <= k["lat"] <= 90 and finite(k["lon"]) and -180 <= k["lon"] <= 180):
-                fail("enlem ya da boylam aralık dışında")
-            if not (finite(k["height"]) and abs(k["height"]) <= 100_000) or k["srid"] == 0:
-                fail("yükseklik ya da çerçeve geçersiz")
-            if "epoch" in k and not (finite(k["epoch"]) and 1900 <= k["epoch"] <= 2100):
-                fail("epok 1900–2100 olur")
-            if "sigma" in k and (len(k["sigma"]) != 3 or not all(finite(g) and g > 0 for g in k["sigma"])):
-                fail("σ üç pozitif sayı olur")
-            # Schema 207: a velocity is three components of at most 1 m/yr, from the point's epoch.
-            if "velocity" in k and (len(k["velocity"]) != 3 or not all(finite(v) and abs(v) <= 1 for v in k["velocity"])):
-                fail("hız en çok 1 m/yıl olan üç bileşen olur")
-            if "velocity" in k and "epoch" not in k:
-                fail("hızı olan bilinen noktanın epoku olur")
-            for key in ("source", "excluded"):
-                if key in k and not named(k[key], 500):
-                    fail("metin geçersiz")
-        adjs = {}
-        for a in lists["adjustments"]:
-            adjs[a["id"]] = a
-            if not a["baselines"] or len(set(a["baselines"])) != len(a["baselines"]) or any(
-                    x not in bases for x in a["baselines"]):
-                fail("dengelemenin bazları arşivde ve tek tek olmalı")
-            if not a["known"] or len(set(a["known"])) != len(a["known"]) or any(x not in knowns for x in a["known"]):
-                fail("dengelemenin bilinen noktaları arşivde ve tek tek olmalı")
-            if a["hold"] not in a["known"]:
-                fail("tutulan nokta dengelemenin bilinen noktalarından olmalı")
-            if not (finite(a["scale"]) and a["scale"] > 0):
-                fail("varyans çarpanı 0'dan büyük olmalı")
-            if ("class" in a) != ("rules" in a) or any(k in a and not named(a[k]) for k in ("class", "rules")):
-                fail("sınıf ve kural paketi birlikte yazılır")
-            if ("rulesPassed" in a) != ("class" in a):
-                fail("kuralların sonucu yalnız sınıfla yazılır")
-            if any(k in a and not (finite(a[k]) and a[k] >= 0) for k in ("freeM0", "m0")) or a["srid"] == 0:
-                fail("dengelemenin sayıları geçersiz")
-            if "epoch" in a and not (finite(a["epoch"]) and 1900 <= a["epoch"] <= 2100):
-                fail("epok 1900–2100 olur")
-        marks, objects = set(), set()
-        points = {}
-        for p in lists["points"]:
-            points[p["id"]] = p
-            if not named(p["mark"]) or p["mark"] in marks:
-                fail("bir işaretin tek kabul edilen noktası olur")
-            marks.add(p["mark"])
-            if p["uid"] in objects or p["uid"] == "00000000-0000-0000-0000-000000000000":
-                fail("noktanın nesnesi tek olur")
-            objects.add(p["uid"])
-            hist = p.get("history", [])
-            if len(hist) > 100 or p["result"]["revision"] != len(hist) + 1 or any(
-                    r["revision"] != k + 1 for k, r in enumerate(hist)):
-                fail("revizyonlar 1'den sırayla, bugünkü sonuncu")
-            if p["result"]["method"] == "network":
-                if p["result"]["solutions"] or p["result"].get("adjustment") not in adjs:
-                    fail("ağla kabul edilen noktanın çözümü olmaz, dengelemesi arşivde olur")
-            elif "adjustment" in p["result"]:
-                fail("yalnız ağla kabul edilen noktanın dengelemesi olur")
-            elif not p["result"]["solutions"]:
-                fail("kabul edilen noktanın en az bir çözümü olur")
-            for sid in p["result"]["solutions"]:
-                x = sols.get(sid)
-                if x is None or sessions[x["session"]]["mark"] != p["mark"]:
-                    fail("noktanın çözümleri arşivde ve işaretinin olmalı")
-        used_objects = set()
-        for u in lists["uses"]:
-            if not named(u["operation"]) or not u["uids"] or not u["points"]:
-                fail("dayanan geçersiz")
-            for x in u["uids"]:
-                if x in used_objects:
-                    fail("bir nesne tek dayananda olur")
-                used_objects.add(x)
-            for pr in u["points"]:
-                p = points.get(pr["point"])
-                if p is None or not 1 <= pr["revision"] <= p["result"]["revision"]:
-                    fail("dayananın noktası ve revizyonu geçerli olmalı")
-        # Schema 248: a baseline session names 2–100 of its campaign's baselines, each baseline in one
-        # session at most; at most n(n − 1)/2 blocks, each two different baselines of it once, nine correlations in
-        # [−1, 1]; its file a GVX file. The kept limits: one at least, above 0, a source. A velocity: three components
-        # of at most 1 m/yr and its grid.
-        bsessions = w.get("baselineSessions", [])
-        if len(bsessions) > 10_000:
-            fail("en çok 10000 kayıt olur")
-        by_id = {b["id"]: b for b in lists["baselines"]}
-        taken = set()
-        for b in bsessions:
-            if not numbered(b["id"], "bo-") or b["id"] in ids:
-                fail("baz oturumunun kimliği bo-N biçiminde ve tek olmalı")
-            ids.add(b["id"])
-            if b["campaign"] not in camps or not named(b["name"]):
-                fail("baz oturumunun arazi ölçümü ve adı geçerli olmalı")
-            if any(k in b and when(b[k]) is None for k in ("start", "end")) or (
-                    "start" in b and "end" in b and when(b["end"]) < when(b["start"])):
-                fail("baz oturumunun zamanı geçerli olmalı")
-            members = b["baselines"]
-            if not 2 <= len(members) <= 100 or any(
-                    m not in by_id or by_id[m]["campaign"] != b["campaign"] or m in taken for m in members):
-                fail("baz oturumunun bazları arşivde, arazi ölçümünün ve tek oturumda olmalı")
-            taken.update(members)
-            n = len(members)
-            if len(b["blocks"]) > n * (n - 1) // 2:
-                fail("baz oturumunda en çok n(n − 1)/2 blok olur")
-            pairs = set()
-            for x in b["blocks"]:
-                pair = tuple(sorted((x["row"], x["col"])))
-                if x["row"] == x["col"] or x["row"] not in members or x["col"] not in members or pair in pairs:
-                    fail("bloğun iki bazı oturumun iki ayrı bazı olmalı")
-                pairs.add(pair)
-                if len(x["r"]) != 9 or not all(finite(r) and -1 <= r <= 1 for r in x["r"]):
-                    fail("korelasyonlar −1 ile 1 arasında dokuz sayı olmalı")
-            if "file" in b and (b["file"]["format"] != "gvx" or b["file"]["path"].strip() != b["file"]["path"]
-                                or not b["file"]["path"] or re.fullmatch(r"[0-9a-f]{64}", b["file"]["revision"]) is None):
-                fail("oturumun dosyası bir GVX dosyasıdır")
-        for a in lists["adjustments"]:
-            if any(x not in {b["id"] for b in bsessions} for x in a.get("sessions", [])):
-                fail("dengelemenin baz oturumları arşivde olmalı")
-        if "tolerance" in w:
-            t = w["tolerance"]
-            if ("horizontal" not in t and "vertical" not in t) or any(
-                    k in t and not (finite(t[k]) and t[k] > 0) for k in ("horizontal", "vertical")) or not named(
-                    t["source"], 500):
-                fail("kabul farkı sınırı geçersiz")
-        for p in lists["points"]:
-            for r in [p["result"], *p.get("history", [])]:
-                if "velocity" in r:
-                    v = r["velocity"]
-                    if len(v["enu"]) != 3 or not all(finite(x) and abs(x) <= 1.0 for x in v["enu"]) or not named(
-                            v["grid"]["name"]) or re.fullmatch(r"[0-9a-f]{64}", v["grid"]["sha256"]) is None:
-                        fail("noktanın hızı geçersiz")
-        return w
-
-    def map_work_(self, v):
-        """Schema 188: a map project's work structure, never empty: its items (at most 1000, each
-        an id is-N without leading zeros and once, a kind, a name of 1–200 characters without space at its ends, a status
-        written only when it is not draft, layers written only when there are any, a layer in one item at most, a file
-        with a path not blank and its SHA-256 revision of 64 lower-case hex digits) and its derivations (at most 10 000,
-        each an id tr-N once, a source item with a file, a revision of 64 lower-case hex digits, an operation of 1–200
-        characters, 1 to 1 000 000 objects as lower-case UUIDs, an object in one derivation at most). Schema 206:
- an approved item's stamp (`approved`, a SHA-256, only on an approved item) and a derivation from
-        an item without a file."""
-        def numbered(t, prefix):
-            n = t[len(prefix):] if t.startswith(prefix) else ""
-            return n != "" and n[0] != "0" and len(n) <= 9 and all(c in "0123456789" for c in n)
-
-        def named(t):
-            return 0 < len(t) <= 200 and t.strip() == t
-
-        def sha(t):
-            return re.fullmatch(r"[0-9a-f]{64}", t) is not None
-
-        def uuid_ok(t):
-            return re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", t) is not None and t != "00000000-0000-0000-0000-000000000000"
-
-        # Schema 193: the file's path from the project file's folder.
-        file_ = self.fields({"path": (self.text, True), "revision": (self.text, True),
-                             **({"relative": (self.text, False)} if self.map_work_relative else {})})
-        item = self.fields({
-            "id": (self.text, True),
-            "kind": (self.enum(("campaign", "reference", "working", "design", "check", "delivery")), True),
-            "name": (self.text, True),
-            "status": (self.enum(("draft", "review", "approved")), False),
-            "layers": (self.array(self.text), False),
-            "file": (file_, False),
-            **({"approved": (self.text, False)} if self.work_stamps else {}),
-            **({"approvedObjects": (self.array(self.array(self.text)), False)} if self.approved_objects else {}),
-            **({"approvedParts": (self.array(self.array(self.text)), False)} if self.approved_parts else {}),
-            **({"approvedValues": (self.array(self.text), False)} if self.approved_values else {}),
-            **({"profile": (self.fields({"name": (self.text, True), "classes": (self.array(self.text), False)}), False)}
-               if self.work_profiles else {})})
-        derivation = self.fields({
-            "id": (self.text, True), "source": (self.text, True), "revision": (self.text, True),
-            "operation": (self.text, True), "uids": (self.array(self.text), True)})
-        w = self.fields({"items": (self.array(item), False), "derivations": (self.array(derivation), False)})(v)
-        items, derivations = w.get("items", []), w.get("derivations", [])
-        if not items and not derivations:
-            self.fail("bad_value", "boş harita işi yazılmaz")
-        if ("items" in w and not items) or ("derivations" in w and not derivations):
-            self.fail("bad_value", "boş liste yazılmaz")
-        if len(items) > 1000 or len(derivations) > 10_000:
-            self.fail("bad_value", "en çok 1000 iş öğesi ve 10 000 türetme olur")
-        ids, layers = {}, set()
-        for i in items:
-            if not numbered(i["id"], "is-") or i["id"] in ids:
-                self.fail("bad_value", "öğenin kimliği geçersiz ya da yinelenmiş")
-            ids[i["id"]] = i
-            if not named(i["name"]):
-                self.fail("bad_value", "öğenin adı geçersiz")
-            if i.get("status") == "draft" or ("layers" in i and not i["layers"]):
-                self.fail("bad_value", "varsayılan değer yazılmaz")
-            if len(i.get("layers", [])) > 1000:
-                self.fail("bad_value", "bir öğede en çok 1000 katman olur")
-            for layer in i.get("layers", []):
-                if layer == "" or layer in layers:
-                    self.fail("bad_value", "katman boş ya da iki öğede")
-                layers.add(layer)
-            f = i.get("file")
-            if f is not None and (f["path"].strip() == "" or f["path"].strip() != f["path"] or not sha(f["revision"])):
-                self.fail("bad_value", "öğenin dosyası geçersiz")
-            # Schema 247: the typed layers' profile: a name, its classes each once (none written empty).
-            if "profile" in i:
-                pr = i["profile"]
-                cl = pr.get("classes")
-                if not named(pr["name"]) or (cl is not None and (not cl or len(cl) > 64 or len(set(cl)) != len(cl)
-                                                                  or not all(named(c) for c in cl))):
-                    self.fail("bad_value", "öğenin profili geçersiz")
-            if "approved" in i and (i.get("status") != "approved" or not sha(i["approved"])):
-                self.fail("bad_value", "onay damgası yalnız onaylı öğede, SHA-256 olur")
-            # Schema 210: the objects an approval stamped, the list its stamp is the SHA-256 of.
-            if "approvedObjects" in i:
-                pairs = i["approvedObjects"]
-                if not pairs:
-                    self.fail("bad_value", "boş liste yazılmaz")
-                if "approved" not in i or "file" in i or len(pairs) > 100_000:
-                    self.fail("bad_value", "nesne başına özet yalnız onay damgalı, dosyasız öğede, en çok 100 000 nesne")
-                for k, pair in enumerate(pairs):
-                    if len(pair) != 2 or not uuid_ok(pair[0]) or not sha(pair[1]):
-                        self.fail("bad_value", "her nesne boş olmayan bir kimlik ve 64 küçük onaltılık haneli özettir")
-                    if k and pairs[k - 1][0] >= pair[0]:
-                        self.fail("bad_value", "nesneler kimliğe göre sıralı ve birer kez yazılır")
-                text = json.dumps(pairs, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                if hashlib.sha256(text).hexdigest() != i["approved"]:
-                    self.fail("bad_value", "nesnelerin listesi onay damgasını vermiyor")
-            # Schema 211: each approved object's parts' digests, one to one with the list.
-            if "approvedParts" in i:
-                parts = i["approvedParts"]
-                if len(parts) != len(i.get("approvedObjects", [])):
-                    self.fail("bad_value", "nesnelerin parçaları onaylanan nesnelerle bire birdir")
-                for four in parts:
-                    if len(four) != 4 or not all(len(d) == 16 and all(c in "0123456789abcdef" for c in d) for d in four):
-                        self.fail("bad_value", "her nesnenin dört parçası 16 küçük onaltılık haneli özettir")
-            # Schema 213: each approved object's value, one to one with the list, its SHA-256 the
-            # object's digest; at most 4 MiB together.
-            if "approvedValues" in i:
-                values, pairs = i["approvedValues"], i.get("approvedObjects", [])
-                if len(values) != len(pairs):
-                    self.fail("bad_value", "onaylı değerler onaylanan nesnelerle bire birdir")
-                if sum(len(v.encode("utf-8")) for v in values) > MAX_APPROVED_VALUES_BYTES:
-                    self.fail("bad_value", "onay nesnelerin değerlerinden en çok 4 MiB tutar")
-                for v, pair in zip(values, pairs):
-                    if hashlib.sha256(v.encode("utf-8")).hexdigest() != pair[1]:
-                        self.fail("bad_value", "her onaylı değerin SHA-256'sı nesnenin onaylanan özetidir")
-            if f is not None and "relative" in f:
-                # From the project file's folder, parts by "/", ".." only at the start (as a source's, docs/adr/0506).
-                r, up = f["relative"], True
-                if not r or len(r) > 4096 or "\0" in r or r.startswith("/") or "\\" in r or r[1:2] == ":":
-                    self.fail("bad_value", f"“{r}” göreli bir yol değil")
-                for part in r.split("/"):
-                    if part in ("", "."):
-                        self.fail("bad_value", f"“{r}” boş ya da . parçası taşıyor")
-                    if part == "..":
-                        if not up:
-                            self.fail("bad_value", f"“{r}” ortasında .. taşıyor")
-                    else:
-                        up = False
-                if up:
-                    self.fail("bad_value", f"“{r}” bir dosyayı göstermiyor")
-        dids, objects = set(), set()
-        for d in derivations:
-            if not numbered(d["id"], "tr-") or d["id"] in dids:
-                self.fail("bad_value", "türetmenin kimliği geçersiz ya da yinelenmiş")
-            dids.add(d["id"])
-            if d["source"] not in ids:
-                self.fail("bad_value", "türetmenin kaynağı projenin bir öğesi olmalı")
-            if "file" not in ids[d["source"]] and not self.work_stamps:
-                self.fail("bad_value", "dosyası olmayan öğeden türetme şema 206'dan önce yazılmaz")
-            if not sha(d["revision"]) or not named(d["operation"]):
-                self.fail("bad_value", "türetmenin revizyonu ya da işlemi geçersiz")
-            if not 0 < len(d["uids"]) <= 1_000_000:
-                self.fail("bad_value", "türetmede 1 ile 1 000 000 arasında nesne olur")
-            for u in d["uids"]:
-                if not uuid_ok(u) or u in objects:
-                    self.fail("bad_value", "türetmenin nesnesi geçersiz ya da iki türetmede")
-                objects.add(u)
-        return w
 
     def review_notes_(self, v):
         """Schema 180 (docs/adr/1000 §2): the review notes, each its id (lowercase UUID, unique), number (1 or more,
@@ -8158,253 +3879,6 @@ class _Schema:
             self.fail("bad_value", "standart belgelerinin toplamı 4 MiB sınırını aşıyor")
         return documents
 
-    def lineage_(self, v):
-        """Schema 101 (docs/adr/0598 §1): what the split and merged objects came from: each record a child, its
-        parents (never itself, none twice), `split` or `merge` and the step's name (1–200 characters, trimmed); no
-        record twice, at most 100 000."""
-        def uid(x):
-            if not isinstance(x, str) or not UUID_TEXT.fullmatch(x) or x == "00000000-0000-0000-0000-000000000000":
-                self.fail("bad_value", f"“{x}” bir nesne kimliği değil")
-            return x
-
-        def operation(x):
-            if x not in ("split", "merge"):
-                self.fail("bad_value", f"“{x}” bilinmiyor (split, merge)")
-            return x
-
-        def step(x):
-            if not isinstance(x, str) or not 1 <= len(x) <= 200 or x.strip() != x:
-                self.fail("bad_value", "adımın adı boşluksuz başlayıp biten 1–200 karakter olmalı")
-            return x
-
-        record = self.fields({
-            "child": (uid, True),
-            "parents": (self.array(uid), True),
-            "operation": (operation, True),
-            "step": (step, True),
-        })
-        lst = self.array(record)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        if len(lst) > 100000:
-            self.fail("bad_value", "en çok 100 000 soy kaydı olur")
-        seen = set()
-        for r in lst:
-            parents = r["parents"]
-            if not 1 <= len(parents) <= 10000 or r["child"] in parents or len(set(parents)) != len(parents):
-                self.fail("bad_value", "soy kaydının ataları 1–10 000, kendisi değil, her biri bir kez")
-            key = (r["child"], tuple(parents), r["operation"], r["step"])
-            if key in seen:
-                self.fail("bad_value", "soy kaydı önceki bir kaydın aynısı")
-            seen.add(key)
-        return lst
-
-    def relations_(self, v):
-        """Schema 60: the project's relations; `onDelete` written only when not `unlink`."""
-        def policy(x):
-            if x not in ("keep", "cascade", "restrict"):
-                self.fail("bad_value", f"“{x}” bilinmiyor (keep, cascade, restrict; unlink yazılmaz)")
-            return x
-
-        # GIS data 6: the parent field whose value the child field holds.
-        keys = {"parentKey": (self.text, False)} if getattr(self, "gis_version", 0) >= GIS_WITH_RELATION_KEYS else {}
-        relation = self.fields({
-            "id": (self.text, True),
-            "name": (self.text, True),
-            "parent": (self.text, True),
-            "child": (self.text, True),
-            "field": (self.text, True),
-            **keys,
-            "onDelete": (policy, False),
-        })
-        lst = self.array(relation)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        problem = relations_problem(lst)
-        if problem:
-            self.fail("bad_value", problem)
-        return lst
-
-    def source_bases_(self, v):
-        """Schema 91: each bound layer's base; its revision and digest 64 lower-case hex digits, its
-        rows base64 (RFC 4648 with padding) of whole 32-byte rows in strictly rising lasting id order, at most 200 000."""
-        import base64
-        import binascii
-
-        def hex64(x):
-            t = self.text(x)
-            if len(t) != 64 or any(c not in "0123456789abcdef" for c in t):
-                self.fail("bad_value", "64 küçük onaltılı hane değil")
-            return t
-
-        def rows(x):
-            t = self.text(x)
-            try:
-                raw = base64.b64decode(t, validate=True)
-            except (binascii.Error, ValueError):
-                self.fail("bad_value", "satırlar base64 değil")
-            if base64.b64encode(raw).decode() != t:
-                self.fail("bad_value", "satırlar yazıcının base64'ünde değil")
-            if len(raw) % BASE_ROW or len(raw) // BASE_ROW > MAX_BASE_ROWS:
-                self.fail("bad_value", f"satırlar {BASE_ROW} baytlık değil ya da {MAX_BASE_ROWS}'den çok")
-            ids = [raw[i:i + 16] for i in range(0, len(raw), BASE_ROW)]
-            if any(a >= b for a, b in zip(ids, ids[1:])):
-                self.fail("bad_value", "satırlar kalıcı kimliklerin artan sırasında değil")
-            return t
-
-        def field_text(x):
-            if not self.source_field_bases:
-                self.fail("unknown_field", "kaynak tabanının alan kayıtları şema 92'den önce yok")
-            t = self.text(x)
-            try:
-                raw = base64.b64decode(t, validate=True)
-            except (binascii.Error, ValueError):
-                self.fail("bad_value", "alan kayıtları base64 değil")
-            if base64.b64encode(raw).decode() != t:
-                self.fail("bad_value", "alan kayıtları yazıcının base64'ünde değil")
-            if len(raw) > MAX_FIELD_BASE_BYTES:
-                self.fail("bad_value", f"alan kayıtları {MAX_FIELD_BASE_BYTES} bayttan çok")
-            return t
-
-        base = self.fields({"source": (self.text, True), "revision": (hex64, True), "digest": (hex64, True),
-                            "rows": (rows, True), "fields": (field_text, False)})
-        lst = self.array(base)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        # The field records: one a row, whole, their hashes in rising order.
-        for i, b in enumerate(lst):
-            if "fields" not in b:
-                continue
-            count = len(base64.b64decode(b["rows"])) // BASE_ROW
-            if not field_records_ok(base64.b64decode(b["fields"]), count):
-                self.path.extend([str(i), "fields"])
-                self.fail("bad_value", "alan kayıtları satır başına bir bütün kayıt, artan özetlerle olmalı")
-        return lst
-
-    def sources_(self, v):
-        """Schema 74: the layers bound to a table of a file; `srid` written only when the table
-        declares one; ids and layers once each, an absolute path, a table, the file's SHA-256."""
-        def kind(x):
-            if x not in ("geopackage", "postgis"):
-                self.fail("bad_value", f"“{x}” bilinmeyen kaynak türü (geopackage, postgis)")
-            return x
-
-        def box(x):
-            # [minX, minY, maxX, maxY] as written, kept a list (the writer writes it back as one).
-            if type(x) is not list or len(x) != 4:
-                self.fail("bad_value", "alan sınırı 4 sayılık dizi olmalı")
-            return [self.at(i, self.float, v) for i, v in enumerate(x)]
-
-        def at(x):
-            return self.fields({"x": (self.float, True), "y": (self.float, True)})(x)
-
-        def pins(x):
-            # the pins of an object whose row is outside the part, as an object's own are.
-            return self.array(self.fields({"at": (at, False), "class": (self.text, False), "hidden": (self.bool, False),
-                                           "rotation": (self.float, False)}))(x)
-
-        def parked(x):
-            return self.array(self.fields({"uid": (self.text, True), "key": (self.text, False), "pins": (pins, True)}))(x)
-
-        source = self.fields({
-            "id": (self.text, True),
-            "kind": (kind, True),
-            "path": (self.text, True),
-            "relative": (self.text, False),
-            "table": (self.text, True),
-            "layer": (self.text, True),
-            "revision": (self.text, True),
-            "digest": (self.text, True),
-            "srid": (self.uint(32), False),
-            "extent": (box, False),
-            "key": (self.text, False),
-            "parked": (parked, False),
-            # Schema 134: the table's CHECK and unique constraints.
-            **({"checks": (self.array(self.fields({"name": (self.text, False), "sql": (self.text, True),
-                                                   "columns": (self.array(self.text), True),
-                                                   "tableOnly": (self.true_only, False)})), False),
-                "uniques": (self.array(self.fields({"name": (self.text, False),
-                                                    "columns": (self.array(self.text), True),
-                                                    "nullsEqual": (self.true_only, False)})), False)}
-               if self.table_constraints else {}),
-            "writable": (self.bool, True),
-        })
-        lst = self.array(source)(v)
-        if not lst:
-            self.fail("bad_value", "boş liste yazılmaz")
-        ids, layers = set(), set()
-        for s in lst:
-            if not s["id"].strip() or s["id"] in ids:
-                self.fail("bad_value", f"“{s['id']}” kaynak kimliği boş ya da iki kez kullanılmış")
-            ids.add(s["id"])
-            if "key" in s and (not s["key"].strip() or len(s["key"]) > 128 or _control(s["key"])):
-                # a column's name, the key that ties a row to its object across rewrites.
-                self.fail("bad_value", "anahtar alanının adı boş, çok uzun ya da denetim karakteri taşıyor")
-            if "parked" in s:
-                # at most 100 000 objects, each once with a lasting id and pins, a key value not empty.
-                if len(s["parked"]) > 100000:
-                    self.fail("bad_value", "en çok 100 000 nesnenin iğneleri park edilir")
-                seen_uids = set()
-                for p in s["parked"]:
-                    if not p["uid"].strip() or p["uid"] in seen_uids:
-                        self.fail("bad_value", "park edilen iğnenin nesne kimliği boş ya da iki kez geçiyor")
-                    seen_uids.add(p["uid"])
-                    if not p["pins"]:
-                        self.fail("bad_value", "park edilen nesnenin iğnesi yok")
-                    if "key" in p and not p["key"]:
-                        self.fail("bad_value", "park edilen nesnenin anahtar değeri boş")
-                    bad = pins_problem(p["pins"])
-                    if bad:
-                        self.fail("bad_value", bad)
-            problem = table_constraints_problem(s.get("checks", []), s.get("uniques", []))
-            if problem:
-                self.fail("bad_value", problem)
-            if s["kind"] == "geopackage" and "extent" in s:
-                # the area of a part's working copy, finite, its minimum below its maximum.
-                e = s["extent"]
-                if any(x != x or x in (float("inf"), float("-inf")) for x in e) or e[0] >= e[2] or e[1] >= e[3]:
-                    self.fail("bad_value", "alan sınırının en küçüğü en büyüğünden küçük ve sonlu olmalı")
-            if s["kind"] == "postgis":
-                # a database's address, no password in it.
-                if not s["path"].startswith(("postgresql://", "postgres://")):
-                    self.fail("bad_value", f"“{s['path']}” bir veritabanı adresi değil")
-                rest = s["path"].split("://", 1)[1]
-                authority, _, tail = rest.partition("/")
-                user, at, _ = authority.rpartition("@")
-                if (at and ":" in user) or any(kv.split("=")[0].lower() == "password"
-                                               for kv in tail.partition("?")[2].split("&") if kv):
-                    self.fail("bad_value", "adreste parola var; parola projeye yazılmaz")
-                if "relative" in s:
-                    self.fail("bad_value", "veritabanının göreli yolu olmaz")
-                if "extent" in s:
-                    self.fail("bad_value", "veritabanı tablosunun alan sınırı henüz olmaz")
-            elif not (s["path"].startswith("/") or s["path"][1:3] == ":\\"):
-                self.fail("bad_value", f"“{s['path']}” mutlak bir yol değil")
-            elif "relative" in s:
-                # docs/adr/0506: from the project file's folder, parts by "/", ".." only at the start.
-                r, up = s["relative"], True
-                if not r or len(r) > 4096 or "\0" in r or r.startswith("/") or "\\" in r or r[1:2] == ":":
-                    self.fail("bad_value", f"“{r}” göreli bir yol değil")
-                for part in r.split("/"):
-                    if part in ("", "."):
-                        self.fail("bad_value", f"“{r}” boş ya da . parçası taşıyor")
-                    if part == "..":
-                        if not up:
-                            self.fail("bad_value", f"“{r}” ortasında .. taşıyor")
-                    else:
-                        up = False
-                if up:
-                    self.fail("bad_value", f"“{r}” bir dosyayı göstermiyor")
-            if not s["table"].strip():
-                self.fail("bad_value", "kaynağın tablosu boş")
-            if s["layer"] in layers:
-                self.fail("bad_value", f"“{s['layer']}” katmanı iki kaynağa bağlı")
-            layers.add(s["layer"])
-            for k, what in (("revision", "sürümü"), ("digest", "katmanın özeti")):
-                if len(s[k]) != 64 or any(c not in "0123456789abcdef" for c in s[k]):
-                    self.fail("bad_value", f"kaynağın {what} 64 küçük onaltılı hane değil")
-        return lst
-
     # The project's coordinate systems and datum choices (schema 13, spec §6.4.1, docs/adr/0168).
 
     def three(self, v):
@@ -8537,8 +4011,6 @@ class _Schema:
             {
                 "fill": (self.text, False),
                 "color": (self.text, True),
-                "label": (self.label_style, False),
-                **({"labels": (self.layer_labels_, False)} if self.labels else {}),
                 "point": (self.fields({"size": (self.float, True), "symbol": (self.enum(("ring", "cross", "triangle")), True)}), False),
                 "lineType": (self.enum(("continuous", "dashed", "dashdot", "dotted")), True),
                 "renderer": (self.not_null, False),
@@ -8639,95 +4111,6 @@ class _Schema:
                 self.fail("bad_value", f"“{name}” çizgi tipinin deseni bir çizgi ya da noktayla başlamalı")
         return all_
 
-    def label_style(self, v):
-        engine = {}
-        if self.labels:
-            # The label engine's fields (schema 36).
-            engine = {
-                "text": (self.text, False),
-                "color": (self.text, False),
-                "italic": (self.bool, False),
-                "align": (self.enum(("left", "center", "right")), False),
-                "point": (self.enum(("around", "center")), False),
-                "line": (self.enum(("parallel", "curved", "horizontal", "contour")), False),
-                "area": (self.enum(("horizontal", "free", "perimeter", "boundary", "parcel", "corner")), False),
-                "position": (self.enum(("on", "above", "below", "sides")), False),
-                "distance": (self.float, False),
-                "repeat": (self.float, False),
-                "maxAngle": (self.float, False),
-                "curved": (self.bool, False),
-                "mergeLines": (self.bool, False),
-                "inside": (self.bool, False),
-                "outside": (self.bool, False),
-                "halo": (self.fields({"width": (self.float, True), "color": (self.text, False)}), False),
-                "background": (
-                    self.fields({"shape": (self.enum(("rect", "round", "ellipse")), True), "fill": (self.text, False), "stroke": (self.text, False), "padding": (self.float, False)}),
-                    False,
-                ),
-                "shadow": (self.fields({"dx": (self.float, True), "dy": (self.float, True), "color": (self.text, False), "opacity": (self.float, False)}), False),
-                "callout": (
-                    self.fields({"kind": (self.enum(("straight", "manhattan")), True), "color": (self.text, False), "width": (self.float, False), "minLength": (self.float, False)}),
-                    False,
-                ),
-                "stack": (self.fields({"mode": (self.enum(("ifNeeded", "always")), True), "chars": (self.uint(32), True), "at": (self.text, False)}), False),
-                "abbreviate": (
-                    self.fields({"always": (self.bool, False), "words": (self.array(self.fields({"word": (self.text, True), "short": (self.text, True)})), True)}),
-                    False,
-                ),
-                "shrink": (self.float, False),
-                "priority": (self.uint(8), False),
-                "overlap": (self.enum(("never", "ifNeeded", "always")), False),
-                "duplicates": (self.float, False),
-            }
-        s = self.fields(
-            {
-                "ink": (self.enum(("fg", "fg-dim", "label")), False),
-                "grow": (self.float, False),
-                "size": (self.float, True),
-                "weight": (self.uint(16), False),
-                "maxSize": (self.float, False),
-                "maxScale": (self.float, False),
-                "minScale": (self.float, False),
-                "template": (self.text, False),
-                "placement": (self.enum(("center", "corner", "beside", "along")), True),
-                "minFeaturePx": (self.float, False),
-                **engine,
-            }
-        )(v)
-        # The old fields keep the old readers' leniency; a schema 36 style is checked whole.
-        if self.labels:
-            p = label_style_problem(s)
-            if p:
-                self.fail("bad_value", p)
-        return s
-
-    # Schema 36's labelling: read field by field, then checked by the contract's rule.
-
-    def layer_labels_(self, v):
-        cls = self.fields({"name": (self.text, True), "when": (self.text, False), "style": (self.label_style, True)})
-        l = self.fields(
-            {
-                "mode": (self.enum(("single", "rules", "off")), True),
-                "classes": (self.array(cls), False),
-                "obstacle": (self.fields({"kind": (self.enum(("interior", "boundary")), False), "weight": (self.uint(8), True)}), False),
-            }
-        )(v)
-        if "classes" in l and not l["classes"]:
-            self.fail("bad_value", "sınıf listesi boş; boş liste yazılmaz")
-        p = layer_labels_problem(l)
-        if p:
-            self.fail("bad_value", p)
-        return l
-
-    def label_pins_(self, v):
-        pins = self.array(self.fields({"at": (self.point, False), "class": (self.text, False), "hidden": (self.bool, False), "rotation": (self.float, False)}))(v)
-        if not pins:
-            self.fail("bad_value", "etiket iğneleri boş; boş liste yazılmaz")
-        p = pins_problem(pins)
-        if p:
-            self.fail("bad_value", p)
-        return pins
-
     def uid(self, v):
         text = self.id16(v)
         if text in self.seen:
@@ -8742,7 +4125,7 @@ class _Schema:
         if len(v) != 1:
             self.fail("bad_value", f"nesne haritasında tek anahtar (tür) olmalı, {len(v)} var")
         ((kind, body),) = v.items()
-        if kind not in ENTITY_KINDS or (kind == "insert" and not self.blocks) or (kind == "leader" and not self.leaders) or (kind == "table" and not self.tables) or (kind == "image" and not self.images) or (kind == "raster" and not self.rasters) or (kind == "pointcloud" and not self.point_clouds) or (kind == "nurbs" and not self.nurbs) or (kind == "record" and not self.forms) or (kind == "wall" and not self.walls) or (kind == "opening" and not self.openings) or (kind == "space" and not self.spaces) or (kind in ARCH_ELEMENTS and not self.arch_elements) or (kind == "tag" and not self.tags) or (kind == "viewmark" and not self.viewmarks) or (kind == "slab" and not self.slabs) or (kind == "beam" and not self.beams) or (kind == "roof" and not self.roofs) or (kind == "railing" and not self.railing_objects) or (kind == "mass" and not self.module_data):
+        if kind not in ENTITY_KINDS or (kind == "insert" and not self.blocks) or (kind == "leader" and not self.leaders) or (kind == "table" and not self.tables) or (kind == "image" and not self.images) or (kind == "raster" and not self.rasters) or (kind == "pointcloud" and not self.point_clouds) or (kind == "nurbs" and not self.nurbs) or (kind == "wall" and not self.walls) or (kind == "opening" and not self.openings) or (kind == "space" and not self.spaces) or (kind in ARCH_ELEMENTS and not self.arch_elements) or (kind == "tag" and not self.tags) or (kind == "viewmark" and not self.viewmarks) or (kind == "slab" and not self.slabs) or (kind == "beam" and not self.beams) or (kind == "roof" and not self.roofs) or (kind == "railing" and not self.railing_objects) or (kind == "mass" and not self.module_data):
             self.path.append(kind)
             self.fail("unknown_kind", f"“{kind}” nesne türü bilinmiyor")
         # A block definition holds no table (docs/adr/0184 §1).
@@ -8808,10 +4191,6 @@ class _Schema:
         if kind == "opening" and self.inside is not None:
             self.path.append(kind)
             self.fail("bad_value", "blok tanımında açıklık olamaz")
-        # Nor a record without a geometry.
-        if kind == "record" and self.inside is not None:
-            self.path.append(kind)
-            self.fail("bad_value", "blok tanımında geometrisiz kayıt olamaz")
         table = dict(self.common())
         table.update(ENTITY_KINDS[kind](self))
         # The extension `kentos.xyz` (ADR 9407 decision 18): the plane's Z, a spline's and a NURBS curve's Zs.
@@ -8857,10 +4236,6 @@ class _Schema:
             if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
                 self.path.append("background")
                 self.fail("bad_value", "arka plan yalnız taramada olur ve #RRGGBB biçiminde büyük harfli bir renktir")
-            # A zoning plan's part is of a kind that can be it.
-            if "planPart" in fields and kind not in PLAN_PARTS[fields["planPart"]]:
-                self.path.append("planPart")
-                self.fail("bad_value", f"imar planında “{fields['planPart']}” bir {kind} olamaz")
             if kind == "dimension":
                 self.dimension_rules(fields)
             # A scale never comes without its object; from schema 257 an object alone is a point's name (docs/adr/9314).
@@ -12052,1060 +7427,6 @@ class _Schema:
             self.fail("bad_value", "bir bloğun kullanım alanı bir kez yazılır")
         return p
 
-    def road_(self, v):
-        """A road project's terrain surfaces' definitions: what each is made of, never its
-        triangles; ids and names (case aside) unique, points or breaklines named, the boundary no void."""
-        if not self.road_grades:
-            v = grades_from_percent(v)
-        def word(x):
-            t = self.text(x)
-            if not t or len(t) > 64 or any(c.isspace() for c in t):
-                self.fail("bad_value", "boş olmayan, boşluksuz, en çok 64 karakterlik bir kimlik olmalı")
-            return t
-
-        def words(x):
-            got = self.array(word)(x)
-            if len(set(got)) != len(got):
-                self.fail("bad_value", "bir kimlik iki kez yazılmış")
-            return got
-
-        def positive(most):
-            def read(x):
-                f = self.float(x)
-                if not (f > 0 and (most is None or f <= most)):
-                    self.fail("bad_value", "0'dan büyük olmalı" + (f", en çok {most}" if most else ""))
-                return f
-            return read
-
-        def digest(x):
-            t = self.text(x)
-            if len(t) != 64 or any(c not in "0123456789abcdef" for c in t):
-                self.fail("bad_value", "özet 64 küçük onaltılık rakam olmalı")
-            return t
-
-        sources = self.fields({"layers": (words, False), "uids": (words, False)})
-
-        def nonempty_sources(x):
-            got = sources(x)
-            if not got:
-                self.fail("bad_value", "boş kaynak yazılmaz")
-            return got
-
-        def share(x):
-            f = self.float(x)
-            if not 0.0 <= f <= 1.0:
-                self.fail("bad_value", "0 ile 1 arası olmalı")
-            return f
-
-        def non_negative(x):
-            f = self.float(x)
-            if not f >= 0.0:
-                self.fail("bad_value", "eksi olamaz")
-            return f
-
-        def vertical(x):
-            # Docs/adr/1029: the vertical system the files name, trimmed, not empty, at most 200 characters (schema 202).
-            t = self.text(x)
-            if not t or t.strip() != t or len(t) > 200 or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in t):
-                self.fail("bad_value", "bulut kaydının düşey sistemi boş olmayan, kenarında boşluk olmayan, en çok 200 harf olmalı")
-            return t
-
-        def cloud(x):
-            # The ground points taken from point clouds.
-            t = self.fields({"layer": (word, True), "clouds": (words, True), "classes": (self.array(self.uint(8)), True),
-                             "returns": (self.enum(("all", "first", "last", "single")), False), "area": (word, False),
-                             "cell": (positive(None), True), "zTolerance": (positive(None), False),
-                             "near": (positive(None), False), "read": (self.uint(64), True),
-                             "kept": (self.uint(64), True), "coverage": (share, True), "density": (non_negative, True),
-                             "errorMax": (non_negative, False), "errorRms": (non_negative, False),
-                             "outside": (self.uint(64), False),
-                             **({"vertical": (vertical, False)} if self.road_cloud_heights else {}),
-                             **({"heights": (self.fields({"from": (self.heights_, True), "to": (self.heights_, True)}),
-                                             False)} if self.road_cloud_conversions else {})})(x)
-            if not t["clouds"] or len(t["clouds"]) > 64 or not t["classes"] or t["kept"] > t["read"]:
-                self.fail("bad_value", "bulut kaydı: en az bir bulut ve sınıf, kalan okunandan çok değil")
-            return t
-
-        def clouds(x):
-            got = self.array(cloud)(x)
-            layers = [c["layer"] for c in got]
-            if not got or len(got) > 64 or len(set(layers)) != len(layers):
-                self.fail("bad_value", "yüzeyin bulut kayıtları 1 ile 64 arası, her katman bir kez")
-            return got
-
-        def exclusions(x):
-            # The point records a repair left out: places, each once.
-            got = self.array(self.fields({"x": (finite, True), "y": (finite, True)}))(x)
-            places = [(e["x"] + 0.0, e["y"] + 0.0) for e in got]
-            if not got or len(got) > 100_000 or len(set(places)) != len(places):
-                self.fail("bad_value", "dışarıda bırakılanlar 1 ile 100 000 arası, her yer bir kez")
-            return got
-
-        def edit(x):
-            # Docs/adr/1560: an edit, tagged by its op; numbers finite, an edge's ends at two places. Schema 214:
-            # a paste names a surface by its id, not empty.
-            if isinstance(x, dict) and x.get("op") == "paste":
-                if not self.surface_pastes:
-                    self.fail("unknown_field", "yüzey yapıştırma şema 214 ister")
-                t = self.fields({"op": (self.text, True), "terrain": (self.text, True)})(x)
-                if not t["terrain"].strip():
-                    self.fail("bad_value", "yapıştırılacak yüzeyin kimliği boş")
-                return t
-            if not isinstance(x, dict) or x.get("op") not in ("addPoint", "setHeight", "addEdge", "removeTriangle"):
-                self.fail("bad_value", "düzenlemenin işlemi addPoint, setHeight, addEdge, removeTriangle ya da paste olmalı")
-            keys = {"addPoint": ("x", "y", "z"), "setHeight": ("x", "y", "z"), "addEdge": ("ax", "ay", "bx", "by"),
-                    "removeTriangle": ("x", "y")}[x["op"]]
-            t = self.fields({"op": (self.text, True), **{k: (finite, True) for k in keys}})(x)
-            if t["op"] == "addEdge" and (t["ax"], t["ay"]) == (t["bx"], t["by"]):
-                self.fail("bad_value", "kenarın iki ucu aynı yerde")
-            return t
-
-        def edits(x):
-            got = self.array(edit)(x)
-            if not got or len(got) > 10_000:
-                self.fail("bad_value", "düzenlemeler 1 ile 10 000 arası")
-            return got
-
-        def surface(x):
-            t = self.fields({"id": (word, True), "name": (self.text, True), "points": (nonempty_sources, False),
-                             "breaklines": (nonempty_sources, False), "boundary": (word, False),
-                             "voids": (words, False), "tolerance": (positive(1.0), False),
-                             "maxEdge": (positive(None), False), "built": (digest, False),
-                             "clouds": (clouds, False), "excluded": (exclusions, False),
-                             **({"edits": (edits, False)} if self.surface_edits else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "yüzeyin adı boş, boşluklu ya da çok uzun")
-            if "points" not in t and "breaklines" not in t:
-                self.fail("bad_value", "yüzeyin noktası ya da kırık hattı olmalı")
-            if "boundary" in t and t["boundary"] in t.get("voids", []):
-                self.fail("bad_value", "sınır aynı zamanda boşluk olamaz")
-            if "voids" in t and not t["voids"]:
-                self.fail("bad_value", "boş boşluk listesi yazılmaz")
-            if any(e["op"] == "paste" and e["terrain"] == t["id"] for e in t.get("edits", [])):
-                self.fail("bad_value", "yüzey kendini yapıştıramaz")
-            return t
-
-        def finite(x):
-            f = self.float(x)
-            if not math.isfinite(f):
-                self.fail("bad_value", "sonlu bir sayı olmalı")
-            return f
-
-        def not_negative(x):
-            f = finite(x)
-            if f < 0:
-                self.fail("bad_value", "eksi olamaz")
-            return f
-
-        def speed(x):
-            # Docs/adr/0985: a design speed above 0, at most 200 km/h (schema 200).
-            f = finite(x)
-            if not 0 < f <= 200:
-                self.fail("bad_value", "proje hızı 0'dan büyük, en çok 200 km/sa olmalı")
-            return f
-
-        def place(x):
-            # Docs/adr/1028: a place name, trimmed, not empty, at most 80 characters, no control character (schema 201).
-            t = self.text(x)
-            if not t or t.strip() != t or len(t) > 80 or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in t):
-                self.fail("bad_value", "yer adı boş olmayan, kenarında boşluk olmayan, en çok 80 harf olmalı")
-            return t
-
-        def pi(x):
-            return self.fields({"id": (word, True), "x": (finite, True), "y": (finite, True),
-                                "radius": (not_negative, False), "spiralIn": (not_negative, False),
-                                "spiralOut": (not_negative, False),
-                                # Docs/adr/0979: an ove into the next PI's curve (schema 192).
-                                **({"ove": (self.bool, False)} if self.road_ove else {}),
-                                **({"speed": (speed, False)} if self.road_speed else {})})(x)
-
-        equation = self.fields({"back": (finite, True), "ahead": (finite, True), "increasing": (self.bool, False)})
-
-        def alignment(x):
-            # Docs/adr/0901: an alignment of its PIs or a parallel axis of one; its km; its revision.
-            t = self.fields({"id": (word, True), "name": (self.text, True), "revision": (self.uint(32), False),
-                             "pis": (self.array(pi), False),
-                             "offsetOf": (self.fields({"alignment": (word, True), "offset": (finite, True)}), False),
-                             "stationing": (self.fields({"start": (finite, False),
-                                                         "equations": (self.array(equation), False)}), False),
-                             **({"designSpeed": (speed, False)} if self.road_speed else {}),
-                             **({"startPlace": (place, False), "endPlace": (place, False)} if self.road_places else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "aksın adı boş, boşluklu ya da çok uzun")
-            pis = t.get("pis", [])
-            if ("offsetOf" in t) == bool(pis):
-                self.fail("bad_value", "aks ya PI'larıyla ya bir aksa paralel kurulur")
-            if pis and not 2 <= len(pis) <= 10000:
-                self.fail("bad_value", "aksın 2 ile 10000 arası noktası olur")
-            if len({p["id"] for p in pis}) != len(pis):
-                self.fail("bad_value", "aksta iki noktanın kimliği aynı")
-            if "offsetOf" in t:
-                if "stationing" in t:
-                    self.fail("bad_value", "paralel aksın km'si kaynağınındır")
-                if "designSpeed" in t:
-                    self.fail("bad_value", "paralel aksın proje hızı kaynağınındır")
-                if "startPlace" in t or "endPlace" in t:
-                    self.fail("bad_value", "paralel aksın gittiği yerler kaynağınındır")
-                if not (t["offsetOf"]["offset"] != 0 and abs(t["offsetOf"]["offset"]) <= 1000):
-                    self.fail("bad_value", "öteleme 0 olmayan, en çok 1000 m bir sayı olmalı")
-            return t
-
-        def pvi(x):
-            t = self.fields({"id": (word, True), "station": (finite, True), "elevation": (finite, True),
-                             "length": (not_negative, False), "lengthIn": (not_negative, False),
-                             "lengthOut": (not_negative, False), "radius": (not_negative, False)})(x)
-            asym = t.get("lengthIn", 0) > 0 or t.get("lengthOut", 0) > 0
-            if sum([t.get("length", 0) > 0, asym, t.get("radius", 0) > 0]) > 1:
-                self.fail("bad_value", "bir PVI'de tek kurp olur")
-            if asym and not (t.get("lengthIn", 0) > 0 and t.get("lengthOut", 0) > 0):
-                self.fail("bad_value", "asimetrik kurbun iki kolu birlikte verilir")
-            return t
-
-        def crossing(x):
-            # Docs/adr/0946: what the road crosses, its side, elevation and clearance or cover.
-            t = self.fields({"name": (self.text, True), "station": (finite, True),
-                             "side": (self.enum(("above", "below")), True), "elevation": (finite, True),
-                             "clearance": (finite, True)})(x)
-            if not t["name"] or t["name"].strip() != t["name"] or len(t["name"]) > 120:
-                self.fail("bad_value", "kesişmenin adı boş, boşluklu ya da çok uzun")
-            if not 0 <= t["clearance"] <= 100:
-                self.fail("bad_value", "açıklık ya da örtü 0 ile 100 m arası olur")
-            return t
-
-        def profile(x):
-            # Docs/adr/0902: a vertical alignment's PVIs on an alignment, the revision it was made against, a surface;
-            # 0946: what it crosses (schema 172).
-            t = self.fields({"id": (word, True), "name": (self.text, True), "alignment": (word, True),
-                             "alignmentRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "pvis": (self.array(pvi), True), "surface": (word, False),
-                             **({"crossings": (self.array(crossing), False)} if self.profile_crossings else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "boykesitin adı boş, boşluklu ya da çok uzun")
-            if not 2 <= len(t["pvis"]) <= 10000:
-                self.fail("bad_value", "boykesitin 2 ile 10000 arası PVI'si olur")
-            if len({p["id"] for p in t["pvis"]}) != len(t["pvis"]):
-                self.fail("bad_value", "boykesitte iki PVI'nin kimliği aynı")
-            if len(t.get("crossings", [])) > 10000:
-                self.fail("bad_value", "en çok 10000 kesişme olur")
-            return t
-
-        def side(x):
-            # Docs/adr/0903 §3: a template's side, its components outward from the axis and its end condition.
-            comp = self.fields({"kind": (self.enum(("lane", "shoulder")), True), "width": (finite, True),
-                                "slope": (finite, True)})
-            ditch = self.fields({"fore": (finite, True), "depth": (finite, True), "bottom": (finite, False)})
-            # Docs/adr/0958: the cut and fill slopes' benches (schema 177).
-            bench = self.fields({"height": (finite, True), "width": (finite, True), "fall": (finite, False)})
-            benches = {"bench": (bench, False), "fillBench": (bench, False)} if self.cut_benches else {}
-            t = self.fields({"components": (self.array(comp), False), "cut": (finite, True), "fill": (finite, True),
-                             "ditch": (ditch, False), **benches})(x)
-            for b in (t.get("bench"), t.get("fillBench")):
-                if b and not (0 < b["height"] <= 100 and 0 < b["width"] <= 50 and 0 <= b.get("fall", 0) <= 0.5):
-                    self.fail("bad_value", "basamağın yüksekliği (0, 100], genişliği (0, 50] m, eğimi oranla 0–0,5 (%0–50) olur")
-            if len(t.get("components", [])) > 32:
-                self.fail("bad_value", "bir yanda en çok 32 bileşen olur")
-            for c in t.get("components", []):
-                if not c["width"] > 0 or abs(c["slope"]) > 1:
-                    self.fail("bad_value", "bileşenin genişliği 0'dan büyük, enine eğimi oranla en çok 1 (%100) olur")
-            d = t.get("ditch")
-            if not (t["cut"] > 0 and t["fill"] > 0) or (d and not (d["fore"] > 0 and d["depth"] > 0 and d.get("bottom", 0) >= 0)):
-                self.fail("bad_value", "şevler ve hendeğin iç şevi ile derinliği 0'dan büyük, tabanı eksi olmamalı")
-            return t
-
-        def pavement_layer(x):
-            t = self.fields({"name": (self.text, True), "thickness": (finite, True), "material": (self.text, False)})(x)
-            if not t["name"] or t["name"].strip() != t["name"] or len(t["name"]) > 60:
-                self.fail("bad_value", "tabakanın adı boş, boşluklu ya da çok uzun")
-            if not 0 < t["thickness"] <= 2:
-                self.fail("bad_value", "tabakanın kalınlığı 0'dan büyük, en çok 2 m")
-            if "material" in t and (not t["material"].strip() or len(t["material"]) > 64):
-                self.fail("bad_value", "malzeme kodu boş ya da çok uzun")
-            return t
-
-        def pavement_edge(x):
-            if not isinstance(x, dict) or x.get("kind") not in ("vertical", "slope"):
-                self.fail("bad_value", "üstyapının kenarı vertical ya da slope olur")
-            if x["kind"] == "vertical":
-                return self.fields({"kind": (self.text, True)})(x)
-            t = self.fields({"kind": (self.text, True), "h": (finite, True)})(x)
-            if not 0 < t["h"] <= 100:
-                self.fail("bad_value", "kenar şevi 0'dan büyük, en çok 100")
-            return t
-
-        def pavement(x):
-            # Docs/adr/0975 §2 (schema 166): the layers from the top down, how they end at the hinge.
-            t = self.fields({"layers": (self.array(pavement_layer), True), "edge": (pavement_edge, True)})(x)
-            if not 1 <= len(t["layers"]) <= 12 or sum(l["thickness"] for l in t["layers"]) > 5:
-                self.fail("bad_value", "üstyapının 1 ile 12 arasında tabakası olur, toplamı en çok 5 m")
-            return t
-
-        def template(x):
-            t = self.fields({"id": (word, True), "name": (self.text, True), "revision": (self.uint(32), False),
-                             "left": (side, True), "right": (side, False),
-                             **({"pavement": (pavement, False)} if self.road_pavement else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "tip kesitin adı boş, boşluklu ya da çok uzun")
-            return t
-
-        def stations(x):
-            # Docs/adr/0903 §2: a range, the stations written, or the lines crossing the alignment.
-            methods = ("range", "stations", "lines") + (("breaks",) if self.section_breaks else ())
-            if not isinstance(x, dict) or x.get("method") not in methods:
-                self.fail("bad_value", "kesit takımının km yöntemi range, stations, lines ya da (şema 168) breaks olur")
-            m = x["method"]
-            if m == "range":
-                t = self.fields({"method": (self.text, True), "from": (finite, True), "to": (finite, True),
-                                 "every": (finite, True), "geometry": (self.bool, False),
-                                 **({"curve": (finite, False)} if self.section_breaks else {})})(x)
-                if not (t["from"] < t["to"] and t["every"] > 0):
-                    self.fail("bad_value", "km aralığının başı sonundan küçük, aralığı 0'dan büyük olmalı")
-                if "curve" in t and not t["curve"] > 0:
-                    self.fail("bad_value", "kurptaki aralık 0'dan büyük olmalı")
-                return t
-            if m == "breaks":
-                # Docs/adr/0933 §3: the centreline's ground breaks within a height tolerance.
-                t = self.fields({"method": (self.text, True), "from": (finite, True), "to": (finite, True),
-                                 "tolerance": (finite, True), "most": (finite, False), "geometry": (self.bool, False)})(x)
-                if not (t["from"] < t["to"] and t["tolerance"] >= 0 and t.get("most", 1) > 0):
-                    self.fail("bad_value", "km aralığının başı sonundan küçük, tolerans eksi olmayan, aralık 0'dan büyük olmalı")
-                return t
-            if m == "stations":
-                t = self.fields({"method": (self.text, True), "stations": (self.array(finite), True)})(x)
-                if not 1 <= len(t["stations"]) <= 10000:
-                    self.fail("bad_value", "1 ile 10000 arası km olur")
-                return t
-            t = self.fields({"method": (self.text, True), "uids": (self.array(self.text), True)})(x)
-            if not 1 <= len(t["uids"]) <= 10000:
-                self.fail("bad_value", "1 ile 10000 arası çizgi olur")
-            return t
-
-        def section_set(x):
-            t = self.fields({"id": (word, True), "name": (self.text, True), "alignment": (word, True),
-                             "alignmentRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "profile": (word, False), "template": (word, False), "surface": (word, False),
-                             "superelevation": (word, False),
-                             "left": (finite, True), "right": (finite, True), "stations": (stations, True),
-                             **({"clip": (self.bool, False)} if self.section_breaks else {})})(x)
-            if t["stations"]["method"] == "breaks" and "surface" not in t:
-                self.fail("bad_value", "arazi kırıklarında kesit bir yüzey ister")
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "kesit takımının adı boş, boşluklu ya da çok uzun")
-            if not (0 < t["left"] <= 1000 and 0 < t["right"] <= 1000):
-                self.fail("bad_value", "şerit genişliği 0'dan büyük, en çok 1000 m olmalı")
-            return t
-
-        def super_method(x):
-            # Docs/adr/0904 §2: from the curves or from rows of stations.
-            if not isinstance(x, dict) or x.get("method") not in ("curves", "stations"):
-                self.fail("bad_value", "dever çizelgesinin yöntemi curves ya da stations olur")
-            if x["method"] == "curves":
-                curve = self.fields({"pi": (word, True), "rate": (finite, True), "runoff": (finite, True),
-                                     "onTangent": (finite, True), "widening": (finite, False)})
-                t = self.fields({"method": (self.text, True), "curves": (self.array(curve), True)})(x)
-                if not 1 <= len(t["curves"]) <= 10000:
-                    self.fail("bad_value", "1 ile 10000 arası kurp olur")
-                return t
-            row = self.fields({"station": (finite, True), "left": (finite, True), "right": (finite, True)})
-            t = self.fields({"method": (self.text, True), "rows": (self.array(row), True)})(x)
-            if not 1 <= len(t["rows"]) <= 10000:
-                self.fail("bad_value", "1 ile 10000 arası satır olur")
-            return t
-
-        def superelevation(x):
-            t = self.fields({"id": (word, True), "name": (self.text, True), "alignment": (word, True),
-                             "alignmentRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "normalLeft": (finite, True), "normalRight": (finite, True),
-                             "method": (super_method, True),
-                             **({"pivot": (self.enum(("centerline", "leftEdge", "rightEdge", "insideEdge", "outsideEdge")), False)}
-                                if self.road_pivot else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "dever çizelgesinin adı boş, boşluklu ya da çok uzun")
-            if abs(t["normalLeft"]) > 1 or abs(t["normalRight"]) > 1:
-                self.fail("bad_value", "normal enine eğim oranla en çok 1 (%100) olur")
-            return t
-
-        def corridor_region(x):
-            # Docs/adr/0960: a region's slope transition from the region before (schema 178).
-            more = {"transition": (finite, False)} if self.slope_transitions else {}
-            t = self.fields({"from": (finite, True), "to": (finite, True), "template": (word, True), **more})(x)
-            if "transition" in t and not 0 < t["transition"] <= t["to"] - t["from"]:
-                self.fail("bad_value", "şev geçişi 0'dan uzun, bölgeden kısa olur")
-            return t
-
-        def corridor_refine(x):
-            # Docs/adr/0939 §2: the tolerances a corridor's sampling is checked against and the least step.
-            t = self.fields({"plan": (finite, False), "height": (finite, False), "least": (finite, True)})(x)
-            if any(not 0 < t[k] <= 10 for k in ("plan", "height") if k in t):
-                self.fail("bad_value", "sapma toleransı 0'dan büyük, en çok 10 m olur")
-            if not 0.01 <= t["least"] <= 100:
-                self.fail("bad_value", "en kısa adım 0,01 ile 100 m arası olur")
-            return t
-
-        def corridor(x):
-            # Docs/adr/0905 §1: an alignment's regions with their templates and how often it is sampled.
-            t = self.fields({"id": (word, True), "name": (self.text, True), "alignment": (word, True),
-                             "alignmentRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "profile": (word, True), "surface": (word, True), "superelevation": (word, False),
-                             "left": (finite, True), "right": (finite, True), "tangent": (finite, True),
-                             "curve": (finite, True), "sag": (finite, False), "profilePoints": (self.bool, False),
-                             "critical": (self.bool, False), "stations": (self.array(finite), False),
-                             "regions": (self.array(corridor_region), True),
-                             **({"verticalSag": (finite, False), "refine": (corridor_refine, False)}
-                                if self.corridor_sampling else {})})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "koridorun adı boş, boşluklu ya da çok uzun")
-            if not (0 < t["left"] <= 1000 and 0 < t["right"] <= 1000):
-                self.fail("bad_value", "arama genişliği 0'dan büyük, en çok 1000 m olmalı")
-            if not (0 < t["tangent"] <= 1000 and 0 < t["curve"] <= 1000):
-                self.fail("bad_value", "aralık 0'dan büyük, en çok 1000 m olur")
-            if "sag" in t and not 0 < t["sag"] <= 10:
-                self.fail("bad_value", "sapma toleransı 0'dan büyük, en çok 10 m olur")
-            if "verticalSag" in t and not 0 < t["verticalSag"] <= 10:
-                self.fail("bad_value", "düşey kiriş yüksekliği 0'dan büyük, en çok 10 m olur")
-            if not 1 <= len(t["regions"]) <= 256:
-                self.fail("bad_value", "1 ile 256 arası bölge olur")
-            for j, g in enumerate(t["regions"]):
-                if "transition" in g and (j == 0 or abs(t["regions"][j - 1]["to"] - g["from"]) > 1e-3):
-                    self.fail("bad_value", "şev geçişi ancak önceki bölgenin bittiği yerde başlayan bölgede olur")
-            return t
-
-        def volume_densities(x):
-            t = self.fields({"bank": (finite, True), "loose": (finite, True), "compacted": (finite, True)})(x)
-            if any(not 0.5 <= t[k] <= 4 for k in t):
-                self.fail("bad_value", "yoğunluk 0,5 ile 4 t/m³ arası olur")
-            return t
-
-        def volume_factor(x):
-            # Docs/adr/0957: a row's soil densities and its source (schema 176).
-            t = self.fields({"from": (finite, True), "to": (finite, True), "cut": (finite, False),
-                             "fill": (finite, False),
-                             **({"densities": (volume_densities, False), "source": (self.text, False)}
-                                if self.volume_states else {})})(x)
-            if not t["to"] > t["from"]:
-                self.fail("bad_value", "katsayı satırının sonu başından sonra olmalı")
-            if any(not 0 < t[k] <= 10 for k in ("cut", "fill") if k in t):
-                self.fail("bad_value", "katsayı 0'dan büyük, en çok 10 olur")
-            if "densities" in t and ("cut" in t or "fill" in t):
-                self.fail("bad_value", "yoğunluk verilen satıra katsayı yazılmaz")
-            if "source" in t and (not t["source"].strip() or len(t["source"]) > 200):
-                self.fail("bad_value", "katsayının kaynağı boş olmaz, en çok 200 karakter")
-            return t
-
-        def volume_strip(x):
-            t = self.fields({"from": (finite, True), "to": (finite, True), "depth": (finite, True)})(x)
-            if not t["to"] > t["from"]:
-                self.fail("bad_value", "sıyırma satırının sonu başından sonra olmalı")
-            if not 0 < t["depth"] <= 5:
-                self.fail("bad_value", "bitkisel toprak kalınlığı 0'dan büyük, en çok 5 m olur")
-            return t
-
-        def volume_bench(x):
-            t = self.fields({"slope": (finite, True), "height": (finite, True)})(x)
-            if not (0 < t["slope"] <= 10 and 0 < t["height"] <= 10):
-                self.fail("bad_value", "diş kazısının eğimi ya da basamak yüksekliği aralığın dışında")
-            return t
-
-        def approval_end(x):
-            # Docs/adr/0950: how an approval ended.
-            t = self.fields({"at": (self.text, False), "revoked": (self.bool, False), "note": (self.text, False)})(x)
-            if "at" in t and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", t["at"]):
-                self.fail("bad_value", "onayın bitiş günü YYYY-AA-GG biçiminde olmalı")
-            if len(t.get("note", "")) > 500:
-                self.fail("bad_value", "onayın bitiş notu en çok 500 karakter olur")
-            return t
-
-        def source_id(x):
-            t = self.text(x)
-            if not t or len(t) > 64 or any(c.isspace() for c in t):
-                self.fail("bad_value", "kaynağın kimliği boş olmayan, en çok 64 karakterlik bir sözcük olmalı")
-            return t
-
-        road_source = self.fields({"id": (source_id, True), "revision": (self.uint(32), True)})
-
-        def digest(x):
-            t = self.text(x)
-            if not re.fullmatch(r"[0-9a-f]{64}", t):
-                self.fail("bad_value", "arazinin özeti 64 küçük onaltılık rakam olmalı")
-            return t
-
-        def volume_sources(x):
-            # Docs/adr/1041: what an approval's figures were computed from (schema 204).
-            t = self.fields({"corridor": (road_source, True), "alignment": (road_source, True),
-                             "profile": (road_source, True), "templates": (self.array(road_source), True),
-                             "superelevation": (road_source, False),
-                             "surface": (self.fields({"id": (source_id, True), "digest": (digest, False),
-                                                      "built": (digest, False)}), True)})(x)
-            if len(t["templates"]) > 256:
-                self.fail("bad_value", "en çok 256 tip kesit olur")
-            return t
-
-        def algorithm(x):
-            # Docs/adr/1040: name/version, lower-case letters, digits, dots and dashes, at most 64 characters.
-            t = self.text(x)
-            if len(t) > 64 or not re.fullmatch(r"[a-z0-9.-]+/[0-9]+", t):
-                self.fail("bad_value", "algoritma ad/sürüm biçiminde olmalı (küçük harf, rakam, nokta ve tire; en çok 64 harf)")
-            return t
-
-        def volume_approval(x):
-            # Docs/adr/0906 §5: the figures as approved; 0950: its number and how it ended (schema 173); 1041: what they
-            # were computed from and by which algorithm (schema 204).
-            t = self.fields({"revision": (self.uint(32), True), "at": (self.text, True), "note": (self.text, False),
-                             "cut": (finite, True), "fill": (finite, True), "factoredCut": (finite, True),
-                             "factoredFill": (finite, True), "strip": (finite, False), "bench": (finite, False),
-                             "rows": (self.array(self.array(finite)), True),
-                             **({"number": (self.uint(32), False), "ended": (approval_end, False)}
-                                if self.volume_history else {}),
-                             **({"sources": (volume_sources, False), "algorithm": (algorithm, False)}
-                                if self.road_approval_sources else {})})(x)
-            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", t["at"]):
-                self.fail("bad_value", "onay günü YYYY-AA-GG biçiminde olmalı")
-            if len(t.get("note", "")) > 500 or len(t["rows"]) > 20000 or any(len(r) != 4 for r in t["rows"]):
-                self.fail("bad_value", "onayın notu ya da satırları kuralın dışında")
-            return t
-
-        def volume(x):
-            # Docs/adr/0906 §4, §6: a corridor's earthwork volume by a method, its factors, topsoil and benches.
-            t = self.fields({"id": (word, True), "name": (self.text, True), "corridor": (word, True),
-                             "revision": (self.uint(32), False),
-                             "method": (self.enum(("endArea", "prismoidal", "surfaces")
-                                                  + (("grid",) if self.volume_grid else ())), True),
-                             "factors": (self.array(volume_factor), False),
-                             "strip": (self.array(volume_strip), False), "bench": (volume_bench, False),
-                             "approved": (volume_approval, False),
-                             **({"history": (self.array(volume_approval), False)} if self.volume_history else {}),
-                             **({"rule": (self.enum(("roadGround", "formationGround", "roadTopsoil", "formationTopsoil")), False)}
-                                if self.road_pavement else {}),
-                             **({"curve": (self.bool, False)} if self.volume_curve else {}),
-                             # Docs/adr/0974: the grid method's cell (schema 179).
-                             **({"cell": (finite, False)} if self.volume_grid else {})})(x)
-            if t["method"] == "grid" and not 0.01 <= t.get("cell", 0) <= 1000:
-                self.fail("bad_value", "ızgara yöntemi 0,01 ile 1000 m arası bir hücre boyu ister")
-            if t["method"] != "grid" and "cell" in t:
-                self.fail("bad_value", "hücre boyu yalnız ızgara yönteminin")
-            if t.get("curve") and t["method"] != "endArea":
-                self.fail("bad_value", "kurp düzeltmesi yalnız ortalama alan yönteminde olur")
-            history = t.get("history", [])
-            if "ended" in t.get("approved", {}) or any("ended" not in a for a in history) or len(history) > 200:
-                self.fail("bad_value", "geçerli onayın bitişi olmaz, geçmişteki her onayın olur; en çok 200")
-            numbers = [a["number"] for a in history if a.get("number")]
-            if any(b <= a for a, b in zip(numbers, numbers[1:])):
-                self.fail("bad_value", "geçmişteki onayların sıra numaraları artarak gider")
-            strips = t.get("strip", [])
-            if len(strips) > 1000 or any(b["from"] < a["to"] for a, b in zip(strips, strips[1:])):
-                self.fail("bad_value", "sıyırma satırları artan km'lerle, birbirine binmeden, en çok 1000")
-            if t["method"] in ("surfaces", "grid") and ("strip" in t or "bench" in t):
-                self.fail("bad_value", "sıyırma ve diş kazısı yalnız kesit yöntemleriyle")
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "kübaj hesabının adı boş, boşluklu ya da çok uzun")
-            rows = t.get("factors", [])
-            if len(rows) > 1000 or any(b["from"] < a["to"] for a, b in zip(rows, rows[1:])):
-                self.fail("bad_value", "katsayı satırları artan km'lerle, birbirine binmeden, en çok 1000")
-            return t
-
-        def haul_point(x):
-            return self.fields({"x": (finite, True), "y": (finite, True)})(x)
-
-        def haul_network(x):
-            # Docs/adr/0955: the layers of a diagram's haul roads, the connection tolerance and the reach (schema 175).
-            t = self.fields({"layers": (self.array(self.text), True), "connect": (finite, True),
-                             "reach": (finite, False)})(x)
-            if not 1 <= len(t["layers"]) <= 20 or any(not l or len(l) > 128 for l in t["layers"]):
-                self.fail("bad_value", "taşıma ağının 1 ile 20 arası katmanı olur")
-            if not 0 < t["connect"] <= 50 or not 0 < t.get("reach", 1.0) <= 200:
-                self.fail("bad_value", "bağlantı toleransı (0, 50] m, aksa erişim (0, 200] m olur")
-            return t
-
-        def haul_site(x):
-            t = self.fields({"name": (self.text, True), "kind": (self.enum(("borrow", "waste")), True),
-                             "station": (finite, True), "volume": (finite, True),
-                             **({"at": (haul_point, False)} if self.haul_network else {})})(x)
-            if not t["name"] or t["name"].strip() != t["name"] or not 0 < t["volume"] <= 1e12:
-                self.fail("bad_value", "ödünç ya da döküm alanının adı ya da hacmi kuralın dışında")
-            return t
-
-        def haul_cost(x):
-            t = self.fields({"currency": (self.text, True), "overhaul": (finite, False), "waste": (finite, False),
-                             "borrow": (finite, False), "payload": (finite, False)})(x)
-            cur = t["currency"]
-            if not cur or cur.strip() != cur or len(cur) > 12:
-                self.fail("bad_value", "para birimi boş, boşluklu ya da çok uzun")
-            if any(not 0 <= t[k] <= 1e9 for k in ("overhaul", "waste", "borrow") if k in t):
-                self.fail("bad_value", "birim fiyat 0 ya da daha büyük olmalı")
-            if "payload" in t and not 0 < t["payload"] <= 1000:
-                self.fail("bad_value", "kamyon yükü 0'dan büyük, en çok 1000 m³ olur")
-            return t
-
-        def haul_unsuitable(x):
-            # Docs/adr/0944: the share of the cut unsuitable for fill between two stations.
-            t = self.fields({"from": (finite, True), "to": (finite, True), "share": (finite, True)})(x)
-            if not t["to"] > t["from"] or not 0 <= t["share"] <= 100:
-                self.fail("bad_value", "uygunsuz malzeme satırının aralığı ya da payı kuralın dışında")
-            return t
-
-        def haul_barrier(x):
-            # Docs/adr/0944: something the haul road crosses, its detour or closed.
-            t = self.fields({"name": (self.text, True), "station": (finite, True), "detour": (finite, False)})(x)
-            if not t["name"] or t["name"].strip() != t["name"] or len(t["name"]) > 120:
-                self.fail("bad_value", "engelin adı boş, boşluklu ya da çok uzun")
-            if "detour" in t and not 0 <= t["detour"] <= 100000:
-                self.fail("bad_value", "dolaşma uzunluğu 0 ile 100 km arası olur")
-            return t
-
-        def haul_approved_site(x):
-            t = self.fields({"name": (self.text, True), "capacity": (finite, True), "used": (finite, True)})(x)
-            if not t["name"] or len(t["name"]) > 120:
-                self.fail("bad_value", "onaylı alanın adı boş ya da çok uzun")
-            return t
-
-        def haul_approval(x):
-            # Docs/adr/0954: a haul plan as approved, its number and how it ended (schema 174).
-            t = self.fields({"number": (self.uint(32), True), "at": (self.text, True), "note": (self.text, False),
-                             "revision": (self.uint(32), True), "volumeRevision": (self.uint(32), True),
-                             "volumeApproval": (self.uint(32), False), "cost": (self.bool, False),
-                             "moment": (finite, True), "moved": (finite, True), "total": (finite, False),
-                             "sites": (self.array(haul_approved_site), False), "ended": (approval_end, False)})(x)
-            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", t["at"]):
-                self.fail("bad_value", "taşıma planı onayının günü YYYY-AA-GG biçiminde olmalı")
-            if t["number"] < 1 or len(t.get("note", "")) > 500 or len(t.get("sites", [])) > 1000:
-                self.fail("bad_value", "taşıma planı onayının numarası, notu ya da alanları kuralın dışında")
-            return t
-
-        def haul(x):
-            # Docs/adr/0907: a volume's mass haul diagram, its balance line, free haul, sites and prices; 0944: its
-            # unsuitable cut and barriers (schema 171); 0954: its approved plan and history (schema 174).
-            t = self.fields({"id": (word, True), "name": (self.text, True), "volume": (word, True),
-                             "revision": (self.uint(32), False), "balance": (finite, False), "free": (finite, False),
-                             "sites": (self.array(haul_site), False), "cost": (haul_cost, False),
-                             **({"unsuitable": (self.array(haul_unsuitable), False),
-                                 "barriers": (self.array(haul_barrier), False)} if self.haul_sorting else {}),
-                             **({"approved": (haul_approval, False), "history": (self.array(haul_approval), False)}
-                                if self.haul_approval else {}),
-                             **({"network": (haul_network, False)} if self.haul_network else {})})(x)
-            if any("at" in s for s in t.get("sites", [])) and "network" not in t:
-                self.fail("bad_value", "konumu verilen alana taşıma ağıyla gidilir; taşıma ağı yok")
-            history = t.get("history", [])
-            if "ended" in t.get("approved", {}) or any("ended" not in a for a in history) or len(history) > 200:
-                self.fail("bad_value", "geçerli taşıma onayının bitişi olmaz, geçmişteki her onayın olur; en çok 200")
-            numbers = [a["number"] for a in history] + ([t["approved"]["number"]] if "approved" in t else [])
-            if any(b <= a for a, b in zip(numbers, numbers[1:])):
-                self.fail("bad_value", "taşıma planı onaylarının numaraları artarak gider")
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "Brüknerin adı boş, boşluklu ya da çok uzun")
-            if "free" in t and not 0 < t["free"] <= 100000:
-                self.fail("bad_value", "serbest taşıma 0'dan büyük, en çok 100 km olur")
-            if len(t.get("sites", [])) > 64:
-                self.fail("bad_value", "en çok 64 ödünç ve döküm alanı olur")
-            if len(t.get("unsuitable", [])) > 64 or len(t.get("barriers", [])) > 64:
-                self.fail("bad_value", "en çok 64 uygunsuz malzeme satırı ve 64 engel olur")
-            rows = t.get("unsuitable", [])
-            if any(a["from"] < b["to"] and b["from"] < a["to"] for i, a in enumerate(rows) for b in rows[:i]):
-                self.fail("bad_value", "uygunsuz malzeme satırları kesişmemeli")
-            return t
-
-        def road_sheet(x):
-            t = self.fields({"sheet": (word, True), "from": (finite, True), "to": (finite, True),
-                             "view": (self.array(self.array(finite)), False)})(x)
-            if not t["from"] <= t["to"]:
-                self.fail("bad_value", "paftanın aralığının başı sonundan sonra olamaz")
-            if "view" in t and (len(t["view"]) != 2 or any(len(c) != 2 for c in t["view"])):
-                self.fail("bad_value", "boykesit görünümünün çerçevesi iki köşedir")
-            return t
-
-        def sheet_set(x):
-            # Docs/adr/0908 §10: a plan–profile sheet set along an alignment, with its sources' revisions.
-            t = self.fields({"id": (word, True), "name": (self.text, True), "alignment": (word, True),
-                             "alignmentRevision": (self.uint(32), False), "profile": (word, False),
-                             "profileRevision": (self.uint(32), False), "sections": (word, False),
-                             "sectionsRevision": (self.uint(32), False), "from": (finite, True), "to": (finite, True),
-                             "scale": (self.uint(32), True), "overlap": (finite, False),
-                             "sheets": (self.array(road_sheet), True)})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "pafta takımının adı boş, boşluklu ya da çok uzun")
-            if not t["from"] <= t["to"] or not 1 <= t["scale"] <= 1_000_000 or t.get("overlap", 0) < 0:
-                self.fail("bad_value", "pafta takımının aralığı, ölçeği ya da bindirmesi kuralın dışında")
-            if not 1 <= len(t["sheets"]) <= 500 or len({y["sheet"] for y in t["sheets"]}) != len(t["sheets"]):
-                self.fail("bad_value", "pafta takımında 1 ile 500 arası, kimlikleri tek pafta olur")
-            return t
-
-        def guardrail(x):
-            # Docs/adr/0909 §1: a guardrail along a corridor by the project's own rule, with its source.
-            warrant = self.fields({"height": (finite, True), "slope": (finite, False)})
-            rule = self.fields({"source": (self.text, True), "warrants": (self.array(warrant), True),
-                                "approach": (finite, True), "leaving": (finite, True), "gap": (finite, True)})
-            t = self.fields({"id": (word, True), "name": (self.text, True), "corridor": (word, True),
-                             "corridorRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "rule": (rule, True), "step": (finite, True), "offset": (finite, False)})(x)
-            name, r = t["name"], t["rule"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "otokorkuluğun adı boş, boşluklu ya da çok uzun")
-            if not r["source"] or r["source"].strip() != r["source"] or len(r["source"]) > 200:
-                self.fail("bad_value", "otokorkuluk kuralının kaynağı boş, boşluklu ya da çok uzun")
-            if not 1 <= len(r["warrants"]) <= 32 or any(not 0 <= w["height"] <= 1000 or not 0 < w.get("slope", 1) <= 1000
-                                                         for w in r["warrants"]):
-                self.fail("bad_value", "otokorkuluk kuralının satırları kuralın dışında")
-            if any(not 0 <= r[f] <= 10_000 for f in ("approach", "leaving", "gap")) or not 0 < t["step"] <= 1000 \
-                    or abs(t.get("offset", 0)) > 100:
-                self.fail("bad_value", "otokorkuluğun uzunlukları, okuma aralığı ya da uzaklığı kuralın dışında")
-            return t
-
-        def culvert(x):
-            # Docs/adr/0909 §2: a culvert across a corridor, a pipe or box barrel of the project's sizes.
-            def shape(y):
-                if not isinstance(y, dict) or y.get("kind") not in ("pipe", "box"):
-                    self.fail("bad_value", "menfezin kesiti boru ya da kutudur")
-                if y["kind"] == "pipe":
-                    s = self.fields({"kind": (self.text, True), "diameter": (finite, True), "thickness": (finite, True),
-                                     "count": (self.uint(32), True), "spacing": (finite, False)})(y)
-                    sizes, n = [s["diameter"], s["thickness"]], s["count"]
-                    if not 0 <= s.get("spacing", 0) <= 100:
-                        self.fail("bad_value", "borular arası boşluk kuralın dışında")
-                else:
-                    s = self.fields({"kind": (self.text, True), "width": (finite, True), "height": (finite, True),
-                                     "thickness": (finite, True), "slab": (finite, True), "cells": (self.uint(32), True)})(y)
-                    sizes, n = [s["width"], s["height"], s["thickness"], s["slab"]], s["cells"]
-                if any(not 0 < v <= 100 for v in sizes) or not 1 <= n <= 20:
-                    self.fail("bad_value", "menfezin ölçüleri ya da göz ve boru sayısı kuralın dışında")
-                return s
-            t = self.fields({"id": (word, True), "name": (self.text, True), "corridor": (word, True),
-                             "corridorRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "station": (finite, True), "skew": (finite, False), "shape": (shape, True),
-                             "invert": (finite, True), "slope": (finite, True),
-                             "flow": (self.enum(("right", "left")), True), "extend": (finite, False),
-                             "cover": (finite, False), "material": (self.text, False), "roughness": (finite, False)})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "menfezin adı boş, boşluklu ya da çok uzun")
-            if not abs(t.get("skew", 0)) < 90 or not 0 <= t["slope"] <= 1 or not 0 <= t.get("extend", 0) <= 100 \
-                    or not 0 <= t.get("cover", 0) <= 100 or not 0 < t.get("roughness", 0.5) <= 1:
-                self.fail("bad_value", "menfezin açısı, eğimi, uzatması, örtüsü ya da pürüzlülüğü kuralın dışında")
-            return t
-
-        def wall(x):
-            # Docs/adr/0909 §3: a retaining wall along a corridor's side, a cantilever cross of the project's sizes.
-            def shape(y):
-                s = self.fields({"top": (finite, True), "batter": (finite, False), "footing": (finite, True),
-                                 "base": (finite, True), "toe": (finite, False), "cover": (finite, False),
-                                 "above": (finite, False)})(y)
-                if any(not 0 < s[k] <= 100 for k in ("top", "footing", "base")) or not 0 <= s.get("batter", 0) <= 10 \
-                        or any(not 0 <= s.get(k, 0) <= 100 for k in ("toe", "cover", "above")) \
-                        or s.get("toe", 0) + s["top"] > s["footing"] + 1e-9:
-                    self.fail("bad_value", "istinat duvarının ölçüleri kuralın dışında")
-                return s
-            t = self.fields({"id": (word, True), "name": (self.text, True), "corridor": (word, True),
-                             "corridorRevision": (self.uint(32), False), "revision": (self.uint(32), False),
-                             "side": (self.enum(("left", "right")), True), "from": (finite, True), "to": (finite, True),
-                             "step": (finite, True), "shape": (shape, True), "highest": (finite, False),
-                             "material": (self.text, False)})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "istinat duvarının adı boş, boşluklu ya da çok uzun")
-            if not t["from"] < t["to"] or not 0 < t["step"] <= 1000 or (t["to"] - t["from"]) / t["step"] > 5000 \
-                    or not 0 < t.get("highest", 1) <= 100:
-                self.fail("bad_value", "istinat duvarının km'leri, okuma aralığı ya da en yükseği kuralın dışında")
-            return t
-
-        def platform(x):
-            # Docs/adr/0927: a graded pad, a plane inside a closed boundary, its slopes run out to a terrain surface.
-            corner = self.array(finite)
-            t = self.fields({"id": (word, True), "name": (self.text, True), "revision": (self.uint(32), False),
-                             "corners": (self.array(corner), True), "base": (self.array(finite), True),
-                             "grade": (finite, False), "direction": (finite, False), "cut": (finite, True),
-                             "fill": (finite, True), "step": (finite, True), "fan": (finite, True),
-                             "reach": (finite, True), "surface": (word, True)})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "platformun adı boş, boşluklu ya da çok uzun")
-            if not 3 <= len(t["corners"]) <= 1000 or any(len(c) != 2 for c in t["corners"]) or len(t["base"]) != 3:
-                self.fail("bad_value", "platformun sınırı 3 ile 1000 arası köşe, tabanı üç sayı olur")
-            if abs(t.get("grade", 0)) > 1 or not -360 <= t.get("direction", 0) <= 360 or \
-                    not 0 < t["cut"] <= 100 or not 0 < t["fill"] <= 100 or not 0 < t["step"] <= 1000 or \
-                    not 0 < t["reach"] <= 10000 or not 0 < t["fan"] <= 90:
-                self.fail("bad_value", "platformun eğimi, yönü, şevleri, aralığı, yelpazesi ya da erimi kuralın dışında")
-            return t
-
-        def junction(x):
-            # Docs/adr/0910 §2: a junction of two alignments, at grade with its curb returns' radii or separated.
-            leg = self.fields({"alignment": (word, True), "alignmentRevision": (self.uint(32), False),
-                               "left": (finite, True), "right": (finite, True)})
-            t = self.fields({"id": (word, True), "name": (self.text, True), "revision": (self.uint(32), False),
-                             "kind": (self.enum(("atGrade", "separated")), True), "legs": (self.array(leg), True),
-                             "at": (self.uint(32), False), "radius": (finite, False),
-                             "radii": (self.array(finite), False)})(x)
-            name = t["name"]
-            if not name or name.strip() != name or len(name) > 120:
-                self.fail("bad_value", "kavşağın adı boş, boşluklu ya da çok uzun")
-            legs = t["legs"]
-            if len(legs) != 2 or legs[0]["alignment"] == legs[1]["alignment"] or t.get("at", 0) > 64 or any(
-                    not 0 < g[k] <= 100 for g in legs for k in ("left", "right")):
-                self.fail("bad_value", "kavşağın iki kolu ayrı akslarda, kenarları (0, 100] m olur")
-            size = lambda v: 0 < v <= 1000  # noqa: E731
-            if t["kind"] == "atGrade":
-                if not size(t.get("radius", 0)) or ("radii" in t and (len(t["radii"]) != 4
-                                                                     or not all(size(v) for v in t["radii"]))):
-                    self.fail("bad_value", "hemzemin kavşağın yarıçapları kuralın dışında")
-            elif "radius" in t or "radii" in t:
-                self.fail("bad_value", "katlı kavşakta dönüş yayı olmaz")
-            return t
-
-        def pay(x):
-            # Docs/adr/0909 §4: the pay item book, the agency's items and the rules giving them KentOS's quantities.
-            measures = ("guardrailLength", "culvertLength", "culvertPipes", "culvertConcrete", "wallLength", "wallFace",
-                        "wallConcrete", "volumeCut", "volumeFill", "volumeFactoredCut", "volumeFactoredFill")
-            item = self.fields({"code": (self.text, True), "name": (self.text, True), "unit": (self.text, True),
-                                "price": (finite, False)})
-            rule = self.fields({"measure": (self.enum(measures), True), "item": (self.text, True),
-                                "factor": (finite, True), "material": (self.text, False)})
-            t = self.fields({"source": (self.text, True), "version": (self.text, True),
-                             "revision": (self.uint(32), False), "currency": (self.text, False),
-                             "items": (self.array(item), True), "rules": (self.array(rule), False)})(x)
-
-            def ok(s, most):
-                return bool(s.strip()) and s.strip() == s and len(s) <= most
-            if not ok(t["source"], 200) or not ok(t["version"], 64) or not ok(t.get("currency", "x"), 12):
-                self.fail("bad_value", "poz defterinin kaynağı, sürümü ya da para birimi kuralın dışında")
-            if not 1 <= len(t["items"]) <= 2000 or len(t.get("rules", [])) > 2000:
-                self.fail("bad_value", "poz defterinde 1 ile 2000 arası poz ve en çok 2000 kural olur")
-            codes = [i["code"] for i in t["items"]]
-            if len(set(codes)) != len(codes) or any(not ok(i["code"], 64) or not ok(i["name"], 300)
-                                                    or not ok(i["unit"], 16) or not 0 <= i.get("price", 0) <= 1e12
-                                                    for i in t["items"]):
-                self.fail("bad_value", "poz defterinin pozları kuralın dışında")
-            for r_ in t.get("rules", []):
-                if r_["item"] not in codes or not 0 < r_["factor"] <= 1e6:
-                    self.fail("bad_value", "poz defterinin kuralı defterde olmayan poza ya da kuralın dışında çarpanla")
-                if "material" in r_ and (not r_["measure"].startswith(("culvert", "wall")) or not ok(r_["material"], 120)):
-                    self.fail("bad_value", "malzeme yalnız menfez ve istinat duvarı ölçülerinde olur")
-            return t
-
-        def drawing(x):
-            # Docs/adr/0911 §1: what a road command drew, its sources' stamps and its objects.
-            commands = ("road.alignments.label", "road.profiles.draw", "road.sections.draw", "road.corridors.draw",
-                        "road.guardrails.draw", "road.culverts.draw", "road.walls.draw", "road.junctions.draw",
-                        "road.terrains.contours", "road.platforms.draw")
-            # A zero line's drawing since schema 198.
-            if self.map_drawings:
-                commands += ("road.terrains.zeroline",)
-            # Cut and fill zones' drawing since schema 205.
-            if self.cutfill_drawings:
-                commands += ("road.terrains.cutfill",)
-            kinds = ("surface", "alignment", "profile", "template", "sections", "superelevation", "corridor",
-                     "guardrail", "culvert", "wall", "junction", "platform")
-            # A pipe run profile's drawing and a network as a source since schema 212.
-            if self.pipe_profile_drawings:
-                commands += ("cad.pipes.profile",)
-                kinds += ("network",)
-            # A sheet's contour lines' drawing and a layer as a source since schema 246; before it they
-            # are refused as values.
-            commands += ("road.terrains.sheetcontours",)
-            kinds += ("layer",)
-            source = self.fields({"kind": (self.enum(kinds), True), "id": (self.text, True), "digest": (self.text, True)})
-            t = self.fields({"id": (self.text, True), "command": (self.enum(commands), True), "input": (self.any, True),
-                             "sources": (self.array(source), True), "uids": (self.array(self.text), False),
-                             "digest": (self.text, True), "version": (self.uint(32), False),
-                             "revision": (self.text, False)})(x)
-            # The version that drew it and the revision its write made, since schema 209.
-            if not self.drawing_provenance and ("version" in t or "revision" in t):
-                self.fail("bad_value", "çizim kaydının işlem sürümü ve çıktı revizyonu şema 209'dan önce yazılmaz")
-            if t.get("version") == 0:
-                self.fail("bad_value", "çizimin işlem sürümü 1 ya da daha büyük olur")
-            rev = t.get("revision")
-            if rev is not None and (not 1 <= len(rev) <= 20 or not rev.isascii() or not rev.isdigit()
-                                    or int(rev) >= 2 ** 64):
-                self.fail("bad_value", "çizimin çıktı revizyonu bir doğal sayı olur (en çok 20 hane)")
-            stamp = lambda s: len(s) == 16 and all(c in "0123456789abcdef" for c in s)  # noqa: E731
-            if not isinstance(t["input"], dict):
-                self.fail("bad_value", "çizimin girdisi bir nesne olur")
-            if not 1 <= len(t["sources"]) <= 256 or not stamp(t["digest"]) or \
-                    any(not stamp(s["digest"]) for s in t["sources"]) or \
-                    len({(s["kind"], s["id"]) for s in t["sources"]}) != len(t["sources"]):
-                self.fail("bad_value", "çizimin 1 ile 256 arası ayrı kaynağı olur, özetleri 16 onaltılık hane")
-            if len(t.get("uids", [])) > 1_000_000:
-                self.fail("bad_value", "çizimin en çok 1 000 000 nesnesi olur")
-            if not self.sheet_contour_drawings and (t["command"] == "road.terrains.sheetcontours"
-                                                    or any(s["kind"] == "layer" for s in t["sources"])):
-                self.fail("bad_value", "pafta eğrileri çizimi ve katman kaynağı şema 246'dan önce yazılmaz")
-            return t
-
-        r = self.fields({"surfaces": (self.array(surface), False), "alignments": (self.array(alignment), False),
-                         "profiles": (self.array(profile), False), "templates": (self.array(template), False),
-                         "sections": (self.array(section_set), False),
-                         "superelevations": (self.array(superelevation), False),
-                         "corridors": (self.array(corridor), False),
-                         "volumes": (self.array(volume), False), "hauls": (self.array(haul), False),
-                         "sheetSets": (self.array(sheet_set), False),
-                         "guardrails": (self.array(guardrail), False),
-                         "culverts": (self.array(culvert), False),
-                         "walls": (self.array(wall), False), "platforms": (self.array(platform), False),
-                         "pay": (pay, False),
-                         "junctions": (self.array(junction), False),
-                         "drawings": (self.array(drawing), False), "autoRebuild": (self.bool, False),
-                         "rebuildWhole": (self.bool, False)})(v)
-        # Drawing again whole is schema 246's; a sheet's contour lines' drawing and a layer source too.
-        if not self.sheet_contour_drawings and r.get("rebuildWhole"):
-            self.fail("bad_value", "bütün yeniden üretim şema 246'dan önce yazılmaz")
-        got = r.get("surfaces", [])
-        lines = r.get("alignments", [])
-        profiles = r.get("profiles", [])
-        templates = r.get("templates", [])
-        sets = r.get("sections", [])
-        supers = r.get("superelevations", [])
-        corridors = r.get("corridors", [])
-        volumes = r.get("volumes", [])
-        hauls = r.get("hauls", [])
-        sheet_sets = r.get("sheetSets", [])
-        guardrails = r.get("guardrails", [])
-        culverts = r.get("culverts", [])
-        walls = r.get("walls", [])
-        platforms = r.get("platforms", [])
-        if not (got or lines or profiles or templates or sets or supers or corridors or volumes or hauls or sheet_sets
-                or guardrails or culverts or walls or platforms or "pay" in r or r.get("junctions") or r.get("drawings")
-                or r.get("autoRebuild") or r.get("rebuildWhole")):
-            self.fail("bad_value", "boş yol ayarı yazılmaz")
-        if len(got) > 64 or ("surfaces" in r and not got):
-            self.fail("bad_value", "yol ayarında 1 ile 64 arası yüzey olur")
-        if len({x["id"] for x in got}) != len(got) or len({x["name"].lower() for x in got}) != len(got):
-            self.fail("bad_value", "iki yüzeyin kimliği ya da adı aynı")
-        if "alignments" in r and not lines or len(lines) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası aks olur")
-        if len({x["id"] for x in lines}) != len(lines) or len({x["name"].lower() for x in lines}) != len(lines):
-            self.fail("bad_value", "iki aksın kimliği ya da adı aynı")
-        for x in lines:
-            if "offsetOf" in x:
-                src = next((y for y in lines if y["id"] == x["offsetOf"]["alignment"]), None)
-                if src is None or "offsetOf" in src:
-                    self.fail("bad_value", "paralel aks yalnız PI'larıyla kurulan aksa bağlanır")
-        if "profiles" in r and not profiles or len(profiles) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası boykesit olur")
-        if len({x["id"] for x in profiles}) != len(profiles) or len({x["name"].lower() for x in profiles}) != len(profiles):
-            self.fail("bad_value", "iki boykesitin kimliği ya da adı aynı")
-        for x in profiles:
-            src = next((y for y in lines if y["id"] == x["alignment"]), None)
-            if src is None or "offsetOf" in src:
-                self.fail("bad_value", "boykesit yalnız PI'larıyla kurulan aksa bağlanır")
-        if "templates" in r and not templates or len(templates) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası tip kesit olur")
-        if len({x["id"] for x in templates}) != len(templates) or len({x["name"].lower() for x in templates}) != len(templates):
-            self.fail("bad_value", "iki tip kesitin kimliği ya da adı aynı")
-        if "sections" in r and not sets or len(sets) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası kesit takımı olur")
-        if len({x["id"] for x in sets}) != len(sets) or len({x["name"].lower() for x in sets}) != len(sets):
-            self.fail("bad_value", "iki kesit takımının kimliği ya da adı aynı")
-        for x in sets:
-            src = next((y for y in lines if y["id"] == x["alignment"]), None)
-            if src is None or "offsetOf" in src:
-                self.fail("bad_value", "kesit takımı yalnız PI'larıyla kurulan aksa bağlanır")
-            prof = next((y for y in profiles if y["id"] == x.get("profile")), None) if "profile" in x else None
-            if "profile" in x and (prof is None or prof["alignment"] != x["alignment"]):
-                self.fail("bad_value", "kesit takımının boykesiti projede yok ya da takımın aksında değil")
-            if "template" in x and all(y["id"] != x["template"] for y in templates):
-                self.fail("bad_value", "kesit takımının tip kesiti projede yok")
-            sup = next((y for y in supers if y["id"] == x.get("superelevation")), None) if "superelevation" in x else None
-            if "superelevation" in x and (sup is None or sup["alignment"] != x["alignment"]):
-                self.fail("bad_value", "kesit takımının dever çizelgesi projede yok ya da takımın aksında değil")
-        if "superelevations" in r and not supers or len(supers) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası dever çizelgesi olur")
-        if len({x["id"] for x in supers}) != len(supers) or len({x["name"].lower() for x in supers}) != len(supers):
-            self.fail("bad_value", "iki dever çizelgesinin kimliği ya da adı aynı")
-        for x in supers:
-            src = next((y for y in lines if y["id"] == x["alignment"]), None)
-            if src is None or "offsetOf" in src:
-                self.fail("bad_value", "dever çizelgesi yalnız PI'larıyla kurulan aksa bağlanır")
-        if "corridors" in r and not corridors or len(corridors) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası koridor olur")
-        if len({x["id"] for x in corridors}) != len(corridors) or len({x["name"].lower() for x in corridors}) != len(corridors):
-            self.fail("bad_value", "iki koridorun kimliği ya da adı aynı")
-        for x in corridors:
-            src = next((y for y in lines if y["id"] == x["alignment"]), None)
-            if src is None or "offsetOf" in src:
-                self.fail("bad_value", "koridor yalnız PI'larıyla kurulan aksa bağlanır")
-            prof = next((y for y in profiles if y["id"] == x["profile"]), None)
-            if prof is None or prof["alignment"] != x["alignment"]:
-                self.fail("bad_value", "koridorun boykesiti projede yok ya da koridorun aksında değil")
-            if "superelevation" in x:
-                sup = next((y for y in supers if y["id"] == x["superelevation"]), None)
-                if sup is None or sup["alignment"] != x["alignment"]:
-                    self.fail("bad_value", "koridorun dever çizelgesi projede yok ya da koridorun aksında değil")
-            if any(all(y["id"] != g["template"] for y in templates) for g in x["regions"]):
-                self.fail("bad_value", "koridor bölgesinin tip kesiti projede yok")
-        if "volumes" in r and not volumes or len(volumes) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası kübaj hesabı olur")
-        if len({x["id"] for x in volumes}) != len(volumes) or len({x["name"].lower() for x in volumes}) != len(volumes):
-            self.fail("bad_value", "iki kübaj hesabının kimliği ya da adı aynı")
-        if any(all(y["id"] != x["corridor"] for y in corridors) for x in volumes):
-            self.fail("bad_value", "kübaj hesabının koridoru projede yok")
-        if "hauls" in r and not hauls or len(hauls) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası Brükner olur")
-        if len({x["id"] for x in hauls}) != len(hauls) or len({x["name"].lower() for x in hauls}) != len(hauls):
-            self.fail("bad_value", "iki Brüknerin kimliği ya da adı aynı")
-        if any(all(y["id"] != x["volume"] for y in volumes) for x in hauls):
-            self.fail("bad_value", "Brüknerin kübaj hesabı projede yok")
-        if "sheetSets" in r and not sheet_sets or len(sheet_sets) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası pafta takımı olur")
-        if len({x["id"] for x in sheet_sets}) != len(sheet_sets) or \
-                len({x["name"].lower() for x in sheet_sets}) != len(sheet_sets):
-            self.fail("bad_value", "iki pafta takımının kimliği ya da adı aynı")
-        for x in sheet_sets:
-            a = next((y for y in lines if y["id"] == x["alignment"]), None)
-            if a is None or "offsetOf" in a:
-                self.fail("bad_value", "pafta takımının aksı projede yok ya da paralel aks")
-            if "profile" in x and all(y["id"] != x["profile"] or y["alignment"] != x["alignment"] for y in profiles):
-                self.fail("bad_value", "pafta takımının boykesiti projede aynı aksta yok")
-            if "sections" in x and all(y["id"] != x["sections"] or y["alignment"] != x["alignment"] for y in sets):
-                self.fail("bad_value", "pafta takımının kesit takımı projede aynı aksta yok")
-        if "guardrails" in r and not guardrails or len(guardrails) > 256:
-            self.fail("bad_value", "yol ayarında 1 ile 256 arası otokorkuluk olur")
-        if len({x["id"] for x in guardrails}) != len(guardrails) or \
-                len({x["name"].lower() for x in guardrails}) != len(guardrails):
-            self.fail("bad_value", "iki otokorkuluğun kimliği ya da adı aynı")
-        if any(all(y["id"] != x["corridor"] for y in corridors) for x in guardrails):
-            self.fail("bad_value", "otokorkuluğun koridoru projede yok")
-        if "culverts" in r and not culverts or len(culverts) > 1000:
-            self.fail("bad_value", "yol ayarında 1 ile 1000 arası menfez olur")
-        if len({x["id"] for x in culverts}) != len(culverts) or \
-                len({x["name"].lower() for x in culverts}) != len(culverts):
-            self.fail("bad_value", "iki menfezin kimliği ya da adı aynı")
-        if any(all(y["id"] != x["corridor"] for y in corridors) for x in culverts):
-            self.fail("bad_value", "menfezin koridoru projede yok")
-        if "walls" in r and not walls or len(walls) > 1000:
-            self.fail("bad_value", "yol ayarında 1 ile 1000 arası istinat duvarı olur")
-        if len({x["id"] for x in walls}) != len(walls) or len({x["name"].lower() for x in walls}) != len(walls):
-            self.fail("bad_value", "iki istinat duvarının kimliği ya da adı aynı")
-        if any(all(y["id"] != x["corridor"] for y in corridors) for x in walls):
-            self.fail("bad_value", "istinat duvarının koridoru projede yok")
-        if "platforms" in r and not platforms or len(platforms) > 1000:
-            self.fail("bad_value", "yol ayarında 1 ile 1000 arası platform olur")
-        if len({x["id"] for x in platforms}) != len(platforms) or \
-                len({x["name"].lower() for x in platforms}) != len(platforms):
-            self.fail("bad_value", "iki platformun kimliği ya da adı aynı")
-        if any(all(y["id"] != x["surface"] for y in got) for x in platforms):
-            self.fail("bad_value", "platformun arazi yüzeyi projede yok")
-        drawings = r.get("drawings", [])
-        if "drawings" in r and not drawings or len(drawings) > 1000 or \
-                len({d["id"] for d in drawings}) != len(drawings):
-            self.fail("bad_value", "yol ayarında 1 ile 1000 arası, kimlikleri ayrı yol çizimi olur")
-        junctions = r.get("junctions", [])
-        if "junctions" in r and not junctions or len(junctions) > 1000:
-            self.fail("bad_value", "yol ayarında 1 ile 1000 arası kavşak olur")
-        if len({x["id"] for x in junctions}) != len(junctions) or \
-                len({x["name"].lower() for x in junctions}) != len(junctions):
-            self.fail("bad_value", "iki kavşağın kimliği ya da adı aynı")
-        for x in junctions:
-            for g in x["legs"]:
-                a = next((y for y in lines if y["id"] == g["alignment"]), None)
-                if a is None or "offsetOf" in a:
-                    self.fail("bad_value", "kavşağın kolu projede PI'larıyla kurulan bir aks olmalı")
-        return r
-
     def arch_(self, v):
         """The project's levels and the walls' detail (docs/adr/0339 §3); an empty one is not written."""
         a = self.fields({"levels": (self.array(self.fields({"id": (self.text, True), "name": (self.text, True),
@@ -13681,8 +8002,6 @@ class _Schema:
             "symbol": (self.text, False),
             "layerId": (self.text, True),
             **({"lineWeight": (self.line_weight, False)} if self.weights else {}),
-            # Labels pinned by hand (schema 36): the drawing's objects only.
-            **({"labelPins": (self.label_pins_, False)} if self.labels and self.inside is None else {}),
             # Photos and documents (schema 40, docs/adr/0225 §1): the drawing's objects only.
             **({"attachments": (self.attachments_, False)} if self.attachments and self.inside is None else {}),
             # An object's look (schema 48, docs/adr/0260): the order the drawing's objects', `byLayer` a block's.
@@ -13700,7 +8019,6 @@ class _Schema:
             # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
             **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
             # What it is in the zoning plan (the extension `kentos.plan-parts`): the drawing's objects only.
-            **({"planPart": (self.enum(tuple(PLAN_PARTS)), False)} if self.plan_parts and self.inside is None else {}),
         }
 
     def symbol_place_(self, v):
@@ -14158,7 +8476,6 @@ ENTITY_KINDS = {
         "opacity": (s.float, False),
     },
     # Schema 60: a record without a geometry, no fields of its own.
-    "record": lambda s: {},
     # Schema 75 (docs/adr/0339 §4): a wall; `closed` only when true, `caps` only when open.
     "wall": lambda s: {
         "pts": (s.array(s.point), True),
@@ -14338,8 +8655,6 @@ def main(argv):
             json.dump(doc, sys.stdout, ensure_ascii=False, indent=2, default=_json_default)
             print()
     return status
-
-
 
 
 # Dynamic blocks (docs/adr/0318): the definition's rules and a value's, written from the ADR.

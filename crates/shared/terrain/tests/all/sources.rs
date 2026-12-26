@@ -1,20 +1,27 @@
 //! A terrain surface's input gathered from a drawing: the road project's sample
-//! (`fixtures/kcad/v2/road-work.json`), and the same drawing changed as its user would change it.
+//! (`fixtures/terrain/v1/ground.json`), and the same drawing changed as its user would change it.
 
 use kentos_contracts::{DocumentSnapshotV2, TerrainSurfaceDef};
 use kentos_terrain::sources::{Gathered, Left, SourceObject, SurfaceState, gather};
 use kentos_terrain::surface::build;
 use serde_json::{Value, json};
 
-const SAMPLE: &str = include_str!("../../../../../fixtures/kcad/v2/road-work.json");
+const SAMPLE: &str = include_str!("../../../../../fixtures/terrain/v1/ground.json");
 
 fn sample() -> Value {
     serde_json::from_str(SAMPLE).expect("JSON")
 }
 
 fn gathered(doc: &Value) -> (TerrainSurfaceDef, Gathered) {
-    let snap: DocumentSnapshotV2 = serde_json::from_value(doc.clone()).expect("snapshot");
-    let def = snap.settings.road.as_ref().expect("road").surfaces[0].clone();
+    let mut doc = doc.clone();
+    // The surfaces' definitions stand beside the drawing's own keys.
+    let surfaces = doc
+        .as_object_mut()
+        .expect("a map")
+        .remove("surfaces")
+        .expect("surfaces");
+    let snap: DocumentSnapshotV2 = serde_json::from_value(doc).expect("snapshot");
+    let def: TerrainSurfaceDef = serde_json::from_value(surfaces[0].clone()).expect("a surface");
     let uids: Vec<String> = snap.uids.iter().map(ToString::to_string).collect();
     let got = gather(
         &def,
@@ -67,7 +74,7 @@ fn the_samples_surface_is_its_points_breakline_and_boundary() {
 fn a_surface_goes_out_of_date_when_its_sources_change() {
     let mut doc = sample();
     let (_, first) = gathered(&doc);
-    doc["settings"]["road"]["surfaces"][0]["built"] = json!(first.digest);
+    doc["surfaces"][0]["built"] = json!(first.digest);
     let (def, again) = gathered(&doc);
     assert_eq!(
         again.digest, first.digest,
@@ -84,8 +91,8 @@ fn a_surface_goes_out_of_date_when_its_sources_change() {
     assert_eq!(moved.state(&def), SurfaceState::Stale);
     // So does the definition's method.
     let mut doc = sample();
-    doc["settings"]["road"]["surfaces"][0]["built"] = json!(first.digest);
-    doc["settings"]["road"]["surfaces"][0]["maxEdge"] = json!(45.0);
+    doc["surfaces"][0]["built"] = json!(first.digest);
+    doc["surfaces"][0]["maxEdge"] = json!(45.0);
     let (def, method) = gathered(&doc);
     assert_eq!(method.state(&def), SurfaceState::Stale);
 }
@@ -104,7 +111,7 @@ fn what_a_surface_cannot_use_is_said_by_its_id_and_why() {
         json!({"kind": "polyline", "id": 7, "layerId": "0", "attrs": {},
         "pts": [{"x": 10.0, "y": 5.0}, {"x": 12.0, "y": 5.0}, {"x": 12.0, "y": 7.0}]}),
     );
-    let s = &mut doc["settings"]["road"]["surfaces"][0];
+    let s = &mut doc["surfaces"][0];
     s["voids"] = json!([format!("{U}7")]);
     s["boundary"] = json!(format!("{U}9"));
     s["points"]["uids"] = json!([format!("{U}1")]);
@@ -134,7 +141,7 @@ fn a_groups_layers_are_its_sources_and_arcs_are_left() {
         json!({"id": "g", "name": "Arazi", "type": "group", "visible": true,
         "locked": false, "expanded": true, "style": zemin["style"].clone(), "children": [zemin]}),
     );
-    doc["settings"]["road"]["surfaces"][0]["points"]["layers"] = json!(["g"]);
+    doc["surfaces"][0]["points"]["layers"] = json!(["g"]);
     doc["entities"][5]["bulges"] = json!([0.25, 0.0]);
     let (_, got) = gathered(&doc);
     assert_eq!(got.input.points.len(), 4);
@@ -151,7 +158,7 @@ fn pictures() {
     let dir = std::env::var("KENTOS_ROAD_OUT").expect("KENTOS_ROAD_OUT");
     let mut doc = sample();
     let (_, first) = gathered(&doc);
-    doc["settings"]["road"]["surfaces"][0]["built"] = json!(first.digest);
+    doc["surfaces"][0]["built"] = json!(first.digest);
     let mut moved = doc.clone();
     moved["entities"][3]["z"] = json!(104.75);
     let mut broken = doc.clone();

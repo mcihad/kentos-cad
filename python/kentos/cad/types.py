@@ -123,24 +123,6 @@ UNITS: dict[str, str] = {
 }
 
 
-class AcceptMethod(_StrEnum):
-    """How an accepted point is made of its solutions.
-
-    - ``single``: One solution.
-    - ``mean``: The arithmetic mean of two or more.
-    - ``weighted``: Each component weighted by 1/σ².
-    - ``network``: A network adjustment of baseline vectors held by known points: no solutions, its `da-N`.
-    """
-    SINGLE = "single"
-    MEAN = "mean"
-    WEIGHTED = "weighted"
-    NETWORK = "network"
-
-
-AcceptMethodName = Literal["single", "mean", "weighted", "network"]
-"""The names of :class:`AcceptMethod`, for a plain string."""
-
-
 class AccuracyBasis(_StrEnum):
     """What a step's accuracy rests on: exact (a conversion, a unit change), EPSG's registry, the
     project's own statement (its Helmert or grid), or nothing (a geoid model, a velocity grid).
@@ -153,40 +135,6 @@ class AccuracyBasis(_StrEnum):
 
 AccuracyBasisName = Literal["exact", "epsg", "project", "unknown"]
 """The names of :class:`AccuracyBasis`, for a plain string."""
-
-
-class ActionKind(_StrEnum):
-    """What a form action does.
-
-    - ``tool``: Opens a registered processing tool with the record chosen; the tool writes by its own rules.
-    - ``recompute``: The form's calculations again on the record (`cad.forms.recompute`).
-    - ``step``: A workflow step on the record (`cad.forms.transition`).
-    - ``show``: The record shown on the drawing; writes nothing.
-    """
-    TOOL = "tool"
-    RECOMPUTE = "recompute"
-    STEP = "step"
-    SHOW = "show"
-
-
-ActionKindName = Literal["tool", "recompute", "step", "show"]
-"""The names of :class:`ActionKind`, for a plain string."""
-
-
-class ActionRuns(_StrEnum):
-    """Where a `tool` action's tool runs (İşlemler's “Nerede çalışır”).
-
-    - ``auto``
-    - ``here``: On this computer, in the window's thread.
-    - ``background``: In the background, with its panel and Durdur.
-    """
-    AUTO = "auto"
-    HERE = "here"
-    BACKGROUND = "background"
-
-
-ActionRunsName = Literal["auto", "here", "background"]
-"""The names of :class:`ActionRuns`, for a plain string."""
 
 
 class AffectReason(_StrEnum):
@@ -272,18 +220,6 @@ class AnnotativeOperation(_StrEnum):
 
 AnnotativeOperationName = Literal["make", "unmake", "add", "remove", "set", "reset"]
 """The names of :class:`AnnotativeOperation`, for a plain string."""
-
-
-class AntennaReference(_StrEnum):
-    """Where an antenna's height was measured to: the antenna reference point straight up (RINEX's `DELTA H`), or slant to
-    the antenna's edge.
-    """
-    ARP = "arp"
-    SLANT = "slant"
-
-
-AntennaReferenceName = Literal["arp", "slant"]
-"""The names of :class:`AntennaReference`, for a plain string."""
 
 
 class ArchAuditCheck(_StrEnum):
@@ -454,44 +390,6 @@ ArchStatusName = Literal["proposed", "approved", "underConstruction", "built"]
 """The names of :class:`ArchStatus`, for a plain string."""
 
 
-class AreaLabelMode(_StrEnum):
-    """Where an area's label goes.
-
-    - ``horizontal``: Level, inside, away from the edges.
-    - ``free``: Level when it fits, else along the area's long side.
-    - ``perimeter``: Along its outline.
-    - ``boundary``: Along its outline, inside, repeated (Maplex's boundary labels).
-    - ``parcel``: Inside only: level, then along the long side, then fitted (Maplex's land parcels).
-    - ``corner``: By its box's top left corner (a sheet's frame).
-    """
-    HORIZONTAL = "horizontal"
-    FREE = "free"
-    PERIMETER = "perimeter"
-    BOUNDARY = "boundary"
-    PARCEL = "parcel"
-    CORNER = "corner"
-
-
-AreaLabelModeName = Literal["horizontal", "free", "perimeter", "boundary", "parcel", "corner"]
-"""The names of :class:`AreaLabelMode`, for a plain string."""
-
-
-class AreaLevel(_StrEnum):
-    """What an area layer's areas are.
-
-    - ``neighbourhood``: Mahalle (or köy).
-    - ``district``: İlçe.
-    - ``province``: İl.
-    """
-    NEIGHBOURHOOD = "neighbourhood"
-    DISTRICT = "district"
-    PROVINCE = "province"
-
-
-AreaLevelName = Literal["neighbourhood", "district", "province"]
-"""The names of :class:`AreaLevel`, for a plain string."""
-
-
 class AreaUnit(_StrEnum):
     M2 = "m2"
     DONUM = "donum"
@@ -561,8 +459,6 @@ class AssetKind(_StrEnum):
     - ``pointCloud``: A point cloud's file.
     - ``table``: A linked table's file.
     - ``attachment``: An object's attachment.
-    - ``source``: A bound layer's source.
-    - ``workFile``: A map work item's file: a survey campaign's, a reference's.
     """
     XREF = "xref"
     IMAGE = "image"
@@ -570,11 +466,9 @@ class AssetKind(_StrEnum):
     POINT_CLOUD = "pointCloud"
     TABLE = "table"
     ATTACHMENT = "attachment"
-    SOURCE = "source"
-    WORK_FILE = "workFile"
 
 
-AssetKindName = Literal["xref", "image", "raster", "pointCloud", "table", "attachment", "source", "workFile"]
+AssetKindName = Literal["xref", "image", "raster", "pointCloud", "table", "attachment"]
 """The names of :class:`AssetKind`, for a plain string."""
 
 
@@ -586,17 +480,15 @@ class AssetState(_StrEnum):
     - ``missing``: Not found.
     - ``unloaded``: An external reference unloaded: its file is not looked at.
     - ``remote``: An address.
-    - ``database``: A database's table.
     """
     OK = "ok"
     CHANGED = "changed"
     MISSING = "missing"
     UNLOADED = "unloaded"
     REMOTE = "remote"
-    DATABASE = "database"
 
 
-AssetStateName = Literal["ok", "changed", "missing", "unloaded", "remote", "database"]
+AssetStateName = Literal["ok", "changed", "missing", "unloaded", "remote"]
 """The names of :class:`AssetState`, for a plain string."""
 
 
@@ -608,34 +500,16 @@ class AssetVia(_StrEnum):
     - ``searchPath``: In one of the project's search paths (an external reference only, docs/adr/0349 §1).
     - ``none``: Nowhere.
     - ``address``: An address: not looked at.
-    - ``database``: A database's table: not looked at.
     """
     PATH = "path"
     RELATIVE = "relative"
     SEARCH_PATH = "searchPath"
     NONE = "none"
     ADDRESS = "address"
-    DATABASE = "database"
 
 
-AssetViaName = Literal["path", "relative", "searchPath", "none", "address", "database"]
+AssetViaName = Literal["path", "relative", "searchPath", "none", "address"]
 """The names of :class:`AssetVia`, for a plain string."""
-
-
-class AttachmentAccept(_StrEnum):
-    """What an attachments item counts and adds.
-
-    - ``any``: Photos, files and addresses.
-    - ``photo``: Only photos (a PNG or JPEG asset, or a link ending in one).
-    - ``document``: Only what is not a photo: documents and addresses.
-    """
-    ANY = "any"
-    PHOTO = "photo"
-    DOCUMENT = "document"
-
-
-AttachmentAcceptName = Literal["any", "photo", "document"]
-"""The names of :class:`AttachmentAccept`, for a plain string."""
 
 
 class AttachmentSource(_StrEnum):
@@ -709,48 +583,6 @@ class AuditPurge(_StrEnum):
 
 AuditPurgeName = Literal["textStyles", "dimensionStyles", "tableStyles"]
 """The names of :class:`AuditPurge`, for a plain string."""
-
-
-class AuthKind(_StrEnum):
-    """The proof a service asks for.
-
-    - ``none``
-    - ``query``: `name=value` in the address, one or more.
-    - ``header``: `Name: value` headers, one or more.
-    - ``basic``: HTTP Basic: a user name and a password.
-    - ``bearer``: `Authorization: Bearer <token>`.
-    - ``arcgis``: An ArcGIS token from `generateToken`, by a user name and a password.
-    - ``oauth2``: OAuth 2's client credentials at a token address.
-    - ``google``: Google's API key and session.
-    """
-    NONE = "none"
-    QUERY = "query"
-    HEADER = "header"
-    BASIC = "basic"
-    BEARER = "bearer"
-    ARCGIS = "arcgis"
-    OAUTH2 = "oauth2"
-    GOOGLE = "google"
-
-
-AuthKindName = Literal["none", "query", "header", "basic", "bearer", "arcgis", "oauth2", "google"]
-"""The names of :class:`AuthKind`, for a plain string."""
-
-
-class BaselineSolution(_StrEnum):
-    """How a baseline vector was made (GVX 1.0's SOLUTION_TYPE).
-
-    - ``postProcessed``: Processed in office software from both receivers' observations.
-    - ``singleBaseRtk``: A real-time vector from one base station.
-    - ``networkRtk``: A real-time vector from a network's correctors.
-    """
-    POST_PROCESSED = "postProcessed"
-    SINGLE_BASE_RTK = "singleBaseRtk"
-    NETWORK_RTK = "networkRtk"
-
-
-BaselineSolutionName = Literal["postProcessed", "singleBaseRtk", "networkRtk"]
-"""The names of :class:`BaselineSolution`, for a plain string."""
 
 
 class BeamRole(_StrEnum):
@@ -1016,40 +848,16 @@ BuildingSectionStateName = Literal["current", "stale", "notDrawn", "gone"]
 
 
 class CadWork(_StrEnum):
-    """What a CAD project is drawn for (the Yeni proje
-    wizard's works, docs/adr/0626 §1): a building or a map and zoning plan, the
-    two CAD programs KentOS has (the owner: “bizde iki tür cad var mimari ve
-    harita”); and a road, KentOS Yol's. It decides the KentOS
-    program the project belongs to (KentOS Mimari, KentOS Harita, KentOS Yol)
-    and the ribbon's tabs and panels; it never changes
-    what the data means, and every command still runs. Only a CAD project has one; one written before works has none and the
-    desktop asks it once. Like its type, a project keeps the work it has.
+    """What a CAD project is drawn for (docs/adr/0626 §1). It never changes what the data means, and every command still
+    runs. Only a CAD project has one.
 
     - ``architecture``: Mimari proje: buildings, floor plans, sections and elevations.
-    - ``map``: Harita / imar planı: site plans, zoning, surveys and infrastructure.
-    - ``road``: Yol projesi: terrain, alignments, profiles, sections and earthworks.
     """
     ARCHITECTURE = "architecture"
-    MAP = "map"
-    ROAD = "road"
 
 
-CadWorkName = Literal["architecture", "map", "road"]
+CadWorkName = Literal["architecture"]
 """The names of :class:`CadWork`, for a plain string."""
-
-
-class CalloutKind(_StrEnum):
-    """A callout's line.
-
-    - ``straight``
-    - ``manhattan``: Level, then upright.
-    """
-    STRAIGHT = "straight"
-    MANHATTAN = "manhattan"
-
-
-CalloutKindName = Literal["straight", "manhattan"]
-"""The names of :class:`CalloutKind`, for a plain string."""
 
 
 class CaseworkBreak(_StrEnum):
@@ -1165,22 +973,6 @@ ChainStatusName = Literal["complete", "limited"]
 """The names of :class:`ChainStatus`, for a plain string."""
 
 
-class CheckMoment(_StrEnum):
-    """When a check is asked.
-
-    - ``save``: When the record is saved: not while the value is typed.
-    - ``submit``: When the record goes forward in the form's workflow (a step); a form without a workflow asks it
-    - ``leave``: Once its field was left (focus moved on, a list's value chosen), and on saving.
-    """
-    SAVE = "save"
-    SUBMIT = "submit"
-    LEAVE = "leave"
-
-
-CheckMomentName = Literal["save", "submit", "leave"]
-"""The names of :class:`CheckMoment`, for a plain string."""
-
-
 class CleanupIgnore(_StrEnum):
     """A property two objects may differ in and still be the same."""
     LAYER = "layer"
@@ -1215,7 +1007,7 @@ ClipFrameName = Literal["hide", "show", "plot"]
 class ClosedPolylines(_StrEnum):
     """What a file's closed polyline becomes (docs/adr/0258 §1).
 
-    - ``area``: An area: what a GIS project wants of a parcel's boundary.
+    - ``area``: An area.
     - ``line``: A closed line: a CAD drawing's polyline stays a line.
     """
     AREA = "area"
@@ -1258,20 +1050,6 @@ class CloudRender(_StrEnum):
 
 CloudRenderName = Literal["rgb", "classification", "elevation", "intensity", "returns", "single"]
 """The names of :class:`CloudRender`, for a plain string."""
-
-
-class CloudReturns(_StrEnum):
-    """Which of a pulse's returns a cloud's points are taken from: all, the first, the last (nearest the
-    ground), or a pulse's only return.
-    """
-    ALL = "all"
-    FIRST = "first"
-    LAST = "last"
-    SINGLE = "single"
-
-
-CloudReturnsName = Literal["all", "first", "last", "single"]
-"""The names of :class:`CloudReturns`, for a plain string."""
 
 
 class ColorScheme(_StrEnum):
@@ -1426,20 +1204,6 @@ CreateOperationName = Literal["parallel", "perpendicularIn", "perpendicularOut",
 """The names of :class:`CreateOperation`, for a plain string."""
 
 
-class CrossingSide(_StrEnum):
-    """Where a crossed structure is against the road.
-
-    - ``above``: Over the road (a bridge, an overpass, a line): its elevation is its underside, the road passes under it.
-    - ``below``: Under the road (a culvert, a pipe): its elevation is its top, the road passes over it.
-    """
-    ABOVE = "above"
-    BELOW = "below"
-
-
-CrossingSideName = Literal["above", "below"]
-"""The names of :class:`CrossingSide`, for a plain string."""
-
-
 class CrsFamily(_StrEnum):
     """The families of horizontal systems KentOS's engine resolves. A system outside them, or an EPSG
     code the registry does not hold, is refused by name: a stored code is not assumed resolvable.
@@ -1457,16 +1221,6 @@ class CrsFamily(_StrEnum):
 
 CrsFamilyName = Literal["geographic", "transverseMercator", "pseudoMercator", "local"]
 """The names of :class:`CrsFamily`, for a plain string."""
-
-
-class CulvertFlow(_StrEnum):
-    """The side a culvert's water runs to."""
-    RIGHT = "right"
-    LEFT = "left"
-
-
-CulvertFlowName = Literal["right", "left"]
-"""The names of :class:`CulvertFlow`, for a plain string."""
 
 
 class DeliveryChannel(_StrEnum):
@@ -1834,23 +1588,6 @@ DxfFormName = Literal["native", "block"]
 """The names of :class:`DxfForm`, for a plain string."""
 
 
-class EditGrouping(_StrEnum):
-    """How the project's data layers' edit sessions go together: which layers open, save, let go and
-    close together, and which are written in one transaction.
-
-    - ``layer``: Each layer alone: its changes in a transaction of their own.
-    - ``source``: The layers of a source (a GeoPackage, a database) together: opened and closed together, written in one
-    - ``all``: Every editable data layer together: opened and closed together, written in one transaction a source.
-    """
-    LAYER = "layer"
-    SOURCE = "source"
-    ALL = "all"
-
-
-EditGroupingName = Literal["layer", "source", "all"]
-"""The names of :class:`EditGrouping`, for a plain string."""
-
-
 class EditOperation(_StrEnum):
     """The modify tool an edit comes from; it names the undo step.
 
@@ -2077,34 +1814,6 @@ EpochSourceName = Literal["given", "project", "carried", "none"]
 """The names of :class:`EpochSource`, for a plain string."""
 
 
-class EventLinkKind(_StrEnum):
-    """What an event object is: a point at a measure, or a line between two.
-
-    - ``point``: A point at one measure (`measure`).
-    - ``line``: A line or a polyline from one measure to another (`from`, `to`).
-    """
-    POINT = "point"
-    LINE = "line"
-
-
-EventLinkKindName = Literal["point", "line"]
-"""The names of :class:`EventLinkKind`, for a plain string."""
-
-
-class EventSide(_StrEnum):
-    """Which side of the route a positive offset lies on.
-
-    - ``right``: The right of the measure's direction.
-    - ``left``: The left of it.
-    """
-    RIGHT = "right"
-    LEFT = "left"
-
-
-EventSideName = Literal["right", "left"]
-"""The names of :class:`EventSide`, for a plain string."""
-
-
 class ExchangeFormat(_StrEnum):
     """The format of the trip."""
     DXF = "dxf"
@@ -2150,24 +1859,6 @@ class ExtractLengthUnit(_StrEnum):
 
 ExtractLengthUnitName = Literal["m", "cm", "mm", "km"]
 """The names of :class:`ExtractLengthUnit`, for a plain string."""
-
-
-class FeedKind(_StrEnum):
-    """What a layer's objects were taken from.
-
-    - ``wfs``
-    - ``ogcFeatures``
-    - ``arcgis``: An ArcGIS REST layer's `query`.
-    - ``geojson``: A GeoJSON document at an address.
-    """
-    WFS = "wfs"
-    OGC_FEATURES = "ogcFeatures"
-    ARCGIS = "arcgis"
-    GEOJSON = "geojson"
-
-
-FeedKindName = Literal["wfs", "ogcFeatures", "arcgis", "geojson"]
-"""The names of :class:`FeedKind`, for a plain string."""
 
 
 class FieldBroken(_StrEnum):
@@ -2306,46 +1997,6 @@ class FontRole(_StrEnum):
 
 FontRoleName = Literal["own", "twin", "given", "interface", "fallback", "family", "unused"]
 """The names of :class:`FontRole`, for a plain string."""
-
-
-class FormWidget(_StrEnum):
-    """How a field is edited.
-
-    - ``text``: One line of text.
-    - ``textArea``: Several lines of text.
-    - ``number``: A number: integer or decimal fields.
-    - ``date``: A date (YYYY-AA-GG).
-    - ``check``: A check box: yes or no fields.
-    - ``switch``: A switch: yes or no fields.
-    - ``list``: A drop-down list: fields with a value list.
-    - ``radio``: Radio buttons: fields with a value list.
-    - ``segmented``: A segmented choice: fields with a short value list.
-    - ``slider``: A slider between the field's least and most: number fields with both.
-    - ``color``: A colour, `#RRGGBB` or `#RRGGBBAA`: text fields.
-    - ``checkList``: A check box for each listed value: multiple fields, and only they.
-    - ``search``: A list searched by typing: single-valued fields with a long value list.
-    - ``chips``: The codes held as chips, one added from a list: multiple fields with a value list.
-    - ``tree``: A tree of the list: its labels' “Üst / Alt” parts as branches; single-valued
-    """
-    TEXT = "text"
-    TEXT_AREA = "textArea"
-    NUMBER = "number"
-    DATE = "date"
-    CHECK = "check"
-    SWITCH = "switch"
-    LIST = "list"
-    RADIO = "radio"
-    SEGMENTED = "segmented"
-    SLIDER = "slider"
-    COLOR = "color"
-    CHECK_LIST = "checkList"
-    SEARCH = "search"
-    CHIPS = "chips"
-    TREE = "tree"
-
-
-FormWidgetName = Literal["text", "textArea", "number", "date", "check", "switch", "list", "radio", "segmented", "slider", "color", "checkList", "search", "chips", "tree"]
-"""The names of :class:`FormWidget`, for a plain string."""
 
 
 class GeorefMethod(_StrEnum):
@@ -2527,16 +2178,6 @@ HatchWayName = Literal["object", "lines"]
 """The names of :class:`HatchWay`, for a plain string."""
 
 
-class HaulSiteKind(_StrEnum):
-    """A site's kind: material brought in (borrow, ödünç) or taken away (waste, döküm)."""
-    BORROW = "borrow"
-    WASTE = "waste"
-
-
-HaulSiteKindName = Literal["borrow", "waste"]
-"""The names of :class:`HaulSiteKind`, for a plain string."""
-
-
 class HeightKind(_StrEnum):
     """What a drawing's elevations are.
 
@@ -2682,175 +2323,6 @@ JambEndName = Literal["start", "end"]
 """The names of :class:`JambEnd`, for a plain string."""
 
 
-class JoinHow(_StrEnum):
-    """What a summing column does with a record's joined records.
-
-    - ``min``
-    - ``max``
-    - ``mean``
-    - ``count``: The joined records (with a field: those with a value in it).
-    - ``sum``: The numbers' exact sum, least, greatest and mean (`kentos.statistics/1`).
-    """
-    MIN = "min"
-    MAX = "max"
-    MEAN = "mean"
-    COUNT = "count"
-    SUM = "sum"
-
-
-JoinHowName = Literal["min", "max", "mean", "count", "sum"]
-"""The names of :class:`JoinHow`, for a plain string."""
-
-
-class JoinKeep(_StrEnum):
-    """Which records of the layer a view shows.
-
-    - ``all``: Every record, the ones without a match with empty cells (a left join).
-    - ``matched``: Only the records with a match (an inner join).
-    """
-    ALL = "all"
-    MATCHED = "matched"
-
-
-JoinKeepName = Literal["all", "matched"]
-"""The names of :class:`JoinKeep`, for a plain string."""
-
-
-class JunctionKind(_StrEnum):
-    """How a junction's legs meet: at grade (joined, the curb returns built) or separated (one over the other, not joined)."""
-    AT_GRADE = "atGrade"
-    SEPARATED = "separated"
-
-
-JunctionKindName = Literal["atGrade", "separated"]
-"""The names of :class:`JunctionKind`, for a plain string."""
-
-
-class JunctionRole(_StrEnum):
-    """What a junction is.
-
-    - ``junction``: Bağlantı: splits the edges it lies on.
-    - ``source``: Kaynak: where the supply comes from (Yalıtım's beslemesiz kalan).
-    - ``valve``: Vana: where Yalıtım stops.
-    """
-    JUNCTION = "junction"
-    SOURCE = "source"
-    VALVE = "valve"
-
-
-JunctionRoleName = Literal["junction", "source", "valve"]
-"""The names of :class:`JunctionRole`, for a plain string."""
-
-
-class KeptAdjustmentKind(_StrEnum):
-    """Which network an adjustment was."""
-    HORIZONTAL = "horizontal"
-    HEIGHT = "height"
-
-
-KeptAdjustmentKindName = Literal["horizontal", "height"]
-"""The names of :class:`KeptAdjustmentKind`, for a plain string."""
-
-
-class LabelAlign(_StrEnum):
-    """How a label's lines line up."""
-    LEFT = "left"
-    CENTER = "center"
-    RIGHT = "right"
-
-
-LabelAlignName = Literal["left", "center", "right"]
-"""The names of :class:`LabelAlign`, for a plain string."""
-
-
-class LabelInk(_StrEnum):
-    FG = "fg"
-    FG_DIM = "fg-dim"
-    LABEL = "label"
-
-
-LabelInkName = Literal["fg", "fg-dim", "label"]
-"""The names of :class:`LabelInk`, for a plain string."""
-
-
-class LabelOverlap(_StrEnum):
-    """Whether a label may cover another.
-
-    - ``never``: Never: a label with no free place is not drawn.
-    - ``ifNeeded``: When no free place is left, at its best one.
-    - ``always``: Always at its best place.
-    """
-    NEVER = "never"
-    IF_NEEDED = "ifNeeded"
-    ALWAYS = "always"
-
-
-LabelOverlapName = Literal["never", "ifNeeded", "always"]
-"""The names of :class:`LabelOverlap`, for a plain string."""
-
-
-class LabelPlacement(_StrEnum):
-    CENTER = "center"
-    CORNER = "corner"
-    BESIDE = "beside"
-    ALONG = "along"
-
-
-LabelPlacementName = Literal["center", "corner", "beside", "along"]
-"""The names of :class:`LabelPlacement`, for a plain string."""
-
-
-class LabelPosition(_StrEnum):
-    """A line label's side of its line; on an area's outline `above` is inside
-    and `below` outside.
-
-    - ``on``
-    - ``above``
-    - ``below``
-    - ``sides``: Above, else below.
-    """
-    ON = "on"
-    ABOVE = "above"
-    BELOW = "below"
-    SIDES = "sides"
-
-
-LabelPositionName = Literal["on", "above", "below", "sides"]
-"""The names of :class:`LabelPosition`, for a plain string."""
-
-
-class LabelShape(_StrEnum):
-    """A label's background's shape.
-
-    - ``rect``
-    - ``ellipse``
-    - ``round``: A rectangle with round corners.
-    """
-    RECT = "rect"
-    ELLIPSE = "ellipse"
-    ROUND = "round"
-
-
-LabelShapeName = Literal["rect", "ellipse", "round"]
-"""The names of :class:`LabelShape`, for a plain string."""
-
-
-class LabelsMode(_StrEnum):
-    """How a layer is labelled.
-
-    - ``single``: One label: the style's `label`, else its kind's default.
-    - ``rules``: The classes, in order: each whose condition holds labels an object.
-    - ``off``: None (its objects may still be obstacles).
-    """
-    SINGLE = "single"
-    RULES = "rules"
-    OFF = "off"
-
-
-LabelsModeName = Literal["single", "rules", "off"]
-"""The names of :class:`LabelsMode`, for a plain string."""
-
-
 class LayerEditOperation(_StrEnum):
     """What `cad.layers.edit` does; it names the undo step.
 
@@ -2914,7 +2386,7 @@ LayerFieldKindName = Literal["text", "integer", "decimal", "date", "boolean", "d
 
 
 class LayerGeometry(_StrEnum):
-    """What a layer holds (docs/adr/0622 §5): GIS's layer type, a layer of points, lines, areas or annotation; absent,
+    """What a layer holds (docs/adr/0622 §5): a layer of points, lines, areas or annotation; absent,
     any kind (Karışık, a CAD layer). A typed layer takes only the objects of its kind: a write that would put another
     kind on it is refused (`layer_geometry_mismatch`) and the tools that draw another kind are off while it is active.
     """
@@ -2939,20 +2411,6 @@ class LayerGeometryChoice(_StrEnum):
 
 LayerGeometryChoiceName = Literal["point", "line", "area", "annotation", "mixed"]
 """The names of :class:`LayerGeometryChoice`, for a plain string."""
-
-
-class LayerMobile(_StrEnum):
-    """What a layer is on the mobile clients: its project on the desktop says it. Absent, shown read only;
-    `edit`, its rows written by the mobile app (only a CBS project's data layer takes it); `hide`, not on the phone. A
-    group's covers what it holds. Only `edit` and `hide` are written.
-    """
-    SHOW = "show"
-    EDIT = "edit"
-    HIDE = "hide"
-
-
-LayerMobileName = Literal["show", "edit", "hide"]
-"""The names of :class:`LayerMobile`, for a plain string."""
 
 
 class LayerNodeType(_StrEnum):
@@ -3061,23 +2519,17 @@ class LeftWhy(_StrEnum):
     """Why a link was not packed.
 
     - ``missing``: The file is not there.
-    - ``database``: A database's table: the link stays, the computer that opens the package reaches the database itself.
     - ``address``: An address (http, https): read where the package opens, not copied.
     - ``substituted``: A typeface KentOS does not have (an SHX line font, another family): its texts are drawn in a substitute face.
-    - ``unreadable``: The file is there and cannot be read (a profile or a mapping the disk does not give): not copied.
-    - ``kept``: A bound GeoPackage whose link was kept as asked (`geopackages: keep`, docs/adr/0596 §1).
     - ``excluded``: Left out as asked (`leaveOut`, docs/adr/0596 §3).
     """
     MISSING = "missing"
-    DATABASE = "database"
     ADDRESS = "address"
     SUBSTITUTED = "substituted"
-    UNREADABLE = "unreadable"
-    KEPT = "kept"
     EXCLUDED = "excluded"
 
 
-LeftWhyName = Literal["missing", "database", "address", "substituted", "unreadable", "kept", "excluded"]
+LeftWhyName = Literal["missing", "address", "substituted", "excluded"]
 """The names of :class:`LeftWhy`, for a plain string."""
 
 
@@ -3199,24 +2651,6 @@ LineGroupsName = Literal["own", "byScale"]
 """The names of :class:`LineGroups`, for a plain string."""
 
 
-class LineLabelMode(_StrEnum):
-    """Where a line's label goes.
-
-    - ``parallel``: Straight, along the line.
-    - ``curved``: Letter by letter, following the line.
-    - ``horizontal``: Level, on the line.
-    - ``contour``: A contour's height: curved on the line, its top uphill.
-    """
-    PARALLEL = "parallel"
-    CURVED = "curved"
-    HORIZONTAL = "horizontal"
-    CONTOUR = "contour"
-
-
-LineLabelModeName = Literal["parallel", "curved", "horizontal", "contour"]
-"""The names of :class:`LineLabelMode`, for a plain string."""
-
-
 class LineType(_StrEnum):
     CONTINUOUS = "continuous"
     DASHED = "dashed"
@@ -3248,20 +2682,6 @@ LineTypesOperationName = Literal["load", "add", "remove", "scale", "export"]
 """The names of :class:`LineTypesOperation`, for a plain string."""
 
 
-class LineageOperation(_StrEnum):
-    """How the object came from its parents.
-
-    - ``split``: A piece of one object split (Böl, Kır, Parçalara ayır).
-    - ``merge``: The object the others were merged into (Birleştir, Parçaları birleştir).
-    """
-    SPLIT = "split"
-    MERGE = "merge"
-
-
-LineageOperationName = Literal["split", "merge"]
-"""The names of :class:`LineageOperation`, for a plain string."""
-
-
 class LocalRules(_StrEnum):
     """A municipality's own regulation (docs/adr/8034): its values read over Planlı Alanlar İmar Yönetmeliği's, as PAİY
     69/3 applies it where a plan says nothing more. A stricter value binds; a looser one a drawing keeps while missing the
@@ -3286,40 +2706,6 @@ class LookPart(_StrEnum):
 
 LookPartName = Literal["color", "lineType", "lineWeight", "transparency"]
 """The names of :class:`LookPart`, for a plain string."""
-
-
-class LookupDuplicates(_StrEnum):
-    """What a code held by more than one of the list's objects is.
-
-    - ``warn``: The first object's is taken and a record holding it is warned (`form_lookup_duplicate`).
-    - ``first``: The first object's is taken, as chosen.
-    - ``refuse``: A record may not hold it (`form_lookup_duplicate`, an error).
-    """
-    WARN = "warn"
-    FIRST = "first"
-    REFUSE = "refuse"
-
-
-LookupDuplicatesName = Literal["warn", "first", "refuse"]
-"""The names of :class:`LookupDuplicates`, for a plain string."""
-
-
-class LookupRelation(_StrEnum):
-    """How a list's object stands to the record's geometry.
-
-    - ``contains``: The object holds the record (a building's parcel).
-    - ``within``: The record holds the object.
-    - ``intersects``: They have a point in common (within the tolerance).
-    - ``nearest``: The nearest object (within the tolerance, when given); ties by the list's order.
-    """
-    CONTAINS = "contains"
-    WITHIN = "within"
-    INTERSECTS = "intersects"
-    NEAREST = "nearest"
-
-
-LookupRelationName = Literal["contains", "within", "intersects", "nearest"]
-"""The names of :class:`LookupRelation`, for a plain string."""
 
 
 class MatchProperty(_StrEnum):
@@ -3398,26 +2784,6 @@ class MaterialQuantity(_StrEnum):
 
 MaterialQuantityName = Literal["area", "volume"]
 """The names of :class:`MaterialQuantity`, for a plain string."""
-
-
-class MergePolicy(_StrEnum):
-    """A field's value in the object merged from several.
-
-    - ``first``: The first object's value.
-    - ``clear``: Empty.
-    - ``sum``: The values' sum, exact to the field's last digit: integers and decimals with fraction digits.
-    - ``min``: The least value (numbers).
-    - ``max``: The greatest value (numbers).
-    """
-    FIRST = "first"
-    CLEAR = "clear"
-    SUM = "sum"
-    MIN = "min"
-    MAX = "max"
-
-
-MergePolicyName = Literal["first", "clear", "sum", "min", "max"]
-"""The names of :class:`MergePolicy`, for a plain string."""
 
 
 class MirrorText(_StrEnum):
@@ -3513,58 +2879,6 @@ ModuleSkipWhyName = Literal["locked"]
 """The names of :class:`ModuleSkipWhy`, for a plain string."""
 
 
-class NetworkConnect(_StrEnum):
-    """Where edges connect.
-
-    - ``ends``: Uçlarda: at their ends, and an end on another edge splits it there.
-    - ``vertices``: Köşelerde: at every vertex too.
-    """
-    ENDS = "ends"
-    VERTICES = "vertices"
-
-
-NetworkConnectName = Literal["ends", "vertices"]
-"""The names of :class:`NetworkConnect`, for a plain string."""
-
-
-class NetworkCostKind(_StrEnum):
-    """- ``speed``: Süre, minutes: the length over the speed.
-    - ``field``: The field's value for the whole edge, shared by its pieces by their lengths.
-    """
-    SPEED = "speed"
-    FIELD = "field"
-
-
-NetworkCostKindName = Literal["speed", "field"]
-"""The names of :class:`NetworkCostKind`, for a plain string."""
-
-
-class NetworkKind(_StrEnum):
-    """Yol ağı or Şebeke: what the tools offer first; the graph is the same."""
-    ROAD = "road"
-    UTILITY = "utility"
-
-
-NetworkKindName = Literal["road", "utility"]
-"""The names of :class:`NetworkKind`, for a plain string."""
-
-
-class NetworkUTurns(_StrEnum):
-    """Where U-turns are made.
-
-    - ``allowed``: Her yerde: at every node.
-    - ``deadEnds``: Yalnız çıkmazlarda: where one piece ends (a dead end).
-    - ``never``: Hiçbir yerde.
-    """
-    ALLOWED = "allowed"
-    DEAD_ENDS = "deadEnds"
-    NEVER = "never"
-
-
-NetworkUTurnsName = Literal["allowed", "deadEnds", "never"]
-"""The names of :class:`NetworkUTurns`, for a plain string."""
-
-
 class NumberPlace(_StrEnum):
     """Where Numarala writes a number.
 
@@ -3607,20 +2921,6 @@ class ObjectValue(_StrEnum):
 
 ObjectValueName = Literal["y", "area", "perimeter", "length", "layer", "label", "attribute", "text", "x"]
 """The names of :class:`ObjectValue`, for a plain string."""
-
-
-class ObstacleKind(_StrEnum):
-    """What of an obstacle area a label avoids.
-
-    - ``interior``: Its inside: a label covering any of it.
-    - ``boundary``: Its outline: a label crossing an edge.
-    """
-    INTERIOR = "interior"
-    BOUNDARY = "boundary"
-
-
-ObstacleKindName = Literal["interior", "boundary"]
-"""The names of :class:`ObstacleKind`, for a plain string."""
 
 
 class OpeningAnchor(_StrEnum):
@@ -3973,53 +3273,29 @@ PackageResourceKindName = Literal["font", "shapeFile", "lineType", "hatchPattern
 """The names of :class:`PackageResourceKind`, for a plain string."""
 
 
-class PackageWay(_StrEnum):
-    """How a bound layer's source goes into a package (docs/adr/0596 §1).
-
-    - ``copy``: Copied into `veri/`, the link the copy's: a GeoPackage byte for byte, a database table as a GeoPackage.
-    - ``keep``: The link as it is, nothing copied.
-    - ``embed``: The link removed in the package's project, the layer holding its objects as its own.
-    """
-    COPY = "copy"
-    KEEP = "keep"
-    EMBED = "embed"
-
-
-PackageWayName = Literal["copy", "keep", "embed"]
-"""The names of :class:`PackageWay`, for a plain string."""
-
-
 class PackagedKind(_StrEnum):
     """What a packed or left link is.
 
-    - ``source``: A bound layer's source.
     - ``picture``: A linked image or raster, or a point cloud's file.
     - ``sidecar``: A raster's world file or auxiliary file beside it.
     - ``table``: A linked table's file.
     - ``attachment``: An object's attachment.
     - ``xref``: An external reference's source drawing (docs/adr/0350 §4).
     - ``font``: A text style's typeface (left out only: KentOS's own faces come with it).
-    - ``profile``: A data profile of the project, `profiller/<ad>.profil.json`.
-    - ``mapping``: An institution's mapping of the project, `profiller/<ad>.eslem.json`.
-    - ``workFile``: A map work item's file: a survey campaign's, a reference's.
     - ``exchange``: The project in an open exchange format, written by KentOS's writer, or the matrix's report (docs/adr/2780):
-    - ``grid``: A grid the project names (docs/adr/3180): a datum choice's NTv2 grid, the heights' geoid model, a survey
+    - ``grid``: A grid the project names (docs/adr/3180): a datum choice's NTv2 grid, the heights' geoid model, from
     """
-    SOURCE = "source"
     PICTURE = "picture"
     SIDECAR = "sidecar"
     TABLE = "table"
     ATTACHMENT = "attachment"
     XREF = "xref"
     FONT = "font"
-    PROFILE = "profile"
-    MAPPING = "mapping"
-    WORK_FILE = "workFile"
     EXCHANGE = "exchange"
     GRID = "grid"
 
 
-PackagedKindName = Literal["source", "picture", "sidecar", "table", "attachment", "xref", "font", "profile", "mapping", "workFile", "exchange", "grid"]
+PackagedKindName = Literal["picture", "sidecar", "table", "attachment", "xref", "font", "exchange", "grid"]
 """The names of :class:`PackagedKind`, for a plain string."""
 
 
@@ -4611,38 +3887,6 @@ PatternUnitName = Literal["paper", "drawing"]
 """The names of :class:`PatternUnit`, for a plain string."""
 
 
-class PayMeasure(_StrEnum):
-    """A quantity KentOS reads from a road project's structures and earthwork.
-
-    - ``guardrailLength``: A guardrail's runs, both sides (m).
-    - ``culvertLength``: A culvert's barrel (m).
-    - ``culvertPipes``: A culvert's pipes: count × barrel (m).
-    - ``culvertConcrete``: A culvert's barrel concrete (m³).
-    - ``wallLength``: A retaining wall's face in plan (m).
-    - ``wallFace``: A retaining wall's stem face (m²).
-    - ``wallConcrete``: A retaining wall's concrete (m³).
-    - ``volumeCut``: An earthwork volume's cut (m³).
-    - ``volumeFill``: An earthwork volume's fill (m³).
-    - ``volumeFactoredCut``: An earthwork volume's cut times its swell factors (m³).
-    - ``volumeFactoredFill``: An earthwork volume's fill times its shrink factors (m³).
-    """
-    GUARDRAIL_LENGTH = "guardrailLength"
-    CULVERT_LENGTH = "culvertLength"
-    CULVERT_PIPES = "culvertPipes"
-    CULVERT_CONCRETE = "culvertConcrete"
-    WALL_LENGTH = "wallLength"
-    WALL_FACE = "wallFace"
-    WALL_CONCRETE = "wallConcrete"
-    VOLUME_CUT = "volumeCut"
-    VOLUME_FILL = "volumeFill"
-    VOLUME_FACTORED_CUT = "volumeFactoredCut"
-    VOLUME_FACTORED_FILL = "volumeFactoredFill"
-
-
-PayMeasureName = Literal["guardrailLength", "culvertLength", "culvertPipes", "culvertConcrete", "wallLength", "wallFace", "wallConcrete", "volumeCut", "volumeFill", "volumeFactoredCut", "volumeFactoredFill"]
-"""The names of :class:`PayMeasure`, for a plain string."""
-
-
 class PdfCurveOutput(_StrEnum):
     """What the page's curves become (docs/adr/0352 §3).
 
@@ -4746,20 +3990,6 @@ PhotoAxisName = Literal["horizontal", "vertical"]
 """The names of :class:`PhotoAxis`, for a plain string."""
 
 
-class PlanCornerShape(_StrEnum):
-    """How a block's corner between two roads is drawn (köşe kırığı).
-
-    - ``cut``: Cut straight (kırık), each edge set back by the width of the road it faces.
-    - ``round``: Rounded (yay) by the larger of the two measures.
-    """
-    CUT = "cut"
-    ROUND = "round"
-
-
-PlanCornerShapeName = Literal["cut", "round"]
-"""The names of :class:`PlanCornerShape`, for a plain string."""
-
-
 class PlanNoteKey(_StrEnum):
     """What a plan note gives a value for (docs/adr/8084): a measure a rule of the regulation reads, the plan's value
     coming before the regulations' where PAİY lets a plan say more (69/2–3; 28/1: “uygulama imar planında daha fazla
@@ -4797,29 +4027,6 @@ PlanNoteKeyName = Literal["groundStoreyHeight", "storeyHeight", "buildingHeight"
 """The names of :class:`PlanNoteKey`, for a plain string."""
 
 
-class PlanPart(_StrEnum):
-    """What an object is in the drawing's zoning plan. The plan is worked out from these roles, never
-    from the layer an object lies on: the layer is the user's.
-
-    - ``boundary``: The plan's boundary (plan sınırı): an area or a closed line.
-    - ``road``: A road's centre line (yol aksı); its width is its attribute `Genislik`.
-    - ``divider``: A line that divides the blocks it crosses (bölme çizgisi).
-    - ``block``: A block the roads leave (ada): worked out, it follows them; its attributes are the plan's decision there.
-    - ``area``: An area drawn by hand, or a block changed by hand: the blocks go round it.
-    - ``edge``: The roads' outer edge where the plan has no boundary: worked out, it follows them.
-    """
-    BOUNDARY = "boundary"
-    ROAD = "road"
-    DIVIDER = "divider"
-    BLOCK = "block"
-    AREA = "area"
-    EDGE = "edge"
-
-
-PlanPartName = Literal["boundary", "road", "divider", "block", "area", "edge"]
-"""The names of :class:`PlanPart`, for a plain string."""
-
-
 class PlanRole(_StrEnum):
     """What a layer's line work is read as.
 
@@ -4838,20 +4045,6 @@ class PlanRole(_StrEnum):
 
 PlanRoleName = Literal["wall", "door", "window", "column", "ignore"]
 """The names of :class:`PlanRole`, for a plain string."""
-
-
-class PointLabelMode(_StrEnum):
-    """Where a point's label goes.
-
-    - ``around``: Around it, the cartographic order (top right first).
-    - ``center``: On it.
-    """
-    AROUND = "around"
-    CENTER = "center"
-
-
-PointLabelModeName = Literal["around", "center"]
-"""The names of :class:`PointLabelMode`, for a plain string."""
 
 
 class PointShape(_StrEnum):
@@ -4904,37 +4097,17 @@ PolygonSelectModeName = Literal["inside", "crossing", "outside"]
 """The names of :class:`PolygonSelectMode`, for a plain string."""
 
 
-class ProfileFileKind(_StrEnum):
-    """What a project's profile file is: a data profile or a mapping of one."""
-    PROFILE = "profile"
-    MAPPING = "mapping"
-
-
-ProfileFileKindName = Literal["profile", "mapping"]
-"""The names of :class:`ProfileFileKind`, for a plain string."""
-
-
 class ProjectType(_StrEnum):
     """What kind of work a project is. A label only.
 
-    - ``cad``: General CAD work; also every project made before types existed.
-    - ``gis``: GIS work.
-    - ``landReadjustment``: A land readjustment under article 18 of the Zoning Law (18 uygulaması).
-    - ``zoningPlan``: A zoning plan (imar planı).
-    - ``subdivision``: Dividing and merging parcels (ifraz and tevhit).
-    - ``road``: Road design.
+    - ``cad``: General CAD work.
     - ``architecture``: Architecture.
     """
     CAD = "cad"
-    GIS = "gis"
-    LAND_READJUSTMENT = "landReadjustment"
-    ZONING_PLAN = "zoningPlan"
-    SUBDIVISION = "subdivision"
-    ROAD = "road"
     ARCHITECTURE = "architecture"
 
 
-ProjectTypeName = Literal["cad", "gis", "landReadjustment", "zoningPlan", "subdivision", "road", "architecture"]
+ProjectTypeName = Literal["cad", "architecture"]
 """The names of :class:`ProjectType`, for a plain string."""
 
 
@@ -5129,67 +4302,6 @@ RegistryDatumName = Literal["TUREF", "ED50", "WGS84"]
 """The names of :class:`RegistryDatum`, for a plain string."""
 
 
-class RelatedAction(_StrEnum):
-    """What a related item lets the record's user do with its children: the form's
-    offer; whether the user may is asked apart (the child layer's lock, the project role).
-
-    - ``create``: Yeni: a child made, linked to the record.
-    - ``update``: A child's values changed: its form opens to edit, `cad.forms.submit`'s child values.
-    - ``delete``: A child deleted (Sil), after it is asked.
-    - ``link``: Bağla: an object of the child layer linked to the record.
-    - ``unlink``: Bağı kopar: a child's link to the record taken off.
-    - ``view``: Aç: a child's form opened to read.
-    - ``show``: Git: a child shown and chosen in the drawing.
-    """
-    CREATE = "create"
-    UPDATE = "update"
-    DELETE = "delete"
-    LINK = "link"
-    UNLINK = "unlink"
-    VIEW = "view"
-    SHOW = "show"
-
-
-RelatedActionName = Literal["create", "update", "delete", "link", "unlink", "view", "show"]
-"""The names of :class:`RelatedAction`, for a plain string."""
-
-
-class RelatedView(_StrEnum):
-    """How a related item shows its objects.
-
-    - ``list``: Their names, one a line.
-    - ``table``: A table of the item's columns, the numbers totalled under them.
-    - ``cards``: A card for each child: its columns' labels and values, as its form names them.
-    - ``chart``: A bar for each value of its first column, as long as the children holding it are many.
-    """
-    LIST = "list"
-    TABLE = "table"
-    CARDS = "cards"
-    CHART = "chart"
-
-
-RelatedViewName = Literal["list", "table", "cards", "chart"]
-"""The names of :class:`RelatedView`, for a plain string."""
-
-
-class RelationDelete(_StrEnum):
-    """What happens to a relation's child records when their parent is deleted.
-
-    - ``keep``: The link stays as it is: a reference to a deleted object.
-    - ``unlink``: The child's field is emptied.
-    - ``cascade``: The children are deleted with their parent (a composition).
-    - ``restrict``: A parent with children is not deleted (`relation_restricted`).
-    """
-    KEEP = "keep"
-    UNLINK = "unlink"
-    CASCADE = "cascade"
-    RESTRICT = "restrict"
-
-
-RelationDeleteName = Literal["keep", "unlink", "cascade", "restrict"]
-"""The names of :class:`RelationDelete`, for a plain string."""
-
-
 class ResourceKind(_StrEnum):
     """A named resource's kind."""
     LAYER = "layer"
@@ -5233,16 +4345,6 @@ ReviewOriginName = Literal["user", "pdf", "ai"]
 """The names of :class:`ReviewOrigin`, for a plain string."""
 
 
-class ReviewPhrase(_StrEnum):
-    """The phrase written over the signature (Genelge 2025/4 m. 12(20)): “Kontrol edilmiştir” or “Görülmüştür”."""
-    CHECKED = "checked"
-    SEEN = "seen"
-
-
-ReviewPhraseName = Literal["checked", "seen"]
-"""The names of :class:`ReviewPhrase`, for a plain string."""
-
-
 class ReviewStatus(_StrEnum):
     """Where a note stands.
 
@@ -5257,69 +4359,6 @@ class ReviewStatus(_StrEnum):
 
 ReviewStatusName = Literal["open", "answered", "resolved"]
 """The names of :class:`ReviewStatus`, for a plain string."""
-
-
-class ReviewedState(_StrEnum):
-    """A mark's state against the thresholds, as kept."""
-    NORMAL = "normal"
-    WARNING = "warning"
-    ALARM = "alarm"
-
-
-ReviewedStateName = Literal["normal", "warning", "alarm"]
-"""The names of :class:`ReviewedState`, for a plain string."""
-
-
-class ReviewerRole(_StrEnum):
-    """Who reviewed, as the regulations name them (Genelge 2025/4 m. 3, m. 12(16)–(20); BÖHHBÜY m. 76): the engineer
-    responsible for the job, the control engineer, the technical staff with the control, the one who approves.
-    """
-    RESPONSIBLE = "responsible"
-    CONTROL = "control"
-    STAFF = "staff"
-    APPROVER = "approver"
-
-
-ReviewerRoleName = Literal["responsible", "control", "staff", "approver"]
-"""The names of :class:`ReviewerRole`, for a plain string."""
-
-
-class RoadSourceKind(_StrEnum):
-    """What kind of road source a drawing depends on.
-
-    - ``surface``
-    - ``alignment``
-    - ``profile``
-    - ``template``
-    - ``sections``
-    - ``superelevation``
-    - ``corridor``
-    - ``guardrail``
-    - ``culvert``
-    - ``wall``
-    - ``junction``
-    - ``platform``
-    - ``network``: A utility network: its definition and the objects of its layers.
-    - ``layer``: A layer of the drawing: the geometries of its objects in the drawing's order. A sheet's
-    """
-    SURFACE = "surface"
-    ALIGNMENT = "alignment"
-    PROFILE = "profile"
-    TEMPLATE = "template"
-    SECTIONS = "sections"
-    SUPERELEVATION = "superelevation"
-    CORRIDOR = "corridor"
-    GUARDRAIL = "guardrail"
-    CULVERT = "culvert"
-    WALL = "wall"
-    JUNCTION = "junction"
-    PLATFORM = "platform"
-    NETWORK = "network"
-    LAYER = "layer"
-
-
-RoadSourceKindName = Literal["surface", "alignment", "profile", "template", "sections", "superelevation", "corridor", "guardrail", "culvert", "wall", "junction", "platform", "network", "layer"]
-"""The names of :class:`RoadSourceKind`, for a plain string."""
 
 
 class RoofLayerKind(_StrEnum):
@@ -5635,30 +4674,6 @@ SeriesSideName = Literal["left", "right"]
 """The names of :class:`SeriesSide`, for a plain string."""
 
 
-class ServiceKind(_StrEnum):
-    """What a service layer draws.
-
-    - ``wms``
-    - ``wmts``
-    - ``xyz``: Tiles by an address template, Web Mercator (TMS with `yFlip`).
-    - ``ogcTiles``: OGC API Tiles' map tiles.
-    - ``arcgis``: An ArcGIS REST MapServer or ImageServer: its cached tiles, else `export`.
-    - ``google``: Google's Map Tiles API, 2D tiles.
-    - ``vector``: Vector tiles (MVT) by a MapLibre style, a TileJSON or a template.
-    """
-    WMS = "wms"
-    WMTS = "wmts"
-    XYZ = "xyz"
-    OGC_TILES = "ogcTiles"
-    ARCGIS = "arcgis"
-    GOOGLE = "google"
-    VECTOR = "vector"
-
-
-ServiceKindName = Literal["wms", "wmts", "xyz", "ogcTiles", "arcgis", "google", "vector"]
-"""The names of :class:`ServiceKind`, for a plain string."""
-
-
 class ShareRule(_StrEnum):
     """How the common areas are shared out.
 
@@ -5733,16 +4748,6 @@ class SheetResourceKind(_StrEnum):
 
 SheetResourceKindName = Literal["drawing", "dependency", "font", "license", "plotProfile", "pageSetups", "manifest"]
 """The names of :class:`SheetResourceKind`, for a plain string."""
-
-
-class SignatureKind(_StrEnum):
-    """How the reviewer signed, as stated: by hand on the paper, or with a secure electronic signature (5070 m. 5)."""
-    WET = "wet"
-    ELECTRONIC = "electronic"
-
-
-SignatureKindName = Literal["wet", "electronic"]
-"""The names of :class:`SignatureKind`, for a plain string."""
 
 
 class SiteEdgeKind(_StrEnum):
@@ -5903,22 +4908,6 @@ SnapKindNameName = Literal["endpoint", "midpoint", "center", "node", "quadrant",
 """The names of :class:`SnapKindName`, for a plain string."""
 
 
-class SolutionKind(_StrEnum):
-    """What made a solution.
-
-    - ``receiver``: The receiver's own real-time solution, from its log.
-    - ``processed``: A baseline, PPK or static solution processed in office software.
-    - ``ppp``: A precise point positioning service's.
-    """
-    RECEIVER = "receiver"
-    PROCESSED = "processed"
-    PPP = "ppp"
-
-
-SolutionKindName = Literal["receiver", "processed", "ppp"]
-"""The names of :class:`SolutionKind`, for a plain string."""
-
-
 class SolveStatus(_StrEnum):
     """How a solve ended (docs/adr/0334 §4).
 
@@ -5939,20 +4928,6 @@ class SolveStatus(_StrEnum):
 
 SolveStatusName = Literal["fully", "under", "over", "inconsistent", "singular", "nonConvergent"]
 """The names of :class:`SolveStatus`, for a plain string."""
-
-
-class SourceKind(_StrEnum):
-    """What a source is.
-
-    - ``geopackage``
-    - ``postgis``: A PostGIS table: `path` is the database's address without a password.
-    """
-    GEOPACKAGE = "geopackage"
-    POSTGIS = "postgis"
-
-
-SourceKindName = Literal["geopackage", "postgis"]
-"""The names of :class:`SourceKind`, for a plain string."""
 
 
 class SourceOverrides(_StrEnum):
@@ -6049,38 +5024,6 @@ class SplitMethod(_StrEnum):
 
 SplitMethodName = Literal["crossings", "equal", "length"]
 """The names of :class:`SplitMethod`, for a plain string."""
-
-
-class SplitPolicy(_StrEnum):
-    """A field's value in the pieces of a split object.
-
-    - ``copy``: Each piece keeps the value.
-    - ``clear``: The pieces' values are emptied.
-    - ``default``: The pieces take the field's default (none: empty).
-    - ``ratio``: The value is shared by the pieces' areas (lines: lengths), the total kept to the field's last
-    """
-    COPY = "copy"
-    CLEAR = "clear"
-    DEFAULT = "default"
-    RATIO = "ratio"
-
-
-SplitPolicyName = Literal["copy", "clear", "default", "ratio"]
-"""The names of :class:`SplitPolicy`, for a plain string."""
-
-
-class StackMode(_StrEnum):
-    """When a label is cut into lines.
-
-    - ``always``
-    - ``ifNeeded``: Only when it does not fit on one line.
-    """
-    ALWAYS = "always"
-    IF_NEEDED = "ifNeeded"
-
-
-StackModeName = Literal["always", "ifNeeded"]
-"""The names of :class:`StackMode`, for a plain string."""
 
 
 class StandardExceptionOperation(_StrEnum):
@@ -6298,57 +5241,6 @@ StyleEditOperationName = Literal["create", "update", "rename", "remove", "export
 """The names of :class:`StyleEditOperation`, for a plain string."""
 
 
-class SubnetworkReach(_StrEnum):
-    """Which way a subnetwork reaches from its controller.
-
-    - ``downstream``: Akış aşağı: the way the edges' directions lead.
-    - ``connected``: Bağlı: along every connection, any way.
-    """
-    DOWNSTREAM = "downstream"
-    CONNECTED = "connected"
-
-
-SubnetworkReachName = Literal["downstream", "connected"]
-"""The names of :class:`SubnetworkReach`, for a plain string."""
-
-
-class SuperelevationPivot(_StrEnum):
-    """The axis of rotation of a superelevation: the centreline, an edge of the traveled way by side,
-    or the curve's inside or outside edge.
-    """
-    CENTERLINE = "centerline"
-    LEFT_EDGE = "leftEdge"
-    RIGHT_EDGE = "rightEdge"
-    INSIDE_EDGE = "insideEdge"
-    OUTSIDE_EDGE = "outsideEdge"
-
-
-SuperelevationPivotName = Literal["centerline", "leftEdge", "rightEdge", "insideEdge", "outsideEdge"]
-"""The names of :class:`SuperelevationPivot`, for a plain string."""
-
-
-class SurveyFileFormat(_StrEnum):
-    """What a session's original file is.
-
-    - ``rinex``
-    - ``nmea``
-    - ``gpx``
-    - ``report``: A processing report (a solution's).
-    - ``gvx``: NGS's GNSS Vector Exchange 1.0 (baseline vectors).
-    - ``text``: KentOS's baseline text: `B;from;to;dX;dY;dZ;xx;xy;xz;yy;yz;zz`.
-    """
-    RINEX = "rinex"
-    NMEA = "nmea"
-    GPX = "gpx"
-    REPORT = "report"
-    GVX = "gvx"
-    TEXT = "text"
-
-
-SurveyFileFormatName = Literal["rinex", "nmea", "gpx", "report", "gvx", "text"]
-"""The names of :class:`SurveyFileFormat`, for a plain string."""
-
-
 class SymbolPlaceAs(_StrEnum):
     """How a placed symbol is written (docs/adr/9377).
 
@@ -6492,16 +5384,6 @@ TaggedKindName = Literal["opening", "space", "column", "grid", "wall", "stair", 
 """The names of :class:`TaggedKind`, for a plain string."""
 
 
-class TemplateComponentKind(_StrEnum):
-    """A template component's kind."""
-    LANE = "lane"
-    SHOULDER = "shoulder"
-
-
-TemplateComponentKindName = Literal["lane", "shoulder"]
-"""The names of :class:`TemplateComponentKind`, for a plain string."""
-
-
 class TemplateSettingsMode(_StrEnum):
     """A deliberate template settings policy, separate from the legacy absent field."""
     KEEP = "keep"
@@ -6582,21 +5464,6 @@ TextScriptName = Literal["super", "sub", "stack"]
 """The names of :class:`TextScript`, for a plain string."""
 
 
-class TimeSystem(_StrEnum):
-    """A time system a session's times are in (RINEX 3.05's codes, and UTC)."""
-    GPS = "gps"
-    UTC = "utc"
-    GLO = "glo"
-    GAL = "gal"
-    BDT = "bdt"
-    QZS = "qzs"
-    IRN = "irn"
-
-
-TimeSystemName = Literal["gps", "utc", "glo", "gal", "bdt", "qzs", "irn"]
-"""The names of :class:`TimeSystem`, for a plain string."""
-
-
 class ToleranceKind(_StrEnum):
     """How a tolerance is written.
 
@@ -6611,70 +5478,6 @@ class ToleranceKind(_StrEnum):
 
 ToleranceKindName = Literal["symmetric", "deviation", "limits"]
 """The names of :class:`ToleranceKind`, for a plain string."""
-
-
-class TopologyDecision(_StrEnum):
-    """A review's decision on a finding.
-
-    - ``exception``: İstisna: left on purpose.
-    - ``error``: Hata: confirmed, to be put right.
-    """
-    EXCEPTION = "exception"
-    ERROR = "error"
-
-
-TopologyDecisionName = Literal["exception", "error"]
-"""The names of :class:`TopologyDecision`, for a plain string."""
-
-
-class TopologyRuleKind(_StrEnum):
-    """The thirteen kinds.
-
-    - ``mustNotOverlap``: Çakışmamalı: the layer's areas do not overlap.
-    - ``mustNotHaveGaps``: Boşluk olmamalı: no gap is closed in among the layer's areas.
-    - ``mustNotHaveSlivers``: İnce alan olmamalı: no part of an area is thinner than the value.
-    - ``mustNotHaveDuplicates``: Yinelenmemeli: no edge of a line lies on another line, no point on another point.
-    - ``mustNotHaveDangles``: Sarkan uç olmamalı: every line end meets the layer's line work.
-    - ``mustNotHaveShortEdges``: Kısa kenar olmamalı: no edge is shorter than the value.
-    - ``mustNotHaveSmallAngles``: Küçük açı olmamalı: no corner is sharper than the value.
-    - ``mustBeValid``: Geçerli olmalı: the problems.
-    - ``mustNotHaveMissingVertices``: Ortak sınırda köşe eksik olmamalı: an area's vertex on a neighbour's edge is the neighbour's too.
-    - ``mustNotOverlapWith``: … ile çakışmamalı: the layer's areas do not overlap the other's.
-    - ``mustBeCoveredBy``: … içinde kalmalı: the layer's objects stay within the other's areas.
-    - ``boundaryMustBeCoveredBy``: Sınırı … sınırlarında olmalı: the layer's areas' boundaries lie on the other's line work.
-    - ``mustBeOnEndOf``: … çizgilerinin ucunda olmalı: the layer's points are at the other's line ends.
-    """
-    MUST_NOT_OVERLAP = "mustNotOverlap"
-    MUST_NOT_HAVE_GAPS = "mustNotHaveGaps"
-    MUST_NOT_HAVE_SLIVERS = "mustNotHaveSlivers"
-    MUST_NOT_HAVE_DUPLICATES = "mustNotHaveDuplicates"
-    MUST_NOT_HAVE_DANGLES = "mustNotHaveDangles"
-    MUST_NOT_HAVE_SHORT_EDGES = "mustNotHaveShortEdges"
-    MUST_NOT_HAVE_SMALL_ANGLES = "mustNotHaveSmallAngles"
-    MUST_BE_VALID = "mustBeValid"
-    MUST_NOT_HAVE_MISSING_VERTICES = "mustNotHaveMissingVertices"
-    MUST_NOT_OVERLAP_WITH = "mustNotOverlapWith"
-    MUST_BE_COVERED_BY = "mustBeCoveredBy"
-    BOUNDARY_MUST_BE_COVERED_BY = "boundaryMustBeCoveredBy"
-    MUST_BE_ON_END_OF = "mustBeOnEndOf"
-
-
-TopologyRuleKindName = Literal["mustNotOverlap", "mustNotHaveGaps", "mustNotHaveSlivers", "mustNotHaveDuplicates", "mustNotHaveDangles", "mustNotHaveShortEdges", "mustNotHaveSmallAngles", "mustBeValid", "mustNotHaveMissingVertices", "mustNotOverlapWith", "mustBeCoveredBy", "boundaryMustBeCoveredBy", "mustBeOnEndOf"]
-"""The names of :class:`TopologyRuleKind`, for a plain string."""
-
-
-class TopologyScope(_StrEnum):
-    """What an exception covers.
-
-    - ``finding``: The finding at its place (within the tolerance).
-    - ``objects``: Every finding of the rule between the same objects in the same order.
-    """
-    FINDING = "finding"
-    OBJECTS = "objects"
-
-
-TopologyScopeName = Literal["finding", "objects"]
-"""The names of :class:`TopologyScope`, for a plain string."""
 
 
 class TrimEdgeMode(_StrEnum):
@@ -6852,44 +5655,6 @@ ViewMarkFormName = Literal["section", "elevation", "detail"]
 """The names of :class:`ViewMarkForm`, for a plain string."""
 
 
-class VolumeMethod(_StrEnum):
-    """How an earthwork volume is computed.
-
-    - ``endArea``: The average end area between consecutive sections.
-    - ``prismoidal``: The prismoidal formula with a section in the middle of each pair.
-    - ``surfaces``: Between the corridor's top surface and the terrain, the triangulations laid over each other.
-    - ``grid``: Between the corridor's top surface and the terrain on a regular grid (schema 179): at each cell's
-    """
-    END_AREA = "endArea"
-    PRISMOIDAL = "prismoidal"
-    SURFACES = "surfaces"
-    GRID = "grid"
-
-
-VolumeMethodName = Literal["endArea", "prismoidal", "surfaces", "grid"]
-"""The names of :class:`VolumeMethod`, for a plain string."""
-
-
-class VolumeRule(_StrEnum):
-    """An earthwork volume's rule: the road's top (Yol) or the formation (Formasyon) against the ground
-    (Zemin) or the ground with its topsoil stripped (Bitkisel Toprak). The topsoil stripped is its own item (Sıyırma
-    Kazısı) whichever rule.
-
-    - ``roadGround``: Yol–Zemin.
-    - ``formationGround``: Formasyon–Zemin.
-    - ``roadTopsoil``: Yol–Bitkisel Toprak.
-    - ``formationTopsoil``: Formasyon–Bitkisel Toprak.
-    """
-    ROAD_GROUND = "roadGround"
-    FORMATION_GROUND = "formationGround"
-    ROAD_TOPSOIL = "roadTopsoil"
-    FORMATION_TOPSOIL = "formationTopsoil"
-
-
-VolumeRuleName = Literal["roadGround", "formationGround", "roadTopsoil", "formationTopsoil"]
-"""The names of :class:`VolumeRule`, for a plain string."""
-
-
 class WallAnchor(_StrEnum):
     """Which end of an edge stays when its length changes (docs/adr/0728 §3).
 
@@ -7053,16 +5818,6 @@ WallReferenceName = Literal["path", "center", "leftFace", "rightFace", "coreLeft
 """The names of :class:`WallReference`, for a plain string."""
 
 
-class WallSide(_StrEnum):
-    """A corridor's side a wall stands on."""
-    LEFT = "left"
-    RIGHT = "right"
-
-
-WallSideName = Literal["left", "right"]
-"""The names of :class:`WallSide`, for a plain string."""
-
-
 class WallsFromMode(_StrEnum):
     """How lines become walls.
 
@@ -7077,44 +5832,6 @@ class WallsFromMode(_StrEnum):
 
 WallsFromModeName = Literal["each", "pairs", "contours"]
 """The names of :class:`WallsFromMode`, for a plain string."""
-
-
-class WorkKind(_StrEnum):
-    """What an item is in the map's work.
-
-    - ``campaign``: A survey campaign: GNSS, total station or scan data gathered in the field.
-    - ``reference``: A reference source taken as it is: an orthophoto, a CAD reference, a base map.
-    - ``working``: The working data drawn and edited in the project.
-    - ``design``: A design: a surface, a plan, an infrastructure layout.
-    - ``check``: The results of a check (topology, quality, preflight).
-    - ``delivery``: A delivery package.
-    """
-    CAMPAIGN = "campaign"
-    REFERENCE = "reference"
-    WORKING = "working"
-    DESIGN = "design"
-    CHECK = "check"
-    DELIVERY = "delivery"
-
-
-WorkKindName = Literal["campaign", "reference", "working", "design", "check", "delivery"]
-"""The names of :class:`WorkKind`, for a plain string."""
-
-
-class WorkStatus(_StrEnum):
-    """Where an item's work stands, as the office records it.
-
-    - ``draft``: Taslak.
-    - ``review``: Denetlenecek: handed over to be checked.
-    - ``approved``: Onaylı teslim revizyonu: the office approved it for delivery; not an institution's approval.
-    """
-    DRAFT = "draft"
-    REVIEW = "review"
-    APPROVED = "approved"
-
-
-WorkStatusName = Literal["draft", "review", "approved"]
-"""The names of :class:`WorkStatus`, for a plain string."""
 
 
 class Workspace(_StrEnum):
@@ -7608,28 +6325,6 @@ class CaseworkChange(_Union):
         return _variant(_CASEWORK_CHANGE, "CaseworkChange", "kind", data).from_json(data)
 
 
-class Cell(_Union):
-    """A cell of a combination: a code of its field's list, any value (empty too), or empty.
-
-    One of:
-
-    - :class:`AnyCell` (``kind: any``)
-    - :class:`EmptyCell` (``kind: empty``)
-    - :class:`CodeCell` (``kind: code``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "kind"
-
-    @property
-    def kind(self) -> str:
-        """The name of the variant (``kind`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> Cell:
-        return _variant(_CELL, "Cell", "kind", data).from_json(data)
-
-
 class ClipBoundary(_Union):
     """A boundary as given to `cad.inserts.clip`, in the drawing's coordinates.
 
@@ -7854,31 +6549,6 @@ class CrsSystem(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> CrsSystem:
         return _variant(_CRS_SYSTEM, "CrsSystem", "kind", data).from_json(data)
-
-
-class CulvertShapeDef(_Union):
-    """A culvert's barrel cross: pipes side by side (`spacing` their clear gap) or a box of cells.
-
-    One of:
-
-    - :class:`PipeCulvertShapeDef` (``kind: pipe``)
-    - :class:`BoxCulvertShapeDef` (``kind: box``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "kind"
-
-    if TYPE_CHECKING:
-        # Every variant has these.
-        thickness: float
-
-    @property
-    def kind(self) -> str:
-        """The name of the variant (``kind`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CulvertShapeDef:
-        return _variant(_CULVERT_SHAPE_DEF, "CulvertShapeDef", "kind", data).from_json(data)
 
 
 class CurveConstruction(_Union):
@@ -8192,7 +6862,6 @@ class Entity(_Union):
     - :class:`RampEntity` (``kind: ramp``)
     - :class:`TagEntity` (``kind: tag``)
     - :class:`ViewmarkEntity` (``kind: viewmark``)
-    - :class:`RecordEntity` (``kind: record``)
     """
     __slots__ = ()
     TAG: ClassVar[str] = "kind"
@@ -8206,14 +6875,12 @@ class Entity(_Union):
         color: str | None | Unset
         id: int
         label: str | None | Unset
-        label_pins: list[LabelPin] | Unset
         layer_id: str
         line_pattern: str | None | Unset
         line_type: LineType | LineTypeName | None | Unset
         line_type_scale: float | None | Unset
         line_weight: float | None | Unset
         order: int | None | Unset
-        plan_part: PlanPart | PlanPartName | None | Unset
         symbol: str | None | Unset
         symbol_of: str | None | Unset
         symbol_place: SymbolPlace | None | Unset
@@ -8400,38 +7067,6 @@ class FieldSource(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> FieldSource:
         return _variant(_FIELD_SOURCE, "FieldSource", "kind", data).from_json(data)
-
-
-class FormItem(_Union):
-    """An item of a form: a tab (only at the top), a group, a field or a note.
-
-    One of:
-
-    - :class:`TabFormItem` (``type: tab``)
-    - :class:`GroupFormItem` (``type: group``)
-    - :class:`FieldFormItem` (``type: field``)
-    - :class:`NoteFormItem` (``type: note``)
-    - :class:`RelatedFormItem` (``type: related``)
-    - :class:`AttachmentsFormItem` (``type: attachments``)
-    - :class:`LocationFormItem` (``type: location``)
-    - :class:`DividerFormItem` (``type: divider``)
-    - :class:`ActionFormItem` (``type: action``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "type"
-
-    if TYPE_CHECKING:
-        # Every variant has these.
-        id: str
-
-    @property
-    def type(self) -> str:
-        """The name of the variant (``type`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormItem:
-        return _variant(_FORM_ITEM, "FormItem", "type", data).from_json(data)
 
 
 class HatchCurve(_Union):
@@ -8856,28 +7491,6 @@ class ModulesOperation(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ModulesOperation:
         return _variant(_MODULES_OPERATION, "ModulesOperation", "kind", data).from_json(data)
-
-
-class NetworkDirection(_Union):
-    """Which way the edges go.
-
-    One of:
-
-    - :class:`BothNetworkDirection` (``kind: both``)
-    - :class:`DigitizedNetworkDirection` (``kind: digitized``)
-    - :class:`FieldNetworkDirection` (``kind: field``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "kind"
-
-    @property
-    def kind(self) -> str:
-        """The name of the variant (``kind`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkDirection:
-        return _variant(_NETWORK_DIRECTION, "NetworkDirection", "kind", data).from_json(data)
 
 
 class NorthDirection(_Union):
@@ -9710,27 +8323,6 @@ class PartitionExtent(_Union):
         return _variant(_PARTITION_EXTENT, "PartitionExtent", "kind", data).from_json(data)
 
 
-class PavementEdge(_Union):
-    """How a pavement's layers end at a side's hinge.
-
-    One of:
-
-    - :class:`VerticalPavementEdge` (``kind: vertical``)
-    - :class:`SlopePavementEdge` (``kind: slope``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "kind"
-
-    @property
-    def kind(self) -> str:
-        """The name of the variant (``kind`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PavementEdge:
-        return _variant(_PAVEMENT_EDGE, "PavementEdge", "kind", data).from_json(data)
-
-
 class PerformanceOperation(_Union):
     """What `cad.arch.performance` declares.
 
@@ -9982,29 +8574,6 @@ class ScheduleOperation(_Union):
         return _variant(_SCHEDULE_OPERATION, "ScheduleOperation", "kind", data).from_json(data)
 
 
-class SectionStations(_Union):
-    """How a sample line set's stations are had.
-
-    One of:
-
-    - :class:`RangeSectionStations` (``method: range``)
-    - :class:`BreaksSectionStations` (``method: breaks``)
-    - :class:`StationsSectionStations` (``method: stations``)
-    - :class:`LinesSectionStations` (``method: lines``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "method"
-
-    @property
-    def method(self) -> str:
-        """The name of the variant (``method`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SectionStations:
-        return _variant(_SECTION_STATIONS, "SectionStations", "method", data).from_json(data)
-
-
 class SelectRegion(_Union):
     """Where the objects are, or which they are.
 
@@ -10218,54 +8787,6 @@ class SubPlace(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> SubPlace:
         return _variant(_SUB_PLACE, "SubPlace", "kind", data).from_json(data)
-
-
-class SuperelevationMethod(_Union):
-    """How a superelevation schedule is had.
-
-    One of:
-
-    - :class:`CurvesSuperelevationMethod` (``method: curves``)
-    - :class:`StationsSuperelevationMethod` (``method: stations``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "method"
-
-    @property
-    def method(self) -> str:
-        """The name of the variant (``method`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SuperelevationMethod:
-        return _variant(_SUPERELEVATION_METHOD, "SuperelevationMethod", "method", data).from_json(data)
-
-
-class SurfaceEdit(_Union):
-    """An edit of a terrain surface, as a surface definition keeps them: Nokta ekle (a point at
-    a place no record has), Kot değiştir (every point record at the place takes the height), Kenar ekle (a TIN edge
-    between the corners at two places; Kenar çevir is the other diagonal of two triangles) and Üçgen sil (the kept
-    triangle at the place goes).
-
-    One of:
-
-    - :class:`AddPointSurfaceEdit` (``op: addPoint``)
-    - :class:`SetHeightSurfaceEdit` (``op: setHeight``)
-    - :class:`AddEdgeSurfaceEdit` (``op: addEdge``)
-    - :class:`RemoveTriangleSurfaceEdit` (``op: removeTriangle``)
-    - :class:`PasteSurfaceEdit` (``op: paste``)
-    """
-    __slots__ = ()
-    TAG: ClassVar[str] = "op"
-
-    @property
-    def op(self) -> str:
-        """The name of the variant (``op`` on the wire)."""
-        return self.TAG_VALUE
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurfaceEdit:
-        return _variant(_SURFACE_EDIT, "SurfaceEdit", "op", data).from_json(data)
 
 
 class TableEdit(_Union):
@@ -10693,53 +9214,6 @@ class AccuracyReport(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class AddressLocator(_Model):
-    """A project's address data.
-    Attributes:
-        id: Lower-case letters, digits and hyphens; one of its kind in the project.
-        name: Trimmed; one of its kind in the project.
-        min_score: The least score a match takes, within [`ADDRESS_MIN_SCORES`]. Unit: percent.
-        reach: How far Konumdan adres looks, metres: more than 0, at most [`ADDRESS_REACH_LIMIT`]. Unit: length.
-        areas: Bölgeler: at most one area layer of each level.
-        doors: Kapı noktaları: a point per door.
-        streets: Yollar: the streets' centre lines.
-    """
-    id: str
-    name: str
-    min_score: int
-    reach: float
-    areas: list[AreaSource] | Unset = UNSET
-    doors: DoorSource | None | Unset = UNSET
-    streets: StreetSource | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["minScore"] = self.min_score
-        out["reach"] = float(self.reach)
-        if self.areas is not UNSET:
-            out["areas"] = [e0.to_json() for e0 in self.areas]
-        if self.doors is not UNSET:
-            out["doors"] = None if self.doors is None else self.doors.to_json()
-        if self.streets is not UNSET:
-            out["streets"] = None if self.streets is None else self.streets.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AddressLocator:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            min_score=data["minScore"],
-            reach=float(data["reach"]),
-            areas=[AreaSource.from_json(e0) for e0 in data["areas"]] if "areas" in data else UNSET,
-            doors=UNSET if "doors" not in data else None if data["doors"] is None else DoorSource.from_json(data["doors"]),
-            streets=UNSET if "streets" not in data else None if data["streets"] is None else StreetSource.from_json(data["streets"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class AffectedFrame(_Model):
     """A frame the objects' change affects.
     Attributes:
@@ -10771,172 +9245,6 @@ class AffectedFrame(_Model):
             reasons=[_enum_in(AffectReason, e0) for e0 in data["reasons"]],
             uids=list(data["uids"]),
             tables=list(data["tables"]) if "tables" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AlignmentDef(_Model):
-    """A horizontal alignment's definition: its PIs, or the alignment it is parallel to; its km.
-    Attributes:
-        id: Unique in the project; what a profile, a corridor or a parallel axis names.
-        name: Its name (“Ana aks”), unique in the project.
-        design_speed: The road's design speed (proje hızı, km/h): what its curves are designed for
-            and the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre
-            seçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis
-            has its source's. Unit: km/h.
-        end_place: Where the road leads beyond its end ("ANKARA-NİĞDE OTOYOLU →"); as `start_place`.
-        offset_of: A parallel axis's source; absent for an alignment of its own.
-        pis: Its start, PIs and end; empty for a parallel axis.
-        revision: Grows by one with every change of its geometry or km; absent: 0. Unit: version.
-        start_place: Where the road leads beyond its start: the place KGM's 2024 sample sheets name
-            on a red arrow at the plan's end toward it ("← KAMAN"). At most 80 characters. A parallel axis has its source's.
-        stationing: Its km; absent: from 0 with no equation. A parallel axis has its source's.
-    """
-    id: str
-    name: str
-    design_speed: float | None | Unset = UNSET
-    end_place: str | None | Unset = UNSET
-    offset_of: AlignmentOffset | None | Unset = UNSET
-    pis: list[AlignmentPi] | Unset = UNSET
-    revision: int | Unset = UNSET
-    start_place: str | None | Unset = UNSET
-    stationing: AlignmentStationing | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        if self.design_speed is not UNSET:
-            out["designSpeed"] = None if self.design_speed is None else float(self.design_speed)
-        if self.end_place is not UNSET:
-            out["endPlace"] = self.end_place
-        if self.offset_of is not UNSET:
-            out["offsetOf"] = None if self.offset_of is None else self.offset_of.to_json()
-        if self.pis is not UNSET:
-            out["pis"] = [e0.to_json() for e0 in self.pis]
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.start_place is not UNSET:
-            out["startPlace"] = self.start_place
-        if self.stationing is not UNSET:
-            out["stationing"] = None if self.stationing is None else self.stationing.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AlignmentDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            design_speed=UNSET if "designSpeed" not in data else None if data["designSpeed"] is None else float(data["designSpeed"]),
-            end_place=data.get("endPlace", UNSET),
-            offset_of=UNSET if "offsetOf" not in data else None if data["offsetOf"] is None else AlignmentOffset.from_json(data["offsetOf"]),
-            pis=[AlignmentPi.from_json(e0) for e0 in data["pis"]] if "pis" in data else UNSET,
-            revision=data.get("revision", UNSET),
-            start_place=data.get("startPlace", UNSET),
-            stationing=UNSET if "stationing" not in data else None if data["stationing"] is None else AlignmentStationing.from_json(data["stationing"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AlignmentOffset(_Model):
-    """A parallel axis's source: the alignment and how far right of it (left negative).
-    Attributes:
-        offset: Unit: m.
-    """
-    alignment: str
-    offset: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["alignment"] = self.alignment
-        out["offset"] = float(self.offset)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AlignmentOffset:
-        return cls(
-            alignment=data["alignment"],
-            offset=float(data["offset"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AlignmentPi(_Model):
-    """A PI of an alignment: its persistent id, its place, and the curve on it. The first and the last
-    are the alignment's start and end and carry no curve.
-    Attributes:
-        id: Unique in the alignment; the elements' ids come from it (`p3/kurp`).
-        x: Unit: m.
-        y: Unit: m.
-        ove: The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs: both curves turn the same way, of different radii, with no clothoid on the side they share.
-        radius: The curve's radius; absent or 0: no curve (a kink). Unit: m.
-        speed: The design speed at this PI's curve (km/h), when it is not the alignment's:
-            KGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road. Unit: km/h.
-        spiral_in: The entry clothoid's length; absent or 0: none. Unit: m.
-        spiral_out: The exit clothoid's length; absent or 0: none. Unit: m.
-    """
-    id: str
-    x: float
-    y: float
-    ove: bool | Unset = UNSET
-    radius: float | Unset = UNSET
-    speed: float | None | Unset = UNSET
-    spiral_in: float | Unset = UNSET
-    spiral_out: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        if self.ove is not UNSET:
-            out["ove"] = self.ove
-        if self.radius is not UNSET:
-            out["radius"] = float(self.radius)
-        if self.speed is not UNSET:
-            out["speed"] = None if self.speed is None else float(self.speed)
-        if self.spiral_in is not UNSET:
-            out["spiralIn"] = float(self.spiral_in)
-        if self.spiral_out is not UNSET:
-            out["spiralOut"] = float(self.spiral_out)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AlignmentPi:
-        return cls(
-            id=data["id"],
-            x=float(data["x"]),
-            y=float(data["y"]),
-            ove=data.get("ove", UNSET),
-            radius=float(data["radius"]) if "radius" in data else UNSET,
-            speed=UNSET if "speed" not in data else None if data["speed"] is None else float(data["speed"]),
-            spiral_in=float(data["spiralIn"]) if "spiralIn" in data else UNSET,
-            spiral_out=float(data["spiralOut"]) if "spiralOut" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AlignmentStationing(_Model):
-    """An alignment's km: the km at its start and its equations in order.
-    Attributes:
-        start: Absent: 0. Unit: m.
-    """
-    equations: list[StationEquationDef] | Unset = UNSET
-    start: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.equations is not UNSET:
-            out["equations"] = [e0.to_json() for e0 in self.equations]
-        if self.start is not UNSET:
-            out["start"] = float(self.start)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AlignmentStationing:
-        return cls(
-            equations=[StationEquationDef.from_json(e0) for e0 in data["equations"]] if "equations" in data else UNSET,
-            start=float(data["start"]) if "start" in data else UNSET,
         )
 
 
@@ -11316,29 +9624,6 @@ class AnnotativeScale(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class AntennaUsed(_Model):
-    """A session's vertical antenna height an accepted point's result was made with.
-    Attributes:
-        height: Unit: m.
-    """
-    session: str
-    height: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["session"] = self.session
-        out["height"] = float(self.height)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AntennaUsed:
-        return cls(
-            session=data["session"],
-            height=float(data["height"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ApprovedSheetTemplate(_Model):
     """A sheet template revision a bound office standard approved, recorded in the drawing by
     `cad.standards.install` (docs/adr/1100 §3): the project's own note of which template new sheets
@@ -11506,7 +9791,7 @@ class ArcEntity(Entity):
     """Arc from `a0` to `a1` (radians), always counter-clockwise.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         c: Unit: length.
         r: Unit: length.
         a0: Unit: rad.
@@ -11520,8 +9805,6 @@ class ArcEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -11532,8 +9815,6 @@ class ArcEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -11559,13 +9840,11 @@ class ArcEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -11592,8 +9871,6 @@ class ArcEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -11604,8 +9881,6 @@ class ArcEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -11635,13 +9910,11 @@ class ArcEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -13195,36 +11468,6 @@ class AreaPart(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class AreaSource(_Model):
-    """An area layer: its level and which attribute names its areas.
-    Attributes:
-        district: A neighbourhood's district; only at that level.
-    """
-    layer: str
-    level: AreaLevel | AreaLevelName
-    name: str
-    district: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["level"] = _enum_out(self.level)
-        out["name"] = self.name
-        if self.district is not UNSET:
-            out["district"] = self.district
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AreaSource:
-        return cls(
-            layer=data["layer"],
-            level=_enum_in(AreaLevel, data["level"]),
-            name=data["name"],
-            district=data.get("district", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class AreasEdit(_Model):
     """`cad.areas.edit`'s input.
 
@@ -13627,7 +11870,7 @@ class AssetCounts(_Model):
         ok: Unit: count.
         changed: Unit: count.
         missing: Unit: count.
-        other: Unloaded, remote and database ones. Unit: count.
+        other: Unloaded and remote ones. Unit: count.
     """
     ok: int
     changed: int
@@ -13662,7 +11905,6 @@ class AssetStatus(_Model):
         current: The file's SHA-256 now, when it is not the one kept.
         digest: The SHA-256 kept, when one is.
         found: Where it was found.
-        source: The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`).
         tried: The places looked in, in order, when it was not found.
         uid: The object it belongs to (an image, raster, point cloud, table or an object with the attachment), by its
             lasting id.
@@ -13677,7 +11919,6 @@ class AssetStatus(_Model):
     digest: str | None | Unset = UNSET
     found: str | None | Unset = UNSET
     relative: str | None | Unset = UNSET
-    source: str | None | Unset = UNSET
     tried: list[str] | Unset = UNSET
     uid: str | None | Unset = UNSET
 
@@ -13698,8 +11939,6 @@ class AssetStatus(_Model):
             out["found"] = self.found
         if self.relative is not UNSET:
             out["relative"] = self.relative
-        if self.source is not UNSET:
-            out["source"] = self.source
         if self.tried is not UNSET:
             out["tried"] = list(self.tried)
         if self.uid is not UNSET:
@@ -13719,7 +11958,6 @@ class AssetStatus(_Model):
             digest=data.get("digest", UNSET),
             found=data.get("found", UNSET),
             relative=data.get("relative", UNSET),
-            source=data.get("source", UNSET),
             tried=list(data["tried"]) if "tried" in data else UNSET,
             uid=data.get("uid", UNSET),
         )
@@ -13763,7 +12001,7 @@ class AssetsChecked(_Model):
     """Output of `cad.assets.check` v1.
     Attributes:
         assets: External references in the drawing's block order, then the objects' links in the drawing's order (an object's
-            own file, then its attachments), then the blocks' objects' by block, then the bound layers' sources.
+            own file, then its attachments), then the blocks' objects' by block.
     """
     assets: list[AssetStatus]
     counts: AssetCounts
@@ -14606,7 +12844,7 @@ class BeamEntity(Entity):
     """A beam (docs/adr/8041 §1).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its axis: straight stretches from point to point, at least two points. Unit: length.
         width: Its web's width (gövde genişliği), metres. Unit: length.
         height: Its height (kiriş yüksekliği), metres: its top to its underside, the slab within it (TBDY 2018 7.4.1.1 b). Unit: length.
@@ -14625,8 +12863,6 @@ class BeamEntity(Entity):
             an `IfcCovering` of its type; absent: the frame's beam. It stands at its base (`baseOffset`) and is no
             structure: walls, columns and slabs do not stop at it, the frame's joins pass it by.
         justify: How it lies on its axis: its middle (absent), its left face or its right face, as a wall's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -14642,8 +12878,6 @@ class BeamEntity(Entity):
             absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rise: How much higher its axis's end is than its start, metres (docs/adr/8130): a sloped member (a rafter, a brace)
             rising evenly along its straight axis, its start where a level one's is, its depth across its axis as a level
             one's; absent: level. Only a member's, on two points; never 0. Unit: elevation.
@@ -14676,7 +12910,6 @@ class BeamEntity(Entity):
     covering: Covering | None | Unset = UNSET
     justify: WallJustify | WallJustifyName | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -14685,7 +12918,6 @@ class BeamEntity(Entity):
     member: Member | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     rise: float | None | Unset = UNSET
     role: BeamRole | BeamRoleName | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -14721,8 +12953,6 @@ class BeamEntity(Entity):
             out["justify"] = _enum_out(self.justify)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -14739,8 +12969,6 @@ class BeamEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.rise is not UNSET:
             out["rise"] = None if self.rise is None else float(self.rise)
         if self.role is not UNSET:
@@ -14777,7 +13005,6 @@ class BeamEntity(Entity):
             covering=UNSET if "covering" not in data else None if data["covering"] is None else Covering.from_json(data["covering"]),
             justify=_enum_in(WallJustify, data["justify"]) if "justify" in data else UNSET,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -14786,7 +13013,6 @@ class BeamEntity(Entity):
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             rise=UNSET if "rise" not in data else None if data["rise"] is None else float(data["rise"]),
             role=_enum_in(BeamRole, data["role"]) if "role" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -16244,7 +14470,7 @@ class BlocksInsert(_Model):
     its size (factor 1) and, drawn in another unit than the drawing's, is said so (`block_units_differ`).
 
     Attribute values are the given ones by tag (an attribute left out shows its default); a tag the block does
-    not have is refused. `attrs` are the insert's other data (an object template's, a GIS record's), not checked
+    not have is refused. `attrs` are the insert's other data (an object template's), not checked
     against the block's tags; a value under a tag of both is the attribute's.
 
     Refusals, in this order: `no_block` (neither `block` nor `name`), `not_finite` (`at`, then `rotation`),
@@ -18171,7 +16397,7 @@ class CircleEntity(Entity):
     file is opened (`identity`, docs/adr/0014).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         c: Unit: length.
         r: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -18183,8 +16409,6 @@ class CircleEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -18195,8 +16419,6 @@ class CircleEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -18220,13 +16442,11 @@ class CircleEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -18251,8 +16471,6 @@ class CircleEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -18263,8 +16481,6 @@ class CircleEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -18292,13 +16508,11 @@ class CircleEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -18440,29 +16654,6 @@ class Clip(_Model):
             library=UNSET if "library" not in data else None if data["library"] is None else ProjectStyles.from_json(data["library"]),
             text_styles=[TextStyleDef.from_json(e0) for e0 in data["textStyles"]] if "textStyles" in data else UNSET,
             unit=UNSET if "unit" not in data else None if data["unit"] is None else _enum_in(DrawingUnit, data["unit"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CloudHeights(_Model):
-    """What the ground taken from clouds rests on when the call says the clouds' heights: `from`, the
-    clouds' as said; `to`, the project's the points were written in. Where the two differ the heights went from one to
-    the other by the geoid models (H = h − N), as `cad.crs.transform` turns them; where they are one, unchanged.
-    """
-    from_: HeightReference
-    to: HeightReference
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = self.from_.to_json()
-        out["to"] = self.to.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CloudHeights:
-        return cls(
-            from_=HeightReference.from_json(data["from"]),
-            to=HeightReference.from_json(data["to"]),
         )
 
 
@@ -18695,7 +16886,7 @@ class ColumnEntity(Entity):
     """A column (docs/adr/0343).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         at: Its reference point (docs/adr/0725 §2): its centre, or the point of its box its `anchor` names; where its grids
             cross when it stands on them. Unit: length.
         width: Across, metres (a round column's diameter). Unit: length.
@@ -18713,8 +16904,6 @@ class ColumnEntity(Entity):
         grids: The two grids it stands where they cross, by their persistent ids.
         height: Its own height over its floor, metres (docs/adr/8070 §8: a post's, a pergola's); absent: its storey's, as the
             frame's column. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         legs: An L's legs (docs/adr/0725 §3), metres: the thickness of the one along its width (measured along its depth),
             then of the one along its depth (measured across its width); only an L's, which needs them. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -18731,8 +16920,6 @@ class ColumnEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         place: Its place by its grids' labels (“B-3”), which the document writes.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         rotation: Its turn, radians counter-clockwise, about its reference point. Unit: rad.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -18764,7 +16951,6 @@ class ColumnEntity(Entity):
     grids: list[str] | None | Unset = UNSET
     height: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     legs: list[float] | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -18774,7 +16960,6 @@ class ColumnEntity(Entity):
     member: Member | None | Unset = UNSET
     order: int | None | Unset = UNSET
     place: str | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     rotation: float | Unset = UNSET
     shape: ColumnShape | ColumnShapeName | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -18816,8 +17001,6 @@ class ColumnEntity(Entity):
             out["height"] = None if self.height is None else float(self.height)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.legs is not UNSET:
             out["legs"] = None if self.legs is None else [float(e0) for e0 in self.legs]
         if self.line_pattern is not UNSET:
@@ -18836,8 +17019,6 @@ class ColumnEntity(Entity):
             out["order"] = self.order
         if self.place is not UNSET:
             out["place"] = self.place
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.rotation is not UNSET:
             out["rotation"] = float(self.rotation)
         if self.shape is not UNSET:
@@ -18878,7 +17059,6 @@ class ColumnEntity(Entity):
             grids=UNSET if "grids" not in data else None if data["grids"] is None else list(data["grids"]),
             height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             legs=UNSET if "legs" not in data else None if data["legs"] is None else [float(e0) for e0 in data["legs"]],
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -18888,7 +17068,6 @@ class ColumnEntity(Entity):
             member=UNSET if "member" not in data else None if data["member"] is None else Member.from_json(data["member"]),
             order=data.get("order", UNSET),
             place=data.get("place", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             rotation=float(data["rotation"]) if "rotation" in data else UNSET,
             shape=_enum_in(ColumnShape, data["shape"]) if "shape" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -18979,35 +17158,6 @@ class ColumnGaps(_Model):
             sides=[ColumnGap.from_json(e0) for e0 in data["sides"]],
             grids=[ColumnGap.from_json(e0) for e0 in data["grids"]] if "grids" in data else UNSET,
             tied=data.get("tied", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ColumnRefers(_Model):
-    """A foreign key's other end.
-    Attributes:
-        table: The table as its source names it (`kbs.iller`; a GeoPackage's table).
-        column: Its column whose value the field holds (`id`).
-        label: Its column whose value names a row in the list (`ad`); none: the codes themselves.
-    """
-    table: str
-    column: str
-    label: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["table"] = self.table
-        out["column"] = self.column
-        if self.label is not UNSET:
-            out["label"] = self.label
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ColumnRefers:
-        return cls(
-            table=data["table"],
-            column=data["column"],
-            label=data.get("label", UNSET),
         )
 
 
@@ -19145,30 +17295,6 @@ class ColumnsPlan(_Model):
         return cls(
             columns=[Entity.from_json(e0) for e0 in data["columns"]],
             revision=data["revision"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class Combination(_Model):
-    """One combination: a cell for each field of its group, in the group's order.
-    Attributes:
-        subtype: The subtype whose records it is for; none: every record's.
-    """
-    cells: list[Cell]
-    subtype: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["cells"] = [e0.to_json() for e0 in self.cells]
-        if self.subtype is not UNSET:
-            out["subtype"] = self.subtype
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> Combination:
-        return cls(
-            cells=[Cell.from_json(e0) for e0 in data["cells"]],
-            subtype=data.get("subtype", UNSET),
         )
 
 
@@ -19553,7 +17679,7 @@ class ConstructionEntity(_Model):
     """Construction line or ray: base point and unit direction.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         p: Unit: length.
         dir: Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -19565,8 +17691,6 @@ class ConstructionEntity(_Model):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -19577,8 +17701,6 @@ class ConstructionEntity(_Model):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -19600,13 +17722,11 @@ class ConstructionEntity(_Model):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -19630,8 +17750,6 @@ class ConstructionEntity(_Model):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -19642,8 +17760,6 @@ class ConstructionEntity(_Model):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -19669,13 +17785,11 @@ class ConstructionEntity(_Model):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -19801,195 +17915,6 @@ class Coord(_Model):
             x=float(data["x"]),
             y=float(data["y"]),
             z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CorrelationBlock(_Model):
-    """The correlations between two baselines of a session, X, Y, Z by X, Y, Z, row by row.
-    Attributes:
-        r: Unit: 1.
-    """
-    row: str
-    col: str
-    r: list[float]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["row"] = self.row
-        out["col"] = self.col
-        out["r"] = [float(e0) for e0 in self.r]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CorrelationBlock:
-        return cls(
-            row=data["row"],
-            col=data["col"],
-            r=[float(e0) for e0 in data["r"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CorridorDef(_Model):
-    """A corridor: on an alignment of its own PIs (its revision held), its profile's elevations, the
-    surface its slopes meet, an optional superelevation schedule, the swath searched on each side (m), how often it
-    is sampled (the tangent and curve intervals, an optional chord tolerance; the profile's points, the critical
-    stations and the stations written) and its regions in order.
-    Attributes:
-        left: Unit: m.
-        right: Unit: m.
-        tangent: Unit: m.
-        curve: Unit: m.
-        alignment_revision: Unit: version.
-        critical: The superelevation schedule's critical stations are sampled too.
-        profile_points: The profile's PVIs, its vertical curves' ends and its high and low points are sampled too.
-        refine: The sections between stations measured and the stations refined (schema 170).
-        revision: Unit: version.
-        sag: Unit: m.
-        stations: Stations the user wrote (the alignment's own, m). Unit: m.
-        vertical_sag: The chord height the profile's vertical curves are divided by (m; schema 170). Unit: elevation.
-    """
-    id: str
-    name: str
-    alignment: str
-    profile: str
-    surface: str
-    left: float
-    right: float
-    tangent: float
-    curve: float
-    regions: list[CorridorRegionDef]
-    alignment_revision: int | Unset = UNSET
-    critical: bool | Unset = UNSET
-    profile_points: bool | Unset = UNSET
-    refine: CorridorRefineDef | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    sag: float | None | Unset = UNSET
-    stations: list[float] | Unset = UNSET
-    superelevation: str | None | Unset = UNSET
-    vertical_sag: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["alignment"] = self.alignment
-        out["profile"] = self.profile
-        out["surface"] = self.surface
-        out["left"] = float(self.left)
-        out["right"] = float(self.right)
-        out["tangent"] = float(self.tangent)
-        out["curve"] = float(self.curve)
-        out["regions"] = [e0.to_json() for e0 in self.regions]
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        if self.critical is not UNSET:
-            out["critical"] = self.critical
-        if self.profile_points is not UNSET:
-            out["profilePoints"] = self.profile_points
-        if self.refine is not UNSET:
-            out["refine"] = None if self.refine is None else self.refine.to_json()
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.sag is not UNSET:
-            out["sag"] = None if self.sag is None else float(self.sag)
-        if self.stations is not UNSET:
-            out["stations"] = [float(e0) for e0 in self.stations]
-        if self.superelevation is not UNSET:
-            out["superelevation"] = self.superelevation
-        if self.vertical_sag is not UNSET:
-            out["verticalSag"] = None if self.vertical_sag is None else float(self.vertical_sag)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CorridorDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            alignment=data["alignment"],
-            profile=data["profile"],
-            surface=data["surface"],
-            left=float(data["left"]),
-            right=float(data["right"]),
-            tangent=float(data["tangent"]),
-            curve=float(data["curve"]),
-            regions=[CorridorRegionDef.from_json(e0) for e0 in data["regions"]],
-            alignment_revision=data.get("alignmentRevision", UNSET),
-            critical=data.get("critical", UNSET),
-            profile_points=data.get("profilePoints", UNSET),
-            refine=UNSET if "refine" not in data else None if data["refine"] is None else CorridorRefineDef.from_json(data["refine"]),
-            revision=data.get("revision", UNSET),
-            sag=UNSET if "sag" not in data else None if data["sag"] is None else float(data["sag"]),
-            stations=[float(e0) for e0 in data["stations"]] if "stations" in data else UNSET,
-            superelevation=data.get("superelevation", UNSET),
-            vertical_sag=UNSET if "verticalSag" not in data else None if data["verticalSag"] is None else float(data["verticalSag"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CorridorRefineDef(_Model):
-    """How a corridor's sampling is checked: the plan distance and the height a section between two
-    stations may stray from their straight join (m; absent: not checked), and the least step an interval is halved to
-    (m). A section whose kind changes (cut to fill, a slope that meets nothing, none) halves it in any case.
-    Attributes:
-        least: Unit: m.
-        height: Unit: elevation.
-        plan: Unit: m.
-    """
-    least: float
-    height: float | None | Unset = UNSET
-    plan: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["least"] = float(self.least)
-        if self.height is not UNSET:
-            out["height"] = None if self.height is None else float(self.height)
-        if self.plan is not UNSET:
-            out["plan"] = None if self.plan is None else float(self.plan)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CorridorRefineDef:
-        return cls(
-            least=float(data["least"]),
-            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
-            plan=UNSET if "plan" not in data else None if data["plan"] is None else float(data["plan"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CorridorRegionDef(_Model):
-    """A corridor's region: the alignment's stations it spans (m) and its template; and an optional
-    slope transition: over its first `transition` m the sides' cut and fill slopes go
-    linearly from the region before's template's to its own. The region before ends where it starts.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        transition: Unit: m.
-    """
-    from_: float
-    to: float
-    template: str
-    transition: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["template"] = self.template
-        if self.transition is not UNSET:
-            out["transition"] = None if self.transition is None else float(self.transition)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CorridorRegionDef:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            template=data["template"],
-            transition=UNSET if "transition" not in data else None if data["transition"] is None else float(data["transition"]),
         )
 
 
@@ -20396,86 +18321,6 @@ class CrsTransformed(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class CulvertDef(_Model):
-    """A culvert across a corridor: its corridor and that corridor's revision it was made from, its
-    station and skew (degrees from the cross, positive ahead on the right), its barrel, its flow line under the axis and
-    its fall (a grade, 0.02 is 2 %) toward `flow`, the length added beyond each toe, the least cover asked, its material and Manning
-    roughness (typed, kept).
-    Attributes:
-        station: Unit: m.
-        invert: Unit: elevation.
-        slope: Unit: grade.
-        corridor_revision: Unit: version.
-        cover: Unit: m.
-        extend: Unit: m.
-        revision: Unit: version.
-        roughness: Unit: 1.
-        skew: Unit: deg.
-    """
-    id: str
-    name: str
-    corridor: str
-    station: float
-    shape: CulvertShapeDef
-    invert: float
-    slope: float
-    flow: CulvertFlow | CulvertFlowName
-    corridor_revision: int | Unset = UNSET
-    cover: float | None | Unset = UNSET
-    extend: float | Unset = UNSET
-    material: str | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    roughness: float | None | Unset = UNSET
-    skew: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["corridor"] = self.corridor
-        out["station"] = float(self.station)
-        out["shape"] = self.shape.to_json()
-        out["invert"] = float(self.invert)
-        out["slope"] = float(self.slope)
-        out["flow"] = _enum_out(self.flow)
-        if self.corridor_revision is not UNSET:
-            out["corridorRevision"] = self.corridor_revision
-        if self.cover is not UNSET:
-            out["cover"] = None if self.cover is None else float(self.cover)
-        if self.extend is not UNSET:
-            out["extend"] = float(self.extend)
-        if self.material is not UNSET:
-            out["material"] = self.material
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.roughness is not UNSET:
-            out["roughness"] = None if self.roughness is None else float(self.roughness)
-        if self.skew is not UNSET:
-            out["skew"] = float(self.skew)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CulvertDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            corridor=data["corridor"],
-            station=float(data["station"]),
-            shape=CulvertShapeDef.from_json(data["shape"]),
-            invert=float(data["invert"]),
-            slope=float(data["slope"]),
-            flow=_enum_in(CulvertFlow, data["flow"]),
-            corridor_revision=data.get("corridorRevision", UNSET),
-            cover=UNSET if "cover" not in data else None if data["cover"] is None else float(data["cover"]),
-            extend=float(data["extend"]) if "extend" in data else UNSET,
-            material=data.get("material", UNSET),
-            revision=data.get("revision", UNSET),
-            roughness=UNSET if "roughness" not in data else None if data["roughness"] is None else float(data["roughness"]),
-            skew=float(data["skew"]) if "skew" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class CurtainGrid(_Model):
     """A curtain wall's grid (docs/adr/8070 §7): each straight stretch of its line divided into as many equal bays as leave
     none wider than `spacing`, its height into as many equal rows as leave none taller than `rows` (a largest spacing, so
@@ -20645,145 +18490,6 @@ class CustomDatum(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class DataGeometry(_Model):
-    """The geometry column of a data layer's table as last read.
-    Attributes:
-        type_name: OGC's name of its type, upper case (`MULTIPOLYGON`, `POINT`, `GEOMETRY` …).
-        m: Its positions have M; only `true` is written.
-        srid: Its system's EPSG code; absent: undefined. Unit: epsg.
-        z: Its positions have Z; only `true` is written.
-    """
-    column: str
-    type_name: str
-    m: bool | Unset = UNSET
-    srid: int | None | Unset = UNSET
-    z: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["column"] = self.column
-        out["typeName"] = self.type_name
-        if self.m is not UNSET:
-            out["m"] = self.m
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        if self.z is not UNSET:
-            out["z"] = self.z
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DataGeometry:
-        return cls(
-            column=data["column"],
-            type_name=data["typeName"],
-            m=data.get("m", UNSET),
-            srid=data.get("srid", UNSET),
-            z=data.get("z", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DataLayer(_Model):
-    """Where a data layer's rows are.
-    Attributes:
-        driver: The driver's id: `gpkg` or `postgis`.
-        address: A GeoPackage's absolute path; a database's `postgresql://user@host:port/database` (no password).
-        table: The table: its name in a file, `schema.table` in a database.
-        key: The integer key column.
-        extent: The table's box as its catalogue last said it (minimum east, north, maximum east, north, in the table's system):
-            what Katmana yakınlaş and Tümünü göster frame without asking the source. Unit: length.
-        geometry: The geometry column; absent: a table of records without geometry.
-        read_only: The layer is not edited even where the source allows it (the user's choice); only `true` is written.
-        relative: A GeoPackage's path from the project file's folder, `/` between its parts (docs/adr/0506): written on saving
-            when the file lies on the same disk; read when `address` is not there.
-        text: Its rows are texts: which columns hold their words, height, angle, alignment and width
-            factor. Drawn as the drawing's texts are; absent: its rows are drawn by its style.
-    """
-    driver: str
-    address: str
-    table: str
-    key: str
-    extent: list[float] | None | Unset = UNSET
-    geometry: DataGeometry | None | Unset = UNSET
-    read_only: bool | Unset = UNSET
-    relative: str | None | Unset = UNSET
-    text: DataText | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["driver"] = self.driver
-        out["address"] = self.address
-        out["table"] = self.table
-        out["key"] = self.key
-        if self.extent is not UNSET:
-            out["extent"] = None if self.extent is None else [float(e0) for e0 in self.extent]
-        if self.geometry is not UNSET:
-            out["geometry"] = None if self.geometry is None else self.geometry.to_json()
-        if self.read_only is not UNSET:
-            out["readOnly"] = self.read_only
-        if self.relative is not UNSET:
-            out["relative"] = self.relative
-        if self.text is not UNSET:
-            out["text"] = None if self.text is None else self.text.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DataLayer:
-        return cls(
-            driver=data["driver"],
-            address=data["address"],
-            table=data["table"],
-            key=data["key"],
-            extent=UNSET if "extent" not in data else None if data["extent"] is None else [float(e0) for e0 in data["extent"]],
-            geometry=UNSET if "geometry" not in data else None if data["geometry"] is None else DataGeometry.from_json(data["geometry"]),
-            read_only=data.get("readOnly", UNSET),
-            relative=data.get("relative", UNSET),
-            text=UNSET if "text" not in data else None if data["text"] is None else DataText.from_json(data["text"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DataText(_Model):
-    """Which columns of a data layer's rows make its texts.
-    Attributes:
-        text: The column of the words.
-        align: The column of the alignment: Yazı's names (“sol alt”, “orta”, “sağ üst” …) or the contract's (`bottomLeft`);
-            absent, empty or another word: the left of the baseline.
-        angle: The column of the angle, degrees counter-clockwise from east; absent or empty: 0.
-        height: The column of the height, metres; absent, or empty or not over 0 in a row: the project's text height.
-        width: The column of the width factor; absent, empty, 1 or out of (0, 100]: none (1).
-    """
-    text: str
-    align: str | None | Unset = UNSET
-    angle: str | None | Unset = UNSET
-    height: str | None | Unset = UNSET
-    width: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["text"] = self.text
-        if self.align is not UNSET:
-            out["align"] = self.align
-        if self.angle is not UNSET:
-            out["angle"] = self.angle
-        if self.height is not UNSET:
-            out["height"] = self.height
-        if self.width is not UNSET:
-            out["width"] = self.width
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DataText:
-        return cls(
-            text=data["text"],
-            align=data.get("align", UNSET),
-            angle=data.get("angle", UNSET),
-            height=data.get("height", UNSET),
-            width=data.get("width", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class DatasetDim(_Model):
     """One of a dataset's slice dimensions: its name, the
     index shown, its values (coordinates; moments in milliseconds since 1970
@@ -20818,108 +18524,6 @@ class DatasetDim(_Model):
             values=[float(e0) for e0 in data["values"]],
             time=data.get("time", UNSET),
             units=data.get("units", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DatasetInfo(_Model):
-    """A layer's description as a dataset; every part may be left out, an empty one is not written.
-    Attributes:
-        accuracy: Its positional accuracy (one standard deviation), in metres. Unit: m.
-        completeness: How complete it is, in words (“ilçenin bütün parselleri”).
-        constraints: What its use is bound by (Kullanım kısıtı).
-        license: A license's name or address (`CC-BY-4.0`, `https://…`).
-        resolution: Its resolution: a raster's cell or the smallest detail it keeps, in metres. Unit: m.
-        scale: The scale it was made for: the denominator (1000 for 1:1000). Unit: 1.
-        statement: How it was made (Üretim açıklaması): survey, digitising, import.
-        title: Its title; the layer's name stands for it when absent.
-        updated: The day its data was last brought up to date (`YYYY-AA-GG`).
-    """
-    accuracy: float | None | Unset = UNSET
-    completeness: str | None | Unset = UNSET
-    constraints: str | None | Unset = UNSET
-    description: str | None | Unset = UNSET
-    keywords: list[str] | Unset = UNSET
-    license: str | None | Unset = UNSET
-    resolution: float | None | Unset = UNSET
-    responsible: DatasetParty | None | Unset = UNSET
-    scale: int | None | Unset = UNSET
-    statement: str | None | Unset = UNSET
-    title: str | None | Unset = UNSET
-    updated: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        if self.completeness is not UNSET:
-            out["completeness"] = self.completeness
-        if self.constraints is not UNSET:
-            out["constraints"] = self.constraints
-        if self.description is not UNSET:
-            out["description"] = self.description
-        if self.keywords is not UNSET:
-            out["keywords"] = list(self.keywords)
-        if self.license is not UNSET:
-            out["license"] = self.license
-        if self.resolution is not UNSET:
-            out["resolution"] = None if self.resolution is None else float(self.resolution)
-        if self.responsible is not UNSET:
-            out["responsible"] = None if self.responsible is None else self.responsible.to_json()
-        if self.scale is not UNSET:
-            out["scale"] = self.scale
-        if self.statement is not UNSET:
-            out["statement"] = self.statement
-        if self.title is not UNSET:
-            out["title"] = self.title
-        if self.updated is not UNSET:
-            out["updated"] = self.updated
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DatasetInfo:
-        return cls(
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
-            completeness=data.get("completeness", UNSET),
-            constraints=data.get("constraints", UNSET),
-            description=data.get("description", UNSET),
-            keywords=list(data["keywords"]) if "keywords" in data else UNSET,
-            license=data.get("license", UNSET),
-            resolution=UNSET if "resolution" not in data else None if data["resolution"] is None else float(data["resolution"]),
-            responsible=UNSET if "responsible" not in data else None if data["responsible"] is None else DatasetParty.from_json(data["responsible"]),
-            scale=data.get("scale", UNSET),
-            statement=data.get("statement", UNSET),
-            title=data.get("title", UNSET),
-            updated=data.get("updated", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DatasetParty(_Model):
-    """Who answers for the data (ISO 19115's responsible party, OGC API Records' contact).
-    Attributes:
-        name: A person's or a unit's name.
-    """
-    email: str | None | Unset = UNSET
-    name: str | None | Unset = UNSET
-    organisation: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.email is not UNSET:
-            out["email"] = self.email
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.organisation is not UNSET:
-            out["organisation"] = self.organisation
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DatasetParty:
-        return cls(
-            email=data.get("email", UNSET),
-            name=data.get("name", UNSET),
-            organisation=data.get("organisation", UNSET),
         )
 
 
@@ -21350,24 +18954,19 @@ class DeliveryResponse(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class DerivationInput(_Model):
-    """A layer a derivation read: the layer then (its id and name), its content digest when read
-    (`sources::layer_digest`), and for a bound layer its source.
+    """A layer a derivation read: the layer then (its id and name), its content digest when read.
     Attributes:
         digest: SHA-256, 64 lowercase hex digits.
-        source: The file or database address (without a password) a bound layer's table is in, and its table.
     """
     layer: str
     name: str
     digest: str
-    source: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["layer"] = self.layer
         out["name"] = self.name
         out["digest"] = self.digest
-        if self.source is not UNSET:
-            out["source"] = self.source
         return out
 
     @classmethod
@@ -21376,7 +18975,6 @@ class DerivationInput(_Model):
             layer=data["layer"],
             name=data["name"],
             digest=data["digest"],
-            source=data.get("source", UNSET),
         )
 
 
@@ -21511,26 +19109,6 @@ class DetailTablePart(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class DeviceTerminal(_Model):
-    """A terminal: its id (lower-case letters, digits and hyphens) and its name (what the tools say)."""
-    id: str
-    name: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DeviceTerminal:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class DimensionBreak(_Model):
     """A gap in one of a dimension's lines where another object crosses it, at the fraction `t` of
     the line; its width the options' `breakSize`.
@@ -21560,7 +19138,7 @@ class DimensionEntity(Entity):
     when one has; `c` has none.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         a: Unit: length.
         b: Unit: length.
         offset: Unit: length.
@@ -21596,8 +19174,6 @@ class DimensionEntity(Entity):
         ext_offset: The extension lines' gap from the measured points; absent: `DEFAULT_EXT_OFFSET`. Unit: 1.
         ext_weight: The extension lines' weight, paper mm; absent: a hairline. Unit: paper-mm.
         font: The value's typeface; absent: the project's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         level: A Kot's level (docs/adr/0721 §2): `a`'s elevation (its `z`) is the level's elevation plus its offset, written
             again when the level's elevation changes; absent: its own. An elevation mark's only.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -21615,8 +19191,6 @@ class DimensionEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`DIMENSION_OVERRIDES`): they keep
             their value when the style changes. Empty: each field follows while it holds the style's old value.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         prefix: Written before the value (and its kind's own prefix).
         refs: The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
         suffix: Written after the value.
@@ -21666,7 +19240,6 @@ class DimensionEntity(Entity):
     ext_weight: float | None | Unset = UNSET
     font: DrawingFont | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     level: DimensionLevel | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -21676,7 +19249,6 @@ class DimensionEntity(Entity):
     options: DimensionOptions | None | Unset = UNSET
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     prefix: str | None | Unset = UNSET
     refs: DimensionRefs | None | Unset = UNSET
     style: DimensionStyle | DimensionStyleName | None | Unset = UNSET
@@ -21746,8 +19318,6 @@ class DimensionEntity(Entity):
             out["font"] = self.font
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.level is not UNSET:
             out["level"] = None if self.level is None else self.level.to_json()
         if self.line_pattern is not UNSET:
@@ -21766,8 +19336,6 @@ class DimensionEntity(Entity):
             out["order"] = self.order
         if self.overrides is not UNSET:
             out["overrides"] = list(self.overrides)
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.prefix is not UNSET:
             out["prefix"] = self.prefix
         if self.refs is not UNSET:
@@ -21833,7 +19401,6 @@ class DimensionEntity(Entity):
             ext_weight=UNSET if "extWeight" not in data else None if data["extWeight"] is None else float(data["extWeight"]),
             font=data.get("font", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             level=UNSET if "level" not in data else None if data["level"] is None else DimensionLevel.from_json(data["level"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -21843,7 +19410,6 @@ class DimensionEntity(Entity):
             options=UNSET if "options" not in data else None if data["options"] is None else DimensionOptions.from_json(data["options"]),
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             prefix=data.get("prefix", UNSET),
             refs=UNSET if "refs" not in data else None if data["refs"] is None else DimensionRefs.from_json(data["refs"]),
             style=UNSET if "style" not in data else None if data["style"] is None else _enum_in(DimensionStyle, data["style"]),
@@ -23437,142 +21003,6 @@ class DoorApproachProfile(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class DoorSource(_Model):
-    """The doors' layer and which of its attributes say what.
-    Attributes:
-        layer: The layer's id. A layer the project no longer has is said when the locator is built.
-        street: Yol: the street's name, with its kind as written (“Atatürk Bulvarı”).
-        door: Kapı no: the outer door number (“12”, “12/A”).
-        code: Adres kodu (UAVT): a query that is one finds its door.
-    """
-    layer: str
-    street: str
-    door: str
-    building: str | None | Unset = UNSET
-    code: str | None | Unset = UNSET
-    district: str | None | Unset = UNSET
-    neighbourhood: str | None | Unset = UNSET
-    postcode: str | None | Unset = UNSET
-    province: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["street"] = self.street
-        out["door"] = self.door
-        if self.building is not UNSET:
-            out["building"] = self.building
-        if self.code is not UNSET:
-            out["code"] = self.code
-        if self.district is not UNSET:
-            out["district"] = self.district
-        if self.neighbourhood is not UNSET:
-            out["neighbourhood"] = self.neighbourhood
-        if self.postcode is not UNSET:
-            out["postcode"] = self.postcode
-        if self.province is not UNSET:
-            out["province"] = self.province
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DoorSource:
-        return cls(
-            layer=data["layer"],
-            street=data["street"],
-            door=data["door"],
-            building=data.get("building", UNSET),
-            code=data.get("code", UNSET),
-            district=data.get("district", UNSET),
-            neighbourhood=data.get("neighbourhood", UNSET),
-            postcode=data.get("postcode", UNSET),
-            province=data.get("province", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DraftParcel(_Model):
-    """A parcel a draft would make: its area, identity and stated area as read when drafted, its rings as drawn then and the
-    lengths the document states.
-    """
-    uid: str
-    ada: str
-    parsel: str
-    rings: list[DraftRing]
-    il: str | Unset = UNSET
-    ilce: str | Unset = UNSET
-    lengths: list[StatedLength] | Unset = UNSET
-    mahalle: str | Unset = UNSET
-    stated_area: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["uid"] = self.uid
-        out["ada"] = self.ada
-        out["parsel"] = self.parsel
-        out["rings"] = [e0.to_json() for e0 in self.rings]
-        if self.il is not UNSET:
-            out["il"] = self.il
-        if self.ilce is not UNSET:
-            out["ilce"] = self.ilce
-        if self.lengths is not UNSET:
-            out["lengths"] = [e0.to_json() for e0 in self.lengths]
-        if self.mahalle is not UNSET:
-            out["mahalle"] = self.mahalle
-        if self.stated_area is not UNSET:
-            out["statedArea"] = self.stated_area
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DraftParcel:
-        return cls(
-            uid=data["uid"],
-            ada=data["ada"],
-            parsel=data["parsel"],
-            rings=[DraftRing.from_json(e0) for e0 in data["rings"]],
-            il=data.get("il", UNSET),
-            ilce=data.get("ilce", UNSET),
-            lengths=[StatedLength.from_json(e0) for e0 in data["lengths"]] if "lengths" in data else UNSET,
-            mahalle=data.get("mahalle", UNSET),
-            stated_area=data.get("statedArea", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DraftRing(_Model):
-    """A draft's ring as its area was when drafted: its part, whether a hole, its vertices and each edge's bulge (none: all
-    straight).
-    Attributes:
-        pts: Unit: length.
-        bulges: Unit: 1.
-        part: Unit: index.
-    """
-    pts: list[Vec2]
-    bulges: list[float] | Unset = UNSET
-    hole: bool | Unset = UNSET
-    part: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["pts"] = [_vec2_out(e0) for e0 in self.pts]
-        if self.bulges is not UNSET:
-            out["bulges"] = [float(e0) for e0 in self.bulges]
-        if self.hole is not UNSET:
-            out["hole"] = self.hole
-        if self.part is not UNSET:
-            out["part"] = self.part
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DraftRing:
-        return cls(
-            pts=[Vec2.from_json(e0) for e0 in data["pts"]],
-            bulges=[float(e0) for e0 in data["bulges"]] if "bulges" in data else UNSET,
-            hole=data.get("hole", UNSET),
-            part=data.get("part", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class DrawingAudit(_Model):
     """Input of `cad.drawing.audit` v1. Finds what the drawing carries broken (`AuditCode`) and the named resources
     nothing uses (empty layers and groups and unplaced block definitions as `cad.layers.edit`'s purge finds them, not
@@ -24877,7 +22307,7 @@ class EllipseEntity(Entity):
     """DXF ELLIPSE: centre, major axis vector, minor/major ratio, parameters t0 → t1.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         c: Unit: length.
         major: Unit: length.
         ratio: Unit: 1.
@@ -24892,8 +22322,6 @@ class EllipseEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -24904,8 +22332,6 @@ class EllipseEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -24932,13 +22358,11 @@ class EllipseEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -24966,8 +22390,6 @@ class EllipseEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -24978,8 +22400,6 @@ class EllipseEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -25010,13 +22430,11 @@ class EllipseEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -26740,7 +24158,7 @@ class EntitiesOffset(_Model):
     `entity_not_found` (each id in order), `layer_locked` (an object on a
     locked layer, by itself or a group above it, at `uids[i]`: nothing is
     written), `not_offsettable` (an object of another kind, at `uids[i]`),
-    the target layer's `layer_not_found`, `not_a_layer`, `service_layer` and
+    the target layer's `layer_not_found`, `not_a_layer` and
     `layer_locked` at `layerId`, then `offset_failed`; on the desktop also
     `slots_exhausted`.
     Attributes:
@@ -28313,78 +25731,6 @@ class EscapesPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class EventLink(_Model):
-    """A link: the events of one layer on the routes of some others.
-    Attributes:
-        id: Letters, digits, `-`, `_`, `.`; 1–64; unique in the project.
-        name: What the windows show; trimmed, 1–64 characters.
-        events: The event layer's id: the objects it holds are the events (points, or lines and polylines).
-        routes: The route layers' ids (1–16, none twice, none the event layer).
-        route_field: The routes' id field: a route is the first object of an id.
-        event_route: The events' attribute naming their route.
-        from_: A line event's from and to measure attributes (`line` only, and then both required).
-        measure: A point event's measure attribute (`point` only, and then required).
-        offset: The attribute of the offset from the route (m, perpendicular); none: the event is on the route.
-        side: The side a positive offset lies on; written only when not `right`.
-        tolerance: How far (m) an event may lie from its route's place before a write moves it; none: 0,001. Unit: length.
-    """
-    id: str
-    name: str
-    events: str
-    kind: EventLinkKind | EventLinkKindName
-    routes: list[str]
-    route_field: str
-    event_route: str
-    from_: str | None | Unset = UNSET
-    measure: str | None | Unset = UNSET
-    offset: str | None | Unset = UNSET
-    side: EventSide | EventSideName | Unset = UNSET
-    to: str | None | Unset = UNSET
-    tolerance: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["events"] = self.events
-        out["kind"] = _enum_out(self.kind)
-        out["routes"] = list(self.routes)
-        out["routeField"] = self.route_field
-        out["eventRoute"] = self.event_route
-        if self.from_ is not UNSET:
-            out["from"] = self.from_
-        if self.measure is not UNSET:
-            out["measure"] = self.measure
-        if self.offset is not UNSET:
-            out["offset"] = self.offset
-        if self.side is not UNSET:
-            out["side"] = _enum_out(self.side)
-        if self.to is not UNSET:
-            out["to"] = self.to
-        if self.tolerance is not UNSET:
-            out["tolerance"] = None if self.tolerance is None else float(self.tolerance)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> EventLink:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            events=data["events"],
-            kind=_enum_in(EventLinkKind, data["kind"]),
-            routes=list(data["routes"]),
-            route_field=data["routeField"],
-            event_route=data["eventRoute"],
-            from_=data.get("from", UNSET),
-            measure=data.get("measure", UNSET),
-            offset=data.get("offset", UNSET),
-            side=_enum_in(EventSide, data["side"]) if "side" in data else UNSET,
-            to=data.get("to", UNSET),
-            tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else float(data["tolerance"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ExchangeCell(_Model):
     """A cell: the format, what it did to the aspect, how many objects it touched and what (the kinds not written, `circle →
     polygon`, the attributes' names, the greatest offset in metres).
@@ -28521,8 +25867,8 @@ class ExchangeKindCount(_Model):
 @dataclass(kw_only=True, slots=True)
 class ExchangeLoss(_Model):
     """A semantic loss: its kind (one of [`EXCHANGE_LOSSES`]), how many, what changed into what where it is one change
-    (`circle → polygon`, an attribute's name, a block's name, what of a table, a relation's name), and the original
-    objects' persistent ids (at most 100; none for a relation).
+    (`circle → polygon`, an attribute's name, a block's name, what of a table), and the original
+    objects' persistent ids (at most 100).
     Attributes:
         count: Unit: count.
     """
@@ -28616,7 +25962,7 @@ class ExchangeMatrixed(_Model):
 class ExchangeNumeric(_Model):
     """The numeric differences, the greatest over the objects matched (metres, square metres; none: nothing to measure),
     the object of the greatest offset, and how many lie farther than the tolerance. Each of the curves' shape, the
-    length and the area is decided apart (gis-usage-report GIS-039, docs/adr/1096): the curve's points between its
+    length and the area is decided apart (docs/adr/1096): the curve's points between its
     vertices against the original within the tolerance; the length within 2·n·tolerance (n vertices); the area within
     the perimeter × tolerance. How many objects break each, and the worst one's id; absent when none.
     Attributes:
@@ -28989,36 +26335,6 @@ class ExportTable(_Model):
             groups=data.get("groups", UNSET),
             numbers=_enum_in(TableNumbers, data["numbers"]) if "numbers" in data else TableNumbers.SHOWN,
             overwrite=data["overwrite"] if "overwrite" in data else False,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ExtensionPin(_Model):
-    """The extension an extension's tool came from when it was chosen (docs/adr/8057 §12, §13): a form's action, a
-    model's step. The package's content digest covers the tool's descriptor, its code, its environment's lock and the
-    capabilities it asks for.
-    Attributes:
-        extension: The extension's id (`tr.ornek.vitrin`).
-        version: Its version then (`1.0.1`).
-        digest: Its package's content digest then: `sha256:` and 64 lower-case hex digits.
-    """
-    extension: str
-    version: str
-    digest: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["extension"] = self.extension
-        out["version"] = self.version
-        out["digest"] = self.digest
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ExtensionPin:
-        return cls(
-            extension=data["extension"],
-            version=data["version"],
-            digest=data["digest"],
         )
 
 
@@ -29515,89 +26831,18 @@ class ExtractionRecipe(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class FeatureFeed(_Model):
-    """Where a layer's objects came from, to take them again.
-    Attributes:
-        bbox: The area asked, `[x₁, y₁, x₂, y₂]` in the project's system; absent: all. Unit: length.
-        fetched: When they were last taken (RFC 3339).
-        filter: CQL, or ArcGIS's `where`.
-        key: The attribute that matches objects when they are taken again.
-        limit: Unit: count.
-        name: WFS's type, OGC's collection, ArcGIS's layer.
-        srid: The system asked of the service. Unit: epsg.
-        version: WFS's version.
-    """
-    kind: FeedKind | FeedKindName
-    url: str
-    bbox: list[float] | None | Unset = UNSET
-    connection: str | None | Unset = UNSET
-    fetched: str | None | Unset = UNSET
-    filter: str | None | Unset = UNSET
-    key: str | None | Unset = UNSET
-    limit: int | None | Unset = UNSET
-    name: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-    version: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["url"] = self.url
-        if self.bbox is not UNSET:
-            out["bbox"] = None if self.bbox is None else [float(e0) for e0 in self.bbox]
-        if self.connection is not UNSET:
-            out["connection"] = self.connection
-        if self.fetched is not UNSET:
-            out["fetched"] = self.fetched
-        if self.filter is not UNSET:
-            out["filter"] = self.filter
-        if self.key is not UNSET:
-            out["key"] = self.key
-        if self.limit is not UNSET:
-            out["limit"] = self.limit
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        if self.version is not UNSET:
-            out["version"] = self.version
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FeatureFeed:
-        return cls(
-            kind=_enum_in(FeedKind, data["kind"]),
-            url=data["url"],
-            bbox=UNSET if "bbox" not in data else None if data["bbox"] is None else [float(e0) for e0 in data["bbox"]],
-            connection=data.get("connection", UNSET),
-            fetched=data.get("fetched", UNSET),
-            filter=data.get("filter", UNSET),
-            key=data.get("key", UNSET),
-            limit=data.get("limit", UNSET),
-            name=data.get("name", UNSET),
-            srid=data.get("srid", UNSET),
-            version=data.get("version", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class FieldChoice(_Model):
     """One value of a field's value list: the code written to the attribute
     and the label shown for it.
     Attributes:
         description: What the value means, said beside it in a list: 1–500 characters.
-        from_: The first day the value holds (`YYYY-AA-GG`); before it a new choice does not
-            offer it, as a retired one.
         retired: Kullanımdan kalktı: a record that holds it keeps it and shows it, a new
             choice does not offer it, a form does not write it anew. Written only as `true`.
-        until: The last day the value holds (`YYYY-AA-GG`); after it a new choice does not offer it.
     """
     code: str
     label: str
     description: str | None | Unset = UNSET
-    from_: str | None | Unset = UNSET
     retired: bool | Unset = UNSET
-    until: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -29605,12 +26850,8 @@ class FieldChoice(_Model):
         out["label"] = self.label
         if self.description is not UNSET:
             out["description"] = self.description
-        if self.from_ is not UNSET:
-            out["from"] = self.from_
         if self.retired is not UNSET:
             out["retired"] = self.retired
-        if self.until is not UNSET:
-            out["until"] = self.until
         return out
 
     @classmethod
@@ -29619,107 +26860,7 @@ class FieldChoice(_Model):
             code=data["code"],
             label=data["label"],
             description=data.get("description", UNSET),
-            from_=data.get("from", UNSET),
             retired=data.get("retired", UNSET),
-            until=data.get("until", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FieldColumn(_Model):
-    """A bound table's column as its field keeps it.
-    Attributes:
-        check: The table's CHECK constraint that ties the column to a list of values, by its name or, for one
-            without a name, its text: the field's values are that list, read again with every reading of the table.
-        made: The value the table makes itself, as its SQL text: a default it works out for a new row (`now()`, `uuidv7()`,
-            `nextval('…')`), an identity's clause (`GENERATED BY DEFAULT AS IDENTITY`, `GENERATED ALWAYS
-            AS IDENTITY`) or a generated column's with its expression (`GENERATED ALWAYS AS (…) STORED`).
-            A new object leaves the field empty for it and the form says the database gives it; a value the table always
-            makes (an always-numbered identity, a generated column) is never written and a kept record's is not changed.
-        refers: The table the column's foreign key refers to: the field's values are that table's rows, read
-            again with every reading of the table.
-    """
-    check: str | None | Unset = UNSET
-    made: str | None | Unset = UNSET
-    refers: ColumnRefers | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.check is not UNSET:
-            out["check"] = self.check
-        if self.made is not UNSET:
-            out["made"] = self.made
-        if self.refers is not UNSET:
-            out["refers"] = None if self.refers is None else self.refers.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FieldColumn:
-        return cls(
-            check=data.get("check", UNSET),
-            made=data.get("made", UNSET),
-            refers=UNSET if "refers" not in data else None if data["refers"] is None else ColumnRefers.from_json(data["refers"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FieldDomain(_Model):
-    """A value list of the project: a coded list (`values`) or a range (`min`, `max`), never both.
-    Attributes:
-        id: Its stable id: what a field links to.
-        kind: The kind of field it fits: a field linking it is of this kind.
-        max: A range's greatest value, in its canonical text; included.
-        max_exclusive: `max` itself left out of the range; written only as `true`.
-        min: A range's least value, in its canonical text; included.
-        min_exclusive: `min` itself left out of the range; written only as `true`.
-        unit: The unit a number list's values are in (`m²`), copied to the fields linking it.
-        values: A coded list's values, in their order (labels, retired codes as a field's list has them).
-    """
-    id: str
-    name: str
-    kind: LayerFieldKind | LayerFieldKindName
-    description: str | None | Unset = UNSET
-    max: str | None | Unset = UNSET
-    max_exclusive: bool | Unset = UNSET
-    min: str | None | Unset = UNSET
-    min_exclusive: bool | Unset = UNSET
-    unit: str | None | Unset = UNSET
-    values: list[FieldChoice] | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        if self.description is not UNSET:
-            out["description"] = self.description
-        if self.max is not UNSET:
-            out["max"] = self.max
-        if self.max_exclusive is not UNSET:
-            out["maxExclusive"] = self.max_exclusive
-        if self.min is not UNSET:
-            out["min"] = self.min
-        if self.min_exclusive is not UNSET:
-            out["minExclusive"] = self.min_exclusive
-        if self.unit is not UNSET:
-            out["unit"] = self.unit
-        if self.values is not UNSET:
-            out["values"] = None if self.values is None else [e0.to_json() for e0 in self.values]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FieldDomain:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            kind=_enum_in(LayerFieldKind, data["kind"]),
-            description=data.get("description", UNSET),
-            max=data.get("max", UNSET),
-            max_exclusive=data.get("maxExclusive", UNSET),
-            min=data.get("min", UNSET),
-            min_exclusive=data.get("minExclusive", UNSET),
-            unit=data.get("unit", UNSET),
-            values=UNSET if "values" not in data else None if data["values"] is None else [FieldChoice.from_json(e0) for e0 in data["values"]],
         )
 
 
@@ -29759,39 +26900,6 @@ class FieldFormat(_Model):
             prefix=data.get("prefix", UNSET),
             suffix=data.get("suffix", UNSET),
             unit=UNSET if "unit" not in data else None if data["unit"] is None else _enum_in(FieldUnit, data["unit"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FieldGroup(_Model):
-    """A group of fields whose values go together.
-    Attributes:
-        name: The group's name, once in the layer.
-        fields: Its fields' keys, in its order: 2–8 single-valued listed fields.
-        rows: The combinations allowed.
-        restrictive: A combination none of its rows allows is refused (advisory: warned).
-    """
-    name: str
-    fields: list[str]
-    rows: list[Combination]
-    restrictive: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["fields"] = list(self.fields)
-        out["rows"] = [e0.to_json() for e0 in self.rows]
-        if self.restrictive is not UNSET:
-            out["restrictive"] = self.restrictive
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FieldGroup:
-        return cls(
-            name=data["name"],
-            fields=list(data["fields"]),
-            rows=[Combination.from_json(e0) for e0 in data["rows"]],
-            restrictive=data.get("restrictive", UNSET),
         )
 
 
@@ -30115,260 +27223,6 @@ class FormAnswerChange(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class FormBody(_Model):
-    """A form's content: its items and the draft's revision (each kept change adds one).
-    Attributes:
-        revision: Raised by one with every saved change to the draft: an update names the revision it was made on. Unit: version.
-        clear_hidden: A write through the form empties the fields the record hides; written only
-            as `true`. Without it a hidden field keeps its value.
-        scope: Kapsam: an expression over the layer's fields and the `@` values; a Veri girişi
-            reads and writes, through this form, only the records it holds true for (`@kullanici`,
-            `@kullanici_eposta` the person signed in). None: every record of the layer. At most
-            `MOST_SCOPE_LETTERS` letters.
-        steps: Adım adım: the tabs are steps, taken in order with Geri and İleri; a step with
-            an error is not left forward. Only a form of tabs; written only as `true`.
-        tests: The designer's scenarios: values typed into a record and what the form made of
-            them, run again whenever the form changes.
-        translations: The form's words in other languages, by language tag (`en`, `de`, `ar`): its
-            name and its items' labels and help. Only what is shown changes; the values, codes and rules are
-            the form's own.
-        workflow: The records' workflow: their state, the steps between states, the states that
-            lock a record.
-    """
-    revision: int
-    items: list[FormItem]
-    clear_hidden: bool | Unset = UNSET
-    scope: str | None | Unset = UNSET
-    steps: bool | Unset = UNSET
-    tests: list[FormTest] | Unset = UNSET
-    translations: dict[str, FormTranslation] | Unset = UNSET
-    workflow: FormWorkflow | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["revision"] = self.revision
-        out["items"] = [e0.to_json() for e0 in self.items]
-        if self.clear_hidden is not UNSET:
-            out["clearHidden"] = self.clear_hidden
-        if self.scope is not UNSET:
-            out["scope"] = self.scope
-        if self.steps is not UNSET:
-            out["steps"] = self.steps
-        if self.tests is not UNSET:
-            out["tests"] = [e0.to_json() for e0 in self.tests]
-        if self.translations is not UNSET:
-            out["translations"] = {k0: e0.to_json() for k0, e0 in self.translations.items()}
-        if self.workflow is not UNSET:
-            out["workflow"] = None if self.workflow is None else self.workflow.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormBody:
-        return cls(
-            revision=data["revision"],
-            items=[FormItem.from_json(e0) for e0 in data["items"]],
-            clear_hidden=data.get("clearHidden", UNSET),
-            scope=data.get("scope", UNSET),
-            steps=data.get("steps", UNSET),
-            tests=[FormTest.from_json(e0) for e0 in data["tests"]] if "tests" in data else UNSET,
-            translations={k0: FormTranslation.from_json(e0) for k0, e0 in data["translations"].items()} if "translations" in data else UNSET,
-            workflow=UNSET if "workflow" not in data else None if data["workflow"] is None else FormWorkflow.from_json(data["workflow"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormCheck(_Model):
-    """A check of a field: an expression that must be true when the field is shown and filled, and what
-    the form says when it is not.
-    Attributes:
-        on: When it is asked; none: as the value changes. A check asked later is still
-            asked of every save that reaches it: the moment only says when the form shows it.
-        warning: A soft check: when not true it warns and the record is still written; written only as `true`.
-    """
-    rule: str
-    message: str
-    on: CheckMoment | CheckMomentName | None | Unset = UNSET
-    warning: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["rule"] = self.rule
-        out["message"] = self.message
-        if self.on is not UNSET:
-            out["on"] = None if self.on is None else _enum_out(self.on)
-        if self.warning is not UNSET:
-            out["warning"] = self.warning
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormCheck:
-        return cls(
-            rule=data["rule"],
-            message=data["message"],
-            on=UNSET if "on" not in data else None if data["on"] is None else _enum_in(CheckMoment, data["on"]),
-            warning=data.get("warning", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormComment(_Model):
-    """A reviewer's comment on a form or one of its items.
-    Attributes:
-        id: 1, 2, …: one more than the form's last. Unit: count.
-        author: Who wrote it and when (as the command was given them).
-        item: The item it is about; none: the form.
-        resolved: Settled; written only as `true`.
-    """
-    id: int
-    text: str
-    at: str | None | Unset = UNSET
-    author: str | None | Unset = UNSET
-    item: str | None | Unset = UNSET
-    resolved: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["text"] = self.text
-        if self.at is not UNSET:
-            out["at"] = self.at
-        if self.author is not UNSET:
-            out["author"] = self.author
-        if self.item is not UNSET:
-            out["item"] = self.item
-        if self.resolved is not UNSET:
-            out["resolved"] = self.resolved
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormComment:
-        return cls(
-            id=data["id"],
-            text=data["text"],
-            at=data.get("at", UNSET),
-            author=data.get("author", UNSET),
-            item=data.get("item", UNSET),
-            resolved=data.get("resolved", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormLookup(_Model):
-    """A field's list of values from another layer.
-    Attributes:
-        layer: The list's layer id.
-        key: Its field's key whose value is written; `$uid`: the object's persistent id (a reference).
-        columns: Its layer's fields shown beside a value's label in the list and under the chosen value,
-            in order; at most [`MOST_LOOKUP_COLUMNS`].
-        copy: The chosen object's fields copied into the record's when the value is chosen:
-            a copy, kept when the source changes.
-        duplicates: What a code held by more than one of the list's objects is.
-        filter: Asked of each of the list's objects (its fields by name, the project's `@` values).
-        label: Its field's key shown; none: the key's.
-        limit: How many values a page of the list holds: a form's state carries the
-            first ones and the count of the rest; searching reaches them all. None: every value. Unit: count.
-        matches: The list's object is offered when its field equals the record's (a chain: il, ilçe, mahalle).
-        sort: The list's order: by a field of its layer; none: the labels' natural order.
-        spatial: Only the list's objects standing so to the record's geometry are offered.
-        stamp: A text field of the record that is told where the copy came from: the
-            layer, the code, the copied values' fingerprint and the day.
-    """
-    layer: str
-    key: str
-    columns: list[str] | Unset = UNSET
-    copy: list[LookupCopy] | Unset = UNSET
-    duplicates: LookupDuplicates | LookupDuplicatesName | Unset = UNSET
-    filter: str | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    limit: int | None | Unset = UNSET
-    matches: list[LookupMatch] | Unset = UNSET
-    sort: LookupSort | None | Unset = UNSET
-    spatial: LookupSpatial | None | Unset = UNSET
-    stamp: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["key"] = self.key
-        if self.columns is not UNSET:
-            out["columns"] = list(self.columns)
-        if self.copy is not UNSET:
-            out["copy"] = [e0.to_json() for e0 in self.copy]
-        if self.duplicates is not UNSET:
-            out["duplicates"] = _enum_out(self.duplicates)
-        if self.filter is not UNSET:
-            out["filter"] = self.filter
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.limit is not UNSET:
-            out["limit"] = self.limit
-        if self.matches is not UNSET:
-            out["matches"] = [e0.to_json() for e0 in self.matches]
-        if self.sort is not UNSET:
-            out["sort"] = None if self.sort is None else self.sort.to_json()
-        if self.spatial is not UNSET:
-            out["spatial"] = None if self.spatial is None else self.spatial.to_json()
-        if self.stamp is not UNSET:
-            out["stamp"] = self.stamp
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormLookup:
-        return cls(
-            layer=data["layer"],
-            key=data["key"],
-            columns=list(data["columns"]) if "columns" in data else UNSET,
-            copy=[LookupCopy.from_json(e0) for e0 in data["copy"]] if "copy" in data else UNSET,
-            duplicates=_enum_in(LookupDuplicates, data["duplicates"]) if "duplicates" in data else UNSET,
-            filter=data.get("filter", UNSET),
-            label=data.get("label", UNSET),
-            limit=data.get("limit", UNSET),
-            matches=[LookupMatch.from_json(e0) for e0 in data["matches"]] if "matches" in data else UNSET,
-            sort=UNSET if "sort" not in data else None if data["sort"] is None else LookupSort.from_json(data["sort"]),
-            spatial=UNSET if "spatial" not in data else None if data["spatial"] is None else LookupSpatial.from_json(data["spatial"]),
-            stamp=data.get("stamp", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormRelease(_Model):
-    """A frozen copy of a form's body: what data entry and the write profile use.
-    Attributes:
-        version: 1, 2, …: one more than the release before. Unit: version.
-        digest: The first 32 hex digits of the SHA-256 of the body's canonical JSON ([`body_digest`]).
-        fields: The layer's fields the body binds as they were at publishing ([`bound_fields_digest`]): a
-            release whose fields changed since is said. None: published before it was kept.
-        note: What changed, as the publisher wrote it.
-    """
-    version: int
-    digest: str
-    body: FormBody
-    fields: str | None | Unset = UNSET
-    note: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["version"] = self.version
-        out["digest"] = self.digest
-        out["body"] = self.body.to_json()
-        if self.fields is not UNSET:
-            out["fields"] = self.fields
-        if self.note is not UNSET:
-            out["note"] = self.note
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormRelease:
-        return cls(
-            version=data["version"],
-            digest=data["digest"],
-            body=FormBody.from_json(data["body"]),
-            fields=data.get("fields", UNSET),
-            note=data.get("note", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class FormRow(_Model):
     """One row of the model quality control form as published.
     Attributes:
@@ -30405,160 +27259,6 @@ class FormRow(_Model):
             evidence=data["evidence"],
             note=data["note"],
             basis=data.get("basis", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormTest(_Model):
-    """A scenario of a form: a record's typed values and what the form showed, required,
-    locked, wrote and said for them.
-    Attributes:
-        name: Unique in the form; trimmed, 1–64 characters.
-        new: A new record: the form's defaults fill it. Written only as `true`.
-        values: The values typed, by the layer fields' keys, onto an empty record.
-    """
-    name: str
-    expect: FormTestExpect
-    new: bool | Unset = UNSET
-    values: dict[str, str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["expect"] = self.expect.to_json()
-        if self.new is not UNSET:
-            out["new"] = self.new
-        if self.values is not UNSET:
-            out["values"] = dict(self.values)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormTest:
-        return cls(
-            name=data["name"],
-            expect=FormTestExpect.from_json(data["expect"]),
-            new=data.get("new", UNSET),
-            values=dict(data["values"]) if "values" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormTestExpect(_Model):
-    """What a scenario expects.
-    Attributes:
-        attrs: The record after the form: its attributes by the fields' names.
-        issues: What the form said: each issue's code, `@` and its item when it has one (`form_required@not`).
-        shown: The items shown, required and read-only, by their ids in the form's order.
-    """
-    attrs: dict[str, str] | Unset = UNSET
-    issues: list[str] | Unset = UNSET
-    read_only: list[str] | Unset = UNSET
-    required: list[str] | Unset = UNSET
-    shown: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.attrs is not UNSET:
-            out["attrs"] = dict(self.attrs)
-        if self.issues is not UNSET:
-            out["issues"] = list(self.issues)
-        if self.read_only is not UNSET:
-            out["readOnly"] = list(self.read_only)
-        if self.required is not UNSET:
-            out["required"] = list(self.required)
-        if self.shown is not UNSET:
-            out["shown"] = list(self.shown)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormTestExpect:
-        return cls(
-            attrs=dict(data["attrs"]) if "attrs" in data else UNSET,
-            issues=list(data["issues"]) if "issues" in data else UNSET,
-            read_only=list(data["readOnly"]) if "readOnly" in data else UNSET,
-            required=list(data["required"]) if "required" in data else UNSET,
-            shown=list(data["shown"]) if "shown" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormTranslation(_Model):
-    """A form's words in one language.
-    Attributes:
-        items: Item ids to their words.
-        name: The form's name; none: its own.
-    """
-    items: dict[str, ItemWords] | Unset = UNSET
-    name: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.items is not UNSET:
-            out["items"] = {k0: e0.to_json() for k0, e0 in self.items.items()}
-        if self.name is not UNSET:
-            out["name"] = self.name
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormTranslation:
-        return cls(
-            items={k0: ItemWords.from_json(e0) for k0, e0 in data["items"].items()} if "items" in data else UNSET,
-            name=data.get("name", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FormWorkflow(_Model):
-    """A form's workflow (İş akışı): a listed field holds each record's state; a step
-    (`cad.forms.transition`) takes a record from one state to another, the form valid when the step
-    says so and a reason written when it names one; a locked state's record is read-only until a step
-    takes it out.
-    Attributes:
-        field: The state field's key: a single-valued field with a value list.
-        initial: The state a new record starts in: a code of its list.
-        steps: The steps, in their order (the editor's buttons).
-        drafts: The draft states: a record in one may be kept incomplete, the form's own
-            requirements warn; the layer's and the subtype's still refuse.
-        locked: The states whose records are read-only.
-        log: A text field's key each step appends a line to: the moment, the person, the step,
-            the states and the reason; read-only in the form.
-        notes: A text field's key each step writes its notes on the record's fields to: the
-            latest step's notes as canonical JSON (`{"<field key>":"<note>"}`), emptied by a step without;
-            read-only in the form, shown under the fields.
-    """
-    field: str
-    initial: str
-    steps: list[WorkflowStep]
-    drafts: list[str] | Unset = UNSET
-    locked: list[str] | Unset = UNSET
-    log: str | None | Unset = UNSET
-    notes: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        out["initial"] = self.initial
-        out["steps"] = [e0.to_json() for e0 in self.steps]
-        if self.drafts is not UNSET:
-            out["drafts"] = list(self.drafts)
-        if self.locked is not UNSET:
-            out["locked"] = list(self.locked)
-        if self.log is not UNSET:
-            out["log"] = self.log
-        if self.notes is not UNSET:
-            out["notes"] = self.notes
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FormWorkflow:
-        return cls(
-            field=data["field"],
-            initial=data["initial"],
-            steps=[WorkflowStep.from_json(e0) for e0 in data["steps"]],
-            drafts=list(data["drafts"]) if "drafts" in data else UNSET,
-            locked=list(data["locked"]) if "locked" in data else UNSET,
-            log=data.get("log", UNSET),
-            notes=data.get("notes", UNSET),
         )
 
 
@@ -30833,80 +27533,6 @@ class GeorefSource(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class GnssPoint(_Model):
-    """A GNSS position as the file wrote it: its kind
-    (`wpt`, `rtept`, `trkpt` of GPX; `gga` of NMEA), its name, its WGS 84
-    latitude and longitude (degrees), its height as written (GPX's `ele`;
-    GGA's above mean sea level), the geoid's height above the WGS 84
-    ellipsoid, the ellipsoidal height (the two summed, when both are
-    given), its time as the file gives it, its fix (named: `3B`, `RTK
-    sabit` …), satellites in use, HDOP, and the file's line.
-    Attributes:
-        lat: Unit: deg.
-        lon: Unit: deg.
-        line: Unit: count.
-        ellipsoidal: Unit: m.
-        geoid: Unit: m.
-        hdop: Unit: 1.
-        height: Unit: m.
-        satellites: Unit: count.
-    """
-    kind: str
-    lat: float
-    lon: float
-    line: int
-    ellipsoidal: float | None | Unset = UNSET
-    fix: str | None | Unset = UNSET
-    geoid: float | None | Unset = UNSET
-    hdop: float | None | Unset = UNSET
-    height: float | None | Unset = UNSET
-    name: str | None | Unset = UNSET
-    satellites: int | None | Unset = UNSET
-    time: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = self.kind
-        out["lat"] = float(self.lat)
-        out["lon"] = float(self.lon)
-        out["line"] = self.line
-        if self.ellipsoidal is not UNSET:
-            out["ellipsoidal"] = None if self.ellipsoidal is None else float(self.ellipsoidal)
-        if self.fix is not UNSET:
-            out["fix"] = self.fix
-        if self.geoid is not UNSET:
-            out["geoid"] = None if self.geoid is None else float(self.geoid)
-        if self.hdop is not UNSET:
-            out["hdop"] = None if self.hdop is None else float(self.hdop)
-        if self.height is not UNSET:
-            out["height"] = None if self.height is None else float(self.height)
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.satellites is not UNSET:
-            out["satellites"] = self.satellites
-        if self.time is not UNSET:
-            out["time"] = self.time
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GnssPoint:
-        return cls(
-            kind=data["kind"],
-            lat=float(data["lat"]),
-            lon=float(data["lon"]),
-            line=data["line"],
-            ellipsoidal=UNSET if "ellipsoidal" not in data else None if data["ellipsoidal"] is None else float(data["ellipsoidal"]),
-            fix=data.get("fix", UNSET),
-            geoid=UNSET if "geoid" not in data else None if data["geoid"] is None else float(data["geoid"]),
-            hdop=UNSET if "hdop" not in data else None if data["hdop"] is None else float(data["hdop"]),
-            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
-            name=data.get("name", UNSET),
-            satellites=data.get("satellites", UNSET),
-            time=data.get("time", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class GradedPoint(_Model):
     """The high or low point of `cad.entities.grade`: its vertex after the write (0-based), whether that
     vertex was added (else an existing one lay there), its horizontal distance from the start along the path, its place
@@ -30988,7 +27614,7 @@ class GridEntity(Entity):
     """A grid (docs/adr/0343).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its start and end. Unit: length.
         name: Its label (A, B … 1, 2 …), on the wire `name`: an object's own `label` is another field.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -31004,8 +27630,6 @@ class GridEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         ends: A gapped grid (docs/adr/0725 §5): the end segments it shows, each this long on paper, millimetres, its middle
             left out; absent: the whole grid. Unit: paper-mm.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31016,8 +27640,6 @@ class GridEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -31045,13 +27667,11 @@ class GridEntity(Entity):
     color: str | None | Unset = UNSET
     ends: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -31085,8 +27705,6 @@ class GridEntity(Entity):
             out["ends"] = None if self.ends is None else float(self.ends)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -31097,8 +27715,6 @@ class GridEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -31129,13 +27745,11 @@ class GridEntity(Entity):
             color=data.get("color", UNSET),
             ends=UNSET if "ends" not in data else None if data["ends"] is None else float(data["ends"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -31429,116 +28043,6 @@ class GridsPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class GuardrailDef(_Model):
-    """A guardrail: its corridor and the corridor's revision it was made from, its rule, the step its
-    crosses are read at, and how far outward from the hinge the rail stands.
-    Attributes:
-        step: Unit: m.
-        corridor_revision: Unit: version.
-        offset: Unit: m.
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    corridor: str
-    rule: GuardrailRuleDef
-    step: float
-    corridor_revision: int | Unset = UNSET
-    offset: float | Unset = UNSET
-    revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["corridor"] = self.corridor
-        out["rule"] = self.rule.to_json()
-        out["step"] = float(self.step)
-        if self.corridor_revision is not UNSET:
-            out["corridorRevision"] = self.corridor_revision
-        if self.offset is not UNSET:
-            out["offset"] = float(self.offset)
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GuardrailDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            corridor=data["corridor"],
-            rule=GuardrailRuleDef.from_json(data["rule"]),
-            step=float(data["step"]),
-            corridor_revision=data.get("corridorRevision", UNSET),
-            offset=float(data["offset"]) if "offset" in data else UNSET,
-            revision=data.get("revision", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GuardrailRuleDef(_Model):
-    """A guardrail rule: the standard's table it comes from (`source`, required: KentOS has no number of
-    its own), its rows, the lengths added before (the approach end) and after a warranted stretch, the least gap left
-    between two runs.
-    Attributes:
-        approach: Unit: m.
-        leaving: Unit: m.
-        gap: Unit: m.
-    """
-    source: str
-    warrants: list[GuardrailWarrantDef]
-    approach: float
-    leaving: float
-    gap: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source
-        out["warrants"] = [e0.to_json() for e0 in self.warrants]
-        out["approach"] = float(self.approach)
-        out["leaving"] = float(self.leaving)
-        out["gap"] = float(self.gap)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GuardrailRuleDef:
-        return cls(
-            source=data["source"],
-            warrants=[GuardrailWarrantDef.from_json(e0) for e0 in data["warrants"]],
-            approach=float(data["approach"]),
-            leaving=float(data["leaving"]),
-            gap=float(data["gap"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GuardrailWarrantDef(_Model):
-    """A row of a guardrail rule: a barrier where the fill is at least `height` high and, with `slope`,
-    steeper than 1:`slope` (its run per rise at most that).
-    Attributes:
-        height: Unit: m.
-        slope: Unit: 1.
-    """
-    height: float
-    slope: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["height"] = float(self.height)
-        if self.slope is not UNSET:
-            out["slope"] = None if self.slope is None else float(self.slope)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GuardrailWarrantDef:
-        return cls(
-            height=float(data["height"]),
-            slope=UNSET if "slope" not in data else None if data["slope"] is None else float(data["slope"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class HatchAssoc(_Model):
     """The objects a hatch follows (docs/adr/0186 §6, 0328 §3): a hatch made inside a closed object follows the
     object (`outer`), its islands, the texts and inserts left open; a hatch made in the face line work closes
@@ -31590,7 +28094,7 @@ class HatchEntity(Entity):
     file is opened (`identity`, docs/adr/0014).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         ring: Unit: length.
         annotative: Its scales (docs/adr/0331 §3): an annotative hatch's pattern is drawn at each scale it takes part in as large
             on paper as at its own; absent: one pattern for every scale.
@@ -31608,8 +28112,6 @@ class HatchEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         holes: Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -31620,8 +28122,6 @@ class HatchEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -31649,13 +28149,11 @@ class HatchEntity(Entity):
     color: str | None | Unset = UNSET
     holes: list[list[Vec2]] | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -31688,8 +28186,6 @@ class HatchEntity(Entity):
             out["holes"] = None if self.holes is None else [[_vec2_out(e1) for e1 in e0] for e0 in self.holes]
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -31700,8 +28196,6 @@ class HatchEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -31733,13 +28227,11 @@ class HatchEntity(Entity):
             color=data.get("color", UNSET),
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [[Vec2.from_json(e1) for e1 in e0] for e0 in data["holes"]],
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -32208,343 +28700,6 @@ class HatchesPlan(_Model):
             hatches=[Entity.from_json(e0) for e0 in data["hatches"]],
             revision=data["revision"],
             created=[Entity.from_json(e0) for e0 in data["created"]] if "created" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulApprovalDef(_Model):
-    """A haul plan as approved: its number from 1, the day and a note; what it was made from — the
-    diagram's revision, its volume's revision and approval number (0: not approved), the objective (cost, else the least
-    moment); what it was — the moment (m³·m), the volume moved (m³), the cost in all where priced, each site's capacity
-    and use; how it ended, in the history.
-    Attributes:
-        number: Unit: count.
-        revision: Unit: version.
-        volume_revision: Unit: version.
-        moment: Unit: volume-m.
-        moved: Unit: volume.
-        total: Unit: money.
-        volume_approval: Unit: count.
-    """
-    number: int
-    at: str
-    revision: int
-    volume_revision: int
-    moment: float
-    moved: float
-    cost: bool | Unset = UNSET
-    ended: VolumeApprovalEnd | None | Unset = UNSET
-    note: str | None | Unset = UNSET
-    sites: list[HaulApprovedSite] | Unset = UNSET
-    total: float | None | Unset = UNSET
-    volume_approval: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["number"] = self.number
-        out["at"] = self.at
-        out["revision"] = self.revision
-        out["volumeRevision"] = self.volume_revision
-        out["moment"] = float(self.moment)
-        out["moved"] = float(self.moved)
-        if self.cost is not UNSET:
-            out["cost"] = self.cost
-        if self.ended is not UNSET:
-            out["ended"] = None if self.ended is None else self.ended.to_json()
-        if self.note is not UNSET:
-            out["note"] = self.note
-        if self.sites is not UNSET:
-            out["sites"] = [e0.to_json() for e0 in self.sites]
-        if self.total is not UNSET:
-            out["total"] = None if self.total is None else float(self.total)
-        if self.volume_approval is not UNSET:
-            out["volumeApproval"] = self.volume_approval
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulApprovalDef:
-        return cls(
-            number=data["number"],
-            at=data["at"],
-            revision=data["revision"],
-            volume_revision=data["volumeRevision"],
-            moment=float(data["moment"]),
-            moved=float(data["moved"]),
-            cost=data.get("cost", UNSET),
-            ended=UNSET if "ended" not in data else None if data["ended"] is None else VolumeApprovalEnd.from_json(data["ended"]),
-            note=data.get("note", UNSET),
-            sites=[HaulApprovedSite.from_json(e0) for e0 in data["sites"]] if "sites" in data else UNSET,
-            total=UNSET if "total" not in data else None if data["total"] is None else float(data["total"]),
-            volume_approval=data.get("volumeApproval", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulApprovedSite(_Model):
-    """A borrow or waste site as a haul plan was approved: its name, capacity and use (m³).
-    Attributes:
-        capacity: Unit: volume.
-        used: Unit: volume.
-    """
-    name: str
-    capacity: float
-    used: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["capacity"] = float(self.capacity)
-        out["used"] = float(self.used)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulApprovedSite:
-        return cls(
-            name=data["name"],
-            capacity=float(data["capacity"]),
-            used=float(data["used"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulBarrierDef(_Model):
-    """Something the haul road crosses: its name, station, and the extra distance a load goes round it
-    (m); absent: closed, nothing crosses.
-    Attributes:
-        station: Unit: m.
-        detour: Unit: m.
-    """
-    name: str
-    station: float
-    detour: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["station"] = float(self.station)
-        if self.detour is not UNSET:
-            out["detour"] = None if self.detour is None else float(self.detour)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulBarrierDef:
-        return cls(
-            name=data["name"],
-            station=float(data["station"]),
-            detour=UNSET if "detour" not in data else None if data["detour"] is None else float(data["detour"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulCostDef(_Model):
-    """A mass haul diagram's prices: the currency, the overhaul's price per m³·km beyond the free haul,
-    the waste's and the borrow's per m³ (absent: not priced), and a truck's payload (m³, in the volume sheet's state) for
-    the trips; all the project's (its contract and price list).
-    Attributes:
-        borrow: Unit: money/volume.
-        overhaul: Unit: money/volume-km.
-        payload: Unit: volume.
-        waste: Unit: money/volume.
-    """
-    currency: str
-    borrow: float | None | Unset = UNSET
-    overhaul: float | None | Unset = UNSET
-    payload: float | None | Unset = UNSET
-    waste: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["currency"] = self.currency
-        if self.borrow is not UNSET:
-            out["borrow"] = None if self.borrow is None else float(self.borrow)
-        if self.overhaul is not UNSET:
-            out["overhaul"] = None if self.overhaul is None else float(self.overhaul)
-        if self.payload is not UNSET:
-            out["payload"] = None if self.payload is None else float(self.payload)
-        if self.waste is not UNSET:
-            out["waste"] = None if self.waste is None else float(self.waste)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulCostDef:
-        return cls(
-            currency=data["currency"],
-            borrow=UNSET if "borrow" not in data else None if data["borrow"] is None else float(data["borrow"]),
-            overhaul=UNSET if "overhaul" not in data else None if data["overhaul"] is None else float(data["overhaul"]),
-            payload=UNSET if "payload" not in data else None if data["payload"] is None else float(data["payload"]),
-            waste=UNSET if "waste" not in data else None if data["waste"] is None else float(data["waste"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulDef(_Model):
-    """A mass haul diagram: an earthwork volume's mass ordinate against a balance line (m³), with a free
-    haul distance (m; absent: none, every haul is overhaul) and borrow and waste sites.
-    Attributes:
-        approved: Its plan as approved: a plan read later against it says what changed.
-        balance: Unit: volume.
-        barriers: What the haul road crosses.
-        cost: Its prices and the truck's payload.
-        free: Unit: m.
-        history: Its approvals that ended, oldest first, as they were: never changed nor removed.
-        network: Its haul road network, by which its sites off the road are reached.
-        revision: Unit: version.
-        unsuitable: The cut unsuitable for fill, by stations.
-    """
-    id: str
-    name: str
-    volume: str
-    approved: HaulApprovalDef | None | Unset = UNSET
-    balance: float | Unset = UNSET
-    barriers: list[HaulBarrierDef] | Unset = UNSET
-    cost: HaulCostDef | None | Unset = UNSET
-    free: float | None | Unset = UNSET
-    history: list[HaulApprovalDef] | Unset = UNSET
-    network: HaulNetworkDef | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    sites: list[HaulSiteDef] | Unset = UNSET
-    unsuitable: list[HaulUnsuitableDef] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["volume"] = self.volume
-        if self.approved is not UNSET:
-            out["approved"] = None if self.approved is None else self.approved.to_json()
-        if self.balance is not UNSET:
-            out["balance"] = float(self.balance)
-        if self.barriers is not UNSET:
-            out["barriers"] = [e0.to_json() for e0 in self.barriers]
-        if self.cost is not UNSET:
-            out["cost"] = None if self.cost is None else self.cost.to_json()
-        if self.free is not UNSET:
-            out["free"] = None if self.free is None else float(self.free)
-        if self.history is not UNSET:
-            out["history"] = [e0.to_json() for e0 in self.history]
-        if self.network is not UNSET:
-            out["network"] = None if self.network is None else self.network.to_json()
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.sites is not UNSET:
-            out["sites"] = [e0.to_json() for e0 in self.sites]
-        if self.unsuitable is not UNSET:
-            out["unsuitable"] = [e0.to_json() for e0 in self.unsuitable]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            volume=data["volume"],
-            approved=UNSET if "approved" not in data else None if data["approved"] is None else HaulApprovalDef.from_json(data["approved"]),
-            balance=float(data["balance"]) if "balance" in data else UNSET,
-            barriers=[HaulBarrierDef.from_json(e0) for e0 in data["barriers"]] if "barriers" in data else UNSET,
-            cost=UNSET if "cost" not in data else None if data["cost"] is None else HaulCostDef.from_json(data["cost"]),
-            free=UNSET if "free" not in data else None if data["free"] is None else float(data["free"]),
-            history=[HaulApprovalDef.from_json(e0) for e0 in data["history"]] if "history" in data else UNSET,
-            network=UNSET if "network" not in data else None if data["network"] is None else HaulNetworkDef.from_json(data["network"]),
-            revision=data.get("revision", UNSET),
-            sites=[HaulSiteDef.from_json(e0) for e0 in data["sites"]] if "sites" in data else UNSET,
-            unsuitable=[HaulUnsuitableDef.from_json(e0) for e0 in data["unsuitable"]] if "unsuitable" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulNetworkDef(_Model):
-    """A mass haul diagram's haul road network: the line and polyline objects on these
-    layers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the
-    alignment where an end lies within `reach` (m) of its centre line (none: `connect`).
-    Attributes:
-        connect: Unit: length.
-        reach: Unit: length.
-    """
-    layers: list[str]
-    connect: float
-    reach: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layers"] = list(self.layers)
-        out["connect"] = float(self.connect)
-        if self.reach is not UNSET:
-            out["reach"] = None if self.reach is None else float(self.reach)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulNetworkDef:
-        return cls(
-            layers=list(data["layers"]),
-            connect=float(data["connect"]),
-            reach=UNSET if "reach" not in data else None if data["reach"] is None else float(data["reach"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulSiteDef(_Model):
-    """A borrow site or a waste site on a mass haul diagram: its name, kind, station and the volume
-    (m³, in the volume sheet's state) it gives (borrow) or takes (waste) there.
-    Attributes:
-        station: Unit: m.
-        volume: Unit: volume.
-        at: Where it lies off the road, in plan: it is reached along the diagram's haul
-            road network, which says where it meets the alignment and how far; `station` is then that station as last
-            written. None: on the road at `station`. Unit: length.
-    """
-    name: str
-    kind: HaulSiteKind | HaulSiteKindName
-    station: float
-    volume: float
-    at: Vec2 | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        out["station"] = float(self.station)
-        out["volume"] = float(self.volume)
-        if self.at is not UNSET:
-            out["at"] = None if self.at is None else _vec2_out(self.at)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulSiteDef:
-        return cls(
-            name=data["name"],
-            kind=_enum_in(HaulSiteKind, data["kind"]),
-            station=float(data["station"]),
-            volume=float(data["volume"]),
-            at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class HaulUnsuitableDef(_Model):
-    """The share of the cut unsuitable for fill between two stations: percent, from the soil report;
-    KentOS gives none. It goes to waste sites only.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        share: Unit: percent.
-    """
-    from_: float
-    to: float
-    share: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["share"] = float(self.share)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> HaulUnsuitableDef:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            share=float(data["share"]),
         )
 
 
@@ -33228,7 +29383,7 @@ class ImageEntity(Entity):
     """A picture (docs/adr/0192 §1).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         p: Its lower left corner. Unit: length.
         width: Along its bottom edge, metres, over 0. Unit: length.
         height: Along its left edge, metres, over 0. Unit: length.
@@ -33248,8 +29403,6 @@ class ImageEntity(Entity):
             absent: the whole picture. Unit: 1.
         color: Colour override; absent = the layer's colour ("katmana göre").
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -33262,8 +29415,6 @@ class ImageEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -33292,7 +29443,6 @@ class ImageEntity(Entity):
     color: str | None | Unset = UNSET
     file: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -33300,7 +29450,6 @@ class ImageEntity(Entity):
     mirror: bool | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -33333,8 +29482,6 @@ class ImageEntity(Entity):
             out["file"] = self.file
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -33349,8 +29496,6 @@ class ImageEntity(Entity):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -33383,7 +29528,6 @@ class ImageEntity(Entity):
             color=data.get("color", UNSET),
             file=data.get("file", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -33391,7 +29535,6 @@ class ImageEntity(Entity):
             mirror=data.get("mirror", UNSET),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -33758,7 +29901,7 @@ class ImportDxf(_Model):
             a system the transforms do not read.
         scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
-        srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
+        srid: The file's coordinate system (EPSG) when `reproject` moves it (docs/adr/1109); absent:
             the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
             project's takes its coordinates as they are. Unit: epsg.
         z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
@@ -33942,47 +30085,6 @@ class ImportedLayer(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class InfoCard(_Model):
-    """What the Bilgi tool shows of a layer's objects (docs/adr/0225 §5).
-    Attributes:
-        actions: Whether the layer's actions show (absent: they do).
-        attachments: Whether the object's attachments show (absent: they do).
-        fields: The attributes shown, in order; empty: all the object has.
-        text: Lines under the attributes, a template.
-        title: The card's title, a template; absent: the object's kind and label.
-    """
-    actions: bool | Unset = UNSET
-    attachments: bool | Unset = UNSET
-    fields: list[str] | Unset = UNSET
-    text: str | None | Unset = UNSET
-    title: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.actions is not UNSET:
-            out["actions"] = self.actions
-        if self.attachments is not UNSET:
-            out["attachments"] = self.attachments
-        if self.fields is not UNSET:
-            out["fields"] = list(self.fields)
-        if self.text is not UNSET:
-            out["text"] = self.text
-        if self.title is not UNSET:
-            out["title"] = self.title
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> InfoCard:
-        return cls(
-            actions=data.get("actions", UNSET),
-            attachments=data.get("attachments", UNSET),
-            fields=list(data["fields"]) if "fields" in data else UNSET,
-            text=data.get("text", UNSET),
-            title=data.get("title", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class InsertClip(_Model):
     """An insert's clipping boundary (docs/adr/0351 §1).
     Attributes:
@@ -34047,7 +30149,7 @@ class InsertEntity(Entity):
     carry the values of the definition's attribute definitions.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         block: The definition's id.
         p: Where the definition's base point goes. Unit: length.
         scale: Positive and finite; 1 is the definition's size. With `yScale`, the factor along the definition's x axis. Unit: 1.
@@ -34070,8 +30172,6 @@ class InsertEntity(Entity):
         clipping: Its clipping boundary (docs/adr/0351 §1): only the part of its content inside (or outside) the boundary is
             drawn, picked and snapped to.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -34085,8 +30185,6 @@ class InsertEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parameters: Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
             a lookup's is not kept (its row's values are).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -34118,7 +30216,6 @@ class InsertEntity(Entity):
     clipping: InsertClip | None | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -34126,7 +30223,6 @@ class InsertEntity(Entity):
     mirror: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     parameters: dict[str, ParamValue] | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -34162,8 +30258,6 @@ class InsertEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -34178,8 +30272,6 @@ class InsertEntity(Entity):
             out["order"] = self.order
         if self.parameters is not UNSET:
             out["parameters"] = dict(self.parameters)
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -34215,7 +30307,6 @@ class InsertEntity(Entity):
             clipping=UNSET if "clipping" not in data else None if data["clipping"] is None else InsertClip.from_json(data["clipping"]),
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -34223,7 +30314,6 @@ class InsertEntity(Entity):
             mirror=data.get("mirror", UNSET),
             order=data.get("order", UNSET),
             parameters=dict(data["parameters"]) if "parameters" in data else UNSET,
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -34416,204 +30506,6 @@ class InspectionFinding(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ItemWords(_Model):
-    """An item's words in a language: its label (a tab's, group's, field's, list's or action's title, a
-    note's text) and its help line.
-    Attributes:
-        choices: A listed field's values' labels by their codes; the codes written are the list's own.
-        placeholder: A field's text shown in it while empty.
-    """
-    choices: dict[str, str] | Unset = UNSET
-    help: str | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    placeholder: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.choices is not UNSET:
-            out["choices"] = dict(self.choices)
-        if self.help is not UNSET:
-            out["help"] = self.help
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.placeholder is not UNSET:
-            out["placeholder"] = self.placeholder
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ItemWords:
-        return cls(
-            choices=dict(data["choices"]) if "choices" in data else UNSET,
-            help=data.get("help", UNSET),
-            label=data.get("label", UNSET),
-            placeholder=data.get("placeholder", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class JoinAggregate(_Model):
-    """A column summing each record's joined records: the owners' count, their shares' sum.
-    Attributes:
-        name: The heading; trimmed, 1–64 characters, unique among the view's.
-        field: The joined records' field (a field's key; a source's column): none only for `count`, which then counts the
-            matches.
-    """
-    name: str
-    how: JoinHow | JoinHowName
-    field: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["how"] = _enum_out(self.how)
-        if self.field is not UNSET:
-            out["field"] = self.field
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JoinAggregate:
-        return cls(
-            name=data["name"],
-            how=_enum_in(JoinHow, data["how"]),
-            field=data.get("field", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class JoinSource(_Model):
-    """A table the joined records are read from instead of a layer: a GeoPackage file's (its path) or
-    a PostgreSQL database's (its address, without a password) table, view or read-only query, read whole through its
-    provider whenever the view is read; never a copy.
-    """
-    path: str
-    table: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["path"] = self.path
-        out["table"] = self.table
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JoinSource:
-        return cls(
-            path=data["path"],
-            table=data["table"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class JoinView(_Model):
-    """A join view: the layer's records by `key` with the `with` layer's by `withKey`.
-    Attributes:
-        id: Letters, digits, `-`, `_`, `.`; 1–64; unique in the project.
-        name: What the table's layer list shows; trimmed, 1–64 characters.
-        layer: The main layer's id: one row (or more) a record of it.
-        key: The main layer's key: a field's key, or `$uid`.
-        with_: The joined layer's id (the main one itself for a tree); empty when the records are a source's table.
-        with_key: The joined layer's key: a field's key, or `$uid`; a source's column, or `$uid` (its records' lasting ids).
-        aggregates: Columns summing each record's joined records, after the joined fields.
-        fields: The joined layer's fields the view shows, in order (keys); none: all of them.
-        keep: Written only when not `all`.
-        source: The joined records' table, read through its provider; `with` is then empty.
-    """
-    id: str
-    name: str
-    layer: str
-    key: str
-    with_: str
-    with_key: str
-    aggregates: list[JoinAggregate] | Unset = UNSET
-    fields: list[str] | Unset = UNSET
-    keep: JoinKeep | JoinKeepName | Unset = UNSET
-    source: JoinSource | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["layer"] = self.layer
-        out["key"] = self.key
-        out["with"] = self.with_
-        out["withKey"] = self.with_key
-        if self.aggregates is not UNSET:
-            out["aggregates"] = [e0.to_json() for e0 in self.aggregates]
-        if self.fields is not UNSET:
-            out["fields"] = list(self.fields)
-        if self.keep is not UNSET:
-            out["keep"] = _enum_out(self.keep)
-        if self.source is not UNSET:
-            out["source"] = None if self.source is None else self.source.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JoinView:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            layer=data["layer"],
-            key=data["key"],
-            with_=data["with"],
-            with_key=data["withKey"],
-            aggregates=[JoinAggregate.from_json(e0) for e0 in data["aggregates"]] if "aggregates" in data else UNSET,
-            fields=list(data["fields"]) if "fields" in data else UNSET,
-            keep=_enum_in(JoinKeep, data["keep"]) if "keep" in data else UNSET,
-            source=UNSET if "source" not in data else None if data["source"] is None else JoinSource.from_json(data["source"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class JunctionDef(_Model):
-    """A junction of two alignments (docs/adr/0910 §2): its legs, which of their crossings (`at`, 0 the first along the
-    first leg), how they meet, and at grade the curb returns' radius (`radius`, every quadrant) and, when given, each
-    quadrant's own (`radii`, four: first leg's right with the second's right, right with left, left with left, left with
-    right).
-    Attributes:
-        at: Unit: index.
-        radii: Unit: m.
-        radius: Unit: m.
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    kind: JunctionKind | JunctionKindName
-    legs: list[JunctionLegDef]
-    at: int | Unset = UNSET
-    radii: list[float] | None | Unset = UNSET
-    radius: float | Unset = UNSET
-    revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        out["legs"] = [e0.to_json() for e0 in self.legs]
-        if self.at is not UNSET:
-            out["at"] = self.at
-        if self.radii is not UNSET:
-            out["radii"] = None if self.radii is None else [float(e0) for e0 in self.radii]
-        if self.radius is not UNSET:
-            out["radius"] = float(self.radius)
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JunctionDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            kind=_enum_in(JunctionKind, data["kind"]),
-            legs=[JunctionLegDef.from_json(e0) for e0 in data["legs"]],
-            at=data.get("at", UNSET),
-            radii=UNSET if "radii" not in data else None if data["radii"] is None else [float(e0) for e0 in data["radii"]],
-            radius=float(data["radius"]) if "radius" in data else UNSET,
-            revision=data.get("revision", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class JunctionFix(_Model):
     """One T-junction fix: the line `uid`'s `end` brought onto `target`'s nearest straight edge along the line."""
     uid: str
@@ -34671,646 +30563,6 @@ class JunctionFixed(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class JunctionLayer(_Model):
-    """A junction layer: its points' role and, optionally, which of them it takes and which are closed.
-    Attributes:
-        closed: An expression: the junctions it holds for (a closed valve) are passed by no analysis.
-    """
-    layer: str
-    role: JunctionRole | JunctionRoleName
-    closed: str | None | Unset = UNSET
-    filter: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["role"] = _enum_out(self.role)
-        if self.closed is not UNSET:
-            out["closed"] = self.closed
-        if self.filter is not UNSET:
-            out["filter"] = self.filter
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JunctionLayer:
-        return cls(
-            layer=data["layer"],
-            role=_enum_in(JunctionRole, data["role"]),
-            closed=data.get("closed", UNSET),
-            filter=data.get("filter", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class JunctionLegDef(_Model):
-    """A junction's leg: its alignment and that alignment's revision it was made from, and its edges' offsets from the
-    alignment (left and right, metres, positive).
-    Attributes:
-        left: Unit: m.
-        right: Unit: m.
-        alignment_revision: Unit: version.
-    """
-    alignment: str
-    left: float
-    right: float
-    alignment_revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["alignment"] = self.alignment
-        out["left"] = float(self.left)
-        out["right"] = float(self.right)
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> JunctionLegDef:
-        return cls(
-            alignment=data["alignment"],
-            left=float(data["left"]),
-            right=float(data["right"]),
-            alignment_revision=data.get("alignmentRevision", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class KeptAdjustedPoint(_Model):
-    """A new point as adjusted: its name, its place (horizontal) or its height (height), its standard deviation (m).
-    Attributes:
-        sigma: Unit: m.
-        at: Unit: length.
-        h: Unit: m.
-    """
-    name: str
-    sigma: float
-    at: Vec2 | None | Unset = UNSET
-    h: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["sigma"] = float(self.sigma)
-        if self.at is not UNSET:
-            out["at"] = None if self.at is None else _vec2_out(self.at)
-        if self.h is not UNSET:
-            out["h"] = None if self.h is None else float(self.h)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> KeptAdjustedPoint:
-        return cls(
-            name=data["name"],
-            sigma=float(data["sigma"]),
-            at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
-            h=UNSET if "h" not in data else None if data["h"] is None else float(data["h"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class KeptAdjustment(_Model):
-    """An adjustment kept under its name (unique in the project): its kind, the drawing's revision it was made on, its new
-    points, the degrees of freedom, m0 and the model test (none without redundancy).
-    Attributes:
-        f: Unit: count.
-        m0: Unit: 1.
-    """
-    name: str
-    kind: KeptAdjustmentKind | KeptAdjustmentKindName
-    revision: str
-    points: list[KeptAdjustedPoint]
-    f: int
-    m0: float | None | Unset = UNSET
-    passed: bool | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        out["revision"] = self.revision
-        out["points"] = [e0.to_json() for e0 in self.points]
-        out["f"] = self.f
-        if self.m0 is not UNSET:
-            out["m0"] = None if self.m0 is None else float(self.m0)
-        if self.passed is not UNSET:
-            out["passed"] = self.passed
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> KeptAdjustment:
-        return cls(
-            name=data["name"],
-            kind=_enum_in(KeptAdjustmentKind, data["kind"]),
-            revision=data["revision"],
-            points=[KeptAdjustedPoint.from_json(e0) for e0 in data["points"]],
-            f=data["f"],
-            m0=UNSET if "m0" not in data else None if data["m0"] is None else float(data["m0"]),
-            passed=data.get("passed", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelAbbreviate(_Model):
-    """Shortening a label's words (kısaltma).
-    Attributes:
-        always: Always; absent, only when the label does not fit.
-    """
-    words: list[LabelWord]
-    always: bool | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["words"] = [e0.to_json() for e0 in self.words]
-        if self.always is not UNSET:
-            out["always"] = self.always
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelAbbreviate:
-        return cls(
-            words=[LabelWord.from_json(e0) for e0 in data["words"]],
-            always=data.get("always", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelBackground(_Model):
-    """A shape behind a label.
-    Attributes:
-        fill: Hex or a theme name (`paper`: the drawing area's colour, a mask); absent, not filled.
-        padding: CSS px round the letters; absent, 2. Unit: px.
-        stroke: Its outline's colour; absent, none.
-    """
-    shape: LabelShape | LabelShapeName
-    fill: str | None | Unset = UNSET
-    padding: float | None | Unset = UNSET
-    stroke: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["shape"] = _enum_out(self.shape)
-        if self.fill is not UNSET:
-            out["fill"] = self.fill
-        if self.padding is not UNSET:
-            out["padding"] = None if self.padding is None else float(self.padding)
-        if self.stroke is not UNSET:
-            out["stroke"] = self.stroke
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelBackground:
-        return cls(
-            shape=_enum_in(LabelShape, data["shape"]),
-            fill=data.get("fill", UNSET),
-            padding=UNSET if "padding" not in data else None if data["padding"] is None else float(data["padding"]),
-            stroke=data.get("stroke", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelCallout(_Model):
-    """The line from a label placed away from its object to the object.
-    Attributes:
-        color: Absent, the label's.
-        min_length: A shorter one is not drawn, CSS px; absent, 6. Unit: px.
-        width: CSS px; absent, 1. Unit: px.
-    """
-    kind: CalloutKind | CalloutKindName
-    color: str | None | Unset = UNSET
-    min_length: float | None | Unset = UNSET
-    width: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.min_length is not UNSET:
-            out["minLength"] = None if self.min_length is None else float(self.min_length)
-        if self.width is not UNSET:
-            out["width"] = None if self.width is None else float(self.width)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelCallout:
-        return cls(
-            kind=_enum_in(CalloutKind, data["kind"]),
-            color=data.get("color", UNSET),
-            min_length=UNSET if "minLength" not in data else None if data["minLength"] is None else float(data["minLength"]),
-            width=UNSET if "width" not in data else None if data["width"] is None else float(data["width"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelClass(_Model):
-    """One class of a rule-based labelling: its name, the condition its objects
-    meet and its labels' style.
-    Attributes:
-        name: One of its kind on the layer; a pin names it.
-        when: İfadeyle seç's language; absent, every object.
-    """
-    name: str
-    style: LabelStyle
-    when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["style"] = self.style.to_json()
-        if self.when is not UNSET:
-            out["when"] = self.when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelClass:
-        return cls(
-            name=data["name"],
-            style=LabelStyle.from_json(data["style"]),
-            when=data.get("when", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelHalo(_Model):
-    """The halo round a label's letters.
-    Attributes:
-        width: CSS px; 0 none. Unit: px.
-        color: Hex or a theme name; absent, the drawing area's colour.
-    """
-    width: float
-    color: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["width"] = float(self.width)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelHalo:
-        return cls(
-            width=float(data["width"]),
-            color=data.get("color", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelObstacle(_Model):
-    """A layer's objects as obstacles to every label.
-    Attributes:
-        weight: 1 to 10: a label of a lower priority cannot cover them; another may, at a cost. Unit: 1.
-        kind: An area's inside (absent) or its outline.
-    """
-    weight: int
-    kind: ObstacleKind | ObstacleKindName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["weight"] = self.weight
-        if self.kind is not UNSET:
-            out["kind"] = None if self.kind is None else _enum_out(self.kind)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelObstacle:
-        return cls(
-            weight=data["weight"],
-            kind=UNSET if "kind" not in data else None if data["kind"] is None else _enum_in(ObstacleKind, data["kind"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelPin(_Model):
-    """A label moved, turned, pinned or hidden by hand (an object's
-    `labelPins`).
-    Attributes:
-        at: Where the label's middle is from the object's anchor, metres; absent, the engine places it. Unit: length.
-        class_: The class's name; absent, the object's first label.
-        hidden: Not drawn; written only as `true`.
-        rotation: Degrees counter-clockwise from east; only with `at`. Unit: deg.
-    """
-    at: Vec2 | None | Unset = UNSET
-    class_: str | None | Unset = UNSET
-    hidden: bool | None | Unset = UNSET
-    rotation: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.at is not UNSET:
-            out["at"] = None if self.at is None else _vec2_out(self.at)
-        if self.class_ is not UNSET:
-            out["class"] = self.class_
-        if self.hidden is not UNSET:
-            out["hidden"] = self.hidden
-        if self.rotation is not UNSET:
-            out["rotation"] = None if self.rotation is None else float(self.rotation)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelPin:
-        return cls(
-            at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
-            class_=data.get("class", UNSET),
-            hidden=data.get("hidden", UNSET),
-            rotation=UNSET if "rotation" not in data else None if data["rotation"] is None else float(data["rotation"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelShadow(_Model):
-    """A label's shadow: the label again under it, moved.
-    Attributes:
-        dx: CSS px right. Unit: px.
-        dy: CSS px up. Unit: px.
-        color: Absent, black.
-        opacity: 0 to 1; absent, 0.5. Unit: 1.
-    """
-    dx: float
-    dy: float
-    color: str | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["dx"] = float(self.dx)
-        out["dy"] = float(self.dy)
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelShadow:
-        return cls(
-            dx=float(data["dx"]),
-            dy=float(data["dy"]),
-            color=data.get("color", UNSET),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelStack(_Model):
-    """Cutting a label into lines (yığma).
-    Attributes:
-        chars: The most letters a line holds (a longer word stays whole). Unit: count.
-        at: The letters a line may end at; absent, the space.
-    """
-    mode: StackMode | StackModeName
-    chars: int
-    at: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["mode"] = _enum_out(self.mode)
-        out["chars"] = self.chars
-        if self.at is not UNSET:
-            out["at"] = self.at
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelStack:
-        return cls(
-            mode=_enum_in(StackMode, data["mode"]),
-            chars=data["chars"],
-            at=data.get("at", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelStyle(_Model):
-    """How entity labels on a layer are drawn; sizes in CSS px.
-    Attributes:
-        size: Unit: px.
-        abbreviate: Shortening its words.
-        align: How a label's lines line up; absent, centred.
-        area: Where an area's label goes; absent, by `placement`.
-        background: A shape behind the label.
-        callout: The line to the object from a label placed away from it.
-        color: The letters' colour (hex or a theme name): instead of `ink`.
-        curved: An outline's label (perimeter, boundary) letter by letter.
-        distance: CSS px between a label and its object; absent, 2. Unit: px.
-        duplicates: CSS px within which the same text is labelled once. Unit: px.
-        grow: Unit: length.
-        halo: The halo round the letters; absent, 1.5 px of the drawing area's colour.
-        inside: An area's label only where it fits inside.
-        italic: Leaning letters.
-        line: Where a line's label goes; absent, by `placement`.
-        max_angle: Degrees two neighbouring letters of a curved label may turn; absent, 25. Unit: deg.
-        max_scale: Unit: px/length.
-        max_size: Unit: px.
-        merge_lines: Lines meeting end to end with the same text labelled once.
-        min_feature_px: Unit: px.
-        min_scale: Unit: px/length.
-        outside: An area's label that fits nowhere inside, outside with a callout.
-        overlap: Whether it may cover another label; absent, never.
-        point: Where a point's label goes; absent, by `placement`.
-        position: A line label's side of its line (on an outline, `above` inside).
-        priority: 0 to 10; absent, 5: higher first. Unit: 1.
-        repeat: CSS px between a line's repeated labels. Unit: px.
-        shadow: The label's shadow.
-        shrink: The smallest size a label is made when it does not fit, a factor 0.5–1. Unit: 1.
-        stack: Cutting the label into lines.
-        text: The text as an expression (İfadeyle seç's language): instead of the template.
-        weight: 400, 500 or 600. Unit: 1.
-    """
-    placement: LabelPlacement | LabelPlacementName
-    size: float
-    abbreviate: LabelAbbreviate | None | Unset = UNSET
-    align: LabelAlign | LabelAlignName | None | Unset = UNSET
-    area: AreaLabelMode | AreaLabelModeName | None | Unset = UNSET
-    background: LabelBackground | None | Unset = UNSET
-    callout: LabelCallout | None | Unset = UNSET
-    color: str | None | Unset = UNSET
-    curved: bool | None | Unset = UNSET
-    distance: float | None | Unset = UNSET
-    duplicates: float | None | Unset = UNSET
-    grow: float | None | Unset = UNSET
-    halo: LabelHalo | None | Unset = UNSET
-    ink: LabelInk | LabelInkName | None | Unset = UNSET
-    inside: bool | None | Unset = UNSET
-    italic: bool | None | Unset = UNSET
-    line: LineLabelMode | LineLabelModeName | None | Unset = UNSET
-    max_angle: float | None | Unset = UNSET
-    max_scale: float | None | Unset = UNSET
-    max_size: float | None | Unset = UNSET
-    merge_lines: bool | None | Unset = UNSET
-    min_feature_px: float | None | Unset = UNSET
-    min_scale: float | None | Unset = UNSET
-    outside: bool | None | Unset = UNSET
-    overlap: LabelOverlap | LabelOverlapName | None | Unset = UNSET
-    point: PointLabelMode | PointLabelModeName | None | Unset = UNSET
-    position: LabelPosition | LabelPositionName | None | Unset = UNSET
-    priority: int | None | Unset = UNSET
-    repeat: float | None | Unset = UNSET
-    shadow: LabelShadow | None | Unset = UNSET
-    shrink: float | None | Unset = UNSET
-    stack: LabelStack | None | Unset = UNSET
-    template: str | None | Unset = UNSET
-    text: str | None | Unset = UNSET
-    weight: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["placement"] = _enum_out(self.placement)
-        out["size"] = float(self.size)
-        if self.abbreviate is not UNSET:
-            out["abbreviate"] = None if self.abbreviate is None else self.abbreviate.to_json()
-        if self.align is not UNSET:
-            out["align"] = None if self.align is None else _enum_out(self.align)
-        if self.area is not UNSET:
-            out["area"] = None if self.area is None else _enum_out(self.area)
-        if self.background is not UNSET:
-            out["background"] = None if self.background is None else self.background.to_json()
-        if self.callout is not UNSET:
-            out["callout"] = None if self.callout is None else self.callout.to_json()
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.curved is not UNSET:
-            out["curved"] = self.curved
-        if self.distance is not UNSET:
-            out["distance"] = None if self.distance is None else float(self.distance)
-        if self.duplicates is not UNSET:
-            out["duplicates"] = None if self.duplicates is None else float(self.duplicates)
-        if self.grow is not UNSET:
-            out["grow"] = None if self.grow is None else float(self.grow)
-        if self.halo is not UNSET:
-            out["halo"] = None if self.halo is None else self.halo.to_json()
-        if self.ink is not UNSET:
-            out["ink"] = None if self.ink is None else _enum_out(self.ink)
-        if self.inside is not UNSET:
-            out["inside"] = self.inside
-        if self.italic is not UNSET:
-            out["italic"] = self.italic
-        if self.line is not UNSET:
-            out["line"] = None if self.line is None else _enum_out(self.line)
-        if self.max_angle is not UNSET:
-            out["maxAngle"] = None if self.max_angle is None else float(self.max_angle)
-        if self.max_scale is not UNSET:
-            out["maxScale"] = None if self.max_scale is None else float(self.max_scale)
-        if self.max_size is not UNSET:
-            out["maxSize"] = None if self.max_size is None else float(self.max_size)
-        if self.merge_lines is not UNSET:
-            out["mergeLines"] = self.merge_lines
-        if self.min_feature_px is not UNSET:
-            out["minFeaturePx"] = None if self.min_feature_px is None else float(self.min_feature_px)
-        if self.min_scale is not UNSET:
-            out["minScale"] = None if self.min_scale is None else float(self.min_scale)
-        if self.outside is not UNSET:
-            out["outside"] = self.outside
-        if self.overlap is not UNSET:
-            out["overlap"] = None if self.overlap is None else _enum_out(self.overlap)
-        if self.point is not UNSET:
-            out["point"] = None if self.point is None else _enum_out(self.point)
-        if self.position is not UNSET:
-            out["position"] = None if self.position is None else _enum_out(self.position)
-        if self.priority is not UNSET:
-            out["priority"] = self.priority
-        if self.repeat is not UNSET:
-            out["repeat"] = None if self.repeat is None else float(self.repeat)
-        if self.shadow is not UNSET:
-            out["shadow"] = None if self.shadow is None else self.shadow.to_json()
-        if self.shrink is not UNSET:
-            out["shrink"] = None if self.shrink is None else float(self.shrink)
-        if self.stack is not UNSET:
-            out["stack"] = None if self.stack is None else self.stack.to_json()
-        if self.template is not UNSET:
-            out["template"] = self.template
-        if self.text is not UNSET:
-            out["text"] = self.text
-        if self.weight is not UNSET:
-            out["weight"] = self.weight
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelStyle:
-        return cls(
-            placement=_enum_in(LabelPlacement, data["placement"]),
-            size=float(data["size"]),
-            abbreviate=UNSET if "abbreviate" not in data else None if data["abbreviate"] is None else LabelAbbreviate.from_json(data["abbreviate"]),
-            align=UNSET if "align" not in data else None if data["align"] is None else _enum_in(LabelAlign, data["align"]),
-            area=UNSET if "area" not in data else None if data["area"] is None else _enum_in(AreaLabelMode, data["area"]),
-            background=UNSET if "background" not in data else None if data["background"] is None else LabelBackground.from_json(data["background"]),
-            callout=UNSET if "callout" not in data else None if data["callout"] is None else LabelCallout.from_json(data["callout"]),
-            color=data.get("color", UNSET),
-            curved=data.get("curved", UNSET),
-            distance=UNSET if "distance" not in data else None if data["distance"] is None else float(data["distance"]),
-            duplicates=UNSET if "duplicates" not in data else None if data["duplicates"] is None else float(data["duplicates"]),
-            grow=UNSET if "grow" not in data else None if data["grow"] is None else float(data["grow"]),
-            halo=UNSET if "halo" not in data else None if data["halo"] is None else LabelHalo.from_json(data["halo"]),
-            ink=UNSET if "ink" not in data else None if data["ink"] is None else _enum_in(LabelInk, data["ink"]),
-            inside=data.get("inside", UNSET),
-            italic=data.get("italic", UNSET),
-            line=UNSET if "line" not in data else None if data["line"] is None else _enum_in(LineLabelMode, data["line"]),
-            max_angle=UNSET if "maxAngle" not in data else None if data["maxAngle"] is None else float(data["maxAngle"]),
-            max_scale=UNSET if "maxScale" not in data else None if data["maxScale"] is None else float(data["maxScale"]),
-            max_size=UNSET if "maxSize" not in data else None if data["maxSize"] is None else float(data["maxSize"]),
-            merge_lines=data.get("mergeLines", UNSET),
-            min_feature_px=UNSET if "minFeaturePx" not in data else None if data["minFeaturePx"] is None else float(data["minFeaturePx"]),
-            min_scale=UNSET if "minScale" not in data else None if data["minScale"] is None else float(data["minScale"]),
-            outside=data.get("outside", UNSET),
-            overlap=UNSET if "overlap" not in data else None if data["overlap"] is None else _enum_in(LabelOverlap, data["overlap"]),
-            point=UNSET if "point" not in data else None if data["point"] is None else _enum_in(PointLabelMode, data["point"]),
-            position=UNSET if "position" not in data else None if data["position"] is None else _enum_in(LabelPosition, data["position"]),
-            priority=data.get("priority", UNSET),
-            repeat=UNSET if "repeat" not in data else None if data["repeat"] is None else float(data["repeat"]),
-            shadow=UNSET if "shadow" not in data else None if data["shadow"] is None else LabelShadow.from_json(data["shadow"]),
-            shrink=UNSET if "shrink" not in data else None if data["shrink"] is None else float(data["shrink"]),
-            stack=UNSET if "stack" not in data else None if data["stack"] is None else LabelStack.from_json(data["stack"]),
-            template=data.get("template", UNSET),
-            text=data.get("text", UNSET),
-            weight=data.get("weight", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LabelWord(_Model):
-    """One word of an abbreviation dictionary."""
-    word: str
-    short: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["word"] = self.word
-        out["short"] = self.short
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LabelWord:
-        return cls(
-            word=data["word"],
-            short=data["short"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerAction(_Model):
-    """An action of a layer's objects (docs/adr/0225 §4): its name and the
-    address or file it opens, a template.
-    Attributes:
-        name: The name in the menus and on the card.
-        target: An `http`, `https` or `mailto` address or a file's path, a template.
-    """
-    name: str
-    target: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["target"] = self.target
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerAction:
-        return cls(
-            name=data["name"],
-            target=data["target"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class LayerCompose(_Model):
     """How a layer is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
     §4); absent, as it always was: opaque, normal, no mask.
@@ -35350,9 +30602,6 @@ class LayerDerivation(_Model):
         document_revision: The drawing's revision when it ran.
         engine: `KentOS <version>`.
         at: When it ran, UTC (`2026-10-25T09:30:00Z`).
-        environment: Where an extension's tool's code ran (`Python 3.12.13 · linux-x86_64`): its packages' binaries depend on it.
-        extension: An extension's tool's extension as it ran (docs/adr/8057 §15, PY-TOOL-22): its id, version and package
-            digest, which name the code that made the layer.
         parameters: The values it took, but its features inputs (they are `inputs`).
     """
     tool: str
@@ -35361,8 +30610,6 @@ class LayerDerivation(_Model):
     document_revision: str
     engine: str
     at: str
-    environment: str | None | Unset = UNSET
-    extension: ExtensionPin | None | Unset = UNSET
     inputs: list[DerivationInput] | Unset = UNSET
     parameters: dict[str, Any] | Unset = UNSET
 
@@ -35374,10 +30621,6 @@ class LayerDerivation(_Model):
         out["documentRevision"] = self.document_revision
         out["engine"] = self.engine
         out["at"] = self.at
-        if self.environment is not UNSET:
-            out["environment"] = self.environment
-        if self.extension is not UNSET:
-            out["extension"] = None if self.extension is None else self.extension.to_json()
         if self.inputs is not UNSET:
             out["inputs"] = [e0.to_json() for e0 in self.inputs]
         if self.parameters is not UNSET:
@@ -35393,8 +30636,6 @@ class LayerDerivation(_Model):
             document_revision=data["documentRevision"],
             engine=data["engine"],
             at=data["at"],
-            environment=data.get("environment", UNSET),
-            extension=UNSET if "extension" not in data else None if data["extension"] is None else ExtensionPin.from_json(data["extension"]),
             inputs=[DerivationInput.from_json(e0) for e0 in data["inputs"]] if "inputs" in data else UNSET,
             parameters=dict(data["parameters"]) if "parameters" in data else UNSET,
         )
@@ -35405,18 +30646,12 @@ class LayerField(_Model):
     """A field of a layer: its name is the attribute's key.
     Attributes:
         alias: The name the table and the form show.
-        column: What the bound table's column says beyond the rules above: the value the table makes for a new
-            row itself and the table its values come from. Binding and reading the table write it.
         default: The value a new object takes, in its canonical text.
-        domain: The project's value list it links: its `values` (or `min` and `max`) are that
-            list's copy, written anew whenever the list changes. None: its own.
-        id: The field's stable id: what a form binds to. None: its name is its id; a
-            rename writes the old name here so a binding holds. Unique among the layer's fields' keys.
+        id: The field's stable id. None: its name is its id; a rename writes the old name here so that what names
+            the field still finds it. Unique among the layer's fields' keys.
         length: A text's most characters (1–10 000). Unit: count.
         max: A number's greatest value, in its canonical text; included.
         max_exclusive: `max` is not itself in the range; only with `max`; written only as `true`.
-        merge: What the field's value becomes when objects are merged into one (Alan birleştir, Birleştir,
-            Parçaları birleştir). None: the first object's.
         min: A number's least value, in its canonical text; included.
         min_exclusive: `min` is not itself in the range; only with `min`; written only as `true`.
         multiple: A text field holds several values: a listed one its codes in the
@@ -35424,35 +30659,24 @@ class LayerField(_Model):
             many-to-many reference), joined with `; `; written only as `true`.
         required: An object may not leave it empty; written only as `true`.
         scale: A decimal's most fraction digits (0–15). Unit: count.
-        split: What the field's value becomes in the pieces when its object is split (Alan böl, Parçala,
-            Kır, Parçalara ayır). None: each piece keeps it.
-        unique: No two objects of the layer hold the same value (empty ones aside): every
-            write is refused `not_unique` that would; written only as `true`.
         unit: The unit a number is in, shown after it (`m²`, `kg`; 1–16 characters); the value
             stays the number.
         values: The values a text or a number takes, when only some.
-        withheld: Dışarı verilmez: the values stay in the drawing, as a form's `redact` keeps them (an atlas, a
-            table's copy and file, a statistic and a chart, the recorder leave them out), with no
-            form needed; written only as `true`.
+        withheld: Dışarı verilmez: the values stay in the drawing: a program run for an agent does not read them; written only as `true`.
     """
     name: str
     kind: LayerFieldKind | LayerFieldKindName
     alias: str | None | Unset = UNSET
-    column: FieldColumn | None | Unset = UNSET
     default: str | None | Unset = UNSET
-    domain: str | None | Unset = UNSET
     id: str | None | Unset = UNSET
     length: int | None | Unset = UNSET
     max: str | None | Unset = UNSET
     max_exclusive: bool | Unset = UNSET
-    merge: MergePolicy | MergePolicyName | None | Unset = UNSET
     min: str | None | Unset = UNSET
     min_exclusive: bool | Unset = UNSET
     multiple: bool | Unset = UNSET
     required: bool | Unset = UNSET
     scale: int | None | Unset = UNSET
-    split: SplitPolicy | SplitPolicyName | None | Unset = UNSET
-    unique: bool | Unset = UNSET
     unit: str | None | Unset = UNSET
     values: list[FieldChoice] | None | Unset = UNSET
     withheld: bool | Unset = UNSET
@@ -35463,12 +30687,8 @@ class LayerField(_Model):
         out["kind"] = _enum_out(self.kind)
         if self.alias is not UNSET:
             out["alias"] = self.alias
-        if self.column is not UNSET:
-            out["column"] = None if self.column is None else self.column.to_json()
         if self.default is not UNSET:
             out["default"] = self.default
-        if self.domain is not UNSET:
-            out["domain"] = self.domain
         if self.id is not UNSET:
             out["id"] = self.id
         if self.length is not UNSET:
@@ -35477,8 +30697,6 @@ class LayerField(_Model):
             out["max"] = self.max
         if self.max_exclusive is not UNSET:
             out["maxExclusive"] = self.max_exclusive
-        if self.merge is not UNSET:
-            out["merge"] = None if self.merge is None else _enum_out(self.merge)
         if self.min is not UNSET:
             out["min"] = self.min
         if self.min_exclusive is not UNSET:
@@ -35489,10 +30707,6 @@ class LayerField(_Model):
             out["required"] = self.required
         if self.scale is not UNSET:
             out["scale"] = self.scale
-        if self.split is not UNSET:
-            out["split"] = None if self.split is None else _enum_out(self.split)
-        if self.unique is not UNSET:
-            out["unique"] = self.unique
         if self.unit is not UNSET:
             out["unit"] = self.unit
         if self.values is not UNSET:
@@ -35507,53 +30721,19 @@ class LayerField(_Model):
             name=data["name"],
             kind=_enum_in(LayerFieldKind, data["kind"]),
             alias=data.get("alias", UNSET),
-            column=UNSET if "column" not in data else None if data["column"] is None else FieldColumn.from_json(data["column"]),
             default=data.get("default", UNSET),
-            domain=data.get("domain", UNSET),
             id=data.get("id", UNSET),
             length=data.get("length", UNSET),
             max=data.get("max", UNSET),
             max_exclusive=data.get("maxExclusive", UNSET),
-            merge=UNSET if "merge" not in data else None if data["merge"] is None else _enum_in(MergePolicy, data["merge"]),
             min=data.get("min", UNSET),
             min_exclusive=data.get("minExclusive", UNSET),
             multiple=data.get("multiple", UNSET),
             required=data.get("required", UNSET),
             scale=data.get("scale", UNSET),
-            split=UNSET if "split" not in data else None if data["split"] is None else _enum_in(SplitPolicy, data["split"]),
-            unique=data.get("unique", UNSET),
             unit=data.get("unit", UNSET),
             values=UNSET if "values" not in data else None if data["values"] is None else [FieldChoice.from_json(e0) for e0 in data["values"]],
             withheld=data.get("withheld", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerFilter(_Model):
-    """A layer's filter: an object passes when the condition
-    holds for it and, when there is a list, the list names it.
-    Attributes:
-        expression: The condition (İfadeyle seç's language): an object
-            passes when it is true.
-        objects: Only these objects, by their persistent ids (Seçimden süzgeç); an id
-            the drawing does not hold is not wrong.
-    """
-    expression: str | None | Unset = UNSET
-    objects: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.expression is not UNSET:
-            out["expression"] = self.expression
-        if self.objects is not UNSET:
-            out["objects"] = list(self.objects)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerFilter:
-        return cls(
-            expression=data.get("expression", UNSET),
-            objects=list(data["objects"]) if "objects" in data else UNSET,
         )
 
 
@@ -35610,70 +30790,6 @@ class LayerFound(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class LayerIndex(_Model):
-    """An index of a layer.
-    Attributes:
-        name: Its name, once in the layer (the Turkish way, case aside): what a refusal and a file call it (1–64
-            characters).
-        fields: The fields' keys, in order (1–32, each once; a field holding bytes is not indexed).
-        nulls_equal: Empty values are the same value: a set with one is compared as the others (PostgreSQL's NULLS NOT DISTINCT);
-            only with `unique`; written only as `true`.
-        unique: The layer's key: no two records hold the same values in its fields; written only as `true`.
-    """
-    name: str
-    fields: list[str]
-    nulls_equal: bool | Unset = UNSET
-    unique: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["fields"] = list(self.fields)
-        if self.nulls_equal is not UNSET:
-            out["nullsEqual"] = self.nulls_equal
-        if self.unique is not UNSET:
-            out["unique"] = self.unique
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerIndex:
-        return cls(
-            name=data["name"],
-            fields=list(data["fields"]),
-            nulls_equal=data.get("nullsEqual", UNSET),
-            unique=data.get("unique", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerLabels(_Model):
-    """How a layer is labelled (`LayerStyle.labels`).
-    Attributes:
-        classes: The rules' classes, in order; only with `rules`.
-    """
-    mode: LabelsMode | LabelsModeName
-    classes: list[LabelClass] | Unset = UNSET
-    obstacle: LabelObstacle | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["mode"] = _enum_out(self.mode)
-        if self.classes is not UNSET:
-            out["classes"] = [e0.to_json() for e0 in self.classes]
-        if self.obstacle is not UNSET:
-            out["obstacle"] = None if self.obstacle is None else self.obstacle.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerLabels:
-        return cls(
-            mode=_enum_in(LabelsMode, data["mode"]),
-            classes=[LabelClass.from_json(e0) for e0 in data["classes"]] if "classes" in data else UNSET,
-            obstacle=UNSET if "obstacle" not in data else None if data["obstacle"] is None else LabelObstacle.from_json(data["obstacle"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class LayerMask(_Model):
     """The mask a layer's labels and markers cut into other layers (docs/adr/0226 §3).
     Attributes:
@@ -35711,32 +30827,13 @@ class LayerMask(_Model):
 class LayerNode(_Model):
     """A node of the layer tree: a group or a layer.
     Attributes:
-        actions: The addresses and files its objects open (docs/adr/0225 §4). Only a
-            layer holding objects has them, never a group or a layer drawn from a
-            service.
-        card: What the Bilgi tool shows of its objects (docs/adr/0225 §5); absent:
-            the default card. Only on a layer holding objects.
-        class_counts: Nesne sayısını göster: the layer tree says how many objects the layer and each of its style's
-            classes hold. Only a layer has it, never a group; only `true` is written.
         compose: How it is composed into the drawing (Katman çizimi, docs/adr/0226 §3,
             §4): opacity, blending mode, the mask it cuts into other layers;
             absent, opaque and normal. Only a layer has it, never a group.
-        contingents: Değer bileşimleri: the groups of fields whose values go together. Only a
-            layer holding objects has them.
-        data: A data layer: drawn from a table of a GeoPackage or a database as it is now, its rows asked
-            of the source, never copied into the drawing; it holds no objects. Only a layer has it, never a group, and
-            never with a service or a feed.
-        dataset: The layer as a dataset: its title, responsible party, license, quality. Only a layer
-            has it, never a group.
         derivation: What a processing tool made the layer from. Only a layer has it, never a group.
-        feed: Where the layer's objects were taken from, to take them again.
-            Only a layer has it, never a group.
         fields: A layer's fields: the schema of its objects'
             attributes, in the order the table and the form show them; empty, no
             schema (and nothing written). Only a layer has them, never a group.
-        filter: The layer's filter: only the objects that pass it
-            are shown, picked and given to its tools. Only a layer has it, never a
-            group or a layer drawn from a service.
         frozen: Dondur (DXF's 70 bit 1; docs/adr/0311 §1): absent,
             thawed; `true`, frozen: neither drawn, picked, snapped to nor counted
             in the drawing's extent, and Hepsini göster leaves it frozen; the
@@ -35744,30 +30841,11 @@ class LayerNode(_Model):
             `true` is written.
         geometry: What the layer holds (docs/adr/0622 §5): points, lines, areas or annotation; absent, any kind. Only a layer
             has it, never a group.
-        indexes: Dizinler: what the records are looked up by; a unique one is the layer's key. Only a layer
-            holding objects has them.
-        mobile: On the mobile clients: absent, shown read only. Only `edit` and `hide` are written.
-        origin: Where the layer's objects were copied from: the file's or database's table an import read. The
-            objects are the project's own; the source is not bound, nothing is written back to it. Only a layer has it,
-            never a group.
         plot: Yazdır: absent, it is printed; `false`, it is drawn on screen but not
             on a sheet, its PDF or a print (DXF's 290;
             docs/adr/0260 §4). A group's covers what it holds. Only `false` is written.
-        replaces: A scenario's layer: the base layer it stands for.
-        rules: Kayıt kuralları: the constraints every write of the layer's records keeps.
-            Only a layer holding objects has them.
-        scenario: A group made a scenario. Only a group has it.
-        service: A layer drawn from a map service: it holds no
-            objects. Only a layer has it, never a group.
         snap: A layer's own snapping (docs/adr/0163 §4): off, or only some kinds;
             absent, the general kinds. Only a layer has it, never a group.
-        source_crs: The system its objects came from; absent: not known. Only a layer has it, never a group.
-        subtypes: Alt türler: the field that sorts the records and what each kind narrows.
-            Only a layer holding objects has them.
-        table_styles: Koşullu biçim: how the attribute table paints its rows and cells by
-            conditions; empty, plainly. Only a layer holding objects has them.
-        time: A temporal layer's time setting: which attributes
-            hold its objects' start and end. Only a layer has it, never a group.
     """
     id: str
     name: str
@@ -35777,32 +30855,13 @@ class LayerNode(_Model):
     expanded: bool
     style: LayerStyle
     children: list[LayerNode]
-    actions: list[LayerAction] | Unset = UNSET
-    card: InfoCard | None | Unset = UNSET
-    class_counts: bool | None | Unset = UNSET
     compose: LayerCompose | None | Unset = UNSET
-    contingents: list[FieldGroup] | Unset = UNSET
-    data: DataLayer | None | Unset = UNSET
-    dataset: DatasetInfo | None | Unset = UNSET
     derivation: LayerDerivation | None | Unset = UNSET
-    feed: FeatureFeed | None | Unset = UNSET
     fields: list[LayerField] | Unset = UNSET
-    filter: LayerFilter | None | Unset = UNSET
     frozen: bool | None | Unset = UNSET
     geometry: LayerGeometry | LayerGeometryName | None | Unset = UNSET
-    indexes: list[LayerIndex] | Unset = UNSET
-    mobile: LayerMobile | LayerMobileName | None | Unset = UNSET
-    origin: LayerOrigin | None | Unset = UNSET
     plot: bool | None | Unset = UNSET
-    replaces: str | None | Unset = UNSET
-    rules: list[LayerRule] | Unset = UNSET
-    scenario: ScenarioInfo | None | Unset = UNSET
-    service: ServiceLayer | None | Unset = UNSET
     snap: LayerSnap | None | Unset = UNSET
-    source_crs: LayerSourceCrs | None | Unset = UNSET
-    subtypes: LayerSubtypes | None | Unset = UNSET
-    table_styles: list[TableStyle] | Unset = UNSET
-    time: LayerTime | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -35814,58 +30873,20 @@ class LayerNode(_Model):
         out["expanded"] = self.expanded
         out["style"] = self.style.to_json()
         out["children"] = [e0.to_json() for e0 in self.children]
-        if self.actions is not UNSET:
-            out["actions"] = [e0.to_json() for e0 in self.actions]
-        if self.card is not UNSET:
-            out["card"] = None if self.card is None else self.card.to_json()
-        if self.class_counts is not UNSET:
-            out["classCounts"] = self.class_counts
         if self.compose is not UNSET:
             out["compose"] = None if self.compose is None else self.compose.to_json()
-        if self.contingents is not UNSET:
-            out["contingents"] = [e0.to_json() for e0 in self.contingents]
-        if self.data is not UNSET:
-            out["data"] = None if self.data is None else self.data.to_json()
-        if self.dataset is not UNSET:
-            out["dataset"] = None if self.dataset is None else self.dataset.to_json()
         if self.derivation is not UNSET:
             out["derivation"] = None if self.derivation is None else self.derivation.to_json()
-        if self.feed is not UNSET:
-            out["feed"] = None if self.feed is None else self.feed.to_json()
         if self.fields is not UNSET:
             out["fields"] = [e0.to_json() for e0 in self.fields]
-        if self.filter is not UNSET:
-            out["filter"] = None if self.filter is None else self.filter.to_json()
         if self.frozen is not UNSET:
             out["frozen"] = self.frozen
         if self.geometry is not UNSET:
             out["geometry"] = None if self.geometry is None else _enum_out(self.geometry)
-        if self.indexes is not UNSET:
-            out["indexes"] = [e0.to_json() for e0 in self.indexes]
-        if self.mobile is not UNSET:
-            out["mobile"] = None if self.mobile is None else _enum_out(self.mobile)
-        if self.origin is not UNSET:
-            out["origin"] = None if self.origin is None else self.origin.to_json()
         if self.plot is not UNSET:
             out["plot"] = self.plot
-        if self.replaces is not UNSET:
-            out["replaces"] = self.replaces
-        if self.rules is not UNSET:
-            out["rules"] = [e0.to_json() for e0 in self.rules]
-        if self.scenario is not UNSET:
-            out["scenario"] = None if self.scenario is None else self.scenario.to_json()
-        if self.service is not UNSET:
-            out["service"] = None if self.service is None else self.service.to_json()
         if self.snap is not UNSET:
             out["snap"] = None if self.snap is None else self.snap.to_json()
-        if self.source_crs is not UNSET:
-            out["sourceCrs"] = None if self.source_crs is None else self.source_crs.to_json()
-        if self.subtypes is not UNSET:
-            out["subtypes"] = None if self.subtypes is None else self.subtypes.to_json()
-        if self.table_styles is not UNSET:
-            out["tableStyles"] = [e0.to_json() for e0 in self.table_styles]
-        if self.time is not UNSET:
-            out["time"] = None if self.time is None else self.time.to_json()
         return out
 
     @classmethod
@@ -35879,115 +30900,13 @@ class LayerNode(_Model):
             expanded=data["expanded"],
             style=LayerStyle.from_json(data["style"]),
             children=[LayerNode.from_json(e0) for e0 in data["children"]],
-            actions=[LayerAction.from_json(e0) for e0 in data["actions"]] if "actions" in data else UNSET,
-            card=UNSET if "card" not in data else None if data["card"] is None else InfoCard.from_json(data["card"]),
-            class_counts=data.get("classCounts", UNSET),
             compose=UNSET if "compose" not in data else None if data["compose"] is None else LayerCompose.from_json(data["compose"]),
-            contingents=[FieldGroup.from_json(e0) for e0 in data["contingents"]] if "contingents" in data else UNSET,
-            data=UNSET if "data" not in data else None if data["data"] is None else DataLayer.from_json(data["data"]),
-            dataset=UNSET if "dataset" not in data else None if data["dataset"] is None else DatasetInfo.from_json(data["dataset"]),
             derivation=UNSET if "derivation" not in data else None if data["derivation"] is None else LayerDerivation.from_json(data["derivation"]),
-            feed=UNSET if "feed" not in data else None if data["feed"] is None else FeatureFeed.from_json(data["feed"]),
             fields=[LayerField.from_json(e0) for e0 in data["fields"]] if "fields" in data else UNSET,
-            filter=UNSET if "filter" not in data else None if data["filter"] is None else LayerFilter.from_json(data["filter"]),
             frozen=data.get("frozen", UNSET),
             geometry=UNSET if "geometry" not in data else None if data["geometry"] is None else _enum_in(LayerGeometry, data["geometry"]),
-            indexes=[LayerIndex.from_json(e0) for e0 in data["indexes"]] if "indexes" in data else UNSET,
-            mobile=UNSET if "mobile" not in data else None if data["mobile"] is None else _enum_in(LayerMobile, data["mobile"]),
-            origin=UNSET if "origin" not in data else None if data["origin"] is None else LayerOrigin.from_json(data["origin"]),
             plot=data.get("plot", UNSET),
-            replaces=data.get("replaces", UNSET),
-            rules=[LayerRule.from_json(e0) for e0 in data["rules"]] if "rules" in data else UNSET,
-            scenario=UNSET if "scenario" not in data else None if data["scenario"] is None else ScenarioInfo.from_json(data["scenario"]),
-            service=UNSET if "service" not in data else None if data["service"] is None else ServiceLayer.from_json(data["service"]),
             snap=UNSET if "snap" not in data else None if data["snap"] is None else LayerSnap.from_json(data["snap"]),
-            source_crs=UNSET if "sourceCrs" not in data else None if data["sourceCrs"] is None else LayerSourceCrs.from_json(data["sourceCrs"]),
-            subtypes=UNSET if "subtypes" not in data else None if data["subtypes"] is None else LayerSubtypes.from_json(data["subtypes"]),
-            table_styles=[TableStyle.from_json(e0) for e0 in data["tableStyles"]] if "tableStyles" in data else UNSET,
-            time=UNSET if "time" not in data else None if data["time"] is None else LayerTime.from_json(data["time"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerOrigin(_Model):
-    """Where a layer's objects were copied from: what the import read, and when.
-    Attributes:
-        driver: The format read, as the data drivers name it: `gpkg`, `shp`, `geojson`, `csv`, `kml`, `fgb`, `gml`, `parquet`,
-            `postgis`.
-        address: The file, an absolute path, or the database's address without a password.
-        at: When it was read, UTC (`2026-11-23T09:30:00Z`).
-        sha256: The file's SHA-256 when it was read, 64 lowercase hexadecimal digits; none for a database.
-        table: The table or layer read; none for a file of one.
-    """
-    driver: str
-    address: str
-    at: str
-    sha256: str | None | Unset = UNSET
-    table: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["driver"] = self.driver
-        out["address"] = self.address
-        out["at"] = self.at
-        if self.sha256 is not UNSET:
-            out["sha256"] = self.sha256
-        if self.table is not UNSET:
-            out["table"] = self.table
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerOrigin:
-        return cls(
-            driver=data["driver"],
-            address=data["address"],
-            at=data["at"],
-            sha256=data.get("sha256", UNSET),
-            table=data.get("table", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerRule(_Model):
-    """A record rule of a layer.
-    Attributes:
-        id: Its id, once in the layer: what a form or a refusal names it by (1–64 characters).
-        name: Its name as the interface shows it (1–64 characters).
-        rule: The expression that must hold (the record's fields by name, `$alan` and the project's `@`
-            values).
-        message: What a write breaking it is told (1–500 characters).
-        fields: The fields' keys a form shows it on and a refusal points at, in order; none: the first field it
-            reads.
-        warning: A soft rule: broken, it warns and the write goes in; written only as `true`.
-    """
-    id: str
-    name: str
-    rule: str
-    message: str
-    fields: list[str] | Unset = UNSET
-    warning: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["rule"] = self.rule
-        out["message"] = self.message
-        if self.fields is not UNSET:
-            out["fields"] = list(self.fields)
-        if self.warning is not UNSET:
-            out["warning"] = self.warning
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerRule:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            rule=data["rule"],
-            message=data["message"],
-            fields=list(data["fields"]) if "fields" in data else UNSET,
-            warning=data.get("warning", UNSET),
         )
 
 
@@ -36017,47 +30936,6 @@ class LayerSnap(_Model):
         return cls(
             kinds=UNSET if "kinds" not in data else None if data["kinds"] is None else list(data["kinds"]),
             off=data.get("off", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerSourceCrs(_Model):
-    """The system a layer's objects came from.
-    Attributes:
-        wkt: WKT2 (ISO 19162:2019).
-        axis_order: `en`, `ne` or `latlon`: EPSG's order of its axes (the drawing's are always east, north).
-        unit: `metre` or `degree`.
-        area: Where the system is meant for, in the registry's words.
-        srid: Its EPSG code, when the registry knows it. Unit: epsg.
-    """
-    name: str
-    wkt: str
-    axis_order: str
-    unit: str
-    area: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["wkt"] = self.wkt
-        out["axisOrder"] = self.axis_order
-        out["unit"] = self.unit
-        if self.area is not UNSET:
-            out["area"] = self.area
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerSourceCrs:
-        return cls(
-            name=data["name"],
-            wkt=data["wkt"],
-            axis_order=data["axisOrder"],
-            unit=data["unit"],
-            area=data.get("area", UNSET),
-            srid=data.get("srid", UNSET),
         )
 
 
@@ -36253,16 +31131,12 @@ class LayerStyle(_Model):
         color: Hex colour or a theme token (fg, fg-dim, ink, paper).
         line_type: Its built-in line type; with a `pattern`, the one nearest to it (what a reader without patterns draws).
         line_weight: Plot line weight in mm. Unit: paper-mm.
-        labels: How the layer is labelled: rule-based classes,
-            none, its objects as obstacles; absent, by `label` (one label).
         line_pattern: A project line type by its name (docs/adr/0313 §1; `pattern` is a hatch's); absent: `line_type`.
     """
     color: str
     line_type: LineType | LineTypeName
     line_weight: float
     fill: str | None | Unset = UNSET
-    label: LabelStyle | None | Unset = UNSET
-    labels: LayerLabels | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     pick_interior: bool | None | Unset = UNSET
     point: PointStyle | None | Unset = UNSET
@@ -36275,10 +31149,6 @@ class LayerStyle(_Model):
         out["lineWeight"] = float(self.line_weight)
         if self.fill is not UNSET:
             out["fill"] = self.fill
-        if self.label is not UNSET:
-            out["label"] = None if self.label is None else self.label.to_json()
-        if self.labels is not UNSET:
-            out["labels"] = None if self.labels is None else self.labels.to_json()
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.pick_interior is not UNSET:
@@ -36296,82 +31166,10 @@ class LayerStyle(_Model):
             line_type=_enum_in(LineType, data["lineType"]),
             line_weight=float(data["lineWeight"]),
             fill=data.get("fill", UNSET),
-            label=UNSET if "label" not in data else None if data["label"] is None else LabelStyle.from_json(data["label"]),
-            labels=UNSET if "labels" not in data else None if data["labels"] is None else LayerLabels.from_json(data["labels"]),
             line_pattern=data.get("linePattern", UNSET),
             pick_interior=data.get("pickInterior", UNSET),
             point=UNSET if "point" not in data else None if data["point"] is None else PointStyle.from_json(data["point"]),
             renderer=data.get("renderer", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerSubtypes(_Model):
-    """A layer's subtypes: the field that sorts the records (its key) and the subtypes, in their order.
-    Attributes:
-        field: The subtype field's key (its id, else its name): a field with a value list, one value each.
-    """
-    field: str
-    types: list[Subtype]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        out["types"] = [e0.to_json() for e0 in self.types]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerSubtypes:
-        return cls(
-            field=data["field"],
-            types=[Subtype.from_json(e0) for e0 in data["types"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerTime(_Model):
-    """A layer's time setting: its objects' start (or
-    moment) and end are the values of these attributes.
-    Attributes:
-        start: The attribute holding the start (an instant layer's moment).
-        cumulative: Birikimli: an object shows from its start on, whatever its end; written only as `true`.
-        end: The attribute holding the end; absent, the objects are moments.
-        key: The attribute naming an object across its versions (Zamanı karşılaştır's key).
-        recorded_end: The attribute holding when the version was superseded (its system time's end); empty: still current.
-        recorded_start: The attribute holding when the object's version was recorded (its system time's start):
-            what was known on a day is the versions recorded by then and not yet superseded.
-    """
-    start: str
-    cumulative: bool | Unset = UNSET
-    end: str | None | Unset = UNSET
-    key: str | None | Unset = UNSET
-    recorded_end: str | None | Unset = UNSET
-    recorded_start: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["start"] = self.start
-        if self.cumulative is not UNSET:
-            out["cumulative"] = self.cumulative
-        if self.end is not UNSET:
-            out["end"] = self.end
-        if self.key is not UNSET:
-            out["key"] = self.key
-        if self.recorded_end is not UNSET:
-            out["recordedEnd"] = self.recorded_end
-        if self.recorded_start is not UNSET:
-            out["recordedStart"] = self.recorded_start
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerTime:
-        return cls(
-            start=data["start"],
-            cumulative=data.get("cumulative", UNSET),
-            end=data.get("end", UNSET),
-            key=data.get("key", UNSET),
-            recorded_end=data.get("recordedEnd", UNSET),
-            recorded_start=data.get("recordedStart", UNSET),
         )
 
 
@@ -36489,8 +31287,7 @@ class LayersEdit(_Model):
     node: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`
     (move's `parent` a layer), `move_into_itself` (move's `parent` the node or
     under it), `not_a_layer` (duplicate, merge's target and sources, fields: a
-    group), `service_layer` (duplicate, merge's target and sources, fields: a
-    layer drawn from a map service), `layer_locked` (move: the node or the
+    group), `layer_locked` (move: the node or the
     group it goes into locked, by itself or a group above; duplicate, merge's
     target and sources: locked), `unknown_block` (purge's `blocks[i]`),
     `layer_refused` (what the drawing refuses: remove's last, active or
@@ -36780,8 +31577,7 @@ class LayersSet(_Model):
     empty or only white space), `no_value` (visible, locked, plot, frozen
     without `value`); then `invalid_revision`, `revision_conflict` (status
     `conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`
-    (active: a group), `service_layer` (active: a layer drawn from a map
-    service holds no objects), `layer_frozen` (active: a frozen layer, or one
+    (active: a group), `layer_frozen` (active: a frozen layer, or one
     in a frozen group), `active_frozen` (frozen: the active layer, or a group
     holding it)).
     A change that changes nothing answers `changed` false.
@@ -36933,8 +31729,7 @@ class LayersTranslate(_Model):
     `empty_name` (`rules[i].to`), `invalid_pattern` (`rules[i].from`),
     `invalid_color`, `invalid_line_weight` (`rules[i]…`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
-    `layer_not_found`, `not_a_group` (`parent`); `service_layer` (a rule's
-    `to` names a layer drawn from a service); `layer_locked` (a source or a
+    `layer_not_found`, `not_a_group` (`parent`); `layer_locked` (a source or a
     standard layer taking part locked, by itself or a group above: nothing
     is written).
     Attributes:
@@ -37032,7 +31827,7 @@ class LeaderEntity(Entity):
     object. The arrowhead and the landing are measured by the note's height.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: At least two: the arrow's tip first, where the landing starts last. Unit: length.
         height: The note's height, metres, finite and over 0; the arrowhead and the
             landing are measured by it. Unit: length.
@@ -37055,8 +31850,6 @@ class LeaderEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leader_style: The leader style it follows (docs/adr/0326 §4), by its id.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -37070,8 +31863,6 @@ class LeaderEntity(Entity):
             note is drawn, as a text's mask (docs/adr/0145).
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -37104,7 +31895,6 @@ class LeaderEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leader_style: str | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -37112,7 +31902,6 @@ class LeaderEntity(Entity):
     line_weight: float | None | Unset = UNSET
     mask: bool | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -37150,8 +31939,6 @@ class LeaderEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leader_style is not UNSET:
             out["leaderStyle"] = self.leader_style
         if self.line_pattern is not UNSET:
@@ -37166,8 +31953,6 @@ class LeaderEntity(Entity):
             out["mask"] = self.mask
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -37205,7 +31990,6 @@ class LeaderEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leader_style=data.get("leaderStyle", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -37213,7 +31997,6 @@ class LeaderEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             mask=data.get("mask", UNSET),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -37934,7 +32717,7 @@ class LineEntity(Entity):
     """A line. Its ends' elevations are in its two points on the wire, one list: both have a `z` when one has.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         a: Unit: length.
         b: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -37946,8 +32729,6 @@ class LineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -37961,8 +32742,6 @@ class LineEntity(Entity):
         mb: The end's measure; absent = none. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -37985,7 +32764,6 @@ class LineEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -37993,7 +32771,6 @@ class LineEntity(Entity):
     ma: float | None | Unset = UNSET
     mb: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -38017,8 +32794,6 @@ class LineEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -38033,8 +32808,6 @@ class LineEntity(Entity):
             out["mb"] = None if self.mb is None else float(self.mb)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -38061,7 +32834,6 @@ class LineEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -38069,7 +32841,6 @@ class LineEntity(Entity):
             ma=UNSET if "ma" not in data else None if data["ma"] is None else float(data["ma"]),
             mb=UNSET if "mb" not in data else None if data["mb"] is None else float(data["mb"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -38248,37 +33019,6 @@ class LineTypesEdited(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class LineageRecord(_Model):
-    """One object's parents in one step.
-    Attributes:
-        child: The object made or kept by the step.
-        parents: The objects it came from, in the step's order; never itself.
-        step: The undo step's name (“Böl”, “Birleştir”); 1–200 characters.
-    """
-    child: str
-    parents: list[str]
-    operation: LineageOperation | LineageOperationName
-    step: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["child"] = self.child
-        out["parents"] = list(self.parents)
-        out["operation"] = _enum_out(self.operation)
-        out["step"] = self.step
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LineageRecord:
-        return cls(
-            child=data["child"],
-            parents=list(data["parents"]),
-            operation=_enum_in(LineageOperation, data["operation"]),
-            step=data["step"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ListedConstraint(_Model):
     """A constraint as the query lists it.
     Attributes:
@@ -38337,60 +33077,6 @@ class LocalDefinition(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class LookupCopy(_Model):
-    """A field of the chosen object copied into a field of the record.
-    Attributes:
-        from_: The list's field's key.
-        to: The record's field's key.
-    """
-    from_: str
-    to: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = self.from_
-        out["to"] = self.to
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LookupCopy:
-        return cls(
-            from_=data["from"],
-            to=data["to"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LookupMatch(_Model):
-    """A field of the list's layer that must equal a field of the record.
-    Attributes:
-        field: The list's field's key.
-        record: The record's field's key.
-        fold: Compared without regard to case, Turkish letters folded (`İ` and `i`, `I` and `ı`), ends
-            trimmed; written only as `true`. Numbers are compared by their values.
-    """
-    field: str
-    record: str
-    fold: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        out["record"] = self.record
-        if self.fold is not UNSET:
-            out["fold"] = self.fold
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LookupMatch:
-        return cls(
-            field=data["field"],
-            record=data["record"],
-            fold=data.get("fold", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class LookupRow(_Model):
     """One row of a lookup: its label and the values it sets."""
     label: str
@@ -38407,135 +33093,6 @@ class LookupRow(_Model):
         return cls(
             label=data["label"],
             values=dict(data["values"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LookupSort(_Model):
-    """A list's order by a field of its layer.
-    Attributes:
-        field: The field's key: numbers by value, dates as written, text in natural order; empty ones last.
-        descending: The greatest first; written only as `true`.
-    """
-    field: str
-    descending: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        if self.descending is not UNSET:
-            out["descending"] = self.descending
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LookupSort:
-        return cls(
-            field=data["field"],
-            descending=data.get("descending", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LookupSpatial(_Model):
-    """The objects of the list a record's geometry takes.
-    Attributes:
-        tolerance: How far apart still counts, in the drawing's unit; none: 0 (nearest: any distance). Unit: length.
-    """
-    relation: LookupRelation | LookupRelationName
-    tolerance: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["relation"] = _enum_out(self.relation)
-        if self.tolerance is not UNSET:
-            out["tolerance"] = None if self.tolerance is None else float(self.tolerance)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LookupSpatial:
-        return cls(
-            relation=_enum_in(LookupRelation, data["relation"]),
-            tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else float(data["tolerance"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class MapSurvey(_Model):
-    """A map project's GNSS campaign archive.
-    Attributes:
-        baseline_sessions: Baseline sessions with their cross-correlations.
-        tolerance: The known points' place limits kept in the project.
-    """
-    adjustments: list[SurveyAdjustment] | Unset = UNSET
-    baseline_sessions: list[SurveyBaselineSession] | Unset = UNSET
-    baselines: list[SurveyBaseline] | Unset = UNSET
-    campaigns: list[SurveyCampaign] | Unset = UNSET
-    known: list[SurveyKnown] | Unset = UNSET
-    points: list[SurveyPoint] | Unset = UNSET
-    sessions: list[SurveySession] | Unset = UNSET
-    solutions: list[SurveySolution] | Unset = UNSET
-    tolerance: SurveyTolerance | None | Unset = UNSET
-    uses: list[SurveyUse] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.adjustments is not UNSET:
-            out["adjustments"] = [e0.to_json() for e0 in self.adjustments]
-        if self.baseline_sessions is not UNSET:
-            out["baselineSessions"] = [e0.to_json() for e0 in self.baseline_sessions]
-        if self.baselines is not UNSET:
-            out["baselines"] = [e0.to_json() for e0 in self.baselines]
-        if self.campaigns is not UNSET:
-            out["campaigns"] = [e0.to_json() for e0 in self.campaigns]
-        if self.known is not UNSET:
-            out["known"] = [e0.to_json() for e0 in self.known]
-        if self.points is not UNSET:
-            out["points"] = [e0.to_json() for e0 in self.points]
-        if self.sessions is not UNSET:
-            out["sessions"] = [e0.to_json() for e0 in self.sessions]
-        if self.solutions is not UNSET:
-            out["solutions"] = [e0.to_json() for e0 in self.solutions]
-        if self.tolerance is not UNSET:
-            out["tolerance"] = None if self.tolerance is None else self.tolerance.to_json()
-        if self.uses is not UNSET:
-            out["uses"] = [e0.to_json() for e0 in self.uses]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> MapSurvey:
-        return cls(
-            adjustments=[SurveyAdjustment.from_json(e0) for e0 in data["adjustments"]] if "adjustments" in data else UNSET,
-            baseline_sessions=[SurveyBaselineSession.from_json(e0) for e0 in data["baselineSessions"]] if "baselineSessions" in data else UNSET,
-            baselines=[SurveyBaseline.from_json(e0) for e0 in data["baselines"]] if "baselines" in data else UNSET,
-            campaigns=[SurveyCampaign.from_json(e0) for e0 in data["campaigns"]] if "campaigns" in data else UNSET,
-            known=[SurveyKnown.from_json(e0) for e0 in data["known"]] if "known" in data else UNSET,
-            points=[SurveyPoint.from_json(e0) for e0 in data["points"]] if "points" in data else UNSET,
-            sessions=[SurveySession.from_json(e0) for e0 in data["sessions"]] if "sessions" in data else UNSET,
-            solutions=[SurveySolution.from_json(e0) for e0 in data["solutions"]] if "solutions" in data else UNSET,
-            tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else SurveyTolerance.from_json(data["tolerance"]),
-            uses=[SurveyUse.from_json(e0) for e0 in data["uses"]] if "uses" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class MapWork(_Model):
-    """A map project's work structure."""
-    derivations: list[WorkDerivation] | Unset = UNSET
-    items: list[WorkItem] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.derivations is not UNSET:
-            out["derivations"] = [e0.to_json() for e0 in self.derivations]
-        if self.items is not UNSET:
-            out["items"] = [e0.to_json() for e0 in self.items]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> MapWork:
-        return cls(
-            derivations=[WorkDerivation.from_json(e0) for e0 in data["derivations"]] if "derivations" in data else UNSET,
-            items=[WorkItem.from_json(e0) for e0 in data["items"]] if "items" in data else UNSET,
         )
 
 
@@ -38585,7 +33142,7 @@ class MassEntity(Entity):
     """A mass: its base and its own fields.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         parts: Its footprint: one part or more, each an outer ring and its holes (a courtyard).
         height: Its height, metres: above 0, at most 300. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -38597,8 +33154,6 @@ class MassEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -38611,8 +33166,6 @@ class MassEntity(Entity):
         offset: Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -38636,7 +33189,6 @@ class MassEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -38644,7 +33196,6 @@ class MassEntity(Entity):
     name: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -38670,8 +33221,6 @@ class MassEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -38686,8 +33235,6 @@ class MassEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -38714,7 +33261,6 @@ class MassEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -38722,7 +33268,6 @@ class MassEntity(Entity):
             name=data.get("name", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -39820,73 +34365,6 @@ class ModulesQuery(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class MonitoringReview(_Model):
-    """A review kept under its name (unique in the project): the job, the digest of the points it read (SHA-256, 64
-    lowercase hex), its marks and the reviewer's statement.
-    """
-    name: str
-    job: ReviewedJob
-    digest: str
-    marks: list[ReviewedMark]
-    reviewer: MonitoringReviewer
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["job"] = self.job.to_json()
-        out["digest"] = self.digest
-        out["marks"] = [e0.to_json() for e0 in self.marks]
-        out["reviewer"] = self.reviewer.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> MonitoringReview:
-        return cls(
-            name=data["name"],
-            job=ReviewedJob.from_json(data["job"]),
-            digest=data["digest"],
-            marks=[ReviewedMark.from_json(e0) for e0 in data["marks"]],
-            reviewer=MonitoringReviewer.from_json(data["reviewer"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class MonitoringReviewer(_Model):
-    """The reviewer's statement: role, title (unvan), name, day (`YYYY-MM-DD`), phrase, signature and a note."""
-    role: ReviewerRole | ReviewerRoleName
-    title: str
-    name: str
-    date: str
-    phrase: ReviewPhrase | ReviewPhraseName
-    signature: SignatureKind | SignatureKindName
-    note: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["role"] = _enum_out(self.role)
-        out["title"] = self.title
-        out["name"] = self.name
-        out["date"] = self.date
-        out["phrase"] = _enum_out(self.phrase)
-        out["signature"] = _enum_out(self.signature)
-        if self.note is not UNSET:
-            out["note"] = self.note
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> MonitoringReviewer:
-        return cls(
-            role=_enum_in(ReviewerRole, data["role"]),
-            title=data["title"],
-            name=data["name"],
-            date=data["date"],
-            phrase=_enum_in(ReviewPhrase, data["phrase"]),
-            signature=_enum_in(SignatureKind, data["signature"]),
-            note=data.get("note", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class NamedFont(_Model):
     """A name given, resolved.
     Attributes:
@@ -40300,410 +34778,6 @@ class NavigatorReadResult(_Model):
             schedules=[NavSchedule.from_json(e0) for e0 in data["schedules"]],
             revision=data["revision"],
             object=UNSET if "object" not in data else None if data["object"] is None else NavObject.from_json(data["object"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkClosures(_Model):
-    """The edge fields of a closure's first and last day: `YYYY-MM-DD`, both days in; an empty first
-    day closes from always, an empty last day until ever. Its weekdays and hours: an edge closed on
-    the days its weekday field names (`Pzt-Cum`, `Cmt, Paz`, `1-5`; empty: every day) and, when its hours field holds
-    any, only in those hours (`22:00-06:00`, `07:00-09:00, 17:00-19:00`; empty: the whole day). An edge whose four
-    values are all empty is not closed.
-    Attributes:
-        days: The edge field of the weekdays an edge is closed on.
-        hours: The edge field of the hours an edge is closed in.
-    """
-    from_: str
-    to: str
-    days: str | None | Unset = UNSET
-    hours: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = self.from_
-        out["to"] = self.to
-        if self.days is not UNSET:
-            out["days"] = self.days
-        if self.hours is not UNSET:
-            out["hours"] = self.hours
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkClosures:
-        return cls(
-            from_=data["from"],
-            to=data["to"],
-            days=data.get("days", UNSET),
-            hours=data.get("hours", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkCost(_Model):
-    """A cost besides the length.
-    Attributes:
-        field: The attribute it reads: a speed in km/h, or the whole edge's cost.
-        periods: A speed cost's time profile: its periods in the day's order; the rest of the day the
-            edges' own speeds. Read when a question gives a time.
-        speed: A speed cost's speed (km/h) where the field gives none it can read. Unit: km/h.
-        unit: A field cost's unit (“TL”, “dk”); a speed cost's is minutes and names none.
-    """
-    name: str
-    kind: NetworkCostKind | NetworkCostKindName
-    field: str
-    periods: list[NetworkPeriod] | Unset = UNSET
-    speed: float | None | Unset = UNSET
-    unit: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        out["field"] = self.field
-        if self.periods is not UNSET:
-            out["periods"] = [e0.to_json() for e0 in self.periods]
-        if self.speed is not UNSET:
-            out["speed"] = None if self.speed is None else float(self.speed)
-        if self.unit is not UNSET:
-            out["unit"] = self.unit
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkCost:
-        return cls(
-            name=data["name"],
-            kind=_enum_in(NetworkCostKind, data["kind"]),
-            field=data["field"],
-            periods=[NetworkPeriod.from_json(e0) for e0 in data["periods"]] if "periods" in data else UNSET,
-            speed=UNSET if "speed" not in data else None if data["speed"] is None else float(data["speed"]),
-            unit=data.get("unit", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkDef(_Model):
-    """A network.
-    Attributes:
-        id: Lower-case letters, digits and hyphens; one of its kind in the project.
-        name: Trimmed; one of its kind in the project.
-        edges: The line layers whose lines, paths and arcs are the edges, in this order.
-        tolerance: Metres, within [`NETWORK_TOLERANCES`]. Unit: length.
-        closed: An expression: the edges it holds for are out of service, travelled by nothing.
-        closures: Tarihli kapanmalar: the edge fields of the first and the last day an edge is closed; a
-            question with a date passes none closed that day. None: no edge is closed by date.
-        costs: The costs besides the length, in the order the tools offer them.
-        junctions: The point layers whose points are junctions, sources or valves.
-        levels: Seviyeler: which ends and insides of the edges connect, by their level fields; none: every
-            one at one level.
-        profiles: Araç profilleri: what a vehicle may travel (its weight, height, width against the edges'
-            limits; the edges its kind may not) and how fast; a question names one. None: every vehicle the same.
-        subnetworks: Alt ağlar: the parts the sources feed, found by `cad.subnetworks.find` and written into an
-            attribute by `cad.subnetworks.update`. None: the network has no subnetworks.
-        terminals: Terminaller: the ends of a device (a valve's in and out, a transformer's two sides) and which
-            of them connect through it; a trace goes through a device only along those paths. None: a device is a point.
-        turns: Dönüşler: forbidden turns, U-turns and turn delays; none: every turn free.
-    """
-    id: str
-    name: str
-    kind: NetworkKind | NetworkKindName
-    edges: list[NetworkLayer]
-    connect: NetworkConnect | NetworkConnectName
-    tolerance: float
-    direction: NetworkDirection
-    closed: str | None | Unset = UNSET
-    closures: NetworkClosures | None | Unset = UNSET
-    costs: list[NetworkCost] | Unset = UNSET
-    junctions: list[JunctionLayer] | Unset = UNSET
-    levels: NetworkLevels | None | Unset = UNSET
-    profiles: list[NetworkProfile] | Unset = UNSET
-    subnetworks: NetworkSubnetworks | None | Unset = UNSET
-    terminals: NetworkTerminals | None | Unset = UNSET
-    turns: NetworkTurns | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["kind"] = _enum_out(self.kind)
-        out["edges"] = [e0.to_json() for e0 in self.edges]
-        out["connect"] = _enum_out(self.connect)
-        out["tolerance"] = float(self.tolerance)
-        out["direction"] = self.direction.to_json()
-        if self.closed is not UNSET:
-            out["closed"] = self.closed
-        if self.closures is not UNSET:
-            out["closures"] = None if self.closures is None else self.closures.to_json()
-        if self.costs is not UNSET:
-            out["costs"] = [e0.to_json() for e0 in self.costs]
-        if self.junctions is not UNSET:
-            out["junctions"] = [e0.to_json() for e0 in self.junctions]
-        if self.levels is not UNSET:
-            out["levels"] = None if self.levels is None else self.levels.to_json()
-        if self.profiles is not UNSET:
-            out["profiles"] = [e0.to_json() for e0 in self.profiles]
-        if self.subnetworks is not UNSET:
-            out["subnetworks"] = None if self.subnetworks is None else self.subnetworks.to_json()
-        if self.terminals is not UNSET:
-            out["terminals"] = None if self.terminals is None else self.terminals.to_json()
-        if self.turns is not UNSET:
-            out["turns"] = None if self.turns is None else self.turns.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            kind=_enum_in(NetworkKind, data["kind"]),
-            edges=[NetworkLayer.from_json(e0) for e0 in data["edges"]],
-            connect=_enum_in(NetworkConnect, data["connect"]),
-            tolerance=float(data["tolerance"]),
-            direction=NetworkDirection.from_json(data["direction"]),
-            closed=data.get("closed", UNSET),
-            closures=UNSET if "closures" not in data else None if data["closures"] is None else NetworkClosures.from_json(data["closures"]),
-            costs=[NetworkCost.from_json(e0) for e0 in data["costs"]] if "costs" in data else UNSET,
-            junctions=[JunctionLayer.from_json(e0) for e0 in data["junctions"]] if "junctions" in data else UNSET,
-            levels=UNSET if "levels" not in data else None if data["levels"] is None else NetworkLevels.from_json(data["levels"]),
-            profiles=[NetworkProfile.from_json(e0) for e0 in data["profiles"]] if "profiles" in data else UNSET,
-            subnetworks=UNSET if "subnetworks" not in data else None if data["subnetworks"] is None else NetworkSubnetworks.from_json(data["subnetworks"]),
-            terminals=UNSET if "terminals" not in data else None if data["terminals"] is None else NetworkTerminals.from_json(data["terminals"]),
-            turns=UNSET if "turns" not in data else None if data["turns"] is None else NetworkTurns.from_json(data["turns"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkLayer(_Model):
-    """An edge layer and, optionally, which of its objects are edges.
-    Attributes:
-        layer: The layer's id. A layer the project no longer has is said when the network is built.
-        filter: An expression: only the objects it holds for; absent: all of them.
-    """
-    layer: str
-    filter: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        if self.filter is not UNSET:
-            out["filter"] = self.filter
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkLayer:
-        return cls(
-            layer=data["layer"],
-            filter=data.get("filter", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkLevels(_Model):
-    """The level fields: an edge's level at its start, at its end and, when given, inside it (else
-    its ends' when they are one, none when they differ); a junction point's from `start` (empty: every level).
-    """
-    start: str
-    end: str
-    inside: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["start"] = self.start
-        out["end"] = self.end
-        if self.inside is not UNSET:
-            out["inside"] = self.inside
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkLevels:
-        return cls(
-            start=data["start"],
-            end=data["end"],
-            inside=data.get("inside", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkPeriod(_Model):
-    """A period of a speed cost's day: from `from` to `to` (minutes of the day), the edges go at their
-    speed times `factor`, or at the speed `field` gives (km/h; 0 closed, empty or unreadable the edge's own speed).
-    Attributes:
-        from_: Unit: day-min.
-        to: Unit: day-min.
-        factor: Unit: 1.
-    """
-    from_: int
-    to: int
-    factor: float | None | Unset = UNSET
-    field: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = self.from_
-        out["to"] = self.to
-        if self.factor is not UNSET:
-            out["factor"] = None if self.factor is None else float(self.factor)
-        if self.field is not UNSET:
-            out["field"] = self.field
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkPeriod:
-        return cls(
-            from_=data["from"],
-            to=data["to"],
-            factor=UNSET if "factor" not in data else None if data["factor"] is None else float(data["factor"]),
-            field=data.get("field", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkProfile(_Model):
-    """A vehicle profile: its name, its limits (an edge is closed to it where the edge's field is
-    below its value), what forbids an edge to it (a field's values), its top speed and whether it goes against one-way
-    edges (a pedestrian).
-    Attributes:
-        name: Trimmed, at most 40 characters; one of its kind in the network, Turkish case aside.
-        both_ways: Whether the vehicle goes both ways on one-way edges (closed edges stay closed).
-        top_speed: The highest speed (km/h) the vehicle goes on any edge: a speed cost's edges slower; none: the edges' own. Unit: km/h.
-    """
-    name: str
-    both_ways: bool | Unset = UNSET
-    forbidden: list[ProfileForbid] | Unset = UNSET
-    limits: list[ProfileLimit] | Unset = UNSET
-    top_speed: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        if self.both_ways is not UNSET:
-            out["bothWays"] = self.both_ways
-        if self.forbidden is not UNSET:
-            out["forbidden"] = [e0.to_json() for e0 in self.forbidden]
-        if self.limits is not UNSET:
-            out["limits"] = [e0.to_json() for e0 in self.limits]
-        if self.top_speed is not UNSET:
-            out["topSpeed"] = None if self.top_speed is None else float(self.top_speed)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkProfile:
-        return cls(
-            name=data["name"],
-            both_ways=data.get("bothWays", UNSET),
-            forbidden=[ProfileForbid.from_json(e0) for e0 in data["forbidden"]] if "forbidden" in data else UNSET,
-            limits=[ProfileLimit.from_json(e0) for e0 in data["limits"]] if "limits" in data else UNSET,
-            top_speed=UNSET if "topSpeed" not in data else None if data["topSpeed"] is None else float(data["topSpeed"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkSubnetworks(_Model):
-    """A network's subnetworks: its sources are the subnetwork controllers; a subnetwork is what a
-    controller reaches (not past another controller, a closed junction or a closed edge).
-    Attributes:
-        attribute: The attribute `cad.subnetworks.update` writes on every object of the network: its subnetworks' names, joined
-            with `; ` where it is in more than one; taken away where it is in none.
-        keep_current: Güncel tut: a write that touches the network's layers also rewrites the attribute, in its
-            own step; when it cannot, the command says `subnetwork_dirty`.
-        name: The controller's attribute holding its subnetwork's name; none: its label, else its `Ad`, else `Kaynak <no>`.
-    """
-    attribute: str
-    reach: SubnetworkReach | SubnetworkReachName
-    keep_current: bool | Unset = UNSET
-    name: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["attribute"] = self.attribute
-        out["reach"] = _enum_out(self.reach)
-        if self.keep_current is not UNSET:
-            out["keepCurrent"] = self.keep_current
-        if self.name is not UNSET:
-            out["name"] = self.name
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkSubnetworks:
-        return cls(
-            attribute=data["attribute"],
-            reach=_enum_in(SubnetworkReach, data["reach"]),
-            keep_current=data.get("keepCurrent", UNSET),
-            name=data.get("name", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkTerminals(_Model):
-    """The terminals of a network's devices: the edge fields naming the terminal an edge's start and
-    its end are attached to, and the devices.
-    Attributes:
-        start: The edge attribute whose value (a terminal's id or name) is the terminal its start is attached to.
-        end: The same for its end.
-        devices: The devices: 1–16, each a junction layer of the network.
-    """
-    start: str
-    end: str
-    devices: list[TerminalDevice]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["start"] = self.start
-        out["end"] = self.end
-        out["devices"] = [e0.to_json() for e0 in self.devices]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkTerminals:
-        return cls(
-            start=data["start"],
-            end=data["end"],
-            devices=[TerminalDevice.from_json(e0) for e0 in data["devices"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NetworkTurns(_Model):
-    """A network's turns: where a way may turn back, what a turn at a crossing of three or more
-    pieces costs by its angle (seconds, added to the speed costs), and the turn layers' lines, each a turn from the
-    edge at its start to the edge at its end through their common node: forbidden, or its own delay.
-    Attributes:
-        back: A U-turn, wherever it is made, seconds. Unit: s.
-        left: Unit: s.
-        right: Unit: s.
-        straight: Going straight on (within 30° of the way one came), seconds. Unit: s.
-    """
-    u_turns: NetworkUTurns | NetworkUTurnsName
-    back: float | Unset = UNSET
-    layers: list[TurnLayer] | Unset = UNSET
-    left: float | Unset = UNSET
-    right: float | Unset = UNSET
-    straight: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["uTurns"] = _enum_out(self.u_turns)
-        if self.back is not UNSET:
-            out["back"] = float(self.back)
-        if self.layers is not UNSET:
-            out["layers"] = [e0.to_json() for e0 in self.layers]
-        if self.left is not UNSET:
-            out["left"] = float(self.left)
-        if self.right is not UNSET:
-            out["right"] = float(self.right)
-        if self.straight is not UNSET:
-            out["straight"] = float(self.straight)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NetworkTurns:
-        return cls(
-            u_turns=_enum_in(NetworkUTurns, data["uTurns"]),
-            back=float(data["back"]) if "back" in data else UNSET,
-            layers=[TurnLayer.from_json(e0) for e0 in data["layers"]] if "layers" in data else UNSET,
-            left=float(data["left"]) if "left" in data else UNSET,
-            right=float(data["right"]) if "right" in data else UNSET,
-            straight=float(data["straight"]) if "straight" in data else UNSET,
         )
 
 
@@ -42313,7 +36387,7 @@ class NurbsEntity(Entity):
     points' and the fit points', each list its own.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         degree: The polynomial degree, 1 to 11. Unit: count.
         ctrl: The control points, at least `degree + 1`, each with its elevation when the curve has any (`null` for a point
             without one). Unit: length.
@@ -42332,8 +36406,6 @@ class NurbsEntity(Entity):
         fit: The points it was drawn through, kept with it, each with its elevation when they have any; the control points
             are the source. Unit: length.
         fit_tolerance: How far the curve may pass from its fit points, ≥ 0. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -42345,8 +36417,6 @@ class NurbsEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         periodic: Periodic: kept as written.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -42375,14 +36445,12 @@ class NurbsEntity(Entity):
     fit: list[Coord] | None | Unset = UNSET
     fit_tolerance: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     periodic: bool | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -42415,8 +36483,6 @@ class NurbsEntity(Entity):
             out["fitTolerance"] = None if self.fit_tolerance is None else float(self.fit_tolerance)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -42429,8 +36495,6 @@ class NurbsEntity(Entity):
             out["order"] = self.order
         if self.periodic is not UNSET:
             out["periodic"] = self.periodic
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -42465,14 +36529,12 @@ class NurbsEntity(Entity):
             fit=UNSET if "fit" not in data else None if data["fit"] is None else [Coord.from_json(e0) for e0 in data["fit"]],
             fit_tolerance=UNSET if "fitTolerance" not in data else None if data["fitTolerance"] is None else float(data["fitTolerance"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             periodic=data.get("periodic", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -42841,7 +36903,7 @@ class OpeningEntity(Entity):
     """An opening in a wall (docs/adr/0341).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         host: Its wall's persistent id.
         at: The distance along its wall's base line, from its start, to its `anchor`. Unit: length.
         width: The rough opening in the wall, jamb to jamb, metres. Unit: length.
@@ -42867,8 +36929,6 @@ class OpeningEntity(Entity):
         hand: Its hinge's end. Absent: its start.
         head: Its head's height above the floor, metres. Unit: elevation.
         inset: A flue's distance from its face (`side`) to its cavity, metres; absent: centred in its wall (docs/adr/0719). Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leaves: Its leaves, 1 or 2; a revolving door's wings 3 or 4, a folding door's panels 2 to 6 (docs/adr/0777). Absent: 1. Unit: count.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -42884,8 +36944,6 @@ class OpeningEntity(Entity):
         overrides: The fields of its type it keeps its own value of (örnek istisnası), in the order the fields are listed.
         phase: Its own phase (docs/adr/8039 §1): a new door cut into an existing wall, an existing window closed up. Absent:
             its wall's.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         show_swing: The swing's arc is drawn. Absent: it is.
         side: The side it opens to. Absent: the path's left.
         sill: Its sill's height above the floor, metres. Unit: elevation.
@@ -42928,7 +36986,6 @@ class OpeningEntity(Entity):
     head: float | None | Unset = UNSET
     inset: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leaves: int | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -42939,7 +36996,6 @@ class OpeningEntity(Entity):
     order: int | None | Unset = UNSET
     overrides: list[OpeningTypeField | OpeningTypeFieldName] | Unset = UNSET
     phase: ArchPhase | ArchPhaseName | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     show_swing: bool | Unset = UNSET
     side: OpeningSide | OpeningSideName | Unset = UNSET
     sill: float | None | Unset = UNSET
@@ -42992,8 +37048,6 @@ class OpeningEntity(Entity):
             out["inset"] = None if self.inset is None else float(self.inset)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leaves is not UNSET:
             out["leaves"] = self.leaves
         if self.line_pattern is not UNSET:
@@ -43014,8 +37068,6 @@ class OpeningEntity(Entity):
             out["overrides"] = [_enum_out(e0) for e0 in self.overrides]
         if self.phase is not UNSET:
             out["phase"] = None if self.phase is None else _enum_out(self.phase)
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.show_swing is not UNSET:
             out["showSwing"] = self.show_swing
         if self.side is not UNSET:
@@ -43066,7 +37118,6 @@ class OpeningEntity(Entity):
             head=UNSET if "head" not in data else None if data["head"] is None else float(data["head"]),
             inset=UNSET if "inset" not in data else None if data["inset"] is None else float(data["inset"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leaves=data.get("leaves", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -43077,7 +37128,6 @@ class OpeningEntity(Entity):
             order=data.get("order", UNSET),
             overrides=[_enum_in(OpeningTypeField, e0) for e0 in data["overrides"]] if "overrides" in data else UNSET,
             phase=UNSET if "phase" not in data else None if data["phase"] is None else _enum_in(ArchPhase, data["phase"]),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             show_swing=data.get("showSwing", UNSET),
             side=_enum_in(OpeningSide, data["side"]) if "side" in data else UNSET,
             sill=UNSET if "sill" not in data else None if data["sill"] is None else float(data["sill"]),
@@ -44589,53 +38639,17 @@ class OptionsQuery(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PackageEmbedded(_Model):
-    """A bound layer's link embedded in the package (docs/adr/0596 §1): removed, the layer holding its objects.
-    Attributes:
-        at: The link's id (`kaynak-N`).
-        path: The file's path or the database's address, and the table, as the link kept them.
-        objects: Unit: count.
-    """
-    at: str
-    layer: str
-    path: str
-    table: str
-    objects: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["at"] = self.at
-        out["layer"] = self.layer
-        out["path"] = self.path
-        out["table"] = self.table
-        out["objects"] = self.objects
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PackageEmbedded:
-        return cls(
-            at=data["at"],
-            layer=data["layer"],
-            path=data["path"],
-            table=data["table"],
-            objects=data["objects"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PackageLeft(_Model):
     """A link left as it was.
     Attributes:
         path: The path or address as the project keeps it.
-        at: The object (its lasting id), bound layer (its id), external reference (`xref:` and its name), text style
-            (`stil:` and its name) or profile file (`profiller:` and its file name) that keeps it.
-        objects: The objects taken out of the package with it: an excluded link's layer's (docs/adr/0596 §3). Unit: count.
+        at: The object (its lasting id), external reference (`xref:` and its name) or text style (`stil:` and its name)
+            that keeps it.
     """
     kind: PackagedKind | PackagedKindName
     path: str
     why: LeftWhy | LeftWhyName
     at: str
-    objects: int | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -44643,8 +38657,6 @@ class PackageLeft(_Model):
         out["path"] = self.path
         out["why"] = _enum_out(self.why)
         out["at"] = self.at
-        if self.objects is not UNSET:
-            out["objects"] = self.objects
         return out
 
     @classmethod
@@ -44654,7 +38666,6 @@ class PackageLeft(_Model):
             path=data["path"],
             why=_enum_in(LeftWhy, data["why"]),
             at=data["at"],
-            objects=data.get("objects", UNSET),
         )
 
 
@@ -44668,37 +38679,28 @@ class PackageProject(_Model):
     lose, docs/adr/2780).
     Attributes:
         path: The folder to make, an absolute path; it must not be there, or be an empty folder.
-        databases: The bound database tables of an earlier project: only `keep` (or none), as above.
         exchange: The open exchange formats the package delivers its project in (docs/adr/2780), as `file.exchange.matrix` asks
             them (`formats` empty: every one; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
             matrix and the checks carried. None: no open file.
         from_: The project file's folder, an absolute path: linked files written relative to it are read from there. None:
             a relative link is not found (the drawing was never saved).
-        geopackages: The bound GeoPackages of an earlier project: their links are kept as they are, so only `keep` (or none) is
-            taken.
         leave_out: What is not to go into the package (docs/adr/0596 §3), each an object's lasting id (its files are not copied,
             its links stay) or an external reference (`xref:` and its name: its source is not copied).
         name: The project file's name in it (`.dwg` added when it names neither `.dwg` nor `.dxf`); none: the drawing's name.
     """
     path: str
-    databases: PackageWay | PackageWayName | None | Unset = UNSET
     exchange: ExchangeMatrix | None | Unset = UNSET
     from_: str | None | Unset = UNSET
-    geopackages: PackageWay | PackageWayName | None | Unset = UNSET
     leave_out: list[str] | Unset = UNSET
     name: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["path"] = self.path
-        if self.databases is not UNSET:
-            out["databases"] = None if self.databases is None else _enum_out(self.databases)
         if self.exchange is not UNSET:
             out["exchange"] = None if self.exchange is None else self.exchange.to_json()
         if self.from_ is not UNSET:
             out["from"] = self.from_
-        if self.geopackages is not UNSET:
-            out["geopackages"] = None if self.geopackages is None else _enum_out(self.geopackages)
         if self.leave_out is not UNSET:
             out["leaveOut"] = list(self.leave_out)
         if self.name is not UNSET:
@@ -44709,10 +38711,8 @@ class PackageProject(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> PackageProject:
         return cls(
             path=data["path"],
-            databases=UNSET if "databases" not in data else None if data["databases"] is None else _enum_in(PackageWay, data["databases"]),
             exchange=UNSET if "exchange" not in data else None if data["exchange"] is None else ExchangeMatrix.from_json(data["exchange"]),
             from_=data.get("from", UNSET),
-            geopackages=UNSET if "geopackages" not in data else None if data["geopackages"] is None else _enum_in(PackageWay, data["geopackages"]),
             leave_out=list(data["leaveOut"]) if "leaveOut" in data else UNSET,
             name=data.get("name", UNSET),
         )
@@ -44842,10 +38842,7 @@ class PackagedFile(_Model):
         path: Its path in the package, `/` between its parts (`veri/kadastro.gpkg`).
         from_: The file it was copied from.
         bytes: Unit: bytes.
-        links: How many links point to it (a profile or a mapping is found by its place, not linked: 0). Unit: count.
-        rows: The rows a database table's copy holds. Unit: count.
-        table: The database table a copy was read from (`path` a GeoPackage made of its rows, `from` the database's address,
-            docs/adr/0596 §2); none for a file copied byte for byte.
+        links: How many links point to it. Unit: count.
     """
     path: str
     from_: str
@@ -44853,8 +38850,6 @@ class PackagedFile(_Model):
     bytes: int
     sha256: str
     links: int
-    rows: int | None | Unset = UNSET
-    table: str | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -44864,10 +38859,6 @@ class PackagedFile(_Model):
         out["bytes"] = self.bytes
         out["sha256"] = self.sha256
         out["links"] = self.links
-        if self.rows is not UNSET:
-            out["rows"] = self.rows
-        if self.table is not UNSET:
-            out["table"] = self.table
         return out
 
     @classmethod
@@ -44879,8 +38870,6 @@ class PackagedFile(_Model):
             bytes=data["bytes"],
             sha256=data["sha256"],
             links=data["links"],
-            rows=data.get("rows", UNSET),
-            table=data.get("table", UNSET),
         )
 
 
@@ -47404,178 +41393,6 @@ class ParametersEdited(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ParcelApproval(_Model):
-    """An approval written outside KentOS, as written: its number (never empty), its date and who approved."""
-    reference: str
-    by: str | Unset = UNSET
-    date: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["reference"] = self.reference
-        if self.by is not UNSET:
-            out["by"] = self.by
-        if self.date is not UNSET:
-            out["date"] = self.date
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParcelApproval:
-        return cls(
-            reference=data["reference"],
-            by=data.get("by", UNSET),
-            date=data.get("date", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ParcelDocument(_Model):
-    """A document that made or closed parcels: its name, unique in the drawing; its kind as the user
-    writes it (a plan, a deed …); the date it gives, as written; a note.
-    Attributes:
-        number: Unit: id.
-    """
-    number: int
-    name: str
-    approval: ParcelApproval | None | Unset = UNSET
-    date: str | Unset = UNSET
-    kind: str | Unset = UNSET
-    note: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["number"] = self.number
-        out["name"] = self.name
-        if self.approval is not UNSET:
-            out["approval"] = None if self.approval is None else self.approval.to_json()
-        if self.date is not UNSET:
-            out["date"] = self.date
-        if self.kind is not UNSET:
-            out["kind"] = self.kind
-        if self.note is not UNSET:
-            out["note"] = self.note
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParcelDocument:
-        return cls(
-            number=data["number"],
-            name=data["name"],
-            approval=UNSET if "approval" not in data else None if data["approval"] is None else ParcelApproval.from_json(data["approval"]),
-            date=data.get("date", UNSET),
-            kind=data.get("kind", UNSET),
-            note=data.get("note", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ParcelDraft(_Model):
-    """A document not yet approved: its fields as a document's, the parcels it would make and the recorded
-    parcels it would close. Approving it writes it as a document with the next number; nothing current changes before.
-    Attributes:
-        number: Unit: id.
-        close: Unit: id.
-    """
-    number: int
-    name: str
-    close: list[int] | Unset = UNSET
-    create: list[DraftParcel] | Unset = UNSET
-    date: str | Unset = UNSET
-    kind: str | Unset = UNSET
-    note: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["number"] = self.number
-        out["name"] = self.name
-        if self.close is not UNSET:
-            out["close"] = list(self.close)
-        if self.create is not UNSET:
-            out["create"] = [e0.to_json() for e0 in self.create]
-        if self.date is not UNSET:
-            out["date"] = self.date
-        if self.kind is not UNSET:
-            out["kind"] = self.kind
-        if self.note is not UNSET:
-            out["note"] = self.note
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParcelDraft:
-        return cls(
-            number=data["number"],
-            name=data["name"],
-            close=list(data["close"]) if "close" in data else UNSET,
-            create=[DraftParcel.from_json(e0) for e0 in data["create"]] if "create" in data else UNSET,
-            date=data.get("date", UNSET),
-            kind=data.get("kind", UNSET),
-            note=data.get("note", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ParcelRegister(_Model):
-    """The register: documents, boundaries and parcels, each numbered 1, 2, 3 … in the order they were made; the lengths
-    the documents state; the drafts, numbered apart.
-    """
-    documents: list[ParcelDocument]
-    boundaries: list[RecordedBoundary]
-    parcels: list[RecordedParcel]
-    drafts: list[ParcelDraft] | Unset = UNSET
-    lengths: list[RecordedLength] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["documents"] = [e0.to_json() for e0 in self.documents]
-        out["boundaries"] = [e0.to_json() for e0 in self.boundaries]
-        out["parcels"] = [e0.to_json() for e0 in self.parcels]
-        if self.drafts is not UNSET:
-            out["drafts"] = [e0.to_json() for e0 in self.drafts]
-        if self.lengths is not UNSET:
-            out["lengths"] = [e0.to_json() for e0 in self.lengths]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParcelRegister:
-        return cls(
-            documents=[ParcelDocument.from_json(e0) for e0 in data["documents"]],
-            boundaries=[RecordedBoundary.from_json(e0) for e0 in data["boundaries"]],
-            parcels=[RecordedParcel.from_json(e0) for e0 in data["parcels"]],
-            drafts=[ParcelDraft.from_json(e0) for e0 in data["drafts"]] if "drafts" in data else UNSET,
-            lengths=[RecordedLength.from_json(e0) for e0 in data["lengths"]] if "lengths" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ParkedPin(_Model):
-    """The pins of a row outside the part.
-    Attributes:
-        uid: The object's lasting id (the row's).
-        pins: The pins, as the object held them.
-        key: The key's value of the row when the link has a key and the row had a value.
-    """
-    uid: str
-    pins: list[LabelPin]
-    key: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["uid"] = self.uid
-        out["pins"] = [e0.to_json() for e0 in self.pins]
-        if self.key is not UNSET:
-            out["key"] = self.key
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ParkedPin:
-        return cls(
-            uid=data["uid"],
-            pins=[LabelPin.from_json(e0) for e0 in data["pins"]],
-            key=data.get("key", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PasteRenamed(_Model):
     """A copy's block or style brought under a new name.
     Attributes:
@@ -47672,7 +41489,7 @@ class PathEntity(_Model):
     elevations are in its points on the wire, each path (a hole, a part) its own list.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its vertices, each with its elevation when the path has any (`null` for a vertex without one). Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
@@ -47687,8 +41504,6 @@ class PathEntity(_Model):
             area (docs/adr/0258 §1); its closing edge's bulge is the last of
             `bulges`. One part only. A polygon is a ring without saying so.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -47705,8 +41520,6 @@ class PathEntity(_Model):
         parts: A polygon's or a polyline's parts past its first, whose own are the
             fields above; absent for one part (docs/adr/0143, 0174). A
             polyline's parts are open, of two vertices or more, without holes.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         space_separator: Explicit virtual room boundary; absent keeps an ordinary path. Only a
             single planar, widthless polyline may carry the architectural role.
         symbol: Library symbol overriding the layer's style.
@@ -47737,7 +41550,6 @@ class PathEntity(_Model):
     color: str | None | Unset = UNSET
     holes: list[RingGeometry] | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -47745,7 +41557,6 @@ class PathEntity(_Model):
     ms: list[float | None] | None | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     space_separator: ArchInfo | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -47776,8 +41587,6 @@ class PathEntity(_Model):
             out["holes"] = None if self.holes is None else [e0.to_json() for e0 in self.holes]
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -47792,8 +41601,6 @@ class PathEntity(_Model):
             out["order"] = self.order
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.space_separator is not UNSET:
             out["spaceSeparator"] = None if self.space_separator is None else self.space_separator.to_json()
         if self.symbol is not UNSET:
@@ -47826,7 +41633,6 @@ class PathEntity(_Model):
             color=data.get("color", UNSET),
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [RingGeometry.from_json(e0) for e0 in data["holes"]],
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -47834,7 +41640,6 @@ class PathEntity(_Model):
             ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             space_separator=UNSET if "spaceSeparator" not in data else None if data["spaceSeparator"] is None else ArchInfo.from_json(data["spaceSeparator"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -48046,154 +41851,6 @@ class PatternTile(_Model):
             size=float(data["size"]),
             spacing=UNSET if "spacing" not in data else None if data["spacing"] is None else [float(e0) for e0 in data["spacing"]],
             stagger=data.get("stagger", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PavementDef(_Model):
-    """A template's pavement: its layers from the top down and how they end."""
-    layers: list[PavementLayerDef]
-    edge: PavementEdge
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layers"] = [e0.to_json() for e0 in self.layers]
-        out["edge"] = self.edge.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PavementDef:
-        return cls(
-            layers=[PavementLayerDef.from_json(e0) for e0 in data["layers"]],
-            edge=PavementEdge.from_json(data["edge"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PavementLayerDef(_Model):
-    """A pavement layer: its name (aşınma, binder, temel …), its thickness and an optional material code
-    (a pay item's).
-    Attributes:
-        thickness: Unit: m.
-    """
-    name: str
-    thickness: float
-    material: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["thickness"] = float(self.thickness)
-        if self.material is not UNSET:
-            out["material"] = self.material
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PavementLayerDef:
-        return cls(
-            name=data["name"],
-            thickness=float(data["thickness"]),
-            material=data.get("material", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PayBookDef(_Model):
-    """The project's pay item book: its source (the agency's list and year, required: KentOS gives no
-    item), its version, its currency, its items and its rules.
-    Attributes:
-        revision: Unit: version.
-    """
-    source: str
-    version: str
-    items: list[PayItemDef]
-    currency: str | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    rules: list[PayRuleDef] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source
-        out["version"] = self.version
-        out["items"] = [e0.to_json() for e0 in self.items]
-        if self.currency is not UNSET:
-            out["currency"] = self.currency
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.rules is not UNSET:
-            out["rules"] = [e0.to_json() for e0 in self.rules]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PayBookDef:
-        return cls(
-            source=data["source"],
-            version=data["version"],
-            items=[PayItemDef.from_json(e0) for e0 in data["items"]],
-            currency=data.get("currency", UNSET),
-            revision=data.get("revision", UNSET),
-            rules=[PayRuleDef.from_json(e0) for e0 in data["rules"]] if "rules" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PayItemDef(_Model):
-    """An agency's pay item: its code (as the agency writes it), name, unit (as written) and optional unit price.
-    Attributes:
-        price: Unit: money.
-    """
-    code: str
-    name: str
-    unit: str
-    price: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["code"] = self.code
-        out["name"] = self.name
-        out["unit"] = self.unit
-        if self.price is not UNSET:
-            out["price"] = None if self.price is None else float(self.price)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PayItemDef:
-        return cls(
-            code=data["code"],
-            name=data["name"],
-            unit=data["unit"],
-            price=UNSET if "price" not in data else None if data["price"] is None else float(data["price"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PayRuleDef(_Model):
-    """A rule giving an item a quantity: KentOS's `measure` (of the culverts or walls of `material` only, when given)
-    times `factor`.
-    Attributes:
-        factor: Unit: 1.
-    """
-    measure: PayMeasure | PayMeasureName
-    item: str
-    factor: float
-    material: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["measure"] = _enum_out(self.measure)
-        out["item"] = self.item
-        out["factor"] = float(self.factor)
-        if self.material is not UNSET:
-            out["material"] = self.material
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PayRuleDef:
-        return cls(
-            measure=_enum_in(PayMeasure, data["measure"]),
-            item=data["item"],
-            factor=float(data["factor"]),
-            material=data.get("material", UNSET),
         )
 
 
@@ -48709,154 +42366,6 @@ class PlaceOn(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PlanCornerStep(_Model):
-    """A corner's measure on an edge that faces a road narrower than `below`.
-    Attributes:
-        below: Roads narrower than this, m. Unit: m.
-        size: How far the corner goes back along the edge, or its radius, m; 0: no corner. Unit: m.
-    """
-    below: float
-    size: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["below"] = float(self.below)
-        out["size"] = float(self.size)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlanCornerStep:
-        return cls(
-            below=float(data["below"]),
-            size=float(data["size"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PlanCorners(_Model):
-    """The plan's corner rule: by the width of the road an edge faces.
-    Attributes:
-        beyond: The measure on the roads no step names, m. Unit: m.
-        steps: The narrowest roads first.
-    """
-    beyond: float
-    shape: PlanCornerShape | PlanCornerShapeName = PlanCornerShape.CUT
-    steps: list[PlanCornerStep] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["beyond"] = float(self.beyond)
-        out["shape"] = _enum_out(self.shape)
-        if self.steps is not UNSET:
-            out["steps"] = [e0.to_json() for e0 in self.steps]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlanCorners:
-        return cls(
-            beyond=float(data["beyond"]),
-            shape=_enum_in(PlanCornerShape, data["shape"]) if "shape" in data else PlanCornerShape.CUT,
-            steps=[PlanCornerStep.from_json(e0) for e0 in data["steps"]] if "steps" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PlanDesign(_Model):
-    """How the project's zoning plan is worked out from its roads.
-    Attributes:
-        block_layer: The layer a new block lies on, by its id.
-        edge_layer: The layer the roads' outer edge lies on, by its id.
-        district_population: The district's projected population, which chooses the standards' column (EK-2 note 1); absent: the plan's own. Unit: count.
-        person_area: The floor area a person is given, m²: an assumption of the plan, said wherever a population is. Unit: m2.
-    """
-    block_layer: str
-    edge_layer: str
-    corners: PlanCorners = field(default_factory=(lambda: PlanCorners.from_json({'beyond': 7.0, 'shape': 'cut', 'steps': [{'below': 20.0, 'size': 5.0}]})))
-    district_population: int | None | Unset = UNSET
-    person_area: float = 35.0
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["blockLayer"] = self.block_layer
-        out["edgeLayer"] = self.edge_layer
-        out["corners"] = self.corners.to_json()
-        if self.district_population is not UNSET:
-            out["districtPopulation"] = self.district_population
-        out["personArea"] = float(self.person_area)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlanDesign:
-        return cls(
-            block_layer=data["blockLayer"],
-            edge_layer=data["edgeLayer"],
-            corners=PlanCorners.from_json(data["corners"]) if "corners" in data else (lambda: PlanCorners.from_json({'beyond': 7.0, 'shape': 'cut', 'steps': [{'below': 20.0, 'size': 5.0}]}))(),
-            district_population=data.get("districtPopulation", UNSET),
-            person_area=float(data["personArea"]) if "personArea" in data else 35.0,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PlanDraft(_Model):
-    """A plan change draft: its id, the plan (`PlanKimlik`) it changes, the drawing's revision it was made from, its
-    reason and its changes.
-    """
-    id: str
-    plan: str
-    revision: str
-    reason: str
-    changes: list[PlanDraftChange]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["plan"] = self.plan
-        out["revision"] = self.revision
-        out["reason"] = self.reason
-        out["changes"] = [e0.to_json() for e0 in self.changes]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlanDraft:
-        return cls(
-            id=data["id"],
-            plan=data["plan"],
-            revision=data["revision"],
-            reason=data["reason"],
-            changes=[PlanDraftChange.from_json(e0) for e0 in data["changes"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PlanDraftChange(_Model):
-    """A change a draft makes to a decision area: the field and its value before (empty: the area had none) and after.
-    Attributes:
-        area: The decision area's persistent id.
-    """
-    area: str
-    field: str
-    after: str
-    before: str = ""
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["area"] = self.area
-        out["field"] = self.field
-        out["after"] = self.after
-        out["before"] = self.before
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlanDraftChange:
-        return cls(
-            area=data["area"],
-            field=data["field"],
-            after=data["after"],
-            before=data["before"] if "before" in data else "",
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PlanLayerRole(_Model):
     """A layer and what its line work is read as."""
     layer_id: str
@@ -48901,77 +42410,6 @@ class PlanNote(_Model):
             key=_enum_in(PlanNoteKey, data["key"]),
             value=float(data["value"]),
             source=data["source"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PlatformDef(_Model):
-    """A graded pad: its boundary's corners, the plane through `base` rising `grade` (0.02 is 2 %) towards
-    `direction` (degrees counterclockwise from +x), its cut and fill slopes (horizontal per vertical), the spacing of
-    its slope lines along an edge, a corner's widest fan step (degrees), the longest slope line and the terrain it is
-    graded to. The slopes are the user's: no soil's default is guessed (ROAD-GRADE-02).
-    Attributes:
-        corners: Unit: m.
-        base: Unit: m.
-        cut: Unit: 1.
-        fill: Unit: 1.
-        step: Unit: m.
-        fan: Unit: deg.
-        reach: Unit: m.
-        direction: Unit: deg.
-        grade: Unit: grade.
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    corners: list[list[float]]
-    base: list[float]
-    cut: float
-    fill: float
-    step: float
-    fan: float
-    reach: float
-    surface: str
-    direction: float | Unset = UNSET
-    grade: float | Unset = UNSET
-    revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["corners"] = [[float(e1) for e1 in e0] for e0 in self.corners]
-        out["base"] = [float(e0) for e0 in self.base]
-        out["cut"] = float(self.cut)
-        out["fill"] = float(self.fill)
-        out["step"] = float(self.step)
-        out["fan"] = float(self.fan)
-        out["reach"] = float(self.reach)
-        out["surface"] = self.surface
-        if self.direction is not UNSET:
-            out["direction"] = float(self.direction)
-        if self.grade is not UNSET:
-            out["grade"] = float(self.grade)
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PlatformDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            corners=[[float(e1) for e1 in e0] for e0 in data["corners"]],
-            base=[float(e0) for e0 in data["base"]],
-            cut=float(data["cut"]),
-            fill=float(data["fill"]),
-            step=float(data["step"]),
-            fan=float(data["fan"]),
-            reach=float(data["reach"]),
-            surface=data["surface"],
-            direction=float(data["direction"]) if "direction" in data else UNSET,
-            grade=float(data["grade"]) if "grade" in data else UNSET,
-            revision=data.get("revision", UNSET),
         )
 
 
@@ -49122,7 +42560,7 @@ class PointCloudEntity(_Model):
     """A point cloud.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         bounds: The members' bounds together. Unit: system.
         count: The members' points together. Unit: count.
         srid: The files' system; 0: they named none and the user took the project's. Unit: epsg.
@@ -49135,8 +42573,6 @@ class PointCloudEntity(_Model):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -49148,8 +42584,6 @@ class PointCloudEntity(_Model):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -49174,14 +42608,12 @@ class PointCloudEntity(_Model):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -49208,8 +42640,6 @@ class PointCloudEntity(_Model):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -49222,8 +42652,6 @@ class PointCloudEntity(_Model):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -49252,14 +42680,12 @@ class PointCloudEntity(_Model):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -49492,7 +42918,7 @@ class PointEntity(Entity):
     docs/adr/9407 §5): its place's and a multi-point's other points', one list.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         p: Its place and its elevation; a multi-point's points are one list: every one has a `z` when one has. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
@@ -49503,8 +42929,6 @@ class PointEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -49517,8 +42941,6 @@ class PointEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A multi-point object's points past its first, whose own are the
             fields above; absent for one point (docs/adr/0174).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -49540,14 +42962,12 @@ class PointEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[PointPart] | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -49570,8 +42990,6 @@ class PointEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -49584,8 +43002,6 @@ class PointEntity(Entity):
             out["order"] = self.order
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -49611,14 +43027,12 @@ class PointEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [PointPart.from_json(e0) for e0 in data["parts"]],
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -49681,29 +43095,6 @@ class PointPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class PointRevision(_Model):
-    """An accepted point's revision a use was made from.
-    Attributes:
-        revision: Unit: version.
-    """
-    point: str
-    revision: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["point"] = self.point
-        out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PointRevision:
-        return cls(
-            point=data["point"],
-            revision=data["revision"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class PointStyle(_Model):
     """
     Attributes:
@@ -49723,30 +43114,6 @@ class PointStyle(_Model):
         return cls(
             symbol=_enum_in(PointSymbol, data["symbol"]),
             size=float(data["size"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PointVelocity(_Model):
-    """A point's velocity east, north, up (m/yr) and the velocity grid it was read from, by its name and SHA-256:
-    the grid's displacement over one year at the point, by the coordinate chain itself.
-    Attributes:
-        enu: Unit: m/yr.
-    """
-    enu: list[float]
-    grid: SurveyGrid
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["enu"] = [float(e0) for e0 in self.enu]
-        out["grid"] = self.grid.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PointVelocity:
-        return cls(
-            enu=[float(e0) for e0 in data["enu"]],
-            grid=SurveyGrid.from_json(data["grid"]),
         )
 
 
@@ -50175,189 +43542,6 @@ class PreviousPublication(_Model):
             sha256=data["sha256"],
             date=data["date"],
             source=SheetPublishPin.from_json(data["source"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProfileCrossingDef(_Model):
-    """Something a road crosses: its name, station on the profile's alignment, side, elevation (underside
-    or top) and the clearance under it or the cover over it (m). The values are the project's.
-    Attributes:
-        station: Unit: m.
-        elevation: Unit: elevation.
-        clearance: Unit: m.
-    """
-    name: str
-    station: float
-    side: CrossingSide | CrossingSideName
-    elevation: float
-    clearance: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["station"] = float(self.station)
-        out["side"] = _enum_out(self.side)
-        out["elevation"] = float(self.elevation)
-        out["clearance"] = float(self.clearance)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProfileCrossingDef:
-        return cls(
-            name=data["name"],
-            station=float(data["station"]),
-            side=_enum_in(CrossingSide, data["side"]),
-            elevation=float(data["elevation"]),
-            clearance=float(data["clearance"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProfileDef(_Model):
-    """A vertical alignment's definition: the alignment it lies on and that alignment's revision when it
-    was last made or rebound (a newer one makes it stale), its PVIs, and the surface whose terrain profile it is read
-    against.
-    Attributes:
-        id: Unique in the project.
-        name: Its name (“Proje kotu”), unique in the project.
-        alignment: The alignment's id.
-        alignment_revision: The alignment's revision it was made or rebound against; absent: 0. Unit: version.
-        crossings: What the road crosses.
-        revision: Grows by one with every change; absent: 0. Unit: version.
-        surface: The terrain surface's id; absent: none.
-    """
-    id: str
-    name: str
-    alignment: str
-    pvis: list[ProfilePvi]
-    alignment_revision: int | Unset = UNSET
-    crossings: list[ProfileCrossingDef] | Unset = UNSET
-    revision: int | Unset = UNSET
-    surface: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["alignment"] = self.alignment
-        out["pvis"] = [e0.to_json() for e0 in self.pvis]
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        if self.crossings is not UNSET:
-            out["crossings"] = [e0.to_json() for e0 in self.crossings]
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.surface is not UNSET:
-            out["surface"] = self.surface
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProfileDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            alignment=data["alignment"],
-            pvis=[ProfilePvi.from_json(e0) for e0 in data["pvis"]],
-            alignment_revision=data.get("alignmentRevision", UNSET),
-            crossings=[ProfileCrossingDef.from_json(e0) for e0 in data["crossings"]] if "crossings" in data else UNSET,
-            revision=data.get("revision", UNSET),
-            surface=data.get("surface", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProfileForbid(_Model):
-    """What forbids an edge to a profile: the edge field's values (Turkish case aside)."""
-    field: str
-    values: list[str]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        out["values"] = list(self.values)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProfileForbid:
-        return cls(
-            field=data["field"],
-            values=list(data["values"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProfileLimit(_Model):
-    """A profile's limit: the vehicle's value (tonnes, metres …) against the edge field's: closed where the field reads
-    a number below it; an empty field, no limit.
-    Attributes:
-        value: Unit: 1.
-    """
-    field: str
-    value: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        out["value"] = float(self.value)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProfileLimit:
-        return cls(
-            field=data["field"],
-            value=float(data["value"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProfilePvi(_Model):
-    """A PVI of a vertical alignment: its persistent id, its station along the alignment (its own
-    horizontal length from the start, not its km), its elevation, and the curve on it: a symmetric parabola (`length`),
-    an asymmetric one (`lengthIn` and `lengthOut` together) or a circle (`radius`); none of them: no curve. The first
-    and the last carry none.
-    Attributes:
-        id: Unique in the profile.
-        station: Unit: m.
-        elevation: Unit: elevation.
-        length: A symmetric parabola's horizontal length; absent or 0: none. Unit: m.
-        length_in: An asymmetric parabola's horizontal length before the PVI; absent or 0: none. Unit: m.
-        length_out: … and after it. Unit: m.
-        radius: A circular curve's radius in the station–elevation plane; absent or 0: none. Unit: m.
-    """
-    id: str
-    station: float
-    elevation: float
-    length: float | Unset = UNSET
-    length_in: float | Unset = UNSET
-    length_out: float | Unset = UNSET
-    radius: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["station"] = float(self.station)
-        out["elevation"] = float(self.elevation)
-        if self.length is not UNSET:
-            out["length"] = float(self.length)
-        if self.length_in is not UNSET:
-            out["lengthIn"] = float(self.length_in)
-        if self.length_out is not UNSET:
-            out["lengthOut"] = float(self.length_out)
-        if self.radius is not UNSET:
-            out["radius"] = float(self.radius)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProfilePvi:
-        return cls(
-            id=data["id"],
-            station=float(data["station"]),
-            elevation=float(data["elevation"]),
-            length=float(data["length"]) if "length" in data else UNSET,
-            length_in=float(data["lengthIn"]) if "lengthIn" in data else UNSET,
-            length_out=float(data["lengthOut"]) if "lengthOut" in data else UNSET,
-            radius=float(data["radius"]) if "radius" in data else UNSET,
         )
 
 
@@ -51081,60 +44265,6 @@ class ProgramWing(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ProjectForm(_Model):
-    """A form of the project.
-    Attributes:
-        id: Stable, unique in the project: letters, digits, `-`, `_` and `.`; 1–64 characters.
-        name: What the lists show; trimmed, 1–64 characters.
-        layer: The layer the form edits: a layer's id (not a group's).
-        draft: The draft the designer edits.
-        comments: The reviewers' comments on the form, oldest first.
-        enforce: The latest release's rules hold for every attribute write on the layer (the write profile);
-            written only as `true`, and only with a release.
-        releases: The frozen releases, oldest first; data entry uses the last.
-        withdrawn: Yayından kaldırıldı: no record is written through it; a window open on it keeps
-            what was typed. Written only as `true`, and only with a release.
-    """
-    id: str
-    name: str
-    layer: str
-    draft: FormBody
-    comments: list[FormComment] | Unset = UNSET
-    enforce: bool | Unset = UNSET
-    releases: list[FormRelease] | Unset = UNSET
-    withdrawn: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["layer"] = self.layer
-        out["draft"] = self.draft.to_json()
-        if self.comments is not UNSET:
-            out["comments"] = [e0.to_json() for e0 in self.comments]
-        if self.enforce is not UNSET:
-            out["enforce"] = self.enforce
-        if self.releases is not UNSET:
-            out["releases"] = [e0.to_json() for e0 in self.releases]
-        if self.withdrawn is not UNSET:
-            out["withdrawn"] = self.withdrawn
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProjectForm:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            layer=data["layer"],
-            draft=FormBody.from_json(data["draft"]),
-            comments=[FormComment.from_json(e0) for e0 in data["comments"]] if "comments" in data else UNSET,
-            enforce=data.get("enforce", UNSET),
-            releases=[FormRelease.from_json(e0) for e0 in data["releases"]] if "releases" in data else UNSET,
-            withdrawn=data.get("withdrawn", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ProjectPackaged(_Model):
     """What `file.package` made, or with `plan` would make.
     Attributes:
@@ -51143,7 +44273,6 @@ class ProjectPackaged(_Model):
         project_bytes: Unit: bytes.
         manifest: The manifest, `paket.json` in the folder, and its SHA-256.
         bytes: Every byte written: the project file, the manifest and the copies. Unit: bytes.
-        embedded: The links embedded (docs/adr/0596 §1).
         exchange: The open files' support matrix and checks (docs/adr/2780): what each format delivered keeps, approximates,
             converts, adds or loses of the project. None: none asked.
         faces: The faces the drawing's texts are drawn in (KentOS's own, which come with it; nothing copied).
@@ -51158,7 +44287,6 @@ class ProjectPackaged(_Model):
     manifest: str
     manifest_sha256: str
     bytes: int
-    embedded: list[PackageEmbedded] | Unset = UNSET
     exchange: ExchangeMatrixed | None | Unset = UNSET
     faces: list[DrawingFont] | Unset = UNSET
     left: list[PackageLeft] | Unset = UNSET
@@ -51174,8 +44302,6 @@ class ProjectPackaged(_Model):
         out["manifest"] = self.manifest
         out["manifestSha256"] = self.manifest_sha256
         out["bytes"] = self.bytes
-        if self.embedded is not UNSET:
-            out["embedded"] = [e0.to_json() for e0 in self.embedded]
         if self.exchange is not UNSET:
             out["exchange"] = None if self.exchange is None else self.exchange.to_json()
         if self.faces is not UNSET:
@@ -51197,85 +44323,10 @@ class ProjectPackaged(_Model):
             manifest=data["manifest"],
             manifest_sha256=data["manifestSha256"],
             bytes=data["bytes"],
-            embedded=[PackageEmbedded.from_json(e0) for e0 in data["embedded"]] if "embedded" in data else UNSET,
             exchange=UNSET if "exchange" not in data else None if data["exchange"] is None else ExchangeMatrixed.from_json(data["exchange"]),
             faces=list(data["faces"]) if "faces" in data else UNSET,
             left=[PackageLeft.from_json(e0) for e0 in data["left"]] if "left" in data else UNSET,
             resources=[PackageResource.from_json(e0) for e0 in data["resources"]] if "resources" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProjectProfileFile(_Model):
-    """A profile or a mapping the project carries inside its file.
-    Attributes:
-        name: The profile's or the mapping's name, the name of its folder file too: small letters, digits and `-`, at most 64.
-        text: The document, JSON as the folder's file holds it (`kentos.data-profile` or `kentos.profile-mapping`).
-    """
-    kind: ProfileFileKind | ProfileFileKindName
-    name: str
-    text: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["name"] = self.name
-        out["text"] = self.text
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProjectProfileFile:
-        return cls(
-            kind=_enum_in(ProfileFileKind, data["kind"]),
-            name=data["name"],
-            text=data["text"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProjectRelation(_Model):
-    """A relation of the project: the child layer's field holds the parent object's
-    persistent id, or, with a parent key, the value of that parent field: an institution's own code.
-    Attributes:
-        id: Letters, digits, `-`, `_`, `.`; 1–64; unique in the project.
-        parent: The parent layer's id.
-        child: The child layer's id.
-        field: The child field's key that holds the parent's persistent id (or its key's value).
-        on_delete: Written only when not `unlink`.
-        parent_key: The parent field's key whose value the child field holds: a code such as a neighbourhood's
-            `M1`; none: the parent's persistent id. Written only when given.
-    """
-    id: str
-    name: str
-    parent: str
-    child: str
-    field: str
-    on_delete: RelationDelete | RelationDeleteName | Unset = UNSET
-    parent_key: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["parent"] = self.parent
-        out["child"] = self.child
-        out["field"] = self.field
-        if self.on_delete is not UNSET:
-            out["onDelete"] = _enum_out(self.on_delete)
-        if self.parent_key is not UNSET:
-            out["parentKey"] = self.parent_key
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProjectRelation:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            parent=data["parent"],
-            child=data["child"],
-            field=data["field"],
-            on_delete=_enum_in(RelationDelete, data["onDelete"]) if "onDelete" in data else UNSET,
-            parent_key=data.get("parentKey", UNSET),
         )
 
 
@@ -51287,34 +44338,28 @@ class ProjectSettings(_Model):
         length_decimals: Unit: count.
         area_decimals: Unit: count.
         plot_scale: Plot scale denominator (1:1000 → 1000). Unit: scale.
-        address_locators: The project's address data, in the order they were made.
         annotation: The project's annotation heights on paper (docs/adr/0205 §1); absent:
             every kind's default.
         approved_sheet_templates: The sheet template revisions the bound office standards approved, as `cad.standards.install` recorded them
             (docs/adr/1100 §3): which revision new sheets are made from; existing sheets keep their own origin.
         arch: The project's levels and the detail its walls are drawn at (docs/adr/0339 §3); absent: no level, by the scale.
         auto_select: Otomatik seçim (docs/adr/0622 §5): on, a click and a box select any shown layer's objects (with the list of
-            the ones under the click); off, only the active layer's, as a GIS edits one layer at a time. Absent: off in a
-            CBS project, on otherwise ([`ProjectSettings::auto_select`]).
+            the ones under the click); off, only the active layer's. Absent: on
+            ([`ProjectSettings::auto_select`]).
         cad_work: What a CAD project is drawn for: its KentOS program and its ribbon. Only a CAD project has
             one; none while it is not asked (CAD projects written before works).
-        connections: The project's service connections without their secrets.
         coordinate_epoch: The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not
             said. Only a project with a coordinate system has one. Unit: year.
         custom_crs: The project's own coordinate system when it is a definition
             (docs/adr/0168 §1); `srid` is then 0.
         datum_transforms: The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
         dimension_styles: The project's named dimension styles (docs/adr/0183 §3).
-        domains: The project's value lists, in the order they were made.
         drawing_font: Absent in files written before drawing typefaces (read as Barlow).
         drawing_unit: A local project's unit (docs/adr/0165 §2); absent: metres. Only a
             project without a coordinate system (SRID 0) has another.
-        edit_grouping: How the data layers' edit sessions go together; absent: each layer alone.
-        forms: The project's forms, in the order they were made.
         hatch_patterns: The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
         heights: What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system
             and the geoid model; absent: not said, and no command takes them for either.
-        join_views: The project's join views, in the table's order.
         layer_states: The project's named layer states (docs/adr/0177 §4), in the menu's order.
         leader_styles: The project's named leader styles (docs/adr/0326 §4).
         length_style: How lengths are written (docs/adr/0262 §2): none, decimal; the others
@@ -51322,53 +44367,25 @@ class ProjectSettings(_Model):
         line_type_scale: The project's line type scale (the LTSCALE of DXF, docs/adr/0313 §3): every pattern's lengths times it, above 0;
             absent: 1. Unit: 1.
         line_types: The project's line types with patterns (docs/adr/0313 §1).
-        lineage: What the split and merged objects came from (docs/adr/0598), in the order the steps made them; kept in the undo
-            history (`Op::Lineage`).
-        linear_events: The project's links of event layers to their routes, in the list's order.
         map_srid: The map's system: the view drawn in it, the objects staying in the project's; absent:
             the project's own. Changing it changes no coordinate. Unit: epsg.
-        map_survey: A map project's GNSS campaign archive: campaigns, sessions, solutions,
-            accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it.
-        map_work: A map project's work structure: its items and what the objects were
-            derived from; absent: none. Only a CAD project drawn for a map has it.
-        monitoring_reviews: The reviews the project keeps of its monitoring jobs; absent: none
-            .
         named_ucs: The project's named UCSs, in the order they were kept.
         named_views: The project's named views, in the order they were kept (docs/adr/0285 §1).
-        networks: The project's networks.
-        parcel_register: The parcel register: the documents that made and closed parcels, each
-            parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
-            absent: none.
         pens: The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the document's
             extension `kentos.pens`).
-        profile_files: The data profiles and mappings the project carries inside its file: by name, a profile before a
-            mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
-            others; of a name both have, the drawing's is the one read.
-        relations: The project's relations.
         review_notes: Review notes bound to objects, a sheet or a view, kept apart from the design (docs/adr/1000 §2): never drawn,
             plotted or measured. Numbered; their stamps say which state of an object each was written for.
-        road: A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
-            project drawn for a road has them; a map project's terrain surfaces are kept here too,
-            nothing else of a road.
         second_custom_crs: The second system when it is a definition (instead of `second_srid`).
         second_srid: The project's second coordinate system (docs/adr/0167 §1): its
             coordinates are shown beside the project's own; absent: none. Never
             the project's own system, never a local project's. Unit: epsg.
-        source_bases: The bound layers' bases: each object's hashes when a layer and its table last matched, so a
-            reconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`
-            objects has none.
-        sources: The layers bound to a table of a file, each with the file's revision when it last matched.
         standard_docs: Ordered portable drawing standards retained with the project. Earlier
             entries take precedence; choosing a standard does not apply it.
         standard_exceptions: The standards findings the project accepts, each with its reason (docs/adr/1129): bound to
             the finding, the standard's source and revision and what the drawing had; a change of either lapses it.
-        survey: The project's survey constants and tolerances;
-            absent: k = [`REFRACTION`] and no tolerance.
-        survey_adjustments: The adjustments the project keeps; absent: none.
         table_styles: The project's named table styles (docs/adr/1126 §2), in the order they were made.
         text_styles: The project's named text styles (docs/adr/0183 §2), in the order they were made.
         tool_layers: The layer each annotation tool draws on (usage review UR-003); absent: the active layer.
-        topology: The project's topology rules, tolerance and exceptions.
         ucs: The drawing's user coordinate system (docs/adr/0261 §1); none: the
             world. How points are typed and shown, never where they are.
         variables: The project's own `@` variables, in the settings window's order.
@@ -51382,8 +44399,6 @@ class ProjectSettings(_Model):
             (see [`ProjectSettings::project_type`]).
         xref_paths: The folders external references' sources are looked for in, in order (docs/adr/0349 §1): absolute, or relative
             to the project file's folder with `/` between their parts.
-        zoning_plan: A zoning plan's kept symbol choices and plan change drafts; absent: none
-            .
     """
     srid: int
     length_decimals: int
@@ -51391,57 +44406,36 @@ class ProjectSettings(_Model):
     area_unit: AreaUnit | AreaUnitName
     angle_unit: AngleUnit | AngleUnitName
     plot_scale: float
-    address_locators: list[AddressLocator] | Unset = UNSET
     annotation: AnnotationHeights | None | Unset = UNSET
     approved_sheet_templates: list[ApprovedSheetTemplate] | Unset = UNSET
     arch: ArchSettings | None | Unset = UNSET
     auto_select: bool | None | Unset = UNSET
     cad_work: CadWork | CadWorkName | None | Unset = UNSET
-    connections: list[ServiceConnection] | Unset = UNSET
     coordinate_epoch: float | None | Unset = UNSET
     custom_crs: CrsDefinition | None | Unset = UNSET
     datum_transforms: list[DatumTransform] | Unset = UNSET
     dimension_styles: list[DimensionStyleDef] | Unset = UNSET
-    domains: list[FieldDomain] | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
     drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
-    edit_grouping: EditGrouping | EditGroupingName | None | Unset = UNSET
-    forms: list[ProjectForm] | Unset = UNSET
     hatch_patterns: list[HatchPatternDef] | Unset = UNSET
     heights: HeightReference | None | Unset = UNSET
-    join_views: list[JoinView] | Unset = UNSET
     layer_states: list[LayerState] | Unset = UNSET
     leader_styles: list[LeaderStyleDef] | Unset = UNSET
     length_style: LengthStyle | LengthStyleName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_types: list[LineTypeDef] | Unset = UNSET
-    lineage: list[LineageRecord] | Unset = UNSET
-    linear_events: list[EventLink] | Unset = UNSET
     map_srid: int | None | Unset = UNSET
-    map_survey: MapSurvey | None | Unset = UNSET
-    map_work: MapWork | None | Unset = UNSET
-    monitoring_reviews: list[MonitoringReview] | Unset = UNSET
     named_ucs: list[NamedUcs] | Unset = UNSET
     named_views: list[NamedView] | Unset = UNSET
-    networks: list[NetworkDef] | Unset = UNSET
-    parcel_register: ParcelRegister | None | Unset = UNSET
     pens: list[Pen] | Unset = UNSET
-    profile_files: list[ProjectProfileFile] | Unset = UNSET
-    relations: list[ProjectRelation] | Unset = UNSET
     review_notes: list[ReviewNote] | Unset = UNSET
-    road: RoadSettings | None | Unset = UNSET
     second_custom_crs: CrsDefinition | None | Unset = UNSET
     second_srid: int | None | Unset = UNSET
-    source_bases: list[SourceBase] | Unset = UNSET
-    sources: list[SourceLink] | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | Unset = UNSET
     standard_exceptions: list[StandardException] | Unset = UNSET
-    survey: SurveySettings | None | Unset = UNSET
-    survey_adjustments: list[KeptAdjustment] | Unset = UNSET
     table_styles: list[TableStyleDef] | Unset = UNSET
     text_styles: list[TextStyleDef] | Unset = UNSET
     tool_layers: list[ToolLayer] | Unset = UNSET
-    topology: TopologySettings | None | Unset = UNSET
     ucs: Ucs | None | Unset = UNSET
     variables: list[ProjectVariable] | Unset = UNSET
     view_templates: list[ViewTemplate] | Unset = UNSET
@@ -51449,7 +44443,6 @@ class ProjectSettings(_Model):
     working_elevation: float | None | Unset = UNSET
     workspace: Workspace | WorkspaceName | None | Unset = UNSET
     xref_paths: list[str] | Unset = UNSET
-    zoning_plan: ZoningPlanData | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -51459,8 +44452,6 @@ class ProjectSettings(_Model):
         out["areaUnit"] = _enum_out(self.area_unit)
         out["angleUnit"] = _enum_out(self.angle_unit)
         out["plotScale"] = float(self.plot_scale)
-        if self.address_locators is not UNSET:
-            out["addressLocators"] = [e0.to_json() for e0 in self.address_locators]
         if self.annotation is not UNSET:
             out["annotation"] = None if self.annotation is None else self.annotation.to_json()
         if self.approved_sheet_templates is not UNSET:
@@ -51471,8 +44462,6 @@ class ProjectSettings(_Model):
             out["autoSelect"] = self.auto_select
         if self.cad_work is not UNSET:
             out["cadWork"] = None if self.cad_work is None else _enum_out(self.cad_work)
-        if self.connections is not UNSET:
-            out["connections"] = [e0.to_json() for e0 in self.connections]
         if self.coordinate_epoch is not UNSET:
             out["coordinateEpoch"] = None if self.coordinate_epoch is None else float(self.coordinate_epoch)
         if self.custom_crs is not UNSET:
@@ -51481,22 +44470,14 @@ class ProjectSettings(_Model):
             out["datumTransforms"] = [e0.to_json() for e0 in self.datum_transforms]
         if self.dimension_styles is not UNSET:
             out["dimensionStyles"] = [e0.to_json() for e0 in self.dimension_styles]
-        if self.domains is not UNSET:
-            out["domains"] = [e0.to_json() for e0 in self.domains]
         if self.drawing_font is not UNSET:
             out["drawingFont"] = self.drawing_font
         if self.drawing_unit is not UNSET:
             out["drawingUnit"] = None if self.drawing_unit is None else _enum_out(self.drawing_unit)
-        if self.edit_grouping is not UNSET:
-            out["editGrouping"] = None if self.edit_grouping is None else _enum_out(self.edit_grouping)
-        if self.forms is not UNSET:
-            out["forms"] = [e0.to_json() for e0 in self.forms]
         if self.hatch_patterns is not UNSET:
             out["hatchPatterns"] = [e0.to_json() for e0 in self.hatch_patterns]
         if self.heights is not UNSET:
             out["heights"] = None if self.heights is None else self.heights.to_json()
-        if self.join_views is not UNSET:
-            out["joinViews"] = [e0.to_json() for e0 in self.join_views]
         if self.layer_states is not UNSET:
             out["layerStates"] = [e0.to_json() for e0 in self.layer_states]
         if self.leader_styles is not UNSET:
@@ -51507,60 +44488,30 @@ class ProjectSettings(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_types is not UNSET:
             out["lineTypes"] = [e0.to_json() for e0 in self.line_types]
-        if self.lineage is not UNSET:
-            out["lineage"] = [e0.to_json() for e0 in self.lineage]
-        if self.linear_events is not UNSET:
-            out["linearEvents"] = [e0.to_json() for e0 in self.linear_events]
         if self.map_srid is not UNSET:
             out["mapSrid"] = self.map_srid
-        if self.map_survey is not UNSET:
-            out["mapSurvey"] = None if self.map_survey is None else self.map_survey.to_json()
-        if self.map_work is not UNSET:
-            out["mapWork"] = None if self.map_work is None else self.map_work.to_json()
-        if self.monitoring_reviews is not UNSET:
-            out["monitoringReviews"] = [e0.to_json() for e0 in self.monitoring_reviews]
         if self.named_ucs is not UNSET:
             out["namedUcs"] = [e0.to_json() for e0 in self.named_ucs]
         if self.named_views is not UNSET:
             out["namedViews"] = [e0.to_json() for e0 in self.named_views]
-        if self.networks is not UNSET:
-            out["networks"] = [e0.to_json() for e0 in self.networks]
-        if self.parcel_register is not UNSET:
-            out["parcelRegister"] = None if self.parcel_register is None else self.parcel_register.to_json()
         if self.pens is not UNSET:
             out["pens"] = [e0.to_json() for e0 in self.pens]
-        if self.profile_files is not UNSET:
-            out["profileFiles"] = [e0.to_json() for e0 in self.profile_files]
-        if self.relations is not UNSET:
-            out["relations"] = [e0.to_json() for e0 in self.relations]
         if self.review_notes is not UNSET:
             out["reviewNotes"] = [e0.to_json() for e0 in self.review_notes]
-        if self.road is not UNSET:
-            out["road"] = None if self.road is None else self.road.to_json()
         if self.second_custom_crs is not UNSET:
             out["secondCustomCrs"] = None if self.second_custom_crs is None else self.second_custom_crs.to_json()
         if self.second_srid is not UNSET:
             out["secondSrid"] = self.second_srid
-        if self.source_bases is not UNSET:
-            out["sourceBases"] = [e0.to_json() for e0 in self.source_bases]
-        if self.sources is not UNSET:
-            out["sources"] = [e0.to_json() for e0 in self.sources]
         if self.standard_docs is not UNSET:
             out["standardDocs"] = [e0.to_json() for e0 in self.standard_docs]
         if self.standard_exceptions is not UNSET:
             out["standardExceptions"] = [e0.to_json() for e0 in self.standard_exceptions]
-        if self.survey is not UNSET:
-            out["survey"] = None if self.survey is None else self.survey.to_json()
-        if self.survey_adjustments is not UNSET:
-            out["surveyAdjustments"] = [e0.to_json() for e0 in self.survey_adjustments]
         if self.table_styles is not UNSET:
             out["tableStyles"] = [e0.to_json() for e0 in self.table_styles]
         if self.text_styles is not UNSET:
             out["textStyles"] = [e0.to_json() for e0 in self.text_styles]
         if self.tool_layers is not UNSET:
             out["toolLayers"] = [e0.to_json() for e0 in self.tool_layers]
-        if self.topology is not UNSET:
-            out["topology"] = None if self.topology is None else self.topology.to_json()
         if self.ucs is not UNSET:
             out["ucs"] = None if self.ucs is None else self.ucs.to_json()
         if self.variables is not UNSET:
@@ -51575,8 +44526,6 @@ class ProjectSettings(_Model):
             out["workspace"] = None if self.workspace is None else _enum_out(self.workspace)
         if self.xref_paths is not UNSET:
             out["xrefPaths"] = list(self.xref_paths)
-        if self.zoning_plan is not UNSET:
-            out["zoningPlan"] = None if self.zoning_plan is None else self.zoning_plan.to_json()
         return out
 
     @classmethod
@@ -51588,57 +44537,36 @@ class ProjectSettings(_Model):
             area_unit=_enum_in(AreaUnit, data["areaUnit"]),
             angle_unit=_enum_in(AngleUnit, data["angleUnit"]),
             plot_scale=float(data["plotScale"]),
-            address_locators=[AddressLocator.from_json(e0) for e0 in data["addressLocators"]] if "addressLocators" in data else UNSET,
             annotation=UNSET if "annotation" not in data else None if data["annotation"] is None else AnnotationHeights.from_json(data["annotation"]),
             approved_sheet_templates=[ApprovedSheetTemplate.from_json(e0) for e0 in data["approvedSheetTemplates"]] if "approvedSheetTemplates" in data else UNSET,
             arch=UNSET if "arch" not in data else None if data["arch"] is None else ArchSettings.from_json(data["arch"]),
             auto_select=data.get("autoSelect", UNSET),
             cad_work=UNSET if "cadWork" not in data else None if data["cadWork"] is None else _enum_in(CadWork, data["cadWork"]),
-            connections=[ServiceConnection.from_json(e0) for e0 in data["connections"]] if "connections" in data else UNSET,
             coordinate_epoch=UNSET if "coordinateEpoch" not in data else None if data["coordinateEpoch"] is None else float(data["coordinateEpoch"]),
             custom_crs=UNSET if "customCrs" not in data else None if data["customCrs"] is None else CrsDefinition.from_json(data["customCrs"]),
             datum_transforms=[DatumTransform.from_json(e0) for e0 in data["datumTransforms"]] if "datumTransforms" in data else UNSET,
             dimension_styles=[DimensionStyleDef.from_json(e0) for e0 in data["dimensionStyles"]] if "dimensionStyles" in data else UNSET,
-            domains=[FieldDomain.from_json(e0) for e0 in data["domains"]] if "domains" in data else UNSET,
             drawing_font=data.get("drawingFont", UNSET),
             drawing_unit=UNSET if "drawingUnit" not in data else None if data["drawingUnit"] is None else _enum_in(DrawingUnit, data["drawingUnit"]),
-            edit_grouping=UNSET if "editGrouping" not in data else None if data["editGrouping"] is None else _enum_in(EditGrouping, data["editGrouping"]),
-            forms=[ProjectForm.from_json(e0) for e0 in data["forms"]] if "forms" in data else UNSET,
             hatch_patterns=[HatchPatternDef.from_json(e0) for e0 in data["hatchPatterns"]] if "hatchPatterns" in data else UNSET,
             heights=UNSET if "heights" not in data else None if data["heights"] is None else HeightReference.from_json(data["heights"]),
-            join_views=[JoinView.from_json(e0) for e0 in data["joinViews"]] if "joinViews" in data else UNSET,
             layer_states=[LayerState.from_json(e0) for e0 in data["layerStates"]] if "layerStates" in data else UNSET,
             leader_styles=[LeaderStyleDef.from_json(e0) for e0 in data["leaderStyles"]] if "leaderStyles" in data else UNSET,
             length_style=UNSET if "lengthStyle" not in data else None if data["lengthStyle"] is None else _enum_in(LengthStyle, data["lengthStyle"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_types=[LineTypeDef.from_json(e0) for e0 in data["lineTypes"]] if "lineTypes" in data else UNSET,
-            lineage=[LineageRecord.from_json(e0) for e0 in data["lineage"]] if "lineage" in data else UNSET,
-            linear_events=[EventLink.from_json(e0) for e0 in data["linearEvents"]] if "linearEvents" in data else UNSET,
             map_srid=data.get("mapSrid", UNSET),
-            map_survey=UNSET if "mapSurvey" not in data else None if data["mapSurvey"] is None else MapSurvey.from_json(data["mapSurvey"]),
-            map_work=UNSET if "mapWork" not in data else None if data["mapWork"] is None else MapWork.from_json(data["mapWork"]),
-            monitoring_reviews=[MonitoringReview.from_json(e0) for e0 in data["monitoringReviews"]] if "monitoringReviews" in data else UNSET,
             named_ucs=[NamedUcs.from_json(e0) for e0 in data["namedUcs"]] if "namedUcs" in data else UNSET,
             named_views=[NamedView.from_json(e0) for e0 in data["namedViews"]] if "namedViews" in data else UNSET,
-            networks=[NetworkDef.from_json(e0) for e0 in data["networks"]] if "networks" in data else UNSET,
-            parcel_register=UNSET if "parcelRegister" not in data else None if data["parcelRegister"] is None else ParcelRegister.from_json(data["parcelRegister"]),
             pens=[Pen.from_json(e0) for e0 in data["pens"]] if "pens" in data else UNSET,
-            profile_files=[ProjectProfileFile.from_json(e0) for e0 in data["profileFiles"]] if "profileFiles" in data else UNSET,
-            relations=[ProjectRelation.from_json(e0) for e0 in data["relations"]] if "relations" in data else UNSET,
             review_notes=[ReviewNote.from_json(e0) for e0 in data["reviewNotes"]] if "reviewNotes" in data else UNSET,
-            road=UNSET if "road" not in data else None if data["road"] is None else RoadSettings.from_json(data["road"]),
             second_custom_crs=UNSET if "secondCustomCrs" not in data else None if data["secondCustomCrs"] is None else CrsDefinition.from_json(data["secondCustomCrs"]),
             second_srid=data.get("secondSrid", UNSET),
-            source_bases=[SourceBase.from_json(e0) for e0 in data["sourceBases"]] if "sourceBases" in data else UNSET,
-            sources=[SourceLink.from_json(e0) for e0 in data["sources"]] if "sources" in data else UNSET,
             standard_docs=[ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]] if "standardDocs" in data else UNSET,
             standard_exceptions=[StandardException.from_json(e0) for e0 in data["standardExceptions"]] if "standardExceptions" in data else UNSET,
-            survey=UNSET if "survey" not in data else None if data["survey"] is None else SurveySettings.from_json(data["survey"]),
-            survey_adjustments=[KeptAdjustment.from_json(e0) for e0 in data["surveyAdjustments"]] if "surveyAdjustments" in data else UNSET,
             table_styles=[TableStyleDef.from_json(e0) for e0 in data["tableStyles"]] if "tableStyles" in data else UNSET,
             text_styles=[TextStyleDef.from_json(e0) for e0 in data["textStyles"]] if "textStyles" in data else UNSET,
             tool_layers=[ToolLayer.from_json(e0) for e0 in data["toolLayers"]] if "toolLayers" in data else UNSET,
-            topology=UNSET if "topology" not in data else None if data["topology"] is None else TopologySettings.from_json(data["topology"]),
             ucs=UNSET if "ucs" not in data else None if data["ucs"] is None else Ucs.from_json(data["ucs"]),
             variables=[ProjectVariable.from_json(e0) for e0 in data["variables"]] if "variables" in data else UNSET,
             view_templates=[ViewTemplate.from_json(e0) for e0 in data["viewTemplates"]] if "viewTemplates" in data else UNSET,
@@ -51646,7 +44574,6 @@ class ProjectSettings(_Model):
             working_elevation=UNSET if "workingElevation" not in data else None if data["workingElevation"] is None else float(data["workingElevation"]),
             workspace=UNSET if "workspace" not in data else None if data["workspace"] is None else _enum_in(Workspace, data["workspace"]),
             xref_paths=list(data["xrefPaths"]) if "xrefPaths" in data else UNSET,
-            zoning_plan=UNSET if "zoningPlan" not in data else None if data["zoningPlan"] is None else ZoningPlanData.from_json(data["zoningPlan"]),
         )
 
 
@@ -52077,7 +45004,7 @@ class RailingEntity(Entity):
     """A railing (docs/adr/8045 §3).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its line, the middle of its top rail: straight stretches from point to point, at least two points (three when
             closed). Unit: length.
         height: Its top over its floor, metres (PAİY 38/1: at least 1.10). Unit: length.
@@ -52094,8 +45021,6 @@ class RailingEntity(Entity):
         color: Colour override; absent = the layer's colour ("katmana göre").
         gap: The clear gap between its balusters, metres; absent: 0.10 (PAİY 38/4's most). Read with balusters alone. Unit: length.
         infill: What fills it under its top rail: upright balusters (absent), glass or a solid panel.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -52107,8 +45032,6 @@ class RailingEntity(Entity):
         offset: Its floor over its storey's, metres; absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -52136,14 +45059,12 @@ class RailingEntity(Entity):
     gap: float | None | Unset = UNSET
     infill: RailingInfill | RailingInfillName | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -52176,8 +45097,6 @@ class RailingEntity(Entity):
             out["infill"] = _enum_out(self.infill)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -52190,8 +45109,6 @@ class RailingEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -52222,14 +45139,12 @@ class RailingEntity(Entity):
             gap=UNSET if "gap" not in data else None if data["gap"] is None else float(data["gap"]),
             infill=_enum_in(RailingInfill, data["infill"]) if "infill" in data else UNSET,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -52356,7 +45271,7 @@ class RampEntity(Entity):
     """A ramp (docs/adr/0343).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its centre line, up from its first point. Unit: length.
         width: Unit: length.
         rise: How much higher its end is than its start. Unit: elevation.
@@ -52372,8 +45287,6 @@ class RampEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         landing: A landing's length at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -52385,8 +45298,6 @@ class RampEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         slope: Its slope, per cent; absent: its rise over its sloped length. Unit: percent.
         symbol: Library symbol overriding the layer's style.
@@ -52415,14 +45326,12 @@ class RampEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     landing: float | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     slope: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -52455,8 +45364,6 @@ class RampEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.landing is not UNSET:
             out["landing"] = None if self.landing is None else float(self.landing)
         if self.line_pattern is not UNSET:
@@ -52469,8 +45376,6 @@ class RampEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.railings is not UNSET:
             out["railings"] = None if self.railings is None else _enum_out(self.railings)
         if self.slope is not UNSET:
@@ -52504,14 +45409,12 @@ class RampEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             landing=UNSET if "landing" not in data else None if data["landing"] is None else float(data["landing"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             slope=UNSET if "slope" not in data else None if data["slope"] is None else float(data["slope"]),
             symbol=data.get("symbol", UNSET),
@@ -52729,7 +45632,7 @@ class RasterEntity(Entity):
     """A raster.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         affine: `[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the
             upper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (the affine
             geotransform's usual order). Invertible. Unit: system.
@@ -52751,8 +45654,6 @@ class RasterEntity(Entity):
         dataset: A NetCDF file's variable and slice it shows.
         file: The file it shows (linked): absolute, or relative to the drawing's folder.
         georef: How it was georeferenced (Raster oturt): the points, the source and, resampled, the output grid.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -52764,8 +45665,6 @@ class RasterEntity(Entity):
         opacity: 0.1 to 1; absent: opaque. Unit: 1.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -52799,14 +45698,12 @@ class RasterEntity(Entity):
     file: str | None | Unset = UNSET
     georef: RasterGeoref | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -52845,8 +45742,6 @@ class RasterEntity(Entity):
             out["georef"] = None if self.georef is None else self.georef.to_json()
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -52859,8 +45754,6 @@ class RasterEntity(Entity):
             out["opacity"] = None if self.opacity is None else float(self.opacity)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -52899,14 +45792,12 @@ class RasterEntity(Entity):
             file=data.get("file", UNSET),
             georef=UNSET if "georef" not in data else None if data["georef"] is None else RasterGeoref.from_json(data["georef"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -53216,296 +46107,6 @@ class RecipePen(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RecordEntity(Entity):
-    """A record without a geometry.
-    Attributes:
-        id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
-        attachments: The photos and documents it carries, in their order (docs/adr/0225
-            §1); none on a block's objects.
-        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
-            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
-            alone over what lies under it.
-        by_layer: On a block's object, the parts without a value of their own that
-            follow the object's layer instead of the insert; in order, once each,
-            never one with a value of its own.
-        color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
-        line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
-            `line_type`.
-        line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
-        line_type_scale: Its pattern's own factor, above 0, at most 1000; absent: 1. Always the object's own. Unit: 1.
-        line_weight: Its own line weight, paper millimetres as the layer's
-            (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
-            ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
-            object (docs/adr/0139). Unit: paper-mm.
-        order: Its place in its layer's drawing order: lower first, equals in the
-            document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
-        symbol: Library symbol overriding the layer's style.
-        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
-            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
-            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
-        symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
-            turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
-            own size, unturned, as every other object of it.
-        transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
-        wipeout: An area's mask: it fills with the drawing's background and covers
-            what is drawn before it; only an area has it.
-    """
-    TAG_VALUE: ClassVar[str] = "record"
-    id: int
-    layer_id: str
-    attrs: dict[str, str]
-    attachments: list[Attachment] | Unset = UNSET
-    background: str | None | Unset = UNSET
-    by_layer: list[LookPart | LookPartName] | Unset = UNSET
-    color: str | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
-    line_pattern: str | None | Unset = UNSET
-    line_type: LineType | LineTypeName | None | Unset = UNSET
-    line_type_scale: float | None | Unset = UNSET
-    line_weight: float | None | Unset = UNSET
-    order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
-    symbol: str | None | Unset = UNSET
-    symbol_of: str | None | Unset = UNSET
-    symbol_place: SymbolPlace | None | Unset = UNSET
-    transparency: float | None | Unset = UNSET
-    wipeout: Wipeout | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "record"}
-        out["id"] = self.id
-        out["layerId"] = self.layer_id
-        out["attrs"] = dict(self.attrs)
-        if self.attachments is not UNSET:
-            out["attachments"] = [e0.to_json() for e0 in self.attachments]
-        if self.background is not UNSET:
-            out["background"] = self.background
-        if self.by_layer is not UNSET:
-            out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
-        if self.line_pattern is not UNSET:
-            out["linePattern"] = self.line_pattern
-        if self.line_type is not UNSET:
-            out["lineType"] = None if self.line_type is None else _enum_out(self.line_type)
-        if self.line_type_scale is not UNSET:
-            out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
-        if self.line_weight is not UNSET:
-            out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
-        if self.order is not UNSET:
-            out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
-        if self.symbol is not UNSET:
-            out["symbol"] = self.symbol
-        if self.symbol_of is not UNSET:
-            out["symbolOf"] = self.symbol_of
-        if self.symbol_place is not UNSET:
-            out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
-        if self.transparency is not UNSET:
-            out["transparency"] = None if self.transparency is None else float(self.transparency)
-        if self.wipeout is not UNSET:
-            out["wipeout"] = None if self.wipeout is None else self.wipeout.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecordEntity:
-        return cls(
-            id=data["id"],
-            layer_id=data["layerId"],
-            attrs=dict(data["attrs"]),
-            attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
-            background=data.get("background", UNSET),
-            by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
-            color=data.get("color", UNSET),
-            label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
-            line_pattern=data.get("linePattern", UNSET),
-            line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
-            line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
-            line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
-            order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
-            symbol=data.get("symbol", UNSET),
-            symbol_of=data.get("symbolOf", UNSET),
-            symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
-            transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
-            wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RecordedBoundary(_Model):
-    """A boundary: from one corner to another (`from` the lesser by east, then north), its bulge from `from` to `to` (0:
-    straight), the document that made it and the one that closed it once no current parcel used it.
-    Attributes:
-        number: Unit: id.
-        from_: Unit: length.
-        to: Unit: length.
-        created_by: Unit: id.
-        bulge: Unit: 1.
-        closed_by: Unit: id.
-    """
-    number: int
-    from_: Vec2
-    to: Vec2
-    created_by: int
-    bulge: float | Unset = UNSET
-    closed_by: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["number"] = self.number
-        out["from"] = _vec2_out(self.from_)
-        out["to"] = _vec2_out(self.to)
-        out["createdBy"] = self.created_by
-        if self.bulge is not UNSET:
-            out["bulge"] = float(self.bulge)
-        if self.closed_by is not UNSET:
-            out["closedBy"] = self.closed_by
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecordedBoundary:
-        return cls(
-            number=data["number"],
-            from_=Vec2.from_json(data["from"]),
-            to=Vec2.from_json(data["to"]),
-            created_by=data["createdBy"],
-            bulge=float(data["bulge"]) if "bulge" in data else UNSET,
-            closed_by=data.get("closedBy", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RecordedLength(_Model):
-    """The length a document states for a boundary: a plain decimal in metres as written, an arc's length
-    on an arc. One per boundary and document.
-    Attributes:
-        boundary: Unit: id.
-        document: Unit: id.
-    """
-    boundary: int
-    document: int
-    length: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["boundary"] = self.boundary
-        out["document"] = self.document
-        out["length"] = self.length
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecordedLength:
-        return cls(
-            boundary=data["boundary"],
-            document=data["document"],
-            length=data["length"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RecordedParcel(_Model):
-    """A parcel as its document made it: the identity's parts as written (İl, İlçe, Mahalle, Ada, Parsel; Ada and Parsel
-    never empty), the document that made it and the one that closed it, the area the document states (a plain decimal
-    in square metres, as written; empty: none), the area that draws it while it is current, and its rings.
-    Attributes:
-        number: Unit: id.
-        created_by: Unit: id.
-        closed_by: Unit: id.
-    """
-    number: int
-    ada: str
-    parsel: str
-    created_by: int
-    rings: list[RecordedRing]
-    closed_by: int | None | Unset = UNSET
-    il: str | Unset = UNSET
-    ilce: str | Unset = UNSET
-    mahalle: str | Unset = UNSET
-    stated_area: str | Unset = UNSET
-    uid: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["number"] = self.number
-        out["ada"] = self.ada
-        out["parsel"] = self.parsel
-        out["createdBy"] = self.created_by
-        out["rings"] = [e0.to_json() for e0 in self.rings]
-        if self.closed_by is not UNSET:
-            out["closedBy"] = self.closed_by
-        if self.il is not UNSET:
-            out["il"] = self.il
-        if self.ilce is not UNSET:
-            out["ilce"] = self.ilce
-        if self.mahalle is not UNSET:
-            out["mahalle"] = self.mahalle
-        if self.stated_area is not UNSET:
-            out["statedArea"] = self.stated_area
-        if self.uid is not UNSET:
-            out["uid"] = self.uid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecordedParcel:
-        return cls(
-            number=data["number"],
-            ada=data["ada"],
-            parsel=data["parsel"],
-            created_by=data["createdBy"],
-            rings=[RecordedRing.from_json(e0) for e0 in data["rings"]],
-            closed_by=data.get("closedBy", UNSET),
-            il=data.get("il", UNSET),
-            ilce=data.get("ilce", UNSET),
-            mahalle=data.get("mahalle", UNSET),
-            stated_area=data.get("statedArea", UNSET),
-            uid=data.get("uid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RecordedRing(_Model):
-    """One ring of a parcel: its part (0 for the first), whether it is a hole, and its boundaries in order (negative: run
-    from `to` to `from`). The ring's vertices are each boundary's start as the ring runs it.
-    Attributes:
-        edges: Unit: id.
-        part: Unit: index.
-    """
-    edges: list[int]
-    hole: bool | Unset = UNSET
-    part: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["edges"] = list(self.edges)
-        if self.hole is not UNSET:
-            out["hole"] = self.hole
-        if self.part is not UNSET:
-            out["part"] = self.part
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecordedRing:
-        return cls(
-            edges=list(data["edges"]),
-            hole=data.get("hole", UNSET),
-            part=data.get("part", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RectangleCreate(_Model):
     """Input of `cad.rectangle.create` v1. The ring is the shared core's (`rect_from_corners`, `rect_from_size`,
     `rect_from_edge`, `corners_of_ring`); it is written as `cad.polygon.create` writes, its checks after the
@@ -53783,70 +46384,6 @@ class RepeatPlacement(_Model):
         return cls(
             uid=data["uid"],
             entity=Entity.from_json(data["entity"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RetainingWallDef(_Model):
-    """A retaining wall along a corridor's side: its corridor and that corridor's revision it was made
-    from, its side and stations, the step it is read at, its cross, the highest stem asked (a warning, not a refusal) and
-    its material (typed, kept).
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        step: Unit: m.
-        corridor_revision: Unit: version.
-        highest: Unit: m.
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    corridor: str
-    side: WallSide | WallSideName
-    from_: float
-    to: float
-    step: float
-    shape: WallShapeDef
-    corridor_revision: int | Unset = UNSET
-    highest: float | None | Unset = UNSET
-    material: str | None | Unset = UNSET
-    revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["corridor"] = self.corridor
-        out["side"] = _enum_out(self.side)
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["step"] = float(self.step)
-        out["shape"] = self.shape.to_json()
-        if self.corridor_revision is not UNSET:
-            out["corridorRevision"] = self.corridor_revision
-        if self.highest is not UNSET:
-            out["highest"] = None if self.highest is None else float(self.highest)
-        if self.material is not UNSET:
-            out["material"] = self.material
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RetainingWallDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            corridor=data["corridor"],
-            side=_enum_in(WallSide, data["side"]),
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            step=float(data["step"]),
-            shape=WallShapeDef.from_json(data["shape"]),
-            corridor_revision=data.get("corridorRevision", UNSET),
-            highest=UNSET if "highest" not in data else None if data["highest"] is None else float(data["highest"]),
-            material=data.get("material", UNSET),
-            revision=data.get("revision", UNSET),
         )
 
 
@@ -54425,186 +46962,6 @@ class ReviewReply(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ReviewedEpoch(_Model):
-    """An earlier epoch of the job: its layer and day (`YYYY-MM-DD`)."""
-    layer: str
-    date: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        if self.date is not UNSET:
-            out["date"] = self.date
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ReviewedEpoch:
-        return cls(
-            layer=data["layer"],
-            date=data.get("date", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ReviewedJob(_Model):
-    """The job as it was checked: the layer measured now, the earlier epoch's (`design`), the earlier epochs and days, this
-    epoch's day, the names' attribute, the control marks, the limits (m), the line's confidence and the thresholds.
-    Attributes:
-        confidence: Unit: 1.
-        horizontal: Unit: m.
-        vertical: Unit: m.
-    """
-    measured: str
-    design: str
-    confidence: float | None | Unset = UNSET
-    control: list[str] | Unset = UNSET
-    date: str | None | Unset = UNSET
-    epochs: list[ReviewedEpoch] | Unset = UNSET
-    field: str | None | Unset = UNSET
-    horizontal: float | None | Unset = UNSET
-    thresholds: ReviewedThresholds | None | Unset = UNSET
-    vertical: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["measured"] = self.measured
-        out["design"] = self.design
-        if self.confidence is not UNSET:
-            out["confidence"] = None if self.confidence is None else float(self.confidence)
-        if self.control is not UNSET:
-            out["control"] = list(self.control)
-        if self.date is not UNSET:
-            out["date"] = self.date
-        if self.epochs is not UNSET:
-            out["epochs"] = [e0.to_json() for e0 in self.epochs]
-        if self.field is not UNSET:
-            out["field"] = self.field
-        if self.horizontal is not UNSET:
-            out["horizontal"] = None if self.horizontal is None else float(self.horizontal)
-        if self.thresholds is not UNSET:
-            out["thresholds"] = None if self.thresholds is None else self.thresholds.to_json()
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else float(self.vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ReviewedJob:
-        return cls(
-            measured=data["measured"],
-            design=data["design"],
-            confidence=UNSET if "confidence" not in data else None if data["confidence"] is None else float(data["confidence"]),
-            control=list(data["control"]) if "control" in data else UNSET,
-            date=data.get("date", UNSET),
-            epochs=[ReviewedEpoch.from_json(e0) for e0 in data["epochs"]] if "epochs" in data else UNSET,
-            field=data.get("field", UNSET),
-            horizontal=UNSET if "horizontal" not in data else None if data["horizontal"] is None else float(data["horizontal"]),
-            thresholds=UNSET if "thresholds" not in data else None if data["thresholds"] is None else ReviewedThresholds.from_json(data["thresholds"]),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else float(data["vertical"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ReviewedLevel(_Model):
-    """A threshold level's limits as kept: horizontal and vertical movement (m), horizontal and vertical speed (m a year).
-    Attributes:
-        horizontal: Unit: m.
-        horizontal_rate: Unit: m/yr.
-        vertical: Unit: m.
-        vertical_rate: Unit: m/yr.
-    """
-    horizontal: float | None | Unset = UNSET
-    horizontal_rate: float | None | Unset = UNSET
-    vertical: float | None | Unset = UNSET
-    vertical_rate: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.horizontal is not UNSET:
-            out["horizontal"] = None if self.horizontal is None else float(self.horizontal)
-        if self.horizontal_rate is not UNSET:
-            out["horizontalRate"] = None if self.horizontal_rate is None else float(self.horizontal_rate)
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else float(self.vertical)
-        if self.vertical_rate is not UNSET:
-            out["verticalRate"] = None if self.vertical_rate is None else float(self.vertical_rate)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ReviewedLevel:
-        return cls(
-            horizontal=UNSET if "horizontal" not in data else None if data["horizontal"] is None else float(data["horizontal"]),
-            horizontal_rate=UNSET if "horizontalRate" not in data else None if data["horizontalRate"] is None else float(data["horizontalRate"]),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else float(data["vertical"]),
-            vertical_rate=UNSET if "verticalRate" not in data else None if data["verticalRate"] is None else float(data["verticalRate"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ReviewedMark(_Model):
-    """A mark as reviewed: its last horizontal and vertical movement from its reference (m), its horizontal speed (m a
-    year; the line's, else the mean), its state and the limits it went beyond.
-    Attributes:
-        horizontal: Unit: m.
-        speed: Unit: m/yr.
-        vertical: Unit: m.
-    """
-    name: str
-    horizontal: float
-    exceeded: list[str] | Unset = UNSET
-    speed: float | None | Unset = UNSET
-    state: ReviewedState | ReviewedStateName | None | Unset = UNSET
-    vertical: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["horizontal"] = float(self.horizontal)
-        if self.exceeded is not UNSET:
-            out["exceeded"] = list(self.exceeded)
-        if self.speed is not UNSET:
-            out["speed"] = None if self.speed is None else float(self.speed)
-        if self.state is not UNSET:
-            out["state"] = None if self.state is None else _enum_out(self.state)
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else float(self.vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ReviewedMark:
-        return cls(
-            name=data["name"],
-            horizontal=float(data["horizontal"]),
-            exceeded=list(data["exceeded"]) if "exceeded" in data else UNSET,
-            speed=UNSET if "speed" not in data else None if data["speed"] is None else float(data["speed"]),
-            state=UNSET if "state" not in data else None if data["state"] is None else _enum_in(ReviewedState, data["state"]),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else float(data["vertical"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ReviewedThresholds(_Model):
-    """The two thresholds as kept, with their source: who set them, by which document or decision, when."""
-    warning: ReviewedLevel
-    alarm: ReviewedLevel
-    source: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["warning"] = self.warning.to_json()
-        out["alarm"] = self.alarm.to_json()
-        out["source"] = self.source
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ReviewedThresholds:
-        return cls(
-            warning=ReviewedLevel.from_json(data["warning"]),
-            alarm=ReviewedLevel.from_json(data["alarm"]),
-            source=data["source"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RevisionMarked(_Model):
     """Output of `cad.revisions.mark` v1.
     Attributes:
@@ -54756,40 +47113,6 @@ class RevisionsMark(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RinexFacts(_Model):
-    """What a RINEX observation file's header said that is kept nowhere else: its version (as written), the marker's
-    number, the interval (s) and the approximate position (ECEF XYZ, m).
-    Attributes:
-        approximate: Unit: m.
-        interval: Unit: s.
-    """
-    version: str
-    approximate: list[float] | None | Unset = UNSET
-    interval: float | None | Unset = UNSET
-    marker_number: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["version"] = self.version
-        if self.approximate is not UNSET:
-            out["approximate"] = None if self.approximate is None else [float(e0) for e0 in self.approximate]
-        if self.interval is not UNSET:
-            out["interval"] = None if self.interval is None else float(self.interval)
-        if self.marker_number is not UNSET:
-            out["markerNumber"] = self.marker_number
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RinexFacts:
-        return cls(
-            version=data["version"],
-            approximate=UNSET if "approximate" not in data else None if data["approximate"] is None else [float(e0) for e0 in data["approximate"]],
-            interval=UNSET if "interval" not in data else None if data["interval"] is None else float(data["interval"]),
-            marker_number=data.get("markerNumber", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RingGeometry(_Model):
     """A closed ring in vertex + bulge form (a polygon hole). Its vertices' elevations are in its points on the wire.
     Attributes:
@@ -54816,355 +47139,11 @@ class RingGeometry(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RoadDrawingDef(_Model):
-    """A drawing a road command made: its id, the command and its input as given, the sources it was
-    made from (its main source first), the objects it wrote in order and the stamp of those objects as written; since
-    schema 209 the command's version that drew it and the drawing's revision its write made.
-    Attributes:
-        digest: 16 lower-case hex digits: the objects' JSON in order, stamped.
-        revision: The drawing's revision once its objects were written, as the commands say it (decimal digits);
-            none: a record written before schema 209.
-        version: The version of the command that drew it; none: a record written before schema 209. Unit: version.
-    """
-    id: str
-    command: str
-    input: dict[str, Any]
-    sources: list[RoadDrawingSource]
-    digest: str
-    revision: str | None | Unset = UNSET
-    uids: list[str] | Unset = UNSET
-    version: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["command"] = self.command
-        out["input"] = dict(self.input)
-        out["sources"] = [e0.to_json() for e0 in self.sources]
-        out["digest"] = self.digest
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.uids is not UNSET:
-            out["uids"] = list(self.uids)
-        if self.version is not UNSET:
-            out["version"] = self.version
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadDrawingDef:
-        return cls(
-            id=data["id"],
-            command=data["command"],
-            input=dict(data["input"]),
-            sources=[RoadDrawingSource.from_json(e0) for e0 in data["sources"]],
-            digest=data["digest"],
-            revision=data.get("revision", UNSET),
-            uids=list(data["uids"]) if "uids" in data else UNSET,
-            version=data.get("version", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadDrawingSource(_Model):
-    """A source a drawing was made from: its kind, id and the stamp of what it was.
-    Attributes:
-        digest: 16 lower-case hex digits: its definition's canonical JSON stamped (a surface's with its sources' digest).
-    """
-    kind: RoadSourceKind | RoadSourceKindName
-    id: str
-    digest: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["id"] = self.id
-        out["digest"] = self.digest
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadDrawingSource:
-        return cls(
-            kind=_enum_in(RoadSourceKind, data["kind"]),
-            id=data["id"],
-            digest=data["digest"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadSettings(_Model):
-    """A road project's settings; absent while it has none.
-    Attributes:
-        alignments: The horizontal alignments, in the order the project tree shows them.
-        auto_rebuild: A write that leaves drawings stale draws them again in its step; off unless chosen.
-        corridors: The corridors, each on an alignment, in the order the project tree shows them.
-        culverts: The culverts, each across a corridor.
-        drawings: What the road commands drew: each drawing's command, input, sources and objects.
-        guardrails: The guardrails, each along a corridor.
-        hauls: The mass haul diagrams.
-        junctions: The junctions (docs/adr/0910 §2), each of two alignments.
-        pay: The pay item book: the agency's items and the rules that give them KentOS's quantities.
-        platforms: The graded pads, each on a terrain surface.
-        profiles: The vertical alignments, each on an alignment, in the order the project tree shows them.
-        rebuild_whole: Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless
-            chosen, only what changed is written.
-        sections: The sample line sets, in the order the project tree shows them.
-        sheet_sets: The plan–profile sheet sets, each along an alignment.
-        superelevations: The superelevation schedules, each on an alignment, in the order the project tree shows them.
-        surfaces: The terrain surfaces, in the order the project tree shows them.
-        templates: The templates, in the order the project tree shows them.
-        volumes: The earthwork volumes, each of a corridor, in the order the project tree shows them.
-        walls: The retaining walls, each along a corridor's side.
-    """
-    alignments: list[AlignmentDef] | Unset = UNSET
-    auto_rebuild: bool | Unset = UNSET
-    corridors: list[CorridorDef] | Unset = UNSET
-    culverts: list[CulvertDef] | Unset = UNSET
-    drawings: list[RoadDrawingDef] | Unset = UNSET
-    guardrails: list[GuardrailDef] | Unset = UNSET
-    hauls: list[HaulDef] | Unset = UNSET
-    junctions: list[JunctionDef] | Unset = UNSET
-    pay: PayBookDef | None | Unset = UNSET
-    platforms: list[PlatformDef] | Unset = UNSET
-    profiles: list[ProfileDef] | Unset = UNSET
-    rebuild_whole: bool | Unset = UNSET
-    sections: list[SectionSetDef] | Unset = UNSET
-    sheet_sets: list[RoadSheetSetDef] | Unset = UNSET
-    superelevations: list[SuperelevationDef] | Unset = UNSET
-    surfaces: list[TerrainSurfaceDef] | Unset = UNSET
-    templates: list[TemplateDef] | Unset = UNSET
-    volumes: list[VolumeDef] | Unset = UNSET
-    walls: list[RetainingWallDef] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.alignments is not UNSET:
-            out["alignments"] = [e0.to_json() for e0 in self.alignments]
-        if self.auto_rebuild is not UNSET:
-            out["autoRebuild"] = self.auto_rebuild
-        if self.corridors is not UNSET:
-            out["corridors"] = [e0.to_json() for e0 in self.corridors]
-        if self.culverts is not UNSET:
-            out["culverts"] = [e0.to_json() for e0 in self.culverts]
-        if self.drawings is not UNSET:
-            out["drawings"] = [e0.to_json() for e0 in self.drawings]
-        if self.guardrails is not UNSET:
-            out["guardrails"] = [e0.to_json() for e0 in self.guardrails]
-        if self.hauls is not UNSET:
-            out["hauls"] = [e0.to_json() for e0 in self.hauls]
-        if self.junctions is not UNSET:
-            out["junctions"] = [e0.to_json() for e0 in self.junctions]
-        if self.pay is not UNSET:
-            out["pay"] = None if self.pay is None else self.pay.to_json()
-        if self.platforms is not UNSET:
-            out["platforms"] = [e0.to_json() for e0 in self.platforms]
-        if self.profiles is not UNSET:
-            out["profiles"] = [e0.to_json() for e0 in self.profiles]
-        if self.rebuild_whole is not UNSET:
-            out["rebuildWhole"] = self.rebuild_whole
-        if self.sections is not UNSET:
-            out["sections"] = [e0.to_json() for e0 in self.sections]
-        if self.sheet_sets is not UNSET:
-            out["sheetSets"] = [e0.to_json() for e0 in self.sheet_sets]
-        if self.superelevations is not UNSET:
-            out["superelevations"] = [e0.to_json() for e0 in self.superelevations]
-        if self.surfaces is not UNSET:
-            out["surfaces"] = [e0.to_json() for e0 in self.surfaces]
-        if self.templates is not UNSET:
-            out["templates"] = [e0.to_json() for e0 in self.templates]
-        if self.volumes is not UNSET:
-            out["volumes"] = [e0.to_json() for e0 in self.volumes]
-        if self.walls is not UNSET:
-            out["walls"] = [e0.to_json() for e0 in self.walls]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadSettings:
-        return cls(
-            alignments=[AlignmentDef.from_json(e0) for e0 in data["alignments"]] if "alignments" in data else UNSET,
-            auto_rebuild=data.get("autoRebuild", UNSET),
-            corridors=[CorridorDef.from_json(e0) for e0 in data["corridors"]] if "corridors" in data else UNSET,
-            culverts=[CulvertDef.from_json(e0) for e0 in data["culverts"]] if "culverts" in data else UNSET,
-            drawings=[RoadDrawingDef.from_json(e0) for e0 in data["drawings"]] if "drawings" in data else UNSET,
-            guardrails=[GuardrailDef.from_json(e0) for e0 in data["guardrails"]] if "guardrails" in data else UNSET,
-            hauls=[HaulDef.from_json(e0) for e0 in data["hauls"]] if "hauls" in data else UNSET,
-            junctions=[JunctionDef.from_json(e0) for e0 in data["junctions"]] if "junctions" in data else UNSET,
-            pay=UNSET if "pay" not in data else None if data["pay"] is None else PayBookDef.from_json(data["pay"]),
-            platforms=[PlatformDef.from_json(e0) for e0 in data["platforms"]] if "platforms" in data else UNSET,
-            profiles=[ProfileDef.from_json(e0) for e0 in data["profiles"]] if "profiles" in data else UNSET,
-            rebuild_whole=data.get("rebuildWhole", UNSET),
-            sections=[SectionSetDef.from_json(e0) for e0 in data["sections"]] if "sections" in data else UNSET,
-            sheet_sets=[RoadSheetSetDef.from_json(e0) for e0 in data["sheetSets"]] if "sheetSets" in data else UNSET,
-            superelevations=[SuperelevationDef.from_json(e0) for e0 in data["superelevations"]] if "superelevations" in data else UNSET,
-            surfaces=[TerrainSurfaceDef.from_json(e0) for e0 in data["surfaces"]] if "surfaces" in data else UNSET,
-            templates=[TemplateDef.from_json(e0) for e0 in data["templates"]] if "templates" in data else UNSET,
-            volumes=[VolumeDef.from_json(e0) for e0 in data["volumes"]] if "volumes" in data else UNSET,
-            walls=[RetainingWallDef.from_json(e0) for e0 in data["walls"]] if "walls" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadSheetDef(_Model):
-    """A sheet of a plan–profile set: the book's sheet, the stations it shows (internal, m) and the profile view drawn for
-    it (its frame's lower left and upper right), when the set has a profile.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        view: Unit: length.
-    """
-    sheet: str
-    from_: float
-    to: float
-    view: list[list[float]] | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["sheet"] = self.sheet
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        if self.view is not UNSET:
-            out["view"] = None if self.view is None else [[float(e1) for e1 in e0] for e0 in self.view]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadSheetDef:
-        return cls(
-            sheet=data["sheet"],
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            view=UNSET if "view" not in data else None if data["view"] is None else [[float(e1) for e1 in e0] for e0 in data["view"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadSheetSetDef(_Model):
-    """A plan–profile sheet set: sheets along an alignment, each showing
-    its stretch in plan at the set's scale (1:`scale`) and, with a profile, the profile view drawn for it; the sources'
-    revisions it was made from, so the sheets say when the alignment or the profile changed since.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        scale: Unit: scale.
-        alignment_revision: Unit: version.
-        overlap: Unit: m.
-        profile_revision: Unit: version.
-        sections: A section sheet set's sample line set and its revision.
-        sections_revision: Unit: version.
-    """
-    id: str
-    name: str
-    alignment: str
-    from_: float
-    to: float
-    scale: int
-    sheets: list[RoadSheetDef]
-    alignment_revision: int | Unset = UNSET
-    overlap: float | Unset = UNSET
-    profile: str | None | Unset = UNSET
-    profile_revision: int | Unset = UNSET
-    sections: str | None | Unset = UNSET
-    sections_revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["alignment"] = self.alignment
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["scale"] = self.scale
-        out["sheets"] = [e0.to_json() for e0 in self.sheets]
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        if self.overlap is not UNSET:
-            out["overlap"] = float(self.overlap)
-        if self.profile is not UNSET:
-            out["profile"] = self.profile
-        if self.profile_revision is not UNSET:
-            out["profileRevision"] = self.profile_revision
-        if self.sections is not UNSET:
-            out["sections"] = self.sections
-        if self.sections_revision is not UNSET:
-            out["sectionsRevision"] = self.sections_revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadSheetSetDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            alignment=data["alignment"],
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            scale=data["scale"],
-            sheets=[RoadSheetDef.from_json(e0) for e0 in data["sheets"]],
-            alignment_revision=data.get("alignmentRevision", UNSET),
-            overlap=float(data["overlap"]) if "overlap" in data else UNSET,
-            profile=data.get("profile", UNSET),
-            profile_revision=data.get("profileRevision", UNSET),
-            sections=data.get("sections", UNSET),
-            sections_revision=data.get("sectionsRevision", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadSource(_Model):
-    """A source a road answer was computed from, as it is now: its id and revision (0 where
-    the project has no such source).
-    Attributes:
-        revision: Unit: version.
-    """
-    id: str
-    revision: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadSource:
-        return cls(
-            id=data["id"],
-            revision=data["revision"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RoadSurfaceSource(_Model):
-    """The terrain surface a road answer was computed on: its id, the digest of what it is
-    made of now (the drawing's points and lines it was triangulated from, with its method; absent where the project
-    has no such surface) and the digest it was last accepted from (absent: never accepted). The two differ when the
-    drawing changed after the surface was accepted: the answer is the drawing's of now.
-    """
-    id: str
-    built: str | None | Unset = UNSET
-    digest: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        if self.built is not UNSET:
-            out["built"] = self.built
-        if self.digest is not UNSET:
-            out["digest"] = self.digest
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RoadSurfaceSource:
-        return cls(
-            id=data["id"],
-            built=data.get("built", UNSET),
-            digest=data.get("digest", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RoofEntity(Entity):
     """A roof (docs/adr/8044 §1).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its eaves line, closed: at least three points, either way round. Unit: length.
         slopes: Each edge's slope from its eaves, per cent (rise ÷ run × 100), the edge from `pts[i]` to the next point (the last
             back to the first); none: a gable end (kalkan). As many as the points. Unit: percent.
@@ -55178,8 +47157,6 @@ class RoofEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         gutter: Its gutter (oluk, docs/adr/8044 §8): its width outside every sloping eaves edge, metres; absent: none. Unit: length.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         layers: Its layers top down (docs/adr/8071 §8), each kind once in [`RoofLayerKind`]'s order, each thick across the
             roof's face; its thickness is theirs together. Absent: one build-up of its thickness, upright.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -55196,8 +47173,6 @@ class RoofEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overhang: How far its eaves were drawn past the walls' outer faces (saçak), metres. Unit: length.
         parts: Its chimneys, vents and roof windows (docs/adr/8044 §6).
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         snow_guard: Its snow guard (kar siperliği, docs/adr/8044 §8): its distance in from every sloping eaves edge, metres; absent:
             none. Unit: length.
         symbol: Library symbol overriding the layer's style.
@@ -55225,7 +47200,6 @@ class RoofEntity(Entity):
     color: str | None | Unset = UNSET
     gutter: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     layers: list[RoofLayer] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -55236,7 +47210,6 @@ class RoofEntity(Entity):
     order: int | None | Unset = UNSET
     overhang: float | None | Unset = UNSET
     parts: list[RoofPart] | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     snow_guard: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -55266,8 +47239,6 @@ class RoofEntity(Entity):
             out["gutter"] = None if self.gutter is None else float(self.gutter)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.layers is not UNSET:
             out["layers"] = [e0.to_json() for e0 in self.layers]
         if self.line_pattern is not UNSET:
@@ -55288,8 +47259,6 @@ class RoofEntity(Entity):
             out["overhang"] = None if self.overhang is None else float(self.overhang)
         if self.parts is not UNSET:
             out["parts"] = [e0.to_json() for e0 in self.parts]
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.snow_guard is not UNSET:
             out["snowGuard"] = None if self.snow_guard is None else float(self.snow_guard)
         if self.symbol is not UNSET:
@@ -55321,7 +47290,6 @@ class RoofEntity(Entity):
             color=data.get("color", UNSET),
             gutter=UNSET if "gutter" not in data else None if data["gutter"] is None else float(data["gutter"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             layers=[RoofLayer.from_json(e0) for e0 in data["layers"]] if "layers" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -55332,7 +47300,6 @@ class RoofEntity(Entity):
             order=data.get("order", UNSET),
             overhang=UNSET if "overhang" not in data else None if data["overhang"] is None else float(data["overhang"]),
             parts=[RoofPart.from_json(e0) for e0 in data["parts"]] if "parts" in data else UNSET,
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             snow_guard=UNSET if "snowGuard" not in data else None if data["snowGuard"] is None else float(data["snowGuard"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -55520,26 +47487,6 @@ class RubberLink(_Model):
         return cls(
             from_=Vec2.from_json(data["from"]),
             to=Vec2.from_json(data["to"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ScenarioInfo(_Model):
-    """A group made a scenario: its layers are an alternative
-    kept apart from the field state (Mevcut durum).
-    """
-    note: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.note is not UNSET:
-            out["note"] = self.note
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ScenarioInfo:
-        return cls(
-            note=data.get("note", UNSET),
         )
 
 
@@ -55964,76 +47911,6 @@ class SchedulesQuery(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class SectionSetDef(_Model):
-    """A sample line set: on an alignment of its own PIs (its revision held), with an optional profile
-    on it, template and surface; its swath widths and how its stations are had.
-    Attributes:
-        left: Unit: m.
-        right: Unit: m.
-        alignment_revision: Unit: version.
-        clip: Lines that meet on a curve's inside are shortened to their meeting, nearest first (schema
-            166); otherwise they are left and said.
-        revision: Unit: version.
-        superelevation: The superelevation schedule on the same alignment its lanes take their cross slopes from.
-    """
-    id: str
-    name: str
-    alignment: str
-    left: float
-    right: float
-    stations: SectionStations
-    alignment_revision: int | Unset = UNSET
-    clip: bool | Unset = UNSET
-    profile: str | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    superelevation: str | None | Unset = UNSET
-    surface: str | None | Unset = UNSET
-    template: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["alignment"] = self.alignment
-        out["left"] = float(self.left)
-        out["right"] = float(self.right)
-        out["stations"] = self.stations.to_json()
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        if self.clip is not UNSET:
-            out["clip"] = self.clip
-        if self.profile is not UNSET:
-            out["profile"] = self.profile
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.superelevation is not UNSET:
-            out["superelevation"] = self.superelevation
-        if self.surface is not UNSET:
-            out["surface"] = self.surface
-        if self.template is not UNSET:
-            out["template"] = self.template
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SectionSetDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            alignment=data["alignment"],
-            left=float(data["left"]),
-            right=float(data["right"]),
-            stations=SectionStations.from_json(data["stations"]),
-            alignment_revision=data.get("alignmentRevision", UNSET),
-            clip=data.get("clip", UNSET),
-            profile=data.get("profile", UNSET),
-            revision=data.get("revision", UNSET),
-            superelevation=data.get("superelevation", UNSET),
-            surface=data.get("surface", UNSET),
-            template=data.get("template", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class SectorCreate(_Model):
     """`cad.sector.create`'s input (Daire dilimi): a closed pie slice by its centre, radius and the arc swept
     counter-clockwise from `a0` to `a1`. The command makes the ring (the centre, the arc's start and end, the arc as the
@@ -56169,200 +48046,6 @@ class SelectProperties(_Model):
             displayed_color=data.get("displayedColor", UNSET),
             text_height_max=UNSET if "textHeightMax" not in data else None if data["textHeightMax"] is None else float(data["textHeightMax"]),
             text_height_min=UNSET if "textHeightMin" not in data else None if data["textHeightMin"] is None else float(data["textHeightMin"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ServiceConnection(_Model):
-    """A connection of the project: what proof requests to
-    its origin carry, without the secrets.
-    Attributes:
-        origin: `https://host[:port]`: proof goes to this origin only.
-        names: The parameters' (query) or headers' (header) names.
-        scope: OAuth 2's scope.
-        token_url: ArcGIS's `generateToken` or OAuth 2's token address.
-    """
-    id: str
-    name: str
-    origin: str
-    auth: AuthKind | AuthKindName
-    names: list[str] | Unset = UNSET
-    scope: str | None | Unset = UNSET
-    token_url: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["origin"] = self.origin
-        out["auth"] = _enum_out(self.auth)
-        if self.names is not UNSET:
-            out["names"] = list(self.names)
-        if self.scope is not UNSET:
-            out["scope"] = self.scope
-        if self.token_url is not UNSET:
-            out["tokenUrl"] = self.token_url
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ServiceConnection:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            origin=data["origin"],
-            auth=_enum_in(AuthKind, data["auth"]),
-            names=list(data["names"]) if "names" in data else UNSET,
-            scope=data.get("scope", UNSET),
-            token_url=data.get("tokenUrl", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ServiceLayer(_Model):
-    """A layer drawn from a service.
-    Attributes:
-        url: XYZ: the template; WMS, WMTS, ArcGIS: the service's address; OGC
-            API Tiles: the tile set's; vector: the style's, the TileJSON's or the
-            template; Google: empty.
-        bbox: The service's extent, WGS 84 degrees (west, south, east, north), as
-            its capabilities give it: what “Servisin kapsamına yakınlaştır” shows. Unit: deg.
-        connection: The project's connection whose proof goes with the requests.
-        dynamic: WMS and `export`: one picture of the view instead of tiles.
-        format: The image's media type (`image/png`, …).
-        grid: WMTS's, OGC's and a cached ArcGIS service's matrices.
-        layers: WMS's layer names; WMTS's one layer; ArcGIS's layers shown.
-        matrix_set: WMTS's matrix set's identifier (`TILEMATRIXSET`).
-        max_zoom: Unit: zoom.
-        min_zoom: Unit: zoom.
-        opacity: 0.1 to 1; absent: opaque. Unit: 1.
-        preset: The ready basemap it came from.
-        srid: The system asked: WMS's `CRS`, ArcGIS's `imageSR`; a grid's own. Unit: epsg.
-        style: WMS's and WMTS's style; Google's map type.
-        subdomains: `{s}`'s values, taken in turn.
-        template: WMTS REST's and OGC's tile template.
-        tile_size: XYZ's and the vector tiles' tile side, pixels; absent 256. Unit: px.
-        transparent: WMS's and `export`'s `TRANSPARENT`.
-        version: WMS's version.
-        y_flip: TMS: rows counted from the bottom.
-    """
-    kind: ServiceKind | ServiceKindName
-    url: str
-    attribution: str | None | Unset = UNSET
-    bbox: list[float] | None | Unset = UNSET
-    connection: str | None | Unset = UNSET
-    dynamic: bool | Unset = UNSET
-    format: str | None | Unset = UNSET
-    grid: TileGrid | None | Unset = UNSET
-    layers: list[str] | Unset = UNSET
-    matrix_set: str | None | Unset = UNSET
-    max_zoom: int | None | Unset = UNSET
-    min_zoom: int | None | Unset = UNSET
-    opacity: float | None | Unset = UNSET
-    params: list[ServiceParam] | Unset = UNSET
-    preset: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-    style: str | None | Unset = UNSET
-    subdomains: list[str] | Unset = UNSET
-    template: str | None | Unset = UNSET
-    tile_size: int | None | Unset = UNSET
-    transparent: bool | Unset = UNSET
-    version: str | None | Unset = UNSET
-    y_flip: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["url"] = self.url
-        if self.attribution is not UNSET:
-            out["attribution"] = self.attribution
-        if self.bbox is not UNSET:
-            out["bbox"] = None if self.bbox is None else [float(e0) for e0 in self.bbox]
-        if self.connection is not UNSET:
-            out["connection"] = self.connection
-        if self.dynamic is not UNSET:
-            out["dynamic"] = self.dynamic
-        if self.format is not UNSET:
-            out["format"] = self.format
-        if self.grid is not UNSET:
-            out["grid"] = None if self.grid is None else self.grid.to_json()
-        if self.layers is not UNSET:
-            out["layers"] = list(self.layers)
-        if self.matrix_set is not UNSET:
-            out["matrixSet"] = self.matrix_set
-        if self.max_zoom is not UNSET:
-            out["maxZoom"] = self.max_zoom
-        if self.min_zoom is not UNSET:
-            out["minZoom"] = self.min_zoom
-        if self.opacity is not UNSET:
-            out["opacity"] = None if self.opacity is None else float(self.opacity)
-        if self.params is not UNSET:
-            out["params"] = [e0.to_json() for e0 in self.params]
-        if self.preset is not UNSET:
-            out["preset"] = self.preset
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        if self.style is not UNSET:
-            out["style"] = self.style
-        if self.subdomains is not UNSET:
-            out["subdomains"] = list(self.subdomains)
-        if self.template is not UNSET:
-            out["template"] = self.template
-        if self.tile_size is not UNSET:
-            out["tileSize"] = self.tile_size
-        if self.transparent is not UNSET:
-            out["transparent"] = self.transparent
-        if self.version is not UNSET:
-            out["version"] = self.version
-        if self.y_flip is not UNSET:
-            out["yFlip"] = self.y_flip
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ServiceLayer:
-        return cls(
-            kind=_enum_in(ServiceKind, data["kind"]),
-            url=data["url"],
-            attribution=data.get("attribution", UNSET),
-            bbox=UNSET if "bbox" not in data else None if data["bbox"] is None else [float(e0) for e0 in data["bbox"]],
-            connection=data.get("connection", UNSET),
-            dynamic=data.get("dynamic", UNSET),
-            format=data.get("format", UNSET),
-            grid=UNSET if "grid" not in data else None if data["grid"] is None else TileGrid.from_json(data["grid"]),
-            layers=list(data["layers"]) if "layers" in data else UNSET,
-            matrix_set=data.get("matrixSet", UNSET),
-            max_zoom=data.get("maxZoom", UNSET),
-            min_zoom=data.get("minZoom", UNSET),
-            opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
-            params=[ServiceParam.from_json(e0) for e0 in data["params"]] if "params" in data else UNSET,
-            preset=data.get("preset", UNSET),
-            srid=data.get("srid", UNSET),
-            style=data.get("style", UNSET),
-            subdomains=list(data["subdomains"]) if "subdomains" in data else UNSET,
-            template=data.get("template", UNSET),
-            tile_size=data.get("tileSize", UNSET),
-            transparent=data.get("transparent", UNSET),
-            version=data.get("version", UNSET),
-            y_flip=data.get("yFlip", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ServiceParam(_Model):
-    """A parameter sent with every request (`TIME`, `CQL_FILTER`, …): never a secret."""
-    name: str
-    value: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["value"] = self.value
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ServiceParam:
-        return cls(
-            name=data["name"],
-            value=data["value"],
         )
 
 
@@ -56567,7 +48250,6 @@ class SettingsSet(_Model):
       the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
       file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
     - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
-    - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
     - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
       away and the tools draw on the active layer (usage review UR-003).
     - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
@@ -56592,7 +48274,7 @@ class SettingsSet(_Model):
     (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
     (`srid` not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
-    view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
+    view without levels), `invalid_heights`, `invalid_epoch`, `invalid_tool_layers` (a tool twice,
     a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
     `unit_needs_local`
@@ -56616,8 +48298,6 @@ class SettingsSet(_Model):
             engineering and fractional feet and inches in an inch or foot drawing.
         pens: The project's named pens (docs/adr/9369), whole; empty: none.
         plot_scale: Unit: scale.
-        refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
-            written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
         srid: Unit: epsg.
         standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
             the current list; an empty list removes it.
@@ -56639,7 +48319,6 @@ class SettingsSet(_Model):
     name: str | None | Unset = UNSET
     pens: list[Pen] | None | Unset = UNSET
     plot_scale: float | None | Unset = UNSET
-    refraction: float | None | Unset = UNSET
     srid: int | None | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | None | Unset = UNSET
     tool_layers: list[ToolLayer] | None | Unset = UNSET
@@ -56677,8 +48356,6 @@ class SettingsSet(_Model):
             out["pens"] = None if self.pens is None else [e0.to_json() for e0 in self.pens]
         if self.plot_scale is not UNSET:
             out["plotScale"] = None if self.plot_scale is None else float(self.plot_scale)
-        if self.refraction is not UNSET:
-            out["refraction"] = None if self.refraction is None else float(self.refraction)
         if self.srid is not UNSET:
             out["srid"] = self.srid
         if self.standard_docs is not UNSET:
@@ -56707,7 +48384,6 @@ class SettingsSet(_Model):
             name=data.get("name", UNSET),
             pens=UNSET if "pens" not in data else None if data["pens"] is None else [Pen.from_json(e0) for e0 in data["pens"]],
             plot_scale=UNSET if "plotScale" not in data else None if data["plotScale"] is None else float(data["plotScale"]),
-            refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
             srid=data.get("srid", UNSET),
             standard_docs=UNSET if "standardDocs" not in data else None if data["standardDocs"] is None else [ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]],
             tool_layers=UNSET if "toolLayers" not in data else None if data["toolLayers"] is None else [ToolLayer.from_json(e0) for e0 in data["toolLayers"]],
@@ -58733,7 +50409,7 @@ class SlabEntity(Entity):
     """A slab (docs/adr/0722).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         parts: Its outline: one part or more, each an outer ring and its holes (a courtyard, a hole for a lowered wet room).
         thickness: Metres, above 0 and at most 5. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -58750,8 +50426,6 @@ class SlabEntity(Entity):
         covering: A covering (docs/adr/8070 §10): a plate covering another element (a suspended ceiling, a floor covering drawn by
             hand), written as an `IfcCovering` of its type; no floor of the building. Absent: a slab.
         excluded: Left out of the quantities' totals: listed, not summed.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         layers: Its layers besides its structure (docs/adr/8040 §2): kaplama, şap, yalıtım over it, sıva under it; absent: the
             structure alone, its top the finished floor.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
@@ -58768,8 +50442,6 @@ class SlabEntity(Entity):
         offset: Its top above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0. Unit: elevation.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         slope: Its slope (docs/adr/8071 §6): a sloped slab rises along its arrow; absent: level.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -58798,7 +50470,6 @@ class SlabEntity(Entity):
     edge: SlabEdge | None | Unset = UNSET
     excluded: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     layers: SlabLayers | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -58808,7 +50479,6 @@ class SlabEntity(Entity):
     material_id: str | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     role: SlabRole | SlabRoleName | Unset = UNSET
     slope: SlabSlope | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -58844,8 +50514,6 @@ class SlabEntity(Entity):
             out["excluded"] = self.excluded
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.layers is not UNSET:
             out["layers"] = self.layers.to_json()
         if self.line_pattern is not UNSET:
@@ -58864,8 +50532,6 @@ class SlabEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.role is not UNSET:
             out["role"] = _enum_out(self.role)
         if self.slope is not UNSET:
@@ -58900,7 +50566,6 @@ class SlabEntity(Entity):
             edge=UNSET if "edge" not in data else None if data["edge"] is None else SlabEdge.from_json(data["edge"]),
             excluded=data.get("excluded", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             layers=SlabLayers.from_json(data["layers"]) if "layers" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -58910,7 +50575,6 @@ class SlabEntity(Entity):
             material_id=data.get("materialId", UNSET),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             role=_enum_in(SlabRole, data["role"]) if "role" in data else UNSET,
             slope=UNSET if "slope" not in data else None if data["slope"] is None else SlabSlope.from_json(data["slope"]),
             symbol=data.get("symbol", UNSET),
@@ -59367,147 +51031,6 @@ class SnapFound(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class SourceBase(_Model):
-    """A bound layer's base: each object's hashes when the layer and its table last matched, so a
-    later reconcile tells what the layer changed from what the table did, object by object. The layer's hash is that of
-    the object's kind, geometry and attributes (the first 8 bytes of the SHA-256 of their canonical JSON, the
-    essence `layer_digest` hashes); the table's that of the object its row reads as. The two differ only where a row
-    does not read back bit for bit as the object written (a coordinate system moved through). A base belongs to the
-    link's `revision` and `digest` it was taken at: with others it is stale and not used.
-    Attributes:
-        source: The link's id (`kaynak-N`).
-        revision: The file's SHA-256 and the layer's digest it was taken at.
-        rows: The rows, `BASE_ROW` bytes each in the lasting ids' byte order, in base64 (RFC 4648, with padding).
-        fields: What each row's object held besides its hashes, one record per row in the same order, in
-            base64: the hashes of its kind and geometry on each side, of each attribute (name and value) and of its
-            vertices. Without it two sides' changes to one object cannot be told apart field by field (a conflict as a
-            whole), nor related changes found. Written only when it fits [`MAX_FIELD_BASE_BYTES`].
-    """
-    source: str
-    revision: str
-    digest: str
-    rows: str
-    fields: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source
-        out["revision"] = self.revision
-        out["digest"] = self.digest
-        out["rows"] = self.rows
-        if self.fields is not UNSET:
-            out["fields"] = self.fields
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SourceBase:
-        return cls(
-            source=data["source"],
-            revision=data["revision"],
-            digest=data["digest"],
-            rows=data["rows"],
-            fields=data.get("fields", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SourceLink(_Model):
-    """A layer bound to a table of a file.
-    Attributes:
-        id: Its own id, `kaynak-N`.
-        path: The file, an absolute path.
-        table: The table in it.
-        layer: The drawing's layer that is its working copy.
-        revision: The SHA-256 (64 hex digits) of the file when the layer last matched it: what a write or a reload compares with.
-        digest: The layer's digest when it last matched the file (64 hex digits: the SHA-256 of its objects' kinds, geometries
-            and attributes by lasting id, `kentos_native_application::sources::layer_digest`): a reload compares with it to
-            tell the layer's own edits from the file's.
-        writable: Whether the table can be written: a feature or attribute table of a file KentOS may write.
-        checks: The table's CHECK constraints as the link last read them: every write of a record is asked them
-            with SQL's own meaning, and one that ties a column to a list of values makes the field's value list. Binding and
-            every reading of the table write them anew.
-        extent: The area the working copy holds (minimum east, north, maximum east, north, in the project's system):
-            only the table's rows whose box meets it are read, and a write leaves the rows outside as they are. None: the
-            whole table. Unit: length.
-        key: The attribute that names a row the same whatever its place in the table: its value is unique
-            among the rows and not empty. A reload follows a label pin to the row of the same value when the table was
-            written again with other row ids, and says the pins whose row is gone. None: a row is its row id, the rule
-            of every bound layer before.
-        parked: The label pins of objects that left the part: the object's row is in the table but outside
-            `extent` (it was moved out, or the part was narrowed), so the layer holds no object for its pins. They are kept
-            here with the row's lasting id and its key's value, not drawn, and go back to the object when the row comes
-            into the part again; a row gone from the table takes its parked pins with it.
-        relative: The file's path from the project file's folder, `/` between its parts (docs/adr/0506): written on saving when
-            the file lies on the same disk, so a project moved with its data (or packed with Paketle) finds it again; read
-            only when `path` is not there and the file it names has the same content. A database has none.
-        srid: The EPSG code the table declares, none for an undefined system. Unit: epsg.
-        uniques: The table's unique constraints and plain unique indexes as the link last read them: no two
-            records of the layer hold the same values in their columns.
-    """
-    id: str
-    kind: SourceKind | SourceKindName
-    path: str
-    table: str
-    layer: str
-    revision: str
-    digest: str
-    writable: bool
-    checks: list[TableCheck] | Unset = UNSET
-    extent: list[float] | None | Unset = UNSET
-    key: str | None | Unset = UNSET
-    parked: list[ParkedPin] | Unset = UNSET
-    relative: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-    uniques: list[TableUnique] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["kind"] = _enum_out(self.kind)
-        out["path"] = self.path
-        out["table"] = self.table
-        out["layer"] = self.layer
-        out["revision"] = self.revision
-        out["digest"] = self.digest
-        out["writable"] = self.writable
-        if self.checks is not UNSET:
-            out["checks"] = [e0.to_json() for e0 in self.checks]
-        if self.extent is not UNSET:
-            out["extent"] = None if self.extent is None else [float(e0) for e0 in self.extent]
-        if self.key is not UNSET:
-            out["key"] = self.key
-        if self.parked is not UNSET:
-            out["parked"] = [e0.to_json() for e0 in self.parked]
-        if self.relative is not UNSET:
-            out["relative"] = self.relative
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        if self.uniques is not UNSET:
-            out["uniques"] = [e0.to_json() for e0 in self.uniques]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SourceLink:
-        return cls(
-            id=data["id"],
-            kind=_enum_in(SourceKind, data["kind"]),
-            path=data["path"],
-            table=data["table"],
-            layer=data["layer"],
-            revision=data["revision"],
-            digest=data["digest"],
-            writable=data["writable"],
-            checks=[TableCheck.from_json(e0) for e0 in data["checks"]] if "checks" in data else UNSET,
-            extent=UNSET if "extent" not in data else None if data["extent"] is None else [float(e0) for e0 in data["extent"]],
-            key=data.get("key", UNSET),
-            parked=[ParkedPin.from_json(e0) for e0 in data["parked"]] if "parked" in data else UNSET,
-            relative=data.get("relative", UNSET),
-            srid=data.get("srid", UNSET),
-            uniques=[TableUnique.from_json(e0) for e0 in data["uniques"]] if "uniques" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class SourceUncertainty(_Model):
     """The source's own uncertainty (a standard deviation the caller knows, metres): horizontal and vertical.
     Attributes:
@@ -59709,7 +51232,7 @@ class SpaceEntity(Entity):
     """A space (docs/adr/0342).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         parts: Its boundary: one part or more, each an outer ring and its holes.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
@@ -59726,8 +51249,6 @@ class SpaceEntity(Entity):
             a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor. Unit: elevation.
         height: Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
             first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3). Unit: elevation.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -59739,8 +51260,6 @@ class SpaceEntity(Entity):
         method: What its rings stand for. Absent: the walls' inner faces.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         scope: Unassigned uses only sources without an architectural level; target level must also be absent.
         seed: The point inside it its boundary is found round from the walls; absent: its boundary is drawn. Unit: length.
         sources: Explicit wall/column UUIDs, sorted and unique; absent preserves the legacy source search.
@@ -59778,7 +51297,6 @@ class SpaceEntity(Entity):
     floor_offset: float | None | Unset = UNSET
     height: float | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -59787,7 +51305,6 @@ class SpaceEntity(Entity):
     name: str | None | Unset = UNSET
     number: str | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     scope: SpaceScope | SpaceScopeName | Unset = UNSET
     seed: Vec2 | None | Unset = UNSET
     sources: list[str] | None | Unset = UNSET
@@ -59831,8 +51348,6 @@ class SpaceEntity(Entity):
             out["height"] = None if self.height is None else float(self.height)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -59849,8 +51364,6 @@ class SpaceEntity(Entity):
             out["number"] = self.number
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.scope is not UNSET:
             out["scope"] = _enum_out(self.scope)
         if self.seed is not UNSET:
@@ -59896,7 +51409,6 @@ class SpaceEntity(Entity):
             floor_offset=UNSET if "floorOffset" not in data else None if data["floorOffset"] is None else float(data["floorOffset"]),
             height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -59905,7 +51417,6 @@ class SpaceEntity(Entity):
             name=data.get("name", UNSET),
             number=data.get("number", UNSET),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             scope=_enum_in(SpaceScope, data["scope"]) if "scope" in data else UNSET,
             seed=UNSET if "seed" not in data else None if data["seed"] is None else Vec2.from_json(data["seed"]),
             sources=UNSET if "sources" not in data else None if data["sources"] is None else list(data["sources"]),
@@ -60803,7 +52314,7 @@ class SplineEntity(Entity):
     `curve_wire.rs`).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its points, each with its elevation when the spline has any (`null` for a point without one). Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
@@ -60814,8 +52325,6 @@ class SplineEntity(Entity):
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -60826,8 +52335,6 @@ class SplineEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
             id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
@@ -60850,13 +52357,11 @@ class SplineEntity(Entity):
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
@@ -60880,8 +52385,6 @@ class SplineEntity(Entity):
             out["color"] = self.color
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -60892,8 +52395,6 @@ class SplineEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
         if self.symbol_of is not UNSET:
@@ -60920,13 +52421,11 @@ class SplineEntity(Entity):
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
@@ -60940,7 +52439,7 @@ class StairEntity(Entity):
     """A stair (docs/adr/0343).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Its walking line, up from its first point: two points straight, three an L, four a U. Unit: length.
         width: Unit: length.
         risers: Unit: count.
@@ -60960,8 +52459,6 @@ class StairEntity(Entity):
         cut: The riser its cut line stands at; absent: none. Unit: index.
         height_from_level: Its whole rise is its level's floor-to-floor height (docs/adr/0724 §1, schema 125): its riser height is that
             height over its risers, written again whenever the level's height changes; needs its level.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         landing: A landing's length along the walking line at a turn; absent: the width. Unit: length.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -60973,8 +52470,6 @@ class StairEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         post: A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none. Unit: length.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         symbol: Library symbol overriding the layer's style.
@@ -61010,7 +52505,6 @@ class StairEntity(Entity):
     cut: int | None | Unset = UNSET
     height_from_level: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     landing: float | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
@@ -61018,7 +52512,6 @@ class StairEntity(Entity):
     line_weight: float | None | Unset = UNSET
     numbering: bool | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     post: float | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -61056,8 +52549,6 @@ class StairEntity(Entity):
             out["heightFromLevel"] = self.height_from_level
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.landing is not UNSET:
             out["landing"] = None if self.landing is None else float(self.landing)
         if self.line_pattern is not UNSET:
@@ -61072,8 +52563,6 @@ class StairEntity(Entity):
             out["numbering"] = self.numbering
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.post is not UNSET:
             out["post"] = None if self.post is None else float(self.post)
         if self.railings is not UNSET:
@@ -61112,7 +52601,6 @@ class StairEntity(Entity):
             cut=data.get("cut", UNSET),
             height_from_level=data.get("heightFromLevel", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             landing=UNSET if "landing" not in data else None if data["landing"] is None else float(data["landing"]),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
@@ -61120,7 +52608,6 @@ class StairEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             numbering=data.get("numbering", UNSET),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             post=UNSET if "post" not in data else None if data["post"] is None else float(data["post"]),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             symbol=data.get("symbol", UNSET),
@@ -62343,66 +53830,6 @@ class StandardsResolved(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class StatedLength(_Model):
-    """A length stated for one edge of an area's ring: the ring in the area's order (the outline, its holes,
-    then each further part's outline and holes; 0 first), the edge from the ring's vertex `edge` to the next, the length a
-    plain decimal in metres as written.
-    Attributes:
-        edge: Unit: index.
-        ring: Unit: index.
-    """
-    edge: int
-    length: str
-    ring: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["edge"] = self.edge
-        out["length"] = self.length
-        if self.ring is not UNSET:
-            out["ring"] = self.ring
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> StatedLength:
-        return cls(
-            edge=data["edge"],
-            length=data["length"],
-            ring=data.get("ring", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class StationEquationDef(_Model):
-    """A station equation: the km where it is (read before it), the km after it, and whether the km
-    grows after it.
-    Attributes:
-        back: Unit: m.
-        ahead: Unit: m.
-        increasing: Absent: true.
-    """
-    back: float
-    ahead: float
-    increasing: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["back"] = float(self.back)
-        out["ahead"] = float(self.ahead)
-        if self.increasing is not UNSET:
-            out["increasing"] = self.increasing
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> StationEquationDef:
-        return cls(
-            back=float(data["back"]),
-            ahead=float(data["ahead"]),
-            increasing=data.get("increasing", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class StepWarning(_Model):
     """Something a completed command wants the caller to know.
     Attributes:
@@ -62474,37 +53901,6 @@ class StoppedPublication(_Model):
             files=[SheetPublishedFile.from_json(e0) for e0 in data["files"]],
             issues=[SheetPublishIssue.from_json(e0) for e0 in data["issues"]],
             resumable=data["resumable"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class StreetSource(_Model):
-    """The streets' layer and which of its attributes say what.
-    Attributes:
-        name: Yol adı.
-    """
-    layer: str
-    name: str
-    district: str | None | Unset = UNSET
-    neighbourhood: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["name"] = self.name
-        if self.district is not UNSET:
-            out["district"] = self.district
-        if self.neighbourhood is not UNSET:
-            out["neighbourhood"] = self.neighbourhood
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> StreetSource:
-        return cls(
-            layer=data["layer"],
-            name=data["name"],
-            district=data.get("district", UNSET),
-            neighbourhood=data.get("neighbourhood", UNSET),
         )
 
 
@@ -62884,1249 +54280,6 @@ class SubRef(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class Subtype(_Model):
-    """One subtype: a code of the subtype field's list, its label, and what it narrows.
-    Attributes:
-        label: What it is called; empty: the subtype field's label of its code.
-    """
-    code: str
-    fields: list[SubtypeField] | Unset = UNSET
-    label: str | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["code"] = self.code
-        if self.fields is not UNSET:
-            out["fields"] = [e0.to_json() for e0 in self.fields]
-        if self.label is not UNSET:
-            out["label"] = self.label
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> Subtype:
-        return cls(
-            code=data["code"],
-            fields=[SubtypeField.from_json(e0) for e0 in data["fields"]] if "fields" in data else UNSET,
-            label=data.get("label", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SubtypeField(_Model):
-    """What a subtype changes on one field; a field it does not name keeps the layer's rules.
-    Attributes:
-        field: The field's key.
-        default: The value a new record of this subtype starts with, in its field's canonical text.
-        required: A record of this subtype has a value (in addition to the field's own rule).
-        values: The codes of its value list this subtype offers (a field with a value list); none: all of them.
-    """
-    field: str
-    default: str | None | Unset = UNSET
-    required: bool | Unset = UNSET
-    values: list[str] | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["field"] = self.field
-        if self.default is not UNSET:
-            out["default"] = self.default
-        if self.required is not UNSET:
-            out["required"] = self.required
-        if self.values is not UNSET:
-            out["values"] = None if self.values is None else list(self.values)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SubtypeField:
-        return cls(
-            field=data["field"],
-            default=data.get("default", UNSET),
-            required=data.get("required", UNSET),
-            values=UNSET if "values" not in data else None if data["values"] is None else list(data["values"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SuperCurveDef(_Model):
-    """A curve's superelevation: its PI, the full rate (a grade, 0.07 is 7 %), the runoff length (level crown to full
-    rate), the share of the runoff before the curve (0–1) and the extra width on its inside.
-    Attributes:
-        rate: Unit: grade.
-        runoff: Unit: m.
-        on_tangent: Unit: 1.
-        widening: Absent: none. Unit: m.
-    """
-    pi: str
-    rate: float
-    runoff: float
-    on_tangent: float
-    widening: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["pi"] = self.pi
-        out["rate"] = float(self.rate)
-        out["runoff"] = float(self.runoff)
-        out["onTangent"] = float(self.on_tangent)
-        if self.widening is not UNSET:
-            out["widening"] = float(self.widening)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SuperCurveDef:
-        return cls(
-            pi=data["pi"],
-            rate=float(data["rate"]),
-            runoff=float(data["runoff"]),
-            on_tangent=float(data["onTangent"]),
-            widening=float(data["widening"]) if "widening" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SuperRowDef(_Model):
-    """A row of a superelevation schedule written by station: the alignment's own station and each side's slope.
-    Attributes:
-        station: Unit: m.
-        left: Unit: grade.
-        right: Unit: grade.
-    """
-    station: float
-    left: float
-    right: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["station"] = float(self.station)
-        out["left"] = float(self.left)
-        out["right"] = float(self.right)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SuperRowDef:
-        return cls(
-            station=float(data["station"]),
-            left=float(data["left"]),
-            right=float(data["right"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SuperelevationDef(_Model):
-    """A superelevation schedule: on an alignment of its own PIs (its revision held), the normal cross
-    slopes of the left and the right side (grades, outward; falling outward negative) and how it is had.
-    Attributes:
-        normal_left: Unit: grade.
-        normal_right: Unit: grade.
-        alignment_revision: Unit: version.
-        pivot: The line the traveled way turns about; absent: the centreline.
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    alignment: str
-    normal_left: float
-    normal_right: float
-    method: SuperelevationMethod
-    alignment_revision: int | Unset = UNSET
-    pivot: SuperelevationPivot | SuperelevationPivotName | None | Unset = UNSET
-    revision: int | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["alignment"] = self.alignment
-        out["normalLeft"] = float(self.normal_left)
-        out["normalRight"] = float(self.normal_right)
-        out["method"] = self.method.to_json()
-        if self.alignment_revision is not UNSET:
-            out["alignmentRevision"] = self.alignment_revision
-        if self.pivot is not UNSET:
-            out["pivot"] = None if self.pivot is None else _enum_out(self.pivot)
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SuperelevationDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            alignment=data["alignment"],
-            normal_left=float(data["normalLeft"]),
-            normal_right=float(data["normalRight"]),
-            method=SuperelevationMethod.from_json(data["method"]),
-            alignment_revision=data.get("alignmentRevision", UNSET),
-            pivot=UNSET if "pivot" not in data else None if data["pivot"] is None else _enum_in(SuperelevationPivot, data["pivot"]),
-            revision=data.get("revision", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurfaceCloudDef(_Model):
-    """What a surface's points taken from point clouds are: the layer they were written to, the clouds,
-    classes, returns and area they were chosen by, the thinning, and what it cost: the ground points read and kept,
-    their coverage (0–1) and density (per m²) of the area, and the vertical error of the points left out against the
-    surface made then (absent when none was measured), and how many were outside it.
-    Attributes:
-        classes: Unit: index.
-        cell: Unit: m.
-        read: Unit: count.
-        kept: Unit: count.
-        coverage: Unit: 1.
-        density: Unit: 1.
-        error_max: Unit: m.
-        error_rms: Unit: m.
-        heights: The clouds' heights as the call said them and the project's they were written in (schema 196);
-            absent: the call said none, the points' heights are the files'.
-        near: Unit: m.
-        outside: Unit: count.
-        vertical: The clouds' vertical system as their files name it (schema 195): a WKT's `VERT_CS`/`VERTCRS`
-            name or `EPSG:n` (a GeoTIFF key); absent: not known (a file naming none, sources naming different ones, or a
-            record made before the rule).
-        z_tolerance: Unit: m.
-    """
-    layer: str
-    clouds: list[str]
-    classes: list[int]
-    cell: float
-    read: int
-    kept: int
-    coverage: float
-    density: float
-    area: str | None | Unset = UNSET
-    error_max: float | None | Unset = UNSET
-    error_rms: float | None | Unset = UNSET
-    heights: CloudHeights | None | Unset = UNSET
-    near: float | None | Unset = UNSET
-    outside: int | Unset = UNSET
-    returns: CloudReturns | CloudReturnsName = CloudReturns.ALL
-    vertical: str | None | Unset = UNSET
-    z_tolerance: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["clouds"] = list(self.clouds)
-        out["classes"] = list(self.classes)
-        out["cell"] = float(self.cell)
-        out["read"] = self.read
-        out["kept"] = self.kept
-        out["coverage"] = float(self.coverage)
-        out["density"] = float(self.density)
-        if self.area is not UNSET:
-            out["area"] = self.area
-        if self.error_max is not UNSET:
-            out["errorMax"] = None if self.error_max is None else float(self.error_max)
-        if self.error_rms is not UNSET:
-            out["errorRms"] = None if self.error_rms is None else float(self.error_rms)
-        if self.heights is not UNSET:
-            out["heights"] = None if self.heights is None else self.heights.to_json()
-        if self.near is not UNSET:
-            out["near"] = None if self.near is None else float(self.near)
-        if self.outside is not UNSET:
-            out["outside"] = self.outside
-        out["returns"] = _enum_out(self.returns)
-        if self.vertical is not UNSET:
-            out["vertical"] = self.vertical
-        if self.z_tolerance is not UNSET:
-            out["zTolerance"] = None if self.z_tolerance is None else float(self.z_tolerance)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurfaceCloudDef:
-        return cls(
-            layer=data["layer"],
-            clouds=list(data["clouds"]),
-            classes=list(data["classes"]),
-            cell=float(data["cell"]),
-            read=data["read"],
-            kept=data["kept"],
-            coverage=float(data["coverage"]),
-            density=float(data["density"]),
-            area=data.get("area", UNSET),
-            error_max=UNSET if "errorMax" not in data else None if data["errorMax"] is None else float(data["errorMax"]),
-            error_rms=UNSET if "errorRms" not in data else None if data["errorRms"] is None else float(data["errorRms"]),
-            heights=UNSET if "heights" not in data else None if data["heights"] is None else CloudHeights.from_json(data["heights"]),
-            near=UNSET if "near" not in data else None if data["near"] is None else float(data["near"]),
-            outside=data.get("outside", UNSET),
-            returns=_enum_in(CloudReturns, data["returns"]) if "returns" in data else CloudReturns.ALL,
-            vertical=data.get("vertical", UNSET),
-            z_tolerance=UNSET if "zTolerance" not in data else None if data["zTolerance"] is None else float(data["zTolerance"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurfaceExclusion(_Model):
-    """A point record left out of a surface: its place.
-    Attributes:
-        x: Unit: length.
-        y: Unit: length.
-    """
-    x: float
-    y: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurfaceExclusion:
-        return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurfaceSources(_Model):
-    """Where a surface's points or breaklines come from: every object of the layers (and of the groups' layers), and the
-    objects named by their persistent ids.
-    Attributes:
-        layers: Layer or group ids.
-        uids: Objects' persistent ids.
-    """
-    layers: list[str] | Unset = UNSET
-    uids: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.layers is not UNSET:
-            out["layers"] = list(self.layers)
-        if self.uids is not UNSET:
-            out["uids"] = list(self.uids)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurfaceSources:
-        return cls(
-            layers=list(data["layers"]) if "layers" in data else UNSET,
-            uids=list(data["uids"]) if "uids" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyAdjustment(_Model):
-    """A network adjustment the project accepted, `da-N`: what it was made of (its baselines, its known
-    points, the one the free stage held), with what (the variance factor, the rule class and package checked), what
-    it said (both stages' m0, degrees of freedom and model test; whether the rules held) and in which frame and epoch.
-    The accepted points it made name it.
-    Attributes:
-        id: `da-N`.
-        scale: Unit: 1.
-        free_dof: Unit: count.
-        dof: Unit: count.
-        srid: Unit: epsg.
-        epoch: Unit: year.
-        free_m0: Unit: 1.
-        m0: Unit: 1.
-        sessions: The baseline sessions `bo-N` whose full covariance it was adjusted with; none: each baseline's
-            own 3×3 alone.
-    """
-    id: str
-    baselines: list[str]
-    known: list[str]
-    hold: str
-    scale: float
-    free_dof: int
-    dof: int
-    srid: int
-    class_: str | None | Unset = UNSET
-    epoch: float | None | Unset = UNSET
-    free_m0: float | None | Unset = UNSET
-    m0: float | None | Unset = UNSET
-    rules: str | None | Unset = UNSET
-    rules_passed: bool | None | Unset = UNSET
-    sessions: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["baselines"] = list(self.baselines)
-        out["known"] = list(self.known)
-        out["hold"] = self.hold
-        out["scale"] = float(self.scale)
-        out["freeDof"] = self.free_dof
-        out["dof"] = self.dof
-        out["srid"] = self.srid
-        if self.class_ is not UNSET:
-            out["class"] = self.class_
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.free_m0 is not UNSET:
-            out["freeM0"] = None if self.free_m0 is None else float(self.free_m0)
-        if self.m0 is not UNSET:
-            out["m0"] = None if self.m0 is None else float(self.m0)
-        if self.rules is not UNSET:
-            out["rules"] = self.rules
-        if self.rules_passed is not UNSET:
-            out["rulesPassed"] = self.rules_passed
-        if self.sessions is not UNSET:
-            out["sessions"] = list(self.sessions)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyAdjustment:
-        return cls(
-            id=data["id"],
-            baselines=list(data["baselines"]),
-            known=list(data["known"]),
-            hold=data["hold"],
-            scale=float(data["scale"]),
-            free_dof=data["freeDof"],
-            dof=data["dof"],
-            srid=data["srid"],
-            class_=data.get("class", UNSET),
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            free_m0=UNSET if "freeM0" not in data else None if data["freeM0"] is None else float(data["freeM0"]),
-            m0=UNSET if "m0" not in data else None if data["m0"] is None else float(data["m0"]),
-            rules=data.get("rules", UNSET),
-            rules_passed=data.get("rulesPassed", UNSET),
-            sessions=list(data["sessions"]) if "sessions" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyAntenna(_Model):
-    """A session's antenna: its type and serial, the height measured and to where; a slant height with the maker's
-    radius and the measuring point's height above the ARP; the eccentricity east and north (m).
-    Attributes:
-        height: Unit: m.
-        east: Unit: m.
-        north: Unit: m.
-        offset: Unit: m.
-        radius: Unit: m.
-    """
-    height: float
-    east: float | None | Unset = UNSET
-    north: float | None | Unset = UNSET
-    offset: float | None | Unset = UNSET
-    radius: float | None | Unset = UNSET
-    reference: AntennaReference | AntennaReferenceName | Unset = UNSET
-    serial: str | None | Unset = UNSET
-    type: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["height"] = float(self.height)
-        if self.east is not UNSET:
-            out["east"] = None if self.east is None else float(self.east)
-        if self.north is not UNSET:
-            out["north"] = None if self.north is None else float(self.north)
-        if self.offset is not UNSET:
-            out["offset"] = None if self.offset is None else float(self.offset)
-        if self.radius is not UNSET:
-            out["radius"] = None if self.radius is None else float(self.radius)
-        if self.reference is not UNSET:
-            out["reference"] = _enum_out(self.reference)
-        if self.serial is not UNSET:
-            out["serial"] = self.serial
-        if self.type is not UNSET:
-            out["type"] = self.type
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyAntenna:
-        return cls(
-            height=float(data["height"]),
-            east=UNSET if "east" not in data else None if data["east"] is None else float(data["east"]),
-            north=UNSET if "north" not in data else None if data["north"] is None else float(data["north"]),
-            offset=UNSET if "offset" not in data else None if data["offset"] is None else float(data["offset"]),
-            radius=UNSET if "radius" not in data else None if data["radius"] is None else float(data["radius"]),
-            reference=_enum_in(AntennaReference, data["reference"]) if "reference" in data else UNSET,
-            serial=data.get("serial", UNSET),
-            type=data.get("type", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyBaseline(_Model):
-    """A baseline vector `bz-N`: from mark to mark, ΔX, ΔY, ΔZ in Earth-centred, Earth-fixed axes (m)
-    with the antenna heights applied by its processor, and its covariance xx, xy, xz, yy, yz, zz (m²); its campaign,
-    when it was observed (GPS time), how and with what it was made, the file it was read from and its id there; left
-    out with a reason, never deleted; whether it goes into the network adjustment.
-    Attributes:
-        id: `bz-N`.
-        d: Unit: m.
-        covariance: Unit: m2.
-        epochs: Unit: count.
-        satellites: Unit: count.
-        source: Its id in the file (GVX's `ID`, the text's line).
-    """
-    id: str
-    campaign: str
-    from_: str
-    to: str
-    d: list[float]
-    covariance: list[float]
-    adjust: bool
-    end: str | None | Unset = UNSET
-    epochs: int | None | Unset = UNSET
-    excluded: str | None | Unset = UNSET
-    file: SurveyFile | None | Unset = UNSET
-    recipe: str | None | Unset = UNSET
-    satellites: int | None | Unset = UNSET
-    software: str | None | Unset = UNSET
-    solution: BaselineSolution | BaselineSolutionName | None | Unset = UNSET
-    source: str | None | Unset = UNSET
-    start: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["campaign"] = self.campaign
-        out["from"] = self.from_
-        out["to"] = self.to
-        out["d"] = [float(e0) for e0 in self.d]
-        out["covariance"] = [float(e0) for e0 in self.covariance]
-        out["adjust"] = self.adjust
-        if self.end is not UNSET:
-            out["end"] = self.end
-        if self.epochs is not UNSET:
-            out["epochs"] = self.epochs
-        if self.excluded is not UNSET:
-            out["excluded"] = self.excluded
-        if self.file is not UNSET:
-            out["file"] = None if self.file is None else self.file.to_json()
-        if self.recipe is not UNSET:
-            out["recipe"] = self.recipe
-        if self.satellites is not UNSET:
-            out["satellites"] = self.satellites
-        if self.software is not UNSET:
-            out["software"] = self.software
-        if self.solution is not UNSET:
-            out["solution"] = None if self.solution is None else _enum_out(self.solution)
-        if self.source is not UNSET:
-            out["source"] = self.source
-        if self.start is not UNSET:
-            out["start"] = self.start
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyBaseline:
-        return cls(
-            id=data["id"],
-            campaign=data["campaign"],
-            from_=data["from"],
-            to=data["to"],
-            d=[float(e0) for e0 in data["d"]],
-            covariance=[float(e0) for e0 in data["covariance"]],
-            adjust=data["adjust"],
-            end=data.get("end", UNSET),
-            epochs=data.get("epochs", UNSET),
-            excluded=data.get("excluded", UNSET),
-            file=UNSET if "file" not in data else None if data["file"] is None else SurveyFile.from_json(data["file"]),
-            recipe=data.get("recipe", UNSET),
-            satellites=data.get("satellites", UNSET),
-            software=data.get("software", UNSET),
-            solution=UNSET if "solution" not in data else None if data["solution"] is None else _enum_in(BaselineSolution, data["solution"]),
-            source=data.get("source", UNSET),
-            start=data.get("start", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyBaselineSession(_Model):
-    """A baseline session `bo-N`: baselines processed together from simultaneous observations of common
-    satellites, as GVX 1.0 keeps a `SESSION`: its id in the file, its time, its baselines and the cross-correlation
-    blocks between them. A block's nine numbers go row by row, the rows the `row` baseline's X, Y, Z and the columns the
-    `col` baseline's; a complete session of n baselines has n(n − 1)/2 blocks.
-    Attributes:
-        id: `bo-N`.
-        name: Its id in the file (GVX's `SESSION ID`).
-    """
-    id: str
-    campaign: str
-    name: str
-    baselines: list[str]
-    blocks: list[CorrelationBlock]
-    end: str | None | Unset = UNSET
-    file: SurveyFile | None | Unset = UNSET
-    start: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["campaign"] = self.campaign
-        out["name"] = self.name
-        out["baselines"] = list(self.baselines)
-        out["blocks"] = [e0.to_json() for e0 in self.blocks]
-        if self.end is not UNSET:
-            out["end"] = self.end
-        if self.file is not UNSET:
-            out["file"] = None if self.file is None else self.file.to_json()
-        if self.start is not UNSET:
-            out["start"] = self.start
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyBaselineSession:
-        return cls(
-            id=data["id"],
-            campaign=data["campaign"],
-            name=data["name"],
-            baselines=list(data["baselines"]),
-            blocks=[CorrelationBlock.from_json(e0) for e0 in data["blocks"]],
-            end=data.get("end", UNSET),
-            file=UNSET if "file" not in data else None if data["file"] is None else SurveyFile.from_json(data["file"]),
-            start=data.get("start", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyCampaign(_Model):
-    """A survey campaign.
-    Attributes:
-        id: `kp-N`.
-        epoch: The epoch its accepted points are given in (decimal year); none: the project's. Unit: year.
-        velocity: The velocity grid that moves its solutions to that epoch.
-        work: The map's work item it is (`is-N`), by id alone.
-    """
-    id: str
-    name: str
-    epoch: float | None | Unset = UNSET
-    operator: str | None | Unset = UNSET
-    velocity: SurveyGrid | None | Unset = UNSET
-    work: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.operator is not UNSET:
-            out["operator"] = self.operator
-        if self.velocity is not UNSET:
-            out["velocity"] = None if self.velocity is None else self.velocity.to_json()
-        if self.work is not UNSET:
-            out["work"] = self.work
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyCampaign:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            operator=data.get("operator", UNSET),
-            velocity=UNSET if "velocity" not in data else None if data["velocity"] is None else SurveyGrid.from_json(data["velocity"]),
-            work=data.get("work", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyFile(_Model):
-    """A file the archive rests on: an absolute path and the SHA-256 of the content read (its revision)."""
-    path: str
-    revision: str
-    format: SurveyFileFormat | SurveyFileFormatName
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["path"] = self.path
-        out["revision"] = self.revision
-        out["format"] = _enum_out(self.format)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyFile:
-        return cls(
-            path=data["path"],
-            revision=data["revision"],
-            format=_enum_in(SurveyFileFormat, data["format"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyGrid(_Model):
-    """A grid by its name and SHA-256 (lower-case hex), as the device's grid library keeps it."""
-    name: str
-    sha256: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["sha256"] = self.sha256
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyGrid:
-        return cls(
-            name=data["name"],
-            sha256=data["sha256"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyKnown(_Model):
-    """A known point `bn-N`: a mark's given coordinates (a TUSAGA-Aktif or TUTGA station, an older C1
-    point) in a geographic frame at an epoch, the network's datum: held fixed, or with standard deviations north,
-    east, up (m) weighted; its own velocity in the frame's Earth-centred X, Y, Z (m/yr, from its epoch; a station's
-    published velocity); where they come from; left out with a reason, never deleted.
-    Attributes:
-        id: `bn-N`.
-        lat: Unit: deg.
-        lon: Unit: deg.
-        height: Unit: m.
-        srid: Unit: epsg.
-        epoch: Unit: year.
-        sigma: Unit: m.
-        velocity: Unit: m/yr.
-    """
-    id: str
-    mark: str
-    lat: float
-    lon: float
-    height: float
-    srid: int
-    epoch: float | None | Unset = UNSET
-    excluded: str | None | Unset = UNSET
-    sigma: list[float] | None | Unset = UNSET
-    source: str | None | Unset = UNSET
-    velocity: list[float] | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["mark"] = self.mark
-        out["lat"] = float(self.lat)
-        out["lon"] = float(self.lon)
-        out["height"] = float(self.height)
-        out["srid"] = self.srid
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.excluded is not UNSET:
-            out["excluded"] = self.excluded
-        if self.sigma is not UNSET:
-            out["sigma"] = None if self.sigma is None else [float(e0) for e0 in self.sigma]
-        if self.source is not UNSET:
-            out["source"] = self.source
-        if self.velocity is not UNSET:
-            out["velocity"] = None if self.velocity is None else [float(e0) for e0 in self.velocity]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyKnown:
-        return cls(
-            id=data["id"],
-            mark=data["mark"],
-            lat=float(data["lat"]),
-            lon=float(data["lon"]),
-            height=float(data["height"]),
-            srid=data["srid"],
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            excluded=data.get("excluded", UNSET),
-            sigma=UNSET if "sigma" not in data else None if data["sigma"] is None else [float(e0) for e0 in data["sigma"]],
-            source=data.get("source", UNSET),
-            velocity=UNSET if "velocity" not in data else None if data["velocity"] is None else [float(e0) for e0 in data["velocity"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyPoint(_Model):
-    """A point accepted into the project: its mark, its object, its result now and its older ones (oldest first).
-    Attributes:
-        id: `kn-N`.
-    """
-    id: str
-    mark: str
-    uid: str
-    result: SurveyResult
-    history: list[SurveyResult] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["mark"] = self.mark
-        out["uid"] = self.uid
-        out["result"] = self.result.to_json()
-        if self.history is not UNSET:
-            out["history"] = [e0.to_json() for e0 in self.history]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyPoint:
-        return cls(
-            id=data["id"],
-            mark=data["mark"],
-            uid=data["uid"],
-            result=SurveyResult.from_json(data["result"]),
-            history=[SurveyResult.from_json(e0) for e0 in data["history"]] if "history" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyReceiver(_Model):
-    """A session's receiver: its type, serial and firmware."""
-    type: str
-    firmware: str | None | Unset = UNSET
-    serial: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["type"] = self.type
-        if self.firmware is not UNSET:
-            out["firmware"] = self.firmware
-        if self.serial is not UNSET:
-            out["serial"] = self.serial
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyReceiver:
-        return cls(
-            type=data["type"],
-            firmware=data.get("firmware", UNSET),
-            serial=data.get("serial", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyResult(_Model):
-    """What an accepted point is, once made: its solutions and method, the mark's position in the solutions' frame and
-    epoch, the epoch decision it was moved to, each session's vertical antenna height, σ when known, the project's x,
-    y and z, whether the coordinate chain was complete, and why it was made again.
-    Attributes:
-        revision: Unit: version.
-        lat: Unit: deg.
-        lon: Unit: deg.
-        height: Unit: m.
-        srid: Unit: epsg.
-        x: Unit: system.
-        y: Unit: system.
-        chain: `complete` or `limited`.
-        adjustment: The network adjustment `da-N` it was made by (method `network`).
-        epoch: Unit: year.
-        sigma: Unit: m.
-        target_epoch: Unit: year.
-        velocity: Its velocity, read from the velocity grid the user gave, never made up.
-        z: Unit: elevation.
-    """
-    revision: int
-    solutions: list[str]
-    method: AcceptMethod | AcceptMethodName
-    lat: float
-    lon: float
-    height: float
-    srid: int
-    antenna: list[AntennaUsed]
-    x: float
-    y: float
-    chain: str
-    adjustment: str | None | Unset = UNSET
-    epoch: float | None | Unset = UNSET
-    reasons: list[str] | Unset = UNSET
-    sigma: list[float] | None | Unset = UNSET
-    target_epoch: float | None | Unset = UNSET
-    velocity: PointVelocity | None | Unset = UNSET
-    z: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["revision"] = self.revision
-        out["solutions"] = list(self.solutions)
-        out["method"] = _enum_out(self.method)
-        out["lat"] = float(self.lat)
-        out["lon"] = float(self.lon)
-        out["height"] = float(self.height)
-        out["srid"] = self.srid
-        out["antenna"] = [e0.to_json() for e0 in self.antenna]
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        out["chain"] = self.chain
-        if self.adjustment is not UNSET:
-            out["adjustment"] = self.adjustment
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.reasons is not UNSET:
-            out["reasons"] = list(self.reasons)
-        if self.sigma is not UNSET:
-            out["sigma"] = None if self.sigma is None else [float(e0) for e0 in self.sigma]
-        if self.target_epoch is not UNSET:
-            out["targetEpoch"] = None if self.target_epoch is None else float(self.target_epoch)
-        if self.velocity is not UNSET:
-            out["velocity"] = None if self.velocity is None else self.velocity.to_json()
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else float(self.z)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyResult:
-        return cls(
-            revision=data["revision"],
-            solutions=list(data["solutions"]),
-            method=_enum_in(AcceptMethod, data["method"]),
-            lat=float(data["lat"]),
-            lon=float(data["lon"]),
-            height=float(data["height"]),
-            srid=data["srid"],
-            antenna=[AntennaUsed.from_json(e0) for e0 in data["antenna"]],
-            x=float(data["x"]),
-            y=float(data["y"]),
-            chain=data["chain"],
-            adjustment=data.get("adjustment", UNSET),
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            reasons=list(data["reasons"]) if "reasons" in data else UNSET,
-            sigma=UNSET if "sigma" not in data else None if data["sigma"] is None else [float(e0) for e0 in data["sigma"]],
-            target_epoch=UNSET if "targetEpoch" not in data else None if data["targetEpoch"] is None else float(data["targetEpoch"]),
-            velocity=UNSET if "velocity" not in data else None if data["velocity"] is None else PointVelocity.from_json(data["velocity"]),
-            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveySession(_Model):
-    """A session: one occupation of one mark.
-    Attributes:
-        id: `os-N`.
-        observations: The positions an NMEA log or a GPX file gave, as the reader read them.
-    """
-    id: str
-    campaign: str
-    mark: str
-    antenna: SurveyAntenna | None | Unset = UNSET
-    end: str | None | Unset = UNSET
-    file: SurveyFile | None | Unset = UNSET
-    observations: list[GnssPoint] | Unset = UNSET
-    operator: str | None | Unset = UNSET
-    receiver: SurveyReceiver | None | Unset = UNSET
-    rinex: RinexFacts | None | Unset = UNSET
-    start: str | None | Unset = UNSET
-    time_system: TimeSystem | TimeSystemName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["campaign"] = self.campaign
-        out["mark"] = self.mark
-        if self.antenna is not UNSET:
-            out["antenna"] = None if self.antenna is None else self.antenna.to_json()
-        if self.end is not UNSET:
-            out["end"] = self.end
-        if self.file is not UNSET:
-            out["file"] = None if self.file is None else self.file.to_json()
-        if self.observations is not UNSET:
-            out["observations"] = [e0.to_json() for e0 in self.observations]
-        if self.operator is not UNSET:
-            out["operator"] = self.operator
-        if self.receiver is not UNSET:
-            out["receiver"] = None if self.receiver is None else self.receiver.to_json()
-        if self.rinex is not UNSET:
-            out["rinex"] = None if self.rinex is None else self.rinex.to_json()
-        if self.start is not UNSET:
-            out["start"] = self.start
-        if self.time_system is not UNSET:
-            out["timeSystem"] = None if self.time_system is None else _enum_out(self.time_system)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveySession:
-        return cls(
-            id=data["id"],
-            campaign=data["campaign"],
-            mark=data["mark"],
-            antenna=UNSET if "antenna" not in data else None if data["antenna"] is None else SurveyAntenna.from_json(data["antenna"]),
-            end=data.get("end", UNSET),
-            file=UNSET if "file" not in data else None if data["file"] is None else SurveyFile.from_json(data["file"]),
-            observations=[GnssPoint.from_json(e0) for e0 in data["observations"]] if "observations" in data else UNSET,
-            operator=data.get("operator", UNSET),
-            receiver=UNSET if "receiver" not in data else None if data["receiver"] is None else SurveyReceiver.from_json(data["receiver"]),
-            rinex=UNSET if "rinex" not in data else None if data["rinex"] is None else RinexFacts.from_json(data["rinex"]),
-            start=data.get("start", UNSET),
-            time_system=UNSET if "timeSystem" not in data else None if data["timeSystem"] is None else _enum_in(TimeSystem, data["timeSystem"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveySettings(_Model):
-    """The project's survey constants and tolerances: the
-    refraction coefficient k of trigonometric heights, and the greatest
-    differences a field book's two faces are checked against; the mean
-    ellipsoidal height of the ground values and whether the survey windows
-    reduce lengths to the grid; the a priori standard
-    deviations of a network adjustment. Angles are in
-    radians, lengths in metres. An absent tolerance is not checked; the
-    differences are still shown.
-    Attributes:
-        face_hz: The two faces' horizontal reading difference. Unit: rad.
-        face_slope: The two faces' slope distance difference. Unit: m.
-        ground_height: The project's mean ellipsoidal height (m), within [−500, 9000]: the
-            ground values of Mesafe ölç and Alan hesapla
-            (schema 16). Points' elevations are not used: whether orthometric or
-            ellipsoidal is not known. Unit: elevation.
-        index: The vertical index error. Unit: rad.
-        reduce_to_grid: Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-            grid, Aplikasyon gives grid lengths on the ground
-            (schema 16): only with a ground height; absent, off.
-        refraction: k, within [−1, 1]; absent: [`REFRACTION`]. Unit: 1.
-        sigma_centering: Each end's centering, the instrument's and the target's, m (schema 28). Unit: m.
-        sigma_direction: A direction's a priori standard deviation, radians
-            (schema 28). Unit: rad.
-        sigma_distance: A distance's constant part, m (schema 28). Unit: m.
-        sigma_levelling: Geometric levelling's per √km, m (schema 28). Unit: m.
-        sigma_ppm: A distance's part per million of its length (schema 28). Unit: ppm.
-        sigma_zenith: A zenith angle's, radians (schema 28). Unit: rad.
-        traverse_angle: A traverse's angular misclosure (schema 15). Unit: rad.
-        traverse_coord: A traverse's linear (coordinate) misclosure (schema 15). Unit: m.
-        two_way: A traverse leg's horizontal distance measured from its two ends
-            (schema 15). Unit: m.
-    """
-    face_hz: float | None | Unset = UNSET
-    face_slope: float | None | Unset = UNSET
-    ground_height: float | None | Unset = UNSET
-    index: float | None | Unset = UNSET
-    reduce_to_grid: bool | None | Unset = UNSET
-    refraction: float | None | Unset = UNSET
-    sigma_centering: float | None | Unset = UNSET
-    sigma_direction: float | None | Unset = UNSET
-    sigma_distance: float | None | Unset = UNSET
-    sigma_levelling: float | None | Unset = UNSET
-    sigma_ppm: float | None | Unset = UNSET
-    sigma_zenith: float | None | Unset = UNSET
-    traverse_angle: float | None | Unset = UNSET
-    traverse_coord: float | None | Unset = UNSET
-    two_way: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.face_hz is not UNSET:
-            out["faceHz"] = None if self.face_hz is None else float(self.face_hz)
-        if self.face_slope is not UNSET:
-            out["faceSlope"] = None if self.face_slope is None else float(self.face_slope)
-        if self.ground_height is not UNSET:
-            out["groundHeight"] = None if self.ground_height is None else float(self.ground_height)
-        if self.index is not UNSET:
-            out["index"] = None if self.index is None else float(self.index)
-        if self.reduce_to_grid is not UNSET:
-            out["reduceToGrid"] = self.reduce_to_grid
-        if self.refraction is not UNSET:
-            out["refraction"] = None if self.refraction is None else float(self.refraction)
-        if self.sigma_centering is not UNSET:
-            out["sigmaCentering"] = None if self.sigma_centering is None else float(self.sigma_centering)
-        if self.sigma_direction is not UNSET:
-            out["sigmaDirection"] = None if self.sigma_direction is None else float(self.sigma_direction)
-        if self.sigma_distance is not UNSET:
-            out["sigmaDistance"] = None if self.sigma_distance is None else float(self.sigma_distance)
-        if self.sigma_levelling is not UNSET:
-            out["sigmaLevelling"] = None if self.sigma_levelling is None else float(self.sigma_levelling)
-        if self.sigma_ppm is not UNSET:
-            out["sigmaPpm"] = None if self.sigma_ppm is None else float(self.sigma_ppm)
-        if self.sigma_zenith is not UNSET:
-            out["sigmaZenith"] = None if self.sigma_zenith is None else float(self.sigma_zenith)
-        if self.traverse_angle is not UNSET:
-            out["traverseAngle"] = None if self.traverse_angle is None else float(self.traverse_angle)
-        if self.traverse_coord is not UNSET:
-            out["traverseCoord"] = None if self.traverse_coord is None else float(self.traverse_coord)
-        if self.two_way is not UNSET:
-            out["twoWay"] = None if self.two_way is None else float(self.two_way)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveySettings:
-        return cls(
-            face_hz=UNSET if "faceHz" not in data else None if data["faceHz"] is None else float(data["faceHz"]),
-            face_slope=UNSET if "faceSlope" not in data else None if data["faceSlope"] is None else float(data["faceSlope"]),
-            ground_height=UNSET if "groundHeight" not in data else None if data["groundHeight"] is None else float(data["groundHeight"]),
-            index=UNSET if "index" not in data else None if data["index"] is None else float(data["index"]),
-            reduce_to_grid=data.get("reduceToGrid", UNSET),
-            refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
-            sigma_centering=UNSET if "sigmaCentering" not in data else None if data["sigmaCentering"] is None else float(data["sigmaCentering"]),
-            sigma_direction=UNSET if "sigmaDirection" not in data else None if data["sigmaDirection"] is None else float(data["sigmaDirection"]),
-            sigma_distance=UNSET if "sigmaDistance" not in data else None if data["sigmaDistance"] is None else float(data["sigmaDistance"]),
-            sigma_levelling=UNSET if "sigmaLevelling" not in data else None if data["sigmaLevelling"] is None else float(data["sigmaLevelling"]),
-            sigma_ppm=UNSET if "sigmaPpm" not in data else None if data["sigmaPpm"] is None else float(data["sigmaPpm"]),
-            sigma_zenith=UNSET if "sigmaZenith" not in data else None if data["sigmaZenith"] is None else float(data["sigmaZenith"]),
-            traverse_angle=UNSET if "traverseAngle" not in data else None if data["traverseAngle"] is None else float(data["traverseAngle"]),
-            traverse_coord=UNSET if "traverseCoord" not in data else None if data["traverseCoord"] is None else float(data["traverseCoord"]),
-            two_way=UNSET if "twoWay" not in data else None if data["twoWay"] is None else float(data["twoWay"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveySolution(_Model):
-    """A provider's solution of a session.
-    Attributes:
-        id: `cz-N`.
-        lat: Unit: deg.
-        lon: Unit: deg.
-        height: The ellipsoidal height (m). Unit: m.
-        srid: The geographic system its coordinates are in (an EPSG code of the registry). Unit: epsg.
-        antenna_applied: The vertical ARP height its maker took off (m); 0: the position is the antenna's. Unit: m.
-        adjust: It goes into the adjustment (when not excluded).
-        age: The largest correction age (s). Unit: s.
-        covariance: The full covariance NN, NE, NU, EE, EU, UU (m²). Unit: m2.
-        epoch: Unit: year.
-        epochs: Unit: count.
-        excluded: Why it is left out; present: excluded (it stays in the record).
-        from_: A receiver solution's positions: the first and last place in the session's (both in) and the fixes taken. Unit: index.
-        hdop: The largest HDOP (no unit: geometry, not metres). Unit: 1.
-        satellites: Unit: count.
-        sigma: σ north, east, up (m). Unit: m.
-        to: Unit: index.
-    """
-    id: str
-    session: str
-    kind: SolutionKind | SolutionKindName
-    lat: float
-    lon: float
-    height: float
-    srid: int
-    antenna_applied: float
-    adjust: bool | Unset = UNSET
-    age: float | None | Unset = UNSET
-    correction: str | None | Unset = UNSET
-    covariance: list[float] | None | Unset = UNSET
-    epoch: float | None | Unset = UNSET
-    epochs: int | None | Unset = UNSET
-    excluded: str | None | Unset = UNSET
-    fix: str | None | Unset = UNSET
-    fixes: list[str] | Unset = UNSET
-    from_: int | None | Unset = UNSET
-    hdop: float | None | Unset = UNSET
-    recipe: str | None | Unset = UNSET
-    report: SurveyFile | None | Unset = UNSET
-    satellites: int | None | Unset = UNSET
-    sigma: list[float] | None | Unset = UNSET
-    to: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["session"] = self.session
-        out["kind"] = _enum_out(self.kind)
-        out["lat"] = float(self.lat)
-        out["lon"] = float(self.lon)
-        out["height"] = float(self.height)
-        out["srid"] = self.srid
-        out["antennaApplied"] = float(self.antenna_applied)
-        if self.adjust is not UNSET:
-            out["adjust"] = self.adjust
-        if self.age is not UNSET:
-            out["age"] = None if self.age is None else float(self.age)
-        if self.correction is not UNSET:
-            out["correction"] = self.correction
-        if self.covariance is not UNSET:
-            out["covariance"] = None if self.covariance is None else [float(e0) for e0 in self.covariance]
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.epochs is not UNSET:
-            out["epochs"] = self.epochs
-        if self.excluded is not UNSET:
-            out["excluded"] = self.excluded
-        if self.fix is not UNSET:
-            out["fix"] = self.fix
-        if self.fixes is not UNSET:
-            out["fixes"] = list(self.fixes)
-        if self.from_ is not UNSET:
-            out["from"] = self.from_
-        if self.hdop is not UNSET:
-            out["hdop"] = None if self.hdop is None else float(self.hdop)
-        if self.recipe is not UNSET:
-            out["recipe"] = self.recipe
-        if self.report is not UNSET:
-            out["report"] = None if self.report is None else self.report.to_json()
-        if self.satellites is not UNSET:
-            out["satellites"] = self.satellites
-        if self.sigma is not UNSET:
-            out["sigma"] = None if self.sigma is None else [float(e0) for e0 in self.sigma]
-        if self.to is not UNSET:
-            out["to"] = self.to
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveySolution:
-        return cls(
-            id=data["id"],
-            session=data["session"],
-            kind=_enum_in(SolutionKind, data["kind"]),
-            lat=float(data["lat"]),
-            lon=float(data["lon"]),
-            height=float(data["height"]),
-            srid=data["srid"],
-            antenna_applied=float(data["antennaApplied"]),
-            adjust=data.get("adjust", UNSET),
-            age=UNSET if "age" not in data else None if data["age"] is None else float(data["age"]),
-            correction=data.get("correction", UNSET),
-            covariance=UNSET if "covariance" not in data else None if data["covariance"] is None else [float(e0) for e0 in data["covariance"]],
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            epochs=data.get("epochs", UNSET),
-            excluded=data.get("excluded", UNSET),
-            fix=data.get("fix", UNSET),
-            fixes=list(data["fixes"]) if "fixes" in data else UNSET,
-            from_=data.get("from", UNSET),
-            hdop=UNSET if "hdop" not in data else None if data["hdop"] is None else float(data["hdop"]),
-            recipe=data.get("recipe", UNSET),
-            report=UNSET if "report" not in data else None if data["report"] is None else SurveyFile.from_json(data["report"]),
-            satellites=data.get("satellites", UNSET),
-            sigma=UNSET if "sigma" not in data else None if data["sigma"] is None else [float(e0) for e0 in data["sigma"]],
-            to=data.get("to", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyTolerance(_Model):
-    """The limits a known point's place may lie from its mark's accepted point, kept in the project with
-    where they come from: a regulation's article, an administration's stricter specification
-    (BÖHHBÜY Madde 103(1)(c)).
-    Attributes:
-        horizontal: Unit: length.
-        vertical: Unit: length.
-    """
-    source: str
-    horizontal: float | None | Unset = UNSET
-    vertical: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source
-        if self.horizontal is not UNSET:
-            out["horizontal"] = None if self.horizontal is None else float(self.horizontal)
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else float(self.vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyTolerance:
-        return cls(
-            source=data["source"],
-            horizontal=UNSET if "horizontal" not in data else None if data["horizontal"] is None else float(data["horizontal"]),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else float(data["vertical"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SurveyUse(_Model):
-    """Objects made from accepted points (a surface, a contour): the operation, the objects and each point's revision.
-    Attributes:
-        id: `kb-N`.
-    """
-    id: str
-    operation: str
-    uids: list[str]
-    points: list[PointRevision]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["operation"] = self.operation
-        out["uids"] = list(self.uids)
-        out["points"] = [e0.to_json() for e0 in self.points]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SurveyUse:
-        return cls(
-            id=data["id"],
-            operation=data["operation"],
-            uids=list(data["uids"]),
-            points=[PointRevision.from_json(e0) for e0 in data["points"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class SymbolPlace(_Model):
     """A placed symbol's size and turn (docs/adr/9377).
     Attributes:
@@ -64452,48 +54605,11 @@ class TableCellStyleDef(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class TableCheck(_Model):
-    """A CHECK constraint of a bound table.
-    Attributes:
-        sql: Its condition as the table gives it: the inside of PostgreSQL's `CHECK (…)` (`pg_get_constraintdef`), SQLite's
-            as its `CREATE TABLE` text writes it.
-        columns: The table's columns it reads, in the table's order.
-        name: Its name; none for SQLite's constraint without one, which the database names by its text.
-        table_only: Only the table judges it: it reads a column whose comparisons KentOS cannot follow (a
-            collation other than byte order, SQLite's affinity other than the field kind's, PostgreSQL's blank-padded
-            `character(n)`); written only as `true`.
-    """
-    sql: str
-    columns: list[str]
-    name: str | None | Unset = UNSET
-    table_only: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["sql"] = self.sql
-        out["columns"] = list(self.columns)
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.table_only is not UNSET:
-            out["tableOnly"] = self.table_only
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TableCheck:
-        return cls(
-            sql=data["sql"],
-            columns=list(data["columns"]),
-            name=data.get("name", UNSET),
-            table_only=data.get("tableOnly", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class TableEntity(Entity):
     """A table (docs/adr/0184 §1).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         p: Its top left corner. Unit: length.
         rotation: Degrees counter-clockwise from east: its rows run along it. Unit: deg.
         height: Its cells' text height, metres. Unit: length.
@@ -64519,8 +54635,6 @@ class TableEntity(Entity):
             inside it (Kalın çerçeve); absent: a line as the others. Unit: length.
         grid: Which of its lines are drawn; absent: all.
         header: The first row is its heading: bold, centred.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -64535,8 +54649,6 @@ class TableEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         source: Where its rows came from (Tabloyu güncelle); absent: written by hand.
         styles: Its cells' styles, a later over an earlier (docs/adr/0327 §1).
         symbol: Library symbol overriding the layer's style.
@@ -64579,7 +54691,6 @@ class TableEntity(Entity):
     header: bool | Unset = UNSET
     italic: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
@@ -64588,7 +54699,6 @@ class TableEntity(Entity):
     oblique: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     source: TableSource | None | Unset = UNSET
     styles: list[CellStyle] | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -64641,8 +54751,6 @@ class TableEntity(Entity):
             out["italic"] = self.italic
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -64659,8 +54767,6 @@ class TableEntity(Entity):
             out["order"] = self.order
         if self.overrides is not UNSET:
             out["overrides"] = list(self.overrides)
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.source is not UNSET:
             out["source"] = None if self.source is None else self.source.to_json()
         if self.styles is not UNSET:
@@ -64710,7 +54816,6 @@ class TableEntity(Entity):
             header=data.get("header", UNSET),
             italic=data.get("italic", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
@@ -64719,7 +54824,6 @@ class TableEntity(Entity):
             oblique=UNSET if "oblique" not in data else None if data["oblique"] is None else float(data["oblique"]),
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             source=UNSET if "source" not in data else None if data["source"] is None else TableSource.from_json(data["source"]),
             styles=[CellStyle.from_json(e0) for e0 in data["styles"]] if "styles" in data else UNSET,
             symbol=data.get("symbol", UNSET),
@@ -64802,46 +54906,6 @@ class TableReport(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class TableStyle(_Model):
-    """One rule of a layer's table.
-    Attributes:
-        condition: When it holds: an expression over the record (`Kat > 3 ve Durum = 'kotu'`).
-        background: The cell's background, `#RRGGBB`.
-        bold: Bold text. Only `true` is written.
-        color: The text's colour, `#RRGGBB`.
-        field: The field whose cell it paints, by name; absent: the whole row.
-    """
-    condition: str
-    background: str | None | Unset = UNSET
-    bold: bool | Unset = UNSET
-    color: str | None | Unset = UNSET
-    field: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["condition"] = self.condition
-        if self.background is not UNSET:
-            out["background"] = self.background
-        if self.bold is not UNSET:
-            out["bold"] = self.bold
-        if self.color is not UNSET:
-            out["color"] = self.color
-        if self.field is not UNSET:
-            out["field"] = self.field
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TableStyle:
-        return cls(
-            condition=data["condition"],
-            background=data.get("background", UNSET),
-            bold=data.get("bold", UNSET),
-            color=data.get("color", UNSET),
-            field=data.get("field", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class TableStyleDef(_Model):
     """A named table style (docs/adr/1126 §2).
     Attributes:
@@ -64877,36 +54941,6 @@ class TableStyleDef(_Model):
             data=UNSET if "data" not in data else None if data["data"] is None else TableCellStyleDef.from_json(data["data"]),
             header=UNSET if "header" not in data else None if data["header"] is None else TableCellStyleDef.from_json(data["header"]),
             title=UNSET if "title" not in data else None if data["title"] is None else TableCellStyleDef.from_json(data["title"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TableUnique(_Model):
-    """A unique constraint or a plain unique index of a bound table.
-    Attributes:
-        columns: Its columns, in its order.
-        name: Its name; none for SQLite's constraint without one.
-        nulls_equal: Two empty (NULL) values count as the same (PostgreSQL's `NULLS NOT DISTINCT`); written only as `true`.
-    """
-    columns: list[str]
-    name: str | None | Unset = UNSET
-    nulls_equal: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["columns"] = list(self.columns)
-        if self.name is not UNSET:
-            out["name"] = self.name
-        if self.nulls_equal is not UNSET:
-            out["nullsEqual"] = self.nulls_equal
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TableUnique:
-        return cls(
-            columns=list(data["columns"]),
-            name=data.get("name", UNSET),
-            nulls_equal=data.get("nullsEqual", UNSET),
         )
 
 
@@ -65082,7 +55116,7 @@ class TagEntity(Entity):
     """A tag (docs/adr/0344).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         of: The object it tags, by its persistent id.
         at: Its middle. Unit: length.
         anchor: The point of its object it ties to, which the document writes. Unit: length.
@@ -65096,8 +55130,6 @@ class TagEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         content: Its template; absent: its object's kind's.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         leader: A line from its frame to the point it ties to.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
@@ -65109,8 +55141,6 @@ class TagEntity(Entity):
             object (docs/adr/0139). Unit: paper-mm.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -65138,14 +55168,12 @@ class TagEntity(Entity):
     color: str | None | Unset = UNSET
     content: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     leader: bool | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     shape: TagShape | TagShapeName | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -65178,8 +55206,6 @@ class TagEntity(Entity):
             out["content"] = self.content
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.leader is not UNSET:
             out["leader"] = self.leader
         if self.line_pattern is not UNSET:
@@ -65192,8 +55218,6 @@ class TagEntity(Entity):
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.shape is not UNSET:
             out["shape"] = _enum_out(self.shape)
         if self.size is not UNSET:
@@ -65228,14 +55252,12 @@ class TagEntity(Entity):
             color=data.get("color", UNSET),
             content=data.get("content", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             leader=data.get("leader", UNSET),
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             shape=_enum_in(TagShape, data["shape"]) if "shape" in data else UNSET,
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
@@ -65519,132 +55541,6 @@ class TargetReference(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class TemplateBenchDef(_Model):
-    """A slope's benches: every `height` m up a cut slope or down a fill slope a bench `width` m wide, its
-    surface falling `fall` outward (a grade, 0.04 is 4 %; absent: level). From the project's geotechnical report: KentOS gives none.
-    Attributes:
-        height: Unit: length.
-        width: Unit: length.
-        fall: Unit: grade.
-    """
-    height: float
-    width: float
-    fall: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["height"] = float(self.height)
-        out["width"] = float(self.width)
-        if self.fall is not UNSET:
-            out["fall"] = float(self.fall)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TemplateBenchDef:
-        return cls(
-            height=float(data["height"]),
-            width=float(data["width"]),
-            fall=float(data["fall"]) if "fall" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TemplateComponentDef(_Model):
-    """A component of a template's side, outward from the axis: its width and cross slope (a grade: rise over run, −0.025
-    is −2.5 %; falling outward negative).
-    Attributes:
-        width: Unit: m.
-        slope: Unit: grade.
-    """
-    kind: TemplateComponentKind | TemplateComponentKindName
-    width: float
-    slope: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["width"] = float(self.width)
-        out["slope"] = float(self.slope)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TemplateComponentDef:
-        return cls(
-            kind=_enum_in(TemplateComponentKind, data["kind"]),
-            width=float(data["width"]),
-            slope=float(data["slope"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TemplateDef(_Model):
-    """A template: its left side and its right; absent right: the left's mirror.
-    Attributes:
-        pavement: The pavement under the finish grade, both sides alike; absent: none (an older template).
-        revision: Unit: version.
-    """
-    id: str
-    name: str
-    left: TemplateSideDef
-    pavement: PavementDef | None | Unset = UNSET
-    revision: int | Unset = UNSET
-    right: TemplateSideDef | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["left"] = self.left.to_json()
-        if self.pavement is not UNSET:
-            out["pavement"] = None if self.pavement is None else self.pavement.to_json()
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.right is not UNSET:
-            out["right"] = None if self.right is None else self.right.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TemplateDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            left=TemplateSideDef.from_json(data["left"]),
-            pavement=UNSET if "pavement" not in data else None if data["pavement"] is None else PavementDef.from_json(data["pavement"]),
-            revision=data.get("revision", UNSET),
-            right=UNSET if "right" not in data else None if data["right"] is None else TemplateSideDef.from_json(data["right"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TemplateDitchDef(_Model):
-    """A ditch in a cut: its fore slope (horizontal per one vertical), its depth under the hinge and its bottom's width.
-    Attributes:
-        fore: Unit: 1.
-        depth: Unit: m.
-        bottom: Absent: 0 (a V ditch). Unit: m.
-    """
-    fore: float
-    depth: float
-    bottom: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["fore"] = float(self.fore)
-        out["depth"] = float(self.depth)
-        if self.bottom is not UNSET:
-            out["bottom"] = float(self.bottom)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TemplateDitchDef:
-        return cls(
-            fore=float(data["fore"]),
-            depth=float(data["depth"]),
-            bottom=float(data["bottom"]) if "bottom" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class TemplatePreserved(_Model):
     """A package part kept because the drawing already defines its identity or name.
     Attributes:
@@ -65712,49 +55608,6 @@ class TemplateReview(_Model):
             space_method=_enum_in(SpaceMethod, data["spaceMethod"]),
             preserved=[TemplatePreserved.from_json(e0) for e0 in data["preserved"]],
             previous_space_method=UNSET if "previousSpaceMethod" not in data else None if data["previousSpaceMethod"] is None else _enum_in(SpaceMethod, data["previousSpaceMethod"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TemplateSideDef(_Model):
-    """A template's side: its components outward from the axis and its end condition: the cut and fill slopes (horizontal
-    per one vertical, 1.5 is 3/2) and an optional ditch in the cut.
-    Attributes:
-        cut: Unit: 1.
-        fill: Unit: 1.
-        bench: The cut slope's benches (berme).
-        fill_bench: The fill slope's benches.
-    """
-    cut: float
-    fill: float
-    bench: TemplateBenchDef | None | Unset = UNSET
-    components: list[TemplateComponentDef] | Unset = UNSET
-    ditch: TemplateDitchDef | None | Unset = UNSET
-    fill_bench: TemplateBenchDef | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["cut"] = float(self.cut)
-        out["fill"] = float(self.fill)
-        if self.bench is not UNSET:
-            out["bench"] = None if self.bench is None else self.bench.to_json()
-        if self.components is not UNSET:
-            out["components"] = [e0.to_json() for e0 in self.components]
-        if self.ditch is not UNSET:
-            out["ditch"] = None if self.ditch is None else self.ditch.to_json()
-        if self.fill_bench is not UNSET:
-            out["fillBench"] = None if self.fill_bench is None else self.fill_bench.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TemplateSideDef:
-        return cls(
-            cut=float(data["cut"]),
-            fill=float(data["fill"]),
-            bench=UNSET if "bench" not in data else None if data["bench"] is None else TemplateBenchDef.from_json(data["bench"]),
-            components=[TemplateComponentDef.from_json(e0) for e0 in data["components"]] if "components" in data else UNSET,
-            ditch=UNSET if "ditch" not in data else None if data["ditch"] is None else TemplateDitchDef.from_json(data["ditch"]),
-            fill_bench=UNSET if "fillBench" not in data else None if data["fillBench"] is None else TemplateBenchDef.from_json(data["fillBench"]),
         )
 
 
@@ -65853,153 +55706,6 @@ class TemplatesApply(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class TerminalConfig(_Model):
-    """A configuration of a device: the terminals and paths of the points whose `by` attribute holds
-    `value` (caseless).
-    Attributes:
-        terminals: 2–8 terminals.
-        paths: 1–16 paths, as the device's.
-    """
-    value: str
-    terminals: list[DeviceTerminal]
-    paths: list[list[str]]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["value"] = self.value
-        out["terminals"] = [e0.to_json() for e0 in self.terminals]
-        out["paths"] = [list(e0) for e0 in self.paths]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TerminalConfig:
-        return cls(
-            value=data["value"],
-            terminals=[DeviceTerminal.from_json(e0) for e0 in data["terminals"]],
-            paths=[list(e0) for e0 in data["paths"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TerminalDevice(_Model):
-    """A device: every point of the junction layer `layer` has these terminals. An edge attached to one of its terminals
-    goes on through the device only to a terminal on a path with it; an edge that names none (or one the device does
-    not have) passes to every terminal and the trace is said to be unverified.
-    Attributes:
-        layer: A junction layer of the network (its id).
-        terminals: 2–8 terminals.
-        paths: 1–16 paths: each the ids of two or more terminals connected to one another through the device.
-        by: The attribute of the device's points that names their configuration: a point whose value is
-            a configuration's has that configuration's terminals and paths; one with none, or an unknown value, has the
-            device's own (an unknown value is said). None: every point has the device's own.
-        configs: The configurations besides the device's own: 1–16 when `by` is named, none otherwise.
-    """
-    layer: str
-    terminals: list[DeviceTerminal]
-    paths: list[list[str]]
-    by: str | None | Unset = UNSET
-    configs: list[TerminalConfig] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        out["terminals"] = [e0.to_json() for e0 in self.terminals]
-        out["paths"] = [list(e0) for e0 in self.paths]
-        if self.by is not UNSET:
-            out["by"] = self.by
-        if self.configs is not UNSET:
-            out["configs"] = [e0.to_json() for e0 in self.configs]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TerminalDevice:
-        return cls(
-            layer=data["layer"],
-            terminals=[DeviceTerminal.from_json(e0) for e0 in data["terminals"]],
-            paths=[list(e0) for e0 in data["paths"]],
-            by=data.get("by", UNSET),
-            configs=[TerminalConfig.from_json(e0) for e0 in data["configs"]] if "configs" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TerrainSurfaceDef(_Model):
-    """A terrain surface's definition.
-    Attributes:
-        id: Its id, unique in the project; what a profile or a section names.
-        name: Its name (“Mevcut zemin”), unique in the project.
-        boundary: The outer boundary: a closed polyline's or an area's id; its vertices take the surface's heights.
-        breaklines: The breaklines: each line's and polyline's path, every vertex with an elevation.
-        built: The digest (64 lower-case hex digits) of the sources it was last made and accepted from; absent: never.
-        clouds: The ground points taken from point clouds into its point layers, each layer's record.
-        edits: The edits made on it, in their order: a point added, a point's height set,
-            an edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an
-            edit that no longer fits is said back, not dropped.
-        excluded: The point records left out of it (a repair: a spike, a shot twice): each place, exactly as the
-            record's; the drawing's points stay as they are.
-        max_edge: The edge method: an outer triangle whose outer edge is longer than this is left out, m; absent: none. Unit: m.
-        points: The points: each point object's places with an elevation.
-        tolerance: Two records at one place are one vertex when their heights are this close, m; absent: 0.001. Unit: m.
-        voids: The voids: closed polylines' or areas' ids.
-    """
-    id: str
-    name: str
-    boundary: str | None | Unset = UNSET
-    breaklines: SurfaceSources | Unset = UNSET
-    built: str | None | Unset = UNSET
-    clouds: list[SurfaceCloudDef] | Unset = UNSET
-    edits: list[SurfaceEdit] | Unset = UNSET
-    excluded: list[SurfaceExclusion] | Unset = UNSET
-    max_edge: float | None | Unset = UNSET
-    points: SurfaceSources | Unset = UNSET
-    tolerance: float | None | Unset = UNSET
-    voids: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        if self.boundary is not UNSET:
-            out["boundary"] = self.boundary
-        if self.breaklines is not UNSET:
-            out["breaklines"] = self.breaklines.to_json()
-        if self.built is not UNSET:
-            out["built"] = self.built
-        if self.clouds is not UNSET:
-            out["clouds"] = [e0.to_json() for e0 in self.clouds]
-        if self.edits is not UNSET:
-            out["edits"] = [e0.to_json() for e0 in self.edits]
-        if self.excluded is not UNSET:
-            out["excluded"] = [e0.to_json() for e0 in self.excluded]
-        if self.max_edge is not UNSET:
-            out["maxEdge"] = None if self.max_edge is None else float(self.max_edge)
-        if self.points is not UNSET:
-            out["points"] = self.points.to_json()
-        if self.tolerance is not UNSET:
-            out["tolerance"] = None if self.tolerance is None else float(self.tolerance)
-        if self.voids is not UNSET:
-            out["voids"] = list(self.voids)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TerrainSurfaceDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            boundary=data.get("boundary", UNSET),
-            breaklines=SurfaceSources.from_json(data["breaklines"]) if "breaklines" in data else UNSET,
-            built=data.get("built", UNSET),
-            clouds=[SurfaceCloudDef.from_json(e0) for e0 in data["clouds"]] if "clouds" in data else UNSET,
-            edits=[SurfaceEdit.from_json(e0) for e0 in data["edits"]] if "edits" in data else UNSET,
-            excluded=[SurfaceExclusion.from_json(e0) for e0 in data["excluded"]] if "excluded" in data else UNSET,
-            max_edge=UNSET if "maxEdge" not in data else None if data["maxEdge"] is None else float(data["maxEdge"]),
-            points=SurfaceSources.from_json(data["points"]) if "points" in data else UNSET,
-            tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else float(data["tolerance"]),
-            voids=list(data["voids"]) if "voids" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class TextColumns(_Model):
     """A multi-line text's static columns (docs/adr/0324 §1): `count` columns of the box's width, `gap` heights
     apart, each `height` metres tall; lines past the last column's height go on down in it.
@@ -66035,7 +55741,7 @@ class TextEntity(Entity):
     file is opened (`identity`, docs/adr/0014).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         p: Unit: length.
         height: Metres. Unit: length.
         rotation: Degrees, counter-clockwise from east. Unit: deg.
@@ -66058,8 +55764,6 @@ class TextEntity(Entity):
         label_of: The point whose name this text writes, its persistent id: it moves as the point moves (docs/adr/9314). With
             `label_scale`, the object whose label an older file wrote: the text goes with it, and stays where it is as a
             text of its own once either changes (docs/adr/9500). Absent: a text of its own.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         label_scale: The scale's denominator (1:N) an older file's label was written at; finite, over 0, never without `label_of`;
             absent: a point's name. Unit: scale.
         layout: Its indents, tab stops and columns (docs/adr/0324 §1); absent: none, a tab every
@@ -66083,8 +55787,6 @@ class TextEntity(Entity):
         overrides: The fields set apart from its style by hand (docs/adr/0322 §5), by name (`TEXT_OVERRIDES`), as a dimension's.
         path: The curve its letters stand on (Eğri boyunca yazı, docs/adr/0196 §1),
             in its own frame; absent: a straight text.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         runs: The letters' formats: ranges of the text's Unicode scalar values (not
             UTF-16 units), in order, not overlapping, each with a format; a run
             with no format is not written, and touching runs of one format are one.
@@ -66124,7 +55826,6 @@ class TextEntity(Entity):
     italic: bool | Unset = UNSET
     label: str | None | Unset = UNSET
     label_of: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     label_scale: float | None | Unset = UNSET
     layout: ParagraphLayout | None | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
@@ -66137,7 +55838,6 @@ class TextEntity(Entity):
     order: int | None | Unset = UNSET
     overrides: list[str] | Unset = UNSET
     path: TextPath | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     runs: list[TextRun] | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -66183,8 +55883,6 @@ class TextEntity(Entity):
             out["label"] = self.label
         if self.label_of is not UNSET:
             out["labelOf"] = self.label_of
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.label_scale is not UNSET:
             out["labelScale"] = None if self.label_scale is None else float(self.label_scale)
         if self.layout is not UNSET:
@@ -66209,8 +55907,6 @@ class TextEntity(Entity):
             out["overrides"] = list(self.overrides)
         if self.path is not UNSET:
             out["path"] = None if self.path is None else self.path.to_json()
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.runs is not UNSET:
             out["runs"] = [e0.to_json() for e0 in self.runs]
         if self.symbol is not UNSET:
@@ -66254,7 +55950,6 @@ class TextEntity(Entity):
             italic=data.get("italic", UNSET),
             label=data.get("label", UNSET),
             label_of=data.get("labelOf", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             label_scale=UNSET if "labelScale" not in data else None if data["labelScale"] is None else float(data["labelScale"]),
             layout=UNSET if "layout" not in data else None if data["layout"] is None else ParagraphLayout.from_json(data["layout"]),
             line_pattern=data.get("linePattern", UNSET),
@@ -66267,7 +55962,6 @@ class TextEntity(Entity):
             order=data.get("order", UNSET),
             overrides=list(data["overrides"]) if "overrides" in data else UNSET,
             path=UNSET if "path" not in data else None if data["path"] is None else TextPath.from_json(data["path"]),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             runs=[TextRun.from_json(e0) for e0 in data["runs"]] if "runs" in data else UNSET,
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -66733,79 +56427,6 @@ class TileBox(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class TileGrid(_Model):
-    """A service's tile grid as read: its system and its matrices, coarsest first.
-    Attributes:
-        srid: Unit: epsg.
-    """
-    srid: int
-    matrices: list[TileMatrix]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["srid"] = self.srid
-        out["matrices"] = [e0.to_json() for e0 in self.matrices]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TileGrid:
-        return cls(
-            srid=data["srid"],
-            matrices=[TileMatrix.from_json(e0) for e0 in data["matrices"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TileMatrix(_Model):
-    """One matrix of a tile grid: its pixel's size in the
-    grid system's units, its top left corner as east and north (longitude
-    and latitude), whatever order the service wrote them in, its tiles' and
-    its own size in tiles.
-    Attributes:
-        resolution: Unit: system.
-        x0: Unit: system.
-        y0: Unit: system.
-        tile_width: Unit: px.
-        tile_height: Unit: px.
-        matrix_width: Unit: count.
-        matrix_height: Unit: count.
-    """
-    id: str
-    resolution: float
-    x0: float
-    y0: float
-    tile_width: int
-    tile_height: int
-    matrix_width: int
-    matrix_height: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["resolution"] = float(self.resolution)
-        out["x0"] = float(self.x0)
-        out["y0"] = float(self.y0)
-        out["tileWidth"] = self.tile_width
-        out["tileHeight"] = self.tile_height
-        out["matrixWidth"] = self.matrix_width
-        out["matrixHeight"] = self.matrix_height
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TileMatrix:
-        return cls(
-            id=data["id"],
-            resolution=float(data["resolution"]),
-            x0=float(data["x0"]),
-            y0=float(data["y0"]),
-            tile_width=data["tileWidth"],
-            tile_height=data["tileHeight"],
-            matrix_width=data["matrixWidth"],
-            matrix_height=data["matrixHeight"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class TmDefinition(_Model):
     """A transverse Mercator grid: its origin's latitude (0 when left out),
     central meridian, scale and false origin.
@@ -66904,177 +56525,6 @@ class ToolPalette(_Model):
             name=data["name"],
             tools=[PaletteTool.from_json(e0) for e0 in data["tools"]],
             description=data.get("description", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TopologyException(_Model):
-    """A finding marked as left on purpose: its rule, its objects' persistent
-    ids in the finding's order, and its place.
-    Attributes:
-        rule: The rule's id.
-        objects: At least one.
-        at: Unit: length.
-        decision: What the review decided: absent, an exception (left on purpose); `error`, a confirmed
-            error to be put right. Schema 189.
-        digest: The objects' geometry when it was marked (docs/adr/0589 §3): 16 lowercase hexadecimal digits. The geometry
-            changed since, the exception lapses and its finding is open again; absent (marked before schema 99): kept while
-            the rule, the objects and the place are the same.
-        reason: Why, as the reviewer wrote it (not blank, at most [`TOPOLOGY_REASON_MAX`] characters). Schema 189.
-        rule_digest: The rule's version when it was marked ([`rule_digest`]): the rule changed since, the mark lapses. Absent (marked
-            before schema 189): kept whatever the rule. Schema 189.
-        scope: What it covers: absent, the finding at its place; `objects`, every finding of the rule between these objects
-            in this order wherever it is. Schema 189.
-    """
-    rule: str
-    objects: list[str]
-    at: Vec2
-    decision: TopologyDecision | TopologyDecisionName | None | Unset = UNSET
-    digest: str | None | Unset = UNSET
-    reason: str | None | Unset = UNSET
-    rule_digest: str | None | Unset = UNSET
-    scope: TopologyScope | TopologyScopeName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["rule"] = self.rule
-        out["objects"] = list(self.objects)
-        out["at"] = _vec2_out(self.at)
-        if self.decision is not UNSET:
-            out["decision"] = None if self.decision is None else _enum_out(self.decision)
-        if self.digest is not UNSET:
-            out["digest"] = self.digest
-        if self.reason is not UNSET:
-            out["reason"] = self.reason
-        if self.rule_digest is not UNSET:
-            out["ruleDigest"] = self.rule_digest
-        if self.scope is not UNSET:
-            out["scope"] = None if self.scope is None else _enum_out(self.scope)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TopologyException:
-        return cls(
-            rule=data["rule"],
-            objects=list(data["objects"]),
-            at=Vec2.from_json(data["at"]),
-            decision=UNSET if "decision" not in data else None if data["decision"] is None else _enum_in(TopologyDecision, data["decision"]),
-            digest=data.get("digest", UNSET),
-            reason=data.get("reason", UNSET),
-            rule_digest=data.get("ruleDigest", UNSET),
-            scope=UNSET if "scope" not in data else None if data["scope"] is None else _enum_in(TopologyScope, data["scope"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TopologyProfile(_Model):
-    """A quality profile: three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)
-    is the CAD nearness within which two places are one; `precision` is the step the coordinates are stored at (the
-    XY resolution: the tolerance is at least twice it); `acceptance` is the institution's threshold: no repair moves a
-    vertex of the source geometry farther than it. With a profile every exception and every error mark names its reason.
-    Attributes:
-        name: The profile's name: the institution's or the job's (“Kadastro güncelleme”), 1–200 characters.
-        precision: Metres, within [`TOPOLOGY_PRECISIONS`]; the tolerance is at least twice it. Unit: length.
-        acceptance: Metres, finite, at least the precision. Unit: length.
-        edition: The profile's own edition as its owner writes it (“2026/1”), at most 50 characters.
-    """
-    name: str
-    precision: float
-    acceptance: float
-    edition: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["precision"] = float(self.precision)
-        out["acceptance"] = float(self.acceptance)
-        if self.edition is not UNSET:
-            out["edition"] = self.edition
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TopologyProfile:
-        return cls(
-            name=data["name"],
-            precision=float(data["precision"]),
-            acceptance=float(data["acceptance"]),
-            edition=data.get("edition", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TopologyRule(_Model):
-    """A rule: its kind on a layer and, between layers, another layer.
-    Attributes:
-        id: One of its kind among the project's rules; exceptions name it.
-        layer: The layer's id (a layer, not a group). A rule whose layer the project
-            no longer has stays and is not checked.
-        other: The other layer's id, for a rule between layers only.
-        value: The value of a kind that takes one: a length in metres, an angle in
-            radians; absent: the kind's default. Unit: value.
-    """
-    id: str
-    kind: TopologyRuleKind | TopologyRuleKindName
-    layer: str
-    other: str | None | Unset = UNSET
-    value: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["kind"] = _enum_out(self.kind)
-        out["layer"] = self.layer
-        if self.other is not UNSET:
-            out["other"] = self.other
-        if self.value is not UNSET:
-            out["value"] = None if self.value is None else float(self.value)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TopologyRule:
-        return cls(
-            id=data["id"],
-            kind=_enum_in(TopologyRuleKind, data["kind"]),
-            layer=data["layer"],
-            other=data.get("other", UNSET),
-            value=UNSET if "value" not in data else None if data["value"] is None else float(data["value"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TopologySettings(_Model):
-    """The project's topology rules, tolerance and exceptions.
-    Attributes:
-        exceptions: Findings marked as left on purpose.
-        profile: The institution's or the job's quality profile: its name, the storage
-            precision of the coordinates and the acceptance threshold, apart from the check's tolerance above.
-        rules: The rules, in the order they are checked and listed.
-        tolerance: Metres, within [`TOPOLOGY_TOLERANCES`]; absent: [`TOPOLOGY_TOLERANCE`]. Unit: length.
-    """
-    exceptions: list[TopologyException] | Unset = UNSET
-    profile: TopologyProfile | None | Unset = UNSET
-    rules: list[TopologyRule] | Unset = UNSET
-    tolerance: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.exceptions is not UNSET:
-            out["exceptions"] = [e0.to_json() for e0 in self.exceptions]
-        if self.profile is not UNSET:
-            out["profile"] = None if self.profile is None else self.profile.to_json()
-        if self.rules is not UNSET:
-            out["rules"] = [e0.to_json() for e0 in self.rules]
-        if self.tolerance is not UNSET:
-            out["tolerance"] = None if self.tolerance is None else float(self.tolerance)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TopologySettings:
-        return cls(
-            exceptions=[TopologyException.from_json(e0) for e0 in data["exceptions"]] if "exceptions" in data else UNSET,
-            profile=UNSET if "profile" not in data else None if data["profile"] is None else TopologyProfile.from_json(data["profile"]),
-            rules=[TopologyRule.from_json(e0) for e0 in data["rules"]] if "rules" in data else UNSET,
-            tolerance=UNSET if "tolerance" not in data else None if data["tolerance"] is None else float(data["tolerance"]),
         )
 
 
@@ -67198,33 +56648,6 @@ class TrimWindow(_Model):
         return cls(
             min=Vec2.from_json(data["min"]),
             max=Vec2.from_json(data["max"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class TurnLayer(_Model):
-    """A turn layer: its lines are turns; `field`'s number is a turn's delay (seconds), its empty value a forbidden turn;
-    without a field every turn of the layer is forbidden.
-    """
-    layer: str
-    field: str | None | Unset = UNSET
-    filter: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["layer"] = self.layer
-        if self.field is not UNSET:
-            out["field"] = self.field
-        if self.filter is not UNSET:
-            out["filter"] = self.filter
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TurnLayer:
-        return cls(
-            layer=data["layer"],
-            field=data.get("field", UNSET),
-            filter=data.get("filter", UNSET),
         )
 
 
@@ -67753,8 +57176,7 @@ class UnitsChange(_Model):
     view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
     paper sizes and a route's measures stay. A point cloud's points are in
     its files and stay (`point_clouds_kept`); the sheet book stays
-    (`sheets_kept`); the topology tolerance and the networks' tolerances are
-    the project's precision and stay (`tolerances_kept`).
+    (`sheets_kept`).
 
     Refusals (`CommandError.code`), checked in this order: `same_unit`
     (`from` is `to`), `invalid_revision`, `revision_conflict` (status
@@ -67946,7 +57368,7 @@ class ViewMarkEntity(_Model):
     """A view mark (docs/adr/0345).
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         points: A section's cut line (2 or more points); an elevation's bubble, a detail's circle's middle (one point). Unit: length.
         angle: An elevation's looking direction, degrees from east, counter-clockwise; absent: 90 (north). Unit: deg.
         at: A detail's bubble's middle. Unit: length.
@@ -67960,8 +57382,6 @@ class ViewMarkEntity(_Model):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         flip: A section looks to the right of its cut line's direction (absent: the left).
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -67973,8 +57393,6 @@ class ViewMarkEntity(_Model):
         mark: The mark's number; empty: a sheet frame's order on its sheet.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         radius: A detail's circle's radius. Unit: length.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
@@ -68003,14 +57421,12 @@ class ViewMarkEntity(_Model):
     color: str | None | Unset = UNSET
     flip: bool | Unset = UNSET
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     mark: str | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     radius: float | None | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
@@ -68046,8 +57462,6 @@ class ViewMarkEntity(_Model):
             out["flip"] = self.flip
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -68060,8 +57474,6 @@ class ViewMarkEntity(_Model):
             out["mark"] = self.mark
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.radius is not UNSET:
             out["radius"] = None if self.radius is None else float(self.radius)
         if self.size is not UNSET:
@@ -68099,14 +57511,12 @@ class ViewMarkEntity(_Model):
             color=data.get("color", UNSET),
             flip=data.get("flip", UNSET),
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             mark=data.get("mark", UNSET),
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             radius=UNSET if "radius" not in data else None if data["radius"] is None else float(data["radius"]),
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
@@ -68562,355 +57972,6 @@ class VisibilityState(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class VolumeApprovalDef(_Model):
-    """An approved earthwork volume's figures: when and by which revision of its definition, a note,
-    the totals and each stretch's cut and fill (from, to, cut, fill; the stretches with volume) as they were.
-    Attributes:
-        revision: Unit: version.
-        at: The day it was approved, YYYY-MM-DD.
-        cut: Unit: volume.
-        fill: Unit: volume.
-        factored_cut: Unit: volume.
-        factored_fill: Unit: volume.
-        rows: Unit: volume.
-        algorithm: The method's algorithm by name and version they were computed by (schema 197): none on an
-            approval made before.
-        bench: Unit: volume.
-        ended: How it ended, in the volume's history (schema 173): none while it stands.
-        number: Its number among the volume's approvals, from 1 (schema 173); 0: approved before approvals were
-            numbered. Unit: count.
-        sources: What the figures were computed from when approved, each as it was then (schema 197): none on an
-            approval made before.
-        strip: Unit: volume.
-    """
-    revision: int
-    at: str
-    cut: float
-    fill: float
-    factored_cut: float
-    factored_fill: float
-    rows: list[list[float]]
-    algorithm: str | None | Unset = UNSET
-    bench: float | None | Unset = UNSET
-    ended: VolumeApprovalEnd | None | Unset = UNSET
-    note: str | None | Unset = UNSET
-    number: int | Unset = UNSET
-    sources: VolumeSources | None | Unset = UNSET
-    strip: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["revision"] = self.revision
-        out["at"] = self.at
-        out["cut"] = float(self.cut)
-        out["fill"] = float(self.fill)
-        out["factoredCut"] = float(self.factored_cut)
-        out["factoredFill"] = float(self.factored_fill)
-        out["rows"] = [[float(e1) for e1 in e0] for e0 in self.rows]
-        if self.algorithm is not UNSET:
-            out["algorithm"] = self.algorithm
-        if self.bench is not UNSET:
-            out["bench"] = None if self.bench is None else float(self.bench)
-        if self.ended is not UNSET:
-            out["ended"] = None if self.ended is None else self.ended.to_json()
-        if self.note is not UNSET:
-            out["note"] = self.note
-        if self.number is not UNSET:
-            out["number"] = self.number
-        if self.sources is not UNSET:
-            out["sources"] = None if self.sources is None else self.sources.to_json()
-        if self.strip is not UNSET:
-            out["strip"] = None if self.strip is None else float(self.strip)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeApprovalDef:
-        return cls(
-            revision=data["revision"],
-            at=data["at"],
-            cut=float(data["cut"]),
-            fill=float(data["fill"]),
-            factored_cut=float(data["factoredCut"]),
-            factored_fill=float(data["factoredFill"]),
-            rows=[[float(e1) for e1 in e0] for e0 in data["rows"]],
-            algorithm=data.get("algorithm", UNSET),
-            bench=UNSET if "bench" not in data else None if data["bench"] is None else float(data["bench"]),
-            ended=UNSET if "ended" not in data else None if data["ended"] is None else VolumeApprovalEnd.from_json(data["ended"]),
-            note=data.get("note", UNSET),
-            number=data.get("number", UNSET),
-            sources=UNSET if "sources" not in data else None if data["sources"] is None else VolumeSources.from_json(data["sources"]),
-            strip=UNSET if "strip" not in data else None if data["strip"] is None else float(data["strip"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeApprovalEnd(_Model):
-    """How an approval ended: the day (YYYY-MM-DD; none where it was not given), whether it was revoked
-    (else a later approval took its place) and why.
-    """
-    at: str | None | Unset = UNSET
-    note: str | None | Unset = UNSET
-    revoked: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.at is not UNSET:
-            out["at"] = self.at
-        if self.note is not UNSET:
-            out["note"] = self.note
-        if self.revoked is not UNSET:
-            out["revoked"] = self.revoked
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeApprovalEnd:
-        return cls(
-            at=data.get("at", UNSET),
-            note=data.get("note", UNSET),
-            revoked=data.get("revoked", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeBenchDef(_Model):
-    """The fill's foundation benched (diş kazısı): where the ground falls across steeper than `slope`
-    (a grade, 0.2 is 20 %) under a fill, steps `height` (m) high; both the project's (its regulation, its soil report).
-    Attributes:
-        slope: Unit: grade.
-        height: Unit: elevation.
-    """
-    slope: float
-    height: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["slope"] = float(self.slope)
-        out["height"] = float(self.height)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeBenchDef:
-        return cls(
-            slope=float(data["slope"]),
-            height=float(data["height"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeDef(_Model):
-    """An earthwork volume (Kübaj): a corridor's, by a method, with the factors by stations.
-    Attributes:
-        approved: Its figures as approved; an approved volume's definition does not change.
-        bench: The fill's foundation benched (a section method's).
-        cell: The grid method's cell (m; schema 179): 0.01 to 1000; the grid method only. Unit: m.
-        curve: The volume on a curve by the sections' moments (schema 169): each section's effective area
-            `A + κ·Q`; the average end area method only.
-        history: Its approvals that ended, oldest first, each as it was approved with how it ended (schema 173):
-            never changed nor removed.
-        revision: Unit: version.
-        rule: Which two lines it measures between; absent: the road's top against the
-            ground, stripped when it strips (as before the rule).
-        strip: The topsoil stripped by stations (a section method's).
-    """
-    id: str
-    name: str
-    corridor: str
-    method: VolumeMethod | VolumeMethodName
-    approved: VolumeApprovalDef | None | Unset = UNSET
-    bench: VolumeBenchDef | None | Unset = UNSET
-    cell: float | None | Unset = UNSET
-    curve: bool | Unset = UNSET
-    factors: list[VolumeFactorDef] | Unset = UNSET
-    history: list[VolumeApprovalDef] | Unset = UNSET
-    revision: int | Unset = UNSET
-    rule: VolumeRule | VolumeRuleName | None | Unset = UNSET
-    strip: list[VolumeStripDef] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["name"] = self.name
-        out["corridor"] = self.corridor
-        out["method"] = _enum_out(self.method)
-        if self.approved is not UNSET:
-            out["approved"] = None if self.approved is None else self.approved.to_json()
-        if self.bench is not UNSET:
-            out["bench"] = None if self.bench is None else self.bench.to_json()
-        if self.cell is not UNSET:
-            out["cell"] = None if self.cell is None else float(self.cell)
-        if self.curve is not UNSET:
-            out["curve"] = self.curve
-        if self.factors is not UNSET:
-            out["factors"] = [e0.to_json() for e0 in self.factors]
-        if self.history is not UNSET:
-            out["history"] = [e0.to_json() for e0 in self.history]
-        if self.revision is not UNSET:
-            out["revision"] = self.revision
-        if self.rule is not UNSET:
-            out["rule"] = None if self.rule is None else _enum_out(self.rule)
-        if self.strip is not UNSET:
-            out["strip"] = [e0.to_json() for e0 in self.strip]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeDef:
-        return cls(
-            id=data["id"],
-            name=data["name"],
-            corridor=data["corridor"],
-            method=_enum_in(VolumeMethod, data["method"]),
-            approved=UNSET if "approved" not in data else None if data["approved"] is None else VolumeApprovalDef.from_json(data["approved"]),
-            bench=UNSET if "bench" not in data else None if data["bench"] is None else VolumeBenchDef.from_json(data["bench"]),
-            cell=UNSET if "cell" not in data else None if data["cell"] is None else float(data["cell"]),
-            curve=data.get("curve", UNSET),
-            factors=[VolumeFactorDef.from_json(e0) for e0 in data["factors"]] if "factors" in data else UNSET,
-            history=[VolumeApprovalDef.from_json(e0) for e0 in data["history"]] if "history" in data else UNSET,
-            revision=data.get("revision", UNSET),
-            rule=UNSET if "rule" not in data else None if data["rule"] is None else _enum_in(VolumeRule, data["rule"]),
-            strip=[VolumeStripDef.from_json(e0) for e0 in data["strip"]] if "strip" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeDensities(_Model):
-    """A soil's densities (t/m³): in place (bank, yerinde), loosened (loose, gevşek) and compacted in the fill (sıkışık).
-    Attributes:
-        bank: Unit: t/m3.
-        loose: Unit: t/m3.
-        compacted: Unit: t/m3.
-    """
-    bank: float
-    loose: float
-    compacted: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["bank"] = float(self.bank)
-        out["loose"] = float(self.loose)
-        out["compacted"] = float(self.compacted)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeDensities:
-        return cls(
-            bank=float(data["bank"]),
-            loose=float(data["loose"]),
-            compacted=float(data["compacted"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeFactorDef(_Model):
-    """The factors over a stretch of stations: the cut's (bank to the volume it makes, kabarma) and the
-    fill's (compacted to the volume it needs, sıkışma), each a multiplier; absent: not converted.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        cut: Unit: 1.
-        densities: The soil's densities from the soil report: the factors follow from them, the
-            cut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a
-            row with densities writes no factor of its own.
-        fill: Unit: 1.
-        source: Where its factors or densities come from (the soil report, its borehole or test), in words.
-    """
-    from_: float
-    to: float
-    cut: float | None | Unset = UNSET
-    densities: VolumeDensities | None | Unset = UNSET
-    fill: float | None | Unset = UNSET
-    source: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        if self.cut is not UNSET:
-            out["cut"] = None if self.cut is None else float(self.cut)
-        if self.densities is not UNSET:
-            out["densities"] = None if self.densities is None else self.densities.to_json()
-        if self.fill is not UNSET:
-            out["fill"] = None if self.fill is None else float(self.fill)
-        if self.source is not UNSET:
-            out["source"] = self.source
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeFactorDef:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            cut=UNSET if "cut" not in data else None if data["cut"] is None else float(data["cut"]),
-            densities=UNSET if "densities" not in data else None if data["densities"] is None else VolumeDensities.from_json(data["densities"]),
-            fill=UNSET if "fill" not in data else None if data["fill"] is None else float(data["fill"]),
-            source=data.get("source", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeSources(_Model):
-    """What an earthwork volume is computed from, each as it is now: its corridor, the
-    corridor's alignment and profile, its regions' templates in order and once each, its superelevation schedule and
-    its terrain surface (the original ground; the design is the corridor's).
-    """
-    corridor: RoadSource
-    alignment: RoadSource
-    profile: RoadSource
-    templates: list[RoadSource]
-    surface: RoadSurfaceSource
-    superelevation: RoadSource | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["corridor"] = self.corridor.to_json()
-        out["alignment"] = self.alignment.to_json()
-        out["profile"] = self.profile.to_json()
-        out["templates"] = [e0.to_json() for e0 in self.templates]
-        out["surface"] = self.surface.to_json()
-        if self.superelevation is not UNSET:
-            out["superelevation"] = None if self.superelevation is None else self.superelevation.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeSources:
-        return cls(
-            corridor=RoadSource.from_json(data["corridor"]),
-            alignment=RoadSource.from_json(data["alignment"]),
-            profile=RoadSource.from_json(data["profile"]),
-            templates=[RoadSource.from_json(e0) for e0 in data["templates"]],
-            surface=RoadSurfaceSource.from_json(data["surface"]),
-            superelevation=UNSET if "superelevation" not in data else None if data["superelevation"] is None else RoadSource.from_json(data["superelevation"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class VolumeStripDef(_Model):
-    """The topsoil stripped over a stretch of stations: its depth (m) under the earthwork's footprint.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        depth: Unit: elevation.
-    """
-    from_: float
-    to: float
-    depth: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["depth"] = float(self.depth)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VolumeStripDef:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            depth=float(data["depth"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class WallComponent(_Model):
     """One layer of a wall's body, from its left face towards its right (`CAD-ARCH-04`): plaster, brick, insulation.
     Attributes:
@@ -69054,7 +58115,7 @@ class WallEntity(Entity):
     drawn from these (`geom::wall` of the shared core), at the detail the drawing's scale asks.
     Attributes:
         id: Unit: id.
-        attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+        attrs: The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
         pts: Unit: length.
         width: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
@@ -69076,8 +58137,6 @@ class WallEntity(Entity):
         fill: The body's solid fill when drawn schematically (`#RRGGBB`); absent: none.
         height: Its height above its level's floor, metres; absent: the level's height. Unit: elevation.
         joins: How its ends join (docs/adr/0340 §1); absent: both by the rule.
-        label_pins: Its labels moved, turned, pinned or hidden by hand,
-            one a class at most.
         line_pattern: Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:
             `line_type`.
         line_type: Its own line type; absent: its source's (the layer's, or the insert's in a block).
@@ -69089,8 +58148,6 @@ class WallEntity(Entity):
         offset: The base line offset: the justification line is the path moved this far to its left (negative: right). Unit: length.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
-        plan_part: What the object is in the drawing's zoning plan (İmar planı): its boundary, a road's centre line,
-            a dividing line, a block worked out from them … Only a drawing's object has it. Absent: none of the plan.
         style: The project's wall style it was made with, by its id; its components are the style's.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -69125,14 +58182,12 @@ class WallEntity(Entity):
     joins: WallJoins | Unset = UNSET
     justify: WallJustify | WallJustifyName = WallJustify.CENTER
     label: str | None | Unset = UNSET
-    label_pins: list[LabelPin] | Unset = UNSET
     line_pattern: str | None | Unset = UNSET
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
-    plan_part: PlanPart | PlanPartName | None | Unset = UNSET
     style: str | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -69178,8 +58233,6 @@ class WallEntity(Entity):
         out["justify"] = _enum_out(self.justify)
         if self.label is not UNSET:
             out["label"] = self.label
-        if self.label_pins is not UNSET:
-            out["labelPins"] = [e0.to_json() for e0 in self.label_pins]
         if self.line_pattern is not UNSET:
             out["linePattern"] = self.line_pattern
         if self.line_type is not UNSET:
@@ -69192,8 +58245,6 @@ class WallEntity(Entity):
             out["offset"] = float(self.offset)
         if self.order is not UNSET:
             out["order"] = self.order
-        if self.plan_part is not UNSET:
-            out["planPart"] = None if self.plan_part is None else _enum_out(self.plan_part)
         if self.style is not UNSET:
             out["style"] = self.style
         if self.symbol is not UNSET:
@@ -69232,14 +58283,12 @@ class WallEntity(Entity):
             joins=WallJoins.from_json(data["joins"]) if "joins" in data else UNSET,
             justify=_enum_in(WallJustify, data["justify"]) if "justify" in data else WallJustify.CENTER,
             label=data.get("label", UNSET),
-            label_pins=[LabelPin.from_json(e0) for e0 in data["labelPins"]] if "labelPins" in data else UNSET,
             line_pattern=data.get("linePattern", UNSET),
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
-            plan_part=UNSET if "planPart" not in data else None if data["planPart"] is None else _enum_in(PlanPart, data["planPart"]),
             style=data.get("style", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -69697,55 +58746,6 @@ class WallRow(_Model):
             pockets_volume=UNSET if "pocketsVolume" not in data else None if data["pocketsVolume"] is None else float(data["pocketsVolume"]),
             style=data.get("style", UNSET),
             volume=UNSET if "volume" not in data else None if data["volume"] is None else float(data["volume"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class WallShapeDef(_Model):
-    """A retaining wall's cross: the stem's top thickness and its batter (m/m), the footing's width,
-    thickness and toe, the ground over the footing and what stands above the higher of the road's edge and the ground.
-    Attributes:
-        top: Unit: m.
-        footing: Unit: m.
-        base: Unit: m.
-        above: Unit: m.
-        batter: Unit: 1.
-        cover: Unit: m.
-        toe: Unit: m.
-    """
-    top: float
-    footing: float
-    base: float
-    above: float | Unset = UNSET
-    batter: float | Unset = UNSET
-    cover: float | Unset = UNSET
-    toe: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["top"] = float(self.top)
-        out["footing"] = float(self.footing)
-        out["base"] = float(self.base)
-        if self.above is not UNSET:
-            out["above"] = float(self.above)
-        if self.batter is not UNSET:
-            out["batter"] = float(self.batter)
-        if self.cover is not UNSET:
-            out["cover"] = float(self.cover)
-        if self.toe is not UNSET:
-            out["toe"] = float(self.toe)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WallShapeDef:
-        return cls(
-            top=float(data["top"]),
-            footing=float(data["footing"]),
-            base=float(data["base"]),
-            above=float(data["above"]) if "above" in data else UNSET,
-            batter=float(data["batter"]) if "batter" in data else UNSET,
-            cover=float(data["cover"]) if "cover" in data else UNSET,
-            toe=float(data["toe"]) if "toe" in data else UNSET,
         )
 
 
@@ -70434,211 +59434,6 @@ class Wipeout(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class WorkDerivation(_Model):
-    """Objects made from an item: the item, its revision then, the operation that made them and the objects.
-    Attributes:
-        id: `tr-N`.
-        source: The item they came from: one with a file or, from schema 206, one without (a design).
-        revision: The item's revision when they were made (64 lower-case hex digits): its file's, or its content revision.
-        operation: What made them: a command's id or a step's name, 1–200 characters.
-        uids: The objects, each in one derivation at most.
-    """
-    id: str
-    source: str
-    revision: str
-    operation: str
-    uids: list[str]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["source"] = self.source
-        out["revision"] = self.revision
-        out["operation"] = self.operation
-        out["uids"] = list(self.uids)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WorkDerivation:
-        return cls(
-            id=data["id"],
-            source=data["source"],
-            revision=data["revision"],
-            operation=data["operation"],
-            uids=list(data["uids"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class WorkFile(_Model):
-    """The file an item is: where it is and the content the project last accepted.
-    Attributes:
-        path: An absolute path, as added or last found.
-        revision: The SHA-256 of its content when the project last accepted it, 64 lower-case hex digits: the item's revision.
-        relative: Its path from the project file's folder, `/` between its parts, written when the project is saved
-            (schema 193): a project moved with its data finds the file again; none on another drive.
-    """
-    path: str
-    revision: str
-    relative: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["path"] = self.path
-        out["revision"] = self.revision
-        if self.relative is not UNSET:
-            out["relative"] = self.relative
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WorkFile:
-        return cls(
-            path=data["path"],
-            revision=data["revision"],
-            relative=data.get("relative", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class WorkItem(_Model):
-    """An item of the map's work.
-    Attributes:
-        id: `is-N`.
-        name: 1–200 characters, no space at either end.
-        approved: The revision its approval stamped (schema 206), 64 lower-case hex digits: its file's revision
-            or, without a file, its content revision then; only on an approved item. None on an item approved before 206.
-        approved_objects: The objects its approval stamped (schema 210): `[persistent id, object digest]` by id, the very
-            list whose compact JSON's SHA-256 is `approved`; only on an approved item without a file, of at most
-            [`MAX_APPROVED_OBJECTS`]. Empty: approved before 210, an item with a file, or one of more objects.
-        approved_parts: Each approved object's parts' digests (schema 211), in `approved_objects`' order: its geometry,
-            attributes, layer and look, so what changes after can be told part by part.
-            Empty: approved before 211, or no `approved_objects`.
-        approved_values: Each approved object's value as approved (schema 213), in `approved_objects`' order: the very text
-            its object digest is the SHA-256 of (`kentos.object-digest/1`: its snapshot form without the slot id, keys
-            sorted, compact JSON), so what an attribute was and what a removed object was can be said. Empty: approved before
-            213, no `approved_objects`, or their texts together over [`MAX_APPROVED_VALUES_BYTES`].
-        layers: Layer or group ids; a layer is in one item at most.
-        profile: Its typed layers' profile (schema 247): a data profile by name whose classes type the item's
-            layers (each class's layer its kind of geometry and fields); the item's other layers stay free drawing layers.
-    """
-    id: str
-    kind: WorkKind | WorkKindName
-    name: str
-    approved: str | None | Unset = UNSET
-    approved_objects: list[list[Any]] | Unset = UNSET
-    approved_parts: list[list[str]] | Unset = UNSET
-    approved_values: list[str] | Unset = UNSET
-    file: WorkFile | None | Unset = UNSET
-    layers: list[str] | Unset = UNSET
-    profile: WorkProfile | None | Unset = UNSET
-    status: WorkStatus | WorkStatusName | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["kind"] = _enum_out(self.kind)
-        out["name"] = self.name
-        if self.approved is not UNSET:
-            out["approved"] = self.approved
-        if self.approved_objects is not UNSET:
-            out["approvedObjects"] = [list(e0) for e0 in self.approved_objects]
-        if self.approved_parts is not UNSET:
-            out["approvedParts"] = [list(e0) for e0 in self.approved_parts]
-        if self.approved_values is not UNSET:
-            out["approvedValues"] = list(self.approved_values)
-        if self.file is not UNSET:
-            out["file"] = None if self.file is None else self.file.to_json()
-        if self.layers is not UNSET:
-            out["layers"] = list(self.layers)
-        if self.profile is not UNSET:
-            out["profile"] = None if self.profile is None else self.profile.to_json()
-        if self.status is not UNSET:
-            out["status"] = _enum_out(self.status)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WorkItem:
-        return cls(
-            id=data["id"],
-            kind=_enum_in(WorkKind, data["kind"]),
-            name=data["name"],
-            approved=data.get("approved", UNSET),
-            approved_objects=[list(e0) for e0 in data["approvedObjects"]] if "approvedObjects" in data else UNSET,
-            approved_parts=[list(e0) for e0 in data["approvedParts"]] if "approvedParts" in data else UNSET,
-            approved_values=list(data["approvedValues"]) if "approvedValues" in data else UNSET,
-            file=UNSET if "file" not in data else None if data["file"] is None else WorkFile.from_json(data["file"]),
-            layers=list(data["layers"]) if "layers" in data else UNSET,
-            profile=UNSET if "profile" not in data else None if data["profile"] is None else WorkProfile.from_json(data["profile"]),
-            status=_enum_in(WorkStatus, data["status"]) if "status" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class WorkProfile(_Model):
-    """An item's typed layers' profile: a data profile (`catalog/v1/profiles/`, or the project's own) by
-    name and the classes of it the item holds; none listed, all of them.
-    Attributes:
-        name: The profile's name, 1–200 characters without space at its ends.
-        classes: Class ids, each once, at most [`MAX_PROFILE_CLASS_IDS`]; empty: every class of the profile.
-    """
-    name: str
-    classes: list[str] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        if self.classes is not UNSET:
-            out["classes"] = list(self.classes)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WorkProfile:
-        return cls(
-            name=data["name"],
-            classes=list(data["classes"]) if "classes" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class WorkflowStep(_Model):
-    """One step of a workflow.
-    Attributes:
-        label: The button's words, unique in the workflow: “Gönder”, “Onayla”, “Geri gönder”.
-        to: The state it leads to.
-        from_: The states it is taken from; empty: any state.
-        reason: A text field's key the step writes its reason to; it must be given.
-        valid: The record must be valid by the form (no error) to take it.
-    """
-    label: str
-    to: str
-    from_: list[str] | Unset = UNSET
-    reason: str | None | Unset = UNSET
-    valid: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["label"] = self.label
-        out["to"] = self.to
-        if self.from_ is not UNSET:
-            out["from"] = list(self.from_)
-        if self.reason is not UNSET:
-            out["reason"] = self.reason
-        if self.valid is not UNSET:
-            out["valid"] = self.valid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> WorkflowStep:
-        return cls(
-            label=data["label"],
-            to=data["to"],
-            from_=list(data["from"]) if "from" in data else UNSET,
-            reason=data.get("reason", UNSET),
-            valid=data.get("valid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class XrefCandidate(_Model):
     """A file that may be a reference's source (docs/adr/1060 §2): nothing is bound until Yolu değiştir is run with it.
     Attributes:
@@ -71195,59 +59990,6 @@ class Zoning(_Model):
             coverage_source=data.get("coverageSource", UNSET),
             far=UNSET if "far" not in data else None if data["far"] is None else float(data["far"]),
             far_source=data.get("farSource", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ZoningPlanData(_Model):
-    """The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.
-    Attributes:
-        design: How the plan is worked out from its roads (the document's named extension `kentos.plan-parts`);
-            absent: no plan was drawn so.
-    """
-    design: PlanDesign | None | Unset = UNSET
-    drafts: list[PlanDraft] | Unset = UNSET
-    symbols: list[ZoningSymbolPick] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.design is not UNSET:
-            out["design"] = None if self.design is None else self.design.to_json()
-        if self.drafts is not UNSET:
-            out["drafts"] = [e0.to_json() for e0 in self.drafts]
-        if self.symbols is not UNSET:
-            out["symbols"] = [e0.to_json() for e0 in self.symbols]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ZoningPlanData:
-        return cls(
-            design=UNSET if "design" not in data else None if data["design"] is None else PlanDesign.from_json(data["design"]),
-            drafts=[PlanDraft.from_json(e0) for e0 in data["drafts"]] if "drafts" in data else UNSET,
-            symbols=[ZoningSymbolPick.from_json(e0) for e0 in data["symbols"]] if "symbols" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ZoningSymbolPick(_Model):
-    """The user's symbol for a use at a level: a library id among the level's choices."""
-    level: str
-    use: str
-    symbol: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["level"] = self.level
-        out["use"] = self.use
-        out["symbol"] = self.symbol
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolPick:
-        return cls(
-            level=data["level"],
-            use=data["use"],
-            symbol=data["symbol"],
         )
 
 
@@ -72964,49 +61706,6 @@ class ReleaseCaseworkChange(CaseworkChange):
 
 
 @dataclass(kw_only=True, slots=True)
-class AnyCell(Cell):
-    TAG_VALUE: ClassVar[str] = "any"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "any"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AnyCell:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class EmptyCell(Cell):
-    TAG_VALUE: ClassVar[str] = "empty"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "empty"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> EmptyCell:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class CodeCell(Cell):
-    TAG_VALUE: ClassVar[str] = "code"
-    code: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "code"}
-        out["code"] = self.code
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CodeCell:
-        return cls(
-            code=data["code"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RectangleClipBoundary(ClipBoundary):
     """A rectangle along the drawing's axes, by two opposite corners.
     Attributes:
@@ -74083,77 +62782,6 @@ class LocalCrsSystem(LocalDefinition, CrsSystem):
 
     def to_json(self) -> dict[str, Any]:
         return {"kind": "local", **LocalDefinition.to_json(self)}
-
-
-@dataclass(kw_only=True, slots=True)
-class PipeCulvertShapeDef(CulvertShapeDef):
-    """
-    Attributes:
-        diameter: Unit: m.
-        thickness: Unit: m.
-        count: Unit: count.
-        spacing: Unit: m.
-    """
-    TAG_VALUE: ClassVar[str] = "pipe"
-    diameter: float
-    thickness: float
-    count: int
-    spacing: float | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "pipe"}
-        out["diameter"] = float(self.diameter)
-        out["thickness"] = float(self.thickness)
-        out["count"] = self.count
-        if self.spacing is not UNSET:
-            out["spacing"] = float(self.spacing)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PipeCulvertShapeDef:
-        return cls(
-            diameter=float(data["diameter"]),
-            thickness=float(data["thickness"]),
-            count=data["count"],
-            spacing=float(data["spacing"]) if "spacing" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class BoxCulvertShapeDef(CulvertShapeDef):
-    """
-    Attributes:
-        width: Unit: m.
-        height: Unit: m.
-        thickness: Unit: m.
-        slab: Unit: m.
-        cells: Unit: count.
-    """
-    TAG_VALUE: ClassVar[str] = "box"
-    width: float
-    height: float
-    thickness: float
-    slab: float
-    cells: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "box"}
-        out["width"] = float(self.width)
-        out["height"] = float(self.height)
-        out["thickness"] = float(self.thickness)
-        out["slab"] = float(self.slab)
-        out["cells"] = self.cells
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> BoxCulvertShapeDef:
-        return cls(
-            width=float(data["width"]),
-            height=float(data["height"]),
-            thickness=float(data["thickness"]),
-            slab=float(data["slab"]),
-            cells=data["cells"],
-        )
 
 
 @dataclass(kw_only=True, slots=True)
@@ -77870,475 +66498,6 @@ class ProjectFieldSource(FieldSource):
 
 
 @dataclass(kw_only=True, slots=True)
-class TabFormItem(FormItem):
-    """A tab: its items show when it is chosen. Tabs stand at the top only, and then the top holds
-    nothing but tabs.
-    Attributes:
-        visible_when: The tab is shown while it holds: a record's kind may have tabs of its own.
-    """
-    TAG_VALUE: ClassVar[str] = "tab"
-    id: str
-    label: str
-    items: list[FormItem]
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "tab"}
-        out["id"] = self.id
-        out["label"] = self.label
-        out["items"] = [e0.to_json() for e0 in self.items]
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> TabFormItem:
-        return cls(
-            id=data["id"],
-            label=data["label"],
-            items=[FormItem.from_json(e0) for e0 in data["items"]],
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GroupFormItem(FormItem):
-    """A group: a titled box of items, in one or two columns, that a rule may hide.
-    Attributes:
-        across: In two columns, filled a row at a time: Tab goes across, then down; else
-            down the first column, then the second. Written only as `true`.
-        collapsed: It opens closed (its title opens it); written only as `true`.
-        columns: 1 or 2; none: 1. Unit: count.
-    """
-    TAG_VALUE: ClassVar[str] = "group"
-    id: str
-    items: list[FormItem]
-    across: bool | Unset = UNSET
-    collapsed: bool | Unset = UNSET
-    columns: int | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "group"}
-        out["id"] = self.id
-        out["items"] = [e0.to_json() for e0 in self.items]
-        if self.across is not UNSET:
-            out["across"] = self.across
-        if self.collapsed is not UNSET:
-            out["collapsed"] = self.collapsed
-        if self.columns is not UNSET:
-            out["columns"] = self.columns
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GroupFormItem:
-        return cls(
-            id=data["id"],
-            items=[FormItem.from_json(e0) for e0 in data["items"]],
-            across=data.get("across", UNSET),
-            collapsed=data.get("collapsed", UNSET),
-            columns=data.get("columns", UNSET),
-            label=data.get("label", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class FieldFormItem(FormItem):
-    """A field of the layer.
-    Attributes:
-        id: The item's id, unique in the form.
-        field: The layer field's key ([`LayerField::key`](crate::LayerField::key)): its stable id or its name.
-        calculate: The field's value, worked out from the record at every write; the field is read-only. Not
-            with `default`, `defaultExpr` or `readOnlyWhen`.
-        checks: What the record must satisfy, in order.
-        choice_filter: Asked of each of the field's listed values: `@secenek` is its code, `@secenek_etiketi` its
-            label; a value it is not true for is not offered.
-        default: The value an empty field shows when the form opens, in the field's canonical text; written
-            only when the record is saved.
-        default_expr: The value of a new record's empty field: an expression over the record (its plain defaults
-            in), evaluated in the form's order. Not with `default`.
-        help: A line under the field.
-        label: The label; none: the field's alias or name.
-        lookup: The field's values from another layer. Not with the field's own list or
-            `choiceFilter`.
-        min_search: A searched list searches once this many letters are typed; none: from the
-            first. Unit: count.
-        mirror: A mirror: the field's value shown again, read-only, where the form needs it; the
-            field's own item elsewhere writes it. Only its label, help, widget and visibility rule. Written
-            only as `true`.
-        overridable: The calculation may be overridden: it fills the field while the field is
-            empty, the field stays open to typing, and emptying it calculates it again. Only with
-            `calculate`; written only as `true`.
-        placeholder: The empty box's hint.
-        read_only: Shown, never edited; written only as `true`.
-        read_only_when: Locked when this expression is true.
-        redact: Kept out of the recorder's examples: the field's values are written as
-            `‹gizli›` in the Python and replay a call is copied as. Written only as `true`.
-        required: May not be left empty while shown; written only as `true`. The layer field's own `required`
-            holds as well.
-        required_when: Required when this expression is true (and the field is shown).
-        reuse_last: A new record's field opens with the value last written through the form in the session (the
-            form's interface keeps it); written only as `true`.
-        suggest: The layer's values of the field offered while typing, the value staying free:
-            text fields without a list; written only as `true`.
-        unique: No two objects of the layer have the same value (empty ones aside); written only as `true`.
-        visible_when: Shown only when this expression is true (the record's fields by name).
-        widget: How it is edited; none: the field kind's own.
-    """
-    TAG_VALUE: ClassVar[str] = "field"
-    id: str
-    field: str
-    calculate: str | None | Unset = UNSET
-    checks: list[FormCheck] | Unset = UNSET
-    choice_filter: str | None | Unset = UNSET
-    default: str | None | Unset = UNSET
-    default_expr: str | None | Unset = UNSET
-    help: str | None | Unset = UNSET
-    label: str | None | Unset = UNSET
-    lookup: FormLookup | None | Unset = UNSET
-    min_search: int | None | Unset = UNSET
-    mirror: bool | Unset = UNSET
-    overridable: bool | Unset = UNSET
-    placeholder: str | None | Unset = UNSET
-    read_only: bool | Unset = UNSET
-    read_only_when: str | None | Unset = UNSET
-    redact: bool | Unset = UNSET
-    required: bool | Unset = UNSET
-    required_when: str | None | Unset = UNSET
-    reuse_last: bool | Unset = UNSET
-    suggest: bool | Unset = UNSET
-    unique: bool | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-    widget: FormWidget | FormWidgetName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "field"}
-        out["id"] = self.id
-        out["field"] = self.field
-        if self.calculate is not UNSET:
-            out["calculate"] = self.calculate
-        if self.checks is not UNSET:
-            out["checks"] = [e0.to_json() for e0 in self.checks]
-        if self.choice_filter is not UNSET:
-            out["choiceFilter"] = self.choice_filter
-        if self.default is not UNSET:
-            out["default"] = self.default
-        if self.default_expr is not UNSET:
-            out["defaultExpr"] = self.default_expr
-        if self.help is not UNSET:
-            out["help"] = self.help
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.lookup is not UNSET:
-            out["lookup"] = None if self.lookup is None else self.lookup.to_json()
-        if self.min_search is not UNSET:
-            out["minSearch"] = self.min_search
-        if self.mirror is not UNSET:
-            out["mirror"] = self.mirror
-        if self.overridable is not UNSET:
-            out["overridable"] = self.overridable
-        if self.placeholder is not UNSET:
-            out["placeholder"] = self.placeholder
-        if self.read_only is not UNSET:
-            out["readOnly"] = self.read_only
-        if self.read_only_when is not UNSET:
-            out["readOnlyWhen"] = self.read_only_when
-        if self.redact is not UNSET:
-            out["redact"] = self.redact
-        if self.required is not UNSET:
-            out["required"] = self.required
-        if self.required_when is not UNSET:
-            out["requiredWhen"] = self.required_when
-        if self.reuse_last is not UNSET:
-            out["reuseLast"] = self.reuse_last
-        if self.suggest is not UNSET:
-            out["suggest"] = self.suggest
-        if self.unique is not UNSET:
-            out["unique"] = self.unique
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        if self.widget is not UNSET:
-            out["widget"] = None if self.widget is None else _enum_out(self.widget)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FieldFormItem:
-        return cls(
-            id=data["id"],
-            field=data["field"],
-            calculate=data.get("calculate", UNSET),
-            checks=[FormCheck.from_json(e0) for e0 in data["checks"]] if "checks" in data else UNSET,
-            choice_filter=data.get("choiceFilter", UNSET),
-            default=data.get("default", UNSET),
-            default_expr=data.get("defaultExpr", UNSET),
-            help=data.get("help", UNSET),
-            label=data.get("label", UNSET),
-            lookup=UNSET if "lookup" not in data else None if data["lookup"] is None else FormLookup.from_json(data["lookup"]),
-            min_search=data.get("minSearch", UNSET),
-            mirror=data.get("mirror", UNSET),
-            overridable=data.get("overridable", UNSET),
-            placeholder=data.get("placeholder", UNSET),
-            read_only=data.get("readOnly", UNSET),
-            read_only_when=data.get("readOnlyWhen", UNSET),
-            redact=data.get("redact", UNSET),
-            required=data.get("required", UNSET),
-            required_when=data.get("requiredWhen", UNSET),
-            reuse_last=data.get("reuseLast", UNSET),
-            suggest=data.get("suggest", UNSET),
-            unique=data.get("unique", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-            widget=UNSET if "widget" not in data else None if data["widget"] is None else _enum_in(FormWidget, data["widget"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class NoteFormItem(FormItem):
-    """A line of text: a hint for whoever fills the form. A `{…}` in it is an expression put in with
-    the record's value (docs/adr/0225 §6's templates).
-    """
-    TAG_VALUE: ClassVar[str] = "note"
-    id: str
-    text: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "note"}
-        out["id"] = self.id
-        out["text"] = self.text
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NoteFormItem:
-        return cls(
-            id=data["id"],
-            text=data["text"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RelatedFormItem(FormItem):
-    """The objects of another layer whose field holds this record's persistent id:
-    a list in the form, each opened by its own form.
-    Attributes:
-        layer: The other layer's id.
-        field: Its field's key that holds this record's id.
-        actions: What it lets do with the children, each once; none: every action but
-            deleting; empty: the children only listed.
-        columns: The table's columns: the other layer's fields' keys, at most 8; empty: its first four.
-        max: The most (1–1000): 1 one to one. Unit: count.
-        min: The fewest related objects (0–1000) the record holds while the item is shown: 1 a child it
-            must have. Unit: count.
-        view: How the objects are shown: a list of their names, or a table of `columns`.
-    """
-    TAG_VALUE: ClassVar[str] = "related"
-    id: str
-    layer: str
-    field: str
-    actions: list[RelatedAction | RelatedActionName] | None | Unset = UNSET
-    columns: list[str] | Unset = UNSET
-    label: str | None | Unset = UNSET
-    max: int | None | Unset = UNSET
-    min: int | None | Unset = UNSET
-    view: RelatedView | RelatedViewName | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "related"}
-        out["id"] = self.id
-        out["layer"] = self.layer
-        out["field"] = self.field
-        if self.actions is not UNSET:
-            out["actions"] = None if self.actions is None else [_enum_out(e0) for e0 in self.actions]
-        if self.columns is not UNSET:
-            out["columns"] = list(self.columns)
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.max is not UNSET:
-            out["max"] = self.max
-        if self.min is not UNSET:
-            out["min"] = self.min
-        if self.view is not UNSET:
-            out["view"] = _enum_out(self.view)
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RelatedFormItem:
-        return cls(
-            id=data["id"],
-            layer=data["layer"],
-            field=data["field"],
-            actions=UNSET if "actions" not in data else None if data["actions"] is None else [_enum_in(RelatedAction, e0) for e0 in data["actions"]],
-            columns=list(data["columns"]) if "columns" in data else UNSET,
-            label=data.get("label", UNSET),
-            max=data.get("max", UNSET),
-            min=data.get("min", UNSET),
-            view=_enum_in(RelatedView, data["view"]) if "view" in data else UNSET,
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AttachmentsFormItem(FormItem):
-    """The record's photos and documents: the object's own attachments, added
-    and removed in the form; their count may be bounded.
-    Attributes:
-        accept: What counts and is added: every attachment, only photos or only documents and addresses.
-        max: The most (0–100). Unit: count.
-        min: The fewest (0–100) the record holds while the item is shown. Unit: count.
-    """
-    TAG_VALUE: ClassVar[str] = "attachments"
-    id: str
-    accept: AttachmentAccept | AttachmentAcceptName | Unset = UNSET
-    label: str | None | Unset = UNSET
-    max: int | None | Unset = UNSET
-    min: int | None | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "attachments"}
-        out["id"] = self.id
-        if self.accept is not UNSET:
-            out["accept"] = _enum_out(self.accept)
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.max is not UNSET:
-            out["max"] = self.max
-        if self.min is not UNSET:
-            out["min"] = self.min
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AttachmentsFormItem:
-        return cls(
-            id=data["id"],
-            accept=_enum_in(AttachmentAccept, data["accept"]) if "accept" in data else UNSET,
-            label=data.get("label", UNSET),
-            max=data.get("max", UNSET),
-            min=data.get("min", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LocationFormItem(FormItem):
-    """The record's place: its shape on a small map, its centre's coordinates and its
-    area or length; nothing is written.
-    """
-    TAG_VALUE: ClassVar[str] = "location"
-    id: str
-    label: str | None | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "location"}
-        out["id"] = self.id
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LocationFormItem:
-        return cls(
-            id=data["id"],
-            label=data.get("label", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DividerFormItem(FormItem):
-    """A divider: a line across the form, its title on it, that a rule may hide."""
-    TAG_VALUE: ClassVar[str] = "divider"
-    id: str
-    label: str | None | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "divider"}
-        out["id"] = self.id
-        if self.label is not UNSET:
-            out["label"] = self.label
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DividerFormItem:
-        return cls(
-            id=data["id"],
-            label=data.get("label", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ActionFormItem(FormItem):
-    """An action: a button of a declared kind on the record: a registered
-    processing tool by its id, the form's calculations again, a workflow step by its label, or the
-    record shown on the drawing; no address, query or script.
-    Attributes:
-        kind: What it does; written unless `tool`.
-        pin: The extension a `tool` action's extension tool came from when it was chosen (docs/adr/8057
-            §12); the host says when the one installed differs or is missing.
-        runs: Where a `tool` action's tool runs; written unless `auto`.
-        step: A `step` action's workflow step, by its label.
-        tool: A `tool` action's processing tool id (`attributes.calculate`): letters and digits in dotted
-            parts; an extension's tool as `ext.<eklenti>.<araç>` (docs/adr/8057 §12).
-    """
-    TAG_VALUE: ClassVar[str] = "action"
-    id: str
-    label: str
-    kind: ActionKind | ActionKindName | Unset = UNSET
-    pin: ExtensionPin | None | Unset = UNSET
-    runs: ActionRuns | ActionRunsName | Unset = UNSET
-    step: str | None | Unset = UNSET
-    tool: str | None | Unset = UNSET
-    visible_when: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"type": "action"}
-        out["id"] = self.id
-        out["label"] = self.label
-        if self.kind is not UNSET:
-            out["kind"] = _enum_out(self.kind)
-        if self.pin is not UNSET:
-            out["pin"] = None if self.pin is None else self.pin.to_json()
-        if self.runs is not UNSET:
-            out["runs"] = _enum_out(self.runs)
-        if self.step is not UNSET:
-            out["step"] = self.step
-        if self.tool is not UNSET:
-            out["tool"] = self.tool
-        if self.visible_when is not UNSET:
-            out["visibleWhen"] = self.visible_when
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ActionFormItem:
-        return cls(
-            id=data["id"],
-            label=data["label"],
-            kind=_enum_in(ActionKind, data["kind"]) if "kind" in data else UNSET,
-            pin=UNSET if "pin" not in data else None if data["pin"] is None else ExtensionPin.from_json(data["pin"]),
-            runs=_enum_in(ActionRuns, data["runs"]) if "runs" in data else UNSET,
-            step=data.get("step", UNSET),
-            tool=data.get("tool", UNSET),
-            visible_when=data.get("visibleWhen", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class EllipseHatchCurve(HatchCurve):
     """An ellipse's arc: centre `c`, major semi-axis `major` (from `c`), minor to major `ratio`, from parameter `t0`
     to `t1` (radians): counter-clockwise when `t1` is past `t0`, clockwise when before it; a whole ellipse
@@ -80425,63 +68584,6 @@ class RemoveModulesOperation(ModulesOperation):
     def from_json(cls, data: Mapping[str, Any]) -> RemoveModulesOperation:
         return cls(
             module=data["module"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class BothNetworkDirection(NetworkDirection):
-    """Every edge both ways."""
-    TAG_VALUE: ClassVar[str] = "both"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "both"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> BothNetworkDirection:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class DigitizedNetworkDirection(NetworkDirection):
-    """Every edge the way it is drawn (pipes drawn with the flow)."""
-    TAG_VALUE: ClassVar[str] = "digitized"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "digitized"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DigitizedNetworkDirection:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class FieldNetworkDirection(NetworkDirection):
-    """By an attribute's value: `forward` the way the edge is drawn only, `backward` against it only, `closed`
-    neither; any other value, and none, both ways.
-    """
-    TAG_VALUE: ClassVar[str] = "field"
-    field: str
-    backward: list[str] = field(default_factory=list)
-    closed: list[str] = field(default_factory=list)
-    forward: list[str] = field(default_factory=list)
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "field"}
-        out["field"] = self.field
-        out["backward"] = list(self.backward)
-        out["closed"] = list(self.closed)
-        out["forward"] = list(self.forward)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> FieldNetworkDirection:
-        return cls(
-            field=data["field"],
-            backward=list(data["backward"]) if "backward" in data else list(),
-            closed=list(data["closed"]) if "closed" in data else list(),
-            forward=list(data["forward"]) if "forward" in data else list(),
         )
 
 
@@ -84902,41 +73004,6 @@ class LengthPartitionExtent(PartitionExtent):
 
 
 @dataclass(kw_only=True, slots=True)
-class VerticalPavementEdge(PavementEdge):
-    """A vertical line at the hinge."""
-    TAG_VALUE: ClassVar[str] = "vertical"
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "vertical"}
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VerticalPavementEdge:
-        return cls()
-
-
-@dataclass(kw_only=True, slots=True)
-class SlopePavementEdge(PavementEdge):
-    """A line from the hinge falling `h` horizontal per one vertical, the layers carried out to it.
-    Attributes:
-        h: Unit: 1.
-    """
-    TAG_VALUE: ClassVar[str] = "slope"
-    h: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "slope"}
-        out["h"] = float(self.h)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SlopePavementEdge:
-        return cls(
-            h=float(data["h"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ObjectsPerformanceOperation(PerformanceOperation):
     """Nesneler: the objects' own fire resistance class (walls, slabs, columns, beams, roofs, railings, stairs, ramps,
     doors, windows), exit role (doors, stairs; a roof as an escape route, BYKHY Ek-3/B 4-a), load-bearing role
@@ -86038,125 +74105,6 @@ class SetScheduleOperation(ScheduleOperation):
             group=data.get("group", UNSET),
             sort=UNSET if "sort" not in data else None if data["sort"] is None else [ScheduleSort.from_json(e0) for e0 in data["sort"]],
             total=data.get("total", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RangeSectionStations(SectionStations):
-    """Every round `every` metres of km from `from` to `to` (the alignment's own stations) and both of them, with the
-    curves' points and the profile's PVIs when `geometry`.
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        every: Unit: m.
-        curve: On curves and clothoids every round `curve` metres too (schema 168). Unit: m.
-    """
-    TAG_VALUE: ClassVar[str] = "range"
-    from_: float
-    to: float
-    every: float
-    curve: float | None | Unset = UNSET
-    geometry: bool | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "range"}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["every"] = float(self.every)
-        if self.curve is not UNSET:
-            out["curve"] = None if self.curve is None else float(self.curve)
-        if self.geometry is not UNSET:
-            out["geometry"] = self.geometry
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RangeSectionStations:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            every=float(data["every"]),
-            curve=UNSET if "curve" not in data else None if data["curve"] is None else float(data["curve"]),
-            geometry=data.get("geometry", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class BreaksSectionStations(SectionStations):
-    """Where the centreline's ground breaks (it crosses a triangle's edge of the set's surface) from `from` to `to`,
-    kept so the ground read linearly between two sections is within `tolerance` metres of the exact profile, with
-    no gap longer than `most` metres where the profile has a break to fill it, and with the curves' points and the
-    profile's PVIs when `geometry` (schema 168).
-    Attributes:
-        from_: Unit: m.
-        to: Unit: m.
-        tolerance: Unit: m.
-        most: Unit: m.
-    """
-    TAG_VALUE: ClassVar[str] = "breaks"
-    from_: float
-    to: float
-    tolerance: float
-    geometry: bool | Unset = UNSET
-    most: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "breaks"}
-        out["from"] = float(self.from_)
-        out["to"] = float(self.to)
-        out["tolerance"] = float(self.tolerance)
-        if self.geometry is not UNSET:
-            out["geometry"] = self.geometry
-        if self.most is not UNSET:
-            out["most"] = None if self.most is None else float(self.most)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> BreaksSectionStations:
-        return cls(
-            from_=float(data["from"]),
-            to=float(data["to"]),
-            tolerance=float(data["tolerance"]),
-            geometry=data.get("geometry", UNSET),
-            most=UNSET if "most" not in data else None if data["most"] is None else float(data["most"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class StationsSectionStations(SectionStations):
-    """The stations written.
-    Attributes:
-        stations: Unit: m.
-    """
-    TAG_VALUE: ClassVar[str] = "stations"
-    stations: list[float]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "stations"}
-        out["stations"] = [float(e0) for e0 in self.stations]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> StationsSectionStations:
-        return cls(
-            stations=[float(e0) for e0 in data["stations"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LinesSectionStations(SectionStations):
-    """Where lines and polylines of the drawing (their persistent ids) first cross the alignment."""
-    TAG_VALUE: ClassVar[str] = "lines"
-    uids: list[str]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "lines"}
-        out["uids"] = list(self.uids)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LinesSectionStations:
-        return cls(
-            uids=list(data["uids"]),
         )
 
 
@@ -87490,178 +75438,6 @@ class AlongSubPlace(SubPlace):
             ring=data["ring"],
             index=data["index"],
             t=float(data["t"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CurvesSuperelevationMethod(SuperelevationMethod):
-    """From the curves, rotating about the centreline."""
-    TAG_VALUE: ClassVar[str] = "curves"
-    curves: list[SuperCurveDef]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "curves"}
-        out["curves"] = [e0.to_json() for e0 in self.curves]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CurvesSuperelevationMethod:
-        return cls(
-            curves=[SuperCurveDef.from_json(e0) for e0 in data["curves"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class StationsSuperelevationMethod(SuperelevationMethod):
-    """The rows written."""
-    TAG_VALUE: ClassVar[str] = "stations"
-    rows: list[SuperRowDef]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"method": "stations"}
-        out["rows"] = [e0.to_json() for e0 in self.rows]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> StationsSuperelevationMethod:
-        return cls(
-            rows=[SuperRowDef.from_json(e0) for e0 in data["rows"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AddPointSurfaceEdit(SurfaceEdit):
-    """
-    Attributes:
-        x: Unit: length.
-        y: Unit: length.
-        z: Unit: elevation.
-    """
-    TAG_VALUE: ClassVar[str] = "addPoint"
-    x: float
-    y: float
-    z: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "addPoint"}
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        out["z"] = float(self.z)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AddPointSurfaceEdit:
-        return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-            z=float(data["z"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SetHeightSurfaceEdit(SurfaceEdit):
-    """
-    Attributes:
-        x: Unit: length.
-        y: Unit: length.
-        z: Unit: elevation.
-    """
-    TAG_VALUE: ClassVar[str] = "setHeight"
-    x: float
-    y: float
-    z: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "setHeight"}
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        out["z"] = float(self.z)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SetHeightSurfaceEdit:
-        return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-            z=float(data["z"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AddEdgeSurfaceEdit(SurfaceEdit):
-    """
-    Attributes:
-        ax: Unit: length.
-        ay: Unit: length.
-        bx: Unit: length.
-        by: Unit: length.
-    """
-    TAG_VALUE: ClassVar[str] = "addEdge"
-    ax: float
-    ay: float
-    bx: float
-    by: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "addEdge"}
-        out["ax"] = float(self.ax)
-        out["ay"] = float(self.ay)
-        out["bx"] = float(self.bx)
-        out["by"] = float(self.by)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AddEdgeSurfaceEdit:
-        return cls(
-            ax=float(data["ax"]),
-            ay=float(data["ay"]),
-            bx=float(data["bx"]),
-            by=float(data["by"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RemoveTriangleSurfaceEdit(SurfaceEdit):
-    """
-    Attributes:
-        x: Unit: length.
-        y: Unit: length.
-    """
-    TAG_VALUE: ClassVar[str] = "removeTriangle"
-    x: float
-    y: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "removeTriangle"}
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RemoveTriangleSurfaceEdit:
-        return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class PasteSurfaceEdit(SurfaceEdit):
-    """Yüzey yapıştır: another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
-    and its corners and edges come in; the rest is triangulated anew round it.
-    """
-    TAG_VALUE: ClassVar[str] = "paste"
-    terrain: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"op": "paste"}
-        out["terrain"] = self.terrain
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> PasteSurfaceEdit:
-        return cls(
-            terrain=data["terrain"],
         )
 
 
@@ -90428,9 +78204,6 @@ _CAD_ELEMENT: dict[str, type[CadElement]] = {"point": PointCadElement, "segment"
 _CASEWORK_CHANGE: dict[str, type[CaseworkChange]] = {"module": ModuleCaseworkChange, "recipe": RecipeCaseworkChange, "release": ReleaseCaseworkChange}
 
 
-_CELL: dict[str, type[Cell]] = {"any": AnyCell, "empty": EmptyCell, "code": CodeCell}
-
-
 _CLIP_BOUNDARY: dict[str, type[ClipBoundary]] = {"rectangle": RectangleClipBoundary, "polygon": PolygonClipBoundary}
 
 
@@ -90456,9 +78229,6 @@ _CRS_PLANE: dict[str, type[CrsPlane]] = {"similarity": SimilarityCrsPlane, "affi
 
 
 _CRS_SYSTEM: dict[str, type[CrsSystem]] = {"tm": TmCrsSystem, "geographic": GeographicCrsSystem, "local": LocalCrsSystem}
-
-
-_CULVERT_SHAPE_DEF: dict[str, type[CulvertShapeDef]] = {"pipe": PipeCulvertShapeDef, "box": BoxCulvertShapeDef}
 
 
 _CURVE_CONSTRUCTION: dict[str, type[CurveConstruction]] = {"circleTwoPoints": CircleTwoPointsCurveConstruction, "circleThreePoints": CircleThreePointsCurveConstruction, "circleTangentTangentRadius": CircleTangentTangentRadiusCurveConstruction, "circleTangents": CircleTangentsCurveConstruction, "arcThreePoints": ArcThreePointsCurveConstruction, "arcStartCentreEnd": ArcStartCentreEndCurveConstruction, "arcStartCentreAngle": ArcStartCentreAngleCurveConstruction, "arcStartCentreChord": ArcStartCentreChordCurveConstruction, "arcStartEndAngle": ArcStartEndAngleCurveConstruction, "arcStartEndDirection": ArcStartEndDirectionCurveConstruction, "arcStartEndRadius": ArcStartEndRadiusCurveConstruction, "arcContinue": ArcContinueCurveConstruction, "ellipseAxis": EllipseAxisCurveConstruction, "ellipseCentre": EllipseCentreCurveConstruction}
@@ -90491,7 +78261,7 @@ _ELEMENT_TYPES_OPERATION: dict[str, type[ElementTypesOperation]] = {"define": De
 _ELEVATIONS_OPERATION: dict[str, type[ElevationsOperation]] = {"derive": DeriveElevationsOperation, "refresh": RefreshElevationsOperation, "release": ReleaseElevationsOperation}
 
 
-_ENTITY: dict[str, type[Entity]] = {"point": PointEntity, "line": LineEntity, "polyline": PolylineEntity, "polygon": PolygonEntity, "circle": CircleEntity, "arc": ArcEntity, "ellipse": EllipseEntity, "spline": SplineEntity, "nurbs": NurbsEntity, "xline": XlineEntity, "ray": RayEntity, "text": TextEntity, "dimension": DimensionEntity, "hatch": HatchEntity, "insert": InsertEntity, "leader": LeaderEntity, "table": TableEntity, "image": ImageEntity, "raster": RasterEntity, "pointcloud": PointcloudEntity, "wall": WallEntity, "opening": OpeningEntity, "space": SpaceEntity, "slab": SlabEntity, "mass": MassEntity, "grid": GridEntity, "column": ColumnEntity, "beam": BeamEntity, "roof": RoofEntity, "railing": RailingEntity, "stair": StairEntity, "ramp": RampEntity, "tag": TagEntity, "viewmark": ViewmarkEntity, "record": RecordEntity}
+_ENTITY: dict[str, type[Entity]] = {"point": PointEntity, "line": LineEntity, "polyline": PolylineEntity, "polygon": PolygonEntity, "circle": CircleEntity, "arc": ArcEntity, "ellipse": EllipseEntity, "spline": SplineEntity, "nurbs": NurbsEntity, "xline": XlineEntity, "ray": RayEntity, "text": TextEntity, "dimension": DimensionEntity, "hatch": HatchEntity, "insert": InsertEntity, "leader": LeaderEntity, "table": TableEntity, "image": ImageEntity, "raster": RasterEntity, "pointcloud": PointcloudEntity, "wall": WallEntity, "opening": OpeningEntity, "space": SpaceEntity, "slab": SlabEntity, "mass": MassEntity, "grid": GridEntity, "column": ColumnEntity, "beam": BeamEntity, "roof": RoofEntity, "railing": RailingEntity, "stair": StairEntity, "ramp": RampEntity, "tag": TagEntity, "viewmark": ViewmarkEntity}
 
 
 _ENTITY_EDIT: dict[str, type[EntityEdit]] = {"ellipseAxis": EllipseAxisEntityEdit, "update": UpdateEntityEdit, "replace": ReplaceEntityEdit, "add": AddEntityEdit, "remove": RemoveEntityEdit}
@@ -90510,9 +78280,6 @@ _FIELD_EDIT: dict[str, type[FieldEdit]] = {"insert": InsertFieldEdit, "remove": 
 
 
 _FIELD_SOURCE: dict[str, type[FieldSource]] = {"object": ObjectFieldSource, "project": ProjectFieldSource}
-
-
-_FORM_ITEM: dict[str, type[FormItem]] = {"tab": TabFormItem, "group": GroupFormItem, "field": FieldFormItem, "note": NoteFormItem, "related": RelatedFormItem, "attachments": AttachmentsFormItem, "location": LocationFormItem, "divider": DividerFormItem, "action": ActionFormItem}
 
 
 _HATCH_CURVE: dict[str, type[HatchCurve]] = {"ellipse": EllipseHatchCurve, "nurbs": NurbsHatchCurve}
@@ -90564,9 +78331,6 @@ _MEETING: dict[str, type[Meeting]] = {"distances": DistancesMeeting, "bearings":
 
 
 _MODULES_OPERATION: dict[str, type[ModulesOperation]] = {"define": DefineModulesOperation, "place": PlaceModulesOperation, "addMembers": AddMembersModulesOperation, "removeMembers": RemoveMembersModulesOperation, "repeat": RepeatModulesOperation, "update": UpdateModulesOperation, "except": ExceptModulesOperation, "restore": RestoreModulesOperation, "detach": DetachModulesOperation, "rename": RenameModulesOperation, "remove": RemoveModulesOperation}
-
-
-_NETWORK_DIRECTION: dict[str, type[NetworkDirection]] = {"both": BothNetworkDirection, "digitized": DigitizedNetworkDirection, "field": FieldNetworkDirection}
 
 
 _NORTH_DIRECTION: dict[str, type[NorthDirection]] = {"plan": PlanNorthDirection, "true": TrueNorthDirection, "angle": AngleNorthDirection}
@@ -90674,9 +78438,6 @@ _PARAMETER_EDIT: dict[str, type[ParameterEdit]] = {"add": AddParameterEdit, "set
 _PARTITION_EXTENT: dict[str, type[PartitionExtent]] = {"source": SourcePartitionExtent, "between": BetweenPartitionExtent, "length": LengthPartitionExtent}
 
 
-_PAVEMENT_EDGE: dict[str, type[PavementEdge]] = {"vertical": VerticalPavementEdge, "slope": SlopePavementEdge}
-
-
 _PERFORMANCE_OPERATION: dict[str, type[PerformanceOperation]] = {"objects": ObjectsPerformanceOperation, "exits": ExitsPerformanceOperation, "wallStyle": WallStylePerformanceOperation, "openingType": OpeningTypePerformanceOperation, "material": MaterialPerformanceOperation, "building": BuildingPerformanceOperation}
 
 
@@ -90710,9 +78471,6 @@ _REVIEW_NOTE_OP: dict[str, type[ReviewNoteOp]] = {"add": AddReviewNoteOp, "updat
 _SCHEDULE_OPERATION: dict[str, type[ScheduleOperation]] = {"cell": CellScheduleOperation, "set": SetScheduleOperation}
 
 
-_SECTION_STATIONS: dict[str, type[SectionStations]] = {"range": RangeSectionStations, "breaks": BreaksSectionStations, "stations": StationsSectionStations, "lines": LinesSectionStations}
-
-
 _SELECT_REGION: dict[str, type[SelectRegion]] = {"properties": PropertiesSelectRegion, "window": WindowSelectRegion, "crossing": CrossingSelectRegion, "fence": FenceSelectRegion, "polygon": PolygonSelectRegion, "circle": CircleSelectRegion, "containing": ContainingSelectRegion, "point": PointSelectRegion, "all": AllSelectRegion, "objects": ObjectsSelectRegion, "invert": InvertSelectRegion, "similar": SimilarSelectRegion}
 
 
@@ -90738,12 +78496,6 @@ _SPACES_OPERATION: dict[str, type[SpacesOperation]] = {"set": SetSpacesOperation
 
 
 _SUB_PLACE: dict[str, type[SubPlace]] = {"node": NodeSubPlace, "start": StartSubPlace, "end": EndSubPlace, "center": CenterSubPlace, "vertex": VertexSubPlace, "mid": MidSubPlace, "along": AlongSubPlace}
-
-
-_SUPERELEVATION_METHOD: dict[str, type[SuperelevationMethod]] = {"curves": CurvesSuperelevationMethod, "stations": StationsSuperelevationMethod}
-
-
-_SURFACE_EDIT: dict[str, type[SurfaceEdit]] = {"addPoint": AddPointSurfaceEdit, "setHeight": SetHeightSurfaceEdit, "addEdge": AddEdgeSurfaceEdit, "removeTriangle": RemoveTriangleSurfaceEdit, "paste": PasteSurfaceEdit}
 
 
 _TABLE_EDIT: dict[str, type[TableEdit]] = {"setCell": SetCellTableEdit, "insertRows": InsertRowsTableEdit, "deleteRows": DeleteRowsTableEdit, "insertColumns": InsertColumnsTableEdit, "deleteColumns": DeleteColumnsTableEdit, "merge": MergeTableEdit, "unmerge": UnmergeTableEdit, "style": StyleTableEdit, "clearStyle": ClearStyleTableEdit, "field": FieldTableEdit, "unfield": UnfieldTableEdit, "rowHeight": RowHeightTableEdit, "columnWidth": ColumnWidthTableEdit, "fit": FitTableEdit, "columnAlign": ColumnAlignTableEdit, "header": HeaderTableEdit, "grid": GridTableEdit, "frame": FrameTableEdit, "breaks": BreaksTableEdit, "sourceKey": SourceKeyTableEdit, "sourceRule": SourceRuleTableEdit, "unlink": UnlinkTableEdit}
@@ -90783,23 +78535,15 @@ _XREFS_OPERATION: dict[str, type[XrefsOperation]] = {"attach": AttachXrefsOperat
 
 
 __all__ = [
-    "AcceptMethod",
-    "AcceptMethodName",
     "AcceptOptionsOperation",
     "AccuracyBasis",
     "AccuracyBasisName",
     "AccuracyReport",
     "AciPaperPlotStyleKey",
-    "ActionFormItem",
-    "ActionKind",
-    "ActionKindName",
-    "ActionRuns",
-    "ActionRunsName",
     "AddArmLeaderEdit",
     "AddAssetsPaperOp",
     "AddConstraintEdit",
     "AddDeliveryChange",
-    "AddEdgeSurfaceEdit",
     "AddEntityEdit",
     "AddFitCurveEdit",
     "AddGuidePaperOp",
@@ -90809,13 +78553,11 @@ __all__ = [
     "AddMembersModulesOperation",
     "AddMembersOptionsOperation",
     "AddParameterEdit",
-    "AddPointSurfaceEdit",
     "AddReviewNoteOp",
     "AddSheetPaperOp",
     "AddSlabsOperation",
     "AddUnderlayChange",
     "AddVariantPaperOp",
-    "AddressLocator",
     "AdjustPhotoEdit",
     "AdoptMaterialsOperation",
     "AffectReason",
@@ -90828,10 +78570,6 @@ __all__ = [
     "AlignPaperOp",
     "AlignTransform",
     "AlignedDimensionMeasure",
-    "AlignmentDef",
-    "AlignmentOffset",
-    "AlignmentPi",
-    "AlignmentStationing",
     "AllCornerPick",
     "AllPaperMapLayers",
     "AllPaperMapLevelChoice",
@@ -90866,10 +78604,6 @@ __all__ = [
     "AnnotativeOperation",
     "AnnotativeOperationName",
     "AnnotativeScale",
-    "AntennaReference",
-    "AntennaReferenceName",
-    "AntennaUsed",
-    "AnyCell",
     "ApplyComboOptionsOperation",
     "ApplyPageSetupPaperOp",
     "ApplyTemplatePaperOp",
@@ -90939,14 +78673,9 @@ __all__ = [
     "ArchWalk",
     "ArchWalked",
     "AreaExtractValue",
-    "AreaLabelMode",
-    "AreaLabelModeName",
-    "AreaLevel",
-    "AreaLevelName",
     "AreaOfUse",
     "AreaPart",
     "AreaRectangleFrame",
-    "AreaSource",
     "AreaTrimBoundaries",
     "AreaUnit",
     "AreaUnitName",
@@ -90992,12 +78721,9 @@ __all__ = [
     "AttachArchOperation",
     "AttachXrefsOperation",
     "Attachment",
-    "AttachmentAccept",
-    "AttachmentAcceptName",
     "AttachmentFacts",
     "AttachmentSource",
     "AttachmentSourceName",
-    "AttachmentsFormItem",
     "AttachmentsInspect",
     "AttachmentsInspected",
     "AttributeDefinition",
@@ -91013,8 +78739,6 @@ __all__ = [
     "AuditFinding",
     "AuditPurge",
     "AuditPurgeName",
-    "AuthKind",
-    "AuthKindName",
     "AuthorDeclaredBasis",
     "AutoPaperAnnotationScale",
     "AutoPaperLegendEntries",
@@ -91022,8 +78746,6 @@ __all__ = [
     "AzimuthDimensionMeasure",
     "BackgroundHatchEdit",
     "BaselineDimensionMeasure",
-    "BaselineSolution",
-    "BaselineSolutionName",
     "BcfCamera",
     "BcfComment",
     "BcfCommentInput",
@@ -91110,7 +78832,6 @@ __all__ = [
     "BlocksTableSource",
     "BodyIfcChange",
     "BorderPaperItemKind",
-    "BothNetworkDirection",
     "BoundChange",
     "BoundaryCadElement",
     "BoundaryForm",
@@ -91119,11 +78840,9 @@ __all__ = [
     "Bounds",
     "BoxCorner",
     "BoxCornerName",
-    "BoxCulvertShapeDef",
     "BreakDimensionEdit",
     "BreakLine",
     "BreakLineName",
-    "BreaksSectionStations",
     "BreaksTableEdit",
     "BuildingLayout",
     "BuildingLayoutName",
@@ -91148,8 +78867,6 @@ __all__ = [
     "CadParameter",
     "CadWork",
     "CadWorkName",
-    "CalloutKind",
-    "CalloutKindName",
     "CaseworkBreak",
     "CaseworkBreakName",
     "CaseworkBuilt",
@@ -91180,7 +78897,6 @@ __all__ = [
     "CaseworkSide",
     "CaseworkSideName",
     "CeilingRange",
-    "Cell",
     "CellField",
     "CellFormula",
     "CellRange",
@@ -91200,8 +78916,6 @@ __all__ = [
     "ChangesetApply",
     "ChangesetStep",
     "ChangesetStepDone",
-    "CheckMoment",
-    "CheckMomentName",
     "CircleCadElement",
     "CircleConstructedCurve",
     "CircleCreate",
@@ -91235,13 +78949,9 @@ __all__ = [
     "ClosedPolylinesName",
     "CloudFormat",
     "CloudFormatName",
-    "CloudHeights",
     "CloudRender",
     "CloudRenderName",
-    "CloudReturns",
-    "CloudReturnsName",
     "CloudSource",
-    "CodeCell",
     "CodeOpeningTypesOperation",
     "CodesOpeningTypesOperation",
     "CoincidentConstraintRule",
@@ -91265,7 +78975,6 @@ __all__ = [
     "ColumnGapTarget",
     "ColumnGapTargetName",
     "ColumnGaps",
-    "ColumnRefers",
     "ColumnShape",
     "ColumnShapeName",
     "ColumnSideCadElement",
@@ -91275,7 +78984,6 @@ __all__ = [
     "ColumnsDistances",
     "ColumnsDistancesInput",
     "ColumnsPlan",
-    "Combination",
     "CombineTextEdit",
     "CombosCompared",
     "CompareAgainst",
@@ -91318,10 +79026,6 @@ __all__ = [
     "CornerHatchOrigin",
     "CornerPick",
     "CornersRectangleFrame",
-    "CorrelationBlock",
-    "CorridorDef",
-    "CorridorRefineDef",
-    "CorridorRegionDef",
     "CountExplodeDensity",
     "CountExtractValue",
     "CountScope",
@@ -91331,8 +79035,6 @@ __all__ = [
     "CreateSpaceSeparatorOperation",
     "CropPhotoEdit",
     "CrossingSelectRegion",
-    "CrossingSide",
-    "CrossingSideName",
     "CrsBase",
     "CrsChain",
     "CrsDefinition",
@@ -91346,26 +79048,16 @@ __all__ = [
     "CrsSystem",
     "CrsTransform",
     "CrsTransformed",
-    "CulvertDef",
-    "CulvertFlow",
-    "CulvertFlowName",
-    "CulvertShapeDef",
     "CurtainGrid",
     "CurveConstruction",
     "CurveEdit",
     "CurvesConstruct",
     "CurvesConstructed",
     "CurvesEdit",
-    "CurvesSuperelevationMethod",
     "CustomDatum",
     "CustomPaperLegendEntries",
     "CustomSheetTemplateSource",
-    "DataGeometry",
-    "DataLayer",
-    "DataText",
     "DatasetDim",
-    "DatasetInfo",
-    "DatasetParty",
     "DatumTransform",
     "Declared",
     "DeclaredBasis",
@@ -91417,10 +79109,8 @@ __all__ = [
     "DetailRequest",
     "DetailTablePart",
     "DeviationExplodeDensity",
-    "DeviceTerminal",
     "DiameterConstraintRule",
     "DiameterDimensionMeasure",
-    "DigitizedNetworkDirection",
     "DimensionArrow",
     "DimensionArrowName",
     "DimensionBond",
@@ -91502,15 +79192,11 @@ __all__ = [
     "DivideBlock",
     "DivideEnds",
     "DivideEndsName",
-    "DividerFormItem",
     "Division",
     "DmsPaperGridLabelFormat",
     "DocumentDeclaredBasis",
     "DonutCreate",
     "DoorApproachProfile",
-    "DoorSource",
-    "DraftParcel",
-    "DraftRing",
     "DrawingAudit",
     "DrawingAudited",
     "DrawingCompare",
@@ -91546,8 +79232,6 @@ __all__ = [
     "EdgeRegularFrame",
     "EdgeShiftShapeWork",
     "EdgeStraightened",
-    "EditGrouping",
-    "EditGroupingName",
     "EditOperation",
     "EditOperationName",
     "EditTablesOperation",
@@ -91590,7 +79274,6 @@ __all__ = [
     "EllipsePaperShapeKind",
     "Ellipsoid",
     "EmbedImagesOperation",
-    "EmptyCell",
     "EmptyIfcValue",
     "EmsalCount",
     "EmsalCountName",
@@ -91672,11 +79355,6 @@ __all__ = [
     "EscapeWalk",
     "EscapesDrawn",
     "EscapesPlan",
-    "EventLink",
-    "EventLinkKind",
-    "EventLinkKindName",
-    "EventSide",
-    "EventSideName",
     "ExceptModulesOperation",
     "ExchangeCell",
     "ExchangeCheck",
@@ -91703,7 +79381,6 @@ __all__ = [
     "ExportTable",
     "ExpressionPaperGridLabelFormat",
     "ExtendWallsOperation",
-    "ExtensionPin",
     "ExtensionPointConstruction",
     "ExtentsPaperPlotArea",
     "ExtractAreaUnit",
@@ -91724,20 +79401,12 @@ __all__ = [
     "ExtractValue",
     "ExtractionRecipe",
     "ExtractionTableSource",
-    "FeatureFeed",
-    "FeedKind",
-    "FeedKindName",
     "FenceSelectRegion",
     "FieldBroken",
     "FieldBrokenName",
     "FieldChoice",
-    "FieldColumn",
-    "FieldDomain",
     "FieldEdit",
-    "FieldFormItem",
     "FieldFormat",
-    "FieldGroup",
-    "FieldNetworkDirection",
     "FieldRename",
     "FieldSource",
     "FieldTableEdit",
@@ -91783,19 +79452,7 @@ __all__ = [
     "FontsReported",
     "FormAnswer",
     "FormAnswerChange",
-    "FormBody",
-    "FormCheck",
-    "FormComment",
-    "FormItem",
-    "FormLookup",
-    "FormRelease",
     "FormRow",
-    "FormTest",
-    "FormTestExpect",
-    "FormTranslation",
-    "FormWidget",
-    "FormWidgetName",
-    "FormWorkflow",
     "FormatFieldEdit",
     "FoundSnap",
     "FourthCornerConstruction",
@@ -91814,7 +79471,6 @@ __all__ = [
     "GeorefPoint",
     "GeorefSource",
     "GivenPaperPointNaming",
-    "GnssPoint",
     "GradePointKind",
     "GradePointKindName",
     "GradedPoint",
@@ -91840,12 +79496,8 @@ __all__ = [
     "GridsCreate",
     "GridsCreated",
     "GridsPlan",
-    "GroupFormItem",
     "GroupPaperItemKind",
     "GroupPaperOp",
-    "GuardrailDef",
-    "GuardrailRuleDef",
-    "GuardrailWarrantDef",
     "HatchAssoc",
     "HatchCurve",
     "HatchDrawOrder",
@@ -91876,16 +79528,6 @@ __all__ = [
     "HatchesEdit",
     "HatchesEdited",
     "HatchesPlan",
-    "HaulApprovalDef",
-    "HaulApprovedSite",
-    "HaulBarrierDef",
-    "HaulCostDef",
-    "HaulDef",
-    "HaulNetworkDef",
-    "HaulSiteDef",
-    "HaulSiteKind",
-    "HaulSiteKindName",
-    "HaulUnsuitableDef",
     "HeaderTableEdit",
     "HeightKind",
     "HeightKindName",
@@ -91940,7 +79582,6 @@ __all__ = [
     "ImportOpeningTypesOperation",
     "ImportPdf",
     "ImportedLayer",
-    "InfoCard",
     "InputSpaceNumberOrder",
     "InscribedRegularFrame",
     "InsertClip",
@@ -91976,63 +79617,18 @@ __all__ = [
     "IslandStyleName",
     "IsolateIsolationAction",
     "IsolationAction",
-    "ItemWords",
     "JambCadElement",
     "JambEnd",
     "JambEndName",
     "JoggedDimensionMeasure",
-    "JoinAggregate",
-    "JoinHow",
-    "JoinHowName",
-    "JoinKeep",
-    "JoinKeepName",
-    "JoinSource",
-    "JoinView",
     "JoinWallsOperation",
     "JoinedExtractValue",
     "JoinsWallsOperation",
-    "JunctionDef",
     "JunctionFix",
     "JunctionFixed",
-    "JunctionKind",
-    "JunctionKindName",
-    "JunctionLayer",
-    "JunctionLegDef",
     "JunctionRepairStep",
-    "JunctionRole",
-    "JunctionRoleName",
-    "KeptAdjustedPoint",
-    "KeptAdjustment",
-    "KeptAdjustmentKind",
-    "KeptAdjustmentKindName",
     "KindExtractValue",
-    "LabelAbbreviate",
-    "LabelAlign",
-    "LabelAlignName",
-    "LabelBackground",
-    "LabelCallout",
-    "LabelClass",
-    "LabelHalo",
-    "LabelInk",
-    "LabelInkName",
-    "LabelObstacle",
-    "LabelOverlap",
-    "LabelOverlapName",
-    "LabelPin",
-    "LabelPlacement",
-    "LabelPlacementName",
-    "LabelPosition",
-    "LabelPositionName",
-    "LabelShadow",
-    "LabelShape",
-    "LabelShapeName",
-    "LabelStack",
-    "LabelStyle",
-    "LabelWord",
-    "LabelsMode",
-    "LabelsModeName",
     "LatticeArrayLayout",
-    "LayerAction",
     "LayerCompose",
     "LayerDerivation",
     "LayerEditOperation",
@@ -92041,28 +79637,20 @@ __all__ = [
     "LayerField",
     "LayerFieldKind",
     "LayerFieldKindName",
-    "LayerFilter",
     "LayerFound",
     "LayerGeometry",
     "LayerGeometryChoice",
     "LayerGeometryChoiceName",
     "LayerGeometryName",
-    "LayerIndex",
-    "LayerLabels",
     "LayerMask",
-    "LayerMobile",
-    "LayerMobileName",
     "LayerNode",
     "LayerNodeType",
     "LayerNodeTypeName",
-    "LayerOrigin",
     "LayerPaperCoordSource",
     "LayerPaperTableSource",
-    "LayerRule",
     "LayerSetOperation",
     "LayerSetOperationName",
     "LayerSnap",
-    "LayerSourceCrs",
     "LayerState",
     "LayerStateNode",
     "LayerStatesDone",
@@ -92070,8 +79658,6 @@ __all__ = [
     "LayerStatesOperation",
     "LayerStatesOperationName",
     "LayerStyle",
-    "LayerSubtypes",
-    "LayerTime",
     "LayerTranslation",
     "LayersChanged",
     "LayersEdit",
@@ -92133,8 +79719,6 @@ __all__ = [
     "LineEntityGeometry",
     "LineGroups",
     "LineGroupsName",
-    "LineLabelMode",
-    "LineLabelModeName",
     "LinePaperItemKind",
     "LinePerpendicularReference",
     "LinePlan",
@@ -92145,14 +79729,10 @@ __all__ = [
     "LineTypesEdited",
     "LineTypesOperation",
     "LineTypesOperationName",
-    "LineageOperation",
-    "LineageOperationName",
-    "LineageRecord",
     "LinearBlockParameter",
     "LinearDimensionMeasure",
     "LinesCornerPick",
     "LinesMeeting",
-    "LinesSectionStations",
     "LinkTablesOperation",
     "ListIfcValue",
     "ListPaperMapLayers",
@@ -92161,25 +79741,14 @@ __all__ = [
     "LocalDefinition",
     "LocalRules",
     "LocalRulesName",
-    "LocationFormItem",
     "LockPaperOp",
     "LogicalIfcValue",
     "LookLeaderEdit",
     "LookPart",
     "LookPartName",
     "LookupBlockParameter",
-    "LookupCopy",
-    "LookupDuplicates",
-    "LookupDuplicatesName",
-    "LookupMatch",
-    "LookupRelation",
-    "LookupRelationName",
     "LookupRow",
-    "LookupSort",
-    "LookupSpatial",
     "MapPaperItemKind",
-    "MapSurvey",
-    "MapWork",
     "MarkReference",
     "MassEntity",
     "MassesCreate",
@@ -92207,8 +79776,6 @@ __all__ = [
     "MeasuredPoint",
     "Meeting",
     "Member",
-    "MergePolicy",
-    "MergePolicyName",
     "MergeSpacesOperation",
     "MergeTableEdit",
     "MessagePaperEmptyTable",
@@ -92253,8 +79820,6 @@ __all__ = [
     "ModulesOperation",
     "ModulesQueried",
     "ModulesQuery",
-    "MonitoringReview",
-    "MonitoringReviewer",
     "MoveBlockAction",
     "MoveControlCurveEdit",
     "MoveDimensionSetEdit",
@@ -92281,25 +79846,6 @@ __all__ = [
     "NavigateViewportPaperOp",
     "NavigatorRead",
     "NavigatorReadResult",
-    "NetworkClosures",
-    "NetworkConnect",
-    "NetworkConnectName",
-    "NetworkCost",
-    "NetworkCostKind",
-    "NetworkCostKindName",
-    "NetworkDef",
-    "NetworkDirection",
-    "NetworkKind",
-    "NetworkKindName",
-    "NetworkLayer",
-    "NetworkLevels",
-    "NetworkPeriod",
-    "NetworkProfile",
-    "NetworkSubnetworks",
-    "NetworkTerminals",
-    "NetworkTurns",
-    "NetworkUTurns",
-    "NetworkUTurnsName",
     "NewBeam",
     "NewColumn",
     "NewConstraint",
@@ -92324,7 +79870,6 @@ __all__ = [
     "NorthCreated",
     "NorthDirection",
     "NorthPlan",
-    "NoteFormItem",
     "NumberIfcValue",
     "NumberPlace",
     "NumberPlaceName",
@@ -92351,8 +79896,6 @@ __all__ = [
     "ObjectsPerformanceOperation",
     "ObjectsSelectRegion",
     "ObjectsTrimBoundaries",
-    "ObstacleKind",
-    "ObstacleKindName",
     "OffsetApproximation",
     "OffsetApproximationReport",
     "OffsetBy",
@@ -92448,7 +79991,6 @@ __all__ = [
     "OriginHatchEdit",
     "OriginUcsTo",
     "OverriddenExtractValue",
-    "PackageEmbedded",
     "PackageLeft",
     "PackageProject",
     "PackageResource",
@@ -92458,8 +80000,6 @@ __all__ = [
     "PackageResourceKindName",
     "PackageResult",
     "PackageReviewed",
-    "PackageWay",
-    "PackageWayName",
     "PackagedFile",
     "PackagedKind",
     "PackagedKindName",
@@ -92649,11 +80189,6 @@ __all__ = [
     "ParametersEdited",
     "ParametersOperation",
     "ParametersOperationName",
-    "ParcelApproval",
-    "ParcelDocument",
-    "ParcelDraft",
-    "ParcelRegister",
-    "ParkedPin",
     "ParkingTableSource",
     "PartitionDirection",
     "PartitionDirectionName",
@@ -92669,7 +80204,6 @@ __all__ = [
     "PasteConflictsName",
     "PasteRenamed",
     "PasteReport",
-    "PasteSurfaceEdit",
     "PatLineProblem",
     "PathArrayLayout",
     "PathEntity",
@@ -92684,14 +80218,6 @@ __all__ = [
     "PatternTileKindName",
     "PatternUnit",
     "PatternUnitName",
-    "PavementDef",
-    "PavementEdge",
-    "PavementLayerDef",
-    "PayBookDef",
-    "PayItemDef",
-    "PayMeasure",
-    "PayMeasureName",
-    "PayRuleDef",
     "PdfCurveOutput",
     "PdfCurveOutputName",
     "PdfExported",
@@ -92724,28 +80250,17 @@ __all__ = [
     "PhotosEdit",
     "PickedEntity",
     "PicturePaperItemKind",
-    "PipeCulvertShapeDef",
     "PlaceMeasuredPoint",
     "PlaceModulesOperation",
     "PlaceOn",
     "PlacementArrayEdit",
-    "PlanCornerShape",
-    "PlanCornerShapeName",
-    "PlanCornerStep",
-    "PlanCorners",
-    "PlanDesign",
-    "PlanDraft",
-    "PlanDraftChange",
     "PlanLayerRole",
     "PlanNorthDirection",
     "PlanNote",
     "PlanNoteKey",
     "PlanNoteKeyName",
-    "PlanPart",
-    "PlanPartName",
     "PlanRole",
     "PlanRoleName",
-    "PlatformDef",
     "PlotStylesImport",
     "PlotStylesImported",
     "PointBinding",
@@ -92761,11 +80276,8 @@ __all__ = [
     "PointEntityGeometry",
     "PointHatchOrigin",
     "PointHatchRegion",
-    "PointLabelMode",
-    "PointLabelModeName",
     "PointPart",
     "PointPlan",
-    "PointRevision",
     "PointSelectRegion",
     "PointShape",
     "PointShapeName",
@@ -92774,7 +80286,6 @@ __all__ = [
     "PointStyle",
     "PointSymbol",
     "PointSymbolName",
-    "PointVelocity",
     "PointcloudEntity",
     "PointcloudEntityGeometry",
     "PointsBetweenConstruction",
@@ -92806,13 +80317,6 @@ __all__ = [
     "PreflightSheets",
     "PreviousPublication",
     "PrimaryOptionsOperation",
-    "ProfileCrossingDef",
-    "ProfileDef",
-    "ProfileFileKind",
-    "ProfileFileKindName",
-    "ProfileForbid",
-    "ProfileLimit",
-    "ProfilePvi",
     "ProgramAssign",
     "ProgramBuilding",
     "ProgramCheck",
@@ -92830,10 +80334,7 @@ __all__ = [
     "ProgramUnitShare",
     "ProgramWing",
     "ProjectFieldSource",
-    "ProjectForm",
     "ProjectPackaged",
-    "ProjectProfileFile",
-    "ProjectRelation",
     "ProjectSettings",
     "ProjectStandardDocument",
     "ProjectStyles",
@@ -92876,7 +80377,6 @@ __all__ = [
     "RampsCreate",
     "RampsCreated",
     "RampsPlan",
-    "RangeSectionStations",
     "RasterDataset",
     "RasterEntity",
     "RasterEntityGeometry",
@@ -92902,11 +80402,6 @@ __all__ = [
     "RecipeLevel",
     "RecipePen",
     "RecipeViewsOp",
-    "RecordEntity",
-    "RecordedBoundary",
-    "RecordedLength",
-    "RecordedParcel",
-    "RecordedRing",
     "RecreateHatchEdit",
     "RectPaperShapeKind",
     "RectangleClipBoundary",
@@ -92928,13 +80423,6 @@ __all__ = [
     "RegularFrame",
     "RegularPolygonCreate",
     "RehostOpeningsOperation",
-    "RelatedAction",
-    "RelatedActionName",
-    "RelatedFormItem",
-    "RelatedView",
-    "RelatedViewName",
-    "RelationDelete",
-    "RelationDeleteName",
     "ReleaseCaseworkChange",
     "ReleaseElevationsOperation",
     "RelinkImagesOperation",
@@ -92964,7 +80452,6 @@ __all__ = [
     "RemoveParameterEdit",
     "RemoveReviewNoteOp",
     "RemoveSheetPaperOp",
-    "RemoveTriangleSurfaceEdit",
     "RemoveUnderlayChange",
     "RemoveVariantPaperOp",
     "RenameElementTypesOperation",
@@ -93010,7 +80497,6 @@ __all__ = [
     "RespondDeliveryChange",
     "RestoreHiddenDimensionSetEdit",
     "RestoreModulesOperation",
-    "RetainingWallDef",
     "RetargetViewMarksOperation",
     "RevcloudCreate",
     "RevcloudFrame",
@@ -93033,34 +80519,13 @@ __all__ = [
     "ReviewOrigin",
     "ReviewOriginName",
     "ReviewPackage",
-    "ReviewPhrase",
-    "ReviewPhraseName",
     "ReviewReply",
     "ReviewStatus",
     "ReviewStatusName",
-    "ReviewedEpoch",
-    "ReviewedJob",
-    "ReviewedLevel",
-    "ReviewedMark",
-    "ReviewedState",
-    "ReviewedStateName",
-    "ReviewedThresholds",
-    "ReviewerRole",
-    "ReviewerRoleName",
     "RevisionMarked",
     "RevisionPlan",
     "RevisionsMark",
-    "RinexFacts",
     "RingGeometry",
-    "RoadDrawingDef",
-    "RoadDrawingSource",
-    "RoadSettings",
-    "RoadSheetDef",
-    "RoadSheetSetDef",
-    "RoadSource",
-    "RoadSourceKind",
-    "RoadSourceKindName",
-    "RoadSurfaceSource",
     "RoofEntity",
     "RoofLayer",
     "RoofLayerKind",
@@ -93090,7 +80555,6 @@ __all__ = [
     "ScaleBasisName",
     "ScaleBlockAction",
     "ScaleTransform",
-    "ScenarioInfo",
     "ScheduleCell",
     "ScheduleColumn",
     "ScheduleColumnInfo",
@@ -93112,8 +80576,6 @@ __all__ = [
     "SchedulesPlan",
     "SchedulesQueried",
     "SchedulesQuery",
-    "SectionSetDef",
-    "SectionStations",
     "SectorCreate",
     "SegmentCadElement",
     "SelectKind",
@@ -93125,11 +80587,6 @@ __all__ = [
     "SequencePaperPointNaming",
     "SeriesSide",
     "SeriesSideName",
-    "ServiceConnection",
-    "ServiceKind",
-    "ServiceKindName",
-    "ServiceLayer",
-    "ServiceParam",
     "SetArchOperation",
     "SetAtlasPaperOp",
     "SetCellTableEdit",
@@ -93139,7 +80596,6 @@ __all__ = [
     "SetExportPaperOp",
     "SetFrame",
     "SetFramesPaperOp",
-    "SetHeightSurfaceEdit",
     "SetInsertsClipOperation",
     "SetItemPropsPaperOp",
     "SetItemsPaperOp",
@@ -93219,8 +80675,6 @@ __all__ = [
     "ShiftWallsOperation",
     "ShowHeaderPaperEmptyTable",
     "ShownExtractValue",
-    "SignatureKind",
-    "SignatureKindName",
     "SimilarCriteria",
     "SimilarSelectRegion",
     "SimilarityCrsPlane",
@@ -93269,21 +80723,14 @@ __all__ = [
     "SlabsOperation",
     "SlabsPlan",
     "SlopeDimensionMeasure",
-    "SlopePavementEdge",
     "SnapFind",
     "SnapFound",
     "SnapKindName",
     "SnapKindNameName",
-    "SolutionKind",
-    "SolutionKindName",
     "SolveConstraintEdit",
     "SolveStatus",
     "SolveStatusName",
-    "SourceBase",
     "SourceKeyTableEdit",
-    "SourceKind",
-    "SourceKindName",
-    "SourceLink",
     "SourceOverrides",
     "SourceOverridesName",
     "SourcePartitionExtent",
@@ -93337,14 +80784,10 @@ __all__ = [
     "SplitAreaWork",
     "SplitMethod",
     "SplitMethodName",
-    "SplitPolicy",
-    "SplitPolicyName",
     "SplitShapeWork",
     "SplitSpacesOperation",
     "SplitTextEdit",
     "SplitWallsOperation",
-    "StackMode",
-    "StackModeName",
     "StairEntity",
     "StairRow",
     "StairsCreate",
@@ -93389,10 +80832,6 @@ __all__ = [
     "StandardsResolve",
     "StandardsResolved",
     "StartSubPlace",
-    "StatedLength",
-    "StationEquationDef",
-    "StationsSectionStations",
-    "StationsSuperelevationMethod",
     "StepDivision",
     "StepExplodeDensity",
     "StepKind",
@@ -93400,7 +80839,6 @@ __all__ = [
     "StepWarning",
     "StoppedPublication",
     "StraightenTextEdit",
-    "StreetSource",
     "StretchBlockAction",
     "StretchWindow",
     "StructuralSystem",
@@ -93416,40 +80854,8 @@ __all__ = [
     "StylesImpact",
     "SubPlace",
     "SubRef",
-    "SubnetworkReach",
-    "SubnetworkReachName",
     "SubtractAreaWork",
     "SubtractSlabsOperation",
-    "Subtype",
-    "SubtypeField",
-    "SuperCurveDef",
-    "SuperRowDef",
-    "SuperelevationDef",
-    "SuperelevationMethod",
-    "SuperelevationPivot",
-    "SuperelevationPivotName",
-    "SurfaceCloudDef",
-    "SurfaceEdit",
-    "SurfaceExclusion",
-    "SurfaceSources",
-    "SurveyAdjustment",
-    "SurveyAntenna",
-    "SurveyBaseline",
-    "SurveyBaselineSession",
-    "SurveyCampaign",
-    "SurveyFile",
-    "SurveyFileFormat",
-    "SurveyFileFormatName",
-    "SurveyGrid",
-    "SurveyKnown",
-    "SurveyPoint",
-    "SurveyReceiver",
-    "SurveyResult",
-    "SurveySession",
-    "SurveySettings",
-    "SurveySolution",
-    "SurveyTolerance",
-    "SurveyUse",
     "SymbolPlace",
     "SymbolPlaceAs",
     "SymbolPlaceAsName",
@@ -93462,12 +80868,10 @@ __all__ = [
     "SystemColumns",
     "SystemPaperPrintDevice",
     "SystemSheetTemplateSource",
-    "TabFormItem",
     "TableAlign",
     "TableAlignName",
     "TableBreaks",
     "TableCellStyleDef",
-    "TableCheck",
     "TableEdit",
     "TableEntity",
     "TableEntityGeometry",
@@ -93481,9 +80885,7 @@ __all__ = [
     "TableRefreshName",
     "TableReport",
     "TableSource",
-    "TableStyle",
     "TableStyleDef",
-    "TableUnique",
     "TablesEdit",
     "TablesEdited",
     "TablesOperation",
@@ -93509,24 +80911,14 @@ __all__ = [
     "TangentLineConstruction",
     "TangentsCurveEdit",
     "TargetReference",
-    "TemplateBenchDef",
-    "TemplateComponentDef",
-    "TemplateComponentKind",
-    "TemplateComponentKindName",
-    "TemplateDef",
-    "TemplateDitchDef",
     "TemplatePreserved",
     "TemplateRenameViewsOp",
     "TemplateReview",
     "TemplateSettingsMode",
     "TemplateSettingsModeName",
-    "TemplateSideDef",
     "TemplateViewsOp",
     "TemplatesApplied",
     "TemplatesApply",
-    "TerminalConfig",
-    "TerminalDevice",
-    "TerrainSurfaceDef",
     "TextAlign",
     "TextAlignName",
     "TextColumns",
@@ -93557,10 +80949,6 @@ __all__ = [
     "ThemePaperMapLayers",
     "ThroughOffsetBy",
     "TileBox",
-    "TileGrid",
-    "TileMatrix",
-    "TimeSystem",
-    "TimeSystemName",
     "TitleBlockPaperItemKind",
     "TmCrsSystem",
     "TmDefinition",
@@ -93573,16 +80961,6 @@ __all__ = [
     "ToleranceKindName",
     "ToolLayer",
     "ToolPalette",
-    "TopologyDecision",
-    "TopologyDecisionName",
-    "TopologyException",
-    "TopologyProfile",
-    "TopologyRule",
-    "TopologyRuleKind",
-    "TopologyRuleKindName",
-    "TopologyScope",
-    "TopologyScopeName",
-    "TopologySettings",
     "TotalLengthenChange",
     "TrackPointConstruction",
     "Transform",
@@ -93596,7 +80974,6 @@ __all__ = [
     "TrimWallsOperation",
     "TrimWindow",
     "TrueNorthDirection",
-    "TurnLayer",
     "TurnPhotoEdit",
     "TurnTextEdit",
     "TwoPointsUcsTo",
@@ -93660,7 +81037,6 @@ __all__ = [
     "VertexCornerPick",
     "VertexSubPlace",
     "VerticalConstraintRule",
-    "VerticalPavementEdge",
     "ViewCategory",
     "ViewCategoryName",
     "ViewLinkPaperViewportSource",
@@ -93688,18 +81064,6 @@ __all__ = [
     "ViewsOp",
     "VisibilityBlockParameter",
     "VisibilityState",
-    "VolumeApprovalDef",
-    "VolumeApprovalEnd",
-    "VolumeBenchDef",
-    "VolumeDef",
-    "VolumeDensities",
-    "VolumeFactorDef",
-    "VolumeMethod",
-    "VolumeMethodName",
-    "VolumeRule",
-    "VolumeRuleName",
-    "VolumeSources",
-    "VolumeStripDef",
     "WallAnchor",
     "WallAnchorName",
     "WallCadElement",
@@ -93740,9 +81104,6 @@ __all__ = [
     "WallReference",
     "WallReferenceName",
     "WallRow",
-    "WallShapeDef",
-    "WallSide",
-    "WallSideName",
     "WallStyleDef",
     "WallStyleMaterialTarget",
     "WallStylePerformanceOperation",
@@ -93767,15 +81128,6 @@ __all__ = [
     "WindowPaperPlotArea",
     "WindowSelectRegion",
     "Wipeout",
-    "WorkDerivation",
-    "WorkFile",
-    "WorkItem",
-    "WorkKind",
-    "WorkKindName",
-    "WorkProfile",
-    "WorkStatus",
-    "WorkStatusName",
-    "WorkflowStep",
     "Workspace",
     "WorkspaceName",
     "WorldHatchOrigin",
@@ -93815,8 +81167,6 @@ __all__ = [
     "Zone",
     "ZoneName",
     "Zoning",
-    "ZoningPlanData",
-    "ZoningSymbolPick",
     "ZoningTableSource",
     "ZsMoved",
 ]

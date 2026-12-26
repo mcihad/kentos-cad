@@ -694,7 +694,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
             }
         }
         // A cloud's place is its files': the commands refuse to move it.
-        Shape::PointCloud { .. } | Shape::Record {} => shape.clone(),
+        Shape::PointCloud { .. } => shape.clone(),
         // Its path maps and its lengths scale; mirrored, the path runs back, so its body stays on the side of its
         // path it was on, its components in their order (docs/adr/0339 §1).
         Shape::Wall { pts, bulges, wall } => {

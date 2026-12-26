@@ -440,7 +440,6 @@ fn too_dense_a_pattern_is_refused() {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         pts: vec![

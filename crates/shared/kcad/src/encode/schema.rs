@@ -7,20 +7,12 @@ use super::*;
 mod older;
 
 /// The oldest schema that holds the drawing: 39 when an object of it or of a
-/// block definition has a vertex measure, 35 when a layer has a filter,
-/// 34 when a layer has a time
-/// setting, a group is a scenario or a layer stands for a base layer,
-/// 33 when the project has a
-/// network, 32 when a layer is drawn from a
-/// service or has a feed, or the project has connections, 31
+/// block definition has a vertex measure, 31
 /// when it has a point cloud or a raster read from an address,
 /// 30 when the project has
 /// annotation heights or a dimension style lines, or a dimension of it or of
 /// a block definition has lines or a leader an arrowhead size or one of
-/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster,
-/// 28 when its survey settings
-/// name an a priori standard deviation, 27 when the
-/// project has topology settings, 26 when a layer has fields,
+/// the DXF arrowheads (docs/adr/0205), 29 when it has a raster, 26 when a layer has fields,
 /// 25 when a text of it or of a block definition has a
 /// curve (docs/adr/0196), 24 when it has a picture (docs/adr/0192), 23 when a
 /// hatch has a pattern, a gradient or a tie (docs/adr/0186), 22 when it has a table
@@ -31,8 +23,7 @@ mod older;
 /// (docs/adr/0182 §1), 19 when the project has layer
 /// states (docs/adr/0177 §4), 18 when a text of it writes an
 /// object's label (`labelOf`, `labelScale`), 17 when a polyline or a point,
-/// of it or of a block definition, has parts, 16 when its survey settings
-/// name the ground, 15 when they name a traverse tolerance, 14 when the project has survey settings, 13 when it has its own systems or datum choices, 12 when it has
+/// of it or of a block definition, has parts, 13 when it has its own systems or datum choices, 12 when it has
 /// a second system, 11 when it names a drawing unit, 10 when a layer has its own
 /// snapping, 9 when a dimension of it or of
 /// a block definition has one of schema 9's kinds or fields, 8 when it or a
@@ -60,21 +51,9 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_NAME_LINKS);
     }
-    // Schema 256: a node's place on the mobile clients.
-    if mobile(&doc.layers) {
-        return Some(crate::SCHEMA_WITH_LAYER_MOBILE);
-    }
     // Schema 255 (usage review UR-003): the layer each annotation tool draws on.
     if !doc.settings.tool_layers.is_empty() {
         return Some(crate::SCHEMA_WITH_TOOL_LAYERS);
-    }
-    // Schema 253: the monitoring reviews the project keeps.
-    if !doc.settings.monitoring_reviews.is_empty() {
-        return Some(crate::SCHEMA_WITH_MONITORING_REVIEWS);
-    }
-    // Schema 252: the adjustments the project keeps.
-    if !doc.settings.survey_adjustments.is_empty() {
-        return Some(crate::SCHEMA_WITH_KEPT_ADJUSTMENTS);
     }
     // Schema 251: a point cloud file's place in the drawing.
     if objs
@@ -82,47 +61,6 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
         .any(|e| matches!(e, Entity::PointCloud(c) if c.cloud.placed()))
     {
         return Some(crate::SCHEMA_WITH_CLOUD_POSES);
-    }
-    // Schema 250: a zoning plan's kept symbol choices and plan change drafts.
-    if doc.settings.zoning_plan.is_some() {
-        return Some(crate::SCHEMA_WITH_ZONING_DRAFTS);
-    }
-    // Schema 249: the parcel register's stated lengths, drafts or an approval.
-    if doc
-        .settings
-        .parcel_register
-        .as_ref()
-        .is_some_and(kentos_contracts::ParcelRegister::has_drafts)
-    {
-        return Some(crate::SCHEMA_WITH_PARCEL_DRAFTS);
-    }
-    // Schema 248: a GNSS archive's baseline sessions, kept limits, a network point's velocity.
-    if doc
-        .settings
-        .map_survey
-        .as_ref()
-        .is_some_and(kentos_contracts::MapSurvey::has_sessions)
-    {
-        return Some(crate::SCHEMA_WITH_GNSS_SESSIONS);
-    }
-    // Schema 247: a map work item's typed layers' profile.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_profiles)
-    {
-        return Some(crate::SCHEMA_WITH_WORK_PROFILES);
-    }
-    // Schema 246: a sheet's contour lines kept as a drawing, a layer as a drawing's source, drawing
-    // again whole.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_sheet_contour_drawings)
-    {
-        return Some(crate::SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS);
     }
     // Schema 245 (docs/adr/8050): a room module's columns, stairs, ramps, slabs, room separators and kitchen runs.
     if doc
@@ -367,63 +305,9 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_PLAN_CUT);
     }
-    // Schema 216: the parcel register.
-    if doc.settings.parcel_register.is_some() {
-        return Some(crate::SCHEMA_WITH_PARCEL_REGISTER);
-    }
     // Schema 215: a review note recording a decision.
     if kentos_contracts::review_notes_have_decisions(&doc.settings.review_notes) {
         return Some(crate::SCHEMA_WITH_REVIEW_DECISIONS);
-    }
-    // Schema 214: a terrain surface's edit that pastes another surface.
-    if doc.settings.road.as_ref().is_some_and(road_has_pastes) {
-        return Some(crate::SCHEMA_WITH_SURFACE_PASTES);
-    }
-    // Schema 213: a map work item's approval with its objects' values.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_approved_values)
-    {
-        return Some(crate::SCHEMA_WITH_APPROVED_VALUES);
-    }
-    // Schema 212: a pipe run profile kept as a drawing, a network its source.
-    if doc.settings.road.as_ref().is_some_and(|r| {
-        r.drawings.iter().any(|d| {
-            d.command == "cad.pipes.profile"
-                || d.sources
-                    .iter()
-                    .any(|s| s.kind == kentos_contracts::RoadSourceKind::Network)
-        })
-    }) {
-        return Some(crate::SCHEMA_WITH_PIPE_PROFILE_DRAWINGS);
-    }
-    // Schema 211: a map work item's approval with its objects' parts' digests.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_approved_parts)
-    {
-        return Some(crate::SCHEMA_WITH_APPROVED_PARTS);
-    }
-    // Schema 210: a map work item's approval with its objects' digests.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_approved_objects)
-    {
-        return Some(crate::SCHEMA_WITH_APPROVED_OBJECTS);
-    }
-    // Schema 209: a road drawing's record with the version that drew it or the revision its write made.
-    if doc.settings.road.as_ref().is_some_and(|r| {
-        r.drawings
-            .iter()
-            .any(|d| d.version.is_some() || d.revision.is_some())
-    }) {
-        return Some(crate::SCHEMA_WITH_DRAWING_PROVENANCE);
     }
     // Schema 208 (docs/adr/2580): a constraint naming a boundary edge, a map bond.
     if doc
@@ -434,181 +318,15 @@ fn schema_newest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     {
         return Some(crate::SCHEMA_WITH_BOUNDARY_BONDS);
     }
-    // Schema 207: a known point's own velocity.
-    if doc
-        .settings
-        .map_survey
-        .as_ref()
-        .is_some_and(kentos_contracts::MapSurvey::has_velocities)
-    {
-        return Some(crate::SCHEMA_WITH_KNOWN_VELOCITIES);
-    }
-    // Schema 206: a map work item's approval stamp, a derivation from an item without a file.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_stamps)
-    {
-        return Some(crate::SCHEMA_WITH_WORK_STAMPS);
-    }
-    // Schema 205: two surfaces' cut and fill zones kept as a drawing.
-    if doc.settings.road.as_ref().is_some_and(|r| {
-        r.drawings
-            .iter()
-            .any(|d| d.command == "road.terrains.cutfill")
-    }) {
-        return Some(crate::SCHEMA_WITH_CUTFILL_DRAWINGS);
-    }
-    // Schema 204: a volume approval's sources and algorithm.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_approval_sources)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_APPROVAL_SOURCES);
-    }
-    // Schema 203: a cloud record's heights as the call said them.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_cloud_conversions)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS);
-    }
-    // Schema 202: a cloud record's vertical system.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_cloud_heights)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_CLOUD_HEIGHTS);
-    }
-    // Schema 201: an alignment's places beyond its ends.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_places)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_PLACES);
-    }
-    // Schema 200: an alignment's design speed or a PI's own.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_speed)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_SPEED);
-    }
-    // Schema 199: a GNSS archive's baselines, known points, network adjustments and network points.
-    if doc
-        .settings
-        .map_survey
-        .as_ref()
-        .is_some_and(kentos_contracts::MapSurvey::has_network)
-    {
-        return Some(crate::SCHEMA_WITH_GNSS_NETWORK);
-    }
-    // Schema 198: a map project's drawings, and its drawing them again by itself; a zero line's drawing in
-    // any project.
-    if doc.settings.road.as_ref().is_some_and(|r| {
-        r.drawings
-            .iter()
-            .any(|d| d.command == "road.terrains.zeroline")
-    }) || doc.settings.cad_work == Some(kentos_contracts::CadWork::Map)
-        && doc
-            .settings
-            .road
-            .as_ref()
-            .is_some_and(|r| !r.drawings.is_empty() || r.auto_rebuild)
-    {
-        return Some(crate::SCHEMA_WITH_MAP_DRAWINGS);
-    }
-    // Schema 197: a map project's graded pads.
-    if doc.settings.cad_work == Some(kentos_contracts::CadWork::Map)
-        && doc
-            .settings
-            .road
-            .as_ref()
-            .is_some_and(|r| !r.platforms.is_empty())
-    {
-        return Some(crate::SCHEMA_WITH_MAP_PLATFORMS);
-    }
-    // Schema 196: a terrain surface's edits.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(|r| r.surfaces.iter().any(|s| !s.edits.is_empty()))
-    {
-        return Some(crate::SCHEMA_WITH_SURFACE_EDITS);
-    }
-    // Schema 195: a map project's terrain surfaces.
-    if doc.settings.road.is_some() && doc.settings.cad_work == Some(kentos_contracts::CadWork::Map)
-    {
-        return Some(crate::SCHEMA_WITH_MAP_SURFACES);
-    }
-    // Schema 194: a map project's GNSS archive.
-    if doc.settings.map_survey.is_some() {
-        return Some(crate::SCHEMA_WITH_MAP_SURVEY);
-    }
     None
 }
 
 /// [`schema_of`]'s part 2: from schema 193 down to the one newer than 150; none when the
 /// drawing has none of their fields.
 fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
-    // Schema 193: a map work item's file with its relative path.
-    if doc
-        .settings
-        .map_work
-        .as_ref()
-        .is_some_and(kentos_contracts::MapWork::has_relative)
-    {
-        return Some(crate::SCHEMA_WITH_MAP_WORK_RELATIVE);
-    }
-    // Schema 192: an alignment PI's ove.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_ove)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_OVE);
-    }
-    // Schema 191: a road project's grades as rise over run (a reader of 190 would take them for percent).
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(kentos_contracts::RoadSettings::has_grades)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_GRADES);
-    }
     // Schema 190 (docs/adr/1129): standards findings the project accepts.
     if !doc.settings.standard_exceptions.is_empty() {
         return Some(crate::SCHEMA_WITH_STANDARD_EXCEPTIONS);
-    }
-    // Schema 189: the topology quality profile, an exception's review fields.
-    if doc.settings.topology.as_ref().is_some_and(|t| {
-        t.profile.is_some()
-            || t.exceptions.iter().any(|x| {
-                x.decision.is_some()
-                    || x.reason.is_some()
-                    || x.rule_digest.is_some()
-                    || x.scope.is_some()
-            })
-    }) {
-        return Some(crate::SCHEMA_WITH_TOPOLOGY_REVIEWS);
-    }
-    // Schema 188: a map project's work structure.
-    if doc.settings.map_work.is_some() {
-        return Some(crate::SCHEMA_WITH_MAP_WORK);
     }
     // Schema 187 (docs/adr/1025): a leader style that names the text style of its note.
     if doc
@@ -672,132 +390,6 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     if !doc.settings.review_notes.is_empty() {
         return Some(crate::SCHEMA_WITH_REVIEW_NOTES);
     }
-    // Schema 179: an earthwork volume on a grid and its cell.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_volume_grid)
-    {
-        return Some(crate::SCHEMA_WITH_VOLUME_GRID);
-    }
-    // Schema 178: a corridor region's slope transition.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_slope_transitions)
-    {
-        return Some(crate::SCHEMA_WITH_SLOPE_TRANSITIONS);
-    }
-    // Schema 177: a template side's cut and fill slope benches.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_cut_benches)
-    {
-        return Some(crate::SCHEMA_WITH_CUT_BENCHES);
-    }
-    // Schema 176: a volume factor row's densities and source.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_volume_states)
-    {
-        return Some(crate::SCHEMA_WITH_VOLUME_STATES);
-    }
-    // Schema 175: a mass haul diagram's haul road network and its sites off the road.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_haul_network)
-    {
-        return Some(crate::SCHEMA_WITH_HAUL_NETWORK);
-    }
-    // Schema 174: a mass haul diagram's approved plan and its history.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_haul_approval)
-    {
-        return Some(crate::SCHEMA_WITH_HAUL_APPROVAL);
-    }
-    // Schema 173: a volume's numbered approvals and their history.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_volume_history)
-    {
-        return Some(crate::SCHEMA_WITH_VOLUME_HISTORY);
-    }
-    // Schema 172: a profile's crossings.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_profile_crossings)
-    {
-        return Some(crate::SCHEMA_WITH_PROFILE_CROSSINGS);
-    }
-    // Schema 171: a mass haul diagram's unsuitable cut or barriers.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_haul_sorting)
-    {
-        return Some(crate::SCHEMA_WITH_HAUL_SORTING);
-    }
-    // Schema 170: a corridor's vertical chord height or sampling check.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_corridor_sampling)
-    {
-        return Some(crate::SCHEMA_WITH_CORRIDOR_SAMPLING);
-    }
-    // Schema 169: an earthwork volume's curve correction.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_volume_curve)
-    {
-        return Some(crate::SCHEMA_WITH_VOLUME_CURVE);
-    }
-    // Schema 168: a sample line set's clip, breaks method or curve step.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_section_breaks)
-    {
-        return Some(crate::SCHEMA_WITH_SECTION_BREAKS);
-    }
-    // Schema 167: a superelevation's axis of rotation.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_pivot)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_PIVOT);
-    }
-    // Schema 166: a road template's pavement or a volume's rule.
-    if doc
-        .settings
-        .road
-        .as_ref()
-        .is_some_and(crate::decode::road_has_pavement)
-    {
-        return Some(crate::SCHEMA_WITH_ROAD_PAVEMENT);
-    }
     if !doc.settings.standard_docs.is_empty() {
         return Some(crate::SCHEMA_WITH_STANDARD_DOCS);
     }
@@ -815,10 +407,6 @@ fn schema_newer(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> Option<u32> {
     };
     if objs.iter().any(new_text) || doc.blocks.iter().any(|b| b.entities.iter().any(new_text)) {
         return Some(crate::SCHEMA_WITH_TEXT_ENGINE);
-    }
-    // Schema 162: a road project's work.
-    if doc.settings.cad_work == Some(kentos_contracts::CadWork::Road) {
-        return Some(crate::SCHEMA_WITH_ROAD_WORK);
     }
     if doc
         .arrays
@@ -1003,85 +591,15 @@ pub(crate) fn building_program(e: &Entity) -> bool {
 }
 
 // The layer tree's and the drawing's tests schema_of asks (they were items inside it).
-fn mobile(nodes: &[kentos_contracts::LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.mobile.is_some() || mobile(&n.children))
-}
-
-fn indexed(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| !n.indexes.is_empty() || indexed(&n.children))
-}
-
-fn checked(nodes: &[LayerNode]) -> bool {
-    nodes.iter().any(|n| {
-        n.fields
-            .iter()
-            .any(|f| f.column.as_ref().is_some_and(|c| c.check.is_some()))
-            || checked(&n.children)
-    })
-}
-
-fn columns(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.fields.iter().any(|f| f.column.is_some()) || columns(&n.children))
-}
 
 fn snaps(nodes: &[LayerNode]) -> bool {
     nodes.iter().any(|n| n.snap.is_some() || snaps(&n.children))
-}
-
-fn services(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.service.is_some() || n.feed.is_some() || services(&n.children))
-}
-
-fn temporal(nodes: &[LayerNode]) -> bool {
-    nodes.iter().any(|n| {
-        n.time.is_some() || n.scenario.is_some() || n.replaces.is_some() || temporal(&n.children)
-    })
-}
-
-fn filters(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.filter.is_some() || filters(&n.children))
-}
-
-fn labelled(nodes: &[LayerNode]) -> bool {
-    nodes.iter().any(|n| {
-        n.style.labels.is_some()
-            || n.style
-                .label
-                .as_ref()
-                .is_some_and(labels::has_engine_fields)
-            || labelled(&n.children)
-    })
-}
-
-fn informed(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| !n.actions.is_empty() || n.card.is_some() || informed(&n.children))
 }
 
 fn composed(nodes: &[LayerNode]) -> bool {
     nodes
         .iter()
         .any(|n| n.compose.is_some() || composed(&n.children))
-}
-
-fn recorded(nodes: &[LayerNode]) -> bool {
-    nodes.iter().any(|n| {
-        n.time
-            .as_ref()
-            .is_some_and(kentos_contracts::LayerTime::recorded)
-            || recorded(&n.children)
-    })
 }
 
 fn wide(nodes: &[LayerNode]) -> bool {
@@ -1096,10 +614,10 @@ fn withheld(nodes: &[LayerNode]) -> bool {
         .any(|n| n.fields.iter().any(|f| f.withheld) || withheld(&n.children))
 }
 
-fn described(nodes: &[LayerNode]) -> bool {
+fn derived(nodes: &[LayerNode]) -> bool {
     nodes
         .iter()
-        .any(|n| n.dataset.is_some() || n.derivation.is_some() || described(&n.children))
+        .any(|n| n.derivation.is_some() || derived(&n.children))
 }
 
 fn typed(nodes: &[LayerNode]) -> bool {
@@ -1108,43 +626,27 @@ fn typed(nodes: &[LayerNode]) -> bool {
         .any(|n| n.geometry.is_some() || typed(&n.children))
 }
 
-fn source_crs(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.source_crs.is_some() || source_crs(&n.children))
-}
-
 fn keyed(nodes: &[LayerNode]) -> bool {
     let later = |f: &kentos_contracts::LayerField| {
         f.id.is_some()
             || f.multiple
-            || f.domain.is_some()
             || f.values
                 .as_ref()
                 .is_some_and(|v| v.iter().any(|c| c.retired))
-            || f.split.is_some()
-            || f.merge.is_some()
-            || f.unique
             || f.min_exclusive
             || f.max_exclusive
             || f.unit.is_some()
-            || f.values.as_ref().is_some_and(|v| {
-                v.iter()
-                    .any(|c| c.description.is_some() || c.from.is_some() || c.until.is_some())
-            })
+            || f.values
+                .as_ref()
+                .is_some_and(|v| v.iter().any(|c| c.description.is_some()))
             || matches!(
                 f.kind,
                 kentos_contracts::LayerFieldKind::DateTime | kentos_contracts::LayerFieldKind::Time
             )
     };
-    nodes.iter().any(|n| {
-        n.fields.iter().any(later)
-            || !n.table_styles.is_empty()
-            || n.subtypes.is_some()
-            || !n.contingents.is_empty()
-            || !n.rules.is_empty()
-            || keyed(&n.children)
-    })
+    nodes
+        .iter()
+        .any(|n| n.fields.iter().any(later) || keyed(&n.children))
 }
 
 fn patterned(nodes: &[LayerNode]) -> bool {

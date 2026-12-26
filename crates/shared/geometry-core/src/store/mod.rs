@@ -1201,10 +1201,9 @@ impl Store {
             && (self.phase_hidden.is_empty() || !self.phase_hidden.contains(&id.to_bits()))
     }
 
-    /// Whether queries see the object: its layer is shown and the view shows it. A record
-    /// without a geometry is in no place: no query by place sees it.
+    /// Whether queries see the object: its layer is shown and the view shows it.
     pub fn shown(&self, it: &Item) -> bool {
-        !matches!(it.shape, Shape::Record {}) && self.flags(it).visible && self.view_shown(it.id)
+        self.flags(it).visible && self.view_shown(it.id)
     }
 
     /// Replaces the layer table: every node of the layer tree with its flags

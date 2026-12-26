@@ -1054,22 +1054,6 @@
       ]
     },
     {
-      "name": "visible-map-service-refused",
-      "service": true,
-      "resourceLayerVisible": true,
-      "expect": [
-        "plot_provider_unsupported"
-      ]
-    },
-    {
-      "name": "hidden-map-service-not-printed",
-      "service": true,
-      "expect": [],
-      "absent": [
-        "plot_provider_unsupported"
-      ]
-    },
-    {
       "name": "off-page-paper-item",
       "extraItem": {
         "id": "off",

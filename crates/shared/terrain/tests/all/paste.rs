@@ -1,5 +1,5 @@
 //! Yüzey yapıştır: a pad surface pasted into the road project's sample ground
-//! (`fixtures/kcad/v2/road-work.json`): its triangles come in as they are, the ground's records under it go, the rest is
+//! (`fixtures/terrain/v1/ground.json`): its triangles come in as they are, the ground's records under it go, the rest is
 //! triangulated round it; a paste that comes back to the surface, names no surface or one that cannot be made is said.
 
 use kentos_contracts::{DocumentSnapshotV2, TerrainSurfaceDef};
@@ -7,7 +7,7 @@ use kentos_terrain::sources::{Gathered, Left, SourceObject, SurfaceState, gather
 use kentos_terrain::surface::{Surface, build};
 use serde_json::{Value, json};
 
-const SAMPLE: &str = include_str!("../../../../../fixtures/kcad/v2/road-work.json");
+const SAMPLE: &str = include_str!("../../../../../fixtures/terrain/v1/ground.json");
 const BREAKLINE: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e16";
 
 /// The pad: its toe and its top as closed breaklines on `dolgu`.
@@ -50,7 +50,7 @@ fn drawing(son_edits: Value, pad_edits: Value) -> Value {
             .push(entity);
         doc["uids"].as_array_mut().expect("uids").push(json!(uid));
     }
-    let surfaces = &mut doc["settings"]["road"]["surfaces"];
+    let surfaces = &mut doc["surfaces"];
     let pad = json!({"id": "t-dolgu", "name": "Dolgu", "breaklines": {"layers": ["dolgu"]}, "edits": pad_edits});
     let son = json!({"id": "t-son", "name": "Son zemin", "points": {"layers": ["zemin"]},
                      "breaklines": {"uids": [BREAKLINE]}, "edits": son_edits});
@@ -63,8 +63,15 @@ fn drawing(son_edits: Value, pad_edits: Value) -> Value {
 
 /// The surface `id` gathered among the drawing's surfaces.
 fn gathered(doc: &Value, id: &str) -> (TerrainSurfaceDef, Gathered) {
-    let snap: DocumentSnapshotV2 = serde_json::from_value(doc.clone()).expect("snapshot");
-    let all = snap.settings.road.as_ref().expect("road").surfaces.clone();
+    let mut doc = doc.clone();
+    // The surfaces' definitions stand beside the drawing's own keys.
+    let surfaces = doc
+        .as_object_mut()
+        .expect("a map")
+        .remove("surfaces")
+        .expect("surfaces");
+    let snap: DocumentSnapshotV2 = serde_json::from_value(doc).expect("snapshot");
+    let all: Vec<TerrainSurfaceDef> = serde_json::from_value(surfaces).expect("surfaces");
     let def = all.iter().find(|s| s.id == id).expect("surface").clone();
     let uids: Vec<String> = snap.uids.iter().map(ToString::to_string).collect();
     let got = gather_among(
@@ -213,7 +220,7 @@ fn a_paste_that_comes_back_names_no_surface_or_one_not_made_is_said_and_pastes_n
     );
     // A pad of no heights is not made.
     let mut doc = drawing(json!([{"op": "paste", "terrain": "t-dolgu"}]), json!([]));
-    doc["settings"]["road"]["surfaces"][1]["breaklines"] = json!({"layers": ["0"]});
+    doc["surfaces"][1]["breaklines"] = json!({"layers": ["0"]});
     assert_eq!(
         gathered(&doc, "t-son").1.left,
         vec![left("edits[0]", "unbuildable")]

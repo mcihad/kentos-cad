@@ -200,14 +200,6 @@ fn check(doc: &Document, input: &UnitsChange) -> Result<Checked, Stop> {
             "geometry",
         ));
     }
-    let settings = doc.settings();
-    if settings.topology.is_some() || !settings.networks.is_empty() {
-        warnings.push(warning(
-            codes::TOLERANCES_KEPT,
-            "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
-                .into(),
-        ));
-    }
     Ok(Checked {
         scale: Some(scale),
         warnings,

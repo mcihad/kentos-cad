@@ -29,7 +29,7 @@ const BULGE: f64 = 1e-9;
 /// The base's fields that are not the object's own properties or data.
 const NOT_COMPARED: [&str; 2] = ["id", "order"];
 /// Every base field, for what is left of an object besides them.
-const BASE: [&str; 14] = [
+const BASE: [&str; 13] = [
     "id",
     "layerId",
     "color",
@@ -37,7 +37,6 @@ const BASE: [&str; 14] = [
     "label",
     "symbol",
     "lineWeight",
-    "labelPins",
     "attachments",
     "lineType",
     "lineTypeScale",

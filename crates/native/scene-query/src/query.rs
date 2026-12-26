@@ -87,8 +87,6 @@ pub enum Method {
     Plane,
     /// On the project's ellipsoid: geodesics, metres.
     Ellipsoid,
-    /// On the ground at the project's mean ellipsoidal height, metres.
-    Ground,
 }
 
 impl Method {
@@ -97,10 +95,9 @@ impl Method {
         match name {
             None | Some("plane") => Ok(Method::Plane),
             Some("ellipsoid") => Ok(Method::Ellipsoid),
-            Some("ground") => Ok(Method::Ground),
             Some(other) => Err(QueryError::new(
                 "invalid_input",
-                format!("method plane, ellipsoid ya da ground olmalı (“{other}” verildi)."),
+                format!("method plane ya da ellipsoid olmalı (“{other}” verildi)."),
             )),
         }
     }
@@ -121,9 +118,6 @@ pub struct Basis {
     /// own (the wire's; docs/adr/0256 §5).
     pub frame: &'static str,
     pub method: Method,
-    /// The ground's mean ellipsoidal height, m (method `ground`).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub height: Option<f64>,
 }
 
 /// The basis of a measure taken by `method` in a project with these settings.
@@ -140,18 +134,15 @@ pub fn basis(settings: &ProjectSettings, method: Method) -> Basis {
         kind,
         frame: "world",
         method,
-        height: (method == Method::Ground)
-            .then(|| settings.ground_height())
-            .flatten(),
     }
 }
 
 /// The units of a measure taken by `method`: the plane's, or metres on the
-/// ellipsoid and the ground whatever the system.
+/// ellipsoid whatever the system.
 pub fn units_by(settings: &ProjectSettings, method: Method) -> Units {
     match method {
         Method::Plane => units(settings),
-        Method::Ellipsoid | Method::Ground => Units {
+        Method::Ellipsoid => Units {
             length: "m",
             area: "m2",
             drawing: settings.drawing_unit.unwrap_or(DrawingUnit::M),
@@ -169,7 +160,7 @@ pub struct Measure {
     pub uid: String,
     pub kind: String,
     /// Area of a closed shape (`units.area`); none for an open one, and on
-    /// the ellipsoid or the ground for an object no ring stands for.
+    /// the ellipsoid for an object no ring stands for.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub area: Option<f64>,
     /// Length of a line or path, perimeter of a closed shape (`units.length`); none for a point or text.
@@ -405,10 +396,10 @@ pub fn measure_many(
 }
 
 /// How the measures are taken: in the plane, or on the project's system's
-/// ellipsoid with the ground's height for `ground`.
+/// ellipsoid.
 enum Way {
     Plane,
-    Ellipsoid(System, Option<f64>),
+    Ellipsoid(System),
 }
 
 impl Way {
@@ -419,19 +410,10 @@ impl Way {
         let Some(system) = kentos_project::systems::own(settings).and_then(|n| n.system) else {
             return Err(QueryError::new(
                 "method_unavailable",
-                "Projenin koordinat sistemi yok: elipsoit ve zemin ölçüsü verilemez; method plane kullanın.",
+                "Projenin koordinat sistemi yok: elipsoit ölçüsü verilemez; method plane kullanın.",
             ));
         };
-        let height = match method {
-            Method::Ground => Some(settings.ground_height().ok_or_else(|| {
-                QueryError::new(
-                    "method_unavailable",
-                    "Projenin ortalama elipsoit yüksekliği yazılı değil (Proje ayarları › Ölçme): zemin ölçüsü verilemez.",
-                )
-            })?),
-            _ => None,
-        };
-        Ok(Way::Ellipsoid(system, height))
+        Ok(Way::Ellipsoid(system))
     }
 }
 
@@ -486,7 +468,7 @@ fn item(
             }
             _ => (entity_area(&s), entity_length(&s)),
         },
-        Way::Ellipsoid(system, height) => on_ellipsoid(e, system, *height)?,
+        Way::Ellipsoid(system) => on_ellipsoid(e, system)?,
     };
     Ok(MeasureItem {
         uid: uid.to_owned(),
@@ -625,32 +607,24 @@ fn rings_of(e: &Entity) -> Option<Vec<(Vec<Ring>, bool)>> {
     })
 }
 
-/// An object's area and length on the ellipsoid, or on the ground at `height`.
-fn on_ellipsoid(
-    e: &Entity,
-    system: &System,
-    height: Option<f64>,
-) -> Result<(Option<f64>, Option<f64>), QueryError> {
+/// An object's area and length on the ellipsoid.
+fn on_ellipsoid(e: &Entity, system: &System) -> Result<(Option<f64>, Option<f64>), QueryError> {
     let Some(parts) = rings_of(e) else {
         return Ok((None, None));
     };
     let (mut area, mut length, mut closed_any) = (0.0, 0.0, false);
     for (rings, closed) in &parts {
-        let m = ground_measures(system, rings, *closed, height).map_err(|_| {
+        let m = ground_measures(system, rings, *closed, None).map_err(|_| {
             QueryError::new(
                 "out_of_system",
                 "Ölçülen yerin bir noktası projenin sisteminin ulaştığı yerin dışında; değer verilemedi.",
             )
         })?;
-        let (a, l) = match height {
-            Some(_) => (m.ground_area, m.ground_length.unwrap_or(0.0)),
-            None => (m.ellipsoid_area, m.ellipsoid_length),
-        };
         if *closed {
             closed_any = true;
-            area += a.unwrap_or(0.0);
+            area += m.ellipsoid_area.unwrap_or(0.0);
         }
-        length += l;
+        length += m.ellipsoid_length;
     }
     Ok((closed_any.then_some(area), Some(length)))
 }

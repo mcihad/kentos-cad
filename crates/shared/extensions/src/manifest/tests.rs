@@ -540,7 +540,7 @@ fn contributions_point_at_what_exists() {
         &format!("{item}/builtin"),
     );
     refused(
-        &with(mebis(), item, json!({"builtin": "cad.layers.service"})),
+        &with(mebis(), item, json!({"builtin": "cad.layers.edit"})),
         "manifest_item_label",
         item,
     );
@@ -548,7 +548,7 @@ fn contributions_point_at_what_exists() {
         found(&with(
             mebis(),
             item,
-            json!({"builtin": "cad.layers.service", "label": "Servis ekle"})
+            json!({"builtin": "cad.layers.edit", "label": "Katmanlar"})
         )),
         []
     );

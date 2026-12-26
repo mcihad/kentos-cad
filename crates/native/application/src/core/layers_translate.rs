@@ -95,7 +95,6 @@ fn plan_of<'a>(doc: &'a Document, rules: &[TranslateRule]) -> Plan<'a> {
     let sources = layers
         .iter()
         .copied()
-        .filter(|n| n.service.is_none())
         .filter_map(|n| {
             let rule = rules
                 .iter()
@@ -137,16 +136,6 @@ fn check_doc(doc: &Document, input: &LayersTranslate) -> Result<(), Stop> {
     };
     for &r in &used {
         if let Some(t) = plan.targets[r] {
-            if t.service.is_some() {
-                return Err(fail(
-                    codes::SERVICE_LAYER,
-                    format!(
-                        "“{}” servisten çizilir ve nesne tutmaz; katmanlar ona çevrilemez. Kurala başka bir ad verin.",
-                        t.name
-                    ),
-                    &format!("rules[{r}].to"),
-                ));
-            }
             if doc.layers().is_locked(&t.id) {
                 return Err(fail(
                     codes::LAYER_LOCKED,
@@ -320,8 +309,6 @@ pub(crate) fn write(
                 new.style = given(kentos_commands::LayerStyle {
                     fill: None,
                     point: None,
-                    label: None,
-                    labels: None,
                     pick_interior: None,
                     renderer: None,
                     ..base

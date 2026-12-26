@@ -120,9 +120,8 @@ impl Capture {
     }
     pub fn metadata(&self) -> Result<serde_json::Value, PlotError> {
         let refs=self.doc.blocks().iter().filter_map(|b|b.xref.as_ref().map(|x|json!({"block":b.id,"name":b.name,"loadedSha256":x.digest,"unloaded":x.unloaded,"representation":"cached"}))).collect::<Vec<_>>();
-        let data_sources=self.doc.settings().sources.iter().map(|s|json!({"id":s.id,"layer":s.layer,"loadedSha256":s.revision,"workingCopyDigest":s.digest,"representation":"cached"})).collect::<Vec<_>>();
         Ok(
-            json!({"dataSources":data_sources,"format":"kentos.sheet-source/1","source":self.pin,"context":{"user":self.user,"date":self.date},"images":self.images.versions().map_err(|e|PlotError::new("plot_asset_unreadable",e))?,"references":refs,"fonts":font_versions(),"dpiOverride":self.dpi,"laterEditsExcluded":true,"renderer":"kentos.plot/1"}),
+            json!({"format":"kentos.sheet-source/1","source":self.pin,"context":{"user":self.user,"date":self.date},"images":self.images.versions().map_err(|e|PlotError::new("plot_asset_unreadable",e))?,"references":refs,"fonts":font_versions(),"dpiOverride":self.dpi,"laterEditsExcluded":true,"renderer":"kentos.plot/1"}),
         )
     }
     pub fn keywords(&self) -> Result<String, PlotError> {

@@ -44,10 +44,6 @@ fn source(fx: &Value, c: &Value, work: &Path) -> Document {
         .as_array_mut()
         .unwrap()
         .extend(replace(&c["entities"], work).as_array().unwrap().clone());
-    if c["service"] == true {
-        model["layers"][1]["service"] =
-            json!({"kind":"xyz","url":"https://invalid.example/{z}/{x}/{y}.png"});
-    }
     if c["fontMissing"] == true {
         model["settings"]["textStyles"] =
             json!([{"id":"font-style","name":"Özgün","font":"barlow","fontFile":"romans.shx"}]);
@@ -173,20 +169,11 @@ fn inventory(fx: &Value, c: &Value, target: &Path, r: &SheetsPublished) {
     let doc = crate::drawing_file::document(&bytes);
     assert!(doc.sheets.is_some());
 }
-/// The fixture's cases of what KentOS no longer has (docs/adr/9500): the project's data profiles, bound sources.
-const GONE: [&str; 2] = [
-    "project data profile and mapping",
-    "bound GeoPackage stays portable",
-];
-
 #[test]
 fn sheet_package_independent_complete_deliveries_keep_resources_hashes_and_replay_integrity() {
     let fx: Value = serde_json::from_str(FX).unwrap();
     assert!(fx["cases"].as_array().unwrap().len() >= 20);
     for (n, c) in fx["cases"].as_array().unwrap().iter().enumerate() {
-        if GONE.iter().any(|name| c["name"] == *name) {
-            continue;
-        }
         let dir =
             std::env::temp_dir().join(format!("kentos-sheet-package-{}-{n}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);

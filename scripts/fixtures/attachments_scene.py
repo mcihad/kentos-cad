@@ -2,8 +2,7 @@
 """Nesne eklerinin resimlerinin ve izinin çizimi (docs/adr/0225): bir yapı adasının dört parseli (Ada, Parsel, Mahalle, Nitelik,
 Malik), yapıları ve yolları, sahada çekilmiş üç fotoğrafın noktaları (Ad, Tarih, Yön, Kamera; her biri kendi fotoğrafını ek olarak
 taşır). 101/5 parselinin ekleri cephe ve bahçe fotoğrafları (gömülü; bahçeninki 101/6'yla aynı varlık), tapu belgesi (bağlı
-dosya, notlu) ve imar durumu (adres); 101/6'nınki bahçe fotoğrafı. Parsel katmanının bilgi kartı (başlık, alanlar, metin) ve iki eylemi (haritada aç, tapu belgesi); Fotoğraflar
-katmanının kartı. Fotoğraflar projenin kitaplığında, Ekler'de PNG; bağlı tapu belgesi çizimin yanında küçük bir PDF.
+dosya, notlu) ve imar durumu (adres); 101/6'nınki bahçe fotoğrafı. Fotoğraflar projenin kitaplığında, Ekler'de PNG; bağlı tapu belgesi çizimin yanında küçük bir PDF.
 
     python3 scripts/fixtures/attachments_scene.py          # fixtures/interaction/v1/attachments.kcad'i ve belgeyi yazar
     python3 scripts/fixtures/attachments_scene.py --check  # hiçbir şey yazmaz; karşılaştırır
@@ -271,10 +270,6 @@ def drawing():
     for name, (x, y), taken, look, camera in shots:
         add({"kind": "point", "p": P(x, y)}, "foto", {"Ad": name, "Tarih": taken, "Yön": look, "Kamera": camera},
             label=name, attachments=[{"name": f"{name}.png", "asset": ids[name]}])
-    card = {"title": "Parsel {Ada}/{Parsel}", "fields": ["Mahalle", "Nitelik", "Malik"],
-            "text": "Hesaplanan alan: {yuvarla($alan, 2)} m²\nÇevre: {yuvarla($çevre, 2)} m"}
-    actions = [{"name": "Haritada aç", "target": "https://www.openstreetmap.org/?mlat={$enlem}&mlon={$boylam}#map=19/{$enlem}/{$boylam}"},
-               {"name": "Tapu belgesi", "target": "belgeler/tapu-{Ada}-{Parsel}.pdf"}]
     return {
         "format": "kentos.document",
         "version": 1,
@@ -282,9 +277,8 @@ def drawing():
         "settings": {"srid": 5255, "lengthDecimals": 2, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 500,
                      "workspace": "gis", "autoSelect": True, "drawingFont": "barlow"},
         "origin": {"x": E, "y": N},
-        "layers": [layer("foto", "Fotoğraflar", style("#E5484D", point={"symbol": "ring", "size": 6}),
-                         card={"title": "{Ad}", "fields": ["Tarih", "Yön", "Kamera"]}),
-                   layer("parsel", "Parsel", style("#3E63DD", 0.35, fill="#3E63DD14"), actions=actions, card=card),
+        "layers": [layer("foto", "Fotoğraflar", style("#E5484D", point={"symbol": "ring", "size": 6})),
+                   layer("parsel", "Parsel", style("#3E63DD", 0.35, fill="#3E63DD14")),
                    layer("yapi", "Yapı", style("#868E96", 0.25, fill="#868E9633")),
                    layer("yol", "Yol", style("#ADB5BD", 0.5))],
         "activeLayer": "parsel",

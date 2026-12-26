@@ -61,12 +61,12 @@ impl Path {
                     ),
                 };
                 cx.say(Level::Success, text);
-                let mut m =
-                    crate::measured::path(cx.doc.settings(), &cx.format(), &pts, bulges.as_deref());
-                m.rows
-                    .extend(ground_rows(std::slice::from_ref(&path), false, cx));
-                *cx.measured = Some(m);
-                say_ground(&[path], false, cx);
+                *cx.measured = Some(crate::measured::path(
+                    cx.doc.settings(),
+                    &cx.format(),
+                    &pts,
+                    bulges.as_deref(),
+                ));
             }
             Shape::MeasureArea => {
                 let ring = Ring {
@@ -87,11 +87,12 @@ impl Path {
                     bulge_path_length(&pts, bulges.as_deref(), true),
                     cx,
                 );
-                let mut m = crate::measured::area(cx.doc.settings(), &cx.format(), area, perimeter);
-                m.rows
-                    .extend(ground_rows(std::slice::from_ref(&ring), true, cx));
-                *cx.measured = Some(m);
-                say_ground(&[ring], true, cx);
+                *cx.measured = Some(crate::measured::area(
+                    cx.doc.settings(),
+                    &cx.format(),
+                    area,
+                    perimeter,
+                ));
                 self.measured = Some(Region {
                     outer: Ring {
                         pts: Coords::plane(pts),
@@ -269,11 +270,9 @@ impl Path {
     /// Writes the area through the product command `cad.polygon.create`
     /// (docs/adr/0022), as one undo step. What the web's tool knows
     /// implicitly is explicit in its input (CMD-07): the active layer and
-    /// the current colour. The overlap control cuts what
-    /// overlaps the neighbours and writes the rest as one object; Topoloji
-    /// joins it with its neighbours corner by corner (§4), in the same step.
+    /// the current colour.
     /// The area written; `None`, with the command's message, when it refused
-    /// (a locked layer), or when the neighbours covered it; a hidden layer is
+    /// (a locked layer); a hidden layer is
     /// written with its warning.
     pub(super) fn create_polygon(
         &self,

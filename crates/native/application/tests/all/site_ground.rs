@@ -243,7 +243,6 @@ fn a_ground_made_is_the_site_s_and_the_architecture_project_is_saved() {
     let layer = doc.to_snapshot_v2().active_layer;
     let (settings, made) = site_ground::with_ground(&doc, &layer, false).expect("a ground");
     assert!(made.triangles > 0 && made.low < made.high, "{made:?}");
-    assert!(settings.road.is_none(), "no road settings");
     doc.set_settings(settings);
     let site = doc
         .settings()

@@ -86,7 +86,6 @@ pub fn aspect_word(aspect: &str) -> &'static str {
         "extra" => "Fazla nesne",
         "blocks" => "Bloklar",
         "tables" => "Tablolar",
-        "relations" => "İlişkiler",
         _ => "—",
     }
 }
@@ -188,7 +187,6 @@ pub fn loss_word(kind: &str) -> &'static str {
         "extra" => "Fazla geri okunan",
         "blockChanged" => "Blok başka tanımla geri okundu",
         "tableChanged" => "Tablo değişti",
-        "relationLost" => "İlişki geri okunmadı",
         _ => "—",
     }
 }

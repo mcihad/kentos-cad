@@ -67,36 +67,24 @@ impl Workspace {
     }
 }
 
-/// What a CAD project is drawn for (the Yeni proje
-/// wizard's works, docs/adr/0626 §1): a building or a map and zoning plan, the
-/// two CAD programs KentOS has (the owner: “bizde iki tür cad var mimari ve
-/// harita”); and a road, KentOS Yol's. It decides the KentOS
-/// program the project belongs to (KentOS Mimari, KentOS Harita, KentOS Yol)
-/// and the ribbon's tabs and panels; it never changes
-/// what the data means, and every command still runs. Only a CAD project has one; one written before works has none and the
-/// desktop asks it once. Like its type, a project keeps the work it has.
+/// What a CAD project is drawn for (docs/adr/0626 §1). It never changes what the data means, and every command still
+/// runs. Only a CAD project has one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "lowercase")]
 pub enum CadWork {
     /// Mimari proje: buildings, floor plans, sections and elevations.
     Architecture,
-    /// Harita / imar planı: site plans, zoning, surveys and infrastructure.
-    Map,
-    /// Yol projesi: terrain, alignments, profiles, sections and earthworks.
-    Road,
 }
 
 impl CadWork {
-    /// Every work, in the wizard's order.
-    pub const ALL: [CadWork; 3] = [CadWork::Architecture, CadWork::Map, CadWork::Road];
+    /// Every work.
+    pub const ALL: [CadWork; 1] = [CadWork::Architecture];
 
-    /// The id the file and the commands write (`architecture`, `map`, `road`).
+    /// The id the file and the commands write (`architecture`).
     pub const fn id(self) -> &'static str {
         match self {
             CadWork::Architecture => "architecture",
-            CadWork::Map => "map",
-            CadWork::Road => "road",
         }
     }
 
@@ -105,12 +93,10 @@ impl CadWork {
         CadWork::ALL.into_iter().find(|w| w.id() == id)
     }
 
-    /// Its name, as the wizard's card and the desktop's question say it.
+    /// Its name.
     pub const fn name(self) -> &'static str {
         match self {
             CadWork::Architecture => "Mimari proje",
-            CadWork::Map => "Harita / imar planı",
-            CadWork::Road => "Yol projesi",
         }
     }
 }
@@ -215,13 +201,10 @@ pub struct ProjectSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cad_work: Option<CadWork>,
     /// Otomatik seçim (docs/adr/0622 §5): on, a click and a box select any shown layer's objects (with the list of
-    /// the ones under the click); off, only the active layer's, as a GIS edits one layer at a time. Absent: off in a
-    /// CBS project, on otherwise ([`ProjectSettings::auto_select`]).
+    /// the ones under the click); off, only the active layer's. Absent: on
+    /// ([`ProjectSettings::auto_select`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub auto_select: Option<bool>,
-    /// How the data layers' edit sessions go together; absent: each layer alone.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub edit_grouping: Option<crate::EditGrouping>,
     /// Absent in files written before drawing typefaces (read as Barlow).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_font: Option<DrawingFont>,
@@ -231,14 +214,6 @@ pub struct ProjectSettings {
     /// The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hatch_patterns: Vec<crate::HatchPatternDef>,
-    /// The layers bound to a table of a file, each with the file's revision when it last matched.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub sources: Vec<crate::SourceLink>,
-    /// The bound layers' bases: each object's hashes when a layer and its table last matched, so a
-    /// reconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`
-    /// objects has none.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub source_bases: Vec<crate::SourceBase>,
     /// The project's line type scale (the LTSCALE of DXF, docs/adr/0313 §3): every pattern's lengths times it, above 0;
     /// absent: 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -269,10 +244,6 @@ pub struct ProjectSettings {
     /// The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub datum_transforms: Vec<DatumTransform>,
-    /// The project's survey constants and tolerances;
-    /// absent: k = [`REFRACTION`] and no tolerance.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub survey: Option<SurveySettings>,
     /// The project's named layer states (docs/adr/0177 §4), in the menu's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layer_states: Vec<LayerState>,
@@ -291,25 +262,13 @@ pub struct ProjectSettings {
     /// The project's levels and the detail its walls are drawn at (docs/adr/0339 §3); absent: no level, by the scale.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub arch: Option<crate::ArchSettings>,
-    /// The project's topology rules, tolerance and exceptions.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub topology: Option<crate::TopologySettings>,
     /// The project's annotation heights on paper (docs/adr/0205 §1); absent:
     /// every kind's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub annotation: Option<crate::AnnotationHeights>,
-    /// The project's service connections without their secrets.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub connections: Vec<crate::ServiceConnection>,
-    /// The project's networks.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub networks: Vec<crate::NetworkDef>,
     /// The project's own `@` variables, in the settings window's order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub variables: Vec<crate::ProjectVariable>,
-    /// The project's address data, in the order they were made.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub address_locators: Vec<crate::AddressLocator>,
     /// The drawing's user coordinate system (docs/adr/0261 §1); none: the
     /// world. How points are typed and shown, never where they are.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -323,25 +282,6 @@ pub struct ProjectSettings {
     /// The project's view templates, in the order they were kept (docs/adr/0783 §2).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub view_templates: Vec<crate::ViewTemplate>,
-    /// The project's forms, in the order they were made.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub forms: Vec<crate::ProjectForm>,
-    /// The project's value lists, in the order they were made.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub domains: Vec<crate::FieldDomain>,
-    /// The project's relations.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub relations: Vec<crate::ProjectRelation>,
-    /// The project's join views, in the table's order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub join_views: Vec<crate::JoinView>,
-    /// The project's links of event layers to their routes, in the list's order.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub linear_events: Vec<crate::EventLink>,
-    /// What the split and merged objects came from (docs/adr/0598), in the order the steps made them; kept in the undo
-    /// history (`Op::Lineage`).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub lineage: Vec<crate::LineageRecord>,
     /// How lengths are written (docs/adr/0262 §2): none, decimal; the others
     /// only in an inch or foot drawing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -350,11 +290,6 @@ pub struct ProjectSettings {
     /// to the project file's folder with `/` between their parts.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub xref_paths: Vec<String>,
-    /// The data profiles and mappings the project carries inside its file: by name, a profile before a
-    /// mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
-    /// others; of a name both have, the drawing's is the one read.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub profile_files: Vec<crate::ProjectProfileFile>,
     /// Ordered portable drawing standards retained with the project. Earlier
     /// entries take precedence; choosing a standard does not apply it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -389,27 +324,6 @@ pub struct ProjectSettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub working_elevation: Option<f64>,
-    /// A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
-    /// project drawn for a road has them; a map project's terrain surfaces are kept here too,
-    /// nothing else of a road.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub road: Option<crate::RoadSettings>,
-    /// A map project's work structure: its items and what the objects were
-    /// derived from; absent: none. Only a CAD project drawn for a map has it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map_work: Option<crate::MapWork>,
-    /// A map project's GNSS campaign archive: campaigns, sessions, solutions,
-    /// accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map_survey: Option<crate::MapSurvey>,
-    /// The parcel register: the documents that made and closed parcels, each
-    /// parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
-    /// absent: none.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub parcel_register: Option<crate::ParcelRegister>,
-    /// The adjustments the project keeps; absent: none.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub survey_adjustments: Vec<crate::KeptAdjustment>,
     /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tool_layers: Vec<crate::ToolLayer>,
@@ -417,261 +331,11 @@ pub struct ProjectSettings {
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
-    /// The reviews the project keeps of its monitoring jobs; absent: none
-    ///.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub monitoring_reviews: Vec<crate::MonitoringReview>,
-    /// A zoning plan's kept symbol choices and plan change drafts; absent: none
-    ///.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub zoning_plan: Option<crate::ZoningPlanData>,
 }
-
-/// The refraction coefficient of trigonometric heights when a project names
-/// none (the owner's choice, 4 October 2026).
-pub const REFRACTION: f64 = 0.13;
 
 /// What is wrong with a working elevation (docs/adr/9407 §4), or none: any finite number is one.
 pub fn working_elevation_problem(z: f64) -> Option<&'static str> {
     (!z.is_finite()).then_some("çalışma kotu sonlu bir sayı olmalı")
-}
-
-/// The project's survey constants and tolerances: the
-/// refraction coefficient k of trigonometric heights, and the greatest
-/// differences a field book's two faces are checked against; the mean
-/// ellipsoidal height of the ground values and whether the survey windows
-/// reduce lengths to the grid; the a priori standard
-/// deviations of a network adjustment. Angles are in
-/// radians, lengths in metres. An absent tolerance is not checked; the
-/// differences are still shown.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct SurveySettings {
-    /// k, within [−1, 1]; absent: [`REFRACTION`].
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub refraction: Option<f64>,
-    /// The two faces' horizontal reading difference.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
-    pub face_hz: Option<f64>,
-    /// The vertical index error.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
-    pub index: Option<f64>,
-    /// The two faces' slope distance difference.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub face_slope: Option<f64>,
-    /// A traverse leg's horizontal distance measured from its two ends
-    /// (schema 15).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub two_way: Option<f64>,
-    /// A traverse's angular misclosure (schema 15).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
-    pub traverse_angle: Option<f64>,
-    /// A traverse's linear (coordinate) misclosure (schema 15).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub traverse_coord: Option<f64>,
-    /// The project's mean ellipsoidal height (m), within [−500, 9000]: the
-    /// ground values of Mesafe ölç and Alan hesapla
-    /// (schema 16). Points' elevations are not used: whether orthometric or
-    /// ellipsoidal is not known.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
-    pub ground_height: Option<f64>,
-    /// Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-    /// grid, Aplikasyon gives grid lengths on the ground
-    /// (schema 16): only with a ground height; absent, off.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reduce_to_grid: Option<bool>,
-    /// A direction's a priori standard deviation, radians
-    /// (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
-    pub sigma_direction: Option<f64>,
-    /// A distance's constant part, m (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub sigma_distance: Option<f64>,
-    /// A distance's part per million of its length (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "ppm")))]
-    pub sigma_ppm: Option<f64>,
-    /// Each end's centering, the instrument's and the target's, m (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub sigma_centering: Option<f64>,
-    /// A zenith angle's, radians (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
-    pub sigma_zenith: Option<f64>,
-    /// Geometric levelling's per √km, m (schema 28).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub sigma_levelling: Option<f64>,
-}
-
-/// The lowest and the highest mean ellipsoidal height a project may name
-/// (m): below the Dead Sea's shore, above the highest summit.
-pub const GROUND_HEIGHTS: (f64, f64) = (-500.0, 9000.0);
-
-impl SurveySettings {
-    /// k: the project's, or [`REFRACTION`].
-    pub fn refraction(&self) -> f64 {
-        self.refraction.unwrap_or(REFRACTION)
-    }
-
-    /// Whether `k` is one a project may name: finite, within [−1, 1].
-    pub fn refraction_holds(k: f64) -> bool {
-        k.is_finite() && (-1.0..=1.0).contains(&k)
-    }
-
-    /// Whether `t` is a tolerance: finite and above zero.
-    pub fn tolerance_holds(t: f64) -> bool {
-        t.is_finite() && t > 0.0
-    }
-
-    /// Whether `h` is a mean ellipsoidal height a project may name: finite,
-    /// within [`GROUND_HEIGHTS`].
-    pub fn ground_height_holds(h: f64) -> bool {
-        h.is_finite() && (GROUND_HEIGHTS.0..=GROUND_HEIGHTS.1).contains(&h)
-    }
-
-    /// Whether the settings name a traverse tolerance (schema 15's fields).
-    pub fn has_traverse(&self) -> bool {
-        self.two_way.is_some() || self.traverse_angle.is_some() || self.traverse_coord.is_some()
-    }
-
-    /// Whether the settings name the ground (schema 16's fields).
-    pub fn has_ground(&self) -> bool {
-        self.ground_height.is_some() || self.reduce_to_grid.is_some()
-    }
-
-    /// Whether lengths go between the ground and the grid in the survey
-    /// windows: asked for, and a ground height to do it with.
-    pub fn reduces_to_grid(&self) -> bool {
-        self.reduce_to_grid == Some(true) && self.ground_height.is_some()
-    }
-
-    /// Whether `s` is a standard deviation: finite and above zero (a
-    /// direction's, a distance's constant part, a zenith angle's, levelling's).
-    pub fn sigma_holds(s: f64) -> bool {
-        s.is_finite() && s > 0.0
-    }
-
-    /// Whether `s` is a part that may be nothing: finite and not below zero
-    /// (the parts per million, the centering).
-    pub fn sigma_part_holds(s: f64) -> bool {
-        s.is_finite() && s >= 0.0
-    }
-
-    /// Whether the settings name an a priori standard deviation (schema 28's fields).
-    pub fn has_sigmas(&self) -> bool {
-        self.sigma_direction.is_some()
-            || self.sigma_distance.is_some()
-            || self.sigma_ppm.is_some()
-            || self.sigma_centering.is_some()
-            || self.sigma_zenith.is_some()
-            || self.sigma_levelling.is_some()
-    }
-
-    /// What is wrong with the settings as a file holds them: none of them,
-    /// k out of [−1, 1], a ground height out of [`GROUND_HEIGHTS`], the
-    /// reduction to the grid without a height, a tolerance not above zero;
-    /// none when they hold.
-    pub fn problem(&self) -> Option<String> {
-        if *self == Self::default() {
-            return Some("ölçme ayarları boş; ayarı olmayan proje alanı yazmaz".to_owned());
-        }
-        if let Some(k) = self.refraction.filter(|k| !Self::refraction_holds(*k)) {
-            return Some(format!("kırılma katsayısı k {k}; −1 ile 1 arasında olmalı"));
-        }
-        if let Some(h) = self
-            .ground_height
-            .filter(|h| !Self::ground_height_holds(*h))
-        {
-            return Some(format!(
-                "ortalama elipsoit yüksekliği {h} m; −500 ile 9000 arasında olmalı"
-            ));
-        }
-        if self.reduce_to_grid == Some(true) && self.ground_height.is_none() {
-            return Some(
-                "uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister".to_owned(),
-            );
-        }
-        let tolerances = [
-            ("iki durumun yatay açı farkı", self.face_hz),
-            ("indeks hatası", self.index),
-            ("iki durumun uzunluk farkı", self.face_slope),
-            ("kenarın iki yönden uzunluk farkı", self.two_way),
-            ("poligonun açı kapanması", self.traverse_angle),
-            ("poligonun koordinat kapanması", self.traverse_coord),
-        ];
-        if let Some(problem) = tolerances.into_iter().find_map(|(what, t)| {
-            t.filter(|t| !Self::tolerance_holds(*t))
-                .map(|t| format!("{what} toleransı {t}; sıfırdan büyük olmalı"))
-        }) {
-            return Some(problem);
-        }
-        let sigmas = [
-            ("doğrultunun", self.sigma_direction),
-            ("kenarın sabit payının", self.sigma_distance),
-            ("başucu açısının", self.sigma_zenith),
-            ("nivelmanın", self.sigma_levelling),
-        ];
-        if let Some(problem) = sigmas.into_iter().find_map(|(what, s)| {
-            s.filter(|s| !Self::sigma_holds(*s))
-                .map(|s| format!("{what} önsel doğruluğu {s}; sıfırdan büyük olmalı"))
-        }) {
-            return Some(problem);
-        }
-        let parts = [
-            ("kenarın ppm payı", self.sigma_ppm),
-            ("merkezleme doğruluğu", self.sigma_centering),
-        ];
-        parts.into_iter().find_map(|(what, s)| {
-            s.filter(|s| !Self::sigma_part_holds(*s))
-                .map(|s| format!("{what} {s}; sıfırdan küçük olamaz"))
-        })
-    }
-
-    /// The settings as a project keeps them: k where it holds and is not
-    /// the default, the tolerances and the ground height that hold, the
-    /// reduction to the grid when asked for with a height; none when
-    /// nothing is left.
-    pub fn sanitized(self) -> Option<Self> {
-        let kept = Self {
-            refraction: self
-                .refraction
-                .filter(|k| Self::refraction_holds(*k) && *k != REFRACTION),
-            face_hz: self.face_hz.filter(|t| Self::tolerance_holds(*t)),
-            index: self.index.filter(|t| Self::tolerance_holds(*t)),
-            face_slope: self.face_slope.filter(|t| Self::tolerance_holds(*t)),
-            two_way: self.two_way.filter(|t| Self::tolerance_holds(*t)),
-            traverse_angle: self.traverse_angle.filter(|t| Self::tolerance_holds(*t)),
-            traverse_coord: self.traverse_coord.filter(|t| Self::tolerance_holds(*t)),
-            ground_height: self.ground_height.filter(|h| Self::ground_height_holds(*h)),
-            reduce_to_grid: None,
-            sigma_direction: self.sigma_direction.filter(|s| Self::sigma_holds(*s)),
-            sigma_distance: self.sigma_distance.filter(|s| Self::sigma_holds(*s)),
-            sigma_ppm: self.sigma_ppm.filter(|s| Self::sigma_part_holds(*s)),
-            sigma_centering: self.sigma_centering.filter(|s| Self::sigma_part_holds(*s)),
-            sigma_zenith: self.sigma_zenith.filter(|s| Self::sigma_holds(*s)),
-            sigma_levelling: self.sigma_levelling.filter(|s| Self::sigma_holds(*s)),
-        };
-        // Reduced to the grid only when asked for and with a height to do it with.
-        let kept = Self {
-            reduce_to_grid: (self.reduce_to_grid == Some(true) && kept.ground_height.is_some())
-                .then_some(true),
-            ..kept
-        };
-        (kept != Self::default()).then_some(kept)
-    }
 }
 
 impl ProjectSettings {
@@ -706,37 +370,10 @@ impl ProjectSettings {
         self.auto_select.unwrap_or(true)
     }
 
-    /// How the data layers' edit sessions go together: the project's, else each layer alone.
-    pub fn edit_grouping(&self) -> crate::EditGrouping {
-        self.edit_grouping.unwrap_or_default()
-    }
-
     /// The Z a vertex without one takes when a command is told to give it the working elevation (docs/adr/9407 §4):
     /// the project's, else 0.
     pub fn working_elevation(&self) -> f64 {
         self.working_elevation.unwrap_or(0.0)
-    }
-
-    /// The refraction coefficient k of trigonometric heights: the project's,
-    /// or [`REFRACTION`].
-    pub fn refraction(&self) -> f64 {
-        self.survey
-            .as_ref()
-            .map_or(REFRACTION, SurveySettings::refraction)
-    }
-
-    /// The project's mean ellipsoidal height, for the ground values;
-    /// none when it names none.
-    pub fn ground_height(&self) -> Option<f64> {
-        self.survey.as_ref().and_then(|s| s.ground_height)
-    }
-
-    /// Whether the survey windows take lengths between the ground and the
-    /// grid.
-    pub fn reduces_to_grid(&self) -> bool {
-        self.survey
-            .as_ref()
-            .is_some_and(SurveySettings::reduces_to_grid)
     }
 
     /// The project's annotation heights (docs/adr/0205 §1): its own, every
@@ -805,11 +442,9 @@ impl ProjectSettings {
     /// its own definition only without an EPSG code and where its rules
     /// hold, a second system only where it may be (an EPSG code before a
     /// definition), a unit only without a system, the datum choices only
-    /// when they all hold, the survey settings that hold,
-    /// the layer states that hold (docs/adr/0177 §4), the topology rules
-    /// and exceptions that hold, the annotation heights
-    /// that hold and are not their kind's default (docs/adr/0205 §1), the
-    /// networks that hold, a work only in a CAD project.
+    /// when they all hold, the layer states that hold (docs/adr/0177 §4), the
+    /// annotation heights that hold and are not their kind's default
+    /// (docs/adr/0205 §1), a work only in a CAD project.
     pub fn sanitized(mut self) -> Self {
         // A work is a CAD project's.
         self.cad_work = self.cad_work();
@@ -837,19 +472,14 @@ impl ProjectSettings {
         if choices_problem(&self.datum_transforms).is_some() {
             self.datum_transforms.clear();
         }
-        self.survey = self.survey.and_then(SurveySettings::sanitized);
         self.layer_states = sanitized_layer_states(std::mem::take(&mut self.layer_states));
         self.text_styles = crate::sanitized_text_styles(std::mem::take(&mut self.text_styles));
         self.dimension_styles =
             crate::sanitized_dimension_styles(std::mem::take(&mut self.dimension_styles));
-        self.topology = self.topology.and_then(crate::TopologySettings::sanitized);
         self.annotation = self
             .annotation
             .and_then(crate::AnnotationHeights::sanitized);
-        self.networks = crate::sanitized_networks(std::mem::take(&mut self.networks));
         self.variables = crate::sanitized_variables(std::mem::take(&mut self.variables));
-        self.address_locators =
-            crate::sanitized_address_locators(std::mem::take(&mut self.address_locators));
         // A UCS the readers would refuse is the world's; named ones that do not hold are left out (docs/adr/0261 §1).
         if self
             .ucs
@@ -876,8 +506,6 @@ impl ProjectSettings {
             }
         }
         self.xref_paths = crate::sanitized_xref_paths(std::mem::take(&mut self.xref_paths));
-        self.profile_files =
-            crate::sanitized_profile_files(std::mem::take(&mut self.profile_files));
         // Heights and an epoch that hold; ellipsoidal heights and an epoch only with a system (docs/adr/0519 §1).
         if self.heights.as_ref().is_some_and(|h| {
             h.problem().is_some()
@@ -892,7 +520,6 @@ impl ProjectSettings {
         {
             self.coordinate_epoch = None;
         }
-        self.forms = crate::sanitized_forms(std::mem::take(&mut self.forms));
         // A feet-and-inches style is an inch or foot drawing's; decimal is no setting (docs/adr/0262 §2).
         if self.length_style == Some(LengthStyle::Decimal) || !self.unit().imperial() {
             self.length_style = None;

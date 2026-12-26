@@ -789,7 +789,7 @@ pub(crate) fn standard_of(
 
 fn leaves<'a>(nodes: &'a [LayerNode], out: &mut Vec<&'a LayerNode>) {
     for n in nodes {
-        if n.kind == LayerNodeType::Layer && n.service.is_none() {
+        if n.kind == LayerNodeType::Layer {
             out.push(n);
         }
         leaves(&n.children, out);

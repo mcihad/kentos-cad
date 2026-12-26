@@ -15,8 +15,7 @@
 //! - `position`: vertices farther than the tolerance from the original's geometry (approximated; the greatest offset);
 //! - `extra`: objects read back that match none (added);
 //! - `blocks`, `tables` (docs/adr/2380): inserts or tables not written (lost), else read back as another kind or with
-//!   another definition or other cells (converted);
-//! - `relations`: the project's relations between the layers written not read back (lost; their names).
+//!   another definition or other cells (converted).
 
 use kentos_commands::{
     CallOp, CommandError, CommandResult, EXCHANGE_ASPECTS, ExchangeCell, ExchangeCheck,
@@ -106,7 +105,6 @@ pub fn cell_of(r: &ExchangeChecked, aspect: &str) -> ExchangeCell {
         "area" => numeric(r, r.numeric.area_above, r.numeric.area),
         "blocks" => part(r, "insert", "blockChanged"),
         "tables" => part(r, "table", "tableChanged"),
-        "relations" => first(r, &[("relationLost", S::Lost)]),
         _ => first(r, &[("extra", S::Added)]),
     }
 }

@@ -36,21 +36,7 @@ pub fn put_nodes(
                     style: n.style.clone(),
                     snap: n.snap.clone(),
                     fields: n.fields.clone(),
-                    service: n.service.clone(),
-                    feed: n.feed.clone(),
-                    data: n.data.clone(),
-                    // Its time setting comes along; a scenario's links name the other drawing's
-                    // layers, so the taken nodes are plain ones.
-                    time: n.time.clone(),
-                    scenario: None,
-                    replaces: None,
-                    // Its actions and card name only its own objects' values (docs/adr/0225 §4).
-                    actions: n.actions.clone(),
-                    card: n.card.clone(),
                     compose: n.compose.clone(),
-                    filter: None,
-                    // Where its objects came from stays with them.
-                    source_crs: n.source_crs.clone(),
                     // What it holds comes with it (docs/adr/0622 §5).
                     geometry: n.geometry,
                 };

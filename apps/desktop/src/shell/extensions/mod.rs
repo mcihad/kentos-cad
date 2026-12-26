@@ -26,8 +26,6 @@ mod panel_image;
 pub(crate) mod panel_marks;
 // A panel's point picker: a point typed or picked on the map (docs/adr/8057 §57).
 mod panel_points;
-// A panel's relation picker and relation list, read from the drawing (docs/adr/8057 §67).
-mod panel_relations;
 // A panel's attachments: a record's photos, documents and addresses, KentOS's own adding (docs/adr/8057 §68).
 pub(crate) mod panel_attachments;
 // A panel's rows: components side by side, the cells of one line (docs/adr/8057 §55).

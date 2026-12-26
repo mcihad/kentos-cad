@@ -236,11 +236,9 @@ impl App {
         let Some(doc) = self.document.as_ref() else {
             return;
         };
-        let drawing = self.drawing_path();
-        // Pictures, tables and attachments with their SHA-256 where one is kept; a bound layer's source (a large file) only
-        // looked for.
-        let near = AssetsCheck {
-            drawing: drawing.clone(),
+        // Pictures, tables and attachments with their SHA-256 where one is kept.
+        let asked = AssetsCheck {
+            drawing: self.drawing_path(),
             kinds: Some(vec![
                 AssetKind::Image,
                 AssetKind::Raster,
@@ -250,16 +248,8 @@ impl App {
             ]),
             digests: Some(true),
         };
-        let sources = AssetsCheck {
-            drawing,
-            kinds: Some(vec![AssetKind::Source]),
-            digests: Some(false),
-        };
-        let mut others =
-            kentos_native_application::assets_check::check_in(&doc.model, &near).assets;
-        others
-            .extend(kentos_native_application::assets_check::check_in(&doc.model, &sources).assets);
-        self.cad.xrefs.others = others;
+        self.cad.xrefs.others =
+            kentos_native_application::assets_check::check_in(&doc.model, &asked).assets;
         self.cad.xrefs.paths = doc.model.settings().xref_paths.clone();
     }
 
@@ -1109,9 +1099,7 @@ impl App {
                 AssetKind::PointCloud => "Nokta bulutu",
                 AssetKind::Table => "Tablo",
                 AssetKind::Attachment => "Ek",
-                AssetKind::Source => "Bağlı katman",
                 AssetKind::Xref => "Dış başvuru",
-                AssetKind::WorkFile => "Eski harita işi dosyası",
             };
             let (state, kind) = match a.state {
                 AssetState::Ok => ("Yerinde", Kind::Ok),
@@ -1119,7 +1107,6 @@ impl App {
                 AssetState::Missing => ("Bulunamadı", Kind::Error),
                 AssetState::Unloaded => ("Boşaltıldı", Kind::Info),
                 AssetState::Remote => ("Adres", Kind::Info),
-                AssetState::Database => ("Veritabanı", Kind::Info),
             };
             let place = match (&a.found, a.via) {
                 (Some(f), AssetVia::Relative) => format!("{f} · göreli yolundan"),

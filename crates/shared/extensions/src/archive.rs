@@ -618,17 +618,9 @@ fn check_references(manifest: &Manifest, files: &BTreeMap<String, Vec<u8>>, out:
                     .problems
                     .push(problem("reference_json", format!("Dosya {why}."))),
                 // The layer schema's own rules (docs/adr/8057 §23), each problem where it is.
-                Ok(value) => {
-                    let forms: Vec<&str> = manifest
-                        .entrypoints
-                        .forms
-                        .iter()
-                        .map(|f| f.definition.as_str())
-                        .collect();
-                    let (problems, warnings) = crate::layer_schema::check(path, &value, &forms);
-                    out.problems.extend(problems);
-                    out.warnings.extend(warnings);
-                }
+                Ok(value) => out
+                    .problems
+                    .extend(crate::layer_schema::check(path, &value)),
             },
             // A panel's own rules (docs/adr/8057 §24): its buttons run the extension's commands.
             FileRole::PanelDefinition => match json(data) {

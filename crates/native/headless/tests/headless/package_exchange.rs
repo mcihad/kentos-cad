@@ -117,8 +117,6 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
         "{}",
         losses[0]
     );
-    // Nothing of the plan's scratch is left in the package's folder.
-    assert!(!out.join("devir").join("devir.gpkg").exists());
 }
 
 #[test]

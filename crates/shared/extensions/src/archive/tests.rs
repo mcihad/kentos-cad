@@ -74,8 +74,8 @@ fn the_demo_extension_packs_and_passes_its_check() {
             e.map_tools.len(),
             e.panels.len()
         ),
-        (16, 2, 1, 1, 6),
-        "commands (one sets up its layer schema, eight answer its panels, three run from a layer's menu, one runs \
+        (15, 2, 1, 1, 6),
+        "commands (one sets up its layer schema, seven answer its panels, three run from a layer's menu, one runs \
          KentOS's Tampon), two İşlemler tools (TAKS, the setback check), an expression function, a map tool and six \
          panels"
     );
@@ -183,7 +183,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
         mebis.digest,
-        "sha256:d11338f3277f028cb4f74c66ce627360f5e56f734ee4eec9a81491dcaeb927ad"
+        "sha256:b27c14b91466703a187954c8dd346f9ba72b8251a1aadc7d2d66291d6ed4cd00"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
     assert_eq!(

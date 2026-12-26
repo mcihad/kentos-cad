@@ -259,26 +259,8 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
         input.operation,
         EditOperation::Break | EditOperation::Join | EditOperation::Reverse
     );
-    // What the field policies read: the pieces that carry their object's data (an
-    // update, a kept-data replacement or new piece) with their object, and the removed objects.
-    let mut pieces: Vec<(Piece, Slot)> = Vec::new();
-    let mut gone: Vec<(Slot, std::collections::BTreeMap<String, String>)> = Vec::new();
-    let mut before: std::collections::HashMap<Slot, std::collections::BTreeMap<String, String>> =
-        std::collections::HashMap::new();
     for (change, (slot, entity)) in input.changes.iter().zip(found) {
         let base = entity.base();
-        before.entry(slot).or_insert_with(|| base.attrs.clone());
-        match change {
-            EntityEdit::Update { .. } => pieces.push((Piece::Changed(checked.changed.len()), slot)),
-            EntityEdit::Replace { keep_data, .. } if keep_data.unwrap_or(false) => {
-                pieces.push((Piece::Changed(checked.changed.len()), slot));
-            }
-            EntityEdit::Add { keep_data, .. } if keep_data.unwrap_or(false) => {
-                pieces.push((Piece::Created(checked.created.len()), slot));
-            }
-            EntityEdit::Remove { .. } => gone.push((slot, base.attrs.clone())),
-            _ => {}
-        }
         match change {
             EntityEdit::Update { uid, geometry } => {
                 let mut next = entity_of(geometry, base.clone());
@@ -444,7 +426,6 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
             Some("changes".into()),
         )));
     }
-    follow_policies(doc, input.operation, &mut checked, &pieces, &gone, &before);
     if lost > 0 {
         checked.warnings.push(CommandWarning {
             code: codes::ELEVATION_LOST.into(),
@@ -487,11 +468,4 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
     mixing.refusal(level)?;
     checked.warnings.extend(mixing.warning());
     Ok(checked)
-}
-
-/// Where a piece of an edit is written: an object changed in place or a new one.
-#[derive(Clone, Copy)]
-pub(super) enum Piece {
-    Changed(usize),
-    Created(usize),
 }

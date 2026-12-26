@@ -514,7 +514,7 @@ mod tests {
         );
         let (i, back) = step_refusal(&within(own.clone(), "steps[2].input", 2)).expect("a step's");
         assert_eq!((i, &back), (2, &own));
-        let bare = error("invalid_relation", "Ad boş.".into(), None);
+        let bare = error("empty_name", "Ad boş.".into(), None);
         let (i, back) = step_refusal(&within(bare.clone(), "steps[0].input", 0)).expect("a step's");
         assert_eq!((i, &back), (0, &bare));
         let set = error(

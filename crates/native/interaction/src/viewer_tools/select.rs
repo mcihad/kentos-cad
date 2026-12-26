@@ -25,10 +25,6 @@
 //! The selection filter (docs/adr/0187 §5) passes what it holds: the hover,
 //! the click and the box. A click among several objects opens Sıradakini
 //! seç's chip (§1): Shift+Boşluk or its list takes the next.
-//!
-//! With Topolojik düzenleme on (docs/adr/0160) a grip's edit puts the shared
-//! corners and edges of the objects around it right too, in the same step
-//! (`neighbours`): they are drawn dashed while the grip moves.
 
 use kentos_commands::{EditOperation, EntitiesEdit, EntityEdit};
 use kentos_domain::{Document, Slot, Uuid};
@@ -168,8 +164,7 @@ pub struct Select {
 }
 
 /// What the tag of the grip the pointer rests on says: the vertex's
-/// elevation (docs/adr/0142) and, with Topolojik düzenleme on, how many
-/// objects share that corner (docs/adr/0160 §5).
+/// elevation (docs/adr/0142).
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct GripTag {
     /// Where the pointer is.
@@ -1172,11 +1167,9 @@ pub(crate) fn grip_at(screen: [f64; 2], cx: &Context<'_>) -> Option<(Slot, usize
 }
 
 /// The tag of the grip of a vertex the pointer rests on: the vertex's
-/// elevation (docs/adr/0142) and, with Topolojik düzenleme on, how many
-/// objects share that corner (docs/adr/0160 §5); none when it says neither.
-/// An edge's middle has none. Grips are looked for only while a selected
-/// object has an elevation anywhere or the mode is on: a drawing without
-/// either pays nothing for the tag on every pointer move.
+/// elevation (docs/adr/0142); none without one. An edge's middle has none.
+/// Grips are looked for only while a selected object has an elevation
+/// anywhere: a drawing without pays nothing for the tag on every pointer move.
 fn grip_tag_at(p: &Pointer, cx: &Context<'_>) -> Option<GripTag> {
     let doc = &*cx.doc;
     let ids = cx.selection.ids();

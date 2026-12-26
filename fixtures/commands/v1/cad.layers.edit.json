@@ -131,25 +131,6 @@
         ]
       },
       {
-        "id": "altlik",
-        "name": "OpenStreetMap",
-        "type": "layer",
-        "visible": true,
-        "locked": false,
-        "expanded": true,
-        "style": {
-          "color": "fg",
-          "lineType": "continuous",
-          "lineWeight": 0.25
-        },
-        "children": [],
-        "service": {
-          "kind": "xyz",
-          "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-          "maxZoom": 19
-        }
-      },
-      {
         "id": "koruma",
         "name": "Koruma alanı",
         "type": "group",
@@ -501,25 +482,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -695,25 +657,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -870,25 +813,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -1078,25 +1002,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -1453,25 +1358,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -1680,25 +1566,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -1869,25 +1736,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -2088,25 +1936,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -2263,25 +2092,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -2480,25 +2290,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -2654,25 +2445,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -2865,25 +2637,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -3067,25 +2820,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -3273,25 +3007,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -3475,25 +3190,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -3681,25 +3377,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -3879,25 +3556,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -4062,25 +3720,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -4262,25 +3901,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -4445,25 +4065,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -4645,25 +4246,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -4828,25 +4410,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -5029,25 +4592,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -5212,25 +4756,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -5412,25 +4937,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -5603,25 +5109,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -5813,25 +5300,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -6027,25 +5495,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -6391,25 +5840,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -6566,25 +5996,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -6781,25 +6192,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -7144,25 +6536,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -7357,25 +6730,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -7720,25 +7074,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -7923,25 +7258,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -8134,25 +7450,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -8506,25 +7803,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -8709,25 +7987,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -8906,25 +8165,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -9109,25 +8349,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -9285,25 +8506,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -9431,25 +8633,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -9659,25 +8842,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -9857,25 +9021,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -10031,25 +9176,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -10243,25 +9369,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -10446,25 +9553,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -10653,25 +9741,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -10856,25 +9925,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -11063,25 +10113,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -11267,25 +10298,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -11456,25 +10468,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -11639,25 +10632,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -11848,25 +10822,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -12050,25 +11005,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -12256,25 +11192,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -12458,25 +11375,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -12747,25 +11645,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -12930,25 +11809,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -13157,25 +12017,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -13375,25 +12216,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -13577,229 +12399,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
-                "id": "koruma",
-                "name": "Koruma alanı",
-                "type": "group",
-                "visible": true,
-                "locked": true,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "sit",
-                    "name": "Sit alanı",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "gizli",
-                "name": "Gizli",
-                "type": "layer",
-                "visible": false,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Kopyasını oluştur: servis katmanı",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "operation": "duplicate",
-            "layer": "altlik"
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "service_layer",
-              "message": "“OpenStreetMap” servisten çizilir ve nesne tutmaz; bu işlem nesneleri olan katmanın olur.",
-              "path": "layer"
-            }
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4,
-              5,
-              6
-            ],
-            "canUndo": false,
-            "canRedo": false,
-            "dirty": false,
-            "revision": "same",
-            "layers": [
-              {
-                "id": "kadastro",
-                "name": "Kadastro",
-                "type": "group",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "parsel",
-                    "name": "Parsel",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "#0090FF",
-                      "lineType": "continuous",
-                      "lineWeight": 0.35
-                    },
-                    "children": [],
-                    "fields": [
-                      {
-                        "name": "Ada",
-                        "kind": "text"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "bina",
-                    "name": "Bina",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": true,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "yol",
-                "name": "Yol",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              },
-              {
-                "id": "bos",
-                "name": "Boş",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              },
-              {
-                "id": "arsiv",
-                "name": "Arşiv",
-                "type": "group",
-                "visible": true,
-                "locked": false,
-                "expanded": false,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "eski",
-                    "name": "Eski",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -14031,25 +12630,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -14215,25 +12795,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -14457,25 +13018,6 @@
                 "children": []
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -14664,25 +13206,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -14869,25 +13392,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -15079,25 +13583,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -15284,25 +13769,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -15497,25 +13963,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -15672,25 +14119,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -15881,25 +14309,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -16113,25 +14522,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -16360,25 +14750,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -16615,25 +14986,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -16829,25 +15181,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -17037,25 +15370,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -17255,25 +15569,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -17322,7 +15617,7 @@
       ]
     },
     {
-      "name": "Temizle: boş katmanlar, boş kalan grup ve kullanılmayan blok; kilitli ve servis katmanı kalır; adımı “Kullanılmayanları temizle”",
+      "name": "Temizle: boş katmanlar, boş kalan grup ve kullanılmayan blok; kilitli katman kalır; adımı “Kullanılmayanları temizle”",
       "steps": [
         {
           "op": "execute",
@@ -17419,25 +15714,6 @@
                   "lineWeight": 0.25
                 },
                 "children": []
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -17618,25 +15894,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -17848,25 +16105,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -18105,25 +16343,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -18311,25 +16530,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -18510,25 +16710,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -18697,25 +16878,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -18873,25 +17035,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -19072,25 +17215,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -19276,25 +17400,6 @@
                 "children": []
               }
             ]
-          },
-          {
-            "id": "altlik",
-            "name": "OpenStreetMap",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [],
-            "service": {
-              "kind": "xyz",
-              "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-              "maxZoom": 19
-            }
           },
           {
             "id": "koruma",
@@ -19652,25 +17757,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -19845,25 +17931,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -20021,25 +18088,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -20220,25 +18268,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -20427,25 +18456,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -20630,25 +18640,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -20837,230 +18828,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
-                "id": "koruma",
-                "name": "Koruma alanı",
-                "type": "group",
-                "visible": true,
-                "locked": true,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "sit",
-                    "name": "Sit alanı",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "gizli",
-                "name": "Gizli",
-                "type": "layer",
-                "visible": false,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Katman türü: servis katmanı",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "operation": "geometry",
-            "layer": "altlik",
-            "geometry": "area"
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "service_layer",
-              "message": "“OpenStreetMap” servisten çizilir ve nesne tutmaz; bu işlem nesneleri olan katmanın olur.",
-              "path": "layer"
-            }
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4,
-              5,
-              6
-            ],
-            "canUndo": false,
-            "canRedo": false,
-            "dirty": false,
-            "revision": "same",
-            "layers": [
-              {
-                "id": "kadastro",
-                "name": "Kadastro",
-                "type": "group",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "parsel",
-                    "name": "Parsel",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "#0090FF",
-                      "lineType": "continuous",
-                      "lineWeight": 0.35
-                    },
-                    "children": [],
-                    "fields": [
-                      {
-                        "name": "Ada",
-                        "kind": "text"
-                      }
-                    ]
-                  },
-                  {
-                    "id": "bina",
-                    "name": "Bina",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": true,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "yol",
-                "name": "Yol",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              },
-              {
-                "id": "bos",
-                "name": "Boş",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              },
-              {
-                "id": "arsiv",
-                "name": "Arşiv",
-                "type": "group",
-                "visible": true,
-                "locked": false,
-                "expanded": false,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [
-                  {
-                    "id": "eski",
-                    "name": "Eski",
-                    "type": "layer",
-                    "visible": true,
-                    "locked": false,
-                    "expanded": true,
-                    "style": {
-                      "color": "fg",
-                      "lineType": "continuous",
-                      "lineWeight": 0.25
-                    },
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -21243,25 +19010,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -21449,25 +19197,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -21647,25 +19376,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -21836,25 +19546,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -22035,25 +19726,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -22252,25 +19924,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -22465,25 +20118,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -22670,25 +20304,6 @@
                 ]
               },
               {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
-              },
-              {
                 "id": "koruma",
                 "name": "Koruma alanı",
                 "type": "group",
@@ -22873,25 +20488,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",
@@ -23081,25 +20677,6 @@
                     "children": []
                   }
                 ]
-              },
-              {
-                "id": "altlik",
-                "name": "OpenStreetMap",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": [],
-                "service": {
-                  "kind": "xyz",
-                  "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  "maxZoom": 19
-                }
               },
               {
                 "id": "koruma",

@@ -25,7 +25,7 @@ pub struct EntityBase {
     /// Colour override; absent = the layer's colour ("katmana göre").
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
-    /// GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
+    /// The object's attributes; text in v1 (typed attributes: CLAUDE.md §15).
     pub attrs: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
@@ -40,10 +40,6 @@ pub struct EntityBase {
     #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 100.0)))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
-    /// Its labels moved, turned, pinned or hidden by hand,
-    /// one a class at most.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub label_pins: Vec<crate::labels::LabelPin>,
     /// The photos and documents it carries, in their order (docs/adr/0225
     /// §1); none on a block's objects.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1596,26 +1592,9 @@ pub enum Entity {
     Tag(crate::TagEntity),
     /// A view mark (docs/adr/0345): a section, elevation or detail mark pointing at a view.
     ViewMark(crate::ViewMarkEntity),
-    /// A record without a geometry: a table's row, with the base's attributes,
-    /// attachments and label; not drawn, picked or snapped to.
-    Record(RecordEntity),
-}
-
-/// A record without a geometry.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct RecordEntity {
-    #[serde(flatten)]
-    pub base: EntityBase,
 }
 
 impl Entity {
-    /// Whether it has a geometry: every object but a record.
-    pub fn has_geometry(&self) -> bool {
-        !matches!(self, Entity::Record(_))
-    }
-
     /// Whether the object is drawn with lines, so its own line weight shows
     /// and a new one takes the current weight: not a point, a text, a
     /// dimension or a hatch (docs/adr/0139).
@@ -1630,7 +1609,6 @@ impl Entity {
                 | Entity::Image(_)
                 | Entity::Raster(_)
                 | Entity::PointCloud(_)
-                | Entity::Record(_)
         )
     }
 
@@ -1669,7 +1647,6 @@ impl Entity {
             Entity::Image(e) => &e.base,
             Entity::Raster(e) => &e.base,
             Entity::PointCloud(e) => &e.base,
-            Entity::Record(e) => &e.base,
         }
     }
 
@@ -1709,7 +1686,6 @@ impl Entity {
             Entity::Image(e) => &mut e.base,
             Entity::Raster(e) => &mut e.base,
             Entity::PointCloud(e) => &mut e.base,
-            Entity::Record(e) => &mut e.base,
         }
     }
 
@@ -1750,7 +1726,6 @@ impl Entity {
             Entity::Image(_) => "image",
             Entity::Raster(_) => "raster",
             Entity::PointCloud(_) => "pointcloud",
-            Entity::Record(_) => "record",
         }
     }
 }

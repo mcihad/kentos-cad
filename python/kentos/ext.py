@@ -425,18 +425,14 @@ class CommandContext:
 
         Each layer's id is its schema name (``mezar_parsel``): a run finds it again. What is there is left as it is and
         only what is missing is added; a second run changes nothing. A field that links a value list takes the list's
-        values. What KentOS does not keep (relations, forms, subtypes, value groups) is said in its row
-        (``desteklenmiyor``). Needs the drawing and ``document.write``."""
+        values. Needs the drawing and ``document.write``."""
         if self.doc is None:
             raise NotAvailable(
                 "Açık çizim yok ya da eklentiye çizimi okuma ve yazma izni verilmedi: katman şeması kurulamaz."
             )
         rows = _install_schema(self.doc, self._package_json(path), path)
-        left = sum(1 for r in rows if r["Sonuç"] == _NOT_KEPT)
-        added = sum(1 for r in rows if r["Sonuç"] not in ("vardı", _NOT_KEPT))
+        added = sum(1 for r in rows if r["Sonuç"] != "vardı")
         said = f"{added} grup ve katman kuruldu" if added else "Katmanlar zaten kurulu: değişiklik yok"
-        if left:
-            said += f"; {left} tanım kurulmadı (KentOS desteklemiyor)"
         return CommandResult(title="Katman şeması", message=f"{said}.", rows=rows)
 
     def _package_json(self, path: str) -> Any:
@@ -468,19 +464,13 @@ def _walk_nodes(nodes: Iterable[Any]) -> Iterator[Any]:
         yield from _walk_nodes(getattr(n, "children", None) or [])
 
 
-#: The result of a definition KentOS does not keep.
-_NOT_KEPT = "desteklenmiyor"
-
-#: What a layer of a schema may declare that KentOS does not keep: its key and its name.
-_LAYER_LEFT = (("form", "Form"), ("subtypes", "Alt türler"), ("contingents", "Değer bileşimleri"))
-
 #: What a field takes from the value list it links.
 _LIST_KEYS = ("values", "min", "max", "minExclusive", "maxExclusive", "unit")
 
 
 def _install_schema(doc: Any, schema: Any, path: str) -> list[dict[str, Any]]:
     """What ``apply_declarative_schema`` writes: the group and the layers with their fields; what is there is kept. A
-    row each, and one for each definition KentOS does not keep."""
+    row each."""
     from kentos import cad
 
     if not isinstance(schema, dict) or not isinstance(schema.get("layers"), list) or not schema["layers"]:
@@ -528,9 +518,6 @@ def _install_schema(doc: Any, schema: Any, path: str) -> list[dict[str, Any]]:
             else:
                 result = "vardı"
         rows.append({"Tür": "Katman", "Kimlik": lid, "Ad": title, "Sonuç": result})
-        rows += [{"Tür": kind, "Kimlik": lid, "Ad": title, "Sonuç": _NOT_KEPT} for key, kind in _LAYER_LEFT if layer.get(key)]
-    rows += [{"Tür": "İlişki", "Kimlik": str(r.get("id")), "Ad": str(r.get("name") or r.get("id")), "Sonuç": _NOT_KEPT}
-             for r in schema.get("relations") or []]
     return rows
 
 
@@ -799,13 +786,13 @@ class GisAuditFacts:
 class ProjectAuditFacts:
     """What KentOS measured in the drawing for an audit (``kentos.auditFacts`` 1, the SDK's ``factsSchema``;
     docs/adr/8057 §36): each layer's objects by geometry, its invalid geometries, the overlaps of its areas and the gaps
-    their union closes in, worked out once in Rust at the project's topology tolerance. Areas in m² to 4 decimals, lengths and places in metres to 3; a place is ``(x, y)`` in the project's
-    plane, as the features' GeoJSON gives it."""
+    their union closes in, worked out once in Rust within `tolerance`. Areas in m² to 4 decimals, lengths and places in metres to 3; a
+    place is ``(x, y)`` in the project's plane, as the features' GeoJSON gives it."""
 
     __slots__ = ("tolerance", "cut", "_layers", "architecture", "permit", "cad", "building")
 
     def __init__(self, raw: dict[str, Any]) -> None:
-        #: The project's topology tolerance (m): areas nearer than it touch, a piece no wider is no overlap or gap.
+        #: In metres: areas nearer than it touch, a piece no wider is no overlap or gap.
         self.tolerance: float = float(raw.get("tolerance") or 0.0)
         #: KentOS measured only the first objects of a very large drawing (by persistent id): a rule may say so.
         self.cut: bool = bool(raw.get("cut"))

@@ -268,8 +268,6 @@ pub struct Program {
     /// Line weights hidden (Kalınlık off): every line one pixel, a
     /// dimension's own weights too (docs/adr/0205 §6).
     hairlines: bool,
-    /// A data layer's line widths on the model screen, in px.
-    screen_widths: bool,
 }
 
 /// Image assets' proportions (height over width) from their sizes, `{id: [width, height]}`.
@@ -321,7 +319,6 @@ impl Program {
         let aspects = aspects_of(v.get("assets"));
         let hairlines = matches!(v.get("hairlines"), Json::Bool(true));
         // A data layer's line widths on the model screen.
-        let screen_widths = matches!(v.get("screenWidths"), Json::Bool(true));
         Ok(Program {
             symbols,
             renderer,
@@ -330,7 +327,6 @@ impl Program {
             colors,
             aspects,
             hairlines,
-            screen_widths,
         })
     }
 
@@ -516,7 +512,6 @@ pub fn build_layer_with(
         plot_scale,
         aspects: &program.aspects,
         screen,
-        screen_widths: program.screen_widths,
         cad_phase: view.cad_phase,
     };
     let mut sink = BatchSink::new(origin);
@@ -1018,7 +1013,6 @@ pub fn compile_one(v: &Json) -> Result<String, String> {
         },
         aspects: &aspects,
         screen: false,
-        screen_widths: false,
         // A preview may ask for the drawing's CAD dash (`"cadPhase": true`, docs/adr/1122).
         cad_phase: matches!(v.get("cadPhase"), Json::Bool(true)),
     };

@@ -6,36 +6,21 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let (mut srid, mut area_unit, mut angle_unit, mut plot_scale) = (None, None, None, None);
     let (mut drawing_unit, mut second_srid) = (None, None);
     let (mut custom_crs, mut second_custom_crs, mut datum_transforms) = (None, None, Vec::new());
-    let mut survey = None;
     let mut layer_states = Vec::new();
     let (mut line_types, mut line_type_scale) = (Vec::new(), None);
     let mut hatch_patterns = Vec::new();
-    let mut topology = None;
     let mut annotation = None;
-    let mut connections = Vec::new();
-    let mut networks = Vec::new();
     let mut variables = Vec::new();
-    let mut address_locators = Vec::new();
     let (mut ucs, mut named_ucs) = (None, Vec::new());
     let mut named_views = Vec::new();
     let mut view_templates = Vec::new();
-    let mut forms = Vec::new();
-    let mut domains = Vec::new();
-    let mut relations = Vec::new();
-    let mut join_views = Vec::new();
-    let mut linear_events = Vec::new();
-    let mut profile_files = Vec::new();
     let mut standard_docs = Vec::new();
     let mut review_notes = Vec::new();
     let mut approved_sheet_templates = Vec::new();
     let mut table_styles = Vec::new();
     let mut standard_exceptions = Vec::new();
-    let mut lineage = Vec::new();
     let mut map_srid: Option<u32> = None;
     let mut auto_select: Option<bool> = None;
-    let mut edit_grouping: Option<kentos_contracts::EditGrouping> = None;
-    let mut source_bases: Vec<kentos_contracts::SourceBase> = Vec::new();
-    let mut sources = Vec::new();
     let mut length_style = None;
     let mut xref_paths = Vec::new();
     let (mut heights, mut coordinate_epoch) = (None, None);
@@ -47,13 +32,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let (mut workspace, mut drawing_font, mut area_decimals, mut length_decimals) =
         (None, None, None, None);
     let mut cad_work = None;
-    let mut road = None;
-    let mut map_work = None;
-    let mut map_survey = None;
-    let mut parcel_register = None;
-    let mut zoning_plan = None;
-    let mut survey_adjustments = Vec::new();
-    let mut monitoring_reviews = Vec::new();
     let mut tool_layers = Vec::new();
     let mut pens = Vec::new();
     map(r, |r, key| {
@@ -76,56 +54,14 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 )?)
             }
             "plotScale" => plot_scale = Some(r.float()?),
-            // Schema 72: the project's forms, read whole and checked.
-            "forms" if has.forms => forms = gis::forms(r)?,
-            // Schema 72: the project's value lists, read whole and checked.
-            "domains" if has.forms => domains = gis::domains(r)?,
-            // Schema 74: the layers bound to their sources, read whole and checked.
-            "sources" if has.sources => sources = gis::sources(r, has)?,
-            // Schema 91: the bound layers' bases, read whole; checked against the links below.
-            "sourceBases" if has.source_bases => source_bases = gis::source_bases(r, has)?,
-            // Schema 72: the project's relations, read whole and checked.
-            "relations" if has.forms => relations = gis::relations(r, has)?,
-            // Schema 89: the project's join views, read whole and checked.
-            "joinViews" if has.join_views => join_views = gis::join_views(r, has)?,
             // Schema 102 (docs/adr/0622 §5): Otomatik seçim.
             "autoSelect" if has.layer_geometry => auto_select = Some(r.bool()?),
-            // GIS 3: the data layers' edit grouping.
-            "editGrouping" if has.gis >= crate::GIS_WITH_EDIT_GROUPING => {
-                edit_grouping = Some(named(
-                    r,
-                    &[
-                        ("layer", kentos_contracts::EditGrouping::Layer),
-                        ("source", kentos_contracts::EditGrouping::Source),
-                        ("all", kentos_contracts::EditGrouping::All),
-                    ],
-                )?)
-            }
-            // Schema 98: the map's system.
-            // Schema 188: a map project's work structure, read whole and checked.
-            // Schema 194: a map project's GNSS archive, read whole and checked.
-            // Schema 216: the parcel register, read whole and checked.
-            "parcelRegister" if has.parcel_register => {
-                parcel_register = map::parcel_register(r, has)?
-            }
-            // Schema 250: a zoning plan's kept symbol choices and plan change drafts, read whole and
-            // checked.
-            "zoningPlan" if has.zoning_drafts => zoning_plan = map::zoning_plan(r, has)?,
-            // Schema 252: the adjustments the project keeps, read whole and checked.
-            // Schema 253: the reviews the project keeps of its monitoring jobs, read whole and checked.
-            "monitoringReviews" if has.monitoring_reviews => {
-                monitoring_reviews = map::monitoring_reviews(r)?
-            }
             // Schema 255 (usage review UR-003): the layer each annotation tool draws on, read whole and checked.
-            "toolLayers" if has.tool_layers => tool_layers = map::tool_layers(r)?,
+            "toolLayers" if has.tool_layers => tool_layers = styles::tool_layers(r)?,
             // The extension `kentos.pens` (docs/adr/9369): the project's named pens, read whole and checked.
-            "pens" if has.pens => pens = map::pens(r)?,
-            "surveyAdjustments" if has.kept_adjustments => {
-                survey_adjustments = map::survey_adjustments(r)?
-            }
-            "mapSurvey" if has.map_survey => map_survey = map::map_survey(r, has)?,
-            "mapWork" if has.map_work => map_work = map::map_work(r, has)?,
-            "mapSrid" if has.source_crs => {
+            "pens" if has.pens => pens = styles::pens(r)?,
+            // Schema 98: the map's system.
+            "mapSrid" if has.map_srid => {
                 let at = r.position();
                 let v = r.uint(u64::from(u32::MAX))?;
                 // `srid` comes first in the encoded order: the project's own system is known.
@@ -142,11 +78,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                     })?;
                 map_srid = Some(map);
             }
-            // Schema 97: the project's links of event layers to their routes, read whole and checked.
-            "linearEvents" if has.linear_events => linear_events = gis::linear_events(r)?,
-            // Schema 132: the data profiles and mappings the project carries, each its document as text;
-            // the text is the profile commands' to judge.
-            "profileFiles" if has.profile_files => profile_files = gis::profile_files(r)?,
             "standardDocs" if has.standard_docs => {
                 let at = r.position();
                 let value = r.opaque()?;
@@ -284,8 +215,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 }
                 review_notes = list;
             }
-            // Schema 101 (docs/adr/0598 §1): what the split and merged objects came from, read whole and checked.
-            "lineage" if has.lineage => lineage = gis::lineage(r)?,
             // Schema 56 (docs/adr/0313 §1): the project's line types and line type scale.
             "lineTypes" if has.patterns => {
                 let at = r.position();
@@ -379,25 +308,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             }
             // Schema 135: what a CAD project is drawn for.
             "cadWork" if has.cad_work => {
-                // Schema 159: a road project's work.
-                cad_work = Some(if has.road_work {
-                    named(
-                        r,
-                        &[
-                            ("architecture", CadWork::Architecture),
-                            ("map", CadWork::Map),
-                            ("road", CadWork::Road),
-                        ],
-                    )?
-                } else {
-                    named(
-                        r,
-                        &[
-                            ("architecture", CadWork::Architecture),
-                            ("map", CadWork::Map),
-                        ],
-                    )?
-                })
+                cad_work = Some(named(r, &[("architecture", CadWork::Architecture)])?);
             }
             "workspace" => {
                 workspace = Some(named(
@@ -446,33 +357,11 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                 second_custom_crs = Some(crs::crs_definition(r)?)
             }
             "datumTransforms" if has.custom_crs => datum_transforms = crs::datum_transforms(r)?,
-            "survey" if has.survey => survey = Some(survey_settings(r, has)?),
             "layerStates" if has.layer_states => {
-                layer_states = layer_states_list(r, has.labels, has.frozen, has.patterns)?
-            }
-            "topology" if has.topology => {
-                topology = Some(topology_settings(
-                    r,
-                    has.exception_digests,
-                    has.topology_reviews,
-                )?)
+                layer_states = layer_states_list(r, has.frozen, has.patterns)?
             }
             "annotation" if has.annotation => annotation = Some(annotation_heights(r)?),
-            "connections" if has.services => connections = services::connections(r)?,
-            "networks" if has.networks => {
-                networks = networks::networks(
-                    r,
-                    has.network_turns,
-                    has.network_terminals,
-                    has.network_configs,
-                    has.network_profiles,
-                    has.timed_closures,
-                )?
-            }
             "variables" if has.variables => variables = variables::variables(r)?,
-            "addressLocators" if has.addresses => {
-                address_locators = addresses::address_locators(r)?
-            }
             "ucs" if has.ucs => ucs = Some(ucs::ucs(r)?),
             "namedUcs" if has.ucs => named_ucs = ucs::named_ucs(r)?,
             "heights" if has.heights => heights = Some(height_reference(r)?),
@@ -538,8 +427,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "textStyles" if has.styles => text_styles = styles::text_styles(r, has.shx_fonts)?,
             // Schema 67 (docs/adr/0326 §4): the leader styles, as their JSON.
             "wallStyles" if has.walls => wall_styles = arch::wall_styles(r, has)?,
-            // Schema 159: a road project's terrain surfaces' definitions.
-            "road" if has.road_work => road = road::road(r, has)?,
             "arch" if has.walls => arch = arch::arch(r, has)?,
             "leaderStyles" if has.multileader => {
                 let (l, at): (Vec<kentos_contracts::LeaderStyleDef>, usize) =
@@ -640,9 +527,6 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             r,
         ));
     }
-    if let Some(problem) = kentos_contracts::bases_problem(&source_bases, &sources) {
-        return Err(relation("sourceBases", &problem, r));
-    }
     // A view follows a template the project keeps (docs/adr/0783 §2).
     if let Some(problem) = kentos_contracts::templates_problem(&view_templates, &named_views) {
         return Err(relation("namedViews", &problem, r));
@@ -655,117 +539,9 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             r,
         ));
     }
-    // A road's settings are a road project's; since schema 195 a map project's terrain surfaces
-    // are written there too, and nothing else of a road.
-    if let Some(v) = &road {
-        let map = cad_work == Some(CadWork::Map) && has.map_surfaces;
-        // Since schema 197 a map project's graded pads too; since 198 its drawings.
-        let fits = if has.map_drawings {
-            v.map_drawn_only()
-        } else if has.map_platforms {
-            v.map_part_only()
-        } else {
-            v.surfaces_only()
-        };
-        // A zero line's drawing is schema 198's, in any project.
-        if !has.map_drawings
-            && v.drawings
-                .iter()
-                .any(|d| d.command == "road.terrains.zeroline")
-        {
-            return Err(relation(
-                "road",
-                "sıfır hattı çizimi şema 198'den önce yazılmaz (road.terrains.zeroline)",
-                r,
-            ));
-        }
-        // Cut and fill zones' drawing is schema 205's, in any project.
-        if !has.cutfill_drawings
-            && v.drawings
-                .iter()
-                .any(|d| d.command == "road.terrains.cutfill")
-        {
-            return Err(relation(
-                "road",
-                "kazı ve dolgu bölgeleri çizimi şema 205'ten önce yazılmaz (road.terrains.cutfill)",
-                r,
-            ));
-        }
-        // A pipe run profile's drawing and a network as a drawing's source are schema 212's, in any
-        // project.
-        if !has.pipe_profile_drawings
-            && v.drawings.iter().any(|d| {
-                d.command == "cad.pipes.profile"
-                    || d.sources
-                        .iter()
-                        .any(|s| s.kind == kentos_contracts::RoadSourceKind::Network)
-            })
-        {
-            return Err(relation(
-                "road",
-                "hat profili çizimi ve ağ kaynağı şema 212'den önce yazılmaz (cad.pipes.profile)",
-                r,
-            ));
-        }
-        // A sheet's contour lines kept as a drawing, a layer as a drawing's source and drawing again whole
-        // are schema 246's, in any project.
-        if !has.sheet_contour_drawings && road_has_sheet_contour_drawings(v) {
-            return Err(relation(
-                "road",
-                "pafta eğrileri çizimi, katman kaynağı ve bütün yeniden üretim şema 246'dan önce yazılmaz (road.terrains.sheetcontours)",
-                r,
-            ));
-        }
-        // A drawing record's version and revision are schema 209's.
-        if !has.drawing_provenance
-            && v.drawings
-                .iter()
-                .any(|d| d.version.is_some() || d.revision.is_some())
-        {
-            return Err(relation(
-                "road",
-                "çizim kaydının işlem sürümü ve çıktı revizyonu şema 209'dan önce yazılmaz",
-                r,
-            ));
-        }
-        if cad_work != Some(CadWork::Road) && !(map && fits) {
-            return Err(relation(
-                "road",
-                if map {
-                    "harita projesinde yol ayarlarından yalnız arazi yüzeyleri, platformlar ve onlardan yapılan çizimler yazılır (cadWork map)"
-                } else {
-                    "yol ayarları yalnız yol projesinin olur (cadWork road); arazi yüzeyleri harita projesinin de olur (şema 195)"
-                },
-                r,
-            ));
-        }
-    }
-    // A map's work structure is a map project's.
-    if map_survey.is_some() && cad_work != Some(CadWork::Map) {
-        return Err(relation(
-            "mapSurvey",
-            "GNSS arşivi yalnız harita projesinin olur (cadWork map)",
-            r,
-        ));
-    }
-    if map_work.is_some() && cad_work != Some(CadWork::Map) {
-        return Err(relation(
-            "mapWork",
-            "harita işi yalnız harita projesinin olur (cadWork map)",
-            r,
-        ));
-    }
     Ok(ProjectSettings {
-        road,
-        map_work,
-        map_survey,
-        parcel_register,
-        zoning_plan,
-        survey_adjustments,
-        monitoring_reviews,
         tool_layers,
         pens,
-        source_bases,
         heights,
         coordinate_epoch,
         working_elevation,
@@ -786,40 +562,26 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         custom_crs,
         second_custom_crs,
         datum_transforms,
-        survey,
         layer_states,
         text_styles,
         dimension_styles,
         leader_styles,
         wall_styles,
         arch,
-        topology,
         annotation,
-        connections,
-        networks,
         variables,
-        address_locators,
         ucs,
         named_ucs,
         named_views,
         view_templates,
-        forms,
-        relations,
-        join_views,
-        linear_events,
-        profile_files,
         standard_docs,
         approved_sheet_templates,
         table_styles,
         standard_exceptions,
         review_notes,
-        lineage,
         map_srid,
         auto_select,
-        edit_grouping,
-        sources,
         length_style,
-        domains,
         xref_paths,
     })
 }

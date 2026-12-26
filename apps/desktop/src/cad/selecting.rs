@@ -251,7 +251,6 @@ pub fn kind_title(kind: &str) -> &'static str {
         "nurbs" => "NURBS eğrisi",
         "raster" => "Raster",
         "pointcloud" => "Nokta bulutu",
-        "record" => "Kayıt",
         _ => "Nesne",
     }
 }

@@ -1617,8 +1617,6 @@ fn shape(entity: &Entity) -> Shape {
                     .map(Box::new),
             }
         }
-        // A record is not drawn.
-        Entity::Record(_) => Shape::Record {},
         // A wall (docs/adr/0339): as the application turns one.
         Entity::Wall(_) => kentos_native_style::entity_shape(entity),
         // An opening (docs/adr/0341): its symbol, likewise.

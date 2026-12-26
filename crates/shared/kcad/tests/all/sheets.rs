@@ -67,7 +67,6 @@ fn only_a_project_with_a_sheet_book_is_schema_44() {
     assert_eq!(of(&bare), 44);
     // The newest drawings before it keep their schemas.
     assert_eq!(of(&content("dimension-refs.json")), 43);
-    assert_eq!(of(&content("addresses.json")), 42);
 }
 
 #[test]

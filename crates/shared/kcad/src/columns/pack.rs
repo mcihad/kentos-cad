@@ -95,7 +95,6 @@ impl Packer {
             label,
             symbol,
             line_weight,
-            label_pins,
             attachments,
             look,
         } = entity.base();
@@ -110,32 +109,6 @@ impl Packer {
             if let Some(v) = value {
                 flags |= bit;
                 self.text(v);
-            }
-        }
-        if !label_pins.is_empty() {
-            flags |= PINS;
-            self.int(count(label_pins.len()));
-            for p in label_pins {
-                let bits = [
-                    (PIN_CLASS, p.class.is_some()),
-                    (PIN_AT, p.at.is_some()),
-                    (PIN_ROTATION, p.rotation.is_some()),
-                    (PIN_HIDDEN, p.hidden == Some(true)),
-                ]
-                .iter()
-                .filter(|(_, on)| *on)
-                .fold(0, |m, (b, _)| m | b);
-                self.int(bits);
-                if let Some(c) = &p.class {
-                    self.text(c);
-                }
-                if let Some(a) = p.at {
-                    self.float(a.x);
-                    self.float(a.y);
-                }
-                if let Some(r) = p.rotation {
-                    self.float(r);
-                }
             }
         }
         if !attachments.is_empty() {
@@ -175,7 +148,6 @@ impl Packer {
                 (LOOK_SYMBOL_PLACE, look.symbol_place.is_some()),
                 (LOOK_SYMBOL_OF, look.symbol_of.is_some()),
                 (LOOK_BACKGROUND, look.background.is_some()),
-                (LOOK_PLAN_PART, look.plan_part.is_some()),
             ]
             .iter()
             .filter(|(_, on)| *on)
@@ -214,14 +186,6 @@ impl Packer {
             }
             if let Some(colour) = &look.background {
                 self.text(colour);
-            }
-            if let Some(part) = look.plan_part {
-                self.int(count(
-                    kentos_contracts::PlanPart::ALL
-                        .iter()
-                        .position(|x| *x == part)
-                        .unwrap_or(0),
-                ));
             }
         }
         for (key, value) in attrs {
@@ -937,7 +901,6 @@ impl Packer {
             Entity::Insert(_)
             | Entity::Image(_)
             | Entity::Raster(_)
-            | Entity::Record(_)
             | Entity::Wall(_)
             | Entity::Grid(_)
             | Entity::Column(_)
@@ -1186,8 +1149,6 @@ impl Packer {
                     self.text(&serde_json::to_string(t).unwrap_or_default());
                 }
             }
-            // A record has no fields of its own.
-            Entity::Record(_) => {}
             // A wall (docs/adr/0339 §4): its path, then the rest of its source as one JSON text.
             Entity::Wall(kentos_contracts::WallEntity { base: _, wall }) => {
                 self.points(&wall.pts);

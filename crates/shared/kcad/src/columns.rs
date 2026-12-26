@@ -41,7 +41,6 @@
 //! | table | n, m, r, then per cell row its length; q if merges, then row, col, rows, cols per range; a if aligns, then each its place in `TableAlign::ALL`; grid if any (its place in `TableGrid::ALL`); font if any; source if any: its kind (0 coordinates, 1 areas, 2 attributes, 3 file), then k objects, or a file's sheet flag (0 or 1) | p, rotation, height, rows (n), columns (m), oblique if any, frame if any | each cell (row by row), text style if any, the source's objects (UUID text) or the file's name and sheet, then schema 68's styles, formulas, fields, link and block schedule as one JSON object if any (docs/adr/0327) |
 //! | image | n if clip | p, width, height, rotation, clip (2n) if clip, opacity if any | asset if any, file if any |
 //! | raster | width, height, bands, sample (its place in `RASTER_SAMPLES`), srid; the look's kind (`RASTER_RENDERS`), its band count and bands, its stretch (`RASTER_STRETCHES`), its flags (`LOOK_*`); a dataset's dimension count and flags, each dimension's index, value count and flags | affine (6), opacity if any; the look's min, max, azimuth, altitude, z factor and nodata, each if any; each dimension's values | the look's ramp if any, its edges if any, asset if any, file if any, url if any; a dataset's variable, vector, mesh, each dimension's name and units; its georeference record as one JSON text if any (option 5); its tile table as one JSON text if any (option 6) |
-//! | record | | | |
 //! | wall | n, 1 if bulges | pts (2n), bulges (n) if any | the rest of its source (closed, width, justify, offset, style, components, caps, fill, height, arch, joins, cleanup) as one JSON object (docs/adr/0339, 0340) |
 //! | space | | | its parts and the rest of its source (seed, method, number, name, usage, arch, height, finishes, broken) as one JSON object (docs/adr/0342) |
 //! | opening | n | place (2n) | the rest of its source (host, at, anchor, width, form, leaves, operation, hand, side, swing, showSwing, frame, sill, head, depth, inset, style, number, broken) as one JSON object (docs/adr/0341, 0719) |
@@ -182,7 +181,7 @@ const SOURCE_URL: u32 = 4;
 /// A point cloud file with a place in the drawing: its 16 numbers follow its bounds.
 const SOURCE_POSE: u32 = 8;
 
-pub const KINDS: [&str; 35] = [
+pub const KINDS: [&str; 34] = [
     "point",
     "line",
     "polyline",
@@ -203,7 +202,6 @@ pub const KINDS: [&str; 35] = [
     "raster",
     "pointcloud",
     "nurbs",
-    "record",
     "wall",
     "opening",
     "space",
@@ -224,14 +222,7 @@ const COLOR: u32 = 1;
 const LABEL: u32 = 2;
 const SYMBOL: u32 = 4;
 const WEIGHT: u32 = 8;
-/// An object's labels pinned by hand: after the symbol, how many, then each pin's
-/// bits (`PIN_CLASS` …) and its class (a text), place (two floats) and turn (a float) as it has them.
-const PINS: u32 = 16;
-const PIN_CLASS: u32 = 1;
-const PIN_AT: u32 = 2;
-const PIN_ROTATION: u32 = 4;
-const PIN_HIDDEN: u32 = 8;
-/// An object's attachments (docs/adr/0225 §1): after the pins, how many, then each one's bits (its
+/// An object's attachments (docs/adr/0225 §1): after the symbol, how many, then each one's bits (its
 /// sources `ATT_ASSET`, `ATT_FILE`, `ATT_URL` and `ATT_NOTE`), its name, then each source it has in
 /// that order and its note. All are carried as they are: the encoder refuses what the contract's
 /// rules refuse (no source, or two).
@@ -260,8 +251,6 @@ const LOOK_SYMBOL_PLACE: u32 = 256;
 const LOOK_SYMBOL_OF: u32 = 512;
 /// A hatch's background (docs/adr/9382): its `#RRGGBB` as text, after the symbol's object.
 const LOOK_BACKGROUND: u32 = 1024;
-/// An object's part in the zoning plan: its place in `PlanPart::ALL`, an int after the background.
-const LOOK_PLAN_PART: u32 = 2048;
 /// A kind's optional fields, in the order the module's table names them.
 const OPT: [u32; 19] = [
     1 << 8,
@@ -438,21 +427,20 @@ fn kind_index(entity: &Entity) -> u8 {
         Entity::Raster(_) => 17,
         Entity::PointCloud(_) => 18,
         Entity::Nurbs(_) => 19,
-        Entity::Record(_) => 20,
-        Entity::Wall(_) => 21,
-        Entity::Opening(_) => 22,
-        Entity::Space(_) => 23,
-        Entity::Grid(_) => 24,
-        Entity::Column(_) => 25,
-        Entity::Stair(_) => 26,
-        Entity::Ramp(_) => 27,
-        Entity::Tag(_) => 28,
-        Entity::ViewMark(_) => 29,
-        Entity::Slab(_) => 30,
-        Entity::Beam(_) => 31,
-        Entity::Roof(_) => 32,
-        Entity::Railing(_) => 33,
-        Entity::Mass(_) => 34,
+        Entity::Wall(_) => 20,
+        Entity::Opening(_) => 21,
+        Entity::Space(_) => 22,
+        Entity::Grid(_) => 23,
+        Entity::Column(_) => 24,
+        Entity::Stair(_) => 25,
+        Entity::Ramp(_) => 26,
+        Entity::Tag(_) => 27,
+        Entity::ViewMark(_) => 28,
+        Entity::Slab(_) => 29,
+        Entity::Beam(_) => 30,
+        Entity::Roof(_) => 31,
+        Entity::Railing(_) => 32,
+        Entity::Mass(_) => 33,
     }
 }
 

@@ -1,7 +1,7 @@
 """An extension's layer schema (docs/adr/8057 §23): ``ctx.apply_declarative_schema("schema.json")`` sets up the
 package's group and layers with their fields on the drawing, each layer by its schema name as its id; a value list's
 values become the linked field's; what is there is kept and only what is missing is added, so a second run changes
-nothing. Forms and relations are said not to be kept. A path outside the package and a run without a drawing are
+nothing. A path outside the package and a run without a drawing are
 refused."""
 
 from __future__ import annotations
@@ -25,15 +25,11 @@ SCHEMA = {
          "values": [{"code": "BOS", "label": "Boş"}, {"code": "DOLU", "label": "Dolu"}]},
     ],
     "layers": [
-        {"name": "mezar_yeri", "title": "Mezar yeri", "geometry": "area", "form": "forms/mezar_yeri.kform",
+        {"name": "mezar_yeri", "title": "Mezar yeri", "geometry": "area",
          "fields": [{"name": "mezar_no", "kind": "text", "required": True, "alias": "Mezar no"},
                     {"name": "durum", "kind": "text", "domain": "mezar_durumu"}]},
         {"name": "defin_kaydi", "title": "Defin kaydı",
          "fields": [{"name": "mezar_id", "kind": "text"}, {"name": "defin_tarihi", "kind": "date"}]},
-    ],
-    "relations": [
-        {"id": "defin-mezar", "name": "Defin kaydının mezarı", "parent": "mezar_yeri", "child": "defin_kaydi",
-         "field": "mezar_id"},
     ],
 }
 
@@ -54,15 +50,13 @@ class LayerSchemaTests(unittest.TestCase):
         doc = cad.Document.new("Mezarlık")
         with package(SCHEMA) as folder:
             said = context(doc, folder).apply_declarative_schema("schema.json")
-        self.assertEqual(said.message, "3 grup ve katman kuruldu; 2 tanım kurulmadı (KentOS desteklemiyor).")
-        self.assertEqual([(r["Tür"], r["Kimlik"]) for r in said.rows if r["Sonuç"] == "desteklenmiyor"],
-                         [("Form", "mezar_yeri"), ("İlişki", "defin-mezar")])
+        self.assertEqual(said.message, "3 grup ve katman kuruldu.")
         yeri = doc.layer("mezar_yeri")
         self.assertEqual(yeri.name, "Mezar yeri")
         self.assertEqual([f.name for f in yeri.fields], ["mezar_no", "durum"])
         self.assertTrue(yeri.fields[0].required)
         # The value list the field links is the field's own values.
-        self.assertIs(yeri.fields[1].domain, cad.UNSET)
+        self.assertNotIn("domain", yeri.fields[1].to_json())
         self.assertEqual([(v.code, v.label) for v in yeri.fields[1].values], [("BOS", "Boş"), ("DOLU", "Dolu")])
         group = doc.layer("mezarlik")
         self.assertEqual([c.id for c in group.children], ["mezar_yeri", "defin_kaydi"])
@@ -70,7 +64,7 @@ class LayerSchemaTests(unittest.TestCase):
         revision = doc.info().revision
         with package(SCHEMA) as folder:
             again = context(doc, folder).apply_declarative_schema()
-        self.assertEqual(again.message, "Katmanlar zaten kurulu: değişiklik yok; 2 tanım kurulmadı (KentOS desteklemiyor).")
+        self.assertEqual(again.message, "Katmanlar zaten kurulu: değişiklik yok.")
         self.assertEqual(doc.info().revision, revision)
         # A later version's field: only it is added, the user's own field kept.
         cad.layers.edit(doc, operation="fields", layer="defin_kaydi",

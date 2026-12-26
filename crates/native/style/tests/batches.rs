@@ -198,7 +198,6 @@ fn builds_the_recorded_batches() {
             plot_scale: scale,
             screen,
             hairlines: view["lineWeights"] == false,
-            screen_widths: false,
             clip: clip_of(c),
             library: &library,
             // Görünüm kipleri where the case gives them (docs/adr/0195).
@@ -338,7 +337,6 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
             plot_scale: scale,
             screen,
             hairlines: view["lineWeights"] == false,
-            screen_widths: false,
             clip: clip_of(c),
             library: &library,
             view: Default::default(),

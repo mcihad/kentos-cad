@@ -835,7 +835,6 @@ impl Document {
             label: None,
             symbol: None,
             line_weight: recipe.line_weight,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         };
         let insert = |b: &BlockDefinition,
@@ -1419,7 +1418,6 @@ impl Document {
                     base.label = was.label.clone();
                     base.symbol = was.symbol.clone();
                     base.look = was.look.clone();
-                    base.label_pins = was.label_pins.clone();
                     base.attachments = was.attachments.clone();
                     for (k, v) in &was.attrs {
                         if !matches!(k.as_str(), "Modül" | "Tür" | "Açılma") {
@@ -1732,7 +1730,6 @@ fn same_owned(before: &Entity, after: &Entity) -> bool {
         base.label = None;
         base.symbol = None;
         base.look = Default::default();
-        base.label_pins = Vec::new();
         base.attachments = Vec::new();
         base.attrs
             .retain(|k, _| matches!(k.as_str(), "Modül" | "Tür" | "Açılma"));

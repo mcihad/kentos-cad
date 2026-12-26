@@ -1636,7 +1636,6 @@ pub fn building(input: Input<'_>) -> (Building, Written) {
         grids,
         // The project's survey points are the application's to give (docs/adr/8124): the drawing's entities do not hold
         // them.
-        surveys: Vec::new(),
         covers,
         crs,
         crs_why,

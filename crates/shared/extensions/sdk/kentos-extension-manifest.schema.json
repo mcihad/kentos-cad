@@ -823,7 +823,7 @@
           ]
         },
         "builtin": {
-          "description": "A KentOS command by its id (`cad.layers.service`): a button with no code of the extension's.",
+          "description": "A KentOS command by its id (`cad.layers.edit`): a button with no code of the extension's.",
           "type": [
             "string",
             "null"
@@ -1158,7 +1158,7 @@
       "type": "array"
     },
     "schemaFile": {
-      "description": "The vertical extension's layers, domains and relations.",
+      "description": "The vertical extension's layers and value lists.",
       "type": [
         "string",
         "null"

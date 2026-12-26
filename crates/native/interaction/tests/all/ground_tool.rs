@@ -123,8 +123,6 @@ fn a_click_on_a_survey_point_makes_the_natural_ground_and_plus_minus_zero_from_t
         ],
         "no earthwork without the graded ground"
     );
-    // The site's own: an architecture project keeps no road settings (docs/adr/8174 §3.1).
-    assert_eq!(b.doc.settings().road, None);
     assert_eq!(
         b.session.tool_id(),
         "siteGround",
@@ -157,7 +155,6 @@ fn the_graded_ground_says_the_garden_s_earthwork() {
             ),
         ]
     );
-    assert_eq!(b.doc.settings().road, None);
     // Made again, a ground takes its place; the natural ground's layer is not the graded ground's.
     b.click(-8.0, -8.0);
     assert_eq!(

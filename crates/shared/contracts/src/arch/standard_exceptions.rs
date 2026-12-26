@@ -1,12 +1,12 @@
 //! Accepted standards findings (docs/adr/1129): a finding of `cad.standards.check` the project keeps on purpose, with
-//! its reason. As a topology exception does, it names the finding (its kind, what it is about and
+//! its reason. It names the finding (its kind, what it is about and
 //! the layer), the standard it was found against (the source's id and revision) and what the drawing had then (the
 //! finding's expected and found values); once the standard's revision or the drawing's value changes, the acceptance
 //! lapses and the finding is to be looked at again. Who accepted it and when are kept when the caller says so.
 
 use serde::{Deserialize, Serialize};
 
-/// The longest reason, in characters (as a topology exception's).
+/// The longest reason, in characters.
 pub const MAX_STANDARD_EXCEPTION_REASON: usize = 500;
 /// The longest name of who accepted a finding, and of a source id, in characters.
 pub const MAX_STANDARD_EXCEPTION_NAME: usize = 200;

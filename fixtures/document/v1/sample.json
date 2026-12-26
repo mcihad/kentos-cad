@@ -41,12 +41,7 @@
             "color": "#E06C75",
             "lineType": "continuous",
             "lineWeight": 0.35,
-            "pickInterior": true,
-            "label": {
-              "placement": "center",
-              "size": 12,
-              "weight": 600
-            }
+            "pickInterior": true
           },
           "children": []
         },

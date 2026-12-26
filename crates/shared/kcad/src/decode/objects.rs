@@ -26,10 +26,10 @@ use kentos_contracts::{
     MAX_WIDTH_FACTOR, MIN_LEADER_ARROW, MIN_LINE_SPACING, Paragraph, PathEntity, PatternLine,
     PointCloudEntity, PointCloudFields, PointCloudStyle, PointEntity, PointPart, PointShape,
     PointSizeUnit, RasterEntity, RasterFields, RasterRender, RasterResampling, RasterSample,
-    RasterStretch, RasterStyle, RecordEntity, RingGeometry, SUBREF_INDEX_LIMIT, SplineEntity,
-    SubPlace, SubRef, TableAlign, TableEntity, TableGrid, TableSource, TextAlign, TextEntity,
-    TextFace, TextRun, TextScript, Vec2, is_hex_colour, label_scale_ok, leader_arrow_holds,
-    line_weight_holds, oblique_holds, width_factor_ok,
+    RasterStretch, RasterStyle, RingGeometry, SUBREF_INDEX_LIMIT, SplineEntity, SubPlace, SubRef,
+    TableAlign, TableEntity, TableGrid, TableSource, TextAlign, TextEntity, TextFace, TextRun,
+    TextScript, Vec2, is_hex_colour, label_scale_ok, leader_arrow_holds, line_weight_holds,
+    oblique_holds, width_factor_ok,
 };
 
 use super::{PREALLOCATE, floats, id16, list, map, named, point, points, required, text, unknown};
@@ -37,19 +37,16 @@ use crate::cbor::{Reader, Seg};
 use crate::error::{Code, KcadError};
 use crate::watch::{EVERY, Step};
 use crate::{
-    SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS,
-    SCHEMA_WITH_COMPOSE, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_DIMENSION_REFS,
-    SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_FILTERS,
-    SCHEMA_WITH_GROUND, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_LABELS,
-    SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES,
+    SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_COMPOSE,
+    SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_DIMENSIONS,
+    SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_HATCH_PATTERNS,
+    SCHEMA_WITH_IMAGES, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_LAYER_STATES,
     SCHEMA_WITH_LEADERS, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINE_WEIGHTS,
-    SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_MEASURES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NETWORKS,
-    SCHEMA_WITH_NURBS, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS, SCHEMA_WITH_POINT_CLOUDS,
+    SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_MEASURES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_NURBS,
+    SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_PARTS, SCHEMA_WITH_POINT_CLOUDS,
     SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_RASTERS, SCHEMA_WITH_REQUESTS,
-    SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_SERVICES, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES,
-    SCHEMA_WITH_SURVEY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_TABLES, SCHEMA_WITH_TEMPORAL,
-    SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_TOPOLOGY,
-    SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_VARIABLES,
+    SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_SHEETS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES,
+    SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_VARIABLES,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -74,7 +71,6 @@ enum Kind {
     Image,
     Raster,
     PointCloud,
-    Record,
     Wall,
     Opening,
     Space,
@@ -115,7 +111,6 @@ const KINDS: &[(&str, Kind)] = &[
     ("image", Kind::Image),
     ("raster", Kind::Raster),
     ("pointcloud", Kind::PointCloud),
-    ("record", Kind::Record),
     ("wall", Kind::Wall),
     ("opening", Kind::Opening),
     ("space", Kind::Space),
@@ -173,7 +168,6 @@ struct Fields {
     line_weight: Option<f64>,
     /// An object's look (docs/adr/0260).
     object_look: kentos_contracts::ObjectLook,
-    label_pins: Option<Vec<kentos_contracts::LabelPin>>,
     attachments: Option<Vec<kentos_contracts::Attachment>>,
     /// A NURBS curve's numbers (docs/adr/0259).
     degree: Option<u32>,

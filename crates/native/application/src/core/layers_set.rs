@@ -77,16 +77,6 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
                     "layer",
                 ));
             }
-            if n.service.is_some() {
-                return Err(fail(
-                    codes::SERVICE_LAYER,
-                    format!(
-                        "“{}” servisten çizilir ve nesne tutmaz; etkin katman nesneleri alan bir katman olur.",
-                        n.name
-                    ),
-                    "layer",
-                ));
-            }
             if doc.layers().is_frozen(id) {
                 return Err(fail(
                     codes::LAYER_FROZEN,

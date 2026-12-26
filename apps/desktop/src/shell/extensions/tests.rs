@@ -439,8 +439,8 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
     let _ = std::fs::remove_dir_all(&folder);
 }
 
-/// The owner's wish (13 November): when an extension fails we know clearly what, where and why. A data source that
-/// cannot be reached is the extension's error with its name in Uyarılar, not a silent window; the manager opens on it,
+/// The owner's wish (13 November): when an extension fails we know clearly what, where and why. A panel that
+/// cannot be read is the extension's error with its name in Uyarılar, not a silent window; the manager opens on it,
 /// shows the problem first and copies a report; a start that cannot run it says so as an error with its name and which
 /// file changed, and the next start says it is not running.
 #[test]
@@ -454,21 +454,23 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     .expect("the demo file reads");
     gis.document = Some(crate::document::Document::new(snapshot, None).expect("opens"));
 
-    // Its data source, and the server does not answer.
+    // Its panel's description does not read.
     gis.extension_failed(
         KENT,
-        "veri kaynağı “Ortofoto (2026)”",
-        "source_unreachable",
-        "Servise bağlanılamadı.",
-        Some("Bağlantı reddedildi: harita.ornek.bel.tr:443"),
+        "panel “Rehber (2026)”",
+        "panel_invalid",
+        "Panelin tanımı okunamadı.",
+        Some("beklenmeyen alan: 4. satır"),
     );
     let said = gis.log.last().expect("said");
     assert_eq!(said.level, Level::Error);
     assert!(
         said.text.starts_with(
-            "Kent Rehberi eklentisi hata verdi — veri kaynağı “Ortofoto (2026)”: Servise bağlanılamadı"
-        ) && said.text.contains("[Bağlantı reddedildi: harita.ornek.bel.tr:443]")
-            && said.text.ends_with("Ayrıntı ve rapor: Eklentiler › Kent Rehberi."),
+            "Kent Rehberi eklentisi hata verdi — panel “Rehber (2026)”: Panelin tanımı okunamadı"
+        ) && said.text.contains("[beklenmeyen alan: 4. satır]")
+            && said
+                .text
+                .ends_with("Ayrıntı ve rapor: Eklentiler › Kent Rehberi."),
         "{}",
         said.text
     );
@@ -476,7 +478,7 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     let problem = view[0].problem.clone().expect("the problem");
     assert_eq!(
         (problem.code.as_str(), problem.version.as_deref()),
-        ("source_unreachable", Some("1.0.0"))
+        ("panel_invalid", Some("1.0.0"))
     );
     assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
     // The status bar's cell stays until it is mended; clicked, the manager on it.
@@ -509,20 +511,19 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
         "# Eklenti raporu: Kent Rehberi 1.0.0",
         "- Kimlik: `tr.ornek.kent-rehberi`",
         "## Sorun",
-        "veri kaynağı “Ortofoto (2026)” · source_unreachable",
-        "Bağlantı reddedildi: harita.ornek.bel.tr:443",
+        "panel “Rehber (2026)” · panel_invalid",
+        "beklenmeyen alan: 4. satır",
         "## Son kayıtlar (yeniden eskiye)",
         "installed",
     ] {
         assert!(report.contains(part), "{part}:\n{report}");
     }
-    // The server answers at last (the service window's Bağlan read it): the source works again, its error no longer
-    // stands and the cell goes.
+    // The panel reads at last: it works again, its error no longer stands and the cell goes.
     gis.extension_worked(
         KENT,
-        "veri kaynağı “Ortofoto (2026)”",
-        "source_connected",
-        "Servise bağlanıldı.",
+        "panel “Rehber (2026)”",
+        "panel_opened",
+        "Panel açıldı.",
     );
     assert!(
         gis.extensions.troubles.is_empty(),

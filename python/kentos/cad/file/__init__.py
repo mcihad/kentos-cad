@@ -13,8 +13,6 @@ from ..protocol import Expected  # noqa: F401
 from ..types import (  # noqa: F401
     ExchangeMatrix,
     PackageProject,
-    PackageWay,
-    PackageWayName,
     ProjectPackaged,
 )
 
@@ -72,10 +70,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         /,
         *,
         path: str,
-        databases: PackageWay | PackageWayName | None | Unset = UNSET,
         exchange: ExchangeMatrix | None | Unset = UNSET,
         from_: str | None | Unset = UNSET,
-        geopackages: PackageWay | PackageWayName | None | Unset = UNSET,
         leave_out: Sequence[str] | Unset = UNSET,
         name: str | None | Unset = UNSET,
         request_id: str | None = None,
@@ -111,14 +107,11 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         Args:
             doc: The drawing it works on.
             path: The folder to make, an absolute path; it must not be there, or be an empty folder.
-            databases: The bound database tables of an earlier project: only `keep` (or none), as above.
             exchange: The open exchange formats the package delivers its project in (docs/adr/2780), as `file.exchange.matrix` asks
                 them (`formats` empty: every one; `layers`, `tolerance`): each written into `devir/<name>.<extension>`, the
                 matrix and the checks carried. None: no open file.
             from_: The project file's folder, an absolute path: linked files written relative to it are read from there. None:
                 a relative link is not found (the drawing was never saved).
-            geopackages: The bound GeoPackages of an earlier project: their links are kept as they are, so only `keep` (or none) is
-                taken.
             leave_out: What is not to go into the package (docs/adr/0596 §3), each an object's lasting id (its files are not copied,
                 its links stay) or an external reference (`xref:` and its name: its source is not copied).
             name: The project file's name in it (`.dwg` added when it names neither `.dwg` nor `.dxf`); none: the drawing's name.
@@ -136,10 +129,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         """
         return self.execute_input(doc, PackageProject(
             path=path,
-            databases=databases,
             exchange=exchange,
             from_=from_,
-            geopackages=geopackages,
             leave_out=_opt(leave_out, lambda x: list(x)),
             name=name,
         ), request_id=request_id, expected=expected)
@@ -150,10 +141,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         /,
         *,
         path: str,
-        databases: PackageWay | PackageWayName | None | Unset = UNSET,
         exchange: ExchangeMatrix | None | Unset = UNSET,
         from_: str | None | Unset = UNSET,
-        geopackages: PackageWay | PackageWayName | None | Unset = UNSET,
         leave_out: Sequence[str] | Unset = UNSET,
         name: str | None | Unset = UNSET,
     ) -> ProjectPackaged:
@@ -162,10 +151,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         """
         return self.plan_input(doc, PackageProject(
             path=path,
-            databases=databases,
             exchange=exchange,
             from_=from_,
-            geopackages=geopackages,
             leave_out=_opt(leave_out, lambda x: list(x)),
             name=name,
         ))
@@ -176,10 +163,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         /,
         *,
         path: str,
-        databases: PackageWay | PackageWayName | None | Unset = UNSET,
         exchange: ExchangeMatrix | None | Unset = UNSET,
         from_: str | None | Unset = UNSET,
-        geopackages: PackageWay | PackageWayName | None | Unset = UNSET,
         leave_out: Sequence[str] | Unset = UNSET,
         name: str | None | Unset = UNSET,
     ) -> list[CommandNote]:
@@ -188,10 +173,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         """
         return self.validate_input(doc, PackageProject(
             path=path,
-            databases=databases,
             exchange=exchange,
             from_=from_,
-            geopackages=geopackages,
             leave_out=_opt(leave_out, lambda x: list(x)),
             name=name,
         ))
@@ -202,10 +185,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         /,
         *,
         path: str,
-        databases: PackageWay | PackageWayName | None | Unset = UNSET,
         exchange: ExchangeMatrix | None | Unset = UNSET,
         from_: str | None | Unset = UNSET,
-        geopackages: PackageWay | PackageWayName | None | Unset = UNSET,
         leave_out: Sequence[str] | Unset = UNSET,
         name: str | None | Unset = UNSET,
         op: str = "execute",
@@ -219,10 +200,8 @@ class _FilePackage(LocalCommand[PackageProject, ProjectPackaged, ProjectPackaged
         """
         return self.answer_input(doc, PackageProject(
             path=path,
-            databases=databases,
             exchange=exchange,
             from_=from_,
-            geopackages=geopackages,
             leave_out=_opt(leave_out, lambda x: list(x)),
             name=name,
         ), op=op, request_id=request_id, expected=expected)

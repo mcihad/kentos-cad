@@ -101,7 +101,7 @@ dosya sonu
 #### 3.6.1 Tanımlı uzantılar ve şemanın donması
 
 Belge şeması 257'de dondu ([ADR 9404](../adr/dosya-bicimleri.md)). Paylaşılan belgenin yeni bir alanı ya da yeni
-bir nesne türü yeni şema numarası almaz, **adlı bir zorunlu uzantıyla** gelir; bir modülün (Mimari, CBS, Harita, Yol)
+bir nesne türü yeni şema numarası almaz, **adlı bir zorunlu uzantıyla** gelir; Mimari'nin
 ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1). Bir uzantı şunlarla tanımlanır:
 
 - **Ad:** `kentos.<konu>` (`a–z 0–9 . _ -`); bir kez verilen ad başka bir anlama verilmez, kaldırılan uzantının adı da
@@ -124,11 +124,10 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/tarama-cizgi-tipi.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/sayisal-geometri.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/sayisal-geometri.md) karar 18) | KentOS, 4 Aralık 2026 |
-| `kentos.plan-parts` | nesnenin imar planındaki yeri, nesnenin `planPart`'ı (ADR 9255) | KentOS, 16 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
-float64, 0–100; başka kalemle aynı değil). Ayarlarda `arch`'tan sonra, `road`'dan önce (baytça) yazılır. Yazıcı adı
+float64, 0–100; başka kalemle aynı değil). Ayarlarda `arch`'tan sonra (baytça) yazılır. Yazıcı adı
 listeye yalnız proje bir kalem tanımlarken yazar. Ad listede değilken `pens` bilinmeyen alandır
 (`broken/pens-without-extension.kcad`); boş liste, iki kez geçen ad ve aynı kalınlık `bad_value`
 (`broken/pens-empty.kcad`, `pens-name-twice.kcad`, `pens-weight-twice.kcad`). Örnek `pens.kcad`. Nesne ve katman
@@ -146,12 +145,11 @@ yazılmış 0 dönüşte `bad_value` (`symbol-places-on-a-line`, `-without-symbo
 birim (0 kâğıt, 1 yer) bir tam sayı, boy ve dönüş iki float.
 
 **`kentos.symbol-of`:** nesnenin `symbolOf`'u, kendi sembolü olan bir çizim noktasının sembolünün özniteliklerini
-okuduğu nesnenin 16 baytlık kalıcı kimliğidir (İmar sembolü: karar alanı). Blok tanımının nesnesinde olmaz (orada
+okuduğu nesnenin 16 baytlık kalıcı kimliğidir. Blok tanımının nesnesinde olmaz (orada
 bilinmeyen alan). Yazıcı adı listeye yalnız bir nokta onu taşırken yazar. Ad listede değilken `symbolOf` bilinmeyen
 alandır (`broken/symbol-of-without-extension.kcad`); alanda, sembolü olmayan noktada ve boş (sıfır) kimlikte
 `bad_value` (`symbol-of-on-an-area`, `-without-symbol`, `-nil`). Örnek `symbol-of.kcad`. Sütunlu aktarımda görünüşün
-512 biti: kimlik UUID metni. Okuyucu bağlı nesnenin varlığını denetlemez: bağı kopan nokta İmar planı denetiminde
-“Bağsız sembol” olur.
+512 biti: kimlik UUID metni. Okuyucu bağlı nesnenin varlığını denetlemez.
 
 **`kentos.hatch-backgrounds`:** nesnenin `background`'u, taramanın bölgesini deseninin altında dolduran renktir:
 `#RRGGBB`, büyük harfle. Yalnız taramada olur; çizimin ve blok tanımlarının taramalarında. Yazıcı adı listeye yalnız bir
@@ -186,7 +184,7 @@ listeye yalnız bir desenin kategorisi varken yazar. Ad listede değilken `categ
 **`kentos.working-elevation`:** ayarların `workingElevation`'ı projenin çalışma kotudur: bir komut Z'li ve Z'siz
 köşeleri bir nesnede birleştirirken `work` seçilirse Z'siz köşelerin aldığı kot, çizimin biriminde. Değer sonlu bir
 float64'tür; yokken 0'dır (`cad.settings.set` 0'ı ayarı kaldırarak yazar). Ayarlarda 16 harfli tek anahtardır:
-`secondCustomCrs`'ten sonra, `monitoringReviews`'tan önce. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
+`secondCustomCrs`'ten sonra. Yazıcı adı listeye yalnız proje çalışma kotunu adlandırırken yazar. Ad listede
 değilken `workingElevation` bilinmeyen alandır (`broken/working-elevation-without-extension.kcad`). Örnek
 `working-elevation.kcad`.
 
@@ -200,16 +198,6 @@ dışında), `zs` (yolunki dışında) ve `fitZs` bilinmeyen alandır (`broken/x
 çizginin `z`'si bilinmeyen alandır, çünkü çizginin kotları uçlarınındır (`-z-on-a-line`). Noktalarından az ya da çok
 kot `bad_value`'dur (`-spline-zs-short`, `-nurbs-zs-long`, `-fit-zs-short`); `fit`'siz `fitZs` de öyledir
 (`-fit-zs-without-fit`). Örnek `xyz.kcad`; bloktaki dairenin `z`'si −1,5, elipsin `z`'si −0'dır.
-
-**`kentos.plan-parts`:** nesnenin `planPart`'ı çizimin imar planında ne olduğudur: `boundary` (plan sınırı; alan,
-çoklu çizgi ya da daire), `road` (yol aksı; çizgi, çoklu çizgi, yay ya da daire), `divider` (bölme çizgisi; çizgi,
-çoklu çizgi ya da yay), `block` (yollardan doğan ada; alan), `area` (elle çizilmiş alan; alan), `edge` (sınırsız planda
-yolların dış kenarı; alan). Yalnız çizimin nesnelerinde olur; blok tanımının nesnesinde bilinmeyen alandır
-(`broken/plan-parts-in-a-block.kcad`). Yazıcı adı listeye yalnız bir nesne onu taşırken yazar. Ad listede değilken
-`planPart` bilinmeyen alandır (`-without-extension`); alan olan yolda, çizgi olan adada ve bilinmeyen sözcükte
-`bad_value` (`-road-on-an-area`, `-block-on-a-line`, `-unknown-part`). Örnek `plan-parts.kcad`. Okuyucu adaların
-yollardan yeniden çıkıp çıkmadığını denetlemez: kaydedilmiş adalar olduğu gibi okunur. Sütunlu aktarımda görünüşün 2048
-biti: listedeki sırası bir tam sayı.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.
@@ -319,64 +307,13 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 `format`, `modules` ve `version` sıralamada `document`'ten önce gelir: okuyucu belgenin kendisini okumadan şema sürümünü ve modül sürümlerini bilir.
 
-**Şema 254, modül sürümleri** ([ADR 8054 §10](../adr/performans.md)): `modules`, her modülün (`arch` mimari, `gis` CBS, `map` harita, `road` yol) ve `ext` altında her `.kek` eklentisinin kendi verisinin sürümüdür. Bir modülün yeni verisi artık belge şemasını değil kendi sürümünü yükseltir: öbür modüllerin okuyucusu buna takılmaz.
+**Şema 254, modül sürümleri** ([ADR 8054 §10](../adr/performans.md)): `modules`, `arch` (mimari) modülünün ve `ext` altında her `.kek` eklentisinin kendi verisinin sürümüdür. Yeni mimari veri belge şemasını değil modülün sürümünü yükseltir.
 
 - Değerler 1–65535 arası tam sayılardır; sürümünü yükseltmemiş modül yazılmaz (`0`: `bad_value`, `broken/modules-zero.kcad`); `modules` ve `ext` boş olamaz (`bad_value`, `broken/modules-empty.kcad`).
-- Okuyucu bildiğinden yeni bir modül sürümünü, tanımadığı bir modülü ve bir eklentinin verisini **reddeder** ve bunu bozukluk değil daha yeni bir sürümle yazılmış dosya olarak söyler (`schema_version`; `broken/modules-road-newer.kcad`, `modules-unknown-module.kcad`, `modules-extension.kcad`): ileti modülün ya da eklentinin adını verir.
-- **CBS verisi sürüm 1** ([ADR 8057 §15](../adr/8057-phase-3-extension-packages.md)), yükseltilen ilk modül sürümü: katmanın türetim kaydının (şema 106) `extension`'ı (`{extension, version, digest}`: katmanı yapan eklenti aracının eklentisi, sürümü ve paketinin içerik özeti; araç o eklentinin aracı olmalı) ve `environment`'ı (kodun çalıştığı ortam, en çok 200 karakterlik tek satır). Yazıcı bu alanlardan birini taşıyan türetim varken `modules`'e `gis: 1` yazar (şema en az 254); `modules`'süz yükte iki alan bilinmeyen alandır (`unknown_field`, `broken/derivation-extension-without-gis.kcad`), başka bir eklentinin sabitlemesi bozuktur (`bad_value`, `broken/derivation-extension-other-tool.kcad`). Şema 254'ün ilk geçerli örneği `extension-derivation.kcad`. Öbür modüllerin sürümleri `0`'dır: onları yazan `modules` reddedilir.
-- **CBS verisi sürüm 2** (ADR 9101 §3): katman düğümünün `data`'sı, veri katmanının tablosudur.
-  JSON'uyla, yalnız katmanda yazılır; satırları dosyada değil kaynağındadır. Alanları:
-  - `driver`: `gpkg` ya da `postgis`;
-  - `address`: GeoPackage'ın mutlak yolu ya da `postgresql://kullanıcı@sunucu:port/veritabanı`; parola taşımaz;
-  - `relative`: yalnız dosyada, `/` ile;
-  - `table`, `key`;
-  - `geometry`: `{column, typeName (büyük harfle OGC adı), srid?, z?, m?}`;
-  - `extent`: tablonun kataloğunun son söylediği kutu, tablonun sisteminde;
-  - `readOnly`.
-
-  Bayraklar yalnız `true` yazılır. Yazıcı veri katmanı varken `modules`'e `gis: 2` yazar. Örnek dosya `data-layers.kcad`
-  (bir PostGIS, iki GeoPackage tablosu, biri grupta). Reddedilenler:
-  - `modules`'süz yükte `data` bilinmeyen alandır (`unknown_field`, `broken/data-layer-without-gis.kcad`);
-  - grubun tablosu (`broken/data-layer-on-group.kcad`);
-  - adreste parola (`broken/data-layer-password.kcad`);
-  - yazılmış `false` (`broken/data-layer-false-written.kcad`);
-  - servisi de olan katman (`broken/data-layer-and-service.kcad`);
-  - tanınmayan geometri türü (`broken/data-layer-type.kcad`);
-  - ters çevrilmiş kutu (`broken/data-layer-extent.kcad`).
-- **CBS verisi sürüm 3** (ADR 9104 §2): ayarların `editGrouping`'i, veri katmanlarının
-  düzenleme oturumlarının nasıl birlikte gittiğidir: `layer` (her katman ayrı), `source` (aynı kaynaktakiler birlikte) ya
-  da `all` (bütün katmanlar birlikte). Yalnız proje seçtiyse yazılır; yazıcı o zaman `modules`'e `gis: 3` yazar. CBS
-  verisi sürüm 2'nin yükünde anahtar bilinmeyen alandır (`unknown_field`, `broken/edit-grouping-in-gis-2.kcad`),
-  bilinmeyen değer `bad_value`'dur (`broken/edit-grouping-unknown.kcad`). Örnek dosya `edit-grouping.kcad`.
-- **CBS verisi sürüm 4** (ADR 9105 §4): katman düğümünün `classCounts`'u (Nesne sayısını
-  göster): katman ağacı katmanın ve stilindeki her sınıfın kaç nesne tuttuğunu söyler. Yalnız `true` yazılır, yalnız
-  katmanın olur; bir katmanda varsa yazıcı `modules`'e `gis: 4` yazar. CBS verisi sürüm 3'ün yükünde anahtar bilinmeyen
-  alandır (`unknown_field`, `broken/class-counts-in-gis-3.kcad`); yazılmış `false` (`broken/class-counts-false.kcad`) ve
-  grupta olması (`broken/class-counts-on-group.kcad`) `bad_value`'dur. Örnek dosya `class-counts.kcad`. Sınıfların açık
-  ya da kapalı olması stilin opak işleyicisindedir (`enabled`, `otherEnabled`); dosya biçimi onu yorumlamaz.
-- **CBS verisi sürüm 5** (ADR 9114 §1): veri katmanının `text`'i, satırları yazı olan
-  tablonun hangi sütunlarının yazının metnini, yüksekliğini, açısını, hizasını ve genişlik çarpanını tuttuğu. Yazıcı
-  `gis: 5` yazar; CBS verisi sürüm 4'ün yükünde bilinmeyen alandır (`broken/text-table-in-gis-4.kcad`). Örnek dosya
-  `text-tables.kcad`.
-- **CBS verisi sürüm 6** (ADR 9135): ilişkinin `parentKey`'i, alt alanın tuttuğu
-  değerin üst katmanın hangi alanı olduğu (kurumun kendi kodu, örneğin mahalle kodu); yoksa alt alan üst nesnenin kalıcı
-  kimliğini tutar ve anahtar yazılmaz. Okuyucu yalnız biçimini denetler: boş olamaz, en çok 64 karakterdir. Bir
-  ilişkide varsa yazıcı `modules`'e `gis: 6` yazar. CBS verisi sürüm 5'in yükünde bilinmeyen alandır (`unknown_field`,
-  `broken/relation-key-in-gis-5.kcad`); boş anahtar `bad_value`'dur (`broken/relation-key-blank.kcad`). Örnek dosya
-  `relation-keys.kcad`.
-- **CBS verisi sürüm 7** (ADR 9192): katman düğümünün `origin`'i, katmanın
-  nesnelerinin kopyalandığı kaynak: biçim (`driver`: `gpkg`, `shp`, `postgis`…), dosyanın tam yolu ya da veritabanının
-  parolasız adresi (`address`), okunan tablo (`table`, tek tablolu dosyada yazılmaz), dosyanın okunduğundaki SHA-256'sı
-  (`sha256`, veritabanında yazılmaz) ve okunduğu zaman (`at`, UTC, saniyesiyle). Kaynak bağlı değildir, ona bir şey
-  yazılmaz. Yalnız katmanın olur; bir katmanda varsa yazıcı `modules`'e `gis: 7` yazar. CBS verisi sürüm 6'nın yükünde
-  bilinmeyen alandır (`unknown_field`, `broken/layer-origin-in-gis-6.kcad`); grupta olması
-  (`broken/layer-origin-on-group.kcad`), parolalı adres (`broken/layer-origin-password.kcad`) ve başka biçimde özet
-  (`broken/layer-origin-digest.kcad`) `bad_value`'dur. Örnek dosya `layer-origins.kcad`.
+- Okuyucu bildiğinden yeni bir modül sürümünü, tanımadığı bir modülü ve bir eklentinin verisini **reddeder** ve bunu bozukluk değil daha yeni bir sürümle yazılmış dosya olarak söyler (`schema_version`; `broken/modules-arch-newer.kcad`, `modules-unknown-module.kcad`, `modules-extension.kcad`): ileti modülün ya da eklentinin adını verir.
 - Yazıcı `modules`'ü yalnız bir modül sürümünü yükselttiğinde, şema en az `254` olarak yazar; başka her çizim eskisiyle bayt bayt aynıdır.
 
 **Şema 255, araç katmanları** (kullanım incelemesi UR-003): ayarların `toolLayers`'ı, ölçü (`dimension`), yazı (`text`) ve taramanın (`hatch`) çizildiği katmanın kimliğidir; boş liste yazılmaz, bir araç bir kez, katman kimliği boş olmaz (`bad_value`; `broken/tool-layers-tool-twice.kcad`, `tool-layers-blank-layer.kcad`); şema 254'te bilinmeyen alandır (`broken/tool-layers-in-schema-254.kcad`). Örnek `tool-layers.kcad`. Verilmezse araçlar etkin katmana çizer.
-
-**Şema 256, katmanın mobildeki yeri** (ADR 9198, AY-08): katmanın ya da grubun `mobile`'ı (§6.5) yalnız `edit` (mobil uygulama veri tablosunun satırlarını düzenler) ya da `hide`'dır (mobilde yoktur); gösterilen düğümde alan yazılmaz (`show` `bad_value`: `broken/layer-mobile-show.kcad`; bilinmeyen değer `broken/layer-mobile-unknown.kcad`). Gizlenen grup altındakilerle gizlenir. `edit`'i hangi katman türünün alacağı biçimin değil komutun kuralıdır (`cad.layers.set`, `mobile_not_offered`). Yazıcı `256`'yı **yalnız bir düğümde bu alan varken** yazar; başka her çizim eskisiyle bayt bayt aynıdır. Şema 255 yükünde bilinmeyen alandır (`unknown_field`, `broken/layer-mobile-in-schema-255.kcad`). Örnek dosya `layer-mobile.kcad`.
 
 **Şema 257, noktanın adı** (ADR 9314): yazının `labelOf`'u `labelScale`'siz yazılabilir; böyle bağlı yazı bir noktanın adıdır, noktası taşınınca kayar, metni noktanın adıdır (kural belgenindir, biçimin değil). Ölçek nesnesiz yazılmaz (`bad_value`), eskisi gibi. Yazıcı `257`'yi **yalnız ölçeksiz bağlı bir yazı varken** yazar; başka her çizim eskisiyle bayt bayt aynıdır. Şema 256 yükünde ölçeksiz bağ `bad_value`'dur (`broken/name-links-in-schema-256.kcad`). Tipli sütunlar ölçeğin yerine NaN yazar. Örnek dosya `name-links.kcad`.
 
@@ -402,12 +339,6 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 13**, şema 12'nin kendisi ve projenin kendi koordinat sistemleriyle datum seçimleridir: proje ayarlarının `customCrs`, `secondCustomCrs` ve `datumTransforms` alanları (§6.4, §6.4.1; ADR 0168). Yazıcı `13`'ü **yalnız bu alanlardan biri varken** yazar. Başka her çizim şema 2–12'dir ve eskisiyle bayt bayt aynıdır. Şema 2–12 yükünde bu alanlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/custom-crs-in-schema-12.kcad`): eski okuyucu kendi sistemi olan bir projeyi koordinat sistemi yokmuş gibi açmaz. Şema 13 şema 12'yi kapsar.
 
-**Şema 14**, şema 13'ün kendisi ve projenin ölçme ayarlarıdır: proje ayarlarının `survey` alanı (§6.4, §6.4.2; ADR 0169 §3). Yazıcı `14`'ü **yalnız projenin ölçme ayarı varken** yazar. Başka her çizim şema 2–13'tür ve eskisiyle bayt bayt aynıdır. Şema 2–13 yükünde `survey` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/survey-in-schema-13.kcad`): eski okuyucu karneyi başka bir refraksiyon katsayısıyla ve toleranssız indirgemez, dosyayı açmaz. Şema 14 şema 13'ü kapsar.
-
-**Şema 15**, şema 14'ün kendisi ve ölçme ayarlarının poligon toleranslarıdır: `survey`'in `twoWay`, `traverseAngle` ve `traverseCoord`'u (§6.4.2; ADR 0169 §3). Yazıcı `15`'i **yalnız bunlardan biri varken** yazar. Başka her çizim şema 2–14'tür ve eskisiyle bayt bayt aynıdır. Şema 14 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/survey-traverse-in-schema-14.kcad`): eski okuyucu poligonu toleranssız denetlemez, dosyayı açmaz. Şema 15 şema 14'ü kapsar.
-
-**Şema 16**, şema 15'in kendisi ve ölçme ayarlarının zeminidir: `survey`'in `groundHeight` ve `reduceToGrid`'i (§6.4.2; ADR 0171 §2, §4). Yazıcı `16`'yı **yalnız bunlardan biri varken** yazar. Başka her çizim şema 2–15'tir ve eskisiyle bayt bayt aynıdır. Şema 15 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/survey-ground-in-schema-15.kcad`): eski okuyucu zemin değerlerini başka bir yükseklikte vermez, ölçülen uzunlukları düzleme indirmeden bırakmaz, dosyayı açmaz. Şema 16 şema 15'i kapsar. Örnek dosya `survey-ground.kcad`.
-
 **Şema 17**, şema 16'nın kendisi ve çok parçalı çoklu çizgiyle çok noktalı nesnedir: `polyline`'ın ve `point`'in `parts`'ı (§6.6; ADR 0174). Yazıcı `17`'yi **yalnız belgenin ya da bir blok tanımının bir çoklu çizgisinin ya da noktasının `parts` alanı varken** yazar. Başka her çizim şema 2–16'dır ve eskisiyle bayt bayt aynıdır. Şema 2–16 yükünde çoklu çizginin ve noktanın `parts`'ı bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/polyline-parts-in-schema-16.kcad`, `point-parts-in-schema-16.kcad`): eski okuyucu çok parçalı çizgiyi sessizce ilk parçasına indirmez, dosyayı açmaz. Şema 17 şema 16'yı kapsar. Örnek dosya `multi-part-lines.kcad`.
 
 **Şema 18**, şema 17'nin kendisi ve bir nesnenin etiketini yazan yazıdır: `text`'in `labelOf`'u ve `labelScale`'i (§6.6; ADR 0175 §4). Yazıcı `18`'i **yalnız belgenin bir yazısında bu alanlar varken** yazar. Başka her çizim şema 2–17'dir ve eskisiyle bayt bayt aynıdır. Şema 2–17 yükünde yazının `labelOf`'u ve `labelScale`'i bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/text-label-of-in-schema-17.kcad`): eski okuyucu bağlı yazıyı sessizce bağsız açmaz, dosyayı açmaz. Bir blok tanımının yazısında iki alan her şemada bilinmeyen alandır (`block-text-label-of.kcad`): tanımın nesnelerinin kalıcı kimliği yoktur. Şema 18 şema 17'yi kapsar. Örnek dosya `linked-texts.kcad`.
@@ -428,25 +359,11 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 26**, şema 25'in kendisi ve katmanın alanlarıdır: katman düğümünün `fields` alanı (§6.5; ADR 0199 §1). Yazıcı `26`'yı **yalnız bir katmanın alanı varken** yazar. Başka her çizim şema 2–25'tir ve eskisiyle bayt bayt aynıdır. Şema 2–25 yükünde `fields` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/layer-fields-in-schema-25.kcad`): eski okuyucu katmanın şemasını bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 26 şema 25'i kapsar. Örnek dosya `layer-fields.kcad`.
 
-**Şema 27**, şema 26'nın kendisi ve projenin topoloji kurallarıdır: proje ayarlarının `topology` alanı (§6.4, §6.4.5; ADR 0202 §7). Yazıcı `27`'yi **yalnız projenin topoloji ayarı varken** yazar. Başka her çizim şema 2–26'dır ve eskisiyle bayt bayt aynıdır. Şema 2–26 yükünde `topology` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/topology-in-schema-26.kcad`): eski okuyucu kuralları ve istisnaları bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 27 şema 26'yı kapsar. Örnek dosya `topology.kcad`.
-
-**Şema 28**, şema 27'nin kendisi ve ölçme ayarlarının önsel doğruluklarıdır: `survey`'in `sigmaDirection`, `sigmaDistance`, `sigmaPpm`, `sigmaCentering`, `sigmaZenith` ve `sigmaLevelling`'i (§6.4.2; ADR 0203 §1). Yazıcı `28`'i **yalnız bunlardan biri varken** yazar. Başka her çizim şema 2–27'dir ve eskisiyle bayt bayt aynıdır. Şema 27 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/survey-sigma-in-schema-27.kcad`): eski okuyucu ağ dengelemesini başka ağırlıklarla yapmaz, dosyayı açmaz. Şema 28 şema 27'yi kapsar. Örnek dosya `survey-sigmas.kcad`.
-
 **Şema 29**, şema 28'in kendisi ve rasterdir: `raster` nesne türü (§6.6; ADR 0204 §2). Raster yalnız belgenin nesnesidir: şema 29'da bir blok tanımında `bad_value`'dur (`fixtures/kcad/v2/broken/raster-in-block.kcad`). Yazıcı `29`'u **yalnız çizimde raster varken** yazar. Başka her çizim şema 2–28'dir ve eskisiyle bayt bayt aynıdır. Şema 2–28 yükünde `raster` bilinmeyen türdür (`unknown_kind`, `fixtures/kcad/v2/broken/raster-in-schema-28.kcad`): eski okuyucu rasteri sessizce düşürmez, dosyayı açmaz. Şema 29 şema 28'i kapsar. Rasterin pikselleri dosyaya yazılmaz; gömülü rasterin baytları projenin stillerinde (§6.7) opak bir öğedir. Örnek dosya `rasters.kcad`.
 
 **Şema 30**, şema 29'un kendisi ve yazı yükseklikleri, ölçü çizgileri ve kılavuz oklarıdır (ADR 0205): proje ayarlarının `annotation` alanı (§6.4, §6.4.6), ölçü stillerinin ve `dimension`'ın `dimLineColor`, `dimLineWeight`, `dimLineType`, `extColor`, `extWeight`, `extLineType`, `textColor`'ı (§6.4.4, §6.6), `leader`'ın `arrowSize`'ı ve `arrow`'un DXF'in ok bloklarından gelen on değeri (§6.6). Yazıcı `30`'u **yalnız projenin yazı yüksekliği ya da bir ölçü stilinin çizgisi varken ya da belgenin veya bir blok tanımının bir ölçüsünde çizgi alanı, bir kılavuzunda ok boyu ya da bu on oktan biri varken** yazar. Başka her çizim şema 2–29'dur ve eskisiyle bayt bayt aynıdır. Şema 2–29 yükünde bu alanlar bilinmeyen alandır (`unknown_field`; `fixtures/kcad/v2/broken/annotation-in-schema-29.kcad`, `dimension-lines-in-schema-29.kcad`, `dimension-style-lines-in-schema-29.kcad`, `leader-arrow-size-in-schema-29.kcad`), on ok bilinmeyen değerdir (`bad_value`, `leader-arrow-closed-in-schema-29.kcad`): eski okuyucu yükseklikleri, çizgileri ve okları bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 30 şema 29'u kapsar. Örnek dosya `annotation.kcad`.
 
 **Şema 31**, şema 30'un kendisi ve nokta bulutlarıdır (ADR 0207): `pointcloud` nesne türü (§6.6) ve rasterin adresi, `url` (§6.6). Nokta bulutu yalnız belgenin nesnesidir: şema 31'de bir blok tanımında `bad_value`'dur (`fixtures/kcad/v2/broken/pointcloud-in-block.kcad`). Yazıcı `31`'i **yalnız çizimde nokta bulutu ya da adresten okunan raster varken** yazar. Başka her çizim şema 2–30'dur ve eskisiyle bayt bayt aynıdır. Şema 2–30 yükünde `pointcloud` bilinmeyen türdür (`unknown_kind`, `fixtures/kcad/v2/broken/pointcloud-in-schema-30.kcad`), rasterin `url`'si bilinmeyen alandır (`unknown_field`, `raster-url-in-schema-30.kcad`): eski okuyucu bulutu ya da adresi sessizce düşürmez, dosyayı açmaz. Şema 31 şema 30'u kapsar. Bulutun noktaları dosyaya yazılmaz; gömülü bulutun baytları projenin stillerinde (§6.7) opak bir öğedir. Örnek dosya `pointclouds.kcad`.
-
-**Şema 32**, şema 31'in kendisi ve harita servisleridir (ADR 0208): katmanın `service`'i (katman bir harita servisinden çizilir: XYZ, WMS, WMTS, OGC API Tiles, ArcGIS, Google, vektör karolar) ve `feed`'i (katmanın nesneleri bir servisten ya da adresten alındı: WFS, OGC API Features, ArcGIS, GeoJSON) (§6.5), proje ayarlarının `connections`'ı (servislerin kimlik doğrulaması, sırrı olmadan; §6.4.7). Yazıcı `32`'yi **yalnız servisten çizilen ya da nesneleri bir kaynaktan alınan katman ya da projenin bağlantısı varken** yazar. Başka her çizim şema 2–31'dir ve eskisiyle bayt bayt aynıdır. Şema 2–31 yükünde üçü de bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/service-in-schema-31.kcad`, `feed-in-schema-31.kcad`, `connections-in-schema-31.kcad`): eski okuyucu servis katmanını boş bir katman sanıp bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 32 şema 31'i kapsar. Karolar, servisin cevapları ve sırlar dosyaya yazılmaz (§6.10). Örnek dosya `services.kcad`.
-
-**Şema 33**, şema 32'nin kendisi ve projenin ağlarıdır (ADR 0209): proje ayarlarının `networks`'ü (§6.4, §6.4.8): hangi çizgi katmanlarının kenar, hangi nokta katmanlarının düğüm olduğu, bağlanma kuralı ve toleransı, yön, maliyetler ve kısıtlar. Yazıcı `33`'ü **yalnız projenin ağı varken** yazar. Başka her çizim şema 2–32'dir ve eskisiyle bayt bayt aynıdır. Şema 2–32 yükünde `networks` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/networks-in-schema-32.kcad`): eski okuyucu ağ tanımlarını bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 33 şema 32'yi kapsar. Ağın grafı dosyaya yazılmaz: her analiz çizimin nesnelerinden kurar. Örnek dosya `networks.kcad`.
-
-**Şema 34**, şema 33'ün kendisi, zamansal katmanlar ve senaryolardır (ADR 0210): katman düğümünün `time`'ı (katmanın nesnelerinin başlangıç ve bitiş öznitelikleri, kimlik alanı, Birikimli), grubun `scenario`'su (grup bir senaryodur) ve senaryo katmanının `replaces`'i (yerine geçtiği ana katman) (§6.5). Yazıcı `34`'ü **yalnız bir düğümde bunlardan biri varken** yazar. Başka her çizim şema 2–33'tür ve eskisiyle bayt bayt aynıdır. Şema 2–33 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/time-in-schema-33.kcad`). Şema 34 şema 33'ü kapsar. Nesnelerin zamanı özniteliklerinde kalır; dosya biçimi değerleri okumaz ve denetlemez. Örnek dosya `scenarios.kcad`.
-
-**Şema 35**, şema 34'ün kendisi ve katman süzgecidir (ADR 0211): katman düğümünün `filter`'ı (katmanın yalnız bir ifadeye ya da nesne listesine uyan nesneleri gösterilir, seçilir ve işlemlere girer) (§6.5). Yazıcı `35`'i **yalnız bir katmanın süzgeci varken** yazar. Başka her çizim şema 2–34'tür ve eskisiyle bayt bayt aynıdır. Şema 2–34 yükünde bu anahtar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/filter-in-schema-34.kcad`). Şema 35 şema 34'ü kapsar. Süzgeç görünümdür: dosya bütün nesneleri yazar; ifadenin derlenmesi dosya biçiminin kuralı değildir. Örnek dosya `filters.kcad`.
-
-**Şema 36**, şema 35'in kendisi ve etiket motorudur (ADR 0212): etiket stilinin motor anahtarları (metnin ifadesi, rengi, yerleşim kipleri, hale, zemin, gölge, çağrı çizgisi, yığma, kısaltma, küçültme, öncelik, çakışma, yinelenenler), katman stilinin `labels`'ı (katmanın etiketlemesi: tek etiket, kurallı sınıflar ya da etiketsiz; engel) (§6.5) ve nesnenin `labelPins`'i (elle taşınmış, döndürülmüş ya da gizlenmiş etiketleri; §6.6). Yazıcı `36`'yı **yalnız bunlardan biri varken** yazar; motor anahtarı olmayan etiket stili eskisiyle bayt bayt aynıdır. Başka her çizim şema 2–35'tir. Şema 2–35 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/label-engine-in-schema-35.kcad`, `labels-in-schema-35.kcad`, `label-pins-in-schema-35.kcad`): eski okuyucu etiketlemeyi sessizce bugünkü etikete indirmez, dosyayı açmaz. Şema 36 şema 35'i kapsar. Etiketlerin yerleşimi dosyaya yazılmaz (çizimin işidir); yalnız iğneler yazılır. İfadelerin derlenmesi dosya biçiminin kuralı değildir: komutlar derler. Örnek dosya `labels.kcad`.
 
 **Şema 37**, şema 36'nın kendisi ve projenin değişkenleridir (ADR 0214 §2.3): proje ayarlarının `variables`'ı (§6.4, §6.4.9): ifade dilinin `@ad` değerleri (iş numarası, müşteri, katsayı …), adları, etiketleri, türleri ve değerleriyle. Yazıcı `37`'yi **yalnız projenin değişkeni varken** yazar. Başka her çizim şema 2–36'dır ve eskisiyle bayt bayt aynıdır. Şema 2–36 yükünde `variables` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/variables-in-schema-36.kcad`): eski okuyucu değişkenleri bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 37 şema 36'yı kapsar. Yerleşik değişkenler (projenin adı, koordinat sistemi, ölçeği, tarih, kullanıcı) dosyaya yazılmaz: çağıran verir. Örnek dosya `variables.kcad`.
 
@@ -454,11 +371,9 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 39**, şema 38'in kendisi ve köşe ölçüleridir (M; ADR 0224 §1): çizginin `ma` ve `mb`'si, çoklu çizginin ve parçalarının `ms`'i (§6.6). Yazıcı `39`'u **yalnız çizimin ya da bir blok tanımının bir nesnesinde ölçü alanı varken** yazar (hepsi `null` olan bir `ms` de alandır). Başka her çizim şema 2–38'dir ve eskisiyle bayt bayt aynıdır. Şema 2–38 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/measures-in-schema-38.kcad`): eski okuyucu rotanın ölçülerini sessizce düşürmez, dosyayı açmaz. Alanın ölçüsü yoktur: alanda `ms` her şemada bilinmeyen alandır (`broken/measures-in-polygon.kcad`). Şema 39 şema 38'i kapsar. Örnek dosya `measures.kcad`.
 
-**Şema 40**, şema 39'un kendisi ve nesne ekleridir (ADR 0225): nesnenin `attachments`'ı (fotoğrafları ve belgeleri; §6.6), katmanın `actions`'ı (nesnelerinin açtığı adresler ve dosyalar) ve `card`'ı (Bilgi aracının gösterdiği kart; §6.5). Yazıcı `40`'ı **yalnız çizimin bir nesnesinin eki ya da bir katmanın eylemi veya kartı varken** yazar (içi boş kart da alandır). Başka her çizim şema 2–39'dur ve eskisiyle bayt bayt aynıdır. Şema 2–39 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/attachments-in-schema-39.kcad`, `actions-in-schema-39.kcad`, `card-in-schema-39.kcad`): eski okuyucu ekleri sessizce düşürmez, dosyayı açmaz. Şema 40 şema 39'u kapsar. Gömülü fotoğrafın baytları proje stillerinin (§6.7) resim öğesindedir, ek yalnız kimliğini yazar; bağlı dosyanın içeriği dosyaya girmez. Şablonların (`{…}` arası ifadeler) derlenmesi dosya biçiminin kuralı değildir: komutlar derler. Örnek dosya `attachments.kcad`.
+**Şema 40**, şema 39'un kendisi ve nesne ekleridir (ADR 0225): nesnenin `attachments`'ı (fotoğrafları ve belgeleri; §6.6). Yazıcı `40`'ı **yalnız çizimin bir nesnesinin eki varken** yazar. Başka her çizim şema 2–39'dur ve eskisiyle bayt bayt aynıdır. Şema 2–39 yükünde bu anahtar bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/attachments-in-schema-39.kcad`): eski okuyucu ekleri sessizce düşürmez, dosyayı açmaz. Şema 40 şema 39'u kapsar. Gömülü fotoğrafın baytları proje stillerinin (§6.7) resim öğesindedir, ek yalnız kimliğini yazar; bağlı dosyanın içeriği dosyaya girmez. Örnek dosya `attachments.kcad`.
 
 **Şema 41**, şema 40'ın kendisi ve katman çizimidir (ADR 0226): katmanın `compose`'u (saydamlığı, karışım kipi ve maskesi; §6.5). Yazıcı `41`'i **yalnız bir katmanın katman çizimi varken** yazar. Başka her çizim şema 2–40'tır ve eskisiyle bayt bayt aynıdır. Şema 2–40 yükünde `compose` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/compose-in-schema-40.kcad`): eski okuyucu katman çizimini sessizce düşürmez, dosyayı açmaz. Şema 41 şema 40'ı kapsar. Sembol katmanlarının geometri üreticisi ve çizim efektleri sembolün JSON'undadır (proje stillerinde ve işleyicide opak), şemayı değiştirmez. Örnek dosya `compose.kcad`.
-
-**Şema 42**, şema 41'in kendisi ve projenin adres verisidir (ADR 0229 §2): proje ayarlarının `addressLocators`'ı (§6.4, §6.4.10): kapı noktalarının, yolların ve mahalle, ilçe ve il alanlarının katmanları ve alanları, en düşük eşleşme puanı ve Konumdan adres'in uzaklığı. Yazıcı `42`'yi **yalnız projenin adres verisi varken** yazar. Başka her çizim şema 2–41'dir ve eskisiyle bayt bayt aynıdır. Şema 2–41 yükünde `addressLocators` bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/addresses-in-schema-41.kcad`): eski okuyucu adres verisini bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 42 şema 41'i kapsar. Adres arama dizini dosyaya yazılmaz: her arama çizimin nesnelerinden kurar; çevrimiçi sağlayıcıların ayarları ve anahtarları cihazdadır, dosyaya girmez. Örnek dosya `addresses.kcad`.
 
 **Şema 43**, şema 42'nin kendisi ve ilişkili ölçüdür (ADR 0249 §4): ölçünün `refs`'i (§6.6), `a`, `b` ve `c` noktalarının izlediği nesne yerleri. `refs` yalnız belgenin ölçüsündedir (blok tanımının nesnelerinin kalıcı kimliği yoktur): şema 43'te blok tanımında bilinmeyen alandır (`unknown_field`, `fixtures/kcad/v2/broken/dimension-refs-in-block.kcad`). Yazıcı `43`'ü **yalnız bir ölçünün başvurusu varken** yazar. Başka her çizim şema 2–42'dir ve eskisiyle bayt bayt aynıdır. Şema 2–42 yükünde `refs` bilinmeyen alandır (`unknown_field`, `broken/dimension-refs-in-schema-42.kcad`): eski okuyucu ölçünün bağlarını bir sonraki kayıtta sessizce düşürmez, dosyayı açmaz. Şema 43 şema 42'yi kapsar. Örnek dosya `dimension-refs.kcad`.
 
@@ -512,15 +427,9 @@ Yük, üç (şema 254'ten beri en çok dört) anahtarlı bir haritadır (anahtar
 
 **Şema 71**, şema 70'in kendisi ve taramanın ekleridir (ADR 0331): ayarların `hatchPatterns`'i (projenin kendi desenleri, JSON'u: ad, açıklama, birim `mm`, `inch` ya da `drawing`, aileler, kaynak; adı virgülsüz, en çok 64 harf, bir kez; 1–64 aile, ailede en çok 16 kesik), desenin `origin`'i (nokta; yalnız çizgili, çapraz ve desenli taramada) ve taramanın `annotative`'i (yazınınki gibi ölçekler, ölçeklerde ayrı değer yok; dolu ve degradede yok). Sütunlarda taramanın 6. seçeneğinin JSON nesnesinde `origin` ve `annotative`. Yazıcı `71`'i **yalnız bunlardan biri varken** yazar. Şema 2–70 yükünde bunlar bilinmeyen alandır (`broken/hatch-extras-in-schema-70.kcad`); dolu taramanın başlangıcı ya da ölçekleri, boş desen listesi, iki kez yazılan desen `bad_value`'dur (`hatch-origin-solid`, `hatch-annotative-solid`, `hatch-patterns-empty`, `hatch-patterns-twice`). Örnek dosya `hatch-extras.kcad`.
 
-**Şema 72**, şema 71'in kendisi ve formların ailesidir (ADR 0401 ve ardıllarından 0430'a): ayarların `forms`'u (§6.4.13), `domains`'i (projenin değer listeleri, ADR 0430) ve `relations`'ı (ADR 0405), katman alanının kararlı `id`'si (§6.5) ve alanın `domain`'i, katman düğümünün `tableStyles`, `subtypes`, `contingents` ve `rules`'u ve geometrisiz kayıt (`record`). Yazıcı `72`'yi **yalnız bunlardan biri varken** yazar (ek, 21 Ekim 2026, ADR 0265'in ve 0558'in notu: yazıcı `domains`, `relations` ve alanın `domain`'ini bu listeye almamıştı; bunlardan yalnız birini taşıyan proje şema 26'da yazılıyor ve geri okunamıyordu. Okuyucu ve bağımsız yazıcı hep böyleydi; `domains-alone`, `field-domain-alone`, `relations-alone` ve `field-max-exclusive` örnekleri her birinin tek başına 72 yazdığını tutar). Başka her çizim şema 2–71'dir ve eskisiyle bayt bayt aynıdır. Şema 2–71 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `broken/forms-in-schema-71.kcad`, `broken/field-id-in-schema-71.kcad`): eski okuyucu formu ya da formun alana bağını sessizce düşürmez, dosyayı açmaz. Şema 72 şema 71'i kapsar. Örnek dosya `forms.kcad`.
+**Şema 72**, şema 71'in kendisi ve katman alanının ekleridir: alanın kararlı `id`'si, türü `datetime` ya da `time`, `multiple`, `minExclusive`, `maxExclusive`, `unit` ve değerlerinin `retired` ile `description`'ı (§6.5), katman düğümünün `tableStyles`'ı. Yazıcı `72`'yi **yalnız bunlardan biri varken** yazar. Başka her çizim şema 2–71'dir ve eskisiyle bayt bayt aynıdır. Şema 2–71 yükünde bu anahtarlar bilinmeyen alan, bu türler bilinmeyen değerdir (`unknown_field`, `broken/field-id-in-schema-71.kcad`; `bad_value`, `broken/field-datetime-in-schema-71.kcad`): eski okuyucu alanın kuralını sessizce düşürmez, dosyayı açmaz. Şema 72 şema 71'i kapsar. Örnek dosya `field-keys.kcad`.
 
 **Şema 73**, şema 72'nin kendisi ve çizimin geometrik ve ölçüsel kısıtlarıdır (ADR 0334): belgenin `constraints`'i (§6.15). Yazıcı `73`'ü **yalnız çizimde kısıt ya da parametre varken** yazar. Başka her çizim şema 2–72'dir ve eskisiyle bayt bayt aynıdır. Şema 2–72 yükünde `constraints` bilinmeyen alandır (`unknown_field`, `broken/constraints-in-schema-72.kcad`). Örnek dosya `constraints.kcad`.
-
-**Şema 74**, şema 73'ün kendisi ve bağlı kaynaklardır (ADR 0503): ayarların `sources`'ı (§6.4), her öğesi sözleşmenin `SourceLink`'inin JSON'u: `id`, `kind` (`geopackage`), `path` (mutlak), `table`, `layer` (çizimin katmanı; bir katman tek kaynağa), `revision` (dosyanın SHA-256'sı, 64 küçük onaltılı hane), `digest` (katmanın son eşleşmedeki özeti, 64 küçük onaltılı hane), `writable`, isteğe bağlı `srid` ve isteğe bağlı `relative` (ADR 0506: dosyanın proje dosyasının klasörüne göre yolu,
-parçalar `/` ile; boş, mutlak, `.` ya da boş parçalı, ortasında `..` taşıyan ve dosya göstermeyen yol `bad_value`'dur:
-`broken/sources-relative-absolute.kcad`, `sources-relative-climbs.kcad`; veritabanı bağında `relative` olmaz:
-`sources-database-relative.kcad`). İsteğe bağlı `extent` (ADR 0510) parçanın çalışma kopyasının alanıdır: projenin sisteminde `[minX, minY, maxX, maxY]`, sonlu, en küçüğü en büyüğünden küçük (`broken/sources-extent-reversed.kcad`); veritabanı bağında henüz yoktur (`broken/sources-database-extent.kcad`). İsteğe bağlı `key` (ADR 0533) satırı yeniden yazımlar boyunca tanıtan sütunun adıdır. İsteğe bağlı `parked` (ADR 0578, şema değişmez) parçanın alanının dışına çıkan satırların etiket iğneleridir: her biri `uid` (nesnenin kalıcı kimliği, boş değil, iki kez geçmez), isteğe bağlı `key` (anahtarın değeri, boş değil) ve nesne iğneleri gibi `pins` (boş değil; `class`, `at` `{x, y}`, `rotation`, `hidden`); en çok 100 000 nesne (`broken/sources-parked-twice.kcad`, `sources-parked-no-pins.kcad`, `sources-parked-empty-key.kcad`). `kind` `postgis` (ADR 0505) ise `path` parolasız veritabanı adresidir
-(`broken/sources-password.kcad`). Yazıcı `74`'ü **yalnız bağlı katman varken** yazar; boş liste yazılmaz (`broken/sources-empty.kcad`). Şema 2–73 yükünde `sources` bilinmeyen alandır (`unknown_field`, `broken/sources-in-schema-73.kcad`): eski okuyucu bağı sessizce düşürmez. Kimlik iki kez, kısa sürüm ve göreli yol `bad_value`'dur (`broken/sources-id-twice.kcad`, `sources-revision-short.kcad`, `sources-relative-path.kcad`). Şema 74 şema 73'ü kapsar. Örnek dosya `sources.kcad`.
 
 **Şema 83**, şema 82'nin kendisi ve dış başvurulardır (ADR 0348 §1): blok tanımının `xref`'i (§6.9). Yazıcı `83`'ü **yalnız bir blok tanımı dış başvuruyken** yazar. Başka her çizim şema 2–82'dir ve eskisiyle bayt bayt aynıdır. Şema 2–82 yükünde `xref` bilinmeyen alandır (`unknown_field`, `broken/xref-in-schema-82.kcad`). Örnek dosya `xrefs.kcad`.
 
@@ -530,47 +439,21 @@ parçalar `/` ile; boş, mutlak, `.` ya da boş parçalı, ortasında `..` taş�
 
 **Şema 86**, şema 85'in kendisi ve kotların ne olduğu ile koordinat epokudur (ADR 0519 §1): proje ayarlarının `heights`'i (§6.4) harita: `kind` (`ellipsoidal` ya da `orthometric`; `unknown` yazılmaz), yalnız ortometrikte `verticalSrid` (KentOS'un bildiği düşey sistemlerden biri: 5775, 3855, 5773, 5714, 8050, 5735) ve `geoid` (`name` kırpılmış, boş değil, en çok 128 harf; `sha256` küçük harfli 64 onaltılık rakam); ve `coordinateEpoch` float, 1900 ile 2100 arasında ondalık yıl. Elipsoit yüksekliği ve epok koordinat sistemi ister (srid 0 ve kendi tanımı olmayan projede `bad_value`). Yazıcı `86`'yı **yalnız proje ikisinden birini anarken** yazar. Başka her çizim şema 2–85'tür ve eskisiyle bayt bayt aynıdır. Şema 2–85 yükünde ikisi de bilinmeyen alandır (`unknown_field`, `broken/heights-in-schema-85.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/heights-unknown-kind.kcad`, `heights-vertical-unknown.kcad`, `heights-ellipsoidal-geoid.kcad`, `heights-geoid-sha.kcad`, `heights-epoch-years.kcad`, `heights-local-ellipsoidal.kcad`). Örnek dosya `heights.kcad`.
 
-**Şema 87**, şema 86'nın kendisi ve ağların dönüşleri, seviyeleri ve zaman profilleridir (ADR 0521): ağın `turns` ve `levels`'ı, hızla maliyetin `periods`'ı (§6.4.8). Yazıcı `87`'yi **yalnız bir ağın birini taşıdığında** yazar. Başka her çizim şema 2–86'dır ve eskisiyle bayt bayt aynıdır. Şema 2–86 yükünde üçü de bilinmeyen alandır (`unknown_field`, `broken/network-turns-in-schema-86.kcad`, `broken/network-periods-in-schema-86.kcad`). Örnek dosya `network-turns.kcad`.
-
 **Şema 88**, şema 87'nin kendisi ve rasterin oturtma kaydıdır (ADR 0518 §1): rasterin `georef`'i (§6.6), sözleşmenin JSON'u: yöntem, kontrol ve denetim noktaları, hedeflerin sistemi, kaynak ve SHA-256 özeti, m0, denetimin hataları, yeniden örneklenmişte çıktı ızgarası. Yazıcı `88`'i **yalnız oturtma kaydı olan bir raster varken** yazar. Başka her çizim şema 2–87'dir ve eskisiyle bayt bayt aynıdır. Şema 2–87 yükünde `georef` bilinmeyen alandır (`unknown_field`, `broken/georef-in-schema-87.kcad`). Örnek dosya `georef.kcad`.
 
-**Şema 89**, şema 88'in kendisi ve projenin birleşik görünümleridir (ADR 0527): ayarların `joinViews`'u (§5), sözleşmenin `JoinView` listesinin JSON'u: kimlik, ad, katman ve anahtarı, birleşen katman ve anahtarı, isteğe bağlı `keep` (yalnız `matched`) ve `fields` (birleşen katmanın gösterilen alanları, boş liste yazılmaz). Görünümün satırları dosyada yoktur; okunduğu anın çizimindendir. Yazıcı `89`'u **yalnız birleşik görünümü olan projede** yazar. Başka her çizim şema 2–88'dir ve eskisiyle bayt bayt aynıdır. Şema 2–88 yükünde `joinViews` bilinmeyen alandır (`unknown_field`, `broken/join-views-in-schema-88.kcad`). Örnek dosya `join-views.kcad`.
-
-**Şema 90**, şema 89'un kendisi ve sürümlerin kayıt zamanıdır (ADR 0537): katmanın zaman ayarının (`time`, §6.5) isteğe bağlı `recordedStart` ve `recordedEnd`'i, nesnelerin hangi özniteliklerinin sürümün kaydedildiği ve yerine başkasının geçtiği anı tuttuğu. Kayıt bitişi kayıt başlangıcı ister; ikisi de geçerlilik zamanının ve kimliğin alanlarından ayrıdır, birbirinden de. Yazıcı `90`'ı **yalnız kayıt zamanı tutan katmanı olan çizimde** yazar. Başka her çizim şema 2–89'dur ve eskisiyle bayt bayt aynıdır. Şema 2–89 yükünde iki anahtar bilinmeyen alandır (`unknown_field`, `broken/recorded-time-in-schema-89.kcad`). Örnek dosya `recorded-time.kcad`.
-
-**Şema 91**, şema 90'ın kendisi ve bağlı katmanların tabanlarıdır (ADR 0538): ayarların `sourceBases`'i (§5), sözleşmenin `SourceBase` listesinin JSON'u: bağın kimliği (`source`), tabanın alındığı dosya sürümü ve katman özeti (`revision`, `digest`; 64 küçük onaltılı hane) ve satırlar (`rows`): her nesne için 16 baytlık kalıcı kimlik, katmanın ve tablonun 8 baytlık özeti (büyük uçlu), kimliklerin artan bayt sırasıyla, en çok 200 000, base64 (dolgulu). Taban projenin bir bağına aittir, bağ başına en çok bir tane. Yazıcı `91`'i **yalnız tabanı olan projede** yazar. Başka her çizim şema 2–90'dır ve eskisiyle bayt bayt aynıdır. Şema 2–90 yükünde `sourceBases` bilinmeyen alandır (`unknown_field`, `broken/source-bases-in-schema-90.kcad`). Örnek dosya `source-bases.kcad`.
-
-**Şema 92**, şema 91'in kendisi ve tabanın alan kayıtlarıdır (ADR 0553 §1): her `SourceBase`'in isteğe bağlı `fields`'ı, `rows`'taki her nesne için aynı sırada bir kayıt, base64 (dolgulu), en çok 8 MiB çözülmüş. Kayıt: katmandaki ve tablodaki türün ve geometrinin 8'er baytlık özetleri (büyük uçlu), bir bayrak (1: öznitelik özetleri, 2: köşe özetleri), 2 baytlık öznitelik sayısı ve her biri için 4 baytlık ad özeti ile 8 baytlık değer özeti (ad özetinin kesin artan sırasıyla), 2 baytlık köşe sayısı (en çok 128) ve her biri için 4 baytlık köşe özeti (kesin artan sırayla); bayrağın söylemediği boştur. Yazıcı `92`'yi **yalnız alan kaydı olan tabanı olan projede** yazar. Başka her çizim şema 2–91'dir ve eskisiyle bayt bayt aynıdır. Şema 2–91 yükünde `fields` bilinmeyen alandır (`unknown_field`, `broken/source-field-bases-in-schema-91.kcad`); kayıt kesik ya da fazlaysa `bad_value` (`broken/source-field-bases-part-record.kcad`, `-extra-record.kcad`). Örnek dosya `source-field-bases.kcad`.
-
-**Şema 93**, şema 92'nin kendisi ve ağların terminalleri ile alt ağlarıdır (ADR 0557): ağın `terminals`'ı ve `subnetworks`'ü (§6.4.8). Yazıcı `93`'ü **yalnız bir ağın birini taşıdığında** yazar. Başka her çizim şema 2–92'dir ve eskisiyle bayt bayt aynıdır. Şema 2–92 yükünde ikisi de bilinmeyen alandır (`unknown_field`, `broken/network-terminals-in-schema-92.kcad`, `broken/network-subnetworks-in-schema-92.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/network-terminals-*.kcad`, `broken/network-subnetworks-*.kcad`). Örnek dosya `network-terminals.kcad`.
-
-**Şema 94**, şema 93'ün kendisi ve ağdaki cihazın yapılandırmaları ile alt ağların güncel tutulmasıdır (ADR 0562): bir cihazın `by`'ı (yapılandırmayı seçen nokta özniteliği) ve `configs`'i (her biri `value`, `terminals`, `paths`; §6.4.8) ile alt ağların `keepCurrent`'ı (yalnız `true`). Yazıcı `94`'ü **yalnız bir ağın birini taşıdığında** yazar. Başka her çizim şema 2–93'tür ve eskisiyle bayt bayt aynıdır. Şema 2–93 yükünde üçü de bilinmeyen alandır (`unknown_field`, `broken/network-configs-in-schema-93.kcad`, `broken/network-keep-current-in-schema-93.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/network-configs-*.kcad`, `broken/network-keep-current-false.kcad`). Örnek dosya `network-configs.kcad`.
-
-**Şema 95**, şema 94'ün kendisi ve ağın araç profilleri ile tarihli kapanmalarıdır (ADR 0567): ağın `profiles`'ı ve `closures`'ı (§6.4.8). Yazıcı `95`'i **yalnız bir ağın birini taşıdığında** yazar. Başka her çizim şema 2–94'tür ve eskisiyle bayt bayt aynıdır. Şema 2–94 yükünde ikisi de bilinmeyen alandır (`unknown_field`, `broken/network-profiles-in-schema-94.kcad`, `broken/network-closures-in-schema-94.kcad`); kuralına uymayanlar `bad_value`'dur (`broken/network-profiles-*.kcad`, `broken/network-closures-*.kcad`). Örnek dosya `network-profiles.kcad`.
-
-**Şema 96**, şema 95'in kendisi ve kapanmanın haftanın günleri ile saatleridir (ADR 0568): kapanmanın `days`'i ve `hours`'u (§6.4.8). Yazıcı `96`'yı **yalnız bir kapanma birini taşıdığında** yazar. Başka her çizim şema 2–95'tir ve eskisiyle bayt bayt aynıdır. Şema 2–95 yükünde ikisi de bilinmeyen alandır (`unknown_field`, `broken/network-closure-days-in-schema-95.kcad`, `broken/network-closure-hours-in-schema-95.kcad`); boş, kırpılmamış ya da öbür kapanma alanıyla aynı alan `bad_value`'dur (`broken/network-closure-*.kcad`). Örnek dosya `network-timed-closures.kcad`.
-
-**Şema 97**, şema 96'nın kendisi ve projenin olay bağlarıdır (ADR 0569): ayarların `linearEvents`'i (§5), sözleşmenin `EventLink` listesinin JSON'u: kimlik, ad, olay katmanı, tür (`point` ya da `line`), rota katmanları ve rota kimliği alanı, olayın rota alanı, ölçü alanları, isteğe bağlı öteleme alanı, yön ve tolerans. Yazıcı `97`'yi **yalnız olay bağı olan projede** yazar. Başka her çizim şema 2–96'dır ve eskisiyle bayt bayt aynıdır. Şema 2–96 yükünde `linearEvents` bilinmeyen alandır (`unknown_field`, `broken/linear-events-in-schema-96.kcad`); bağın bilinmeyen alanı `unknown_field`, varsayılan değerinde yazılmış alan (`side` right), boş liste ve kurallara uymayan bağ `bad_value`'dur (`broken/linear-events-*.kcad`). Örnek dosya `linear-events.kcad`.
-
-**Şema 98**, şema 97'nin kendisi, katmanın kaynak sistemi ve projenin harita sistemidir (ADR 0583): katman düğümünün `sourceCrs`'i (sözleşmenin `LayerSourceCrs`'inin JSON'u: isteğe bağlı `srid`, `name`, `wkt` (WKT2, en çok 16 384 harf), `axisOrder` (`en`, `ne` ya da `latlon`), `unit` (`metre` ya da `degree`), isteğe bağlı `area`) ve ayarların `mapSrid`'i (görünümün EPSG kodu; sıfır, projenin kendi kodu ve sistemsiz projede olmaz). Yazıcı `98`'i **yalnız kaynak sistemi kaydı olan katmanı ya da harita sistemi olan projede** yazar. Başka her çizim şema 2–97'dir ve eskisiyle bayt bayt aynıdır. Şema 2–97 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`); grubun `sourceCrs`'i, kurala uymayan kayıt ve geçersiz `mapSrid` `bad_value`'dur (`broken/source-crs-*.kcad`, `broken/map-srid-*.kcad`). Örnek dosya `source-crs.kcad`.
-
-**Şema 99**, şema 98'in kendisi ve topoloji istisnasının geometri özetidir (ADR 0589 §3): istisnanın `digest`'i (§6.4.5). Yazıcı `99`'u **yalnız özeti olan istisnası olan projede** yazar. Başka her çizim şema 2–98'dir ve eskisiyle bayt bayt aynıdır. Şema 2–98 yükünde `digest` bilinmeyen alandır (`unknown_field`, `broken/topology-digest-in-schema-98.kcad`); 16 küçük onaltılık rakam olmayan özet `bad_value`'dur (`broken/topology-digest-upper.kcad`, `broken/topology-digest-short.kcad`). Örnek dosya `topology-digests.kcad`.
+**Şema 98**, şema 97'nin kendisi ve projenin harita sistemidir (ADR 0583): ayarların `mapSrid`'i (görünümün EPSG kodu; sıfır, projenin kendi kodu ve sistemsiz projede olmaz). Yazıcı `98`'i **yalnız harita sistemi olan projede** yazar. Başka her çizim şema 2–97'dir ve eskisiyle bayt bayt aynıdır. Şema 2–97 yükünde bu anahtar bilinmeyen alandır (`unknown_field`, `broken/map-srid-in-schema-97.kcad`); geçersiz `mapSrid` `bad_value`'dur (`broken/map-srid-own.kcad`, `broken/map-srid-local.kcad`). Örnek dosya `map-srid.kcad`.
 
 **Şema 100**, şema 99'un kendisi ve oturtma kaydında hedeflerin sisteminin tanımıdır (ADR 0594 §1): `georef`'in `crs`'i (§6.6). Yazıcı `100`'ü **yalnız hedeflerinin sistemi tanımla verilmiş oturtma kaydı varken** yazar. Başka her çizim şema 2–99'dur ve eskisiyle bayt bayt aynıdır. Şema 2–99 yükünde `crs` bilinmeyen alandır (`unknown_field`, `broken/georef-crs-in-schema-99.kcad`); `srid` ile birlikte (`broken/georef-crs-and-srid.kcad`) ya da boş (`broken/georef-crs-empty.kcad`) `bad_value`'dur. Örnek dosya `georef-crs.kcad`.
 
-**Şema 101**, şema 100'ün kendisi ve bölünen ve birleştirilen nesnelerin soy kayıtlarıdır (ADR 0598 §1): ayarların `lineage`'i (§5). Yazıcı `101`'i **yalnız projede soy kaydı varken** yazar. Başka her çizim şema 2–100'dür ve eskisiyle bayt bayt aynıdır. Şema 2–100 yükünde `lineage` bilinmeyen alandır (`unknown_field`, `broken/lineage-in-schema-100.kcad`). Örnek dosya `lineage.kcad`.
-
-**Şema 102**, şema 101'in kendisi, katmanın türü ve projenin otomatik seçimidir (ADR 0622 §5): katman düğümünün `geometry`'si (`point`, `line`, `area` ya da `annotation`: katmanın taşıdığı nesnelerin türü; yoksa her tür) ve ayarların `autoSelect`'i (Otomatik seçim; yoksa CBS projesinde kapalı, öbürlerinde açık). Yazıcı `102`'yi **yalnız türü olan katman ya da otomatik seçimi seçilmiş proje varken** yazar. Başka her çizim şema 2–101'dir ve eskisiyle bayt bayt aynıdır. Şema 2–101 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `broken/layer-geometry-in-schema-101.kcad`); grubun türü ve bilinmeyen tür `bad_value`'dur (`broken/layer-geometry-on-group.kcad`, `broken/layer-geometry-unknown.kcad`), mantıksal olmayan `autoSelect` `wrong_type`'tır (`broken/auto-select-not-boolean.kcad`). Dosya biçimi katmandaki nesnelerin türe uyduğunu denetlemez; uymayan yazmayı belge reddeder (`layer_geometry_mismatch`). Örnek dosya `layer-geometry.kcad`.
+**Şema 102**, şema 101'in kendisi, katmanın türü ve projenin otomatik seçimidir (ADR 0622 §5): katman düğümünün `geometry`'si (`point`, `line`, `area` ya da `annotation`: katmanın taşıdığı nesnelerin türü; yoksa her tür) ve ayarların `autoSelect`'i (Otomatik seçim; yoksa açık). Yazıcı `102`'yi **yalnız türü olan katman ya da otomatik seçimi seçilmiş proje varken** yazar. Başka her çizim şema 2–101'dir ve eskisiyle bayt bayt aynıdır. Şema 2–101 yükünde bu anahtarlar bilinmeyen alandır (`unknown_field`, `broken/layer-geometry-in-schema-101.kcad`); grubun türü ve bilinmeyen tür `bad_value`'dur (`broken/layer-geometry-on-group.kcad`, `broken/layer-geometry-unknown.kcad`), mantıksal olmayan `autoSelect` `wrong_type`'tır (`broken/auto-select-not-boolean.kcad`). Dosya biçimi katmandaki nesnelerin türe uyduğunu denetlemez; uymayan yazmayı belge reddeder (`layer_geometry_mismatch`). Örnek dosya `layer-geometry.kcad`.
 
 **Şema 103**, şema 102'nin kendisi ve GeoPackage karo tablosuna bağlı rasterdir (ADR 0627 §3): rasterin `tiles`'ı `{table, zoom, x, y}` (karo tablosunun adı, rasterin okunduğu zoom ve pencerenin ilk pikseli, karo matrisi kümesinin sol üst köşesinden sayılır); rasterin `file`'ı GeoPackage'ın yoludur, karolar ondan okunur, raster GeoTIFF taşımaz. Yazıcı `103`'ü **yalnız tabloya bağlı raster varken** yazar; başka her çizim şema 2–102'dir ve eskisiyle bayt bayt aynıdır. Şema 2–102 yükünde `tiles` bilinmeyen alandır (`unknown_field`, `broken/raster-tiles-in-schema-102.kcad`); `tiles` gömülü rasterde (`broken/raster-tiles-embedded.kcad`), dört 8 bitlik bant, tek 16 bitlik (işaretli ya da işaretsiz) ya da tek 32 bitlik kayan noktalı bant dışında (`broken/raster-tiles-bands.kcad`), eksi `x` ya da `y`'de (`broken/raster-tiles-negative.kcad`), boş tablo adında (`broken/raster-tiles-empty-table.kcad`) ve bilinmeyen alanında (`broken/raster-tiles-unknown-field.kcad`) reddedilir. Tipli sütunlarda rasterin 7. seçimli alanıdır (JSON metni). Örnek dosya `raster-tiles.kcad`.
 
 **Şema 104**, şema 103'ün kendisi ve katman alanının beş yeni türüdür (ADR 0629 §2): alanın `kind`'i `bigint` (64 bitlik tam sayı), `instant` (saat dilimli zaman damgası, tek biçimi `YYYY-AA-GGTSS:DD:SS.k… (`Z|±SS:DD`)`, kesrin sondaki sıfırları atılmış, sıfır dilim `Z`), `uuid` (küçük harfli, tireli), `json` (anlamsız boşlukları atılmış RFC 8259 metni) ya da `binary` (dolgulu base64) olabilir. Değerler öznitelik metnidir; başka hiçbir şey değişmez. Yazıcı `104`'ü **yalnız bu türlerden bir alanı olan katman varken** yazar; başka her çizim şema 2–103'tür ve eskisiyle bayt bayt aynıdır. Şema 2–103 yükünde bu türler bilinmeyen değerdir (`bad_value`, `broken/field-kinds-in-schema-103.kcad`); bilinmeyen tür de öyledir (`broken/field-kind-unknown.kcad`). `bigint`'in aralığı ve değer listesi ondalığın kuralıyla, `instant`'ın aralığı UTC'deki anıyla karşılaştırılır; `uuid`, `json` ve `binary` aralık ve değer listesi almaz. Örnek dosya `field-kinds.kcad`.
 
-**Şema 105**, şema 104'ün kendisi ve birleşik görünümün kaynak tablosu ile toplama sütunlarıdır (ADR 0632 §4): görünümün `source`'u `{path, table}` (birleşen kayıtların okunduğu GeoPackage dosyasının yolu ya da PostgreSQL veritabanının parolasız adresi ve tablonun, view'un ya da sorgu katmanının adı; görünüm her okunduğunda sağlayıcıdan bütünüyle okunur, kopya saklanmaz), `with`'i o zaman boş metindir; `aggregates`'i en çok 20 `{name, how, field?}` (`how`: `count`, `sum`, `min`, `max`, `mean`; `field` yalnız alansız sayımda yazılmaz). Yazıcı `105`'i **yalnız kaynaklı ya da toplama sütunlu görünüm varken** yazar; başka her çizim şema 2–104'tür ve eskisiyle bayt bayt aynıdır. Şema 2–104 yükünde iki alan bilinmeyen alandır (`unknown_field`, `broken/join-sources-in-schema-104.kcad`); hem katman hem kaynak (`broken/join-sources-both.kcad`), adsız tablo (`broken/join-sources-no-table.kcad`), parolalı adres (`broken/join-sources-password.kcad`), alansız toplam (`broken/join-sources-sum-no-field.kcad`), aynı adlı iki sütun (`broken/join-sources-same-name.kcad`), bilinmeyen `how` (`broken/join-sources-unknown-how.kcad`) ve boş sütun listesi (`broken/join-sources-empty-aggregates.kcad`) reddedilir. Örnek dosya `join-sources.kcad`.
+**Şema 106**, şema 105'in kendisi ve katmanın türetim kaydıdır (ADR 0633 §3): katmanın `derivation`'ı (bir işlem aracının katmanı neyden ürettiği: araç, adı, sürümü, özellik girdileri dışındaki değerler, okunan katmanlar adları ve içerik özetleriyle (64 haneli SHA-256), çizimin sürümü, motor, zaman). JSON'uyla, yalnız katmanda. Yazıcı `106`'yı **yalnız türetimi olan katman varken** yazar; başka her çizim şema 2–105'tir ve eskisiyle bayt bayt aynıdır. Şema 2–105 yükünde alan bilinmeyen alandır (`unknown_field`, `broken/layer-derivation-in-schema-105.kcad`); grupta (`broken/derivation-on-group.kcad`), kısa özet (`broken/derivation-short-digest.kcad`) ve iki kez anılan girdi (`broken/derivation-twice.kcad`) reddedilir. Örnek dosya `layer-derivation.kcad`.
 
-**Şema 106**, şema 105'in kendisi ve katmanın veri kümesi bilgisi ile türetim kaydıdır (ADR 0633 §3): katmanın `dataset`'i (başlık, açıklama, sorumlu `{name?, organisation?, email?}`, lisans, kullanım kısıtı, anahtar sözcükler, güncelleme günü `YYYY-AA-GG`, ölçek paydası, çözünürlük ve konum doğruluğu metre, tamlık, üretim açıklaması; her parça isteğe bağlı, boş parça ve boş bilgi yazılmaz) ve `derivation`'ı (bir işlem aracının katmanı neyden ürettiği: araç, adı, sürümü, özellik girdileri dışındaki değerler, okunan katmanlar adları ve içerik özetleriyle (64 haneli SHA-256), çizimin sürümü, motor, zaman). İkisi de JSON'larıyla, yalnız katmanda. Yazıcı `106`'yı **yalnız bunlardan biri olan katman varken** yazar; başka her çizim şema 2–105'tir ve eskisiyle bayt bayt aynıdır. Şema 2–105 yükünde iki alan bilinmeyen alandır (`unknown_field`, `broken/datasets-in-schema-105.kcad`); grupta (`broken/dataset-on-group.kcad`), boş bilgi (`broken/dataset-empty.kcad`), boşluk başlık (`broken/dataset-empty-title.kcad`), olmayan gün (`broken/dataset-not-a-day.kcad`), sıfır ölçek (`broken/dataset-zero-scale.kcad`), e-posta olmayan adres (`broken/dataset-email.kcad`), bilinmeyen alan (`broken/dataset-unknown-field.kcad`), kısa özet (`broken/derivation-short-digest.kcad`) ve iki kez anılan girdi (`broken/derivation-twice.kcad`) reddedilir. Örnek dosya `datasets.kcad`. Bir eklenti aracının türetimi ayrıca eklentiyi ve ortamı taşır: CBS verisi sürüm 1 (§6.1).
-
-**Şema 107**, şema 106'nın kendisi ve katman alanının `withheld`'idir (ADR 0638 §5): alanın değerleri çizimde kalır, formun `redact`'ı gibi dışarı verilmez; yalnız `true` yazılır. Yazıcı `107`'yi **yalnız böyle bir alan varken** yazar; başka her çizim şema 2–106'dır ve eskisiyle bayt bayt aynıdır. Şema 2–106 yükünde `withheld` bilinmeyen alandır (`unknown_field`, `broken/withheld-fields-in-schema-106.kcad`); `false` yazılmışsa reddedilir (`bad_value`, `broken/withheld-false.kcad`). Örnek dosya `withheld-fields.kcad`.
+**Şema 107**, şema 106'nın kendisi ve katman alanının `withheld`'idir (ADR 0638 §5): alanın değerleri çizimde kalır, dışarı verilmez; yalnız `true` yazılır. Yazıcı `107`'yi **yalnız böyle bir alan varken** yazar; başka her çizim şema 2–106'dır ve eskisiyle bayt bayt aynıdır. Şema 2–106 yükünde `withheld` bilinmeyen alandır (`unknown_field`, `broken/withheld-fields-in-schema-106.kcad`); `false` yazılmışsa reddedilir (`bad_value`, `broken/withheld-false.kcad`). Örnek dosya `withheld-fields.kcad`.
 
 **Şema 108**, şema 107'nin kendisi ve ilişkili mahalın kolon düşümüdür (ADR 0672): `space.columns` yalnız `net` ya da `all` iken yazılır; `ignore` varsayılandır ve yazılmaz. `seed` gerekir. `space.broken` yeni `noFreeArea` ve `invalidBoundarySource` nedenlerini de alır. Yazıcı 108'i yalnız bu alan veya yeni neden varsa seçer; başka her çizim önceki en eski şemada, aynı baytlarda kalır. Şema 107 ve öncesinde `columns` bilinmeyen alandır (`unknown_field`); yeni kopukluk nedeni `bad_value`'dur. Bilinmeyen kolon tercihi, açıkça yazılmış `ignore`, metin olmayan tercih ve `seed`'siz etkin tercih `bad_value`'dur. Bağımsız örnek `space-columns.kcad`, önceki şemada ret `broken/space-columns-in-schema-107.kcad`'dir.
 
@@ -828,56 +711,10 @@ yalnız `true` yazılır). Yazıcı 131'i yalnız bunlardan biri varken seçer; 
 `bad_value`. Örnek `schedules-fixtures.kcad`, önceki şema örneği `broken/schedules-fixtures-in-schema-130.kcad`, bozuk
 örnekler `broken/schedules-fixtures-*`.
 
-**Şema 132** (docs/adr/0735), ayarlara projenin kendi dosyasında taşıdığı veri profillerini ve eşlemelerini ekler
-(`profileFiles`, §5): her biri `kind` (`profile` ya da `mapping`), `name` (küçük harf, rakam ve tire, 1–64 karakter; klasördeki
-dosyanın adı da budur) ve `text` (belgenin kendisi, klasördeki dosyanın tuttuğu JSON metni olduğu gibi; boş ya da yalnız
-boşluk olmaz, UTF-8'de en çok 4 MiB). Liste adların sırasıyla yazılır (aynı adda önce profil); aynı ad ve tür bir kez olur, en
-çok 256, boş liste yazılmaz. Metnin içi (`kentos.data-profile`, `kentos.profile-mapping`) profil komutlarınındır; dosya biçimi
-onu okumaz, profilin kendi sürümü dosyanın şemasını değiştirmez. Yazıcı 132'yi yalnız profil ya da eşleme taşıyan projede
-seçer; önceki şemalarda `unknown_field`. Örnek `profile-files.kcad` (bir profil, aynı adda bir eşleme ve bir başka eşleme),
-önceki şema örneği `broken/profile-files-in-schema-131.kcad`, bozuk örnekler `broken/profile-files-*` (boş liste, bilinmeyen
-alan, tür, ad, uzun ad, boş metin, iki kez, sırasız).
-
-**Şema 133** (docs/adr/0753), katman alanına bağlı tablonun sütununu ekler (`column`): `made`, tablonun yeni satıra kendisi
-verdiği varsayılanın SQL metni (`now()`, `uuidv7()`, `nextval('…')`; en çok 1000 karakter), ve `refers`, sütunun yabancı
-anahtarının başvurduğu tablo: `table` (kaynağın adlandırdığı gibi, `kbs.iller`), `column` (alanın değerinin karşılığı, `id`)
-ve isteğe bağlı `label` (listede satırı adlandıran sütun, `ad`); adlar en çok 256 karakter. Metinler boş, boşlukla başlayıp
-biten ya da denetim karakterli olamaz (`bad_value`); `column` boş yazılmaz, `refers`'te `table` ve `column` zorunludur
-(`missing_field`). Başvurulan tablonun satırları alanın `values`'ıdır; dosya biçimi onları alanın listesi olarak okur, tabloyu
-okumaz. Yazıcı 133'ü yalnız böyle bir alan varken seçer; önceki şemalarda `unknown_field`. Örnek `field-columns.kcad`
-(veritabanının verdiği UUID ve zaman, etiketli il listesi, etiketsiz kendi tablosu), önceki şema örneği
-`broken/field-columns-in-schema-132.kcad`, bozuk örnekler `broken/field-columns-*` (boş metin, tablosuz başvuru, boş etiket).
-
-**Şema 134** (docs/adr/0755), bağlı tablonun CHECK ve tekil kısıtlarını bağa (ayarların `sources`'ı) ve kısıtın verdiği değer
-listesini alana ekler. Bağın `checks`'i: her CHECK'in isteğe bağlı `name`'i (SQLite'ın adsız kısıtında yok), `sql`'i (tablonun
-verdiği metin, kenarlarındaki boşluklar atılmış; en çok 8000 karakter) ve okuduğu `columns`'u (tablonun sırasıyla), yalnız
-tablonun denetlediği kısıtta `tableOnly: true`. `uniques`'i: her tekil kısıtın ya da düz tekil dizinin isteğe bağlı `name`'i,
-sütunları (`columns`, sırasıyla, en az bir, her biri bir kez) ve NULL'ları eşit sayanda `nullsEqual: true`. Bağ başına en çok
-256 CHECK ve 256 tekil kısıt; adlar boş, boşlukla başlayıp biten, 256 karakteri aşan ya da denetim karakterli olamaz
-(`bad_value`). Alanın sütununda `check`: listeyi veren kısıtın adı ya da adsızsa metni (`column` artık `made`, `refers` ya da
-`check`'ten en az birini taşır). Yazıcı 134'ü yalnız kısıtlı bağ ya da `check`'li alan varken seçer; önceki şemalarda
-`unknown_field`. Örnek `table-constraints.kcad` (veritabanı tablosunun üç CHECK'i, biri yalnız tablonun, iki tekil kısıtı, biri
-NULL'ları eşit sayan, listesi bir kısıttan gelen alan; GeoPackage'ın adsız CHECK'i), önceki şema örneği
-`broken/table-constraints-in-schema-133.kcad`, bozuk örnekler `broken/table-constraints-*` (boş metin, sütunsuz ve aynı sütunu
-iki kez anan tekil kısıt, alanın boş `check`'i).
-
-**Şema 135** (docs/adr/0801), ayarlara CAD projesinin hangi iş için çizildiğini ekler (`cadWork`): `architecture` (Mimari
-proje), `map` (Harita / imar planı) ya da `detail` (Detay / imalat). İş, projenin hangi KentOS programına ait olduğunu
-(KentOS Mimari: `architecture` ve `detail`; KentOS Harita: `map`) ve şeridin sekme ve panellerini belirler; verinin anlamını
-değiştirmez. Yalnız CAD projesinin (`workspace` `cad`) işi olur: CBS projesinde ya da türü seçilmemiş projede `bad_value`.
-Bilinmeyen değer `bad_value`. Yazıcı 135'i yalnız işi olan projede seçer; önceki şemalarda `unknown_field`. İşi olmayan CAD
-projesi (135'ten önce yazılmış) olduğu gibi okunur; masaüstü onu bir kez sorar. Örnek `cad-work.kcad` (bina çizimi, yerel,
-1:100), önceki şema örneği `broken/cad-work-in-schema-134.kcad`, bozuk örnekler `broken/cad-work-*` (bilinmeyen iş, CBS
-projesinin işi, türsüz projenin işi).
-
-**Şema 136** (docs/adr/0758), katman düğümüne dizinlerini ekler (`indexes`, sözleşmenin `LayerIndex`'lerinin JSON'u): her dizin
-`name` (1–64 karakter, katmanda Türkçe katlanarak bir kez), `fields` (katmanın 1–32 alanının anahtarları, sırayla, her biri
-bir kez, bayt tutan alan değil), `unique` (yalnız `true`: katmanın anahtarı) ve `nullsEqual` (yalnız `true` ve yalnız tekil
-dizinde: boş değerler aynı sayılır). Liste boş değil, yalnız katmanda, en çok 64 dizin; aynı alanları aynı sırayla tutan iki
-dizin olmaz. Kuralı kıran liste `bad_value`. Yazıcı 136'yı yalnız dizini olan katmanda seçer; önceki şemalarda
-`unknown_field`. Örnek `layer-indexes.kcad` (ada ve parselde anahtar, aranan mahalle, boşları aynı sayan bina no), önceki şema
-örneği `broken/layer-indexes-in-schema-135.kcad`, bozuk örnekler `broken/layer-indexes-*` (boş liste, grubun dizini,
-katmanda olmayan alan, tekil olmayan dizinde boşlar aynı, varsayılan değeri yazılmış `unique`).
+**Şema 135** (docs/adr/0801), ayarlara CAD projesinin işini ekler (`cadWork`): `architecture`. Yalnız CAD projesinin
+(`workspace` `cad`) işi olur; değilse `bad_value`. Bilinmeyen değer `bad_value`. Yazıcı 135'i yalnız işi olan projede
+seçer; önceki şemalarda `unknown_field`. Örnek `cad-work.kcad` (bina çizimi, yerel, 1:100), önceki şema örneği
+`broken/cad-work-in-schema-134.kcad`, bozuk örnekler `broken/cad-work-*`.
 
 **Şema 137** (docs/adr/0770), kısıtların parçalarına duvar çizgisini ve pervazı ekler (§6.15): `{ "kind": "wall", "edge",
 "line" }` (duvarın düz kenarı; çizgi `leftFace`, `rightFace`, `axis`, `leftCore`, `rightCore`) ve `{ "kind": "jamb", "end":
@@ -941,7 +778,7 @@ kaynağı silinmiş bir modül), önceki şema örneği `broken/modules-in-schem
 
 **Şema 151** (docs/adr/0795), mimari çizelgeye bina programının bölümlerini ekler: `of`'un `units` değeri (bölüm çizelgesi), sütunların `unitKind`, `building`, `wing`, `recordedArea`, `shareWeight` alanları, süzgecin `buildings`, `wings` (kimlikler) ve `kinds`'ı (`unit`, `common`, `outdoor`), belgenin yazdığı `units` (satır başına bölümlerin kimlikleri, `members`'ın yanında; başlık ve ara toplam satırı boş liste). Bölüm çizelgesinin süzgecinde `phases`, `forms`, `layers`, `types`; başka çizelgenin süzgecinde `buildings`, `wings`, `kinds`; bölüm çizelgesi olmayanda ya da `members`'tan başka uzunlukta `units` `bad_value`; 148 ve öncesinde `unknown_field`. Yazıcı 151'i yalnız bir çizelgede bunlardan biri varken seçer. Örnek `unit-schedules.kcad`, önceki şema örnekleri `broken/unit-schedules-in-schema-150.kcad` (henüz şema değil: `schema_version`) ve `broken/unit-schedules-in-schema-148.kcad`, bozuk örnekler `broken/unit-schedules-*` (mahal çizelgesinde bölümler, eksik satır, evre süzgeci).
 
-**Yeni şema eklemenin kuralı** (ADR 0265 §2): her yeni şema `n` için (1) yazıcı `n`'yi yalnız yeni özellik varken yazar; (2) `n`'de yazılmış geçerli bir örnek, bağımsız Python yazıcısıyla; (3) özelliğin `n − 1`'de yazılmış bozuk örneği (`broken/…-in-schema-<n−1>.kcad`) ve `broken/schema-version-<n+1>.kcad`; (4) önceki örneklerin hepsi okunmaya devam eder; (5) `tools/kcad/kcad.py` aynı kuralı okur; (6) örnek kodekten, tipli sütunlardan, bulutun kaynağından ve Python'un tipli katmanından geçer. Bir şema numarası yeniden kullanılmaz. `kentos-kcad`'in `schemas` testi (1)–(3)'ü zorlar.
+**Yeni şema eklemenin kuralı** (ADR 0265 §2): her yeni şema `n` için (1) yazıcı `n`'yi yalnız yeni özellik varken yazar; (2) `n`'de yazılmış geçerli bir örnek, bağımsız Python yazıcısıyla; (3) özelliğin `n − 1`'de yazılmış bozuk örneği (`broken/…-in-schema-<n−1>.kcad`) ve `broken/schema-version-<n+1>.kcad`; (4) önceki örneklerin hepsi okunmaya devam eder; (5) `tools/kcad/kcad.py` aynı kuralı okur; (6) örnek kodekten, tipli sütunlardan ve Python'un tipli katmanından geçer. Bir şema numarası yeniden kullanılmaz. `kentos-kcad`'in `schemas` testi (1)–(3)'ü zorlar.
 
 **Şema 150** (docs/adr/0792) sürme kapı ve pencereye 3 ya da 4 kanadı (`leaves`), yapıya `tracks`'i (ray sayısı: 2 ya da 3; yalnız üç ya da dört kanatlı sürmede, yazılmazsa 2), dört kanatlı sürmeye `bothSides`'ı (iki yana açılma; yalnız `true`, yalnız iki rayla), örnek istisnasına `tracks`'i ve çizelge sütununa `tracks` (Ray sayısı) ve `panels` (Kanat düzeni) alanlarını ekler; projenin kapı tiplerinde aynısı. Kuralı kıran (beş kanat, iki kanatta ray sayısı, dört ray, iki yana açılan üç ray ya da üç kanat) `bad_value`; 148 ve öncesinde `unknown_field`. Yazıcı 150'yi yalnız bunlardan biri olan çizimde seçer. Örnek `multi-slide.kcad` (tipini izleyen üç kanatlı, üç raylı kapı; iki yana açılan, raylı, bindirmeli dört kanatlı kapı; iki raylı üç kanatlı pencere), önceki şema örnekleri `broken/multi-slide-in-schema-149.kcad`, `broken/multi-slide-in-schema-148.kcad` ve `broken/multi-slide-in-schema-144.kcad`, bozuk örnekler `broken/multi-slide-*`.
 
@@ -957,52 +794,6 @@ kaynağı silinmiş bir modül), önceki şema örneği `broken/modules-in-schem
 
 **Şema 157** (docs/adr/0837), geometrik kısıt parçasına `{ "kind": "arcEdge", "part", "ring", "index" }` ekler: çoklu çizginin veya alanın dairesel kenarının alt dairesi; uçları ayrı `point/vertex` başvurularıdır. Düz `segment` ve bağımsız `circle` anlamı değişmez. Yazıcı yalnız böyle bir başvuru varken 157'yi seçer; önceki desteklenen şemada bu parça `bad_value` ile reddedilir. Bilinmeyen/rezerve şema önce `schema_version` verir. Örnek `arc-edge-constraints.kcad`; eski şema, fazla alan, fazla indeks ve düz etikette yarıçap örnekleri `broken/arc-edge-*.kcad`.
 
-**Şema 167** (ADR 0931 §2), dever çizelgesine `pivot` alanını ekler: dönme ekseni (`centerline`, `leftEdge`,
-`rightEdge`, `insideEdge`, `outsideEdge`). Eksen etrafında dönen çizelgede alan yazılmaz. Yazıcı yalnız kenar
-etrafında dönen bir çizelge varken 167'yi seçer; 166 ve öncesi alanı `unknown_field` ile reddeder. Örnek
-`road-pivot.kcad`; eski şemada `broken/road-pivot-in-schema-166.kcad`.
-
-**Şema 168** (ADR 0933 §3), kesit takımına üç alan ekler:
-
-- `clip`: iç kurpta buluşan kollar buluşma noktasına kısaltılır.
-- `breaks` km yöntemi: `from`, `to`, `tolerance`, isteğe bağlı `most` ve `geometry`; takımın yüzeyi olmalıdır.
-- `range` yönteminin `curve` alanı: kurpta ve klotoidde ek aralık.
-
-Yazıcı 168'i yalnız bunlardan biri varken seçer; 167 ve öncesi bunları `unknown_field` ile reddeder. Örnek
-`road-section-breaks.kcad`; eski şemada `broken/road-section-breaks-in-schema-167.kcad`.
-
-**Şema 169** (ADR 0934 §2), kübaj hesabına `curve` alanını ekler: kurpta kesitlerin momentleriyle düzeltme, yalnız
-`endArea` yönteminde. Yazıcı 169'u yalnız kurp düzeltmeli bir kübaj varken seçer; 168 ve öncesi alanı `unknown_field`
-ile reddeder. Örnek `road-volume-curve.kcad`; eski şemada `broken/road-volume-curve-in-schema-168.kcad`.
-
-**Şema 170** (ADR 0939), koridora `verticalSag` (düşey kurpların kiriş yüksekliği, m) ve `refine` (örnekleme denetimi:
-`plan` ve `height` sapma toleransları, `least` en kısa adım) alanlarını ekler. Yazıcı 170'i yalnız bu alanlardan biri
-olan bir koridor varken seçer; 169 ve öncesi alanları `unknown_field` ile reddeder. Örnek `road-corridor-sampling.kcad`;
-eski şemada `broken/road-corridor-sampling-in-schema-169.kcad`.
-
-**Şema 171** (ADR 0944), Brükner'e `unsuitable` (dolguya konamayan kazının payı km aralıklarıyla: `from`, `to`, `share`
-yüzde) ve `barriers` (taşıma yolunun geçtiği engeller: `name`, `station`, isteğe bağlı `detour` m; yoksa kapalı)
-alanlarını ekler. Yazıcı 171'i yalnız bunlardan biri olan bir Brükner varken seçer; 170 ve öncesi `unknown_field` ile
-reddeder. Örnek `road-haul-sorting.kcad`; eski şemada `broken/road-haul-sorting-in-schema-170.kcad`.
-
-**Şema 177** (ADR 0958), tip kesitin yanına `bench` (yarma şevinin basamakları: `height` her basamağın yüksekliği,
-`width` genişliği m, isteğe bağlı `fall` basamağın dışa düşen eğimi %) ve aynı biçimde `fillBench` (dolgu şevinin
-basamakları) alanlarını ekler. Yazıcı 177'yi yalnız basamaklı bir yan varken seçer; 176 ve öncesi `unknown_field` ile
-reddeder. Örnek `road-cut-benches.kcad`; eski şemada
-`broken/road-cut-benches-in-schema-176.kcad`.
-
-**Şema 178** (ADR 0960), koridor bölgesine `transition` (m) alanını ekler: bölgenin başından o kadar metre boyunca
-tip kesitin yarma ve dolgu şevleri önceki bölgeninkinden bu bölgeninkine doğrusal geçer. Geçiş 0'dan uzun, bölgeden
-kısa olur; ilk bölgede ya da önceki bölgenin bittiği yerde başlamayan bölgede `bad_value`'dur. Yazıcı 178'i yalnız
-geçişli bir bölge varken seçer; 177 ve öncesi `unknown_field` ile reddeder. Örnek `road-slope-transitions.kcad`; eski
-şemada `broken/road-slope-transitions-in-schema-177.kcad`.
-
-**Şema 179** (ADR 0974), kübaja `grid` yöntemini ve `cell` (m) alanını ekler: tasarım ve arazi yüzeyleri düzenli bir
-ızgaranın hücre merkezlerinde okunur, hacim hücre alanı çarpı kot farkıdır. Izgara yönteminde hücre 0,01 ile 1000 m
-arasıdır; başka yöntemde `cell` ve ızgarada sıyırma ya da diş kazısı `bad_value`'dur. Yazıcı 179'u yalnız ızgara
-yöntemli ya da hücre boylu bir kübaj varken seçer; 178 ve öncesi `unknown_field` ile reddeder. Örnek
-`road-volume-grid.kcad`; eski şemada `broken/road-volume-grid-in-schema-178.kcad`.
-
 **Şema 182** (ADR 1030; CAD-ADV-13, dalda geçici numara), tabloya üç şey ekler. (1) Tablonun `breaks`'i: sözleşmenin
 `TableBreaks`'inin JSON'u, `height` (bir parçanın en büyük derinliği, m; sıfırdan büyük, en çok 10⁶), `gap` (parçalar
 arası aralık, m; 0 ya da daha büyük) ve yalnız `true` yazılan `once` (başlık yalnız ilk parçada); tablo parçalara bölünür,
@@ -1015,135 +806,12 @@ Yazıcı 182'yi yalnız bunlardan biri olan bir tablo varken seçer. 181 ve önc
 `broken/table-breaks-in-schema-181.kcad`, `broken/table-lines-in-schema-181.kcad`,
 `broken/table-extraction-in-schema-181.kcad`.
 
-**Şema 193** (ADR 1201 §1; MAP-01): harita işi öğesinin dosyasının `relative`'i (metin): proje dosyasının klasöründen
-yol, `/` ayırıcı, `..` yalnız başta, boş ya da mutlak değil (bağlı GeoPackage'ın `relative`'iyle aynı kural). Yazıcı 193'ü
-bir öğenin dosyası `relative` taşıyınca seçer; 192 ve öncesi alanı `unknown_field` sayar
-(`broken/map-work-relative-in-schema-192.kcad`); mutlak, ortasında `..` taşıyan ve boş yol `bad_value`
-(`broken/map-work-relative-absolute.kcad`, `-climbs`, `-empty`). Örnek `map-work-relative.json/.kcad`.
-
-**Şema 192** (ADR 0979; ROAD-ALIGN-15): aks noktasının `ove`'si (mantıksal; yalnız `true` yazılır): o noktanın kurbu bir
-sonraki noktanın kurbuna bir ove klotoidiyle bağlanır, A PI'lardan çözülür. Yazıcı 192'yi bir aks noktası `ove` taşıyınca
-seçer; 191 ve öncesi alanı `unknown_field` sayar (`broken/road-ove-in-schema-191.kcad`). Örnek `road-ove.json/.kcad`.
-
-Bu beş şema dalda 193–197 olarak yazıldı; main'le birleşirken 193–199 Harita işlerine verilmişti, 200–204 oldu.
-
-**Şema 200** (ADR 0985; ROAD-SEC-11): aksın `designSpeed`'i ve aks noktasının `speed`'i (km/sa, 0'dan büyük, en çok 200;
-paralel aksın kendisininki olmaz, kaynağınınkini kullanır). Noktanın hızı yalnız kendi kurbu içindir, yoksa aksınki
-geçerlidir; plandaki some bilgisinin `V`'si budur. Yazıcı 200'ü bir aks ya da nokta hız taşıyınca seçer; 199 ve öncesi
-alanları `unknown_field` sayar (`broken/road-speed-in-schema-199.kcad`). Örnek `road-speed.json/.kcad`.
-
-**Şema 201** (ADR 1028; ROAD-SEC-11): aksın `startPlace` ve `endPlace`'i, yolun başının ve sonunun ötesinde gittiği
-yerler (metin; kenarında boşluk olmayan, boş olmayan, en çok 80 harf, denetim karakteri yok; paralel aksın kendisininki
-olmaz). Plan paftasının uçlarındaki yön oklarının adıdır (KGM 2024: "← KAMAN"). Yazıcı 201'i bir aks yer taşıyınca
-seçer; 200 ve öncesi alanları `unknown_field` sayar (`broken/road-places-in-schema-200.kcad`). Örnek
-`road-places.json/.kcad`.
-
-**Şema 202** (ADR 1029; ROAD-NUM-04): yüzeyin bulut kaydının `vertical`'ı, bulut dosyalarının söylediği düşey sistem
-(WKT'nin `VERT_CS`/`VERTCRS` adı ya da GeoTIFF anahtarından `EPSG:n`; boş olmayan, kenarında boşluk olmayan, en çok 200
-harf, denetim karakteri yok). Yoksa sistem bilinmiyor demektir. Yazıcı 202'yi bir bulut kaydı düşey sistem taşıyınca
-seçer; 201 ve öncesi alanı `unknown_field` sayar (`broken/road-cloud-heights-in-schema-201.kcad`). Örnek
-`road-cloud-heights.json/.kcad`.
-
-**Şema 203** (ADR 1032; ROAD-NUM-03): yüzeyin bulut kaydının `heights`'ı, çağrının söylediği bulut kotları (`from`)
-ve noktaların yazıldığı projenin kotları (`to`); ikisi de projenin `heights`'ı gibi bir yükseklik tanımıdır (§ şema 85),
-türü bilinen. İkisi ayrıysa kotlar geoit modelleriyle birinden öbürüne çevrilmiştir. Yazıcı 203'ü bir bulut kaydı
-`heights` taşıyınca seçer; 202 ve öncesi alanı `unknown_field` sayar
-(`broken/road-cloud-turned-in-schema-202.kcad`). Örnek `road-cloud-turned.json/.kcad`.
-
-**Şema 204** (ADR 1041; ROAD-VOL-01): kübajın onayının (`approved` ve `history`'deki her biri) `sources`'u ve
-`algorithm`'ı, onaylanan rakamların hesaplandığı kaynaklar ve yöntemin algoritması. `sources` bir haritadır: `corridor`,
-`alignment`, `profile` (`id`, `revision`), `templates` (aynı biçimde liste, en çok 256: koridorun bölge sınırı), isteğe bağlı
-`superelevation`, `surface` (`id`, isteğe bağlı `digest` ve `built`: 64 küçük onaltılık rakam). Kimlik boş olmayan,
-en çok 64 harflik bir sözcük, sürüm 32 bitlik doğal sayıdır. `algorithm` `ad/sürüm` biçiminde (`kentos.end-area/1`;
-küçük harf, rakam, nokta ve tire, en çok 64 harf). İkisi de isteğe bağlıdır; şema 204'ten önce yapılan onayda yoktur.
-Yazıcı 204'ü bir onay bunlardan birini taşıyınca seçer; 203 ve öncesi alanları `unknown_field` sayar
-(`broken/road-approval-sources-in-schema-203.kcad`). Örnek `road-approval-sources.json/.kcad`.
-
-**Şema 205** (ADR 1840; MAP-15): iki yüzeyin kazı ve dolgu bölgelerinin çizimi (`road.terrains.cutfill`), yol ya da
-harita projesinin `road.drawings`'inde sıfır hattınınki gibi kaynaklarının damgalarıyla (taban ana kaynak, karşılaştırma
-öbür kaynak); girdisinde isteğe bağlı `interval` (bantların aralığı, m) olur. Kaydın biçimi şema 198'inkidir, yalnız
-komutu yenidir. Yazıcı 205'i böyle bir çizim varken seçer; 204 ve öncesi komutu tanımaz, `bad_value` sayar
-(`broken/cutfill-drawing-in-schema-204.kcad`). Örnek `map-cutfill.json/.kcad`.
-
-**Şema 206** (ADR 2080; MAP-01): harita işinin onay damgası ve dosyası olmayan öğeden türetme. `mapWork` öğesinde
-isteğe bağlı `approved`: onayın damgaladığı revizyon (64 küçük onaltılık haneli SHA-256; dosyası olanın dosya
-revizyonu, olmayanın içerik revizyonu `kentos.work-content/1`), yalnız `approved` durumundaki öğede. Bir türetmenin
-`source`'u dosyası olmayan öğe de olabilir; `revision` o zaman öğenin içerik revizyonudur. İçerik revizyonu dosyada
-saklanmaz, okunurken nesnelerden hesaplanır. Yazıcı 206'yı bir damga ya da dosyasız kaynaktan türetme varken seçer;
-205 ve öncesi `approved`'u `unknown_field` (`broken/map-work-stamps-in-schema-205.kcad`), dosyası olmayan öğeden
-türetmeyi `bad_value` sayar (`broken/map-work-no-file-source.kcad`). Damga onaylı olmayan öğede ya da SHA-256 değilse
-`bad_value` (`broken/map-work-stamp-not-approved.kcad`, `broken/map-work-stamp-not-sha.kcad`). Örnek
-`map-work-stamps.json/.kcad`.
-
-**Şema 207** (ADR 2520; MAP-03): GNSS arşivinin bilinen noktasının kendi hızı. `mapSurvey.known` kaydında isteğe bağlı
-`velocity`: çerçevenin yer merkezli X, Y, Z hızı (m/yıl), noktayı `epoch`'undan ölçme epokuna taşır. Her bileşen sonlu
-ve en çok 1 m/yıldır; hızı olan noktanın `epoch`'u vardır, yoksa `bad_value` (`broken/map-survey-velocity-no-epoch.kcad`,
-`broken/map-survey-velocity-too-fast.kcad`). Yazıcı 207'yi bir bilinen noktanın hızı varken seçer; 206 ve öncesi
-`velocity`'yi `unknown_field` sayar (`broken/map-survey-velocity-in-schema-206.kcad`). Örnek
-`map-survey-velocity.json/.kcad`.
-
-**Şema 208** (ADR 2580; MAP-06): harita bağı. Kısıtın parçasında yeni tür `boundary` (`part`, `ring`, `index`): bir
+**Şema 208** (ADR 2580; MAP-06): sınır bağı. Kısıtın parçasında yeni tür `boundary` (`part`, `ring`, `index`): bir
 alanın ya da tek parçalı çoklu çizginin yalnız kendine paralel kayan düz kenarı (Paralel kaydır'ın kuralı). Yalnız
 uzaklık kuralı alır: `a` bir düz kenar (`segment`) ya da başka bir sınır kenarı, `b` sınır kenarı, `axis` yazılmaz;
 başka kural, ters sıra ya da duvar çizgisi ve pervazla birlikte `bad_value` (`broken/map-bond-parallel.kcad`,
 `broken/map-bond-boundary-first.kcad`). Yazıcı 208'i bir kısıt sınır kenarı anınca seçer; 207 ve öncesi sınır kenarını
 `bad_value` sayar (`broken/map-bond-in-schema-207.kcad`). Örnek `map-bond.json/.kcad`.
-
-**Şema 209** (ADR 2840; MAP-20): yol çiziminin kaydında işlem sürümü ve çıktı revizyonu. `settings.road.drawings[i]`'ye
-`version` (çizen komutun sürümü, 32 bitlik doğal sayı, en az 1) ve `revision` (yazımının yaptığı çizim revizyonu,
-komutların yazdığı gibi ondalık rakamlar, en çok 20 hane ve 64 bite sığar). İkisi de isteğe bağlıdır; eski kayıt
-yazmaz. 0 sürüm ya da rakam olmayan revizyon `bad_value` (`broken/drawing-version-zero.kcad`,
-`broken/drawing-revision-not-digits.kcad`). Yazıcı 209'u bir kayıt bunlardan birini taşıyınca seçer; 208 ve öncesi
-`bad_value` sayar (`broken/drawing-provenance-in-schema-208.kcad`). Örnek `map-drawing-provenance.json/.kcad`.
-
-**Şema 210** (ADR 2880; MAP-01): onay damgasının nesneleri. `settings.mapWork.items[i]`'ye `approvedObjects`:
-`[[kalıcı kimlik, nesne özeti], …]`, onaylanan öğenin damgaladığı liste (ADR 2080 §1'in içerik revizyonunun listesi).
-Yalnız dosyası olmayan, onaylı ve damgalı öğede olur; kimlikler boş değildir, kimliğe göre kesin artan sıradadır
-(tekrarsız), özetler 64 küçük onaltılık hanedir, en çok 100 000 çift. Listenin boşluksuz JSON'unun SHA-256'sı öğenin
-`approved` damgasıdır; değilse, dosyası olan öğede, damgasız ya da sırasız listede `bad_value`
-(`broken/map-work-approved-objects-not-the-stamp.kcad`, `broken/map-work-approved-objects-on-a-file.kcad`,
-`broken/map-work-approved-objects-twice.kcad`). Boş liste yazılmaz. Yazıcı 210'u bir öğe listeyi taşıyınca seçer; 209
-ve öncesinde alan bilinmez (`unknown_field`, `broken/map-work-approved-objects-in-schema-209.kcad`). Örnek
-`map-work-approved-objects.json/.kcad`.
-
-**Şema 211** (ADR 3280; MAP-01): onaylanan nesnelerin parçaları. `settings.mapWork.items[i]`'ye `approvedParts`:
-`approvedObjects` ile bire bir (aynı sayı, aynı sıra), her nesne için dört özet: geometri, öznitelikler, katman, görünüş.
-Her biri nesnenin anlık görüntü biçiminin (`id`'siz) o parçasının alanlarından oluşan nesnenin boşluksuz, anahtarları
-sıralı JSON'unun SHA-256'sının ilk 16 küçük onaltılık hanesidir: öznitelikler `attrs` ve `attachments`, katman `layerId`,
-görünüş `color`, `label`, `symbol`, `lineWeight`, `labelPins`, `lineType`, `linePattern`, `lineTypeScale`,
-`transparency`, `order`, `byLayer`, `wipeout`; geri kalan her alan (`kind` ve türün kendi alanları) geometridir. Sayısı
-listeninkinden farklı ya da 16 haneden başka özet `bad_value` (`broken/map-work-approved-parts-not-one-to-one.kcad`,
-`broken/map-work-approved-parts-short-digest.kcad`). Boş liste yazılmaz. Yazıcı 211'i bir öğe parçaları taşıyınca seçer;
-210 ve öncesinde alan bilinmez (`unknown_field`, `broken/map-work-approved-parts-in-schema-210.kcad`). Örnek
-`map-work-approved-parts.json/.kcad`.
-
-**Şema 212** (ADR 3560; MAP-16): bir altyapı ağının hat profili çizimi (`cad.pipes.profile`), yol ya da harita projesinin
-`road.drawings`'inde kaynaklarının damgalarıyla. Kaynak türlerine `network` eklenir: ana kaynak ağdır (girdinin
-`network`'ü ağın kimliğiyle), zemini okunan yüzey (`ground.surface`) ve kesişen ağ (`crossing.network`) öbür kaynaklardır.
-Ağın damgası `{"network": tanım, "objects": [kenar ve düğüm katmanlarındaki nesneler, çizim sırasıyla]}`'nin kanonik
-JSON'unun (sayılar kayan noktalı) SHA-256'sının ilk 16 hanesidir; katmanın süzgeci uygulanmaz. Kaydın biçimi şema 198'inki
-ve 209'unkidir. Yazıcı 212'yi böyle bir çizim ya da `network` kaynağı varken seçer; 211 ve öncesi komutu ve türü
-tanımaz, `bad_value` sayar (`broken/pipe-profile-drawing-in-schema-211.kcad`). Örnek `map-pipe-profile.json/.kcad`.
-
-Aynı adımda (ADR 3560) çizimin nesnelerinin damgası (`digest`) nesnelerin belgedeki sayısı (`id`) olmadan hesaplanır:
-dosya yeniden okununca sayılar sıklaşır, kimlik kalıcı kimliktir. Daha önce sayıyla yazılmış kayıt, sayılar değişmedikçe
-elle değişmemiş sayılır; yeniden çizilince sayısız damgayı alır. Biçim değişmez (damga yine 16 hane).
-
-**Şema 213** (ADR 3680; MAP-01): onaylanan nesnelerin değerleri. `settings.mapWork.items[i]`'ye `approvedValues`:
-`approvedObjects` ile bire bir (aynı sayı, aynı sıra), her nesne için bir metin: nesnenin özetinin (`kentos.object-digest/1`)
-alındığı metnin kendisi, yani nesnenin anlık görüntü biçiminin `id`'siz, anahtarları sıralı, boşluksuz JSON'u. Her
-metnin SHA-256'sı listedeki özettir; tutmayan `bad_value` (`broken/map-work-approved-values-not-the-digest.kcad`).
-Sayısı listeninkinden farklı (`broken/map-work-approved-values-not-one-to-one.kcad`) ya da metinleri birlikte 4 MiB'tan
-(4 194 304 bayt, UTF-8) uzun liste `bad_value`. Boş liste yazılmaz. Yazıcı 213'ü bir öğe değerleri taşıyınca seçer; 212
-ve öncesinde alan bilinmez (`unknown_field`, `broken/map-work-approved-values-in-schema-212.kcad`). Örnek
-`map-work-approved-values.json/.kcad`.
-
-**Şema 214** (ADR 3920; MAP-14): yüzey yapıştırma. `road.surfaces[].edits`'e (şema 196) yeni bir düzenleme:
-`{"op": "paste", "terrain": "<kimlik>"}`, projenin başka bir yüzeyi. Boş (ya da yalnız boşluk) kimlik ve yüzeyin kendi
-kimliği `bad_value` (`broken/surface-pastes-no-id.kcad`, `broken/surface-pastes-itself.kcad`). Projede olmayan ya da
-döngüye giren yüzey dosyada geçerlidir; yüzey kurulurken söylenir. Yazıcı 214'ü bir yüzey yapıştırma taşıyınca seçer;
-213 ve öncesi düzenlemeyi tanımaz (`unknown_field`, `broken/surface-pastes-in-schema-213.kcad`). Örnek
-`surface-pastes.json/.kcad`.
 
 **Şema 215** (ADR 4140; MAP-04): inceleme notunun kaydettiği karar. `reviewNotes[]`'e (şema 180) isteğe bağlı
 `decision`: `command`, `candidate` (küçük harfli UUID), `source` (kısa etiket, en çok 120), `accept`, `class` (kısa
@@ -1153,18 +821,6 @@ bağlı olmalıdır (`anchors`); karar bir şey söylemeli, kabul ile ret birlik
 taşıyınca seçer; 214 ve öncesi alanı tanımaz (`unknown_field`, `broken/review-decisions-in-schema-214.kcad`). Örnek
 `review-decisions.json/.kcad`.
 
-**Şema 216** (ADR 4220; MAP-08): parsel kayıtları, `settings.parcelRegister` (JSON'u olduğu gibi): `documents`
-(`number` 1'den, tek; `name` çizimde tek, kısa etiket en çok 120; `kind` 120, `date` 64 kısa etiket; `note` en çok 4000),
-`boundaries` (`number` tek; `from` ve `to` yerleri, doğu sonra kuzey sırasıyla küçük olan başta, aynı yer değil; sonlu
-`bulge`, 0 yazılmaz; `createdBy` ve sonraki bir belge olarak `closedBy`) ve `parcels` (`number` tek; `il`, `ilce`,
-`mahalle` kısa etiket ya da yok, `ada` ve `parsel` kısa etiket; `createdBy`, `closedBy`; `statedArea` düz ondalık
-(rakamlar, bir nokta ya da virgül, en çok 64); güncelken `uid` (küçük harfli UUID), kapanınca yok; `rings`: her biri
-`part` (0, 1, 2 … sırasıyla, parça dış halkasıyla açılır), `hole` ve en az üç sınırlık `edges`; eksi numara sınırı
-`to`'dan `from`'a yürür, her sınır bir sonrakinin başladığı yerde biter). Güncel parseller ayrı alanları ve kimlikleri
-(İl/İlçe/Mahalle/Ada/Parsel) taşır, yalnız güncel sınırları kullanır; her sınır bir parselin, güncel olanı bir güncel
-parselin. Değilse `bad_value` (`broken/parcel-register-open-ring.kcad`, `broken/parcel-register-one-area.kcad`). Yazıcı
-216'yı kayıt olunca seçer; 215 ve öncesi alanı tanımaz (`unknown_field`, `broken/parcel-register-in-schema-215.kcad`).
-Örnek `parcel-register.json/.kcad`.
 **Şema 217** (ADR 8012; ADV-15): mimari ayarların (`arch`) haritasına projenin planlarının kesildiği yüksekliği
 ekler: `cutHeight` (metre, float, 0,3 ile 3 arası; değilse `bad_value`, `broken/plan-cut-out-of-range.kcad`). Yoksa
 plan 1,10 m'den kesilir (ADR 0719); yeni Mimari projesi 1,20 yazar. Yazıcı 217'yi ayar bir kesme yüksekliği taşıyınca
@@ -1176,68 +832,11 @@ başkası `bad_value`, `broken/line-groups-unknown.kcad`). Yoksa her nesne kendi
 `byScale` yazar. Yazıcı 218'i ayar `lineGroups` taşıyınca seçer; 217 ve öncesi alanı `unknown_field` sayar
 (`broken/line-groups-in-schema-217.kcad`). Örnek `line-groups.json/.kcad`.
 
-**Şema 246** (ADR 4740; MAP-14): pafta eğrilerinin çizimi (`road.terrains.sheetcontours`), yol ya da harita projesinin
-`road.drawings`'inde kaynaklarının damgalarıyla. Kaynak türlerine `layer` eklenir: ana kaynak yüzeydir; eğrilerin okuduğu
-katmanlar (detay, şev üstü ve dibi, seçilen noktalar, yerleşik alan, yol) öbür kaynaklardır, kimlikleri katmanın
-kimliğidir (boşluk taşıyabilir, en çok 256 karakter). Katmanın damgası, katmandaki nesnelerin çizim sırasıyla, her birinin
-tabanının alanları çıkarılmış JSON'unun (türü ve geometrisi) listesinin kanonik JSON'unun (sayılar kayan noktalı)
-SHA-256'sının ilk 16 hanesidir. `road.rebuildWhole` (mantıksal; yalnız `true` yazılır): yeniden üretim, elle de
-kendiliğinden de her çizimi bütün çizer; yazılmamışsa yalnız değişeni yazar (ADR 4320). Yazıcı 246'yı böyle bir çizim,
-`layer` kaynağı ya da `rebuildWhole` varken seçer; 245 ve öncesi üçünü de `bad_value` sayar
-(`broken/sheet-contour-drawing-in-schema-245.kcad`). Örnek `map-sheet-contours.json/.kcad`.
-
-**Şema 250** (ADR 5040; MAP-09): imar planının projede saklanan verisi, `settings.zoningPlan` (JSON'u olduğu gibi;
-boşsa yazılmaz): `symbols` (kullanıcının sembol seçimleri: `level`, `use`, `symbol`, her biri boşluksuz başlayıp biten
-1–200 karakter; aynı kademe ve kullanım bir kez; en çok 1000) ve `drafts` (plan değişikliği taslakları, en çok 100: `id`
-1–64 karakter, tek; `plan` planın `PlanKimlik`'i; `revision` taslağın yapıldığı çizim sürümü, tamsayı yazısı; `reason`
-gerekçe, 1–4000 karakter; `changes` 1–10000 değişiklik: `area` karar alanının küçük harfli UUID'si, `field` `Kullanim`,
-`Nizam`, `TAKS`, `KAKS`, `KatAdedi`, `Hmax`, `OnCekme`, `YanCekme` ya da `ArkaCekme`, `before` (boş olabilir) ve `after`
-(boş olmaz) en çok 200 karakter ve birbirinden farklı; aynı alanın aynı alanı bir kez). Taslak yürürlükteki karar
-alanlarını değiştirmez. Yazıcı 250'yi veri varken seçer; 249 ve öncesi alanı `unknown_field` sayar
-(`broken/zoning-plan-in-schema-249.kcad`); gerekçesiz taslak, taslağın değiştirmediği alan ve iki kez seçilen kademe ve
-kullanım `bad_value`. Örnek `zoning-plan.json/.kcad`.
-
-**Şema 249** (ADR 5020; MAP-08): parsel kayıtlarının (`settings.parcelRegister`) belgelerin yazdığı kenar ölçüleri
-(`lengths`: `boundary`, `document`, `length` metre olarak sıfırdan büyük düz ondalık, yazıldığı gibi; belge sınırdan önce
-gelmez; bir sınıra bir belgeden bir kez), belge taslakları (`drafts`: belgelerden ayrı `number`; adı belgeler ve
-taslaklar arasında tek; `create` alanların kimliği, belgedeki alanı, halkaları `pts` ve isteğe bağlı `bulges` ile ve
-kenar ölçüleri `lengths` (`ring`, `edge`, `length`); `close` kayıtlı parseller, her biri bir kez; en az biri) ve belgenin
-dışarıda verilen onayı (`documents[].approval`: `reference` 1–64 karakter, isteğe bağlı `date` 64, `by` 120). Yazıcı
-249'u bunlardan biri varken seçer; 248 ve öncesi `unknown_field` sayar (`broken/parcel-drafts-in-schema-248.kcad`);
-sıfır ölçü ve belgeyle aynı adlı taslak `bad_value`. Örnek `parcel-drafts.json/.kcad`.
-
 **Şema 251** (ADR 5100; MAP-13): nokta bulutu dosyasının çizimdeki konumu (`sources[].pose`): dosyayı yeniden yazmadan
 dosyanın noktalarını çizime götüren katı dönüşüm, satır satır 16 sayı (sol üst 3 × 3 dönme, dördüncü sütun öteleme, son
 satır 0 0 0 1; RᵀR = I 10⁻⁹ içinde, determinant artı); bulutun `bounds`'u dosyaların konumdaki kutularının birleşimidir.
 Yazıcı 251'i bir dosyanın konumu varken seçer; 250 ve öncesi alanı `unknown_field` sayar
 (`broken/pointcloud-pose-in-schema-250.kcad`); ölçekli konum ve 15 sayı `bad_value`. Örnek `pointcloud-poses.json/.kcad`.
-
-**Şema 248** (ADR 4920; MAP-03): GNSS arşivinin baz oturumları (`mapSurvey.baselineSessions`: `bo-N`, arazi ölçümü,
-dosyadaki adı `name`, isteğe bağlı `start`/`end`, 2–100 bazı `baselines` (bir baz en çok bir oturumda), korelasyon
-blokları `blocks` (`row`, `col`: oturumun iki ayrı bazı, her çift bir kez, en çok n(n − 1)/2; `r`: satır satır dokuz
-korelasyon, −1 ile 1 arasında), isteğe bağlı GVX `file`); ağ dengelemesinin oturumları (`adjustments[].sessions`);
-bilinen noktaların kabul farkı sınırı (`mapSurvey.tolerance`: `horizontal` ve/veya `vertical` 0'dan büyük metre,
-`source` 1–500 karakter); ağ noktasının hızı (`points[].result.velocity`: `enu` m/yıl, her biri en çok 1; `grid` adı ve
-SHA-256'sı). Yazıcı 248'i bunlardan biri varken seçer; 247 ve öncesi alanları `unknown_field` sayar
-(`broken/map-survey-sessions-in-schema-247.kcad`); tek bazlı oturum, 1'i aşan korelasyon ve 0 sınır `bad_value`. Örnek
-`map-survey-sessions.json/.kcad`.
-
-**Şema 247** (ADR 4880; MAP-01): harita işi öğesinin tipli katman profili (`mapWork.items[].profile`): `name` (veri
-profilinin adı, başında ve sonunda boşluk olmayan 1–200 karakter) ve `classes` (sınıf kimlikleri, her biri bir kez, en
-çok 64; boş liste yazılmaz: hepsi demektir). Yazıcı 247'yi bir öğenin profili varken seçer; 246 ve öncesi alanı
-`unknown_field` sayar (`broken/map-work-profile-in-schema-246.kcad`); boş liste, iki kez yazılmış sınıf ve boşluklu ad
-`bad_value`. Örnek `map-work-profile.json/.kcad`.
-
-**Şema 191** (ADR 0977; ROAD-DEVER-08): yol projesinin eğimleri oran olarak yazılır (düşey bölü yatay; −0,025
-%−2,5'tir): tip kesit bileşeninin `slope`'u, basamağın `fall`'ı, dever çizelgesinin `normalLeft`/`normalRight`'ı,
-kurbun `rate`'i, satırın `left`/`right`'ı, menfezin `slope`'u, platformun `grade`'i, kübajın diş kazısının
-`bench.slope`'u. Alan adları değişmedi, birimleri değişti: 190 ve öncesi bunları yüzde yazmıştır ve okuyucu her birini
-100'e böler (IEEE bölmesi; eski dosya bugünkü çizim olarak okunur). Yazıcı 191'i yol ayarlarında bu alanlardan
-birini taşıyan liste (tip kesit, dever, menfez, platform ya da diş kazılı kübaj) varken seçer: eski bir okuyucu oranı
-yüzde sanacağı için dosyayı “daha yeni” diye açmaz. Sınırlar oranla: enine eğim ve normal eğim en çok 1, basamak
-eğimi 0–0,5, menfez eğimi 0–1, platform eğimi en çok 1, diş kazısının eğimi (0, 10]. Örnek `road-*.kcad` (hepsi 191);
-eski şemanın dosyaları `road-work-percent.kcad` (162) ve `road-volume-grid-percent.kcad` (179), içerikleri
-`road-work.json` ve `road-volume-grid.json` (`rewrite: false`).
 
 **Şema 190** (ADR 1129; CAD-ADV-12): ayarların `standardExceptions`'ı (sözleşmenin
 `StandardException` listesinin JSON'u: bulgunun türü `kind`, konusu `subject`, katmanı `layer`, standardın kaynağı
@@ -1246,77 +845,6 @@ karakter), isteğe bağlı `by` ve `at`; boş liste yazılmaz, aynı tür, konu 
 bilinmeyen alan `unknown_field`). Yazıcı 190'ı yalnız kabul edilmiş bulgu varken seçer; 189 ve öncesi alanı
 `unknown_field` sayar (`broken/standard-exceptions-in-schema-189.kcad`). Örnek `standard-exceptions.json/.kcad`; bozuklar
 `broken/standard-exceptions-{unknown-field,reason,duplicate}.kcad`.
-
-**Şema 194** (ADR 1340 §5; MAP-03): ayarların `mapSurvey`'i, harita projesinin GNSS
-arşivi (sözleşmenin `MapSurvey`'inin JSON'u; 9 harfli anahtarlar arasında `lineTypes`'tan sonra). Beş liste, her kayıt
-baştaki sıfırsız ve listeler arasında tek kimlikle: `campaigns` (`kp-N`; ad, harita işi öğesi `is-N`, operatör, epok
-kararı 1900–2100, hız ızgarası adı ve SHA-256'sı), `sessions` (`os-N`; arazi ölçümü, işaret, `YYYY-AA-GGTss:dd:sn[.k]Z`
-zamanları — bitiş başlangıçtan önce değil —, zaman sistemi, alıcı, anten: 0–100 m, `slant` ise 0 < yarıçap < yükseklik,
-yarıçap ve ofset yalnız `slant`'ta, `arp` yazılmaz; dosya `rinex`/`nmea`/`gpx` SHA-256'sıyla; RINEX başlık bilgileri; ham
-ölçümler yalnız NMEA/GPX dosyasından, en çok 86 400), `solutions` (`cz-N`; oturum, tür `receiver`/`processed`/`ppp`,
-enlem ±90, boylam ±180, elipsoit yüksekliği, EPSG kodu, epok, uygulanmış anten 0–100 m, σ > 0, öncü küçükleri pozitif
-kovaryans KK KD KY DD DY YY, yaş ≥ 0, rapor dosyası, tarif ≤ 2000, `from..to` oturumun ham ölçümleri içinde, dışlama
-nedeni ≤ 500, `adjust` yalnız true), `points` (`kn-N`; bir işaretin tek noktası, tek nesne, revizyonlar 1'den sırayla
-ve bugünkü sonuncu, çözümleri işaretinin), `uses` (`kb-N`; bir nesne tek kayıtta, noktaları ve geçerli revizyonları).
-Boş yapı ve boş liste yazılmaz; yalnız `cadWork: map` projesinin olur; kurala uymayan `bad_value`. Yazıcı 194'ü yalnız
-`mapSurvey` varken seçer; 193 ve öncesi alanı `unknown_field` sayar (`broken/map-survey-in-schema-193.kcad`). Örnek
-`map-survey.json/.kcad`; bozuklar `broken/map-survey-{not-map,mark-twice,covariance,revision-gap}.kcad`.
-
-**Şema 195** (ADR 1520; MAP-14): harita projesinin arazi yüzeyleri. Ayarların `road`'u (şema 159) `cadWork: map`
-projesinde de yazılır, ama yalnız `surfaces` taşır; hizalama, profil, kesit, koridor ya da yol'un başka bir parçası
-`bad_value`'dur. Yazıcı 195'i harita projesinde `road` varken seçer; 194 ve öncesi harita projesinin `road`'unu
-`bad_value` sayar (`broken/map-surfaces-in-schema-194.kcad`). Örnek `map-surfaces.json/.kcad`; bozuk
-`broken/map-surfaces-alignment.kcad`.
-
-**Şema 196** (ADR 1560; MAP-14): arazi yüzeyinin düzenlemeleri, `road.surfaces[].edits`: sıralı, en çok 10 000, her biri
-`op`'u ile: `addPoint` (`x`, `y`, `z`), `setHeight` (`x`, `y`, `z`), `addEdge` (`ax`, `ay`, `bx`, `by`; iki uç ayrı
-yerde), `removeTriangle` (`x`, `y`); sayılar sonlu; boş liste yazılmaz; kurala uymayan `bad_value`. Yazıcı 196'yı bir
-yüzeyin düzenlemesi varken seçer; 195 ve öncesi alanı `unknown_field` sayar
-(`broken/surface-edits-in-schema-195.kcad`). Örnek `surface-edits.json/.kcad`; bozuk
-`broken/surface-edits-edge-of-no-length.kcad`.
-
-**Şema 197** (ADR 1580; MAP-15): harita projesinin platformları. `cadWork: map` projesinin `road`'u yüzeylerin
-yanında `platforms` da taşır (şema 159'un platform kuralları); başka bir yol parçası yine `bad_value`'dur. Yazıcı
-197'yi harita projesinde platform varken seçer; 196 ve öncesi bunu `bad_value` sayar
-(`broken/map-platforms-in-schema-196.kcad`). Örnek `map-platforms.json/.kcad`.
-
-**Şema 198** (ADR 1720; MAP-20): harita projesinin çizimleri. `cadWork: map` projesinin `road`'u yüzeyleri ve
-platformlarının yanında komutlarının onlardan yaptığı çizimleri de (`drawings`: eş yükselti eğrileri, planda platform,
-sıfır hattı; kaynaklarının damgalarıyla) ve eskiyenleri kendiliğinden yeniden üretme seçimini (`autoRebuild`) taşır;
-başka bir yol parçası yine `bad_value`'dur. Yazıcı 198'i harita
-projesinde çizim varken seçer; 197 ve öncesi bunu `bad_value` sayar (`broken/map-drawings-in-schema-197.kcad`). Sıfır
-hattı çizimi (`road.terrains.zeroline`, ADR 1620) de her projede 198'indir; 197 komutu tanımaz
-(`broken/zeroline-drawing-in-schema-197.kcad`). Örnek
-`map-drawings.json/.kcad`.
-
-**Şema 199** (ADR 1740; MAP-03, MAP-05): GNSS arşivinin ağı. `mapSurvey` baz vektörlerini (`baselines`, `bz-N`: arazi
-ölçümü, iki ayrı işaret, ECEF ΔX ΔY ΔZ ve pozitif tanımlı kovaryans, gözlem zamanları, çözüm türü, yazılım, GVX ya da baz
-metni dosyası ve oradaki kimliği, yeniden işleme tarifi, dışlama nedeni, `adjust`), bilinen noktaları (`known`, `bn-N`:
-işaret, enlem, boylam, elipsoit yüksekliği, coğrafi çerçeve, epok, σ kuzey/doğu/yukarı ise ağırlıklı, kaynak, dışlama;
-bir işaretin dışlanmamış tek bilinen noktası olur) ve ağ dengelemelerini (`adjustments`, `da-N`: bazları ve bilinen
-noktaları arşivde ve birer kez, serbest dengelemede tutulan, varyans çarpanı, sınıf ve kural paketi birlikte, iki
-aşamanın m0'ı ve serbestliği, çerçeve, epok) taşır; kabul edilen noktanın sonucu `method: network` ve `adjustment` ile
-dengelemesini adlandırır, çözümü olmaz. Yazıcı 199'u bunlardan biri varken seçer; 198 ve öncesi `bad_value` sayar
-(`broken/map-survey-network-in-schema-198.kcad`). Bozuklar: iki ucu aynı işaret olan baz, pozitif tanımlı olmayan baz
-kovaryansı, bir işarette iki dışlanmamış bilinen nokta, arşivde olmayan bazı adlandıran dengeleme, çözümü olan ağ noktası
-(`broken/map-survey-*.kcad`). Örnek `map-survey-network.json/.kcad`.
-
-**Şema 189** (ADR 1260; MAP-07): topoloji ayarlarının kalite `profile`'ı ve istisnanın
-`decision`, `reason`, `ruleDigest`, `scope` alanları (§6.4.5). Yazıcı 189'u yalnız profil ya da bu alanlardan biri
-varken seçer; öncesi alanları `unknown_field` sayar (`broken/topology-reviews-in-schema-188.kcad`). Örnek
-`topology-reviews.json/.kcad`; bozuklar: hassasiyetin iki katından küçük tolerans
-(`broken/topology-profile-tolerance-below-precision.kcad`), boş gerekçe (`broken/topology-review-reason-blank.kcad`),
-bilinmeyen karar (`broken/topology-review-decision-unknown.kcad`), hepsi `bad_value`.
-**Şema 188** (ADR 1200 §2; MAP-01): ayarların `mapWork`'ü, harita projesinin iş yapısı
-(sözleşmenin `MapWork`'ünün JSON'u; 7 harfli anahtarlar arasında `mapSrid`'den sonra). `items`: kimlik `is-N` (baştaki
-sıfırsız, tek), `kind` (`campaign`, `reference`, `working`, `design`, `check`, `delivery`), 1–200 karakterlik kenarı
-boşluksuz `name`, `draft` değilse `status` (`review`, `approved`), varsa `layers` (bir katman tek öğede), varsa `file`
-(`path` boş olmayan, `revision` 64 küçük onaltılık haneli SHA-256); `derivations`: kimlik `tr-N`, dosyası olan bir
-öğe `source` (şema 206'dan dosyası olmayan da), SHA-256 `revision`, 1–200 karakterlik `operation`, 1–1 000 000 küçük harfli UUID `uids` (bir nesne tek
-kayıtta). Boş yapı, `draft` durumu ve boş liste yazılmaz; yalnız `cadWork: map` projesinin olur; kurala uymayan
-`bad_value`. Yazıcı 188'i yalnız `mapWork` varken seçer; 187 ve öncesi alanı `unknown_field` sayar
-(`broken/map-work-in-schema-187.kcad`). Örnek `map-work.json/.kcad`; bozuklar
-`broken/map-work-{not-map,shared-layer,no-file-source,object-twice,draft-written}.kcad`.
 
 **Şema 187** (ADR 1025; CAD-ADV-11): kılavuz stilinin `textStyle`'ı (notun yazıldığı proje yazı stili, adıyla; ad
 kuralı şema 186'nınki). Yazıcı 187'yi yalnız bir kılavuz stili `textStyle` taşıyınca seçer; 186 ve öncesi alanı
@@ -1349,51 +877,9 @@ bu liste doluyken seçer; 182 ve öncesi alanı `unknown_field` ile, yinelenen k
 reddeder. Örnek `approved-sheet-templates.kcad`; `broken/approved-sheet-templates-in-schema-182.kcad`,
 `broken/approved-sheet-templates-duplicate.kcad`, `broken/approved-sheet-templates-revision.kcad`.
 
-**Şema 176** (ADR 0957), kübajın katsayı satırına `densities` (zemin raporunun yoğunlukları t/m³: `bank` yerinde,
-`loose` gevşek, `compacted` sıkışık; katsayılar onlardan çıkar, satıra ayrıca katsayı yazılmaz) ve `source` (katsayının
-ya da yoğunluğun kaynağı, en çok 200 karakter) alanlarını ekler. Yazıcı 176'yı yalnız bunlardan biri olan bir satır
-varken seçer; 175 ve öncesi `unknown_field` ile reddeder. Örnek `road-volume-states.kcad`; eski şemada
-`broken/road-volume-states-in-schema-175.kcad`.
-
-**Şema 175** (ADR 0955), Brükner'e `network` (taşıma ağı: `layers` yolların katmanları, `connect` bağlantı toleransı
-m, isteğe bağlı `reach` aksa erişim uzaklığı m) ve alana `at` (yol dışındaki konumu: `x`, `y`) alanlarını ekler. Konumlu
-alan ağ ister. Yazıcı 175'i yalnız ağı ya da konumlu alanı olan bir Brükner varken seçer; 174 ve öncesi `unknown_field`
-ile reddeder. Örnek `road-haul-network.kcad`; eski şemada `broken/road-haul-network-in-schema-174.kcad`.
-
-**Şema 174** (ADR 0954), Brükner'e `approved` (onaylı taşıma planı: `number` 1'den, `at` günü, `note`; dayandığı
-`revision` Brükner ve `volumeRevision` kübaj sürümü, `volumeApproval` kübaj onayının numarası, `cost` hedefi maliyet
-mi; o günkü `moment` m³·m, `moved` m³, `total` tutar ve `sites` alanların `name`, `capacity`, `used` değerleri) ve
-`history` (biten onaylar, eskiden yeniye, her biri `ended` ile) alanlarını ekler. Yazıcı 174'ü yalnız onaylı planı ya
-da onay geçmişi olan bir Brükner varken seçer; 173 ve öncesi `unknown_field` ile reddeder. Örnek
-`road-haul-approval.kcad`; eski şemada `broken/road-haul-approval-in-schema-173.kcad`.
-
-**Şema 173** (ADR 0950), kübajın onayına `number` (onayın sırası, 1'den) ve `ended` (bitişi: `at` günü, `revoked`
-kaldırıldı mı, yoksa yeni onay mı yerine geçti, `note` neden) alanlarını, kübaja `history` (biten onaylar, eskiden yeniye,
-her biri onaylandığı hâliyle ve bitişiyle) alanını ekler. Yazıcı 173'ü yalnız numaralı ya da biten onayı ya da onay
-geçmişi olan bir kübaj varken seçer; 172 ve öncesi `unknown_field` ile reddeder. Örnek `road-volume-history.kcad`; eski
-şemada `broken/road-volume-history-in-schema-172.kcad`.
-
-**Şema 172** (ADR 0946), boykesite `crossings` alanını ekler: yolun kesiştiği yapılar (`name`, `station`, `side`
-`above` ya da `below`, `elevation` alt ya da üst yüzü, `clearance` açıklık ya da örtü). Yazıcı 172'yi yalnız kesişmesi
-olan bir boykesit varken seçer; 171 ve öncesi `unknown_field` ile reddeder. Örnek `road-profile-crossings.kcad`; eski
-şemada `broken/road-profile-crossings-in-schema-171.kcad`.
-
-**Şema 166** (ADR 0975 §2), yol ayarlarına iki alan ekler:
-
-- tip kesitin `pavement`'ı: `layers[]` (`name`, `thickness` (0, 2] m, isteğe bağlı `material`; 1 ile 12 arası, toplam
-  en çok 5 m) ve `edge` (`{kind: vertical}` ya da `{kind: slope, h}`, 0 < h ≤ 100);
-- kübaj hesabının `rule`'u (`roadGround`, `formationGround`, `roadTopsoil`, `formationTopsoil`).
-
-Yazıcı yalnız bunlardan biri varken 166'yı seçer. 162 ile 165 arasındaki şemalarda ikisi de `unknown_field` ile reddedilir. Yol ayarları tek
-JSON parçasıdır ve tipleri bilmediği alanı reddeder; şema numarası olmasaydı eski program dosyaya “bozuk” derdi (örnek
-proje ilk açıldığında böyle oldu). Örnek `road-pavement.kcad`; eski şemada `broken/road-pavement-in-schema-165.kcad` ve
-`broken/road-volume-rule-in-schema-165.kcad`.
-
 **Şema 163** (ADR 0914), yazının `layout.engine` alanını ekler: tek değer `unicode-v1`, sabitlenmiş font byte'ları ve ortak Unicode glyph yerleşimi. Alanın yokluğu önceki yerleşimdir; eski belgeler açılışta yükseltilmez. Motor tek başına boş olmayan bir düzen sayılır. Kök nesne veya blok tanımındaki herhangi bir yazı bu alanı taşıyorsa yazıcı 163'ü seçer. Eski şemada alan `unknown_field`, bilinmeyen motor `bad_value` ile reddedilir. Örnek `text-engine.kcad`; `broken/text-engine-in-schema-162.kcad` ve `broken/text-engine-unknown.kcad`. Bu dosya sözleşmesi hazırlığı yeni motoru sahnede kendiliğinden etkinleştirmez.
 
-**Şema 162**, CAD projesinin işine (`cadWork`) `road` değerini ekler: KentOS Yol'un yol projesi. Yazıcı yalnız yol projesinde 162'yi seçer; 161 ve öncesi `road`u `bad_value` ile reddeder. Örnek `road-work.kcad`, eski şemada `broken/road-work-in-schema-161.kcad`. Aynı şema yol projesinin ayarlarını (`road`) da taşır: arazi yüzeylerinin tanımı, `surfaces[]` her biri `id`, `name`, `points` ve `breaklines` (`layers` katman ya da grup kimlikleri, `uids` nesne kimlikleri), `boundary`, `voids`, `tolerance` (m, (0, 1]), `maxEdge` (m), `built` (yüzeyin en son kurulup kabul edildiği kaynakların SHA-256 özeti, 64 küçük onaltılık rakam); JSON'u olarak, `arch`'tan sonra `srid`'den önce. Üçgenler yazılmaz, açılışta kaynaklardan yeniden kurulur. Kimlikler ve (harf büyüklüğü dışında) adlar tektir, noktası ya da kırık hattı olmayan yüzey, boş liste ve sınırla aynı boşluk `bad_value`; yol ayarları yalnız `cadWork: road` projesinde olur, başka projede `bad_value` (`broken/road-settings-of-a-map-project.kcad`). Aynı şemada yatay akslar (`alignments[]`, ADR 0901): `id`, `name`, `revision`, ya PI'lar (`pis[]`: `id`, `x`, `y`, `radius`, `spiralIn`, `spiralOut`) ya paralel aksın kaynağı (`offsetOf`: `alignment`, `offset`), km (`stationing`: `start`, `equations[]` `back`, `ahead`, `increasing`). Aynı şemada düşey güzergâhlar (`profiles[]`, ADR 0902): `id`, `name`, `alignment` (PI'larıyla kurulan bir aksın kimliği; paralel aks `bad_value`, `broken/road-profile-on-parallel-axis.kcad`), `alignmentRevision` (kurulduğu ya da yeniden bağlandığı aks revizyonu), `revision`, `pvis[]` (`id`, `station`: aksın kendi km'si, `elevation`, tek kurp: `length` simetrik parabol, `lengthIn` ile `lengthOut` birlikte asimetrik parabol ya da `radius` çember), `surface` (yüzeyin kimliği). Aynı şemada tip kesitler (`templates[]`, ADR 0903): `id`, `name`, `revision`, `left` ve isteğe bağlı `right` (yoksa solun aynısı); bir yan `components[]` (`kind`: `lane` ya da `shoulder`, `width` m, `slope` yüzde), `cut` ve `fill` (bir düşeye yatay), isteğe bağlı `ditch` (`fore`, `depth`, `bottom`). Kesit hattı takımları (`sections[]`): `id`, `name`, `alignment` (PI'larıyla kurulan aks; paralel aks `bad_value`, `broken/road-section-on-parallel-axis.kcad`), `alignmentRevision`, `revision`, isteğe bağlı `profile` (aynı aksta), `template` (projede; yoksa `bad_value`, `broken/road-section-unknown-template.kcad`), `surface`, `left` ve `right` (şerit genişliği, (0, 1000] m), `stations` (`method`: `range` ile `from`, `to`, `every`, `geometry`; `stations` ile `stations[]`; `lines` ile `uids[]`). Kesit takımının isteğe bağlı `superelevation`'ı aynı akstaki dever çizelgesinin kimliğidir. Dever çizelgeleri (`superelevations[]`, ADR 0904): `id`, `name`, `alignment` (PI'larıyla kurulan aks; paralel aks `bad_value`, `broken/road-superelevation-on-parallel-axis.kcad`), `alignmentRevision`, `revision`, `normalLeft` ve `normalRight` (yüzde, dışa düşen eksi, en çok 100), `method` (`curves` ile `curves[]`: `pi`, `rate`, `runoff`, `onTangent`, `widening`; `stations` ile `rows[]`: `station`, `left`, `right`). Koridorlar (`corridors[]`, ADR 0905): `id`, `name`, `alignment` (PI'larıyla kurulan aks; paralel aks `bad_value`, `broken/road-corridor-on-parallel-axis.kcad`), `alignmentRevision`, `revision`, `profile` (aynı aksta), `surface`, isteğe bağlı `superelevation` (aynı aksta), `left` ve `right` (arama genişliği, (0, 1000] m), `tangent` ve `curve` (aralık, (0, 1000] m), isteğe bağlı `sag` ((0, 10] m), `profilePoints`, `critical`, `stations[]`, `regions[]` (`from`, `to`, `template`; 1 ile 256 arası). Koridorun sonucu da yazılmaz. Kübaj hesapları (`volumes[]`, ADR 0906): `id`, `name`, `corridor` (projedeki koridor; yoksa `bad_value`, `broken/road-volume-unknown-corridor.kcad`), `revision`, `method` (`endArea`, `prismoidal`, `surfaces`), isteğe bağlı `factors[]` (`from`, `to` aksın istasyonu; isteğe bağlı `cut` kabarma ve `fill` sıkışma çarpanı, (0, 10]; artan, binmeyen, en çok 1000), isteğe bağlı `strip[]` (`from`, `to`, `depth` bitkisel toprak kalınlığı (0, 5] m; artan, binmeyen) ve `bench` (`slope` yüzde (0, 1000], `height` (0, 10] m); sıyırma ve diş kazısı yalnız `endArea` ve `prismoidal`'da; isteğe bağlı `approved` (onaylı hâli: `revision`, `at` YYYY-AA-GG, `note` en çok 500 karakter, `cut`, `fill`, `factoredCut`, `factoredFill`, isteğe bağlı `strip` ve `bench`, `rows[]` her biri [baş, son, kazı, dolgu], en çok 20 000; bozuk gün `bad_value`, `broken/road-volume-bad-approval-day.kcad`); 1 ile 256 arası. Hacimler yazılmaz, her okumada hesaplanır. Brüknerler (`hauls[]`, ADR 0907): `id`, `name`, `volume` (projedeki kübaj; yoksa `bad_value`, `broken/road-haul-unknown-volume.kcad`), `revision`, isteğe bağlı `balance` (denge çizgisi, m³), `free` (serbest taşıma, (0, 100 000] m), `sites[]` (`name`, `kind` `borrow` ya da `waste`, `station`, `volume` > 0; en çok 64), isteğe bağlı `cost` (`currency` en çok 12 karakter; isteğe bağlı `overhaul` para/(m³·km), `waste` ve `borrow` para/m³, 0 ya da büyük; `payload` (0, 1000] m³); 1 ile 256 arası. Okuması yazılmaz. Pafta takımları (`sheetSets[]`, ADR 0908 §10): `id`, `name`, `alignment` (PI'larıyla kurulan aks; paralel aks `bad_value`, `broken/road-sheet-set-on-parallel-axis.kcad`), `alignmentRevision`, isteğe bağlı `profile` (aynı aksta) ve `profileRevision`, enkesit paftalarında `sections` (aynı akstaki kesit takımı) ve `sectionsRevision` (takımın kurulduğu kaynak revizyonları), `from`, `to` (aksın istasyonu, başı sonundan sonra değil), `scale` (1:N, 1 ile 1 000 000), isteğe bağlı `overlap` (m, 0 ya da büyük), `sheets[]` (`sheet` pafta kitabındaki kimlik, `from`, `to`, isteğe bağlı `view` boykesit görünümünün çerçevesi [[x, y], [x, y]]; 1 ile 500 arası); 1 ile 256 arası. Kesitlerin kendisi yazılmaz, açılışta yeniden çıkar. Otokorkuluklar (`guardrails[]`, ADR 0909 §1): `id`, `name`, `corridor` (projedeki koridor; yoksa `bad_value`, `broken/road-guardrail-unknown-corridor.kcad`), `corridorRevision`, `revision`, `rule` (`source` standardın ve tablosunun adı, en çok 200 karakter; `warrants[]` her biri `height` [0, 1000] m ve isteğe bağlı `slope` (0, 1000], 1 ile 32 arası; `approach`, `leaving`, `gap` [0, 10 000] m), `step` (0, 1000] m, isteğe bağlı `offset` (en çok 100 m); 1 ile 256 arası. Korkuluklar yazılmaz, her okumada koridordan hesaplanır. Menfezler (`culverts[]`, ADR 0909 §2): `id`, `name`, `corridor` (projedeki koridor), `corridorRevision`, `revision`, `station`, isteğe bağlı `skew` (derece, ±90'dan küçük; değilse `bad_value`, `broken/road-culvert-right-angle.kcad`), `shape` (`kind` `pipe` ile `diameter`, `thickness`, `count`, isteğe bağlı `spacing`; `box` ile `width`, `height`, `thickness`, `slab`, `cells`; ölçüler (0, 100] m, sayılar 1 ile 20 arası), `invert`, `slope` (yüzde, [0, 100]), `flow` (`right`, `left`), isteğe bağlı `extend` ve `cover` ([0, 100] m), `material`, `roughness` ((0, 1]); 1 ile 1000 arası. Gövdenin boyu, uçları ve örtüsü yazılmaz, her okumada hesaplanır. İstinat duvarları (`walls[]`, ADR 0909 §3): `id`, `name`, `corridor` (projedeki koridor), `corridorRevision`, `revision`, `side` (`left`, `right`), `from` ve `to` (aksın istasyonları, baş sondan önce), `step` ((0, 1000] m, en çok 5000 km), `shape` (`top`, `footing`, `base` (0, 100] m; isteğe bağlı `batter` [0, 10] m/m, `toe`, `cover`, `above` [0, 100] m; `toe` ile `top` temele sığar, değilse `bad_value`, `broken/road-wall-toe-past-footing.kcad`), isteğe bağlı `highest` ((0, 100] m) ve `material`; 1 ile 1000 arası. Satırları ve metrajı yazılmaz, her okumada hesaplanır. Poz defteri (`pay`, ADR 0909 §4): `source` (en çok 200 karakter) ve `version` (en çok 64), `revision`, isteğe bağlı `currency` (en çok 12), `items[]` (`code` tek, en çok 64; `name`; `unit` en çok 16; isteğe bağlı `price` [0, 10¹²]; 1 ile 2000 arası), isteğe bağlı `rules[]` (`measure`: `guardrailLength`, `culvertLength`, `culvertPipes`, `culvertConcrete`, `wallLength`, `wallFace`, `wallConcrete`, `volumeCut`, `volumeFill`, `volumeFactoredCut`, `volumeFactoredFill`; `item` defterdeki poz, değilse `bad_value`, `broken/road-pay-rule-unknown-item.kcad`; `factor` (0, 10⁶]; isteğe bağlı `material` yalnız menfez ve duvar ölçülerinde; en çok 2000). Metraj yazılmaz. Kavşaklar (`junctions[]`, ADR 0910 §2): `id`, `name`, `revision`, `kind` (`atGrade`, `separated`), `legs[]` (tam iki: `alignment` PI'larıyla kurulan ayrı akslar, paralel aks `bad_value`, `broken/road-junction-on-parallel-axis.kcad`; `alignmentRevision`; `left`, `right` (0, 100] m), isteğe bağlı `at` (kesişimin sırası, en çok 64), hemzeminde `radius` ve isteğe bağlı `radii` (dört, (0, 1000] m), katlıda ikisi de yok; 1 ile 1000 arası. Kesişim ve yaylar yazılmaz. Yol çizimlerinin kaydı (`drawings[]`, ADR 0911 §1) ve `autoRebuild` de bu şemadadır. Platformlar (`platforms[]`, ADR 0927): `id`, `name`, `revision`, `corners` (3 ile 1000 arası [x, y]), `base` ([x, y, z]), `grade` (yüzde, en çok 100), `direction` (derece, ±360), `cut` ve `fill` (yatay/düşey, (0, 100]), `step` ((0, 1000] m), `fan` ((0, 90] derece), `reach` ((0, 10 000] m), `surface` (projedeki arazi yüzeyi; yoksa `bad_value`, `broken/road-platform-unknown-surface.kcad`); en çok 1000. Şev çizgileri ve hacim yazılmaz. Yüzeyin isteğe bağlı `clouds[]`'ı (ADR 0928 §2) nokta bulutlarından alınmış zemin noktalarının kaydıdır: `layer` (noktaların katmanı, bir kez), `clouds` (1 ile 64 arası bulut kimliği), `classes` (LAS sınıfları, en az biri), `returns` (`all`, `first`, `last`, `single`), isteğe bağlı `area`, `cell`, `zTolerance`, `near` (m, sıfırdan büyük), `read` ve `kept` (kalan okunandan çok değil, değilse `bad_value`, `broken/road-surface-cloud-kept-past-read.kcad`), `coverage` (0–1), `density` (m² başına), isteğe bağlı `errorMax`, `errorRms` (m) ve `outside`; en çok 64. Noktaların kendisi katmandaki çok noktalı nesnelerdir.
-
-Yazıcı, çizimin taşıdığını tutan **en eski** şemayı yazar: onaylı pafta şablonu kaydı olan proje 183, parçalı, çok satırlı hücreli ya da veri çıkarımı tablosu 182, ızgara yöntemli kübajı olan yol projesi 179, şev geçişli koridor bölgesi olan yol projesi 178, basamaklı yarma ya da dolgu şevli tip kesiti olan yol projesi 177, yoğunluklu ya da kaynaklı kübaj katsayısı olan yol projesi 176, taşıma ağı ya da konumlu alanı olan Brüknerı olan yol projesi 175, onaylı taşıma planı ya da onay geçmişi olan Brüknerı olan yol projesi 174, numaralı onayı ya da onay geçmişi olan kübajı olan yol projesi 173, kesişmeli boykesiti olan yol projesi 172, uygunsuz malzemeli ya da engelli Brüknerı olan yol projesi 171, düşey kiriş yüksekliği ya da örnekleme denetimi olan koridoru olan yol projesi 170, kurp düzeltmeli kübajı olan yol projesi 169, kırpan, arazi kırıklarından ya da kurp aralıklı kesit takımı olan yol projesi 168, kenar etrafında dönen deveri olan yol projesi 167, üstyapılı tip kesiti ya da kurallı kübajı olan yol projesi 166, standart belgesi taşıyan proje 165, gömülü SHX şekil kaynağı olan çizim 164, yol projesi 162, yaylı kenar kısıtı olan çizim 157, kolonu, merdiveni, rampası, döşemesi, mahal ayırıcısı ya da mutfak dizisi olan oda modülü olan proje 245, tek katlı oda modülü örneği olan proje 155, seçenek bileşimi ya da bileşimli görünüş tarifi olan proje 154, XOX sürmesi ya da paylı iki kanatlı sürmesi olan çizim 153, katlı oda modülü nesnesi olan proje 152, bölüm çizelgesi, bölüm sütunu ya da süzgeci olan çizelgesi olan çizim 151, üç ya da dört kanatlı sürmesi, ray sayısı ya da ray ve kanat düzeni sütunlu çizelgesi olan çizim 150, tasarım seçeneği kümesi ya da seçenekli görünüş tarifi olan proje 149, malzemesi ya da malzemeye bağlı bileşeni ya da döşemesi olan proje 148, pay kuralı, pay ağırlığı, katlı binası ya da kanadı ya da pay sütunlu çizelgesi olan çizim 147, görünüş şablonu ya da kalemli, siyah beyaz ya da şablona bağlı tarifi olan proje 146, bölümlü oda modülü örneği olan proje 145, döner, cebe giren ya da katlanır kapısı, raylı ya da bindirmeli kayar kapısı ya da açılış sütunlu çizelgesi olan çizim 144, ayrıntılı ya da kırpık görünüş tarifi olan proje 143, oda modülü olan proje 142, tarifli adlı görünümü olan proje 141, bina programı, bölümlü mahali ya da program alanlı çizelgesi olan çizim 140, kapı ve pencere tipi, tip izleyen ya da yapılı açıklığı ya da genişlik sütunlu çizelgesi olan çizim 139, dönen bileşenli ya da düğüm kararlı duvarı, dönen bileşenli duvar stili ya da bağlı döşemesi olan çizim 138, duvar çizgisine ya da pervaza bağlı kısıtı olan çizim 137, dizini olan katmanı olan çizim 136, işi olan CAD projesi 135, bağlı tablonun kısıtını tutan bağı ya da listesi bir kısıttan gelen alanı olan çizim 134, bağlı tablonun sütununu tutan alanı olan çizim 133, veri profili ya da eşlemesi taşıyan proje 132, katlı donatısı, süpürgelik kaplaması ya da donatı, kaplama, tür süzgeçli ya da ara toplamlı çizelgesi olan çizim 131, mimari denetim istisnası olan proje 130, pafta ölçekli, yazısı kaydırılan ya da yazı yeri kayıtlı ölçü dizisi olan çizim 129, cephe ya da mahal ölçü dizisi olan çizim 128, mutfak dizisi olan çizim 127, kesik aksı, hizalı ya da L kolonu olan çizim 126, kata bağlı ya da merkez direkli merdiveni olan çizim 125, kata bağlı rampası olan çizim 124, döşemesi olan çizim 123, sütunlu blok çizelgesi olan çizim 122, kata bağlı kotu olan çizim 121, açılacağı katı ya da kat görünümünü söyleyen proje 120, nişi, bacası, derinlikli ya da sığmayan açıklığı ya da nişleri anan çizelgesi olan çizim 119, kesen çizgiye bağlı ölçüsü olan çizim 118, hedeflerinin sistemi tanımla verilmiş oturtma kaydı olan çizim 100, özetli topoloji istisnası olan proje 99, kaynak sistemi kaydı olan katmanı ya da harita sistemi olan proje 98, olay bağı olan proje 97, günlü ya da saatli kapanması olan proje 96, araç profilli ya da tarihli kapanmalı ağı olan proje 95, cihazının yapılandırması ya da güncel tutan alt ağı olan ağı olan proje 94, terminalli ya da alt ağlı ağı olan proje 93, bağlı katman tabanının alan kaydı olan proje 92, bağlı katman tabanı olan proje 91, kayıt zamanı tutan katmanı olan çizim 90, birleşik görünümü olan proje 89, oturtma kaydı olan rasteri olan çizim 88, dönüşlü, seviyeli ya da zaman profilli ağı olan proje 87, kotlarının ne olduğunu ya da koordinat epokunu anan proje 86, kırpılmış yerleştirmesi ya da PDF altlığı olan çizim 85, dış başvuru arama yolu olan proje 84, dış başvurusu olan çizim 83, bağlı katmanı olan çizim 74, kısıtı ya da parametresi olan çizim 73, formu ya da kimlikli alanı olan çizim 72, projenin tarama deseni, başlangıçlı ya da ölçekli taraması olan çizim 71, düzenli ya da kesirli yazısı olan çizim 65, ölçekli açıklaması olan çizim 64, stilden ayrılan alanı olan çizim 63, çizgi tipi, çizgi tipi ölçeği ya da desen anan katmanı, durumu ya da nesnesi olan çizim 56, dondurulmuş düğümü ya da dondurmayı saklayan katman durumu olan çizim 55, maskeli alanı olan çizim 54, ilişkili dizisi olan çizim 53, adlı görünümü olan proje 52, bir ölçüsünün başvurusu eğri üzerinde ya da blok içinde olan çizim 51, inç ya da ayak birimli ya da uzunluk biçimli çizim 50, geçerli UCS'i dünya olmayan ya da adlı UCS'i olan çizim 49, bir nesnesinin kendi görünüşü (çizgi tipi, ölçeği, saydamlık, çizim sırası, katmana göre parçalar) ya da yazdırılmayan katmanı olan çizim 48, NURBS eğrisi olan çizim 47, kapalı ya da genişlikli çoklu çizgisi olan çizim 46, istek yürütmüş çizim 45, pafta kitabı olan proje 44, başvurulu ölçüsü olan çizim 43, adres verisi olan proje 42, katman çizimi olan çizim 41, eki, eylemi ya da bilgi kartı olan çizim 40, köşe ölçüsü olan çizim 39, veri setli ya da ağ çizgili rasteri olan çizim 38, değişkeni olan proje 37, etiket motorunun bir alanı (etiket stilinin motor anahtarı, katmanın etiketlemesi ya da bir nesnenin etiket iğnesi) olan çizim 36, süzgeçli katmanı olan çizim 35, zaman ayarı, senaryosu ya da senaryo katmanı olan çizim 34, ağı olan proje 33, servis katmanı, servisten alınan katmanı ya da bağlantısı olan çizim 32, nokta bulutu ya da adresten okunan rasteri olan çizim 31, yazı yüksekliği, ölçü çizgisi, kılavuz ok boyu ya da yeni kılavuz oku olan çizim 30, rasteri olan çizim 29, ölçme ayarlarında önsel doğruluk olan çizim 28, topoloji ayarı olan çizim 27, alanı olan katmanı olan çizim 26, eğri boyunca yazısı olan çizim 25, resmi olan çizim 24, deseni çizgi aileli ya da degrade olan ya da nesnelere bağlı taraması olan çizim 23, tablosu olan çizim 22, projede yazı ya da ölçü stili olan ya da bir yazısının yüzü ya da bir ölçüsünün görünüşü olan çizim 21, kutusu, satır aralığı ya da biçim dilimi olan yazısı olan çizim 20, katman durumu olan çizim 19, bir nesnenin etiketini yazan yazısı olan çizim 18, çok parçalı çoklu çizgisi ya da çok noktalı nesnesi olan çizim 17, ölçme ayarlarında zemin (ortalama yükseklik ya da projeksiyona indirme) olan çizim 16, poligon toleransı olan çizim 15, ölçme ayarı olan çizim 14, projenin kendi sistemi, ikinci sistemin tanımı ya da datum seçimi olan çizim 13, ikinci koordinat sistemi olan çizim 12, olmayıp çizim birimi adlandıran 11, kendi keneti olan bir katmanı olan 10, olmayıp yeni ölçüsü olan 9, olmayıp kılavuz olan 8, olmayıp yazı eki olan 7, olmayıp blok tanımı olan 6, bloksuz olup çok parçalı alanı olan 5, parçalı alanı olmayıp kotu olan 4, kotu olmayıp nesne kalınlığı olan 3, hiçbiri olmayan 2. Okunan çizimin bellekteki biçimi (`DocumentSnapshotV2`) her şemada aynıdır; şema dosyanın neyi taşıdığını söyler.
+Yazıcı, çizimin taşıdığını tutan **en eski** şemayı yazar: onaylı pafta şablonu kaydı olan proje 183, parçalı, çok satırlı hücreli ya da veri çıkarımı tablosu 182, standart belgesi taşıyan proje 165, gömülü SHX şekil kaynağı olan çizim 164, yaylı kenar kısıtı olan çizim 157, kolonu, merdiveni, rampası, döşemesi, mahal ayırıcısı ya da mutfak dizisi olan oda modülü olan proje 245, tek katlı oda modülü örneği olan proje 155, seçenek bileşimi ya da bileşimli görünüş tarifi olan proje 154, XOX sürmesi ya da paylı iki kanatlı sürmesi olan çizim 153, katlı oda modülü nesnesi olan proje 152, bölüm çizelgesi, bölüm sütunu ya da süzgeci olan çizelgesi olan çizim 151, üç ya da dört kanatlı sürmesi, ray sayısı ya da ray ve kanat düzeni sütunlu çizelgesi olan çizim 150, tasarım seçeneği kümesi ya da seçenekli görünüş tarifi olan proje 149, malzemesi ya da malzemeye bağlı bileşeni ya da döşemesi olan proje 148, pay kuralı, pay ağırlığı, katlı binası ya da kanadı ya da pay sütunlu çizelgesi olan çizim 147, görünüş şablonu ya da kalemli, siyah beyaz ya da şablona bağlı tarifi olan proje 146, bölümlü oda modülü örneği olan proje 145, döner, cebe giren ya da katlanır kapısı, raylı ya da bindirmeli kayar kapısı ya da açılış sütunlu çizelgesi olan çizim 144, ayrıntılı ya da kırpık görünüş tarifi olan proje 143, oda modülü olan proje 142, tarifli adlı görünümü olan proje 141, bina programı, bölümlü mahali ya da program alanlı çizelgesi olan çizim 140, kapı ve pencere tipi, tip izleyen ya da yapılı açıklığı ya da genişlik sütunlu çizelgesi olan çizim 139, dönen bileşenli ya da düğüm kararlı duvarı, dönen bileşenli duvar stili ya da bağlı döşemesi olan çizim 138, duvar çizgisine ya da pervaza bağlı kısıtı olan çizim 137, işi olan CAD projesi 135, katlı donatısı, süpürgelik kaplaması ya da donatı, kaplama, tür süzgeçli ya da ara toplamlı çizelgesi olan çizim 131, mimari denetim istisnası olan proje 130, pafta ölçekli, yazısı kaydırılan ya da yazı yeri kayıtlı ölçü dizisi olan çizim 129, cephe ya da mahal ölçü dizisi olan çizim 128, mutfak dizisi olan çizim 127, kesik aksı, hizalı ya da L kolonu olan çizim 126, kata bağlı ya da merkez direkli merdiveni olan çizim 125, kata bağlı rampası olan çizim 124, döşemesi olan çizim 123, sütunlu blok çizelgesi olan çizim 122, kata bağlı kotu olan çizim 121, açılacağı katı ya da kat görünümünü söyleyen proje 120, nişi, bacası, derinlikli ya da sığmayan açıklığı ya da nişleri anan çizelgesi olan çizim 119, kesen çizgiye bağlı ölçüsü olan çizim 118, hedeflerinin sistemi tanımla verilmiş oturtma kaydı olan çizim 100, harita sistemi olan proje 98, oturtma kaydı olan rasteri olan çizim 88, kotlarının ne olduğunu ya da koordinat epokunu anan proje 86, kırpılmış yerleştirmesi ya da PDF altlığı olan çizim 85, dış başvuru arama yolu olan proje 84, dış başvurusu olan çizim 83, kısıtı ya da parametresi olan çizim 73, kimlikli, çok değerli, birimli, hariç uçlu ya da tarih saat türünde alanı ya da açıklamalı değeri olan çizim 72, projenin tarama deseni, başlangıçlı ya da ölçekli taraması olan çizim 71, düzenli ya da kesirli yazısı olan çizim 65, ölçekli açıklaması olan çizim 64, stilden ayrılan alanı olan çizim 63, çizgi tipi, çizgi tipi ölçeği ya da desen anan katmanı, durumu ya da nesnesi olan çizim 56, dondurulmuş düğümü ya da dondurmayı saklayan katman durumu olan çizim 55, maskeli alanı olan çizim 54, ilişkili dizisi olan çizim 53, adlı görünümü olan proje 52, bir ölçüsünün başvurusu eğri üzerinde ya da blok içinde olan çizim 51, inç ya da ayak birimli ya da uzunluk biçimli çizim 50, geçerli UCS'i dünya olmayan ya da adlı UCS'i olan çizim 49, bir nesnesinin kendi görünüşü (çizgi tipi, ölçeği, saydamlık, çizim sırası, katmana göre parçalar) ya da yazdırılmayan katmanı olan çizim 48, NURBS eğrisi olan çizim 47, kapalı ya da genişlikli çoklu çizgisi olan çizim 46, istek yürütmüş çizim 45, pafta kitabı olan proje 44, başvurulu ölçüsü olan çizim 43, katman çizimi olan çizim 41, eki olan çizim 40, köşe ölçüsü olan çizim 39, veri setli ya da ağ çizgili rasteri olan çizim 38, değişkeni olan proje 37, nokta bulutu ya da adresten okunan rasteri olan çizim 31, yazı yüksekliği, ölçü çizgisi, kılavuz ok boyu ya da yeni kılavuz oku olan çizim 30, rasteri olan çizim 29, alanı olan katmanı olan çizim 26, eğri boyunca yazısı olan çizim 25, resmi olan çizim 24, deseni çizgi aileli ya da degrade olan ya da nesnelere bağlı taraması olan çizim 23, tablosu olan çizim 22, projede yazı ya da ölçü stili olan ya da bir yazısının yüzü ya da bir ölçüsünün görünüşü olan çizim 21, kutusu, satır aralığı ya da biçim dilimi olan yazısı olan çizim 20, katman durumu olan çizim 19, bir nesnenin etiketini yazan yazısı olan çizim 18, çok parçalı çoklu çizgisi ya da çok noktalı nesnesi olan çizim 17, projenin kendi sistemi, ikinci sistemin tanımı ya da datum seçimi olan çizim 13, ikinci koordinat sistemi olan çizim 12, olmayıp çizim birimi adlandıran 11, kendi keneti olan bir katmanı olan 10, olmayıp yeni ölçüsü olan 9, olmayıp kılavuz olan 8, olmayıp yazı eki olan 7, olmayıp blok tanımı olan 6, bloksuz olup çok parçalı alanı olan 5, parçalı alanı olmayıp kotu olan 4, kotu olmayıp nesne kalınlığı olan 3, hiçbiri olmayan 2. Okunan çizimin bellekteki biçimi (`DocumentSnapshotV2`) her şemada aynıdır; şema dosyanın neyi taşıdığını söyler.
 
 ### 6.2 Belge
 
@@ -1442,19 +928,15 @@ Yanlış CBOR türü (float yerine tam sayı, nokta yerine harita) `wrong_type`'
 | Anahtar | Tür | Zorunlu | Değerler |
 |---|---|---|---|
 | `srid` | u32 | evet | EPSG kodu; 0 yerel sistemdir (koordinat sistemi yok, ADR 0165 §2). Koordinat sistemi tahmin edilmez; SRID yalnız etikettir, dönüşüm değildir |
-| `survey` | harita (§6.4.2) | | şema 14'te: projenin ölçme ayarları (ADR 0169 §3) |
 | `areaUnit` | numaralı metin | evet | `m2`, `donum`, `ha` |
-| `networks` | dizi (§6.4.8) | | şema 33'te: projenin ağları, tanımlandıkları sırayla (ADR 0209 §2); boş dizi yazılmaz |
-| `topology` | harita (§6.4.5) | | şema 27'de: projenin topoloji kuralları, toleransı ve istisnaları (ADR 0202 §7) |
 | `annotation` | harita (§6.4.6) | | şema 30'da: projenin yazı yükseklikleri, kâğıtta mm (ADR 0205 §1) |
-| `connections` | dizi (§6.4.7) | | şema 32'de: projenin harita servislerine bağlantıları, sırları olmadan (ADR 0208 §2); boş dizi yazılmaz |
 | `angleUnit` | numaralı metin | evet | `grad`, `deg` |
 | `customCrs` | harita (§6.4.1) | | şema 13'te: projenin kendi sistemi bir tanımsa o (ADR 0168 §1); o zaman `srid` 0'dır, değilse `bad_value` (`broken/custom-crs-with-srid.kcad`). Böyle projenin ikinci sistemi olabilir (`secondSrid`), çizim birimi metredir |
 | `lineTypes` | dizi | | şema 56'da: projenin desenli çizgi tipleri, penceredeki sırasıyla (ADR 0313 §1). Her öğe `LineTypeDef`'in kanonik haritasıdır: `name` (boş olamaz, büyük küçük harf ve kenar boşlukları gözetmeden eşsiz: `broken/line-types-same-name.kcad`), isteğe bağlı `description` ve `source`, `unit` (`paper` yazılmaz, `drawing`), `elements` (1–12 öğe; her biri `length` float ve karmaşık öğede `text` {`text`, `style`, yer} ya da `shape` {`name`, `file`, yer}; yer `scale` (1 yazılmaz), `rotation`, `absolute`, `upright`, `x`, `y`, sıfır ve `false` yazılmaz). Boş dizi yazılmaz (`broken/line-types-empty.kcad`) |
 | `plotScale` | float | evet | çizim ölçeği paydası (1:1000 → `1000.0`) |
 | `variables` | dizi (§6.4.9) | | şema 37'de: projenin `@` değişkenleri, penceredeki sırasıyla (ADR 0214 §2.3); boş dizi yazılmaz |
 | `workspace` | numaralı metin | | projenin türü: `cad`, `gis`, `plan3d`, `disaster`; eski dosyaların `hybrid`'i (kalkan Hibrit modu) okunur ve olduğu gibi yazılır, alanın yokluğu gibi türü sorulmamış proje demektir (ADR 0165 §1) |
-| `cadWork` | numaralı metin | | şema 135'te: CAD projesinin işi, `architecture`, `map`, `detail`; yalnız `workspace` `cad` iken (ADR 0801) |
+| `cadWork` | numaralı metin | | şema 135'te: CAD projesinin işi, `architecture`; yalnız `workspace` `cad` iken (ADR 0801) |
 | `drawingFont` | numaralı metin | | `barlow`, `arimo`, `overpass`, `quicksand`, `architects-daughter`, `courier-prime`, `plex-mono` |
 | `secondSrid` | u32 | | şema 12'de: projenin ikinci koordinat sisteminin EPSG kodu; koordinatları projeninkilerin yanında gösterilir, çizim dönüştürülmez (ADR 0167 §1). 0 olamaz, `srid` ile aynı olamaz, koordinat sistemi olmayan projede (`srid` 0, `customCrs` yok) bulunmaz; değilse `bad_value` (`broken/second-srid-zero.kcad`, `broken/second-srid-same.kcad`, `broken/second-srid-local.kcad`). Okuyucu sistemi tanımasa da alanı korur; değerleri gösterilmez |
 | `drawingUnit` | numaralı metin | | şema 11'de: yerel projenin çizim birimi, `mm`, `cm`, `m` (yokluğu metre); şema 50'de `in` ve `ft` de (ADR 0262). Uzunluklar ve koordinatlar bu birimle yazılır ve gösterilir; geometri metrede saklanır. Koordinat sistemi olan projede birim sistemindir (ADR 0165 §2) |
@@ -1464,19 +946,13 @@ Yanlış CBOR türü (float yerine tam sayı, nokta yerine harita) `wrong_type`'
 | `areaDecimals` | u32 | evet | alan gösterim basamağı |
 | `lineTypeScale` | float | | şema 56'da: projenin çizgi tipi ölçeği (LTSCALE), 0'dan büyük, en çok 1000; 1 yazılmaz (`broken/line-type-scale-one.kcad`), yoksa 1 (ADR 0313 §4) |
 | `lengthDecimals` | u32 | evet | uzunluk gösterim basamağı |
-| `addressLocators` | dizi (§6.4.10) | | şema 42'de: projenin adres verileri, tanımlandıkları sırayla (ADR 0229 §2); boş dizi yazılmaz |
 | `lengthStyle` | numaralı metin | | şema 50'de: `architectural`, `engineering`, `fractional`; yalnız `drawingUnit` `in` ya da `ft` iken (ADR 0262 §2) |
 | `xrefPaths` | metin dizisi | | şema 84'te: dış başvuruların kaynaklarının arandığı klasörler, sırasıyla; mutlak ya da projenin dosyasının klasöründen göreli (ADR 0349 §1) |
-| `profileFiles` | dizi | | şema 132'de: projenin kendi dosyasında taşıdığı veri profilleri ve eşlemeleri, adların sırasıyla (aynı adda önce profil): `kind`, `name`, `text`; boş liste yazılmaz (ADR 0735) |
 | `heights` | harita | | şema 85'te: kotların ne olduğu: `kind` (`ellipsoidal`, `orthometric`), ortometrikte `verticalSrid` ve `geoid` (`name`, `sha256`) (ADR 0519 §1) |
 | `coordinateEpoch` | f64 | | şema 85'te: koordinat epoku, 1900–2100 arasında ondalık yıl; yalnız sistemli projede (ADR 0519 §1) |
 | `ucs` | harita (§6.4.11) | | şema 49'da: geçerli kullanıcı koordinat sistemi (ADR 0261 §1); yoksa dünya, dünya yazılmaz |
 | `namedUcs` | dizi (§6.4.11) | | şema 49'da: adlı UCS'ler, kaydedildikleri sırayla; boş dizi yazılmaz |
 | `namedViews` | dizi (§6.4.12) | | şema 52'de: adlı görünümler, kaydedildikleri sırayla; boş dizi yazılmaz |
-| `forms` | dizi (§6.4.13) | | şema 72'de: projenin formları, oluşturuldukları sırayla (ADR 0401 §3); boş dizi yazılmaz (`broken/forms-empty.kcad`) |
-| `domains` | dizi | | şema 72'de: projenin değer listeleri, sözleşmenin `FieldDomain`'inin JSON'u (ADR 0430); boş dizi yazılmaz (`broken/domains-empty.kcad`); tek başına şema 72'dir (`domains-alone.kcad`) |
-| `relations` | dizi (aşağıda, İlişki) | | şema 72'de: projenin ilişkileri (ADR 0405); boş dizi yazılmaz; tek başına şema 72'dir (`relations-alone.kcad`) |
-| `sources` | dizi | | şema 74'te: bağlı katmanlar, her biri sözleşmenin `SourceLink`'i (ADR 0503); boş dizi yazılmaz (`broken/sources-empty.kcad`) |
 | `datumTransforms` | dizi (§6.4.1) | | şema 13'te: projenin datum seçimleri, kayıttaki her datum çifti için en çok biri (ADR 0168 §3); değilse `bad_value` (`broken/datum-transform-twice.kcad`) |
 | `secondCustomCrs` | harita (§6.4.1) | | şema 13'te: ikinci sistem bir tanımsa o (ADR 0168 §1); `secondSrid` ile birlikte bulunmaz, projenin bir sistemi olmalıdır (`srid` ya da `customCrs`); değilse `bad_value` (`broken/second-custom-with-second-srid.kcad`, `broken/second-custom-without-system.kcad`) |
 
@@ -1503,31 +979,6 @@ Bir sistemde türünün olmayan anahtar `unknown_field`'dır (`broken/custom-crs
 Bir **datum seçimi** haritadır: `to` ve `from` (kayıttaki iki ayrı datum), `name` (metin) ve ya `helmert` (yedi parametre) ya `grid` (harita: `id` küçük harfli 64 onaltılık rakamla dosyanın SHA-256'sı, `file` metin, `size` u64 0'dan büyük, isteğe bağlı `accuracy`); tam biri. Izgaranın kendisi dosyada değildir, cihazın kitaplığındadır (ADR 0168 §4).
 
 Bütün sayılar sonludur. Bu kurallardan biri tutmazsa `bad_value` (`broken/custom-crs-two-datums.kcad`, `custom-crs-flat-ellipsoid.kcad`, `custom-crs-folded-plane.kcad`, `custom-crs-local-base.kcad`, `custom-crs-rotation-two.kcad`, `datum-transform-same.kcad`, `datum-transform-both.kcad`, `datum-transform-grid-id.kcad`). Örnek dosyalar `custom-crs.kcad` (yerel sistem, kayıttaki taban, iki datum seçimi), `custom-second-crs.kcad` (ikinci sistemin tanımı: afin, projenin datumlu TM tabanı) ve `custom-geographic.kcad` (WGS 84'e bağı olmayan datumla coğrafi sistem).
-
-
-#### 6.4.2 Ölçme ayarları
-
-Şema 14'te (ADR 0169 §3). Harita; anahtarların hepsi isteğe bağlıdır ama en az biri bulunur (boş harita `bad_value`, `broken/survey-empty.kcad`); `reduceToGrid` bool, ötekiler float'tır; başka anahtar `unknown_field`'dır (`broken/survey-unknown-key.kcad`):
-
-| Anahtar | Değer |
-|---|---|
-| `index` | indeks hatası toleransı, radyan; 0'dan büyük |
-| `faceHz` | iki durum yatay açı farkı toleransı, radyan; 0'dan büyük (`broken/survey-tolerance-zero.kcad`) |
-| `faceSlope` | iki durum eğik uzunluk farkı toleransı, m; 0'dan büyük |
-| `refraction` | trigonometrik kot farkının refraksiyon katsayısı k, −1 ile 1 arası (`broken/survey-refraction-range.kcad`); yokluğu 0.13 |
-| `twoWay` | şema 15'te: poligon kenarının iki yönden yatay uzunluk farkı toleransı, m; 0'dan büyük (`broken/survey-two-way-zero.kcad`) |
-| `traverseAngle` | şema 15'te: poligonun açı kapanması toleransı, radyan; 0'dan büyük |
-| `traverseCoord` | şema 15'te: poligonun koordinat kapanması (fs) toleransı, m; 0'dan büyük |
-| `groundHeight` | şema 16'da: projenin ortalama elipsoit yüksekliği, m; −500 ile 9000 arası (`broken/survey-ground-range.kcad`); Mesafe ölç ve Alan hesapla'nın zemin değerleri (ADR 0171 §2) |
-| `reduceToGrid` | şema 16'da: bool; Hesap pencereleri ölçülen uzunlukları düzleme indirir, Aplikasyon düzlemdekini zemine çevirir (ADR 0171 §4); `true` yalnız `groundHeight` varken (`broken/survey-reduce-without-height.kcad`), bool değilse `wrong_type` (`broken/survey-reduce-not-bool.kcad`); uygulamalar `false`'u yazmaz, okuyucu yazılmış `false`'u da okur |
-| `sigmaDirection` | şema 28'de: doğrultu ölçüsünün önsel standart sapması, radyan; 0'dan büyük (ADR 0203 §1) |
-| `sigmaDistance` | şema 28'de: kenarın sabit payı, m; 0'dan büyük (`broken/survey-sigma-zero.kcad`) |
-| `sigmaPpm` | şema 28'de: kenarın uzunlukla artan payı, milyonda; 0'dan küçük değil (`broken/survey-sigma-ppm-negative.kcad`) |
-| `sigmaCentering` | şema 28'de: alet ve hedefin her birinin merkezlemesi, m; 0'dan küçük değil |
-| `sigmaZenith` | şema 28'de: başucu açısının önsel standart sapması, radyan; 0'dan büyük |
-| `sigmaLevelling` | şema 28'de: geometrik nivelmanın kilometre başına standart sapması, m; 0'dan büyük |
-
-Yokluğu denetlenmeyen toleranstır: farklar gösterilir, karşılaştırılmaz. Uygulamalar varsayılan k'yı (0.13) yazmaz; okuyucu yazılmış 0.13'ü de okur.
 
 #### 6.4.3 Katman durumları
 
@@ -1586,97 +1037,9 @@ Düğüm bir haritadır, anahtarları `node` < `plot` < `style` < `frozen` < `lo
 
 Bilinmeyen anahtar `unknown_field`'dır (`broken/style-table-unknown-field.kcad`).
 
-#### 6.4.5 Topoloji kuralları
-
-Şema 27'de (ADR 0202). Harita, anahtarları kodlanmış sırasıyla `rules` < `profile` < `tolerance` < `exceptions`; hepsi isteğe bağlıdır ama harita boş olamaz (`broken/topology-empty.kcad`). Bütünü denetlenir (`bad_value`).
-
-| Anahtar | Tür | Değerler |
-|---|---|---|
-| `rules` | dizi | kurallar, denetlenecekleri ve listelenecekleri sırayla; boş dizi yazılmaz |
-| `profile` | harita | şema 189'da (ADR 1260 §2): kurumun ya da işin kalite profili, aşağıda |
-| `tolerance` | float | metre, 0,000001 ile 1 arası (`broken/topology-tolerance-range.kcad`); yokluğu 0,001 |
-| `exceptions` | dizi | bilerek bırakılan ya da hata diye onaylanan bulgular; boş dizi yazılmaz |
-
-**Profil** haritadır, anahtarları `name` < `edition` < `precision` < `acceptance`:
-
-| Anahtar | Tür | Zorunlu | Değerler |
-|---|---|---|---|
-| `name` | metin | evet | boş olmayan, en çok 200 karakter |
-| `edition` | metin | | profilin sahibinin yazdığı sürüm, boş olmayan, en çok 50 karakter |
-| `precision` | float | evet | koordinatların depolama hassasiyeti, metre, 0,000000001 ile 0,5 arası; tolerans en az iki katı (`broken/topology-profile-tolerance-below-precision.kcad`) |
-| `acceptance` | float | evet | kurumun kabul eşiği, metre, sonlu ve `precision`'dan küçük değil: hiçbir onarım kaynak köşeyi bundan uzağa taşımaz |
-
-**Kural** haritadır, anahtarları `id` < `kind` < `layer` < `other` < `value`:
-
-| Anahtar | Tür | Zorunlu | Değerler |
-|---|---|---|---|
-| `id` | metin | evet | boş olamaz, projede bir kez (`broken/topology-rule-same-id.kcad`); istisnalar onu anar |
-| `kind` | numaralı metin | evet | `mustNotOverlap`, `mustNotHaveGaps`, `mustNotHaveSlivers`, `mustNotHaveDuplicates`, `mustNotHaveDangles`, `mustNotHaveShortEdges`, `mustNotHaveSmallAngles`, `mustBeValid`, `mustNotHaveMissingVertices` (katman içi); `mustNotOverlapWith`, `mustBeCoveredBy`, `boundaryMustBeCoveredBy`, `mustBeOnEndOf` (katmanlar arası); başkası `bad_value` (`broken/topology-rule-unknown-kind.kcad`) |
-| `layer` | metin | evet | katmanın kimliği (§6.5), boş olamaz. Projede olmayan katman geçerlidir: kural denetlenmez |
-| `other` | metin | | katmanlar arası kuralda zorunlu, başkasında yazılamaz (`broken/topology-rule-without-other.kcad`, `broken/topology-rule-other-on-one-layer.kcad`); boş ya da `layer` ile aynı olamaz (`broken/topology-rule-other-itself.kcad`) |
-| `value` | float | | yalnız değer alan türde (`mustNotHaveSlivers`, `mustNotHaveShortEdges` metre; `mustNotHaveSmallAngles` radyan, dik açıdan küçük; `broken/topology-rule-value-not-taken.kcad`, `broken/topology-rule-angle-too-large.kcad`); sıfırdan büyük; yokluğu türün varsayılanı (0,1 m, 0,05 m, 5°) |
-
-**İstisna** haritadır, anahtarları `at` < `rule` < `scope` < `digest` < `reason` < `objects` < `decision` < `ruleDigest`:
-
-| Anahtar | Tür | Zorunlu | Değerler |
-|---|---|---|---|
-| `at` | nokta | evet | bulgunun yeri |
-| `rule` | metin | evet | kuralın kimliği; listede olmayan kural `bad_value` (`broken/topology-exception-unknown-rule.kcad`) |
-| `digest` | metin | hayır | şema 99'da (ADR 0589 §3): istisna yapıldığında nesnelerin geometrisinin özeti, 16 küçük onaltılık rakam; başka biçim `bad_value` (`broken/topology-digest-*.kcad`). Geometri değişince istisna düşer |
-| `objects` | dizi: kimlik | evet | bulgunun nesnelerinin kalıcı kimlikleri (§6.3), bulgunun sırasıyla; boş olamaz. Çizimde olmayan nesnenin kimliği geçerlidir: istisna bir bulguya uymaz |
-| `scope` | numaralı metin | | şema 189'da: `finding` (yokluğu; yerindeki bulgu) ya da `objects` (aynı nesneler arasındaki kuralın her bulgusu) |
-| `reason` | metin | | şema 189'da: gerekçe, boş olmayan, en çok 500 karakter (`broken/topology-review-reason-blank.kcad`) |
-| `decision` | numaralı metin | | şema 189'da: `exception` (yokluğu) ya da `error` (hata diye onaylandı, düzeltilecek); başkası `bad_value` (`broken/topology-review-decision-unknown.kcad`) |
-| `ruleDigest` | metin | | şema 189'da: işaretlendiğindeki kural sürümü (ADR 1260 §3), 16 küçük onaltılık rakam. Kural değişince işaret düşer |
-
-Bilinmeyen anahtar `unknown_field`'dır.
-
 #### 6.4.6 Yazı yükseklikleri
 
 Şema 30'da (ADR 0205 §1). Harita, anahtarları kodlanmış sırasıyla `text` < `table` < `leader` < `measure` < `station` < `dimension` < `coordinate`; hepsi isteğe bağlı float'tır, kâğıtta mm: sıfırdan büyük, en çok 100 (`broken/annotation-zero.kcad`, `broken/annotation-too-tall.kcad`). Harita boş olamaz (`broken/annotation-empty.kcad`); bilinmeyen anahtar `unknown_field` (`broken/annotation-unknown-kind.kcad`), tam sayı `wrong_type`'tır (`broken/annotation-int.kcad`). Bir türün yüksekliği yoksa varsayılanıdır: `text` (Yazı), `leader` (Kılavuz), `dimension` (Ölçü) ve `table` (Tablo) 2,5, `coordinate` (Koordinat yazısı), `station` (Km yazısı) ve `measure` (Kenar ve köşe yazıları) 2. Çizimdeki yükseklik `mm / 1000 × plotScale`'dir; nesneler kendi yüksekliklerini metrede taşır, bu alan yalnız yeni nesnelerin ve izlemenin kuralıdır (ADR 0205 §2, §3).
-
-#### 6.4.7 Bağlantılar
-
-Şema 32'de (ADR 0208 §2). Bir bağlantı, bir sunucunun kimlik doğrulamasıdır: hangi kökene (şema, makine ve kapı) gidildiğinde nasıl doğrulanılır. **Sır dosyaya yazılmaz** (anahtar, parola, belirteç, istemci sırrı): sırlar cihazındır (masaüstünde `baglantilar.json`, web'de tarayıcının deposu); dosyayı açan kendi sırrını girer. Bilinmeyen anahtar (`password` dahil) `unknown_field`'dır (`broken/connection-secret.kcad`).
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `id` | metin | evet | projede bir kez (`broken/connection-duplicate.kcad`); 1–64 harf, rakam, tire ya da alt çizgi; katmanlar bununla anar |
-| `auth` | numaralı metin | evet | `none`, `query` (adresin parametresi), `header` (istek başlığı), `basic` (kullanıcı adı ve parola), `bearer` (belirteç), `arcgis` (ArcGIS belirteci), `oauth2` (istemci kimliğiyle belirteç), `google` (Google Map Tiles API anahtarı ve oturumu) |
-| `name` | metin | evet | görünen ad, 1–128 harf |
-| `names` | dizi: metin | | `query` ve `header`'da zorunlu: parametrenin ya da başlığın adları (1–8; harf, rakam, tire, nokta, alt çizgi); başkalarında yazılmaz (`broken/connection-basic-names.kcad`); boş dizi yazılmaz |
-| `scope` | metin | | yalnız `oauth2`'de: istenen kapsam (`broken/connection-scope-not-oauth2.kcad`) |
-| `origin` | metin | evet | küçük harfle `http(s)://makine[:kapı]`, yolsuz, varsayılan kapı yazılmaz (`broken/connection-origin-path.kcad`, `broken/connection-origin-upper.kcad`); sır yalnız bu kökene gider |
-| `tokenUrl` | metin | | `arcgis` ve `oauth2`'de belirtecin alındığı adres; `oauth2`'de zorunlu (`broken/connection-oauth2-no-token-url.kcad`) |
-
-Liste en çok 256 bağlantıdır; boş liste yazılmaz (`broken/connections-empty.kcad`). Kurallar sözleşmenindir (`kentos_contracts::service::connections_problem`); kıran liste `bad_value`'dur.
-
-#### 6.4.8 Ağlar
-
-Şema 33'te (ADR 0209 §2). Bir ağ, çizimin katmanlarından her analizde kurulan grafın tanımıdır; grafın kendisi dosyaya yazılmaz. Harita, anahtarları kodlanmış sırasıyla:
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `id` | metin | evet | 1–40 küçük harf, rakam ya da tire; projede bir kez (`broken/network-duplicate-id.kcad`, `broken/network-bad-id.kcad`) |
-| `kind` | numaralı metin | evet | `road` (Yol ağı), `utility` (Şebeke); bilinmeyen değer `bad_value` (`broken/network-unknown-kind.kcad`) |
-| `name` | metin | evet | kırpılmış, 1–80 karakter, projede bir kez (Türkçe büyük küçük harf ayrımı olmadan; `broken/network-duplicate-name.kcad`, `broken/network-name-untrimmed.kcad`) |
-| `costs` | dizi | | uzunluktan başka maliyetler, en çok 8; boş dizi yazılmaz (`broken/network-costs-empty.kcad`). Her biri `name` (kırpılmış, 1–40 karakter, bir kez, `Uzunluk` olamaz: `broken/network-cost-length-name.kcad`, `broken/network-cost-twice.kcad`), `kind` (`speed`: süre, dakika = uzunluk / hız; `field`: kenarın bütününün maliyeti), `field` (okunan öznitelik), `unit` (yalnız `field`'da, en çok 12 karakter; boş yazılmaz: `broken/network-cost-speed-unit.kcad`), `speed` (yalnız `speed`'de ve zorunlu: alanın okunamadığı yerde km/sa, 0 < h ≤ 1000; `broken/network-cost-speed-zero.kcad`, `broken/network-cost-field-speed.kcad`) |
-| `edges` | dizi | evet | kenar katmanları, 1–16: `layer` (katmanın kimliği) ve isteğe bağlı `filter` (ifade); aynı katman aynı süzgeçle bir kez (`broken/network-no-edges.kcad`, `broken/network-edge-twice.kcad`) |
-| `closed` | metin | | kapalı kenarların ifadesi (ADR 0100), boş olmayan, en çok 1000 karakter (`broken/network-closed-blank.kcad`) |
-| `connect` | numaralı metin | evet | `ends` (uçlarda; bir uç başka bir kenarın içine değiyorsa orada), `vertices` (bütün köşelerde de) |
-| `direction` | harita | evet | `kind`: `both`, `digitized` ya da `field`; yalnız `field`'da `field` (zorunlu) ve `forward`, `backward`, `closed` (metin dizileri; boşu yazılmaz, en az biri bulunur; her biri en çok 16 değer, değer en çok 40 karakter, bir değer listelerde bir kez: `broken/network-direction-no-values.kcad`, `broken/network-direction-value-twice.kcad`, `broken/network-direction-list-empty.kcad`). Başka türde alan ya da değer `bad_value`'dur (`broken/network-direction-field-on-both.kcad`). Sözleşmenin JSON biçimi `field` yönünde üç diziyi de, boşunu da yazar |
-| `junctions` | dizi | | düğüm katmanları, en çok 16; boş dizi yazılmaz (`broken/network-junctions-empty.kcad`). Her biri `layer`, `role` (`junction`, `source`, `valve`; `broken/network-junction-role.kcad`), isteğe bağlı `filter` ve `closed` (ifadeler) |
-| `tolerance` | float | evet | metre, 0,0001 ile 10 arasında (`broken/network-tolerance.kcad`) |
-| `turns` | harita | | şema 87'de (ADR 0521 §2): `uTurns` (`allowed`, `deadEnds`, `never`; zorunlu, bilinmeyen değer `bad_value`: `broken/network-turns-unknown-u-turn.kcad`), saniye olarak `straight`, `right`, `left`, `back` gecikmeleri (0–3600; sıfırı yazılmaz: `broken/network-turns-zero-delay.kcad`, `broken/network-turns-delay-long.kcad`) ve `layers` (en çok 4 dönüş katmanı; boş dizi yazılmaz: `broken/network-turns-layers-empty.kcad`; her biri `layer`, isteğe bağlı `filter` ve gecikme alanı `field`). Bilinmeyen anahtar `unknown_field` (`broken/network-turns-unknown-field.kcad`) |
-| `levels` | harita | | şema 87'de (ADR 0521 §3): kenarın başındaki ve sonundaki seviye alanları `start`, `end` (zorunlu) ve isteğe bağlı içinin `inside`'ı; alan adı kırpılmış, boş olmayan, en çok 64 karakter (`broken/network-levels-untrimmed.kcad`) |
-| `terminals` | harita | | şema 93'te (ADR 0557 §1): kenarın başının ve sonunun hangi terminale bağlı olduğunu söyleyen alanlar `start`, `end` (zorunlu, farklı; kırpılmış, boş olmayan, en çok 64 karakter: `broken/network-terminals-same-field.kcad`) ve cihazlar `devices` (1–16, boş olamaz: `broken/network-terminals-no-devices.kcad`). Cihaz: `layer` (ağın düğüm katmanlarından biri, bir kez: `broken/network-terminals-layer-not-junction.kcad`), `terminals` (2–8; her biri `id`: 1–40 küçük harf, rakam ya da tire, `name`: kırpılmış, 1–40 karakter; kimlikler ve adlar Türkçe büyük küçük harf ayrımı olmadan cihazda bir kez, bir terminalin adı kendi kimliği olabilir: `broken/network-terminals-bad-id.kcad`, `broken/network-terminals-twice.kcad`, `broken/network-terminals-one-terminal.kcad`) ve `paths` (1–16 yol; her biri cihazın en az iki ayrı terminalinin kimliği: `broken/network-terminals-no-paths.kcad`, `broken/network-terminals-path-short.kcad`, `broken/network-terminals-path-unknown.kcad`); isteğe bağlı, şema 94'te (ADR 0562 §2): `by` (cihazın noktalarının yapılandırmasını söyleyen öznitelik; kırpılmış, en çok 64 karakter; `configs` olmadan ya da `configs` `by` olmadan olmaz: `broken/network-configs-without-by.kcad`, `broken/network-configs-by-without-configs.kcad`, `broken/network-configs-by-blank.kcad`) ve `configs` (1–16; her biri `value`: kırpılmış, 1–40 karakter, Türkçe büyük küçük harf ayrımı olmadan bir kez, `terminals` ve `paths` cihazınkiyle aynı kurallarla: `broken/network-configs-value-twice.kcad`, `broken/network-configs-value-blank.kcad`, `broken/network-configs-one-terminal.kcad`, `broken/network-configs-path-unknown.kcad`, `broken/network-configs-unknown-field.kcad`); bilinmeyen anahtar `unknown_field` (`broken/network-terminals-unknown-field.kcad`) |
-| `subnetworks` | harita | | şema 93'te (ADR 0557 §2): `attribute` (zorunlu; alt ağ adlarının yazıldığı öznitelik, kırpılmış, en çok 64 karakter: `broken/network-subnetworks-attribute-blank.kcad`), `reach` (zorunlu; `downstream` ya da `connected`: `broken/network-subnetworks-unknown-reach.kcad`) ve isteğe bağlı `name` (denetleyicinin alt ağ adını tutan öznitelik). Ağın Kaynak düğüm katmanı olmalı (`broken/network-subnetworks-no-source.kcad`); `attribute` ağın okuduğu bir alanın (`name`, `terminals.start`, `terminals.end`, cihazların `by`'ı, `direction.field`) üstüne yazamaz (`broken/network-subnetworks-over-a-read-field.kcad`, `broken/network-configs-by-over-subnetworks.kcad`). Şema 94'te isteğe bağlı `keepCurrent` (yalnız `true`; `false` yazılmaz, alan yoksa ağ güncel tutmaz: `broken/network-keep-current-false.kcad`; ADR 0562 §3) |
-| `profiles` | dizi | | şema 95'te (ADR 0567 §1): 1–8 araç profili (boş liste yazılmaz: `broken/network-profiles-empty.kcad`; dokuzu `broken/network-profiles-too-many.kcad`), her biri `name` (zorunlu, kırpılmış, en çok 40 karakter, ağda Türkçe büyük küçük harf ayrımı olmadan bir kez: `broken/network-profiles-name-blank.kcad`, `-twice.kcad`), isteğe bağlı `limits` (1–8 `{field, value}`; değer sıfırdan büyük: `-limit-zero.kcad`, boş liste `-limits-empty.kcad`; kenarın alanı değerin altındaysa kenar araca kapalı, boş alan sınır değil), `forbidden` (1–8 `{field, values}`; 1–16 kırpılmış değer, en çok 40 karakter: `-forbid-no-values.kcad`, `-forbid-untrimmed.kcad`; kenarın değeri listedeyse kapalı), `topSpeed` (km/sa, 0 < v ≤ 300: `-top-speed.kcad`) ve `bothWays` (yalnız `true`: `-both-ways-false.kcad`; tek yönlü kenarda iki yöne gider, kapalı kenar kapalı kalır) |
-| `closures` | harita | | şema 95'te (ADR 0567 §2): `from` ve `to`, kenarın kapanmasının ilk ve son gününü (`YYYY-MM-DD`, ikisi de dahil) tutan iki ayrı alan (kırpılmış: `broken/network-closures-blank.kcad`; aynı alan `-same-field.kcad`); boş ilk gün her zamandan, boş son gün süresiz demektir; şema 96'da (ADR 0568) isteğe bağlı `days` (haftanın günlerini tutan alan: `Pzt-Cum`, `Cmt, Paz`, `1-5`; boş her gün) ve `hours` (saatleri tutan alan: `22:00-06:00`, `07:00-09:00, 17:00-19:00`; boş bütün gün), dört alan birbirinden ayrı (`broken/network-closure-hours-same-as-day.kcad`) |
-
-`costs`'un hızla maliyeti şema 87'de `periods` alır (ADR 0521 §4): günün sırasıyla, örtüşmeyen en çok 24 dönem, her biri `from` ve `to` (günün dakikası, u32, 0 ≤ from < to ≤ 1440) ve ya `factor` (0–10, hızların çarpanı; 0 kapalı) ya `field` (o dönemin hız alanı); boş dizi yazılmaz, bütün gün kapalı olamaz, alanla maliyette olmaz (`broken/network-periods-empty.kcad`, `network-periods-overlap.kcad`, `network-periods-past-day.kcad`, `network-periods-both.kcad`, `network-periods-closed-day.kcad`, `network-periods-on-field-cost.kcad`).
-
-Bilinmeyen anahtar `unknown_field`'dır (`broken/network-unknown-field.kcad`). Liste en çok 32 ağdır; boş liste yazılmaz (`broken/networks-empty.kcad`). Kurallar sözleşmenindir (`kentos_contracts::network::networks_problem`); kıran liste `bad_value`'dur. Ağın adlandırdığı katmanın çizimde olması kural değildir: ağ kurulurken söylenir.
 
 #### 6.4.9 Değişkenler
 
@@ -1690,22 +1053,6 @@ Bilinmeyen anahtar `unknown_field`'dır (`broken/network-unknown-field.kcad`). L
 | `value` | null, bool, float ya da metin | | türünün değeri: `number` float, `bool` true/false, `text` en çok 4000 karakter metin, `date` takvimde bir günün `YYYY-AA-GG` metni (`broken/variable-number-text.kcad`, `broken/variable-bad-date.kcad`); yokluğu (ya da null) değeri henüz verilmemiş değişkendir, ifadede boştur |
 
 Bilinmeyen anahtar `unknown_field`'dır (`broken/variable-unknown-field.kcad`). Liste en çok 200 değişkendir; boş liste yazılmaz (`broken/variables-empty.kcad`). Kurallar sözleşmenindir (`kentos_contracts::variables::variables_problem`); kıran liste `bad_value`'dur.
-
-#### 6.4.10 Adres verisi
-
-Şema 42'de (ADR 0229 §2). Bir adres verisi, adres aramasının her aramada çizimin katmanlarından kurduğu dizinin tanımıdır; dizinin kendisi dosyaya yazılmaz. Harita, anahtarları kodlanmış sırasıyla:
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `id` | metin | evet | 1–40 küçük harf, rakam ya da tire; projede bir kez (`broken/address-duplicate-id.kcad`, `broken/address-bad-id.kcad`) |
-| `name` | metin | evet | kırpılmış, 1–80 karakter, projede bir kez (Türkçe büyük küçük harf ayrımı olmadan; `broken/address-duplicate-name.kcad`, `broken/address-name-untrimmed.kcad`) |
-| `areas` | dizi | | bölge katmanları, her düzeyden en çok biri; boş dizi yazılmaz (`broken/address-areas-empty.kcad`). Her biri `layer`, `level` (`neighbourhood`, `district`, `province`; bilinmeyen değer `bad_value`: `broken/address-area-unknown-level.kcad`; bir düzey iki kez `bad_value`: `broken/address-area-level-twice.kcad`), `name` (alanın adını veren öznitelik) ve yalnız mahalle düzeyinde isteğe bağlı `district` (`broken/address-district-area-district.kcad`) |
-| `doors` | harita | | kapı noktaları: `layer`, `street` ve `door` (zorunlu; `broken/address-door-without-street.kcad`), isteğe bağlı `neighbourhood`, `district`, `province`, `postcode`, `building`, `code` |
-| `reach` | float | evet | Konumdan adres'in uzaklığı, metre: 0'dan büyük, en çok 10 000 (`broken/address-reach-zero.kcad`, `broken/address-reach-far.kcad`) |
-| `streets` | harita | | yol orta hatları: `layer`, `name` (zorunlu), isteğe bağlı `neighbourhood`, `district` |
-| `minScore` | u32 | evet | en düşük eşleşme puanı, 50–100 (`broken/address-min-score.kcad`); yokluğu `missing_field` (`broken/address-no-min-score.kcad`) |
-
-Alanların değerleri özniteliklerin adlarıdır: boş olamaz (boş yazılmaz: `broken/address-door-field-empty.kcad`), kırpılmış, en çok 64 karakter ve denetim karaktersiz olmalıdır (`broken/address-door-field-untrimmed.kcad`). Kapı, yol ve bölgeden en az biri bulunur (`broken/address-no-source.kcad`). Bilinmeyen anahtar `unknown_field`'dır (`broken/address-unknown-field.kcad`). Liste en çok 16 tanımdır; boş liste yazılmaz (`broken/addresses-empty.kcad`). Kurallar sözleşmenindir (`kentos_contracts::address::address_locators_problem`); kıran liste `bad_value`'dur. Tanımın adlandırdığı katmanın çizimde olması kural değildir: dizin kurulurken söylenir.
 
 #### 6.4.11 Kullanıcı koordinat sistemi
 
@@ -1730,58 +1077,6 @@ haritadır, anahtarları `name` < `twist` < `width` < `center` < `height`, hepsi
 (`broken/named-views-empty.kcad`); bilinmeyen anahtar `unknown_field`'dır (`broken/named-views-unknown-field.kcad`). Öbürleri
 `bad_value`'dur. Görünüme gitmek kameranındır, çizim değişmez. Örnek dosya `views.kcad`.
 
-#### 6.4.13 Formlar
-
-Şema 72'de (ADR 0401 §3). `forms`'un her öğesi sözleşmenin `ProjectForm`'unun JSON'udur (opak değerler gibi, §6.7: sayılar
-tam sayı, anahtarlar kanonik sırada). Yazıcı varsayılan değerindeki alanı yazmaz (boş liste, `false`); okuyucu öyle yazılmış
-öğeyi `bad_value` sayar. Bilinmeyen anahtar `unknown_field`'dır (`broken/forms-unknown-field.kcad`).
-
-- **Form:** `id` (harf, rakam, `-`, `_`, `.`; 1–64; projede tekil), `name` (kırpılmış, 1–64, denetim karaktersiz), `layer` (katman
-  düğümünün kimliği; ağaçta bulunması gerekmez), `draft` (gövde), `releases` (yayınlar, en çok 50), `enforce` (yalnız `true`:
-  komutlar son yayının kurallarını uygular; yayın yoksa `bad_value`, `broken/forms-enforce-unreleased.kcad`). En çok 100 form.
-- **Gövde:** `revision` (u32; her kayıtla artar), `items` (öğeler) ve `clearHidden` (yalnız `true`: formla yazmada gizlenen
-  alanın değeri silinir, ADR 0402 §3). Öğenin türü `type`'tadır: `tab` (yalnız üstte; üstte sekme varsa hepsi sekme;
-  `broken/forms-tab-in-group.kcad`), `group` (`label`, `columns` 1 ya da 2, `visibleWhen`, `collapsed` yalnız `true`), `field`
-  (`field` alanın anahtarı: kimliği ya da adı; `label`, `help`, `placeholder`, `widget`, `readOnly`, `required`, `visibleWhen`,
-  `requiredWhen`, `readOnlyWhen`, `default`, `defaultExpr`, `calculate`, `choiceFilter`, `unique`, `reuseLast` ve `suggest`
-  (ADR 0407 §3) yalnız `true`, `widget`'ın değerleri `text`, `textArea`, `number`, `date`, `check`, `switch`, `list`, `radio`,
-  `segmented`, `slider` (ADR 0406), `color` (ADR 0407) ve `checkList` (ADR 0408), `lookup`: başka katmandan değer listesi, `layer`, `key` (alanın anahtarı ya da nesnenin kimliği için `$uid`), `label`,
-  en çok 20 `matches` (`field`, `record`, yalnız `true` olarak `fold`) ve `filter`, ADR 0404 §1; ADR 0439'dan `sort` (`field`,
-  yalnız `true` olarak `descending`), en çok 4 `columns`, `limit` (1–1000), en çok 20 `copy` (`from`, `to`), `stamp`,
-  `duplicates` (`first` ya da `refuse`; `warn` varsayılandır, yazılmaz) ve `spatial` (`relation`: `contains`, `within`,
-  `intersects`, `nearest`; `tolerance` sıfır ya da artı sayı); alanın `minSearch`'ü 1–10; `checks`: `rule`, `message` ve yalnız `true` olarak
-  `warning`, en çok 20), `note` (`text`; `{…}` ifadeleriyle şablon), `related` (`label`, `layer`, `field`, `visibleWhen`, `view`: `table` ya da `cards`, `list` varsayılandır ve yazılmaz, ADR 0425 ve 0440, en çok 8 `columns`:
-  başka katmanın bu kayda başvuran nesneleri, ADR 0404 §4), `attachments` (`label`, `accept`: `photo` ya da `document`, `any`
-  varsayılandır, yazılmaz; `min`, `max` 0–100, en az en çoktan büyük olamaz; `visibleWhen`: kaydın ekleri, ADR 0407 §1). Her öğenin `id`'si form içinde tekildir; en çok 4 düzey, 500 öğe; kurallar İfadeyle seç'in dilindedir, en çok 2000
-  karakter.
-- **Yayın:** `version` (1'den ya da ilk yayının numarasından sırayla), `digest` (gövdenin kanonik JSON'unun, ADR 0253 §2,
-  SHA-256'sının ilk 32 onaltılık hanesi; içeriğe uymayan özet `bad_value`, `broken/forms-digest.kcad`), `body`, `note`.
-
-- **İlişki** (`relations`, ayarların ayrı anahtarı, ADR 0405 §1): `id` (formun kimlik kuralı; projede tekil), `name`, `parent`
-  ve `child` (katman kimlikleri), `field` (alt katmanın, üst nesnenin kalıcı kimliğini tutan alanının anahtarı), `onDelete`
-  (`keep`, `cascade` ya da `restrict`; `unlink` varsayılandır, yazılmaz). En çok 100 ilişki; boş liste yazılmaz. Kuralları
-  sözleşmenin `relations_problem`'idir.
-
-- **Birleşik görünüm** (`joinViews`, ayarların ayrı anahtarı, şema 89, ADR 0527): `id` (formun kimlik kuralı; projede tekil),
-  `name`, `layer` ve `key` (ana katman ve anahtarı: alanın anahtarı ya da `$uid`), `with` ve `withKey` (birleşen katman ve
-  anahtarı), `keep` (yalnız `matched`; `all` varsayılandır, yazılmaz), `fields` (birleşen katmanın gösterilen alanlarının
-  anahtarları, en çok 200, boş liste yazılmaz). En çok 50 görünüm; boş liste yazılmaz. Kuralları sözleşmenin
-  `join_views_problem`'idir; dosya biçimi katmanların ve alanların varlığını denetlemez (kopuk görünüm okunur, okuyan söyler).
-- **Soy kaydı** (`lineage`, ayarların ayrı anahtarı, şema 101, ADR 0598): `child` (nesnenin kimliği), `parents` (1–10 000 ata
-  kimliği, sırasıyla; nesnenin kendisi değil, her biri bir kez), `operation` (`split` ya da `merge`), `step` (geri alma adımının
-  adı, boşluksuz başlayıp biten 1–200 karakter). Kimlikler küçük harfli, tireli UUID'dir; çizimde olmayan nesne de anılabilir
-  (silinmiş ata). Aynı kayıt iki kez olmaz; en çok 100 000 kayıt; boş liste yazılmaz. Kuralları sözleşmenin `lineage_problem`'i.
-- **Olay bağı** (`linearEvents`, ayarların ayrı anahtarı, şema 97, ADR 0569): `id` (formun kimlik kuralı; projede tekil), `name`,
-  `events` (olay katmanının kimliği; bir bağın olay katmanı bir kez olur), `kind` (`point` ya da `line`), `routes` (1–16 rota
-  katmanı kimliği, birbirinden ve olay katmanından ayrı), `routeField` (rotaların kimlik alanı), `eventRoute` (olayın rota
-  alanı), `measure` (`point`: zorunlu; `line`: olmaz), `from` ve `to` (`line`: ikisi zorunlu; `point`: olmaz), `offset` (isteğe
-  bağlı alan), `side` (yalnız `left`; `right` varsayılandır, yazılmaz), `tolerance` (isteğe bağlı, sıfır ya da daha büyük metre).
-  Bir bağın olay katmanı başka bağın rota katmanı olamaz. En çok 50 bağ; boş liste yazılmaz. Kuralları sözleşmenin
-  `event_links_problem`'idir; dosya biçimi katmanların ve alanların varlığını denetlemez (kopuk bağ okunur, okuyan söyler).
-
-Kuralları sözleşmenin `forms_problem`'idir (`kentos_contracts::forms`). Dosya biçimi alanların varlığını ve ifadeleri denetlemez;
-onlar formun ön denetimidir (ADR 0401 §4). Örnek dosya `forms.kcad`.
-
 ### 6.5 Katman ağacı
 
 **Katman** (grup ya da katman):
@@ -1789,65 +1084,19 @@ onlar formun ön denetimidir (ADR 0401 §4). Örnek dosya `forms.kcad`.
 | Anahtar | Tür | Zorunlu | Anlamı |
 |---|---|---|---|
 | `id` | metin | evet | proje içinde benzersiz kimlik; ad değişince değişmez |
-| `card` | bilgi kartı | | şema 40'ta: Bilgi aracının nesnelerde gösterdiği (aşağıda); yalnız katmanda, grupta ve servisten çizilen katmanda `bad_value` |
-| `feed` | veri kaynağı | | şema 32'de: katmanın nesnelerinin alındığı servis ya da adres (aşağıda); yalnız katmanda |
 | `name` | metin | evet | görünen ad |
 | `snap` | katman keneti | | şema 10'da: katmanın kendi keneti (aşağıda); yalnız katmanda, grupta `bad_value` |
-| `time` | zaman ayarı | | şema 34'te: katmanın nesnelerinin zamanı hangi özniteliklerde (aşağıda); yalnız katmanda, grupta ve servisten çizilen katmanda `bad_value` |
 | `type` | numaralı metin | evet | `group`, `layer` |
 | `style` | katman stili | evet | |
 | `fields` | dizi: alan | | şema 26'da: katmanın nesnelerinin özniteliklerinin şeması (aşağıda); boş değil; yalnız katmanda, grupta `bad_value` |
-| `filter` | süzgeç | | şema 35'te: katmanın süzgeci (aşağıda); yalnız katmanda, grupta ve servisten çizilen katmanda `bad_value` |
-| `actions` | dizi: eylem | | şema 40'ta: nesnelerin açtığı adresler ve dosyalar (aşağıda); boş değil; yalnız katmanda, grupta ve servisten çizilen katmanda `bad_value` |
+| `derivation` | harita | | şema 106'da: katmanın türetim kaydı (§6.1), sözleşmenin `LayerDerivation`'ının JSON'u; yalnız katmanda, grupta `bad_value` |
 | `compose` | katman çizimi | | şema 41'de: katmanın çizime nasıl girdiği (aşağıda); yalnız katmanda, grupta `bad_value` |
 | `frozen` | bool | | şema 55'te: yalnız `true` (`false` `bad_value`: `broken/frozen-false.kcad`); katman ya da grup altındakilerle dondurulmuştur: çizilmez, seçilmez, kenetlenmez, kapsama sayılmaz; etkin katman dondurulmaz (ADR 0311 §1) |
 | `locked` | bool | evet | |
-| `mobile` | numaralı metin | | şema 256'da: yalnız `edit` ya da `hide`; düğümün mobil istemcilerdeki yeri, gruptaki `hide` altındakilerle (ADR 9198); yoksa gösterilir |
-| `service` | servis | | şema 32'de: katman bu harita servisinden çizilir (aşağıda); yalnız katmanda; böyle katman nesne tutmaz |
 | `visible` | bool | evet | |
 | `plot` | bool | | şema 48'de: yalnız `false` (`true` `bad_value`: `broken/plot-true.kcad`); katman ya da grup paftada ve yazdırmada çizilmez, altındakilerle (ADR 0260 §4) |
 | `children` | dizi: katman | evet | alt düğümler (katmanda boş dizi) |
 | `expanded` | bool | evet | ağaçta açık mı |
-| `replaces` | metin | | şema 34'te: senaryo katmanının yerine geçtiği ana katmanın kimliği (aşağıda); yalnız bir senaryo grubunun içindeki katmanda |
-| `scenario` | senaryo | | şema 34'te: grup bir senaryodur (aşağıda); yalnız grupta, katmanda `bad_value` |
-
-**Zaman ayarı** (şema 34; ADR 0210 §2): adlar kırpılmış, 1–64 karakter; `end` `start`'tan farklı.
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `end` | metin | | bitişin özniteliği; yoksa nesneler anlıktır |
-| `key` | metin | | kimlik alanı: bir nesnenin sürümlerini birbirine bağlayan öznitelik |
-| `start` | metin | evet | başlangıcın (anlık katmanda anın) özniteliği |
-| `cumulative` | bool | | yalnız `true`: Birikimli, nesne başlangıcından sonra hep görünür |
-| `recordedStart` | metin | | şema 90: sürümün kaydedildiği anı tutan öznitelik (Bilinen gün bununla sorulur) |
-| `recordedEnd` | metin | | şema 90: yerine başka sürümün geçtiği anı tutan öznitelik; `recordedStart` ister |
-
-Kurala uymayan ayar, `cumulative: false` ve bilinmeyen anahtar reddedilir (`fixtures/kcad/v2/broken/time-*.kcad`).
-
-**Senaryo** (şema 34; ADR 0210 §9): harita; `note` metni (isteğe bağlı; kırpılmış, 1–500 karakter). **Ağacın kuralları:** senaryo grubu başka bir senaryo grubunun içinde olmaz; `replaces` yalnız bir senaryo grubunun içindeki katmanda olur, boş olmaz ve katmanın kendisini göstermez; gösterdiği düğüm ağaçta varsa senaryo grubu dışında bir katmandır (ana katman) ve bir senaryo içinde bir ana katmanın yerine en çok bir katman geçer. Ağaçta olmayan bir düğümü gösteren `replaces` kural dışı değildir (`fixtures/kcad/v2/broken/scenario-*.kcad`, `replaces-*.kcad`).
-
-**Süzgeç** (şema 35; ADR 0211 §2): harita; ikisinden en az biri (`broken/filter-empty.kcad`).
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `objects` | dizi: dizgi | | nesnelerin kalıcı kimlikleri (16 baytlık dizgi, §6.8): yalnız bunlar geçer; 1–100 000 kimlik, her biri bir kez, sıfır kimlik yok |
-| `expression` | metin | | İfadeyle seç'in dilinde koşul (ADR 0100): doğru olan nesne geçer; kırpılmış, 1–10 000 karakter |
-
-İkisi birden varsa nesne ikisinden de geçmelidir. Boş liste yazılmaz (`broken/filter-objects-empty.kcad`); kimliği 16 bayt olmayan (`broken/filter-object-short.kcad`), sıfır (`broken/filter-object-nil.kcad`) ya da iki kez geçen liste (`broken/filter-objects-twice.kcad`), boş ya da baştan veya sondan boşluklu (`broken/filter-expression-blank.kcad`) ve 10 000 karakterden uzun ifade (`broken/filter-expression-long.kcad`), grubun (`broken/filter-on-group.kcad`) ve servisten çizilen katmanın süzgeci (`broken/filter-on-service-layer.kcad`) ve bilinmeyen anahtar (`broken/filter-unknown-field.kcad`) reddedilir. Çizimde olmayan bir nesnenin kimliği kural dışı değildir (nesne silinmiş olabilir). İfadenin derlenmesi okuyucunun kuralı değildir: derlenmeyen ifadeyi uygulama okur ve hiçbir nesneyi geçirmez, komutlar yazmaz.
-
-**Eylem** (şema 40; ADR 0225 §4): harita; `name` (metin, evet: menüdeki ve karttaki ad; kırpılmış, 1–100 karakter, denetim karaktersiz, katmanda büyük küçük harften bağımsız bir kez) ve `target` (metin, evet: `http`, `https` ya da `mailto` adresi ya da dosya yolu; şablon; boş değil, en çok 4 096 karakter, denetim karaktersiz). Katmanda en çok 32 eylem bulunur; sıraları anlamlıdır ve korunur. Boş dizi (`broken/actions-empty.kcad`), aynı adlı iki eylem (`broken/action-name-twice.kcad`), boş hedef (`broken/action-target-blank.kcad`), grubun (`broken/actions-on-group.kcad`) ve servisten çizilen katmanın eylemi (`broken/actions-on-service-layer.kcad`) `bad_value`, hedefsiz eylem `missing_field`'dır (`broken/action-without-target.kcad`). Anahtarların kodlanmış sırası `name` < `target`'tır.
-
-**Bilgi kartı** (şema 40; ADR 0225 §5): harita; hepsi isteğe bağlı.
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `text` | metin | | alanların altındaki satırlar; şablon; boş değil, en çok 10 000 karakter, satır sonu dışında denetim karaktersiz |
-| `title` | metin | | kartın başlığı; şablon; yoksa nesnenin türü ve etiketi; boş değil, en çok 1 000 karakter, tek satır |
-| `fields` | dizi: metin | | gösterilen öznitelikler, sırasıyla; yoksa nesnenin bütün öznitelikleri; boş değil, en çok 200 ad, her biri bir kez, boş ad yok |
-| `actions` | bool | | yalnız `false`: katmanın eylemleri kartta gösterilmez |
-| `attachments` | bool | | yalnız `false`: nesnenin ekleri kartta gösterilmez |
-
-Açık düğme yazılmaz (`broken/card-switch-on.kcad`); boş alan listesi (`broken/card-fields-empty.kcad`), iki kez geçen alan (`broken/card-fields-twice.kcad`), satır sonlu başlık (`broken/card-title-line-break.kcad`) ve grubun kartı (`broken/card-on-group.kcad`) `bad_value`, bilinmeyen anahtar `unknown_field`'dır (`broken/card-unknown-field.kcad`). Alanların katmanda bulunması denetlenmez. **Şablon**, metnin `{` ile `}` arasındaki her parçası nesne üstünde değerlendirilen bir ifade (İfadeyle seç'in dili), `{{` ve `}}` düz ayraç olan metindir (ADR 0225 §6); okuyucu şablonu bölmez ve derlemez.
 
 **Katman çizimi** (şema 41; ADR 0226 §3, §4): harita; anahtarların hepsi isteğe bağlı, ama en az biri yazılır. Yalnız bir şey söyleyen değer yazılır: tam opak katmanın saydamlığı, normal kip ve kapalı maske kaynağı yazılmaz (kodlanmış baytlar biriciktir).
 
@@ -1872,10 +1121,10 @@ Açık düğme yazılmaz (`broken/card-switch-on.kcad`); boş alan listesi (`bro
 
 | Anahtar | Tür | Zorunlu | Anlamı |
 |---|---|---|---|
-| `id` | metin | | şema 72'de: alanın kararlı kimliği; formlar alana onunla bağlanır, ad değişince kalır (ADR 0401 §2); yoksa anahtar addır |
+| `id` | metin | | şema 72'de: alanın kararlı kimliği; ad değişince kalır; yoksa anahtar addır |
 | `max` | metin | | sayı alanının en büyük değeri, türünün tek biçiminde |
 | `min` | metin | | sayı alanının en küçük değeri, türünün tek biçiminde |
-| `kind` | numaralı metin | evet | `text`, `integer`, `decimal`, `date`, `boolean` |
+| `kind` | numaralı metin | evet | `text`, `integer`, `decimal`, `date`, `boolean`; şema 72'de `datetime`, `time`; şema 104'te `bigint`, `instant`, `uuid`, `json`, `binary` |
 | `name` | metin | evet | özniteliğin anahtarı |
 | `alias` | metin | | tabloda ve formda gösterilen ad |
 | `scale` | u32 | | ondalık sayının en çok kesir basamağı (0–15) |
@@ -1883,69 +1132,13 @@ Açık düğme yazılmaz (`broken/card-switch-on.kcad`); boş alan listesi (`bro
 | `values` | dizi: harita | | değer listesi: her biri `code` ve `label` metni (ikisi de zorunlu) |
 | `default` | metin | | yeni nesnenin değeri, alanın kurallarına uyan tek biçimde |
 | `multiple` | bool | | şema 72'de, yalnız `true`: metin alanı birden çok değer alır; değer listesi olan alanda kodlar listenin sırasıyla, listesizde değerler kendi sıralarıyla, birer kez `; ` ile birleşir; kodlarda ve etiketlerde `;` olmaz (ADR 0408 §1, 0409 §1; `broken/field-multiple-number.kcad`) |
-| `domain` | metin | | şema 72'de: alanın bağlandığı değer listesinin kimliği (1–64 karakter; ayarların `domains`'inde olması belgenin kuralıdır, dosyanın değil); tek başına şema 72'dir (`field-domain-alone.kcad`, `broken/field-domain-alone-in-schema-71.kcad`; ADR 0430) |
 | `required` | bool | | yalnız `true`: nesne alanı boş bırakamaz |
-| `unique` | bool | | şema 72'de, yalnız `true`: katmanda boş olmayan değer bir kez; evet/hayır ve çok değerli alanda olmaz (ADR 0438 §3) |
 | `unit` | metin | | şema 72'de: sayı alanının birimi, 1–16 karakter, değerin yanında gösterilir (ADR 0438 §4; `broken/field-unit-on-text.kcad`) |
 | `minExclusive`, `maxExclusive` | bool | | şema 72'de, yalnız `true` ve ucuyla: aralığın ucu hariç (ADR 0438 §4) |
-| `column` | eşlem | | şema 133'te: bağlı tablonun sütunu, `made` (tablonun yeni satıra verdiği varsayılanın metni) ve `refers` (`table`, `column`, `label`: yabancı anahtarın başvurduğu tablo; satırları alanın `values`'ı); şema 134'te `check` (alanın `values`'ını veren CHECK'in adı ya da adsızsa metni); en az biri (ADR 0753, 0755; `field-columns.kcad`, `table-constraints.kcad`) |
 
-Değer listesinin öğesinde şema 72'de ayrıca `retired` (yalnız `true`, ADR 0418), `description` (1–500 karakter), `from` ve `until`
-(`YYYY-AA-GG`, ilk ve son geçerli gün; `from` `until`'den sonra değil; ADR 0438 §5; `broken/field-value-day.kcad`) olabilir.
-Katman düğümünde şema 72'de `rules` (kayıt kuralları, sözleşmenin `LayerRule`'larının JSON'u; boş değil; yalnız katmanda;
-kimlikler bir kez, gösterildikleri alanlar katmanın; ADR 0438 §1; `layer-rules.kcad`, `broken/layer-rules-*.kcad`) yazılır.
-Şema 136'da `indexes` (dizinler, sözleşmenin `LayerIndex`'lerinin JSON'u; boş değil; yalnız katmanda; ADR 0758;
-`layer-indexes.kcad`, `broken/layer-indexes-*.kcad`) yazılır.
+Değer listesinin öğesinde şema 72'de ayrıca `retired` (yalnız `true`, ADR 0418) ve `description` (1–500 karakter) olabilir.
 
 Anahtarlar kodlanmış sırasıyladır. Tek biçimler ve alan listesinin kuralları ADR 0199 §1'dedir (`kentos_contracts::fields`): ad boş değil, başında ya da sonunda boşluk yok, en çok 64 karakter, denetim karakteri yok, Türkçe katlanarak bir kez; takma ad boş değil, en çok 64 karakter; uzunluk yalnız metinde, ondalık basamak yalnız ondalıkta, aralık yalnız sayılarda (uçları tek biçimde, en az en çoktan büyük değil), değer listesi yalnız metin ve sayılarda (boş değil, kodlar boş değil ve sayılarda tek biçimde, kodlar ve katlanmış etiketler bir kez); varsayılan alanın kurallarına uyan tek biçim; kimlik boş değil, başında ya da sonunda boşluk yok, en çok 64 karakter, denetim karakteri yok ve alanların anahtarları (kimlik, yoksa ad) bir kez (`broken/field-id-twice.kcad`). Kuralı kıran liste, boş liste, `required: false`, bilinmeyen tür ve negatif sayı `bad_value`'dur; bilinmeyen anahtar `unknown_field`, türü ya da etiketi olmayan `missing_field`'dır (`fixtures/kcad/v2/broken/layer-fields-*.kcad`).
-
-**Servis** (şema 32; ADR 0208 §2): katmanın çizildiği harita servisi. Anahtarlar kodlanmış sırasıyladır; bayraklar yalnız `true` iken, diziler yalnız boş değilken yazılır (`broken/service-yflip-false.kcad`, `broken/service-layers-empty.kcad`, `broken/service-params-empty.kcad`).
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `url` | metin | evet | servisin adresi (XYZ'de karo şablonu: `{z}`, `{x}`, `{y}` ya da `{-y}`, ya da `{quadkey}`; `{s}` varsa `subdomains`); `http://` ya da `https://`, en çok 4096 harf; Google'da boş (adres oturumdan) |
-| `bbox` | 4 ondalık | | servisin kapsamı WGS 84 derecesinde: batı, güney, doğu, kuzey (−180 ≤ batı ≤ doğu ≤ 180, −90 ≤ güney ≤ kuzey ≤ 90); yeteneklerden, “Servisin kapsamına yakınlaştır” için |
-| `grid` | karo ızgarası | | WMTS, OGC API Tiles ve önbellekli ArcGIS'in ızgarası: `srid` u32 (0 değil) ve `matrices` (1–40 matris: `id` metin, `x0`, `y0`, `resolution` float, `tileWidth`, `tileHeight` 1–4096, `matrixWidth`, `matrixHeight` 1–2⁴⁰) |
-| `kind` | numaralı metin | evet | `xyz`, `wms`, `wmts`, `ogcTiles`, `arcgis`, `google`, `vector` |
-| `srid` | u32 | | istenen sistem (WMS'te zorunlu; 0 değil) |
-| `style` | metin | | WMS ve WMTS'te stil, vektörde stilin adresi, Google'da harita türü (`roadmap`, `satellite`, `terrain`, `hybrid`) |
-| `yFlip` | bool | | yalnız `true`: TMS gibi satırlar güneyden sayılır |
-| `format` | metin | | istenen resim türü (`image/png`) |
-| `layers` | dizi: metin | | WMS'te en az biri, WMTS'te tek biri; en çok 64, her biri 1–256 harf |
-| `params` | dizi: harita | | ek parametreler: `name` (harf, rakam, tire, nokta, alt çizgi) ve `value` (en çok 1024 harf); en çok 32 |
-| `preset` | metin | | hazır altlığın adı (`osm-standard`) |
-| `dynamic` | bool | | yalnız `true`: ArcGIS'in ızgarasız `export`'u |
-| `maxZoom` | u32 | | en büyük kat, en çok 30 |
-| `minZoom` | u32 | | en küçük kat, `maxZoom`'dan büyük değil |
-| `opacity` | float | | 0,1–1; yokluğu 1 |
-| `version` | metin | | WMS'te `1.1.1` ya da `1.3.0` |
-| `template` | metin | | OGC API Tiles'ın ve WMTS'in REST karo şablonu |
-| `tileSize` | u32 | | karonun pikseli, 64–4096 |
-| `matrixSet` | metin | | WMTS'in matris kümesinin adı (WMTS'te zorunlu) |
-| `connection` | metin | | projenin bağlantılarından birinin `id`'si (Google'da zorunlu) |
-| `subdomains` | dizi: metin | | `{s}`'in değerleri, en çok 16 |
-| `attribution` | metin | | servisin kaynak notu, en çok 512 harf |
-| `transparent` | bool | | yalnız `true`: saydam zemin istenir |
-
-Kurallar sözleşmenindir (`kentos_contracts::service::ServiceLayer::problem`); kıran servis `bad_value`'dur (`fixtures/kcad/v2/broken/service-*.kcad`). Servis katmanında nesne bulunmaz (`broken/service-holds-object.kcad`).
-
-**Veri kaynağı** (şema 32; ADR 0208 §10): katmanın nesnelerinin alındığı yer; nesneler katmanda kalır, kaynak yalnız yeniden almanın tarifidir.
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `key` | metin | | nesneleri eşleyen özniteliğin adı |
-| `url` | metin | evet | servisin ya da dosyanın adresi, `http://` ya da `https://` |
-| `bbox` | 4 float | | istenen alan, kaynağın sisteminde: en küçük doğu, kuzey, en büyük doğu, kuzey |
-| `kind` | numaralı metin | evet | `wfs`, `ogcFeatures`, `arcgis`, `geojson` |
-| `name` | metin | | WFS'in türü, OGC API'nin koleksiyonu, ArcGIS'in katmanı (üçünde zorunlu) |
-| `srid` | u32 | | istenen sistem (0 değil) |
-| `limit` | u64 | | en çok nesne, 1–500 000 |
-| `filter` | metin | | süzgeç (CQL ya da `where`), en çok 8192 harf |
-| `fetched` | metin | | son alınış, RFC 3339 |
-| `version` | metin | | yalnız WFS'te: `1.0.0`, `1.1.0`, `2.0.0` |
-| `connection` | metin | | projenin bağlantılarından birinin `id`'si |
-
-Bir katmanda servis ve kaynak birlikte bulunmaz (`broken/service-and-feed.kcad`); ikisi de grupta `bad_value`'dur (`broken/service-on-group.kcad`, `broken/feed-on-group.kcad`). Andıkları bağlantı projenin olmalıdır (`broken/service-unknown-connection.kcad`, `broken/feed-unknown-connection.kcad`).
 
 **Katman stili:**
 
@@ -1953,8 +1146,6 @@ Bir katmanda servis ve kaynak birlikte bulunmaz (`broken/service-and-feed.kcad`)
 |---|---|---|---|
 | `fill` | metin | | dolgu rengi |
 | `color` | metin | evet | onaltılık renk ya da tema adı (`fg`, `fg-dim`, `ink`, `paper`) |
-| `label` | etiket stili | | |
-| `labels` | etiketleme | | yalnız şema 36 ve sonrası: katmanın etiketlemesi (aşağıda); grupta `bad_value` (`broken/labels-on-group.kcad`) |
 | `point` | nokta stili | | |
 | `lineType` | numaralı metin | evet | `continuous`, `dashed`, `dashdot`, `dotted` |
 | `renderer` | opak değer (§6.7), `null` olamaz | | stil motorunun çizicisi |
@@ -1963,60 +1154,6 @@ Bir katmanda servis ve kaynak birlikte bulunmaz (`broken/service-and-feed.kcad`)
 | `pickInterior` | bool | | içinden seçilebilir mi |
 
 **Nokta stili:** `size` (float, evet; CSS px çapı), `symbol` (numaralı metin, evet: `ring`, `cross`, `triangle`).
-
-**Etiket stili:**
-
-| Anahtar | Tür | Zorunlu | Değerler |
-|---|---|---|---|
-| `ink` | numaralı metin | | `fg`, `fg-dim`, `label` |
-| `grow` | float | | |
-| `size` | float | evet | CSS px |
-| `weight` | u16 | | 400, 500, 600 |
-| `maxSize` | float | | |
-| `maxScale` | float | | |
-| `minScale` | float | | |
-| `template` | metin | | |
-| `placement` | numaralı metin | evet | `center`, `corner`, `beside`, `along` |
-| `minFeaturePx` | float | | |
-
-**Etiket stilinin motor anahtarları** (yalnız şema 36 ve sonrası; ADR 0212 §2; hepsi isteğe bağlı, yoklukları bugünkü davranış):
-
-| Anahtar | Tür | Değerler |
-|---|---|---|
-| `text` | metin | metnin ifadesi (İfadeyle seç'in dili); varsa `template`'in yerine |
-| `color` | metin | yazının rengi: `#rrggbb`, `#rrggbbaa` ya da `fg`, `fg-dim`, `label`, `ink`, `paper` |
-| `italic` | bool | |
-| `align` | numaralı metin | `left`, `center`, `right` (çok satırda) |
-| `point` | numaralı metin | `around`, `center` |
-| `line` | numaralı metin | `parallel`, `curved`, `horizontal`, `contour` |
-| `area` | numaralı metin | `horizontal`, `free`, `perimeter`, `boundary`, `parcel`, `corner` |
-| `position` | numaralı metin | `on`, `above`, `below`, `sides` |
-| `distance` | float | px, 0–500 |
-| `repeat` | float | px, 20–100 000 |
-| `maxAngle` | float | derece, 5–90 |
-| `curved`, `mergeLines`, `inside`, `outside` | bool | |
-| `halo` | harita | `width` (float, evet; px, 0–10), `color` |
-| `background` | harita | `shape` (evet: `rect`, `round`, `ellipse`), `fill`, `stroke`, `padding` (px, 0–50) |
-| `shadow` | harita | `dx`, `dy` (float, evet; px, ±50), `color`, `opacity` (0–1) |
-| `callout` | harita | `kind` (evet: `straight`, `manhattan`), `color`, `width` (px, 0,1–10), `minLength` (px, 0–1000) |
-| `stack` | harita | `mode` (evet: `ifNeeded`, `always`), `chars` (u32, evet; 2–500), `at` (bölme karakterleri, 1–20 harf) |
-| `abbreviate` | harita | `always` (bool), `words` (evet: 1–500 harita, her biri `word` ve `short`, 1–100 harf, boşluksuz; sözcük bir kez) |
-| `shrink` | float | 0,5–1 |
-| `priority` | u8 | 0–10 |
-| `overlap` | numaralı metin | `never`, `ifNeeded`, `always` |
-| `duplicates` | float | px, 1–10 000 |
-
-Motor anahtarı olan stil bütün kurallarıyla denetlenir (`kentos_contracts::labels::style_problem`; boy 1–200, kalınlık 100–900, renkler ve aralıklar yukarıdaki gibi); kıran stil `bad_value`'dur (`broken/label-size-out.kcad`, `broken/label-color-bad.kcad`, `broken/label-halo-wide.kcad`, `broken/label-shrink-out.kcad`, `broken/label-priority-high.kcad`, `broken/label-stack-chars.kcad`, `broken/label-abbreviate-empty.kcad`, `broken/label-abbreviate-twice.kcad`, `broken/label-text-blank.kcad`). Haritalarda bilinmeyen anahtar `unknown_field`'dır (`broken/label-unknown-engine-field.kcad`).
-
-**Etiketleme** (yalnız şema 36 ve sonrası; ADR 0212 §2):
-
-| Anahtar | Tür | Zorunlu | Anlamı |
-|---|---|---|---|
-| `mode` | numaralı metin | evet | `single` (tek etiket: stilin `label`'ı ya da türün varsayılanı), `rules` (kurallı), `off` (etiketsiz) (`broken/labels-mode-unknown.kcad`) |
-| `classes` | dizi: sınıf | | kurallı etiketlemenin sıralı sınıfları, 1–64; yalnız `rules`'ta (`broken/labels-rules-without-classes.kcad`, `broken/labels-rules-empty.kcad`, `broken/labels-classes-in-single.kcad`) |
-| `obstacle` | harita | | katmanın nesneleri öbür etiketlere engel: `weight` (u8, evet; 1–10; `broken/labels-obstacle-weight.kcad`), `kind` (`interior` ya da `boundary`; yokluğu `interior`) |
-
-**Sınıf:** `name` (metin, evet; 1–100 harf, başında ve sonunda boşluk yok, katmanda bir kez: `broken/labels-class-name-blank.kcad`, `broken/labels-class-twice.kcad`), `when` (metin; koşulun ifadesi, 1–10 000 harf, boşluklu sınırsız: `broken/labels-class-when-blank.kcad`), `style` (etiket stili, evet). Başka anahtar `unknown_field`'dır (`broken/labels-unknown-field.kcad`).
 
 ### 6.6 Nesneler
 
@@ -2036,7 +1173,6 @@ Motor anahtarı olan stil bütün kurallarıyla denetlenir (`kentos_contracts::l
 | `symbol` | metin | | katman stilinin yerine kitaplık sembolü |
 | `layerId` | metin | evet | nesnenin katmanı |
 | `lineWeight` | float | | yalnız şema 3 ve sonrası: nesnenin kendi çizgi kalınlığı, kağıtta mm, `0` en ince çizgi; `0`…`100` dışı `bad_value`; yoksa katmana göre |
-| `labelPins` | dizi: iğne | | yalnız şema 36 ve sonrası ve yalnız belgenin nesnesinde: elle sabitlenmiş, döndürülmüş ya da gizlenmiş etiketleri (aşağıda) |
 | `attachments` | dizi: ek | | yalnız şema 40 ve sonrası ve yalnız belgenin nesnesinde: fotoğrafları ve belgeleri (aşağıda) |
 | `lineType` | numaralı metin | | yalnız şema 48 ve sonrası: nesnenin kendi çizgi tipi, `continuous`, `dashed`, `dashdot`, `dotted` (başkası `bad_value`: `broken/look-line-type-unknown.kcad`); yoksa kaynağına göre (ADR 0260 §1) |
 | `lineTypeScale` | float | | yalnız şema 48 ve sonrası: desenin çarpanı, 0'dan büyük, en çok 1000 (`broken/look-scale-zero.kcad`); yoksa 1 |
@@ -2045,8 +1181,6 @@ Motor anahtarı olan stil bütün kurallarıyla denetlenir (`kentos_contracts::l
 | `order` | tam sayı | | yalnız şema 48 ve sonrası ve yalnız belgenin nesnesinde: katmanının içindeki çizim sırası, −2³¹ ile 2³¹ − 1 arası (kayan noktalı sayı `wrong_type`: `broken/look-order-float.kcad`); yoksa 0 |
 | `byLayer` | dizi: numaralı metin | | yalnız şema 48 ve sonrası ve yalnız bir blok tanımının nesnesinde (belgenin nesnesinde bilinmeyen alan, `unknown_field`: `broken/look-by-layer-in-drawing.kcad`): değersiz olup yerleştirmenin yerine kendi katmanını izleyen parçalar, `color` < `lineType` < `lineWeight` < `transparency` sırasıyla, birer kez, değeri olan parça hiç |
 | `wipeout` | harita: maske | | yalnız şema 54 ve sonrası ve yalnız alanda (`polygon`; başka türde `bad_value`: `broken/wipeout-on-a-line.kcad`): alan çizim zemininin rengiyle dolar ve kendinden önce çizilenleri örter. Tek anahtarı `frame` (zorunlu, true ya da false): sınırı çizilir mi. Başka anahtar bilinmeyen alandır (`unknown_field`) |
-
-**Etiket iğnesi** (şema 36; ADR 0212 §2): harita; `class` (metin: kurallı katmanın sınıfının adı, 1–100 harf; yokluğu nesnenin ilk etiketi), `at` (nokta: etiketin ortasının nesnenin çapasından uzaklığı, metre; çapa nesnenin etiket noktasıdır), `rotation` (float: derece, saat yönünün tersine; yalnız `at` ile), `hidden` (bool: yalnız `true`). İğne ya bir yerdir ya gizlidir (`broken/label-pin-nothing.kcad`); `rotation` `at`'sız (`broken/label-pin-rotation-alone.kcad`), `hidden: false` (`broken/label-pin-hidden-false.kcad`), aynı sınıfın iki iğnesi (`broken/label-pin-class-twice.kcad`), 10 000 km'den uzak yer (`broken/label-pin-far.kcad`), boş dizi (`broken/label-pins-empty.kcad`) `bad_value`, bilinmeyen anahtar `unknown_field`'dır (`broken/label-pin-unknown-field.kcad`). Dizide en çok 64 iğne bulunur. Bir blok tanımının nesnesinde iğne olmaz (`broken/label-pins-in-block.kcad`). Sınıfın adının katmanda bulunması denetlenmez: sınıfı kalmamış iğne hiçbir şey yapmaz. Anahtarların kodlanmış sırası `at` < `class` < `hidden` < `rotation`'dır.
 
 **Ek** (şema 40; ADR 0225 §1): harita; `name` (metin, evet: görünen ad; boş değil, en çok 256 karakter, denetim karaktersiz) ve **tam bir** kaynak: `asset` (metin: proje stillerinde gömülü resmin öğe kimliği, §6.7), `file` (metin: bağlı dosyanın yolu, mutlak ya da projenin klasörüne göre) ya da `url` (metin: `http://` ya da `https://` adresi, boşluksuz); kaynağın metni boş değil, en çok 4 096 karakter (öğe kimliği 256), denetim karaktersiz; `note` (metin, isteğe bağlı: en çok 1 000 karakter, satır sonu dışında denetim karaktersiz). Dizide en çok 64 ek bulunur; sıraları anlamlıdır ve korunur. Boş dizi (`broken/attachments-empty.kcad`), iki kaynak (`broken/attachment-two-sources.kcad`), kaynaksız ek (`broken/attachment-no-source.kcad`), boş ad (`broken/attachment-name-blank.kcad`), `http` ya da `https` olmayan adres (`broken/attachment-ftp.kcad`) ve sekmeli not (`broken/attachment-note-control.kcad`) `bad_value`, adsız ek `missing_field` (`broken/attachment-without-name.kcad`), bilinmeyen anahtar `unknown_field`'dır (`broken/attachment-unknown-field.kcad`). Bir blok tanımının nesnesinde ek olmaz (`broken/attachments-in-block.kcad`). Öğe kimliğinin proje stillerinde bulunması ve bağlı dosyanın varlığı denetlenmez (dosya başka bilgisayarda olabilir; komutlar gömülü fotoğrafın öğesini denetler). Anahtarların kodlanmış sırası `url` < `file` < `name` < `note` < `asset`'tir.
 
@@ -2237,7 +1371,6 @@ kontrol karakteri yok) taşır. Harita anahtarları kanonik CBOR sırasındadır
 yoksa önceki en küçük şema ve baytlar korunur. Bu kimlik bir imza, çevrimiçi
 yayın veya kendiliğinden güncelleme izni değildir.
 
-
 Şema 6'da belgenin `blocks` alanı blok tanımlarının dizisidir (ADR 0144). Her tanım bir haritadır (anahtarlar kodlanmış sırasıyla):
 
 | Anahtar | Tür | Zorunlu | Anlamı |
@@ -2279,7 +1412,7 @@ yayın veya kendiliğinden güncelleme izni değildir.
 
 ### 6.10 Dosyaya girmeyenler
 
-Çalışma yuvaları, seçim, geri alma ve yineleme geçmişi, kirli bayrağı, kamera, GPU tamponları, seçme ve kenet indeksleri, tarayıcı ve cihaz durumu (localStorage, IndexedDB taslakları), kullanıcı ve cihaz tercihleri dosyaya yazılmaz (`FILE-05`). Parola, belirteç ve imzalı adres yazılmaz (`SYNC-13`); servislerin bağlantılarının sırları da (§6.4.7). Servislerin karoları ve cevapları dosyaya yazılmaz; önbellekleri cihazındır (ADR 0208 §7).
+Çalışma yuvaları, seçim, geri alma ve yineleme geçmişi, kirli bayrağı, kamera, GPU tamponları, seçme ve kenet indeksleri, tarayıcı ve cihaz durumu (localStorage, IndexedDB taslakları), kullanıcı ve cihaz tercihleri dosyaya yazılmaz (`FILE-05`). Parola, belirteç ve imzalı adres yazılmaz (`SYNC-13`).
 
 ### 6.11 Belge kuralları
 
@@ -2394,8 +1527,6 @@ Parametre: `name` (harfle başlar; harf, rakam ve `_`; en çok 64 harf; bir kez;
 `mm`, `km`, `ft`, `in`, `deg`, `grad`, `rad`), adlar, `+ - * / ^`, parantez, `sin cos tan asin acos atan sqrt abs round
 floor ceil min max` ve `pi`'dir (`kentos_contracts::constraint_expr`); okuduğu her ad bir parametredir ve parametreler
 birbirini döngüyle okumaz.
-
-
 
 - v1 dosyası (JSON, `kentos.document` sürüm 1) açılınca nesnelerin kalıcı kimlikleri içerikten türetilir (ADR 0014): aynı dosya her platformda aynı kimlikleri verir.
 - Çizim v2 olarak kaydedilince kimlikler `uid` olarak, projenin türetilen kimliği `projectId` olarak, kaynak `migratedFrom` olarak yazılır. Aynı v1 dosyası her platformda **aynı v2 baytlarına** çevrilir (`fixtures/kcad/v2/migrated.kcad`).
@@ -2542,7 +1673,6 @@ Anahtar sırasına dikkat: `name` (4) < `layers` (6) < `origin` < `styles` < `en
 - `cargo run -q -p kentos-kcad --bin kcad -- inspect|validate DOSYA` ve `migrate ESKİ.kcad YENİ.kcad`: Rust aracı.
 - `python3 scripts/fixtures/kcad_v2_reference.py --check`: örnek dosyaları bağımsız yazıcıyla yeniden üretir, diskle karşılaştırır ve her birini okuyucuyla `expected.json`'a göre okur.
 - Rust (`crates/shared/kcad/tests`) aynı dosyaları okur; geçerli çizimleri **bayt bayt aynı** yazar.
-
 
 ### Şema 161 — bağımsız yönlü 2B ilişkili ızgara
 

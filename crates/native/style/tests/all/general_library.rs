@@ -225,7 +225,6 @@ fn a_shipped_tree_draws_six_metres_across() {
             plot_scale,
             screen: false,
             hairlines: false,
-            screen_widths: false,
             clip: None,
             library: &lib,
             view: Default::default(),

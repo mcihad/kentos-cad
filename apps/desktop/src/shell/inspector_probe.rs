@@ -110,7 +110,6 @@ fn inspector_probe() {
                     label: None,
                     symbol: None,
                     line_weight: None,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
                 a: kentos_commands::Vec2 { x, y },

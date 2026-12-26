@@ -638,13 +638,7 @@ fn built_layers_profile_unchecked(
         if only.is_some_and(|l| !l.contains(&node.id)) {
             continue;
         }
-        if node.service.is_some() {
-            return Err(format!(
-                "“{}” harita servisi henüz baskıya aktarılamıyor; eksik içerikle çıktı üretilmeyecek.",
-                node.name
-            ));
-        }
-        // Only what the view shows: an object its layer's filter or the time leaves out is on
+        // Only what the view shows: an object the isolation leaves out is on
         // no map and no paper, and a layer with none of them has no content group in the file.
         let objects: Vec<&kentos_contracts::Entity> =
             in_order(reaching.remove(node.id.as_str()).unwrap_or_default());

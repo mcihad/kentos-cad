@@ -550,7 +550,6 @@ pub(crate) fn kind_name(kind: &str) -> &'static str {
         "nurbs" => "NURBS eğrisi",
         "raster" => "raster",
         "pointcloud" => "nokta bulutu",
-        "record" => "kayıt",
         _ => "diğer",
     }
 }

@@ -1,6 +1,5 @@
 //! `cad.assets.check` v1 (docs/adr/0349 §2): every file the drawing links to — external
-//! references, linked images, rasters, point clouds, linked tables, attachments, bound layers' sources and a map's
-//! work items' files — with where
+//! references, linked images, rasters, point clouds, linked tables, attachments — with where
 //! it was found and whether it changed since it was read, in one structured answer for the desktop, Python and an AI
 //! agent alike. Read-only: nothing is loaded, nothing written.
 
@@ -29,10 +28,6 @@ pub enum AssetKind {
     Table,
     /// An object's attachment.
     Attachment,
-    /// A bound layer's source.
-    Source,
-    /// A map work item's file: a survey campaign's, a reference's.
-    WorkFile,
 }
 
 /// Where a linked file was found.
@@ -50,8 +45,6 @@ pub enum AssetVia {
     None,
     /// An address: not looked at.
     Address,
-    /// A database's table: not looked at.
-    Database,
 }
 
 /// A linked file's state.
@@ -69,8 +62,6 @@ pub enum AssetState {
     Unloaded,
     /// An address.
     Remote,
-    /// A database's table.
-    Database,
 }
 
 /// Input of `cad.assets.check` v1. No refusals: an unreadable file is `missing`, an unknown kind none listed.
@@ -104,9 +95,6 @@ pub struct AssetStatus {
     /// The block definition it is (an external reference) or in (an object of a block's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub block: Option<crate::BlockId>,
-    /// The bound layer's source id (`kaynak-N`), or the map work item's (`is-N`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>,
     /// What it is called: an external reference's name, else the file's name.
     pub name: String,
     /// The path as kept (or the address).
@@ -140,7 +128,7 @@ pub struct AssetCounts {
     pub changed: u32,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub missing: u32,
-    /// Unloaded, remote and database ones.
+    /// Unloaded and remote ones.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub other: u32,
 }
@@ -151,7 +139,7 @@ pub struct AssetCounts {
 #[serde(rename_all = "camelCase")]
 pub struct AssetsChecked {
     /// External references in the drawing's block order, then the objects' links in the drawing's order (an object's
-    /// own file, then its attachments), then the blocks' objects' by block, then the bound layers' sources.
+    /// own file, then its attachments), then the blocks' objects' by block.
     pub assets: Vec<AssetStatus>,
     pub counts: AssetCounts,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]

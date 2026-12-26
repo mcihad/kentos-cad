@@ -680,9 +680,6 @@ pub enum Shape {
         style: crate::api::json::Json,
         opacity: Option<f64>,
     },
-    /// A record without a geometry: a table's row. It has no vertices, edges or
-    /// bounds; the store keeps it undrawn, unpicked and unsnapped.
-    Record {},
     /// A wall (docs/adr/0339): its path (the base line, bulges one per vertex) and the rest of its source; the store
     /// draws, picks and snaps it by its pieces (`geom::wall::pieces`), its grips, stretch and transforms act on its path.
     Wall {
@@ -770,7 +767,6 @@ crate::json_tagged!(Shape, "kind",
     Image => "image" { p, width, height, rotation, mirror, asset, file, clip, opacity, z },
     Raster => "raster" { affine, width, height, bands, sample, asset, file, url, srid, style, opacity, dataset, tiles },
     PointCloud => "pointcloud" { bounds, count, sources, srid, style, opacity },
-    Record => "record" {},
     Wall => "wall" { pts, bulges & wall: Box<crate::geom::wall::Spec> },
     Opening => "opening" { at, width, place & opening: Box<crate::geom::opening::Spec> },
     Space => "space" { parts & space: crate::geom::space::Spec },
@@ -1409,8 +1405,6 @@ pub fn entity_anchor(e: &Shape) -> Option<Vec2> {
         Shape::Image { .. } => centroid(&crate::geom::image::shown(e)),
         // The middle of its frame.
         Shape::Raster { .. } | Shape::PointCloud { .. } => centroid(&entity_vertices(e)),
-        // A record is nowhere.
-        Shape::Record {} => return None,
     })
 }
 

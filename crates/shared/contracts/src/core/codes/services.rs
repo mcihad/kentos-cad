@@ -15,8 +15,6 @@ codes! {
     // ── Settings and tables ─────────────────────────────────────────────
     /// `remove` without an id.
     NO_ID = "no_id", Failed, false, "Silmek için kimlik verilmedi.";
-    /// A refraction coefficient outside [−1, 1].
-    INVALID_REFRACTION = "invalid_refraction", Failed, false, "Kırılma katsayısı k −1 ile 1 arasında olmalı (öntanımlı 0,13).";
     /// A project's tool layers that do not hold (usage review UR-003): a tool twice, a layer the drawing has not, a group.
     INVALID_TOOL_LAYERS = "invalid_tool_layers", Failed, false, "Araç katmanları geçersiz: bir araç iki kez ya da çizimde olmayan bir katman.";
     /// A project's pens that do not hold (docs/adr/9369): a name empty or twice, a weight not from 0 to 100 mm or twice.
@@ -36,8 +34,4 @@ codes! {
     /// Damage in an IFC file that did not stop its reading: a record that does not decode, a reference to nothing, a
     /// cycle, a GlobalId missing or said twice.
     IFC_READ_FINDINGS = "ifc_read_findings", Warning, false, "Dosyada okumayı durdurmayan bozukluklar var; bulgular listesi onları kayıt ve satırıyla verir.";
-    /// A road drawing that cannot be kept: the project keeps at most 1000 drawings, a drawing at most 1 000 000
-    /// objects.
-    /// A road drawing the project does not keep.
-    UNKNOWN_DRAWING = "unknown_drawing", Failed, false, "Yol çizimi projede yok.";
 }

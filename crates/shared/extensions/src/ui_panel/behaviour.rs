@@ -172,7 +172,7 @@ const fn shown(kind: &'static str, named_by: Option<&'static str>) -> Behaviour 
 }
 
 /// Every component type's behaviour, in Kapı 1's order (`component_types`).
-pub const TABLE: [Behaviour; 28] = [
+pub const TABLE: [Behaviour; 26] = [
     Behaviour {
         sets: &[Prop::Text],
         ..shown("text", Some("text"))
@@ -288,13 +288,6 @@ pub const TABLE: [Behaviour; 28] = [
             Keys::Press,
         )
     },
-    holds(
-        "relationPicker",
-        "üst katmandaki kaydın kalıcı kimliği; seçilmemişse None",
-        "\"0192f5a1-25a0-7000-8000-000000000301\"",
-        VALUE,
-        Keys::Choose,
-    ),
     holds("checkbox", "true ya da false", "true", VALUE, Keys::Toggle),
     Behaviour {
         events: &["command"],
@@ -331,11 +324,6 @@ pub const TABLE: [Behaviour; 28] = [
     Behaviour {
         sets: &[Prop::Image],
         ..shown("image", Some("label"))
-    },
-    Behaviour {
-        keys: Keys::Rows,
-        note: Some("Çizimden okunur, Python'suz; satıra tıklamak kaydı gösterir."),
-        ..shown("relationList", Some("label"))
     },
     Behaviour {
         keys: Keys::Press,

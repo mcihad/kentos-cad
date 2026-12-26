@@ -90,7 +90,6 @@ pub(crate) fn dimension(a: Vec2, b: Vec2, offset: f64, height: f64) -> Entity {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         a: kentos_commands::Vec2 { x: a.x, y: a.y },

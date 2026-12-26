@@ -1,4 +1,4 @@
-//! Öznitelikler in the shell: the panel worked out for the selection and kept, its live and topology
+//! Öznitelikler in the shell: the panel worked out for the selection and kept, its live
 //! sections, the view with its thumbnails and cells, and its events.
 
 use super::*;
@@ -204,7 +204,6 @@ impl App {
     pub(super) fn add_live_sections(&self, panel: &mut Panel) {
         // Attachment tasks may finish without editing geometry. Never freeze their actions in the cache.
         if let [slot] = self.selection.ids() {
-            // The object's findings of the Topoloji tab's last check: a check changes no drawing, so
             panel
                 .sections
                 .extend(rows::attachments::sections(self, *slot));

@@ -165,7 +165,7 @@ pub fn point_in_ring<P: Copy + Into<[f64; 2]>>(p: P, ring: &[P]) -> bool {
 
 /// Whether the ray from `p` to its right crosses the edge between `a` and `b` (in either order): one end is above
 /// `p` and the other is not, and the crossing lies to `p`'s right, decided exactly (`orientation`). The one edge
-/// decision of the even-odd tests; a walk that does more with each edge (the label engine's distance) asks it here.
+/// decision of the even-odd tests; a walk that does more with each edge asks it here.
 pub fn ray_crosses(p: Vec2, a: Vec2, b: Vec2) -> bool {
     if (a.y > p.y) == (b.y > p.y) {
         return false;

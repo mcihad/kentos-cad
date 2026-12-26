@@ -3,7 +3,7 @@
 //! verdiğinde açıkça bilelim sorunu").
 //!
 //! - A [`Record`] has a level, a stable code (`activated`, `integrity_mismatch`, `form_invalid` …), the version in
-//!   use, the part (`etkinleştirme`, `form “Ruhsat”`, `veri kaynağı “Ortofoto”`), the words the user reads and the
+//!   use, the part (`etkinleştirme`, `form “Ruhsat”`, `panel “Rehber”`), the words the user reads and the
 //!   error as it came (`detail`: an I/O error, a server's answer; a Python traceback in ADIM 19).
 //! - JSON Lines under `<kayıt>/logs`: `<id>.jsonl` per extension, `registry.jsonl` for what is no one extension's.
 //!   Appended one write per line, so the desktop, `kentos` and the MCP server write side by side; at [`LIMIT`] a file
@@ -62,7 +62,7 @@ pub struct Record {
     /// The version in use when it happened.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
-    /// What part of it: `etkinleştirme`, `form “Ruhsat”`, `veri kaynağı “Ortofoto”`, `kurulum` …
+    /// What part of it: `etkinleştirme`, `form “Ruhsat”`, `panel “Rehber”`, `kurulum` …
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub part: Option<String>,
     /// What happened and what to do, in the words the user reads.
@@ -594,19 +594,19 @@ mod tests {
         journal.write(Record::info("updated", "1.0.1'e güncellendi.").of(id, Some("1.0.1")));
         assert_eq!(journal.problem(id), None, "new files");
         // A part that works again is mended; another part's error still stands.
-        let source = "veri kaynağı “Ortofoto”";
+        let source = "panel “Rehber”";
         journal.write(
             Record::error("form_invalid", "Form okunamadı.")
                 .of(id, None)
                 .part("form “Ruhsat”"),
         );
         journal.write(
-            Record::error("source_unreachable", "Bağlanılamadı.")
+            Record::error("panel_invalid", "Panel okunamadı.")
                 .of(id, None)
                 .part(source),
         );
         journal.write(
-            Record::info("source_connected", "Bağlanıldı.")
+            Record::info("panel_opened", "Panel açıldı.")
                 .of(id, None)
                 .part(source),
         );

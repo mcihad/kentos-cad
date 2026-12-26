@@ -404,7 +404,7 @@ mod tests {
         assert_eq!(mebis.requested_capabilities.len(), 10);
         assert_eq!(
             mebis.digest,
-            "sha256:d11338f3277f028cb4f74c66ce627360f5e56f734ee4eec9a81491dcaeb927ad"
+            "sha256:b27c14b91466703a187954c8dd346f9ba72b8251a1aadc7d2d66291d6ed4cd00"
         );
         // The report card's lines (docs/adr/8057 §86): the lock's packages, its own project left out; the altlık has
         // no Python and no examples.

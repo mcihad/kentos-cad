@@ -271,12 +271,6 @@ impl Document {
         self.store.layer_slots(layer)
     }
 
-    /// The zoning plan's parts (`look.planPart`: its boundary, roads, dividers, blocks, edges and areas drawn by
-    /// hand), from the store's index, without reading the other objects.
-    pub fn plan_slots(&self) -> impl Iterator<Item = Slot> + '_ {
-        self.store.plan_slots()
-    }
-
     /// An object's place in the document: larger is later.
     pub fn place(&self, slot: Slot) -> Option<u64> {
         self.store.place(slot)

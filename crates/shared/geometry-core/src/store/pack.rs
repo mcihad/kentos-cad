@@ -758,8 +758,6 @@ impl Reader<'_> {
                     tiles: tiles.map(Box::new),
                 }
             }
-            // a record, nothing more.
-            27 => Shape::Record {},
             // docs/adr/0339: the path, then the rest of the wall as its JSON text.
             28 => {
                 let (pts, bulges, _) = self.path()?;
@@ -1474,7 +1472,6 @@ impl Packer {
                 }
             }
             // docs/adr/0410, as the reader's kind 27 says.
-            Shape::Record {} => self.put(&[27.0]),
             // docs/adr/0339, as the reader's kind 28 says.
             Shape::Wall { pts, bulges, wall } => {
                 self.put(&[28.0]);

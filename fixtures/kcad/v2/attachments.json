@@ -27,29 +27,7 @@
     "lineType": "continuous",
     "lineWeight": 0.25
    },
-   "children": [],
-   "actions": [
-    {
-     "name": "Parsel sorgu",
-     "target": "https://parselsorgu.example/{Ada}/{Parsel}"
-    },
-    {
-     "name": "Haritada aç",
-     "target": "https://www.google.com/maps?q={$enlem},{$boylam}"
-    },
-    {
-     "name": "Tapu klasörü",
-     "target": "belgeler/{Ada}-{Parsel}.pdf"
-    }
-   ],
-   "card": {
-    "title": "Parsel {Ada}/{Parsel}",
-    "fields": [
-     "Malik",
-     "Nitelik"
-    ],
-    "text": "Alan: {yuvarla($alan, 2)} m²\nTapu: {[Tapu alanı]} m²"
-   }
+   "children": []
   },
   {
    "id": "direk",
@@ -63,10 +41,7 @@
     "lineType": "continuous",
     "lineWeight": 0.25
    },
-   "children": [],
-   "card": {
-    "attachments": false
-   }
+   "children": []
   }
  ],
  "activeLayer": "parsel",

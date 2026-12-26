@@ -1,17 +1,15 @@
-//! What a reading copy, a settings change and an ordinary edit cost on a project whose settings and style library are
-//! heavy: bound sources' bases (a base's fields may be 8 MiB), a symbol library. A
+//! What a reading copy, a settings change and an ordinary edit cost on a project whose style library is heavy. A
 //! reading copy is taken for every plan, every follower preview of a grip drag and every background job. Measurement
 //! only; nothing is written.
 //!
-//!     cargo run --release -p kentos-domain --example reading_copy -- [MB of bases] [symbols]
+//!     cargo run --release -p kentos-domain --example reading_copy -- [symbols]
 use std::time::Instant;
 
-use kentos_contracts::{DocumentSnapshotV1, Entity, SourceBase};
+use kentos_contracts::{DocumentSnapshotV1, Entity};
 use kentos_domain::Document;
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let megabytes: usize = args.next().and_then(|a| a.parse().ok()).unwrap_or(16);
     let symbols: usize = args.next().and_then(|a| a.parse().ok()).unwrap_or(2000);
     let snapshot = serde_json::json!({
         "format": "kentos.document", "version": 1, "name": "olcum",
@@ -24,17 +22,6 @@ fn main() {
         "activeLayer": "cizim", "entities": [], "styles": {"items": [], "categories": []}
     });
     let mut snapshot: DocumentSnapshotV1 = serde_json::from_value(snapshot).expect("a snapshot");
-    // The bases: four bound sources of `megabytes` / 4 each.
-    let each = megabytes * 1024 * 1024 / 4;
-    snapshot.settings.source_bases = (0..4)
-        .map(|i| SourceBase {
-            source: format!("kaynak-{i}"),
-            revision: "1".into(),
-            digest: "0".repeat(64),
-            rows: "r".repeat(each / 2),
-            fields: Some("f".repeat(each / 2)),
-        })
-        .collect();
     // The symbol library: `symbols` items of about 2 KB each.
     snapshot.styles.items = (0..symbols)
         .map(|i| serde_json::json!({"id": format!("sembol-{i}"), "svg": "M0 0 L1 1 ".repeat(200)}))
@@ -90,7 +77,7 @@ fn main() {
     }
     let undo = t.elapsed().as_secs_f64() * 1000.0 / f64::from(rounds);
     println!(
-        "kaynak özetleri {megabytes} MB, {symbols} sembol: okuma kopyası {copy:.3} ms, altı parçanın damgası \
+        "{symbols} sembol: okuma kopyası {copy:.3} ms, altı parçanın damgası \
          {stamps:.1} ms, parçaların saklanması {kept:.3} ms, çizgi ekleme {add:.3} ms, ayar değişikliği {set:.3} ms, geri alma {undo:.3} ms"
     );
 }

@@ -53,7 +53,6 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
   (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary).
 - `group` (isteğe bağlı): `{id, name}`, katmanlar altına girer. `domains`: `{id, name, kind, values: [{code, label}]}` ya
   da `min`/`max`: alan bağladığı listenin değerlerini alır.
-- `form`, `subtypes`, `contingents` ve `relations` eski şemalarda okunur, kurulmaz (komutun yanıtı söyler); yazmayın.
 - Var olana dokunmaz, yalnız eksiği ekler (katmanın eksik alanlarını da); ikinci çalıştırma bir şey değiştirmez. Şema
   paket incelemesinde denetlenir: her sorun JSON işaretçisiyle (`layer_schema`).
 
@@ -85,9 +84,7 @@ yazılır ya da Seç… ile seçilir, değeri mutlak yol ya da None; manifest `f
 yazılacak yeri sorar: `defaultName`, `files.userSelectedWrite`),
 `crsPicker` (`id`, `label`, `value`; KentOS'un sistemlerinden, verilmezse çizimin; değeri `EPSG:<kod>`), `pointPicker`
 (`id`, `label`, `value`; "x, y" yazılır ya da Çizimden seç, değeri [x, y]), `shapePicker` (`id`, `label`, `shape`:
-line, polygon, rectangle, circle; çizimde çizilir, değeri GeoJSON), `relationPicker` (`id`, `label`, `relation`,
-`display`; ilişkinin üst kaydı, değeri kalıcı kimliği), `relationList` (`id`, `label`, `relation`, `of`: bir seçici,
-`columns`; o kaydın ilişkili kayıtları, canlı), `attachments` (`id`, `label`, `of`: bir seçici; o kaydın ekleri,
+line, polygon, rectangle, circle; çizimde çizilir, değeri GeoJSON), `attachments` (`id`, `label`, `of`: bir `featurePicker`; o kaydın ekleri,
 Aç ve KentOS'un ekle düğmeleri), `button` (`id`,
 `label`, `command`: bir `entrypoints.commands` kimliği, `table`,
 `primary`), `table` (`id`, `label`), `tree` (`id`, `label`, `group`: 1–3 sütun adı; düğmenin satırlarını bu sütunlara
@@ -933,13 +930,8 @@ mod tests {
             let found = errors(&schema, value);
             assert!(found.is_empty(), "{name}: {found:#?}");
             // The check agrees: these are files KentOS installs.
-            let (problems, _) = crate::layer_schema::check("schema.json", value, &[]);
-            assert!(
-                problems
-                    .iter()
-                    .all(|p| p.message.contains("entrypoints.forms")),
-                "{name}: {problems:#?}"
-            );
+            let problems = crate::layer_schema::check("schema.json", value);
+            assert!(problems.is_empty(), "{name}: {problems:#?}");
         }
         let vitrin = &schemas[0].1;
         let mut unknown = vitrin.clone();

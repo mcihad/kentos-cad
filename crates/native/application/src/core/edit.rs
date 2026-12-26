@@ -503,110 +503,6 @@ fn resolve_axes(doc: &Document, input: &EntitiesEdit) -> Result<Checked, Stop> {
     Ok(checked)
 }
 
-/// The layer fields' split and merge policies on what the edit writes: a split object's
-/// pieces (those that carry its data) share, empty or default its values; a merge's one piece takes
-/// its fields' values from its object and the removed ones, its object first.
-fn follow_policies(
-    doc: &Document,
-    operation: EditOperation,
-    checked: &mut Checked,
-    pieces: &[(Piece, Slot)],
-    gone: &[(Slot, std::collections::BTreeMap<String, String>)],
-    before: &std::collections::HashMap<Slot, std::collections::BTreeMap<String, String>>,
-) {
-    use crate::field_policy::{merge, split};
-    let fields_of = |entity: &Entity| {
-        doc.layers()
-            .get(&entity.base().layer_id)
-            .map(|n| n.fields.clone())
-            .unwrap_or_default()
-    };
-    let weight = |entity: &Entity| {
-        let shape = crate::geometry::shape(entity);
-        kentos_geometry_core::entity::entity_area(&shape)
-            .filter(|a| *a > 0.0)
-            .or_else(|| kentos_geometry_core::entity::entity_length(&shape))
-            .unwrap_or(0.0)
-    };
-    let entity_at = |checked: &Checked, p: Piece| match p {
-        Piece::Changed(i) => checked.changed[i].entity.clone(),
-        Piece::Created(i) => checked.created[i].clone(),
-    };
-    let write = |checked: &mut Checked, p: Piece, name: &str, value: Option<String>| {
-        let entity = match p {
-            Piece::Changed(i) => &mut checked.changed[i].entity,
-            Piece::Created(i) => &mut checked.created[i],
-        };
-        let attrs = &mut entity.base_mut().attrs;
-        match value.filter(|v| !v.is_empty()) {
-            Some(v) => {
-                attrs.insert(name.to_owned(), v);
-            }
-            None => {
-                attrs.remove(name);
-            }
-        }
-    };
-    let splits = matches!(
-        operation,
-        EditOperation::AreaSplit
-            | EditOperation::Split
-            | EditOperation::Break
-            | EditOperation::PartsSplit
-    );
-    let merges = matches!(
-        operation,
-        EditOperation::AreaUnion | EditOperation::Join | EditOperation::PartsJoin
-    );
-    if splits {
-        let mut sources: Vec<Slot> = Vec::new();
-        for (_, s) in pieces {
-            if !sources.contains(s) {
-                sources.push(*s);
-            }
-        }
-        for source in sources {
-            let at: Vec<Piece> = pieces
-                .iter()
-                .filter(|(_, s)| *s == source)
-                .map(|(p, _)| *p)
-                .collect();
-            let (true, Some(attrs)) = (at.len() >= 2, before.get(&source)) else {
-                continue;
-            };
-            let first = entity_at(checked, at[0]);
-            let weights: Vec<f64> = at.iter().map(|p| weight(&entity_at(checked, *p))).collect();
-            for field in fields_of(&first) {
-                let held = attrs.get(&field.name).map(String::as_str);
-                let Some(values) = split(&field, held, &weights) else {
-                    continue;
-                };
-                for (p, value) in at.iter().zip(values) {
-                    write(checked, *p, &field.name, value);
-                }
-            }
-        }
-    }
-    if merges && !gone.is_empty() {
-        let [(piece, source)] = pieces else {
-            return;
-        };
-        let Some(first) = before.get(source) else {
-            return;
-        };
-        let entity = entity_at(checked, *piece);
-        for field in fields_of(&entity) {
-            let values: Vec<Option<&str>> = std::iter::once(first)
-                .chain(gone.iter().filter(|(s, _)| s != source).map(|(_, a)| a))
-                .map(|a| a.get(&field.name).map(String::as_str))
-                .collect();
-            if let Some(value) = merge(&field, &values) {
-                write(checked, *piece, &field.name, value);
-            }
-        }
-    }
-}
-
 /// What a replacement or a new piece takes from its object: the layer, the
 /// colour and its own line weight (a trimmed 0.70 mm line stays 0.70 mm,
 /// docs/adr/0139), the attributes, the label and the attachments
@@ -633,7 +529,6 @@ fn inherited(base: &EntityBase, id: u32, keep_data: bool, whole: bool) -> Entity
         label: if keep_data { base.label.clone() } else { None },
         symbol: if whole { base.symbol.clone() } else { None },
         line_weight: base.line_weight,
-        label_pins: Vec::new(),
         attachments: if keep_data {
             base.attachments.clone()
         } else {

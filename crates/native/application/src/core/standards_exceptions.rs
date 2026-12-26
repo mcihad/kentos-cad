@@ -2,7 +2,7 @@
 //! withdrawn. The findings are named as today's `cad.standards.check` gives them against the standard; an accepted one
 //! keeps the standard's source and revision and the finding's expected and found values, so the check reports it
 //! lapsed once either changes. The accepted findings are the project's settings (`standardExceptions`): writing them
-//! makes the drawing dirty and is no undo step, as topology exceptions are (docs/adr/0589 §3). Shared cases:
+//! makes the drawing dirty and is no undo step (docs/adr/0589 §3). Shared cases:
 //! `fixtures/commands/v1/cad.standards.exceptions.json`.
 
 use kentos_commands::{

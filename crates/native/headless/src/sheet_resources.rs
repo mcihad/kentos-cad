@@ -87,21 +87,10 @@ impl Prepared {
                 let why = match l.why {
                     kentos_commands::LeftWhy::Missing => "dosya bulunamadı",
                     kentos_commands::LeftWhy::Excluded => "kaynak paketin dışında bırakıldı",
-                    // An earlier project's bound layer: its objects are the drawing's, so the delivery is whole.
-                    kentos_commands::LeftWhy::Kept | kentos_commands::LeftWhy::Database => {
-                        return SheetPublishIssue {
-                            error: false,
-                            ..issue(format!(
-                                "“{}” eski bir veri bağlantısı: nesneleri çizimdedir, kaynağı teslime konmadı.",
-                                l.path
-                            ))
-                        };
-                    }
                     kentos_commands::LeftWhy::Address => "ağ kaynağını önce yerel dosyaya kaydedin",
                     kentos_commands::LeftWhy::Substituted => {
                         "özgün yazı tipi yerine başka bir yüz kullanılıyor"
                     }
-                    kentos_commands::LeftWhy::Unreadable => "dosya okunamadı",
                 };
                 issue(format!("“{}” kaynak paketine taşınamadı: {why}.", l.path))
             })
@@ -126,11 +115,6 @@ impl Prepared {
                 && actual != x.digest
             {
                 issues.push(issue(format!("“{}” dış referansının dosyası, çizimde saklanan sürümden farklı. Önce referansı yenileyin veya saklanan içeriği bağlayın; farklı sürümler tek teslimde birleştirilmeyecek.",b.name)));
-            }
-        }
-        for layer in doc.layers().leaves() {
-            if layer.service.is_some() {
-                issues.push(issue(format!("“{}” harita servisi çevrimdışı kaynak olarak taşınamadı; önce yerel veri/altlık üretin.",layer.name)));
             }
         }
         // A complete source package includes unused embedded assets too; their external hrefs cannot be left behind.

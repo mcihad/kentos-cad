@@ -1,5 +1,5 @@
-# Katman şeması: Vitrin › Katmanları kur, schema.json'daki Vitrin grubunu, Örnek tesis ve Bakım kaydı katmanlarını,
-# Tesis türü listesini ve ilişkiyi tek geri alma adımıyla kurar; ikinci basış bir şey değiştirmez. (Önce 01: ortam.)
+# Katman şeması: Vitrin › Katmanları kur, schema.json'daki Vitrin grubunu, Örnek tesis katmanını ve
+# değer listelerini tek geri alma adımıyla kurar; ikinci basış bir şey değiştirmez. (Önce 01: ortam.)
 fit KentOS GIS — Eklenti vitrini
 wait 2500
 key Escape

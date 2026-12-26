@@ -420,14 +420,7 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
             };
             let new = NewLayer {
                 frozen: None,
-                source_crs: None,
                 geometry: None,
-                // A data layer's table, as `LayerInit` carries it.
-                data: match layer.get("data") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: veri tablosu okunamadı: {e}")))?,
-                },
                 plot: None,
                 id: layer.get("id").and_then(Value::as_str).map(str::to_owned),
                 name: text(layer, "name", at)?.to_owned(),
@@ -455,49 +448,6 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
                     None => Vec::new(),
                     Some(v) => serde_json::from_value(v.clone())
                         .or_else(|e| fail(format!("{at}: alanlar okunamadı: {e}")))?,
-                },
-                // A service and a feed, as `LayerInit` carries them.
-                service: match layer.get("service") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: servis okunamadı: {e}")))?,
-                },
-                feed: match layer.get("feed") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: kaynak okunamadı: {e}")))?,
-                },
-                // A time setting, a scenario and its base layer, as `LayerInit` carries them.
-                time: match layer.get("time") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: zaman okunamadı: {e}")))?,
-                },
-                scenario: match layer.get("scenario") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: senaryo okunamadı: {e}")))?,
-                },
-                replaces: layer
-                    .get("replaces")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned),
-                // A filter, as `LayerInit` carries it.
-                filter: match layer.get("filter") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: süzgeç okunamadı: {e}")))?,
-                },
-                // Actions and a card (docs/adr/0225 §4, §5), as `LayerInit` carries them.
-                actions: match layer.get("actions") {
-                    None => Vec::new(),
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: eylemler okunamadı: {e}")))?,
-                },
-                card: match layer.get("card") {
-                    None => None,
-                    Some(v) => serde_json::from_value(v.clone())
-                        .or_else(|e| fail(format!("{at}: kart okunamadı: {e}")))?,
                 },
                 // A composition (docs/adr/0226 §3, §4), as `LayerInit` carries it.
                 compose: match layer.get("compose") {

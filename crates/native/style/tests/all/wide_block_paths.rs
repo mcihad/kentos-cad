@@ -42,7 +42,6 @@ fn build_pattern(
         plot_scale: scale,
         screen: false,
         hairlines: false,
-        screen_widths: false,
         clip: None,
         library: &library,
         view: kentos_native_style::View {

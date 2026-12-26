@@ -196,8 +196,6 @@ fn drawn_record(s: &Shape, oriented: bool, clip: Option<&Bounds>, refs: bool, ou
             }
             None => out.push(NONE),
         },
-        // A record is not drawn.
-        Shape::Record {} => out.push(NONE),
         // Its jambs' ring until the store expands it into its pieces (docs/adr/0341).
         Shape::Opening { place, .. } if place.len() == 4 => drawn_record(
             &Shape::Polyline {

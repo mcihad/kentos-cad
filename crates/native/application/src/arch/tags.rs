@@ -707,7 +707,6 @@ fn check(doc: &Document, input: &TagsCreate) -> Result<Checked, Stop> {
                     label: None,
                     symbol: None,
                     line_weight: input.line_weight,
-                    label_pins: Vec::new(),
                     attachments: Vec::new(),
                 },
                 tag,

@@ -409,7 +409,7 @@ fn frame() {
 }
 
 /// Where the view's time goes while the whole of a large drawing is panned (docs/adr/0597): the drawing's text
-/// (`labels::layer`, the label engine over the view) and the drawing area (`viewport.view`, the styled scene), each
+/// (`labels::layer`) and the drawing area (`viewport.view`, the styled scene), each
 /// after the camera moved a little, beside the whole `App::view`. `KENTOS_PERF_SIZES` sets the parcels (500 000).
 ///
 /// `cargo test --release -p kentos-desktop perf::frame::view_parts -- --ignored --nocapture --test-threads=1`

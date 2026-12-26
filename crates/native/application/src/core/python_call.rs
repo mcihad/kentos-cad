@@ -336,18 +336,18 @@ mod redaction_tests {
     #[test]
     fn a_hidden_name_s_texts_are_written_hidden_however_deep() {
         let names = vec!["Kimlik No".to_owned(), "tc".to_owned()];
-        let input = json!({ "form": "malik", "values": { "Kimlik No": "12345678901", "Ad": "Ayşe" },
+        let input = json!({ "layer": "malik", "values": { "Kimlik No": "12345678901", "Ad": "Ayşe" },
             "children": [{ "values": { "tc": "98765432109", "Pay": "1/2" } }], "count": 3 });
         assert_eq!(
             redacted(&input, &names),
-            json!({ "form": "malik", "values": { "Kimlik No": HIDDEN, "Ad": "Ayşe" },
+            json!({ "layer": "malik", "values": { "Kimlik No": HIDDEN, "Ad": "Ayşe" },
                 "children": [{ "values": { "tc": HIDDEN, "Pay": "1/2" } }], "count": 3 })
         );
         let script = python_script(
             &[(
-                "cad.forms.submit".into(),
+                "cad.entities.set".into(),
                 1,
-                Some("Formla kaydet".into()),
+                Some("Kaydet".into()),
                 input,
                 false,
             )],

@@ -156,7 +156,6 @@ fn definition_objects(doc: &Document) -> Vec<Entity> {
                 base.layer_id = String::new();
             }
             base.look.order = None;
-            base.label_pins.clear();
             base.attachments.clear();
             e
         })

@@ -880,25 +880,6 @@ fn area_and_perimeter(rings: &[Ring], area: f64, perimeter: f64, cx: &Context<'_
     }
 }
 
-/// [`say_ground`]'s lines as the box's rows (docs/adr/9328): the ellipsoid's and the ground's measures of a projected
-/// project with a ground height.
-fn ground_rows(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Vec<(String, String)> {
-    ground::lines(cx.doc.settings(), rings, closed, &cx.format())
-        .into_iter()
-        .map(|l| match l.split_once(": ") {
-            Some((what, value)) => (what.to_owned(), value.to_owned()),
-            None => (String::new(), l),
-        })
-        .collect()
-}
-
-/// Mesafe ölç's and Alan hesapla's measure on the ellipsoid and on the ground, said.
-fn say_ground(rings: &[Ring], closed: bool, cx: &mut Context<'_>) {
-    for line in ground::lines(cx.doc.settings(), rings, closed, &cx.format()) {
-        cx.say(Level::Info, line);
-    }
-}
-
 /// The perimeter of a region as İçine tıkla says it: its outer ring's and its
 /// islands', as a polygon's (`measure::polygon_perimeter`, holes included):
 /// the region drawn with Alan olarak çiz shows the same in Öznitelikler.

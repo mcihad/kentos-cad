@@ -189,7 +189,7 @@ fn node<'a>(doc: &'a Document, id: &str, path: &str) -> Result<&'a LayerNode, St
     })
 }
 
-/// A layer holding objects: not a group, not drawn from a service.
+/// A layer holding objects: not a group.
 fn holding_layer<'a>(doc: &'a Document, id: &str, path: &str) -> Result<&'a LayerNode, Stop> {
     let n = node(doc, id, path)?;
     let name = &n.name;
@@ -198,15 +198,6 @@ fn holding_layer<'a>(doc: &'a Document, id: &str, path: &str) -> Result<&'a Laye
             codes::NOT_A_LAYER,
             format!(
                 "“{name}” bir katman grubu; bu işlem yalnız katmanın olur. Grubun bir katmanını verin."
-            ),
-            path,
-        ));
-    }
-    if n.service.is_some() {
-        return Err(fail(
-            codes::SERVICE_LAYER,
-            format!(
-                "“{name}” servisten çizilir ve nesne tutmaz; bu işlem nesneleri olan katmanın olur."
             ),
             path,
         ));

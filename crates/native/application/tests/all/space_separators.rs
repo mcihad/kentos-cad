@@ -364,7 +364,6 @@ fn dxf_preserves_separator_roles_and_never_guesses_missing_or_ambiguous_room_sou
                 .map(|l| (l.name.clone(), LayerTarget::Existing("cizim".into())))
                 .collect(),
             group: None,
-            source_srid: None,
         };
         let applied =
             import_apply::apply_import(&mut doc, read.entities, read.blocks, &plan).unwrap();

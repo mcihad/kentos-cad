@@ -84,7 +84,7 @@ başvuruyla (aynı tanım) toleranssız, bit bit karşılaştırılır.
 | Eğrinin kirişleri | 0,1 mm (`CURVE_TOL`) | elips ve eğri: kenet, seçim, kesişim, budama sınırı, Böl, alan işlemleri (ADR 0149 §5.3); uzunluk kirişten değil, kesin |
 | Kesişim çekirdeği | 10⁻⁶ m (`arrangement::TOL`) | alan işlemleri, örtüşmeler, bölgeler (ADR 0201, 0221) |
 | Mekânsal sorgu | 1 mm (`spatial_query::TOLERANCE`) | Konuma göre seç'in ilişkileri (ADR 0200) |
-| Topoloji | proje ayarı, 1 mm varsayılan | topoloji kuralları, topolojik temizlik (ADR 0148, 0202) |
+| Topoloji | 1 mm (`audit_facts::TOLERANCE`) | mevzuat ve standart denetimlerinin alan kuralları (ADR 0148, 0202) |
 | Kata uzanma | 1 mm (`building::SPAN`) | IFC'de gövdesinin üstü daha yüksek bir katın kotunu aşan eleman o kata başvurur (ADR 8168) |
 | Eğrisel aks | 1 mm (`grids::SAME_POINT`) | IFC'de aynı merkezli yaylar ve doğrusu o merkezden geçen düz akslar bir RADIAL ızgara (ADR 8169) |
 | Kenet ve seçim | ekranda piksel | yalnız neyin tutulduğunu seçer; yeri kaynaktan gelir |

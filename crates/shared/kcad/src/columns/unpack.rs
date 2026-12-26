@@ -216,36 +216,6 @@ pub(super) fn object(
     let symbol = (flags & SYMBOL != 0)
         .then(|| c.text(|| place("symbol")))
         .transpose()?;
-    let mut label_pins = Vec::new();
-    if flags & PINS != 0 {
-        let n = c.int()?;
-        for _ in 0..n {
-            let bits = c.int()?;
-            if bits & !(PIN_CLASS | PIN_AT | PIN_ROTATION | PIN_HIDDEN) != 0 {
-                return Err(broken(&format!(
-                    "{}. nesnenin etiket iğnesinin bayrakları {bits:#x}",
-                    i + 1
-                )));
-            }
-            let class = (bits & PIN_CLASS != 0)
-                .then(|| c.text(|| place("labelPins/class")))
-                .transpose()?;
-            let at = match bits & PIN_AT != 0 {
-                true => Some(kentos_contracts::Vec2 {
-                    x: c.float()?,
-                    y: c.float()?,
-                }),
-                false => None,
-            };
-            let rotation = (bits & PIN_ROTATION != 0).then(|| c.float()).transpose()?;
-            label_pins.push(kentos_contracts::LabelPin {
-                class,
-                at,
-                rotation,
-                hidden: (bits & PIN_HIDDEN != 0).then_some(true),
-            });
-        }
-    }
     let mut attachments = Vec::new();
     if flags & ATTACHMENTS != 0 {
         let n = c.int()?;
@@ -289,8 +259,7 @@ pub(super) fn object(
             | LOOK_PATTERN
             | LOOK_SYMBOL_PLACE
             | LOOK_SYMBOL_OF
-            | LOOK_BACKGROUND
-            | LOOK_PLAN_PART;
+            | LOOK_BACKGROUND;
         if bits & !known != 0 || (bits & LOOK_FRAME != 0 && bits & LOOK_WIPEOUT == 0) {
             return Err(broken(&format!(
                 "{}. nesnenin görünüşünün bayrakları {bits:#x}",
@@ -363,12 +332,6 @@ pub(super) fn object(
         if bits & LOOK_BACKGROUND != 0 {
             look.background = Some(c.text(|| place("background"))?);
         }
-        if bits & LOOK_PLAN_PART != 0 {
-            let at = c.usize()?;
-            look.plan_part = Some(*kentos_contracts::PlanPart::ALL.get(at).ok_or_else(|| {
-                broken(&format!("{}. nesnenin imar planındaki yeri {at}", i + 1))
-            })?);
-        }
     }
     let mut attrs = BTreeMap::new();
     for _ in 0..attr_count {
@@ -385,10 +348,9 @@ pub(super) fn object(
         label,
         symbol,
         line_weight,
-        label_pins,
         attachments,
     };
-    let known = COLOR | LABEL | SYMBOL | WEIGHT | PINS | ATTACHMENTS | LOOK | allowed(k);
+    let known = COLOR | LABEL | SYMBOL | WEIGHT | ATTACHMENTS | LOOK | allowed(k);
     if flags & !known != 0 {
         return Err(broken(&format!(
             "{}. nesnenin bayrakları {flags:#x}",

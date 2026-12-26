@@ -22,25 +22,6 @@
 - İki İşlemler aracı da (TAKS denetimi, Çekme mesafesi denetimi) `headless-python` bildirir: MCP'de ve KentOS'un
   Python kitaplığında, masaüstündeki gibi eklentinin ortamında çalışır (aynı kimlik, şema ve sonuç).
 
-## 1.0.50 — 16 Kasım 2026
-
-- Bakım kayıtları bölünmüş panel (`"split": true`): form üstte, bakım kayıtları ve tesisin ekleri altta kendi
-  kaydırmalarıyla; aradaki çizgi sürüklenince form ile çıktılar yüksekliği paylaşır, çift tık ilk hâline döndürür.
-
-## 1.0.49 — 16 Kasım 2026
-
-- Bakım kayıtları panelinin altında "Tesisin ekleri" (`attachments`, `of: "tesis"`): seçilen tesisin fotoğrafları,
-  belgeleri ve adresleri Öznitelikler'deki gibi (fotoğrafın küçük resmi, yoksa türünün simgesi); Aç açar, KentOS'un
-  kendi Dosya ekle… ve Adres ekle…'si tesise ek ekler (kullanıcının düzenlemesi, tek geri alma adımı). Python'suz.
-
-## 1.0.48 — 16 Kasım 2026
-
-- "Bakım kayıtları" paneli (Vitrin › Panel): Tesis bir ilişki seçicisi (`relationPicker`, ilişki `bakim-tesis`,
-  `display: "ad"`): Örnek tesis'in kayıtları adlarıyla listelenir, değeri seçilen tesisin kalıcı kimliği. Altta ilişki
-  listesi (`relationList`, `of: "tesis"`): seçilen tesisin bakım kayıtları (Tarih, Açıklama), Python'suz ve çizimden
-  canlı. Yeni bakım bölümünde Ekle `bakim-ekle` komutunu çalıştırır: seçilen tesise geometrisiz bir bakım kaydı yazar
-  (`cad.records.create`), liste kendiliğinden yenilenir.
-
 ## 1.0.47 — 16 Kasım 2026
 
 - Yakın yapılar'da Uzaklık km ile de yazılır (`numberField`'ın `units`'i: m, km; KentOS'un sayı alanları gibi):
@@ -224,14 +205,6 @@
 - "Parsel kartı"na tarih alanı (`dateField`): GG.AA.YYYY yazılır ya da takvimden seçilir; seçilince kartlar yenilenir,
   her kart tarihini taşır (boşsa bugün).
 
-## 1.0.16 — 15 Kasım 2026
-
-- Katman şemasında alt türler ve değer bileşimleri: Örnek tesis'in türü (Okul, Park, Sağlık ocağı) alt tür alanıdır ve
-  yeni Kademe alanını daraltır (Okul: İlkokul, Ortaokul, Lise; Park: Mahalle/Semt parkı; Sağlık: ASM, TSM; okulda
-  kapasite zorunlu); "Kademe ve işletme" kısıtlayıcı değer grubu kademeyi işletmeye bağlar (mahalle parkı belediyenin,
-  lise bakanlığın ya da özel); iki boş hücreli satır (herhangi kademe + boş işletme ve tersi) alanların öznitelik
-  tablosunda tek tek doldurulmasına izin verir. Formda Kademe ve İşletme alanları.
-
 ## 1.0.15 — 15 Kasım 2026
 
 - Panel: "Parsel kartı" (`ui/parsel-karti.panel.json`): nesne seçiciyle alınan her parsel bir kart (`card`): ada/parsel
@@ -275,14 +248,10 @@
 - Panel: "Yapı ara" (`ui/yapi-ara.panel.json`) sağdaki Eklenti sekmesinde açılır; Ara, `yapi-ara` komutunu panelin
   değerleriyle (yapı no, yalnız numarasızlar) çalıştırır, bulunan yapılar panelin tablosunda listelenir.
 
-## 1.0.6 — 14 Kasım 2026
-
-- Örnek tesis formu (`forms/tesis.kform`): "Katmanları kur" formu Örnek tesis katmanına aynı adımda bağlar.
-
 ## 1.0.5 — 14 Kasım 2026
 
-- Katman şeması (`schema.json`): "Katmanları kur" Vitrin grubunu, Örnek tesis ve Bakım kaydı katmanlarını, Tesis türü
-  listesini ve aralarındaki ilişkiyi açık çizime kurar; ikinci kez basınca bir şey değişmez.
+- Katman şeması (`schema.json`): "Katmanları kur" Vitrin grubunu, Örnek tesis katmanını ve Tesis türü
+  listesini açık çizime kurar; ikinci kez basınca bir şey değişmez.
 
 ## 1.0.4 — 14 Kasım 2026
 

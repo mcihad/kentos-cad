@@ -89,8 +89,6 @@ pub fn entity_vertices(e: &Shape) -> Vec<Vec2> {
         Shape::PointCloud { .. } => crate::geom::pointcloud::corners(e)
             .map(|c| c.to_vec())
             .unwrap_or_default(),
-        // A record has none.
-        Shape::Record {} => Vec::new(),
         // Its corners, its top left first (docs/adr/0184 §2).
         Shape::Table { .. } => crate::geom::table::table_geom(e)
             .map(|t| t.outline().to_vec())

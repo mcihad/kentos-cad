@@ -599,7 +599,6 @@ photo
 photo-import
 pin
 plan-dimensions
-plan-part
 plan-recognize
 play
 plot-scale

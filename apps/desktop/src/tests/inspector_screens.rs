@@ -97,7 +97,6 @@ fn dimension_at(layer: &str, dy: f64, height: f64, text: Option<&str>) -> Entity
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         },
         a: Vec2 { x: E, y: N + dy },

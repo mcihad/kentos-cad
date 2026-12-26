@@ -1,14 +1,14 @@
 """The delivery package's grids (`file.package`, docs/adr/3180) against an independent reading.
 
-The drawing is fixtures/exchange/v1/devir.json with three settings naming grids: the datum choice's NTv2 grid
-(fixtures/geodesy/v1/ntv2/tr.gsb), the heights' geoid model (fixtures/geoid/v1/tg.gtx, with a note) and two survey
-campaigns' velocity grids, one the geoid's file again, one no library holds. The device's grid library is a scratch
+The drawing is fixtures/exchange/v1/devir.json with settings naming grids: two datum choices' NTv2 grids
+(fixtures/geodesy/v1/ntv2/tr.gsb, and one no library holds) and the heights' geoid model (fixtures/geoid/v1/tg.gtx, with
+a note). The device's grid library is a scratch
 folder (`KENTOS_GRID_DIR`) holding the first two under their SHA-256. The package is made through KentOS's Python, then
 held without KentOS code:
 
 - paket.json lists each grid of izgaralar/ as `grid`, its size and SHA-256 those of the file in the folder (hashlib),
-  the SHA-256 the file's name, the geoid named twice with two links and its note with none;
-- the velocity grid no library holds is left out (`missing`, at its campaign's setting) and the warning says it.
+  the SHA-256 the file's name, a grid with its one link and the geoid's note with none;
+- the grid no library holds is left out (`missing`, at its setting) and the warning says it.
 """
 
 from __future__ import annotations
@@ -47,12 +47,10 @@ class PackageGrids(unittest.TestCase):
         drawing = json.loads((ROOT / "fixtures/exchange/v1/devir.json").read_text("utf-8"))
         settings = drawing["settings"]
         settings["datumTransforms"] = [{"from": "ED50", "to": "TUREF", "name": "Bölge 7",
-                                        "grid": {"id": cls.ntv2, "file": "tr.gsb", "size": 37936}}]
+                                        "grid": {"id": cls.ntv2, "file": "tr.gsb", "size": 37936}},
+                                       {"from": "ED50", "to": "WGS84", "name": "Yok",
+                                        "grid": {"id": "a" * 64, "file": "yok.gsb", "size": 37936}}]
         settings["heights"] = {"kind": "orthometric", "verticalSrid": 5775, "geoid": {"name": "TG-20", "sha256": cls.geoid}}
-        settings["mapSurvey"] = {"campaigns": [
-            {"id": "kp-1", "name": "Bir", "velocity": {"name": "Hız ızgarası", "sha256": "a" * 64}},
-            {"id": "kp-2", "name": "İki", "velocity": {"name": "TG-20 yine", "sha256": cls.geoid}},
-        ]}
         doc = cad.Document.from_bytes(kr.container(kr.document(drawing)))
         cls.out = cls.folder / "teslim"
         before = os.environ.get("KENTOS_GRID_DIR")
@@ -81,7 +79,7 @@ class PackageGrids(unittest.TestCase):
     def test_each_grid_is_in_the_package_under_its_digest(self) -> None:
         grids = [f for f in self.manifest()["files"] if f["kind"] == "grid"]
         self.assertEqual([(f["path"], f["links"]) for f in grids],
-                         [(f"izgaralar/{self.ntv2}.gsb", 1), (f"izgaralar/{self.geoid}.gtx", 2),
+                         [(f"izgaralar/{self.ntv2}.gsb", 1), (f"izgaralar/{self.geoid}.gtx", 1),
                           (f"izgaralar/{self.geoid}.json", 0)])
         for f in grids:
             path = self.out / f["path"]
@@ -94,9 +92,9 @@ class PackageGrids(unittest.TestCase):
     def test_the_grid_no_library_holds_is_left_out_and_said(self) -> None:
         left = [x for x in self.manifest()["left"] if x["kind"] == "grid"]
         self.assertEqual([(x["path"], x["why"], x["at"]) for x in left],
-                         [("Hız ızgarası", "missing", "mapSurvey.campaigns[0].velocity")])
+                         [("yok.gsb", "missing", "datumTransforms[1].grid")])
         said = [m for code, m in self.warnings if code == "package_left"]
-        self.assertTrue(said and "Hız ızgarası (yerinde yok)" in said[0], self.warnings)
+        self.assertTrue(said and "yok.gsb (yerinde yok)" in said[0], self.warnings)
 
 
 if __name__ == "__main__":

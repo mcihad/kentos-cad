@@ -21,7 +21,6 @@ pub const EXTENSIONS: &[&str] = &[
     PATTERN_CATEGORIES,
     WORKING_ELEVATION,
     XYZ,
-    PLAN_PARTS,
 ];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
@@ -67,11 +66,6 @@ pub const WORKING_ELEVATION: &str = "kentos.working-elevation";
 /// `zs` and `fitZs`, one per point (`null` a point without), the drawing's objects and the blocks'. Written only when an
 /// object has one; without it in the list they are unknown fields.
 pub const XYZ: &str = "kentos.xyz";
-
-/// `kentos.plan-parts`: what an object is in the drawing's zoning plan (İmar planı), `planPart` on the
-/// drawing's objects, and how the plan is worked out, `settings.zoningPlan.design`. Written only when an object has one
-/// or the project has a design; without it in the list both are unknown fields.
-pub const PLAN_PARTS: &str = "kentos.plan-parts";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

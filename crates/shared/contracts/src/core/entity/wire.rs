@@ -48,7 +48,7 @@ thread_local! {
 /// (docs/adr/9407 decision 16): a point's `z` and a multi-point's other points' `z`, a line's and a dimension's `za`
 /// and `zb`, a path's, a hole's and a part's `zs`, a geometry's line's `zs`; no point with a `z`. For a text that must
 /// stay as it was written: the canonical text a v1 drawing's ids come from (docs/adr/0014) and the digests a project
-/// keeps (a bound layer's, a topology finding's). Only what `write` writes on this thread is written so.
+/// keeps. Only what `write` writes on this thread is written so.
 pub fn zs_beside<T>(write: impl FnOnce() -> T) -> T {
     struct Again(bool);
     impl Drop for Again {

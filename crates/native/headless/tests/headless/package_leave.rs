@@ -83,21 +83,11 @@ fn what_the_package_cannot_do_is_refused_with_its_place() {
     for (extra, path) in [
         (json!({ "leaveOut": [unknown] }), "leaveOut[0]"),
         (json!({ "leaveOut": [SECOND, "xref:plan"] }), "leaveOut[1]"),
-        (json!({ "geopackages": "copy" }), "geopackages"),
-        (json!({ "databases": "embed" }), "databases"),
     ] {
         let refused = package(&mut s, &work, "execute", extra.clone());
         assert_eq!(refused["status"], "failed", "{extra}: {refused}");
         assert_eq!(refused["error"]["path"], path, "{extra}: {refused}");
     }
-    // Kept, as every bound link is: the same package.
-    let kept = package(
-        &mut s,
-        &work,
-        "plan",
-        json!({ "geopackages": "keep", "databases": "keep" }),
-    );
-    assert_eq!(kept["status"], "completed", "{kept}");
     assert!(!work.join("paket").exists());
     let _ = std::fs::remove_dir_all(work);
 }

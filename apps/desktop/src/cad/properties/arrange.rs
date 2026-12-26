@@ -43,7 +43,6 @@ fn kept_whole(id: &str) -> bool {
             | "elevation"
             | "module"
             | "section"
-            | "topology"
     ) || id
         .strip_prefix("blockParams")
         .is_some_and(|group| !group.is_empty())

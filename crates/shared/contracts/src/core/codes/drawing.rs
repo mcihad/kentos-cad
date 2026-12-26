@@ -62,8 +62,6 @@ codes! {
     /// An object of a kind its layer does not hold (docs/adr/0622 §5): a point layer's points, a line layer's
     /// lines, an area layer's areas, an annotation layer's texts and the like. Every write is held to it.
     LAYER_GEOMETRY_MISMATCH = "layer_geometry_mismatch", Failed, false, "Katman yalnız kendi türündeki nesneleri tutar (nokta, çizgi, alan ya da açıklama); nesneyi türüne uyan bir katmana yazın ya da katmanın türünü Karışık yapın. Hiçbir şey yazılmadı.";
-    /// The layer named is drawn from a map service and holds no objects.
-    SERVICE_LAYER = "service_layer", Failed, false, "Katman bir harita servisinden çizilir; nesne tutmaz.";
     /// A warning: the layer is hidden, by itself or a group above it.
     LAYER_HIDDEN = "layer_hidden", Warning, false, "Katman ya da üstündeki bir grup gizli; yazılan görünmez.";
     /// An object that encloses no area where an area operation needs one (docs/adr/0622 §9).
@@ -87,8 +85,6 @@ codes! {
     /// A derivation that finds nothing to write: every vertex already has a point, every region is an area already.
     NOTHING_DERIVED = "nothing_derived", Failed, false, "Yazılacak nesne bulunamadı; hiçbir şey değişmedi.";
     NO_INTERSECTION = "no_intersection", Failed, false, "Aranan teğet ya da kesişim yok: daireler, uzaklıklar, doğrultular ya da bölünecek nesneler buluşmuyor.";
-    AREA_CLIPPED = "area_clipped", Warning, false, "Çakışma: yeni alanın kaçınılan katmanların alanlarıyla örtüşen kısmı çıkarıldı.";
-    CORNERS_JOINED = "corners_joined", Warning, false, "Topoloji: yeni alan komşularıyla köşe köşe bağlandı; komşular aynı adımda değişti.";
 
     // ── Objects ─────────────────────────────────────────────────────────
     /// The desktop only: every slot (`u32`) of the document has been given out.
@@ -271,12 +267,9 @@ codes! {
     /// A template removed: the views following it keep its fields as their own recipe (docs/adr/0783 §2).
     TEMPLATE_DETACHED = "template_detached", Warning, false, "Şablon kaldırıldı; ona bağlı görünümler tarifini kendi tarifi olarak tutar.";
 
-    // ── Forms ───────────────────────────────────────────
+    // ── Reasons and folders ─────────────────────────────────────────────
     /// A step's reason not given.
     REASON_REQUIRED = "reason_required", Failed, false, "Adımın gerekçesi yazılmalı.";
-    /// A relation whose id, name, layers or field break its rules.
-    INVALID_RELATION = "invalid_relation", Failed, false, "İlişkinin kimliği, adı, katmanları ya da alanı kurallarına uymuyor.";
-    /// A publish whose scenarios fail.
     /// A folder given that is not an absolute path.
     INVALID_FOLDER = "invalid_folder", Failed, false, "Klasör mutlak bir yol değil.";
 

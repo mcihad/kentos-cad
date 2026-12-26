@@ -30,12 +30,6 @@ pub(crate) struct Features {
     /// Schema 13: the project's own systems and datum choices (the settings'
     /// `customCrs`, `secondCustomCrs`, `datumTransforms`).
     pub(crate) custom_crs: bool,
-    /// Schema 14: the project's survey settings (the settings' `survey`).
-    pub(crate) survey: bool,
-    /// Schema 15: the survey settings' traverse tolerances.
-    pub(crate) traverse_tolerances: bool,
-    /// Schema 16: the survey settings' ground height and reduction to the grid.
-    pub(crate) ground: bool,
     /// Schema 19: the settings' layer states (docs/adr/0177 §4).
     pub(crate) layer_states: bool,
     /// Schema 17: a polyline's and a point's parts (`parts`, docs/adr/0174).
@@ -58,25 +52,10 @@ pub(crate) struct Features {
     pub(super) text_paths: bool,
     /// Schema 26: a layer's fields, `fields`.
     pub(crate) layer_fields: bool,
-    /// Schema 27: the settings' topology rules.
-    pub(crate) topology: bool,
-    /// Schema 28: the survey settings' a priori standard deviations.
-    pub(crate) survey_sigmas: bool,
     /// Schema 29: the `raster` kind.
     pub(super) rasters: bool,
     /// Schema 31: the `pointcloud` kind and a raster's `url`.
     pub(super) point_clouds: bool,
-    /// Schema 32: a layer node's `service` and `feed`, the settings'
-    /// `connections`.
-    pub(crate) services: bool,
-    /// Schema 33: the settings' `networks`.
-    pub(crate) networks: bool,
-    /// Schema 34: a layer node's `time`, `scenario` and `replaces`.
-    pub(crate) temporal: bool,
-    /// Schema 35: a layer node's `filter`.
-    pub(crate) filters: bool,
-    /// Schema 36: the label engine's fields, a layer style's `labels`, an object's `labelPins`.
-    pub(crate) labels: bool,
     /// Schema 37: the settings' `variables`.
     pub(crate) variables: bool,
     /// Schema 38: a raster's `dataset` and its look's `edges`.
@@ -87,8 +66,6 @@ pub(crate) struct Features {
     pub(crate) attachments: bool,
     /// Schema 41: a layer's `compose` (docs/adr/0226 §3, §4).
     pub(crate) compose: bool,
-    /// Schema 42: the settings' `addressLocators`.
-    pub(crate) addresses: bool,
     /// Schema 43: a dimension's `refs` (docs/adr/0249 §4).
     pub(super) dimension_refs: bool,
     /// Schema 44: the document's `sheets` (docs/adr/0251).
@@ -151,8 +128,6 @@ pub(crate) struct Features {
     /// Schema 131 (docs/adr/0733): a block insert's level and phase, a space's skirting finish, a schedule's fixtures,
     /// new fields, type filter, headings and subtotals.
     pub(crate) fixtures: bool,
-    /// Schema 132: the data profiles and mappings the project carries.
-    pub(crate) profile_files: bool,
     pub(crate) standard_docs: bool,
     /// Schema 180 (docs/adr/1000 §2): review notes.
     pub(crate) review_notes: bool,
@@ -166,21 +141,6 @@ pub(crate) struct Features {
     pub(crate) dimension_text_styles: bool,
     /// Schema 187 (docs/adr/1025): a leader style's text style.
     pub(crate) leader_text_styles: bool,
-    /// Schema 188: a map project's work structure.
-    pub(crate) map_work: bool,
-    pub(crate) map_work_relative: bool,
-    /// Schema 194: a map project's GNSS archive.
-    pub(crate) map_survey: bool,
-    /// Schema 195: a map project's terrain surfaces.
-    pub(crate) map_surfaces: bool,
-    /// Schema 196: a terrain surface's edits.
-    pub(crate) surface_edits: bool,
-    /// Schema 197: a map project's graded pads.
-    pub(crate) map_platforms: bool,
-    /// Schema 198: a map project's drawings kept with their sources' stamps.
-    pub(crate) map_drawings: bool,
-    /// Schema 199: a GNSS archive's baselines, known points and network adjustments.
-    pub(crate) gnss_network: bool,
     /// Schema 190 (docs/adr/1129): the accepted standards findings.
     pub(crate) standard_exceptions: bool,
     /// Schema 79: the grid, column, stair and ramp (docs/adr/0343).
@@ -193,36 +153,16 @@ pub(crate) struct Features {
     pub(crate) phases: bool,
     pub(crate) xrefs: bool,
     pub(crate) xref_paths: bool,
-    pub(crate) join_views: bool,
-    pub(crate) linear_events: bool,
-    pub(crate) lineage: bool,
-    /// Schema 98: a layer's source system and the map's system.
-    pub(crate) source_crs: bool,
+    /// Schema 98: the map's system.
+    pub(crate) map_srid: bool,
     /// Schema 102: a layer's type and the project's Otomatik seçim (docs/adr/0622 §5).
     pub(crate) layer_geometry: bool,
-    /// Schema 99: a topology exception's geometry digest (docs/adr/0589).
-    pub(crate) exception_digests: bool,
-    /// Schema 189: the topology quality profile and an exception's review fields.
-    pub(crate) topology_reviews: bool,
     /// Schema 100: a georeference record's `crs` (docs/adr/0594 §1).
     pub(crate) georef_crs: bool,
-    /// Schema 90: a layer time's system time attributes.
-    pub(crate) recorded_time: bool,
-    pub(crate) source_bases: bool,
-    /// Schema 92: a source base's field records.
-    pub(crate) source_field_bases: bool,
     /// Schema 85: an insert's clipping and a PDF underlay's page and look (docs/adr/0351).
     pub(crate) clipping: bool,
     /// Schema 86: the settings' heights and coordinate epoch (docs/adr/0519).
     pub(crate) heights: bool,
-    /// Schema 87: a network's turns and levels, a speed cost's periods.
-    pub(crate) network_turns: bool,
-    /// Schema 93: a network's terminals and subnetworks.
-    pub(crate) network_terminals: bool,
-    pub(crate) network_configs: bool,
-    pub(crate) network_profiles: bool,
-    /// Schema 96: a closure's weekdays and hours.
-    pub(crate) timed_closures: bool,
     /// Schema 88: a raster's georeference record.
     pub(crate) georef: bool,
     /// Schema 103: a raster's GeoPackage tile table.
@@ -230,77 +170,12 @@ pub(crate) struct Features {
     /// Schema 104: a layer field's kinds of docs/adr/0629 §2.
     pub(crate) field_kinds: bool,
     pub(crate) withheld_fields: bool,
-    /// Schema 133: a layer field's bound column, what the table makes and refers to.
-    pub(crate) field_columns: bool,
-    pub(crate) table_constraints: bool,
     /// Schema 135: what a CAD project is drawn for.
     pub(crate) cad_work: bool,
-    /// Schema 159: `cadWork` may be `road`.
-    pub(crate) road_work: bool,
-    /// Schema 166: a road template's pavement and a volume's rule.
-    pub(crate) road_pavement: bool,
-    /// Schema 167: a superelevation's axis of rotation.
-    pub(crate) road_pivot: bool,
-    /// Schema 168: a sample line set's clip, breaks method and curve step.
-    pub(crate) section_breaks: bool,
-    /// Schema 169: an earthwork volume's curve correction.
-    pub(crate) volume_curve: bool,
-    /// Schema 170: a corridor's vertical chord height and sampling check.
-    pub(crate) corridor_sampling: bool,
-    /// Schema 171: a mass haul diagram's unsuitable cut and barriers.
-    pub(crate) haul_sorting: bool,
-    /// Schema 172: a profile's crossings.
-    pub(crate) profile_crossings: bool,
-    /// Schema 173: a volume's numbered approvals and their history.
-    pub(crate) volume_history: bool,
-    /// Schema 174: a mass haul diagram's approved plan and its history.
-    pub(crate) haul_approval: bool,
-    /// Schema 175: a mass haul diagram's haul road network and its sites off the road.
-    pub(crate) haul_network: bool,
-    /// Schema 176: a volume factor row's densities and source.
-    pub(crate) volume_states: bool,
-    /// Schema 177: a template side's cut slope benches.
-    pub(crate) cut_benches: bool,
-    /// Schema 178: a corridor region's slope transition.
-    pub(crate) slope_transitions: bool,
-    /// Schema 179: an earthwork volume on a grid and its cell.
-    pub(crate) volume_grid: bool,
-    /// Schema 191: a road project's grades as rise over run, percent before.
-    pub(crate) road_grades: bool,
-    /// Schema 192: an alignment PI's ove.
-    pub(crate) road_ove: bool,
-    /// Schema 200: an alignment's design speed and a PI's own.
-    pub(crate) road_speed: bool,
-    /// Schema 201: an alignment's places beyond its ends.
-    pub(crate) road_places: bool,
-    /// Schema 202: a cloud record's vertical system.
-    pub(crate) road_cloud_heights: bool,
-    /// Schema 203: a cloud record's heights as the call said them.
-    pub(crate) road_cloud_conversions: bool,
-    /// Schema 204: a volume approval's sources and algorithm.
-    pub(crate) road_approval_sources: bool,
-    /// Schema 205: two surfaces' cut and fill zones kept as a drawing.
-    pub(crate) cutfill_drawings: bool,
-    /// Schema 212: a pipe run profile kept as a drawing, a network its source.
-    pub(crate) pipe_profile_drawings: bool,
-    pub(crate) sheet_contour_drawings: bool,
-    pub(crate) work_stamps: bool,
-    /// Schema 207: a known point's own velocity.
-    pub(crate) known_velocities: bool,
-    /// Schema 248: a GNSS archive's baseline sessions, kept limits, a network point's velocity.
-    pub(crate) gnss_sessions: bool,
-    /// Schema 249: the parcel register's stated lengths, drafts and approvals.
-    pub(crate) parcel_drafts: bool,
     /// Schema 251: a point cloud file's place in the drawing.
     pub(crate) cloud_poses: bool,
-    /// Schema 252: the adjustments the project keeps.
-    pub(crate) kept_adjustments: bool,
-    /// Schema 253: the reviews the project keeps of its monitoring jobs.
-    pub(crate) monitoring_reviews: bool,
     /// Schema 255: the layer each annotation tool draws on (usage review UR-003).
     pub(crate) tool_layers: bool,
-    /// Schema 256: a node's place on the mobile clients.
-    pub(crate) layer_mobile: bool,
     /// Schema 257: a text linked to a point without a scale, its name (docs/adr/9314).
     pub(crate) name_links: bool,
     /// The extension `kentos.pens` (docs/adr/9369): the project's named pens; set from the file's header, not the
@@ -324,26 +199,8 @@ pub(crate) struct Features {
     /// The extension `kentos.xyz` (docs/adr/9407 decision 18): a plane's Z, a spline's and a NURBS curve's Zs; from the
     /// header.
     pub(crate) xyz: bool,
-    /// The extension `kentos.plan-parts`: what an object is in the zoning plan; from the header.
-    pub(crate) plan_parts: bool,
-    /// Schema 209: a road drawing's record with its version and revision.
-    pub(crate) drawing_provenance: bool,
-    /// Schema 210: a map work approval's objects' digests.
-    pub(crate) approved_objects: bool,
-    /// Schema 211: a map work approval's objects' parts' digests.
-    pub(crate) approved_parts: bool,
-    /// Schema 213: a map work approval's objects' values.
-    pub(crate) approved_values: bool,
-    /// Schema 247: a map work item's typed layers' profile.
-    pub(crate) work_profiles: bool,
-    /// Schema 214: a terrain surface's edit that pastes another surface.
-    pub(crate) surface_pastes: bool,
     /// Schema 215: a review note's decision.
     pub(crate) review_decisions: bool,
-    /// Schema 216: the parcel register.
-    pub(crate) parcel_register: bool,
-    /// Schema 250: a zoning plan's kept symbol choices and plan change drafts.
-    pub(crate) zoning_drafts: bool,
     /// Schema 208: a constraint naming a boundary edge, a map bond (docs/adr/2580).
     pub(crate) boundary_bonds: bool,
     /// Schema 217 (docs/adr/8012): the project's plan cut height.
@@ -354,8 +211,6 @@ pub(crate) struct Features {
     pub(crate) extraction: bool,
     /// Schema 183 (docs/adr/1100 §3): the approved sheet template revisions.
     pub(crate) approved_sheet_templates: bool,
-    /// Schema 136: a layer's indexes.
-    pub(crate) layer_indexes: bool,
     /// Schema 137 (docs/adr/0770): constraints naming a wall's line or a jamb.
     pub(crate) arch_bonds: bool,
     pub(crate) arc_edge_bonds: bool,
@@ -442,10 +297,8 @@ pub(crate) struct Features {
     pub(crate) options: bool,
     /// Schema 151 (docs/adr/0795): a schedule of the program's units.
     pub(crate) unit_schedules: bool,
-    /// Schema 105: a join view's source table and summing columns.
-    pub(crate) join_sources: bool,
-    /// Schema 106: a layer's dataset description and derivation record.
-    pub(crate) datasets: bool,
+    /// Schema 106: a layer's derivation record.
+    pub(crate) derivations: bool,
     /// Schema 51: a reference's `along` place and block `path` (docs/adr/0263).
     pub(super) subref_extras: bool,
     /// Schema 54: an object's `wipeout` (docs/adr/0310).
@@ -486,12 +339,10 @@ pub(crate) struct Features {
     /// Schema 70: a face's tie's `gap` (docs/adr/0329 §3).
     pub(crate) hatch_gaps: bool,
     pub(crate) hatch_extras: bool,
-    /// Schema 72: the settings' `forms` and a layer field's `id`.
-    pub(crate) forms: bool,
+    /// Schema 72: a layer field's `id`, its several values and its rules.
+    pub(crate) field_rules: bool,
     /// Schema 73: the document's `constraints` (docs/adr/0334).
     pub(crate) constraints: bool,
-    /// Schema 74: the settings' `sources`.
-    pub(crate) sources: bool,
     /// Schema 48: an object's `lineType`, `lineTypeScale`, `transparency`,
     /// `order` and a block's object's `byLayer` (docs/adr/0260).
     pub(crate) look: bool,
@@ -510,9 +361,6 @@ pub(crate) struct Features {
     /// Whether an object has its persistent id (`uid`): the drawing's do, a
     /// block definition's do not.
     pub(super) uids: bool,
-    /// The GIS data's version in the root's `modules` (docs/adr/8054 §10): 1, a derivation's extension and
-    /// environment (docs/adr/8057 §15). Not the schema's: set by the root.
-    pub(crate) gis: u16,
 }
 
 impl Features {
@@ -529,9 +377,6 @@ impl Features {
             drawing_unit: schema >= SCHEMA_WITH_DRAWING_UNIT,
             second_srid: schema >= SCHEMA_WITH_SECOND_SRID,
             custom_crs: schema >= SCHEMA_WITH_CUSTOM_CRS,
-            survey: schema >= SCHEMA_WITH_SURVEY,
-            traverse_tolerances: schema >= SCHEMA_WITH_TRAVERSE_TOLERANCES,
-            ground: schema >= SCHEMA_WITH_GROUND,
             layer_states: schema >= SCHEMA_WITH_LAYER_STATES,
             line_parts: schema >= SCHEMA_WITH_LINE_PARTS,
             linked_texts: schema >= SCHEMA_WITH_LINKED_TEXTS,
@@ -542,19 +387,12 @@ impl Features {
             images: schema >= SCHEMA_WITH_IMAGES,
             text_paths: schema >= SCHEMA_WITH_TEXT_PATHS,
             layer_fields: schema >= SCHEMA_WITH_LAYER_FIELDS,
-            topology: schema >= SCHEMA_WITH_TOPOLOGY,
-            survey_sigmas: schema >= SCHEMA_WITH_SURVEY_SIGMAS,
             rasters: schema >= SCHEMA_WITH_RASTERS,
             point_clouds: schema >= SCHEMA_WITH_POINT_CLOUDS,
-            services: schema >= SCHEMA_WITH_SERVICES,
-            networks: schema >= SCHEMA_WITH_NETWORKS,
-            temporal: schema >= SCHEMA_WITH_TEMPORAL,
-            filters: schema >= SCHEMA_WITH_FILTERS,
             multidim: schema >= SCHEMA_WITH_MULTIDIM,
             measures: schema >= SCHEMA_WITH_MEASURES,
             attachments: schema >= SCHEMA_WITH_ATTACHMENTS,
             compose: schema >= SCHEMA_WITH_COMPOSE,
-            addresses: schema >= SCHEMA_WITH_ADDRESSES,
             dimension_refs: schema >= SCHEMA_WITH_DIMENSION_REFS,
             sheets: schema >= SCHEMA_WITH_SHEETS,
             requests: schema >= SCHEMA_WITH_REQUESTS,
@@ -582,9 +420,8 @@ impl Features {
             hatch_boundaries: schema >= crate::SCHEMA_WITH_HATCH_BOUNDARIES,
             hatch_gaps: schema >= crate::SCHEMA_WITH_HATCH_GAPS,
             hatch_extras: schema >= crate::SCHEMA_WITH_HATCH_EXTRAS,
-            forms: schema >= crate::SCHEMA_WITH_FORMS,
+            field_rules: schema >= crate::SCHEMA_WITH_FIELD_RULES,
             constraints: schema >= crate::SCHEMA_WITH_CONSTRAINTS,
-            sources: schema >= crate::SCHEMA_WITH_SOURCES,
             imperial: schema >= crate::SCHEMA_WITH_IMPERIAL,
             subref_extras: schema >= crate::SCHEMA_WITH_SUBREF_EXTRAS,
             nurbs: schema >= SCHEMA_WITH_NURBS,
@@ -617,7 +454,6 @@ impl Features {
             dimension_set_scales: schema >= crate::SCHEMA_WITH_DIMENSION_SET_SCALES,
             audit_exceptions: schema >= crate::SCHEMA_WITH_AUDIT_EXCEPTIONS,
             fixtures: schema >= crate::SCHEMA_WITH_FIXTURES,
-            profile_files: schema >= crate::SCHEMA_WITH_PROFILE_FILES,
             standard_docs: schema >= crate::SCHEMA_WITH_STANDARD_DOCS,
             review_notes: schema >= crate::SCHEMA_WITH_REVIEW_NOTES,
             long_patterns: schema >= crate::SCHEMA_WITH_LONG_PATTERNS,
@@ -625,14 +461,6 @@ impl Features {
             table_styles: schema >= crate::SCHEMA_WITH_TABLE_STYLES,
             dimension_text_styles: schema >= crate::SCHEMA_WITH_DIMENSION_TEXT_STYLES,
             leader_text_styles: schema >= crate::SCHEMA_WITH_LEADER_TEXT_STYLES,
-            map_work: schema >= crate::SCHEMA_WITH_MAP_WORK,
-            map_work_relative: schema >= crate::SCHEMA_WITH_MAP_WORK_RELATIVE,
-            map_survey: schema >= crate::SCHEMA_WITH_MAP_SURVEY,
-            map_surfaces: schema >= crate::SCHEMA_WITH_MAP_SURFACES,
-            surface_edits: schema >= crate::SCHEMA_WITH_SURFACE_EDITS,
-            map_platforms: schema >= crate::SCHEMA_WITH_MAP_PLATFORMS,
-            map_drawings: schema >= crate::SCHEMA_WITH_MAP_DRAWINGS,
-            gnss_network: schema >= crate::SCHEMA_WITH_GNSS_NETWORK,
             standard_exceptions: schema >= crate::SCHEMA_WITH_STANDARD_EXCEPTIONS,
             arch_elements: schema >= crate::SCHEMA_WITH_ARCH_ELEMENTS,
             tags: schema >= crate::SCHEMA_WITH_TAGS,
@@ -640,65 +468,18 @@ impl Features {
             phases: schema >= crate::SCHEMA_WITH_PHASES,
             xrefs: schema >= crate::SCHEMA_WITH_XREFS,
             xref_paths: schema >= crate::SCHEMA_WITH_XREF_PATHS,
-            join_views: schema >= crate::SCHEMA_WITH_JOIN_VIEWS,
-            linear_events: schema >= crate::SCHEMA_WITH_LINEAR_EVENTS,
-            lineage: schema >= crate::SCHEMA_WITH_LINEAGE,
-            source_crs: schema >= crate::SCHEMA_WITH_SOURCE_CRS,
+            map_srid: schema >= crate::SCHEMA_WITH_MAP_SRID,
             layer_geometry: schema >= crate::SCHEMA_WITH_LAYER_GEOMETRY,
-            exception_digests: schema >= crate::SCHEMA_WITH_EXCEPTION_DIGESTS,
-            topology_reviews: schema >= crate::SCHEMA_WITH_TOPOLOGY_REVIEWS,
             georef_crs: schema >= crate::SCHEMA_WITH_GEOREF_CRS,
-            recorded_time: schema >= crate::SCHEMA_WITH_RECORDED_TIME,
-            source_bases: schema >= crate::SCHEMA_WITH_SOURCE_BASES,
-            source_field_bases: schema >= crate::SCHEMA_WITH_SOURCE_FIELD_BASES,
             clipping: schema >= crate::SCHEMA_WITH_CLIPPING,
             heights: schema >= crate::SCHEMA_WITH_HEIGHTS,
-            network_turns: schema >= crate::SCHEMA_WITH_NETWORK_TURNS,
-            network_terminals: schema >= crate::SCHEMA_WITH_NETWORK_TERMINALS,
-            network_configs: schema >= crate::SCHEMA_WITH_NETWORK_CONFIGS,
-            network_profiles: schema >= crate::SCHEMA_WITH_NETWORK_PROFILES,
-            timed_closures: schema >= crate::SCHEMA_WITH_TIMED_CLOSURES,
             georef: schema >= crate::SCHEMA_WITH_GEOREF,
             raster_tiles: schema >= crate::SCHEMA_WITH_RASTER_TILES,
             field_kinds: schema >= crate::SCHEMA_WITH_FIELD_KINDS,
             withheld_fields: schema >= crate::SCHEMA_WITH_WITHHELD_FIELDS,
-            field_columns: schema >= crate::SCHEMA_WITH_FIELD_COLUMNS,
-            table_constraints: schema >= crate::SCHEMA_WITH_TABLE_CONSTRAINTS,
             cad_work: schema >= crate::SCHEMA_WITH_CAD_WORK,
-            road_work: schema >= crate::SCHEMA_WITH_ROAD_WORK,
-            road_pavement: schema >= crate::SCHEMA_WITH_ROAD_PAVEMENT,
-            road_pivot: schema >= crate::SCHEMA_WITH_ROAD_PIVOT,
-            section_breaks: schema >= crate::SCHEMA_WITH_SECTION_BREAKS,
-            volume_curve: schema >= crate::SCHEMA_WITH_VOLUME_CURVE,
-            corridor_sampling: schema >= crate::SCHEMA_WITH_CORRIDOR_SAMPLING,
-            haul_sorting: schema >= crate::SCHEMA_WITH_HAUL_SORTING,
-            profile_crossings: schema >= crate::SCHEMA_WITH_PROFILE_CROSSINGS,
-            volume_history: schema >= crate::SCHEMA_WITH_VOLUME_HISTORY,
-            haul_approval: schema >= crate::SCHEMA_WITH_HAUL_APPROVAL,
-            haul_network: schema >= crate::SCHEMA_WITH_HAUL_NETWORK,
-            volume_states: schema >= crate::SCHEMA_WITH_VOLUME_STATES,
-            cut_benches: schema >= crate::SCHEMA_WITH_CUT_BENCHES,
-            slope_transitions: schema >= crate::SCHEMA_WITH_SLOPE_TRANSITIONS,
-            volume_grid: schema >= crate::SCHEMA_WITH_VOLUME_GRID,
-            road_grades: schema >= crate::SCHEMA_WITH_ROAD_GRADES,
-            road_ove: schema >= crate::SCHEMA_WITH_ROAD_OVE,
-            road_speed: schema >= crate::SCHEMA_WITH_ROAD_SPEED,
-            road_places: schema >= crate::SCHEMA_WITH_ROAD_PLACES,
-            road_cloud_heights: schema >= crate::SCHEMA_WITH_ROAD_CLOUD_HEIGHTS,
-            road_cloud_conversions: schema >= crate::SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS,
-            road_approval_sources: schema >= crate::SCHEMA_WITH_ROAD_APPROVAL_SOURCES,
-            cutfill_drawings: schema >= crate::SCHEMA_WITH_CUTFILL_DRAWINGS,
-            pipe_profile_drawings: schema >= crate::SCHEMA_WITH_PIPE_PROFILE_DRAWINGS,
-            sheet_contour_drawings: schema >= crate::SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS,
-            work_stamps: schema >= crate::SCHEMA_WITH_WORK_STAMPS,
-            known_velocities: schema >= crate::SCHEMA_WITH_KNOWN_VELOCITIES,
-            gnss_sessions: schema >= crate::SCHEMA_WITH_GNSS_SESSIONS,
-            parcel_drafts: schema >= crate::SCHEMA_WITH_PARCEL_DRAFTS,
             cloud_poses: schema >= crate::SCHEMA_WITH_CLOUD_POSES,
-            kept_adjustments: schema >= crate::SCHEMA_WITH_KEPT_ADJUSTMENTS,
-            monitoring_reviews: schema >= crate::SCHEMA_WITH_MONITORING_REVIEWS,
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
-            layer_mobile: schema >= crate::SCHEMA_WITH_LAYER_MOBILE,
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
             pens: false,
             symbol_places: false,
@@ -709,22 +490,12 @@ impl Features {
             pattern_categories: false,
             working_elevation: false,
             xyz: false,
-            plan_parts: false,
-            drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
-            approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
-            approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,
-            approved_values: schema >= crate::SCHEMA_WITH_APPROVED_VALUES,
-            work_profiles: schema >= crate::SCHEMA_WITH_WORK_PROFILES,
-            surface_pastes: schema >= crate::SCHEMA_WITH_SURFACE_PASTES,
             review_decisions: schema >= crate::SCHEMA_WITH_REVIEW_DECISIONS,
-            parcel_register: schema >= crate::SCHEMA_WITH_PARCEL_REGISTER,
-            zoning_drafts: schema >= crate::SCHEMA_WITH_ZONING_DRAFTS,
             boundary_bonds: schema >= crate::SCHEMA_WITH_BOUNDARY_BONDS,
             plan_cut: schema >= crate::SCHEMA_WITH_PLAN_CUT,
             line_groups: schema >= crate::SCHEMA_WITH_LINE_GROUPS,
             extraction: schema >= crate::SCHEMA_WITH_EXTRACTION,
             approved_sheet_templates: schema >= crate::SCHEMA_WITH_APPROVED_SHEET_TEMPLATES,
-            layer_indexes: schema >= crate::SCHEMA_WITH_LAYER_INDEXES,
             arch_bonds: schema >= crate::SCHEMA_WITH_ARCH_BONDS,
             arc_edge_bonds: schema >= crate::SCHEMA_WITH_ARC_EDGE_BONDS,
             block_publications: schema >= crate::SCHEMA_WITH_BLOCK_PUBLICATIONS,
@@ -775,13 +546,10 @@ impl Features {
             program_shares: schema >= crate::SCHEMA_WITH_PROGRAM_SHARES,
             options: schema >= crate::SCHEMA_WITH_OPTIONS,
             unit_schedules: schema >= crate::SCHEMA_WITH_UNIT_SCHEDULES,
-            join_sources: schema >= crate::SCHEMA_WITH_JOIN_SOURCES,
-            datasets: schema >= crate::SCHEMA_WITH_DATASETS,
-            labels: schema >= SCHEMA_WITH_LABELS,
+            derivations: schema >= crate::SCHEMA_WITH_DERIVATIONS,
             variables: schema >= SCHEMA_WITH_VARIABLES,
             annotation: schema >= SCHEMA_WITH_ANNOTATION,
             uids: true,
-            gis: 0,
         }
     }
 
@@ -799,8 +567,6 @@ impl Features {
 pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
     matches!(key, "attrs" | "color" | "label" | "symbol" | "layerId")
         || (has.uids && key == "uid")
-        // A label pinned by hand: the drawing's objects only (a definition's have no persistent id).
-        || (has.labels && has.uids && key == "labelPins")
         // Photos and documents: the drawing's objects only (a definition's are not picked one by one).
         || (has.attachments && has.uids && key == "attachments")
         || (has.weights && key == "lineWeight")
@@ -813,8 +579,6 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         // The drawing's objects only: a definition's object names no object of the drawing.
         || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.hatch_backgrounds && key == "background")
-        // The drawing's objects only: the plan is the drawing's.
-        || (has.plan_parts && has.uids && key == "planPart")
         || (has.patterns && key == "linePattern")
         || (has.xyz && xyz_allowed(kind, key))
         || match kind {
@@ -998,8 +762,6 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                 key,
                 "sources" | "bounds" | "count" | "srid" | "style" | "opacity"
             ),
-            // A record has no fields of its own.
-            Kind::Record => false,
         }
 }
 

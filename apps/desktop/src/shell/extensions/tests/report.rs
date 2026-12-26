@@ -25,8 +25,8 @@ fn the_report_says_the_environment_and_hides_the_keys() {
     );
     gis.extension_failed(
         VITRIN,
-        "veri kaynağı “Örnek Belediyesi altlığı”",
-        "source_unreachable",
+        "panel “Örnek Belediyesi”",
+        "layer_not_found",
         &format!("Sunucu anahtarı reddetti: {key}"),
         Some(&traceback),
     );
@@ -39,7 +39,7 @@ fn the_report_says_the_environment_and_hides_the_keys() {
         "- Python gereksinimleri: shapely>=2.0,<2.1, numpy>=2.0,<3",
         "- Yetenekler: 12 istendi, 12 verildi",
         "- uv: ",
-        "Kod `source_unreachable`: Veritabanına ulaşılamadı",
+        "Kod `layer_not_found`: Adı verilen katman çizimde yok",
         "‹OpenAI API anahtarı gizlendi›",
         "File \"~/eklentiler/vitrin/src/vitrin/logic.py\"",
     ] {

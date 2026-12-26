@@ -55,7 +55,7 @@ pub struct Picks {
 
 /// The project settings Başka çizimden al takes (never the coordinate
 /// systems); the annotation heights too (docs/adr/0205 §1).
-pub const TAKEN_SETTINGS: [&str; 9] = [
+pub const TAKEN_SETTINGS: [&str; 8] = [
     "lengthDecimals",
     "areaDecimals",
     "areaUnit",
@@ -63,7 +63,6 @@ pub const TAKEN_SETTINGS: [&str; 9] = [
     "plotScale",
     "drawingFont",
     "drawingUnit",
-    "survey",
     "annotation",
 ];
 
@@ -538,19 +537,7 @@ pub(crate) fn take_layers(
                 let mut made = source.clone();
                 made["id"] = json!(free_id(str_of(source, "id"), taken));
                 made["children"] = json!([]);
-                // A scenario's links name the other drawing's layers, a filter's list its objects: they do not
-                // come; the time setting and the filter's condition do.
                 if let Some(o) = made.as_object_mut() {
-                    o.remove("scenario");
-                    o.remove("replaces");
-                    match o.get("filter").and_then(|f| f.get("expression")).cloned() {
-                        Some(e) if !e.is_null() => {
-                            o.insert("filter".to_owned(), json!({ "expression": e }));
-                        }
-                        _ => {
-                            o.remove("filter");
-                        }
-                    }
                     // A mask's targets name the other drawing's layers too: the mask does not
                     // come; the opacity and the mode do (docs/adr/0226 §3).
                     let empty = match o.get_mut("compose").and_then(Value::as_object_mut) {

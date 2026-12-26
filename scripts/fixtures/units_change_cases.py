@@ -38,7 +38,6 @@ METRES = {"mm": (1, 1000), "cm": (1, 100), "m": (1, 1), "in": (254, 10000), "ft"
 INVALID_REVISION = "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın."
 CONFLICT = "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın."
 CLOUDS = "Nokta bulutlarının noktaları dosyalarındadır; 1 bulut ölçeklenmedi."
-TOLERANCES = "Projenin toleransları (topoloji, ağlar) değişmedi; yeni boylara göre gözden geçirin."
 
 
 class Factor:
@@ -136,7 +135,7 @@ BLOCKS = [{
 HOME = {"minX": 0.0, "minY": 0.0, "maxX": 14.5, "maxY": 9.5}
 ORIGIN = p(5.0, 3.25)
 SETTINGS = {"srid": 0, "lengthDecimals": 1, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg", "plotScale": 50, "workspace": "cad",
-            "drawingUnit": "mm", "topology": {"tolerance": 0.001, "rules": [], "exceptions": []}}
+            "drawingUnit": "mm"}
 
 
 def setup(entities=None, unit="mm", locked=(), **over):
@@ -319,7 +318,6 @@ def warnings_for(entities):
     out = []
     if any(e["kind"] == "pointcloud" for e in entities):
         out.append(warning("point_clouds_kept", CLOUDS))
-    out.append(warning("tolerances_kept", TOLERANCES))
     return out
 
 
@@ -379,19 +377,19 @@ def cases():
             {"kind": "polygon", **base(2), "pts": [p(0.0, 0.0), p(4000.0, 0.0), p(4000.0, 3000.0), p(0.0, 3000.0)]}]
     f = Factor("m", "mm")
     out.append({"name": "Metre sanılan milimetrelik oda: 4000 × 3000 sayıları kalır, oda 4 × 3 m olur",
-                "setup": setup(wall, unit="m", topology=None),
+                "setup": setup(wall, unit="m"),
                 "steps": [step("execute", {"from": "m", "to": "mm", "geometry": "scale"}, done(output("m", "mm", "scale", f.value, 2, nb)),
                                {"entities": {"1": {**wall[0], "b": p(4.0, 0.0)}, "2": {**wall[1], "pts": [p(0.0, 0.0), p(4.0, 0.0), p(4.0, 3.0), p(0.0, 3.0)]}},
                                 "settings": {"drawingUnit": "mm"}})]})
 
     out.append({"name": "Boş çizim ölçeklenince ana görünüm ve çapa ölçeklenir; nesne yok",
-                "setup": setup([], topology=None),
+                "setup": setup([]),
                 "steps": [step("execute", {"from": "mm", "to": "m", "geometry": "scale"}, done(output("mm", "m", "scale", 1000.0, 0, nb)),
                                {"ids": [], "homeView": scale_bounds(HOME, Factor("mm", "m")), "origin": scale_point(ORIGIN, Factor("mm", "m")),
                                 "blocks": blocks_without_ids([scale_block(b, Factor("mm", "m")) for b in BLOCKS])})]})
 
     out.append({"name": "Bulutsuz, toleranssız çizim: uyarı yok",
-                "setup": setup(NO_CLOUD, topology=None),
+                "setup": setup(NO_CLOUD),
                 "steps": [step("execute", {"from": "mm", "to": "cm", "geometry": "scale"}, done(output("mm", "cm", "scale", 10.0, len(NO_CLOUD), nb)),
                                {"entities": {str(e["id"]): scale_entity(e, Factor("mm", "cm")) for e in NO_CLOUD}})]})
 

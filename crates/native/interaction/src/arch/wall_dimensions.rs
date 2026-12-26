@@ -545,7 +545,6 @@ impl WallDimensions {
             .into_iter()
             .filter(|l| {
                 !cx.doc.layers().is_locked(&l.id)
-                    && l.service.is_none()
                     && l.geometry
                         .is_none_or(|geometry| geometry.admits("dimension"))
             })

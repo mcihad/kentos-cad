@@ -460,11 +460,9 @@ impl<'d> Encoder<'d> {
                 }
             }
             // The last part's.
-            Entity::Image(_)
-            | Entity::Raster(_)
-            | Entity::Record(_)
-            | Entity::PointCloud(_)
-            | Entity::Leader(_) => self.object_c(entity, uid, f)?,
+            Entity::Image(_) | Entity::Raster(_) | Entity::PointCloud(_) | Entity::Leader(_) => {
+                self.object_c(entity, uid, f)?
+            }
             // Written by object.
             Entity::Point(_)
             | Entity::Line(_)
@@ -640,15 +638,6 @@ impl<'d> Encoder<'d> {
                         "tiles",
                         Val::Json(serde_json::to_value(t).unwrap_or_default()),
                     ));
-                }
-            }
-            // A record has no fields of its own; only the drawing's.
-            Entity::Record(_) => {
-                if uid.is_none() {
-                    self.path.push(Seg::Name(kind));
-                    return Err(
-                        self.fail(Code::BadValue, "blok tanımında geometrisiz kayıt olamaz")
-                    );
                 }
             }
             Entity::PointCloud(e) => {

@@ -72,7 +72,7 @@ pub struct Manifest {
     pub dependencies: Dependencies,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub python: Option<PythonProject>,
-    /// The vertical extension's layers, domains and relations.
+    /// The vertical extension's layers and value lists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schema_file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -485,7 +485,7 @@ pub struct RibbonItem {
     pub form: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data_source: Option<String>,
-    /// A KentOS command by its id (`cad.layers.service`): a button with no code of the extension's.
+    /// A KentOS command by its id (`cad.layers.edit`): a button with no code of the extension's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub builtin: Option<String>,
     #[serde(default)]
@@ -1045,7 +1045,7 @@ fn is_handler(handler: &str) -> bool {
     }
 }
 
-/// A KentOS command's id (`cad.layers.service`).
+/// A KentOS command's id (`cad.layers.edit`).
 fn is_command_id(id: &str) -> bool {
     id.split('.').count() >= 2
         && id.split('.').all(|part| {
@@ -1399,7 +1399,7 @@ impl Checker<'_> {
                 self.add(
                     "manifest_builtin",
                     format!("{at}/builtin"),
-                    format!("“{command}” bir KentOS komut kimliği değil (ör. cad.layers.service)."),
+                    format!("“{command}” bir KentOS komut kimliği değil (ör. cad.layers.edit)."),
                 );
             }
             return;

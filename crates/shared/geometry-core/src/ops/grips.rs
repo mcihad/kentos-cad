@@ -107,7 +107,7 @@ pub fn entity_grips(e: &Shape) -> Vec<Vec2> {
         // None: its place is the file's georeference, not to be pulled by chance.
         Shape::Raster { .. } => Vec::new(),
         // None: a cloud's place is its files'.
-        Shape::PointCloud { .. } | Shape::Record {} => Vec::new(),
+        Shape::PointCloud { .. } => Vec::new(),
         // Its path's, as a polyline's: vertices then edges' middles (docs/adr/0339 §1).
         Shape::Wall { .. } => crate::geom::wall::path_of(e)
             .map(|p| entity_grips(&p))
@@ -437,7 +437,7 @@ pub fn move_grip(e: &Entity, index: usize, p: Vec2) -> Option<Entity> {
         // Its corner moves it; a column's end on its top line sets the column's width (docs/adr/0184 §2).
         Shape::Table { .. } => crate::geom::table::table_geom(&e.shape)?.moved_grip(index, p)?,
         // No grips.
-        Shape::Raster { .. } | Shape::PointCloud { .. } | Shape::Record {} => return None,
+        Shape::Raster { .. } | Shape::PointCloud { .. } => return None,
         // Moved above by its path.
         Shape::Wall { .. } => return None,
         // A path's point moves; a column moves whole (docs/adr/0343 §2).

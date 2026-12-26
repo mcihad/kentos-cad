@@ -4,7 +4,7 @@
 //! scripts/fixtures/layer_purge_cases.py).
 //!
 //! What may go: the layers (not the active one, not locked with their groups'
-//! locks, not drawn from a map service: docs/adr/0248 §1), the groups (not
+//! locks), the groups (not
 //! locked), the block definitions, the project library's symbols and assets.
 //! Something stays when anything that stays uses it: a layer an object of
 //! the drawing or of a staying definition is on;
@@ -253,9 +253,7 @@ fn removable(src: &PurgeSource<'_>, locked: &HashSet<String>) -> HashSet<Key> {
             continue;
         }
         match n.kind {
-            // A layer drawn from a map service holds no objects but draws the
-            // service: it is in use (docs/adr/0248 §1).
-            LayerNodeType::Layer if n.id != src.active && n.service.is_none() => {
+            LayerNodeType::Layer if n.id != src.active => {
                 out.insert(key(PurgeKind::Layers, &n.id));
             }
             LayerNodeType::Group => {

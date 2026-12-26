@@ -339,37 +339,7 @@ impl Document {
                 node.name
             )));
         }
-        let fields = keep_field_ids(
-            &node.fields,
-            fields,
-            renames,
-            &kentos_contracts::forms_of_layer(&self.settings.forms, id),
-            &[],
-        );
-        // A linked field's values are its list's: a new link to a list the project lacks
-        // or one the field cannot take is refused, a list gone leaves the copy.
-        for f in &fields {
-            let Some(id) = &f.domain else { continue };
-            let held = node
-                .fields
-                .iter()
-                .any(|o| o.key() == f.key() && o.domain.as_deref() == Some(id));
-            match self.settings.domains.iter().find(|d| d.id == *id) {
-                None if !held => {
-                    return Err(Refusal(format!(
-                        "“{}” alanının bağlandığı “{id}” değer listesi projede yok.",
-                        f.label()
-                    )));
-                }
-                Some(d) => {
-                    if let Some(problem) = kentos_contracts::link_problem(d, f) {
-                        return Err(Refusal(problem));
-                    }
-                }
-                None => {}
-            }
-        }
-        let (fields, _) = kentos_contracts::follow_domains(&fields, &self.settings.domains);
+        let fields = keep_field_ids(&node.fields, fields, renames);
         if let Some(problem) = fields_problem(&fields) {
             return Err(Refusal(problem));
         }
@@ -400,21 +370,6 @@ impl Document {
                 changes.push((Slot(e.base().id), entity));
             }
         }
-        let mut next_node = node.clone();
-        // The subtypes follow the fields: what is gone leaves them.
-        next_node.subtypes = node
-            .subtypes
-            .as_ref()
-            .and_then(|s| kentos_contracts::follow_subtypes(s, &fields));
-        next_node.contingents = kentos_contracts::follow_contingents(
-            &node.contingents,
-            &fields,
-            next_node.subtypes.as_ref(),
-        );
-        // A record rule's fields follow too; its expression followed the renames.
-        next_node.rules = kentos_contracts::follow_layer_rules(&next_node.rules, &fields);
-        // An index over a field that is gone goes whole.
-        next_node.indexes = kentos_contracts::follow_layer_indexes(&node.indexes, &fields);
         if before == fields && changes.is_empty() {
             return Ok(false);
         }
@@ -427,7 +382,6 @@ impl Document {
                 after: fields,
             });
         }
-        ops.extend(followed_ops(node, &next_node));
         let _ = self.transact(labels::LAYER_FIELDS, |doc| {
             if !ops.is_empty() {
                 doc.record(ops, labels::LAYER_FIELDS);
@@ -438,79 +392,37 @@ impl Document {
         Ok(true)
     }
 
-    /// Gives a layer its actions and card (docs/adr/0225 §4, §5), or takes
-    /// them away (no actions, no card), as one undo step named `label`.
-    /// Refused with nothing changed: actions or a
-    /// card on a group or on a layer drawn from a service, or broken by the
-    /// contract's rules. Whether their templates compile is the command's.
-    /// An unknown id changes nothing; returns whether it changed.
-    pub fn set_layer_info(
+    /// Gives a layer its derivation record (what a tool made it from), or takes it away, as one undo step named
+    /// `label`. Refused with nothing changed on a group and when the record breaks the contract's rules. An unknown
+    /// id changes nothing; returns whether it changed.
+    pub fn set_layer_derivation(
         &mut self,
         id: &str,
-        next: crate::history::LayerInfo,
+        next: Option<kentos_contracts::LayerDerivation>,
         label: &str,
     ) -> Result<bool, Refusal> {
         let Some(node) = self.layers.get(id) else {
             return Ok(false);
         };
-        let name = &node.name;
-        if !next.actions.is_empty() || next.card.is_some() {
+        if let Some(derivation) = &next {
             if node.kind == LayerNodeType::Group {
                 return Err(Refusal(format!(
-                    "“{name}” bir grup; eylemler ve bilgi kartı yalnız katmanın olur."
+                    "“{}” bir grup; türetim kaydı yalnız katmanın olur.",
+                    node.name
                 )));
             }
-            if node.service.is_some() {
-                return Err(Refusal(format!(
-                    "“{name}” servisten çizilir; nesnesi olmayan katmanın eylemi ve kartı olmaz."
-                )));
-            }
-            if let Some(problem) = kentos_contracts::actions_problem(&next.actions)
-                .or_else(|| next.card.as_ref().and_then(|c| c.problem()))
-            {
-                return Err(Refusal(format!("Katmanın eylemleri ve kartı: {problem}.")));
-            }
-        }
-        if next.dataset.is_some() || next.derivation.is_some() || next.origin.is_some() {
-            if node.kind == LayerNodeType::Group {
-                return Err(Refusal(format!(
-                    "“{name}” bir grup; veri kümesi bilgisi, türetim kaydı ve kaynağı yalnız katmanın olur."
-                )));
-            }
-            if let Some(problem) = next
-                .origin
-                .as_ref()
-                .and_then(kentos_contracts::layer_origin_problem)
-            {
-                return Err(Refusal(problem));
-            }
-            if let Some(problem) = next
-                .dataset
-                .as_ref()
-                .and_then(kentos_contracts::dataset_problem)
-                .or_else(|| {
-                    next.derivation
-                        .as_ref()
-                        .and_then(kentos_contracts::derivation_problem)
-                })
-            {
+            if let Some(problem) = kentos_contracts::derivation_problem(derivation) {
                 return Err(Refusal(problem));
             }
         }
-        let before = crate::history::LayerInfo {
-            actions: node.actions.clone(),
-            card: node.card.clone(),
-            dataset: node.dataset.clone(),
-            derivation: node.derivation.clone(),
-            origin: node.origin.clone(),
-        };
+        let before = node.derivation.clone();
         if before == next {
             return Ok(false);
         }
-        let op = Op::LayerInfo {
+        let op = Op::LayerDerivation {
             layer: id.to_owned(),
-            before: Box::new(before),
-            after: Box::new(next),
+            before: before.map(Box::new),
+            after: next.map(Box::new),
         };
         self.record(vec![op], label);
         Ok(true)
@@ -791,8 +703,7 @@ impl Document {
 
     /// [`Document::add_layer`] at `index` among the group's nodes (first on
     /// top; none or past the end: last, drawn under everything else) and
-    /// named `label` (none: “Katman ekle” or “Grup ekle”), as
-    /// `cad.layers.service` places a service layer.
+    /// named `label` (none: “Katman ekle” or “Grup ekle”).
     pub fn add_layer_at(
         &mut self,
         new: NewLayer,
@@ -1004,34 +915,24 @@ pub(crate) fn set_slot(entity: &mut Entity, slot: Slot) {
 }
 
 /// A layer's new fields keep their stable ids: a field keeps the id it had (found
-/// by its rename's source or by its name); a field a form of the layer binds by its name gets that
-/// name as its id when it is renamed, so the form still finds it. A new field whose name a kept id
-/// already holds gets a fresh id, the name and a number. A field given an id keeps it.
+/// by its rename's source or by its name). A new field whose name a kept id already holds, a renamed
+/// field's old name too, gets a fresh id, the name and a number. A field given an id keeps it.
 pub(crate) fn keep_field_ids(
     before: &[LayerField],
     mut fields: Vec<LayerField>,
     renames: &[(String, String)],
-    forms: &[&kentos_contracts::ProjectForm],
-    keyed: &[String],
 ) -> Vec<LayerField> {
-    let bound: HashSet<&str> = forms
-        .iter()
-        .flat_map(|f| f.bound_keys())
-        .chain(keyed.iter().map(String::as_str))
-        .collect();
     for f in fields.iter_mut().filter(|f| f.id.is_none()) {
-        let source = renames
-            .iter()
-            .find(|(_, new)| *new == f.name)
-            .map_or(f.name.as_str(), |(old, _)| old.as_str());
+        let source = match renames.iter().find(|(_, new)| *new == f.name) {
+            Some((old, _)) => old.as_str(),
+            // The field of this name has another now: this one is new.
+            None if renames.iter().any(|(old, _)| *old == f.name) => continue,
+            None => f.name.as_str(),
+        };
         let Some(old) = before.iter().find(|b| b.name == source) else {
             continue;
         };
-        if old.id.is_some() {
-            f.id.clone_from(&old.id);
-        } else if old.name != f.name && bound.contains(old.name.as_str()) {
-            f.id = Some(old.name.clone());
-        }
+        f.id.clone_from(&old.id);
     }
     // A key held twice: the field whose name it is (a new or untouched field) moves to a fresh id.
     let ids: HashSet<String> = fields.iter().filter_map(|f| f.id.clone()).collect();
@@ -1050,100 +951,4 @@ pub(crate) fn keep_field_ids(
         f.id = Some(fresh);
     }
     fields
-}
-
-/// The undo step's parts for a layer's own places that a rename changed: its
-/// table rules, filter, labels, time, card and actions.
-fn followed_ops(node: &kentos_contracts::LayerNode, next: &kentos_contracts::LayerNode) -> Vec<Op> {
-    let layer = &node.id;
-    let mut ops = Vec::new();
-    if node.subtypes != next.subtypes {
-        ops.push(Op::LayerSubtypes {
-            layer: layer.clone(),
-            before: node.subtypes.clone().map(Box::new),
-            after: next.subtypes.clone().map(Box::new),
-        });
-    }
-    if node.contingents != next.contingents {
-        ops.push(Op::LayerContingents {
-            layer: layer.clone(),
-            before: node.contingents.clone(),
-            after: next.contingents.clone(),
-        });
-    }
-    if node.rules != next.rules {
-        ops.push(Op::LayerRules {
-            layer: layer.clone(),
-            before: node.rules.clone(),
-            after: next.rules.clone(),
-        });
-    }
-    if node.indexes != next.indexes {
-        ops.push(Op::LayerIndexes {
-            layer: layer.clone(),
-            before: node.indexes.clone(),
-            after: next.indexes.clone(),
-        });
-    }
-    if node.table_styles != next.table_styles {
-        ops.push(Op::LayerTableStyles {
-            layer: layer.clone(),
-            before: node.table_styles.clone(),
-            after: next.table_styles.clone(),
-        });
-    }
-    if node.filter != next.filter {
-        ops.push(Op::LayerFilter {
-            layer: layer.clone(),
-            before: node.filter.clone().map(Box::new),
-            after: next.filter.clone().map(Box::new),
-        });
-    }
-    if node.style != next.style {
-        ops.push(Op::LayerStyle {
-            layer: layer.clone(),
-            before: Box::new(node.style.clone()),
-            after: Box::new(next.style.clone()),
-        });
-    }
-    if node.time != next.time {
-        let was = crate::history::Temporal {
-            time: node.time.clone(),
-            scenario: node.scenario.clone(),
-            replaces: node.replaces.clone(),
-        };
-        ops.push(Op::LayerTemporal {
-            layer: layer.clone(),
-            after: Box::new(crate::history::Temporal {
-                time: next.time.clone(),
-                ..was.clone()
-            }),
-            before: Box::new(was),
-        });
-    }
-    if node.actions != next.actions
-        || node.card != next.card
-        || node.dataset != next.dataset
-        || node.derivation != next.derivation
-        || node.origin != next.origin
-    {
-        ops.push(Op::LayerInfo {
-            layer: layer.clone(),
-            before: Box::new(crate::history::LayerInfo {
-                actions: node.actions.clone(),
-                card: node.card.clone(),
-                dataset: node.dataset.clone(),
-                derivation: node.derivation.clone(),
-                origin: node.origin.clone(),
-            }),
-            after: Box::new(crate::history::LayerInfo {
-                actions: next.actions.clone(),
-                card: next.card.clone(),
-                dataset: next.dataset.clone(),
-                derivation: next.derivation.clone(),
-                origin: next.origin.clone(),
-            }),
-        });
-    }
-    ops
 }

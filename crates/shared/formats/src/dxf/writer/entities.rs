@@ -758,15 +758,6 @@ impl Writer<'_> {
                 );
                 false
             }
-            // Nor a record without a geometry.
-            Entity::Record(_) => {
-                self.report.skip(
-                    "Kayıt",
-                    "DXF'e geometrisiz kayıt yazılmaz: DXF'in nesneleri geometrilidir",
-                    0,
-                );
-                false
-            }
             // Nor a point cloud.
             Entity::PointCloud(_) => {
                 self.report.skip(

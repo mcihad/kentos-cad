@@ -49,8 +49,6 @@ pub struct ImportPlan {
     /// A group at the top of the tree the new layers go into (made if
     /// missing); without it they go to the top of the tree.
     pub group: Option<String>,
-    /// The system the file's objects came from, when it declared one: the new layers record it.
-    pub source_srid: Option<u32>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -438,64 +436,6 @@ pub fn free_layer_name(doc: &Document, base: &str) -> String {
         .unwrap_or_else(|| base.to_owned())
 }
 
-/// The file an import window read, told to the layers it makes: its format as a word (`gpx`,
-/// `nmea`, `ncn`), its path and its bytes.
-pub struct FileOrigin<'a> {
-    pub driver: &'a str,
-    pub path: &'a std::path::Path,
-    pub bytes: &'a [u8],
-}
-
-/// [`apply_import`] of an import window's file, each new layer told where its objects came from (the format, the
-/// file, its SHA-256, the time) in the import's one undo step. A file without a full path, or a format that is no
-/// word, records nothing.
-pub fn apply_file_import(
-    doc: &mut Document,
-    entities: Vec<Entity>,
-    plan: &ImportPlan,
-    origin: Option<FileOrigin<'_>>,
-) -> Result<Applied, String> {
-    let group = doc.begin_group(&plan.label);
-    let applied = match apply_import(doc, entities, Vec::new(), plan) {
-        Ok(applied) => applied,
-        Err(why) => {
-            doc.cancel_group(group);
-            return Err(why);
-        }
-    };
-    if let Some(o) = origin.filter(|o| o.path.is_absolute()) {
-        use sha2::{Digest, Sha256};
-        let sha256: String = Sha256::digest(o.bytes)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        // To the second, as the record keeps it.
-        let seconds = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs());
-        let at = format!(
-            "{}Z",
-            kentos_geometry_core::time::write(seconds as f64 * 1000.0, false)
-        );
-        for (id, _) in &applied.made {
-            let Some(mut info) = doc.layers().info_of(id) else {
-                continue;
-            };
-            info.origin = Some(kentos_commands::LayerOrigin {
-                driver: o.driver.to_owned(),
-                address: o.path.display().to_string(),
-                table: None,
-                sha256: Some(sha256.clone()),
-                at: at.clone(),
-            });
-            // A record the check refuses (a format that is no word) is left out rather than failing the import.
-            let _ = doc.set_layer_info(id, info, "Kaynağı");
-        }
-    }
-    doc.end_group(group);
-    Ok(applied)
-}
-
 /// An id no node of the tree has, readable from the name (`import-parsel-2`).
 fn fresh_id(name: &str, taken: &mut HashSet<String>) -> String {
     let mut slug = String::new();
@@ -660,18 +600,8 @@ fn make_layers(
             style: (**style).clone(),
             snap: None,
             fields: fields.clone(),
-            service: None,
-            data: None,
-            feed: None,
-            time: None,
-            scenario: None,
-            replaces: None,
-            actions: Vec::new(),
-            card: None,
             compose: None,
-            filter: None,
             plot: *plot,
-            source_crs: plan.source_srid.and_then(kentos_project::wkt2::source_crs),
             geometry: None,
         };
         let id = doc
@@ -1209,7 +1139,6 @@ fn finite(e: &Entity) -> bool {
                 fs(&e.raster.affine) && e.raster.opacity.is_none_or(f64::is_finite)
             }
             Entity::PointCloud(e) => crate::edit::cloud_finite(&e.cloud),
-            Entity::Record(_) => true,
             Entity::Leader(e) => ps(&e.pts) && fs(&[e.height, e.rotation]),
             Entity::Table(e) => {
                 p(&e.p)
@@ -1279,7 +1208,6 @@ mod tests {
             label: None,
             symbol: None,
             line_weight: None,
-            label_pins: Vec::new(),
             attachments: Vec::new(),
         }
     }
@@ -1329,7 +1257,6 @@ mod tests {
             .collect();
         let target = layer_named(&doc, "NOKTALAR").expect("found").id.clone();
         let plan = ImportPlan {
-            source_srid: None,
             label: "Koordinat listesi: a.ncn".into(),
             layers: vec![("0".into(), LayerTarget::Existing(target))],
             group: None,
@@ -1353,7 +1280,6 @@ mod tests {
     fn new_layers_go_into_the_named_group_and_unchosen_layers_stay_out() {
         let mut doc = doc();
         let plan = ImportPlan {
-            source_srid: None,
             label: "DXF: plan.dxf".into(),
             layers: vec![
                 (
@@ -1445,7 +1371,6 @@ mod tests {
             vec![line("PARSEL")],
             Vec::new(),
             &ImportPlan {
-                source_srid: None,
                 label: "DXF: plan.dxf".into(),
                 layers: vec![("PARSEL".into(), LayerTarget::Existing(parsel))],
                 group: Some("plan.dxf".into()),
@@ -1470,7 +1395,6 @@ mod tests {
             vec![point("0", 1.0, 2.0)],
             Vec::new(),
             &ImportPlan {
-                source_srid: None,
                 label: "x".into(),
                 layers: vec![("0".into(), LayerTarget::Existing("k".into()))],
                 group: None,
@@ -1487,7 +1411,6 @@ mod tests {
             vec![point("0", 1.0, 2.0)],
             Vec::new(),
             &ImportPlan {
-                source_srid: None,
                 label: "x".into(),
                 layers: vec![
                     (
@@ -1568,7 +1491,6 @@ mod tests {
         })
         .expect("the drawing's own");
         let plan = ImportPlan {
-            source_srid: None,
             label: "DXF: plan.dxf".into(),
             layers: vec![("0".into(), LayerTarget::Existing("a".into()))],
             group: None,
@@ -1616,7 +1538,6 @@ mod tests {
     fn a_large_import_adds_its_blocks_first_and_durdur_takes_them_back() {
         let mut doc = doc();
         let plan = ImportPlan {
-            source_srid: None,
             label: "DXF: büyük.dxf".into(),
             layers: vec![("0".into(), LayerTarget::Existing("a".into()))],
             group: None,
@@ -1661,7 +1582,6 @@ mod tests {
     fn an_insert_of_a_block_the_file_did_not_bring_is_refused() {
         let mut doc = doc();
         let plan = ImportPlan {
-            source_srid: None,
             label: "DXF: plan.dxf".into(),
             layers: vec![("0".into(), LayerTarget::Existing("a".into()))],
             group: None,
@@ -1836,7 +1756,6 @@ mod tests {
         settings.line_types = vec![line_type("Kesik")];
         doc.set_settings(settings);
         let plan = ImportPlan {
-            source_srid: None,
             label: "DWG: tipler.dwg".into(),
             layers: vec![("0".into(), LayerTarget::Existing("a".into()))],
             group: None,
@@ -1876,7 +1795,6 @@ mod tests {
         settings.text_styles = vec![text_style("0192f1a0-0000-7000-8000-000000000001", "Ada no")];
         doc.set_settings(settings);
         let plan = ImportPlan {
-            source_srid: None,
             label: "DXF: stiller.dxf".into(),
             layers: vec![("0".into(), LayerTarget::Existing("a".into()))],
             group: None,

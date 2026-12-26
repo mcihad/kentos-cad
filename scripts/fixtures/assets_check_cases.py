@@ -9,11 +9,11 @@ Writes fixtures/commands/v1/cad.assets.check.json with Python's standard library
 - a linked file is looked for at its path when absolute, then at its relative path from the open drawing's folder; an
   external reference, a linked image and a raster also in the project's search paths (`xrefPaths`), each first with its
   relative path, then with its file's name; the places looked in are said when nothing is found;
-- its state: `changed` when a SHA-256 is kept (an external reference's `digest`, a linked table's `digest`, a bound
-  layer's `revision`) and the file's is another (`digests` asked), `missing` when not found, `unloaded`, `remote` for an
-  address, `database` for a database's table, else `ok`;
+- its state: `changed` when a SHA-256 is kept (an external reference's `digest`, a linked table's `digest`)
+  and the file's is another (`digests` asked), `missing` when not found, `unloaded`, `remote` for an
+  address, else `ok`;
 - the order: external references by block, the drawing's objects (an object's file, then its attachments), the other
-  blocks' objects, the bound layers' sources.
+  blocks' objects.
 
 The files looked at are the repository's fixtures (`$fixture:` paths); their SHA-256 is read here.
 """
@@ -151,7 +151,7 @@ def find_xref(path, relative, drawing, search, digest):
 
 
 def status(kind, path, *, relative=None, drawing=None, search=(), digest=None, digests=True, uid=None, block=None,
-           source=None, name=None):
+           name=None):
     if kind == "xref":
         found, via, tried = find_xref(path, relative, drawing, list(search), digest)
     else:
@@ -165,7 +165,7 @@ def status(kind, path, *, relative=None, drawing=None, search=(), digest=None, d
     else:
         state = "ok"
     out = {"kind": kind}
-    for k, v in (("uid", uid), ("block", block), ("source", source)):
+    for k, v in (("uid", uid), ("block", block)):
         if v is not None:
             out[k] = v
     out["name"] = name if name is not None else posixpath.basename(path)
@@ -278,7 +278,6 @@ TIF = fx("raster/v1/files/i8.tif")
 CSV = fx("pointcloud/v1/files/bulut.csv")
 TABLE = fx("table/v1/files/cubuk.csv")
 PDF = fx("interaction/v1/belgeler/tapu-101-5.pdf")
-KEPT = fx("table/v1/files/cubuk.csv")  # any file that is there: an earlier project's bound layer keeps its link
 
 
 def xref_block(path, digest, ident=XREF_ID, name="Plan", relative=None, unloaded=False):
@@ -296,11 +295,6 @@ def xref_block(path, digest, ident=XREF_ID, name="Plan", relative=None, unloaded
 def insert(block):
     return {"kind": "insert", "layerId": "cizim", "attrs": {}, "block": block, "p": {"x": 0.0, "y": 0.0}, "scale": 1.0,
             "rotation": 0.0}
-
-
-def source_link(path, revision, ident="kaynak-1", layer_id="bagli"):
-    return {"id": ident, "kind": "geopackage", "path": path, "table": "parsel", "layer": layer_id,
-            "revision": revision, "digest": "0" * 64, "srid": 5256, "writable": True}
 
 
 cases = []
@@ -395,29 +389,11 @@ add("sıradan bloğun nesnesinin bağlı dosyası bloğuyla",
     drawing([insert(BLOCK_ID)], blocks=[{"id": BLOCK_ID, "name": "Pafta başlığı", "base": {"x": 0.0, "y": 0.0},
                                          "entities": [{**image(PNG, layerId=""), "id": 1}]}]), {},
     [status("image", PNG, block=BLOCK_ID)])
-SOURCES_LAYERS = [layer("cizim", "Çizim"), layer("bagli", "Parsel"), layer("pg", "Kadastro")]
-add("bağlı katmanın kaynağı okunduğu gibi", drawing(settings={"sources": [source_link(KEPT, sha(KEPT))]}, layers=SOURCES_LAYERS), {},
-    [status("source", KEPT, digest=sha(KEPT), source="kaynak-1")])
-add("bağlı katmanın kaynağı değişti", drawing(settings={"sources": [source_link(KEPT, "2" * 64)]}, layers=SOURCES_LAYERS), {},
-    [status("source", KEPT, digest="2" * 64, source="kaynak-1")])
-add("bağlı katmanın kaynağı yerinde yok, göreli yolundan bulunur",
-    drawing(settings={"sources": [{**source_link("/yok/cubuk.csv", sha(KEPT)), "relative": "../table/v1/files/cubuk.csv"}]},
-            layers=SOURCES_LAYERS),
-    {"drawing": fx("xref/ana.kcad")},
-    [status("source", "/yok/cubuk.csv", relative="../table/v1/files/cubuk.csv", drawing=fx("xref/ana.kcad"), digest=sha(KEPT),
-            source="kaynak-1")])
-add("veritabanı tablosuna bakılmaz",
-    drawing(settings={"sources": [{**source_link("postgresql://kentos@localhost:5432/kadastro", "3" * 64, ident="kaynak-2",
-                                                 layer_id="pg"), "kind": "postgis", "table": "public.parsel"}]},
-            layers=SOURCES_LAYERS), {},
-    [{"kind": "source", "source": "kaynak-2", "name": "public.parsel", "path": "postgresql://kentos@localhost:5432/kadastro",
-      "via": "database", "state": "database"}])
-MIXED = drawing([insert(XREF_ID), image(PNG), table(TABLE, "0" * 64)], blocks=[xref_block(PLAN, PLAN_SHA)],
-                settings={"sources": [source_link(KEPT, sha(KEPT))]}, layers=SOURCES_LAYERS)
+MIXED = drawing([insert(XREF_ID), image(PNG), table(TABLE, "0" * 64)], blocks=[xref_block(PLAN, PLAN_SHA)])
 MIXED_ALL = [status("xref", PLAN, digest=PLAN_SHA, block=XREF_ID, name="Plan"), status("image", PNG, uid="$uidOf:2"),
-             status("table", TABLE, digest="0" * 64, uid="$uidOf:3"), status("source", KEPT, digest=sha(KEPT), source="kaynak-1")]
-add("sıra: dış başvurular, çizimin nesneleri, kaynaklar; sayılar durumlarına göre", MIXED, {}, MIXED_ALL)
-add("yalnız istenen türler", MIXED, {"kinds": ["image", "source"]}, [MIXED_ALL[1], MIXED_ALL[3]])
+             status("table", TABLE, digest="0" * 64, uid="$uidOf:3")]
+add("sıra: dış başvurular, çizimin nesneleri; sayılar durumlarına göre", MIXED, {}, MIXED_ALL)
+add("yalnız istenen türler", MIXED, {"kinds": ["image", "table"]}, [MIXED_ALL[1], MIXED_ALL[2]])
 add("yalnız dış başvurular", MIXED, {"kinds": ["xref"]}, [MIXED_ALL[0]])
 add("plan aynı cevabı verir, yazmaz", MIXED, {}, MIXED_ALL, op="plan")
 cases.append({"name": "doğrulama", "setup": MIXED, "steps": [{"op": "validate", "input": {},

@@ -946,7 +946,6 @@ pub fn shape(entity: &Entity) -> Shape {
         Entity::Image(i) => core_image(&i.image),
         Entity::Raster(r) => core_raster(&r.raster),
         Entity::PointCloud(c) => core_cloud(&c.cloud),
-        Entity::Record(_) => Shape::Record {},
         Entity::Wall(w) => kentos_formats::walls::core_wall(&w.wall),
         Entity::Opening(o) => kentos_formats::openings::core_opening(&o.opening),
         Entity::Space(s) => kentos_formats::spaces::core_space(&s.space),
@@ -1649,10 +1648,9 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
         s @ Shape::Raster { .. } => EntityGeometry::Raster(contract_raster(s)?),
         s @ Shape::PointCloud { .. } => EntityGeometry::PointCloud(contract_cloud(s)?),
         s @ Shape::Wall { .. } => EntityGeometry::Wall(kentos_formats::walls::contract_wall(&s)?),
-        // A record has no geometry to edit; an opening is edited by its own command (docs/adr/0341).
+        // An opening is edited by its own command (docs/adr/0341).
         // A grid, column, stair or ramp by its own commands too (docs/adr/0343 §4).
-        Shape::Record {}
-        | Shape::Opening { .. }
+        Shape::Opening { .. }
         | Shape::Space { .. }
         | Shape::Grid { .. }
         | Shape::Column { .. }

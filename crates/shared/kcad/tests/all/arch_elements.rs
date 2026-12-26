@@ -666,9 +666,7 @@ fn a_site_s_ground_round_trips_under_arch_data_43() {
     use kentos_contracts::{CadWork, SiteGround};
     let mut doc = sample();
     assert!(!kentos_kcad::uses_ground(&doc));
-    // An architecture project's (docs/adr/8174 §3.1): its road settings would be refused.
     assert_eq!(doc.settings.cad_work, Some(CadWork::Architecture));
-    assert!(doc.settings.road.is_none());
     // The site's natural and graded ground: each its survey's layers, the site's own.
     let arch = doc.settings.arch.get_or_insert_with(Default::default);
     let site = arch.site.get_or_insert_with(Default::default);

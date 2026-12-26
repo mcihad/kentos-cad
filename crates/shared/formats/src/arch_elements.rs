@@ -270,7 +270,6 @@ fn plain_of(e: &Entity, pieces: Vec<kentos_geometry_core::block::Piece>) -> Opti
         let mut base = e.base().clone();
         base.id = 0;
         base.attachments.clear();
-        base.label_pins.clear();
         base.label = None;
         // A piece's own colour and weight: a column one section with a wall's layer takes its fill's (docs/adr/8041 §2).
         if piece.color.is_some() {

@@ -18,10 +18,20 @@ use crate::attachments::Event;
 const W: f32 = 36.0;
 const H: f32 = 27.0;
 
+impl OpenPanel {
+    /// The record component `of` holds: a feature picker's first object.
+    fn record_of(&self, of: &str) -> Option<&str> {
+        match self.definition.body.iter().find(|c| c.id() == Some(of))? {
+            Component::FeaturePicker { .. } => self.picks.get(of)?.first().map(String::as_str),
+            _ => None,
+        }
+    }
+}
+
 impl App {
     /// The record panel component `of` names, when the drawing has it.
     fn panel_record(&self, p: &OpenPanel, of: &str) -> Option<Slot> {
-        let uid = kentos_domain::Uuid::parse_str(p.parent_of(of)?).ok()?;
+        let uid = kentos_domain::Uuid::parse_str(p.record_of(of)?).ok()?;
         self.document.as_ref()?.model.slot_of(uid)
     }
 
@@ -137,7 +147,7 @@ mod tests {
     use super::super::panels::OpenPanel;
     use crate::app::{App, Message};
 
-    const RECORDS: &str = include_str!("../../../../../fixtures/kcad/v2/records.json");
+    const BUILDING: &str = include_str!("../../../../../fixtures/extensions/v1/building.json");
     const BINA: &str = "0192f5a1-25a0-7000-8000-000000000301";
 
     /// The list is of the record its picker holds: none picked, none shown; the building picked, its address attachment
@@ -145,9 +155,9 @@ mod tests {
     #[test]
     fn a_panels_attachments_are_the_picked_records() {
         let (mut app, _) = App::boot(None);
-        let mut snapshot: serde_json::Value = serde_json::from_str(RECORDS).expect("reads");
+        let mut snapshot: serde_json::Value = serde_json::from_str(BUILDING).expect("reads");
         snapshot["entities"][0]["attachments"] =
-            json!([{ "name": "Kat planı", "url": "https://harita.ornek.bel.tr/a-blok" }]);
+            json!([{ "name": "Kat planı", "url": "https://ornek.bel.tr/a-blok" }]);
         let snapshot: kentos_commands::DocumentSnapshotV2 =
             serde_json::from_value(snapshot).expect("a drawing");
         let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");

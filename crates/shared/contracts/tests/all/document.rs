@@ -40,7 +40,6 @@ fn the_typescript_snapshot_round_trips_through_the_contracts() {
             Entity::Raster(_) => "raster",
             Entity::PointCloud(_) => "pointcloud",
             Entity::Nurbs(_) => "nurbs",
-            Entity::Record(_) => "record",
             Entity::Wall(_) => "wall",
             Entity::Opening(_) => "opening",
             Entity::Space(_) => "space",
@@ -256,62 +255,6 @@ fn a_projects_own_systems_keep_their_rules() {
 }
 
 #[test]
-fn a_ground_height_and_the_reduction_to_the_grid_keep_their_rules() {
-    use kentos_contracts::{GROUND_HEIGHTS, ProjectSettings, SurveySettings};
-    // a mean ellipsoidal height within [−500, 9000] m;
-    // the reduction to the grid only with one.
-    assert_eq!(GROUND_HEIGHTS, (-500.0, 9000.0));
-    let with = |h: Option<f64>, r: Option<bool>| SurveySettings {
-        ground_height: h,
-        reduce_to_grid: r,
-        ..SurveySettings::default()
-    };
-    assert_eq!(with(Some(850.0), None).problem(), None);
-    assert_eq!(with(Some(-500.0), Some(true)).problem(), None);
-    assert_eq!(
-        with(Some(9000.5), None).problem().as_deref(),
-        Some("ortalama elipsoit yüksekliği 9000.5 m; −500 ile 9000 arasında olmalı")
-    );
-    assert_eq!(
-        with(None, Some(true)).problem().as_deref(),
-        Some("uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister")
-    );
-    assert_eq!(with(None, Some(false)).problem(), None);
-    assert!(with(Some(1.0), None).has_ground());
-    assert!(with(None, Some(false)).has_ground());
-    assert!(!SurveySettings::default().has_ground());
-    // As a project keeps them: a height that holds, the reduction only when
-    // asked for and with one; nothing left, none.
-    assert_eq!(with(Some(f64::NAN), Some(true)).sanitized(), None);
-    assert_eq!(with(None, Some(true)).sanitized(), None);
-    assert_eq!(
-        with(Some(120.0), Some(false)).sanitized(),
-        Some(with(Some(120.0), None))
-    );
-    assert_eq!(
-        with(Some(120.0), Some(true)).sanitized(),
-        Some(with(Some(120.0), Some(true)))
-    );
-    let mut settings: ProjectSettings = serde_json::from_str(
-        r#"{"srid":5254,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000}"#,
-    )
-    .expect("settings");
-    assert_eq!(settings.ground_height(), None);
-    assert!(!settings.reduces_to_grid());
-    settings.survey = Some(with(Some(850.0), Some(true)));
-    assert_eq!(settings.ground_height(), Some(850.0));
-    assert!(settings.reduces_to_grid());
-    // In JSON: `groundHeight` and `reduceToGrid` in the survey settings.
-    let json = serde_json::to_string(&settings).expect("json");
-    assert!(
-        json.contains(r#""survey":{"groundHeight":850.0,"reduceToGrid":true}"#),
-        "{json}"
-    );
-    settings.survey = Some(with(Some(850.0), None));
-    assert!(!settings.reduces_to_grid());
-}
-
-#[test]
 fn layer_states_are_kept_as_a_project_keeps_them() {
     use kentos_contracts::{LayerState, ProjectSettings, layer_states_problem};
 
@@ -349,34 +292,4 @@ fn layer_states_are_kept_as_a_project_keeps_them() {
     settings.layer_states.clear();
     let json = serde_json::to_string(&settings).expect("json");
     assert!(!json.contains("layerStates"), "{json}");
-}
-
-#[test]
-fn a_networks_a_priori_sigmas_keep_their_rules() {
-    use kentos_contracts::SurveySettings;
-    let some = SurveySettings {
-        sigma_direction: Some(1e-5),
-        sigma_ppm: Some(0.0),
-        ..SurveySettings::default()
-    };
-    assert!(some.has_sigmas() && some.problem().is_none());
-    let zero = SurveySettings {
-        sigma_levelling: Some(0.0),
-        ..SurveySettings::default()
-    };
-    assert_eq!(
-        zero.problem().as_deref(),
-        Some("nivelmanın önsel doğruluğu 0; sıfırdan büyük olmalı")
-    );
-    let negative = SurveySettings {
-        sigma_centering: Some(-0.001),
-        ..SurveySettings::default()
-    };
-    assert_eq!(
-        negative.problem().as_deref(),
-        Some("merkezleme doğruluğu -0.001; sıfırdan küçük olamaz")
-    );
-    // As a project keeps them: the ones that hold; nothing left, none.
-    assert_eq!(zero.sanitized(), None);
-    assert_eq!(some.clone().sanitized(), Some(some));
 }

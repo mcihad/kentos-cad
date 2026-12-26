@@ -142,7 +142,7 @@ fn only_a_drawing_with_references_is_schema_43_and_others_keep_their_bytes() {
     *refs_mut(&mut doc, 2) = None;
     assert_eq!(of(&doc), 2);
     // The newest drawings before it keep their schemas and their bytes.
-    for (name, n) in [("addresses", 42), ("compose", 41), ("dimensions", 9)] {
+    for (name, n) in [("compose", 41), ("dimensions", 9)] {
         let file = read(&format!("{name}.kcad"));
         assert_eq!(schema(&file), n, "{name}");
         let doc = kentos_kcad::decode(&file).expect("reads");

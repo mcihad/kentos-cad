@@ -6,57 +6,39 @@
 //! 1, 2, 3 … in file order. The objects themselves are read in `objects.rs`,
 //! the block definitions in `blocks.rs`.
 
-mod addresses;
 mod arrays;
+mod attachments;
 mod blocks;
 mod compose;
 mod crs;
-mod filter;
-mod info;
-mod labels;
-mod networks;
 mod objects;
 mod requests;
-mod services;
 mod sheets;
 mod styles;
-mod temporal;
 mod ucs;
 mod variables;
 mod views;
 
 // Each discipline's settings in its own file (docs/adr/8054 §10).
 mod arch;
-mod gis;
-mod map;
+mod heights;
 mod modules;
-mod road;
-use gis::topology_settings;
-use map::{height_reference, survey_settings};
-pub(crate) use road::{
-    road_has_approval_sources, road_has_cloud_conversions, road_has_cloud_heights,
-    road_has_corridor_sampling, road_has_cut_benches, road_has_haul_approval,
-    road_has_haul_network, road_has_haul_sorting, road_has_ove, road_has_pavement, road_has_pivot,
-    road_has_places, road_has_profile_crossings, road_has_section_breaks,
-    road_has_sheet_contour_drawings, road_has_slope_transitions, road_has_speed,
-    road_has_volume_curve, road_has_volume_grid, road_has_volume_history, road_has_volume_states,
-};
+use heights::height_reference;
 
 use kentos_contracts::{
-    AngleUnit, AnnotationHeights, AnnotationKind, AreaUnit, Bounds, CadWork, ColumnRefers,
-    DOCUMENT_FORMAT, DOCUMENT_VERSION, DOCUMENT_VERSION_2, DocumentSnapshotV2, DrawingFont,
-    DrawingUnit, FieldChoice, FieldColumn, GeoidModel, HeightKind, HeightReference, LayerField,
-    LayerFieldKind, LayerNode, LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle,
-    LengthStyle, LineType, MAX_ANNOTATION_MM, MigrationSource, PointStyle, PointSymbol, ProjectId,
-    ProjectSettings, ProjectStyles, SurveySettings, TopologyDecision, TopologyException,
-    TopologyProfile, TopologyRule, TopologyRuleKind, TopologyScope, TopologySettings, Vec2,
-    Workspace, annotation_mm_holds, layer_fields_problem, layer_states_problem,
+    AngleUnit, AnnotationHeights, AnnotationKind, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT,
+    DOCUMENT_VERSION, DOCUMENT_VERSION_2, DocumentSnapshotV2, DrawingFont, DrawingUnit,
+    FieldChoice, GeoidModel, HeightKind, HeightReference, LayerField, LayerFieldKind, LayerNode,
+    LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle, LengthStyle, LineType,
+    MAX_ANNOTATION_MM, MigrationSource, PointStyle, PointSymbol, ProjectId, ProjectSettings,
+    ProjectStyles, Vec2, Workspace, annotation_mm_holds, layer_fields_problem,
+    layer_states_problem,
 };
 
-use crate::SCHEMAS;
 use crate::cbor::{Any, Reader, Seg};
 use crate::error::{Code, KcadError};
 use crate::watch::Watch;
+use crate::{SCHEMAS, schema_is_read};
 use objects::{Features, objects};
 
 /// The most items a list reserves before they are read.
@@ -271,7 +253,7 @@ fn root(r: &mut Reader<'_>) -> Result<DocumentSnapshotV2, KcadError> {
         )
     };
     // A newer file is not a broken one: the words say which program wrote it, not "bozuk" (a reader that did not know
-    // a road template's pavement called the sample road project broken).
+    // an object's field called a sample project broken).
     let version_error = |_: &Reader<'_>, v: &str| {
         let newest = SCHEMAS.last().copied().unwrap_or_default();
         let newer = v.parse::<u32>().is_ok_and(|n| n > newest);
@@ -304,8 +286,8 @@ fn root(r: &mut Reader<'_>) -> Result<DocumentSnapshotV2, KcadError> {
             }
             "modules" => modules = Some(modules::read(r)?),
             "version" => match r.any()? {
-                Any::Uint(v) => match SCHEMAS.iter().find(|&&s| u64::from(s) == v) {
-                    Some(&known) => {
+                Any::Uint(v) => match u32::try_from(v).ok().filter(|&s| schema_is_read(s)) {
+                    Some(known) => {
                         schema = Some(known);
                         if let Some(read) = &modules {
                             modules::check(r, known, read)?;
@@ -322,10 +304,8 @@ fn root(r: &mut Reader<'_>) -> Result<DocumentSnapshotV2, KcadError> {
                 let Some(schema) = schema else {
                     return Err(version_error(r, "(yok)"));
                 };
-                // The GIS data's version (docs/adr/8057 §15): what its layers' derivations may name.
-                let gis = modules.as_ref().map_or(0, |m| m.versions.module("gis"));
                 let arch = modules.as_ref().map_or(0, |m| m.versions.module("arch"));
-                document = Some(body(r, schema, gis, arch)?);
+                document = Some(body(r, schema, arch)?);
             }
             _ => return Err(unknown(r)),
         }
@@ -342,12 +322,7 @@ fn root(r: &mut Reader<'_>) -> Result<DocumentSnapshotV2, KcadError> {
 
 /// The document; `schema` is its payload's (2, 3 with objects' line weights,
 /// 4 with vertex elevations too, 5 with areas' parts, 6 with blocks).
-fn body(
-    r: &mut Reader<'_>,
-    schema: u32,
-    gis: u16,
-    arch: u16,
-) -> Result<DocumentSnapshotV2, KcadError> {
+fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2, KcadError> {
     let mut has = Features::of(schema);
     // The required extensions the file names (spec §3.6.1): their fields are read only then.
     has.pens = r.extensions.iter().any(|n| n == crate::header::PENS);
@@ -374,8 +349,6 @@ fn body(
         .iter()
         .any(|n| n == crate::header::WORKING_ELEVATION);
     has.xyz = r.extensions.iter().any(|n| n == crate::header::XYZ);
-    has.plan_parts = r.extensions.iter().any(|n| n == crate::header::PLAN_PARTS);
-    has.gis = gis;
     let body_at = r.position();
     let mut name = None;
     let mut blocks: Option<blocks::Definitions> = None;
@@ -475,11 +448,6 @@ fn body(
     let (entities, uids) = required(r, entities, "entities")?;
     let settings = required(r, settings_, "settings")?;
     let active_layer = required(r, active_layer, "activeLayer")?;
-    service_links(r, &layers, &settings, &entities)?;
-    scenario_tree(r, &layers)?;
-    filter_tree(r, &layers)?;
-    label_tree(r, &layers)?;
-    info_tree(r, &layers)?;
     compose_tree(r, &layers)?;
     let blocks = blocks.map(|(list, _)| list).unwrap_or_default();
     let arrays = arrays_.unwrap_or_default();
@@ -1021,43 +989,6 @@ fn constraints(
     Ok((at, set))
 }
 
-/// Schema 34's tree rules, as `scenarios_problem` says
-/// them: a time on a layer that holds objects, scenarios not nested, a
-/// scenario layer standing for one base layer.
-fn scenario_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::scenarios_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
-/// Schema 35's tree rule, as `filters_problem` says it:
-/// a filter on a layer that holds objects.
-fn filter_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::filters_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
-/// Schema 40's tree rule (docs/adr/0225 §4, §5), as `infos_problem` says
-/// it: actions and a card on a layer that holds objects.
-fn info_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::infos_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
 /// Schema 41's tree rule (docs/adr/0226 §3, §4), as `composes_problem` says
 /// it: a composition on a layer, its mask cutting into other layers of the tree.
 fn compose_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
@@ -1067,47 +998,6 @@ fn compose_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadErro
     r.push(Seg::Name("layers"));
     let e = r.fail(Code::BadValue, &problem);
     r.pop();
-    Err(e)
-}
-
-/// Schema 36's tree rule, as `labels_problem` says it:
-/// no group labels.
-fn label_tree(r: &mut Reader<'_>, layers: &[LayerNode]) -> Result<(), KcadError> {
-    let Some(problem) = kentos_contracts::labels_problem(layers) else {
-        return Ok(());
-    };
-    r.push(Seg::Name("layers"));
-    let e = r.fail(Code::BadValue, &problem);
-    r.pop();
-    Err(e)
-}
-
-/// Schema 32's links, as `service_links` says them: a
-/// service's and a feed's connection is one of the project's; a layer drawn
-/// from a service holds no objects.
-fn service_links(
-    r: &mut Reader<'_>,
-    layers: &[LayerNode],
-    settings: &ProjectSettings,
-    entities: &[kentos_contracts::Entity],
-) -> Result<(), KcadError> {
-    let Some(fault) = kentos_contracts::service_links(layers, &settings.connections, entities)
-    else {
-        return Ok(());
-    };
-    let segs = match fault {
-        kentos_contracts::ServiceLinkFault::Object { index } => {
-            vec![Seg::Name("entities"), Seg::Index(index)]
-        }
-        _ => vec![Seg::Name("layers")],
-    };
-    for s in &segs {
-        r.push(*s);
-    }
-    let e = r.fail(Code::BadValue, &fault.words());
-    for _ in &segs {
-        r.pop();
-    }
     Err(e)
 }
 
@@ -1155,7 +1045,6 @@ fn annotation_heights(r: &mut Reader<'_>) -> Result<AnnotationHeights, KcadError
 /// no empty or repeated node in a state.
 fn layer_states_list(
     r: &mut Reader<'_>,
-    engine: bool,
     frozen: bool,
     patterns: bool,
 ) -> Result<Vec<LayerState>, KcadError> {
@@ -1166,11 +1055,7 @@ fn layer_states_list(
             match key {
                 "id" => id = Some(text(r)?),
                 "name" => name = Some(text(r)?),
-                "nodes" => {
-                    nodes = Some(list(r, |r, _| {
-                        layer_state_node(r, engine, frozen, patterns)
-                    })?)
-                }
+                "nodes" => nodes = Some(list(r, |r, _| layer_state_node(r, frozen, patterns))?),
                 _ => return Err(unknown(r)),
             }
             Ok(())
@@ -1190,7 +1075,6 @@ fn layer_states_list(
 /// A state's node; schema 55's `frozen` and `plot` (docs/adr/0311 §3).
 fn layer_state_node(
     r: &mut Reader<'_>,
-    engine: bool,
     frozen_too: bool,
     patterns: bool,
 ) -> Result<LayerStateNode, KcadError> {
@@ -1200,7 +1084,7 @@ fn layer_state_node(
         match key {
             "node" => node = Some(text(r)?),
             "plot" if frozen_too => plot = Some(r.bool()?),
-            "style" => style = Some(layer_style(r, engine, patterns)?),
+            "style" => style = Some(layer_style(r, patterns)?),
             "frozen" if frozen_too => frozen = Some(r.bool()?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),

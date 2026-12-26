@@ -170,7 +170,6 @@ fn field_name(key: &str) -> Option<&'static str> {
         "textStyles" => "Yazı stilleri",
         "time" => "Zaman",
         "tolerance" => "Tolerans",
-        "topology" => "Topoloji",
         "transform" => "Dönüşüm",
         "transparency" => "Saydamlık",
         "trim" => "Kırp",
