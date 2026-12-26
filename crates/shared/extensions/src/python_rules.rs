@@ -203,10 +203,12 @@ mod tests {
             "../../../../fixtures/extensions/v1/ornek-altlik/manifest.json"
         ))
         .expect("a manifest");
-        let mut without = manifest.clone();
-        without
-            .requested_capabilities
-            .retain(|c| c.id != Capability::Network);
+        let mut with = manifest.clone();
+        with.requested_capabilities
+            .push(crate::manifest::RequestedCapability {
+                id: Capability::Network,
+                ..with.requested_capabilities[0].clone()
+            });
         let text = "import requests\n\
                     subprocess.check_call([sys.executable, \"-m\", \"pip\", \"install\", \"x\"])\n\
                     sys.path.insert(0, '/opt/kod')\n\
@@ -225,7 +227,7 @@ mod tests {
             };
             (said(problems), said(warnings))
         };
-        let (problems, warnings) = run(&without);
+        let (problems, warnings) = run(&manifest);
         let at = |code: &'static str, n: usize| (code, format!("satır {n}"));
         assert_eq!(
             problems,
@@ -238,7 +240,7 @@ mod tests {
         );
         assert_eq!(warnings, [at("python_os_command", 4), at("python_eval", 5)]);
         // With the capability, the network is the manifest's word.
-        let (problems, _) = run(&manifest);
+        let (problems, _) = run(&with);
         assert!(
             !problems
                 .iter()

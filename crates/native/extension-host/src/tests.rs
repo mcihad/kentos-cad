@@ -50,7 +50,7 @@ fn open_with(root: &Path, options: Options) -> Registry {
     Registry::open(root, host(), options).unwrap()
 }
 
-/// A package's files: a Python-free utility with a tile source, its manifest changed by `edit`.
+/// A package's files: a Python-free utility with a menu item, its manifest changed by `edit`.
 fn files(
     id: &str,
     version: &str,
@@ -69,17 +69,16 @@ fn files(
         "licenseFile": "LICENSE",
         "changelogFile": "CHANGELOG.md",
         "kind": "utility",
-        "modules": ["harita"],
+        "modules": ["mimari"],
         "runtimes": ["desktop"],
         "compatibility": { "sdkProtocol": { "min": 1, "max": 1 } },
-        "contributions": { "dataSources": [{
-            "id": "altlik", "title": format!("Altlık {version}"), "kind": "xyz",
-            "url": "https://tiles.ornek.bel.tr/{z}/{x}/{y}.png"
+        "contributions": { "contextMenus": [{
+            "target": "layer", "builtin": "arch.underlays", "label": format!("Altlık {version}")
         }] },
         "requestedCapabilities": [
-            { "id": "dataSource", "scope": "plugin-owned", "reason": "Altlık ekler." },
-            { "id": "network", "scope": "plugin-owned", "reason": "Karo sunucusunu okur.",
-              "hosts": ["tiles.ornek.bel.tr"], "sendsDataToAi": false }
+            { "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Altlık ekler." },
+            { "id": "network", "scope": "plugin-owned", "reason": "Örnek sunucusunu okur.",
+              "hosts": ["dosya.ornek.bel.tr"], "sendsDataToAi": false }
         ]
     });
     if !deps.is_empty() {
@@ -128,7 +127,7 @@ fn file_source() -> Source {
 fn all_granted() -> Choice {
     Choice {
         grant: Grant {
-            capabilities: vec![Capability::DataSource, Capability::Network],
+            capabilities: vec![Capability::UiContextMenu, Capability::Network],
             python: true,
         },
         enable: true,
@@ -164,8 +163,8 @@ fn the_whole_lifecycle_leaves_nothing_of_a_lease_behind() {
     let l1 = first.activation.unwrap().unwrap().lease;
     assert_eq!(r.state(ID), Some(State::Active));
     assert_eq!(r.contributions().len(), 1);
-    assert_eq!(r.contributions()[0].id, "ext.tr.ornek.altlik.altlik");
-    assert_eq!(r.contributions()[0].kind, ContributionKind::DataSource);
+    assert_eq!(r.contributions()[0].id, "ext.tr.ornek.altlik.menu.0");
+    assert_eq!(r.contributions()[0].kind, ContributionKind::ContextMenuItem);
 
     assert_eq!(r.disable(ID).unwrap(), Vec::<String>::new());
     assert_eq!(r.state(ID), Some(State::Disabled));
@@ -513,32 +512,30 @@ fn the_organisations_policy_cannot_be_loosened() {
 fn what_the_user_did_not_grant_is_left_out() {
     let temp = Temp::new("izin");
     let mut r = open(&temp.0);
-    let only_sources = Choice {
+    let only_network = Choice {
         grant: Grant {
-            capabilities: vec![Capability::DataSource],
+            capabilities: vec![Capability::Network],
             python: false,
         },
         enable: true,
         replace_source: false,
     };
     let installed = r
-        .install(&package(ID, "1.0.0", &[]), &file_source(), &only_sources)
+        .install(&package(ID, "1.0.0", &[]), &file_source(), &only_network)
         .unwrap();
     let activation = installed.activation.unwrap().unwrap();
     assert!(r.contributions().is_empty());
     assert_eq!(activation.skipped.len(), 1);
     assert_eq!(
-        activation.skipped[0].reason, "Verilmeyen yetenek: “İnternete bağlanır”.",
+        activation.skipped[0].reason, "Verilmeyen yetenek: “Sağ tık menüsüne öğe ekler”.",
         "said by its title (docs/adr/8057 §122)"
     );
-    // Asked again without activating: the same, for a form's button (docs/adr/8057 §122).
-    assert_eq!(r.left_out(ID), activation.skipped);
     let foreign = Choice {
         grant: Grant {
             capabilities: vec![Capability::FilesUserSelected],
             python: false,
         },
-        ..only_sources
+        ..only_network
     };
     let p = r
         .install(&package(ID, "1.0.1", &[]), &file_source(), &foreign)
@@ -813,9 +810,7 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
     let first = r.install_folder(&folder, &no_python).unwrap();
     let a1 = first.activation.unwrap().unwrap();
     let kinds: Vec<ContributionKind> = r.contributions().iter().map(|c| c.kind).collect();
-    assert!(
-        kinds.contains(&ContributionKind::Form) && kinds.contains(&ContributionKind::DataSource)
-    );
+    assert!(kinds.contains(&ContributionKind::ContextMenuItem));
     assert!(
         kinds.contains(&ContributionKind::RibbonTab) && !kinds.contains(&ContributionKind::Command)
     );
@@ -861,18 +856,13 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
         .find(|c| c.id == "ext.tr.ornek.mebis.init-schema")
         .unwrap();
     assert!(command.needs_python);
-    // What the manifest names only by a file is titled from it, as the window, `kek dump` and the MCP show it; a menu
-    // item without words takes its command's (all read as ids or empty, 14 November 2026).
+    // A menu item without words takes its command's (read as empty, 14 November 2026).
     let title = |id: &str| {
         r.contributions()
             .iter()
             .find(|c| c.id == id)
             .map(|c| c.title.clone())
     };
-    assert_eq!(
-        title("ext.tr.ornek.mebis.mezar-yeri").as_deref(),
-        Some("Mezar yeri")
-    );
     assert_eq!(
         title("ext.tr.ornek.mebis.menu.0").as_deref(),
         Some("MEBİS katmanlarını kur")
@@ -883,7 +873,8 @@ fn python_contributions_wait_for_the_choice_and_a_working_folder_reloads_cleanly
             .as_array()
             .unwrap()
             .iter()
-            .any(|c| c["id"] == "ext.tr.ornek.mebis.mezar-yeri" && c["title"] == "Mezar yeri"),
+            .any(|c| c["id"] == "ext.tr.ornek.mebis.menu.0"
+                && c["title"] == "MEBİS katmanlarını kur"),
         "the MCP's view says the same"
     );
     assert!(r.reload(ID).is_err(), "not installed");
@@ -951,7 +942,7 @@ fn the_review_shows_what_changes_before_anything_is_installed() {
     assert!(r.extensions().is_empty(), "reviewing installs nothing");
     install(&mut r, &package(ID, "1.0.0", &[]));
     let update = package_with(ID, "1.1.0", &[], |m| {
-        m["requestedCapabilities"][1]["reason"] = json!("Karo ve arama sunucusunu okur.");
+        m["requestedCapabilities"][1]["reason"] = json!("Örnek ve arama sunucusunu okur.");
         m["requestedCapabilities"].as_array_mut().unwrap().push(
             json!({"id": "files.userSelected", "scope": "user-selected", "reason": "Seçtiğiniz dosyayı okur."}),
         );
@@ -964,7 +955,7 @@ fn the_review_shows_what_changes_before_anything_is_installed() {
             .find(|l| l.capability == c)
             .map(|l| l.change)
     };
-    assert_eq!(change(Capability::DataSource), Some(Change::Same));
+    assert_eq!(change(Capability::UiContextMenu), Some(Change::Same));
     assert_eq!(change(Capability::Network), Some(Change::Changed));
     assert_eq!(change(Capability::FilesUserSelected), Some(Change::Added));
     install(&mut r, &update);
@@ -1089,7 +1080,7 @@ fn the_dump_shows_what_would_run_without_running_it() {
     assert_eq!(planned.len(), 1);
     assert_eq!(
         (planned[0].id.as_str(), planned[0].lease.generation),
-        ("ext.tr.ornek.altlik.altlik", 0)
+        ("ext.tr.ornek.altlik.menu.0", 0)
     );
     assert!(
         skipped.is_empty() && r.contributions().is_empty(),
@@ -1453,7 +1444,7 @@ fn a_dry_run_binds_a_package_and_leaves_nothing_behind() {
             .iter()
             .map(|r| r.id.as_str())
             .collect::<Vec<_>>(),
-        ["ext.tr.ornek.kuru.altlik"]
+        ["ext.tr.ornek.kuru.menu.0"]
     );
     let run = dry_run(
         &package("tr.ornek.bagli", "1.0.0", &[("tr.ornek.yok", ">=1.0")]),
@@ -1474,77 +1465,7 @@ fn a_dry_run_binds_a_package_and_leaves_nothing_behind() {
     assert!(!run.problems.is_empty() && !run.is_clean());
 }
 
-/// A processing tool and an expression function do not refuse the extension: it is installed and started, they are left
-/// out saying so in Turkish, titled as their files title them, and its log keeps the warning (docs/adr/8057 §122's
-/// `skipped`); the menu item that opened the tool goes with it.
-#[test]
-fn a_part_kentos_does_not_run_is_left_out_with_a_warning() {
-    let temp = Temp::new("islemsiz");
-    let folder = temp.0.join("mebis-kaynak");
-    mebis_folder(&folder);
-    let path = folder.join("manifest.json");
-    let text = fs::read_to_string(&path).unwrap();
-    let mut value: Value = serde_json::from_str(&text).unwrap();
-    value["contributions"]["contextMenus"]
-        .as_array_mut()
-        .unwrap()
-        .push(json!({ "target": "layer", "processing": "empty-graves" }));
-    fs::write(&path, value.to_string()).unwrap();
-    let granted = kentos_extensions::Manifest::read(&value.to_string())
-        .unwrap()
-        .capabilities()
-        .into_iter()
-        .collect();
-    let all = Choice {
-        grant: Grant {
-            capabilities: granted,
-            python: true,
-        },
-        enable: true,
-        replace_source: false,
-    };
-    let mut r = open(&temp.0.join("kayit"));
-    let installed = r
-        .install_folder(&folder, &all)
-        .unwrap_or_else(|p| panic!("{p:#?}"));
-    let activation = installed.activation.unwrap().unwrap();
-    assert_eq!(r.state("tr.ornek.mebis"), Some(State::Active));
-    let reason = |id: &str| {
-        activation
-            .skipped
-            .iter()
-            .find(|s| s.id == format!("ext.tr.ornek.mebis.{id}") && s.unsupported)
-            .map(|s| s.reason.clone())
-            .unwrap_or_else(|| panic!("{id}: {:#?}", activation.skipped))
-    };
-    assert_eq!(
-        reason("occupancy-by-island"),
-        "“Ada bazlı doluluk” bir işlem aracıdır; KentOS işlem araçlarını çalıştırmaz. Eklentinin öbür parçaları \
-         çalışır."
-    );
-    assert!(reason("mezar-etiketi").contains("bir ifade işlevidir"));
-    let item = value["contributions"]["contextMenus"]
-        .as_array()
-        .unwrap()
-        .len()
-        - 1;
-    assert!(reason(&format!("menu.{item}")).starts_with("Menüde gösterilmez"));
-    assert!(
-        r.contributions()
-            .iter()
-            .any(|c| c.kind == ContributionKind::Command),
-        "its other parts are there"
-    );
-    let warned = Journal::new(&temp.0.join("kayit"))
-        .tail(Some("tr.ornek.mebis"), 50)
-        .into_iter()
-        .filter(|l| l.code == "part_unsupported" && l.level == Level::Warning)
-        .count();
-    assert_eq!(warned, activation.skipped.len());
-}
-
-/// The demo extension (samples/eklenti-vitrini) binds in a dry run: what KentOS does not run is left out saying so, the
-/// rest of it registered.
+/// The demo extension (samples/eklenti-vitrini) binds in a dry run, every part of it registered.
 #[test]
 fn the_demo_extension_binds_in_a_dry_run() {
     let root =
@@ -1562,7 +1483,7 @@ fn the_demo_extension_binds_in_a_dry_run() {
         run.problems.is_empty()
             && run.activation.is_none()
             && run.residue.is_empty()
-            && run.skipped.iter().all(|s| s.unsupported),
+            && run.skipped.is_empty(),
         "{run:#?}"
     );
     let ids: Vec<&str> = run.registered.iter().map(|r| r.id.as_str()).collect();
@@ -1593,7 +1514,7 @@ fn an_update_never_widens_what_the_person_granted() {
     let everything = Choice {
         grant: Grant {
             capabilities: vec![
-                Capability::DataSource,
+                Capability::UiContextMenu,
                 Capability::Network,
                 Capability::DocumentRead,
             ],
@@ -1622,7 +1543,7 @@ fn an_update_never_widens_what_the_person_granted() {
     };
     // Asked as before, the reason said anew: the person's grant stands.
     let reworded = package_with(ID, "1.1.0", &[], |m| {
-        m["requestedCapabilities"][1]["reason"] = json!("Karo sunucusundan altlığı okur.");
+        m["requestedCapabilities"][1]["reason"] = json!("Örnek sunucusundan altlığı okur.");
         m["requestedCapabilities"].as_array_mut().unwrap().push(
             json!({"id": "document.read", "scope": "user-selected", "reason": "Seçtiğiniz nesneleri okur."}),
         );
@@ -1635,7 +1556,7 @@ fn an_update_never_widens_what_the_person_granted() {
     assert_eq!(
         granted,
         [
-            Capability::DataSource,
+            Capability::UiContextMenu,
             Capability::Network,
             Capability::DocumentRead
         ]
@@ -1644,14 +1565,14 @@ fn an_update_never_widens_what_the_person_granted() {
     // and a new capability. None of them is granted by the earlier answer.
     let further = package_with(ID, "1.2.0", &[], |m| {
         m["requestedCapabilities"][1]["hosts"] =
-            json!(["tiles.ornek.bel.tr", "toplayici.ornek.com"]);
+            json!(["dosya.ornek.bel.tr", "toplayici.ornek.com"]);
         m["requestedCapabilities"][1]["sendsDataToAi"] = json!(true);
         let list = m["requestedCapabilities"].as_array_mut().unwrap();
         list.push(json!({"id": "document.read", "scope": "current-project", "reason": "Seçtiğiniz nesneleri okur."}));
         list.push(json!({"id": "files.userSelected", "scope": "user-selected", "reason": "Seçtiğiniz dosyayı okur."}));
     });
     let (granted, lines) = start(&r, &further);
-    assert_eq!(granted, [Capability::DataSource], "{lines:?}");
+    assert_eq!(granted, [Capability::UiContextMenu], "{lines:?}");
     assert!(lines.contains(&(Capability::Network, Change::Changed, true)));
     assert!(
         lines.contains(&(Capability::DocumentRead, Change::Changed, true)),
@@ -1672,20 +1593,23 @@ fn an_update_never_widens_what_the_person_granted() {
         },
     )
     .unwrap_or_else(|p| panic!("{p:#?}"));
-    assert_eq!(r.grant(ID).unwrap().capabilities, [Capability::DataSource]);
+    assert_eq!(
+        r.grant(ID).unwrap().capabilities,
+        [Capability::UiContextMenu]
+    );
     // What the person left out stays out at the next version asked as before.
     let (granted, _) = start(
         &r,
         &package_with(ID, "1.3.0", &[], |m| {
             m["requestedCapabilities"][1]["hosts"] =
-                json!(["tiles.ornek.bel.tr", "toplayici.ornek.com"]);
+                json!(["dosya.ornek.bel.tr", "toplayici.ornek.com"]);
             m["requestedCapabilities"][1]["sendsDataToAi"] = json!(true);
             let list = m["requestedCapabilities"].as_array_mut().unwrap();
             list.push(json!({"id": "document.read", "scope": "current-project", "reason": "Seçtiğiniz nesneleri okur."}));
             list.push(json!({"id": "files.userSelected", "scope": "user-selected", "reason": "Seçtiğiniz dosyayı okur."}));
         }),
     );
-    assert_eq!(granted, [Capability::DataSource]);
+    assert_eq!(granted, [Capability::UiContextMenu]);
     // A first install asks everything: the person reads each line.
     let fresh = Temp::new("kapsam-ilk");
     let mut other = open(&fresh.0);

@@ -13,7 +13,7 @@ pub struct Problem {
     /// The file in the package it is about, when one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
-    /// Where in the file: a JSON pointer (`/entrypoints/processing/0/handler`) or a line (`satır 12`).
+    /// Where in the file: a JSON pointer (`/entrypoints/commands/0/handler`) or a line (`satır 12`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub at: Option<String>,
     /// What is wrong and how to fix it.

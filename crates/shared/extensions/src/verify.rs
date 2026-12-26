@@ -328,18 +328,11 @@ mod tests {
         folder.insert(path.to_owned(), text.replacen(from, to, 1).into_bytes());
     }
 
-    /// The warnings but those of what this KentOS leaves out: the demo extension is of an older one.
-    fn warned(v: &Verification) -> Vec<&'static str> {
-        let mut found = codes(&v.warnings);
-        found.retain(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"));
-        found
-    }
-
     #[test]
     fn the_demo_extension_passes_every_gate() {
         let v = verify(&vitrin(), &Limits::default());
         assert!(v.is_valid(), "{:#?}", v.problems);
-        assert!(warned(&v).is_empty(), "{:#?}", v.warnings);
+        assert!(codes(&v.warnings).is_empty(), "{:#?}", v.warnings);
         assert!(v.digest.is_some_and(|d| d.starts_with("sha256:")));
     }
 
@@ -441,7 +434,7 @@ mod tests {
         );
         let v = verify(&f, &Limits::default());
         assert!(v.is_valid(), "{:#?}", v.problems);
-        assert_eq!(warned(&v), ["manifest_icon_unknown"]);
+        assert_eq!(codes(&v.warnings), ["manifest_icon_unknown"]);
         let w = v
             .warnings
             .iter()
@@ -474,10 +467,6 @@ mod tests {
         let mut manifest: serde_json::Value = serde_json::from_str(&text).unwrap();
         let caps = manifest["requestedCapabilities"].as_array_mut().unwrap();
         caps.retain(|c| c["id"] != "network");
-        manifest["contributions"]
-            .as_object_mut()
-            .unwrap()
-            .remove("dataSources");
         f.insert(
             "manifest.json".into(),
             serde_json::to_vec_pretty(&manifest).unwrap(),
@@ -508,7 +497,7 @@ mod tests {
             "import time\n",
             "import time\nretrieval(1)\n",
         );
-        assert!(warned(&verify(&f, &Limits::default())).is_empty());
+        assert!(codes(&verify(&f, &Limits::default()).warnings).is_empty());
     }
 
     /// Installing a package as it runs and changing where Python finds modules keep the package from packing, each on

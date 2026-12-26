@@ -1,4 +1,4 @@
-//! The JSON pointer (RFC 6901) of the place a serde error points at: `/entrypoints/processing/0/handler`, so a person or
+//! The JSON pointer (RFC 6901) of the place a serde error points at: `/entrypoints/commands/0/handler`, so a person or
 //! an agent mends the field, not "line 41, column 7". serde_json gives the line and column only; the text up to there
 //! is walked once, keeping the open objects' current keys and the open arrays' indices.
 

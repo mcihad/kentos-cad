@@ -3,8 +3,7 @@
 //! A vertical extension's tab, registered under its lease when the user granted `ui.ribbonTab`, joins the ribbon of
 //! its own program only: KentOS GIS's tab is not offered in KentOS Mimari (kentos-cad, which runs every program's
 //! commands, shows it in the work mode of its program). Its buttons do what needs no extension code: a KentOS command
-//! (`builtin`), the extension's data source (opened as Kaynaklar's services are) and its form (imported as Formu içe
-//! aktar does). A button that runs the extension's Python is shown, not pressable, with the reason, until its
+//! (`builtin`) or the extension's panel. A button that runs the extension's Python is shown, not pressable, with the reason, until its
 //! environment is ready (ADIM 18A, 19). The tabs are rebuilt from the registry whenever it changes, so a disabled or
 //! removed extension leaves no tab and no button behind.
 
@@ -20,13 +19,6 @@ use kentos_ui::widget::{Menu, Tip};
 use super::{Event, msg};
 use crate::app::{App, Message};
 use crate::catalog::catalog;
-
-/// Why an extension's button for a part this program has not is off.
-pub(super) const NO_SOURCES: &str =
-    "Mimari harita servisi ve veri tablosu açmaz; bu veri kaynağı burada kullanılmaz.";
-pub(super) const NO_FORMS: &str = "Mimari'de veri formu yok; bu form burada kullanılmaz.";
-pub(super) const NO_TOOLS: &str =
-    "Mimari'de İşlemler araç kutusu yok; eklentinin işlem aracı burada çalışmaz.";
 
 /// A string kept for the program's lifetime, once per distinct value: tab ids and command ids are `&'static str` in
 /// the ribbon's messages. The extensions' ids are few and kept as long as the program runs.
@@ -149,30 +141,6 @@ fn item_of(
                 Action::Unavailable(format!("“{id}” bu KentOS'ta bir komut değil.")),
             ),
         }
-    } else if let Some(local) = &item.data_source {
-        let title = manifest
-            .contributions
-            .data_sources
-            .iter()
-            .find(|s| s.id == *local)
-            .map_or_else(|| local.clone(), |s| s.title.clone());
-        (
-            title,
-            crate::icons::from_web(Some("serviceSettings")),
-            Action::Unavailable(NO_SOURCES.to_owned()),
-        )
-    } else if let Some(local) = &item.processing {
-        (
-            local.clone(),
-            crate::icons::from_web(Some("processing")),
-            Action::Unavailable(NO_TOOLS.to_owned()),
-        )
-    } else if let Some(local) = &item.form {
-        (
-            local.clone(),
-            crate::icons::from_web(Some("featureTable")),
-            Action::Unavailable(NO_FORMS.to_owned()),
-        )
     } else {
         // The extension's code: a command, a drawing tool, an audit or a panel.
         let (kind, local, title, icon) = if let Some(local) = &item.command {
@@ -372,11 +340,8 @@ impl App {
                 let as_button = RibbonItem {
                     command: entry.command.clone(),
                     map_tool: entry.map_tool.clone(),
-                    processing: entry.processing.clone(),
                     audit: entry.audit.clone(),
                     panel: entry.panel.clone(),
-                    form: entry.form.clone(),
-                    data_source: entry.data_source.clone(),
                     builtin: entry.builtin.clone(),
                     size: ItemSize::Small,
                     label: entry.label.clone(),

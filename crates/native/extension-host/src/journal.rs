@@ -2,8 +2,8 @@
 //! the user, its publisher and an agent all know clearly what, where and why (the owner, 13 November: "eklenti hata
 //! verdiğinde açıkça bilelim sorunu").
 //!
-//! - A [`Record`] has a level, a stable code (`activated`, `integrity_mismatch`, `form_invalid` …), the version in
-//!   use, the part (`etkinleştirme`, `form “Ruhsat”`, `veri kaynağı “Ortofoto”`), the words the user reads and the
+//! - A [`Record`] has a level, a stable code (`activated`, `integrity_mismatch`, `run_failed` …), the version in
+//!   use, the part (`etkinleştirme`, `komut “Ruhsat”`, `panel “Rehber”`), the words the user reads and the
 //!   error as it came (`detail`: an I/O error, a server's answer; a Python traceback in ADIM 19).
 //! - JSON Lines under `<kayıt>/logs`: `<id>.jsonl` per extension, `registry.jsonl` for what is no one extension's.
 //!   Appended one write per line, so the desktop, `kentos` and the MCP server write side by side; at [`LIMIT`] a file
@@ -54,7 +54,7 @@ pub struct Record {
     /// Milliseconds since 1970, UTC.
     pub at: u64,
     pub level: Level,
-    /// Stable, for programs, searches and reports: `activated`, `integrity_mismatch`, `form_invalid` …
+    /// Stable, for programs, searches and reports: `activated`, `integrity_mismatch`, `run_failed` …
     pub code: String,
     /// The extension; none in the registry's own log.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -62,7 +62,7 @@ pub struct Record {
     /// The version in use when it happened.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<String>,
-    /// What part of it: `etkinleştirme`, `form “Ruhsat”`, `veri kaynağı “Ortofoto”`, `kurulum` …
+    /// What part of it: `etkinleştirme`, `komut “Ruhsat”`, `panel “Rehber”`, `kurulum` …
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub part: Option<String>,
     /// What happened and what to do, in the words the user reads.
@@ -265,7 +265,7 @@ impl Journal {
 }
 
 /// Of a log's records (oldest first), the error still standing: the newest error not followed by new files, a retry,
-/// or the same part working since (a data source that connects, a form that is imported, an activation that went well).
+/// or the same part working since (a command that runs, an activation that went well).
 pub fn problem_in(records: &[Record]) -> Option<&Record> {
     let mut working: Vec<&str> = Vec::new();
     for record in records.iter().rev() {
@@ -492,8 +492,8 @@ mod tests {
     fn secrets_never_reach_a_log() {
         let cases = [
             (
-                "https://harita.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=abc123&layer=orto",
-                "https://harita.ornek.bel.tr/wmts?SERVICE=WMTS&access_token=***&layer=orto",
+                "https://kayit.ornek.bel.tr/liste?bicim=json&access_token=abc123&katman=bina",
+                "https://kayit.ornek.bel.tr/liste?bicim=json&access_token=***&katman=bina",
             ),
             (
                 "postgresql://kentos:gizli-parola@db.ornek.bel.tr:5432/cbs",
@@ -520,12 +520,12 @@ mod tests {
             ),
             ("apiKeyWarning=abc", "apiKeyWarning=***"),
             (
-                "Sunucu yanıt vermedi (HTTP 503): https://tiles.ornek.bel.tr/{z}/{x}/{y}.png",
-                "Sunucu yanıt vermedi (HTTP 503): https://tiles.ornek.bel.tr/{z}/{x}/{y}.png",
+                "Sunucu yanıt vermedi (HTTP 503): https://dosya.ornek.bel.tr/{yil}/{ay}.png",
+                "Sunucu yanıt vermedi (HTTP 503): https://dosya.ornek.bel.tr/{yil}/{ay}.png",
             ),
             (
-                "forms/ruhsat.kform: satır 3, sütun 7: expected `,`",
-                "forms/ruhsat.kform: satır 3, sütun 7: expected `,`",
+                "ui/ruhsat.panel.json: satır 3, sütun 7: expected `,`",
+                "ui/ruhsat.panel.json: satır 3, sütun 7: expected `,`",
             ),
         ];
         for (raw, masked) in cases {
@@ -564,9 +564,9 @@ mod tests {
             .open(journal.file(Some(id)))
             .unwrap();
         f.write_all(b"{ yar\xc4\xb1m\n").unwrap();
-        journal.write(Record::error("form_invalid", "Form okunamadı.").of(id, Some("1.0.0")));
+        journal.write(Record::error("run_failed", "Komut çalışmadı.").of(id, Some("1.0.0")));
         let tail = journal.tail(Some(id), 2);
-        assert_eq!(tail[1].code, "form_invalid");
+        assert_eq!(tail[1].code, "run_failed");
         // What no extension names, and a name that is not an id, go to the registry's.
         journal.write(Record::warning("install_refused", "Paket okunamadı."));
         journal.write(Record::warning("install_refused", "Bozuk ad.").of("../dışarı", None));
@@ -590,34 +590,34 @@ mod tests {
         );
         journal.write(Record::info("retried", "Yeniden deneniyor.").of(id, Some("1.0.0")));
         assert_eq!(journal.problem(id), None);
-        journal.write(Record::error("form_invalid", "Form okunamadı.").of(id, Some("1.0.0")));
+        journal.write(Record::error("run_failed", "Komut çalışmadı.").of(id, Some("1.0.0")));
         journal.write(Record::info("updated", "1.0.1'e güncellendi.").of(id, Some("1.0.1")));
         assert_eq!(journal.problem(id), None, "new files");
         // A part that works again is mended; another part's error still stands.
-        let source = "veri kaynağı “Ortofoto”";
+        let source = "panel “Rehber”";
         journal.write(
-            Record::error("form_invalid", "Form okunamadı.")
+            Record::error("run_failed", "Komut çalışmadı.")
                 .of(id, None)
-                .part("form “Ruhsat”"),
+                .part("komut “Ruhsat”"),
         );
         journal.write(
-            Record::error("source_unreachable", "Bağlanılamadı.")
+            Record::error("panel_invalid", "Panel okunamadı.")
                 .of(id, None)
                 .part(source),
         );
         journal.write(
-            Record::info("source_connected", "Bağlanıldı.")
+            Record::info("panel_opened", "Panel açıldı.")
                 .of(id, None)
                 .part(source),
         );
         assert_eq!(
             journal.problem(id).map(|r| r.code),
-            Some("form_invalid".to_owned())
+            Some("run_failed".to_owned())
         );
         journal.write(
-            Record::info("form_imported", "İçe aktarıldı.")
+            Record::info("run_done", "Komut çalıştı.")
                 .of(id, None)
-                .part("form “Ruhsat”"),
+                .part("komut “Ruhsat”"),
         );
         assert_eq!(journal.problem(id), None, "both work again");
         // A state said at every start is written once until it changes.

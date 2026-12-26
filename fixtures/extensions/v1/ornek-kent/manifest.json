@@ -5,10 +5,10 @@
   "version": "1.0.0",
   "name": "Kent Rehberi",
   "icon": "assets/kent-rehberi.svg",
-  "summary": "Bina denetim formu, ortofoto altlığı ve öznitelik tablosu tek sekmede.",
-  "description": "Örnek Belediyesi'nin bina denetim formunu projeye alır, belediyenin ortofoto servisini haritaya ekler ve öznitelik tablosunu aynı sekmeden açar. Python gerektirmez.",
+  "summary": "Bina denetim listesi, altlık modeller ve katman görünürlüğü tek sekmede.",
+  "description": "Bina denetiminde yapılacakları panelde gösterir, altlık modelleri ve bütün katmanları göstermeyi aynı sekmeden açar. Python gerektirmez.",
   "authors": [
-    "Örnek Belediyesi CBS Birimi"
+    "Örnek Belediyesi İmar ve Şehircilik Müdürlüğü"
   ],
   "publisherId": "ornek-belediye",
   "license": "CC-BY-4.0",
@@ -16,8 +16,8 @@
   "changelogFile": "CHANGELOG.md",
   "keywords": [
     "denetim",
-    "ortofoto",
-    "form"
+    "altlık",
+    "bina"
   ],
   "kind": "vertical",
   "modules": [
@@ -37,10 +37,12 @@
   },
   "schemaFile": "schema.json",
   "entrypoints": {
-    "forms": [
+    "panels": [
       {
         "id": "bina-denetimi",
-        "definition": "forms/bina_denetimi.kform"
+        "title": "Bina denetimi",
+        "side": "right",
+        "definition": "ui/bina_denetimi.panel.json"
       }
     ]
   },
@@ -55,8 +57,9 @@
             "label": "Altlık",
             "items": [
               {
-                "dataSource": "ortofoto",
-                "size": "large"
+                "builtin": "arch.underlays",
+                "size": "large",
+                "label": "Altlık modeller"
               }
             ]
           },
@@ -64,15 +67,15 @@
             "label": "Denetim",
             "items": [
               {
-                "form": "bina-denetimi",
+                "panel": "bina-denetimi",
                 "size": "large",
-                "label": "Bina denetimi formu",
+                "label": "Bina denetimi listesi",
                 "icon": "assets/denetim.svg"
               }
             ]
           },
           {
-            "label": "Veri",
+            "label": "Görünüm",
             "items": [
               {
                 "builtin": "layer.showAll",
@@ -83,19 +86,6 @@
           }
         ]
       }
-    ],
-    "dataSources": [
-      {
-        "id": "ortofoto",
-        "title": "Ortofoto (2026)",
-        "kind": "wmts",
-        "url": "https://harita.ornek.bel.tr/wmts",
-        "layers": [
-          "ortofoto_2026"
-        ],
-        "crs": "EPSG:5254",
-        "attribution": "Örnek Belediyesi"
-      }
     ]
   },
   "requestedCapabilities": [
@@ -105,18 +95,9 @@
       "reason": "Kent Rehberi sekmesini açar."
     },
     {
-      "id": "dataSource",
+      "id": "ui.panel",
       "scope": "plugin-owned",
-      "reason": "Belediyenin ortofoto altlığını Kaynaklar'a ekler."
-    },
-    {
-      "id": "network",
-      "scope": "plugin-owned",
-      "reason": "Belediyenin ortofoto servisinden görüntü okur.",
-      "hosts": [
-        "harita.ornek.bel.tr"
-      ],
-      "sendsDataToAi": false
+      "reason": "Bina denetimi panelini açar."
     }
   ]
 }

@@ -5,21 +5,21 @@
   "version": "1.0.0",
   "name": "Mezarlık Bilgi Sistemi (MEBİS)",
   "summary": "Mezarlık adaları, mezar yerleri ve defin kayıtları.",
-  "description": "Ada ve mezar yeri katmanlarını kurar, defin kayıtlarını formla tutar, doluluğu hesaplar ve defin kaydı ile mezar durumunun uyuşmadığı yerleri denetler.",
-  "authors": ["Örnek Belediyesi CBS Birimi"],
+  "description": "Ada, mezar yeri ve defin kaydı katmanlarını kurar, mezar yerlerini arar ve defin kaydı ile mezar durumunun uyuşmadığı yerleri denetler.",
+  "authors": ["Örnek Belediyesi Mezarlıklar Müdürlüğü"],
   "publisherId": "ornek-belediye",
   "license": "GPL-3.0-or-later",
   "licenseFile": "LICENSE",
   "links": {
-    "homepage": "https://cbs.ornek.bel.tr/mebis",
-    "source": "https://git.ornek.bel.tr/cbs/mebis",
-    "issues": "https://git.ornek.bel.tr/cbs/mebis/issues"
+    "homepage": "https://www.ornek.bel.tr/mebis",
+    "source": "https://git.ornek.bel.tr/mezarlik/mebis",
+    "issues": "https://git.ornek.bel.tr/mezarlik/mebis/issues"
   },
   "keywords": ["mezarlık", "defin", "mimari"],
   "changelogFile": "CHANGELOG.md",
   "icon": "assets/mebis.svg",
   "kind": "vertical",
-  "modules": ["mimari", "harita"],
+  "modules": ["mimari"],
   "runtimes": ["desktop", "headless"],
   "compatibility": {
     "sdkProtocol": { "min": 1, "max": 1 },
@@ -52,18 +52,6 @@
         "handler": "mebis.logic:on_single_grave_placed"
       }
     ],
-    "processing": [
-      {
-        "id": "occupancy-by-island",
-        "descriptor": "tools/occupancy-by-island.tool.json",
-        "handler": "mebis.logic:occupancy_by_island"
-      },
-      {
-        "id": "empty-graves",
-        "descriptor": "tools/empty-graves.tool.json",
-        "handler": "mebis.logic:empty_graves"
-      }
-    ],
     "audits": [
       {
         "id": "status-mismatch",
@@ -72,13 +60,8 @@
         "handler": "mebis.logic:audit_status_mismatch"
       }
     ],
-    "expressions": [{ "id": "mezar-etiketi", "handler": "mebis.logic:mebis_mezar_etiketi" }],
     "panels": [
       { "id": "search-dock", "title": "Mezar sorgulama", "side": "right", "definition": "ui/search_dock.panel.json" }
-    ],
-    "forms": [
-      { "id": "mezar-yeri", "definition": "forms/mezar_yeri.kform" },
-      { "id": "defin-kaydi", "definition": "forms/defin_kaydi.kform" }
     ]
   },
   "contributions": {
@@ -97,43 +80,26 @@
             "label": "Denetim ve rapor",
             "items": [
               { "audit": "status-mismatch", "size": "large" },
-              { "processing": "occupancy-by-island" },
-              { "processing": "empty-graves" },
-              { "panel": "search-dock" },
-              { "dataSource": "ornek-ortofoto" }
+              { "panel": "search-dock" }
             ]
           }
         ]
       }
     ],
-    "contextMenus": [{ "command": "init-schema", "target": "layer", "when": { "documentOpen": true } }],
-    "dataSources": [
-      {
-        "id": "ornek-ortofoto",
-        "title": "Örnek Belediyesi ortofoto (2026)",
-        "kind": "wmts",
-        "url": "https://harita.ornek.bel.tr/wmts",
-        "layers": ["ortofoto_2026"],
-        "crs": "EPSG:5254",
-        "attribution": "Örnek Belediyesi"
-      }
-    ]
+    "contextMenus": [{ "command": "init-schema", "target": "layer", "when": { "documentOpen": true } }]
   },
   "requestedCapabilities": [
     { "id": "document.write", "scope": "current-project", "reason": "Mezar yeri ve defin kaydı katmanlarına yazar." },
-    { "id": "ui.ribbonTab", "scope": "plugin-owned", "reason": "CBS'de Mezarlık BS sekmesini açar." },
+    { "id": "ui.ribbonTab", "scope": "plugin-owned", "reason": "Mezarlık BS sekmesini açar." },
     { "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne katmanları kurmayı ekler." },
     { "id": "ui.panel", "scope": "plugin-owned", "reason": "Mezar ve merhum sorgulama panelini açar." },
-    { "id": "processing.provider", "scope": "plugin-owned", "reason": "Doluluk analizini İşlemler'e ekler." },
     { "id": "audit.provider", "scope": "plugin-owned", "reason": "Defin kaydı ile mezar durumunu denetler." },
-    { "id": "expression.provider", "scope": "plugin-owned", "reason": "Mezar etiketini ifadelere işlev olarak ekler." },
     { "id": "mapTool", "scope": "plugin-owned", "reason": "Tekli mezarı haritada yerleştirme aracını ekler." },
-    { "id": "dataSource", "scope": "plugin-owned", "reason": "Belediyenin ortofoto altlığını Kaynaklar'a ekler." },
     {
       "id": "network",
       "scope": "plugin-owned",
-      "reason": "Belediyenin ortofoto servisini okur.",
-      "hosts": ["harita.ornek.bel.tr"],
+      "reason": "Belediyenin defin kayıt servisini okur.",
+      "hosts": ["kayit.ornek.bel.tr"],
       "sendsDataToAi": false
     }
   ]

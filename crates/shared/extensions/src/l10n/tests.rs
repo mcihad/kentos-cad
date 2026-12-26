@@ -70,14 +70,6 @@ fn a_translation_reaches_the_texts_by_their_places() {
     );
     assert_eq!(panel["body"][1]["options"][0]["label"], "Mezar");
     assert_eq!(panel["body"][1]["options"][0]["value"], "grave");
-    // A form package's own name at its root is a text; its fields' names are their ids.
-    let mut form = json!({ "format": "kentos.form-package", "name": "Burial record",
-                           "fields": [{ "name": "no", "alias": "Grave no" }] });
-    translation(json!({ "forms.burial.name": "Defin kaydı" })).apply(&mut form, "forms.burial");
-    assert_eq!(
-        (&form["name"], &form["fields"][0]["name"]),
-        (&json!("Defin kaydı"), &json!("no"))
-    );
     let mut schema =
         json!({ "layers": [{ "id": "mezar", "fields": [{ "name": "no", "alias": "Grave no" }] }] });
     texts.apply(&mut schema, "schema");

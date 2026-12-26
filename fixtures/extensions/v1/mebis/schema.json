@@ -11,20 +11,17 @@
       "fields": [ { "name": "ada_no", "kind": "text", "required": true } ] },
     { "name": "mezar_parsel", "title": "Mezar parseli", "geometry": "area",
       "fields": [ { "name": "ada_no", "kind": "text" }, { "name": "parsel_no", "kind": "text" } ] },
-    { "name": "mezar_yeri", "title": "Mezar yeri", "geometry": "area", "form": "forms/mezar_yeri.kform",
+    { "name": "mezar_yeri", "title": "Mezar yeri", "geometry": "area",
       "fields": [
         { "name": "mezar_no", "kind": "text", "required": true },
         { "name": "ada_no", "kind": "text" },
         { "name": "durum", "kind": "text", "domain": "mezar_durumu" }
       ] },
-    { "name": "defin_kaydi", "title": "Defin kaydı", "form": "forms/defin_kaydi.kform",
+    { "name": "defin_kaydi", "title": "Defin kaydı",
       "fields": [
         { "name": "mezar_id", "kind": "text", "required": true },
         { "name": "merhum_adi", "kind": "text" },
         { "name": "defin_tarihi", "kind": "date" }
       ] }
-  ],
-  "relations": [
-    { "id": "defin-mezar", "name": "Defin kaydının mezarı", "parent": "mezar_yeri", "child": "defin_kaydi", "field": "mezar_id" }
   ]
 }

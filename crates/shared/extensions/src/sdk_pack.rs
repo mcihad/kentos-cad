@@ -53,7 +53,6 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
   (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary).
 - `group` (isteğe bağlı): `{id, name}`, katmanlar altına girer. `domains`: `{id, name, kind, values: [{code, label}]}` ya
   da `min`/`max`: alan bağladığı listenin değerlerini alır.
-- `form`, `subtypes`, `contingents` ve `relations` eski şemalarda okunur, kurulmaz (komutun yanıtı söyler); yazmayın.
 - Var olana dokunmaz, yalnız eksiği ekler (katmanın eksik alanlarını da); ikinci çalıştırma bir şey değiştirmez. Şema
   paket incelemesinde denetlenir: her sorun JSON işaretçisiyle (`layer_schema`).
 
@@ -147,8 +146,6 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 - Her bildirilen kimliğin tek, doğru türde işaretli işlevi olur; `kentos kek verify` (ajanlarda `extension.verify`)
   her adımda bunu ve paketin kurallarını kurulumdaki gibi denetler. `kentos kek test` örnekleri pencere açmadan
   çalıştırır.
-- İşlemler aracı, ifade işlevi, form ve veri kaynağı bu KentOS'ta yoktur: eski bir paketteki yok
-  sayılır (`contribution_left_out`), yenisine yazılmaz.
 - Bir katkı yeteneğini ister ve nedenini yazar (`requestedCapabilities`): kullanıcı kurarken her birini görüp onaylar.
   Ağa çıkan kod `network` ister; işletim sistemi komutu ve `eval`/`exec` uyarıdır.
 - Kütüphane `uv add <paket>` ile eklenir (`pyproject.toml` ve `uv.lock` birlikte yazılır); KentOS ortamı kilitten kurar.
@@ -346,8 +343,7 @@ fn compatibility() -> Value {
         "runtimes": [
             { "id": "desktop", "runs": "Her katkı: komut, panel, çizim aracı, denetim kuralı." },
             { "id": "headless", "runs": "Denetim kurallarının örnekleri ve paketin sınamaları (kentos kek test); arayüz \
-                                          katkıları yok." },
-            { "id": "cloud", "runs": "Bildirilebilir; eklenti kodu bulutta çalışmaz." }
+                                          katkıları yok." }
         ],
         "deprecated": deprecated,
         "experimental": experimental,
@@ -382,11 +378,8 @@ fn verify_codes() -> Value {
         "audit_examples": "Kuralın örnek dosyası (kentos.auditExamples): biçim, nesneler, beklenen; yeriyle.",
         "manifest_icon": "İkon yerleşik bir ad (küçük harf, tire) ya da paketteki bir .svg yolu değil.",
         "manifest_icon_unknown": "Uyarı: bu KentOS'ta böyle bir yerleşik ikon yok; en yakınları önerilir.",
-        "contribution_left_out": "Uyarı: bu KentOS'un çalıştırmadığı bir katkı (İşlemler aracı, ifade işlevi, form, \
-                                  veri kaynağı): paket açılır, katkı yok sayılır.",
         "manifest_modules_left_out": "Uyarı: eklenti Mimari için yazılmamış (modules); sekmesi ve denetimi görünmez.",
         "layer_schema": "schema.json'da bir kural bozuk; işaretçi yeri, ileti kuralı söyler.",
-        "layer_schema_outside": "Uyarı: ilişki şemanın kurmadığı bir katmana bağlı.",
         "ui_panel": "Panel tanımında bir kural bozuk; işaretçi yeri söyler.",
         "secret_in_text": "Uyarı: metinde API anahtarı, jeton ya da özel anahtar biçiminde bir değer; katalog yayımlamaz. \
                            Değeri çıkarın, kullanıcının ayarından okuyun.",
@@ -423,7 +416,7 @@ pub fn sdk_pack() -> Value {
         "version": 1,
         "guide": GUIDE,
         "api": { "module": "kentos.ext", "stub": agent_stub() },
-        "capabilities": Capability::ALL.iter().filter(|c| c.is_supported()).map(|c| json!({
+        "capabilities": Capability::ALL.iter().map(|c| json!({
             "id": c.id(),
             "title": c.title(),
             "scopes": c.scopes().iter().map(|s| s.id()).collect::<Vec<_>>(),
@@ -933,13 +926,8 @@ mod tests {
             let found = errors(&schema, value);
             assert!(found.is_empty(), "{name}: {found:#?}");
             // The check agrees: these are files KentOS installs.
-            let (problems, _) = crate::layer_schema::check("schema.json", value, &[]);
-            assert!(
-                problems
-                    .iter()
-                    .all(|p| p.message.contains("entrypoints.forms")),
-                "{name}: {problems:#?}"
-            );
+            let problems = crate::layer_schema::check("schema.json", value);
+            assert!(problems.is_empty(), "{name}: {problems:#?}");
         }
         let vitrin = &schemas[0].1;
         let mut unknown = vitrin.clone();
@@ -1042,7 +1030,7 @@ mod tests {
         assert_eq!(pack["format"], "kentos.ai-kek-pack");
         assert_eq!(
             pack["capabilities"].as_array().map(Vec::len),
-            Some(Capability::ALL.iter().filter(|c| c.is_supported()).count())
+            Some(Capability::ALL.len())
         );
         let example: std::collections::BTreeMap<String, Vec<u8>> = sdk_part("example")
             .expect("the example")
@@ -1162,7 +1150,7 @@ mod tests {
             .iter()
             .filter_map(|r| r["id"].as_str())
             .collect();
-        assert_eq!(runtimes, ["desktop", "headless", "cloud"]);
+        assert_eq!(runtimes, ["desktop", "headless"]);
         assert_eq!(matrix["deprecated"], json!([]));
         assert!(PARTS.contains(&"compatibility"));
     }

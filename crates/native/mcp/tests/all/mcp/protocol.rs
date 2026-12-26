@@ -318,11 +318,7 @@ fn an_agent_is_told_when_the_installed_extensions_change() {
     let mut registry = Registry::open(&root, host(), Options::default()).expect("the registry");
     let choice = Choice {
         grant: Grant {
-            capabilities: vec![
-                Capability::UiRibbonTab,
-                Capability::DataSource,
-                Capability::Network,
-            ],
+            capabilities: vec![Capability::UiRibbonTab, Capability::UiPanel],
             python: false,
         },
         enable: true,

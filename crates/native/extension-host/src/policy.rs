@@ -80,10 +80,6 @@ pub struct Policy {
     /// file's `upload-time` in the lock): a malicious release is usually found and taken down within days (D18).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub minimum_package_age_days: Option<u32>,
-    /// Read and not used: a policy file written for an older KentOS may say whether an extension's code went to the
-    /// server. Without the field the whole policy would be refused as unreadable.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub allow_extensions_on_server: Option<bool>,
     /// The organisation's folder of Python wheels (a network share), for computers that reach no package index
     /// (docs/adr/8057 §123, PY-UV-27): when written, an extension's environment is prepared from it alone, offline,
     /// each wheel the one the lock names for this computer and checked against its hash, nothing built from a source.

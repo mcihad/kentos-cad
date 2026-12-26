@@ -39,17 +39,11 @@
           "enum": [
             "document.read",
             "document.write",
-            "datasets.read",
-            "datasets.create",
-            "datasets.manage",
             "ui.ribbonTab",
             "ui.panel",
             "ui.contextMenu",
-            "processing.provider",
             "audit.provider",
-            "expression.provider",
             "mapTool",
-            "dataSource",
             "files.userSelected",
             "network"
           ],
@@ -154,18 +148,6 @@
             "null"
           ]
         },
-        "dataSource": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "form": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "icon": {
           "type": [
             "string",
@@ -185,12 +167,6 @@
           ]
         },
         "panel": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "processing": {
           "type": [
             "string",
             "null"
@@ -217,17 +193,11 @@
     },
     "Contributions": {
       "additionalProperties": false,
-      "description": "What the extension adds to the window and the sources, read without its code (D6, D10).",
+      "description": "What the extension adds to the window, read without its code (D6).",
       "properties": {
         "contextMenus": {
           "items": {
             "$ref": "#/$defs/ContextMenuItem"
-          },
-          "type": "array"
-        },
-        "dataSources": {
-          "items": {
-            "$ref": "#/$defs/DataSource"
           },
           "type": "array"
         },
@@ -239,78 +209,6 @@
         }
       },
       "type": "object"
-    },
-    "DataSource": {
-      "additionalProperties": false,
-      "description": "A source the extension brings without code: a service, tiles or a GeoPackage in the package (D10). It opens\nthrough KentOS's own service and base-map path.",
-      "properties": {
-        "attribution": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "crs": {
-          "description": "`EPSG:5254`.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "file": {
-          "description": "A GeoPackage in the package.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "id": {
-          "type": "string"
-        },
-        "kind": {
-          "$ref": "#/$defs/DataSourceKind"
-        },
-        "layers": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "licenseNote": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "title": {
-          "type": "string"
-        },
-        "url": {
-          "description": "A service's address; its server is in the `network` capability's `hosts`.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "title",
-        "kind"
-      ],
-      "type": "object"
-    },
-    "DataSourceKind": {
-      "enum": [
-        "wms",
-        "wmts",
-        "xyz",
-        "wfs",
-        "ogcapiFeatures",
-        "vectorTiles",
-        "geopackage"
-      ],
-      "type": "string"
     },
     "Dependencies": {
       "additionalProperties": false,
@@ -359,18 +257,6 @@
           },
           "type": "array"
         },
-        "expressions": {
-          "items": {
-            "$ref": "#/$defs/ExpressionEntry"
-          },
-          "type": "array"
-        },
-        "forms": {
-          "items": {
-            "$ref": "#/$defs/FormEntry"
-          },
-          "type": "array"
-        },
         "mapTools": {
           "items": {
             "$ref": "#/$defs/MapToolEntry"
@@ -382,66 +268,8 @@
             "$ref": "#/$defs/PanelEntry"
           },
           "type": "array"
-        },
-        "processing": {
-          "items": {
-            "$ref": "#/$defs/ProcessingEntry"
-          },
-          "type": "array"
         }
       },
-      "type": "object"
-    },
-    "ExpressionEntry": {
-      "additionalProperties": false,
-      "properties": {
-        "examples": {
-          "description": "Its examples (docs/adr/8057 §78): a call's arguments and the value it must give, at most 10; run by Örnekleri\nçalıştır and `kentos kek test`.",
-          "items": {
-            "$ref": "#/$defs/ExpressionExample"
-          },
-          "type": "array"
-        },
-        "handler": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "handler"
-      ],
-      "type": "object"
-    },
-    "ExpressionExample": {
-      "additionalProperties": false,
-      "description": "An expression function's example: the arguments of one call (text, number, true/false or null, at most 10) and the\nvalue it must give (a number within a billionth, the rest as written).",
-      "properties": {
-        "args": {
-          "items": true,
-          "type": "array"
-        },
-        "expect": true,
-        "title": {
-          "description": "What it shows, in a few words; none: the call as written (`ada-parsel(\"101\", \"1\")`).",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "args",
-        "expect"
-      ],
       "type": "object"
     },
     "ExtensionDependency": {
@@ -462,29 +290,12 @@
       "type": "object"
     },
     "ExtensionKind": {
-      "description": "A vertical extension is a system of its own (a ribbon tab, layers, forms); a utility adds tools to the existing ones\nand opens no tab (EKL-02).",
+      "description": "A vertical extension is a system of its own (a ribbon tab, layers); a utility adds tools to the existing ones\nand opens no tab (EKL-02).",
       "enum": [
         "vertical",
         "utility"
       ],
       "type": "string"
-    },
-    "FormEntry": {
-      "additionalProperties": false,
-      "properties": {
-        "definition": {
-          "description": "`forms/<id>.kform`, a `kentos.form-package` v1.",
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "definition"
-      ],
-      "type": "object"
     },
     "Generated": {
       "additionalProperties": false,
@@ -710,27 +521,6 @@
       ],
       "type": "string"
     },
-    "ProcessingEntry": {
-      "additionalProperties": false,
-      "properties": {
-        "descriptor": {
-          "description": "`tools/<id>.tool.json`, a `kentos.processingTool` v1.",
-          "type": "string"
-        },
-        "handler": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "descriptor",
-        "handler"
-      ],
-      "type": "object"
-    },
     "ProtocolRange": {
       "additionalProperties": false,
       "description": "The extension protocol's versions a package was written for, both ends inclusive.",
@@ -823,25 +613,13 @@
           ]
         },
         "builtin": {
-          "description": "A KentOS command by its id (`cad.layers.service`): a button with no code of the extension's.",
+          "description": "A KentOS command by its id (`cad.layers.edit`): a button with no code of the extension's.",
           "type": [
             "string",
             "null"
           ]
         },
         "command": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "dataSource": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "form": {
           "type": [
             "string",
             "null"
@@ -867,12 +645,6 @@
           ]
         },
         "panel": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "processing": {
           "type": [
             "string",
             "null"
@@ -945,8 +717,7 @@
     "Runtime": {
       "enum": [
         "desktop",
-        "headless",
-        "cloud"
+        "headless"
       ],
       "type": "string"
     },
@@ -1151,14 +922,14 @@
       "type": "array"
     },
     "runtimes": {
-      "description": "Where it runs, as the catalog shows it: `desktop`, `headless` (MCP, the Python library), `cloud`. Each İşlemler\ntool says its own (its descriptor's `runtimes`); the expression functions run headless only when this holds\n`headless` (docs/adr/8057 §80).",
+      "description": "Where it runs, as the catalog shows it: `desktop`, `headless` (MCP, the Python library).",
       "items": {
         "$ref": "#/$defs/Runtime"
       },
       "type": "array"
     },
     "schemaFile": {
-      "description": "The vertical extension's layers, domains and relations.",
+      "description": "The vertical extension's layers and value lists.",
       "type": [
         "string",
         "null"

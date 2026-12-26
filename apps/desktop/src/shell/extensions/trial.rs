@@ -1,7 +1,7 @@
 //! Kapı 3's part that runs code (docs/adr/8057 §37, §52): an agent's trial of an installed
 //! extension. A synthetic drawing is made of the objects the agent gives (a new GIS drawing on TUREF / TM36, their
 //! layers by name), never the user's; on it, one after another in the background, the extension's audit rules read its
-//! facts, its İşlemler tools run, then its commands and its map tools (steps.rs, broker.rs), each in the extension's
+//! facts, then its commands and its map tools run (steps.rs, broker.rs), each in the extension's
 //! own process and each seeing what the steps before it wrote; asked for (`auditAfter`), the rules run again on the
 //! drawing the steps left. The report gives each rule's findings by the object's place in the agent's list, what each
 //! step wrote and changed, or the extension's error with its traceback.

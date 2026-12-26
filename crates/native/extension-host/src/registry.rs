@@ -581,22 +581,6 @@ impl Registry {
         &self.registered
     }
 
-    /// What `id`'s version in use declares and leaves out, with why: a capability the person did not grant, Python
-    /// contributions not chosen (docs/adr/8057 §122). Worked out from the manifest and the grant, nothing read from disk:
-    /// a form's button asks it while the window draws.
-    pub fn left_out(&self, id: &str) -> Vec<Skipped> {
-        let (Some(entry), Some(manifest)) = (self.file.extensions.get(id), self.manifests.get(id))
-        else {
-            return Vec::new();
-        };
-        let lease = ExtensionLease {
-            extension: id.to_owned(),
-            version: entry.active.clone(),
-            generation: 0,
-        };
-        lease::contributions(manifest, &entry.grant, &lease, &BTreeMap::new()).1
-    }
-
     /// What every running or ready extension adds or would add, worked out without activating anything or writing
     /// the registry (`kentos kek dump`, the MCP resource): a ready one's under a lease of generation 0. With what was
     /// left out and why.
@@ -615,8 +599,7 @@ impl Registry {
                 version: entry.active.clone(),
                 generation: 0,
             };
-            let titles = lease::file_titles(&self.layout.package(id, &entry.active), manifest);
-            let (more, left) = lease::contributions(manifest, &entry.grant, &lease, &titles);
+            let (more, left) = lease::contributions(manifest, &entry.grant, &lease);
             registered.extend(more);
             skipped.extend(left);
         }
@@ -667,7 +650,7 @@ impl Registry {
         self.manifests.get(id)
     }
 
-    /// The folder of the version in use, read-only: where a form's or a GeoPackage's file is read from.
+    /// The folder of the version in use, read-only: where its files are read from.
     pub fn package_dir(&self, id: &str) -> Option<PathBuf> {
         let entry = self.file.extensions.get(id)?;
         Some(self.layout.package(id, &entry.active))
@@ -899,8 +882,7 @@ impl Registry {
             version: entry.active.clone(),
             generation: self.generation,
         };
-        let titles = lease::file_titles(&self.layout.package(id, &entry.active), &manifest);
-        let (registered, skipped) = lease::contributions(&manifest, &entry.grant, &lease, &titles);
+        let (registered, skipped) = lease::contributions(&manifest, &entry.grant, &lease);
         self.registered.extend(registered);
         self.leases.insert(id.to_owned(), lease.clone());
         let active = entry.active.clone();
@@ -923,15 +905,6 @@ impl Registry {
         )
         .part("etkinleştirme");
         self.log(id, record);
-        // A capability not granted was the person's own choice; a part KentOS does not run is said in the log.
-        for part in &skipped {
-            if part.unsupported {
-                self.log(
-                    id,
-                    Record::warning("part_unsupported", part.reason.clone()).part(part.id.clone()),
-                );
-            }
-        }
         Ok(Activation {
             lease,
             skipped,

@@ -122,7 +122,7 @@ pub(crate) fn head(r: &Record) -> String {
 }
 
 impl App {
-    /// An extension's part failed in the window (a form, a data source): said at once in Uyarılar and the status bar
+    /// An extension's part failed in the window (a panel, a command): said at once in Uyarılar and the status bar
     /// with its name, the part, why and where to look; written in its log with its code and the error as it came. The
     /// manager opens on it next.
     pub(crate) fn extension_failed(
@@ -153,7 +153,7 @@ impl App {
         self.error(words);
     }
 
-    /// An extension's part worked (a data source connected, a form imported): written in its log, so that an error
+    /// An extension's part worked (a command ran, a rule finished): written in its log, so that an error
     /// of that part no longer stands and the status bar's cell goes when it was the only one.
     pub(crate) fn extension_worked(&mut self, ext: &str, part: &str, code: &str, message: &str) {
         if let Some(registry) = self.extensions.registry.as_mut() {

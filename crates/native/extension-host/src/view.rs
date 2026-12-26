@@ -360,7 +360,6 @@ pub fn platform_lines(new: &Manifest, old: Option<&Manifest>) -> Vec<String> {
             names(dropped)
         ));
     }
-    // An older manifest may name the cloud (`Runtime::Cloud`): there is none to run in, so nothing is said of it.
     let runtimes = [
         (Runtime::Desktop, "KentOS masaüstünde"),
         (
@@ -423,11 +422,11 @@ mod tests {
     }
 
     /// An update says the systems and runtimes it drops, then those it adds; a first install and the same places say
-    /// nothing; no system written is every system. An older manifest's cloud is not spoken of.
+    /// nothing; no system written is every system.
     #[test]
     fn an_update_says_where_it_no_longer_runs() {
         let every = manifest(&[], &["desktop", "headless"]);
-        let two = manifest(&["linux", "macos"], &["desktop", "cloud"]);
+        let two = manifest(&["linux", "macos"], &["desktop"]);
         assert_eq!(
             platform_lines(&two, Some(&every)),
             [

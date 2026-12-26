@@ -10,20 +10,12 @@ def command(local: str) -> Callable[[F], F]:
     """A command (``entrypoints.commands``): a button, a menu item, a context menu entry."""
 
 
-def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
-
-
 def audit(local: str) -> Callable[[F], F]:
     """An audit rule (``entrypoints.audits``)."""
 
 
 def map_tool(local: str) -> Callable[[F], F]:
     """A map tool (``entrypoints.mapTools``)."""
-
-
-def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions work."""
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -91,8 +83,6 @@ class CommandContext:
         """Opens the extension's panel ``id`` (``entrypoints.panels[].id``; brought in front when it is open) and gives it to change as the run goes (:class:`PanelSession`): a command run from the ribbon shows what it did in its panel."""
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""
-    def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with those words rather than an error of its own."""
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
         """Sets up the layers the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
 

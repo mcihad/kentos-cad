@@ -62,9 +62,6 @@ fn found(value: &Value) -> Vec<(&'static str, String)> {
     }
 }
 
-/// The warnings of what this KentOS leaves out: the golden manifests are of an older one.
-const LEFT_OUT: [&str; 2] = ["contribution_left_out", "manifest_modules_left_out"];
-
 /// Exactly one problem, this one.
 #[track_caller]
 fn refused(value: &Value, code: &str, at: &str) {
@@ -74,8 +71,7 @@ fn refused(value: &Value, code: &str, at: &str) {
 
 fn warnings(value: &Value) -> Vec<&'static str> {
     let manifest = Manifest::read(&value.to_string()).unwrap();
-    let codes = manifest.check().1.into_iter().map(|p| p.code);
-    codes.filter(|c| !LEFT_OUT.contains(c)).collect()
+    manifest.check().1.into_iter().map(|p| p.code).collect()
 }
 
 #[test]
@@ -84,18 +80,14 @@ fn the_golden_manifests_pass_and_round_trip() {
         let manifest = Manifest::parse(text).unwrap_or_else(|p| panic!("{p:#?}"));
         let again = Manifest::parse(&serde_json::to_string(&manifest).unwrap()).unwrap();
         assert_eq!(again, manifest);
-        let warned = manifest.check().1;
-        assert!(
-            warned.iter().all(|p| LEFT_OUT.contains(&p.code)),
-            "{warned:#?}"
-        );
+        assert_eq!(manifest.check().1, []);
     }
     let m = Manifest::parse(MEBIS).unwrap();
     assert_eq!(m.kind, ExtensionKind::Vertical);
     // init-schema, search (its panel's button, docs/adr/8057 §24), the map tool, the audit.
     assert_eq!(m.handlers().len(), 4);
     assert!(!m.is_preview());
-    assert_eq!(m.capabilities().len(), 10);
+    assert_eq!(m.capabilities().len(), 7);
     let roles: Vec<FileRole> = m.references().iter().map(|r| r.role).collect();
     for role in [
         FileRole::License,
@@ -116,61 +108,18 @@ fn the_golden_manifests_pass_and_round_trip() {
     );
 }
 
-/// What an older package adds that this KentOS does not run is read, left out and said, each at its place; a broken
-/// one of them does not keep the package from opening.
+/// A package made for other programs alone is said to be; Mimari among them ends that.
 #[test]
-fn what_kentos_does_not_run_is_left_out_with_a_warning() {
-    let said = |value: &Value| -> Vec<(String, String)> {
-        let manifest = Manifest::parse(&value.to_string()).unwrap_or_else(|p| panic!("{p:#?}"));
-        manifest
-            .check()
-            .1
-            .into_iter()
-            .filter(|p| LEFT_OUT.contains(&p.code))
-            .map(|p| (p.at.unwrap_or_default(), p.message))
-            .collect()
-    };
-    let found = said(&mebis());
-    let places: Vec<&str> = found.iter().map(|(at, _)| at.as_str()).collect();
-    assert_eq!(
-        places,
-        [
-            "/entrypoints/processing/0",
-            "/entrypoints/processing/1",
-            "/entrypoints/expressions/0",
-            "/entrypoints/forms/0",
-            "/entrypoints/forms/1",
-            "/contributions/dataSources/0"
-        ]
-    );
-    assert_eq!(
-        found[0].1,
-        "Bu KentOS'ta İşlemler aracı desteklenmiyor: paket açılır, bu katkı yok sayılır."
-    );
-    // Another program's name still reads; a package for others alone is said to be, Mimari among them ends that.
+fn a_package_for_other_programs_is_a_warning() {
     let elsewhere = with(mebis(), "/contributions/ribbonTabs/0/module", json!("cbs"));
     let elsewhere = with(elsewhere, "/modules", json!(["harita", "cbs"]));
-    let places: Vec<String> = said(&elsewhere).into_iter().map(|(at, _)| at).collect();
-    assert_eq!(places.len(), 7, "{places:?}");
-    assert_eq!(places[6], "/modules");
+    assert_eq!(warnings(&elsewhere), ["manifest_modules_left_out"]);
     let everywhere = with(
         mebis(),
         "/modules",
         json!(["harita", "cbs", "yol", "mimari"]),
     );
-    assert_eq!(said(&everywhere).len(), 6);
-    let odd = with(
-        mebis(),
-        "/entrypoints/forms/0/definition",
-        json!("forms/x.json"),
-    );
-    let odd = with(
-        odd,
-        "/contributions/dataSources/0/url",
-        json!("https://tiles.example.org/wmts"),
-    );
-    assert_eq!(said(&odd).len(), 6);
-    assert!(!Capability::ProcessingProvider.is_supported() && Capability::MapTool.is_supported());
+    assert_eq!(warnings(&everywhere), Vec::<&str>::new());
 }
 
 #[test]
@@ -218,13 +167,15 @@ fn an_unknown_field_is_refused_where_it_is_written() {
         "/channel",
     );
     refused(
-        &with(
-            mebis(),
-            "/entrypoints/processing/0/runtime",
-            json!("python"),
-        ),
+        &with(mebis(), "/entrypoints/commands/0/runtime", json!("python")),
         "manifest_unknown_field",
-        "/entrypoints/processing/0/runtime",
+        "/entrypoints/commands/0/runtime",
+    );
+    // A kind of contribution KentOS does not have is a field as any other.
+    refused(
+        &with(mebis(), "/entrypoints/processing", json!([])),
+        "manifest_unknown_field",
+        "/entrypoints/processing",
     );
     refused(
         &with(
@@ -262,9 +213,9 @@ fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
         "/kind",
     );
     refused(
-        &with(mebis(), "/modules/1", json!("kadastro")),
+        &with(mebis(), "/modules/0", json!("kadastro")),
         "manifest_bad_value",
-        "/modules/1",
+        "/modules/0",
     );
     refused(
         &with(
@@ -511,9 +462,9 @@ fn dependencies_name_other_extensions_with_ranges_and_cycles_are_found() {
 fn contributions_point_at_what_exists() {
     let item = "/contributions/ribbonTabs/0/panels/2/items/1";
     refused(
-        &with(mebis(), &format!("{item}/processing"), json!("nope")),
+        &with(mebis(), &format!("{item}/panel"), json!("nope")),
         "manifest_item_unknown",
-        &format!("{item}/processing"),
+        &format!("{item}/panel"),
     );
     refused(
         &with(mebis(), &format!("{item}/command"), json!("init-schema")),
@@ -540,7 +491,7 @@ fn contributions_point_at_what_exists() {
         &format!("{item}/builtin"),
     );
     refused(
-        &with(mebis(), item, json!({"builtin": "cad.layers.service"})),
+        &with(mebis(), item, json!({"builtin": "cad.layers.edit"})),
         "manifest_item_label",
         item,
     );
@@ -548,20 +499,16 @@ fn contributions_point_at_what_exists() {
         found(&with(
             mebis(),
             item,
-            json!({"builtin": "cad.layers.service", "label": "Servis ekle"})
+            json!({"builtin": "cad.layers.edit", "label": "Katmanlar"})
         )),
         []
     );
     let twin = push(
         mebis(),
-        "/entrypoints/expressions",
-        json!({"id": "init-schema", "handler": "mebis.logic:x"}),
+        "/entrypoints/commands",
+        json!({"id": "init-schema", "title": "İkiz", "handler": "mebis.logic:x"}),
     );
-    refused(
-        &twin,
-        "manifest_duplicate_id",
-        "/entrypoints/expressions/1/id",
-    );
+    refused(&twin, "manifest_duplicate_id", "/entrypoints/commands/2/id");
     refused(
         &with(
             mebis(),
@@ -573,14 +520,10 @@ fn contributions_point_at_what_exists() {
     );
     let bad_id = push(
         mebis(),
-        "/entrypoints/expressions",
-        json!({"id": "Kötü_Kimlik", "handler": "mebis.logic:x"}),
+        "/entrypoints/commands",
+        json!({"id": "Kötü_Kimlik", "title": "Kötü", "handler": "mebis.logic:x"}),
     );
-    refused(
-        &bad_id,
-        "manifest_local_id",
-        "/entrypoints/expressions/1/id",
-    );
+    refused(&bad_id, "manifest_local_id", "/entrypoints/commands/2/id");
     refused(
         &with(mebis(), "/contributions/ribbonTabs/0/module", json!("yol")),
         "manifest_tab_module",
@@ -664,15 +607,15 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
         "/requestedCapabilities/1/scope",
     );
     refused(
-        &without(mebis(), &format!("{r}/9/sendsDataToAi")),
+        &without(mebis(), &format!("{r}/6/sendsDataToAi")),
         "manifest_capability_network",
-        "/requestedCapabilities/9/sendsDataToAi",
+        "/requestedCapabilities/6/sendsDataToAi",
     );
-    let schemed = json!(["https://harita.ornek.bel.tr", "harita.ornek.bel.tr"]);
+    let schemed = json!(["https://kayit.ornek.bel.tr", "kayit.ornek.bel.tr"]);
     refused(
-        &with(mebis(), &format!("{r}/9/hosts"), schemed),
+        &with(mebis(), &format!("{r}/6/hosts"), schemed),
         "manifest_capability_network",
-        "/requestedCapabilities/9/hosts/0",
+        "/requestedCapabilities/6/hosts/0",
     );
     refused(
         &with(mebis(), &format!("{r}/0/hosts"), json!(["a.b"])),
@@ -687,7 +630,7 @@ fn capabilities_carry_a_reason_a_scope_and_the_hosts() {
     refused(
         &twice,
         "manifest_capability_duplicate",
-        "/requestedCapabilities/10/id",
+        "/requestedCapabilities/7/id",
     );
     let p = Manifest::parse(&without(mebis(), &format!("{r}/1")).to_string()).unwrap_err();
     assert_eq!((p.len(), p[0].code), (1, "manifest_capability_missing"));
@@ -708,7 +651,7 @@ fn what_works_but_should_be_mended_is_a_warning() {
     let insecure = with(
         mebis(),
         "/links/homepage",
-        json!("http://cbs.ornek.bel.tr/mebis"),
+        json!("http://www.ornek.bel.tr/mebis"),
     );
     assert_eq!(warnings(&insecure), ["manifest_link_insecure"]);
     let altlik: Value = serde_json::from_str(ALTLIK).unwrap();
@@ -744,11 +687,6 @@ fn a_panel_nothing_opens_is_a_warning() {
         panel,
         "/contributions/contextMenus",
         json!([{ "panel": "bakim", "target": "layer" }]),
-    );
-    let menu = push(
-        menu,
-        "/requestedCapabilities",
-        json!({"id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Bakım panelini katmandan açar."}),
     );
     assert_eq!(found(&menu), []);
     assert_eq!(warnings(&menu), Vec::<&str>::new());

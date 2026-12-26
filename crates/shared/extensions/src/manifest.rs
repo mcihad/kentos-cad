@@ -63,16 +63,14 @@ pub struct Manifest {
     pub icon: Option<String>,
     pub kind: ExtensionKind,
     pub modules: Vec<Module>,
-    /// Where it runs, as the catalog shows it: `desktop`, `headless` (MCP, the Python library), `cloud`. Each İşlemler
-    /// tool says its own (its descriptor's `runtimes`); the expression functions run headless only when this holds
-    /// `headless` (docs/adr/8057 §80).
+    /// Where it runs, as the catalog shows it: `desktop`, `headless` (MCP, the Python library).
     pub runtimes: Vec<Runtime>,
     pub compatibility: Compatibility,
     #[serde(default, skip_serializing_if = "Dependencies::is_empty")]
     pub dependencies: Dependencies,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub python: Option<PythonProject>,
-    /// The vertical extension's layers, domains and relations.
+    /// The vertical extension's layers and value lists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub schema_file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -111,7 +109,7 @@ pub fn json_schema() -> serde_json::Value {
     schema
 }
 
-/// A vertical extension is a system of its own (a ribbon tab, layers, forms); a utility adds tools to the existing ones
+/// A vertical extension is a system of its own (a ribbon tab, layers); a utility adds tools to the existing ones
 /// and opens no tab (EKL-02).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -149,7 +147,6 @@ impl Module {
 pub enum Runtime {
     Desktop,
     Headless,
-    Cloud,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -278,26 +275,17 @@ pub struct Entrypoints {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub map_tools: Vec<MapToolEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub processing: Vec<ProcessingEntry>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub audits: Vec<AuditEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub expressions: Vec<ExpressionEntry>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub panels: Vec<PanelEntry>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub forms: Vec<FormEntry>,
 }
 
 impl Entrypoints {
     pub fn is_empty(&self) -> bool {
         self.commands.is_empty()
             && self.map_tools.is_empty()
-            && self.processing.is_empty()
             && self.audits.is_empty()
-            && self.expressions.is_empty()
             && self.panels.is_empty()
-            && self.forms.is_empty()
     }
 }
 
@@ -350,16 +338,6 @@ pub enum Capture {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ProcessingEntry {
-    pub id: String,
-    /// `tools/<id>.tool.json`, a `kentos.processingTool` v1.
-    pub descriptor: String,
-    pub handler: String,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AuditEntry {
     pub id: String,
     pub title: String,
@@ -370,33 +348,6 @@ pub struct AuditEntry {
     /// give, run by Örnekleri çalıştır and `kentos kek test` (docs/adr/8057 §75).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub examples: Option<String>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ExpressionEntry {
-    pub id: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    pub handler: String,
-    /// Its examples (docs/adr/8057 §78): a call's arguments and the value it must give, at most 10; run by Örnekleri
-    /// çalıştır and `kentos kek test`.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub examples: Vec<ExpressionExample>,
-}
-
-/// An expression function's example: the arguments of one call (text, number, true/false or null, at most 10) and the
-/// value it must give (a number within a billionth, the rest as written).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct ExpressionExample {
-    /// What it shows, in a few words; none: the call as written (`ada-parsel("101", "1")`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub title: Option<String>,
-    pub args: Vec<serde_json::Value>,
-    pub expect: serde_json::Value,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -419,16 +370,7 @@ pub enum PanelSide {
     Bottom,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct FormEntry {
-    pub id: String,
-    /// `forms/<id>.kform`, a `kentos.form-package` v1.
-    pub definition: String,
-}
-
-/// What the extension adds to the window and the sources, read without its code (D6, D10).
+/// What the extension adds to the window, read without its code (D6).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -437,13 +379,11 @@ pub struct Contributions {
     pub ribbon_tabs: Vec<RibbonTab>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub context_menus: Vec<ContextMenuItem>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub data_sources: Vec<DataSource>,
 }
 
 impl Contributions {
     pub fn is_empty(&self) -> bool {
-        self.ribbon_tabs.is_empty() && self.context_menus.is_empty() && self.data_sources.is_empty()
+        self.ribbon_tabs.is_empty() && self.context_menus.is_empty()
     }
 }
 
@@ -476,16 +416,10 @@ pub struct RibbonItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_tool: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub processing: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub panel: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub form: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub data_source: Option<String>,
-    /// A KentOS command by its id (`cad.layers.service`): a button with no code of the extension's.
+    /// A KentOS command by its id (`cad.layers.edit`): a button with no code of the extension's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub builtin: Option<String>,
     #[serde(default)]
@@ -518,15 +452,9 @@ pub struct ContextMenuItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_tool: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub processing: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub panel: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub form: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub data_source: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub builtin: Option<String>,
     pub target: MenuTarget,
@@ -576,45 +504,6 @@ pub enum SelectionWhen {
     Many,
 }
 
-/// A source the extension brings without code: a service, tiles or a GeoPackage in the package (D10). It opens
-/// through KentOS's own service and base-map path.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct DataSource {
-    pub id: String,
-    pub title: String,
-    pub kind: DataSourceKind,
-    /// A service's address; its server is in the `network` capability's `hosts`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
-    /// A GeoPackage in the package.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub file: Option<String>,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub layers: Vec<String>,
-    /// `EPSG:5254`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub attribution: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub license_note: Option<String>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum DataSourceKind {
-    Wms,
-    Wmts,
-    Xyz,
-    Wfs,
-    OgcapiFeatures,
-    VectorTiles,
-    Geopackage,
-}
-
 /// The capability vocabulary v1, fixed in ADIM 16; widening it is a new version.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -623,28 +512,16 @@ pub enum Capability {
     DocumentRead,
     #[serde(rename = "document.write")]
     DocumentWrite,
-    #[serde(rename = "datasets.read")]
-    DatasetsRead,
-    #[serde(rename = "datasets.create")]
-    DatasetsCreate,
-    #[serde(rename = "datasets.manage")]
-    DatasetsManage,
     #[serde(rename = "ui.ribbonTab")]
     UiRibbonTab,
     #[serde(rename = "ui.panel")]
     UiPanel,
     #[serde(rename = "ui.contextMenu")]
     UiContextMenu,
-    #[serde(rename = "processing.provider")]
-    ProcessingProvider,
     #[serde(rename = "audit.provider")]
     AuditProvider,
-    #[serde(rename = "expression.provider")]
-    ExpressionProvider,
     #[serde(rename = "mapTool")]
     MapTool,
-    #[serde(rename = "dataSource")]
-    DataSource,
     #[serde(rename = "files.userSelected")]
     FilesUserSelected,
     /// A file written where the user chose (a panel's save picker, docs/adr/8057 §44): apart from reading, so a user
@@ -656,20 +533,14 @@ pub enum Capability {
 }
 
 impl Capability {
-    pub const ALL: [Capability; 16] = [
+    pub const ALL: [Capability; 10] = [
         Capability::DocumentRead,
         Capability::DocumentWrite,
-        Capability::DatasetsRead,
-        Capability::DatasetsCreate,
-        Capability::DatasetsManage,
         Capability::UiRibbonTab,
         Capability::UiPanel,
         Capability::UiContextMenu,
-        Capability::ProcessingProvider,
         Capability::AuditProvider,
-        Capability::ExpressionProvider,
         Capability::MapTool,
-        Capability::DataSource,
         Capability::FilesUserSelected,
         Capability::FilesUserSelectedWrite,
         Capability::Network,
@@ -680,17 +551,11 @@ impl Capability {
         match self {
             Capability::DocumentRead => "document.read",
             Capability::DocumentWrite => "document.write",
-            Capability::DatasetsRead => "datasets.read",
-            Capability::DatasetsCreate => "datasets.create",
-            Capability::DatasetsManage => "datasets.manage",
             Capability::UiRibbonTab => "ui.ribbonTab",
             Capability::UiPanel => "ui.panel",
             Capability::UiContextMenu => "ui.contextMenu",
-            Capability::ProcessingProvider => "processing.provider",
             Capability::AuditProvider => "audit.provider",
-            Capability::ExpressionProvider => "expression.provider",
             Capability::MapTool => "mapTool",
-            Capability::DataSource => "dataSource",
             Capability::FilesUserSelected => "files.userSelected",
             Capability::FilesUserSelectedWrite => "files.userSelectedWrite",
             Capability::Network => "network",
@@ -702,17 +567,11 @@ impl Capability {
         match self {
             Capability::DocumentRead => "Açık projeyi okur",
             Capability::DocumentWrite => "Açık projeye yazar",
-            Capability::DatasetsRead => "Veri kümelerini okur",
-            Capability::DatasetsCreate => "Yeni veri kümesi oluşturur",
-            Capability::DatasetsManage => "Veri kümelerinin şemasını yönetir",
             Capability::UiRibbonTab => "Şeride sekme ekler",
             Capability::UiPanel => "Panel ekler",
             Capability::UiContextMenu => "Sağ tık menüsüne öğe ekler",
-            Capability::ProcessingProvider => "İşlemler'e araç ekler",
             Capability::AuditProvider => "Denetim ekler",
-            Capability::ExpressionProvider => "İfadelere işlev ekler",
             Capability::MapTool => "Harita aracı ekler",
-            Capability::DataSource => "Veri kaynağı ekler",
             Capability::FilesUserSelected => "Sizin seçtiğiniz dosyaları okur",
             Capability::FilesUserSelectedWrite => "Sizin seçtiğiniz yere dosya yazar",
             Capability::Network => "İnternete bağlanır",
@@ -726,37 +585,16 @@ impl Capability {
             Capability::DocumentRead | Capability::DocumentWrite => {
                 &[Scope::CurrentProject, Scope::UserSelected]
             }
-            Capability::DatasetsRead | Capability::DatasetsCreate | Capability::DatasetsManage => {
-                &[
-                    Scope::CurrentProject,
-                    Scope::UserSelected,
-                    Scope::PluginOwned,
-                ]
-            }
             Capability::FilesUserSelected | Capability::FilesUserSelectedWrite => {
                 &[Scope::UserSelected]
             }
             Capability::UiRibbonTab
             | Capability::UiPanel
             | Capability::UiContextMenu
-            | Capability::ProcessingProvider
             | Capability::AuditProvider
-            | Capability::ExpressionProvider
             | Capability::MapTool
-            | Capability::DataSource
             | Capability::Network => &[Scope::PluginOwned],
         }
-    }
-
-    /// Whether this KentOS runs what it lets the extension do: a capability only a contribution of
-    /// [`Manifest::left_out`] needs is read and not given.
-    pub fn is_supported(self) -> bool {
-        !matches!(
-            self,
-            Capability::ProcessingProvider
-                | Capability::ExpressionProvider
-                | Capability::DataSource
-        )
     }
 
     /// Asked for by what the manifest adds (a ribbon tab, a panel …), not by what the code may do.
@@ -766,11 +604,8 @@ impl Capability {
             Capability::UiRibbonTab
                 | Capability::UiPanel
                 | Capability::UiContextMenu
-                | Capability::ProcessingProvider
                 | Capability::AuditProvider
-                | Capability::ExpressionProvider
                 | Capability::MapTool
-                | Capability::DataSource
         )
     }
 }
@@ -852,12 +687,8 @@ pub struct Reference {
 enum Kind {
     Command,
     MapTool,
-    Processing,
     Audit,
-    Expression,
     Panel,
-    Form,
-    DataSource,
 }
 
 impl Kind {
@@ -865,12 +696,8 @@ impl Kind {
         match self {
             Kind::Command => "command",
             Kind::MapTool => "mapTool",
-            Kind::Processing => "processing",
             Kind::Audit => "audit",
-            Kind::Expression => "expression",
             Kind::Panel => "panel",
-            Kind::Form => "form",
-            Kind::DataSource => "dataSource",
         }
     }
 
@@ -878,12 +705,8 @@ impl Kind {
         match self {
             Kind::Command => "komut",
             Kind::MapTool => "harita aracı",
-            Kind::Processing => "İşlemler aracı",
             Kind::Audit => "denetim",
-            Kind::Expression => "ifade işlevi",
             Kind::Panel => "panel",
-            Kind::Form => "form",
-            Kind::DataSource => "veri kaynağı",
         }
     }
 }
@@ -892,20 +715,14 @@ impl Kind {
 fn targets<'a>(
     command: &'a Option<String>,
     map_tool: &'a Option<String>,
-    processing: &'a Option<String>,
     audit: &'a Option<String>,
     panel: &'a Option<String>,
-    form: &'a Option<String>,
-    data_source: &'a Option<String>,
-) -> [(Kind, Option<&'a str>); 7] {
+) -> [(Kind, Option<&'a str>); 4] {
     [
         (Kind::Command, command.as_deref()),
         (Kind::MapTool, map_tool.as_deref()),
-        (Kind::Processing, processing.as_deref()),
         (Kind::Audit, audit.as_deref()),
         (Kind::Panel, panel.as_deref()),
-        (Kind::Form, form.as_deref()),
-        (Kind::DataSource, data_source.as_deref()),
     ]
 }
 
@@ -1045,7 +862,7 @@ fn is_handler(handler: &str) -> bool {
     }
 }
 
-/// A KentOS command's id (`cad.layers.service`).
+/// A KentOS command's id (`cad.layers.edit`).
 fn is_command_id(id: &str) -> bool {
     id.split('.').count() >= 2
         && id.split('.').all(|part| {
@@ -1163,7 +980,7 @@ fn spdx_problem(text: &str) -> Option<String> {
     })
 }
 
-/// A service address's server, lower case: `https://harita.ornek.bel.tr:8443/wmts?x` → `harita.ornek.bel.tr`. Refused:
+/// A service address's server, lower case: `https://kayit.ornek.bel.tr:8443/liste?x` → `kayit.ornek.bel.tr`. Refused:
 /// another scheme, a user name in it, no server.
 pub(crate) fn url_host(url: &str) -> Result<(String, bool), String> {
     let (rest, secure) = if let Some(rest) = url.strip_prefix("https://") {
@@ -1366,7 +1183,7 @@ impl Checker<'_> {
     fn item(
         &mut self,
         at: &str,
-        found: [(Kind, Option<&str>); 7],
+        found: [(Kind, Option<&str>); 4],
         builtin: Option<&str>,
         ids: &BTreeMap<&str, Kind>,
     ) {
@@ -1380,8 +1197,7 @@ impl Checker<'_> {
                 "manifest_item_target",
                 at,
                 format!(
-                    "Öğe {} hedef gösteriyor; tam bir tanesini yazın: command, mapTool, processing, audit, panel, form, \
-                     dataSource ya da builtin.",
+                    "Öğe {} hedef gösteriyor; tam bir tanesini yazın: command, mapTool, audit, panel ya da builtin.",
                     if count == 0 { "hiçbir".to_owned() } else { count.to_string() }
                 ),
             );
@@ -1399,7 +1215,7 @@ impl Checker<'_> {
                 self.add(
                     "manifest_builtin",
                     format!("{at}/builtin"),
-                    format!("“{command}” bir KentOS komut kimliği değil (ör. cad.layers.service)."),
+                    format!("“{command}” bir KentOS komut kimliği değil (ör. cad.layers.edit)."),
                 );
             }
             return;
@@ -1508,35 +1324,7 @@ impl Manifest {
         })
     }
 
-    /// What it adds that this KentOS does not run, each with its JSON pointer and what it is: a package written for an
-    /// older KentOS opens, and these are left out.
-    pub fn left_out(&self) -> Vec<(String, &'static str)> {
-        let e = &self.entrypoints;
-        let mut out = Vec::new();
-        for (list, count, what) in [
-            (
-                "entrypoints/processing",
-                e.processing.len(),
-                "İşlemler aracı",
-            ),
-            (
-                "entrypoints/expressions",
-                e.expressions.len(),
-                "ifade işlevi",
-            ),
-            ("entrypoints/forms", e.forms.len(), "form"),
-            (
-                "contributions/dataSources",
-                self.contributions.data_sources.len(),
-                "veri kaynağı",
-            ),
-        ] {
-            out.extend((0..count).map(|i| (format!("/{list}/{i}"), what)));
-        }
-        out
-    }
-
-    /// The handlers of what KentOS runs: (JSON pointer, `module.path:function`).
+    /// The handlers of what it adds: (JSON pointer, `module.path:function`).
     pub fn handlers(&self) -> Vec<(String, &str)> {
         let e = &self.entrypoints;
         let mut out = Vec::new();
@@ -1561,8 +1349,7 @@ impl Manifest {
         out
     }
 
-    /// Every file the manifest names, where and what (icons by name are built in, not files; what
-    /// [`Manifest::left_out`] names is not read).
+    /// Every file the manifest names, where and what (icons by name are built in, not files).
     pub fn references(&self) -> Vec<Reference> {
         let mut out = Vec::new();
         let mut add = |at: String, path: &str, role: FileRole| {

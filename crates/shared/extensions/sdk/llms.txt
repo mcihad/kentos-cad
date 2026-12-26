@@ -48,7 +48,6 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
   (kind: text, integer, decimal, date, boolean, datetime, time, bigint, instant, uuid, json, binary).
 - `group` (isteğe bağlı): `{id, name}`, katmanlar altına girer. `domains`: `{id, name, kind, values: [{code, label}]}` ya
   da `min`/`max`: alan bağladığı listenin değerlerini alır.
-- `form`, `subtypes`, `contingents` ve `relations` eski şemalarda okunur, kurulmaz (komutun yanıtı söyler); yazmayın.
 - Var olana dokunmaz, yalnız eksiği ekler (katmanın eksik alanlarını da); ikinci çalıştırma bir şey değiştirmez. Şema
   paket incelemesinde denetlenir: her sorun JSON işaretçisiyle (`layer_schema`).
 
@@ -142,8 +141,6 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 - Her bildirilen kimliğin tek, doğru türde işaretli işlevi olur; `kentos kek verify` (ajanlarda `extension.verify`)
   her adımda bunu ve paketin kurallarını kurulumdaki gibi denetler. `kentos kek test` örnekleri pencere açmadan
   çalıştırır.
-- İşlemler aracı, ifade işlevi, form ve veri kaynağı bu KentOS'ta yoktur: eski bir paketteki yok
-  sayılır (`contribution_left_out`), yenisine yazılmaz.
 - Bir katkı yeteneğini ister ve nedenini yazar (`requestedCapabilities`): kullanıcı kurarken her birini görüp onaylar.
   Ağa çıkan kod `network` ister; işletim sistemi komutu ve `eval`/`exec` uyarıdır.
 - Kütüphane `uv add <paket>` ile eklenir (`pyproject.toml` ve `uv.lock` birlikte yazılır); KentOS ortamı kilitten kurar.
@@ -169,9 +166,6 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 
 - `document.read`: Açık projeyi okur (kapsam: current-project, user-selected)
 - `document.write`: Açık projeye yazar (kapsam: current-project, user-selected)
-- `datasets.read`: Veri kümelerini okur (kapsam: current-project, user-selected, plugin-owned)
-- `datasets.create`: Yeni veri kümesi oluşturur (kapsam: current-project, user-selected, plugin-owned)
-- `datasets.manage`: Veri kümelerinin şemasını yönetir (kapsam: current-project, user-selected, plugin-owned)
 - `ui.ribbonTab`: Şeride sekme ekler (kapsam: plugin-owned)
 - `ui.panel`: Panel ekler (kapsam: plugin-owned)
 - `ui.contextMenu`: Sağ tık menüsüne öğe ekler (kapsam: plugin-owned)
@@ -221,20 +215,12 @@ def command(local: str) -> Callable[[F], F]:
     """A command (``entrypoints.commands``): a button, a menu item, a context menu entry."""
 
 
-def processing(local: str) -> Callable[[F], F]:
-    """An İşlemler tool (``entrypoints.processing``): KentOS does not run it; the module's other functions work."""
-
-
 def audit(local: str) -> Callable[[F], F]:
     """An audit rule (``entrypoints.audits``)."""
 
 
 def map_tool(local: str) -> Callable[[F], F]:
     """A map tool (``entrypoints.mapTools``)."""
-
-
-def expr(local: str) -> Callable[[F], F]:
-    """An expression function (``entrypoints.expressions``): KentOS does not run it; the module's other functions work."""
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -302,8 +288,6 @@ class CommandContext:
         """Opens the extension's panel ``id`` (``entrypoints.panels[].id``; brought in front when it is open) and gives it to change as the run goes (:class:`PanelSession`): a command run from the ribbon shows what it did in its panel."""
     def cancelled(self) -> CommandResult:
         """What a run that saw Durdur returns; its writes are taken back."""
-    def run_tool(self, tool: str, /, **parameters: Any) -> Any:
-        """KentOS has no İşlemler tools to run: always :class:`NotAvailable`, so an extension written for them ends with those words rather than an error of its own."""
     def apply_declarative_schema(self, path: str = "schema.json") -> CommandResult:
         """Sets up the layers the package's ``schema.json`` declares, in the run's one undo step, and says what it did, a row each."""
 

@@ -1,9 +1,9 @@
 //! A panel's point picker (docs/adr/8057 §57): its field takes a
-//! point typed as `x, y`, or Çizimden seç picks one on the map as the processing window's point parameters do
+//! point typed as `x, y`, or Çizimden seç picks one in the drawing
 //! (`PickPoint`: snaps apply, the command line says for which field, Esc leaves the field as it was). The point
 //! picked is the field's words to the millimetre and a change: its `onChange` command runs.
 //!
-//! - **The panel stays:** a dock panel stands beside the map, so it is not put aside while the point is picked; the
+//! - **The panel stays:** a dock panel stands beside the drawing, so it is not put aside while the point is picked; the
 //!   pick is the window's tool until a point or Esc.
 //! - **Not in a dialog:** `ctx.dialog`'s window holds the window until it is answered, so no point is picked from it.
 
@@ -26,9 +26,9 @@ pub(crate) struct PointPick {
     pub(crate) field: String,
 }
 
-/// A point picker's field and its Çizimden seç, as the form draws them: the processing window's pick (its target
-/// icon), the words on hover. A captioned button left the field a few pixels in a narrow dock (real window, 16 November
-/// 2026: "x, y" cut to its first letter in a 300-pixel dock).
+/// A point picker's field and its Çizimden seç, as the form draws them: the pick's target icon, the words on hover. A
+/// captioned button left the field a few pixels in a narrow dock (real window, 16 November 2026: "x, y" cut to its
+/// first letter in a 300-pixel dock).
 pub(super) fn point_field<'a>(
     p: &'a OpenPanel,
     id: &'a str,

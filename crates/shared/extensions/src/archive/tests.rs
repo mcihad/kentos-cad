@@ -67,36 +67,22 @@ fn the_demo_extension_packs_and_passes_its_check() {
     assert_eq!(manifest.id, "tr.ornek.vitrin");
     let e = &manifest.entrypoints;
     assert_eq!(
-        (
-            e.commands.len(),
-            e.processing.len(),
-            e.expressions.len(),
-            e.map_tools.len(),
-            e.panels.len()
-        ),
-        (14, 0, 0, 1, 5),
+        (e.commands.len(), e.map_tools.len(), e.panels.len()),
+        (14, 1, 5),
         "commands (one sets up its layer schema, seven answer its panels, three run from a layer's menu), a drawing tool \
          and five panels"
     );
     let c = &manifest.contributions;
     assert_eq!(
-        (
-            c.ribbon_tabs.len(),
-            c.context_menus.len(),
-            c.data_sources.len()
-        ),
-        (1, 4, 0),
+        (c.ribbon_tabs.len(), c.context_menus.len()),
+        (1, 4),
         "a ribbon tab, four items on a layer's menu (summary, counting, CSV points, CSV writing)"
     );
 }
 
-/// The warnings' codes, but those of what this KentOS leaves out: the golden packages are of an older one.
+/// The warnings' codes.
 fn warned(warnings: &[Problem]) -> Vec<&'static str> {
-    warnings
-        .iter()
-        .map(|w| w.code)
-        .filter(|c| !matches!(*c, "contribution_left_out" | "manifest_modules_left_out"))
-        .collect()
+    warnings.iter().map(|w| w.code).collect()
 }
 
 fn limits() -> Limits {
@@ -182,7 +168,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     // the canonical form is the documented one; fixtures/extensions/.gitattributes keeps the bytes on every checkout.
     assert_eq!(
         mebis.digest,
-        "sha256:189bdebc4639c2017a9d931a836f77f923d92ab1728f37faf212bef48e4c1d6d"
+        "sha256:61e1b113db25bda1d0f8c6f696d57917ca100eb0c353671c02a763a24ed69856"
     );
     let altlik = pack(&folder("ornek-altlik"), &limits()).unwrap();
     assert_eq!(
@@ -192,7 +178,7 @@ fn the_golden_packages_pack_inspect_and_repeat_byte_for_byte() {
     );
     assert_eq!(
         altlik.digest,
-        "sha256:4bc65045c06ff1340f7147962d6176f1f71efcef2cc3649c23226ded02878441"
+        "sha256:6c00fc5c603939c52b421cdbbc8ce3d34d7fcac70ab7bd018592649260f1e1d0"
     );
 }
 
@@ -491,14 +477,6 @@ fn the_named_files_are_what_their_fields_say() {
         files.insert(path.to_owned(), edit(&text).into_bytes());
         signed(&files)
     };
-    // What this KentOS leaves out is not read: a form and a tool's descriptor that are broken keep the package open.
-    for path in [
-        "forms/defin_kaydi.kform",
-        "tools/occupancy-by-island.tool.json",
-    ] {
-        let broken = change(path, &|_| "{ bozuk".to_owned());
-        assert_eq!(codes(&broken), Vec::<&str>::new(), "{path}");
-    }
     let icon = change("assets/mebis.svg", &|t| {
         t.replace("<path d=\"M3 17h14\"/>", "<script>alert(1)</script>")
     });
@@ -594,7 +572,7 @@ fn an_inspection_serialises_for_an_agent() {
             "code": "manifest_capability_reason",
             "file": "manifest.json",
             "at": "/requestedCapabilities/0/reason",
-            "message": "“dataSource” için gerekçe yok; kullanıcıya neden gerektiğini kısa bir Türkçe cümleyle yazın."
+            "message": "“ui.contextMenu” için gerekçe yok; kullanıcıya neden gerektiğini kısa bir Türkçe cümleyle yazın."
         })
     );
     let codes: Vec<&Value> = value["warnings"]
@@ -603,7 +581,6 @@ fn an_inspection_serialises_for_an_agent() {
         .iter()
         .map(|w| &w["code"])
         .collect();
-    assert_eq!(codes[0], "contribution_left_out");
     assert!(codes.contains(&&json!("catalog_changelog")), "{codes:?}");
     assert!(value["manifest"]["id"] == "tr.ornek.altlik");
 }
