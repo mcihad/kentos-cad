@@ -1,8 +1,7 @@
 //! Nokta hesaplayıcı ekleri (docs/adr/0188) against the independent
 //! reference in `fixtures/point-calc/v1/cases.json`
 //! (`scripts/fixtures/point_calc_cases.py`: edges and arcs at 50 digits,
-//! curves by their own arc length, the km by the display rule; no KentOS
-//! code), through the op table.
+//! curves by their own arc length; no KentOS code), through the op table.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};
@@ -68,22 +67,6 @@ fn where_a_point_stands_against_a_path() {
         for key in ["s", "offset", "length"] {
             near(&got[key], &c["expect"][key], tol, &format!("{name}: {key}"));
         }
-    }
-}
-
-#[test]
-fn the_km_read_and_written() {
-    let f = cases();
-    for c in f["km"].as_array().expect("km") {
-        let got = call("kmValue", json!([c["text"]]));
-        match c["value"].as_f64() {
-            Some(v) => near(&got, &json!(v), 1e-9, c["text"].as_str().expect("text")),
-            None => assert!(got.is_null(), "{}: {got}", c["text"]),
-        }
-    }
-    for c in f["kmText"].as_array().expect("kmText") {
-        let got = call("kmText", json!([c["value"], c["decimals"]]));
-        assert_eq!(got, c["text"], "{}", c["value"]);
     }
 }
 

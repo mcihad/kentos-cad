@@ -1,5 +1,5 @@
 //! Nokta hesapla (docs/adr/0083, 0188), a coordinate calculator. While a command waits for a point,
-//! one of eleven constructions runs over it without ending it: the session suspends the
+//! one of nine constructions runs over it without ending it: the session suspends the
 //! command (ADR 0018 “Askıda”, [`Session::nest`](crate::Session::nest)). The
 //! calculator picks its references on the drawing, with snaps, takes the
 //! typed values and hands the computed point back to the command as if
@@ -11,8 +11,7 @@
 //! - Ctrl+Z takes back its newest step: the choice between two solutions,
 //!   else the last reference. It never undoes the drawing under the
 //!   suspended command.
-//! - Esc leaves it: the command goes on where it was (Km's Başlangıç asked
-//!   first goes back to the value).
+//! - Esc leaves it: the command goes on where it was.
 //! - `#ad` gives a point reference as a click would (docs/adr/0188 §3).
 
 use kentos_commands::AngleUnit;
@@ -33,9 +32,9 @@ use crate::{Vec2, dist};
 
 mod route;
 
-use route::{Route, km, km_and_offset, number};
+use route::{Route, number};
 
-/// The eleven constructions.
+/// The nine constructions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CalcKind {
     /// Yan nokta: dik ayak and dik boy along a line.
@@ -52,10 +51,6 @@ pub enum CalcKind {
     Mid,
     /// Obje üzerinde nokta: a distance along an object and an offset (docs/adr/0188 §1).
     Object,
-    /// Km ve sapma: a route's km and an offset (§2).
-    Km,
-    /// Nokta adından: a named point's place (§3).
-    Name,
     /// Mesafe ve eğim: a slope distance's horizontal from A towards B (§4).
     Slope,
     /// Açıortay: a distance along an angle's bisector (§5).
@@ -76,13 +71,13 @@ pub struct CalcDef {
 }
 
 /// The constructions in the web's order (`CALC_KINDS`).
-pub const CALC_KINDS: [CalcDef; 11] = [
+pub const CALC_KINDS: [CalcDef; 9] = [
     CalcDef {
         kind: CalcKind::Side,
         label: "Yan nokta (dik ayak, dik boy)",
         alias: "YAN",
         icon: "calcSide",
-        description: "Ölçü krokisindeki gibi: bir hat boyunca dik ayak, ona dik dik boy (sağa artı). A ve B’ye tıklayın, “12.5,3” yazın.",
+        description: "Bir hat boyunca dik ayak, ona dik dik boy (sağa artı). A ve B’ye tıklayın, “12.5,3” yazın.",
     },
     CalcDef {
         kind: CalcKind::Distances,
@@ -110,7 +105,7 @@ pub const CALC_KINDS: [CalcDef; 11] = [
         label: "Açı ve mesafe",
         alias: "AM",
         icon: "calcPolar",
-        description: "Takeometre gibi: durulan noktadan (S), bakılan noktaya (R) göre saat yönünde açı ve mesafe. S ve R’ye tıklayın, “açı,mesafe” yazın.",
+        description: "Durulan noktadan (S), bakılan noktaya (R) göre saat yönünde açı ve mesafe. S ve R’ye tıklayın, “açı,mesafe” yazın.",
     },
     CalcDef {
         kind: CalcKind::Mid,
@@ -125,20 +120,6 @@ pub const CALC_KINDS: [CalcDef; 11] = [
         alias: "OBJE",
         icon: "calcObject",
         description: "Bir nesnenin yolunda, başlangıçtan uzaklık ve dik sapmayla (sağa artı) nokta. Çizgiye, yaya, daireye, elipse, eğriye ya da alana tıklayın (yakın uç başlangıçtır), “12.5” ya da “12.5,2” yazın.",
-    },
-    CalcDef {
-        kind: CalcKind::Km,
-        label: "Km ve sapma",
-        alias: "KM",
-        icon: "calcKm",
-        description: "Güzergâhın km’siyle ve dik sapmasıyla (sağa artı) nokta; km ilk köşede Başlangıç’tır (B). Güzergâha tıklayın, “0+125.5” ya da “0+125.5,-3” yazın.",
-    },
-    CalcDef {
-        kind: CalcKind::Name,
-        label: "Nokta adından",
-        alias: "NAD",
-        icon: "calcName",
-        description: "Adı bilinen noktanın yeri. Adını yazın: “P12” ya da “#P12”.",
     },
     CalcDef {
         kind: CalcKind::Slope,
@@ -211,14 +192,14 @@ impl CalcKind {
                 "birinci kolun noktası (A)",
                 "ikinci kolun noktası (B)",
             ],
-            // An object (Obje, Km) or nothing (Nokta adından): no point to show.
-            CalcKind::Object | CalcKind::Km | CalcKind::Name => &[],
+            // An object: no point to show.
+            CalcKind::Object => &[],
         }
     }
 
-    /// Obje üzerinde nokta and Km walk an object picked first.
+    /// Obje üzerinde nokta walks an object picked first.
     fn walks(self) -> bool {
-        matches!(self, CalcKind::Object | CalcKind::Km)
+        self == CalcKind::Object
     }
 
     /// What marks each reference on the drawing.
@@ -309,14 +290,8 @@ pub struct PointCalc {
     far: f64,
     /// The computed point, once found: the session hands it to the command.
     result: Option<Vec2>,
-    /// Obje üzerinde nokta and Km: the object walked, once picked.
+    /// Obje üzerinde nokta: the object walked, once picked.
     route: Option<Route>,
-    /// Km's Başlangıç (B) asked: the next text typed is the route's first km.
-    asking_start: bool,
-    /// Km's first km (the session's memory): the prompt and the tags say it.
-    km_start: f64,
-    /// The project's units and decimals as the last event saw them.
-    format: Format,
 }
 
 impl PointCalc {
@@ -330,9 +305,6 @@ impl PointCalc {
             far: 1000.0,
             result: None,
             route: None,
-            asking_start: false,
-            km_start: 0.0,
-            format: Format::default(),
         }
     }
 
@@ -350,12 +322,8 @@ impl PointCalc {
     }
 
     /// What the step waits for, as a refusal says it.
-    fn expected(&self, cx: &Context<'_>) -> String {
+    fn expected(&self) -> String {
         let refs = self.kind.refs();
-        if self.asking_start {
-            return "Güzergâhın başındaki km’yi yazın: k+mmm.mmm ya da metre (ör. 0+000)."
-                .to_owned();
-        }
         if self.kind.walks() && self.route.is_none() {
             return "Nesneyi çizimde gösterin: çizgi, çoklu çizgi, yay, daire, elips, eğri ya da alan.".to_owned();
         }
@@ -374,11 +342,6 @@ impl PointCalc {
             CalcKind::Object => {
                 "Başlangıçtan uzaklığı yazın, sapmayla da: uzaklık,sapma (ör. 12.5,2).".to_owned()
             }
-            CalcKind::Km => format!(
-                "Km’yi yazın, sapmayla da: km,sapma (ör. {},2).",
-                km(cx.memory.calc_km_start + 12.5, &cx.format())
-            ),
-            CalcKind::Name => "Noktanın adını yazın (ör. P12 ya da #P12).".to_owned(),
             CalcKind::Slope => {
                 "Eğik mesafeyi ve yüzde eğimi yazın: mesafe,eğim (ör. 25,8).".to_owned()
             }
@@ -504,53 +467,22 @@ impl PointCalc {
                 }
                 true
             }
-            CalcKind::Lines | CalcKind::Mid | CalcKind::Object | CalcKind::Km | CalcKind::Name => {
-                false
-            }
+            CalcKind::Lines | CalcKind::Mid | CalcKind::Object => false,
         }
     }
 
-    /// A value typed for Obje üzerinde nokta, Km ve sapma or Nokta adından:
-    /// false when the kind cannot read it.
+    /// A distance along the walked object, with an offset too: false when it cannot be read.
     fn take_walk(&mut self, t: &str, cx: &mut Context<'_>) -> bool {
         let f = cx.format();
-        if self.kind == CalcKind::Name {
-            let name = trim_white(t.strip_prefix('#').unwrap_or(t));
-            if name.is_empty() {
-                return false;
-            }
-            match crate::session::named_point_at(cx.doc, name) {
-                Ok(p) => self.finish(Some(p), cx),
-                Err(line) => cx.say(Level::Warn, line),
-            }
-            return true;
-        }
         let Some(route) = self.route.clone() else {
             return false;
         };
-        let start = cx.memory.calc_km_start;
-        let (s, offset) = match self.kind {
-            CalcKind::Object => match pair(t).or_else(|| number(t).map(|s| (s, 0.0))) {
-                Some((s, o)) => (f.to_metres(s), f.to_metres(o)),
-                None => return false,
-            },
-            _ => match km_and_offset(t) {
-                // The km is metres whatever the project's unit (§2); the offset is in it.
-                Some((k, o)) => (k - start, f.to_metres(o)),
-                None => return false,
-            },
+        let Some((s, offset)) = pair(t).or_else(|| number(t).map(|s| (s, 0.0))) else {
+            return false;
         };
-        let at = route.at(s, offset, &f);
+        let at = route.at(f.to_metres(s), f.to_metres(offset), &f);
         match at.point {
             Some(p) => self.finish(Some(p), cx),
-            None if self.kind == CalcKind::Km => {
-                let line = format!(
-                    "Km {} ile {} arasında olmalı.",
-                    km(start, &f),
-                    km(start + at.length, &f)
-                );
-                cx.say(Level::Warn, line);
-            }
             None => {
                 let line = format!(
                     "Uzaklık 0 ile yolun uzunluğu {} arasında olmalı.",
@@ -589,7 +521,7 @@ impl PointCalc {
                     self.finish(along_line(self.pts[0], self.pts[1], o.absis), cx);
                 }
             }
-            CalcKind::Object | CalcKind::Km => {
+            CalcKind::Object => {
                 let Some(route) = self.route.clone() else {
                     return;
                 };
@@ -654,21 +586,9 @@ impl Tool for PointCalc {
             return Prompt::new(label, "iki çözümden istediğinize tıklayın")
                 .option("Sağdaki", "Enter");
         }
-        if self.asking_start {
-            return Prompt::new(
-                label,
-                format!(
-                    "güzergâhın başındaki km’yi yazın (şimdi {})",
-                    km(self.km_start, &self.format)
-                ),
-            );
-        }
         let step = if self.kind.walks() && self.route.is_none() {
-            match self.kind {
-                CalcKind::Km => "güzergâha tıklayın (km’si ilk köşesinde başlar)".to_owned(),
-                _ => "nesneye tıklayın (çizgi, yay, daire, elips, eğri ya da alan; yakın uç başlangıçtır)"
-                    .to_owned(),
-            }
+            "nesneye tıklayın (çizgi, yay, daire, elips, eğri ya da alan; yakın uç başlangıçtır)"
+                .to_owned()
         } else if self.pts.len() < refs.len() {
             format!("{} gösterin", refs[self.pts.len()])
         } else {
@@ -685,11 +605,6 @@ impl Tool for PointCalc {
                     "başlangıçtan uzaklığı yazın: uzaklık ya da uzaklık,sapma (sapma sağa artı); ya da nesnede tıklayın"
                         .to_owned()
                 }
-                CalcKind::Km => {
-                    "km’yi yazın: km ya da km,sapma (sapma sağa artı); ya da güzergâhta tıklayın"
-                        .to_owned()
-                }
-                CalcKind::Name => "noktanın adını yazın (P12 ya da #P12)".to_owned(),
                 CalcKind::Slope => "eğik mesafeyi ve yüzde eğimi yazın: mesafe,eğim".to_owned(),
                 CalcKind::Bisector => {
                     "köşeden uzaklığı yazın; ya da açıortayda tıklayın".to_owned()
@@ -700,12 +615,7 @@ impl Tool for PointCalc {
                 }
             }
         };
-        let prompt = Prompt::new(label, step);
-        if self.kind == CalcKind::Km {
-            prompt.option_with("Başlangıç", "B", km(self.km_start, &self.format))
-        } else {
-            prompt
-        }
+        Prompt::new(label, step)
     }
 
     /// References picked so far.
@@ -715,8 +625,6 @@ impl Tool for PointCalc {
 
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         self.degrees = cx.doc.settings().angle_unit == AngleUnit::Deg;
-        self.km_start = cx.memory.calc_km_start;
-        self.format = cx.format();
         self.see(cx);
         Flow::Stay
     }
@@ -727,18 +635,14 @@ impl Tool for PointCalc {
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.see(cx);
-        self.format = cx.format();
         self.hover = Some(p.world);
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.see(cx);
-        if self.asking_start {
-            return;
-        }
         if self.kind.walks() && self.route.is_none() {
             // The object under the cursor, not the snap's point (it may be a neighbour's).
-            self.route = Route::pick(p.raw, self.kind == CalcKind::Object, cx);
+            self.route = Route::pick(p.raw, cx);
             return;
         }
         self.click(p.world, cx);
@@ -748,32 +652,13 @@ impl Tool for PointCalc {
     /// cannot take is refused, saying what the step waits for.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         let t = trim_white(text);
-        if self.asking_start {
-            match kentos_geometry_core::tools::point_calc::km_value(t) {
-                Some(v) => {
-                    cx.memory.calc_km_start = v;
-                    self.km_start = v;
-                    self.asking_start = false;
-                }
-                None => {
-                    let refusal = format!("“{t}” anlaşılamadı. {}", self.expected(cx));
-                    cx.say(Level::Warn, refusal);
-                }
-            }
-            return true;
-        }
-        // Km's Başlangıç, at any step.
-        if self.kind == CalcKind::Km && upper_tr(t) == "B" {
-            self.asking_start = true;
-            return true;
-        }
-        let taken = if self.kind.walks() || self.kind == CalcKind::Name {
-            (self.kind == CalcKind::Name || self.route.is_some()) && self.take_walk(t, cx)
+        let taken = if self.kind.walks() {
+            self.take_walk(t, cx)
         } else {
             self.pts.len() >= self.kind.refs().len() && self.take(t, cx)
         };
         if !taken {
-            let refusal = format!("“{t}” anlaşılamadı. {}", self.expected(cx));
+            let refusal = format!("“{t}” anlaşılamadı. {}", self.expected());
             cx.say(Level::Warn, refusal);
         }
         true
@@ -787,20 +672,12 @@ impl Tool for PointCalc {
         Flow::Exit
     }
 
-    /// Esc while Km's Başlangıç is asked goes back to the value; else it
-    /// leaves the calculator (the session brings the command back).
-    fn cancel(&mut self, _cx: &mut Context<'_>) -> bool {
-        std::mem::take(&mut self.asking_start)
-    }
-
     /// Ctrl+Z: newest first, the choice between two solutions (back to typing
     /// the values), else the last reference picked (the object walked last).
     /// True even with nothing to take back: the drawing is never undone
     /// under the suspended command.
     fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        if self.asking_start {
-            self.asking_start = false;
-        } else if !self.candidates.is_empty() {
+        if !self.candidates.is_empty() {
             self.candidates.clear();
         } else if self.pts.pop().is_none() {
             self.route = None;
@@ -809,20 +686,14 @@ impl Tool for PointCalc {
     }
 
     /// A point given as if clicked (`#ad`, docs/adr/0188 §3): a reference,
-    /// the place clicked once they are shown, or Nokta adından's point; not
-    /// where an object is asked for.
+    /// or the place clicked once they are shown; not where an object is asked for.
     fn accepts_points(&self) -> bool {
         true
     }
 
     fn accept_point(&mut self, p: Vec2, cx: &mut Context<'_>) -> bool {
-        if self.result.is_some() || self.asking_start || (self.kind.walks() && self.route.is_none())
-        {
+        if self.result.is_some() || (self.kind.walks() && self.route.is_none()) {
             return false;
-        }
-        if self.kind == CalcKind::Name {
-            self.finish(Some(p), cx);
-            return true;
         }
         self.click(p, cx);
         true
@@ -858,13 +729,9 @@ impl Tool for PointCalc {
         for q in &self.candidates {
             mark(*q, "?".to_owned());
         }
-        // The walked object's start: A, or Km's first km.
+        // The walked object's start.
         if let Some(route) = &self.route {
-            let name = match self.kind {
-                CalcKind::Km => km(self.km_start, format),
-                _ => "A".to_owned(),
-            };
-            mark(route.start, name);
+            mark(route.start, "A".to_owned());
         }
         let (a, b, c) = (
             self.pts.first().copied(),
@@ -898,9 +765,6 @@ impl Tool for PointCalc {
         let Some(h) = self.hover else {
             return out;
         };
-        if self.asking_start {
-            return out;
-        }
         if let Some(route) = &self.route {
             // The object's point under the cursor and the offset to it.
             if let Some((s, offset)) = route.read(h) {
@@ -913,13 +777,12 @@ impl Tool for PointCalc {
                     });
                     out.strokes.push(dashed(vec![on, h], [2.0, 3.0]));
                 }
-                let first = match self.kind {
-                    CalcKind::Km => format!("Km {}", km(self.km_start + s, format)),
-                    _ => format!("Başlangıçtan {}", format.length(s)),
-                };
                 out.tag = Some(Tag {
                     at: h,
-                    lines: vec![first, format!("Sapma {}", format.length(offset))],
+                    lines: vec![
+                        format!("Başlangıçtan {}", format.length(s)),
+                        format!("Sapma {}", format.length(offset)),
+                    ],
                 });
                 out.tag_tone = Tone::Snap;
             }

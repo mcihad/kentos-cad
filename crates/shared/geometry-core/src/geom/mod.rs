@@ -42,6 +42,8 @@ pub mod roof;
 pub(crate) mod roof_skeleton;
 pub mod section;
 pub mod shapes;
+pub mod site_surface;
+pub mod site_volume;
 pub mod slab;
 pub mod space;
 pub mod space_index;

@@ -1,9 +1,8 @@
 //! Nokta hesaplayıcı ekleri (docs/adr/0188): what the point calculator's
 //! newer constructions compute, for both platforms (the web through the op
 //! table): a path's point at a distance from its start and an offset square
-//! to it (Obje üzerinde nokta, Km ve sapma), where a point stands against a
-//! path, the km notation read and written, a slope distance's horizontal
-//! (Mesafe ve eğim) and the bisector of an angle (Açıortay). The
+//! to it (Obje üzerinde nokta), where a point stands against a path, a slope
+//! distance's horizontal (Mesafe ve eğim) and the bisector of an angle (Açıortay). The
 //! independent reference is `scripts/fixtures/point_calc_cases.py`
 //! (`fixtures/point-calc/v1/cases.json`).
 //!
@@ -14,7 +13,6 @@
 //! offset of metres by centimetres.
 
 use crate::api::Op;
-use crate::display::fixed;
 use crate::entity::{Entity, Shape, ellipse_geom, is_multi_part};
 use crate::geom::ellipse::{closest_param, ellipse_derivative, ellipse_point};
 use crate::geom::intersect::Edge;
@@ -22,7 +20,6 @@ use crate::geom::spline::catmull_rom_beziers;
 use crate::op;
 use crate::ops::edges::edge_length;
 use crate::ops::path::{Path, nearest_s, path_of, point_at_s, tangent_at_s};
-use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum};
 
@@ -358,70 +355,6 @@ pub fn reading(e: &Shape, from_end: bool, p: Vec2) -> Option<Reading> {
     })
 }
 
-/// `[0-9]+` alone.
-fn digits(t: &str) -> bool {
-    !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit())
-}
-
-/// `[0-9]+(\.[0-9]+)?` alone.
-fn unsigned(t: &str) -> Option<f64> {
-    let ok = match t.split_once('.') {
-        Some((whole, fraction)) => digits(whole) && digits(fraction),
-        None => digits(t),
-    };
-    if ok { t.parse().ok() } else { None }
-}
-
-/// A km typed (docs/adr/0188 §2): `k+mmm.mmm` (k whole kilometres, the
-/// metres below a thousand) or metres (`-?[0-9]+(\.[0-9]+)?`), the spaces
-/// round it dropped; ASCII digits only. None when it is neither.
-pub fn km_value(text: &str) -> Option<f64> {
-    let t = trim_white(text);
-    if let Some((k, metres)) = t.split_once('+') {
-        if !digits(k) {
-            return None;
-        }
-        let metres = unsigned(metres)?;
-        if metres >= 1000.0 {
-            return None;
-        }
-        let k: f64 = k.parse().ok()?;
-        return Some(k * 1000.0 + metres);
-    }
-    match t.strip_prefix('-') {
-        Some(rest) => unsigned(rest).map(|v| -v),
-        None => unsigned(t),
-    }
-}
-
-/// A distance in metres written as km (`k+mmm.ddd`) with `decimals`, by the
-/// display rule (docs/adr/0149): the metres that round to a thousand carry
-/// into the kilometres; a minus before it.
-pub fn km_text(value: f64, decimals: usize) -> String {
-    let text = fixed(value, decimals);
-    if !value.is_finite() {
-        return text;
-    }
-    let (sign, body) = match text.strip_prefix('-') {
-        Some(body) => ("-", body),
-        None => ("", text.as_str()),
-    };
-    let (whole, fraction) = match body.split_once('.') {
-        Some((whole, fraction)) => (whole, Some(fraction)),
-        None => (body, None),
-    };
-    // Parted as text: every digit of a long one kept.
-    let (k, metres) = if whole.len() > 3 {
-        whole.split_at(whole.len() - 3)
-    } else {
-        ("0", whole)
-    };
-    match fraction {
-        Some(f) => format!("{sign}{k}+{metres:0>3}.{f}"),
-        None => format!("{sign}{k}+{metres:0>3}"),
-    }
-}
-
 /// Mesafe ve eğim (docs/adr/0188 §4): a slope distance `s` at `percent`
 /// slope as its horizontal `s / √(1 + (e/100)²)` and the rise over it.
 pub fn slope(s: f64, percent: f64) -> Slope {
@@ -478,15 +411,6 @@ pub(crate) static OPS: &[Op] = &[
     op!("pointCalcReading", |e: Entity, from_end: bool, p: Vec2| {
         reading(&e.shape, from_end, p)
     }),
-    op!("kmValue", |text: String| km_value(&text)),
-    op!("kmText", |value: f64, decimals: f64| km_text(
-        value,
-        if decimals.is_finite() && decimals > 0.0 {
-            decimals as usize
-        } else {
-            0
-        }
-    )),
     op!("slopeHorizontal", |s: f64, percent: f64| slope(s, percent)),
     op!("bisectorPoint", |k: Vec2, a: Vec2, b: Vec2, d: f64| {
         bisector(k, a, b, d)
@@ -499,21 +423,6 @@ pub(crate) static OPS: &[Op] = &[
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn km_reads_its_two_forms_and_refuses_the_rest() {
-        assert_eq!(km_value("1+250.5"), Some(1250.5));
-        assert_eq!(km_value(" 0+000 "), Some(0.0));
-        assert_eq!(km_value("-3"), Some(-3.0));
-        for bad in [
-            "1+1000", "1+", "+250", "1.5+250", "1+250,5", "abc", "", "-1+250", "1+-5",
-        ] {
-            assert_eq!(km_value(bad), None, "{bad}");
-        }
-        assert_eq!(km_text(999.9996, 3), "1+000.000");
-        assert_eq!(km_text(-12.5, 3), "-0+012.500");
-        assert_eq!(km_text(1_234_567.0, 0), "1234+567");
-    }
 
     #[test]
     fn a_line_walked_from_its_end_has_its_right_on_the_other_side() {

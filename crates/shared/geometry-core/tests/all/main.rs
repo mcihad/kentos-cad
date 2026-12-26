@@ -59,6 +59,7 @@ mod sections;
 // A record without a geometry.
 mod records;
 mod selection;
+mod site_ground;
 mod snap;
 // Places on objects and how they follow edits (docs/adr/0249).
 mod arch;

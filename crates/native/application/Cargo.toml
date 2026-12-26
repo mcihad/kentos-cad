@@ -55,8 +55,6 @@ kentos-ncz = { path = "../../shared/ncz" }
 kentos-kcad = { path = "../../shared/kcad" }
 # A linked table's file digest (docs/adr/0327 §5): SHA-256, the workspace's locked `sha2`.
 sha2 = { workspace = true }
-# KentOS Yol's core: the terrain surface.
-kentos-terrain = { path = "../../shared/terrain" }
 # A GeoPackage's JPEG tiles, a JPEG picture and a JPEG-compressed TIFF read by the headless server
 # as the desktop reads them: the desktop's decoder (the owner's approval, 2026-09-27; docs/adr/0092).
 zune-jpeg = { workspace = true }

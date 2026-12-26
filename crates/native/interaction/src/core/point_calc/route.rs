@@ -1,10 +1,10 @@
-//! Obje üzerinde nokta and Km ve sapma (docs/adr/0188 §1–§2): the object
+//! Obje üzerinde nokta (docs/adr/0188 §1): the object
 //! the calculator walks, picked on the drawing, and what is typed against
 //! it. The arithmetic is the shared core's (`tools::point_calc`).
 
 use kentos_geometry_core::entity::Shape;
-use kentos_geometry_core::tools::point_calc::{Station, km_text, reading, route_of, station};
-use kentos_geometry_core::tools::point_text::{is_white, trim_white};
+use kentos_geometry_core::tools::point_calc::{Station, reading, route_of, station};
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use super::decimal;
 use crate::format::Format;
@@ -28,9 +28,8 @@ pub struct Route {
 
 impl Route {
     /// The object under the click that has a route, the most specific
-    /// first; Obje üzerinde nokta walks it from the end nearer the click
-    /// (`nearer_end`), Km from its first vertex.
-    pub fn pick(at: Vec2, nearer_end: bool, cx: &mut Context<'_>) -> Option<Route> {
+    /// first, walked from the end nearer the click.
+    pub fn pick(at: Vec2, cx: &mut Context<'_>) -> Option<Route> {
         let hits = cx.spatial.hits(at, cx.pick_tolerance());
         if hits.is_empty() {
             cx.say(Level::Warn, NO_OBJECT_HERE);
@@ -52,7 +51,7 @@ impl Route {
         let end = station(&shape, true, 0.0, 0.0).point.unwrap_or(start);
         // A closed path starts at its first vertex; an open one at the end nearer the click.
         let closed = dist(start, end) < 1e-12;
-        let from_end = nearer_end && !closed && dist(at, end) < dist(at, start);
+        let from_end = !closed && dist(at, end) < dist(at, start);
         Some(Route {
             start: if from_end { end } else { start },
             shape,
@@ -84,29 +83,4 @@ impl Route {
 pub fn number(t: &str) -> Option<f64> {
     let (v, rest) = decimal(trim_white(t), true)?;
     rest.is_empty().then_some(v)
-}
-
-/// A km and an offset typed for Km ve sapma: `km`, or `km,sapma` (a `;`
-/// or spaces part them too). The km is read by the core's rule
-/// (`km_value`), the offset as a number.
-pub fn km_and_offset(t: &str) -> Option<(f64, f64)> {
-    let t = trim_white(t);
-    let (km, offset) = match t.split_once([',', ';']) {
-        Some((km, offset)) => (km, Some(offset)),
-        None => match t.split_once(is_white) {
-            Some((km, offset)) => (km, Some(offset)),
-            None => (t, None),
-        },
-    };
-    let km = kentos_geometry_core::tools::point_calc::km_value(km)?;
-    let offset = match offset {
-        Some(o) => number(o)?,
-        None => 0.0,
-    };
-    Some((km, offset))
-}
-
-/// A km as the calculator writes it: the project's length decimals.
-pub fn km(value: f64, f: &Format) -> String {
-    km_text(value, f.length_decimals)
 }

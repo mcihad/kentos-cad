@@ -4,9 +4,7 @@
 //! depends on rounding. Cocircular points are not flipped: a regular grid's
 //! triangulation is not unique, and this one follows the input's order, the
 //! same on every target. Then a point's triangle found by walking
-//! (`locate`), the points round a point (`star`) and the hole its removal
-//! leaves filled again (`fill_star`): TIN'den raster, Doğal komşu and their
-//! cross-validation in the raster core, and CIVIL-02's TIN.
+//! (`locate`). The site's ground is made of it (`geom::site_surface`).
 //!
 //! Triangles are counter-clockwise. Half-edge e of triangle e / 3 runs from
 //! `triangles[e]` to `triangles[next(e)]`; its twin runs the other way in the
@@ -43,12 +41,6 @@ pub struct Delaunay {
 #[inline]
 pub fn next(e: u32) -> u32 {
     if e % 3 == 2 { e - 2 } else { e + 1 }
-}
-
-/// The half-edge before `e` in its triangle.
-#[inline]
-pub fn prev(e: u32) -> u32 {
-    if e.is_multiple_of(3) { e + 2 } else { e - 1 }
 }
 
 /// The square of the circumradius of a, b, c (infinite when they are collinear).
@@ -490,90 +482,4 @@ impl Delaunay {
             .find(|&e| self.halfedges[e as usize] == NONE && self.triangles[e as usize] == v)
             .unwrap_or(NONE)
     }
-
-    /// For each of the `n` points a half-edge leaving it: on the hull the
-    /// hull edge leaving it (so a turn round it starts there); `NONE` for a
-    /// point the triangulation left out.
-    pub fn out_edges(&self, n: usize) -> Vec<u32> {
-        let mut out = vec![NONE; n];
-        for (e, &v) in self.triangles.iter().enumerate() {
-            if out[v as usize] == NONE {
-                out[v as usize] = e as u32;
-            }
-        }
-        for (e, &tw) in self.halfedges.iter().enumerate() {
-            if tw == NONE {
-                out[self.triangles[e] as usize] = e as u32;
-            }
-        }
-        out
-    }
-
-    /// The points joined to point `v` counter-clockwise round it, and
-    /// whether `v` is on the hull (its neighbours then run from the hull
-    /// point after it to the one before it). `out` is [`Delaunay::out_edges`].
-    pub fn star(&self, out: &[u32], v: u32) -> (Vec<u32>, bool) {
-        let mut ring = Vec::new();
-        let start = out.get(v as usize).copied().unwrap_or(NONE);
-        if start == NONE {
-            return (ring, false);
-        }
-        let mut h = start;
-        for _ in 0..self.halfedges.len() {
-            ring.push(self.triangles[next(h) as usize]);
-            // The edge before h comes into v; its twin is the next one leaving v.
-            let back = prev(h);
-            let tw = self.halfedges[back as usize];
-            if tw == NONE {
-                ring.push(self.triangles[back as usize]);
-                return (ring, true);
-            }
-            h = tw;
-            if h == start {
-                return (ring, false);
-            }
-        }
-        (ring, false)
-    }
-}
-
-/// The hole a point's removal leaves filled again: the Delaunay triangles,
-/// counter-clockwise, of the star-shaped `ring` (the point's neighbours
-/// counter-clockwise; at least three). Ears whose circle holds no other
-/// point of the ring are cut one by one, the first in the ring's order
-/// (Devillers 1999: such an ear always exists in a removal's hole; the
-/// rings are short, so they are scanned).
-pub fn fill_star(points: &[Vec2], ring: &[u32]) -> Vec<[u32; 3]> {
-    let mut poly: Vec<u32> = ring.to_vec();
-    let mut out = Vec::new();
-    while poly.len() > 3 {
-        let m = poly.len();
-        let mut cut = None;
-        for i in 0..m {
-            let (a, b, c) = (poly[(i + m - 1) % m], poly[i], poly[(i + 1) % m]);
-            let (pa, pb, pc) = (points[a as usize], points[b as usize], points[c as usize]);
-            if !(orient2d(pa, pb, pc) > 0.0) {
-                continue;
-            }
-            let empty = poly.iter().all(|&o| {
-                o == a || o == b || o == c || !(incircle(pa, pb, pc, points[o as usize]) > 0.0)
-            });
-            if empty {
-                cut = Some(i);
-                break;
-            }
-        }
-        let Some(i) = cut else {
-            break;
-        };
-        let m = poly.len();
-        out.push([poly[(i + m - 1) % m], poly[i], poly[(i + 1) % m]]);
-        poly.remove(i);
-    }
-    if let [a, b, c] = poly[..]
-        && orient2d(points[a as usize], points[b as usize], points[c as usize]) > 0.0
-    {
-        out.push([a, b, c]);
-    }
-    out
 }
