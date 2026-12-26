@@ -9,6 +9,7 @@
 //! reference is `scripts/fixtures/site_ground_cases.py` (`fixtures/arch/v1/site-ground.json`).
 
 use kentos_linalg::pt2::cross_at;
+use kentos_num::{maximum, maximum_of, minimum, minimum_of};
 
 type P = [f64; 2];
 
@@ -43,8 +44,8 @@ pub fn earthwork(graded: &[Triangle], natural: &[Triangle], zone: &Zone) -> Volu
     let rings = rings(zone, o);
     let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
     for p in &zone.outer {
-        lo = [lo[0].min(p[0]), lo[1].min(p[1])];
-        hi = [hi[0].max(p[0]), hi[1].max(p[1])];
+        lo = [minimum(lo[0], p[0]), minimum(lo[1], p[1])];
+        hi = [maximum(hi[0], p[0]), maximum(hi[1], p[1])];
     }
     overlay(graded, natural, |piece| {
         let off = |k: usize| {
@@ -223,12 +224,12 @@ impl Grid {
     fn new(tris: &[Triangle]) -> Self {
         let (mut lo, mut hi) = ([f64::INFINITY; 2], [f64::NEG_INFINITY; 2]);
         for p in tris.iter().flatten() {
-            lo = [lo[0].min(p[0]), lo[1].min(p[1])];
-            hi = [hi[0].max(p[0]), hi[1].max(p[1])];
+            lo = [minimum(lo[0], p[0]), minimum(lo[1], p[1])];
+            hi = [maximum(hi[0], p[0]), maximum(hi[1], p[1])];
         }
         let wide = [hi[0] - lo[0], hi[1] - lo[1]];
         let side = (tris.len() as f64).sqrt().ceil().clamp(1.0, 2048.0);
-        let size = (wide[0].max(wide[1]) / side).max(1e-9);
+        let size = maximum(maximum(wide[0], wide[1]) / side, 1e-9);
         let n = wide.map(|w| ((w / size).ceil() as usize).max(1));
         let mut grid = Self {
             from: lo,
@@ -258,8 +259,8 @@ impl Grid {
                 .floor()
                 .clamp(0.0, (self.n[k] - 1) as f64) as usize
         };
-        let least = |k: usize| t[0][k].min(t[1][k]).min(t[2][k]);
-        let most = |k: usize| t[0][k].max(t[1][k]).max(t[2][k]);
+        let least = |k: usize| minimum_of(t.iter().map(|p| p[k]));
+        let most = |k: usize| maximum_of(t.iter().map(|p| p[k]));
         (
             [cell(least(0), 0), cell(least(1), 1)],
             [cell(most(0), 0), cell(most(1), 1)],

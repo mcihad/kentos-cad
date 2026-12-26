@@ -8,6 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 use crate::geom::delaunay::{self, Delaunay, Located};
 use crate::predicates::orient2d;
 use crate::vec2::Vec2;
+use kentos_num::{maximum, maximum_of, minimum, minimum_of};
 
 /// The heights two points at one place may differ by and still be one point, in metres.
 const SAME_HEIGHT: f64 = 0.001;
@@ -92,8 +93,8 @@ impl Surface {
         Figures {
             triangles: self.triangles.len(),
             area,
-            low: heights().fold(f64::INFINITY, f64::min),
-            high: heights().fold(f64::NEG_INFINITY, f64::max),
+            low: minimum_of(heights()),
+            high: maximum_of(heights()),
         }
     }
 
@@ -131,17 +132,17 @@ impl Surface {
             .map(|[a, b]| if a < b { [a, b] } else { [b, a] })
             .collect();
         let (lo, hi) = (
-            [p[0].min(q[0]), p[1].min(q[1])],
-            [p[0].max(q[0]), p[1].max(q[1])],
+            [minimum(p[0], q[0]), minimum(p[1], q[1])],
+            [maximum(p[0], q[0]), maximum(p[1], q[1])],
         );
         // (t along the line, a height from an edge if it is a crossing)
         let mut at: Vec<(f64, Option<f64>)> = vec![(0.0, None), (1.0, None)];
         for e in &edges {
             let (a, b) = (self.vertices[e[0] as usize], self.vertices[e[1] as usize]);
-            if a[0].max(b[0]) < lo[0]
-                || a[0].min(b[0]) > hi[0]
-                || a[1].max(b[1]) < lo[1]
-                || a[1].min(b[1]) > hi[1]
+            if maximum(a[0], b[0]) < lo[0]
+                || minimum(a[0], b[0]) > hi[0]
+                || maximum(a[1], b[1]) < lo[1]
+                || minimum(a[1], b[1]) > hi[1]
             {
                 continue;
             }
@@ -151,7 +152,7 @@ impl Surface {
             if denom.abs() <= PARALLEL * length * kentos_num::hypot(r[0], r[1]) {
                 // Parallel, or so nearly that the crossing is lost in rounding (a line along an edge whose direction is
                 // rounded): on the same line, the edge's ends within the line are places.
-                if (ap[0] * d[1] - ap[1] * d[0]).abs() > SAME * length.max(1.0) {
+                if (ap[0] * d[1] - ap[1] * d[0]).abs() > SAME * maximum(length, 1.0) {
                     continue;
                 }
                 for c in [a, b] {
