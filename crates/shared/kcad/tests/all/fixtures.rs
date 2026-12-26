@@ -69,7 +69,7 @@ fn every_fixture_reads_as_expected_json_says() {
             }
         }
     }
-    assert_eq!((valid, broken), (187, cases.len() - 187));
+    assert_eq!((valid, broken), (189, cases.len() - 189));
 }
 
 #[test]
