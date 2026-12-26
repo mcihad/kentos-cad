@@ -201,6 +201,7 @@ impl<Message> Command<Message> {
             stay: false,
             keywords: Vec::new(),
             muted: true,
+            marks: Vec::new(),
         }
     }
 }

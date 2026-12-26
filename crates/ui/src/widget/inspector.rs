@@ -110,7 +110,7 @@ const KEY_MAX: f32 = 320.0;
 /// Boş değerin gösterimi.
 const EMPTY: &str = "—";
 /// Çoklu seçimde değerleri farklı alanın gösterimi.
-const VARIES: &str = "Çeşitli";
+const VARIES: &str = super::property_grid::VARIES;
 /// Sürüklemede bir adım için gereken yol (tam sayı ve aralık alanları).
 const SCRUB_STEP: f32 = 4.0;
 

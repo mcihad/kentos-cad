@@ -16,7 +16,7 @@
 //!   almazsa (boş metin, sayı olmayan değer) düzenleme bitince eski değer
 //!   görünür.
 //! - Sığmayan değer düzenlenmezken “…” ile kısalır, tamamı ipucundadır; seçili
-//!   nesnelerin değerleri farklıysa (“Çeşitli”) soluk yazılır, düzenleme boş
+//!   nesnelerin değerleri farklıysa (“*DEĞİŞİK*”) soluk yazılır, düzenleme boş
 //!   başlar ve yalnız yazılan gönderilir (docs/adr/0748).
 //!
 //! ```ignore
@@ -110,7 +110,7 @@ impl<'a, Message: Clone + 'a> EditCell<'a, Message> {
     }
 
     /// Parçaları duruma göre kurar: düzenlenirken yazılan, değilse değer (sığmıyorsa kısalmışı). Değeri olmayan
-    /// hücre soluk “—”, değerleri farklı olan soluk “Çeşitli” gösterir (docs/adr/0747, 0748).
+    /// hücre soluk “—”, değerleri farklı olan soluk “*DEĞİŞİK*” gösterir (docs/adr/0747, 0748).
     fn build(&mut self, state: &State) {
         let mixed = varies(&self.value);
         let (content, placeholder) = if state.editing {
@@ -129,7 +129,7 @@ impl<'a, Message: Clone + 'a> EditCell<'a, Message> {
         ];
     }
 
-    /// At rest, what the field shows as it fits its text's room: the value (a mixed value's “Çeşitli”) itself, or
+    /// At rest, what the field shows as it fits its text's room: the value (a mixed value's “*DEĞİŞİK*”) itself, or
     /// cut with “…” (docs/adr/0748). Measured again only when the value, the room or the type changes.
     fn fit_rest(&self, state: &mut State, field_width: f32) {
         let mixed = varies(&self.value);
@@ -166,7 +166,7 @@ impl<'a, Message: Clone + 'a> EditCell<'a, Message> {
 }
 
 /// The cell's text input: `content`, or `placeholder` faint while it is empty (“—” of a value-less field at rest, as
-/// an empty list's; “Çeşitli” of a mixed one; docs/adr/0747, 0748).
+/// an empty list's; “*DEĞİŞİK*” of a mixed one; docs/adr/0747, 0748).
 fn field<'a>(content: &str, placeholder: &str, numeric: bool) -> Field<'a> {
     text_input(placeholder, content)
         .on_input(Edit::Input)
@@ -710,18 +710,24 @@ mod interaction {
     #[test]
     fn a_mixed_value_starts_empty_and_commits_only_what_is_typed() {
         // Pressed and left: the objects keep their values.
-        assert!(play("Çeşitli", vec![Input::Click(END), Input::Key(Named::Enter)]).is_empty());
         assert!(
             play(
-                "Çeşitli (2/3 nesnede)",
+                crate::widget::property_grid::VARIES,
+                vec![Input::Click(END), Input::Key(Named::Enter)]
+            )
+            .is_empty()
+        );
+        assert!(
+            play(
+                "*DEĞİŞİK* (2/3 nesnede)",
                 vec![Input::Click(END), Input::Click(Point::new(5.0, 55.0))]
             )
             .is_empty()
         );
-        // What is typed goes to them all, not after “Çeşitli”.
+        // What is typed goes to them all, not after “*DEĞİŞİK*”.
         assert_eq!(
             play(
-                "Çeşitli",
+                crate::widget::property_grid::VARIES,
                 vec![
                     Input::Click(END),
                     Input::Type("12".into()),

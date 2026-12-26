@@ -6,6 +6,7 @@
 //! - Kapatma düğmesi etkin sekmede ve üzerine gelinen sekmede görünür.
 //!   Kaydedilmemiş sekmede yerinde bir nokta durur. Orta tık da kapatır.
 //! - Sekmeler sürüklenerek sıralanır ([`Tabs::on_reorder`]).
+//! - Sekmeye sağ tık kendi menüsünü açar ([`Tabs::menu`]).
 //! - Sekmeler daralmaz: her biri başlığı kadar geniştir (docs/adr/0806). Sığmayan şerit kayar: sağda `‹ ›` okları ve
 //!   bütün sekmelerin listesi çıkar, tekerlek de kaydırır; kesilen kenar solar, seçilen sekme görünür yapılır.
 //!   Yalnız en geniş sınırı aşan başlık kısılır, sonu solar.
@@ -25,6 +26,9 @@
 //! ]
 //! ```
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use iced::advanced::layout::{self, Layout, Node};
 use iced::advanced::overlay;
 use iced::advanced::renderer::{self, Quad, Renderer as _};
@@ -43,7 +47,7 @@ use crate::label;
 use crate::style;
 use crate::theme::accent::mix;
 use crate::theme::{Tokens, typography};
-use crate::widget::context_menu::{Menu, MenuButton};
+use crate::widget::context_menu::{ContextMenu, Menu, MenuButton};
 
 /// Sekme genişliğinin sınırları ve şeridin okları, 12 piksellik gövde metnine göre.
 pub(crate) const MIN_WIDTH: f32 = 64.0;
@@ -149,7 +153,12 @@ pub struct Tabs<'a, Message> {
     /// Şeridin okları: sola, sağa.
     prev: Element<'a, Message>,
     next: Element<'a, Message>,
+    /// Where the shown tabs are in the strip, for the menu of the one under the pointer ([`Tabs::menu`]).
+    places: Places,
 }
+
+/// The shown tabs by their index, written at each layout.
+type Places = Rc<RefCell<Vec<(usize, Rectangle)>>>;
 
 struct Entry<'a, Message> {
     closable: bool,
@@ -288,6 +297,7 @@ impl<'a, Message: Clone + 'a> Tabs<'a, Message> {
             list: list.into(),
             prev: icon(Icon::ChevronLeft).size(12.0).into(),
             next: icon(Icon::ChevronRight).size(12.0).into(),
+            places: Places::default(),
         }
     }
 
@@ -316,6 +326,20 @@ impl<'a, Message: Clone + 'a> Tabs<'a, Message> {
     pub fn bottom(mut self) -> Self {
         self.bottom = true;
         self
+    }
+
+    /// A right click on a tab opens `menu(index)` at the pointer, the tab itself not chosen; a right click beside the
+    /// tabs opens nothing. The last call: it wraps the strip.
+    pub fn menu(self, menu: impl Fn(usize) -> Menu<Message> + 'a) -> Element<'a, Message> {
+        let places = Rc::clone(&self.places);
+        ContextMenu::new(self, move |at| {
+            places
+                .borrow()
+                .iter()
+                .find(|(_, tab)| tab.contains(at))
+                .map_or_else(Menu::new, |(index, _)| menu(*index))
+        })
+        .into()
     }
 }
 
@@ -688,6 +712,8 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Tabs<'a, Mess
 
         let mut x = -offset;
         let mut tabs = Vec::with_capacity(self.tabs.len());
+        let mut places = self.places.borrow_mut();
+        places.clear();
 
         for ((entry, tree), (label, width)) in self
             .tabs
@@ -710,6 +736,16 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Tabs<'a, Mess
                 x += width;
                 continue;
             }
+
+            // Only the part inside the strip answers a right click.
+            let left = x.max(0.0);
+            places.push((
+                tabs.len(),
+                Rectangle::new(
+                    Point::new(left, 0.0),
+                    Size::new((x + width).min(room) - left, height),
+                ),
+            ));
 
             let label_y = ((height - label.size().height) / 2.0).round();
             let glyph = entry.parts[1]
@@ -1686,5 +1722,42 @@ mod interaction {
             Input::Click(Point::new(room - width + 14.0, y)),
         );
         assert_eq!(strip.active, 7, "the last tab ends at the strip's end");
+    }
+    /// A right click opens the menu of the tab under the pointer and chooses nothing; beside the tabs, no menu.
+    #[test]
+    fn a_right_click_opens_the_tabs_own_menu() {
+        use crate::widget::Menu;
+        fn view(_: &Vec<usize>) -> Element<'_, usize> {
+            Tabs::new(["A", "B", "C"].map(Tab::new), 0, |i| i)
+                .menu(|i| (0..6).fold(Menu::new(), |menu, _| menu.item("Kapat", 100 + i)))
+        }
+        let mut snapshot = Snapshot::new(Size::new(600.0, 260.0)).expect("çizici kurulamadı");
+        let mut sent: Vec<usize> = Vec::new();
+        let mut update = |sent: &mut Vec<usize>, message| sent.push(message);
+        let width = typography::scaled(MIN_WIDTH);
+        let y = height() / 2.0;
+        let second = Point::new(width * 1.5, y);
+        snapshot.input(&mut sent, view, &mut update, Input::RightClick(second));
+        assert!(sent.is_empty(), "the tab is not chosen: {sent:?}");
+        snapshot.input(
+            &mut sent,
+            view,
+            &mut update,
+            Input::Click(Point::new(second.x + 60.0, y + 60.0)),
+        );
+        assert_eq!(sent, [101]);
+        snapshot.input(
+            &mut sent,
+            view,
+            &mut update,
+            Input::RightClick(Point::new(500.0, y)),
+        );
+        snapshot.input(
+            &mut sent,
+            view,
+            &mut update,
+            Input::Click(Point::new(540.0, y + 60.0)),
+        );
+        assert_eq!(sent, [101], "nothing opened beside the tabs");
     }
 }
