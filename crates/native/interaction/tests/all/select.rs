@@ -430,7 +430,12 @@ fn a_selection_question_takes_the_standard_words() {
 #[test]
 fn a_group_is_picked_by_its_name() {
     let mut b = objects();
-    let members = [1, 4].map(|s| b.doc.uid(Slot(s)).expect("an id").to_string());
+    let members = [1, 4].map(|s| {
+        b.doc
+            .uid(kentos_domain::Slot(s))
+            .expect("an id")
+            .to_string()
+    });
     b.doc.set_groups_in_step(
         vec![kentos_commands::ObjectGroup {
             name: "Salon".into(),
