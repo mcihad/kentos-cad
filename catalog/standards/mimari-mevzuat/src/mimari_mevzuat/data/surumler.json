@@ -90,18 +90,29 @@
       "regulation": "Sivas",
       "article": "34/1",
       "title": "Asansör zorunluluğu (Sivas)",
-      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi.",
+      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi; 16.5.2026 değişikliği yayımı günü yürürlüğe girdi, geçiş hükmü yoktur.",
       "versions": [
         {
           "id": "2022",
           "from": "2022-11-10",
-          "until": null,
+          "until": "2026-05-15",
           "label": "10.11.2022",
           "gazette": "10.11.2022/32009",
           "basements": "inhabited-or-common",
           "planStoreys": true,
           "text": "En fazla üç katlı tek bağımsız bölümlü konutlar hariç uygulama imar planına göre kat adedi 3 ve daha fazla olan binalarda ise asansör tesisi zorunludur. Bina girişi bodrum kattan yapılan yapılarda asansör yapılması zorunlu olan kata göre işlem yapılması esastır. İskân edilen ve ortak alan bulunan bodrum katlar dâhil kat adedi 3 ve daha fazla olan binalarda asansör yapılması zorunludur. Daha az katlı yapılarda da asansör yapılabilir.",
           "source": "RG 10.11.2022/32009, 34 üncü madde."
+        },
+        {
+          "id": "2026",
+          "from": "2026-05-16",
+          "until": null,
+          "label": "16.5.2026",
+          "gazette": "16.5.2026/33255",
+          "basements": "unit",
+          "planStoreys": true,
+          "text": "En fazla üç katlı tek bağımsız bölümlü konutlar hariç uygulama imar planına göre kat adedi 3 ve daha fazla olan binalarda ise asansör tesisi zorunludur. Bina girişi bodrum kattan yapılan yapılarda asansör yapılması zorunlu olan kata göre işlem yapılması esastır. Bağımsız bölüm bulunan bodrum katlar dâhil kat adedi 3 ve daha fazla olan binalarda asansör yapılması zorunludur. Daha az katlı yapılarda da asansör yapılabilir.",
+          "source": "RG 16.5.2026/33255, 3 üncü madde (34 üncü maddenin birinci fıkrası); docs/adr/9514."
         }
       ]
     },
@@ -1213,12 +1224,12 @@
       "regulation": "Sivas",
       "article": "28/1-c",
       "title": "Kat yüksekliği (konut bölgesi, Sivas)",
-      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi.",
+      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi; 16.5.2026 değişikliği yayımı günü yürürlüğe girdi, geçiş hükmü yoktur.",
       "versions": [
         {
           "id": "2022",
           "from": "2022-11-10",
-          "until": null,
+          "until": "2026-05-15",
           "label": "10.11.2022",
           "gazette": "10.11.2022/32009",
           "most": 3.6,
@@ -1226,6 +1237,18 @@
           "lowMost": null,
           "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; … c) Konut bölgelerinde zemin ve normal katlarda 3.60 metre, … kabul edilerek uygulama yapılabilir.",
           "source": "RG 10.11.2022/32009, 28 inci maddenin birinci fıkrası; PAİY'nin 12.8.2023'te eklediği 4,00 m bu metinde yok (docs/adr/8034, 8083 §1)."
+        },
+        {
+          "id": "2026",
+          "from": "2026-05-16",
+          "until": null,
+          "label": "16.5.2026",
+          "gazette": "16.5.2026/33255",
+          "most": 3.6,
+          "lowStoreys": 3,
+          "lowMost": 4.0,
+          "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; … c) Konut bölgelerinde zemin ve normal katlarda 3.60 metre, bodrum hariç 3 katı geçmeyen binalarda ise 4.00 metre, … kabul edilerek uygulama yapılabilir.",
+          "source": "RG 16.5.2026/33255, 2 nci madde (28 inci maddenin birinci fıkrası, c); docs/adr/9514."
         }
       ]
     },
@@ -1349,12 +1372,12 @@
       "regulation": "Sivas",
       "article": "28/1-b",
       "title": "Kat yüksekliği (karma alan, Sivas)",
-      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi.",
+      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi; 16.5.2026 değişikliği yayımı günü yürürlüğe girdi, geçiş hükmü yoktur.",
       "versions": [
         {
           "id": "2022",
           "from": "2022-11-10",
-          "until": null,
+          "until": "2026-05-15",
           "label": "10.11.2022",
           "gazette": "10.11.2022/32009",
           "ground": 5.0,
@@ -1363,6 +1386,20 @@
           "otherNonDwelling": 4.0,
           "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; b) Ticaretin de yapılabildiği karma alanlarda; zemin katlarda 5.00 metre, asma katlı zemin katlarda 6.50 metre; diğer katlar konut ise 3.60 metre konut harici ise 4.00 metre, … kabul edilerek uygulama yapılabilir.",
           "source": "RG 10.11.2022/32009, 28 inci maddenin birinci fıkrası (b); docs/adr/8085 §1."
+        },
+        {
+          "id": "2026",
+          "from": "2026-05-16",
+          "until": null,
+          "label": "16.5.2026",
+          "gazette": "16.5.2026/33255",
+          "ground": 4.5,
+          "groundNoDwelling": 5.0,
+          "groundMezzanine": 6.5,
+          "otherDwelling": 3.6,
+          "otherNonDwelling": 4.0,
+          "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; … b) Ticaretin de yapılabildiği karma alanlarda; içerisinde konut yer alan binaların zemin katlarında konut dışı fonksiyonların yapılabilmesi için; bu fonksiyonların yer aldığı zemin kat yüksekliğinin 4.50 metre, konut kullanımı olmayan binaların 5.00 metre, asma katlı zemin katlarda 6.50 metre; diğer katlar konut ise 3.60 metre, konut harici ise 4.00 metre, … kabul edilerek uygulama yapılabilir.",
+          "source": "RG 16.5.2026/33255, 2 nci madde (28 inci maddenin birinci fıkrası, b); docs/adr/9514."
         }
       ]
     },
@@ -1370,12 +1407,12 @@
       "regulation": "Sivas",
       "article": "28/1-ç",
       "title": "Kat yüksekliği (zemin katında ticaret yapılabilen konut alanı, Sivas)",
-      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi.",
+      "transition": "Sivas İmar Yön. Geçici 3: mevcut yapı ruhsatı başvurularında PAİY'nin geçici 3 üncü maddesine uyulur; yönetmelik yayımı günü (10.11.2022) yürürlüğe girdi; 16.5.2026 değişikliği yayımı günü yürürlüğe girdi, geçiş hükmü yoktur.",
       "versions": [
         {
           "id": "2022",
           "from": "2022-11-10",
-          "until": null,
+          "until": "2026-05-15",
           "label": "10.11.2022",
           "gazette": "10.11.2022/32009",
           "ground": 4.5,
@@ -1383,6 +1420,18 @@
           "other": 3.6,
           "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; ç) Zemin katında ticaret yapılabilen konut bölgelerinde ise zemin katlarda 4.50 metre, asma katlı zemin katlarda 5.50 metre, diğer katlarda 3.60 metre, … kabul edilerek uygulama yapılabilir.",
           "source": "RG 10.11.2022/32009, 28 inci maddenin birinci fıkrası (ç); docs/adr/8085 §1."
+        },
+        {
+          "id": "2026",
+          "from": "2026-05-16",
+          "until": null,
+          "label": "16.5.2026",
+          "gazette": "16.5.2026/33255",
+          "ground": 4.5,
+          "groundMezzanine": null,
+          "other": 3.6,
+          "text": "Kat yükseklikleri uygulama imar planında daha fazla belirlenmemiş ise döşeme üst kotundan döşeme üst kotuna olmak üzere en fazla; … ç) Zemin katında ticaret yapılabilen konut bölgelerinde ise zemin katlarda 4.50 metre, diğer katlarda 3.60 metre, … kabul edilerek uygulama yapılabilir.",
+          "source": "RG 16.5.2026/33255, 2 nci madde (28 inci maddenin birinci fıkrası, ç); docs/adr/9514."
         }
       ]
     },

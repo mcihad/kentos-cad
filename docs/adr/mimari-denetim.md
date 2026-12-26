@@ -49,6 +49,11 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Yağmurlama projenin beyanıyla geçer; kazan dairesi ve yakıt deposu mahalin adından tanınır, ayrımları denetlenir.
   (8108, 8113)
 - Pakette yönetmeliğin 28/1-c, 39/1, 49, 50 ve 52. maddeleri de vardır. (8083, 8107, 8156)
+- Sivas'ın 16.5.2026 değişikliği (RG 33255) ayrı sürümdür: başvurusu o günden önce olan proje 10.11.2022 metniyle, sonra
+  olan yenisiyle okunur (28/1-b, c, ç; 34/1). Değişikliğin geçiş hükmü yoktur. 28/1-b'nin 4,50 m'si karma alanda konutu
+  olan binanın zemin katına okunur; o zemin kat konutsa metin ayrı sınır yazmaz, yine 4,50 m okunur. Okunmayan: 23/1-f
+  (yan bahçe, kat kat) ve 41/2'nin yol kotu cümlesi; 40/4'ün 4,00 m'si zaten 40/5-g'den okunur. Kanallar: Denetim,
+  `cad.arch.audit`, Python, MCP, ajan ve eklenti aynı paketi çağırır (hepsi var). (9514)
 
 ## Dijital proje ve teslim
 

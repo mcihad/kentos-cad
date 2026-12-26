@@ -6,11 +6,12 @@ parselin plandaki kullanımına (bölgesine) göre:
 
 - **a) Ticaret alanı:** zemin katta 4,50 m, asma katlı zemin katta 5,50 m, öbür katlarda 4,00 m (Sivas 5,00; 6,50; 4,00).
 - **b) Karma alan** (ticaretin de yapılabildiği): zemin 4,50, asma katlı zemin 5,50; öbür katlar konutsa 3,60, değilse
-  4,00 (Sivas zemin 5,00, asma katlı 6,50).
+  4,00 (Sivas zemin 5,00, asma katlı 6,50; 16.5.2026'dan konutu olan binanın zemin katı 4,50, konutu olmayanınki 5,00).
 - **c) Konut alanı:** zemin ve normal katlarda 3,60 m; 12.8.2023'ten (RG 32277) bodrum hariç 3 katı geçmeyen binalarda
-  4,00 m (Sivas 3,60).
+  4,00 m (Sivas 3,60; 16.5.2026'dan o da 3 kata kadar 4,00).
 - **ç) Zemin katında ticaret yapılabilen konut alanı:** zemin 4,50, asma katlı zemin 5,5 (12.8.2023'te kaldırıldı:
-  sonra asma katlı zemin kat da 4,50), öbür katlar 3,60 (Sivas 4,50; 5,50; 3,60).
+  sonra asma katlı zemin kat da 4,50), öbür katlar 3,60 (Sivas 4,50; 5,50; 3,60;
+  16.5.2026'dan asma katlı zemin kat da 4,50).
 - **d) Geleneksel kesme taş yığma bina** (9.10.2021'den, RG 31623; Sivas 28/1-d): konut bölgelerinde, geleneksel mimari
   öğeler barındıran ve taşıyıcı sistemi kesme taş yığma bina olarak tasarlanan zemin dahil 3 katı geçmeyen binalarda
   zemin ve normal katlarda 4,50 m. Beyanı projenindir (``structuralSystem``: ``cutStoneMasonry``, ``traditional``;
@@ -113,15 +114,21 @@ def plan_notu(bina: dict[str, Any], zemin_mi: bool) -> dict[str, Any] | None:
 
 
 def sinir(hal: y.Hal, katlar: int, zemin_mi: bool = False, asma: bool = False,
-          konut_kati: bool = True) -> katman.Sinir:
+          konut_kati: bool = True, konutlu: bool = True) -> katman.Sinir:
     """Hâlin bir kata koyduğu en çok yükseklik: c bendinde binanın kat sayısına göre, öbürlerinde zemin kata (asma katlı
-    olup olmadığına), karma alanda katın konut olup olmadığına göre."""
+    olup olmadığına), karma alanda katın konut olup olmadığına ve binada konut bulunup bulunmadığına (``konutlu``) göre.
+    Konutlu binanın konut olan zemin katına metin ayrı sınır yazmaz: zemin katınki okunur."""
     a = hal.anahtar
     if "most" in a:
         az = a.get("lowStoreys")
         deger = a["lowMost"] if az is not None and katlar <= int(az) else a["most"]
     elif zemin_mi:
-        deger = a["groundMezzanine"] if asma and a.get("groundMezzanine") is not None else a["ground"]
+        if asma and a.get("groundMezzanine") is not None:
+            deger = a["groundMezzanine"]
+        elif not konutlu and "groundNoDwelling" in a:
+            deger = a["groundNoDwelling"]
+        else:
+            deger = a["ground"]
     elif "otherDwelling" in a:
         deger = a["otherDwelling"] if konut_kati else a["otherNonDwelling"]
     else:
@@ -182,8 +189,8 @@ def _kat(p: dict[str, Any], katlar: int, madde: str | None, sivas: bool, gun: da
             satirlar = [_satir(h_, y.EKSIK_VERI, "") for h_ in hallar]
         return y.Sonuc([bulgu], satirlar)
     konut_kati = int(kat.get("dwellingRooms") or 0) > 0
-    ulusal = sinir(hu, katlar, p["zemin"], p["asma"], konut_kati) if hu is not None else None
-    yerel = sinir(hy, katlar, p["zemin"], p["asma"], konut_kati) if hy is not None else None
+    ulusal = sinir(hu, katlar, p["zemin"], p["asma"], konut_kati, p["konutlu"]) if hu is not None else None
+    yerel = sinir(hy, katlar, p["zemin"], p["asma"], konut_kati, p["konutlu"]) if hy is not None else None
     ozne = f"“{kat['name']}” kat yüksekliği"
     if not_:
         plan = katman.plan_notu(not_)
@@ -217,6 +224,7 @@ def parcalar(bina: dict[str, Any], madde: str | None) -> list[dict[str, Any]]:
     bölgenin bendi yoksa yalnız plan notu olanlar."""
     katlar = ustteki(bina)
     zemin = min(katlar, key=lambda s: s["elevation"]) if katlar else None
+    konutlu = any(int(s.get("dwellingRooms") or 0) > 0 for s in bina.get("storeys") or [])
     out = []
     for k in katlar:
         zemin_mi = k is zemin
@@ -228,7 +236,8 @@ def parcalar(bina: dict[str, Any], madde: str | None) -> list[dict[str, Any]]:
         if madde is None and not_ is None:
             continue
         uids = list(k.get("rooms") or []) + [u for m in asma for u in m.get("rooms") or []]
-        out.append({"kat": k, "h": h, "zemin": zemin_mi, "asma": bool(asma), "uids": uids, "not": not_})
+        out.append({"kat": k, "h": h, "zemin": zemin_mi, "asma": bool(asma), "uids": uids, "not": not_,
+                    "konutlu": konutlu})
     return out
 
 

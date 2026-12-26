@@ -1,7 +1,7 @@
 {
  "format": "kentos.regulationCases",
  "version": 1,
- "about": "Asansör kuralının bağımsız durumları (docs/adr/8078): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 34/1 ve 34/8'in 28.7.2018, 11.7.2021 ve 1.7.2026 hâllerinden, Geçici 3/11'den ve Sivas İmar Yönetmeliği 34/1 ve 34/8'den elle çıkarıldı; kuralın kodundan üretilmedi. Kat: [kimlik, ad, kot, sayılar] (verilmeyen sayı 0). Bir durum bulguların kodunu, durumunu ve iletilerinde geçmesi gerekenleri ('has'), maddelerin özet satırlarının sonucunu ve hâlinin gününü sınar. Planın kat adedi plan notundan (docs/adr/8098): künyenin kat_adedi'sinin önünde.",
+ "about": "Asansör kuralının bağımsız durumları (docs/adr/8078): beklenen her sonuç Planlı Alanlar İmar Yönetmeliği 34/1 ve 34/8'in 28.7.2018, 11.7.2021 ve 1.7.2026 hâllerinden, Geçici 3/11'den ve Sivas İmar Yönetmeliği 34/1 ve 34/8'den elle çıkarıldı; kuralın kodundan üretilmedi. Kat: [kimlik, ad, kot, sayılar] (verilmeyen sayı 0). Bir durum bulguların kodunu, durumunu ve iletilerinde geçmesi gerekenleri ('has'), maddelerin özet satırlarının sonucunu ve hâlinin gününü sınar. Planın kat adedi plan notundan (docs/adr/8098): künyenin kat_adedi'sinin önünde. Sivas'ın 16.5.2026 değişikliğinin durumları (docs/adr/9514) RG 16.5.2026/33255 3 üncü maddeden elle.",
  "cases": [
   {
    "id": "a-30-06-2026",
@@ -880,7 +880,7 @@
   },
   {
    "id": "d-tek-konut-sivas",
-   "neden": "Sivas 34/1: en çok üç katlı tek bağımsız bölümlü konut hariç; eklentili bodrum Sivas'ta sayılmaz (iskân edilen ve ortak alan bulunan bodrum sayılır) → 3 kat → hariç.",
+   "neden": "Sivas 34/1: en çok üç katlı tek bağımsız bölümlü konut hariç; eklentili bodrum Sivas'ta sayılmaz (16.5.2026'dan yalnız bağımsız bölüm bulunan bodrum sayılır) → 3 kat → hariç.",
    "permit": {
     "particulars": {
      "basvuru_tarihi": "02.07.2026"
@@ -937,7 +937,7 @@
      ],
      "Sivas 34/1": [
       "outOfScope",
-      "10.11.2022"
+      "16.5.2026"
      ],
      "PAİY 34/8": [
       "outOfScope",
@@ -1610,7 +1610,7 @@
        "asansör yok",
        "Sivas 34/1; PAİY 34/1 (1.7.2026): 3 katta asansör yeri"
       ],
-      "rule": "Sivas İmar Yön. 34/1 · RG 10.11.2022/32009"
+      "rule": "Sivas İmar Yön. 34/1 · RG 16.5.2026/33255"
      }
     ],
     "rules": {
@@ -1620,7 +1620,7 @@
      ],
      "Sivas 34/1": [
       "failed",
-      "10.11.2022"
+      "16.5.2026"
      ],
      "PAİY 34/8": [
       "outOfScope",
@@ -1776,7 +1776,7 @@
      ],
      "Sivas 34/1": [
       "passed",
-      "10.11.2022"
+      "16.5.2026"
      ],
      "PAİY 34/8": [
       "failed",
@@ -1888,6 +1888,228 @@
      "PAİY 34/8": [
       "outOfScope",
       "11.7.2021"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s3-ortak-bodrum-once",
+   "neden": "Sivas, iki kat ve ortak alanlı bodrum, başvuru 2.4.2026: 10.11.2022 metni ortak alan bulunan bodrumu sayar → 3 kat → asansör; PAİY (11.7.2021) yalnız iskân edilen ya da bağımsız bölümlü bodrumu sayar → 2 kat, aranmaz.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.04.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     [
+      "b01",
+      "Bodrum kat",
+      -3.0,
+      {
+       "common": 1
+      }
+     ],
+     [
+      "k00",
+      "Zemin kat",
+      0.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ],
+     [
+      "k01",
+      "1. kat",
+      3.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ]
+    ],
+    "units": 4,
+    "dwellings": 4,
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_elevator_missing",
+      "has": [
+       "Binada asansör yok (bodrum dahil 3 kat) — Sivas 34/1",
+       "PAİY 34/1 (11.7.2021)"
+      ],
+      "rule": "Sivas İmar Yön. 34/1 · RG 10.11.2022/32009"
+     }
+    ],
+    "rules": {
+     "PAİY 34/1": [
+      "outOfScope",
+      "11.7.2021"
+     ],
+     "Sivas 34/1": [
+      "failed",
+      "10.11.2022"
+     ],
+     "PAİY 34/8": [
+      "outOfScope",
+      "11.7.2021"
+     ],
+     "Sivas 34/8": [
+      "outOfScope",
+      "10.11.2022"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s3-bagimsiz-bodrum-sonra",
+   "neden": "Sivas, iki kat ve bağımsız bölümlü bodrum, başvuru 2.7.2026: Sivas bağımsız bölüm bulunan bodrumu sayar → 3 kat → asansör; PAİY (1.7.2026) 3 katta asansör yeri.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     [
+      "b01",
+      "Bodrum kat",
+      -3.0,
+      {
+       "units": 1,
+       "inhabited": 1
+      }
+     ],
+     [
+      "k00",
+      "Zemin kat",
+      0.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ],
+     [
+      "k01",
+      "1. kat",
+      3.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ]
+    ],
+    "units": 4,
+    "dwellings": 4,
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_elevator_missing",
+      "has": [
+       "Binada asansör yok (bodrum dahil 3 kat) — Sivas 34/1",
+       "PAİY 34/1 (1.7.2026): 3 katta asansör yeri"
+      ],
+      "rule": "Sivas İmar Yön. 34/1 · RG 16.5.2026/33255"
+     }
+    ],
+    "rules": {
+     "PAİY 34/1": [
+      "failed",
+      "1.7.2026"
+     ],
+     "Sivas 34/1": [
+      "failed",
+      "16.5.2026"
+     ],
+     "PAİY 34/8": [
+      "outOfScope",
+      "1.7.2026"
+     ],
+     "Sivas 34/8": [
+      "outOfScope",
+      "10.11.2022"
+     ]
+    }
+   }
+  },
+  {
+   "id": "s3-ortak-bodrum-sonra",
+   "neden": "Sivas, iki kat ve ortak alanlı bodrum, başvuru 2.7.2026: Sivas'ta ortak alan artık bodrumu saydırmaz → 2 kat, aranmaz; PAİY (1.7.2026) ortak alanlı bodrumu sayar → 3 kat → asansör yeri.",
+   "permit": {
+    "particulars": {
+     "basvuru_tarihi": "02.07.2026"
+    }
+   },
+   "building": {
+    "storeys": [
+     [
+      "b01",
+      "Bodrum kat",
+      -3.0,
+      {
+       "common": 1
+      }
+     ],
+     [
+      "k00",
+      "Zemin kat",
+      0.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ],
+     [
+      "k01",
+      "1. kat",
+      3.0,
+      {
+       "units": 2,
+       "common": 1,
+       "inhabited": 2
+      }
+     ]
+    ],
+    "units": 4,
+    "dwellings": 4,
+    "local": "sivas"
+   },
+   "expect": {
+    "findings": [
+     {
+      "code": "paiy_elevator_missing",
+      "has": [
+       "Binada asansör yeri yok (bodrum dahil 3 kat",
+       "PAİY 34/1 (1.7.2026)"
+      ]
+     }
+    ],
+    "rules": {
+     "PAİY 34/1": [
+      "failed",
+      "1.7.2026"
+     ],
+     "Sivas 34/1": [
+      "outOfScope",
+      "16.5.2026"
+     ],
+     "PAİY 34/8": [
+      "outOfScope",
+      "1.7.2026"
+     ],
+     "Sivas 34/8": [
+      "outOfScope",
+      "10.11.2022"
      ]
     }
    }

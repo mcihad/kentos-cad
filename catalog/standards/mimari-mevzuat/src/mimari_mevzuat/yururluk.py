@@ -184,11 +184,16 @@ def denetle(kural: Callable[[date], Sonuc], maddeler: list[tuple[str, str]], gun
     ilk_iz = sonuclar[0][1].iz()
     if all(s.iz() == ilk_iz for _, s in sonuclar):
         return sonuclar[-1][1]
-    parcalar = []
-    for i, (g, s) in enumerate(sonuclar):
-        bitis = sonuclar[i + 1][0] - timedelta(days=1) if i + 1 < len(sonuclar) else None
-        aralik = f"{yaz(g)}–{yaz(bitis)}" if bitis else f"{yaz(g)} ve sonrası"
+    # Aynı şeyi söyleyen ardışık hâller tek dönemdir: ileti yalnız sonucun değiştiği günleri sayar.
+    donemler: list[tuple[date, str]] = []
+    for g, s in sonuclar:
         ne = "; ".join(_ozu(f["message"]) for f in s.bulgular) or "bulgu yok"
+        if not donemler or donemler[-1][1] != ne:
+            donemler.append((g, ne))
+    parcalar = []
+    for i, (g, ne) in enumerate(donemler):
+        bitis = donemler[i + 1][0] - timedelta(days=1) if i + 1 < len(donemler) else None
+        aralik = f"{yaz(g)}–{yaz(bitis)}" if bitis else f"{yaz(g)} ve sonrası"
         parcalar.append(f"{aralik} başvurusunda {ne}")
     bas = neden or "Başvuru tarihi künyede yok:"
     ileti = f"{bas} {konu} başvuru gününe göre değişiyor — " + " · ".join(parcalar)

@@ -11,7 +11,8 @@ Maddenin her hâli bodrumu başka şeyle sayar (``data/surumler.json``):
   ya da iskân edilen alan, 1.7.2026 hâlinde bağımsız bölüm, ortak alan ya da eklenti bulunmayan bodruma ulaşması
   gerekmez. Yalnız teknik hacmi olan bodrum (34/8 ortak alanı ayırmaz, 34/1 teknik hacmi saymaz) uzman incelemesidir.
 - **Sivas 34/1 (10.11.2022):** en çok üç katlı tek bağımsız bölümlü konut dışında kat adedi 3 ve daha fazla binada
-  asansör; iskân edilen ve ortak alan bulunan bodrum sayılır. **Sivas 34/8:** PAİY'nin 11.7.2021 hâli gibi, her
+  asansör; iskân edilen ve ortak alan bulunan bodrum sayılır. **16.5.2026:** yalnız bağımsız bölüm bulunan bodrum
+  sayılır (docs/adr/9514). **Sivas 34/8:** PAİY'nin 11.7.2021 hâli gibi, her
   asansörde.
 
 **Okunan olgular** (``facts.building``, KentOS'un ölçtüğü): her katın kotu, mahallerinin bina programındaki grubu
@@ -50,6 +51,8 @@ def _sayilir(s: dict[str, Any], kural: str) -> bool:
     """34/1'in hâlinin bodrumu sayıp saymadığı."""
     if kural == "inhabited-or-common":
         return bool(s["units"] or s["inhabited"] or s["common"] or s["other"] or s["technical"])
+    if kural == "unit":
+        return bool(s["units"])
     if kural == "inhabited-or-unit":
         return bool(s["units"] or s["inhabited"])
     return bool(s["units"] or s["common"] or s["other"] or s["annexes"])
