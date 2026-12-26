@@ -105,6 +105,25 @@ impl Keeper {
         self.keep("ribbonQuickAccess", Value::from(list.to_vec()), now);
     }
 
+    /// Whether the status bar shows this cell (`statusHidden`, its ☰).
+    pub(crate) fn status_shown(&self, id: &str) -> bool {
+        !self.texts("statusHidden").any(|hidden| hidden == id)
+    }
+
+    /// Shows a cell of the status bar, or leaves it out.
+    pub(crate) fn turn_status_cell(&mut self, id: &str, now: Instant) {
+        let shown = self.status_shown(id);
+        let mut hidden: Vec<String> = self
+            .texts("statusHidden")
+            .filter(|kept| *kept != id)
+            .map(str::to_owned)
+            .collect();
+        if shown {
+            hidden.push(id.to_owned());
+        }
+        self.keep("statusHidden", Value::from(hidden), now);
+    }
+
     /// A split button's kept choice (`ribbonSplits`, by the button's key).
     pub(crate) fn split_choice(&self, key: &str) -> Option<&str> {
         self.kept

@@ -5,6 +5,7 @@
 //! A new file of the layer is declared here, in its place by name. A module is `pub(crate)` unless a module's
 //! package or a program reads it (`pub`).
 
+pub(crate) mod activity;
 pub(crate) mod annotation_scale;
 pub(crate) mod annotation_styles;
 pub(crate) mod annotative;

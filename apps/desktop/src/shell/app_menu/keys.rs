@@ -3,7 +3,9 @@
 
 use iced::Task;
 
-use super::{EXPORTS, Event, Focus, IMPORTS, NAV, Pane, RECENT, TILES, Target, event};
+use super::{
+    EXPORTS, Event, Focus, IMPORTS, NAV, PUBLISHES, Pane, RECENT, TILES, TOOLS, Target, event,
+};
 use crate::app::{App, Message};
 use crate::keys::KeyPress;
 
@@ -116,6 +118,8 @@ impl App {
         match pane {
             // The formats the program lists, as the pane shows them (module_surfaces.rs).
             Pane::Import => IMPORTS.iter().map(|f| run(self, f.id)).collect(),
+            Pane::Publish => PUBLISHES.iter().map(|f| run(self, f.id)).collect(),
+            Pane::Tools => TOOLS.iter().map(|f| run(self, f.id)).collect(),
             Pane::Export => EXPORTS.iter().map(|f| run(self, f.id)).collect(),
             Pane::Overview => {
                 let mut rows: Vec<(Option<Message>, bool)> =

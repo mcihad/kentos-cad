@@ -8,7 +8,7 @@
    "title": "Dosya ekle…",
    "short": "Dosya ekle",
    "icon": "attachment",
-   "description": "Seçili nesneye fotoğraf ya da belge ekler: Öznitelikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf çizimin kitaplığına gömülür.",
+   "description": "Seçili nesneye fotoğraf ya da belge ekler: Özellikler’in Ekler bölümünde, üzerine gelme kartında ve Bilgi aracında görünür. Fotoğraf çizimin kitaplığına gömülür.",
    "aliases": [
     "EKEKLE",
     "DOSYAEKLE",
@@ -3835,6 +3835,32 @@
    "status": "implemented"
   },
   {
+   "id": "view.viewControls",
+   "title": "Görünüm denetimleri",
+   "icon": "namedViews",
+   "description": "Çizim alanının sol üstündeki listeler: görünüm penceresi, adlı görünümler ve görünümün dönüklüğü, çizimin nasıl gösterildiği. Seçim sonraki açılışta da geçerlidir.",
+   "aliases": [
+    "GORUNUMDENETIMLERI",
+    "VPCONTROL"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
+   "id": "view.navigationBar",
+   "title": "Gezinme çubuğu",
+   "icon": "pan",
+   "description": "Çizim alanının sağ kenarındaki düğmeler: kaydır, tümünü göster, pencere yakınlaştır, önceki ve sonraki görünüm. Seçim sonraki açılışta da geçerlidir.",
+   "aliases": [
+    "GEZINMECUBUGU",
+    "NAVBAR"
+   ],
+   "shortcuts": [],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
    "id": "view.previous",
    "title": "Önceki görünüm",
    "icon": "viewPrevious",
@@ -3870,7 +3896,7 @@
    "title": "Sağ panel",
    "short": "Sağ panel",
    "icon": "panelRight",
-   "description": "Sağdaki panel grubunu (Katmanlar, Öznitelikler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
+   "description": "Sağdaki panel grubunu (Katmanlar, Özellikler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
    "aliases": [],
    "shortcuts": [
     "F4"
@@ -4730,7 +4756,7 @@
    "title": "Çizgi tipleri",
    "short": "Çizgi tipleri",
    "icon": "lineTypesManage",
-   "description": "Projenin desenli çizgi tipleri: LIN dosyasından yükle, dışa aktar, sil; desenlerin önizlemesi ve çizilemeyen kısmı; projenin çizgi tipi ölçeği (LTSCALE). cad.linetypes.edit ile; katmana ve nesneye Katmanlar'ın ve Öznitelikler'in Çizgi tipi seçiminden verilir.",
+   "description": "Projenin desenli çizgi tipleri: LIN dosyasından yükle, dışa aktar, sil; desenlerin önizlemesi ve çizilemeyen kısmı; projenin çizgi tipi ölçeği (LTSCALE). cad.linetypes.edit ile; katmana ve nesneye Katmanlar'ın ve Özellikler'in Çizgi tipi seçiminden verilir.",
    "aliases": [
     "LINETYPE",
     "CIZGITIPI",
@@ -4911,7 +4937,7 @@
    "title": "Merkez işareti",
    "short": "Merkez",
    "icon": "centerMark",
-   "description": "Daireye, yaya ya da çoklu çizginin yay parçasına tıklanınca merkezine artı ve eksen çizgilerini koyar. İşaret eğriyi izler: eğri taşınınca, döndürülünce, yarıçapı değişince gelir. Uzantı Öznitelikler'den (cad.dimensions.create, centerMark).",
+   "description": "Daireye, yaya ya da çoklu çizginin yay parçasına tıklanınca merkezine artı ve eksen çizgilerini koyar. İşaret eğriyi izler: eğri taşınınca, döndürülünce, yarıçapı değişince gelir. Uzantı Özellikler'den (cad.dimensions.create, centerMark).",
    "aliases": [
     "CENTERMARK",
     "MERKEZISARETI"
@@ -4952,7 +4978,7 @@
    "title": "Ölçekli yap",
    "short": "Ölçekli",
    "icon": "annotationMake",
-   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Öznitelikler › Diğer ölçekler'den eklenir; paftanın görünüm penceresi her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
+   "description": "Seçili yazı, ölçü ve kılavuzları ölçekli yapar: kâğıtta aynı yükseklikte, katıldıkları her ölçekte çizilirler; kendileri projenin çizim ölçeğindeki temsilleridir. Diğer ölçekler Özellikler › Diğer ölçekler'den eklenir; paftanın görünüm penceresi her nesneyi kendi ölçeğinde çizer (cad.annotations.scales, make).",
    "aliases": [
     "ANNOTATIVE",
     "OLCEKLIYAP"
@@ -5369,7 +5395,7 @@
    "title": "Giydirme cephe",
    "short": "Giydirme",
    "icon": "curtainWall",
-   "description": "Yol gibi çizilen tabanı boyunca bir giydirme cephe çizer: her düz parçası eşit bölmelere, yüksekliği eşit sıralara ayrılır; Panel eni (P) dikmeler, Panel boyu (B) kayıtlar arasındaki en büyük aralıktır. Kalınlık (E) çerçevenin derinliği, Hiza (H) ve Öteleme (Ö) Duvar'daki gibidir; paneller Cam, çerçeveler Alüminyum yazılır, Öznitelikler'de değişir. Kesitte, görünüşte, 3B'de ve IFC'de dikmeleri, kayıtları ve camlarıyla görünür.",
+   "description": "Yol gibi çizilen tabanı boyunca bir giydirme cephe çizer: her düz parçası eşit bölmelere, yüksekliği eşit sıralara ayrılır; Panel eni (P) dikmeler, Panel boyu (B) kayıtlar arasındaki en büyük aralıktır. Kalınlık (E) çerçevenin derinliği, Hiza (H) ve Öteleme (Ö) Duvar'daki gibidir; paneller Cam, çerçeveler Alüminyum yazılır, Özellikler'de değişir. Kesitte, görünüşte, 3B'de ve IFC'de dikmeleri, kayıtları ve camlarıyla görünür.",
    "aliases": [
     "GIYDIRME",
     "CURTAINWALL"
@@ -5981,7 +6007,7 @@
    "id": "tool.post",
    "title": "Dikme",
    "icon": "post",
-   "description": "Tıklanan yere bir dikme koyar: pergola, saçak ya da cephe dikmesi; çerçevenin kolonu değildir, IFC'de eleman (dikme, POST) olarak yazılır. Biçim (B), En (E), Kesit boyu (O), Açı (D), Hiza (H), Yükseklik (Y: boş ya da Kat, katın yüksekliği), Malzeme (M: Çelik ile başlar), İlk etiket (K); 10/10 ile başlar, içi doldurulmaz. Kesitte, görünüşte ve 3B'de kendi yüksekliğiyle görünür; Öznitelikler'de tipi ve adı değişir.",
+   "description": "Tıklanan yere bir dikme koyar: pergola, saçak ya da cephe dikmesi; çerçevenin kolonu değildir, IFC'de eleman (dikme, POST) olarak yazılır. Biçim (B), En (E), Kesit boyu (O), Açı (D), Hiza (H), Yükseklik (Y: boş ya da Kat, katın yüksekliği), Malzeme (M: Çelik ile başlar), İlk etiket (K); 10/10 ile başlar, içi doldurulmaz. Kesitte, görünüşte ve 3B'de kendi yüksekliğiyle görünür; Özellikler'de tipi ve adı değişir.",
    "aliases": [
     "DIKME",
     "POST"
@@ -6477,7 +6503,7 @@
    "title": "Parsel ve bahçe mesafeleri",
    "short": "Parsel",
    "icon": "siteParcel",
-   "description": "Vaziyet planı (Planlı Alanlar İmar Yönetmeliği 23): kapalı bir çizgiyi ya da alanı parsel yapar; kenarına tıklandıkça türü değişir (yan bahçe, ön bahçe, arka bahçe, kamusal alan), her kenar bahçe mesafesini (yolda ve kamusal alanda 5 m, yanda ve arkada 3 m, dört kattan sonra her kat için 0,50 m daha) ve binanın ona uzaklığını söyler. Enter kaydeder ve yapı yaklaşma sınırını kesikli kırmızı çizgiyle çizer; sınır parsel, kat ve bina değişince kendini yeniler. Ölçüler (Ö) açıkken binadan her kenara cephe ortasında bir ölçü, ±0,00 kot işareti ve ±0,00 kotunun yazısı da çizilir. Dar kenar durum çubuğunda, Öznitelikler'de ve Emsal ve TAKS tablosunda görünür.",
+   "description": "Vaziyet planı (Planlı Alanlar İmar Yönetmeliği 23): kapalı bir çizgiyi ya da alanı parsel yapar; kenarına tıklandıkça türü değişir (yan bahçe, ön bahçe, arka bahçe, kamusal alan), her kenar bahçe mesafesini (yolda ve kamusal alanda 5 m, yanda ve arkada 3 m, dört kattan sonra her kat için 0,50 m daha) ve binanın ona uzaklığını söyler. Enter kaydeder ve yapı yaklaşma sınırını kesikli kırmızı çizgiyle çizer; sınır parsel, kat ve bina değişince kendini yeniler. Ölçüler (Ö) açıkken binadan her kenara cephe ortasında bir ölçü, ±0,00 kot işareti ve ±0,00 kotunun yazısı da çizilir. Dar kenar durum çubuğunda, Özellikler'de ve Emsal ve TAKS tablosunda görünür.",
    "aliases": [
     "VAZIYET",
     "VAZİYET",
@@ -6778,7 +6804,7 @@
    "title": "Eleman tipleri",
    "short": "Eleman tipleri",
    "icon": "elementTypes",
-   "description": "Projenin kolon, kiriş, döşeme, çatı, korkuluk ve merdiven tiplerini yönetir: her tipin değerleri (kolonun biçimi, eni, boyu, dolgusu, malzemesi; kirişin genişliği ve yüksekliği; döşemenin kalınlığı ve katmanları…), onu izleyen eleman, istisna ve eski sürümdeki eleman sayısı. Tip değişince onu izleyen elemanlar yeni değerleri alır; elemanın kendi değeri (istisna) korunur, kilitli katmandaki eski sürümde kalır; Uygula'dan önce ne olacağı söylenir. Yeni tip bir türden başlar ya da seçili elemandan yapılır. Öznitelikler'de her değerin kaynağı yazar: Tipten ya da Örnekten. cad.elementtypes.edit ile, tek geri alma adımı.",
+   "description": "Projenin kolon, kiriş, döşeme, çatı, korkuluk ve merdiven tiplerini yönetir: her tipin değerleri (kolonun biçimi, eni, boyu, dolgusu, malzemesi; kirişin genişliği ve yüksekliği; döşemenin kalınlığı ve katmanları…), onu izleyen eleman, istisna ve eski sürümdeki eleman sayısı. Tip değişince onu izleyen elemanlar yeni değerleri alır; elemanın kendi değeri (istisna) korunur, kilitli katmandaki eski sürümde kalır; Uygula'dan önce ne olacağı söylenir. Yeni tip bir türden başlar ya da seçili elemandan yapılır. Özellikler'de her değerin kaynağı yazar: Tipten ya da Örnekten. cad.elementtypes.edit ile, tek geri alma adımı.",
    "aliases": [
     "ELEMANTIPLERI",
     "KOLONTIPI",
@@ -7616,10 +7642,10 @@
   },
   {
    "id": "view.properties",
-   "title": "Nesne özellikleri",
+   "title": "Özellikler",
    "short": "Özellikler",
    "icon": "panelRight",
-   "description": "Seçili nesnenin mevcut Öznitelikler panelini açar. Duvarın kalınlığı ve stili; açıklığın eni, menteşesi ve yönü; mahalin adı, numarası ve alan yöntemi buradan düzenlenir. Belgeyi veya seçimi değiştirmez.",
+   "description": "Özellikler panelini açar: seçili nesnenin, seçim yoksa yeni nesnelerin özellikleri. Duvarın kalınlığı ve stili; açıklığın eni, menteşesi ve yönü; mahalin adı, numarası ve alan yöntemi buradan düzenlenir. Belgeyi veya seçimi değiştirmez.",
    "aliases": [
     "NESNEOZELLIKLERI"
    ],
@@ -7762,7 +7788,7 @@
    "title": "Kırpma çerçevesi",
    "short": "Kırpma",
    "icon": "viewCrop",
-   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Öznitelikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta pencereleri izler, kırpan tarif yeni alana kırpar.",
+   "description": "Adlı görünümlerin alanlarını modelde çerçeve olarak gösterir; seçilen görünümün köşe, kenar ortası ve orta tutamaçları sürüklenerek, en×boy yazılarak ya da Özellikler'deki Genişlik ve Yükseklik ile alanı değişir. Her değişiklik tek geri alma adımıdır; görünüme bağlı pafta pencereleri izler, kırpan tarif yeni alana kırpar.",
    "aliases": [
     "KIRPMACERCEVESI",
     "KIRPMAÇERÇEVESİ",
@@ -7851,7 +7877,7 @@
    "id": "tool.sectionDraw",
    "title": "Kesit çıkar",
    "icon": "sectionDraw",
-   "description": "Planda çizilmiş kesit işaretinin kesitini modelden 1/50 çıkarır: işaretin çizgisine, sonra kesitin sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Kesilen duvar, döşeme, kolon, kiriş, lento ve merdiven malzeme malzeme tek kesit, kalın ve taralı; ötede görünenler ince; kotlar, kat yükseklikleri, akslar, geçilen mahallerin adları, zemin (vaziyetin tabii ve tesviye zemini kesit çizgisi boyunca, Arazi zemini ile; yoksa ±0,00'da düz), A-A KESİTİ başlığı. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Öznitelikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, rampa; vaziyette yoksa tabii zemin) çizilmez, söylenir. Çıkarılmış bir kesitin işaretine tıklamak onu yeniden çizer.",
+   "description": "Planda çizilmiş kesit işaretinin kesitini modelden 1/50 çıkarır: işaretin çizgisine, sonra kesitin sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Kesilen duvar, döşeme, kolon, kiriş, lento ve merdiven malzeme malzeme tek kesit, kalın ve taralı; ötede görünenler ince; kotlar, kat yükseklikleri, akslar, geçilen mahallerin adları, zemin (vaziyetin tabii ve tesviye zemini kesit çizgisi boyunca, Arazi zemini ile; yoksa ±0,00'da düz), A-A KESİTİ başlığı. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Özellikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, rampa; vaziyette yoksa tabii zemin) çizilmez, söylenir. Çıkarılmış bir kesitin işaretine tıklamak onu yeniden çizer.",
    "aliases": [
     "KESITCIKAR",
     "KESİTÇIKAR",
@@ -7865,7 +7891,7 @@
    "id": "tool.facadeDraw",
    "title": "Görünüş çıkar",
    "icon": "facadeDraw",
-   "description": "Planda çizilmiş görünüş işaretinin baktığı cepheyi modelden 1/50 çıkarır: işaretin balonuna, sonra görünüşün sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Duvarlar ve döşeme kenarları, kapı ve pencereler doğramalarıyla ve açılım çizgileriyle kendi katmanlarında; kotlar, kat yükseklikleri, akslar, ±0,00'da zemin; zeminin altında kalanlar kesik çizgiyle. Başlık kuzey okuna göre: KUZEY GÖRÜNÜŞÜ. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Öznitelikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, tabii zemin, rampa) çizilmez, söylenir. Çıkarılmış bir görünüşün işaretine tıklamak onu yeniden çizer. Tümü (T): çizilmemiş bütün görünüşler kuzeyden başlayarak çizimin sağında yan yana, tek geri alma adımında; çizimde görünüş işareti yoksa önce binanın dört yanına (4 m öteye) işaret konur.",
+   "description": "Planda çizilmiş görünüş işaretinin baktığı cepheyi modelden 1/50 çıkarır: işaretin balonuna, sonra görünüşün sol ucunun ±0,00'ının yerine tıklayın (Enter: çizimin sağına). Duvarlar ve döşeme kenarları, kapı ve pencereler doğramalarıyla ve açılım çizgileriyle kendi katmanlarında; kotlar, kat yükseklikleri, akslar, ±0,00'da zemin; zeminin altında kalanlar kesik çizgiyle. Başlık kuzey okuna göre: KUZEY GÖRÜNÜŞÜ. Çizim işaretin bloğundadır (EK-4 malzeme katmanları); plan değişince durum çubuğu ve Özellikler “eski” der, Yeniden çiz günceller. Modelin bilmediği (çatı, tabii zemin, rampa) çizilmez, söylenir. Çıkarılmış bir görünüşün işaretine tıklamak onu yeniden çizer. Tümü (T): çizilmemiş bütün görünüşler kuzeyden başlayarak çizimin sağında yan yana, tek geri alma adımında; çizimde görünüş işareti yoksa önce binanın dört yanına (4 m öteye) işaret konur.",
    "aliases": [
     "GORUNUSCIKAR",
     "GÖRÜNÜŞÇIKAR",
@@ -7879,7 +7905,7 @@
    "id": "tool.roomElevation",
    "title": "Oda iç görünüşü",
    "icon": "roomElevation",
-   "description": "Türetilmiş çizim: mahalin içine, sonra ilk yanın sol alt köşesine tıklayın (Enter: mahalin yanına). Her düz yan odanın içinden bakılarak modelin bildikleriyle çizilir: duvar yüzleri ve yükseklikleri, kapı ve pencereler denizlik ve lento kotlarıyla, başlık ve ölçüler; ayrı katmanda, tek geri alma adımında. Modelin bilmediği (yaylı yan, kolon, merdiven, donatı) çizilmez, söylenir. Model değişince Öznitelikler eski der; Yeniden üret aynı nesneleri günceller. Binanın kesit ve dış görünüşleri Kesit çıkar ve Görünüş çıkar ile çizilir. Yanlar (Y), Aralık (A).",
+   "description": "Türetilmiş çizim: mahalin içine, sonra ilk yanın sol alt köşesine tıklayın (Enter: mahalin yanına). Her düz yan odanın içinden bakılarak modelin bildikleriyle çizilir: duvar yüzleri ve yükseklikleri, kapı ve pencereler denizlik ve lento kotlarıyla, başlık ve ölçüler; ayrı katmanda, tek geri alma adımında. Modelin bilmediği (yaylı yan, kolon, merdiven, donatı) çizilmez, söylenir. Model değişince Özellikler eski der; Yeniden üret aynı nesneleri günceller. Binanın kesit ve dış görünüşleri Kesit çıkar ve Görünüş çıkar ile çizilir. Yanlar (Y), Aralık (A).",
    "aliases": [
     "ICGORUNUS",
     "İÇGÖRÜNÜŞ",

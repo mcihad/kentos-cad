@@ -122,7 +122,7 @@ fn the_selection_s_building_panel_opens_the_right_click_under_its_tab_s_name() {
     assert_eq!(
         tools.last(),
         Some(&"view.properties"),
-        "Nesne özellikleri closes the section"
+        "Özellikler closes the section"
     );
     assert!(
         !tools.contains(&"tool.scheduleSpaces"),

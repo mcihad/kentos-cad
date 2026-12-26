@@ -18,7 +18,7 @@ pub(super) fn scale_rows(objects: &[&Entity], slots: &[Slot], locked: bool) -> V
     let state = match on {
         0 => "Hayır",
         n if n == objects.len() => "Evet",
-        _ => "Çeşitli",
+        _ => VARIES,
     };
     let pick = |label: &str, value: bool| Choice::Pick {
         label: label.to_owned(),
@@ -46,7 +46,7 @@ pub(super) fn scale_rows(objects: &[&Entity], slots: &[Slot], locked: bool) -> V
         if texts.iter().all(|t| *t == texts[0]) {
             texts[0].clone()
         } else {
-            "Çeşitli".to_owned()
+            VARIES.to_owned()
         }
     };
     let own = common(
@@ -105,10 +105,10 @@ pub(super) fn scale_rows(objects: &[&Entity], slots: &[Slot], locked: bool) -> V
 
 /// Öznitelikler's Yazı stili or Ölçü stili row (docs/adr/0183 §6), a CAD
 /// project's: the style the objects follow by name (a link to a style the
-/// project no longer has shows Standart), or “Çeşitli”; choosing one applies
+/// project no longer has shows Standart), or “*DEĞİŞİK*”; choosing one applies
 /// it to them in one step “Değiştir”. On a locked layer it only shows. The
 /// web's `ui/properties/styleRows.ts`.
-/// Stilden ayrılan (docs/adr/0322 §5): the style fields the objects set apart by hand, common or “Çeşitli”, and
+/// Stilden ayrılan (docs/adr/0322 §5): the style fields the objects set apart by hand, common or “*DEĞİŞİK*”, and
 /// Stile döndür; none when no object sets one apart.
 pub(super) fn override_rows(lists: &[&[String]], slots: &[Slot], locked: bool) -> Vec<Row> {
     if lists.iter().all(|l| l.is_empty()) {
@@ -117,7 +117,7 @@ pub(super) fn override_rows(lists: &[&[String]], slots: &[Slot], locked: bool) -
     let text = if lists.iter().all(|l| *l == lists[0]) {
         kentos_interaction::properties::override_names(lists[0]).join(", ")
     } else {
-        "Çeşitli".to_owned()
+        VARIES.to_owned()
     };
     let editor = Editor::Select {
         text: text.clone(),
@@ -227,7 +227,7 @@ pub(super) fn style_rows(
     let value = if names.iter().all(|n| *n == names[0]) {
         names[0].clone()
     } else {
-        "Çeşitli".to_owned()
+        VARIES.to_owned()
     };
     let pick = |label: String, id: Option<String>| Choice::Pick {
         chosen: value == label,
@@ -264,7 +264,7 @@ pub(super) fn style_rows(
 /// A value that reads as a number: `12`, `-3,5`.
 /// A text's Hiza, Genişlik çarpanı, Kutu genişliği, Satır aralığı (docs/adr/0182
 /// §4) and Zemin rows (docs/adr/0145 §6), for one
-/// text or the texts of a selection: their common value, or “Çeşitli”. A new
+/// text or the texts of a selection: their common value, or “*DEĞİŞİK*”. A new
 /// alignment keeps each text where it is; the texts are written in one step
 /// “Değiştir”. On a locked layer they only show. The web's `textRows`.
 pub(super) fn text_rows(
@@ -272,7 +272,7 @@ pub(super) fn text_rows(
     slots: &[Slot],
     locked: bool,
 ) -> Vec<Row> {
-    const MIXED: &str = "Çeşitli";
+    const MIXED: &str = VARIES;
     // Every value below is written from a text's width factor and paragraph only: a text whose two are the first's
     // writes the first's, so only the others are written out (docs/adr/1066 §3; a large selection's texts mostly share
     // them; equal by value, ±0 aside, which no width or spacing takes). The text written decides, as before.
@@ -469,7 +469,7 @@ pub(super) fn text_rows(
 
 /// A leader's Not, Yükseklik, Dönüş, Ok and Zemin rows (docs/adr/0146 §7),
 /// for one leader or the leaders of a selection: their common value, or
-/// “Çeşitli”; each change is one step “Değiştir”. The web's `leaderRows`.
+/// “*DEĞİŞİK*”; each change is one step “Değiştir”. The web's `leaderRows`.
 /// A linked text's Bağlı nesne row (docs/adr/0175 §4): for one text its
 /// object's kind and label, with Nesneyi seç and Bağı kopar; for several,
 /// how many are linked, with Bağı kopar for them all. None when no text of
@@ -639,9 +639,7 @@ pub(super) fn multileader_rows(
             .map_or("Silinmiş stil".to_owned(), |s| s.name.clone()),
         None => "Yok".to_owned(),
     };
-    let value = common
-        .as_ref()
-        .map_or_else(|| "Çeşitli".to_owned(), name_of);
+    let value = common.as_ref().map_or_else(|| VARIES.to_owned(), name_of);
     if !styles.is_empty() || leaders.iter().any(|l| l.leader_style.is_some()) {
         let pick = |label: String, id: Option<String>| Choice::Pick {
             label,
@@ -958,7 +956,7 @@ pub(super) fn leader_rows(
     locked: bool,
     f: &Format,
 ) -> Vec<Row> {
-    const MIXED: &str = "Çeşitli";
+    const MIXED: &str = VARIES;
     let first = leaders[0];
     let same = |of: &dyn Fn(&kentos_commands::LeaderEntity) -> bool| leaders.iter().all(|l| of(l));
     let note = same(&|l| l.text == first.text).then(|| first.text.clone().unwrap_or_default());

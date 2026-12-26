@@ -161,6 +161,21 @@ fn view_caption(app: &App, v: &NamedView) -> String {
 }
 
 impl App {
+    /// The kept views by name, each showing itself, for a longer list to begin with; empty without one.
+    pub(crate) fn named_views_menu(&self) -> kentos_ui::widget::Menu<Message> {
+        let named = self.named_views();
+        if named.is_empty() {
+            return kentos_ui::widget::Menu::new();
+        }
+        named
+            .iter()
+            .fold(
+                kentos_ui::widget::Menu::new().header("Adlı görünümler"),
+                |menu, v| menu.item(v.name.clone(), msg(Event::Show(v.name.clone()))),
+            )
+            .separator()
+    }
+
     pub(crate) fn views_command(&mut self, id: &str) -> Task<Message> {
         match id {
             "view.namedViews" => self.open_views(),

@@ -221,6 +221,7 @@ impl App {
                         // moves (preview.rs, docs/adr/9251).
                         .push(over)
                         // Genel bakış and Büyüteç over the drawing (navigation_cards.rs, docs/adr/0181).
+                        .extend(self.over_drawing())
                         .extend(self.navigation_view())
                         // The rollover card beside the pointer (hover_card.rs).
                         .extend(self.hover_card_view().map(still))

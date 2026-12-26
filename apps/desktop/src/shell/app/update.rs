@@ -271,6 +271,8 @@ impl App {
                 self.note_recent(id);
                 return self.run(id);
             }
+            Message::StatusCell(id) => self.layout.turn_status_cell(id, std::time::Instant::now()),
+            Message::PolarStep(step) => self.choose_polar_step(step),
             Message::DrawTemplate(id) => return self.draw_template(&id),
             Message::ApplyTemplate(id) => self.apply_template(&id),
             Message::ActiveLevel(level) => self.choose_level(level),
@@ -314,7 +316,12 @@ impl App {
             Message::CommandInput(text) => self.command_input = text,
             Message::CommandSubmitted => {
                 let text = std::mem::take(&mut self.command_input);
+                self.note_typed(text.trim());
                 return self.submit_line(text.trim());
+            }
+            Message::TypeAgain(text) => {
+                self.note_typed(&text);
+                return self.submit_line(&text);
             }
             Message::CommandRun(name) => {
                 self.command_input.clear();

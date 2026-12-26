@@ -22,7 +22,13 @@
   "overviewX": 0,
   "overviewY": 0,
   "magnifierX": 0,
-  "magnifierY": 0
+  "magnifierY": 0,
+  "statusHidden": [
+   "draft.rightAngle",
+   "view.transparency"
+  ],
+  "viewControls": true,
+  "navigationBar": true
  },
  "fields": {
   "theme": {
@@ -113,6 +119,15 @@
    "kind": "number",
    "min": -8000,
    "max": 8000
+  },
+  "statusHidden": {
+   "kind": "texts"
+  },
+  "viewControls": {
+   "kind": "boolean"
+  },
+  "navigationBar": {
+   "kind": "boolean"
   }
  },
  "limits": {
@@ -156,7 +171,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -181,7 +202,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -206,7 +233,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -231,7 +264,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -256,7 +295,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -281,12 +326,18 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
    "title": "every field kept, none a default",
-   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"blocks\",\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8}",
+   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"blocks\",\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8,\"statusHidden\":[\"draft.grid\"],\"viewControls\":false,\"navigationBar\":false}",
    "layout": {
     "theme": "light",
     "rightVisible": false,
@@ -312,7 +363,12 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.grid"
+    ],
+    "viewControls": false,
+    "navigationBar": false
    }
   },
   {
@@ -337,7 +393,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -362,7 +424,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -387,7 +455,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -412,7 +486,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -441,7 +521,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -466,7 +552,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -491,7 +583,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -516,7 +614,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -541,7 +645,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -566,7 +676,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -591,7 +707,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -616,7 +738,13 @@
     "overviewX": 0,
     "overviewY": 0,
     "magnifierX": 0,
-    "magnifierY": 0
+    "magnifierY": 0,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   }
  ],

@@ -92,7 +92,9 @@ fn nothing_selected_shows_the_drawing() {
     assert_eq!(value(&app, "Çizim", "Çizim ölçeği"), "1:1000");
     assert_eq!(value(&app, "Çizim", "Nesne sayısı"), "7");
     assert_eq!(value(&app, "Çizim", "Etkin katman"), "Çizim");
-    assert!(!editable(&app));
+    // The drawing's own rows are read; Genel is what new objects take, chosen here (docs/adr/9509).
+    assert!(!row_editable(&app, "Çizim", "Nesne sayısı"));
+    assert!(row_editable(&app, "Genel", "Renk"));
 }
 
 pub(super) fn scoped_text(app: &mut App, layer: &str, height: f64) -> Slot {
@@ -129,7 +131,7 @@ fn type_scope_preserves_selection_counts_locked_targets_and_edits_only_its_texts
         .flat_map(|s| s.rows)
         .find(|r| r.label == "Yükseklik")
         .unwrap();
-    assert_eq!(height.value, "Çeşitli");
+    assert_eq!(height.value, "*DEĞİŞİK*");
     let Some(Editor::Number(Field::TextHeights(ids))) = height.editor else {
         panic!("bulk height")
     };
@@ -722,7 +724,7 @@ fn a_linked_text_names_its_object_and_bagi_kopar_breaks_the_link() {
     assert_eq!(undo_label(&mut app).as_deref(), Some("Bağı kopar"));
     // Several texts: how many are linked, Bağı kopar for them all.
     select(&mut app, &[linked, free]);
-    assert_eq!(value(&app, "Yazı", "Bağlı nesne"), "1 yazı bağlı");
+    assert_eq!(value(&app, "Metin", "Bağlı nesne"), "1 yazı bağlı");
     assert_eq!(labels(&app), ["Bağı kopar"]);
     // Its object gone (with the text), a text naming it says so.
     let removed = app

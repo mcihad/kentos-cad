@@ -114,7 +114,7 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     key(&mut app, Named::ArrowUp);
     assert_eq!(
         state(&app).focus,
-        Some(Focus::Nav(11)),
+        Some(Focus::Nav(12)),
         "round to Çizimi kapat"
     );
     // Down to İçe aktar (Seçimi dosyaya kaydet is passed: nothing is selected): its formats show on the right.

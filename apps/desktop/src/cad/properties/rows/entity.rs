@@ -312,28 +312,41 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
             geo.extend(area(area_of.unwrap_or(0.0)));
         }
         Entity::Arc(a) => {
-            geo.extend([len("Merkez X", a.c.x), len("Merkez Y", a.c.y)]);
+            geo.extend([
+                len("Merkez X", a.c.x).editor(number(Field::Geometry(slot, Coord::CenterEast))),
+                len("Merkez Y", a.c.y).editor(number(Field::Geometry(slot, Coord::CenterNorth))),
+            ]);
             geo.extend(kit.plane_elevation());
             geo.extend([
-                metres("Yarıçap", a.r),
-                Row::figure("Başlangıç açısı", degrees(a.a0)).unit("°"),
-                Row::figure("Bitiş açısı", degrees(a.a1)).unit("°"),
+                metres("Yarıçap", a.r).editor(number(Field::Geometry(slot, Coord::Radius))),
+                Row::figure("Başlangıç açısı", degrees(a.a0))
+                    .unit("°")
+                    .editor(number(Field::Geometry(slot, Coord::StartAngle))),
+                Row::figure("Bitiş açısı", degrees(a.a1))
+                    .unit("°")
+                    .editor(number(Field::Geometry(slot, Coord::EndAngle))),
                 Row::figure("Yay açısı", degrees(arc_sweep(a.a0, a.a1))).unit("°"),
                 metres("Yay uzunluğu", length_of.unwrap_or(0.0)),
             ]);
         }
         Entity::Ellipse(el) => {
             let a = kentos_num::hypot(el.major.x, el.major.y);
-            geo.extend([len("Merkez X", el.c.x), len("Merkez Y", el.c.y)]);
+            geo.extend([
+                len("Merkez X", el.c.x).editor(number(Field::Geometry(slot, Coord::CenterEast))),
+                len("Merkez Y", el.c.y).editor(number(Field::Geometry(slot, Coord::CenterNorth))),
+            ]);
             geo.extend(kit.plane_elevation());
             geo.extend([
-                metres("Büyük yarı eksen", a),
-                metres("Küçük yarı eksen", a * el.ratio),
+                metres("Büyük yarı eksen", a)
+                    .editor(number(Field::Geometry(slot, Coord::MajorRadius))),
+                metres("Küçük yarı eksen", a * el.ratio)
+                    .editor(number(Field::Geometry(slot, Coord::MinorRadius))),
                 Row::figure(
                     "Eksen açısı",
                     turn(angle_deg(Vec2::new(0.0, 0.0), v(el.major))),
                 )
-                .unit("°"),
+                .unit("°")
+                .editor(number(Field::Geometry(slot, Coord::AxisAngle))),
             ]);
             if full_ellipse(el) {
                 geo.push(metres("Çevre", length_of.unwrap_or(0.0)));
@@ -358,7 +371,8 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
                         "Geçtiği nokta X"
                     },
                     x.p.x,
-                ),
+                )
+                .editor(number(Field::Geometry(slot, Coord::StartEast))),
                 len(
                     if ray {
                         "Başlangıç Y"
@@ -366,8 +380,11 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
                         "Geçtiği nokta Y"
                     },
                     x.p.y,
-                ),
-                Row::figure("Doğrultu", turn(angle_deg(Vec2::new(0.0, 0.0), v(x.dir)))).unit("°"),
+                )
+                .editor(number(Field::Geometry(slot, Coord::StartNorth))),
+                Row::figure("Doğrultu", turn(angle_deg(Vec2::new(0.0, 0.0), v(x.dir))))
+                    .unit("°")
+                    .editor(number(Field::Geometry(slot, Coord::AxisAngle))),
                 bearing(p, Vec2::new(p.x + x.dir.x, p.y + x.dir.y)),
             ]);
         }

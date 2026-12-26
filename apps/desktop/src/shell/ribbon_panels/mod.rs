@@ -2,14 +2,15 @@
 //! builtin panels with the fields of `ui/ribbon/fields.ts`; docs/adr/0089):
 //!
 //! - **Katmanlar** (Giriş): the active layer, a drop-down of the tree's
-//!   layers under their groups, with their colours and object counts (a
-//!   locked layer cannot be chosen); Katman paneli and the layer tools used most (`LAYER_BUTTONS`).
+//!   layers under their groups, with their colours, object counts and on, frozen and locked marks (each pressed in the
+//!   list; a locked layer cannot be chosen); Katman paneli and the layer tools used most (`LAYER_BUTTONS`).
 //! - **Şablonlar** (Giriş): the object template being drawn with, or
 //!   “Şablonla çiz”, a drop-down of the last used templates and every
 //!   category's, each with its tool's icon (a choice draws with it,
 //!   docs/adr/0176 §4); Yeni şablon…, Nesneden şablon and Şablonlar.
-//! - **Özellikler** (Giriş): the colour, line type and weight of the selected objects (selected.rs), or the ones new
-//!   objects take (“Katmana göre” at first; kept for the session).
+//! - **Özellikler** (Giriş): Özellik kopyala, then the colour, line weight and line type of the selected objects
+//!   (selected.rs), or the ones new objects take (“Katmana göre” at first; kept for the session). Saydamlık and Çizgi
+//!   tipi ölçeği are in its corner (docs/adr/9509).
 //! - **Seçim** (the contextual Seçim tab): how many objects are selected and
 //!   of which kinds; Seçime yakınlaştır, Seçimi kaldır, Seçimi ters çevir.
 //!
@@ -38,8 +39,8 @@ use crate::catalog::{Item, Panel as RibbonPanel, catalog};
 use crate::document::Document;
 
 use menus::{
-    LayerLine, TemplateLine, color_menu, kinds_column, layer_menu, line_type_menu, template_menu,
-    weight_menu,
+    LayerLine, TemplateLine, color_menu, kinds_column, layer_menu, line_type_menu, look_corner,
+    template_menu, weight_menu,
 };
 
 /// The colours new objects can take. `ink` is CAD
@@ -221,7 +222,7 @@ impl App {
             |n| n.name.clone(),
         );
         let swatch = active.map(|n| self.drawing_color(&n.style.color));
-        let tip_body = "Seçim varsa seçili nesnelerin katmanı, yoksa yeni nesnelerin çizildiği katman. Kilitli katman seçilemez; kilidi Katmanlar panelinden açın.";
+        let tip_body = "Seçim varsa seçili nesnelerin katmanı, yoksa yeni nesnelerin çizildiği katman. Listedeki işaretler katmanı kapatır, dondurur ve kilitler. Kilitli katman seçilemez; kilidini listeden açın.";
         let buttons: Vec<Button<'static, Message>> = LAYER_BUTTONS
             .into_iter()
             .filter_map(|id| self.small(id))
@@ -297,6 +298,10 @@ impl App {
                     count: doc.count_below(node),
                     active: marked == Some(node.id.as_str()),
                     locked: layers.is_locked(&node.id),
+                    on: node.visible,
+                    frozen: node.frozen == Some(true),
+                    freezes: node.frozen == Some(true) || layers.active() != node.id,
+                    own_lock: node.locked,
                 }),
             }
         }
@@ -442,10 +447,24 @@ impl App {
         out
     }
 
-    /// Özellikler: the colour, line type and weight for new objects (the
+    /// Özellikler's corner after its seldom used commands: Saydamlık ▸ and Çizgi tipi ölçeği ▸.
+    pub(crate) fn look_corner(&self) -> Menu<Message> {
+        look_corner(
+            self.selected_look().map(|l| (l.transparency, l.scale)),
+            self.chosen_objects().as_ref(),
+        )
+    }
+
+    /// Özellikler: Özellik kopyala, then the colour, line weight and line type of the selection or for new objects (the
     /// drawing scale is the status bar's, docs/adr/0622 §2).
     fn properties_group(&self, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
-        let pens = self.document.as_ref()?.settings().pens.clone();
+        let settings = self.document.as_ref()?.settings();
+        let pens = settings.pens.clone();
+        let patterns: Vec<String> = settings.line_types.iter().map(|t| t.name.clone()).collect();
+        let brush = self.ribbon_button(&Item::Command {
+            id: "tool.matchProperties",
+            size: crate::catalog::Size::Large,
+        });
         // The selected objects' own look, else what new objects take; none: the selected ones differ.
         let look = self.selected_look();
         let color: Option<Option<String>> = match &look {
@@ -471,6 +490,7 @@ impl App {
                 Some(self.draft.line_weight),
             ),
         };
+        let shown_pattern = pattern.clone().flatten();
         // A project line type with a pattern stands before the built-in it falls back to.
         let (line_type, type_name) = match (line_type, pattern) {
             (_, Some(Some(name))) => (None, name),
@@ -487,7 +507,9 @@ impl App {
             1 => s(162.0),
             _ => s(136.0),
         };
-        let widths = [0, 1, 2].map(|level: Level| fields_width(level) + STACK_PAD * 2.0);
+        let brush_width = brush.as_ref().map_or(0.0, |b| b.measure() + BRUSH_GAP);
+        let widths =
+            [0, 1, 2].map(|level: Level| brush_width + fields_width(level) + STACK_PAD * 2.0);
         let (color_folded, type_folded, weight_folded) =
             (color_name.clone(), type_name.clone(), weight_name.clone());
         let objects = self.chosen_objects();
@@ -496,12 +518,18 @@ impl App {
             move || {
                 (
                     color_menu(color.as_ref().map(Option::as_deref), &swatches),
-                    line_type_menu(line_type),
+                    line_type_menu(
+                        line_type,
+                        &patterns,
+                        shown_pattern.as_deref(),
+                        objects.as_ref(),
+                    ),
                     weight_menu(&pens, weight, objects.as_ref()),
                 )
             }
         };
         let view_menus = menus.clone();
+        let view_brush = brush.clone();
         let view = move |level: Level| -> Element<'static, Message> {
             let width = fields_width(level);
             // Narrow, the fields' icons take their names' place.
@@ -534,22 +562,28 @@ impl App {
                     "Seçim varsa seçili nesnelerin, yoksa yeni çizilecek nesnelerin çizgi kalınlığı. “Katmana göre” katmanınkini kullanır.",
                 ));
             // The drawing scale is the status bar's (docs/adr/0622 §2): the panel keeps the new objects' look.
-            container(column![colors, types, weights].spacing(3))
-                .padding([0.0, STACK_PAD])
-                .into()
+            let lists = column![colors, weights, types].spacing(3);
+            let body = match &view_brush {
+                Some(brush) => row![brush.clone(), lists].spacing(BRUSH_GAP),
+                None => row![lists],
+            };
+            container(body).padding([0.0, STACK_PAD]).into()
         };
         let selecting = look.is_some();
         let folded = move || {
             let (colors, types, weights) = menus();
-            Menu::new()
-                .header(if selecting {
-                    "Seçili nesnelerin özellikleri"
-                } else {
-                    "Yeni nesnelerin özellikleri"
-                })
-                .submenu(format!("Renk: {color_folded}"), colors)
-                .submenu(format!("Çizgi tipi: {type_folded}"), types)
-                .submenu(format!("Çizgi kalınlığı: {weight_folded}"), weights)
+            let menu = match &brush {
+                Some(brush) => brush.menu_entry(Menu::new()).separator(),
+                None => Menu::new(),
+            };
+            menu.header(if selecting {
+                "Seçili nesnelerin özellikleri"
+            } else {
+                "Yeni nesnelerin özellikleri"
+            })
+            .submenu(format!("Renk: {color_folded}"), colors)
+            .submenu(format!("Çizgi kalınlığı: {weight_folded}"), weights)
+            .submenu(format!("Çizgi tipi: {type_folded}"), types)
         };
         Some(Group::new(panel.label).stepped(widths, view, folded))
     }
@@ -650,6 +684,8 @@ impl App {
 
 /// The gap between buttons in a row.
 const ROW_GAP: f32 = 2.0;
+/// Between a large button and the lists beside it.
+const BRUSH_GAP: f32 = 4.0;
 /// A stack's side padding.
 const STACK_PAD: f32 = 2.0;
 

@@ -77,9 +77,7 @@ const SCENES: &[Scene] = &[
     scene("14-pafta", sheet),
     Scene {
         name: "15-uygulama-menusu",
-        prepare: |app| {
-            let _ = app.update(Message::AppMenu(crate::app_menu::Event::Toggle));
-        },
+        prepare: nothing,
         press: None,
     },
     Scene {
@@ -87,7 +85,15 @@ const SCENES: &[Scene] = &[
         prepare: |app| {
             sheet(app);
         },
-        press: Some(("Model", mouse::Button::Right, true)),
+        press: Some(("Mimari pafta", mouse::Button::Right, true)),
+    },
+    scene("17-tarama-sekmesi", |app| {
+        let _ = app.update(Message::Run("tool.hatch"));
+    }),
+    Scene {
+        name: "18-cizim-menu",
+        prepare: |app| first_of(app, &["polyline"]),
+        press: None,
     },
 ];
 
@@ -140,8 +146,20 @@ fn screens() {
             snapshot.settle(&mut app, App::view, &mut update);
             let _ = app.update(Message::Run("view.zoomExtents"));
             snapshot.settle(&mut app, App::view, &mut update);
+            // Running a command closes the menu: opened after the view is set.
+            if scene.name.contains("uygulama-menusu") {
+                let _ = app.update(Message::AppMenu(crate::app_menu::Event::Toggle));
+                snapshot.settle(&mut app, App::view, &mut update);
+            }
+            if scene.name.contains("cizim-menu") {
+                let at = Point::new(420.0, 90.0);
+                let _ = app.update(Message::Viewport(crate::viewport::Event::RightPressed(at)));
+                let _ = app.update(Message::Viewport(crate::viewport::Event::RightClick(at)));
+                snapshot.settle(&mut app, App::view, &mut update);
+            }
             if let Some((text, button, last)) = scene.press {
-                let found = find_texts(&mut snapshot, &app, text);
+                let mut found = find_texts(&mut snapshot, &app, text);
+                found.sort_by(|a, b| a.y.total_cmp(&b.y));
                 let at = if last { found.last() } else { found.first() };
                 match at {
                     Some(at) => press(&mut snapshot, &mut app, at.center(), button),

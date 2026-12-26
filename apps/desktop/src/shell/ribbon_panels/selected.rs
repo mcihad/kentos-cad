@@ -10,7 +10,7 @@ use kentos_domain::Slot;
 use crate::app::App;
 
 /// What a field says of objects that do not share a value.
-pub(super) const VARIES: &str = "Çeşitli";
+pub(super) const VARIES: &str = kentos_ui::widget::property_grid::VARIES;
 
 /// The value the selected objects share; the outer none: they differ.
 type Shared<T> = Option<T>;
@@ -24,6 +24,8 @@ pub(crate) struct Look {
     /// The project line type with a pattern they draw with (docs/adr/0313 §7).
     pub pattern: Shared<Option<String>>,
     pub weight: Shared<Option<f64>>,
+    pub scale: Shared<Option<f64>>,
+    pub transparency: Shared<Option<f64>>,
 }
 
 /// The drawing, its generation and the selection's the look was read at.
@@ -74,6 +76,8 @@ impl App {
                     line_type: Some(b.look.line_type),
                     pattern: Some(b.look.line_pattern.clone()),
                     weight: Some(b.line_weight),
+                    scale: Some(b.look.line_type_scale),
+                    transparency: Some(b.look.transparency),
                 });
                 continue;
             };
@@ -84,6 +88,8 @@ impl App {
             keep(&mut l.line_type, &b.look.line_type);
             keep(&mut l.pattern, &b.look.line_pattern);
             keep(&mut l.weight, &b.line_weight);
+            keep(&mut l.scale, &b.look.line_type_scale);
+            keep(&mut l.transparency, &b.look.transparency);
         }
         let look = look.map(Rc::new);
         *self.selected_look_cache.borrow_mut() = Some((key, look.clone()));

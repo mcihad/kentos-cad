@@ -843,7 +843,7 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     };
     open(&mut app);
     let (stacks, at) = share(&app);
-    assert!(stacks > 1, "beside Katmanlar, above Öznitelikler");
+    assert!(stacks > 1, "beside Katmanlar, above Özellikler");
     assert!((at - 0.6).abs() < 1e-3, "{at}");
     // The user makes it taller (the sash between the stacks): opening a panel again keeps that.
     let Some(Slot::Docked(side, index)) = app.docks.slot(Panel::Extension) else {

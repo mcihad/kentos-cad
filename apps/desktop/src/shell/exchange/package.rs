@@ -249,7 +249,7 @@ impl App {
                     self.say(
                         Level::Warn,
                         format!(
-                            "Eksik: “{}” {why}{who}. Dosyayı o yola koyun ya da bağlantıyı Öznitelikler'deki ekten yeniden bağlayın, sonra Paketle'yi yeniden çalıştırın.",
+                            "Eksik: “{}” {why}{who}. Dosyayı o yola koyun ya da bağlantıyı Özellikler'deki ekten yeniden bağlayın, sonra Paketle'yi yeniden çalıştırın.",
                             l.path
                         ),
                     );

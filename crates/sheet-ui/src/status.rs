@@ -9,7 +9,7 @@ use kentos_sheet::preflight::Severity;
 use kentos_ui::icon::Icon;
 use kentos_ui::label;
 use kentos_ui::widget::status_bar::Readout;
-use kentos_ui::widget::{Tab, Tabs, Tip};
+use kentos_ui::widget::{Menu, Tab, Tabs, Tip};
 
 use crate::designer::Designer;
 use crate::icons;
@@ -24,7 +24,8 @@ fn mm1(um: f64) -> String {
 }
 
 impl Designer {
-    /// “Model | Pafta 1 | Pafta 2 | +”: the model first, never closed.
+    /// “Model | Pafta 1 | Pafta 2 | +”: the model first. A tab has no ×: a sheet is deleted from its menu (a right
+    /// click), where the word says so; closing a drawing's tab and deleting a sheet do not look alike.
     pub fn tabs(&self) -> Element<'_, Message> {
         let active = self
             .open
@@ -39,15 +40,70 @@ impl Designer {
                 .map(|s| {
                     Tab::new(s.listed_name().into_owned())
                         .icon(icons::LAYOUT)
+                        .closable(false)
                         .note(self.template_newer(s))
                 }),
         );
         Tabs::new(tabs, active, Message::Tab)
-            .on_close(Message::CloseTab)
             .on_reorder(Message::MoveTab)
             .on_new(Message::NewSheet)
             .bottom()
-            .into()
+            .menu(|index| self.tab_menu(index))
+    }
+
+    /// A tab's menu: new sheets on every tab; on a sheet's its name, its place and copies, deleting, its page and
+    /// its print.
+    fn tab_menu(&self, index: usize) -> Menu<Message> {
+        let menu = Menu::new()
+            .item("Yeni pafta", Message::NewSheet)
+            .icon(icons::NEW)
+            .item(
+                "Şablondan…",
+                Message::Gallery(crate::gallery::GalleryMessage::Open),
+            )
+            .icon(icons::TEMPLATE);
+        let Some((at, sheet)) = index
+            .checked_sub(1)
+            .and_then(|at| Some((at, self.book.sheets.get(at)?)))
+        else {
+            return menu;
+        };
+        let id = sheet.id.clone();
+        let on = |then: Message| Message::OnSheet(id.clone(), Box::new(then));
+        let place = |to: usize| Message::PlaceSheet(id.clone(), to);
+        let last = self.book.sheets.len() - 1;
+        let mut moving = Menu::new();
+        if at > 0 {
+            moving = moving
+                .item("Sola taşı", place(at - 1))
+                .item("En başa taşı", place(0));
+        }
+        if at < last {
+            moving = moving
+                .item("Sağa taşı", place(at + 1))
+                .item("En sona taşı", place(last));
+        }
+        if last > 0 {
+            moving = moving.separator();
+        }
+        moving = moving
+            .item("Kopyasını oluştur", Message::DuplicateSheet(id.clone()))
+            .icon(icons::COPY);
+        menu.separator()
+            .item("Ad ver", on(Message::StartRenameSheet(id.clone())))
+            .icon(icons::EDIT)
+            .submenu("Taşı ya da kopyala", moving)
+            .item("Sil", Message::RemoveSheet(id.clone()))
+            .icon(icons::TRASH)
+            .danger()
+            .separator()
+            .item(
+                "Sayfa düzeni…",
+                on(Message::PageSetup(crate::page_setup::SetupMessage::Open)),
+            )
+            .icon(icons::PAGE)
+            .item("Yazdır…", on(Message::Print))
+            .icon(icons::PRINT)
     }
 
     /// The sheet's cells of the status bar, for the host's bar.
@@ -56,7 +112,31 @@ impl Designer {
             return Vec::new();
         };
         let mut cells: Vec<Element<'_, Message>> = Vec::new();
-        cells.push(Readout::new(label::body(if self.model_scope.is_some() { "MODEL · Kâğıda dön" } else { "KÂĞIT" })).on_press(Message::ReturnPaper).tip(Tip::new("Düzenleme kapsamı").body("Modelde çizim araçları gerçek nesneleri düzenler. Kâğıda dön görünüm düzenlemeyi kapatır. Görünüm dışına çift tıklayarak da çıkabilirsiniz.")).into());
+        // KÂĞIT and MODEL as the drawing's own status bar says them: MODEL while a viewport's model is worked on. A click
+        // goes to the other: into the chosen viewport or the only one, else to the drawing.
+        let inside = self.model_scope.is_some();
+        cells.push(
+            Readout::new(label::strong(if inside { "MODEL" } else { "KÂĞIT" }))
+                .on_press(if inside {
+                    Message::ReturnPaper
+                } else {
+                    self.scope_viewport()
+                        .map_or(Message::Model, Message::EnterModel)
+                })
+                .tip(
+                    Tip::new(if inside {
+                        "Görünümün içinde model"
+                    } else {
+                        "Kâğıt uzayı"
+                    })
+                    .body(if inside {
+                        "Çizim araçları gerçek nesneleri düzenler. Tıklayınca kâğıda dönülür; görünümün dışına çift tıklamak da döner."
+                    } else {
+                        "Paftanın kendisi düzenlenir. Tıklayınca seçili görünümün içine, görünüm yoksa Model'e geçilir."
+                    }),
+                )
+                .into(),
+        );
         let (l, t) = self.hover.map_or(("—".to_owned(), "—".to_owned()), |p| {
             (mm1(p[0]), mm1(p[1]))
         });

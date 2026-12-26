@@ -1102,7 +1102,7 @@ impl ElementTypesWindowApp for App {
         );
         let preview: Element<'a, Message> = match &w.preview {
             None => label::caption(
-                "Değeri değiştirip Uygula'ya basın. Katmanlar, kollar ve kenar bir elemanda değiştirilip Öznitelikler'in \
+                "Değeri değiştirip Uygula'ya basın. Katmanlar, kollar ve kenar bir elemanda değiştirilip Özellikler'in \
                  Tipe uygula'sıyla tipe verilir.",
             )
             .into(),

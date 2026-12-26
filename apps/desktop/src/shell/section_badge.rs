@@ -114,7 +114,7 @@ pub fn cell(app: &App) -> Option<Element<'_, Message>> {
         _ => ("Eski kesit ve görünüş", "bu kesit ve görünüşler"),
     };
     let body = format!(
-        "Plan değişti; {these} artık modelin çizeceği gibi değil: {}. Tıklayın: ilki seçilir, Öznitelikler'de \
+        "Plan değişti; {these} artık modelin çizeceği gibi değil: {}. Tıklayın: ilki seçilir, Özellikler'de \
          Durum › Yeniden çiz.",
         old.iter()
             .map(|i| i.name.as_str())
