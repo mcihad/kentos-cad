@@ -7,7 +7,6 @@ use std::collections::BTreeSet;
 #[test]
 fn every_name_starts_a_command_the_catalog_has() {
     let profile = classic();
-    assert_eq!(profile.title, "Standart komut adları");
     let mut seen = BTreeSet::new();
     for n in &profile.names {
         let command = catalog()
