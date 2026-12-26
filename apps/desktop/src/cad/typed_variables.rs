@@ -86,12 +86,13 @@ const VARIABLES: &[(&str, Stands, &str)] = &[
     ("MIRRTEXT", Stands::MirrorTexts, "Yazıları da aynala"),
 ];
 
-/// The object snaps of `OSMODE`, by their bits. A circle's quadrants (16) come with the centre here.
-const SNAPS: [(u32, &str); 12] = [
+/// The object snaps of `OSMODE`, by their bits.
+const SNAPS: [(u32, &str); 13] = [
     (1, "snap.endpoint"),
     (2, "snap.midpoint"),
     (4, "snap.center"),
     (8, "snap.node"),
+    (16, "snap.quadrant"),
     (32, "snap.intersection"),
     (64, "snap.insertion"),
     (128, "snap.perpendicular"),
@@ -375,6 +376,9 @@ mod tests {
         let _ = app.run_typed("OSMODE 3");
         assert!(app.settings.bool("snap.endpoint") && app.settings.bool("snap.midpoint"));
         assert!(!app.settings.bool("snap.center") && app.settings.bool("drafting.snap"));
+        let _ = app.run_typed("OSMODE 20");
+        assert!(app.settings.bool("snap.center") && app.settings.bool("snap.quadrant"));
+        assert!(!app.settings.bool("snap.endpoint"));
         let _ = app.run_typed("OSMODE 16387");
         assert!(!app.settings.bool("drafting.snap"));
         // A refused value leaves the setting.

@@ -101,8 +101,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 - Yazılan ayar adları (`LTSCALE`, `OSMODE`, `FILLETRAD`…) bugünkü değeri `<…>` içinde gösterir, yeni değer alır;
   `LTSCALE 2` tek satırda yazar, `SETVAR` hepsini listeler. Her ad var olan bir ayarı, aracın hatırladığı değeri ya da
   çizimin çizgi tipi ölçeğini gösterir, ayrı bir değer saklanmaz. Arkasında ayar olmayan adlar (`DIMSCALE`, `CELTSCALE`,
-  `PICKADD`, `PICKFIRST`, `ATTREQ`, `ATTDIA`) nedenini söyler. `OSMODE`'un çeyrek nokta biti (16) yoktur: çeyrek noktalar
-  merkez kenetiyle gelir. (9508 §6)
+  `PICKADD`, `PICKFIRST`, `ATTREQ`, `ATTDIA`) nedenini söyler. `OSMODE`'un 16 biti Çeyrek kenetidir
+  (9505). (9508 §6)
 - `SCALETEXT` ve `JUSTIFYTEXT` `cad.texts.edit`'in `scale` ve `justify` türleridir: yazı yerinde büyür, hiza değişince
   yazı yerinden oynamaz. `TEXTEDIT` yazıyı yerinde açar. (9508 §7)
 - `OOPS` son Sil'in nesnelerini aynı yere geri koyar, sonraki işler durur; nesneler yeni kimlik alır, grup üyeliği dönmez,
