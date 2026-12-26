@@ -171,7 +171,6 @@ copy-to-layer
 covering
 crs
 crs-query
-crs-transform
 curtain-wall
 curve-edit
 cut

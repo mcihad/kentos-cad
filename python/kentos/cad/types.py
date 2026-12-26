@@ -11,7 +11,7 @@ read and written again is the same JSON. An optional field left out is
 fields means the same, and for a few (``color``, ``symbol``, ``label`` of
 ``cad.entities.set``) means "remove it".
 Coordinates are x east (Y), y north (X). Coordinates, lengths and areas are
-metres (m²) in the project's plane, degrees in a geographic system, whatever
+metres (m²) in the project's plane, whatever
 the project's drawing unit: 4000 mm is written 4.0 (docs/adr/0245).
 """
 
@@ -46,8 +46,8 @@ CoordLike = Union["Coord", "Vec2", "tuple[float, float]", "tuple[float, float, f
 #: What the fields' ``Unit:`` notes mean (the catalog's ``units``, docs/adr/0256 §3): every number
 #: a command takes or gives names one.
 UNITS: dict[str, str] = {
-    "length": "Projenin düzleminde uzunluk ya da koordinat: metre, coğrafi sistemde derece (units.length).",
-    "area": "Projenin düzleminde alan: m², coğrafi sistemde derece² (units.area).",
+    "length": "Projenin düzleminde uzunluk ya da koordinat: metre (units.length).",
+    "area": "Projenin düzleminde alan: m² (units.area).",
     "elevation": "Düşey metre: kot, z, yükseklik.",
     "volume": "Hacim: m³ (alan × düşey metre).",
     "volume-m": "Taşıma momenti: m³·m (hacim × taşıma uzaklığı).",
@@ -139,20 +139,6 @@ class AcceptMethod(_StrEnum):
 
 AcceptMethodName = Literal["single", "mean", "weighted", "network"]
 """The names of :class:`AcceptMethod`, for a plain string."""
-
-
-class AccuracyBasis(_StrEnum):
-    """What a step's accuracy rests on: exact (a conversion, a unit change), EPSG's registry, the
-    project's own statement (its Helmert or grid), or nothing (a geoid model, a velocity grid).
-    """
-    EXACT = "exact"
-    EPSG = "epsg"
-    PROJECT = "project"
-    UNKNOWN = "unknown"
-
-
-AccuracyBasisName = Literal["exact", "epsg", "project", "unknown"]
-"""The names of :class:`AccuracyBasis`, for a plain string."""
 
 
 class ActionKind(_StrEnum):
@@ -1153,18 +1139,6 @@ CaseworkSideName = Literal["left", "right"]
 """The names of :class:`CaseworkSide`, for a plain string."""
 
 
-class ChainStatus(_StrEnum):
-    """Whether the chain is complete (every step's accuracy stated, the epochs settled, every point reached, heights
-    carried by a stated rule) or limited, and why. A limited answer is never a precise one.
-    """
-    COMPLETE = "complete"
-    LIMITED = "limited"
-
-
-ChainStatusName = Literal["complete", "limited"]
-"""The names of :class:`ChainStatus`, for a plain string."""
-
-
 class CheckMoment(_StrEnum):
     """When a check is asked.
 
@@ -1365,18 +1339,6 @@ ConstraintSenseName = Literal["drawing", "given"]
 """The names of :class:`ConstraintSense`, for a plain string."""
 
 
-class Convention(_StrEnum):
-    """Which way a Helmert transformation's rotations turn: EPSG's position
-    vector convention (9606) or its coordinate frame convention (9607).
-    """
-    POSITION_VECTOR = "positionVector"
-    COORDINATE_FRAME = "coordinateFrame"
-
-
-ConventionName = Literal["positionVector", "coordinateFrame"]
-"""The names of :class:`Convention`, for a plain string."""
-
-
 class CreateOperation(_StrEnum):
     """The drawing tool or Hesap window whose step has its own name; without
     one the step is “Ekle”, as for every object a drawing tool adds.
@@ -1438,25 +1400,6 @@ class CrossingSide(_StrEnum):
 
 CrossingSideName = Literal["above", "below"]
 """The names of :class:`CrossingSide`, for a plain string."""
-
-
-class CrsFamily(_StrEnum):
-    """The families of horizontal systems KentOS's engine resolves. A system outside them, or an EPSG
-    code the registry does not hold, is refused by name: a stored code is not assumed resolvable.
-
-    - ``geographic``: Latitude and longitude on a datum's ellipsoid.
-    - ``transverseMercator``: A transverse Mercator grid: the TM3 zones, UTM, or the project's own.
-    - ``pseudoMercator``: WGS 84 / Pseudo-Mercator (EPSG:3857).
-    - ``local``: A local system bound to a base system by a plane transform (the project's definition).
-    """
-    GEOGRAPHIC = "geographic"
-    TRANSVERSE_MERCATOR = "transverseMercator"
-    PSEUDO_MERCATOR = "pseudoMercator"
-    LOCAL = "local"
-
-
-CrsFamilyName = Literal["geographic", "transverseMercator", "pseudoMercator", "local"]
-"""The names of :class:`CrsFamily`, for a plain string."""
 
 
 class CulvertFlow(_StrEnum):
@@ -2063,20 +2006,6 @@ EmsalCountName = Literal["included", "exempt", "outside", "bonus"]
 """The names of :class:`EmsalCount`, for a plain string."""
 
 
-class EpochSource(_StrEnum):
-    """Where a side's coordinate epoch came from: the call, the project's settings, the other side (the target takes
-    the source's when it states none), or nowhere.
-    """
-    GIVEN = "given"
-    PROJECT = "project"
-    CARRIED = "carried"
-    NONE = "none"
-
-
-EpochSourceName = Literal["given", "project", "carried", "none"]
-"""The names of :class:`EpochSource`, for a plain string."""
-
-
 class EventLinkKind(_StrEnum):
     """What an event object is: a point at a measure, or a line between two.
 
@@ -2403,17 +2332,6 @@ GridBubblesName = Literal["both", "start", "end", "none"]
 """The names of :class:`GridBubbles`, for a plain string."""
 
 
-class GridKind(_StrEnum):
-    """What a grid of the chain does: an NTv2 datum shift, a geoid model, a velocity grid."""
-    HORIZONTAL = "horizontal"
-    GEOID = "geoid"
-    VELOCITY = "velocity"
-
-
-GridKindName = Literal["horizontal", "geoid", "velocity"]
-"""The names of :class:`GridKind`, for a plain string."""
-
-
 class GridOrigin(_StrEnum):
     """Where a ceiling grid's lines start.
 
@@ -2540,9 +2458,9 @@ HaulSiteKindName = Literal["borrow", "waste"]
 class HeightKind(_StrEnum):
     """What a drawing's elevations are.
 
-    - ``ellipsoidal``: Heights above the horizontal datum's ellipsoid (a GNSS receiver's): they move with the datum's shift.
-    - ``orthometric``: Heights above a geoid or a mean sea level (levelling's): a horizontal datum's shift leaves them; between them
-    - ``unknown``: Not said: what a call says to mean that a side's heights are not known, and what `cad.settings.set` takes to
+    - ``ellipsoidal``: Heights above the horizontal datum's ellipsoid (a GNSS receiver's).
+    - ``orthometric``: Heights above a geoid or a mean sea level (levelling's).
+    - ``unknown``: Not said: what `cad.settings.set` takes to forget the project's. A project never keeps it (its settings leave `heights` out instead).
     """
     ELLIPSOIDAL = "ellipsoidal"
     ORTHOMETRIC = "orthometric"
@@ -2551,22 +2469,6 @@ class HeightKind(_StrEnum):
 
 HeightKindName = Literal["ellipsoidal", "orthometric", "unknown"]
 """The names of :class:`HeightKind`, for a plain string."""
-
-
-class HeightMethod(_StrEnum):
-    """How heights went: not at all (none given, or neither side says what they are), the same vertical reference,
-    a unit's change, with the ellipsoid through the datum's shift, through a geoid model (docs/adr/0631 §1).
-    """
-    NONE = "none"
-    UNCHANGED = "unchanged"
-    SAME = "same"
-    UNIT = "unit"
-    ELLIPSOIDAL = "ellipsoidal"
-    GEOID = "geoid"
-
-
-HeightMethodName = Literal["none", "unchanged", "same", "unit", "ellipsoidal", "geoid"]
-"""The names of :class:`HeightMethod`, for a plain string."""
 
 
 class IfcView(_StrEnum):
@@ -4003,7 +3905,6 @@ class PackagedKind(_StrEnum):
     - ``mapping``: An institution's mapping of the project, `profiller/<ad>.eslem.json`.
     - ``workFile``: A map work item's file: a survey campaign's, a reference's.
     - ``exchange``: The project in an open exchange format, written by KentOS's writer, or the matrix's report (docs/adr/2780):
-    - ``grid``: A grid the project names (docs/adr/3180): a datum choice's NTv2 grid, the heights' geoid model, a survey
     """
     SOURCE = "source"
     PICTURE = "picture"
@@ -4016,10 +3917,9 @@ class PackagedKind(_StrEnum):
     MAPPING = "mapping"
     WORK_FILE = "workFile"
     EXCHANGE = "exchange"
-    GRID = "grid"
 
 
-PackagedKindName = Literal["source", "picture", "sidecar", "table", "attachment", "xref", "font", "profile", "mapping", "workFile", "exchange", "grid"]
+PackagedKindName = Literal["source", "picture", "sidecar", "table", "attachment", "xref", "font", "profile", "mapping", "workFile", "exchange"]
 """The names of :class:`PackagedKind`, for a plain string."""
 
 
@@ -6228,30 +6128,6 @@ StandardResourceKindName = Literal["lineType", "hatchPattern", "textStyle", "dim
 """The names of :class:`StandardResourceKind`, for a plain string."""
 
 
-class StepKind(_StrEnum):
-    """What a step of an operation is.
-
-    - ``conversion``: A projection's inverse or forward, or a local system's plane transform: exact.
-    - ``helmert``: Seven parameters on Earth-centred coordinates.
-    - ``null``: A null transformation (TUREF to WGS 84): coordinates stay.
-    - ``grid``: An NTv2 grid.
-    - ``unit``: Heights from one unit into another within one vertical datum: exact.
-    - ``geoid``: A geoid model's grid: an orthometric height made ellipsoidal, or back (docs/adr/0631 §1).
-    - ``velocity``: A velocity grid: the point carried to another epoch (docs/adr/0631 §2).
-    """
-    CONVERSION = "conversion"
-    HELMERT = "helmert"
-    NULL = "null"
-    GRID = "grid"
-    UNIT = "unit"
-    GEOID = "geoid"
-    VELOCITY = "velocity"
-
-
-StepKindName = Literal["conversion", "helmert", "null", "grid", "unit", "geoid", "velocity"]
-"""The names of :class:`StepKind`, for a plain string."""
-
-
 class StructuralSystem(_StrEnum):
     """The building's structural system as the project declares it (docs/adr/8094): Dijital Proje Yönetmeliği EK-2 Tablo
     2.5's static sub-disciplines (Betonarme, Çelik, Yığma, Ahşap, Kompozit), cut stone masonry apart from the other
@@ -7243,40 +7119,6 @@ XrefStateName = Literal["loaded", "unloaded", "missing", "changed"]
 """The names of :class:`XrefState`, for a plain string."""
 
 
-class ZMove(_StrEnum):
-    """The answer a move of objects between coordinate systems takes when their Zs would change vertical datum, or their
-    vertical datum is not known and the datum shifts (docs/adr/9407 decision 32): the command asks (`vertical_datum`)
-    and never moves Zs by an assumption.
-
-    - ``geoid``: Turned by the heights' way (docs/adr/0631 §1): an orthometric side through its geoid model, an ellipsoidal
-    - ``drop``: Dropped: the objects are written without their Zs, and counted.
-    """
-    GEOID = "geoid"
-    DROP = "drop"
-
-
-ZMoveName = Literal["geoid", "drop"]
-"""The names of :class:`ZMove`, for a plain string."""
-
-
-class ZWay(_StrEnum):
-    """What a move did to the objects' Zs.
-
-    - ``kept``: As they were: the vertical datum stays (one vertical system, or the datum does not shift).
-    - ``unit``: Into the project's unit: one vertical datum in two units.
-    - ``geoid``: Turned (`geoid`).
-    - ``dropped``: Dropped (`drop`).
-    """
-    KEPT = "kept"
-    UNIT = "unit"
-    GEOID = "geoid"
-    DROPPED = "dropped"
-
-
-ZWayName = Literal["kept", "unit", "geoid", "dropped"]
-"""The names of :class:`ZWay`, for a plain string."""
-
-
 class Zone(_StrEnum):
     """The parcel's area's use in the plan, as Planlı Alanlar İmar Yönetmeliği 28/1 reads the storeys' heights by it
     (docs/adr/8085): its a, b, c and ç, and a use 28/1 says nothing of (a school's, a hospital's …).
@@ -7840,7 +7682,6 @@ class CrsSystem(_Union):
     One of:
 
     - :class:`TmCrsSystem` (``kind: tm``)
-    - :class:`GeographicCrsSystem` (``kind: geographic``)
     - :class:`LocalCrsSystem` (``kind: local``)
     """
     __slots__ = ()
@@ -10608,9 +10449,6 @@ class XrefsOperation(_Union):
 _ConstructionEntityT = TypeVar("_ConstructionEntityT", bound="ConstructionEntity")
 
 
-_GeographicDefinitionT = TypeVar("_GeographicDefinitionT", bound="GeographicDefinition")
-
-
 _ImageFieldsT = TypeVar("_ImageFieldsT", bound="ImageFields")
 
 
@@ -10636,60 +10474,6 @@ _ViewMarkEntityT = TypeVar("_ViewMarkEntityT", bound="ViewMarkEntity")
 
 
 _WallFieldsT = TypeVar("_WallFieldsT", bound="WallFields")
-
-
-@dataclass(kw_only=True, slots=True)
-class AccuracyReport(_Model):
-    """The four numbers a calculation's report keeps apart (docs/adr/0519 §4): the source's uncertainty (what the caller
-    gave), the transformation's stated accuracy, their root sum of squares when both are known (an estimate), the
-    project's topology tolerance (when points count as one, not an error) and the decimals and step lengths are shown
-    with (not an accuracy). Metres.
-    Attributes:
-        topology_tolerance: Unit: m.
-        display_decimals: Unit: count.
-        display_step: Unit: length.
-        combined: Unit: m.
-        combined_vertical: Unit: m.
-        transformation: Unit: m.
-        transformation_vertical: Unit: m.
-    """
-    source: SourceUncertainty
-    topology_tolerance: float
-    display_decimals: int
-    display_step: float
-    combined: float | None | Unset = UNSET
-    combined_vertical: float | None | Unset = UNSET
-    transformation: float | None | Unset = UNSET
-    transformation_vertical: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source.to_json()
-        out["topologyTolerance"] = float(self.topology_tolerance)
-        out["displayDecimals"] = self.display_decimals
-        out["displayStep"] = float(self.display_step)
-        if self.combined is not UNSET:
-            out["combined"] = None if self.combined is None else float(self.combined)
-        if self.combined_vertical is not UNSET:
-            out["combinedVertical"] = None if self.combined_vertical is None else float(self.combined_vertical)
-        if self.transformation is not UNSET:
-            out["transformation"] = None if self.transformation is None else float(self.transformation)
-        if self.transformation_vertical is not UNSET:
-            out["transformationVertical"] = None if self.transformation_vertical is None else float(self.transformation_vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AccuracyReport:
-        return cls(
-            source=SourceUncertainty.from_json(data["source"]),
-            topology_tolerance=float(data["topologyTolerance"]),
-            display_decimals=data["displayDecimals"],
-            display_step=float(data["displayStep"]),
-            combined=UNSET if "combined" not in data else None if data["combined"] is None else float(data["combined"]),
-            combined_vertical=UNSET if "combinedVertical" not in data else None if data["combinedVertical"] is None else float(data["combinedVertical"]),
-            transformation=UNSET if "transformation" not in data else None if data["transformation"] is None else float(data["transformation"]),
-            transformation_vertical=UNSET if "transformationVertical" not in data else None if data["transformationVertical"] is None else float(data["transformationVertical"]),
-        )
 
 
 @dataclass(kw_only=True, slots=True)
@@ -13112,46 +12896,6 @@ class ArchWalked(_Model):
             width=float(data["width"]),
             blocked=UNSET if "blocked" not in data else None if data["blocked"] is None else Vec2.from_json(data["blocked"]),
             obstacle=data.get("obstacle", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AreaOfUse(_Model):
-    """Where an operation may be used: its name and box (degrees, west, south, east, north).
-    Attributes:
-        west: Unit: deg.
-        south: Unit: deg.
-        east: Unit: deg.
-        north: Unit: deg.
-        extent: the EPSG extent whose polygon a point is read against (the box: approximate, for selecting). Unit: 1.
-    """
-    name: str
-    west: float
-    south: float
-    east: float
-    north: float
-    extent: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["west"] = float(self.west)
-        out["south"] = float(self.south)
-        out["east"] = float(self.east)
-        out["north"] = float(self.north)
-        if self.extent is not UNSET:
-            out["extent"] = self.extent
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AreaOfUse:
-        return cls(
-            name=data["name"],
-            west=float(data["west"]),
-            south=float(data["south"]),
-            east=float(data["east"]),
-            north=float(data["north"]),
-            extent=data.get("extent", UNSET),
         )
 
 
@@ -17734,140 +17478,6 @@ class CellStyle(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ChainGrid(_Model):
-    """A grid the chain read: what it does, its name, its file's SHA-256 (its version: another file
-    is another grid), the box its nodes cover (degrees; a point beyond has no value) and the accuracy the project
-    states for it (none: not stated; a geoid's and a velocity grid's are not known here).
-    Attributes:
-        accuracy: Unit: m.
-    """
-    kind: GridKind | GridKindName
-    name: str
-    sha256: str
-    extent: DegreeBox
-    accuracy: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["name"] = self.name
-        out["sha256"] = self.sha256
-        out["extent"] = self.extent.to_json()
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ChainGrid:
-        return cls(
-            kind=_enum_in(GridKind, data["kind"]),
-            name=data["name"],
-            sha256=data["sha256"],
-            extent=DegreeBox.from_json(data["extent"]),
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ChainSide(_Model):
-    """One side of the chain: its horizontal system (EPSG code when the registry's, name, family,
-    datum, unit, the order KentOS reads x and y in and the order EPSG gives the axes), the datum ensemble's accuracy
-    when the datum is one (WGS 84: EPSG says 2 m), what its heights rest on, and its epoch with where it came from.
-    Attributes:
-        datum: `TUREF`, `ED50`, `WGS84`, or the project's datum's name.
-        unit: “m” on a grid, “deg” on a geographic system.
-        axes: The order x and y are: “east,north” or “longitude,latitude” (CLAUDE.md §5; whatever EPSG's order).
-        ensemble_accuracy: Unit: m.
-        epoch: Unit: year.
-        epsg_axes: The order EPSG gives the axes: “ne”, “en” or “latlon”; none for the project's definition.
-        srid: Unit: epsg.
-    """
-    name: str
-    family: CrsFamily | CrsFamilyName
-    datum: str
-    unit: str
-    axes: str
-    epoch_source: EpochSource | EpochSourceName
-    ensemble_accuracy: float | None | Unset = UNSET
-    epoch: float | None | Unset = UNSET
-    epsg_axes: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-    vertical: ChainVertical | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["family"] = _enum_out(self.family)
-        out["datum"] = self.datum
-        out["unit"] = self.unit
-        out["axes"] = self.axes
-        out["epochSource"] = _enum_out(self.epoch_source)
-        if self.ensemble_accuracy is not UNSET:
-            out["ensembleAccuracy"] = None if self.ensemble_accuracy is None else float(self.ensemble_accuracy)
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.epsg_axes is not UNSET:
-            out["epsgAxes"] = self.epsg_axes
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else self.vertical.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ChainSide:
-        return cls(
-            name=data["name"],
-            family=_enum_in(CrsFamily, data["family"]),
-            datum=data["datum"],
-            unit=data["unit"],
-            axes=data["axes"],
-            epoch_source=_enum_in(EpochSource, data["epochSource"]),
-            ensemble_accuracy=UNSET if "ensembleAccuracy" not in data else None if data["ensembleAccuracy"] is None else float(data["ensembleAccuracy"]),
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            epsg_axes=data.get("epsgAxes", UNSET),
-            srid=data.get("srid", UNSET),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else ChainVertical.from_json(data["vertical"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ChainVertical(_Model):
-    """What a side's heights rest on, as the chain records it: their kind, the vertical system (EPSG code, name and
-    unit; an ellipsoidal height's is the horizontal datum's ellipsoid, in metres) and the geoid model.
-    Attributes:
-        unit: “m”, “ft”.
-        srid: Unit: epsg.
-    """
-    kind: HeightKind | HeightKindName
-    name: str
-    unit: str
-    geoid: GeoidModel | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["name"] = self.name
-        out["unit"] = self.unit
-        if self.geoid is not UNSET:
-            out["geoid"] = None if self.geoid is None else self.geoid.to_json()
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ChainVertical:
-        return cls(
-            kind=_enum_in(HeightKind, data["kind"]),
-            name=data["name"],
-            unit=data["unit"],
-            geoid=UNSET if "geoid" not in data else None if data["geoid"] is None else GeoidModel.from_json(data["geoid"]),
-            srid=data.get("srid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ChangedObject(_Model):
     """An object that is in both and differs.
     Attributes:
@@ -20088,45 +19698,6 @@ class CrsBase(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class CrsChain(_Model):
-    """The coordinate chain of a call: the two sides, the basis of each step's accuracy (in the
-    operation's steps' order), the grids read, the verdict and its reasons (in a fixed order: `points_outside`,
-    `accuracy_unknown`, `height_accuracy_unknown`, `heights_unchanged`, `epoch_unknown`, `datum_ensemble`,
-    `unofficial_operation`) and the numeric budget.
-    """
-    source: ChainSide
-    target: ChainSide
-    bases: list[AccuracyBasis | AccuracyBasisName]
-    grids: list[ChainGrid]
-    status: ChainStatus | ChainStatusName
-    reasons: list[str]
-    budget: NumericBudget
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["source"] = self.source.to_json()
-        out["target"] = self.target.to_json()
-        out["bases"] = [_enum_out(e0) for e0 in self.bases]
-        out["grids"] = [e0.to_json() for e0 in self.grids]
-        out["status"] = _enum_out(self.status)
-        out["reasons"] = list(self.reasons)
-        out["budget"] = self.budget.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsChain:
-        return cls(
-            source=ChainSide.from_json(data["source"]),
-            target=ChainSide.from_json(data["target"]),
-            bases=[_enum_in(AccuracyBasis, e0) for e0 in data["bases"]],
-            grids=[ChainGrid.from_json(e0) for e0 in data["grids"]],
-            status=_enum_in(ChainStatus, data["status"]),
-            reasons=list(data["reasons"]),
-            budget=NumericBudget.from_json(data["budget"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class CrsDefinition(_Model):
     """A coordinate system the project defines (docs/adr/0168 §1): its name
     and what it is.
@@ -20145,253 +19716,6 @@ class CrsDefinition(_Model):
         return cls(
             name=data["name"],
             system=CrsSystem.from_json(data["system"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsOperation(_Model):
-    """The operation a call ran, as a record: its sides, its identity (the datum steps' EPSG codes or the project's
-    names joined by “ + ”; empty when the datum stays), its steps, a PROJ pipeline that runs the same, the engine, the
-    grids, the area of use (the datum step's; none when only a projection changes or the step is the project's), the
-    stated accuracy (none when a step's is unknown), how heights went and their accuracy, the two epochs and whether
-    the operation carried the points between them (by a velocity grid, docs/adr/0631 §2), and whether an EPSG operation
-    of ED50 was used.
-    Attributes:
-        accuracy: Unit: m.
-        from_epoch: Unit: year.
-        height_accuracy: Unit: m.
-        to_epoch: Unit: year.
-    """
-    from_: str
-    to: str
-    id: str
-    steps: list[OperationStep]
-    pipeline: str
-    engine: str
-    grids: list[GridUse]
-    heights: HeightMethod | HeightMethodName
-    epoch_applied: bool
-    unofficial: bool
-    accuracy: float | None | Unset = UNSET
-    area: AreaOfUse | None | Unset = UNSET
-    from_epoch: float | None | Unset = UNSET
-    height_accuracy: float | None | Unset = UNSET
-    to_epoch: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = self.from_
-        out["to"] = self.to
-        out["id"] = self.id
-        out["steps"] = [e0.to_json() for e0 in self.steps]
-        out["pipeline"] = self.pipeline
-        out["engine"] = self.engine
-        out["grids"] = [e0.to_json() for e0 in self.grids]
-        out["heights"] = _enum_out(self.heights)
-        out["epochApplied"] = self.epoch_applied
-        out["unofficial"] = self.unofficial
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        if self.area is not UNSET:
-            out["area"] = None if self.area is None else self.area.to_json()
-        if self.from_epoch is not UNSET:
-            out["fromEpoch"] = None if self.from_epoch is None else float(self.from_epoch)
-        if self.height_accuracy is not UNSET:
-            out["heightAccuracy"] = None if self.height_accuracy is None else float(self.height_accuracy)
-        if self.to_epoch is not UNSET:
-            out["toEpoch"] = None if self.to_epoch is None else float(self.to_epoch)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsOperation:
-        return cls(
-            from_=data["from"],
-            to=data["to"],
-            id=data["id"],
-            steps=[OperationStep.from_json(e0) for e0 in data["steps"]],
-            pipeline=data["pipeline"],
-            engine=data["engine"],
-            grids=[GridUse.from_json(e0) for e0 in data["grids"]],
-            heights=_enum_in(HeightMethod, data["heights"]),
-            epoch_applied=data["epochApplied"],
-            unofficial=data["unofficial"],
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
-            area=UNSET if "area" not in data else None if data["area"] is None else AreaOfUse.from_json(data["area"]),
-            from_epoch=UNSET if "fromEpoch" not in data else None if data["fromEpoch"] is None else float(data["fromEpoch"]),
-            height_accuracy=UNSET if "heightAccuracy" not in data else None if data["heightAccuracy"] is None else float(data["heightAccuracy"]),
-            to_epoch=UNSET if "toEpoch" not in data else None if data["toEpoch"] is None else float(data["toEpoch"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsPoint(_Model):
-    """A point in a side's own units; `z` a height when there is one.
-    Attributes:
-        x: Unit: system.
-        y: Unit: system.
-        z: Unit: system.
-    """
-    x: float
-    y: float
-    z: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["x"] = float(self.x)
-        out["y"] = float(self.y)
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else float(self.z)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsPoint:
-        return cls(
-            x=float(data["x"]),
-            y=float(data["y"]),
-            z=UNSET if "z" not in data else None if data["z"] is None else float(data["z"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsPointNotes(_Model):
-    """A transformed point beyond an area of use: its place in `points` and its notes ([`CRS_POINT_NOTES`]).
-    Attributes:
-        index: Unit: index.
-    """
-    index: int
-    notes: list[str]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["index"] = self.index
-        out["notes"] = list(self.notes)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsPointNotes:
-        return cls(
-            index=data["index"],
-            notes=list(data["notes"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsSide(_Model):
-    """One side of a transformation: a system of the registry by its EPSG code, or the project's own (absent `srid`);
-    what its heights are and its coordinate epoch. Absent `heights` and `epoch` take the project's when the system is
-    the project's, none otherwise.
-    Attributes:
-        epoch: Unit: year.
-        srid: Unit: epsg.
-    """
-    epoch: float | None | Unset = UNSET
-    heights: HeightReference | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.epoch is not UNSET:
-            out["epoch"] = None if self.epoch is None else float(self.epoch)
-        if self.heights is not UNSET:
-            out["heights"] = None if self.heights is None else self.heights.to_json()
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsSide:
-        return cls(
-            epoch=UNSET if "epoch" not in data else None if data["epoch"] is None else float(data["epoch"]),
-            heights=UNSET if "heights" not in data else None if data["heights"] is None else HeightReference.from_json(data["heights"]),
-            srid=data.get("srid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsTransform(_Model):
-    """Input of `cad.crs.transform` v1.
-
-    Refusals (`CommandError.code`), checked in this order: `nothing_to_transform` (none, or more than 100 000), `not_finite`
-    (a coordinate or height not finite), `unknown_srid` (a side's EPSG code not in the registry), `no_system` (a side
-    is the project's and the project has none), `unsupported_srid` (a side is the project's and its stored EPSG code
-    is not one the registry resolves), `invalid_heights` (a side's heights against their rules),
-    `invalid_epoch` (an epoch outside 1900–2100), `invalid_uncertainty` (not 0 or more); then the way:
-    `no_datum_link` (a datum of the project's without a way to WGS 84), `grid_missing` (the project's datum choice is
-    a grid this device does not have); `heights_unknown` (heights given and one side says what they are, the other
-    not), `geoid_required` (between ellipsoidal and orthometric heights: KentOS has no geoid engine),
-    `vertical_unsupported` (between two vertical datums), `epoch_unsupported` (two different epochs: KentOS has no
-    time-dependent transformation). Warnings: `heights_unchanged` (heights given, neither side says what they are:
-    they stay as given), `epoch_not_applied` (an epoch given, the operation is not time-dependent),
-    `unofficial_operation` (an EPSG operation of ED50, not the official transformation), `points_outside` (some
-    points have no value in the target: outside a projection or a grid).
-    Attributes:
-        velocity: The velocity grid that carries the points from the source's epoch to the target's (docs/adr/0631 §2): a
-            GeoTIFF of east, north and up velocities (mm/yr) this device keeps by its SHA-256. Without it two epochs are
-            refused.
-    """
-    points: list[CrsPoint]
-    from_: CrsSide | None | Unset = UNSET
-    to: CrsSide | None | Unset = UNSET
-    uncertainty: SourceUncertainty | None | Unset = UNSET
-    velocity: VelocityModel | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["points"] = [e0.to_json() for e0 in self.points]
-        if self.from_ is not UNSET:
-            out["from"] = None if self.from_ is None else self.from_.to_json()
-        if self.to is not UNSET:
-            out["to"] = None if self.to is None else self.to.to_json()
-        if self.uncertainty is not UNSET:
-            out["uncertainty"] = None if self.uncertainty is None else self.uncertainty.to_json()
-        if self.velocity is not UNSET:
-            out["velocity"] = None if self.velocity is None else self.velocity.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsTransform:
-        return cls(
-            points=[CrsPoint.from_json(e0) for e0 in data["points"]],
-            from_=UNSET if "from" not in data else None if data["from"] is None else CrsSide.from_json(data["from"]),
-            to=UNSET if "to" not in data else None if data["to"] is None else CrsSide.from_json(data["to"]),
-            uncertainty=UNSET if "uncertainty" not in data else None if data["uncertainty"] is None else SourceUncertainty.from_json(data["uncertainty"]),
-            velocity=UNSET if "velocity" not in data else None if data["velocity"] is None else VelocityModel.from_json(data["velocity"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class CrsTransformed(_Model):
-    """Output of `cad.crs.transform` v1: the points in the target's units (none where unreached), the unreached ones,
-    the operation's record, the report and the coordinate chain; the points beyond an area of use, each
-    with its notes (the decision point by point, the chain's stays the call's).
-    """
-    points: list[CrsPoint | None]
-    unreached: list[UnreachedPoint]
-    operation: CrsOperation
-    report: AccuracyReport
-    chain: CrsChain
-    flagged: list[CrsPointNotes] | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["points"] = [None if e0 is None else e0.to_json() for e0 in self.points]
-        out["unreached"] = [e0.to_json() for e0 in self.unreached]
-        out["operation"] = self.operation.to_json()
-        out["report"] = self.report.to_json()
-        out["chain"] = self.chain.to_json()
-        if self.flagged is not UNSET:
-            out["flagged"] = [e0.to_json() for e0 in self.flagged]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> CrsTransformed:
-        return cls(
-            points=[None if e0 is None else CrsPoint.from_json(e0) for e0 in data["points"]],
-            unreached=[UnreachedPoint.from_json(e0) for e0 in data["unreached"]],
-            operation=CrsOperation.from_json(data["operation"]),
-            report=AccuracyReport.from_json(data["report"]),
-            chain=CrsChain.from_json(data["chain"]),
-            flagged=[CrsPointNotes.from_json(e0) for e0 in data["flagged"]] if "flagged" in data else UNSET,
         )
 
 
@@ -20620,19 +19944,14 @@ class CurvesEdit(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class CustomDatum(_Model):
-    """A datum the project defines: its ellipsoid and, when it has one, its
-    seven parameters to WGS 84 (without them it stands alone).
-    """
+    """A datum the project defines: its name and its ellipsoid."""
     name: str
     ellipsoid: Ellipsoid
-    to_wgs84: Helmert | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["name"] = self.name
         out["ellipsoid"] = self.ellipsoid.to_json()
-        if self.to_wgs84 is not UNSET:
-            out["toWgs84"] = None if self.to_wgs84 is None else self.to_wgs84.to_json()
         return out
 
     @classmethod
@@ -20640,7 +19959,6 @@ class CustomDatum(_Model):
         return cls(
             name=data["name"],
             ellipsoid=Ellipsoid.from_json(data["ellipsoid"]),
-            to_wgs84=UNSET if "toWgs84" not in data else None if data["toWgs84"] is None else Helmert.from_json(data["toWgs84"]),
         )
 
 
@@ -20924,43 +20242,6 @@ class DatasetParty(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class DatumTransform(_Model):
-    """The project's choice for a pair of the registry's datums instead of
-    EPSG's way (docs/adr/0168 §3); the pair's other way is its reverse. It
-    shifts by seven parameters (`helmert`) or an NTv2 grid (`grid`); exactly
-    one.
-    Attributes:
-        name: What the values rest on: “ED50 → TUREF: Bölge 7”.
-    """
-    from_: RegistryDatum | RegistryDatumName
-    to: RegistryDatum | RegistryDatumName
-    name: str
-    grid: GridChoice | None | Unset = UNSET
-    helmert: Helmert | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = _enum_out(self.from_)
-        out["to"] = _enum_out(self.to)
-        out["name"] = self.name
-        if self.grid is not UNSET:
-            out["grid"] = None if self.grid is None else self.grid.to_json()
-        if self.helmert is not UNSET:
-            out["helmert"] = None if self.helmert is None else self.helmert.to_json()
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DatumTransform:
-        return cls(
-            from_=_enum_in(RegistryDatum, data["from"]),
-            to=_enum_in(RegistryDatum, data["to"]),
-            name=data["name"],
-            grid=UNSET if "grid" not in data else None if data["grid"] is None else GridChoice.from_json(data["grid"]),
-            helmert=UNSET if "helmert" not in data else None if data["helmert"] is None else Helmert.from_json(data["helmert"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class Declared(_Model):
     """A declared word and its basis."""
     value: str
@@ -21127,38 +20408,6 @@ class DeclaredShaftVent(_Model):
             basis=DeclaredBasis.from_json(data["basis"]),
             area=UNSET if "area" not in data else None if data["area"] is None else float(data["area"]),
             pressurized=data.get("pressurized", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class DegreeBox(_Model):
-    """A box in degrees: west, south, east, north.
-    Attributes:
-        west: Unit: deg.
-        south: Unit: deg.
-        east: Unit: deg.
-        north: Unit: deg.
-    """
-    west: float
-    south: float
-    east: float
-    north: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["west"] = float(self.west)
-        out["south"] = float(self.south)
-        out["east"] = float(self.east)
-        out["north"] = float(self.north)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> DegreeBox:
-        return cls(
-            west=float(data["west"]),
-            south=float(data["south"]),
-            east=float(data["east"]),
-            north=float(data["north"]),
         )
 
 
@@ -24258,8 +23507,6 @@ class DxfImported(_Model):
         dimension_styles: Unit: count.
         report: The reader's report: the file's facts, what was skipped and why.
         revision: The drawing's revision after the step (plan: before it).
-        z: What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were
-            not moved or no object moved has one.
     """
     file: str
     bytes: int
@@ -24276,7 +23523,6 @@ class DxfImported(_Model):
     revision: str
     group: str | None | Unset = UNSET
     renamed: list[RenamedBlock] | Unset = UNSET
-    z: ZsMoved | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -24297,8 +23543,6 @@ class DxfImported(_Model):
             out["group"] = self.group
         if self.renamed is not UNSET:
             out["renamed"] = [e0.to_json() for e0 in self.renamed]
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else self.z.to_json()
         return out
 
     @classmethod
@@ -24319,7 +23563,6 @@ class DxfImported(_Model):
             revision=data["revision"],
             group=data.get("group", UNSET),
             renamed=[RenamedBlock.from_json(e0) for e0 in data["renamed"]] if "renamed" in data else UNSET,
-            z=UNSET if "z" not in data else None if data["z"] is None else ZsMoved.from_json(data["z"]),
         )
 
 
@@ -30658,56 +29901,6 @@ class GapChange(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class GeographicDefinition(_Model):
-    """Latitude and longitude on a datum.
-    Attributes:
-        custom_datum: the project's own (exactly one of the two).
-        datum: The registry's datum by name; or
-    """
-    custom_datum: CustomDatum | None | Unset = UNSET
-    datum: RegistryDatum | RegistryDatumName | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.custom_datum is not UNSET:
-            out["customDatum"] = None if self.custom_datum is None else self.custom_datum.to_json()
-        if self.datum is not UNSET:
-            out["datum"] = None if self.datum is None else _enum_out(self.datum)
-        return out
-
-    @classmethod
-    def from_json(cls: type[_GeographicDefinitionT], data: Mapping[str, Any]) -> _GeographicDefinitionT:
-        return cls(
-            custom_datum=UNSET if "customDatum" not in data else None if data["customDatum"] is None else CustomDatum.from_json(data["customDatum"]),
-            datum=UNSET if "datum" not in data else None if data["datum"] is None else _enum_in(RegistryDatum, data["datum"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GeoidModel(_Model):
-    """A geoid model by its name and, when the grid file is at hand, the SHA-256 of its bytes (lower-case hex).
-    Attributes:
-        name: “TG-20”, “EGM2008 (2.5′)”.
-    """
-    name: str
-    sha256: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        if self.sha256 is not UNSET:
-            out["sha256"] = self.sha256
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GeoidModel:
-        return cls(
-            name=data["name"],
-            sha256=data.get("sha256", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class GeorefOutput(_Model):
     """A resampled raster's grid: north-up, its corner on a multiple of its pixel.
     Attributes:
@@ -30947,39 +30140,6 @@ class GradedPoint(_Model):
             y=float(data["y"]),
             z=float(data["z"]),
             kind=_enum_in(GradePointKind, data["kind"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GridChoice(_Model):
-    """An NTv2 grid the project's datum choice names: its SHA-256 (the
-    device's grid library keeps it by that), the file's name and size, the
-    accuracy the project gives it.
-    Attributes:
-        size: The file's size in bytes (at most the core's 256 MiB). Unit: bytes.
-        accuracy: Unit: m.
-    """
-    id: str
-    file: str
-    size: int
-    accuracy: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["id"] = self.id
-        out["file"] = self.file
-        out["size"] = self.size
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GridChoice:
-        return cls(
-            id=data["id"],
-            file=data["file"],
-            size=data["size"],
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
         )
 
 
@@ -31305,26 +30465,6 @@ class GridSystem(_Model):
             x_start=data.get("xStart", UNSET),
             y=[float(e0) for e0 in data["y"]] if "y" in data else list(),
             y_start=data.get("yStart", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class GridUse(_Model):
-    """A grid an operation reads: its file's name and SHA-256."""
-    name: str
-    sha256: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["sha256"] = self.sha256
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> GridUse:
-        return cls(
-            name=data["name"],
-            sha256=data["sha256"],
         )
 
 
@@ -32551,20 +31691,16 @@ class HaulUnsuitableDef(_Model):
 @dataclass(kw_only=True, slots=True)
 class HeightReference(_Model):
     """What a drawing's elevations rest on: their kind, and for orthometric heights the vertical system (one of
-    [`VERTICAL_SYSTEMS`] by its EPSG code) and the geoid model. An ellipsoidal height names neither: its ellipsoid is
-    the horizontal system's.
+    [`VERTICAL_SYSTEMS`] by its EPSG code). An ellipsoidal height names none: its ellipsoid is the horizontal system's.
     Attributes:
         vertical_srid: Unit: epsg.
     """
     kind: HeightKind | HeightKindName
-    geoid: GeoidModel | None | Unset = UNSET
     vertical_srid: int | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["kind"] = _enum_out(self.kind)
-        if self.geoid is not UNSET:
-            out["geoid"] = None if self.geoid is None else self.geoid.to_json()
         if self.vertical_srid is not UNSET:
             out["verticalSrid"] = self.vertical_srid
         return out
@@ -32573,45 +31709,7 @@ class HeightReference(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> HeightReference:
         return cls(
             kind=_enum_in(HeightKind, data["kind"]),
-            geoid=UNSET if "geoid" not in data else None if data["geoid"] is None else GeoidModel.from_json(data["geoid"]),
             vertical_srid=data.get("verticalSrid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class Helmert(_Model):
-    """Seven parameters: translations (m), rotations (″) in their convention,
-    the scale difference (ppm), and the accuracy (m) when it is given.
-    Attributes:
-        translation: Unit: m.
-        rotation: Unit: arcsec.
-        scale: Unit: ppm.
-        accuracy: Unit: m.
-    """
-    translation: list[float]
-    rotation: list[float]
-    scale: float
-    convention: Convention | ConventionName
-    accuracy: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["translation"] = [float(e0) for e0 in self.translation]
-        out["rotation"] = [float(e0) for e0 in self.rotation]
-        out["scale"] = float(self.scale)
-        out["convention"] = _enum_out(self.convention)
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> Helmert:
-        return cls(
-            translation=[float(e0) for e0 in data["translation"]],
-            rotation=[float(e0) for e0 in data["rotation"]],
-            scale=float(data["scale"]),
-            convention=_enum_in(Convention, data["convention"]),
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
         )
 
 
@@ -33727,9 +32825,6 @@ class ImportDxf(_Model):
     `layers.<name>`), `layer_locked` (a target the objects cannot go onto),
     `nothing_to_import` (no object left to take). Warnings: `unit_assumed`,
     `block_units_differ`, `import_losses`.
-    A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
-    `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
-    that cannot be followed; `z_dropped` warns of Zs dropped.
     Attributes:
         path: The file to read, an absolute path.
         allow_polyline_loss: Permit explicitly reported polyline approximation or loss. False rejects
@@ -33743,26 +32838,16 @@ class ImportDxf(_Model):
         file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
             §1). Absent: honour the source unit in every project; an undeclared source
             uses the project unit (metres with a coordinate system).
-        from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
-            system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
-            moves the coordinates.
         group: The group at the top of the tree the new layers go into, found by its
             name or made. Absent: one named after the file; empty: the top of the tree.
         layers: A file's layer (its name in the file) → the drawing's layer (its id)
             its objects go onto. A layer not named here goes onto the drawing's
             layer of the same name (case and Turkish marks aside), else onto a new
             layer with the file's look.
-        reproject: Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the
-            projections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;
-            arcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for
-            a system the transforms do not read.
         scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
         skip_layers: The file's layers (by their names in the file) whose objects are left out.
-        srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-            the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
-            project's takes its coordinates as they are. Unit: epsg.
-        z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
-            (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+        srid: The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The
+            coordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`). Unit: epsg.
     """
     path: str
     allow_polyline_loss: bool | Unset = UNSET
@@ -33770,14 +32855,11 @@ class ImportDxf(_Model):
     expected_revision: str | None | Unset = UNSET
     explode_blocks: bool | Unset = UNSET
     file_unit: FileUnit | FileUnitName | None | Unset = UNSET
-    from_heights: HeightReference | None | Unset = UNSET
     group: str | None | Unset = UNSET
     layers: dict[str, str] | Unset = UNSET
-    reproject: bool | Unset = UNSET
     scale_reference: CadImportScale | None | Unset = UNSET
     skip_layers: list[str] | Unset = UNSET
     srid: int | None | Unset = UNSET
-    z: ZMove | ZMoveName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -33792,22 +32874,16 @@ class ImportDxf(_Model):
             out["explodeBlocks"] = self.explode_blocks
         if self.file_unit is not UNSET:
             out["fileUnit"] = None if self.file_unit is None else _enum_out(self.file_unit)
-        if self.from_heights is not UNSET:
-            out["fromHeights"] = None if self.from_heights is None else self.from_heights.to_json()
         if self.group is not UNSET:
             out["group"] = self.group
         if self.layers is not UNSET:
             out["layers"] = dict(self.layers)
-        if self.reproject is not UNSET:
-            out["reproject"] = self.reproject
         if self.scale_reference is not UNSET:
             out["scaleReference"] = None if self.scale_reference is None else self.scale_reference.to_json()
         if self.skip_layers is not UNSET:
             out["skipLayers"] = list(self.skip_layers)
         if self.srid is not UNSET:
             out["srid"] = self.srid
-        if self.z is not UNSET:
-            out["z"] = None if self.z is None else _enum_out(self.z)
         return out
 
     @classmethod
@@ -33819,14 +32895,11 @@ class ImportDxf(_Model):
             expected_revision=data.get("expectedRevision", UNSET),
             explode_blocks=data.get("explodeBlocks", UNSET),
             file_unit=UNSET if "fileUnit" not in data else None if data["fileUnit"] is None else _enum_in(FileUnit, data["fileUnit"]),
-            from_heights=UNSET if "fromHeights" not in data else None if data["fromHeights"] is None else HeightReference.from_json(data["fromHeights"]),
             group=data.get("group", UNSET),
             layers=dict(data["layers"]) if "layers" in data else UNSET,
-            reproject=data.get("reproject", UNSET),
             scale_reference=UNSET if "scaleReference" not in data else None if data["scaleReference"] is None else CadImportScale.from_json(data["scaleReference"]),
             skip_layers=list(data["skipLayers"]) if "skipLayers" in data else UNSET,
             srid=data.get("srid", UNSET),
-            z=UNSET if "z" not in data else None if data["z"] is None else _enum_in(ZMove, data["z"]),
         )
 
 
@@ -35761,7 +34834,6 @@ class LayerNode(_Model):
             objects. Only a layer has it, never a group.
         snap: A layer's own snapping (docs/adr/0163 §4): off, or only some kinds;
             absent, the general kinds. Only a layer has it, never a group.
-        source_crs: The system its objects came from; absent: not known. Only a layer has it, never a group.
         subtypes: Alt türler: the field that sorts the records and what each kind narrows.
             Only a layer holding objects has them.
         table_styles: Koşullu biçim: how the attribute table paints its rows and cells by
@@ -35799,7 +34871,6 @@ class LayerNode(_Model):
     scenario: ScenarioInfo | None | Unset = UNSET
     service: ServiceLayer | None | Unset = UNSET
     snap: LayerSnap | None | Unset = UNSET
-    source_crs: LayerSourceCrs | None | Unset = UNSET
     subtypes: LayerSubtypes | None | Unset = UNSET
     table_styles: list[TableStyle] | Unset = UNSET
     time: LayerTime | None | Unset = UNSET
@@ -35858,8 +34929,6 @@ class LayerNode(_Model):
             out["service"] = None if self.service is None else self.service.to_json()
         if self.snap is not UNSET:
             out["snap"] = None if self.snap is None else self.snap.to_json()
-        if self.source_crs is not UNSET:
-            out["sourceCrs"] = None if self.source_crs is None else self.source_crs.to_json()
         if self.subtypes is not UNSET:
             out["subtypes"] = None if self.subtypes is None else self.subtypes.to_json()
         if self.table_styles is not UNSET:
@@ -35901,7 +34970,6 @@ class LayerNode(_Model):
             scenario=UNSET if "scenario" not in data else None if data["scenario"] is None else ScenarioInfo.from_json(data["scenario"]),
             service=UNSET if "service" not in data else None if data["service"] is None else ServiceLayer.from_json(data["service"]),
             snap=UNSET if "snap" not in data else None if data["snap"] is None else LayerSnap.from_json(data["snap"]),
-            source_crs=UNSET if "sourceCrs" not in data else None if data["sourceCrs"] is None else LayerSourceCrs.from_json(data["sourceCrs"]),
             subtypes=UNSET if "subtypes" not in data else None if data["subtypes"] is None else LayerSubtypes.from_json(data["subtypes"]),
             table_styles=[TableStyle.from_json(e0) for e0 in data["tableStyles"]] if "tableStyles" in data else UNSET,
             time=UNSET if "time" not in data else None if data["time"] is None else LayerTime.from_json(data["time"]),
@@ -36017,47 +35085,6 @@ class LayerSnap(_Model):
         return cls(
             kinds=UNSET if "kinds" not in data else None if data["kinds"] is None else list(data["kinds"]),
             off=data.get("off", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class LayerSourceCrs(_Model):
-    """The system a layer's objects came from.
-    Attributes:
-        wkt: WKT2 (ISO 19162:2019).
-        axis_order: `en`, `ne` or `latlon`: EPSG's order of its axes (the drawing's are always east, north).
-        unit: `metre` or `degree`.
-        area: Where the system is meant for, in the registry's words.
-        srid: Its EPSG code, when the registry knows it. Unit: epsg.
-    """
-    name: str
-    wkt: str
-    axis_order: str
-    unit: str
-    area: str | None | Unset = UNSET
-    srid: int | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["wkt"] = self.wkt
-        out["axisOrder"] = self.axis_order
-        out["unit"] = self.unit
-        if self.area is not UNSET:
-            out["area"] = self.area
-        if self.srid is not UNSET:
-            out["srid"] = self.srid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> LayerSourceCrs:
-        return cls(
-            name=data["name"],
-            wkt=data["wkt"],
-            axis_order=data["axisOrder"],
-            unit=data["unit"],
-            area=data.get("area", UNSET),
-            srid=data.get("srid", UNSET),
         )
 
 
@@ -42166,32 +41193,6 @@ class NumberRule(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class NumericBudget(_Model):
-    """The engine's numeric budget for the call: how far its numbers may lie from an independent
-    engine's (PROJ) for the same operation — the target's horizontal units (metres on a grid, degrees on a geographic
-    system) and metres of height. Not an accuracy: the transformation's is the report's.
-    Attributes:
-        horizontal: Unit: system.
-        vertical: Unit: m.
-    """
-    horizontal: float
-    vertical: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["horizontal"] = float(self.horizontal)
-        out["vertical"] = float(self.vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> NumericBudget:
-        return cls(
-            horizontal=float(data["horizontal"]),
-            vertical=float(data["vertical"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class NurbsCreate(_Model):
     """Input of `cad.nurbs.create` v1: one NURBS curve on a named layer,
     written as one undo step. The curve tools give what was drawn: the
@@ -44010,37 +43011,6 @@ class OpeningsQuery(_Model):
             level=data.get("level", UNSET),
             type=data.get("type", UNSET),
             uids=list(data["uids"]) if "uids" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class OperationStep(_Model):
-    """One step of an operation: what it is, its identity (an EPSG code, the project's choice's name, the system it
-    converts), whether it runs reversed, its stated accuracy (m).
-    Attributes:
-        accuracy: Unit: m.
-    """
-    kind: StepKind | StepKindName
-    name: str
-    reverse: bool
-    accuracy: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["kind"] = _enum_out(self.kind)
-        out["name"] = self.name
-        out["reverse"] = self.reverse
-        if self.accuracy is not UNSET:
-            out["accuracy"] = None if self.accuracy is None else float(self.accuracy)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> OperationStep:
-        return cls(
-            kind=_enum_in(StepKind, data["kind"]),
-            name=data["name"],
-            reverse=data["reverse"],
-            accuracy=UNSET if "accuracy" not in data else None if data["accuracy"] is None else float(data["accuracy"]),
         )
 
 
@@ -51299,11 +50269,8 @@ class ProjectSettings(_Model):
         cad_work: What a CAD project is drawn for: its KentOS program and its ribbon. Only a CAD project has
             one; none while it is not asked (CAD projects written before works).
         connections: The project's service connections without their secrets.
-        coordinate_epoch: The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not
-            said. Only a project with a coordinate system has one. Unit: year.
         custom_crs: The project's own coordinate system when it is a definition
             (docs/adr/0168 §1); `srid` is then 0.
-        datum_transforms: The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
         dimension_styles: The project's named dimension styles (docs/adr/0183 §3).
         domains: The project's value lists, in the order they were made.
         drawing_font: Absent in files written before drawing typefaces (read as Barlow).
@@ -51312,8 +50279,8 @@ class ProjectSettings(_Model):
         edit_grouping: How the data layers' edit sessions go together; absent: each layer alone.
         forms: The project's forms, in the order they were made.
         hatch_patterns: The project's own hatch patterns (docs/adr/0331 §1): a PAT file's or a user's, offered beside the library's.
-        heights: What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system
-            and the geoid model; absent: not said, and no command takes them for either.
+        heights: What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights and the vertical
+            system; absent: not said, and no command takes them for either.
         join_views: The project's join views, in the table's order.
         layer_states: The project's named layer states (docs/adr/0177 §4), in the menu's order.
         leader_styles: The project's named leader styles (docs/adr/0326 §4).
@@ -51325,8 +50292,6 @@ class ProjectSettings(_Model):
         lineage: What the split and merged objects came from (docs/adr/0598), in the order the steps made them; kept in the undo
             history (`Op::Lineage`).
         linear_events: The project's links of event layers to their routes, in the list's order.
-        map_srid: The map's system: the view drawn in it, the objects staying in the project's; absent:
-            the project's own. Changing it changes no coordinate. Unit: epsg.
         map_survey: A map project's GNSS campaign archive: campaigns, sessions, solutions,
             accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it.
         map_work: A map project's work structure: its items and what the objects were
@@ -51350,10 +50315,6 @@ class ProjectSettings(_Model):
         road: A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
             project drawn for a road has them; a map project's terrain surfaces are kept here too,
             nothing else of a road.
-        second_custom_crs: The second system when it is a definition (instead of `second_srid`).
-        second_srid: The project's second coordinate system (docs/adr/0167 §1): its
-            coordinates are shown beside the project's own; absent: none. Never
-            the project's own system, never a local project's. Unit: epsg.
         source_bases: The bound layers' bases: each object's hashes when a layer and its table last matched, so a
             reconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`
             objects has none.
@@ -51398,9 +50359,7 @@ class ProjectSettings(_Model):
     auto_select: bool | None | Unset = UNSET
     cad_work: CadWork | CadWorkName | None | Unset = UNSET
     connections: list[ServiceConnection] | Unset = UNSET
-    coordinate_epoch: float | None | Unset = UNSET
     custom_crs: CrsDefinition | None | Unset = UNSET
-    datum_transforms: list[DatumTransform] | Unset = UNSET
     dimension_styles: list[DimensionStyleDef] | Unset = UNSET
     domains: list[FieldDomain] | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
@@ -51417,7 +50376,6 @@ class ProjectSettings(_Model):
     line_types: list[LineTypeDef] | Unset = UNSET
     lineage: list[LineageRecord] | Unset = UNSET
     linear_events: list[EventLink] | Unset = UNSET
-    map_srid: int | None | Unset = UNSET
     map_survey: MapSurvey | None | Unset = UNSET
     map_work: MapWork | None | Unset = UNSET
     monitoring_reviews: list[MonitoringReview] | Unset = UNSET
@@ -51430,8 +50388,6 @@ class ProjectSettings(_Model):
     relations: list[ProjectRelation] | Unset = UNSET
     review_notes: list[ReviewNote] | Unset = UNSET
     road: RoadSettings | None | Unset = UNSET
-    second_custom_crs: CrsDefinition | None | Unset = UNSET
-    second_srid: int | None | Unset = UNSET
     source_bases: list[SourceBase] | Unset = UNSET
     sources: list[SourceLink] | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | Unset = UNSET
@@ -51473,12 +50429,8 @@ class ProjectSettings(_Model):
             out["cadWork"] = None if self.cad_work is None else _enum_out(self.cad_work)
         if self.connections is not UNSET:
             out["connections"] = [e0.to_json() for e0 in self.connections]
-        if self.coordinate_epoch is not UNSET:
-            out["coordinateEpoch"] = None if self.coordinate_epoch is None else float(self.coordinate_epoch)
         if self.custom_crs is not UNSET:
             out["customCrs"] = None if self.custom_crs is None else self.custom_crs.to_json()
-        if self.datum_transforms is not UNSET:
-            out["datumTransforms"] = [e0.to_json() for e0 in self.datum_transforms]
         if self.dimension_styles is not UNSET:
             out["dimensionStyles"] = [e0.to_json() for e0 in self.dimension_styles]
         if self.domains is not UNSET:
@@ -51511,8 +50463,6 @@ class ProjectSettings(_Model):
             out["lineage"] = [e0.to_json() for e0 in self.lineage]
         if self.linear_events is not UNSET:
             out["linearEvents"] = [e0.to_json() for e0 in self.linear_events]
-        if self.map_srid is not UNSET:
-            out["mapSrid"] = self.map_srid
         if self.map_survey is not UNSET:
             out["mapSurvey"] = None if self.map_survey is None else self.map_survey.to_json()
         if self.map_work is not UNSET:
@@ -51537,10 +50487,6 @@ class ProjectSettings(_Model):
             out["reviewNotes"] = [e0.to_json() for e0 in self.review_notes]
         if self.road is not UNSET:
             out["road"] = None if self.road is None else self.road.to_json()
-        if self.second_custom_crs is not UNSET:
-            out["secondCustomCrs"] = None if self.second_custom_crs is None else self.second_custom_crs.to_json()
-        if self.second_srid is not UNSET:
-            out["secondSrid"] = self.second_srid
         if self.source_bases is not UNSET:
             out["sourceBases"] = [e0.to_json() for e0 in self.source_bases]
         if self.sources is not UNSET:
@@ -51595,9 +50541,7 @@ class ProjectSettings(_Model):
             auto_select=data.get("autoSelect", UNSET),
             cad_work=UNSET if "cadWork" not in data else None if data["cadWork"] is None else _enum_in(CadWork, data["cadWork"]),
             connections=[ServiceConnection.from_json(e0) for e0 in data["connections"]] if "connections" in data else UNSET,
-            coordinate_epoch=UNSET if "coordinateEpoch" not in data else None if data["coordinateEpoch"] is None else float(data["coordinateEpoch"]),
             custom_crs=UNSET if "customCrs" not in data else None if data["customCrs"] is None else CrsDefinition.from_json(data["customCrs"]),
-            datum_transforms=[DatumTransform.from_json(e0) for e0 in data["datumTransforms"]] if "datumTransforms" in data else UNSET,
             dimension_styles=[DimensionStyleDef.from_json(e0) for e0 in data["dimensionStyles"]] if "dimensionStyles" in data else UNSET,
             domains=[FieldDomain.from_json(e0) for e0 in data["domains"]] if "domains" in data else UNSET,
             drawing_font=data.get("drawingFont", UNSET),
@@ -51614,7 +50558,6 @@ class ProjectSettings(_Model):
             line_types=[LineTypeDef.from_json(e0) for e0 in data["lineTypes"]] if "lineTypes" in data else UNSET,
             lineage=[LineageRecord.from_json(e0) for e0 in data["lineage"]] if "lineage" in data else UNSET,
             linear_events=[EventLink.from_json(e0) for e0 in data["linearEvents"]] if "linearEvents" in data else UNSET,
-            map_srid=data.get("mapSrid", UNSET),
             map_survey=UNSET if "mapSurvey" not in data else None if data["mapSurvey"] is None else MapSurvey.from_json(data["mapSurvey"]),
             map_work=UNSET if "mapWork" not in data else None if data["mapWork"] is None else MapWork.from_json(data["mapWork"]),
             monitoring_reviews=[MonitoringReview.from_json(e0) for e0 in data["monitoringReviews"]] if "monitoringReviews" in data else UNSET,
@@ -51627,8 +50570,6 @@ class ProjectSettings(_Model):
             relations=[ProjectRelation.from_json(e0) for e0 in data["relations"]] if "relations" in data else UNSET,
             review_notes=[ReviewNote.from_json(e0) for e0 in data["reviewNotes"]] if "reviewNotes" in data else UNSET,
             road=UNSET if "road" not in data else None if data["road"] is None else RoadSettings.from_json(data["road"]),
-            second_custom_crs=UNSET if "secondCustomCrs" not in data else None if data["secondCustomCrs"] is None else CrsDefinition.from_json(data["secondCustomCrs"]),
-            second_srid=data.get("secondSrid", UNSET),
             source_bases=[SourceBase.from_json(e0) for e0 in data["sourceBases"]] if "sourceBases" in data else UNSET,
             sources=[SourceLink.from_json(e0) for e0 in data["sources"]] if "sources" in data else UNSET,
             standard_docs=[ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]] if "standardDocs" in data else UNSET,
@@ -56531,9 +55472,6 @@ class SettingsSet(_Model):
       or 0 for a local project without one; it is assigned, the coordinates
       stay as they are (CLAUDE.md §5). It takes the place of a defined system
       (docs/adr/0168 §1); a system makes the drawing unit metres;
-    - `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the
-      registry other than the project's own, or 0 for none; it takes the
-      place of a defined second system;
     - `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,
       in or ft (docs/adr/0262 §1);
     - `lengthStyle`: `decimal`, or in an inch or foot drawing
@@ -56564,9 +55502,7 @@ class SettingsSet(_Model):
       (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;
       `traditional` only with `cutStoneMasonry`);
     - `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with
-      the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
-      file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
-    - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
+      the vertical system (`verticalSrid`, one KentOS knows); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
     - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
     - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
       away and the tools draw on the active layer (usage review UR-003).
@@ -56592,7 +55528,7 @@ class SettingsSet(_Model):
     (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
     (`srid` not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
-    view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
+    view without levels), `invalid_heights`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
     a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
     `unit_needs_local`
@@ -56600,7 +55536,7 @@ class SettingsSet(_Model):
     `style_needs_imperial` (a feet-and-inches style for a metric unit),
     `level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a
     sheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),
-    `heights_need_system` (ellipsoidal heights or an epoch for a project without a system).
+    `heights_need_system` (ellipsoidal heights for a project without a system).
     Attributes:
         arch: Whole architectural project preferences, including optional room name/usage lists and level prefixes, and the
             level and view the drawing opens with (`activeLevel`, `levelView`, docs/adr/0720).
@@ -56609,7 +55545,6 @@ class SettingsSet(_Model):
         area_decimals: Unit: count.
         auto_select: Otomatik seçim (docs/adr/0622 §5): true, a click and a box select any shown layer's objects; false, only
             the active layer's. No object changes.
-        coordinate_epoch: Unit: year.
         expected_revision: The document revision the input was prepared against, as decimal text.
         length_decimals: Unit: count.
         length_style: How lengths are written (docs/adr/0262 §2): decimal, or architectural,
@@ -56629,7 +55564,6 @@ class SettingsSet(_Model):
     area_decimals: int | None | Unset = UNSET
     area_unit: AreaUnit | AreaUnitName | None | Unset = UNSET
     auto_select: bool | None | Unset = UNSET
-    coordinate_epoch: float | None | Unset = UNSET
     drawing_font: DrawingFont | None | Unset = UNSET
     drawing_unit: DrawingUnit | DrawingUnitName | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
@@ -56657,8 +55591,6 @@ class SettingsSet(_Model):
             out["areaUnit"] = None if self.area_unit is None else _enum_out(self.area_unit)
         if self.auto_select is not UNSET:
             out["autoSelect"] = self.auto_select
-        if self.coordinate_epoch is not UNSET:
-            out["coordinateEpoch"] = None if self.coordinate_epoch is None else float(self.coordinate_epoch)
         if self.drawing_font is not UNSET:
             out["drawingFont"] = self.drawing_font
         if self.drawing_unit is not UNSET:
@@ -56697,7 +55629,6 @@ class SettingsSet(_Model):
             area_decimals=data.get("areaDecimals", UNSET),
             area_unit=UNSET if "areaUnit" not in data else None if data["areaUnit"] is None else _enum_in(AreaUnit, data["areaUnit"]),
             auto_select=data.get("autoSelect", UNSET),
-            coordinate_epoch=UNSET if "coordinateEpoch" not in data else None if data["coordinateEpoch"] is None else float(data["coordinateEpoch"]),
             drawing_font=data.get("drawingFont", UNSET),
             drawing_unit=UNSET if "drawingUnit" not in data else None if data["drawingUnit"] is None else _enum_in(DrawingUnit, data["drawingUnit"]),
             expected_revision=data.get("expectedRevision", UNSET),
@@ -59504,32 +58435,6 @@ class SourceLink(_Model):
             relative=data.get("relative", UNSET),
             srid=data.get("srid", UNSET),
             uniques=[TableUnique.from_json(e0) for e0 in data["uniques"]] if "uniques" in data else UNSET,
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class SourceUncertainty(_Model):
-    """The source's own uncertainty (a standard deviation the caller knows, metres): horizontal and vertical.
-    Attributes:
-        horizontal: Unit: m.
-        vertical: Unit: m.
-    """
-    horizontal: float | None | Unset = UNSET
-    vertical: float | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        if self.horizontal is not UNSET:
-            out["horizontal"] = None if self.horizontal is None else float(self.horizontal)
-        if self.vertical is not UNSET:
-            out["vertical"] = None if self.vertical is None else float(self.vertical)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SourceUncertainty:
-        return cls(
-            horizontal=UNSET if "horizontal" not in data else None if data["horizontal"] is None else float(data["horizontal"]),
-            vertical=UNSET if "vertical" not in data else None if data["vertical"] is None else float(data["vertical"]),
         )
 
 
@@ -63844,23 +62749,14 @@ class SurveySession(_Model):
 class SurveySettings(_Model):
     """The project's survey constants and tolerances: the
     refraction coefficient k of trigonometric heights, and the greatest
-    differences a field book's two faces are checked against; the mean
-    ellipsoidal height of the ground values and whether the survey windows
-    reduce lengths to the grid; the a priori standard
+    differences a field book's two faces are checked against; the a priori standard
     deviations of a network adjustment. Angles are in
     radians, lengths in metres. An absent tolerance is not checked; the
     differences are still shown.
     Attributes:
         face_hz: The two faces' horizontal reading difference. Unit: rad.
         face_slope: The two faces' slope distance difference. Unit: m.
-        ground_height: The project's mean ellipsoidal height (m), within [−500, 9000]: the
-            ground values of Mesafe ölç and Alan hesapla
-            (schema 16). Points' elevations are not used: whether orthometric or
-            ellipsoidal is not known. Unit: elevation.
         index: The vertical index error. Unit: rad.
-        reduce_to_grid: Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-            grid, Aplikasyon gives grid lengths on the ground
-            (schema 16): only with a ground height; absent, off.
         refraction: k, within [−1, 1]; absent: [`REFRACTION`]. Unit: 1.
         sigma_centering: Each end's centering, the instrument's and the target's, m (schema 28). Unit: m.
         sigma_direction: A direction's a priori standard deviation, radians
@@ -63876,9 +62772,7 @@ class SurveySettings(_Model):
     """
     face_hz: float | None | Unset = UNSET
     face_slope: float | None | Unset = UNSET
-    ground_height: float | None | Unset = UNSET
     index: float | None | Unset = UNSET
-    reduce_to_grid: bool | None | Unset = UNSET
     refraction: float | None | Unset = UNSET
     sigma_centering: float | None | Unset = UNSET
     sigma_direction: float | None | Unset = UNSET
@@ -63896,12 +62790,8 @@ class SurveySettings(_Model):
             out["faceHz"] = None if self.face_hz is None else float(self.face_hz)
         if self.face_slope is not UNSET:
             out["faceSlope"] = None if self.face_slope is None else float(self.face_slope)
-        if self.ground_height is not UNSET:
-            out["groundHeight"] = None if self.ground_height is None else float(self.ground_height)
         if self.index is not UNSET:
             out["index"] = None if self.index is None else float(self.index)
-        if self.reduce_to_grid is not UNSET:
-            out["reduceToGrid"] = self.reduce_to_grid
         if self.refraction is not UNSET:
             out["refraction"] = None if self.refraction is None else float(self.refraction)
         if self.sigma_centering is not UNSET:
@@ -63929,9 +62819,7 @@ class SurveySettings(_Model):
         return cls(
             face_hz=UNSET if "faceHz" not in data else None if data["faceHz"] is None else float(data["faceHz"]),
             face_slope=UNSET if "faceSlope" not in data else None if data["faceSlope"] is None else float(data["faceSlope"]),
-            ground_height=UNSET if "groundHeight" not in data else None if data["groundHeight"] is None else float(data["groundHeight"]),
             index=UNSET if "index" not in data else None if data["index"] is None else float(data["index"]),
-            reduce_to_grid=data.get("reduceToGrid", UNSET),
             refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
             sigma_centering=UNSET if "sigmaCentering" not in data else None if data["sigmaCentering"] is None else float(data["sigmaCentering"]),
             sigma_direction=UNSET if "sigmaDirection" not in data else None if data["sigmaDirection"] is None else float(data["sigmaDirection"]),
@@ -67840,30 +66728,6 @@ class UnitsChanged(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class UnreachedPoint(_Model):
-    """A point the target has no value for: its index and why (`outside`: a projection does not take it; `outsideGrid`:
-    the grid does not reach it).
-    Attributes:
-        index: Unit: index.
-    """
-    index: int
-    reason: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["index"] = self.index
-        out["reason"] = self.reason
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> UnreachedPoint:
-        return cls(
-            index=data["index"],
-            reason=data["reason"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class UnusedResource(_Model):
     """A named resource nothing uses.
     Attributes:
@@ -67916,29 +66780,6 @@ class Vec2(NamedTuple):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> Vec2:
         return cls(float(data["x"]), float(data["y"]))
-
-
-@dataclass(kw_only=True, slots=True)
-class VelocityModel(_Model):
-    """A velocity grid by its name and the SHA-256 of its file (lower-case hex), as the device's grid library keeps it.
-    Attributes:
-        name: “TUSAGA-Aktif hız alanı 2023”.
-    """
-    name: str
-    sha256: str
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["name"] = self.name
-        out["sha256"] = self.sha256
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> VelocityModel:
-        return cls(
-            name=data["name"],
-            sha256=data["sha256"],
-        )
 
 
 @dataclass(kw_only=True, slots=True)
@@ -71252,29 +70093,6 @@ class ZoningSymbolPick(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class ZsMoved(_Model):
-    """The objects' Zs after a move: how, and how many of the objects moved had them.
-    Attributes:
-        objects: Unit: count.
-    """
-    how: ZWay | ZWayName
-    objects: int
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["how"] = _enum_out(self.how)
-        out["objects"] = self.objects
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ZsMoved:
-        return cls(
-            how=_enum_in(ZWay, data["how"]),
-            objects=data["objects"],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class AlongAnnotationWork(AnnotationWork):
     """Eğri boyunca yazı (docs/adr/0196 §4): `text` on the curve `id` (a line, an arc, a circle, a polyline's part, an
     area's ring or hole, an ellipse, a spline: the path nearest `at`), on the piece its letters take, `at` being
@@ -74065,15 +72883,6 @@ class TmCrsSystem(TmDefinition, CrsSystem):
 
     def to_json(self) -> dict[str, Any]:
         return {"kind": "tm", **TmDefinition.to_json(self)}
-
-
-@dataclass(kw_only=True, slots=True)
-class GeographicCrsSystem(GeographicDefinition, CrsSystem):
-    """CrsSystem ``geographic``: a :class:`GeographicDefinition`."""
-    TAG_VALUE: ClassVar[str] = "geographic"
-
-    def to_json(self) -> dict[str, Any]:
-        return {"kind": "geographic", **GeographicDefinition.to_json(self)}
 
 
 @dataclass(kw_only=True, slots=True)
@@ -90455,7 +89264,7 @@ _CORNER_PICK: dict[str, type[CornerPick]] = {"vertex": VertexCornerPick, "lines"
 _CRS_PLANE: dict[str, type[CrsPlane]] = {"similarity": SimilarityCrsPlane, "affine": AffineCrsPlane}
 
 
-_CRS_SYSTEM: dict[str, type[CrsSystem]] = {"tm": TmCrsSystem, "geographic": GeographicCrsSystem, "local": LocalCrsSystem}
+_CRS_SYSTEM: dict[str, type[CrsSystem]] = {"tm": TmCrsSystem, "local": LocalCrsSystem}
 
 
 _CULVERT_SHAPE_DEF: dict[str, type[CulvertShapeDef]] = {"pipe": PipeCulvertShapeDef, "box": BoxCulvertShapeDef}
@@ -90786,9 +89595,6 @@ __all__ = [
     "AcceptMethod",
     "AcceptMethodName",
     "AcceptOptionsOperation",
-    "AccuracyBasis",
-    "AccuracyBasisName",
-    "AccuracyReport",
     "AciPaperPlotStyleKey",
     "ActionFormItem",
     "ActionKind",
@@ -90943,7 +89749,6 @@ __all__ = [
     "AreaLabelModeName",
     "AreaLevel",
     "AreaLevelName",
-    "AreaOfUse",
     "AreaPart",
     "AreaRectangleFrame",
     "AreaSource",
@@ -91189,11 +89994,6 @@ __all__ = [
     "CenterLineDimensionMeasure",
     "CenterMarkDimensionMeasure",
     "CenterSubPlace",
-    "ChainGrid",
-    "ChainSide",
-    "ChainStatus",
-    "ChainStatusName",
-    "ChainVertical",
     "ChamferRectangleCorners",
     "ChangedObject",
     "ChangesetApplied",
@@ -91307,8 +90107,6 @@ __all__ = [
     "ContinueShapeWork",
     "ContinuedPaperTableSource",
     "ControlNurbsBy",
-    "Convention",
-    "ConventionName",
     "Coord",
     "CoordLike",
     "CoordinateListPaperItemKind",
@@ -91334,18 +90132,9 @@ __all__ = [
     "CrossingSide",
     "CrossingSideName",
     "CrsBase",
-    "CrsChain",
     "CrsDefinition",
-    "CrsFamily",
-    "CrsFamilyName",
-    "CrsOperation",
     "CrsPlane",
-    "CrsPoint",
-    "CrsPointNotes",
-    "CrsSide",
     "CrsSystem",
-    "CrsTransform",
-    "CrsTransformed",
     "CulvertDef",
     "CulvertFlow",
     "CulvertFlowName",
@@ -91366,7 +90155,6 @@ __all__ = [
     "DatasetDim",
     "DatasetInfo",
     "DatasetParty",
-    "DatumTransform",
     "Declared",
     "DeclaredBasis",
     "DeclaredBearing",
@@ -91381,7 +90169,6 @@ __all__ = [
     "DefineModulesOperation",
     "DefineOpeningTypesOperation",
     "DefineOptionsOperation",
-    "DegreeBox",
     "DeleteColumnsTableEdit",
     "DeleteComboOptionsOperation",
     "DeleteDimensionSetEdit",
@@ -91666,8 +90453,6 @@ __all__ = [
     "EntityEdit",
     "EntityGeometry",
     "EnumerationIfcValue",
-    "EpochSource",
-    "EpochSourceName",
     "EqualConstraintRule",
     "EscapeWalk",
     "EscapesDrawn",
@@ -91805,9 +90590,6 @@ __all__ = [
     "FrameUcsTo",
     "FrozenBlock",
     "GapChange",
-    "GeographicCrsSystem",
-    "GeographicDefinition",
-    "GeoidModel",
     "GeorefMethod",
     "GeorefMethodName",
     "GeorefOutput",
@@ -91825,18 +90607,14 @@ __all__ = [
     "GridBubbles",
     "GridBubblesName",
     "GridCadElement",
-    "GridChoice",
     "GridEntity",
     "GridGap",
-    "GridKind",
-    "GridKindName",
     "GridOpeningReference",
     "GridOrigin",
     "GridOriginName",
     "GridSeries",
     "GridSystem",
     "GridTableEdit",
-    "GridUse",
     "GridsCreate",
     "GridsCreated",
     "GridsPlan",
@@ -91889,11 +90667,8 @@ __all__ = [
     "HeaderTableEdit",
     "HeightKind",
     "HeightKindName",
-    "HeightMethod",
-    "HeightMethodName",
     "HeightReference",
     "HeightTextEdit",
-    "Helmert",
     "HidePaperEmptyTable",
     "HidePaperOp",
     "HistoryCompareAgainst",
@@ -92062,7 +90837,6 @@ __all__ = [
     "LayerSetOperation",
     "LayerSetOperationName",
     "LayerSnap",
-    "LayerSourceCrs",
     "LayerState",
     "LayerStateNode",
     "LayerStatesDone",
@@ -92330,7 +91104,6 @@ __all__ = [
     "NumberPlaceName",
     "NumberRule",
     "NumberTextEdit",
-    "NumericBudget",
     "NurbsBy",
     "NurbsCreate",
     "NurbsCreated",
@@ -92423,7 +91196,6 @@ __all__ = [
     "OpeningsPlan",
     "OpeningsQueried",
     "OpeningsQuery",
-    "OperationStep",
     "OptionChange",
     "OptionChoice",
     "OptionCombo",
@@ -93288,7 +92060,6 @@ __all__ = [
     "SourceOverridesName",
     "SourcePartitionExtent",
     "SourceRuleTableEdit",
-    "SourceUncertainty",
     "SourcesDimensionSetEdit",
     "SpaceAreaChange",
     "SpaceBreak",
@@ -93395,8 +92166,6 @@ __all__ = [
     "StationsSuperelevationMethod",
     "StepDivision",
     "StepExplodeDensity",
-    "StepKind",
-    "StepKindName",
     "StepWarning",
     "StoppedPublication",
     "StraightenTextEdit",
@@ -93638,7 +92407,6 @@ __all__ = [
     "UnlinkTablesOperation",
     "UnloadXrefsOperation",
     "UnmergeTableEdit",
-    "UnreachedPoint",
     "UntieHatchEdit",
     "UnusedResource",
     "UpdateElementTypesOperation",
@@ -93654,7 +92422,6 @@ __all__ = [
     "VariantExtractValue",
     "Vec2",
     "Vec2Like",
-    "VelocityModel",
     "VertexAction",
     "VertexActionName",
     "VertexCornerPick",
@@ -93808,15 +92575,10 @@ __all__ = [
     "XrefsList",
     "XrefsListed",
     "XrefsOperation",
-    "ZMove",
-    "ZMoveName",
-    "ZWay",
-    "ZWayName",
     "Zone",
     "ZoneName",
     "Zoning",
     "ZoningPlanData",
     "ZoningSymbolPick",
     "ZoningTableSource",
-    "ZsMoved",
 ]

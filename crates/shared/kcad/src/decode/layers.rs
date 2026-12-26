@@ -15,7 +15,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
     let mut mobile = None;
     let mut table_styles = Vec::new();
     let mut subtypes: Option<(usize, kentos_contracts::LayerSubtypes)> = None;
-    let mut source_crs: Option<kentos_contracts::LayerSourceCrs> = None;
     let mut dataset: Option<kentos_contracts::DatasetInfo> = None;
     let mut derivation: Option<kentos_contracts::LayerDerivation> = None;
     let mut data: Option<kentos_contracts::DataLayer> = None;
@@ -341,32 +340,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
                 }
                 derivation = Some(read);
             }
-            // Schema 98: the system its objects came from, read whole and checked.
-            "sourceCrs" if has.source_crs => {
-                let at = r.position();
-                let value = r.opaque()?;
-                let read: kentos_contracts::LayerSourceCrs = serde_json::from_value(value.clone())
-                    .map_err(|e| {
-                        let words = e.to_string();
-                        let code = if words.contains("unknown field") {
-                            Code::UnknownField
-                        } else {
-                            Code::BadValue
-                        };
-                        r.fail_at(code, at, &format!("kaynak sistemi okunamadı: {words}"))
-                    })?;
-                if serde_json::to_value(&read).ok().as_ref() != Some(&value) {
-                    return Err(r.fail_at(
-                        Code::BadValue,
-                        at,
-                        "kaynak sistemi yazıcının biçiminde değil (boş bir alan yazılmış)",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::layer_crs_problem(&read) {
-                    return Err(r.fail_at(Code::BadValue, at, &problem));
-                }
-                source_crs = Some(read);
-            }
             // Schema 256: the node on the mobile clients; shown, the default, is never written.
             "mobile" if has.layer_mobile => {
                 let at = r.position();
@@ -492,12 +465,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
             return Err(r.fail_at(Code::BadValue, *at, &problem));
         }
     }
-    if source_crs.is_some() && kind == Some(LayerNodeType::Group) {
-        return Err(r.fail(
-            Code::BadValue,
-            "grubun kaynak sistemi olmaz; yalnız katmanın olur",
-        ));
-    }
     if geometry.is_some() && kind == Some(LayerNodeType::Group) {
         return Err(r.fail(
             Code::BadValue,
@@ -537,7 +504,6 @@ pub(super) fn layer(r: &mut Reader<'_>, has: Features) -> Result<LayerNode, Kcad
         derivation,
         class_counts,
         origin,
-        source_crs,
         geometry,
         rules: rules.map(|(_, c)| c).unwrap_or_default(),
         indexes: indexes.map(|(_, c)| c).unwrap_or_default(),

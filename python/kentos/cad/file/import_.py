@@ -22,7 +22,6 @@ from ..types import (  # noqa: F401
     DxfImported,
     FileUnit,
     FileUnitName,
-    HeightReference,
     ImportBlock,
     ImportDxf,
     ImportPdf,
@@ -32,8 +31,6 @@ from ..types import (  # noqa: F401
     PdfRegion,
     Vec2,
     Vec2Like,
-    ZMove,
-    ZMoveName,
 )
 
 if TYPE_CHECKING:
@@ -274,14 +271,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> DxfImported:
@@ -323,26 +317,16 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
                 §1). Absent: honour the source unit in every project; an undeclared source
                 uses the project unit (metres with a coordinate system).
-            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
-                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
-                moves the coordinates.
             group: The group at the top of the tree the new layers go into, found by its
                 name or made. Absent: one named after the file; empty: the top of the tree.
             layers: A file's layer (its name in the file) → the drawing's layer (its id)
                 its objects go onto. A layer not named here goes onto the drawing's
                 layer of the same name (case and Turkish marks aside), else onto a new
                 layer with the file's look.
-            reproject: Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the
-                projections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;
-                arcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for
-                a system the transforms do not read.
             scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
-            srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-                the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
-                project's takes its coordinates as they are. Unit: epsg.
-            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
-                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+            srid: The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The
+                coordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`). Unit: epsg.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -362,14 +346,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -383,14 +364,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> DxfImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -402,14 +380,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def validate(
@@ -423,14 +398,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -442,14 +414,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def answer(
@@ -463,14 +432,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -487,14 +453,11 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -543,14 +506,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> DxfImported:
@@ -588,26 +548,16 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
                 §1). Absent: honour the source unit in every project; an undeclared source
                 uses the project unit (metres with a coordinate system).
-            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
-                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
-                moves the coordinates.
             group: The group at the top of the tree the new layers go into, found by its
                 name or made. Absent: one named after the file; empty: the top of the tree.
             layers: A file's layer (its name in the file) → the drawing's layer (its id)
                 its objects go onto. A layer not named here goes onto the drawing's
                 layer of the same name (case and Turkish marks aside), else onto a new
                 layer with the file's look.
-            reproject: Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the
-                projections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;
-                arcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for
-                a system the transforms do not read.
             scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
-            srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-                the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
-                project's takes its coordinates as they are. Unit: epsg.
-            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
-                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+            srid: The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The
+                coordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`). Unit: epsg.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -627,14 +577,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -648,14 +595,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> DxfImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -667,14 +611,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def validate(
@@ -688,14 +629,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -707,14 +645,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def answer(
@@ -728,14 +663,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -752,14 +684,11 @@ class _FileImportDxf(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 
@@ -776,10 +705,9 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
     katmana yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. NCZ'nin birimi
     metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir: fileUnit,
     scaleReference, explodeBlocks ve closedPolylines verilmez
-    (import_option_unsupported). Dosya bir koordinat sistemi bildiriyorsa ve proje başka
-    bir sistemdeyse reproject ile projenin sistemine çevrilir (srid verilmezse dosyanın
-    bildirdiği); çevrilmeden alınmaz (crs_mismatch). Kotlar çevrilirken datum
-    değişiyorsa fromHeights ya da z ile ne olacakları söylenir. Okuyucunun alamadığı
+    (import_option_unsupported). Koordinatlar olduğu gibi alınır: dosya bir koordinat
+    sistemi bildiriyorsa ve proje başka bir sistemdeyse alınmaz (crs_mismatch); srid
+    dosyanın sistemini söyler, dosyanın bildirdiğinden önce gelir. Okuyucunun alamadığı
     kayıtlar report.skipped'te, import_losses ile söylenir. Bütün alınanlar tek geri
     alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını
     söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision verilmişse ve çizim o
@@ -805,14 +733,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> DxfImported:
@@ -823,13 +748,12 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers
         kaynak katmanları dışarıda bırakır. NCZ'nin birimi metredir, blokları yerleştirme,
         kapalı çizgileri alan olarak gelir: fileUnit, scaleReference, explodeBlocks ve
-        closedPolylines verilmez (import_option_unsupported). Dosya bir koordinat sistemi
-        bildiriyorsa ve proje başka bir sistemdeyse reproject ile projenin sistemine
-        çevrilir (srid verilmezse dosyanın bildirdiği); çevrilmeden alınmaz (crs_mismatch).
-        Kotlar çevrilirken datum değişiyorsa fromHeights ya da z ile ne olacakları söylenir.
-        Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir. Bütün
-        alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey
-        yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision
+        closedPolylines verilmez (import_option_unsupported). Koordinatlar olduğu gibi
+        alınır: dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse
+        alınmaz (crs_mismatch); srid dosyanın sistemini söyler, dosyanın bildirdiğinden önce
+        gelir. Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir.
+        Bütün alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir
+        şey yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision
         verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
@@ -846,26 +770,16 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             file_unit: The unit the file's values are in, whatever it declares (docs/adr/0257
                 §1). Absent: honour the source unit in every project; an undeclared source
                 uses the project unit (metres with a coordinate system).
-            from_heights: What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
-                system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
-                moves the coordinates.
             group: The group at the top of the tree the new layers go into, found by its
                 name or made. Absent: one named after the file; empty: the top of the tree.
             layers: A file's layer (its name in the file) → the drawing's layer (its id)
                 its objects go onto. A layer not named here goes onto the drawing's
                 layer of the same name (case and Turkish marks aside), else onto a new
                 layer with the file's look.
-            reproject: Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the
-                projections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;
-                arcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for
-                a system the transforms do not read.
             scale_reference: Calibrate a raw source distance to a real length in metres. Mutually exclusive with fileUnit.
             skip_layers: The file's layers (by their names in the file) whose objects are left out.
-            srid: The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-                the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
-                project's takes its coordinates as they are. Unit: epsg.
-            z: The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
-                (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
+            srid: The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The
+                coordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`). Unit: epsg.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -885,14 +799,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), request_id=request_id, expected=expected)
 
     def plan(
@@ -906,14 +817,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> DxfImported:
         """What it would write, with nothing written; the plan's ``revision``, given as
         ``expected_revision``, writes exactly this plan or nothing.
@@ -925,14 +833,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def validate(
@@ -946,14 +851,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
         A refusal raises as for the call.
@@ -965,14 +867,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ))
 
     def answer(
@@ -986,14 +885,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected_revision: str | None | Unset = UNSET,
         explode_blocks: bool | Unset = UNSET,
         file_unit: FileUnit | FileUnitName | None | Unset = UNSET,
-        from_heights: HeightReference | None | Unset = UNSET,
         group: str | None | Unset = UNSET,
         layers: Mapping[str, str] | Unset = UNSET,
-        reproject: bool | Unset = UNSET,
         scale_reference: CadImportScale | None | Unset = UNSET,
         skip_layers: Sequence[str] | Unset = UNSET,
         srid: int | None | Unset = UNSET,
-        z: ZMove | ZMoveName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -1010,14 +906,11 @@ class _FileImportNcz(LocalCommand[ImportDxf, DxfImported, DxfImported]):
             expected_revision=expected_revision,
             explode_blocks=explode_blocks,
             file_unit=file_unit,
-            from_heights=from_heights,
             group=group,
             layers=_opt(layers, lambda x: dict(x)),
-            reproject=reproject,
             scale_reference=scale_reference,
             skip_layers=_opt(skip_layers, lambda x: list(x)),
             srid=srid,
-            z=z,
         ), op=op, request_id=request_id, expected=expected)
 
 

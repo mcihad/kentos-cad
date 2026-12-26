@@ -23,9 +23,6 @@ pub const FILE_IMPORT_DXF_VERSION: u32 = 1;
 /// `layers.<name>`), `layer_locked` (a target the objects cannot go onto),
 /// `nothing_to_import` (no object left to take). Warnings: `unit_assumed`,
 /// `block_units_differ`, `import_losses`.
-/// A move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;
-/// `heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer
-/// that cannot be followed; `z_dropped` warns of Zs dropped.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -69,27 +66,11 @@ pub struct ImportDxf {
     /// The drawing's revision the input was prepared against.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expected_revision: Option<String>,
-    /// The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:
-    /// the one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the
-    /// project's takes its coordinates as they are.
+    /// The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The
+    /// coordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
     pub srid: Option<u32>,
-    /// Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the
-    /// projections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;
-    /// arcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for
-    /// a system the transforms do not read.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub reproject: bool,
-    /// What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical
-    /// system and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`
-    /// moves the coordinates.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub from_heights: Option<crate::HeightReference>,
-    /// The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts
-    /// (`vertical_datum`): turned (`geoid`) or dropped (`drop`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub z: Option<crate::ZMove>,
 }
 
 /// A layer an import made.
@@ -148,10 +129,6 @@ pub struct DxfImported {
     pub report: serde_json::Value,
     /// The drawing's revision after the step (plan: before it).
     pub revision: String,
-    /// What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were
-    /// not moved or no object moved has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub z: Option<crate::ZsMoved>,
 }
 
 #[cfg(test)]

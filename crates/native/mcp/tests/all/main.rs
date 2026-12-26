@@ -1,8 +1,5 @@
 //! The MCP server's tests as one program (docs/adr/9400 §5): each file of this folder is a module of it, so the
 //! host is linked once. A new test file is declared here.
-//!
-//! Two tests stay programs of their own beside this folder (`package_grids.rs`, `package_grids_found.rs`): each sets
-//! `KENTOS_GRID_DIR` for its whole process.
 
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
@@ -73,8 +70,6 @@ mod agent_veil;
 mod arch_audit_exceptions;
 mod bim_package;
 mod cad_save;
-mod crs_area_polygons_measured_k;
-mod crs_point_notes;
 mod dimension_levels;
 mod dimension_sets;
 mod drawing_inspect;

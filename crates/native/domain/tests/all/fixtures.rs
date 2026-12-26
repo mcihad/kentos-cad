@@ -420,7 +420,6 @@ fn apply(doc: &mut Document, state: &mut State, step: &Value, at: &str) -> Outco
             };
             let new = NewLayer {
                 frozen: None,
-                source_crs: None,
                 geometry: None,
                 // A data layer's table, as `LayerInit` carries it.
                 data: match layer.get("data") {

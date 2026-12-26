@@ -8,12 +8,18 @@
 use iced::Element;
 use iced::widget::column;
 use kentos_commands::{CommandResult, DrawingUnit, UnitGeometry, UnitsChange};
-use kentos_interaction::ground::trimmed;
 use kentos_native_application::units_change;
 use kentos_ui::label;
 use kentos_ui::widget::{Banner, Dialog, overlay};
 
 use crate::exchange::words;
+
+/// A number as the question writes it: at most four decimals, no trailing zeros.
+fn trimmed(v: f64) -> String {
+    let s = kentos_interaction::fixed(v, 4);
+    let s = s.trim_end_matches('0').trim_end_matches('.');
+    if s == "-0" { "0" } else { s }.to_owned()
+}
 
 /// The question as the plan of keeping the numbers answers it.
 #[derive(Debug, Clone, PartialEq)]

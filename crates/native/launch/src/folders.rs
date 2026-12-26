@@ -34,7 +34,7 @@ pub enum Folder {
     /// What the user collects and takes along: their own symbols, form sections, the launcher's apps.
     Library,
     /// This computer's own files, large or of no use on another: recovery copies, the copies and drafts of cloud
-    /// projects, sheet books, grids, downloads.
+    /// projects, sheet books, downloads.
     Device,
     /// What a program remembers from one run to the next: the recent files, each drawing's last view, logs.
     State,

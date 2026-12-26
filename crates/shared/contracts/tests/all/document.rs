@@ -162,73 +162,28 @@ fn a_drawing_unit_is_a_local_projects() {
     );
 }
 
-/// The second coordinate system (docs/adr/0167 §1): written only when there
-/// is one, read back as written; a local project and the project's own
-/// system have none.
+/// A project's own definition (docs/adr/0168): read from and written as JSON; kept only where it may be
+/// (`sanitized`), by its rules.
 #[test]
-fn a_second_system_is_another_system() {
-    use kentos_contracts::ProjectSettings;
-    let read = |json: &str| -> ProjectSettings { serde_json::from_str(json).expect("settings") };
-    let base = r#""lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000"#;
-    let tm30 = read(&format!(r#"{{"srid":5254,{base},"secondSrid":2320}}"#));
-    assert_eq!((tm30.second_srid, tm30.second()), (Some(2320), Some(2320)));
-    assert!(
-        serde_json::to_string(&tm30)
-            .expect("json")
-            .contains(r#""secondSrid":2320"#)
-    );
-    let none = read(&format!(r#"{{"srid":5254,{base}}}"#));
-    assert_eq!((none.second_srid, none.second()), (None, None));
-    assert!(
-        !serde_json::to_string(&none)
-            .expect("json")
-            .contains("secondSrid")
-    );
-    let own = ProjectSettings {
-        second_srid: Some(5254),
-        ..tm30.clone()
-    };
-    assert_eq!(own.second(), None);
-    let local = ProjectSettings { srid: 0, ..tm30 };
-    assert_eq!(local.second(), None);
-}
-
-/// A project's own definitions and datum choices (docs/adr/0168): read from
-/// and written as JSON; kept only where they may be (`sanitized`), each by
-/// its rules, a pair of datums chosen for at most once.
-#[test]
-fn a_projects_own_systems_keep_their_rules() {
+fn a_project_s_own_system_keeps_its_rules() {
     use kentos_contracts::ProjectSettings;
     let read = |json: &str| -> ProjectSettings { serde_json::from_str(json).expect("settings") };
     let base = r#""lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000"#;
     let site = r#"{"name":"Şantiye","system":{"kind":"local","base":{"srid":5255},"plane":{"kind":"similarity","east":1.0,"north":2.0,"rotation":12.5,"scale":1.0}}}"#;
-    let choice = r#"{"from":"ED50","to":"TUREF","name":"Bölge 7","helmert":{"translation":[1.0,2.0,3.0],"rotation":[0.0,0.0,0.5],"scale":1.0,"convention":"coordinateFrame"}}"#;
-    let own = read(&format!(
-        r#"{{"srid":0,{base},"customCrs":{site},"secondSrid":5255,"datumTransforms":[{choice}]}}"#
-    ));
+    let own = read(&format!(r#"{{"srid":0,{base},"customCrs":{site}}}"#));
     assert!(own.has_system());
-    assert_eq!(own.second(), Some(5255));
     assert_eq!(own.clone().sanitized(), own);
     let json = serde_json::to_string(&own).expect("json");
     assert!(json.contains(r#""customCrs":{"name":"Şantiye""#), "{json}");
     assert_eq!(read(&json), own);
-    // A definition with an EPSG code goes; so does a second definition beside a second EPSG code.
+    // A definition with an EPSG code goes.
     let coded = ProjectSettings {
         srid: 5254,
         ..own.clone()
     }
     .sanitized();
     assert_eq!(coded.custom_crs, None);
-    let both = ProjectSettings {
-        second_custom_crs: own.custom_crs.clone(),
-        ..own.clone()
-    }
-    .sanitized();
-    assert_eq!(
-        (both.second_srid, both.second_custom_crs),
-        (Some(5255), None)
-    );
-    // A plane that folds, or a pair chosen twice, is not kept.
+    // A plane that folds is not kept.
     let folding = site
         .replace(
             r#"{"kind":"similarity","east":1.0,"north":2.0,"rotation":12.5,"scale":1.0}"#,
@@ -244,71 +199,6 @@ fn a_projects_own_systems_keep_their_rules() {
             .is_some()
     );
     assert_eq!(folded.sanitized().custom_crs, None);
-    let reversed = choice.replace(
-        r#""from":"ED50","to":"TUREF""#,
-        r#""from":"TUREF","to":"ED50""#,
-    );
-    let twice = read(&format!(
-        r#"{{"srid":5254,{base},"datumTransforms":[{choice},{reversed}]}}"#
-    ));
-    assert!(kentos_contracts::crs::choices_problem(&twice.datum_transforms).is_some());
-    assert!(twice.sanitized().datum_transforms.is_empty());
-}
-
-#[test]
-fn a_ground_height_and_the_reduction_to_the_grid_keep_their_rules() {
-    use kentos_contracts::{GROUND_HEIGHTS, ProjectSettings, SurveySettings};
-    // a mean ellipsoidal height within [−500, 9000] m;
-    // the reduction to the grid only with one.
-    assert_eq!(GROUND_HEIGHTS, (-500.0, 9000.0));
-    let with = |h: Option<f64>, r: Option<bool>| SurveySettings {
-        ground_height: h,
-        reduce_to_grid: r,
-        ..SurveySettings::default()
-    };
-    assert_eq!(with(Some(850.0), None).problem(), None);
-    assert_eq!(with(Some(-500.0), Some(true)).problem(), None);
-    assert_eq!(
-        with(Some(9000.5), None).problem().as_deref(),
-        Some("ortalama elipsoit yüksekliği 9000.5 m; −500 ile 9000 arasında olmalı")
-    );
-    assert_eq!(
-        with(None, Some(true)).problem().as_deref(),
-        Some("uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister")
-    );
-    assert_eq!(with(None, Some(false)).problem(), None);
-    assert!(with(Some(1.0), None).has_ground());
-    assert!(with(None, Some(false)).has_ground());
-    assert!(!SurveySettings::default().has_ground());
-    // As a project keeps them: a height that holds, the reduction only when
-    // asked for and with one; nothing left, none.
-    assert_eq!(with(Some(f64::NAN), Some(true)).sanitized(), None);
-    assert_eq!(with(None, Some(true)).sanitized(), None);
-    assert_eq!(
-        with(Some(120.0), Some(false)).sanitized(),
-        Some(with(Some(120.0), None))
-    );
-    assert_eq!(
-        with(Some(120.0), Some(true)).sanitized(),
-        Some(with(Some(120.0), Some(true)))
-    );
-    let mut settings: ProjectSettings = serde_json::from_str(
-        r#"{"srid":5254,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000}"#,
-    )
-    .expect("settings");
-    assert_eq!(settings.ground_height(), None);
-    assert!(!settings.reduces_to_grid());
-    settings.survey = Some(with(Some(850.0), Some(true)));
-    assert_eq!(settings.ground_height(), Some(850.0));
-    assert!(settings.reduces_to_grid());
-    // In JSON: `groundHeight` and `reduceToGrid` in the survey settings.
-    let json = serde_json::to_string(&settings).expect("json");
-    assert!(
-        json.contains(r#""survey":{"groundHeight":850.0,"reduceToGrid":true}"#),
-        "{json}"
-    );
-    settings.survey = Some(with(Some(850.0), None));
-    assert!(!settings.reduces_to_grid());
 }
 
 #[test]

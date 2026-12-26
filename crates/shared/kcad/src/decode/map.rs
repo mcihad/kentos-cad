@@ -217,10 +217,10 @@ pub(super) fn map_work(
 }
 
 /// Schema 85's heights (docs/adr/0519 §1): the kind (`ellipsoidal`, `orthometric`; not `unknown`, which a project
-/// does not keep), the vertical system and the geoid model, checked by their rules.
+/// does not keep) and the vertical system, checked by their rules.
 pub(super) fn height_reference(r: &mut Reader<'_>) -> Result<HeightReference, KcadError> {
     let at = r.position();
-    let (mut kind, mut vertical_srid, mut geoid) = (None, None, None);
+    let (mut kind, mut vertical_srid) = (None, None);
     map(r, |r, key| {
         match key {
             "kind" => {
@@ -240,21 +240,6 @@ pub(super) fn height_reference(r: &mut Reader<'_>) -> Result<HeightReference, Kc
                 });
             }
             "verticalSrid" => vertical_srid = Some(r.uint(u64::from(u32::MAX))? as u32),
-            "geoid" => {
-                let (mut name, mut sha256) = (None, None);
-                map(r, |r, key| {
-                    match key {
-                        "name" => name = Some(text(r)?),
-                        "sha256" => sha256 = Some(text(r)?),
-                        _ => return Err(unknown(r)),
-                    }
-                    Ok(())
-                })?;
-                geoid = Some(GeoidModel {
-                    name: required(r, name, "name")?,
-                    sha256,
-                });
-            }
             _ => return Err(unknown(r)),
         }
         Ok(())
@@ -262,7 +247,6 @@ pub(super) fn height_reference(r: &mut Reader<'_>) -> Result<HeightReference, Kc
     let h = HeightReference {
         kind: required(r, kind, "kind")?,
         vertical_srid,
-        geoid,
     };
     match h.problem() {
         Some((_, why)) => Err(r.fail_at(Code::BadValue, at, &why)),
@@ -272,8 +256,7 @@ pub(super) fn height_reference(r: &mut Reader<'_>) -> Result<HeightReference, Kc
 
 /// Schema 14's survey settings, checked whole: at least
 /// one, k within [−1, 1], tolerances above zero; schema 15's traverse
-/// tolerances too; schema 16's ground height within [−500, 9000] m and its
-/// reduction to the grid only with one; schema 28's a priori
+/// tolerances too; schema 28's a priori
 /// standard deviations above zero, the parts per million and the centering
 /// not below.
 pub(super) fn survey_settings(
@@ -291,8 +274,6 @@ pub(super) fn survey_settings(
             "twoWay" if has.traverse_tolerances => s.two_way = Some(r.float()?),
             "traverseAngle" if has.traverse_tolerances => s.traverse_angle = Some(r.float()?),
             "traverseCoord" if has.traverse_tolerances => s.traverse_coord = Some(r.float()?),
-            "groundHeight" if has.ground => s.ground_height = Some(r.float()?),
-            "reduceToGrid" if has.ground => s.reduce_to_grid = Some(r.bool()?),
             "sigmaDirection" if has.survey_sigmas => s.sigma_direction = Some(r.float()?),
             "sigmaDistance" if has.survey_sigmas => s.sigma_distance = Some(r.float()?),
             "sigmaPpm" if has.survey_sigmas => s.sigma_ppm = Some(r.float()?),

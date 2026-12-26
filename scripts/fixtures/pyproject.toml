@@ -17,7 +17,7 @@ dependencies = [
     "mpmath==1.4.1",
     "sympy==1.14.0",
     "numpy==2.5.4",
-    # PROJ 9.8.1'i ve onun EPSG veritabanını içinde taşır (crs_vertical_cases'in alan sınırları bu veritabanınındır).
+    # PROJ 9.8.1'i ve onun EPSG veritabanını içinde taşır (tm_cases ve north_cases'in başvurusu).
     "pyproj==3.8.0",
     "shapely==2.2.0",
     "triangle==20250106",

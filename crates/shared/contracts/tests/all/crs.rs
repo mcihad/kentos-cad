@@ -1,6 +1,6 @@
 //! The CRS registry file (`fixtures/crs/v1/registry.json`, written from the single source of CRS metadata) checked
 //! against EPSG facts written out here independently: SRID ↔ zone, ellipsoid, scale factor and false origin of every
-//! system, and the TUREF zone suggestion (nearest central meridian; on a boundary the western zone).
+//! system.
 
 use serde_json::Value;
 
@@ -50,10 +50,6 @@ fn is_a_versioned_file_with_unique_srids() {
     unique.sort();
     unique.dedup();
     assert_eq!(unique.len(), srids.len());
-    assert_eq!(
-        system(&f, f["defaultSrid"].as_u64().unwrap())["name"],
-        "TUREF / TM36"
-    );
 }
 
 #[test]
@@ -83,14 +79,6 @@ fn matches_epsg_for_every_zone() {
         );
         assert_tm(system(&f, 32600 + zone), "WGS84", "WGS84", cm, 0.9996);
     }
-    for (srid, datum) in [(5252, "TUREF"), (4326, "WGS84")] {
-        let s = system(&f, srid);
-        assert_eq!(
-            (&s["kind"], &s["datum"], &s["unit"]),
-            (&"geographic".into(), &datum.into(), &"degree".into())
-        );
-    }
-    assert_eq!(system(&f, 3857)["projection"], "Pseudo-Mercator");
 }
 
 /// SRID 0 is the local system (docs/adr/0165 §2): no coordinate system, no
@@ -106,24 +94,5 @@ fn srid_zero_is_the_local_system() {
     );
     for absent in ["ellipsoid", "projection", "centralMeridian", "scaleFactor"] {
         assert!(local.get(absent).is_none(), "{absent}");
-    }
-}
-
-#[test]
-fn suggests_the_nearest_turef_zone() {
-    let f = file();
-    let cases = f["zoneSuggestions"].as_array().unwrap();
-    assert!(cases.len() >= 10);
-    for c in cases {
-        let lon = c["lon"].as_f64().unwrap();
-        // Nearest of 27, 30 … 45; a tie keeps the western (first) meridian.
-        let mut best = 27.0f64;
-        for cm in (30..=45).step_by(3).map(f64::from) {
-            if (cm - lon).abs() < (best - lon).abs() {
-                best = cm;
-            }
-        }
-        let srid = 5253 + ((best - 27.0) / 3.0) as u64;
-        assert_eq!(c["srid"].as_u64(), Some(srid), "boylam {lon}");
     }
 }

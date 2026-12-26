@@ -45,9 +45,9 @@ pub(crate) use road::{
 use kentos_contracts::{
     AngleUnit, AnnotationHeights, AnnotationKind, AreaUnit, Bounds, CadWork, ColumnRefers,
     DOCUMENT_FORMAT, DOCUMENT_VERSION, DOCUMENT_VERSION_2, DocumentSnapshotV2, DrawingFont,
-    DrawingUnit, FieldChoice, FieldColumn, GeoidModel, HeightKind, HeightReference, LayerField,
-    LayerFieldKind, LayerNode, LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle,
-    LengthStyle, LineType, MAX_ANNOTATION_MM, MigrationSource, PointStyle, PointSymbol, ProjectId,
+    DrawingUnit, FieldChoice, FieldColumn, HeightKind, HeightReference, LayerField, LayerFieldKind,
+    LayerNode, LayerNodeType, LayerSnap, LayerState, LayerStateNode, LayerStyle, LengthStyle,
+    LineType, MAX_ANNOTATION_MM, MigrationSource, PointStyle, PointSymbol, ProjectId,
     ProjectSettings, ProjectStyles, SurveySettings, TopologyDecision, TopologyException,
     TopologyProfile, TopologyRule, TopologyRuleKind, TopologyScope, TopologySettings, Vec2,
     Workspace, annotation_mm_holds, layer_fields_problem, layer_states_problem,

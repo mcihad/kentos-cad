@@ -192,12 +192,12 @@ fn the_readers_errors_name_their_places() {
     let refused = |name: &str| kentos_kcad::decode(&read(name)).expect_err(name);
     for (file, code, place) in [
         (
-            "broken/polyline-parts-in-schema-16.kcad",
+            "broken/polyline-parts-in-schema-15.kcad",
             Code::UnknownField,
             "polyline/parts",
         ),
         (
-            "broken/point-parts-in-schema-16.kcad",
+            "broken/point-parts-in-schema-15.kcad",
             Code::UnknownField,
             "point/parts",
         ),

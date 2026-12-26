@@ -66,20 +66,12 @@ pub const SCHEMA_WITH_LAYER_SNAP: u32 = 10;
 /// refuses a drawing that names one rather than read its millimetres as metres.
 pub const SCHEMA_WITH_DRAWING_UNIT: u32 = 11;
 
-/// Document schema 12 (docs/specs/kcad-v2.md §6.1): schema 11 and the
-/// project's second coordinate system, the settings' `secondSrid`
-/// (docs/adr/0167 §1). A writer writes it only when the project has one: any
-/// other drawing stays 11 or older, byte for byte, and a reader of those still
-/// opens it; one of those refuses a drawing that has one rather than drop it
-/// unseen at the next save.
-pub const SCHEMA_WITH_SECOND_SRID: u32 = 12;
-
-/// Document schema 13 (docs/specs/kcad-v2.md §6.1): schema 12 and the
-/// project's own coordinate systems and datum choices, the settings'
-/// `customCrs`, `secondCustomCrs` and `datumTransforms` (docs/adr/0168). A
-/// writer writes it only when the project has one of them: any other drawing
-/// stays 12 or older, byte for byte; a reader of those refuses a drawing that
-/// has one rather than open a project of its own system as one without any.
+/// Document schema 13 (docs/specs/kcad-v2.md §6.1): schema 11 and the
+/// project's own coordinate system, the settings' `customCrs`
+/// (docs/adr/0168). A writer writes it only when the project has one: any
+/// other drawing stays 11 or older, byte for byte; a reader of those refuses a
+/// drawing that has one rather than open a project of its own system as one
+/// without any.
 pub const SCHEMA_WITH_CUSTOM_CRS: u32 = 13;
 
 /// Document schema 14 (docs/specs/kcad-v2.md §6.1): schema 13 and the
@@ -98,15 +90,7 @@ pub const SCHEMA_WITH_SURVEY: u32 = 14;
 /// check a traverse against none.
 pub const SCHEMA_WITH_TRAVERSE_TOLERANCES: u32 = 15;
 
-/// Document schema 16 (docs/specs/kcad-v2.md §6.1): schema 15 and the
-/// survey settings' ground, `groundHeight` and `reduceToGrid`.
-/// A writer writes it only when the project has one
-/// of them: any other drawing stays 15 or older, byte for byte; a reader of
-/// those refuses a drawing that has them rather than give ground values at
-/// another height or leave its lengths on the ground.
-pub const SCHEMA_WITH_GROUND: u32 = 16;
-
-/// Document schema 17 (docs/specs/kcad-v2.md §6.1): schema 16 and the
+/// Document schema 17 (docs/specs/kcad-v2.md §6.1): schema 15 and the
 /// multi-part polyline and multi-point object, a polyline's and a point's
 /// `parts` (docs/adr/0174). A writer writes it only when one of them has
 /// them: any other drawing stays 16 or older, byte for byte; a reader of
@@ -462,8 +446,8 @@ pub const SCHEMA_WITH_XREF_PATHS: u32 = 84;
 /// Schema 85 (docs/adr/0351 §1, §2): an insert's `clipping` (its JSON) and an external reference's `page` and
 /// `underlay` (a PDF underlay), written only when the drawing has one.
 pub const SCHEMA_WITH_CLIPPING: u32 = 85;
-/// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind, vertical system and
-/// geoid model) and `coordinateEpoch`, written only when the project names one.
+/// Schema 86 (docs/adr/0519 §1): the settings' `heights` (what the elevations are: their kind and vertical
+/// system), written only when the project names one.
 pub const SCHEMA_WITH_HEIGHTS: u32 = 86;
 /// Schema 87: a network's `turns` (U-turns, turn delays, turn layers) and `levels` (the level fields)
 /// and a speed cost's `periods` (its time profile), written only when a network has one.
@@ -499,9 +483,6 @@ pub const SCHEMA_WITH_TIMED_CLOSURES: u32 = 96;
 /// Schema 97: the settings' `linearEvents`, the project's links of event layers to their routes (their
 /// JSON), written only when the project has one.
 pub const SCHEMA_WITH_LINEAR_EVENTS: u32 = 97;
-/// Schema 98: a layer's `sourceCrs` (the system its objects came from) and the settings' `mapSrid`
-/// (the map's system), written only when a layer has one or the project has one.
-pub const SCHEMA_WITH_SOURCE_CRS: u32 = 98;
 /// Schema 99 (docs/adr/0589): a topology exception's `digest`, its objects' geometry when it was marked, written only
 /// when an exception has one.
 pub const SCHEMA_WITH_EXCEPTION_DIGESTS: u32 = 99;

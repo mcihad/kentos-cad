@@ -7,8 +7,6 @@
 //! implementation; the test below builds the same drawings here and compares them field by field, with the later
 //! decisions written down where they differ.
 
-use std::f64::consts::PI;
-
 use kentos_contracts::{
     AngleUnit, ArchSettings, AreaUnit, Bounds, CadWork, DOCUMENT_FORMAT, DOCUMENT_VERSION,
     DocumentSnapshotV1, DrawingFont, DrawingUnit, LabelPlacement, LabelStyle, LayerNode,
@@ -25,8 +23,6 @@ pub const NEW_PROJECT_NAME: &str = "Yeni proje";
 pub const CAD_ACTIVE_LAYER: &str = "cizim";
 /// Where the work area of a zone lies: the middle of
 /// Türkiye's longitudes and latitudes, a northing near its centre.
-const WORK_LON: f64 = 35.0;
-const WORK_LAT: f64 = 39.0;
 const WORK_NORTHING: f64 = 4_320_000.0;
 
 /// What a new project is made with.
@@ -46,7 +42,6 @@ pub struct NewProject {
 /// The default units of a project.
 pub fn default_settings(srid: u32) -> ProjectSettings {
     ProjectSettings {
-        map_srid: None,
         auto_select: None,
         edit_grouping: None,
         leader_styles: Vec::new(),
@@ -63,7 +58,6 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         standard_exceptions: Vec::new(),
         review_notes: Vec::new(),
         heights: None,
-        coordinate_epoch: None,
         working_elevation: None,
         road: None,
         map_work: None,
@@ -93,10 +87,7 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         cad_work: Some(CadWork::Architecture),
         drawing_font: Some(DrawingFont::Barlow),
         drawing_unit: None,
-        second_srid: None,
         custom_crs: None,
-        second_custom_crs: None,
-        datum_transforms: Vec::new(),
         layer_states: Vec::new(),
         view_templates: Vec::new(),
         survey: None,
@@ -181,21 +172,6 @@ pub fn work_area_centre(crs: &System) -> Vec2 {
     if crs.is_local() {
         return Vec2 { x: 0.0, y: 0.0 };
     }
-    if crs.kind == "geographic" {
-        return Vec2 {
-            x: WORK_LON,
-            y: WORK_LAT,
-        };
-    }
-    if crs.projection.as_deref() == Some("Pseudo-Mercator") {
-        let r = 6_378_137.0;
-        let x = r * (WORK_LON * PI / 180.0);
-        let y = r * kentos_num::ln(kentos_num::tan(PI / 4.0 + WORK_LAT * PI / 360.0));
-        return Vec2 {
-            x: (x / 1000.0).round() * 1000.0,
-            y: (y / 1000.0).round() * 1000.0,
-        };
-    }
     Vec2 {
         x: crs.false_easting.unwrap_or(500_000.0),
         y: crs.false_northing.unwrap_or(0.0) + WORK_NORTHING,
@@ -217,16 +193,14 @@ pub fn start_view(crs: &System, plot_scale: f64) -> Bounds {
             max_y: A3.1 * plot_scale,
         };
     }
-    sheet_around(work_area_centre(crs), plot_scale, crs.unit == "degree")
+    sheet_around(work_area_centre(crs), plot_scale)
 }
 
 /// One paper sheet (50 × 37.5 cm) at the plot scale around `p`: what a new,
-/// empty project shows first. In a geographic system the sheet's metres are
-/// turned into degrees roughly; a start view needs no precision.
-pub fn sheet_around(p: Vec2, plot_scale: f64, degrees: bool) -> Bounds {
-    let k = if degrees { 1.0 / 111_320.0 } else { 1.0 };
-    let w = 0.25 * plot_scale * k;
-    let h = 0.1875 * plot_scale * k;
+/// empty project shows first.
+pub fn sheet_around(p: Vec2, plot_scale: f64) -> Bounds {
+    let w = 0.25 * plot_scale;
+    let h = 0.1875 * plot_scale;
     Bounds {
         min_x: p.x - w,
         min_y: p.y - h,
@@ -247,7 +221,6 @@ fn style(color: &str, line_weight: Option<f64>) -> LayerStyle {
 fn node(id: &str, name: &str, style: LayerStyle) -> LayerNode {
     LayerNode {
         mobile: None,
-        source_crs: None,
         geometry: None,
         table_styles: Vec::new(),
         subtypes: None,
@@ -397,7 +370,7 @@ mod tests {
     fn an_unknown_system_is_refused_and_a_sheet_is_half_a_metre_wide_on_paper() {
         let refused = new_project(&choices(1234, false));
         assert!(refused.expect_err("unknown").contains("EPSG:1234"));
-        let b = sheet_around(Vec2 { x: 0.0, y: 0.0 }, 1000.0, false);
+        let b = sheet_around(Vec2 { x: 0.0, y: 0.0 }, 1000.0);
         assert_eq!((b.max_x - b.min_x, b.max_y - b.min_y), (500.0, 375.0));
     }
 

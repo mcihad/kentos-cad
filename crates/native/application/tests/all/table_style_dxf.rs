@@ -40,7 +40,6 @@ fn import(doc: &mut Document, bytes: &[u8]) {
             .map(|l| (l.name.clone(), LayerTarget::Existing("0".into())))
             .collect(),
         group: None,
-        source_srid: None,
     };
     let styles = Styles {
         text: read.text_styles,

@@ -28,7 +28,6 @@ fn units(app: &mut App) {
     let doc = app.document.as_mut().expect("a drawing");
     let mut s = doc.settings().clone();
     s.srid = 0;
-    s.second_srid = None;
     s.drawing_unit = Some(DrawingUnit::Mm);
     s.angle_unit = kentos_commands::AngleUnit::Deg;
     s.plot_scale = 20.0;

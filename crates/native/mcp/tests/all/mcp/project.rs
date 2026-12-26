@@ -397,17 +397,7 @@ fn an_agent_changes_the_unit_and_measures_in_a_batch() {
     let m = &many["structuredContent"];
     assert_eq!(m["totals"]["area"], 12.0, "{m}");
     assert_eq!(m["units"]["drawing"], "mm");
-    assert_eq!(m["basis"]["method"], "plane");
-    let no_system = call(
-        &mut server,
-        "drawing.measure",
-        json!({ "drawing": drawing, "uid": uid, "method": "ellipsoid" }),
-    );
-    assert_eq!(no_system["isError"], true);
-    assert_eq!(
-        no_system["structuredContent"]["error"]["code"],
-        "method_unavailable"
-    );
+    assert_eq!(m["basis"]["kind"], "local");
 }
 
 /// An agent takes a DXF in (docs/adr/0257 §3): the tool is the catalog's, not

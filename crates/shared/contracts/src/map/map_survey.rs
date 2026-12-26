@@ -964,7 +964,7 @@ pub fn solution_numbers_problem(s: &SurveySolution) -> Option<(&'static str, Str
     if s.srid == 0 {
         return Some(("srid", "çözümün çerçevesi bir EPSG kodu olmalı".into()));
     }
-    if let Some(why) = s.epoch.and_then(crate::epoch_problem) {
+    if let Some(why) = s.epoch.and_then(epoch_problem) {
         return Some(("epoch", why));
     }
     if !(s.antenna_applied.is_finite() && (0.0..=MOST_ANTENNA_HEIGHT).contains(&s.antenna_applied))
@@ -1048,7 +1048,7 @@ pub fn map_survey_problem(survey: &MapSurvey) -> Option<(String, String)> {
         {
             return fail(at("work"), "bağlı harita işi öğesi is-N kimliğiyle verilir");
         }
-        if let Some(why) = c.epoch.and_then(crate::epoch_problem) {
+        if let Some(why) = c.epoch.and_then(epoch_problem) {
             return fail(at("epoch"), &why);
         }
         if let Some(g) = &c.velocity
@@ -1370,7 +1370,7 @@ pub fn known_numbers_problem(k: &SurveyKnown) -> Option<(&'static str, String)> 
             "bilinen noktanın çerçevesi bir EPSG kodu olmalı".into(),
         ));
     }
-    if let Some(why) = k.epoch.and_then(crate::epoch_problem) {
+    if let Some(why) = k.epoch.and_then(epoch_problem) {
         return Some(("epoch", why));
     }
     if k.sigma
@@ -1576,7 +1576,7 @@ fn network_problem<'a>(
         if a.srid == 0 {
             return fail(at("srid"), "dengelemenin çerçevesi bir EPSG kodu olmalı");
         }
-        if let Some(why) = a.epoch.and_then(crate::epoch_problem) {
+        if let Some(why) = a.epoch.and_then(epoch_problem) {
             return fail(at("epoch"), &why);
         }
     }
@@ -1797,4 +1797,11 @@ mod tests {
         twice.sessions[0].id = "kp-1".into();
         assert_eq!(twice.problem().map(|p| p.0), Some("sessions[0].id".into()));
     }
+}
+
+/// What is wrong with a coordinate epoch, or none.
+fn epoch_problem(epoch: f64) -> Option<String> {
+    (!(epoch.is_finite() && (1900.0..=2100.0).contains(&epoch))).then(|| {
+        "koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı (2023.5 gibi)".to_owned()
+    })
 }

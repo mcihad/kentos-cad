@@ -1,5 +1,5 @@
-//! KentOS's native project model: the coordinate system registry ([`crs`]), the project's systems as the
-//! transforms read them ([`systems`], docs/adr/0168), its variables as Proje ayarları › Değişkenler types them
+//! KentOS's native project model: the coordinate system registry ([`crs`]), the project's own system
+//! ([`systems`], docs/adr/0168), its variables as Proje ayarları › Değişkenler types them
 //! ([`variable_form`]) and the `@` values its texts read ([`variables`]), the scales a drawing is made at ([`scales`]),
 //! the drawing a new project starts as ([`new_project`]) and the same choices asked by name from a script or an agent
 //! ([`new_request`]). The desktop and the headless command host (Python, AI) use the same.
@@ -20,4 +20,3 @@ pub mod scales;
 pub mod systems;
 pub mod variable_form;
 pub mod variables;
-pub mod wkt2;

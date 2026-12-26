@@ -64,8 +64,7 @@ fn epsg_codes(text: &str) -> Vec<u32> {
 }
 
 /// A sheet's texts that name a coordinate system other than the project's
-/// (the grid, datum and epoch from the same project information): an EPSG code that is not the project's own, its
-/// second or its map's; a datum family the project's system is not on, in a text that names none of the project's.
+/// (the grid and the datum from the same project information): an EPSG code that is not the project's own; a datum family the project's system is not on, in a text that names none of the project's.
 /// The `@` values (`@epsg_kodu`, `@datum`, `@koordinat_sistemi`) say it from the project.
 pub(crate) fn crs_texts(
     settings: &kentos_contracts::ProjectSettings,
@@ -76,10 +75,6 @@ pub(crate) fn crs_texts(
     else {
         return Vec::new();
     };
-    let known: Vec<u32> = [Some(settings.srid), settings.second_srid, settings.map_srid]
-        .into_iter()
-        .flatten()
-        .collect();
     let family = DATUMS.iter().find(|(id, _)| *id == own.datum);
     let mut out = Vec::new();
     for (item, _) in scene.all() {
@@ -89,7 +84,7 @@ pub(crate) fn crs_texts(
         let words = literal(&t.content);
         let upper = words.to_ascii_uppercase();
         let names = |list: &[&str]| list.iter().any(|w| upper.contains(w));
-        let foreign_code = epsg_codes(&words).into_iter().find(|c| !known.contains(c));
+        let foreign_code = epsg_codes(&words).into_iter().find(|c| *c != settings.srid);
         let foreign_datum = family.and_then(|(_, own_words)| {
             (!names(own_words))
                 .then(|| {

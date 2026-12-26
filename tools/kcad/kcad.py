@@ -108,18 +108,13 @@ SCHEMA_WITH_DIMENSIONS = 9
 SCHEMA_WITH_LAYER_SNAP = 10
 # Schema 11: schema 10 and a local project's drawing unit, the settings' `drawingUnit` (docs/adr/0165 §2).
 SCHEMA_WITH_DRAWING_UNIT = 11
-# Schema 12: schema 11 and the project's second coordinate system, the settings' `secondSrid` (docs/adr/0167 §1).
-SCHEMA_WITH_SECOND_SRID = 12
-# Schema 13: schema 12 and the project's own coordinate systems and datum choices, the settings' `customCrs`,
-# `secondCustomCrs` and `datumTransforms` (docs/adr/0168).
+# Schema 13: schema 11 and the project's own coordinate system, the settings' `customCrs` (docs/adr/0168).
 SCHEMA_WITH_CUSTOM_CRS = 13
 # Schema 14: schema 13 and the project's survey constants and tolerances, the settings' `survey`.
 SCHEMA_WITH_SURVEY = 14
 # Schema 15: schema 14 and the survey settings' traverse tolerances, `twoWay`, `traverseAngle`, `traverseCoord`.
 SCHEMA_WITH_TRAVERSE_TOLERANCES = 15
-# Schema 16: schema 15 and the survey settings' ground, `groundHeight` and `reduceToGrid`.
-SCHEMA_WITH_GROUND = 16
-# Schema 17: schema 16 and multi-part polylines and points, a polyline's and a point's `parts` (docs/adr/0174).
+# Schema 17: schema 15 and multi-part polylines and points, a polyline's and a point's `parts` (docs/adr/0174).
 SCHEMA_WITH_LINE_PARTS = 17
 # Schema 18: schema 17 and the text that writes an object's label, a text's `labelOf` and `labelScale` (docs/adr/0175 §4).
 SCHEMA_WITH_LINKED_TEXTS = 18
@@ -342,7 +337,7 @@ SCHEMA_WITH_XREF_PATHS = 84
 SCHEMA_WITH_CLIPPING = 85
 MAX_CLIPPING_CORNERS = 10_000
 MAX_UNDERLAY_FADE = 80
-# Schema 86: schema 85 and the settings' `heights` and `coordinateEpoch` (docs/adr/0519 §1).
+# Schema 86: schema 85 and the settings' `heights` (docs/adr/0519 §1).
 SCHEMA_WITH_HEIGHTS = 86
 # Schema 87: schema 86 and a network's `turns` and `levels` and a speed cost's `periods`.
 SCHEMA_WITH_NETWORK_TURNS = 87
@@ -369,8 +364,6 @@ SCHEMA_WITH_NETWORK_PROFILES = 95
 SCHEMA_WITH_TIMED_CLOSURES = 96
 # Schema 97: schema 96 and the settings' links of event layers to their routes `linearEvents`.
 SCHEMA_WITH_LINEAR_EVENTS = 97
-# Schema 98: a layer's `sourceCrs` and the settings' `mapSrid`.
-SCHEMA_WITH_SOURCE_CRS = 98
 # Schema 99 (docs/adr/0589 §3): a topology exception's `digest`, its objects' geometry when marked.
 SCHEMA_WITH_EXCEPTION_DIGESTS = 99
 # Schema 100 (docs/adr/0594 §1): a georeference record's `crs`, the targets' system as a definition.
@@ -1144,24 +1137,16 @@ def field_records_ok(raw, count):
     return at == len(raw)
 
 
-SCHEMAS = (DOCUMENT_VERSION, SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_PARTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_LEADERS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_SECOND_SRID, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_GROUND, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_RASTERS, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_SERVICES, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_FILTERS, SCHEMA_WITH_LABELS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_MEASURES, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_NURBS, SCHEMA_WITH_LOOK, SCHEMA_WITH_UCS, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_VIEWS, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_WIPEOUTS, SCHEMA_WITH_FROZEN, SCHEMA_WITH_PATTERNS, SCHEMA_WITH_BLOCK_EXTRAS, SCHEMA_WITH_BLOCK_CARDS, SCHEMA_WITH_DYNAMIC_BLOCKS, SCHEMA_WITH_DIMENSION_RULES, SCHEMA_WITH_DIMENSION_OPTIONS, SCHEMA_WITH_DIMENSION_MARKS, SCHEMA_WITH_OVERRIDES, SCHEMA_WITH_ANNOTATIVE, SCHEMA_WITH_PARAGRAPH_LAYOUT, SCHEMA_WITH_TEXT_FIELDS, SCHEMA_WITH_MULTILEADER, SCHEMA_WITH_TABLE_CELLS, SCHEMA_WITH_HATCH_BOUNDARIES, SCHEMA_WITH_HATCH_GAPS, SCHEMA_WITH_HATCH_EXTRAS, SCHEMA_WITH_FORMS, SCHEMA_WITH_CONSTRAINTS, SCHEMA_WITH_SOURCES, SCHEMA_WITH_WALLS, SCHEMA_WITH_WALL_JOINS, SCHEMA_WITH_OPENINGS, SCHEMA_WITH_SPACES, SCHEMA_WITH_ARCH_ELEMENTS, SCHEMA_WITH_TAGS, SCHEMA_WITH_VIEWMARKS, SCHEMA_WITH_PHASES, SCHEMA_WITH_XREFS, SCHEMA_WITH_XREF_PATHS, SCHEMA_WITH_CLIPPING, SCHEMA_WITH_HEIGHTS, SCHEMA_WITH_NETWORK_TURNS, SCHEMA_WITH_GEOREF, SCHEMA_WITH_JOIN_VIEWS, SCHEMA_WITH_RECORDED_TIME, SCHEMA_WITH_SOURCE_BASES, SCHEMA_WITH_SOURCE_FIELD_BASES, SCHEMA_WITH_NETWORK_TERMINALS, SCHEMA_WITH_NETWORK_CONFIGS, SCHEMA_WITH_NETWORK_PROFILES, SCHEMA_WITH_TIMED_CLOSURES, SCHEMA_WITH_LINEAR_EVENTS, SCHEMA_WITH_SOURCE_CRS, SCHEMA_WITH_EXCEPTION_DIGESTS, SCHEMA_WITH_GEOREF_CRS, SCHEMA_WITH_LINEAGE, SCHEMA_WITH_LAYER_GEOMETRY, SCHEMA_WITH_RASTER_TILES, SCHEMA_WITH_FIELD_KINDS, SCHEMA_WITH_JOIN_SOURCES, SCHEMA_WITH_DATASETS, SCHEMA_WITH_WITHHELD_FIELDS, SCHEMA_WITH_SPACE_COLUMNS, SCHEMA_WITH_SPACE_SCOPE, SCHEMA_WITH_SPACE_SOURCES, SCHEMA_WITH_SPACE_SEPARATORS, SCHEMA_WITH_SPACE_CHOICES, SCHEMA_WITH_DIMENSION_SETS, SCHEMA_WITH_DIMENSION_SET_EDGES, SCHEMA_WITH_RAILINGS, SCHEMA_WITH_SPACE_VOIDS, SCHEMA_WITH_STAIR_ARCS, SCHEMA_WITH_DIMENSION_CROSS, SCHEMA_WITH_RECESSES, SCHEMA_WITH_LEVEL_STATE, SCHEMA_WITH_DIMENSION_LEVELS, SCHEMA_WITH_SCHEDULE_COLUMNS, SCHEMA_WITH_SLABS, SCHEMA_WITH_RAMP_LEVELS, SCHEMA_WITH_STAIR_LEVELS, SCHEMA_WITH_GRID_COLUMN_FORMS, SCHEMA_WITH_CASEWORK, SCHEMA_WITH_DIMENSION_SET_SPANS, SCHEMA_WITH_DIMENSION_SET_SCALES, SCHEMA_WITH_AUDIT_EXCEPTIONS, SCHEMA_WITH_FIXTURES, SCHEMA_WITH_PROFILE_FILES, SCHEMA_WITH_FIELD_COLUMNS, SCHEMA_WITH_TABLE_CONSTRAINTS, SCHEMA_WITH_CAD_WORK, SCHEMA_WITH_LAYER_INDEXES, SCHEMA_WITH_ARCH_BONDS, SCHEMA_WITH_BUILDING_PARTS, SCHEMA_WITH_OPENING_TYPES, SCHEMA_WITH_BUILDING_PROGRAM, SCHEMA_WITH_VIEW_RECIPES, SCHEMA_WITH_MODULES, SCHEMA_WITH_RECIPE_DETAIL, SCHEMA_WITH_SPECIAL_DOORS, SCHEMA_WITH_MODULE_UNITS, SCHEMA_WITH_VIEW_TEMPLATES, SCHEMA_WITH_PROGRAM_SHARES, SCHEMA_WITH_MATERIALS, SCHEMA_WITH_OPTIONS, SCHEMA_WITH_MULTI_SLIDE, SCHEMA_WITH_UNIT_SCHEDULES, SCHEMA_WITH_MODULE_STOREYS, SCHEMA_WITH_SLIDE_MORE, SCHEMA_WITH_OPTION_COMBOS, SCHEMA_WITH_INSTANCE_STOREYS, SCHEMA_WITH_ARC_EDGE_BONDS, SCHEMA_WITH_BLOCK_PUBLICATIONS, SCHEMA_WITH_BLOCK_PARAMETER_GROUPS, SCHEMA_WITH_BLOCK_TYPE_VALUES, SCHEMA_WITH_LATTICE_ARRAYS, SCHEMA_WITH_ROAD_WORK, SCHEMA_WITH_TEXT_ENGINE, SCHEMA_WITH_SHAPE_RESOURCES, SCHEMA_WITH_STANDARD_DOCS, SCHEMA_WITH_ROAD_PAVEMENT, SCHEMA_WITH_ROAD_PIVOT, SCHEMA_WITH_SECTION_BREAKS, SCHEMA_WITH_VOLUME_CURVE, SCHEMA_WITH_CORRIDOR_SAMPLING, SCHEMA_WITH_HAUL_SORTING, SCHEMA_WITH_PROFILE_CROSSINGS, SCHEMA_WITH_VOLUME_HISTORY, SCHEMA_WITH_HAUL_APPROVAL, SCHEMA_WITH_HAUL_NETWORK, SCHEMA_WITH_VOLUME_STATES, SCHEMA_WITH_CUT_BENCHES, SCHEMA_WITH_SLOPE_TRANSITIONS, SCHEMA_WITH_VOLUME_GRID, SCHEMA_WITH_REVIEW_NOTES, SCHEMA_WITH_LONG_PATTERNS, SCHEMA_WITH_EXTRACTION, SCHEMA_WITH_APPROVED_SHEET_TEMPLATES, SCHEMA_WITH_SHX_FONTS, SCHEMA_WITH_TABLE_STYLES, SCHEMA_WITH_DIMENSION_TEXT_STYLES, SCHEMA_WITH_LEADER_TEXT_STYLES, SCHEMA_WITH_MAP_WORK, SCHEMA_WITH_TOPOLOGY_REVIEWS, SCHEMA_WITH_STANDARD_EXCEPTIONS, SCHEMA_WITH_ROAD_GRADES, SCHEMA_WITH_ROAD_OVE, SCHEMA_WITH_MAP_WORK_RELATIVE, SCHEMA_WITH_MAP_SURVEY, SCHEMA_WITH_MAP_SURFACES, SCHEMA_WITH_SURFACE_EDITS, SCHEMA_WITH_MAP_PLATFORMS, SCHEMA_WITH_MAP_DRAWINGS, SCHEMA_WITH_GNSS_NETWORK, SCHEMA_WITH_ROAD_SPEED, SCHEMA_WITH_ROAD_PLACES, SCHEMA_WITH_ROAD_CLOUD_HEIGHTS, SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS, SCHEMA_WITH_ROAD_APPROVAL_SOURCES, SCHEMA_WITH_CUTFILL_DRAWINGS, SCHEMA_WITH_WORK_STAMPS, SCHEMA_WITH_KNOWN_VELOCITIES, SCHEMA_WITH_BOUNDARY_BONDS, SCHEMA_WITH_DRAWING_PROVENANCE, SCHEMA_WITH_APPROVED_OBJECTS, SCHEMA_WITH_APPROVED_PARTS, SCHEMA_WITH_PIPE_PROFILE_DRAWINGS, SCHEMA_WITH_APPROVED_VALUES, SCHEMA_WITH_SURFACE_PASTES, SCHEMA_WITH_REVIEW_DECISIONS, SCHEMA_WITH_PARCEL_REGISTER, SCHEMA_WITH_PLAN_CUT, SCHEMA_WITH_LINE_GROUPS, SCHEMA_WITH_ELLIPSE_TAGS, SCHEMA_WITH_OPENING_CODES, SCHEMA_WITH_PAIY_AREAS, SCHEMA_WITH_ZONING, SCHEMA_WITH_LAND_SHARES, SCHEMA_WITH_SITE_PLAN, SCHEMA_WITH_LOCAL_RULES, SCHEMA_WITH_SPRINKLERS, SCHEMA_WITH_PROVISION_TABLES, SCHEMA_WITH_ROOM_LIST, SCHEMA_WITH_OPENING_SPECS, SCHEMA_WITH_OPENING_PHASES, SCHEMA_WITH_RENOVATION_VIEW, SCHEMA_WITH_SLAB_LAYERS, SCHEMA_WITH_ROOM_HEIGHTS, SCHEMA_WITH_BEAMS, SCHEMA_WITH_COLUMN_MATERIAL, SCHEMA_WITH_BEAM_ROLES, SCHEMA_WITH_ROOFS, SCHEMA_WITH_ROOF_PARTS, SCHEMA_WITH_ROOF_EDGES, SCHEMA_WITH_ROOF_DOWNPIPES, SCHEMA_WITH_STAIR_WINDERS, SCHEMA_WITH_RAILING_OBJECTS, SCHEMA_WITH_GRID_BONDS, SCHEMA_WITH_COLUMN_SIDE_BONDS, SCHEMA_WITH_MODULE_SCOPE, SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS, SCHEMA_WITH_WORK_PROFILES, SCHEMA_WITH_GNSS_SESSIONS, SCHEMA_WITH_PARCEL_DRAFTS, SCHEMA_WITH_ZONING_DRAFTS, SCHEMA_WITH_CLOUD_POSES, SCHEMA_WITH_KEPT_ADJUSTMENTS, SCHEMA_WITH_MONITORING_REVIEWS, SCHEMA_WITH_MODULE_VERSIONS, SCHEMA_WITH_TOOL_LAYERS, SCHEMA_WITH_LAYER_MOBILE, SCHEMA_WITH_NAME_LINKS)
+SCHEMAS = (DOCUMENT_VERSION, SCHEMA_WITH_LINE_WEIGHTS, SCHEMA_WITH_ELEVATIONS, SCHEMA_WITH_PARTS, SCHEMA_WITH_BLOCKS, SCHEMA_WITH_TEXT_EXTRAS, SCHEMA_WITH_LEADERS, SCHEMA_WITH_DIMENSIONS, SCHEMA_WITH_LAYER_SNAP, SCHEMA_WITH_DRAWING_UNIT, SCHEMA_WITH_CUSTOM_CRS, SCHEMA_WITH_SURVEY, SCHEMA_WITH_TRAVERSE_TOLERANCES, SCHEMA_WITH_LINE_PARTS, SCHEMA_WITH_LINKED_TEXTS, SCHEMA_WITH_LAYER_STATES, SCHEMA_WITH_PARAGRAPHS, SCHEMA_WITH_STYLES, SCHEMA_WITH_TABLES, SCHEMA_WITH_HATCH_PATTERNS, SCHEMA_WITH_IMAGES, SCHEMA_WITH_TEXT_PATHS, SCHEMA_WITH_LAYER_FIELDS, SCHEMA_WITH_TOPOLOGY, SCHEMA_WITH_SURVEY_SIGMAS, SCHEMA_WITH_RASTERS, SCHEMA_WITH_ANNOTATION, SCHEMA_WITH_POINT_CLOUDS, SCHEMA_WITH_SERVICES, SCHEMA_WITH_NETWORKS, SCHEMA_WITH_TEMPORAL, SCHEMA_WITH_FILTERS, SCHEMA_WITH_LABELS, SCHEMA_WITH_VARIABLES, SCHEMA_WITH_MULTIDIM, SCHEMA_WITH_MEASURES, SCHEMA_WITH_ATTACHMENTS, SCHEMA_WITH_COMPOSE, SCHEMA_WITH_ADDRESSES, SCHEMA_WITH_DIMENSION_REFS, SCHEMA_WITH_SHEETS, SCHEMA_WITH_REQUESTS, SCHEMA_WITH_POLYLINE_EXTRAS, SCHEMA_WITH_NURBS, SCHEMA_WITH_LOOK, SCHEMA_WITH_UCS, SCHEMA_WITH_IMPERIAL, SCHEMA_WITH_SUBREF_EXTRAS, SCHEMA_WITH_VIEWS, SCHEMA_WITH_ARRAYS, SCHEMA_WITH_WIPEOUTS, SCHEMA_WITH_FROZEN, SCHEMA_WITH_PATTERNS, SCHEMA_WITH_BLOCK_EXTRAS, SCHEMA_WITH_BLOCK_CARDS, SCHEMA_WITH_DYNAMIC_BLOCKS, SCHEMA_WITH_DIMENSION_RULES, SCHEMA_WITH_DIMENSION_OPTIONS, SCHEMA_WITH_DIMENSION_MARKS, SCHEMA_WITH_OVERRIDES, SCHEMA_WITH_ANNOTATIVE, SCHEMA_WITH_PARAGRAPH_LAYOUT, SCHEMA_WITH_TEXT_FIELDS, SCHEMA_WITH_MULTILEADER, SCHEMA_WITH_TABLE_CELLS, SCHEMA_WITH_HATCH_BOUNDARIES, SCHEMA_WITH_HATCH_GAPS, SCHEMA_WITH_HATCH_EXTRAS, SCHEMA_WITH_FORMS, SCHEMA_WITH_CONSTRAINTS, SCHEMA_WITH_SOURCES, SCHEMA_WITH_WALLS, SCHEMA_WITH_WALL_JOINS, SCHEMA_WITH_OPENINGS, SCHEMA_WITH_SPACES, SCHEMA_WITH_ARCH_ELEMENTS, SCHEMA_WITH_TAGS, SCHEMA_WITH_VIEWMARKS, SCHEMA_WITH_PHASES, SCHEMA_WITH_XREFS, SCHEMA_WITH_XREF_PATHS, SCHEMA_WITH_CLIPPING, SCHEMA_WITH_HEIGHTS, SCHEMA_WITH_NETWORK_TURNS, SCHEMA_WITH_GEOREF, SCHEMA_WITH_JOIN_VIEWS, SCHEMA_WITH_RECORDED_TIME, SCHEMA_WITH_SOURCE_BASES, SCHEMA_WITH_SOURCE_FIELD_BASES, SCHEMA_WITH_NETWORK_TERMINALS, SCHEMA_WITH_NETWORK_CONFIGS, SCHEMA_WITH_NETWORK_PROFILES, SCHEMA_WITH_TIMED_CLOSURES, SCHEMA_WITH_LINEAR_EVENTS, SCHEMA_WITH_EXCEPTION_DIGESTS, SCHEMA_WITH_GEOREF_CRS, SCHEMA_WITH_LINEAGE, SCHEMA_WITH_LAYER_GEOMETRY, SCHEMA_WITH_RASTER_TILES, SCHEMA_WITH_FIELD_KINDS, SCHEMA_WITH_JOIN_SOURCES, SCHEMA_WITH_DATASETS, SCHEMA_WITH_WITHHELD_FIELDS, SCHEMA_WITH_SPACE_COLUMNS, SCHEMA_WITH_SPACE_SCOPE, SCHEMA_WITH_SPACE_SOURCES, SCHEMA_WITH_SPACE_SEPARATORS, SCHEMA_WITH_SPACE_CHOICES, SCHEMA_WITH_DIMENSION_SETS, SCHEMA_WITH_DIMENSION_SET_EDGES, SCHEMA_WITH_RAILINGS, SCHEMA_WITH_SPACE_VOIDS, SCHEMA_WITH_STAIR_ARCS, SCHEMA_WITH_DIMENSION_CROSS, SCHEMA_WITH_RECESSES, SCHEMA_WITH_LEVEL_STATE, SCHEMA_WITH_DIMENSION_LEVELS, SCHEMA_WITH_SCHEDULE_COLUMNS, SCHEMA_WITH_SLABS, SCHEMA_WITH_RAMP_LEVELS, SCHEMA_WITH_STAIR_LEVELS, SCHEMA_WITH_GRID_COLUMN_FORMS, SCHEMA_WITH_CASEWORK, SCHEMA_WITH_DIMENSION_SET_SPANS, SCHEMA_WITH_DIMENSION_SET_SCALES, SCHEMA_WITH_AUDIT_EXCEPTIONS, SCHEMA_WITH_FIXTURES, SCHEMA_WITH_PROFILE_FILES, SCHEMA_WITH_FIELD_COLUMNS, SCHEMA_WITH_TABLE_CONSTRAINTS, SCHEMA_WITH_CAD_WORK, SCHEMA_WITH_LAYER_INDEXES, SCHEMA_WITH_ARCH_BONDS, SCHEMA_WITH_BUILDING_PARTS, SCHEMA_WITH_OPENING_TYPES, SCHEMA_WITH_BUILDING_PROGRAM, SCHEMA_WITH_VIEW_RECIPES, SCHEMA_WITH_MODULES, SCHEMA_WITH_RECIPE_DETAIL, SCHEMA_WITH_SPECIAL_DOORS, SCHEMA_WITH_MODULE_UNITS, SCHEMA_WITH_VIEW_TEMPLATES, SCHEMA_WITH_PROGRAM_SHARES, SCHEMA_WITH_MATERIALS, SCHEMA_WITH_OPTIONS, SCHEMA_WITH_MULTI_SLIDE, SCHEMA_WITH_UNIT_SCHEDULES, SCHEMA_WITH_MODULE_STOREYS, SCHEMA_WITH_SLIDE_MORE, SCHEMA_WITH_OPTION_COMBOS, SCHEMA_WITH_INSTANCE_STOREYS, SCHEMA_WITH_ARC_EDGE_BONDS, SCHEMA_WITH_BLOCK_PUBLICATIONS, SCHEMA_WITH_BLOCK_PARAMETER_GROUPS, SCHEMA_WITH_BLOCK_TYPE_VALUES, SCHEMA_WITH_LATTICE_ARRAYS, SCHEMA_WITH_ROAD_WORK, SCHEMA_WITH_TEXT_ENGINE, SCHEMA_WITH_SHAPE_RESOURCES, SCHEMA_WITH_STANDARD_DOCS, SCHEMA_WITH_ROAD_PAVEMENT, SCHEMA_WITH_ROAD_PIVOT, SCHEMA_WITH_SECTION_BREAKS, SCHEMA_WITH_VOLUME_CURVE, SCHEMA_WITH_CORRIDOR_SAMPLING, SCHEMA_WITH_HAUL_SORTING, SCHEMA_WITH_PROFILE_CROSSINGS, SCHEMA_WITH_VOLUME_HISTORY, SCHEMA_WITH_HAUL_APPROVAL, SCHEMA_WITH_HAUL_NETWORK, SCHEMA_WITH_VOLUME_STATES, SCHEMA_WITH_CUT_BENCHES, SCHEMA_WITH_SLOPE_TRANSITIONS, SCHEMA_WITH_VOLUME_GRID, SCHEMA_WITH_REVIEW_NOTES, SCHEMA_WITH_LONG_PATTERNS, SCHEMA_WITH_EXTRACTION, SCHEMA_WITH_APPROVED_SHEET_TEMPLATES, SCHEMA_WITH_SHX_FONTS, SCHEMA_WITH_TABLE_STYLES, SCHEMA_WITH_DIMENSION_TEXT_STYLES, SCHEMA_WITH_LEADER_TEXT_STYLES, SCHEMA_WITH_MAP_WORK, SCHEMA_WITH_TOPOLOGY_REVIEWS, SCHEMA_WITH_STANDARD_EXCEPTIONS, SCHEMA_WITH_ROAD_GRADES, SCHEMA_WITH_ROAD_OVE, SCHEMA_WITH_MAP_WORK_RELATIVE, SCHEMA_WITH_MAP_SURVEY, SCHEMA_WITH_MAP_SURFACES, SCHEMA_WITH_SURFACE_EDITS, SCHEMA_WITH_MAP_PLATFORMS, SCHEMA_WITH_MAP_DRAWINGS, SCHEMA_WITH_GNSS_NETWORK, SCHEMA_WITH_ROAD_SPEED, SCHEMA_WITH_ROAD_PLACES, SCHEMA_WITH_ROAD_CLOUD_HEIGHTS, SCHEMA_WITH_ROAD_CLOUD_CONVERSIONS, SCHEMA_WITH_ROAD_APPROVAL_SOURCES, SCHEMA_WITH_CUTFILL_DRAWINGS, SCHEMA_WITH_WORK_STAMPS, SCHEMA_WITH_KNOWN_VELOCITIES, SCHEMA_WITH_BOUNDARY_BONDS, SCHEMA_WITH_DRAWING_PROVENANCE, SCHEMA_WITH_APPROVED_OBJECTS, SCHEMA_WITH_APPROVED_PARTS, SCHEMA_WITH_PIPE_PROFILE_DRAWINGS, SCHEMA_WITH_APPROVED_VALUES, SCHEMA_WITH_SURFACE_PASTES, SCHEMA_WITH_REVIEW_DECISIONS, SCHEMA_WITH_PARCEL_REGISTER, SCHEMA_WITH_PLAN_CUT, SCHEMA_WITH_LINE_GROUPS, SCHEMA_WITH_ELLIPSE_TAGS, SCHEMA_WITH_OPENING_CODES, SCHEMA_WITH_PAIY_AREAS, SCHEMA_WITH_ZONING, SCHEMA_WITH_LAND_SHARES, SCHEMA_WITH_SITE_PLAN, SCHEMA_WITH_LOCAL_RULES, SCHEMA_WITH_SPRINKLERS, SCHEMA_WITH_PROVISION_TABLES, SCHEMA_WITH_ROOM_LIST, SCHEMA_WITH_OPENING_SPECS, SCHEMA_WITH_OPENING_PHASES, SCHEMA_WITH_RENOVATION_VIEW, SCHEMA_WITH_SLAB_LAYERS, SCHEMA_WITH_ROOM_HEIGHTS, SCHEMA_WITH_BEAMS, SCHEMA_WITH_COLUMN_MATERIAL, SCHEMA_WITH_BEAM_ROLES, SCHEMA_WITH_ROOFS, SCHEMA_WITH_ROOF_PARTS, SCHEMA_WITH_ROOF_EDGES, SCHEMA_WITH_ROOF_DOWNPIPES, SCHEMA_WITH_STAIR_WINDERS, SCHEMA_WITH_RAILING_OBJECTS, SCHEMA_WITH_GRID_BONDS, SCHEMA_WITH_COLUMN_SIDE_BONDS, SCHEMA_WITH_MODULE_SCOPE, SCHEMA_WITH_SHEET_CONTOUR_DRAWINGS, SCHEMA_WITH_WORK_PROFILES, SCHEMA_WITH_GNSS_SESSIONS, SCHEMA_WITH_PARCEL_DRAFTS, SCHEMA_WITH_ZONING_DRAFTS, SCHEMA_WITH_CLOUD_POSES, SCHEMA_WITH_KEPT_ADJUSTMENTS, SCHEMA_WITH_MONITORING_REVIEWS, SCHEMA_WITH_MODULE_VERSIONS, SCHEMA_WITH_TOOL_LAYERS, SCHEMA_WITH_LAYER_MOBILE, SCHEMA_WITH_NAME_LINKS)
 # Unicode's White_Space characters: a block's name is not made of these alone.
 WHITE_SPACE = set("\t\n\x0b\x0c\r \x85\xa0\u1680\u2028\u2029\u202f\u205f\u3000") | {chr(c) for c in range(0x2000, 0x200B)}
 
 
-# ── The project's coordinate systems' rules (spec §6.4.1; kentos_contracts::crs) ────────────────────────────────
+# ── The project's coordinate system's rules (spec §6.4.1; kentos_contracts::crs) ────────────────────────────────
 
 
 def finite_all(values):
     return all(math.isfinite(x) for x in values)
-
-
-def helmert_problem(h):
-    if not finite_all(h["translation"] + h["rotation"] + [h["scale"]]):
-        return "yedi parametre sonlu sayılar olmalı"
-    if "accuracy" in h and not (math.isfinite(h["accuracy"]) and h["accuracy"] >= 0):
-        return "doğruluk 0 ya da büyük bir sayı olmalı"
-    return None
 
 
 def datum_problem(s):
@@ -1177,7 +1162,7 @@ def datum_problem(s):
     ok = math.isfinite(e["semiMajor"]) and e["semiMajor"] > 0 and math.isfinite(e["inverseFlattening"]) and e["inverseFlattening"] > 1
     if not ok:
         return "elipsoidin büyük yarı ekseni 0'dan, ters basıklığı 1'den büyük olmalı"
-    return helmert_problem(d["toWgs84"]) if "toWgs84" in d else None
+    return None
 
 
 def plane_problem(p):
@@ -1206,8 +1191,6 @@ def crs_problem(d, base=False):
         return datum_problem(s)
     if base:
         return "yerel sistemin tabanı bir TM izdüşümü olmalı"
-    if s["kind"] == "geographic":
-        return datum_problem(s)
     b = s["base"]
     if ("srid" in b) == ("definition" in b):
         return "yerel sistemin tabanı ya bir EPSG kodu ya bir tanımdır, yalnız biri"
@@ -3132,36 +3115,6 @@ def _default_fits(f, d):
     return not ("max" in f and _number(d) > _number(f["max"]))
 
 
-def choices_problem(choices):
-    """What is wrong with a project's datum choices together (kentos_contracts::crs::choices_problem), or None."""
-    pairs = []
-    for t in choices:
-        if t["from"] == t["to"]:
-            return "datum seçimi iki ayrı datum arasında olur"
-        if not t["name"].strip():
-            return "datum seçiminin adı boş olamaz"
-        if ("helmert" in t) == ("grid" in t):
-            return "datum seçimi ya yedi parametre ya ızgaradır, yalnız biri"
-        if "helmert" in t:
-            problem = helmert_problem(t["helmert"])
-            if problem:
-                return problem
-        else:
-            g = t["grid"]
-            if not re.fullmatch(r"[0-9a-f]{64}", g["id"]):
-                return "ızgaranın kimliği küçük harfli 64 onaltılık rakamla SHA-256 olmalı"
-            if g["size"] == 0:
-                return "ızgaranın boyu 0 olamaz"
-            if "accuracy" in g and not (math.isfinite(g["accuracy"]) and g["accuracy"] >= 0):
-                return "doğruluk 0 ya da büyük bir sayı olmalı"
-        pair = frozenset((t["from"], t["to"]))
-        if pair in pairs:
-            return "bir datum çifti için en çok bir seçim olur"
-        pairs.append(pair)
-    return None
-
-
-
 def parameter_name_ok(name):
     """A parameter's name (docs/adr/0334 §3): a letter or `_` first, then letters, digits and `_`, at most 64
     characters, not a function's name nor `pi`."""
@@ -3835,7 +3788,6 @@ class _Schema:
         self.timed_closures = version >= SCHEMA_WITH_TIMED_CLOSURES
         self.linear_events = version >= SCHEMA_WITH_LINEAR_EVENTS
         self.profile_files = version >= SCHEMA_WITH_PROFILE_FILES
-        self.source_crs = version >= SCHEMA_WITH_SOURCE_CRS
         self.exception_digests = version >= SCHEMA_WITH_EXCEPTION_DIGESTS
         self.topology_reviews = version >= SCHEMA_WITH_TOPOLOGY_REVIEWS
         self.georef_crs = version >= SCHEMA_WITH_GEOREF_CRS
@@ -3954,11 +3906,9 @@ class _Schema:
         self.dimensions = version >= SCHEMA_WITH_DIMENSIONS
         self.layer_snap = version >= SCHEMA_WITH_LAYER_SNAP
         self.drawing_unit = version >= SCHEMA_WITH_DRAWING_UNIT
-        self.second_srid = version >= SCHEMA_WITH_SECOND_SRID
         self.custom_crs = version >= SCHEMA_WITH_CUSTOM_CRS
         self.survey_fields = version >= SCHEMA_WITH_SURVEY
         self.traverse_tolerances = version >= SCHEMA_WITH_TRAVERSE_TOLERANCES
-        self.ground = version >= SCHEMA_WITH_GROUND
         self.layer_states = version >= SCHEMA_WITH_LAYER_STATES
         self.topology = version >= SCHEMA_WITH_TOPOLOGY
         self.survey_sigmas = version >= SCHEMA_WITH_SURVEY_SIGMAS
@@ -4857,7 +4807,6 @@ class _Schema:
                 "plotScale": (self.float, True),
                 "workspace": (self.enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
                 **({"cadWork": (self.enum(("architecture", "map", "detail") + (("road",) if self.road_work else ())), False)} if self.cad_work else {}),
-                **({"secondSrid": (self.uint(32), False)} if self.second_srid else {}),
                 "drawingFont": (self.enum(("barlow", "arimo", "overpass", "quicksand", "architects-daughter", "courier-prime", "plex-mono")), False),
                 **({"drawingUnit": (self.enum(("mm", "cm", "m", "in", "ft") if self.imperial else ("mm", "cm", "m")), False)} if self.drawing_unit else {}),
                 "areaDecimals": (self.uint(32), True),
@@ -4865,8 +4814,6 @@ class _Schema:
                 **(
                     {
                         "customCrs": (self.crs_definition, False),
-                        "secondCustomCrs": (self.crs_definition, False),
-                        "datumTransforms": (self.datum_transforms, False),
                     }
                     if self.custom_crs
                     else {}
@@ -4903,11 +4850,10 @@ class _Schema:
                    if self.approved_sheet_templates else {}),
                 **({"tableStyles": (self.table_style_defs_, False)} if self.table_style_defs else {}),
                 **({"lineage": (self.lineage_, False)} if self.lineage else {}),
-                **({"mapSrid": (self.uint(32), False)} if self.source_crs else {}),
                 **({"autoSelect": (self.bool, False)} if self.layer_geometry else {}),
                 **({"editGrouping": (self.enum(("layer", "source", "all")), False)}
                    if getattr(self, "gis_version", 0) >= GIS_WITH_EDIT_GROUPING else {}),
-                **({"heights": (self.heights_, False), "coordinateEpoch": (self.epoch_, False)} if self.heights else {}),
+                **({"heights": (self.heights_, False)} if self.heights else {}),
                 **({"road": (self.road_, False)} if self.road_work else {}),
                 **({"mapWork": (self.map_work_, False)} if self.map_work else {}),
                 **({"mapSurvey": (self.map_survey_, False)} if self.map_survey else {}),
@@ -4941,13 +4887,6 @@ class _Schema:
                 self.path.append("road")
                 self.fail("bad_value", "harita projesinde yol ayarlarından yalnız arazi yüzeyleri, platformlar ve onlardan yapılan çizimler yazılır (cadWork map)"
                           if on_map else "yol ayarları yalnız yol projesinin olur (cadWork road)")
-        # A second coordinate system is another system than the project's own; a project without one has none (a
-        # definition of its own is one, docs/adr/0168 §1).
-        has_system = s["srid"] != 0 or "customCrs" in s
-        second = s.get("secondSrid")
-        if second is not None and (second == 0 or not has_system or second == s["srid"]):
-            self.path.append("secondSrid")
-            self.fail("bad_value", "ikinci koordinat sistemi projeninkinden başka bir sistem olmalı; yerel projenin ikinci sistemi olmaz")
         # A base is a link's, one a link.
         bases = s.get("sourceBases", [])
         links = {x["id"] for x in s.get("sources", [])}
@@ -4957,10 +4896,6 @@ class _Schema:
                 self.path.extend(["sourceBases", str(i)])
                 self.fail("bad_value", f"“{b['source']}” bağı yok ya da ikinci tabanı")
             seen.add(b["source"])
-        # The map's system is another EPSG system than the project's; a project without one has none.
-        if "mapSrid" in s and (s["mapSrid"] == 0 or s["srid"] == 0 or s["mapSrid"] == s["srid"]):
-            self.path.append("mapSrid")
-            self.fail("bad_value", "harita sistemi projeninkinden başka bir EPSG sistemi olmalı; yerel projenin harita sistemi olmaz")
         # A feet-and-inches style is an inch or foot drawing's (docs/adr/0262 §2).
         if "lengthStyle" in s and s.get("drawingUnit") not in ("in", "ft"):
             self.path.append("lengthStyle")
@@ -4968,20 +4903,14 @@ class _Schema:
         if "customCrs" in s and s["srid"] != 0:
             self.path.append("customCrs")
             self.fail("bad_value", "projenin kendi tanımı yalnız EPSG kodu olmayan (srid 0) projede olur")
-        if "secondCustomCrs" in s and ("secondSrid" in s or not has_system):
-            self.path.append("secondCustomCrs")
-            self.fail("bad_value", "ikinci sistem ya EPSG kodu ya tanımdır; koordinat sistemi olmayan projenin ikinci sistemi olmaz")
         # A work is a CAD project's: not a CBS project's, nor one's whose type is not asked.
         if "cadWork" in s and s.get("workspace") != "cad":
             self.path.append("cadWork")
             self.fail("bad_value", "iş yalnız CAD projesinin olur; başka türde ya da türü seçilmemiş projede yazılmaz")
-        # Ellipsoidal heights and an epoch rest on a datum (docs/adr/0519 §1).
-        if not has_system and s.get("heights", {}).get("kind") == "ellipsoidal":
+        # Ellipsoidal heights rest on a datum (docs/adr/0519 §1).
+        if s["srid"] == 0 and "customCrs" not in s and s.get("heights", {}).get("kind") == "ellipsoidal":
             self.path.append("heights")
             self.fail("bad_value", "elipsoit yüksekliği bir koordinat sistemi ister")
-        if not has_system and "coordinateEpoch" in s:
-            self.path.append("coordinateEpoch")
-            self.fail("bad_value", "koordinat epoku bir koordinat sistemi ister")
         # A view's template is one of the project's (docs/adr/0783 §2).
         ids = {t["id"] for t in s.get("viewTemplates", [])}
         for w in s.get("namedViews", []):
@@ -4992,32 +4921,15 @@ class _Schema:
 
     def heights_(self, v):
         # What the elevations are (schema 85, docs/adr/0519 §1): ellipsoidal or orthometric; only an orthometric height
-        # names a vertical system (one of VERTICAL_SRIDS) and a geoid model (a trimmed name of at most 128 letters, a
-        # lower-case 64-digit SHA-256).
-        h = self.fields({"kind": (self.text, True), "verticalSrid": (self.uint(32), False),
-                         "geoid": (self.fields({"name": (self.text, True), "sha256": (self.text, False)}), False)})(v)
+        # names a vertical system (one of VERTICAL_SRIDS).
+        h = self.fields({"kind": (self.text, True), "verticalSrid": (self.uint(32), False)})(v)
         if h["kind"] not in ("ellipsoidal", "orthometric"):
             self.fail("bad_value", f"“{h['kind']}” bir yükseklik türü değil")
-        if h["kind"] != "orthometric" and ("verticalSrid" in h or "geoid" in h):
-            self.fail("bad_value", "düşey sistem ve geoit yalnız ortometrik yüksekliğin olur")
+        if h["kind"] != "orthometric" and "verticalSrid" in h:
+            self.fail("bad_value", "düşey sistem yalnız ortometrik yüksekliğin olur")
         if "verticalSrid" in h and h["verticalSrid"] not in VERTICAL_SRIDS:
             self.fail("bad_value", f"EPSG:{h['verticalSrid']} bilinen düşey sistemlerden değil")
-        g = h.get("geoid")
-        if g is not None:
-            name = g["name"]
-            if not name or name != name.strip() or len(name) > 128:
-                self.fail("bad_value", "geoit modelinin adı kırpılmış, boş olmayan ve en çok 128 harf olmalı")
-            sha = g.get("sha256")
-            if sha is not None and not (len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)):
-                self.fail("bad_value", "geoit dosyasının özeti küçük harfli 64 onaltılık rakam olmalı")
         return h
-
-    def epoch_(self, v):
-        # The coordinates' epoch (schema 85): a decimal year from 1900 to 2100.
-        e = self.float(v)
-        if not (1900.0 <= e <= 2100.0):
-            self.fail("bad_value", "koordinat epoku 1900 ile 2100 arasında olmalı")
-        return e
 
     def xref_paths_(self, v):
         # The external references' search paths (schema 84, docs/adr/0349 §1): not empty, each trimmed, not blank, at most
@@ -5375,16 +5287,12 @@ class _Schema:
 
     def survey(self, v):
         # The project's survey constants and tolerances (schema 14, spec §6.4.2): at least one, k
-        # within [−1, 1], tolerances above zero; schema 16's ground height within [−500, 9000] m, the reduction to the
-        # grid only with one; schema 28's a priori standard deviations above zero, the parts per million
+        # within [−1, 1], tolerances above zero; schema 28's a priori standard deviations above zero, the parts per million
         # and the centering not below.
         table = {"index": (self.float, False), "faceHz": (self.float, False), "faceSlope": (self.float, False), "refraction": (self.float, False)}
         if self.traverse_tolerances:
             # Schema 15: the traverse tolerances.
             table.update({"twoWay": (self.float, False), "traverseAngle": (self.float, False), "traverseCoord": (self.float, False)})
-        if self.ground:
-            # Schema 16: the mean ellipsoidal height and the reduction to the grid.
-            table.update({"groundHeight": (self.float, False), "reduceToGrid": (self.bool, False)})
         if self.survey_sigmas:
             # Schema 28: the a priori standard deviations of a network adjustment.
             table.update({k: (self.float, False) for k in ("sigmaDirection", "sigmaDistance", "sigmaPpm", "sigmaCentering", "sigmaZenith", "sigmaLevelling")})
@@ -5394,11 +5302,6 @@ class _Schema:
         k = s.get("refraction")
         if k is not None and not -1.0 <= k <= 1.0:
             self.fail("bad_value", f"kırılma katsayısı k {k}; −1 ile 1 arasında olmalı")
-        h = s.get("groundHeight")
-        if h is not None and not -500.0 <= h <= 9000.0:
-            self.fail("bad_value", f"ortalama elipsoit yüksekliği {h} m; −500 ile 9000 arasında olmalı")
-        if s.get("reduceToGrid") is True and h is None:
-            self.fail("bad_value", "uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister")
         for key in ("faceHz", "index", "faceSlope", "twoWay", "traverseAngle", "traverseCoord"):
             if key in s and not s[key] > 0.0:
                 self.fail("bad_value", f"{key} toleransı {s[key]}; sıfırdan büyük olmalı")
@@ -5442,8 +5345,6 @@ class _Schema:
                 **({"rules": (self.layer_rules_, False)} if self.forms else {}),
                 # Schema 136: the indexes.
                 **({"indexes": (self.layer_indexes_, False)} if self.layer_indexes else {}),
-                # Schema 98: the system its objects came from.
-                **({"sourceCrs": (self.source_crs_, False)} if self.source_crs else {}),
                 # Schema 106: the layer as a dataset and what it was derived from.
                 **({"dataset": (self.dataset_, False), "derivation": (self.derivation_, False)} if self.datasets else {}),
                 # GIS data 2: a data layer's table.
@@ -5498,8 +5399,6 @@ class _Schema:
             self.fail("bad_value", "grubun kaynağı olmaz; yalnız katmanın olur")
         if sum(k in n for k in ("service", "feed", "data")) > 1:
             self.fail("bad_value", "katman tek bir yerden gelir: bir harita servisinden, bir servisin nesnelerinden ya da bir veri tablosundan")
-        if "sourceCrs" in n and n["type"] == "group":
-            self.fail("bad_value", "grubun kaynak sistemi olmaz; yalnız katmanın olur")
         if "geometry" in n and n["type"] == "group":
             self.fail("bad_value", "grubun türü olmaz; nokta, çizgi, alan ya da açıklama yalnız katmanın türüdür")
         if "contingents" in n:
@@ -5818,40 +5717,6 @@ class _Schema:
                     or not all(c.isascii() and (c.isalnum() or c in ".-+") for c in pin["version"]):
                 self.fail("bad_value", "türetim kaydının eklentisi aracına uymuyor")
         return d
-
-    def source_crs_(self, v):
-        """Schema 98: the system a layer's objects came from; `srid` and `area` written only when
-        known."""
-        def nonempty(x):
-            t = self.text(x)
-            if t.strip() == "":
-                self.fail("bad_value", "boş metin yazılmaz")
-            return t
-
-        def axis(x):
-            if x not in ("en", "ne", "latlon"):
-                self.fail("bad_value", f"eksen sırası “{x}” olamaz: en, ne ya da latlon")
-            return x
-
-        def unit(x):
-            if x not in ("metre", "degree"):
-                self.fail("bad_value", f"birim “{x}” olamaz: metre ya da degree")
-            return x
-
-        def srid(x):
-            n = self.uint(32)(x)
-            if n == 0:
-                self.fail("bad_value", "yerel sistemin EPSG kodu yoktur; srid yazılmaz")
-            return n
-
-        def wkt(x):
-            t = nonempty(x)
-            if len(t) > 16384:
-                self.fail("bad_value", "WKT 16384 karakterden uzun")
-            return t
-
-        return self.fields({"srid": (srid, False), "name": (nonempty, True), "wkt": (wkt, True),
-                            "axisOrder": (axis, True), "unit": (unit, True), "area": (self.text, False)})(v)
 
     def subtypes_(self, v):
         def only_true(x):
@@ -8405,34 +8270,13 @@ class _Schema:
                     self.fail("bad_value", f"kaynağın {what} 64 küçük onaltılı hane değil")
         return lst
 
-    # The project's coordinate systems and datum choices (schema 13, spec §6.4.1, docs/adr/0168).
-
-    def three(self, v):
-        a = self.array(self.float)(v)
-        if len(a) != 3:
-            self.fail("bad_value", f"3 sayı olmalı, {len(a)} var")
-        return a
-
-    def helmert(self, v):
-        h = self.fields(
-            {
-                "scale": (self.float, True),
-                "accuracy": (self.float, False),
-                "rotation": (self.three, True),
-                "convention": (self.enum(("positionVector", "coordinateFrame")), True),
-                "translation": (self.three, True),
-            }
-        )(v)
-        return {k: h[k] for k in ("translation", "rotation", "scale", "convention", "accuracy") if k in h}
+    # The project's coordinate system (schema 13, spec §6.4.1, docs/adr/0168).
 
     def custom_datum(self, v):
         ellipsoid = self.fields({"name": (self.text, True), "semiMajor": (self.float, True), "inverseFlattening": (self.float, True)})
-        d = self.fields({"name": (self.text, True), "toWgs84": (self.helmert, False), "ellipsoid": (ellipsoid, True)})(v)
+        d = self.fields({"name": (self.text, True), "ellipsoid": (ellipsoid, True)})(v)
         e = d["ellipsoid"]
-        out = {"name": d["name"], "ellipsoid": {"name": e["name"], "semiMajor": e["semiMajor"], "inverseFlattening": e["inverseFlattening"]}}
-        if "toWgs84" in d:
-            out["toWgs84"] = d["toWgs84"]
-        return out
+        return {"name": d["name"], "ellipsoid": {"name": e["name"], "semiMajor": e["semiMajor"], "inverseFlattening": e["inverseFlattening"]}}
 
     def crs_plane(self, v):
         similarity = ("east", "north", "rotation", "scale")
@@ -8455,12 +8299,11 @@ class _Schema:
     def crs_system(self, v):
         allowed = {
             "tm": ("kind", "datum", "customDatum", "latitudeOfOrigin", "centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"),
-            "geographic": ("kind", "datum", "customDatum"),
             "local": ("kind", "base", "plane"),
         }
         s = self.fields(
             {
-                "kind": (self.enum(("tm", "geographic", "local")), True),
+                "kind": (self.enum(("tm", "local")), True),
                 "datum": (self.enum(REGISTRY_DATUMS), False),
                 "customDatum": (self.custom_datum, False),
                 "latitudeOfOrigin": (self.float, False),
@@ -8477,7 +8320,7 @@ class _Schema:
         if stray:
             self.path.append(stray[0])
             self.fail("unknown_field", f"“{kind}” sisteminde bu alan olmaz")
-        required = {"tm": ("centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"), "geographic": (), "local": ("base", "plane")}[kind]
+        required = {"tm": ("centralMeridian", "scaleFactor", "falseEasting", "falseNorthing"), "local": ("base", "plane")}[kind]
         for k in required:
             if k not in s:
                 self.path.append(k)
@@ -8494,25 +8337,6 @@ class _Schema:
         if problem:
             self.fail("bad_value", problem)
         return d
-
-    def datum_transform(self, v):
-        grid = self.fields({"id": (self.text, True), "file": (self.text, True), "size": (self.uint(64), True), "accuracy": (self.float, False)})
-        t = self.fields({"to": (self.enum(REGISTRY_DATUMS), True), "from": (self.enum(REGISTRY_DATUMS), True), "grid": (grid, False),
-                         "name": (self.text, True), "helmert": (self.helmert, False)})(v)
-        out = {"from": t["from"], "to": t["to"], "name": t["name"]}
-        if "helmert" in t:
-            out["helmert"] = t["helmert"]
-        if "grid" in t:
-            g = t["grid"]
-            out["grid"] = {k: g[k] for k in ("id", "file", "size", "accuracy") if k in g}
-        return out
-
-    def datum_transforms(self, v):
-        all_ = self.array(self.datum_transform)(v)
-        problem = choices_problem(all_)
-        if problem:
-            self.fail("bad_value", problem)
-        return all_
 
     def layer_snap_(self, v):
         """A layer's own snapping (schema 10): exactly one of `off` (true only) and a non-empty list of known,

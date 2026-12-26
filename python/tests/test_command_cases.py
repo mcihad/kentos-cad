@@ -26,14 +26,6 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-# The geoid models and velocity grids of the shared cases (docs/adr/0631), as a device's grid folder keeps them: under
-# their SHA-256. The native module reads `KENTOS_GRID_DIR` when a call names one.
-_GRIDS = Path(tempfile.mkdtemp(prefix="kentos-grids-"))
-for _f in (Path(__file__).resolve().parents[2] / "fixtures/geoid/v1").iterdir():
-    _bytes = _f.read_bytes()
-    (_GRIDS / f"{hashlib.sha256(_bytes).hexdigest()}{_f.suffix}").write_bytes(_bytes)
-os.environ["KENTOS_GRID_DIR"] = str(_GRIDS)
-
 import kentos.cad as cad  # noqa: E402
 import kentos.cad._runtime as cad_runtime  # noqa: E402
 

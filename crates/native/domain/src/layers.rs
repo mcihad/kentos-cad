@@ -71,9 +71,6 @@ pub struct NewLayer {
     /// A layer's composition (docs/adr/0226 §3, §4), kept by the node it makes;
     /// a group keeps none.
     pub compose: Option<kentos_contracts::LayerCompose>,
-    /// The system a layer's objects came from: an import's file or a bound table says it;
-    /// a group keeps none.
-    pub source_crs: Option<kentos_contracts::LayerSourceCrs>,
     /// What a layer holds (docs/adr/0622 §5); a group keeps none.
     pub geometry: Option<kentos_contracts::LayerGeometry>,
 }
@@ -102,7 +99,6 @@ impl NewLayer {
             card: None,
             compose: None,
             filter: None,
-            source_crs: None,
             geometry: None,
         }
     }
@@ -705,10 +701,6 @@ impl LayerTree {
         };
         LayerNode {
             mobile: None,
-            source_crs: new
-                .source_crs
-                .clone()
-                .filter(|_| new.kind == LayerNodeType::Layer),
             geometry: new.geometry.filter(|_| new.kind == LayerNodeType::Layer),
             table_styles: Vec::new(),
             subtypes: None,

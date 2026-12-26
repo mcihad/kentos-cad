@@ -167,9 +167,6 @@ pub(super) fn road(
     Ok(Some(v))
 }
 
-/// The settings; `has` says whether the schema has the drawing unit (11 and
-/// up), the second coordinate system (12 and up), the project's own
-/// systems and datum choices (13 and up) and the survey settings (14).
 /// Whether road settings carry schema 166's fields: a template's pavement or a volume's rule.
 pub(crate) fn road_has_pavement(road: &kentos_contracts::RoadSettings) -> bool {
     road.templates.iter().any(|t| t.pavement.is_some())

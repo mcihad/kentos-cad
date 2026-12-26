@@ -182,9 +182,7 @@ impl App {
                         ellipsoid: f.ellipsoid,
                         projection: f.projection,
                         heights: f.heights,
-                        second_crs: f.second,
                         epsg: f.epsg,
-                        epoch: f.epoch,
                         ..ProjectInfo::default()
                     }
                 })

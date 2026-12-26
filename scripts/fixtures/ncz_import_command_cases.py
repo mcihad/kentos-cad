@@ -10,7 +10,7 @@ helpers are used here) and the NCZ files' generator (ncz_reference.py, which say
   closed runs are areas whatever the project, so the output says `closedPolylines: area`;
 - each layer onto the drawing layer `layers` names, else onto the drawing's layer of the same name (case and Turkish
   marks aside), else onto a new layer, the new ones in a group named after the file (as the DXF's cases say);
-- a file in a system other than the project's is not taken in without `reproject` (crs_mismatch); one in the
+- a file in a system other than the project's is not taken in (crs_mismatch); one in the
   project's, or a local project, takes the numbers as they are; its system is `srid` when given, else the one it names;
 - the options a DXF has and an NCZ does not (fileUnit, scaleReference, explodeBlocks, closedPolylines) are refused
   with import_option_unsupported, before the revision and the file;
@@ -36,6 +36,9 @@ TM36 = f"{FOLDER}/11-komut-tm36.ncz"
 TM33 = f"{FOLDER}/12-komut-tm33.ncz"
 SEEDS = {PLAIN: ncz.seed_command, TM36: lambda: ncz.seed_command(5256), TM33: lambda: ncz.seed_command(5255)}
 LAYERS = ["DUVAR", "YAZI"]
+# A file in TUREF / TM33 for a project in TUREF / TM36.
+ELSEWHERE = ("Dosya EPSG:5255 sisteminde, proje EPSG:5256'de; koordinatlar çevrilmez. Projeye dosyanın sistemini atayın; "
+             "dosya aslında projenin sistemindeyse srid ile söyleyin.")
 
 
 def at(north_east) -> dict:
@@ -59,7 +62,7 @@ def objects(targets: dict, skip: set) -> dict:
 
 
 def completed(rel: str, doc: dict, *, layers: dict | None = None, group_name: str | None = None,
-              skip: list | None = None, op: str = "execute", reproject: bool = False,
+              skip: list | None = None, op: str = "execute",
               srid: int | None = None) -> dict:
     """The step importing `rel` into `doc` and what it gives."""
     name = rel.rsplit("/", 1)[1]
@@ -103,8 +106,6 @@ def completed(rel: str, doc: dict, *, layers: dict | None = None, group_name: st
             step["input"][key] = value
     if srid is not None:
         step["input"]["srid"] = srid
-    if reproject:
-        step["input"]["reproject"] = True
     if op == "execute":
         expect = {"ids": [1, *range(2, 2 + len(fields))], "fields": fields, "revision": "changed", "canUndo": True}
         if made:
@@ -161,27 +162,17 @@ def cases() -> list:
     case("skipLayers YAZI'yı dışarıda bırakır: yalnız DUVAR'ın nesneleri, yeni katman yok",
          [completed(PLAIN, m, skip=["yazi"])])
     # The system the file names.
-    case("Projenin sistemini (TUREF / TM36) bildiren dosya: çevrilmeden, olduğu gibi", [completed(TM36, crs)], crs)
+    case("Projenin sistemini (TUREF / TM36) bildiren dosya: olduğu gibi", [completed(TM36, crs)], crs)
     case("Sistem bildiren dosya yerel projeye: sayılar olduğu gibi", [completed(TM36, m)])
-    case("reproject, dosya projenin sisteminde: çevrilecek bir şey yok, olduğu gibi",
-         [completed(TM36, crs, reproject=True)], crs)
     mismatch = dxf.failed({"path": f"$fixture:{TM33}"}, "crs_mismatch",
-                          "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
-                          "reproject")
-    case("Başka sistemi (TUREF / TM33) bildiren dosya reproject'siz: crs_mismatch", [mismatch], crs)
-    case("plan da reddeder: başka sistemi bildiren dosya reproject'siz", [{**mismatch, "op": "plan"}], crs)
+                          ELSEWHERE, "srid")
+    case("Başka sistemi (TUREF / TM33) bildiren dosya: crs_mismatch", [mismatch], crs)
+    case("plan da reddeder: başka sistemi bildiren dosya", [{**mismatch, "op": "plan"}], crs)
     case("srid dosyanın sistemini söyler: TM33 bildiren dosya projenin sisteminde (srid 5256) diye, olduğu gibi",
          [completed(TM33, crs, srid=5256)], crs)
-    case("srid'in söylediği sistem projeninkinden başka, reproject'siz: crs_mismatch", [dxf.failed(
+    case("srid'in söylediği sistem projeninkinden başka: crs_mismatch", [dxf.failed(
         {"path": f"$fixture:{PLAIN}", "srid": 5255}, "crs_mismatch",
-        "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.", "reproject")], crs)
-    case("Yerel projede reproject: crs_mismatch (çevrilecek sistem yok)", [dxf.failed(
-        {"path": f"$fixture:{PLAIN}", "reproject": True}, "crs_mismatch",
-        "Projenin koordinat sistemi yok (yerel proje): çevrilecek bir sistem yok. reproject vermeyin; koordinatlar "
-        "olduğu gibi alınır.", "reproject")])
-    case("Sistemi bilinmeyen dosya reproject ile, srid'siz: crs_mismatch", [dxf.failed(
-        {"path": f"$fixture:{PLAIN}", "reproject": True}, "crs_mismatch",
-        "Dosyanın koordinat sistemi bilinmiyor: srid ile verin.", "srid")], crs)
+        ELSEWHERE, "srid")], crs)
     # The options an NCZ does not have.
     case("fileUnit: import_option_unsupported", [unsupported("fileUnit", "mm")])
     case("scaleReference: import_option_unsupported",

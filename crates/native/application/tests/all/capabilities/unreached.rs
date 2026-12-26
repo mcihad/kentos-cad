@@ -462,7 +462,7 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
         "file.import.dwg",
         "crs_mismatch",
-        "sisteme çevirme DXF'inkiyle aynı yoldur (file_import.rs move_into_project); file.import.dxf'in ortak durumları sınar",
+        "sistem denetimi üç dosya biçiminde aynı yoldur (file_import.rs declared_elsewhere); file.import.dxf'in ve file.import.ncz'nin ortak durumları sınar",
     ),
     (
         "file.import.dwg",
@@ -498,11 +498,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "cad.sheets.set",
         "book_unreadable",
         "çekirdeğin okuyamadığı pafta kitabını hiçbir komut yazmaz (cad.sheets.edit kitabı çekirdekle denetler); kurulum kitap vermez (ADR 0347 §1)",
-    ),
-    (
-        "cad.crs.transform",
-        "no_system",
-        "sistemsiz yerel projede tarafın projeninki olması; durum dosyasının tek kurulumu TUREF / TM30 projesidir, ret crs_transform.rs'in side'ındadır; Python SDK'nın test_crs.py'si yerel projede sınar (ADR 0519 §3)",
     ),
     (
         "cad.revisions.mark",
@@ -543,11 +538,6 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "cad.shapes.edit",
         "degenerate_shape",
         "çekirdeğin sonucu sözleşmenin geometrisine çevrilemezse verilir; çekirdek yalnız çizgi, çoklu çizgi ve alan döndürür, girdiyle ulaşılmaz (ADR 0622 §9)",
-    ),
-    (
-        "cad.crs.transform",
-        "no_datum_link",
-        "projenin WGS 84'e yolu olmayan kendi datumu; kayıttaki sistemlerle kurulamaz, geometri-core'un datum testi (Gap::NoLink) sınar (ADR 0168 §2, 0519 §3)",
     ),
     (
         "cad.sector.create",
@@ -836,30 +826,9 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     ),
 ];
 
-/// The codes of one rule several commands share, each reached by some of them: (commands, codes, why).
-const UNREACHED_SHARED: &[(&[&str], &[&str], &str)] = &[(
-    &["file.import.dxf", "file.import.dwg", "file.import.ncz"],
-    &[
-        "invalid_heights",
-        "vertical_datum",
-        "heights_unknown",
-        "geoid_required",
-        "geoid_missing",
-        "vertical_unsupported",
-        "z_dropped",
-    ],
-    "İçe almanın Z'leri tek yoldan geçer (import_zs::ImportZs → crs_heights::rule, cad.crs.transform'unkiyle aynı kural): soru ve bırakma file.import.dxf'in, öbür ret kodları cad.crs.transform'un durumlarında sınanır; DWG ve NCZ, DXF'in yolundan geçer (ADR 9407 karar 32).",
-)];
-
 pub(super) fn why_unreached(command: &str, code: &str) -> Option<&'static str> {
     UNREACHED
         .iter()
         .find(|(c, k, _)| (*c == "*" || *c == command) && (*k == "*" || *k == code))
         .map(|(_, _, why)| *why)
-        .or_else(|| {
-            UNREACHED_SHARED
-                .iter()
-                .find(|(cs, ks, _)| cs.contains(&command) && ks.contains(&code))
-                .map(|(_, _, why)| *why)
-        })
 }

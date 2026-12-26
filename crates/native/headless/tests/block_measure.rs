@@ -1,7 +1,7 @@
 //! World bounds are independent of drawing units and insertion grips.
 use kentos_commands::{Bounds, DocumentSnapshotV1};
 use kentos_domain::{Document, Slot};
-use kentos_headless::{Method, Session};
+use kentos_headless::Session;
 use serde_json::{Value, json};
 
 fn model() -> Value {
@@ -56,9 +56,7 @@ fn nested_mirrored_nonuniform_blocks_measure_visible_pieces_and_bbox_search_reac
         close(&measured.bounds, [172., 224., 184., 232.]);
         assert_eq!(measured.area, None);
         assert_eq!(measured.length, None);
-        let batch = session
-            .measure_many(&[uid.clone(), uid.clone()], Method::Plane)
-            .unwrap();
+        let batch = session.measure_many(&[uid.clone(), uid.clone()]).unwrap();
         assert_eq!(batch.items[0].bounds, measured.bounds);
         let near = Bounds {
             min_x: 175.,

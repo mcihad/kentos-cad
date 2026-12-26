@@ -213,7 +213,6 @@
   "cad.constructions.create": "Yapım yardımcıları",
   "cad.entities.vertex": "Köşe ve kenar",
   "cad.entities.pick": "Tıklanan nesneler",
-  "cad.crs.transform": "Koordinat dönüştür",
   "cad.entities.isolate": "Geçici nesne yalıtımı",
   "cad.entities.select": "Nesne seç",
   "cad.snap.find": "Kenet bul",

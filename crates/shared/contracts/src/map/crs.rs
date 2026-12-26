@@ -1,11 +1,7 @@
-//! The project's own coordinate systems and datum choices (docs/adr/0168):
-//! definitions kept with the project's settings (`customCrs`, `secondCustomCrs`,
-//! `datumTransforms`). The geometry core's transforms
-//! (`kentos_geometry_core::crs`) take them once the project's systems are
-//! resolved: here a definition's datum is one of two fields (`datum`,
-//! `customDatum`) and a local system's base an EPSG code or a definition,
-//! as the Python SDK's types can say them. `.kcad` schema 13 writes them
-//! (docs/specs/kcad-v2.md §6.4.1).
+//! The project's own coordinate system (docs/adr/0168 §1): a definition kept with the project's settings (`customCrs`),
+//! a transverse Mercator grid or a local plane laid on one. A definition's datum is one of two fields (`datum`,
+//! `customDatum`) and a local system's base an EPSG code or a definition, as the Python SDK's types can say them. The
+//! KentOS document writes it (docs/specs/kcad-v2.md §6.4.1).
 
 use serde::{Deserialize, Serialize};
 
@@ -21,34 +17,6 @@ pub enum RegistryDatum {
     Wgs84,
 }
 
-/// Which way a Helmert transformation's rotations turn: EPSG's position
-/// vector convention (9606) or its coordinate frame convention (9607).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub enum Convention {
-    PositionVector,
-    CoordinateFrame,
-}
-
-/// Seven parameters: translations (m), rotations (″) in their convention,
-/// the scale difference (ppm), and the accuracy (m) when it is given.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct Helmert {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub translation: [f64; 3],
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "arcsec")))]
-    pub rotation: [f64; 3],
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "ppm")))]
-    pub scale: f64,
-    pub convention: Convention,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub accuracy: Option<f64>,
-}
-
 /// An ellipsoid: its name, semi-major axis (m) and inverse flattening.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -61,16 +29,13 @@ pub struct Ellipsoid {
     pub inverse_flattening: f64,
 }
 
-/// A datum the project defines: its ellipsoid and, when it has one, its
-/// seven parameters to WGS 84 (without them it stands alone).
+/// A datum the project defines: its name and its ellipsoid.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CustomDatum {
     pub name: String,
     pub ellipsoid: Ellipsoid,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub to_wgs84: Option<Helmert>,
 }
 
 /// A definition's datum, whichever of its two fields holds it: the
@@ -118,27 +83,7 @@ pub struct TmDefinition {
     pub false_northing: f64,
 }
 
-/// Latitude and longitude on a datum.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct GeographicDefinition {
-    /// The registry's datum by name; or
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub datum: Option<RegistryDatum>,
-    /// the project's own (exactly one of the two).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub custom_datum: Option<Box<CustomDatum>>,
-}
-
 impl TmDefinition {
-    /// Its datum; none unless exactly one of the two fields is set.
-    pub fn datum(&self) -> Option<DatumRef<'_>> {
-        datum_ref(self.datum, self.custom_datum.as_deref())
-    }
-}
-
-impl GeographicDefinition {
     /// Its datum; none unless exactly one of the two fields is set.
     pub fn datum(&self) -> Option<DatumRef<'_>> {
         datum_ref(self.datum, self.custom_datum.as_deref())
@@ -205,7 +150,6 @@ pub struct LocalDefinition {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum CrsSystem {
     Tm(TmDefinition),
-    Geographic(GeographicDefinition),
     Local(LocalDefinition),
 }
 
@@ -218,60 +162,10 @@ pub struct CrsDefinition {
     pub system: CrsSystem,
 }
 
-/// An NTv2 grid the project's datum choice names: its SHA-256 (the
-/// device's grid library keeps it by that), the file's name and size, the
-/// accuracy the project gives it.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct GridChoice {
-    pub id: String,
-    pub file: String,
-    /// The file's size in bytes (at most the core's 256 MiB).
-    // A number in TypeScript, as JSON gives it: exact up to 2^53.
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "bytes")))]
-    pub size: u64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub accuracy: Option<f64>,
-}
-
-/// The project's choice for a pair of the registry's datums instead of
-/// EPSG's way (docs/adr/0168 §3); the pair's other way is its reverse. It
-/// shifts by seven parameters (`helmert`) or an NTv2 grid (`grid`); exactly
-/// one.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct DatumTransform {
-    pub from: RegistryDatum,
-    pub to: RegistryDatum,
-    /// What the values rest on: “ED50 → TUREF: Bölge 7”.
-    pub name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub helmert: Option<Helmert>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub grid: Option<GridChoice>,
-}
-
 // ── What a definition may be (docs/specs/kcad-v2.md §6.4.1) ───────────────────────────────────────────────────────
 
 fn finite(values: &[f64]) -> bool {
     values.iter().all(|v| v.is_finite())
-}
-
-impl Helmert {
-    /// What is wrong with the parameters, or none.
-    pub fn problem(&self) -> Option<String> {
-        if !finite(&self.translation) || !finite(&self.rotation) || !self.scale.is_finite() {
-            return Some("yedi parametre sonlu sayılar olmalı".into());
-        }
-        match self.accuracy {
-            Some(a) if !(a.is_finite() && a >= 0.0) => {
-                Some("doğruluk 0 ya da büyük bir sayı olmalı".into())
-            }
-            _ => None,
-        }
-    }
 }
 
 fn custom_datum_problem(d: &CustomDatum) -> Option<String> {
@@ -288,7 +182,7 @@ fn custom_datum_problem(d: &CustomDatum) -> Option<String> {
             "elipsoidin büyük yarı ekseni 0'dan, ters basıklığı 1'den büyük olmalı".into(),
         );
     }
-    d.to_wgs84.as_ref().and_then(Helmert::problem)
+    None
 }
 
 /// What is wrong with a definition's datum, or none: exactly one of its two
@@ -368,7 +262,6 @@ impl CrsDefinition {
         match &self.system {
             CrsSystem::Tm(t) => t.problem(),
             _ if base => Some("yerel sistemin tabanı bir TM izdüşümü olmalı".into()),
-            CrsSystem::Geographic(g) => datum_problem(g.datum()),
             CrsSystem::Local(l) => match (&l.base.srid, &l.base.definition) {
                 (Some(0), None) => Some("yerel sistemin tabanı kayıttaki bir sistem olmalı".into()),
                 (Some(_), None) => l.plane.problem(),
@@ -379,61 +272,4 @@ impl CrsDefinition {
             },
         }
     }
-}
-
-impl DatumTransform {
-    /// What is wrong with the choice, or none.
-    pub fn problem(&self) -> Option<String> {
-        if self.from == self.to {
-            return Some("datum seçimi iki ayrı datum arasında olur".into());
-        }
-        if self.name.trim().is_empty() {
-            return Some("datum seçiminin adı boş olamaz".into());
-        }
-        match (&self.helmert, &self.grid) {
-            (Some(h), None) => h.problem(),
-            (None, Some(g)) => {
-                let hex = g.id.len() == 64
-                    && g.id
-                        .bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-                if !hex {
-                    Some(
-                        "ızgaranın kimliği küçük harfli 64 onaltılık rakamla SHA-256 olmalı".into(),
-                    )
-                } else if g.size == 0 {
-                    Some("ızgaranın boyu 0 olamaz".into())
-                } else {
-                    match g.accuracy {
-                        Some(a) if !(a.is_finite() && a >= 0.0) => {
-                            Some("doğruluk 0 ya da büyük bir sayı olmalı".into())
-                        }
-                        _ => None,
-                    }
-                }
-            }
-            _ => Some("datum seçimi ya yedi parametre ya ızgaradır, yalnız biri".into()),
-        }
-    }
-
-    /// The pair it chooses for, either way round.
-    pub fn pair(&self) -> [RegistryDatum; 2] {
-        let mut p = [self.from, self.to];
-        p.sort_by_key(|d| *d as u8);
-        p
-    }
-}
-
-/// What is wrong with a project's datum choices together: each must be
-/// right, and a pair has at most one.
-pub fn choices_problem(list: &[DatumTransform]) -> Option<String> {
-    for (i, t) in list.iter().enumerate() {
-        if let Some(p) = t.problem() {
-            return Some(p);
-        }
-        if list[..i].iter().any(|o| o.pair() == t.pair()) {
-            return Some("bir datum çifti için en çok bir seçim olur".into());
-        }
-    }
-    None
 }

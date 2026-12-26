@@ -1,7 +1,6 @@
 //! The project's coordinate facts in words: the datum, the ellipsoid, the
-//! projection with its central meridian and scale factor, what the heights are, the coordinates' epoch, the second
-//! system and the EPSG code. A sheet's texts read them from here (`@datum`, `@elipsoit`, `@projeksiyon`,
-//! `@kot_sistemi`, `@epok`, `@ikinci_sistem`, `@epsg_kodu`), so a title block says what the project is and never what
+//! projection with its central meridian and scale factor, what the heights are and the EPSG code. A sheet's texts read them from here (`@datum`, `@elipsoit`, `@projeksiyon`,
+//! `@kot_sistemi`, `@epsg_kodu`), so a title block says what the project is and never what
 //! someone typed once. The project's variables
 //! (`crate::variables`) keep their own built-ins; these are the sheets'.
 //!
@@ -11,7 +10,6 @@
 use kentos_contracts::{HeightKind, ProjectSettings};
 
 use crate::crs::{LOCAL_SRID, datum_label, system};
-use crate::systems;
 
 /// The facts; an empty text or none where the project does not say it.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -20,8 +18,6 @@ pub struct CoordinateFacts {
     pub ellipsoid: String,
     pub projection: String,
     pub heights: String,
-    pub epoch: Option<f64>,
-    pub second: String,
     /// “EPSG:5256” for a registry system.
     pub epsg: String,
 }
@@ -59,31 +55,19 @@ pub fn coordinate_facts(settings: &ProjectSettings) -> CoordinateFacts {
             HeightKind::Unknown => None,
         };
         if let Some(kind) = kind {
-            let mut more = Vec::new();
-            if let Some(v) = h.vertical() {
-                more.push(v.name.to_owned());
-            }
-            if let Some(g) = &h.geoid {
-                more.push(format!("geoit {}", g.name));
-            }
-            out.heights = if more.is_empty() {
-                kind.to_owned()
-            } else {
-                format!("{kind} ({})", more.join("; "))
+            out.heights = match h.vertical() {
+                Some(v) => format!("{kind} ({})", v.name),
+                None => kind.to_owned(),
             };
         }
     }
-    out.epoch = settings.coordinate_epoch.filter(|_| settings.has_system());
-    out.second = systems::second(settings)
-        .map(|n| n.name)
-        .unwrap_or_default();
     out
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kentos_contracts::{GeoidModel, HeightReference};
+    use kentos_contracts::HeightReference;
 
     fn settings(srid: u32) -> ProjectSettings {
         serde_json::from_value(serde_json::json!({
@@ -106,10 +90,7 @@ mod tests {
             "Transverse Mercator, DOM 36°, ölçek katsayısı 1"
         );
         assert_eq!(f.epsg, "EPSG:5256");
-        assert_eq!(
-            (f.heights.as_str(), f.epoch, f.second.as_str()),
-            ("", None, "")
-        );
+        assert_eq!(f.heights, "");
     }
 
     /// ED50 / UTM zone 36N (EPSG:23036): central meridian 33° E, scale factor 0.9996, International 1924.
@@ -130,22 +111,16 @@ mod tests {
     }
 
     #[test]
-    fn heights_epoch_and_the_second_system() {
+    fn the_heights_name_their_vertical_system() {
         let mut s = settings(5256);
         s.heights = Some(HeightReference {
             kind: HeightKind::Orthometric,
-            vertical_srid: None,
-            geoid: Some(GeoidModel {
-                name: "TG-20".into(),
-                sha256: None,
-            }),
+            vertical_srid: Some(5775),
         });
-        s.coordinate_epoch = Some(2005.0);
-        s.second_srid = Some(23036);
-        let f = coordinate_facts(&s);
-        assert_eq!(f.heights, "Ortometrik yükseklik (geoit TG-20)");
-        assert_eq!(f.epoch, Some(2005.0));
-        assert!(f.second.contains("ED50"), "{}", f.second);
+        assert_eq!(
+            coordinate_facts(&s).heights,
+            "Ortometrik yükseklik (Antalya height)"
+        );
     }
 
     #[test]

@@ -25,17 +25,12 @@ pub(crate) struct Features {
     pub(crate) layer_snap: bool,
     /// Schema 11: a local project's drawing unit (the settings' `drawingUnit`).
     pub(crate) drawing_unit: bool,
-    /// Schema 12: the project's second coordinate system (the settings' `secondSrid`).
-    pub(crate) second_srid: bool,
-    /// Schema 13: the project's own systems and datum choices (the settings'
-    /// `customCrs`, `secondCustomCrs`, `datumTransforms`).
+    /// Schema 13: the project's own system (the settings' `customCrs`).
     pub(crate) custom_crs: bool,
     /// Schema 14: the project's survey settings (the settings' `survey`).
     pub(crate) survey: bool,
     /// Schema 15: the survey settings' traverse tolerances.
     pub(crate) traverse_tolerances: bool,
-    /// Schema 16: the survey settings' ground height and reduction to the grid.
-    pub(crate) ground: bool,
     /// Schema 19: the settings' layer states (docs/adr/0177 §4).
     pub(crate) layer_states: bool,
     /// Schema 17: a polyline's and a point's parts (`parts`, docs/adr/0174).
@@ -196,8 +191,6 @@ pub(crate) struct Features {
     pub(crate) join_views: bool,
     pub(crate) linear_events: bool,
     pub(crate) lineage: bool,
-    /// Schema 98: a layer's source system and the map's system.
-    pub(crate) source_crs: bool,
     /// Schema 102: a layer's type and the project's Otomatik seçim (docs/adr/0622 §5).
     pub(crate) layer_geometry: bool,
     /// Schema 99: a topology exception's geometry digest (docs/adr/0589).
@@ -213,7 +206,7 @@ pub(crate) struct Features {
     pub(crate) source_field_bases: bool,
     /// Schema 85: an insert's clipping and a PDF underlay's page and look (docs/adr/0351).
     pub(crate) clipping: bool,
-    /// Schema 86: the settings' heights and coordinate epoch (docs/adr/0519).
+    /// Schema 86: the settings' heights (docs/adr/0519).
     pub(crate) heights: bool,
     /// Schema 87: a network's turns and levels, a speed cost's periods.
     pub(crate) network_turns: bool,
@@ -527,11 +520,9 @@ impl Features {
             dimensions: schema >= SCHEMA_WITH_DIMENSIONS,
             layer_snap: schema >= SCHEMA_WITH_LAYER_SNAP,
             drawing_unit: schema >= SCHEMA_WITH_DRAWING_UNIT,
-            second_srid: schema >= SCHEMA_WITH_SECOND_SRID,
             custom_crs: schema >= SCHEMA_WITH_CUSTOM_CRS,
             survey: schema >= SCHEMA_WITH_SURVEY,
             traverse_tolerances: schema >= SCHEMA_WITH_TRAVERSE_TOLERANCES,
-            ground: schema >= SCHEMA_WITH_GROUND,
             layer_states: schema >= SCHEMA_WITH_LAYER_STATES,
             line_parts: schema >= SCHEMA_WITH_LINE_PARTS,
             linked_texts: schema >= SCHEMA_WITH_LINKED_TEXTS,
@@ -643,7 +634,6 @@ impl Features {
             join_views: schema >= crate::SCHEMA_WITH_JOIN_VIEWS,
             linear_events: schema >= crate::SCHEMA_WITH_LINEAR_EVENTS,
             lineage: schema >= crate::SCHEMA_WITH_LINEAGE,
-            source_crs: schema >= crate::SCHEMA_WITH_SOURCE_CRS,
             layer_geometry: schema >= crate::SCHEMA_WITH_LAYER_GEOMETRY,
             exception_digests: schema >= crate::SCHEMA_WITH_EXCEPTION_DIGESTS,
             topology_reviews: schema >= crate::SCHEMA_WITH_TOPOLOGY_REVIEWS,

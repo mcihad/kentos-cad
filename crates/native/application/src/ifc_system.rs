@@ -2,7 +2,7 @@
 //! and the road's alignments take it from here, so that the two files stand on each other: the registry's projected
 //! system the drawing is in, unturned; or the projected base of the project's local system, the local plane turned,
 //! scaled and shifted onto it; and the height of the file's zero in the project's heights. A file says no system, with
-//! the reason, for what it cannot carry: no system, a geographic one, a local system on no projected base or by an
+//! the reason, for what it cannot carry: no system, a local system on no projected base or by an
 //! affine transform that shears or mirrors the plane, a zero of unknown height. Nothing is assumed in their place: no
 //! height is taken as 0, no similarity is fitted for an affine transform.
 
@@ -16,13 +16,6 @@ use kentos_project::systems::definition_title;
 pub fn has_system(doc: &Document) -> bool {
     let settings = doc.settings();
     settings.srid != LOCAL_SRID || settings.custom_crs.is_some()
-}
-
-/// Why a geographic system is no IFC system.
-fn geographic(name: &str) -> String {
-    format!(
-        "projenin sistemi {name} coğrafi (enlem, boylam); IFC'nin harita dönüşümü düzlem bir sisteme yazılır"
-    )
 }
 
 /// The base a local system stands on, as the file names it: its EPSG code or the project's name for it, and its title;
@@ -39,10 +32,6 @@ fn base_of(base: &CrsBase) -> Result<(String, String), String> {
         },
         (None, Some(d)) => match &d.system {
             CrsSystem::Tm(_) => Ok((d.name.clone(), definition_title(d))),
-            CrsSystem::Geographic(_) => Err(format!(
-                "tabanı {} coğrafi (enlem, boylam)",
-                definition_title(d)
-            )),
             CrsSystem::Local(_) => Err(format!(
                 "tabanı {} de yerel bir sistem",
                 definition_title(d)
@@ -62,7 +51,6 @@ pub fn of(doc: &Document, height: Option<f64>) -> Result<Crs, String> {
         }
         (LOCAL_SRID, Some(d)) => match &d.system {
             CrsSystem::Tm(_) => (d.name.clone(), definition_title(d), None),
-            CrsSystem::Geographic(_) => return Err(geographic(&definition_title(d))),
             CrsSystem::Local(l) => {
                 let (n, w) = base_of(&l.base).map_err(|why| {
                     format!(
@@ -75,8 +63,7 @@ pub fn of(doc: &Document, height: Option<f64>) -> Result<Crs, String> {
             }
         },
         (srid, _) => match system(srid) {
-            Some(s) if s.kind == "projected" => (code(s), title(s), None),
-            Some(s) => return Err(geographic(&title(s))),
+            Some(s) => (code(s), title(s), None),
             None => {
                 return Err(format!(
                     "projenin sistemi EPSG:{srid} sistem listesinde yok"

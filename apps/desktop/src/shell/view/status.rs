@@ -143,8 +143,7 @@ impl App {
     }
 
     /// The status bar, as the web's (`StatusBar.ts`, DESIGN.md §7.7): the
-    /// cursor's coordinates and, with a second coordinate system, its values
-    /// (second_crs.rs), the newest message for its few seconds, then at
+    /// cursor's coordinates, the newest message for its few seconds, then at
     /// the right the selection, the drafting aids, the screen scale, the
     /// work mode, the coordinate system, the cloud cells and the engine. In a
     /// narrow window the least needed cell gives way first
@@ -152,8 +151,7 @@ impl App {
     /// size): the engine's name, the coordinate system (also in the tab
     /// row), the screen scale, the cloud cells' words (their lamps stay),
     /// the mode's name, the drafting aids' padding. Every cell keeps its
-    /// tip. The second system's values share the message's room: they show
-    /// while no message does, or there is room for both.
+    /// tip.
     pub(crate) fn status_bar(&self) -> Element<'_, Message> {
         // A sheet in front: its cells (sheets.rs).
         if self.sheets.is_active() {

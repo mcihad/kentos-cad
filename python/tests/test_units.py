@@ -74,7 +74,7 @@ class UnitChange(unittest.TestCase):
 
 
 class MeasureBasis(unittest.TestCase):
-    """docs/adr/0256 §4, §5: what a measure was taken in and how; a batch; the conventions."""
+    """docs/adr/0256 §4, §5: what a measure was taken in; a batch; the conventions."""
 
     def test_a_batch_sums_and_says_its_basis(self) -> None:
         doc = cad.Document.new("Oda", drawing_unit="mm")
@@ -82,23 +82,12 @@ class MeasureBasis(unittest.TestCase):
         wall = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(0, 2.5))
         many = doc.measure_many([room.uid, wall.uid])
         self.assertEqual((many.count, many.area, many.length), (2, 12.0, 16.5))
-        self.assertEqual((many.basis.kind, many.basis.frame, many.basis.method), ("local", "world", "plane"))
+        self.assertEqual((many.basis.kind, many.basis.frame), ("local", "world"))
         self.assertIsNone(many.items[1].area)
-        with self.assertRaises(cad.HostError) as no_system:
-            doc.measure(room.uid, method="ellipsoid")
-        self.assertEqual(no_system.exception.code, "method_unavailable")
 
     def test_the_conventions(self) -> None:
         c = cad.Document.new("Oda", drawing_unit="mm").conventions
         self.assertEqual((c.axes, c.labels, c.polar_zero, c.polar_turn, c.angle_unit), (("east", "north"), ("X", "Y"), "east", "ccw", "deg"))
-
-    def test_on_the_ellipsoid_in_a_projected_system(self) -> None:
-        doc = cad.Document.new(srid=5256)
-        x, y = 500_000.0, 4_400_000.0
-        sq = cad.polygon.create(doc, layer_id=doc.active_layer, pts=[(x, y), (x + 100, y), (x + 100, y + 100), (x, y + 100)])
-        m = doc.measure(sq.uid, method="ellipsoid")
-        self.assertEqual((m.basis.kind, m.basis.method, m.units.area), ("projected", "ellipsoid", "m2"))
-        self.assertAlmostEqual(m.area or 0, 10_000.0, delta=1.0)
 
 
 if __name__ == "__main__":

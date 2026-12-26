@@ -113,8 +113,6 @@ pub mod inserts_clip;
 pub mod join_view;
 #[path = "map/land_share.rs"]
 pub mod land_share;
-#[path = "gis/layer_crs.rs"]
-pub mod layer_crs;
 #[path = "gis/layer_indexes.rs"]
 pub mod layer_indexes;
 #[path = "gis/layer_rules.rs"]
@@ -346,7 +344,6 @@ pub use images::*;
 pub use inserts_clip::*;
 pub use join_view::*;
 pub use land_share::*;
-pub use layer_crs::*;
 pub use layer_indexes::*;
 pub use layer_rules::*;
 pub use lean::{Lean, LeanDefault};

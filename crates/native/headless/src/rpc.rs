@@ -378,12 +378,8 @@ fn plain(
             })?;
             Ok(json!({ "uid": uid, "stamp": doc.stamp(slot), "entity": entity }))
         }
-        "measure" => {
-            let method = query::Method::named(optional_text(params, "method")?.as_deref())?;
-            to_value(&query::measure_by(doc, text(params, "uid")?, method)?)
-        }
+        "measure" => to_value(&query::measure(doc, text(params, "uid")?)?),
         "measureMany" => {
-            let method = query::Method::named(optional_text(params, "method")?.as_deref())?;
             let uids: Vec<String> = params
                 .get("uids")
                 .and_then(Value::as_array)
@@ -392,7 +388,7 @@ fn plain(
                 .map(|u| u.as_str().map(str::to_owned))
                 .collect::<Option<_>>()
                 .ok_or_else(|| invalid("uids'in her öğesi bir nesne kimliği (metin) olmalı."))?;
-            to_value(&query::measure_many(doc, &uids, method)?)
+            to_value(&query::measure_many(doc, &uids)?)
         }
         other => Err(HeadlessError::new(
             "unknown_method",

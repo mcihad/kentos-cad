@@ -19,8 +19,6 @@ mod dxf_units;
 #[cfg(feature = "dxf")]
 mod dxf_units_once;
 mod exif;
-#[cfg(feature = "geotiff")]
-mod geotiff;
 #[cfg(feature = "dxf")]
 mod import_decisions;
 mod lin;

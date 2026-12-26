@@ -31,9 +31,8 @@ mod older;
 /// (docs/adr/0182 §1), 19 when the project has layer
 /// states (docs/adr/0177 §4), 18 when a text of it writes an
 /// object's label (`labelOf`, `labelScale`), 17 when a polyline or a point,
-/// of it or of a block definition, has parts, 16 when its survey settings
-/// name the ground, 15 when they name a traverse tolerance, 14 when the project has survey settings, 13 when it has its own systems or datum choices, 12 when it has
-/// a second system, 11 when it names a drawing unit, 10 when a layer has its own
+/// of it or of a block definition, has parts, 15 when its survey settings
+/// name a traverse tolerance, 14 when the project has survey settings, 13 when it has its own system, 11 when it names a drawing unit, 10 when a layer has its own
 /// snapping, 9 when a dimension of it or of
 /// a block definition has one of schema 9's kinds or fields, 8 when it or a
 /// block definition has a leader, 7 when a text or an attribute definition has an
@@ -1106,12 +1105,6 @@ fn typed(nodes: &[LayerNode]) -> bool {
     nodes
         .iter()
         .any(|n| n.geometry.is_some() || typed(&n.children))
-}
-
-fn source_crs(nodes: &[LayerNode]) -> bool {
-    nodes
-        .iter()
-        .any(|n| n.source_crs.is_some() || source_crs(&n.children))
 }
 
 fn keyed(nodes: &[LayerNode]) -> bool {

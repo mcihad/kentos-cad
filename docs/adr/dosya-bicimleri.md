@@ -190,8 +190,6 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
 - Bulunamayan ve okunamayan bağlı dosya ayrı sayılır; eksik varken paket “bütün” denmez. (1103)
 - Rapor yazı tipi, SHX, çizgi tipi, desen ve baskı stillerini kullananlarıyla listeler. (1111)
 - İstenirse çizimin başka biçimlere yazılmış hâli `devir/` altına konur ve kayıp raporu o dosyalardan çıkar. (2780)
-- Projenin adladığı datum ve geoit ızgaraları `izgaralar/<SHA-256>` olarak pakete girer; açılan proje onları yanında
-  kendiliğinden bulur, cihazın kitaplığına yazmaz. (3180, 3580)
 
 ## Fotoğraf
 

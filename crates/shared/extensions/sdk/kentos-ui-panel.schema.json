@@ -582,64 +582,6 @@
           "type": "object"
         },
         {
-          "description": "A coordinate system of KentOS's list (docs/adr/8057 §45): its value `EPSG:<code>`, `value` when given, else\nthe open drawing's own (none for a drawing without one). The code reads it as it is (`pyproj.CRS(value)` too);\nKentOS's `cad.crs.transform` takes its code (`CrsSide(srid=…)`).",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "label": {
-              "type": "string"
-            },
-            "onChange": {
-              "default": null,
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "required": {
-              "default": false,
-              "description": "The user must give it: left empty, it is said by its label and nothing runs.",
-              "type": "boolean"
-            },
-            "requiredWhen": {
-              "description": "Asked of the user while this expression is true.",
-              "type": "string"
-            },
-            "row": {
-              "description": "The row (its name) whose line this component shares: the components next to each other with the same row stand side by side where each has room, one under another where not.",
-              "maxLength": 40,
-              "type": "string"
-            },
-            "tab": {
-              "description": "The tab (its words) whose page this component is on: the components with the same tab share a page, the bar lists the tabs in the order they first appear; without one, on every page.",
-              "maxLength": 40,
-              "type": "string"
-            },
-            "type": {
-              "const": "crsPicker",
-              "type": "string"
-            },
-            "value": {
-              "default": null,
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "visibleWhen": {
-              "description": "Shown only while this expression over the panel's inputs (by id) is true.",
-              "type": "string"
-            }
-          },
-          "required": [
-            "type",
-            "id",
-            "label"
-          ],
-          "type": "object"
-        },
-        {
           "description": "A point of the drawing (docs/adr/8057 §57): typed as `x, y` or picked on the map with \"Çizimden seç\" (snaps\napply); its value `[x, y]` in the drawing's plane, metres, none when empty.",
           "properties": {
             "id": {

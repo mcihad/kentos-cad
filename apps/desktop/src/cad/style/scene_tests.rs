@@ -30,7 +30,6 @@ use crate::document::Document;
 fn layer(id: &str, color: &str, renderer: Option<Value>) -> LayerNode {
     LayerNode {
         mobile: None,
-        source_crs: None,
         geometry: None,
         table_styles: Vec::new(),
         subtypes: None,
@@ -153,7 +152,6 @@ fn drawing_with(
         version: 1,
         name: "parcalar".into(),
         settings: ProjectSettings {
-            map_srid: None,
             auto_select: None,
             edit_grouping: None,
             leader_styles: Vec::new(),
@@ -170,7 +168,6 @@ fn drawing_with(
             standard_exceptions: Vec::new(),
             review_notes: Vec::new(),
             heights: None,
-            coordinate_epoch: None,
             working_elevation: None,
             road: None,
             map_work: None,
@@ -201,10 +198,7 @@ fn drawing_with(
             cad_work: None,
             drawing_font: None,
             drawing_unit: None,
-            second_srid: None,
             custom_crs: None,
-            second_custom_crs: None,
-            datum_transforms: Vec::new(),
             layer_states: Vec::new(),
             survey: None,
             dimension_styles: Vec::new(),

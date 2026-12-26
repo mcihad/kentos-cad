@@ -1,12 +1,10 @@
-//! The coordinate systems KentOS knows: the
-//! registry the web also reads (fixtures/crs/v1/registry.json), in its
-//! order, its systems grouped by datum as the web's list is. A project, a
-//! new project and a file's statement choose from it; setting a system is
-//! not a transformation (CLAUDE.md §5).
+//! The coordinate systems KentOS knows: the registry (fixtures/crs/v1/registry.json), in its order, its systems grouped
+//! by datum. A project, a new project and a file's statement choose from it; setting a system is not a transformation
+//! (CLAUDE.md §5).
 
 use std::sync::OnceLock;
 
-use kentos_geometry_core::geodesy::Tm;
+use kentos_geometry_core::{crs, geodesy::Tm};
 
 /// A coordinate system of the registry.
 #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -14,11 +12,11 @@ use kentos_geometry_core::geodesy::Tm;
 pub struct System {
     pub srid: u32,
     pub name: String,
-    /// `projected`, `geographic` or `local` (SRID 0: no coordinate system, docs/adr/0165 §2).
+    /// `projected` or `local` (SRID 0: no coordinate system, docs/adr/0165 §2).
     pub kind: String,
     /// `TUREF`, `ED50`, `WGS84`, or `LOCAL` for the local system.
     pub datum: String,
-    /// `Transverse Mercator`, `UTM` or `Pseudo-Mercator`; none for a geographic system.
+    /// `Transverse Mercator` or `UTM`; none for the local system.
     #[serde(default)]
     pub projection: Option<String>,
     #[serde(default)]
@@ -32,12 +30,6 @@ pub struct System {
     pub central_meridian: Option<f64>,
     #[serde(default)]
     pub scale_factor: Option<f64>,
-    /// `metre` or `degree`.
-    pub unit: String,
-    /// The order EPSG gives its axes: `en`, `ne` (TUREF's and ED50's TM
-    /// zones) or `latlon`.
-    #[serde(default)]
-    pub axis_order: String,
     /// Where the system is meant for (“25.5°–28.5° D (3° dilim)”).
     #[serde(default)]
     pub area: Option<String>,
@@ -74,184 +66,7 @@ pub fn system(srid: u32) -> Option<&'static System> {
     systems().iter().find(|s| s.srid == srid)
 }
 
-/// EPSG's area of use of a registry system: its text and bounding box, degrees. IOGP's Guidance
-/// Note 7-1 (§5.7) gives the box as approximate, meant for selecting records, in WGS 84 terms: a point outside it is
-/// a note to look at, not an error. Written from PROJ's database (fixtures/crs/v1/areas.json,
-/// scripts/fixtures/crs_areas.py).
-///
-/// Since docs/adr/4900 a system whose EPSG extent is not just its box carries the extent's polygon too
-/// (fixtures/crs/v1/area-polygons.json, from the EPSG Dataset unchanged): a point is then read against the polygon.
-#[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-pub struct AreaOfUse {
-    pub srid: u32,
-    pub name: String,
-    pub west: f64,
-    pub south: f64,
-    pub east: f64,
-    pub north: f64,
-    /// The EPSG extent's polygon: its rings (a multipolygon's parts one after another), longitude and latitude in
-    /// degrees, read even-odd; empty: the box is read.
-    #[serde(skip)]
-    pub polygon: Vec<Vec<[f64; 2]>>,
-    /// The EPSG extent's code, when its polygon is carried.
-    #[serde(skip)]
-    pub extent: Option<u32>,
-}
-
-impl AreaOfUse {
-    /// Whether the box holds a longitude and latitude (degrees), its edges included; a box whose west lies east of
-    /// its east crosses the antimeridian.
-    pub fn holds(&self, lon: f64, lat: f64) -> bool {
-        box_holds([self.west, self.south, self.east, self.north], lon, lat)
-    }
-
-    /// The box, degrees west, south, east, north.
-    pub fn bbox(&self) -> [f64; 4] {
-        [self.west, self.south, self.east, self.north]
-    }
-
-    /// Whether the area holds a point as a note reads it: inside its polygon or within
-    /// [`EDGE`] of one of its edges when it has one, else in its box with every edge [`EDGE`] out.
-    pub fn holds_near(&self, lon: f64, lat: f64) -> bool {
-        if self.polygon.is_empty() {
-            return box_holds_near(self.bbox(), lon, lat);
-        }
-        polygon_holds(&self.polygon, lon, lat) || near_edge(&self.polygon, lon, lat, EDGE)
-    }
-}
-
-/// Whether rings (read even-odd) hold a point: a ray to the east crosses their edges an odd number of times.
-pub fn polygon_holds(rings: &[Vec<[f64; 2]>], x: f64, y: f64) -> bool {
-    let mut inside = false;
-    for r in rings {
-        for w in r.windows(2) {
-            let ([x1, y1], [x2, y2]) = (w[0], w[1]);
-            let v = kentos_geometry_core::Vec2::new;
-            if kentos_geometry_core::geometry::ray_crosses(v(x, y), v(x1, y1), v(x2, y2)) {
-                inside = !inside;
-            }
-        }
-    }
-    inside
-}
-
-/// Whether a point is within `d` (degrees, read as plane) of one of the rings' edges.
-fn near_edge(rings: &[Vec<[f64; 2]>], x: f64, y: f64, d: f64) -> bool {
-    rings.iter().flat_map(|r| r.windows(2)).any(|w| {
-        let ([x1, y1], [x2, y2]) = (w[0], w[1]);
-        let (vx, vy) = (x2 - x1, y2 - y1);
-        let l2 = vx * vx + vy * vy;
-        let t = if l2 == 0.0 {
-            0.0
-        } else {
-            (((x - x1) * vx + (y - y1) * vy) / l2).clamp(0.0, 1.0)
-        };
-        let (dx, dy) = (x - x1 - vx * t, y - y1 - vy * t);
-        dx * dx + dy * dy <= d * d
-    })
-}
-
-/// A place read against an area of use: a registry system's (its polygon where it has one) or an operation's box.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Region {
-    Area(&'static AreaOfUse),
-    Box([f64; 4]),
-}
-
-impl Region {
-    /// [`AreaOfUse::holds_near`], or for a box [`box_holds_near`].
-    pub fn holds_near(&self, lon: f64, lat: f64) -> bool {
-        match self {
-            Region::Area(a) => a.holds_near(lon, lat),
-            Region::Box(b) => box_holds_near(*b, lon, lat),
-        }
-    }
-}
-
-/// How near an edge (degrees) a point is read as on it when a point is noted against an area of use:
-/// 10⁻⁹° (about 0.1 mm), far below an EPSG box's own precision (two decimals) and the noise two engines' inverse
-/// projections leave on a point exactly on an edge (a central meridian that is a zone's border), so the note does not
-/// turn on it.
-pub const EDGE: f64 = 1e-9;
-
-/// [`box_holds`] with every edge [`EDGE`] out: the box a point's note reads.
-pub fn box_holds_near([west, south, east, north]: [f64; 4], lon: f64, lat: f64) -> bool {
-    box_holds(
-        [west - EDGE, south - EDGE, east + EDGE, north + EDGE],
-        lon,
-        lat,
-    )
-}
-
-/// Whether a box (degrees west, south, east, north) holds a longitude and latitude, its edges included.
-pub fn box_holds([west, south, east, north]: [f64; 4], lon: f64, lat: f64) -> bool {
-    let along = if west <= east {
-        (west..=east).contains(&lon)
-    } else {
-        lon >= west || lon <= east
-    };
-    along && (south..=north).contains(&lat)
-}
-
-/// EPSG's areas of use of the registry's systems, the local one has none.
-pub fn areas() -> &'static [AreaOfUse] {
-    static AREAS: OnceLock<Vec<AreaOfUse>> = OnceLock::new();
-    AREAS.get_or_init(|| {
-        #[derive(serde::Deserialize)]
-        struct File {
-            areas: Vec<AreaOfUse>,
-        }
-        #[derive(serde::Deserialize)]
-        struct Extent {
-            code: u32,
-            srids: Vec<u32>,
-            rings: Vec<Vec<[f64; 2]>>,
-        }
-        #[derive(serde::Deserialize)]
-        struct Polygons {
-            extents: Vec<Extent>,
-        }
-        let mut areas =
-            serde_json::from_str::<File>(include_str!("../../../../fixtures/crs/v1/areas.json"))
-                .map(|f| f.areas)
-                .unwrap_or_default();
-        // the polygons of the extents that are not just their boxes.
-        let polygons = serde_json::from_str::<Polygons>(include_str!(
-            "../../../../fixtures/crs/v1/area-polygons.json"
-        ))
-        .map(|p| p.extents)
-        .unwrap_or_default();
-        for a in &mut areas {
-            if let Some(x) = polygons.iter().find(|x| x.srids.contains(&a.srid)) {
-                a.polygon = x.rings.clone();
-                a.extent = Some(x.code);
-            }
-        }
-        areas
-    })
-}
-
-/// the area of an EPSG extent whose polygon is carried (a registry system's area of that extent).
-pub fn extent_area(code: u32) -> Option<&'static AreaOfUse> {
-    areas().iter().find(|a| a.extent == Some(code))
-}
-
-/// the region a datum operation's points are read against: its extent's polygon where carried, else
-/// its box; none for an operation without an area (the datum stays).
-pub fn operation_region(op: &kentos_geometry_core::crs::operation::Operation) -> Option<Region> {
-    match (op.extent.and_then(extent_area), op.area) {
-        (Some(a), _) => Some(Region::Area(a)),
-        (None, Some((_, b))) => Some(Region::Box(b)),
-        (None, None) => None,
-    }
-}
-
-/// EPSG's area of use of a registry system; none for the local system and a code the registry does not hold.
-pub fn area(srid: u32) -> Option<&'static AreaOfUse> {
-    areas().iter().find(|a| a.srid == srid)
-}
-
-/// The web's `DATUM_LABEL`.
+/// A datum as the lists name it.
 pub fn datum_label(datum: &str) -> &str {
     match datum {
         "TUREF" => "TUREF (ITRF96)",
@@ -292,7 +107,7 @@ impl System {
     }
 
     /// Its transverse Mercator projection with its ellipsoid (a TM3 or UTM
-    /// zone); none for the others.
+    /// zone); none for the local system.
     pub fn tm(&self) -> Option<Tm> {
         if !matches!(
             self.projection.as_deref(),
@@ -311,34 +126,13 @@ impl System {
         })
     }
 
-    /// The system as the transforms read it
-    /// (docs/adr/0167 §3); none for the local one and an unknown datum.
-    pub fn transform_system(&self) -> Option<kentos_geometry_core::crs::System> {
-        use kentos_geometry_core::crs::{Datum, System as Of};
-        if self.projection.as_deref() == Some("Pseudo-Mercator") {
-            return Some(Of::Mercator {});
-        }
-        let datum = match self.datum.as_str() {
-            "TUREF" => Datum::Turef,
-            "ED50" => Datum::Ed50,
-            "WGS84" => Datum::Wgs84,
-            _ => return None,
-        };
-        match self.kind.as_str() {
-            "geographic" => Some(Of::Geographic { datum }),
-            "projected" => {
-                let tm = self.tm()?;
-                Some(Of::Tm {
-                    datum,
-                    latitude_of_origin: None,
-                    central_meridian: tm.central_meridian,
-                    scale_factor: tm.scale_factor,
-                    false_easting: tm.false_easting,
-                    false_northing: tm.false_northing,
-                })
-            }
-            _ => None,
-        }
+    /// The grid a drawing's points are read on (their latitude and longitude, true north); none for the local system.
+    pub fn grid(&self) -> Option<crs::System> {
+        Some(crs::System {
+            tm: self.tm()?,
+            latitude_of_origin: 0.0,
+            plane: None,
+        })
     }
 }
 
@@ -357,94 +151,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_turkish_zones_read_their_polygons() {
-        // TUREF / TM30's extent leaves the Sea of Marmara out; its box holds it.
-        let tm30 = area(5254).expect("TM30");
-        assert_eq!(tm30.extent, Some(1525));
-        let (lon, lat) = (28.9, 40.75);
-        assert!(tm30.holds(lon, lat), "in the box");
-        assert!(!tm30.holds_near(lon, lat), "out of the polygon");
-        assert!(tm30.holds_near(29.5, 39.5), "Kütahya's plain");
-        // A band whose polygon is its box carries none.
-        assert!(area(32636).expect("UTM 36N").polygon.is_empty());
-    }
-
-    /// the datum operations' area is extent 1237's polygon: Burgas is in their box, not in it.
-    #[test]
-    fn a_datum_operation_reads_its_extent_s_polygon() {
-        let ed50 = system(23035)
-            .and_then(System::transform_system)
-            .expect("ED50 / UTM 35N");
-        let turef = system(5252)
-            .and_then(System::transform_system)
-            .expect("TUREF");
-        let op = kentos_geometry_core::crs::operation::operation(&ed50, &turef, &[], false)
-            .expect("a way");
-        let region = operation_region(&op).expect("an area");
-        assert!(matches!(region, Region::Area(a) if a.extent == Some(1237)));
-        assert!(
-            box_holds(op.area.expect("a box").1, 27.47, 42.5),
-            "Burgas is in the box"
-        );
-        assert!(!region.holds_near(27.47, 42.5), "not in the polygon");
-        assert!(region.holds_near(32.86, 39.93), "Ankara");
-        // The same datum: no operation's area.
-        let tm30 = system(5254)
-            .and_then(System::transform_system)
-            .expect("TM30");
-        let same = kentos_geometry_core::crs::operation::operation(&tm30, &turef, &[], false)
-            .expect("a way");
-        assert!(operation_region(&same).is_none());
-    }
-
-    /// Every registry system but the local one has EPSG's area of use; the boxes hold their own
-    /// zone's middle and not a neighbour's, and one crossing the antimeridian holds both its ends.
-    #[test]
-    fn every_registry_system_but_the_local_one_has_its_area_of_use() {
-        for s in systems() {
-            assert_eq!(area(s.srid).is_some(), !s.is_local(), "{}", s.name);
-        }
-        assert_eq!(areas().len(), systems().len() - 1);
-        let tm36 = area(5256).expect("TUREF / TM36");
-        assert!(tm36.holds(36.0, 39.0));
-        assert!(!tm36.holds(33.0, 39.0) && !tm36.holds(36.0, 44.0));
-        assert!(tm36.holds(tm36.west, tm36.south) && tm36.holds(tm36.east, tm36.north));
-        assert!(area(4326).expect("WGS 84").holds(-179.9, -89.0));
-        assert!(box_holds([170.0, -50.0, -170.0, -30.0], 179.0, -40.0));
-        assert!(box_holds([170.0, -50.0, -170.0, -30.0], -175.0, -40.0));
-        assert!(!box_holds([170.0, -50.0, -170.0, -30.0], 0.0, -40.0));
-    }
-
-    /// Every system of the transform reference is the registry's entry as
-    /// the transforms read it (fixtures/geodesy/v1/transform.json; the web
-    /// checks its `systemOf` against the same).
-    #[test]
-    fn the_registry_gives_the_references_systems() {
-        use kentos_geometry_core::api::json::{FromJson, Json};
-        let file: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../fixtures/geodesy/v1/transform.json"
-        ))
-        .expect("the reference reads");
-        for case in file["transform"].as_array().expect("cases") {
-            for (srid, json) in [("fromSrid", "from"), ("toSrid", "to")] {
-                let srid = case[srid].as_u64().expect("an SRID") as u32;
-                let want = kentos_geometry_core::crs::System::from_json(
-                    &Json::parse(&case[json].to_string()).expect("JSON"),
-                )
-                .expect("a system");
-                let got = system(srid).and_then(System::transform_system);
-                assert_eq!(got, Some(want), "{srid}");
-            }
-        }
-        assert_eq!(system(0).and_then(System::transform_system), None);
-    }
-
-    #[test]
     fn a_projected_system_has_its_transverse_mercator() {
-        assert!(system(4326).expect("WGS 84").tm().is_none());
+        assert!(system(0).expect("the local system").tm().is_none());
         assert_eq!(
             system(32636).expect("UTM 36N").tm().map(|t| t.scale_factor),
             Some(0.9996)
         );
+        assert!(systems().iter().all(|s| s.is_local() || s.grid().is_some()));
     }
 }

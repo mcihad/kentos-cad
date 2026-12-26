@@ -50,7 +50,6 @@ fn placed(plane: impl Fn(CrsPlane) -> CrsPlane, datum: Option<f64>) -> Document 
     settings.heights = Some(HeightReference {
         kind: HeightKind::Orthometric,
         vertical_srid: Some(5775),
-        geoid: None,
     });
     settings
         .arch

@@ -24,11 +24,6 @@
 //! (`apply::Progressive`): the window closes, the drawing fills in as the
 //! objects arrive, a panel counts them and Durdur takes everything back.
 //! Meanwhile the drawing takes no edit (`while_importing`); the view moves.
-//!
-//! Objects with Zs moved into the project's system go by the heights' rule
-//! (docs/adr/9407 decision 32): when the move asks, the window says the
-//! question and offers what the Zs are (Nesnelerin kotları) and the answer
-//! (Z'ler: Çevrilsin, Bırakılsın); İçe aktar then moves them so.
 
 #[path = "drawing_import_loss.rs"]
 mod loss;
@@ -45,9 +40,8 @@ use iced::widget::{Column, column, container, row};
 use iced::{Bottom, Center, Element, Fill, Length, Right, Task};
 use kentos_commands::blocks::import_names;
 use kentos_commands::{
-    ClosedPolylines, CommandResult, CommandWarning, DrawingUnit, FileUnit, HeightReference,
-    ImportDxf, ImportLayer, ImportResult, NczReadOptions, ReportItem, UnitDecision, UnitSource,
-    ZMove,
+    ClosedPolylines, CommandResult, CommandWarning, DrawingUnit, FileUnit, ImportDxf, ImportLayer,
+    ImportResult, NczReadOptions, ReportItem, UnitDecision, UnitSource,
 };
 use kentos_domain::Slot;
 use kentos_formats::import;
@@ -64,7 +58,6 @@ use kentos_ui::widget::{Dialog, overlay, swatch};
 
 use super::apply::{self, ImportPlan, Progressive, Styles, layer_named};
 use super::words::{self, Kind as Line};
-use super::zs;
 use super::{Event as Exchange, Kind, Picked, Window, message};
 use crate::app::{App, Message};
 use crate::crs::{CrsQuestion, Statement, grouped};
@@ -273,35 +266,11 @@ pub struct State {
     /// What a DXF's closed polylines become (docs/adr/0258 §1); none: lines.
     closed: Option<ClosedPolylines>,
     crs: CrsQuestion,
-    /// What the objects' Zs are and the answer for them, once the move asks (docs/adr/9407 decision 32).
-    zs: zs::Answers,
-    /// The move's question of the Zs, as the window says it: Nesnelerin kotları and Z'ler are offered with it.
-    pub(super) asked: Option<String>,
     /// What the footer says, and whether it is an error.
     status: Option<(bool, String)>,
 }
 
 impl State {
-    /// A refusal of the command as the window says it: the Zs' question with the choices that answer it, another
-    /// refusal in the footer.
-    fn refused(&mut self, code: &str, message: &str) {
-        if zs::asks(code) {
-            self.asked = Some(zs::words(message));
-            self.status = None;
-        } else {
-            self.status = Some((true, zs::words(message)));
-        }
-    }
-
-    /// The Zs' answers for the move into the project's system, `moves` when it is made.
-    fn z_answers(&self, moves: bool) -> (Option<HeightReference>, Option<ZMove>) {
-        if moves {
-            (self.zs.heights.clone(), self.zs.z)
-        } else {
-            (None, None)
-        }
-    }
-
     /// What the file read to, once read.
     #[cfg(test)]
     pub(crate) fn read_result(&self) -> Option<&ImportResult> {
@@ -339,13 +308,7 @@ pub enum Event {
     ReferenceApply,
     /// Kapalı çoklu çizgiler chosen (none: the project type's): the file is read again.
     Closed(Option<ClosedPolylines>),
-    /// The n-th of Nesnelerin kotları's choices.
-    Heights(usize),
-    /// Z'ler's answer.
-    Z(ZMove),
     Crs(u32),
-    /// “Projenin sistemine çevir” ticked or not (GIS-052): the command moves the coordinates.
-    Convert(bool),
     Another,
     /// İçe aktar: what the read takes only approximately is not accepted by it (docs/adr/0588).
     Run,
@@ -485,8 +448,7 @@ impl App {
             Some(Window::DrawingImport(s)) if s.source == source && source.cad().is_some() => {
                 (s.crs.clone(), s.explode, s.closed)
             }
-            // A drawing's coordinates can be moved into the project's system (GIS-052), on asking.
-            _ => (CrsQuestion::convertible(srid), false, None),
+            _ => (CrsQuestion::new(srid), false, None),
         };
         if let Some(Window::DrawingImport(s)) = &self.exchange {
             s.stop_reading();
@@ -508,8 +470,6 @@ impl App {
             reference_pending: false,
             closed,
             crs,
-            zs: zs::Answers::default(),
-            asked: None,
             status: None,
         }));
         self.read_drawing()
@@ -655,7 +615,6 @@ impl App {
             _ => {}
         }
         let project = self.project_srid();
-        let heights = self.project_heights();
         let Some(Window::DrawingImport(s)) = &mut self.exchange else {
             return Task::none();
         };
@@ -678,8 +637,7 @@ impl App {
                 s.reading = None;
                 match result {
                     Ok(r) => {
-                        // An NCZ says what its coordinates are in (its MPROJ); a DXF says nothing, the choice stays
-                        // and its extent tells where a move goes (Projenin sistemine çevir).
+                        // An NCZ says what its coordinates are in (its MPROJ); a DXF says nothing, the choice stays.
                         if s.source == Source::Ncz {
                             let statement = r.declared_crs.as_ref().map(Statement::of);
                             s.crs.declare(project, statement, r.bounds);
@@ -709,11 +667,6 @@ impl App {
                 }
             }
             Event::Crs(srid) => s.crs.pick(srid),
-            Event::Convert(on) => s.crs.convert = on,
-            Event::Heights(i) => {
-                s.zs.pick_heights(heights.as_ref(), i);
-            }
-            Event::Z(z) => s.zs.z = Some(z),
             Event::Another
             | Event::Run
             | Event::AcceptAndRun
@@ -734,12 +687,6 @@ impl App {
     /// not hold it; the primary button then accepts it (docs/adr/9405).
     fn drawing_can_import(&self, s: &State) -> bool {
         self.drawing_hold(s).is_none()
-    }
-
-    /// Whether the window's import moves the coordinates into the project's system (GIS-052): asked, and a way there.
-    fn drawing_moves(&self, s: &State) -> bool {
-        let own = self.project_system();
-        s.crs.convert && !s.crs.matches(&own) && s.crs.move_between(&own).is_some()
     }
 
     /// The import, `accept` when its press is Kabul et ve içe aktar: what the read takes only approximately goes in
@@ -776,7 +723,6 @@ impl App {
             .into_iter()
             .map(|l| l.name.as_str())
             .collect();
-        let (from_heights, z) = s.z_answers(self.drawing_moves(s));
         let input = ImportDxf {
             allow_polyline_loss: allow_loss,
             path: s
@@ -797,37 +743,13 @@ impl App {
             layers: std::collections::BTreeMap::new(),
             group: None,
             expected_revision: None,
-            // An NCZ's system is the one the window says, moved or not; a DXF's only when it is moved.
-            srid: (self.drawing_moves(s) || !dxf_options)
-                .then_some(s.crs.srid)
-                .flatten(),
-            reproject: self.drawing_moves(s),
-            from_heights,
-            z,
+            // An NCZ's system is the one the window says; a DXF names none.
+            srid: s.crs.srid.filter(|_| !dxf_options),
         };
         let (name, bytes) = (s.file.name.clone(), s.file.bytes.clone());
         let chosen = included.len();
         let Some(doc) = &mut self.document else {
             return Task::none();
-        };
-        // A large import is written a frame at a time from the result: moved here first when asked (GIS-052), its
-        // Zs by the heights' rule; their drop is said after the read's warnings, as the command says it.
-        let mut moved_said = Vec::new();
-        let result = if input.reproject && result.entities.len() > AT_ONCE {
-            let mut moved = (*result).clone();
-            let asked = file_import::MoveAsked::of(&input);
-            match file_import::moved_into_project(&doc.model, asked, &mut moved) {
-                Ok(z) => moved_said = file_import::warnings_of_move(z.as_ref()),
-                Err(error) => {
-                    if let Some(Window::DrawingImport(s)) = &mut self.exchange {
-                        s.refused(&error.code, &error.message);
-                    }
-                    return Task::none();
-                }
-            }
-            Arc::new(moved)
-        } else {
-            result
         };
         if result.entities.len() > AT_ONCE {
             let plan = match file_import::import_plan_format(
@@ -848,8 +770,7 @@ impl App {
                     return Task::none();
                 }
             };
-            let mut said = file_import::warnings_of_read(&result);
-            said.extend(moved_said);
+            let said = file_import::warnings_of_read(&result);
             let base = doc.model.revision();
             return self.write_import(
                 &name,
@@ -870,13 +791,13 @@ impl App {
             read,
             format,
         );
-        let (output, warnings) = match answer {
-            CommandResult::Completed { output, warnings } => (output, warnings),
+        let output = match answer {
+            CommandResult::Completed { output, .. } => output,
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
                 if let Some(Window::DrawingImport(s)) = &mut self.exchange {
-                    s.refused(&error.code, &error.message);
+                    s.status = Some((true, error.message));
                 }
                 return Task::none();
             }
@@ -910,15 +831,7 @@ impl App {
                 output.dimension_styles as usize,
             ),
         };
-        let task = self.import_done(&name, chosen, &slots, &made, &skipped);
-        // The Zs dropped are said as the command says them (docs/adr/9407 decision 32).
-        for w in warnings
-            .iter()
-            .filter(|w| w.code == kentos_commands::codes::Z_DROPPED)
-        {
-            self.warn(format!("“{name}”: {}", zs::words(&w.message)));
-        }
-        task
+        self.import_done(&name, chosen, &slots, &made, &skipped)
     }
 
     /// Writes `result` by `plan`: at once when small, else a frame at a time
@@ -1264,29 +1177,7 @@ impl App {
         body = body
             .push(self.drawing_layers(s))
             .push(self.drawing_summary(s))
-            .push(s.crs.view(&project, &self.number_format(), |srid| {
-                event(Event::Crs(srid))
-            }));
-        if let Some(convert) = s.crs.convert_view(&project, |on| event(Event::Convert(on))) {
-            body = body.push(convert);
-            if s.crs.convert {
-                body = body.push(words::text_line(
-                    Line::Warn,
-                    "Çevirmede noktalar ve düz kenarlı çizgi ve alanlar tam taşınır; yay, daire, yazı, blok ve pafta çerçevesi gibi nesneler yaklaşık taşınmaz, dışarıda kalır ve raporda sayılır.",
-                ));
-                // The Zs' question, once the move asked it (docs/adr/9407 decision 32).
-                if let Some(asked) = &s.asked {
-                    body =
-                        body.push(words::text_line(Line::Warn, asked.clone()))
-                            .push(zs::choices(
-                                self.project_heights().as_ref(),
-                                &s.zs,
-                                |i| event(Event::Heights(i)),
-                                |z| event(Event::Z(z)),
-                            ));
-                }
-            }
-        }
+            .push(s.crs.view(&project, |srid| event(Event::Crs(srid))));
         if let Some((error, words)) = &s.status {
             body = body.push(words::text_line(
                 if *error { Line::Error } else { Line::Info },
@@ -1618,13 +1509,10 @@ impl State {
     pub(crate) fn trace_title(&self) -> String {
         self.source.title().into()
     }
-    /// The window's control a trace names; `own` the project's system (whether the window offers Projenin sistemine
-    /// çevir) and `heights` its heights (what Nesnelerin kotları offers).
+    /// The window's control a trace names.
     pub(crate) fn trace_control(
         &self,
         control: crate::traces::Control<'_>,
-        own: &crate::crs::Project,
-        heights: Option<&HeightReference>,
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
         let approximated = self
@@ -1640,9 +1528,6 @@ impl State {
             Control::Check(EXPLODE, checked) => {
                 Ok((self.explode != checked).then(|| event(Event::Explode)))
             }
-            Control::Check(crate::crs::CONVERT, on) if self.crs.offers_convert(own) => {
-                Ok((self.crs.convert != on).then(|| event(Event::Convert(on))))
-            }
             Control::Pick(FILE_UNIT, value) => {
                 let unit = if value.starts_with("Dosyaya göre") {
                     None
@@ -1656,15 +1541,6 @@ impl State {
                     )
                 };
                 Ok((self.file_unit != unit).then(|| event(Event::FileUnit(unit))))
-            }
-            Control::Pick(zs::HEIGHTS, item) if self.asked.is_some() => {
-                Ok(Some(event(Event::Heights(zs::heights_at(heights, item)?))))
-            }
-            Control::Pick(zs::ZS, zs::TURN) if self.asked.is_some() => {
-                Ok(Some(event(Event::Z(ZMove::Geoid))))
-            }
-            Control::Pick(zs::ZS, zs::DROP) if self.asked.is_some() => {
-                Ok(Some(event(Event::Z(ZMove::Drop))))
             }
             _ => Err(format!("{}: {control} denetimi yok", self.trace_title())),
         }

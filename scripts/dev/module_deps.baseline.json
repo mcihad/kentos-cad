@@ -18,7 +18,6 @@
       "shell/exchange/words.rs",
       "shell/exchange_check_window.rs",
       "shell/extensions/panel_attachments.rs",
-      "shell/extensions/panel_crs.rs",
       "shell/extensions/search.rs",
       "shell/fixture_search.rs",
       "shell/icon_tour.rs",

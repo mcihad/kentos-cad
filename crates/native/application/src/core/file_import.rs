@@ -20,8 +20,8 @@ use std::path::Path;
 use kentos_commands::encoding::sha256_hex;
 use kentos_commands::{
     ClosedPolylines, CommandResult, CommandWarning, DxfImported, DxfReadOptions, FileUnit,
-    HeightReference, ImportDxf, ImportLayer, ImportResult, ImportedLayer, LayerNodeType,
-    LayerStyle, RenamedBlock, UnitDecision, UnitSource, ZMove, ZsMoved,
+    ImportDxf, ImportLayer, ImportResult, ImportedLayer, LayerNodeType, LayerStyle, RenamedBlock,
+    UnitDecision, UnitSource,
 };
 use kentos_domain::Document;
 use serde_json::Value;
@@ -30,7 +30,6 @@ use crate::ExecutionContext;
 use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::import_apply::{self, ImportPlan, LayerTarget, Styles, fold_turkish, layer_named};
-use crate::import_zs::{self, ImportZs};
 
 /// The source codec, independent of the filename. UI and automation share it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -175,25 +174,23 @@ fn ncz_options(input: &ImportDxf) -> Result<(), Stop> {
     }
 }
 
-/// An NCZ in a coordinate system other than the project's is not taken in as it is (the import window holds it the
-/// same way): `reproject` moves it, else the refusal says so. Its system is `srid` when given (the user's word), else
-/// the one it names. A local project, or a file in no known system, takes the coordinates as they are.
+/// A file in a coordinate system other than the project's is not taken in (the import window holds it the same way):
+/// its coordinates would stand elsewhere. Its system is `srid` when given (the user's word), else the one it names
+/// (an NCZ alone does). A local project, or a file in no known system, takes the coordinates as they are.
 fn declared_elsewhere(doc: &Document, input: &ImportDxf, read: &ImportResult) -> Result<(), Stop> {
     let settings = doc.settings();
     let declared = input
         .srid
         .or_else(|| read.declared_crs.as_ref().and_then(|d| d.srid));
     match declared {
-        Some(srid) if settings.has_system() && srid != settings.srid && !input.reproject => {
-            Err(refuse(
-                codes::CRS_MISMATCH,
-                format!(
-                    "Dosya EPSG:{srid} sisteminde, proje EPSG:{}'de: reproject ile projenin sistemine çevirin.",
-                    settings.srid
-                ),
-                "reproject",
-            ))
-        }
+        Some(srid) if settings.has_system() && srid != settings.srid => Err(refuse(
+            codes::CRS_MISMATCH,
+            format!(
+                "Dosya EPSG:{srid} sisteminde, proje EPSG:{}'de; koordinatlar çevrilmez. Projeye dosyanın sistemini atayın; dosya aslında projenin sistemindeyse srid ile söyleyin.",
+                settings.srid
+            ),
+            "srid",
+        )),
         _ => Ok(()),
     }
 }
@@ -304,9 +301,7 @@ fn read_file(doc: &Document, input: &ImportDxf, format: CadFormat) -> Result<Rea
             })?
         }
     };
-    if format == CadFormat::Ncz {
-        declared_elsewhere(doc, input, &result)?;
-    }
+    declared_elsewhere(doc, input, &result)?;
     prepare_cad(doc, path, &mut result)?;
     if !input.allow_polyline_loss
         && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
@@ -397,7 +392,6 @@ fn plan_of(
         )?;
     }
     Ok(ImportPlan {
-        source_srid: None,
         label: format.step_name(file),
         layers,
         group: group_of(routing.group, file),
@@ -714,24 +708,18 @@ fn write(
                 dimension_styles: u32::try_from(applied.styles.1).unwrap_or(u32::MAX),
                 report,
                 revision: doc.revision().to_string(),
-                z: None,
             },
             warnings,
         },
     }
 }
 
-/// Every check, the file read and made ready as execute writes it ([`prepared`]): what plan and execute stop with,
-/// the question of the Zs too.
-fn check(
-    doc: &Document,
-    input: &ImportDxf,
-    format: CadFormat,
-) -> Result<(ReadDxf, Option<ZsMoved>), Stop> {
+/// Every check, the file read and made ready as execute writes it ([`prepared`]): what plan and execute stop with.
+fn check(doc: &Document, input: &ImportDxf, format: CadFormat) -> Result<ReadDxf, Stop> {
     check_path(input, format)?;
     checks::revision(doc, input.expected_revision.as_deref())?;
     let read = read_file(doc, input, format)?;
-    let (read, z) = prepared(doc, input, read)?;
+    let read = prepared(doc, input, read)?;
     plan_of(
         doc,
         input,
@@ -745,17 +733,12 @@ fn check(
                 .iter()
                 .any(|l| !l.entities.is_empty() || !l.viewports.is_empty()),
     )?;
-    Ok((read, z))
+    Ok(read)
 }
 
 /// The file read made ready to be written: its polylines' losses refused unless allowed, its sheets and references
-/// taken in ([`prepare_cad`]), and with `reproject` its objects moved into the project's system, their Zs by the rule
-/// of docs/adr/9407 decision 32; what became of the Zs.
-fn prepared(
-    doc: &Document,
-    input: &ImportDxf,
-    mut read: ReadDxf,
-) -> Result<(ReadDxf, Option<ZsMoved>), Stop> {
+/// taken in ([`prepare_cad`]).
+fn prepared(doc: &Document, input: &ImportDxf, mut read: ReadDxf) -> Result<ReadDxf, Stop> {
     let lost = |read: &ReadDxf| -> Result<(), Stop> {
         if !input.allow_polyline_loss
             && let Some(error) = kentos_formats::dxf::polyline_policy::refusal(
@@ -773,12 +756,7 @@ fn prepared(
     lost(&read)?;
     prepare_cad(doc, Path::new(&input.path), &mut read.result)?;
     lost(&read)?;
-    let z = if input.reproject {
-        move_into_project(doc, MoveAsked::of(input), &mut read.result)?
-    } else {
-        None
-    };
-    Ok((read, z))
+    Ok(read)
 }
 
 /// Checks `input` against the document and the file, writing nothing.
@@ -804,12 +782,12 @@ pub fn plan_format(
     input: &ImportDxf,
     format: CadFormat,
 ) -> CommandResult<DxfImported> {
-    let (read, z) = match check(cx.doc, input, format) {
+    let read = match check(cx.doc, input, format) {
         Ok(checked) => checked,
         Err(stop) => return stop.into(),
     };
     let mut copy = cx.doc.reading_copy();
-    let mut planned = written_with(write(&mut copy, input, read, format), z);
+    let mut planned = write(&mut copy, input, read, format);
     if let CommandResult::Completed { output, .. } = &mut planned {
         output.revision = cx.doc.revision().to_string();
     }
@@ -909,9 +887,8 @@ fn write_execute(
                 checks::revision(cx.doc, input.expected_revision.as_deref()).and_then(|()| {
                     if format == CadFormat::Ncz {
                         ncz_options(&input)?;
-                        declared_elsewhere(cx.doc, &input, &read.result)?;
                     }
-                    Ok(())
+                    declared_elsewhere(cx.doc, &input, &read.result)
                 });
             if let Err(stop) = checked {
                 return stop.into();
@@ -928,101 +905,9 @@ fn write_execute(
             }
         }
     };
-    let (read, z) = match prepared(cx.doc, &input, read) {
+    let read = match prepared(cx.doc, &input, read) {
         Ok(ready) => ready,
         Err(stop) => return stop.into(),
     };
-    written_with(write(cx.doc, &input, read, format), z)
-}
-
-/// A written import's answer with what became of the Zs, and the warning when they were dropped.
-fn written_with(
-    mut written: CommandResult<DxfImported>,
-    z: Option<ZsMoved>,
-) -> CommandResult<DxfImported> {
-    if let CommandResult::Completed { output, warnings } = &mut written {
-        warnings.extend(import_zs::dropped(z.as_ref()));
-        output.z = z;
-    }
-    written
-}
-
-/// What a move of a file's objects into the project's system takes from its input (docs/adr/9407 decision 32): the
-/// file's system (absent: the one it declares), the objects' heights and the answer for their Zs.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct MoveAsked<'a> {
-    pub srid: Option<u32>,
-    pub from_heights: Option<&'a HeightReference>,
-    pub z: Option<ZMove>,
-}
-
-impl<'a> MoveAsked<'a> {
-    /// What `input` asks.
-    pub fn of(input: &'a ImportDxf) -> Self {
-        Self {
-            srid: input.srid,
-            from_heights: input.from_heights.as_ref(),
-            z: input.z,
-        }
-    }
-}
-
-/// [`move_into_project`] for the desktop's large import, written a frame at a time, and its window's own formats: what
-/// became of the Zs, or why not, as the command says it (its code tells the Zs' question from a refusal).
-pub fn moved_into_project(
-    doc: &Document,
-    asked: MoveAsked<'_>,
-    result: &mut ImportResult,
-) -> Result<Option<ZsMoved>, Box<kentos_commands::CommandError>> {
-    move_into_project(doc, asked, result).map_err(|stop| Box::new(stop.into_error()))
-}
-
-/// What the command says of the Zs [`moved_into_project`] moved, after the read's ([`warnings_of_read`]), for a host
-/// that writes the objects itself: Zs dropped (docs/adr/9407 decision 32).
-pub fn warnings_of_move(z: Option<&ZsMoved>) -> Vec<CommandWarning> {
-    import_zs::dropped(z).into_iter().collect()
-}
-
-/// The file's coordinates moved into the project's system (GIS-052, docs/adr/1109): from `asked.srid`, else the system
-/// the file declares; exactly, points and straight-edged paths only, the rest left out and said in the report. The Zs
-/// go by the rule of docs/adr/9407 decision 32 ([`import_zs`]): what became of them, none when no object moved had one.
-pub(crate) fn move_into_project(
-    doc: &Document,
-    asked: MoveAsked<'_>,
-    result: &mut ImportResult,
-) -> Result<Option<ZsMoved>, Stop> {
-    let srid = asked.srid;
-    let settings = doc.settings();
-    if !settings.has_system() {
-        return Err(refuse(
-            codes::CRS_MISMATCH,
-            "Projenin koordinat sistemi yok (yerel proje): çevrilecek bir sistem yok. reproject vermeyin; koordinatlar olduğu gibi alınır.".into(),
-            "reproject",
-        ));
-    }
-    let Some(from_srid) = srid.or_else(|| result.declared_crs.as_ref().and_then(|d| d.srid)) else {
-        return Err(refuse(
-            codes::CRS_MISMATCH,
-            "Dosyanın koordinat sistemi bilinmiyor: srid ile verin.".into(),
-            "srid",
-        ));
-    };
-    if from_srid == settings.srid {
-        return Ok(None);
-    }
-    let from = kentos_project::crs::system(from_srid).and_then(|s| s.transform_system());
-    let to = kentos_project::systems::own(settings).and_then(|n| n.system);
-    let (Some(from), Some(to)) = (from, to) else {
-        return Err(refuse(
-            codes::CRS_MISMATCH,
-            format!(
-                "EPSG:{from_srid} ya da projenin sistemi KentOS'un çevirebildiği sistemlerde yok; dosyayı projenin sistemine çevirip verin."
-            ),
-            "reproject",
-        ));
-    };
-    let with = import_zs::with_z(result.entities.iter());
-    let rule = ImportZs::of(&from, &to, settings, asked.from_heights, with, asked.z)?;
-    let moved = rule.reproject(result, &from, &to);
-    Ok(rule.said(moved.with_z))
+    write(cx.doc, &input, read, format)
 }

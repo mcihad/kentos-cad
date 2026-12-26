@@ -441,8 +441,7 @@ pub const STATUS_AIDS: [(&str, &str); 9] = [
 ];
 
 /// The status bar's narrow-window steps: the engine's
-/// name, the coordinate system, the zoning's and the level's words, the aids' padding, the aids in one menu. The second system's values share
-/// the message's room.
+/// name, the coordinate system, the zoning's and the level's words, the aids' padding, the aids in one menu.
 const STATUS_STEPS: u8 = 8;
 
 /// A launcher's message: another tab, or a command the desktop runs.

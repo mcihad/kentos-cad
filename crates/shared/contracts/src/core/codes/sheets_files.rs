@@ -219,7 +219,7 @@ codes! {
     /// What the reader could not take (the report says each).
     IMPORT_LOSSES = "import_losses", Warning, false, "Okuyucu dosyanın bazı nesnelerini ya da özelliklerini alamadı; rapor nedenlerini söyler.";
     /// The file's coordinate system is not the project's, and moving was not asked.
-    CRS_MISMATCH = "crs_mismatch", Failed, false, "Dosyanın koordinat sistemi projeninkinden başka; çevirmeyi isteyin ya da projeyi o sistemde açın.";
+    CRS_MISMATCH = "crs_mismatch", Failed, false, "Dosyanın koordinat sistemi projeninkinden başka; dosyayı projenin sistemine çevirip verin ya da projeye o sistemi atayın.";
     /// A key the source gives more than one row, with `duplicates: stop`.
     DUPLICATE_KEY = "duplicate_key", Failed, false, "Kaynakta aynı anahtar birden çok satırda; ilkini almak ya da hiçbirini almamak için duplicates verin.";
     /// A finding's lasting key no finding of the drawing as it is now has (docs/adr/0589, 0732).

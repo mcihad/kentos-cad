@@ -32,8 +32,6 @@ pub struct Session {
     opened_cad: Option<Value>,
     group: Option<Group>,
     jobs: crate::rpc::Jobs,
-    /// The grids the project names and where opening found them (docs/adr/3580): a package's `izgaralar/` read in.
-    grids: Vec<kentos_native_application::project_grids::GridFound>,
 }
 
 impl Session {
@@ -79,10 +77,7 @@ impl Session {
         .map_err(|e| HeadlessError::new(e.code, e.message))?;
         // A DWG or DXF KentOS saved: its own drawing, and a save writes the file again (docs/adr/9501).
         if opened.kept == kentos_native_application::cad_own::Kept::Whole {
-            let grids = kentos_native_application::project_grids::find(&opened.document, path);
-            let mut session = Self::of(opened.document, Some(path.to_path_buf()));
-            session.grids = grids;
-            return Ok(session);
+            return Ok(Self::of(opened.document, Some(path.to_path_buf())));
         }
         if opened.unit.as_ref().is_some_and(|u| u.assumed) {
             return Err(HeadlessError::new(
@@ -110,7 +105,6 @@ impl Session {
             opened_cad: None,
             group: None,
             jobs: crate::rpc::Jobs::default(),
-            grids: Vec::new(),
         }
     }
 
@@ -352,15 +346,6 @@ impl Session {
             if let Some(source) = &self.opened_cad {
                 fields.insert("openedCad".into(), source.clone());
             }
-            // Docs/adr/3580: the grids the project names and where opening found them.
-            if !self.grids.is_empty() {
-                let grids: Vec<Value> = self
-                    .grids
-                    .iter()
-                    .map(|g| json!({"name": g.name, "sha256": g.sha256, "kind": g.kind.name(), "setting": g.setting, "place": g.place.name()}))
-                    .collect();
-                fields.insert("grids".into(), Value::Array(grids));
-            }
         }
         summary
     }
@@ -423,18 +408,9 @@ impl Session {
         Ok(query::measure(&self.doc, uid)?)
     }
 
-    /// An object's measures taken by `method` (docs/adr/0256 §4).
-    pub fn measure_by(&self, uid: &str, method: query::Method) -> Result<Measure, HeadlessError> {
-        Ok(query::measure_by(&self.doc, uid, method)?)
-    }
-
-    /// Many objects' measures taken by `method`, at most [`query::MEASURE_MAX`].
-    pub fn measure_many(
-        &self,
-        uids: &[String],
-        method: query::Method,
-    ) -> Result<query::Measures, HeadlessError> {
-        Ok(query::measure_many(&self.doc, uids, method)?)
+    /// Many objects' measures, at most [`query::MEASURE_MAX`].
+    pub fn measure_many(&self, uids: &[String]) -> Result<query::Measures, HeadlessError> {
+        Ok(query::measure_many(&self.doc, uids)?)
     }
 
     /// Undoes the last step; its name, or none when there is nothing to undo.

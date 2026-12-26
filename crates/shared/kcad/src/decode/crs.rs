@@ -1,16 +1,14 @@
-//! Schema 13's coordinate system definitions and datum choices in the
-//! settings (docs/specs/kcad-v2.md §6.4.1, docs/adr/0168): every field read
-//! and checked as the writer writes it (`kentos_contracts::crs`'s rules); a
-//! key of another kind is unknown, a value against the rules `bad_value`.
+//! Schema 13's coordinate system definition in the settings
+//! (docs/specs/kcad-v2.md §6.4.1, docs/adr/0168): every field read and
+//! checked as the writer writes it (`kentos_contracts::crs`'s rules); a key
+//! of another kind is unknown, a value against the rules `bad_value`.
 
-use kentos_contracts::crs::choices_problem;
 use kentos_contracts::{
-    Convention, CrsBase, CrsDefinition, CrsPlane, CrsSystem, CustomDatum, DatumTransform,
-    Ellipsoid, GeographicDefinition, GridChoice, Helmert, LocalDefinition, RegistryDatum,
-    TmDefinition,
+    CrsBase, CrsDefinition, CrsPlane, CrsSystem, CustomDatum, Ellipsoid, LocalDefinition,
+    RegistryDatum, TmDefinition,
 };
 
-use super::{floats, list, map, named, required, text, unknown};
+use super::{map, named, required, text, unknown};
 use crate::cbor::{Reader, Seg};
 use crate::error::{Code, KcadError};
 
@@ -46,19 +44,6 @@ fn definition(r: &mut Reader<'_>) -> Result<CrsDefinition, KcadError> {
     })
 }
 
-/// Three numbers.
-fn three(r: &mut Reader<'_>) -> Result<[f64; 3], KcadError> {
-    let at = r.position();
-    let v = floats(r)?;
-    <[f64; 3]>::try_from(v).map_err(|v| {
-        r.fail_at(
-            Code::BadValue,
-            at,
-            &format!("3 sayı olmalı, {} var", v.len()),
-        )
-    })
-}
-
 fn crs_system(r: &mut Reader<'_>) -> Result<CrsSystem, KcadError> {
     #[derive(Default)]
     struct Fields {
@@ -77,16 +62,7 @@ fn crs_system(r: &mut Reader<'_>) -> Result<CrsSystem, KcadError> {
     let mut f = Fields::default();
     map(r, |r, key| {
         match key {
-            "kind" => {
-                f.kind = Some(named(
-                    r,
-                    &[
-                        ("tm", "tm"),
-                        ("geographic", "geographic"),
-                        ("local", "local"),
-                    ],
-                )?)
-            }
+            "kind" => f.kind = Some(named(r, &[("tm", "tm"), ("local", "local")])?),
             "datum" => f.datum = Some(named(r, &REGISTRY)?),
             "customDatum" => f.custom_datum = Some(custom_datum(r)?),
             "latitudeOfOrigin" => f.lat0 = Some(r.float()?),
@@ -124,7 +100,6 @@ fn crs_system(r: &mut Reader<'_>) -> Result<CrsSystem, KcadError> {
             "falseEasting",
             "falseNorthing",
         ],
-        "geographic" => &["kind", "datum", "customDatum"],
         _ => &["kind", "base", "plane"],
     };
     if let Some(&stray) = f.seen.iter().find(|k| !allowed.contains(k)) {
@@ -146,10 +121,6 @@ fn crs_system(r: &mut Reader<'_>) -> Result<CrsSystem, KcadError> {
             false_easting: required(r, f.fe, "falseEasting")?,
             false_northing: required(r, f.fnorth, "falseNorthing")?,
         }),
-        "geographic" => CrsSystem::Geographic(GeographicDefinition {
-            datum: f.datum,
-            custom_datum: f.custom_datum.map(Box::new),
-        }),
         _ => CrsSystem::Local(LocalDefinition {
             base: required(r, f.base, "base")?,
             plane: required(r, f.plane, "plane")?,
@@ -158,11 +129,10 @@ fn crs_system(r: &mut Reader<'_>) -> Result<CrsSystem, KcadError> {
 }
 
 fn custom_datum(r: &mut Reader<'_>) -> Result<CustomDatum, KcadError> {
-    let (mut name, mut ellipsoid, mut to_wgs84) = (None, None, None);
+    let (mut name, mut ellipsoid) = (None, None);
     map(r, |r, key| {
         match key {
             "name" => name = Some(text(r)?),
-            "toWgs84" => to_wgs84 = Some(helmert(r)?),
             "ellipsoid" => {
                 let (mut n, mut a, mut rf) = (None, None, None);
                 map(r, |r, key| {
@@ -187,38 +157,6 @@ fn custom_datum(r: &mut Reader<'_>) -> Result<CustomDatum, KcadError> {
     Ok(CustomDatum {
         name: required(r, name, "name")?,
         ellipsoid: required(r, ellipsoid, "ellipsoid")?,
-        to_wgs84,
-    })
-}
-
-fn helmert(r: &mut Reader<'_>) -> Result<Helmert, KcadError> {
-    let (mut scale, mut accuracy, mut rotation, mut convention, mut translation) =
-        (None, None, None, None, None);
-    map(r, |r, key| {
-        match key {
-            "scale" => scale = Some(r.float()?),
-            "accuracy" => accuracy = Some(r.float()?),
-            "rotation" => rotation = Some(three(r)?),
-            "convention" => {
-                convention = Some(named(
-                    r,
-                    &[
-                        ("positionVector", Convention::PositionVector),
-                        ("coordinateFrame", Convention::CoordinateFrame),
-                    ],
-                )?)
-            }
-            "translation" => translation = Some(three(r)?),
-            _ => return Err(unknown(r)),
-        }
-        Ok(())
-    })?;
-    Ok(Helmert {
-        translation: required(r, translation, "translation")?,
-        rotation: required(r, rotation, "rotation")?,
-        scale: required(r, scale, "scale")?,
-        convention: required(r, convention, "convention")?,
-        accuracy,
     })
 }
 
@@ -280,55 +218,5 @@ fn crs_plane(r: &mut Reader<'_>) -> Result<CrsPlane, KcadError> {
             rotation: required(r, rotation, "rotation")?,
             scale: required(r, scale, "scale")?,
         }
-    })
-}
-
-/// The datum choices, each pair at most once.
-pub(super) fn datum_transforms(r: &mut Reader<'_>) -> Result<Vec<DatumTransform>, KcadError> {
-    let at = r.position();
-    let all = list(r, |r, _| datum_transform(r))?;
-    match choices_problem(&all) {
-        Some(problem) => Err(r.fail_at(Code::BadValue, at, &problem)),
-        None => Ok(all),
-    }
-}
-
-fn datum_transform(r: &mut Reader<'_>) -> Result<DatumTransform, KcadError> {
-    let (mut to, mut from, mut grid, mut name, mut helmert_) = (None, None, None, None, None);
-    map(r, |r, key| {
-        match key {
-            "to" => to = Some(named(r, &REGISTRY)?),
-            "from" => from = Some(named(r, &REGISTRY)?),
-            "name" => name = Some(text(r)?),
-            "helmert" => helmert_ = Some(helmert(r)?),
-            "grid" => {
-                let (mut id, mut file, mut size, mut accuracy) = (None, None, None, None);
-                map(r, |r, key| {
-                    match key {
-                        "id" => id = Some(text(r)?),
-                        "file" => file = Some(text(r)?),
-                        "size" => size = Some(r.uint(u64::MAX)?),
-                        "accuracy" => accuracy = Some(r.float()?),
-                        _ => return Err(unknown(r)),
-                    }
-                    Ok(())
-                })?;
-                grid = Some(GridChoice {
-                    id: required(r, id, "id")?,
-                    file: required(r, file, "file")?,
-                    size: required(r, size, "size")?,
-                    accuracy,
-                });
-            }
-            _ => return Err(unknown(r)),
-        }
-        Ok(())
-    })?;
-    Ok(DatumTransform {
-        from: required(r, from, "from")?,
-        to: required(r, to, "to")?,
-        name: required(r, name, "name")?,
-        helmert: helmert_,
-        grid,
     })
 }

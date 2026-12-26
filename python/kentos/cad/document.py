@@ -96,10 +96,10 @@ class SessionBase:
     def entity(self, uid: str) -> str:
         raise NotImplementedError
 
-    def measure(self, uid: str, method: str | None = None) -> str:
+    def measure(self, uid: str) -> str:
         raise NotImplementedError
 
-    def measure_many(self, uids: str, method: str | None = None) -> str:
+    def measure_many(self, uids: str) -> str:
         raise NotImplementedError
 
     def relax(self, on: bool) -> None:
@@ -216,15 +216,15 @@ class Page:
 class Units:
     """The units of the values a drawing gives and takes (docs/adr/0245).
 
-    Coordinates, lengths and areas are in the project's plane, metres (or
-    degrees in a geographic system), whatever the drawing unit: a 4000 mm
+    Coordinates, lengths and areas are metres in the project's plane,
+    whatever the drawing unit: a 4000 mm
     wall in a millimetre project is written 4.0. The drawing unit is only
     how the desktop's windows read and write lengths (docs/adr/0165 §2)."""
 
     length: str
-    """Coordinates and lengths: ``m``, or ``degree`` in a geographic system."""
+    """Coordinates and lengths: ``m``."""
     area: str
-    """Areas: ``m2``, or ``degree2``."""
+    """Areas: ``m2``."""
     drawing: DrawingUnit
     """The project's drawing unit: a local project's own, else metres."""
 
@@ -262,20 +262,16 @@ def _units(raw: Mapping[str, Any] | None) -> Units:
 
 @dataclass(frozen=True, slots=True)
 class Basis:
-    """What a measure was taken in and how (docs/adr/0256 §4)."""
+    """What a measure was taken in (docs/adr/0256 §4): the project's plane."""
 
     srid: int
     """The project's system's EPSG code; 0 for none (a local project) or a definition of its own."""
     system: str
     """Its name: ``TUREF / TM33``, a definition's, ``Yerel (koordinat sistemi yok)``."""
     kind: str
-    """``local``, ``projected`` or ``geographic``."""
+    """``local`` or ``projected``."""
     frame: str
     """The frame the coordinates and the box are in: ``world``, the drawing's own."""
-    method: str
-    """``plane`` (the project's plane), ``ellipsoid`` (geodesics on its ellipsoid) or ``ground``."""
-    height: float | None = None
-    """The ground's mean ellipsoidal height, m (``ground``)."""
 
 
 def _basis(raw: Mapping[str, Any] | None) -> Basis:
@@ -286,8 +282,6 @@ def _basis(raw: Mapping[str, Any] | None) -> Basis:
         system=str(raw.get("system", "")),
         kind=str(raw.get("kind", "")),
         frame=str(raw.get("frame", "world")),
-        method=str(raw.get("method", "plane")),
-        height=raw.get("height"),
     )
 
 
@@ -321,7 +315,7 @@ class MeasureItem:
 
 @dataclass(frozen=True, slots=True)
 class Measures:
-    """Many objects' measures taken one way (docs/adr/0256 §4): each object,
+    """Many objects' measures (docs/adr/0256 §4): each object,
     the sums (``count``, ``area`` of those with one, ``length``), and the
     units and basis once."""
 
@@ -858,14 +852,9 @@ class Document:
         raw = json.loads(_host(self._session.entity, uid))
         return Record(raw["uid"], decode(Entity, raw["entity"], "Document.entity"), raw.get("stamp"))
 
-    def measure(self, uid: str, method: str = "plane") -> Measure:
-        """An object's area, length and box from its source geometry.
-
-        ``method``: ``plane`` (the project's plane, the default), ``ellipsoid``
-        (on its coordinate system's ellipsoid, metres) or ``ground`` (at the
-        project's mean ellipsoidal height); ``basis`` says which
-        (docs/adr/0256 §4)."""
-        raw = json.loads(_host(self._session.measure, uid, method))
+    def measure(self, uid: str) -> Measure:
+        """An object's area, length and box from its source geometry, in the project's plane."""
+        raw = json.loads(_host(self._session.measure, uid))
         return Measure(
             uid=raw["uid"],
             kind=raw["kind"],
@@ -876,10 +865,10 @@ class Document:
             basis=_basis(raw.get("basis")),
         )
 
-    def measure_many(self, uids: Sequence[str], method: str = "plane") -> Measures:
-        """Many objects' measures taken one way, at most 1000: each object,
+    def measure_many(self, uids: Sequence[str]) -> Measures:
+        """Many objects' measures, at most 1000: each object,
         the sums, the units and the basis once (docs/adr/0256 §4)."""
-        raw = json.loads(_host(self._session.measure_many, json.dumps(list(uids)), method))
+        raw = json.loads(_host(self._session.measure_many, json.dumps(list(uids))))
         return Measures(
             items=[
                 MeasureItem(

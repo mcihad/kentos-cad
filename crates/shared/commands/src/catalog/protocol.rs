@@ -19,7 +19,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_constructions_create(),
         cad_entities_vertex(),
         cad_entities_pick(),
-        cad_crs_transform(),
         cad_entities_isolate(),
         cad_entities_select(),
         cad_snap_find(),
@@ -406,47 +405,6 @@ fn cad_entities_pick() -> CommandDescriptor {
             output: None,
         }],
         ..types::of(crate::CAD_ENTITIES_PICK)
-    }
-}
-
-// Points between coordinate systems with heights and the operation's record (docs/adr/0519), held together by
-// fixtures/commands/v1/cad.crs.transform.json. The web is paused.
-fn cad_crs_transform() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Koordinat dönüştür".into(),
-        summary: "Noktaları from tarafının sisteminden to tarafınınkine taşır; taraf srid (kayıttaki EPSG kodu) verilmezse projenin sistemidir ve projenin yükseklik tanımıyla (heights) ve epokuyla gelir. Noktalar tarafın kendi biriminde: ızgarada metre doğu ve kuzey, coğrafide derece boylam ve enlem; z kot.  \
-                  Kayıt (operation): işlemin kimliği (datum adımlarının EPSG kodları ya da projenin seçiminin adı), adımları, aynı işi yapan PROJ pipeline'ı, motor, ızgaralar (dosya adı ve SHA-256), kullanım alanı, belirtilen doğruluk, kotların nasıl gittiği, epoklar.  \
-                  Kotlar: elipsoit yüksekliği datum kaymasıyla birlikte (yer merkezli koordinatlarda) taşınır; aynı düşey sistemdeki ortometrik kot kalır, aynı datumun başka biriminde çevrilir (MSL m ↔ ft). Ortometrik kot, yanın geoit modeliyle (heights.geoid, SHA-256'sıyla; bu cihazın ızgara kitaplığında GTX ya da GeoTIFF) elipsoit yüksekliğine ve geri çevrilir (H = h − N, ızgaradan çift doğrusal ara değerle); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin geoidi yoksa vertical_unsupported, ızgara bu cihazda yoksa geoid_missing.  \
-                  Epoklar: iki ayrı epok velocity (hız ızgarası: doğu, kuzey, yukarı mm/yıl, GeoTIFF; SHA-256'sıyla) verilince noktalar kaynağın datumunda epok farkı kadar yer merkezli koordinatlarda taşınır; verilmezse epoch_unsupported, ızgara bu cihazda yoksa velocity_missing. KentOS kotları olduğu gibi bırakan yaklaşık bir yola geçmez.  \
-                  Bir yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar varsayımla çevrilmez (heights_unknown); ikisi de söylenmemişse kotlar değişmeden kalır (heights_unchanged).  \
-                  Rapor (report) sayıları ayrı tutar: kaynağın belirsizliği (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin toplamının kökü (tahmin), topoloji toleransı ve gösterim basamakları.  \
-                  Zincir (chain): iki tarafın yatay sistemi (kod, aile, datum, birim, eksen sırası, datum topluluğunun doğruluğu), düşey sistemi, epoku ve epokun nereden geldiği; okunan ızgaraların türü, SHA-256'sı ve düğüm kutusu; her adımın doğruluk dayanağı; karar (complete ya da limited) ve nedenleri; motorun bağımsız başvuruya göre sayısal bütçesi (en büyük fark; doğruluk değil). Sınırlı zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar: her dönüştürülen nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve datum dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı yerde; kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının çokgenidir, kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla (outside_source_area, outside_operation_area, outside_target_area) söylenir, yine dönüştürülür, outside_area uyarısı sayar. Projenin kayıtlı kodu KentOS'un çözdüğü sistemlerden değilse unsupported_srid. Çizimi değiştirmez; plan aynı cevabı verir."
-            .into(),
-        aliases: vec!["koordinat-donustur".into(), "cs2cs".into()],
-        effect: CommandEffect::Query,
-        headless: true,
-        requires: vec![CommandRequirement::Document],
-        undo: CommandUndo::None,
-        cost: CommandCost::Instant,
-        capabilities: None,
-        examples: vec![
-            CommandExample {
-                title: "ED50 / TM30'dan TUREF / TM30'a, elipsoit yüksekliğiyle".into(),
-                input: json!({ "points": [{ "x": 412345.0, "y": 4512345.0, "z": 812.4 }], "from": { "srid": 2320, "heights": { "kind": "ellipsoidal" } }, "to": { "srid": 5254, "heights": { "kind": "ellipsoidal" } } }),
-                output: None,
-            },
-            CommandExample {
-                title: "Elipsoit yüksekliğinden geoit modeliyle ortometrik kota".into(),
-                input: json!({ "points": [{ "x": 487200.0, "y": 4420600.0, "z": 1036.12 }], "from": { "heights": { "kind": "ellipsoidal" } }, "to": { "heights": { "kind": "orthometric", "verticalSrid": 5775, "geoid": { "name": "TG-20", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" } } } }),
-                output: None,
-            },
-            CommandExample {
-                title: "Antalya kotu EGM2008'e: reddedilir".into(),
-                input: json!({ "points": [{ "x": 412345.0, "y": 4512345.0, "z": 812.4 }], "from": { "srid": 5254, "heights": { "kind": "orthometric", "verticalSrid": 5775 } }, "to": { "srid": 5254, "heights": { "kind": "orthometric", "verticalSrid": 3855 } } }),
-                output: None,
-            },
-        ],
-        ..types::of(crate::CAD_CRS_TRANSFORM)
     }
 }
 

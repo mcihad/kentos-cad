@@ -39,7 +39,6 @@ fn drawn(app: &mut App) {
     let doc = app.document.as_mut().expect("a drawing");
     let mut s = doc.settings().clone();
     s.srid = 0;
-    s.second_srid = None;
     s.drawing_unit = Some(DrawingUnit::In);
     s.length_style = Some(LengthStyle::Architectural);
     s.length_decimals = 4;

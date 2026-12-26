@@ -172,7 +172,7 @@ const fn shown(kind: &'static str, named_by: Option<&'static str>) -> Behaviour 
 }
 
 /// Every component type's behaviour, in Kapı 1's order (`component_types`).
-pub const TABLE: [Behaviour; 28] = [
+pub const TABLE: [Behaviour; 27] = [
     Behaviour {
         sets: &[Prop::Text],
         ..shown("text", Some("text"))
@@ -259,13 +259,6 @@ pub const TABLE: [Behaviour; 28] = [
             Keys::Type,
         )
     },
-    holds(
-        "crsPicker",
-        "\"EPSG:<kod>\"; seçilmemişse None",
-        "\"EPSG:5256\"",
-        VALUE,
-        Keys::Choose,
-    ),
     Behaviour {
         sets: TYPED,
         focus: true,

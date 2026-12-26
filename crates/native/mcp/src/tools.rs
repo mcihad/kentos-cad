@@ -66,8 +66,8 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "Yeni çizim",
             "Yeni bir Mimari proje başlatır (docs/adr/0165, 0245): katman \
              ağacı, açılış görünümü, birimler. Proje srid'siz yereldir (SRID 0, 0,0'dan başlar) ve \
-             drawingUnit'iyle çizilir; koordinat sistemli projenin sistemi srid'dir, tahmin edilmez. Birimler: geometri her zaman projenin düzleminde metredir \
-             (coğrafi sistemde derece); drawingUnit yalnız pencerelerin okuyup yazdığı birimdir. 4000 × 3000 \
+             drawingUnit'iyle çizilir; koordinat sistemli projenin sistemi srid'dir, tahmin edilmez. Birimler: geometri her zaman projenin düzleminde metredir; \
+             drawingUnit yalnız pencerelerin okuyup yazdığı birimdir. 4000 × 3000 \
              mm'lik oda mm projesinde de 4 × 3 olarak yazılır ve 12 m² ölçülür.",
             object(
                 json!({
@@ -157,7 +157,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "drawing.summary",
             "Çizimin özeti",
             "Ad, revizyon, nesne sayısı, proje ayarları (SRID, birimler, ölçek), değerlerin birimleri (units: \
-             length m ya da degree, area m2 ya da degree2, drawing projenin çizim birimi), eksen ve açı düzeni (conventions: \
+             length m, area m2, drawing projenin çizim birimi), eksen ve açı düzeni (conventions: \
              telde x doğu, y kuzey; labels arayüzün adları; polar kutupsal açının başlangıcı ve yönü; angleUnit), ana görünüm, etkin katman, geri alma durumu.",
             object(json!({ "drawing": drawing_arg() }), &["drawing"]),
             annotations(true, false),
@@ -229,17 +229,14 @@ pub fn list(catalog: &Value) -> Vec<Value> {
             "drawing.measure",
             "Ölç",
             "Nesnenin (uid) ya da en çok 1000 nesnenin (uids) alanı, uzunluğu ya da çevresi ve kutusu; kaynak geometriden. \
-             Birimleri units'te, nasıl ölçüldüğü basis'te (srid, system, kind, frame: world, method): method plane projenin \
-             düzleminde metre ve m² (coğrafi sistemde derece; çizim birimi mm olsa da), ellipsoid sistemin elipsoidi üstünde \
-             metre, ground projenin ortalama elipsoit yüksekliğinde zeminde. uids'te nesneler items'ta, toplamlar totals'ta.",
+             Projenin düzleminde metre ve m² (çizim birimi mm olsa da); birimleri units'te, sistemi basis'te (srid, system, kind, \
+             frame: world). uids'te nesneler items'ta, toplamlar totals'ta.",
             object(
                 json!({
                     "drawing": drawing_arg(),
                     "uid": uid,
                     "uids": { "type": "array", "items": { "type": "string" }, "maxItems": 1000,
                               "description": "Toplu ölçü: nesnelerin kalıcı kimlikleri (uid yerine)." },
-                    "method": { "type": "string", "enum": ["plane", "ellipsoid", "ground"],
-                                "description": "Nasıl ölçülür; varsayılan plane." },
                 }),
                 &["drawing"],
             ),
@@ -627,7 +624,7 @@ fn command_tool(c: &Value) -> Value {
          silinen, onlarla değişen nesneler, kutu, önceki ve sonraki durum damgaları, geri alma adımı), planId \
          (plan'ın kimliği: expected.plan olarak verilirse yalnız o plan yazılır), replayed, call (kaydın satırı). \
          Koordinatlar x doğu (Y), y kuzey (X); koordinatlar, uzunluklar ve alanlar projenin düzleminde metre ve \
-         m²'dir (coğrafi sistemde derece), projenin çizim birimi mm ya da cm olsa da: 4000 mm 4 yazılır \
+         m²'dir, projenin çizim birimi mm ya da cm olsa da: 4000 mm 4 yazılır \
          (docs/adr/0245). Şemadaki her sayının birimi x-unit'tedir (length, area, elevation, paper-mm, deg, rad, 1, \
          count …; anlamları kataloğun units'inde, docs/adr/0256 §3): açılar alanına göre derece ya da radyandır.",
         c["summary"].as_str().unwrap_or_default()
@@ -858,14 +855,8 @@ fn on_desktop(server: &mut Server, handle: &str, name: &str, args: &Value) -> Re
             return ucs_points(&summary, args, name == "drawing.toWorld");
         }
         "drawing.measure" => match args.get("uids") {
-            Some(uids) => (
-                "measureMany",
-                json!({ "uids": uids, "method": args.get("method") }),
-            ),
-            None => (
-                "measure",
-                json!({ "uid": args.get("uid"), "method": args.get("method") }),
-            ),
+            Some(uids) => ("measureMany", json!({ "uids": uids })),
+            None => ("measure", json!({ "uid": args.get("uid") })),
         },
         "drawing.close" => {
             server.desktops.remove(handle);
@@ -1153,8 +1144,6 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
         }
         "drawing.measure" => {
             let (s, _) = session(server, args)?;
-            let method =
-                kentos_headless::Method::named(text(args, "method")).map_err(|e| host(e.into()))?;
             let value = match args.get("uids") {
                 Some(uids) => {
                     let uids: Vec<String> = serde_json::from_value(uids.clone()).map_err(|_| {
@@ -1163,12 +1152,12 @@ fn run(server: &mut Server, name: &str, args: &Value) -> Result<Value, Value> {
                             "uids nesne kimliklerinin (metin) listesi olmalı.",
                         )
                     })?;
-                    serde_json::to_value(&s.measure_many(&uids, method).map_err(host)?)
+                    serde_json::to_value(&s.measure_many(&uids).map_err(host)?)
                 }
                 None => {
                     let uid = text(args, "uid")
                         .ok_or_else(|| refused("invalid_input", "uid ya da uids gerekli."))?;
-                    serde_json::to_value(&s.measure_by(uid, method).map_err(host)?)
+                    serde_json::to_value(&s.measure(uid).map_err(host)?)
                 }
             };
             Ok(answer(value.unwrap_or(Value::Null), false))

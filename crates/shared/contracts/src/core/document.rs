@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::crs::{CrsDefinition, DatumTransform, choices_problem};
+use crate::crs::CrsDefinition;
 use crate::entity::{Entity, Vec2};
 use crate::identity::{EntityId, ProjectId};
 use crate::layer::{LayerNode, LayerState, sanitized_layer_states};
@@ -248,27 +248,10 @@ pub struct ProjectSettings {
     /// project without a coordinate system (SRID 0) has another.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drawing_unit: Option<DrawingUnit>,
-    /// The project's second coordinate system (docs/adr/0167 §1): its
-    /// coordinates are shown beside the project's own; absent: none. Never
-    /// the project's own system, never a local project's.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub second_srid: Option<u32>,
-    /// The map's system: the view drawn in it, the objects staying in the project's; absent:
-    /// the project's own. Changing it changes no coordinate.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "epsg")))]
-    pub map_srid: Option<u32>,
     /// The project's own coordinate system when it is a definition
     /// (docs/adr/0168 §1); `srid` is then 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_crs: Option<CrsDefinition>,
-    /// The second system when it is a definition (instead of `second_srid`).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub second_custom_crs: Option<CrsDefinition>,
-    /// The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub datum_transforms: Vec<DatumTransform>,
     /// The project's survey constants and tolerances;
     /// absent: k = [`REFRACTION`] and no tolerance.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -374,15 +357,10 @@ pub struct ProjectSettings {
     /// plotted or measured. Numbered; their stamps say which state of an object each was written for.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub review_notes: Vec<crate::ReviewNote>,
-    /// What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system
-    /// and the geoid model; absent: not said, and no command takes them for either.
+    /// What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights and the vertical
+    /// system; absent: not said, and no command takes them for either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub heights: Option<crate::HeightReference>,
-    /// The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not
-    /// said. Only a project with a coordinate system has one.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
-    pub coordinate_epoch: Option<f64>,
     /// The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
     /// command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
     /// drawing's unit (the document's extension `kentos.working-elevation`).
@@ -438,9 +416,7 @@ pub fn working_elevation_problem(z: f64) -> Option<&'static str> {
 
 /// The project's survey constants and tolerances: the
 /// refraction coefficient k of trigonometric heights, and the greatest
-/// differences a field book's two faces are checked against; the mean
-/// ellipsoidal height of the ground values and whether the survey windows
-/// reduce lengths to the grid; the a priori standard
+/// differences a field book's two faces are checked against; the a priori standard
 /// deviations of a network adjustment. Angles are in
 /// radians, lengths in metres. An absent tolerance is not checked; the
 /// differences are still shown.
@@ -477,18 +453,6 @@ pub struct SurveySettings {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub traverse_coord: Option<f64>,
-    /// The project's mean ellipsoidal height (m), within [−500, 9000]: the
-    /// ground values of Mesafe ölç and Alan hesapla
-    /// (schema 16). Points' elevations are not used: whether orthometric or
-    /// ellipsoidal is not known.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
-    pub ground_height: Option<f64>,
-    /// Kutupsal alım and Poligon hesabı take measured (ground) lengths to the
-    /// grid, Aplikasyon gives grid lengths on the ground
-    /// (schema 16): only with a ground height; absent, off.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub reduce_to_grid: Option<bool>,
     /// A direction's a priori standard deviation, radians
     /// (schema 28).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -516,10 +480,6 @@ pub struct SurveySettings {
     pub sigma_levelling: Option<f64>,
 }
 
-/// The lowest and the highest mean ellipsoidal height a project may name
-/// (m): below the Dead Sea's shore, above the highest summit.
-pub const GROUND_HEIGHTS: (f64, f64) = (-500.0, 9000.0);
-
 impl SurveySettings {
     /// k: the project's, or [`REFRACTION`].
     pub fn refraction(&self) -> f64 {
@@ -536,26 +496,9 @@ impl SurveySettings {
         t.is_finite() && t > 0.0
     }
 
-    /// Whether `h` is a mean ellipsoidal height a project may name: finite,
-    /// within [`GROUND_HEIGHTS`].
-    pub fn ground_height_holds(h: f64) -> bool {
-        h.is_finite() && (GROUND_HEIGHTS.0..=GROUND_HEIGHTS.1).contains(&h)
-    }
-
     /// Whether the settings name a traverse tolerance (schema 15's fields).
     pub fn has_traverse(&self) -> bool {
         self.two_way.is_some() || self.traverse_angle.is_some() || self.traverse_coord.is_some()
-    }
-
-    /// Whether the settings name the ground (schema 16's fields).
-    pub fn has_ground(&self) -> bool {
-        self.ground_height.is_some() || self.reduce_to_grid.is_some()
-    }
-
-    /// Whether lengths go between the ground and the grid in the survey
-    /// windows: asked for, and a ground height to do it with.
-    pub fn reduces_to_grid(&self) -> bool {
-        self.reduce_to_grid == Some(true) && self.ground_height.is_some()
     }
 
     /// Whether `s` is a standard deviation: finite and above zero (a
@@ -581,28 +524,13 @@ impl SurveySettings {
     }
 
     /// What is wrong with the settings as a file holds them: none of them,
-    /// k out of [−1, 1], a ground height out of [`GROUND_HEIGHTS`], the
-    /// reduction to the grid without a height, a tolerance not above zero;
-    /// none when they hold.
+    /// k out of [−1, 1], a tolerance not above zero; none when they hold.
     pub fn problem(&self) -> Option<String> {
         if *self == Self::default() {
             return Some("ölçme ayarları boş; ayarı olmayan proje alanı yazmaz".to_owned());
         }
         if let Some(k) = self.refraction.filter(|k| !Self::refraction_holds(*k)) {
             return Some(format!("kırılma katsayısı k {k}; −1 ile 1 arasında olmalı"));
-        }
-        if let Some(h) = self
-            .ground_height
-            .filter(|h| !Self::ground_height_holds(*h))
-        {
-            return Some(format!(
-                "ortalama elipsoit yüksekliği {h} m; −500 ile 9000 arasında olmalı"
-            ));
-        }
-        if self.reduce_to_grid == Some(true) && self.ground_height.is_none() {
-            return Some(
-                "uzunlukları projeksiyona indirmek ortalama elipsoit yüksekliği ister".to_owned(),
-            );
         }
         let tolerances = [
             ("iki durumun yatay açı farkı", self.face_hz),
@@ -641,9 +569,7 @@ impl SurveySettings {
     }
 
     /// The settings as a project keeps them: k where it holds and is not
-    /// the default, the tolerances and the ground height that hold, the
-    /// reduction to the grid when asked for with a height; none when
-    /// nothing is left.
+    /// the default, the tolerances that hold; none when nothing is left.
     pub fn sanitized(self) -> Option<Self> {
         let kept = Self {
             refraction: self
@@ -655,20 +581,12 @@ impl SurveySettings {
             two_way: self.two_way.filter(|t| Self::tolerance_holds(*t)),
             traverse_angle: self.traverse_angle.filter(|t| Self::tolerance_holds(*t)),
             traverse_coord: self.traverse_coord.filter(|t| Self::tolerance_holds(*t)),
-            ground_height: self.ground_height.filter(|h| Self::ground_height_holds(*h)),
-            reduce_to_grid: None,
             sigma_direction: self.sigma_direction.filter(|s| Self::sigma_holds(*s)),
             sigma_distance: self.sigma_distance.filter(|s| Self::sigma_holds(*s)),
             sigma_ppm: self.sigma_ppm.filter(|s| Self::sigma_part_holds(*s)),
             sigma_centering: self.sigma_centering.filter(|s| Self::sigma_part_holds(*s)),
             sigma_zenith: self.sigma_zenith.filter(|s| Self::sigma_holds(*s)),
             sigma_levelling: self.sigma_levelling.filter(|s| Self::sigma_holds(*s)),
-        };
-        // Reduced to the grid only when asked for and with a height to do it with.
-        let kept = Self {
-            reduce_to_grid: (self.reduce_to_grid == Some(true) && kept.ground_height.is_some())
-                .then_some(true),
-            ..kept
         };
         (kept != Self::default()).then_some(kept)
     }
@@ -723,20 +641,6 @@ impl ProjectSettings {
         self.survey
             .as_ref()
             .map_or(REFRACTION, SurveySettings::refraction)
-    }
-
-    /// The project's mean ellipsoidal height, for the ground values;
-    /// none when it names none.
-    pub fn ground_height(&self) -> Option<f64> {
-        self.survey.as_ref().and_then(|s| s.ground_height)
-    }
-
-    /// Whether the survey windows take lengths between the ground and the
-    /// grid.
-    pub fn reduces_to_grid(&self) -> bool {
-        self.survey
-            .as_ref()
-            .is_some_and(SurveySettings::reduces_to_grid)
     }
 
     /// The project's annotation heights (docs/adr/0205 §1): its own, every
@@ -794,18 +698,9 @@ impl ProjectSettings {
         }
     }
 
-    /// The second coordinate system's SRID, when the project may have one: a
-    /// system other than its own, and the project has one (docs/adr/0167 §1).
-    pub fn second(&self) -> Option<u32> {
-        self.second_srid
-            .filter(|s| *s != 0 && *s != self.srid && self.has_system())
-    }
-
     /// The settings as a project keeps them (docs/adr/0167 §1, 0168 §1–§3):
     /// its own definition only without an EPSG code and where its rules
-    /// hold, a second system only where it may be (an EPSG code before a
-    /// definition), a unit only without a system, the datum choices only
-    /// when they all hold, the survey settings that hold,
+    /// hold, a unit only without a system, the survey settings that hold,
     /// the layer states that hold (docs/adr/0177 §4), the topology rules
     /// and exceptions that hold, the annotation heights
     /// that hold and are not their kind's default (docs/adr/0205 §1), the
@@ -821,21 +716,8 @@ impl ProjectSettings {
         {
             self.custom_crs = None;
         }
-        self.second_srid = self.second();
-        if self.second_srid.is_some()
-            || !self.has_system()
-            || self
-                .second_custom_crs
-                .as_ref()
-                .is_some_and(|d| d.problem().is_some())
-        {
-            self.second_custom_crs = None;
-        }
         if self.custom_crs.is_some() {
             self.drawing_unit = None;
-        }
-        if choices_problem(&self.datum_transforms).is_some() {
-            self.datum_transforms.clear();
         }
         self.survey = self.survey.and_then(SurveySettings::sanitized);
         self.layer_states = sanitized_layer_states(std::mem::take(&mut self.layer_states));
@@ -878,19 +760,13 @@ impl ProjectSettings {
         self.xref_paths = crate::sanitized_xref_paths(std::mem::take(&mut self.xref_paths));
         self.profile_files =
             crate::sanitized_profile_files(std::mem::take(&mut self.profile_files));
-        // Heights and an epoch that hold; ellipsoidal heights and an epoch only with a system (docs/adr/0519 §1).
+        // Heights that hold; ellipsoidal ones only with a system (docs/adr/0519 §1).
         if self.heights.as_ref().is_some_and(|h| {
             h.problem().is_some()
                 || h.kind == crate::HeightKind::Unknown
                 || (h.kind == crate::HeightKind::Ellipsoidal && !self.has_system())
         }) {
             self.heights = None;
-        }
-        if self
-            .coordinate_epoch
-            .is_some_and(|e| crate::epoch_problem(e).is_some() || !self.has_system())
-        {
-            self.coordinate_epoch = None;
         }
         self.forms = crate::sanitized_forms(std::mem::take(&mut self.forms));
         // A feet-and-inches style is an inch or foot drawing's; decimal is no setting (docs/adr/0262 §2).

@@ -49,8 +49,6 @@ pub fn put_nodes(
                     card: n.card.clone(),
                     compose: n.compose.clone(),
                     filter: None,
-                    // Where its objects came from stays with them.
-                    source_crs: n.source_crs.clone(),
                     // What it holds comes with it (docs/adr/0622 §5).
                     geometry: n.geometry,
                 };

@@ -13,8 +13,6 @@
     "survey": {
       "refraction": 0.14,
       "faceHz": 3.1415926535897935e-05,
-      "groundHeight": 85.25,
-      "reduceToGrid": true,
       "sigmaDirection": 7.853981633974482e-06,
       "sigmaDistance": 0.001,
       "sigmaPpm": 1.5,

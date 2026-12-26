@@ -4,20 +4,17 @@
 //! - what was measured and its values, a row each with its unit: every part of a path and the total, an area and its
 //!   perimeter, an angle and its explement, a point's east and north;
 //! - the units by name (metre, metrekare, gon or derece), how the values were reckoned (on the projection's plane, on
-//!   the ellipsoid in a geographic project, on the drawing's own plane without a system) and in which system;
+//!   the drawing's own plane without a system) and in which system;
 //! - the same as text, for Kopyala.
 //!
 //! The values are the tools' own, reckoned as before; the rows only say them.
 
 use kentos_commands::ProjectSettings;
-use kentos_geometry_core::crs::measure::Ring;
-use kentos_geometry_core::crs::{Datum, System};
 use kentos_geometry_core::geom::bulge::bulge_path_length;
 use kentos_project::systems;
 
 use crate::Vec2;
 use crate::format::Format;
-use kentos_geometry_core::coords::Coords;
 
 /// A measurement as its box shows it.
 #[derive(Clone, Debug, PartialEq)]
@@ -54,30 +51,16 @@ impl Measurement {
     }
 }
 
-/// The ellipsoid a datum's lengths are reckoned on, by name.
-fn ellipsoid_name(datum: &Datum) -> String {
-    match datum {
-        Datum::Turef => "GRS 1980".to_owned(),
-        Datum::Ed50 => "International 1924".to_owned(),
-        Datum::Wgs84 => "WGS 84".to_owned(),
-        Datum::Custom(d) => d.ellipsoid.name.clone(),
-    }
-}
-
 /// The project's system as a sentence names it (“TUREF / TM36 (EPSG:5256)”); none without one.
 fn system_of(settings: &ProjectSettings) -> Option<String> {
     systems::own(settings).map(|n| n.title)
 }
 
-/// How a project's lengths and areas are reckoned: on the ellipsoid in a geographic system, on the projection's plane
-/// in a projected one, on the drawing's own plane without a system.
+/// How a project's lengths and areas are reckoned: on the projection's plane in a projected system, on the drawing's
+/// own plane without one.
 fn method_of(settings: &ProjectSettings) -> String {
     match systems::own(settings).and_then(|n| n.system) {
-        Some(s) if s.is_geographic() => format!(
-            "Elipsoit üstünde (jeodezik), {} elipsoidi",
-            ellipsoid_name(&s.datum())
-        ),
-        Some(System::Local { .. }) => "Düzlemde: yerel sistemin koordinatlarıyla".to_owned(),
+        Some(s) if s.plane.is_some() => "Düzlemde: yerel sistemin koordinatlarıyla".to_owned(),
         Some(_) => "Düzlemde: projeksiyon koordinatlarıyla, ölçek düzeltmesi yok".to_owned(),
         None => "Düzlemde: çizimin kendi koordinatlarıyla".to_owned(),
     }
@@ -98,16 +81,7 @@ fn length_units(f: &Format, area: bool) -> String {
     format!("{length}, {area}")
 }
 
-/// A geographic project's length of one ring on its ellipsoid; none in a projected one.
-fn on_ellipsoid(
-    settings: &ProjectSettings,
-    ring: &Ring,
-    closed: bool,
-) -> Option<Result<(f64, Option<f64>), ()>> {
-    crate::ground::on_geographic_ellipsoid(settings, std::slice::from_ref(ring), closed)
-}
-
-/// Mesafe ölç's path: every part and the total, on the ellipsoid in a geographic project.
+/// Mesafe ölç's path: every part and the total.
 pub fn path(
     settings: &ProjectSettings,
     f: &Format,
@@ -116,32 +90,14 @@ pub fn path(
 ) -> Measurement {
     let mut rows = Vec::with_capacity(pts.len() + 1);
     let mut total = 0.0;
-    let mut unreached = false;
     for (i, pair) in pts.windows(2).enumerate() {
         let bulge = bulges.and_then(|b| b.get(i)).copied().unwrap_or(0.0);
-        let part = Ring {
-            pts: Coords::plane(pair.to_vec()),
-            bulges: (bulge != 0.0).then(|| vec![bulge]),
-        };
-        let length = match on_ellipsoid(settings, &part, false) {
-            Some(Ok((length, _))) => length,
-            Some(Err(())) => {
-                unreached = true;
-                continue;
-            }
-            None => bulge_path_length(&part.pts, part.bulges.as_deref(), false),
-        };
+        let bulge = (bulge != 0.0).then_some([bulge]);
+        let length = bulge_path_length(pair, bulge.as_ref().map(|b| &b[..]), false);
         total += length;
         rows.push((format!("{}. parça", i + 1), f.length(length)));
     }
-    rows.push((
-        "Toplam".to_owned(),
-        if unreached {
-            crate::ground::UNREACHED.to_owned()
-        } else {
-            f.length(total)
-        },
-    ));
+    rows.push(("Toplam".to_owned(), f.length(total)));
     Measurement {
         tool: crate::path::MEASURE_ID,
         title: "Mesafe",
@@ -164,7 +120,7 @@ pub fn rays(settings: &ProjectSettings, f: &Format, rays: &[(String, String)]) -
     }
 }
 
-/// Alan hesapla's region: its area (the holes' left out) and its perimeter, on the ellipsoid in a geographic project.
+/// Alan hesapla's region: its area (the holes' left out) and its perimeter.
 pub fn area(settings: &ProjectSettings, f: &Format, area: f64, perimeter: f64) -> Measurement {
     Measurement {
         tool: crate::path::AREA_ID,
@@ -329,28 +285,5 @@ mod tests {
             f.length_bare(812.4)
         );
         assert_eq!(names(&f, None), ["X (doğu)", "Y (kuzey)"]);
-    }
-
-    /// A geographic project reckons on its ellipsoid and says so: a second of arc along the equator is about 30.92 m on
-    /// GRS 1980 (a = 6 378 137 m: 2πa / 1 296 000 = 30.922 m).
-    #[test]
-    fn a_geographic_project_measures_on_its_ellipsoid() {
-        let s = settings(
-            r#"{"srid":4326,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000}"#,
-        );
-        let f = Format::of(&s);
-        let m = path(
-            &s,
-            &f,
-            &[Vec2::new(30.0, 0.0), Vec2::new(30.0 + 1.0 / 3600.0, 0.0)],
-            None,
-        );
-        assert!(
-            m.method.starts_with("Elipsoit üstünde (jeodezik), WGS 84"),
-            "{}",
-            m.method
-        );
-        let reference = 2.0 * std::f64::consts::PI * 6_378_137.0 / 1_296_000.0;
-        assert_eq!(m.rows[0].1, f.length(reference), "{:?}", m.rows);
     }
 }

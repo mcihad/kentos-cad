@@ -8,10 +8,10 @@ olarak yazılır; numarası 9505'ten sürer.
 
 | Alan | Dosya | Numara sayısı |
 |---|---|---|
-| Çekirdek ve belge | [cekirdek-belge.md](cekirdek-belge.md) | 39 |
+| Çekirdek ve belge | [cekirdek-belge.md](cekirdek-belge.md) | 38 |
 | Komutlar ve kanallar | [komutlar.md](komutlar.md) | 22 |
-| Koordinat sistemi | [koordinat.md](koordinat.md) | 4 |
-| Dosya biçimleri | [dosya-bicimleri.md](dosya-bicimleri.md) | 64 |
+| Koordinat sistemi | [koordinat.md](koordinat.md) | 3 |
+| Dosya biçimleri | [dosya-bicimleri.md](dosya-bicimleri.md) | 62 |
 | Çizim araçları | [cizim-araclari.md](cizim-araclari.md) | 73 |
 | Kenet, seçim ve görünüm | [kenet-secim-gorunum.md](kenet-secim-gorunum.md) | 45 |
 | Kısıt ve parametre | [kisit-parametre.md](kisit-parametre.md) | 21 |
@@ -121,7 +121,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0164 | [pafta-yazdirma](pafta-yazdirma.md) |
 | 0165 | [cekirdek-belge](cekirdek-belge.md) |
 | 0166 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
-| 0167–0168 | [koordinat](koordinat.md) |
+| 0168 | [koordinat](koordinat.md) |
 | 0170 | [performans](performans.md) |
 | 0172–0173 | [cizim-araclari](cizim-araclari.md) |
 | 0174 | [cekirdek-belge](cekirdek-belge.md) |
@@ -191,7 +191,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0400 | [arayuz](arayuz.md) |
 | 0500 | [sayisal-geometri](sayisal-geometri.md) |
 | 0506 | [dosya-bicimleri](dosya-bicimleri.md) |
-| 0519 | [cekirdek-belge](cekirdek-belge.md) |
+| 0519 | [koordinat](koordinat.md) |
 | 0523 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 0540 | [komutlar](komutlar.md) |
 | 0576 | [arayuz](arayuz.md) |
@@ -205,7 +205,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 0624 | [cekirdek-belge](cekirdek-belge.md), [dosya-bicimleri](dosya-bicimleri.md) |
 | 0625 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 0626 | [cekirdek-belge](cekirdek-belge.md) |
-| 0631 | [koordinat](koordinat.md) |
 | 0637 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 0654 | [cekirdek-belge](cekirdek-belge.md), [performans](performans.md) |
 | 0656 | [mimari-duvar-aciklik](mimari-duvar-aciklik.md) |
@@ -380,9 +379,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 2580–2600 | [cizim-araclari](cizim-araclari.md) |
 | 2780 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3000 | [cizim-araclari](cizim-araclari.md) |
-| 3180 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3400 | [cizim-araclari](cizim-araclari.md) |
-| 3580 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 3980 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 4200 | [cizim-araclari](cizim-araclari.md) |
 | 4380–4800 | [dosya-bicimleri](dosya-bicimleri.md) |

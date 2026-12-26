@@ -127,7 +127,7 @@ pub(super) fn file_import_ncz() -> CommandDescriptor {
         summary: "path'teki NCZ çizimini açık çizime alır, masaüstünün NCZ içe aktar penceresi gibi: her kaynak katmanın nesneleri çizimde aynı adlı katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni bir katmana gider; \
                   yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. \
                   NCZ'nin birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir: fileUnit, scaleReference, explodeBlocks ve closedPolylines verilmez (import_option_unsupported). \
-                  Dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse reproject ile projenin sistemine çevrilir (srid verilmezse dosyanın bildirdiği); çevrilmeden alınmaz (crs_mismatch). Kotlar çevrilirken datum değişiyorsa fromHeights ya da z ile ne olacakları söylenir. \
+                  Koordinatlar olduğu gibi alınır: dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse alınmaz (crs_mismatch); srid dosyanın sistemini söyler, dosyanın bildirdiğinden önce gelir. \
                   Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir. Bütün alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. \
                   expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
@@ -153,8 +153,8 @@ pub(super) fn file_import_ncz() -> CommandDescriptor {
                 })),
             },
             CommandExample {
-                title: "Bildirdiği sistemden projenin sistemine, yalnız PARSEL katmanı".into(),
-                input: json!({ "path": "/ncz/eski.ncz", "reproject": true, "skipLayers": ["YAZI"] }),
+                title: "Aslında TUREF / TM36'da olan dosya, YAZI katmanı dışarıda".into(),
+                input: json!({ "path": "/ncz/eski.ncz", "srid": 5256, "skipLayers": ["YAZI"] }),
                 output: None,
             },
         ],

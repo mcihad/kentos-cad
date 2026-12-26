@@ -1602,7 +1602,7 @@
       ]
     },
     {
-      "name": "Projenin sistemini (TUREF / TM36) bildiren dosya: çevrilmeden, olduğu gibi",
+      "name": "Projenin sistemini (TUREF / TM36) bildiren dosya: olduğu gibi",
       "steps": [
         {
           "op": "execute",
@@ -1914,218 +1914,7 @@
       ]
     },
     {
-      "name": "reproject, dosya projenin sisteminde: çevrilecek bir şey yok, olduğu gibi",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "path": "$fixture:formats/v1/ncz/11-komut-tm36.ncz",
-            "reproject": true
-          },
-          "result": {
-            "status": "completed",
-            "output": {
-              "file": "11-komut-tm36.ncz",
-              "bytes": 330,
-              "sha256": "0e247f7ccb001b30b96b43c2156ab085461829d39528cb700dbedc5650b22837",
-              "unit": {
-                "used": 6,
-                "name": "metre",
-                "source": "metres",
-                "factor": 1.0,
-                "assumed": false
-              },
-              "closedPolylines": "area",
-              "objects": 3,
-              "targets": {
-                "DUVAR": "duvar",
-                "YAZI": "import-yazi"
-              },
-              "layers": [
-                {
-                  "id": "import-yazi",
-                  "name": "YAZI"
-                }
-              ],
-              "blocks": 0,
-              "textStyles": 0,
-              "dimensionStyles": 0,
-              "report": "$any",
-              "revision": "$current",
-              "group": "import-11-komut-tm36-ncz"
-            },
-            "warnings": []
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "fields": {
-              "2": {
-                "kind": "line",
-                "layerId": "duvar",
-                "a": {
-                  "x": 0.0,
-                  "y": 0.0
-                },
-                "b": {
-                  "x": 4.0,
-                  "y": 0.0
-                }
-              },
-              "3": {
-                "kind": "circle",
-                "layerId": "duvar",
-                "c": {
-                  "x": 1.0,
-                  "y": 0.5
-                },
-                "r": 0.25
-              },
-              "4": {
-                "kind": "line",
-                "layerId": "import-yazi",
-                "a": {
-                  "x": 0.0,
-                  "y": 3.0
-                },
-                "b": {
-                  "x": 2.0,
-                  "y": 3.0
-                }
-              }
-            },
-            "revision": "changed",
-            "canUndo": true,
-            "nodes": {
-              "import-yazi": {
-                "name": "YAZI",
-                "type": "layer",
-                "parent": "import-11-komut-tm36-ncz"
-              },
-              "import-11-komut-tm36-ncz": {
-                "name": "11-komut-tm36.ncz",
-                "type": "group",
-                "parent": null
-              }
-            }
-          }
-        }
-      ],
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "İçe alma",
-        "settings": {
-          "srid": 5256,
-          "lengthDecimals": 3,
-          "areaDecimals": 2,
-          "areaUnit": "m2",
-          "angleUnit": "deg",
-          "plotScale": 100,
-          "workspace": "cad"
-        },
-        "origin": {
-          "x": 0,
-          "y": 0
-        },
-        "layers": [
-          {
-            "id": "cizim",
-            "name": "Çizim",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "duvar",
-            "name": "Duvar",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "kilitli",
-            "name": "Kilitli",
-            "type": "layer",
-            "visible": true,
-            "locked": true,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "grup",
-            "name": "Grup",
-            "type": "group",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [
-              {
-                "id": "ic",
-                "name": "İç",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              }
-            ]
-          }
-        ],
-        "activeLayer": "cizim",
-        "entities": [
-          {
-            "kind": "point",
-            "id": 1,
-            "layerId": "cizim",
-            "attrs": {},
-            "p": {
-              "x": 0.0,
-              "y": 0.0
-            }
-          }
-        ],
-        "styles": {
-          "items": [],
-          "categories": []
-        }
-      }
-    },
-    {
-      "name": "Başka sistemi (TUREF / TM33) bildiren dosya reproject'siz: crs_mismatch",
+      "name": "Başka sistemi (TUREF / TM33) bildiren dosya: crs_mismatch",
       "steps": [
         {
           "op": "execute",
@@ -2136,8 +1925,8 @@
             "status": "failed",
             "error": {
               "code": "crs_mismatch",
-              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
-              "path": "reproject"
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de; koordinatlar çevrilmez. Projeye dosyanın sistemini atayın; dosya aslında projenin sistemindeyse srid ile söyleyin.",
+              "path": "srid"
             }
           },
           "expect": {
@@ -2259,7 +2048,7 @@
       }
     },
     {
-      "name": "plan da reddeder: başka sistemi bildiren dosya reproject'siz",
+      "name": "plan da reddeder: başka sistemi bildiren dosya",
       "steps": [
         {
           "op": "plan",
@@ -2270,8 +2059,8 @@
             "status": "failed",
             "error": {
               "code": "crs_mismatch",
-              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
-              "path": "reproject"
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de; koordinatlar çevrilmez. Projeye dosyanın sistemini atayın; dosya aslında projenin sistemindeyse srid ile söyleyin.",
+              "path": "srid"
             }
           },
           "expect": {
@@ -2604,7 +2393,7 @@
       }
     },
     {
-      "name": "srid'in söylediği sistem projeninkinden başka, reproject'siz: crs_mismatch",
+      "name": "srid'in söylediği sistem projeninkinden başka: crs_mismatch",
       "steps": [
         {
           "op": "execute",
@@ -2616,169 +2405,7 @@
             "status": "failed",
             "error": {
               "code": "crs_mismatch",
-              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de: reproject ile projenin sistemine çevirin.",
-              "path": "reproject"
-            }
-          },
-          "expect": {
-            "ids": [
-              1
-            ],
-            "revision": "same",
-            "canUndo": false
-          }
-        }
-      ],
-      "setup": {
-        "format": "kentos.document",
-        "version": 1,
-        "name": "İçe alma",
-        "settings": {
-          "srid": 5256,
-          "lengthDecimals": 3,
-          "areaDecimals": 2,
-          "areaUnit": "m2",
-          "angleUnit": "deg",
-          "plotScale": 100,
-          "workspace": "cad"
-        },
-        "origin": {
-          "x": 0,
-          "y": 0
-        },
-        "layers": [
-          {
-            "id": "cizim",
-            "name": "Çizim",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "duvar",
-            "name": "Duvar",
-            "type": "layer",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "kilitli",
-            "name": "Kilitli",
-            "type": "layer",
-            "visible": true,
-            "locked": true,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": []
-          },
-          {
-            "id": "grup",
-            "name": "Grup",
-            "type": "group",
-            "visible": true,
-            "locked": false,
-            "expanded": true,
-            "style": {
-              "color": "fg",
-              "lineType": "continuous",
-              "lineWeight": 0.25
-            },
-            "children": [
-              {
-                "id": "ic",
-                "name": "İç",
-                "type": "layer",
-                "visible": true,
-                "locked": false,
-                "expanded": true,
-                "style": {
-                  "color": "fg",
-                  "lineType": "continuous",
-                  "lineWeight": 0.25
-                },
-                "children": []
-              }
-            ]
-          }
-        ],
-        "activeLayer": "cizim",
-        "entities": [
-          {
-            "kind": "point",
-            "id": 1,
-            "layerId": "cizim",
-            "attrs": {},
-            "p": {
-              "x": 0.0,
-              "y": 0.0
-            }
-          }
-        ],
-        "styles": {
-          "items": [],
-          "categories": []
-        }
-      }
-    },
-    {
-      "name": "Yerel projede reproject: crs_mismatch (çevrilecek sistem yok)",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
-            "reproject": true
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "crs_mismatch",
-              "message": "Projenin koordinat sistemi yok (yerel proje): çevrilecek bir sistem yok. reproject vermeyin; koordinatlar olduğu gibi alınır.",
-              "path": "reproject"
-            }
-          },
-          "expect": {
-            "ids": [
-              1
-            ],
-            "revision": "same",
-            "canUndo": false
-          }
-        }
-      ]
-    },
-    {
-      "name": "Sistemi bilinmeyen dosya reproject ile, srid'siz: crs_mismatch",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "path": "$fixture:formats/v1/ncz/10-komut.ncz",
-            "reproject": true
-          },
-          "result": {
-            "status": "failed",
-            "error": {
-              "code": "crs_mismatch",
-              "message": "Dosyanın koordinat sistemi bilinmiyor: srid ile verin.",
+              "message": "Dosya EPSG:5255 sisteminde, proje EPSG:5256'de; koordinatlar çevrilmez. Projeye dosyanın sistemini atayın; dosya aslında projenin sistemindeyse srid ile söyleyin.",
               "path": "srid"
             }
           },

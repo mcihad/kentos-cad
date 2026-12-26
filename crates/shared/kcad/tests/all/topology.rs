@@ -199,7 +199,7 @@ fn exception_digests_are_schema_99_and_come_back() {
     assert_eq!(schema(&kentos_kcad::encode(&plain).expect("writes")), 27);
     for (name, code) in [
         (
-            "broken/topology-digest-in-schema-98.kcad",
+            "broken/topology-digest-in-schema-97.kcad",
             Code::UnknownField,
         ),
         ("broken/topology-digest-upper.kcad", Code::BadValue),

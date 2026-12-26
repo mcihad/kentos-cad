@@ -43,11 +43,11 @@ fn a_project_with_sigmas_is_schema_28_and_one_without_stays_as_it_was() {
     );
     let back = kentos_kcad::decode(&written).expect("reads");
     assert_eq!(back.settings.survey, doc.settings.survey);
-    // The same project without them: the ground's schema 16, its bytes.
-    let plain = content("survey-ground.json");
+    // The survey settings without them: their schema 14, its bytes.
+    let plain = content("survey.json");
     let written = kentos_kcad::encode(&plain).expect("writes");
-    assert_eq!(schema(&written), 16);
-    assert!(written == read("survey-ground.kcad"));
+    assert_eq!(schema(&written), 14);
+    assert!(written == read("survey.kcad"));
 }
 
 #[test]

@@ -37592,7 +37592,7 @@
       "id": "cad.settings.set",
       "version": 1,
       "title": "Proje ayarları",
-      "summary": "Projenin kendi ayarlarından verilenleri değiştirir, verilmeyenler kalır: name (çizimin adı), srid (kayıttaki bir EPSG kodu ya da yerel proje için 0; atanır, koordinatlar dönüştürülmez; tanımlı sistemin yerini alır, sistem birimi metre yapar), secondSrid (kayıttaki, projeninkinden başka bir EPSG kodu ya da yok için 0), drawingUnit (yalnız sistemsiz yerel projede mm, cm ya da m), lengthDecimals ve areaDecimals (0–4), areaUnit (m2, donum, ha), angleUnit (grad, deg), plotScale (1 ile 1 000 000 arası tam sayı payda; eski genel yükseklikteki yazılar, kılavuzlar, ölçüler ve tablolar yenisini alır; ölçek ve onlar tek geri alma adımıdır, “Çizim ölçeği”: geri alma ikisini birlikte döndürür; izleyen yoksa ölçek de ayar gibi geri alma adımı değildir), drawingFont, heights (kotların ne olduğu, bütün olarak: ellipsoidal ya da orthometric, ortometrikte verticalSrid ve geoid {name, sha256}; {kind: unknown} kaldırır; atanır, kot değişmez) ve coordinateEpoch (1900–2100 ondalık yıl; 0 kaldırır; elipsoit yüksekliği ve epok sistem ister). arch bütün mimari tercihtir: katlar, ayrıntı, alan yöntemi, tadilat görünümü, planın kesme yüksekliği (cutHeight, katın döşemesinden metre, 0,3–3; yoksa 1,10), çizgi kalınlıkları (lineGroups: byScale TS 88-23 çizgi grubu ölçeğe göre, own ya da yoksa her nesne kendi kaleminde), isteğe bağlı spaceNames/spaceUsages listeleri, kalıcı kat kimliğine bağlı spaceNumberPrefixes ve parselin plan notları (planNotes: key groundStoreyHeight zemin kat yüksekliği ya da storeyHeight kat yüksekliği, en çok, value m, 0–20; buildingHeight bina yüksekliği, en çok, value m, 0–1000, ±0,00'dan saçak seviyesine; storeys kat adedi, en çok, value 1–200 tam sayı, zemin ve normal katlar; plinthMost ve plinthLeast subasman kotu, en çok ve en az, value m, ±0,00'dan, −10–10, en az en çoğu aşmaz; ridgeMost mahya yüksekliği, en çok, value m, 0–20; roofSlopeMost çatı eğimi, en çok, value %, 0–200; eavesMost saçak genişliği, en çok, value m, 0–5; projectionMost çıkma, en çok, value m, 0–5 (yapı yaklaşma sınırından; 0 çıkma yok); basementsMost bodrum kat adedi, en çok, value 0–20 tam sayı; source notun yeri, boş olmaz; her konu bir kez; Denetim'in mevzuat kuralları kat yüksekliği notlarını yerel yönetmeliğin ve PAİY'nin önüne koyar, bina yüksekliği ve kat adedini PAİY 5/11 ile okur, subasman notları 4/1-yyy'nin ±0,00 ile +1,20'sinin, çatı notları 40/4'ün, 42/1'in ve yerel yönetmeliğin değerlerinin, çıkma notu 41/1'in 1,50 m'sinin yerine geçer, bodrum notu binanın bodrum katlarını sayar) ve parselin bölgesi (zone: residential konut alanı, residentialShops zemin katında ticaret yapılabilen konut alanı, mixed karma alan, commercial ticaret alanı, other 28/1'in saymadığı kullanım; kat yüksekliğini PAİY 28/1-c, ç, b, a okur; yoksa konut projesinde konut alanı sayılır) ve binanın taşıyıcı sistemi (structure: system reinforcedConcrete betonarme, steel çelik, masonry yığma, cutStoneMasonry kesme taş yığma, timber ahşap, composite kompozit; traditional geleneksel mimari öğeler barındırıyor, yalnız cutStoneMasonry ile, öbüründe invalid_arch; geleneksel kesme taş yığma binada Emsal ve TAKS tablosu Taşlık, Dış sofa ve Eyvan adlı mahalleri emsal harici sayar (PAİY 22/1-m), Denetim zemin dahil 3 katı geçmeyen binada kat yüksekliğini 28/1-d'nin 4,50 m'siyle okur). Liste değişiminde mevcut kat ve tercihleri kopyalayın; arch iç içe yama değildir. Listeler öneridir; mevcut mahal adı/numarası/kullanımı değişmez, önek yalnız açık seçimle başlangıca alınır. pens projenin kalem kalınlıklarıdır, bütün olarak (en çok 64; name harf büyüklüğü dışında tek, weight kâğıtta 0–100 mm, başka kalemle aynı değil; boş liste kaldırır): adıyla kalan bir kalemin kalınlığı değişince o eski kalınlığı kendi kalınlığı olarak tutan nesneler ve o kalınlıkta çizilen katmanlar yenisini alır, kalemlerle tek geri alma adımı “Kalem kalınlıkları”; kilitli katmandaki nesne kalır ve sayılır. Ayarlar projenin düzenlemesidir, geri alma adımı değildir. Kullanıcının ve cihazın ayarları (tema, grafik, kısayollar) projenin değildir; bilinmeyen anahtar reddedilir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Projenin kendi ayarlarından verilenleri değiştirir, verilmeyenler kalır: name (çizimin adı), srid (kayıttaki bir EPSG kodu ya da yerel proje için 0; atanır, koordinatlar dönüştürülmez; tanımlı sistemin yerini alır, sistem birimi metre yapar), drawingUnit (yalnız sistemsiz yerel projede mm, cm ya da m), lengthDecimals ve areaDecimals (0–4), areaUnit (m2, donum, ha), angleUnit (grad, deg), plotScale (1 ile 1 000 000 arası tam sayı payda; eski genel yükseklikteki yazılar, kılavuzlar, ölçüler ve tablolar yenisini alır; ölçek ve onlar tek geri alma adımıdır, “Çizim ölçeği”: geri alma ikisini birlikte döndürür; izleyen yoksa ölçek de ayar gibi geri alma adımı değildir), drawingFont, heights (kotların ne olduğu, bütün olarak: ellipsoidal ya da orthometric, ortometrikte verticalSrid; {kind: unknown} kaldırır; atanır, kot değişmez; elipsoit yüksekliği sistem ister). arch bütün mimari tercihtir: katlar, ayrıntı, alan yöntemi, tadilat görünümü, planın kesme yüksekliği (cutHeight, katın döşemesinden metre, 0,3–3; yoksa 1,10), çizgi kalınlıkları (lineGroups: byScale TS 88-23 çizgi grubu ölçeğe göre, own ya da yoksa her nesne kendi kaleminde), isteğe bağlı spaceNames/spaceUsages listeleri, kalıcı kat kimliğine bağlı spaceNumberPrefixes ve parselin plan notları (planNotes: key groundStoreyHeight zemin kat yüksekliği ya da storeyHeight kat yüksekliği, en çok, value m, 0–20; buildingHeight bina yüksekliği, en çok, value m, 0–1000, ±0,00'dan saçak seviyesine; storeys kat adedi, en çok, value 1–200 tam sayı, zemin ve normal katlar; plinthMost ve plinthLeast subasman kotu, en çok ve en az, value m, ±0,00'dan, −10–10, en az en çoğu aşmaz; ridgeMost mahya yüksekliği, en çok, value m, 0–20; roofSlopeMost çatı eğimi, en çok, value %, 0–200; eavesMost saçak genişliği, en çok, value m, 0–5; projectionMost çıkma, en çok, value m, 0–5 (yapı yaklaşma sınırından; 0 çıkma yok); basementsMost bodrum kat adedi, en çok, value 0–20 tam sayı; source notun yeri, boş olmaz; her konu bir kez; Denetim'in mevzuat kuralları kat yüksekliği notlarını yerel yönetmeliğin ve PAİY'nin önüne koyar, bina yüksekliği ve kat adedini PAİY 5/11 ile okur, subasman notları 4/1-yyy'nin ±0,00 ile +1,20'sinin, çatı notları 40/4'ün, 42/1'in ve yerel yönetmeliğin değerlerinin, çıkma notu 41/1'in 1,50 m'sinin yerine geçer, bodrum notu binanın bodrum katlarını sayar) ve parselin bölgesi (zone: residential konut alanı, residentialShops zemin katında ticaret yapılabilen konut alanı, mixed karma alan, commercial ticaret alanı, other 28/1'in saymadığı kullanım; kat yüksekliğini PAİY 28/1-c, ç, b, a okur; yoksa konut projesinde konut alanı sayılır) ve binanın taşıyıcı sistemi (structure: system reinforcedConcrete betonarme, steel çelik, masonry yığma, cutStoneMasonry kesme taş yığma, timber ahşap, composite kompozit; traditional geleneksel mimari öğeler barındırıyor, yalnız cutStoneMasonry ile, öbüründe invalid_arch; geleneksel kesme taş yığma binada Emsal ve TAKS tablosu Taşlık, Dış sofa ve Eyvan adlı mahalleri emsal harici sayar (PAİY 22/1-m), Denetim zemin dahil 3 katı geçmeyen binada kat yüksekliğini 28/1-d'nin 4,50 m'siyle okur). Liste değişiminde mevcut kat ve tercihleri kopyalayın; arch iç içe yama değildir. Listeler öneridir; mevcut mahal adı/numarası/kullanımı değişmez, önek yalnız açık seçimle başlangıca alınır. pens projenin kalem kalınlıklarıdır, bütün olarak (en çok 64; name harf büyüklüğü dışında tek, weight kâğıtta 0–100 mm, başka kalemle aynı değil; boş liste kaldırır): adıyla kalan bir kalemin kalınlığı değişince o eski kalınlığı kendi kalınlığı olarak tutan nesneler ve o kalınlıkta çizilen katmanlar yenisini alır, kalemlerle tek geri alma adımı “Kalem kalınlıkları”; kilitli katmandaki nesne kalır ve sayılır. Ayarlar projenin düzenlemesidir, geri alma adımı değildir. Kullanıcının ve cihazın ayarları (tema, grafik, kısayollar) projenin değildir; bilinmeyen anahtar reddedilir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -37607,7 +37607,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -37655,14 +37655,6 @@
               "boolean",
               "null"
             ]
-          },
-          "coordinateEpoch": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "year"
           },
           "drawingFont": {
             "anyOf": [
@@ -37931,7 +37923,6 @@
           "style_needs_imperial",
           "level_in_use",
           "invalid_heights",
-          "invalid_epoch",
           "invalid_refraction",
           "invalid_tool_layers",
           "invalid_pens",
@@ -39406,7 +39397,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
+        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.",
         "properties": {
           "allowPolylineLoss": {
             "description": "Permit explicitly reported polyline approximation or loss. False rejects\na conversion that cannot preserve bulges, widths or vertex elevations.",
@@ -39445,17 +39436,6 @@
             ],
             "description": "The unit the file's values are in, whatever it declares (docs/adr/0257\n§1). Absent: honour the source unit in every project; an undeclared source\nuses the project unit (metres with a coordinate system)."
           },
-          "fromHeights": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/HeightReference"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
-          },
           "group": {
             "description": "The group at the top of the tree the new layers go into, found by its\nname or made. Absent: one named after the file; empty: the top of the tree.",
             "type": [
@@ -39473,10 +39453,6 @@
           "path": {
             "description": "The file to read, an absolute path.",
             "type": "string"
-          },
-          "reproject": {
-            "description": "Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the\nprojections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;\narcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for\na system the transforms do not read.",
-            "type": "boolean"
           },
           "scaleReference": {
             "anyOf": [
@@ -39497,7 +39473,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The\ncoordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`).",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -39505,17 +39481,6 @@
               "null"
             ],
             "x-unit": "epsg"
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZMove"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -39608,17 +39573,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -39723,17 +39677,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -39850,12 +39793,6 @@
           "unsupported_cad_encoding",
           "cad_file_too_large",
           "crs_mismatch",
-          "invalid_heights",
-          "vertical_datum",
-          "heights_unknown",
-          "geoid_required",
-          "geoid_missing",
-          "vertical_unsupported",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -39864,8 +39801,7 @@
         "warnings": [
           "unit_assumed",
           "block_units_differ",
-          "import_losses",
-          "z_dropped"
+          "import_losses"
         ]
       },
       "examples": [
@@ -39939,7 +39875,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
+        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.",
         "properties": {
           "allowPolylineLoss": {
             "description": "Permit explicitly reported polyline approximation or loss. False rejects\na conversion that cannot preserve bulges, widths or vertex elevations.",
@@ -39978,17 +39914,6 @@
             ],
             "description": "The unit the file's values are in, whatever it declares (docs/adr/0257\n§1). Absent: honour the source unit in every project; an undeclared source\nuses the project unit (metres with a coordinate system)."
           },
-          "fromHeights": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/HeightReference"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
-          },
           "group": {
             "description": "The group at the top of the tree the new layers go into, found by its\nname or made. Absent: one named after the file; empty: the top of the tree.",
             "type": [
@@ -40006,10 +39931,6 @@
           "path": {
             "description": "The file to read, an absolute path.",
             "type": "string"
-          },
-          "reproject": {
-            "description": "Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the\nprojections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;\narcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for\na system the transforms do not read.",
-            "type": "boolean"
           },
           "scaleReference": {
             "anyOf": [
@@ -40030,7 +39951,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The\ncoordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`).",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -40038,17 +39959,6 @@
               "null"
             ],
             "x-unit": "epsg"
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZMove"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -40141,17 +40051,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -40256,17 +40155,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -40383,12 +40271,6 @@
           "unsupported_cad_version",
           "cad_file_too_large",
           "crs_mismatch",
-          "invalid_heights",
-          "vertical_datum",
-          "heights_unknown",
-          "geoid_required",
-          "geoid_missing",
-          "vertical_unsupported",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -40397,8 +40279,7 @@
         "warnings": [
           "unit_assumed",
           "block_units_differ",
-          "import_losses",
-          "z_dropped"
+          "import_losses"
         ]
       },
       "examples": [
@@ -40456,7 +40337,7 @@
       "id": "file.import.ncz",
       "version": 1,
       "title": "NCZ içe aktar",
-      "summary": "path'teki NCZ çizimini açık çizime alır, masaüstünün NCZ içe aktar penceresi gibi: her kaynak katmanın nesneleri çizimde aynı adlı katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni bir katmana gider; yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. NCZ'nin birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir: fileUnit, scaleReference, explodeBlocks ve closedPolylines verilmez (import_option_unsupported). Dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse reproject ile projenin sistemine çevrilir (srid verilmezse dosyanın bildirdiği); çevrilmeden alınmaz (crs_mismatch). Kotlar çevrilirken datum değişiyorsa fromHeights ya da z ile ne olacakları söylenir. Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir. Bütün alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "path'teki NCZ çizimini açık çizime alır, masaüstünün NCZ içe aktar penceresi gibi: her kaynak katmanın nesneleri çizimde aynı adlı katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni bir katmana gider; yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. NCZ'nin birimi metredir, blokları yerleştirme, kapalı çizgileri alan olarak gelir: fileUnit, scaleReference, explodeBlocks ve closedPolylines verilmez (import_option_unsupported). Koordinatlar olduğu gibi alınır: dosya bir koordinat sistemi bildiriyorsa ve proje başka bir sistemdeyse alınmaz (crs_mismatch); srid dosyanın sistemini söyler, dosyanın bildirdiğinden önce gelir. Okuyucunun alamadığı kayıtlar report.skipped'te, import_losses ile söylenir. Bütün alınanlar tek geri alma adımıdır (“NCZ: ad.ncz”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [
         "nczin"
       ],
@@ -40472,7 +40353,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.\nA move's Zs (docs/adr/9407 decision 32): `vertical_datum` (at `z`) asks when it would change their vertical datum;\n`heights_unknown`, `geoid_required`, `geoid_missing`, `vertical_unsupported` and `invalid_heights` refuse an answer\nthat cannot be followed; `z_dropped` warns of Zs dropped.",
+        "description": "Input of `file.import.dxf` v1. Refusals (`CommandError.code`), in order:\n`invalid_scale` (invalid or conflicting reference), `invalid_file_path`\n(empty, relative, a directory), `invalid_revision`,\n`revision_conflict`, `file_not_found`, `import_unreadable` (not a DXF, or\nbroken), `layer_not_found` and `not_a_layer` (a target of `layers`, at\n`layers.<name>`), `layer_locked` (a target the objects cannot go onto),\n`nothing_to_import` (no object left to take). Warnings: `unit_assumed`,\n`block_units_differ`, `import_losses`.",
         "properties": {
           "allowPolylineLoss": {
             "description": "Permit explicitly reported polyline approximation or loss. False rejects\na conversion that cannot preserve bulges, widths or vertex elevations.",
@@ -40511,17 +40392,6 @@
             ],
             "description": "The unit the file's values are in, whatever it declares (docs/adr/0257\n§1). Absent: honour the source unit in every project; an undeclared source\nuses the project unit (metres with a coordinate system)."
           },
-          "fromHeights": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/HeightReference"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What the objects' Zs are (docs/adr/9407 decision 32), as a project's heights are said: their kind, vertical\nsystem and geoid model; absent or `unknown`: not known. The project's are its settings'. Read when `reproject`\nmoves the coordinates."
-          },
           "group": {
             "description": "The group at the top of the tree the new layers go into, found by its\nname or made. Absent: one named after the file; empty: the top of the tree.",
             "type": [
@@ -40539,10 +40409,6 @@
           "path": {
             "description": "The file to read, an absolute path.",
             "type": "string"
-          },
-          "reproject": {
-            "description": "Move the coordinates from `srid` into the project's system, as Koordinat dönüştür moves a point (the\nprojections, the datum shift, the project's datum choices). Only points and straight-edged paths move exactly;\narcs, circles, texts, blocks and the like are left out and said. Refused `crs_mismatch` in a local project or for\na system the transforms do not read.",
-            "type": "boolean"
           },
           "scaleReference": {
             "anyOf": [
@@ -40563,7 +40429,7 @@
             "type": "array"
           },
           "srid": {
-            "description": "The file's coordinate system (EPSG) when `reproject` moves it (gis-usage-report GIS-052, docs/adr/1109); absent:\nthe one the file declares. An NCZ's also without `reproject`: what the file is in, whatever it names, so the\nproject's takes its coordinates as they are.",
+            "description": "The file's coordinate system (EPSG): what the file is in, whatever it names; absent: the one an NCZ names. The\ncoordinates are taken as they are, so a system other than the project's is refused (`crs_mismatch`).",
             "format": "uint32",
             "minimum": 0,
             "type": [
@@ -40571,17 +40437,6 @@
               "null"
             ],
             "x-unit": "epsg"
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZMove"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The answer when the move would change the Zs' vertical datum, or their datum is not known and the datum shifts\n(`vertical_datum`): turned (`geoid`) or dropped (`drop`)."
           }
         },
         "required": [
@@ -40674,17 +40529,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -40789,17 +40633,6 @@
           "unit": {
             "$ref": "#/$defs/UnitDecision",
             "description": "The unit the file's lengths were read in and why (docs/adr/0257 §1)."
-          },
-          "z": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/ZsMoved"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "What became of the Zs when `reproject` moved the coordinates (docs/adr/9407 decision 32); absent when they were\nnot moved or no object moved has one."
           }
         },
         "required": [
@@ -40830,20 +40663,13 @@
           "import_unreadable",
           "cad_file_too_large",
           "crs_mismatch",
-          "invalid_heights",
-          "vertical_datum",
-          "heights_unknown",
-          "geoid_required",
-          "geoid_missing",
-          "vertical_unsupported",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
           "nothing_to_import"
         ],
         "warnings": [
-          "import_losses",
-          "z_dropped"
+          "import_losses"
         ]
       },
       "examples": [
@@ -40888,13 +40714,13 @@
           }
         },
         {
-          "title": "Bildirdiği sistemden projenin sistemine, yalnız PARSEL katmanı",
+          "title": "Aslında TUREF / TM36'da olan dosya, YAZI katmanı dışarıda",
           "input": {
             "path": "/ncz/eski.ncz",
-            "reproject": true,
             "skipLayers": [
               "YAZI"
-            ]
+            ],
+            "srid": 5256
           }
         }
       ]
@@ -45835,290 +45661,6 @@
               "y": 4420009.9
             },
             "tolerance": 0.5
-          }
-        }
-      ]
-    },
-    {
-      "id": "cad.crs.transform",
-      "version": 1,
-      "title": "Koordinat dönüştür",
-      "summary": "Noktaları from tarafının sisteminden to tarafınınkine taşır; taraf srid (kayıttaki EPSG kodu) verilmezse projenin sistemidir ve projenin yükseklik tanımıyla (heights) ve epokuyla gelir. Noktalar tarafın kendi biriminde: ızgarada metre doğu ve kuzey, coğrafide derece boylam ve enlem; z kot.  Kayıt (operation): işlemin kimliği (datum adımlarının EPSG kodları ya da projenin seçiminin adı), adımları, aynı işi yapan PROJ pipeline'ı, motor, ızgaralar (dosya adı ve SHA-256), kullanım alanı, belirtilen doğruluk, kotların nasıl gittiği, epoklar.  Kotlar: elipsoit yüksekliği datum kaymasıyla birlikte (yer merkezli koordinatlarda) taşınır; aynı düşey sistemdeki ortometrik kot kalır, aynı datumun başka biriminde çevrilir (MSL m ↔ ft). Ortometrik kot, yanın geoit modeliyle (heights.geoid, SHA-256'sıyla; bu cihazın ızgara kitaplığında GTX ya da GeoTIFF) elipsoit yüksekliğine ve geri çevrilir (H = h − N, ızgaradan çift doğrusal ara değerle); geoit modeli söylenmemişse geoid_required, iki düşey datumdan birinin geoidi yoksa vertical_unsupported, ızgara bu cihazda yoksa geoid_missing.  Epoklar: iki ayrı epok velocity (hız ızgarası: doğu, kuzey, yukarı mm/yıl, GeoTIFF; SHA-256'sıyla) verilince noktalar kaynağın datumunda epok farkı kadar yer merkezli koordinatlarda taşınır; verilmezse epoch_unsupported, ızgara bu cihazda yoksa velocity_missing. KentOS kotları olduğu gibi bırakan yaklaşık bir yola geçmez.  Bir yanın yüksekliği söylenmiş öbürününki söylenmemişse kotlar varsayımla çevrilmez (heights_unknown); ikisi de söylenmemişse kotlar değişmeden kalır (heights_unchanged).  Rapor (report) sayıları ayrı tutar: kaynağın belirsizliği (uncertainty, verilen), dönüşümün doğruluğu, ikisinin karelerinin toplamının kökü (tahmin), topoloji toleransı ve gösterim basamakları.  Zincir (chain): iki tarafın yatay sistemi (kod, aile, datum, birim, eksen sırası, datum topluluğunun doğruluğu), düşey sistemi, epoku ve epokun nereden geldiği; okunan ızgaraların türü, SHA-256'sı ve düğüm kutusu; her adımın doğruluk dayanağı; karar (complete ya da limited) ve nedenleri; motorun bağımsız başvuruya göre sayısal bütçesi (en büyük fark; doğruluk değil). Sınırlı zincir hassas dönüşüm değildir (chain_limited). Nokta başına karar: her dönüştürülen nokta EPSG'nin kullanım alanlarına karşı okunur (kaynak sistemin ve datum dönüşümünün alanı noktanın kaynaktaki yerinde, hedef sistemin alanı vardığı yerde; kenara 10⁻⁹° yakın kenardadır; datum dönüşümünün alanı EPSG alanının çokgenidir, kaydın area.extent'i); dışında kalan flagged'de sırası ve notlarıyla (outside_source_area, outside_operation_area, outside_target_area) söylenir, yine dönüştürülür, outside_area uyarısı sayar. Projenin kayıtlı kodu KentOS'un çözdüğü sistemlerden değilse unsupported_srid. Çizimi değiştirmez; plan aynı cevabı verir.",
-      "aliases": [
-        "koordinat-donustur",
-        "cs2cs"
-      ],
-      "effect": "query",
-      "hosts": [
-        "desktop"
-      ],
-      "headless": true,
-      "requires": [
-        "document"
-      ],
-      "undo": "none",
-      "cost": "instant",
-      "input": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false,
-        "description": "Input of `cad.crs.transform` v1.\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_transform` (none, or more than 100 000), `not_finite`\n(a coordinate or height not finite), `unknown_srid` (a side's EPSG code not in the registry), `no_system` (a side\nis the project's and the project has none), `unsupported_srid` (a side is the project's and its stored EPSG code\nis not one the registry resolves), `invalid_heights` (a side's heights against their rules),\n`invalid_epoch` (an epoch outside 1900–2100), `invalid_uncertainty` (not 0 or more); then the way:\n`no_datum_link` (a datum of the project's without a way to WGS 84), `grid_missing` (the project's datum choice is\na grid this device does not have); `heights_unknown` (heights given and one side says what they are, the other\nnot), `geoid_required` (between ellipsoidal and orthometric heights: KentOS has no geoid engine),\n`vertical_unsupported` (between two vertical datums), `epoch_unsupported` (two different epochs: KentOS has no\ntime-dependent transformation). Warnings: `heights_unchanged` (heights given, neither side says what they are:\nthey stay as given), `epoch_not_applied` (an epoch given, the operation is not time-dependent),\n`unofficial_operation` (an EPSG operation of ED50, not the official transformation), `points_outside` (some\npoints have no value in the target: outside a projection or a grid).",
-        "properties": {
-          "from": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/CrsSide"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "points": {
-            "items": {
-              "$ref": "#/$defs/CrsPoint"
-            },
-            "type": "array"
-          },
-          "to": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/CrsSide"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "uncertainty": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/SourceUncertainty"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "velocity": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/VelocityModel"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The velocity grid that carries the points from the source's epoch to the target's (docs/adr/0631 §2): a\nGeoTIFF of east, north and up velocities (mm/yr) this device keeps by its SHA-256. Without it two epochs are\nrefused."
-          }
-        },
-        "required": [
-          "points"
-        ],
-        "title": "CrsTransform",
-        "type": "object"
-      },
-      "output": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Output of `cad.crs.transform` v1: the points in the target's units (none where unreached), the unreached ones,\nthe operation's record, the report and the coordinate chain; the points beyond an area of use, each\nwith its notes (the decision point by point, the chain's stays the call's).",
-        "properties": {
-          "chain": {
-            "$ref": "#/$defs/CrsChain"
-          },
-          "flagged": {
-            "items": {
-              "$ref": "#/$defs/CrsPointNotes"
-            },
-            "type": "array"
-          },
-          "operation": {
-            "$ref": "#/$defs/CrsOperation"
-          },
-          "points": {
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/CrsPoint"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "array"
-          },
-          "report": {
-            "$ref": "#/$defs/AccuracyReport"
-          },
-          "unreached": {
-            "items": {
-              "$ref": "#/$defs/UnreachedPoint"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "points",
-          "unreached",
-          "operation",
-          "report",
-          "chain"
-        ],
-        "title": "CrsTransformed",
-        "type": "object"
-      },
-      "plan": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Output of `cad.crs.transform` v1: the points in the target's units (none where unreached), the unreached ones,\nthe operation's record, the report and the coordinate chain; the points beyond an area of use, each\nwith its notes (the decision point by point, the chain's stays the call's).",
-        "properties": {
-          "chain": {
-            "$ref": "#/$defs/CrsChain"
-          },
-          "flagged": {
-            "items": {
-              "$ref": "#/$defs/CrsPointNotes"
-            },
-            "type": "array"
-          },
-          "operation": {
-            "$ref": "#/$defs/CrsOperation"
-          },
-          "points": {
-            "items": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/CrsPoint"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "type": "array"
-          },
-          "report": {
-            "$ref": "#/$defs/AccuracyReport"
-          },
-          "unreached": {
-            "items": {
-              "$ref": "#/$defs/UnreachedPoint"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "points",
-          "unreached",
-          "operation",
-          "report",
-          "chain"
-        ],
-        "title": "CrsTransformed",
-        "type": "object"
-      },
-      "capabilities": {
-        "refusals": [
-          "nothing_to_transform",
-          "not_finite",
-          "unknown_srid",
-          "no_system",
-          "unsupported_srid",
-          "invalid_heights",
-          "invalid_epoch",
-          "invalid_uncertainty",
-          "heights_unknown",
-          "geoid_required",
-          "geoid_missing",
-          "vertical_unsupported",
-          "epoch_unsupported",
-          "velocity_missing",
-          "no_datum_link",
-          "grid_missing"
-        ],
-        "warnings": [
-          "heights_unchanged",
-          "epoch_not_applied",
-          "unofficial_operation",
-          "points_outside",
-          "chain_limited",
-          "outside_area"
-        ]
-      },
-      "examples": [
-        {
-          "title": "ED50 / TM30'dan TUREF / TM30'a, elipsoit yüksekliğiyle",
-          "input": {
-            "from": {
-              "heights": {
-                "kind": "ellipsoidal"
-              },
-              "srid": 2320
-            },
-            "points": [
-              {
-                "x": 412345.0,
-                "y": 4512345.0,
-                "z": 812.4
-              }
-            ],
-            "to": {
-              "heights": {
-                "kind": "ellipsoidal"
-              },
-              "srid": 5254
-            }
-          }
-        },
-        {
-          "title": "Elipsoit yüksekliğinden geoit modeliyle ortometrik kota",
-          "input": {
-            "from": {
-              "heights": {
-                "kind": "ellipsoidal"
-              }
-            },
-            "points": [
-              {
-                "x": 487200.0,
-                "y": 4420600.0,
-                "z": 1036.12
-              }
-            ],
-            "to": {
-              "heights": {
-                "geoid": {
-                  "name": "TG-20",
-                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-                },
-                "kind": "orthometric",
-                "verticalSrid": 5775
-              }
-            }
-          }
-        },
-        {
-          "title": "Antalya kotu EGM2008'e: reddedilir",
-          "input": {
-            "from": {
-              "heights": {
-                "kind": "orthometric",
-                "verticalSrid": 5775
-              },
-              "srid": 5254
-            },
-            "points": [
-              {
-                "x": 412345.0,
-                "y": 4512345.0,
-                "z": 812.4
-              }
-            ],
-            "to": {
-              "heights": {
-                "kind": "orthometric",
-                "verticalSrid": 3855
-              },
-              "srid": 5254
-            }
           }
         }
       ]
@@ -52004,145 +51546,13 @@
       "code": "invalid_heights",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Yükseklik tanımı kurallarına uymuyor: elipsoit yüksekliği düşey sistem ve geoit anmaz, düşey sistem bilinenlerden olur."
-    },
-    {
-      "code": "invalid_epoch",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Koordinat epoku 1900 ile 2100 arasında ondalık bir yıl olmalı."
+      "meaning": "Yükseklik tanımı kurallarına uymuyor: elipsoit yüksekliği düşey sistem anmaz, düşey sistem bilinenlerden olur."
     },
     {
       "code": "heights_need_system",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Elipsoit yüksekliği ve koordinat epoku bir koordinat sistemi ister; yerel projede yalnız ortometrik yükseklik tanımlanır."
-    },
-    {
-      "code": "nothing_to_transform",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Dönüştürülecek nokta yok ya da 100 000'den çok."
-    },
-    {
-      "code": "no_system",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Projenin koordinat sistemi yok; tarafın sistemini EPSG koduyla verin."
-    },
-    {
-      "code": "unsupported_srid",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Projenin kayıtlı EPSG kodu KentOS'un çözdüğü sistemler arasında yok; projeye kayıttaki bir sistemi atayın ya da tarafın sistemini EPSG koduyla verin."
-    },
-    {
-      "code": "invalid_uncertainty",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Kaynağın belirsizliği 0 ya da büyük sonlu bir sayı olmalı."
-    },
-    {
-      "code": "no_datum_link",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Projenin datumunun WGS 84'e yolu (yedi parametre) yok; iki sistem arasında yol kurulamıyor."
-    },
-    {
-      "code": "grid_missing",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Projenin datum seçimi bu cihazda olmayan bir ızgara; ızgarayı Proje ayarları › Izgaralar'a ekleyin. Daha düşük doğruluklu yola geçilmez."
-    },
-    {
-      "code": "heights_unknown",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Kotların bir yanda ne olduğu biliniyor, öbür yanda bilinmiyor; iki yanın yüksekliğini de söyleyin."
-    },
-    {
-      "code": "geoid_required",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Elipsoit yüksekliği ile ortometrik yükseklik arasında geoit modeli gerekir: ortometrik yanın geoit modelini SHA-256'sıyla söyleyin; kotlar sıfır geoit ayrımıyla çevrilmez."
-    },
-    {
-      "code": "geoid_missing",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Adı geçen geoit modelinin ızgarası bu cihazda yok; ızgarayı Proje ayarları › Izgaralar'a ekleyin."
-    },
-    {
-      "code": "vertical_unsupported",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "İki ayrı düşey datum arasında iki yanın da geoit modeli gerekir; kotlar yaklaşık bir yolla çevrilmez."
-    },
-    {
-      "code": "epoch_unsupported",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "İki ayrı koordinat epoku arasında hız modeli gerekir: hız ızgarasını verin; koordinatlar epok farkı yok sayılarak çevrilmez."
-    },
-    {
-      "code": "velocity_missing",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Adı geçen hız ızgarası bu cihazda yok; ızgarayı Proje ayarları › Izgaralar'a ekleyin."
-    },
-    {
-      "code": "heights_unchanged",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Kotların ne olduğu iki yanda da bilinmiyor; kotlar değişmeden kaldı."
-    },
-    {
-      "code": "vertical_datum",
-      "kind": "needsInput",
-      "retryable": false,
-      "meaning": "Z'li nesneler başka bir düşey datuma taşınıyor ya da Z'lerin ne olduğu bilinmiyor ve datum değişiyor; Z'ler sessizce taşınmaz. Z'lerin ne olduğunu söyleyin ya da seçin (z): çevrilsin (geoid) ya da bırakılsın (drop)."
-    },
-    {
-      "code": "z_dropped",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Nesnelerin Z'leri bırakılır (z: drop); nesneler Z'siz yazılır."
-    },
-    {
-      "code": "epoch_not_applied",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Epok verildi ama seçilen işlem zamana bağlı değil; epok kayıtta, koordinatlara uygulanmadı."
-    },
-    {
-      "code": "unofficial_operation",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "ED50'nin EPSG işlemi kullanıldı; değerleri resmî dönüşümün değil."
-    },
-    {
-      "code": "vertical_crs",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Dosya kotların düşey sistemini söylüyor; kotlar olduğu gibi alındı."
-    },
-    {
-      "code": "points_outside",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Bazı noktaların hedef sistemde değeri yok (izdüşümün ya da ızgaranın dışında)."
-    },
-    {
-      "code": "chain_limited",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Dönüşüm zinciri sınırlı: bir adımın doğruluğu, epok, kot ya da kapsam eksik; sonuç hassas dönüşüm değil."
-    },
-    {
-      "code": "outside_area",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Bazı nesnelerin noktaları EPSG'nin kullanım alanlarından birinin dışında (kaynak sistem, datum dönüşümü ya da projenin sistemi); kaymaları denetlenmeli."
+      "meaning": "Elipsoit yüksekliği bir koordinat sistemi ister; yerel projede yalnız ortometrik yükseklik tanımlanır."
     },
     {
       "code": "no_operations",
@@ -52784,7 +52194,7 @@
       "code": "crs_mismatch",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Dosyanın koordinat sistemi projeninkinden başka; çevirmeyi isteyin ya da projeyi o sistemde açın."
+      "meaning": "Dosyanın koordinat sistemi projeninkinden başka; dosyayı projenin sistemine çevirip verin ya da projeye o sistemi atayın."
     },
     {
       "code": "duplicate_key",
@@ -55073,18 +54483,6 @@
       "meaning": "Koordinat sistemi kayıtta yok; EPSG kodunu ya da tanımı denetleyin."
     },
     {
-      "code": "method_unavailable",
-      "kind": "host",
-      "retryable": false,
-      "meaning": "Bu ölçü yöntemi bu projede yok: elipsoit için koordinat sistemi, zemin için ortalama elipsoit yüksekliği gerekir."
-    },
-    {
-      "code": "out_of_system",
-      "kind": "host",
-      "retryable": false,
-      "meaning": "Ölçülen yerin bir noktası projenin sisteminin ulaştığı yerin dışında."
-    },
-    {
       "code": "file_unreadable",
       "kind": "host",
       "retryable": false,
@@ -55302,11 +54700,11 @@
   "units": [
     {
       "unit": "length",
-      "meaning": "Projenin düzleminde uzunluk ya da koordinat: metre, coğrafi sistemde derece (units.length)."
+      "meaning": "Projenin düzleminde uzunluk ya da koordinat: metre (units.length)."
     },
     {
       "unit": "area",
-      "meaning": "Projenin düzleminde alan: m², coğrafi sistemde derece² (units.area)."
+      "meaning": "Projenin düzleminde alan: m² (units.area)."
     },
     {
       "unit": "elevation",
@@ -55796,79 +55194,6 @@
           "type": "string"
         }
       ]
-    },
-    "AccuracyBasis": {
-      "description": "What a step's accuracy rests on: exact (a conversion, a unit change), EPSG's registry, the\nproject's own statement (its Helmert or grid), or nothing (a geoid model, a velocity grid).",
-      "enum": [
-        "exact",
-        "epsg",
-        "project",
-        "unknown"
-      ],
-      "type": "string"
-    },
-    "AccuracyReport": {
-      "description": "The four numbers a calculation's report keeps apart (docs/adr/0519 §4): the source's uncertainty (what the caller\ngave), the transformation's stated accuracy, their root sum of squares when both are known (an estimate), the\nproject's topology tolerance (when points count as one, not an error) and the decimals and step lengths are shown\nwith (not an accuracy). Metres.",
-      "properties": {
-        "combined": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "combinedVertical": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "displayDecimals": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer",
-          "x-unit": "count"
-        },
-        "displayStep": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "length"
-        },
-        "source": {
-          "$ref": "#/$defs/SourceUncertainty"
-        },
-        "topologyTolerance": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "m"
-        },
-        "transformation": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "transformationVertical": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        }
-      },
-      "required": [
-        "source",
-        "topologyTolerance",
-        "displayDecimals",
-        "displayStep"
-      ],
-      "type": "object"
     },
     "ActionKind": {
       "description": "What a form action does.",
@@ -58568,52 +57893,6 @@
           "type": "string"
         }
       ]
-    },
-    "AreaOfUse": {
-      "description": "Where an operation may be used: its name and box (degrees, west, south, east, north).",
-      "properties": {
-        "east": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "extent": {
-          "description": "the EPSG extent whose polygon a point is read against (the box: approximate, for selecting).",
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "1"
-        },
-        "name": {
-          "type": "string"
-        },
-        "north": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "south": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "west": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        }
-      },
-      "required": [
-        "name",
-        "west",
-        "south",
-        "east",
-        "north"
-      ],
-      "type": "object"
     },
     "AreaPart": {
       "description": "A part of a multi-part area past its first (docs/adr/0143): its outer\nring in vertex + bulge form, its holes and its vertices' elevations, as\nthe area's own fields hold the first part's. A multi-part polyline's\npart is the same, open and without holes (docs/adr/0174).",
@@ -63709,163 +62988,6 @@
       ],
       "type": "object"
     },
-    "ChainGrid": {
-      "description": "A grid the chain read: what it does, its name, its file's SHA-256 (its version: another file\nis another grid), the box its nodes cover (degrees; a point beyond has no value) and the accuracy the project\nstates for it (none: not stated; a geoid's and a velocity grid's are not known here).",
-      "properties": {
-        "accuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "extent": {
-          "$ref": "#/$defs/DegreeBox"
-        },
-        "kind": {
-          "$ref": "#/$defs/GridKind"
-        },
-        "name": {
-          "type": "string"
-        },
-        "sha256": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "name",
-        "sha256",
-        "extent"
-      ],
-      "type": "object"
-    },
-    "ChainSide": {
-      "description": "One side of the chain: its horizontal system (EPSG code when the registry's, name, family,\ndatum, unit, the order KentOS reads x and y in and the order EPSG gives the axes), the datum ensemble's accuracy\nwhen the datum is one (WGS 84: EPSG says 2 m), what its heights rest on, and its epoch with where it came from.",
-      "properties": {
-        "axes": {
-          "description": "The order x and y are: “east,north” or “longitude,latitude” (CLAUDE.md §5; whatever EPSG's order).",
-          "type": "string"
-        },
-        "datum": {
-          "description": "`TUREF`, `ED50`, `WGS84`, or the project's datum's name.",
-          "type": "string"
-        },
-        "ensembleAccuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "epoch": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "year"
-        },
-        "epochSource": {
-          "$ref": "#/$defs/EpochSource"
-        },
-        "epsgAxes": {
-          "description": "The order EPSG gives the axes: “ne”, “en” or “latlon”; none for the project's definition.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "family": {
-          "$ref": "#/$defs/CrsFamily"
-        },
-        "name": {
-          "type": "string"
-        },
-        "srid": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
-        },
-        "unit": {
-          "description": "“m” on a grid, “deg” on a geographic system.",
-          "type": "string"
-        },
-        "vertical": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/ChainVertical"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "name",
-        "family",
-        "datum",
-        "unit",
-        "axes",
-        "epochSource"
-      ],
-      "type": "object"
-    },
-    "ChainStatus": {
-      "description": "Whether the chain is complete (every step's accuracy stated, the epochs settled, every point reached, heights\ncarried by a stated rule) or limited, and why. A limited answer is never a precise one.",
-      "enum": [
-        "complete",
-        "limited"
-      ],
-      "type": "string"
-    },
-    "ChainVertical": {
-      "description": "What a side's heights rest on, as the chain records it: their kind, the vertical system (EPSG code, name and\nunit; an ellipsoidal height's is the horizontal datum's ellipsoid, in metres) and the geoid model.",
-      "properties": {
-        "geoid": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/GeoidModel"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "kind": {
-          "$ref": "#/$defs/HeightKind"
-        },
-        "name": {
-          "type": "string"
-        },
-        "srid": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
-        },
-        "unit": {
-          "description": "“m”, “ft”.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "kind",
-        "name",
-        "unit"
-      ],
-      "type": "object"
-    },
     "ChangedObject": {
       "description": "An object that is in both and differs.",
       "properties": {
@@ -66610,14 +65732,6 @@
       ],
       "type": "object"
     },
-    "Convention": {
-      "description": "Which way a Helmert transformation's rotations turn: EPSG's position\nvector convention (9606) or its coordinate frame convention (9607).",
-      "enum": [
-        "positionVector",
-        "coordinateFrame"
-      ],
-      "type": "string"
-    },
     "Coord": {
       "description": "A point as the contract writes it: x east (Y, sağa), y north (X, yukarı), z up, in the project's units (m).",
       "properties": {
@@ -67116,51 +66230,6 @@
       },
       "type": "object"
     },
-    "CrsChain": {
-      "description": "The coordinate chain of a call: the two sides, the basis of each step's accuracy (in the\noperation's steps' order), the grids read, the verdict and its reasons (in a fixed order: `points_outside`,\n`accuracy_unknown`, `height_accuracy_unknown`, `heights_unchanged`, `epoch_unknown`, `datum_ensemble`,\n`unofficial_operation`) and the numeric budget.",
-      "properties": {
-        "bases": {
-          "items": {
-            "$ref": "#/$defs/AccuracyBasis"
-          },
-          "type": "array"
-        },
-        "budget": {
-          "$ref": "#/$defs/NumericBudget"
-        },
-        "grids": {
-          "items": {
-            "$ref": "#/$defs/ChainGrid"
-          },
-          "type": "array"
-        },
-        "reasons": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "source": {
-          "$ref": "#/$defs/ChainSide"
-        },
-        "status": {
-          "$ref": "#/$defs/ChainStatus"
-        },
-        "target": {
-          "$ref": "#/$defs/ChainSide"
-        }
-      },
-      "required": [
-        "source",
-        "target",
-        "bases",
-        "grids",
-        "status",
-        "reasons",
-        "budget"
-      ],
-      "type": "object"
-    },
     "CrsDefinition": {
       "description": "A coordinate system the project defines (docs/adr/0168 §1): its name\nand what it is.",
       "properties": {
@@ -67174,127 +66243,6 @@
       "required": [
         "name",
         "system"
-      ],
-      "type": "object"
-    },
-    "CrsFamily": {
-      "description": "The families of horizontal systems KentOS's engine resolves. A system outside them, or an EPSG\ncode the registry does not hold, is refused by name: a stored code is not assumed resolvable.",
-      "oneOf": [
-        {
-          "const": "geographic",
-          "description": "Latitude and longitude on a datum's ellipsoid.",
-          "type": "string"
-        },
-        {
-          "const": "transverseMercator",
-          "description": "A transverse Mercator grid: the TM3 zones, UTM, or the project's own.",
-          "type": "string"
-        },
-        {
-          "const": "pseudoMercator",
-          "description": "WGS 84 / Pseudo-Mercator (EPSG:3857).",
-          "type": "string"
-        },
-        {
-          "const": "local",
-          "description": "A local system bound to a base system by a plane transform (the project's definition).",
-          "type": "string"
-        }
-      ]
-    },
-    "CrsOperation": {
-      "description": "The operation a call ran, as a record: its sides, its identity (the datum steps' EPSG codes or the project's\nnames joined by “ + ”; empty when the datum stays), its steps, a PROJ pipeline that runs the same, the engine, the\ngrids, the area of use (the datum step's; none when only a projection changes or the step is the project's), the\nstated accuracy (none when a step's is unknown), how heights went and their accuracy, the two epochs and whether\nthe operation carried the points between them (by a velocity grid, docs/adr/0631 §2), and whether an EPSG operation\nof ED50 was used.",
-      "properties": {
-        "accuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "area": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/AreaOfUse"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "engine": {
-          "type": "string"
-        },
-        "epochApplied": {
-          "type": "boolean"
-        },
-        "from": {
-          "type": "string"
-        },
-        "fromEpoch": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "year"
-        },
-        "grids": {
-          "items": {
-            "$ref": "#/$defs/GridUse"
-          },
-          "type": "array"
-        },
-        "heightAccuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "heights": {
-          "$ref": "#/$defs/HeightMethod"
-        },
-        "id": {
-          "type": "string"
-        },
-        "pipeline": {
-          "type": "string"
-        },
-        "steps": {
-          "items": {
-            "$ref": "#/$defs/OperationStep"
-          },
-          "type": "array"
-        },
-        "to": {
-          "type": "string"
-        },
-        "toEpoch": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "year"
-        },
-        "unofficial": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "from",
-        "to",
-        "id",
-        "steps",
-        "pipeline",
-        "engine",
-        "grids",
-        "heights",
-        "epochApplied",
-        "unofficial"
       ],
       "type": "object"
     },
@@ -67387,90 +66335,6 @@
         }
       ]
     },
-    "CrsPoint": {
-      "description": "A point in a side's own units; `z` a height when there is one.",
-      "properties": {
-        "x": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "system"
-        },
-        "y": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "system"
-        },
-        "z": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "system"
-        }
-      },
-      "required": [
-        "x",
-        "y"
-      ],
-      "type": "object"
-    },
-    "CrsPointNotes": {
-      "description": "A transformed point beyond an area of use: its place in `points` and its notes ([`CRS_POINT_NOTES`]).",
-      "properties": {
-        "index": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer",
-          "x-unit": "index"
-        },
-        "notes": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        }
-      },
-      "required": [
-        "index",
-        "notes"
-      ],
-      "type": "object"
-    },
-    "CrsSide": {
-      "additionalProperties": false,
-      "description": "One side of a transformation: a system of the registry by its EPSG code, or the project's own (absent `srid`);\nwhat its heights are and its coordinate epoch. Absent `heights` and `epoch` take the project's when the system is\nthe project's, none otherwise.",
-      "properties": {
-        "epoch": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "year"
-        },
-        "heights": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/HeightReference"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "srid": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
-        }
-      },
-      "type": "object"
-    },
     "CrsSystem": {
       "description": "The kind of system a definition is.",
       "oneOf": [
@@ -67479,19 +66343,6 @@
           "properties": {
             "kind": {
               "const": "tm",
-              "type": "string"
-            }
-          },
-          "required": [
-            "kind"
-          ],
-          "type": "object"
-        },
-        {
-          "$ref": "#/$defs/GeographicDefinition",
-          "properties": {
-            "kind": {
-              "const": "geographic",
               "type": "string"
             }
           },
@@ -68446,23 +67297,13 @@
       ]
     },
     "CustomDatum": {
-      "description": "A datum the project defines: its ellipsoid and, when it has one, its\nseven parameters to WGS 84 (without them it stands alone).",
+      "description": "A datum the project defines: its name and its ellipsoid.",
       "properties": {
         "ellipsoid": {
           "$ref": "#/$defs/Ellipsoid"
         },
         "name": {
           "type": "string"
-        },
-        "toWgs84": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Helmert"
-            },
-            {
-              "type": "null"
-            }
-          ]
         }
       },
       "required": [
@@ -68788,47 +67629,6 @@
       },
       "type": "object"
     },
-    "DatumTransform": {
-      "description": "The project's choice for a pair of the registry's datums instead of\nEPSG's way (docs/adr/0168 §3); the pair's other way is its reverse. It\nshifts by seven parameters (`helmert`) or an NTv2 grid (`grid`); exactly\none.",
-      "properties": {
-        "from": {
-          "$ref": "#/$defs/RegistryDatum"
-        },
-        "grid": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/GridChoice"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "helmert": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Helmert"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "name": {
-          "description": "What the values rest on: “ED50 → TUREF: Bölge 7”.",
-          "type": "string"
-        },
-        "to": {
-          "$ref": "#/$defs/RegistryDatum"
-        }
-      },
-      "required": [
-        "from",
-        "to",
-        "name"
-      ],
-      "type": "object"
-    },
     "Declared": {
       "additionalProperties": false,
       "description": "A declared word and its basis.",
@@ -69004,38 +67804,6 @@
       },
       "required": [
         "basis"
-      ],
-      "type": "object"
-    },
-    "DegreeBox": {
-      "description": "A box in degrees: west, south, east, north.",
-      "properties": {
-        "east": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "north": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "south": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        },
-        "west": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "deg"
-        }
-      },
-      "required": [
-        "west",
-        "south",
-        "east",
-        "north"
       ],
       "type": "object"
     },
@@ -76198,16 +74966,6 @@
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
       "type": "string"
     },
-    "EpochSource": {
-      "description": "Where a side's coordinate epoch came from: the call, the project's settings, the other side (the target takes\nthe source's when it states none), or nowhere.",
-      "enum": [
-        "given",
-        "project",
-        "carried",
-        "none"
-      ],
-      "type": "string"
-    },
     "EscapeWalk": {
       "description": "One escape walk as drawn.",
       "properties": {
@@ -79430,53 +78188,6 @@
       ],
       "type": "object"
     },
-    "GeographicDefinition": {
-      "description": "Latitude and longitude on a datum.",
-      "properties": {
-        "customDatum": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/CustomDatum"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "the project's own (exactly one of the two)."
-        },
-        "datum": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/RegistryDatum"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The registry's datum by name; or"
-        }
-      },
-      "type": "object"
-    },
-    "GeoidModel": {
-      "description": "A geoid model by its name and, when the grid file is at hand, the SHA-256 of its bytes (lower-case hex).",
-      "properties": {
-        "name": {
-          "description": "“TG-20”, “EGM2008 (2.5′)”.",
-          "type": "string"
-        },
-        "sha256": {
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "type": "object"
-    },
     "GeorefMethod": {
       "description": "A transform from the source's pixels to the drawing.",
       "enum": [
@@ -79815,38 +78526,6 @@
       ],
       "type": "string"
     },
-    "GridChoice": {
-      "description": "An NTv2 grid the project's datum choice names: its SHA-256 (the\ndevice's grid library keeps it by that), the file's name and size, the\naccuracy the project gives it.",
-      "properties": {
-        "accuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "file": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "size": {
-          "description": "The file's size in bytes (at most the core's 256 MiB).",
-          "format": "uint64",
-          "minimum": 0,
-          "type": "integer",
-          "x-unit": "bytes"
-        }
-      },
-      "required": [
-        "id",
-        "file",
-        "size"
-      ],
-      "type": "object"
-    },
     "GridEntity": {
       "description": "A grid (docs/adr/0343).",
       "properties": {
@@ -80105,15 +78784,6 @@
       ],
       "type": "object"
     },
-    "GridKind": {
-      "description": "What a grid of the chain does: an NTv2 datum shift, a geoid model, a velocity grid.",
-      "enum": [
-        "horizontal",
-        "geoid",
-        "velocity"
-      ],
-      "type": "string"
-    },
     "GridOrigin": {
       "description": "Where a ceiling grid's lines start.",
       "oneOf": [
@@ -80325,22 +78995,6 @@
       },
       "required": [
         "origin"
-      ],
-      "type": "object"
-    },
-    "GridUse": {
-      "description": "A grid an operation reads: its file's name and SHA-256.",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "sha256": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "sha256"
       ],
       "type": "object"
     },
@@ -82148,47 +80802,25 @@
       "oneOf": [
         {
           "const": "ellipsoidal",
-          "description": "Heights above the horizontal datum's ellipsoid (a GNSS receiver's): they move with the datum's shift.",
+          "description": "Heights above the horizontal datum's ellipsoid (a GNSS receiver's).",
           "type": "string"
         },
         {
           "const": "orthometric",
-          "description": "Heights above a geoid or a mean sea level (levelling's): a horizontal datum's shift leaves them; between them\nand ellipsoidal heights stands a geoid model.",
+          "description": "Heights above a geoid or a mean sea level (levelling's).",
           "type": "string"
         },
         {
           "const": "unknown",
-          "description": "Not said: what a call says to mean that a side's heights are not known, and what `cad.settings.set` takes to\nforget the project's. A project never keeps it (its settings leave `heights` out instead).",
+          "description": "Not said: what `cad.settings.set` takes to forget the project's. A project never keeps it (its settings leave `heights` out instead).",
           "type": "string"
         }
       ]
     },
-    "HeightMethod": {
-      "description": "How heights went: not at all (none given, or neither side says what they are), the same vertical reference,\na unit's change, with the ellipsoid through the datum's shift, through a geoid model (docs/adr/0631 §1).",
-      "enum": [
-        "none",
-        "unchanged",
-        "same",
-        "unit",
-        "ellipsoidal",
-        "geoid"
-      ],
-      "type": "string"
-    },
     "HeightReference": {
       "additionalProperties": false,
-      "description": "What a drawing's elevations rest on: their kind, and for orthometric heights the vertical system (one of\n[`VERTICAL_SYSTEMS`] by its EPSG code) and the geoid model. An ellipsoidal height names neither: its ellipsoid is\nthe horizontal system's.",
+      "description": "What a drawing's elevations rest on: their kind, and for orthometric heights the vertical system (one of\n[`VERTICAL_SYSTEMS`] by its EPSG code). An ellipsoidal height names none: its ellipsoid is the horizontal system's.",
       "properties": {
-        "geoid": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/GeoidModel"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
         "kind": {
           "$ref": "#/$defs/HeightKind"
         },
@@ -82204,54 +80836,6 @@
       },
       "required": [
         "kind"
-      ],
-      "type": "object"
-    },
-    "Helmert": {
-      "description": "Seven parameters: translations (m), rotations (″) in their convention,\nthe scale difference (ppm), and the accuracy (m) when it is given.",
-      "properties": {
-        "accuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "convention": {
-          "$ref": "#/$defs/Convention"
-        },
-        "rotation": {
-          "items": {
-            "format": "double",
-            "type": "number"
-          },
-          "maxItems": 3,
-          "minItems": 3,
-          "type": "array",
-          "x-unit": "arcsec"
-        },
-        "scale": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "ppm"
-        },
-        "translation": {
-          "items": {
-            "format": "double",
-            "type": "number"
-          },
-          "maxItems": 3,
-          "minItems": 3,
-          "type": "array",
-          "x-unit": "m"
-        }
-      },
-      "required": [
-        "translation",
-        "rotation",
-        "scale",
-        "convention"
       ],
       "type": "object"
     },
@@ -86260,17 +84844,6 @@
           ],
           "description": "A layer's own snapping (docs/adr/0163 §4): off, or only some kinds;\nabsent, the general kinds. Only a layer has it, never a group."
         },
-        "sourceCrs": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/LayerSourceCrs"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The system its objects came from; absent: not known. Only a layer has it, never a group."
-        },
         "style": {
           "$ref": "#/$defs/LayerStyle"
         },
@@ -86461,51 +85034,6 @@
           "type": "boolean"
         }
       },
-      "type": "object"
-    },
-    "LayerSourceCrs": {
-      "additionalProperties": false,
-      "description": "The system a layer's objects came from.",
-      "properties": {
-        "area": {
-          "description": "Where the system is meant for, in the registry's words.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "axisOrder": {
-          "description": "`en`, `ne` or `latlon`: EPSG's order of its axes (the drawing's are always east, north).",
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "srid": {
-          "description": "Its EPSG code, when the registry knows it.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
-        },
-        "unit": {
-          "description": "`metre` or `degree`.",
-          "type": "string"
-        },
-        "wkt": {
-          "description": "WKT2 (ISO 19162:2019).",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "wkt",
-        "axisOrder",
-        "unit"
-      ],
       "type": "object"
     },
     "LayerState": {
@@ -93804,26 +92332,6 @@
       },
       "type": "object"
     },
-    "NumericBudget": {
-      "description": "The engine's numeric budget for the call: how far its numbers may lie from an independent\nengine's (PROJ) for the same operation — the target's horizontal units (metres on a grid, degrees on a geographic\nsystem) and metres of height. Not an accuracy: the transformation's is the report's.",
-      "properties": {
-        "horizontal": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "system"
-        },
-        "vertical": {
-          "format": "double",
-          "type": "number",
-          "x-unit": "m"
-        }
-      },
-      "required": [
-        "horizontal",
-        "vertical"
-      ],
-      "type": "object"
-    },
     "NurbsBy": {
       "description": "How the curve is given.",
       "oneOf": [
@@ -96920,34 +95428,6 @@
         }
       ]
     },
-    "OperationStep": {
-      "description": "One step of an operation: what it is, its identity (an EPSG code, the project's choice's name, the system it\nconverts), whether it runs reversed, its stated accuracy (m).",
-      "properties": {
-        "accuracy": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "kind": {
-          "$ref": "#/$defs/StepKind"
-        },
-        "name": {
-          "type": "string"
-        },
-        "reverse": {
-          "type": "boolean"
-        }
-      },
-      "required": [
-        "kind",
-        "name",
-        "reverse"
-      ],
-      "type": "object"
-    },
     "OptionChange": {
       "description": "A pair of objects found in both options, changed.",
       "properties": {
@@ -97991,11 +96471,6 @@
         {
           "const": "exchange",
           "description": "The project in an open exchange format, written by KentOS's writer, or the matrix's report (docs/adr/2780):\n`devir/…`, its `from` the command that wrote it.",
-          "type": "string"
-        },
-        {
-          "const": "grid",
-          "description": "A grid the project names (docs/adr/3180): a datum choice's NTv2 grid, the heights' geoid model, a survey\ncampaign's velocity grid, from the device's grid library: `izgaralar/<SHA-256>.<gsb|gtx|tif>` and its note\n`<SHA-256>.json` (links 0).",
           "type": "string"
         }
       ]
@@ -109745,15 +108220,6 @@
           },
           "type": "array"
         },
-        "coordinateEpoch": {
-          "description": "The coordinates' epoch (decimal year, docs/adr/0519 §1): when a dynamic system's coordinates hold; absent: not\nsaid. Only a project with a coordinate system has one.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "year"
-        },
         "customCrs": {
           "anyOf": [
             {
@@ -109764,13 +108230,6 @@
             }
           ],
           "description": "The project's own coordinate system when it is a definition\n(docs/adr/0168 §1); `srid` is then 0."
-        },
-        "datumTransforms": {
-          "description": "The project's datum choices (docs/adr/0168 §3); none: EPSG's ways.",
-          "items": {
-            "$ref": "#/$defs/DatumTransform"
-          },
-          "type": "array"
         },
         "dimensionStyles": {
           "description": "The project's named dimension styles (docs/adr/0183 §3).",
@@ -109842,7 +108301,7 @@
               "type": "null"
             }
           ],
-          "description": "What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights, the vertical system\nand the geoid model; absent: not said, and no command takes them for either."
+          "description": "What the drawing's elevations are (docs/adr/0519 §1): ellipsoidal or orthometric heights and the vertical\nsystem; absent: not said, and no command takes them for either."
         },
         "joinViews": {
           "description": "The project's join views, in the table's order.",
@@ -109911,16 +108370,6 @@
             "$ref": "#/$defs/EventLink"
           },
           "type": "array"
-        },
-        "mapSrid": {
-          "description": "The map's system: the view drawn in it, the objects staying in the project's; absent:\nthe project's own. Changing it changes no coordinate.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
         },
         "mapSurvey": {
           "anyOf": [
@@ -110027,27 +108476,6 @@
             }
           ],
           "description": "A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD\nproject drawn for a road has them; a map project's terrain surfaces are kept here too,\nnothing else of a road."
-        },
-        "secondCustomCrs": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/CrsDefinition"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "The second system when it is a definition (instead of `second_srid`)."
-        },
-        "secondSrid": {
-          "description": "The project's second coordinate system (docs/adr/0167 §1): its\ncoordinates are shown beside the project's own; absent: none. Never\nthe project's own system, never a local project's.",
-          "format": "uint32",
-          "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ],
-          "x-unit": "epsg"
         },
         "sourceBases": {
           "description": "The bound layers' bases: each object's hashes when a layer and its table last matched, so a\nreconcile tells each side's changes apart. A link has at most one; a layer of more than `MAX_BASE_ROWS`\nobjects has none.",
@@ -119338,29 +117766,6 @@
         }
       ]
     },
-    "SourceUncertainty": {
-      "additionalProperties": false,
-      "description": "The source's own uncertainty (a standard deviation the caller knows, metres): horizontal and vertical.",
-      "properties": {
-        "horizontal": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        },
-        "vertical": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "m"
-        }
-      },
-      "type": "object"
-    },
     "SpaceAreaChange": {
       "description": "A space whose boundary a move changes, its area before and after by its method (m²).",
       "properties": {
@@ -122233,46 +120638,6 @@
       ],
       "type": "object"
     },
-    "StepKind": {
-      "description": "What a step of an operation is.",
-      "oneOf": [
-        {
-          "const": "conversion",
-          "description": "A projection's inverse or forward, or a local system's plane transform: exact.",
-          "type": "string"
-        },
-        {
-          "const": "helmert",
-          "description": "Seven parameters on Earth-centred coordinates.",
-          "type": "string"
-        },
-        {
-          "const": "null",
-          "description": "A null transformation (TUREF to WGS 84): coordinates stay.",
-          "type": "string"
-        },
-        {
-          "const": "grid",
-          "description": "An NTv2 grid.",
-          "type": "string"
-        },
-        {
-          "const": "unit",
-          "description": "Heights from one unit into another within one vertical datum: exact.",
-          "type": "string"
-        },
-        {
-          "const": "geoid",
-          "description": "A geoid model's grid: an orthometric height made ellipsoidal, or back (docs/adr/0631 §1).",
-          "type": "string"
-        },
-        {
-          "const": "velocity",
-          "description": "A velocity grid: the point carried to another epoch (docs/adr/0631 §2).",
-          "type": "string"
-        }
-      ]
-    },
     "StoppedPublication": {
       "description": "A stopped publication's journal: no delivery folder was made; `resume` goes on from it.",
       "properties": {
@@ -124117,7 +122482,7 @@
       "type": "object"
     },
     "SurveySettings": {
-      "description": "The project's survey constants and tolerances: the\nrefraction coefficient k of trigonometric heights, and the greatest\ndifferences a field book's two faces are checked against; the mean\nellipsoidal height of the ground values and whether the survey windows\nreduce lengths to the grid; the a priori standard\ndeviations of a network adjustment. Angles are in\nradians, lengths in metres. An absent tolerance is not checked; the\ndifferences are still shown.",
+      "description": "The project's survey constants and tolerances: the\nrefraction coefficient k of trigonometric heights, and the greatest\ndifferences a field book's two faces are checked against; the a priori standard\ndeviations of a network adjustment. Angles are in\nradians, lengths in metres. An absent tolerance is not checked; the\ndifferences are still shown.",
       "properties": {
         "faceHz": {
           "description": "The two faces' horizontal reading difference.",
@@ -124137,15 +122502,6 @@
           ],
           "x-unit": "m"
         },
-        "groundHeight": {
-          "description": "The project's mean ellipsoidal height (m), within [−500, 9000]: the\nground values of Mesafe ölç and Alan hesapla\n(schema 16). Points' elevations are not used: whether orthometric or\nellipsoidal is not known.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "elevation"
-        },
         "index": {
           "description": "The vertical index error.",
           "format": "double",
@@ -124154,13 +122510,6 @@
             "null"
           ],
           "x-unit": "rad"
-        },
-        "reduceToGrid": {
-          "description": "Kutupsal alım and Poligon hesabı take measured (ground) lengths to the\ngrid, Aplikasyon gives grid lengths on the ground\n(schema 16): only with a ground height; absent, off.",
-          "type": [
-            "boolean",
-            "null"
-          ]
         },
         "refraction": {
           "description": "k, within [−1, 1]; absent: [`REFRACTION`].",
@@ -130214,25 +128563,6 @@
         }
       ]
     },
-    "UnreachedPoint": {
-      "description": "A point the target has no value for: its index and why (`outside`: a projection does not take it; `outsideGrid`:\nthe grid does not reach it).",
-      "properties": {
-        "index": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer",
-          "x-unit": "index"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "index",
-        "reason"
-      ],
-      "type": "object"
-    },
     "UnusedResource": {
       "description": "A named resource nothing uses.",
       "properties": {
@@ -130312,24 +128642,6 @@
       "required": [
         "x",
         "y"
-      ],
-      "type": "object"
-    },
-    "VelocityModel": {
-      "additionalProperties": false,
-      "description": "A velocity grid by its name and the SHA-256 of its file (lower-case hex), as the device's grid library keeps it.",
-      "properties": {
-        "name": {
-          "description": "“TUSAGA-Aktif hız alanı 2023”.",
-          "type": "string"
-        },
-        "sha256": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "name",
-        "sha256"
       ],
       "type": "object"
     },
@@ -134543,46 +132855,6 @@
         }
       ]
     },
-    "ZMove": {
-      "description": "The answer a move of objects between coordinate systems takes when their Zs would change vertical datum, or their\nvertical datum is not known and the datum shifts (docs/adr/9407 decision 32): the command asks (`vertical_datum`)\nand never moves Zs by an assumption.",
-      "oneOf": [
-        {
-          "const": "geoid",
-          "description": "Turned by the heights' way (docs/adr/0631 §1): an orthometric side through its geoid model, an ellipsoidal\nheight through the datum shift. Both sides' heights are said.",
-          "type": "string"
-        },
-        {
-          "const": "drop",
-          "description": "Dropped: the objects are written without their Zs, and counted.",
-          "type": "string"
-        }
-      ]
-    },
-    "ZWay": {
-      "description": "What a move did to the objects' Zs.",
-      "oneOf": [
-        {
-          "const": "kept",
-          "description": "As they were: the vertical datum stays (one vertical system, or the datum does not shift).",
-          "type": "string"
-        },
-        {
-          "const": "unit",
-          "description": "Into the project's unit: one vertical datum in two units.",
-          "type": "string"
-        },
-        {
-          "const": "geoid",
-          "description": "Turned (`geoid`).",
-          "type": "string"
-        },
-        {
-          "const": "dropped",
-          "description": "Dropped (`drop`).",
-          "type": "string"
-        }
-      ]
-    },
     "Zone": {
       "description": "The parcel's area's use in the plan, as Planlı Alanlar İmar Yönetmeliği 28/1 reads the storeys' heights by it\n(docs/adr/8085): its a, b, c and ç, and a use 28/1 says nothing of (a school's, a hospital's …).",
       "oneOf": [
@@ -134708,25 +132980,6 @@
         "level",
         "use",
         "symbol"
-      ],
-      "type": "object"
-    },
-    "ZsMoved": {
-      "description": "The objects' Zs after a move: how, and how many of the objects moved had them.",
-      "properties": {
-        "how": {
-          "$ref": "#/$defs/ZWay"
-        },
-        "objects": {
-          "format": "uint32",
-          "minimum": 0,
-          "type": "integer",
-          "x-unit": "count"
-        }
-      },
-      "required": [
-        "how",
-        "objects"
       ],
       "type": "object"
     }

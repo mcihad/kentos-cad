@@ -1,0 +1,621 @@
+{
+ "format": "kentos.tm-place-cases",
+ "version": 1,
+ "note": "PROJ 9's tmerc and get_factors (pyproj): latitude and longitude in degrees, true north in radians counter-clockwise from the drawing's up. Written by scripts/fixtures/tm_cases.py.",
+ "cases": [
+  {
+   "name": "TUREF / TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 500000.0,
+   "y": 4320000.0,
+   "lat": 39.01347572033318,
+   "lon": 29.999999999999996,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "TUREF / TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 412345.678,
+   "y": 4512345.678,
+   "lat": 40.741149394864586,
+   "lon": 28.962230737857332,
+   "trueNorth": -0.011821735841988529
+  },
+  {
+   "name": "TUREF / TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 628500.25,
+   "y": 3990100.5,
+   "lat": 36.03259971738408,
+   "lon": 31.425729799135983,
+   "trueNorth": 0.01463971369258819
+  },
+  {
+   "name": "TUREF / TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 371500.0,
+   "y": 4655000.125,
+   "lat": 42.01979347565044,
+   "lon": 28.448557645389577,
+   "trueNorth": -0.018127992592831304
+  },
+  {
+   "name": "TUREF / TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 500000.0,
+   "y": 4320000.0,
+   "lat": 39.01347572033318,
+   "lon": 36.0,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "TUREF / TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 412345.678,
+   "y": 4512345.678,
+   "lat": 40.741149394864586,
+   "lon": 34.96223073785733,
+   "trueNorth": -0.011821735841988529
+  },
+  {
+   "name": "TUREF / TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 628500.25,
+   "y": 3990100.5,
+   "lat": 36.03259971738408,
+   "lon": 37.425729799135986,
+   "trueNorth": 0.01463971369258819
+  },
+  {
+   "name": "TUREF / TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 371500.0,
+   "y": 4655000.125,
+   "lat": 42.01979347565044,
+   "lon": 34.448557645389585,
+   "trueNorth": -0.018127992592831304
+  },
+  {
+   "name": "ED50 / TM33",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 500000.0,
+   "y": 4320000.0,
+   "lat": 39.0128195084511,
+   "lon": 33.0,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "ED50 / TM33",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 412345.678,
+   "y": 4512345.678,
+   "lat": 40.7404447119985,
+   "lon": 31.962288798020094,
+   "trueNorth": -0.011820905634620545
+  },
+  {
+   "name": "ED50 / TM33",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 628500.25,
+   "y": 3990100.5,
+   "lat": 36.032023202854745,
+   "lon": 34.42565631132803,
+   "trueNorth": 0.014638756541467284
+  },
+  {
+   "name": "ED50 / TM33",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 371500.0,
+   "y": 4655000.125,
+   "lat": 42.01905169799457,
+   "lon": 31.448646593125993,
+   "trueNorth": -0.018126692705681974
+  },
+  {
+   "name": "ED50 / UTM 35N",
+   "tm": {
+    "centralMeridian": 27.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 500000.0,
+   "y": 4320000.0,
+   "lat": 39.02839064671317,
+   "lon": 27.0,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "ED50 / UTM 35N",
+   "tm": {
+    "centralMeridian": 27.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 412345.678,
+   "y": 4512345.678,
+   "lat": 40.75669785773139,
+   "lon": 25.96162074462109,
+   "trueNorth": -0.011832411221696645
+  },
+  {
+   "name": "ED50 / UTM 35N",
+   "tm": {
+    "centralMeridian": 27.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 628500.25,
+   "y": 3990100.5,
+   "lat": 36.04640129475825,
+   "lon": 28.426486103022103,
+   "trueNorth": 0.014652331213150077
+  },
+  {
+   "name": "ED50 / UTM 35N",
+   "tm": {
+    "centralMeridian": 27.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378388.0,
+    "inverseFlattening": 297.0
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 371500.0,
+   "y": 4655000.125,
+   "lat": 42.03580697426724,
+   "lon": 25.447618144526146,
+   "trueNorth": -0.018144597918691475
+  },
+  {
+   "name": "WGS 84 / UTM 36N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257223563
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 500000.0,
+   "y": 4320000.0,
+   "lat": 39.02904728773113,
+   "lon": 33.00000000000001,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "WGS 84 / UTM 36N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257223563
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 412345.678,
+   "y": 4512345.678,
+   "lat": 40.75740300843919,
+   "lon": 31.961562629334754,
+   "trueNorth": -0.011833242454524414
+  },
+  {
+   "name": "WGS 84 / UTM 36N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257223563
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 628500.25,
+   "y": 3990100.5,
+   "lat": 36.04697817408112,
+   "lon": 34.426559650541584,
+   "trueNorth": 0.014653289447797166
+  },
+  {
+   "name": "WGS 84 / UTM 36N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.9996,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257223563
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": null,
+   "x": 371500.0,
+   "y": 4655000.125,
+   "lat": 42.03654924924979,
+   "lon": 31.44752910861452,
+   "trueNorth": -0.018145899452206415
+  },
+  {
+   "name": "Origin 39° N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.99998,
+    "falseEasting": 200000.0,
+    "falseNorthing": 100000.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 39.0,
+   "plane": null,
+   "x": 200000.0,
+   "y": 100000.0,
+   "lat": 39.0,
+   "lon": 33.0,
+   "trueNorth": -0.0
+  },
+  {
+   "name": "Origin 39° N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.99998,
+    "falseEasting": 200000.0,
+    "falseNorthing": 100000.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 39.0,
+   "plane": null,
+   "x": 112345.678,
+   "y": 312345.678,
+   "lat": 40.907786716631946,
+   "lon": 31.959608905394507,
+   "trueNorth": -0.011891567766808445
+  },
+  {
+   "name": "Origin 39° N",
+   "tm": {
+    "centralMeridian": 33.0,
+    "scaleFactor": 0.99998,
+    "falseEasting": 200000.0,
+    "falseNorthing": 100000.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 39.0,
+   "plane": null,
+   "x": 328500.25,
+   "y": -90100.5,
+   "lat": 37.27846802406016,
+   "lon": 34.44892218659466,
+   "trueNorth": 0.01531904827453149
+  },
+  {
+   "name": "Local, similarity on TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "similarity",
+    "east": 587312.345,
+    "north": 4400612.789,
+    "rotation": 23.5,
+    "scale": 0.99989
+   },
+   "x": 0.0,
+   "y": 0.0,
+   "lat": 39.73510035990061,
+   "lon": 37.01853153236355,
+   "trueNorth": -0.3987880786955084
+  },
+  {
+   "name": "Local, similarity on TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "similarity",
+    "east": 587312.345,
+    "north": 4400612.789,
+    "rotation": 23.5,
+    "scale": 0.99989
+   },
+   "x": 60.0,
+   "y": 5.0,
+   "lat": 39.7353516434042,
+   "lon": 37.019153766737176,
+   "trueNorth": -0.3987810752311074
+  },
+  {
+   "name": "Local, similarity on TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "similarity",
+    "east": 587312.345,
+    "north": 4400612.789,
+    "rotation": 23.5,
+    "scale": 0.99989
+   },
+   "x": -1234.5,
+   "y": 876.25,
+   "lat": 39.738053862363806,
+   "lon": 37.0012940747276,
+   "trueNorth": -0.39897973704201006
+  },
+  {
+   "name": "Local, similarity on TM36",
+   "tm": {
+    "centralMeridian": 36.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "similarity",
+    "east": 587312.345,
+    "north": 4400612.789,
+    "rotation": 23.5,
+    "scale": 0.99989
+   },
+   "x": 15000.0,
+   "y": -9000.0,
+   "lat": 39.71269038882601,
+   "lon": 37.22044071177238,
+   "trueNorth": -0.3965413046382615
+  },
+  {
+   "name": "Local, affine on TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "affine",
+    "a": 1.00002,
+    "b": -0.0003,
+    "c": 412345.0,
+    "d": 0.00025,
+    "e": 0.99998,
+    "f": 4512345.0
+   },
+   "x": 0.0,
+   "y": 0.0,
+   "lat": 40.74114321828187,
+   "lon": 28.962222806923148,
+   "trueNorth": -0.012121338728245492
+  },
+  {
+   "name": "Local, affine on TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "affine",
+    "a": 1.00002,
+    "b": -0.0003,
+    "c": 412345.0,
+    "d": 0.00025,
+    "e": 0.99998,
+    "f": 4512345.0
+   },
+   "x": 60.0,
+   "y": 5.0,
+   "lat": 40.74119475464139,
+   "lon": 28.96293235149581,
+   "trueNorth": -0.01211326760267631
+  },
+  {
+   "name": "Local, affine on TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "affine",
+    "a": 1.00002,
+    "b": -0.0003,
+    "c": 412345.0,
+    "d": 0.00025,
+    "e": 0.99998,
+    "f": 4512345.0
+   },
+   "x": -1234.5,
+   "y": 876.25,
+   "lat": 40.748897249451545,
+   "lon": 28.947481737401425,
+   "trueNorth": -0.012291159643169328
+  },
+  {
+   "name": "Local, affine on TM30",
+   "tm": {
+    "centralMeridian": 30.0,
+    "scaleFactor": 1.0,
+    "falseEasting": 500000.0,
+    "falseNorthing": 0.0,
+    "semiMajor": 6378137.0,
+    "inverseFlattening": 298.257222101
+   },
+   "latitudeOfOrigin": 0.0,
+   "plane": {
+    "kind": "affine",
+    "a": 1.00002,
+    "b": -0.0003,
+    "c": 412345.0,
+    "d": 0.00025,
+    "e": 0.99998,
+    "f": 4512345.0
+   },
+   "x": 15000.0,
+   "y": -9000.0,
+   "lat": 40.66160217978428,
+   "lon": 29.140868839608412,
+   "trueNorth": -0.010070402628810104
+  }
+ ]
+}

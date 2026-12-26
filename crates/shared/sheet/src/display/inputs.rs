@@ -36,7 +36,7 @@ pub struct ProjectInfo {
     #[serde(default)]
     pub crs_name: String,
     /// The project's coordinate facts, each `@` value none when empty: `@datum`, `@elipsoit`,
-    /// `@projeksiyon`, `@kot_sistemi`, `@ikinci_sistem`, `@epsg_kodu` and `@epok`.
+    /// `@projeksiyon`, `@kot_sistemi` and `@epsg_kodu`.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub datum: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -46,11 +46,7 @@ pub struct ProjectInfo {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub heights: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub second_crs: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub epsg: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub epoch: Option<f64>,
     /// The drawing's own variables
     /// (Proje ayarları › Değişkenler): `@name` answered after the book's variables of the same name.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

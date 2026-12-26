@@ -468,9 +468,6 @@ pub struct LayerNode {
     /// absent, opaque and normal. Only a layer has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub compose: Option<crate::layer_compose::LayerCompose>,
-    /// The system its objects came from; absent: not known. Only a layer has it, never a group.
-    #[serde(rename = "sourceCrs", default, skip_serializing_if = "Option::is_none")]
-    pub source_crs: Option<crate::layer_crs::LayerSourceCrs>,
     /// What the layer holds (docs/adr/0622 §5): points, lines, areas or annotation; absent, any kind. Only a layer
     /// has it, never a group.
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -515,7 +515,6 @@ fn plan_of(
         Some(name) => Some(name.trim().to_owned()),
     };
     Ok(ImportPlan {
-        source_srid: None,
         label: step_name(file),
         layers,
         group,

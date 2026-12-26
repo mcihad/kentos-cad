@@ -242,7 +242,6 @@ impl<'d> Encoder<'d> {
                 + usize::from(!n.contingents.is_empty())
                 + usize::from(!n.rules.is_empty())
                 + usize::from(!n.indexes.is_empty())
-                + usize::from(n.source_crs.is_some())
                 + usize::from(n.geometry.is_some())
                 + usize::from(n.dataset.is_some())
                 + usize::from(n.derivation.is_some())
@@ -252,7 +251,7 @@ impl<'d> Encoder<'d> {
         )?;
         // id (2), card data feed name plot snap time type (4), rules style (5), fields filter frozen locked mobile origin (6),
         // actions compose dataset indexes service visible (7), children expanded geometry replaces scenario
-        // subtypes (8), sourceCrs (9), derivation (10), classCounts contingents tableStyles (11).
+        // subtypes (8), derivation (10), classCounts contingents tableStyles (11).
         if usize::from(n.service.is_some())
             + usize::from(n.feed.is_some())
             + usize::from(n.data.is_some())
@@ -500,24 +499,6 @@ impl<'d> Encoder<'d> {
                     return Err(e.fail(Code::BadValue, &problem));
                 }
                 let value = serde_json::to_value(subtypes)
-                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
-                e.plain(&value)
-            })?;
-        }
-        // Schema 98: the system its objects came from, as its JSON (the only 9-letter key).
-        if let Some(c) = &n.source_crs {
-            self.key("sourceCrs");
-            self.at(Seg::Name("sourceCrs"), |e| {
-                if n.kind == LayerNodeType::Group {
-                    return Err(e.fail(
-                        Code::BadValue,
-                        "grubun kaynak sistemi olmaz; yalnız katmanın olur",
-                    ));
-                }
-                if let Some(problem) = kentos_contracts::layer_crs_problem(c) {
-                    return Err(e.fail(Code::BadValue, &problem));
-                }
-                let value = serde_json::to_value(c)
                     .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
                 e.plain(&value)
             })?;

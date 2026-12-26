@@ -5,8 +5,7 @@ fixtures/geoprocess/v1/cases.json holds the core's rules. Tampon's pieces (their
 segment's 2 d L + π d², a convex area's A + P d + π d², a turn's sector and its inner kite, an arc's band; places inside
 and outside them at distances worked out here), Kes, the overlays and Birleştir (areas of straight edges as exact
 fractions, lengths, points), the problems Geçerliliği denetle finds and where, what Onar makes of them, Sadeleştir's
-vertices (Douglas–Peucker as ADR 0140 writes it), Koordinat sistemine dönüştür's vertices (PROJ, through pyproj, the
-registry's paths), and the shares Alan oranıyla paylaştır writes (Fraction × the double, half to even).
+vertices (Douglas–Peucker as ADR 0140 writes it), and the shares Alan oranıyla paylaştır writes (Fraction × the double, half to even).
 
 Zs (docs/adr/9407 §3): a kept vertex keeps its own; one on an edge takes its share of the edge's plan length between
 the edge's two (fractions).
@@ -25,12 +24,6 @@ from fractions import Fraction as F
 from pathlib import Path
 
 import mpmath as mp
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from crs_transform_cases import REGISTRY, system as crs_system, transformer as crs_transformer  # noqa: E402
-import crs_vertical_cases as cv  # noqa: E402
-import geoid_cases as G  # noqa: E402
-import pyproj  # noqa: E402
 
 mp.mp.dps = 50
 
@@ -705,69 +698,6 @@ def build_simplify():
     ]
 
 
-# ── Koordinat sistemine dönüştür ───────────────────────────────────────
-
-SAGITTA = 0.001
-
-
-def registry():
-    return {s["srid"]: s for s in json.loads(REGISTRY.read_text())["systems"]}
-
-
-def chords(c, r, a0, sweep):
-    """An arc's chord ends after its start: n equal steps, n the least whole number with each chord within 1 mm."""
-    step = 2 * math.acos(1 - SAGITTA / r)
-    n = max(1, math.ceil(abs(sweep) / step))
-    return [(c[0] + r * math.cos(a0 + sweep * k / n), c[1] + r * math.sin(a0 + sweep * k / n)) for k in range(1, n + 1)], n
-
-
-def build_reprojections():
-    reg = registry()
-    out = []
-
-    def case(cid, title, shape, src, dst, pts, chorded, zs=None):
-        """`zs`: the vertices' Zs, which go through as they are (no change of height datum)."""
-        t, _, _ = crs_transformer(reg[src], reg[dst])
-        moved = [t.transform(float(x), float(y)) for x, y in pts]
-        points = [{"x": x, "y": y} for x, y in moved]
-        if zs is not None:
-            points = [{**p, "z": num(z)} for p, z in zip(points, zs, strict=True)]
-        out.append({"id": cid, "title": title, "shape": shape, "from": crs_system(reg[src]), "to": crs_system(reg[dst]),
-                    "expect": {"points": points, "chorded": chorded}})
-
-    # TUREF / TM30 → TUREF / TM33 (one datum: the projections alone).
-    sq = [(F(470000), F(4420000)), (F(470100), F(4420000)), (F(470100), F(4420100)), (F(470000), F(4420100))]
-    case("tm-zone", "TM30'dan TM33'e: köşeler tek tek", {"kind": "polygon", "pts": [jp(p) for p in sq]}, 5254, 5255, sq, 0)
-    # WGS 84 latitude and longitude → TUREF / TM30 (EPSG's TUREF to WGS 84 (1)).
-    lonlat = [(F("29.5"), F("39.75"))]
-    case("geographic", "WGS 84 enlem ve boylamından TUREF / TM30'a", {"kind": "point", "p": jp(lonlat[0])}, 4326, 5254, lonlat, 0)
-    # A circle in ED50 / TM30 → TUREF / TM30: its two half circles as chords within 1 mm.
-    c, r = (480000.0, 4400000.0), 20.0
-    half1, n1 = chords(c, r, 0.0, math.pi)
-    half2, n2 = chords(c, r, math.pi, math.pi)
-    ring = [(c[0] + r, c[1])] + half1 + half2[:-1]
-    case("circle-datum", "ED50 / TM30'daki daire TUREF / TM30'a: iki yarım daire 1 mm içinde doğru parçaları",
-         {"kind": "circle", "c": {"x": c[0], "y": c[1]}, "r": r}, 2320, 5254, ring, 2)
-    check(len(ring) == n1 + n2, "dairenin köşeleri")
-    # Zs (docs/adr/9407 §3): each vertex keeps its own; a circle's chords stand in its plane.
-    road, rz = sq[:3], [F("900.5"), F("905.25"), 910]
-    case("tm-zone-z", "Kotlu yol TM30'dan TM33'e: Z'ler olduğu gibi", zpolyline(road, rz), 5254, 5255, road, 0, rz)
-    case("circle-datum-z", "Düzlemi kotlu daire: her doğru parçası ucu düzlemin Z'sinde",
-         {"kind": "circle", "c": {"x": c[0], "y": c[1]}, "r": r, "z": 12.5}, 2320, 5254, ring, 2, [F("12.5")] * len(ring))
-    return out
-
-
-def build_reproject_refusals():
-    reg = registry()
-    t, _, _ = crs_transformer(reg[4326], reg[5254])
-    x, y = t.transform(29.0, 95.0)
-    check(not (math.isfinite(x) and math.isfinite(y)), "PROJ 95° enlemi dönüştürmemeli")
-    return [
-        {"id": "outside", "title": "Enlemi 90°'yi aşan köşe dönüştürülemez (PROJ da dönüştürmez)", "shape": {"kind": "point", "p": {"x": 29.0, "y": 95.0}},
-         "from": crs_system(reg[4326]), "to": crs_system(reg[5254]), "expect": {"error": "outside"}},
-    ]
-
-
 # ── Alan oranıyla paylaştır ────────────────────────────────────────────
 
 APPORTION = [("1000", 0.25), ("10.5", 0.25), ("7", 1 / 3), ("-3.10", 0.5), ("12,5", 0.4), ("abc", 0.5), ("0.125", 0.5), ("1", 1.0),
@@ -801,7 +731,6 @@ def build_core():
         "validity": build_validity(),
         "repair": build_repairs(),
         "simplify": build_simplify(),
-        "reproject": build_reprojections() + build_reproject_refusals(),
         "apportion": [{"value": v, "share": s, "expect": apportion(v, s)} for v, s in APPORTION],
     }
 

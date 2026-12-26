@@ -23,7 +23,6 @@ pub mod sheet_publish;
 #[cfg(test)]
 mod tests;
 pub mod words;
-pub mod zs;
 
 pub(crate) use dxf_export::dimension_text;
 
@@ -33,7 +32,6 @@ use std::sync::Arc;
 use iced::futures::channel::mpsc;
 use iced::{Element, Task};
 use kentos_domain::Slot;
-use kentos_interaction::Format;
 use kentos_render_wgpu::Bounds;
 
 use crate::app::{App, Message, Picker};
@@ -405,13 +403,6 @@ impl App {
         }
     }
 
-    /// How the open drawing writes numbers (its units and decimals).
-    fn number_format(&self) -> Format {
-        self.document
-            .as_ref()
-            .map_or_else(Format::default, |d| Format::of(d.settings()))
-    }
-
     /// The file name an export suggests: the drawing's name without its file's kind
     /// and the format's extension.
     fn export_name(&self, extension: &str) -> String {
@@ -479,11 +470,7 @@ impl App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         match &self.exchange {
-            Some(Window::DrawingImport(s)) => s.trace_control(
-                control,
-                &self.project_system(),
-                self.project_heights().as_ref(),
-            ),
+            Some(Window::DrawingImport(s)) => s.trace_control(control),
             Some(Window::DxfExport(s)) => s.trace_control(control),
             _ => Err("Bu dosya penceresi izden yanıtlanamıyor".into()),
         }

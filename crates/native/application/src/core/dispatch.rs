@@ -40,7 +40,6 @@ macro_rules! core_commands {
             CAD_ENTITIES_ISOLATE => entities_select::isolation;
             CAD_ENTITIES_SELECT => entities_select;
             CAD_ENTITIES_PICK => entities_pick;
-            CAD_CRS_TRANSFORM => crs_transform;
             CAD_ENTITIES_VERTEX => entities_vertex;
             CAD_RECTANGLE_CREATE => rectangle_create;
             CAD_POLYGON_REGULAR => polygon_regular;

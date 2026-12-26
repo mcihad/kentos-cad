@@ -28,12 +28,9 @@ use crate::{
 pub const UNITS: &[(&str, &str)] = &[
     (
         "length",
-        "Projenin düzleminde uzunluk ya da koordinat: metre, coğrafi sistemde derece (units.length).",
+        "Projenin düzleminde uzunluk ya da koordinat: metre (units.length).",
     ),
-    (
-        "area",
-        "Projenin düzleminde alan: m², coğrafi sistemde derece² (units.area).",
-    ),
+    ("area", "Projenin düzleminde alan: m² (units.area)."),
     ("elevation", "Düşey metre: kot, z, yükseklik."),
     ("volume", "Hacim: m³ (alan × düşey metre)."),
     (

@@ -1,6 +1,6 @@
 //! `cad.settings.set` v1 (docs/adr/0248 §5): a few of the project's own
 //! settings changed by key, as Proje ayarları and the ribbon's Ölçek change
-//! them: the drawing's name, type and CAD work, its coordinate systems (assigned,
+//! them: the drawing's name, type and CAD work, its coordinate system (assigned,
 //! never a transformation of the coordinates, CLAUDE.md §5), a local
 //! project's unit, the shown decimals and units, the plot scale (the
 //! annotations at the old general height follow in one undo step,
@@ -205,7 +205,6 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
         || input.arch.is_some()
         || input.heights.is_some()
         || input.standard_docs.is_some()
-        || input.coordinate_epoch.is_some()
         || input.refraction.is_some()
         || input.tool_layers.is_some()
         || input.pens.is_some()
@@ -306,17 +305,6 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
             }
         }
     }
-    if let Some(why) = input
-        .coordinate_epoch
-        .filter(|e| *e != 0.0)
-        .and_then(kentos_commands::epoch_problem)
-    {
-        return Err(fail(
-            codes::INVALID_EPOCH,
-            format!("Epok: {why}; 0 epoku kaldırır."),
-            "coordinateEpoch",
-        ));
-    }
     // k within [−1, 1].
     if let Some(k) = input
         .refraction
@@ -389,10 +377,6 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
         // An assignment takes the place of a defined system (docs/adr/0168 §1).
         s.srid = srid;
         s.custom_crs = None;
-        // The map's system is never the project's own nor a local project's.
-        if s.map_srid == Some(srid) || srid == 0 {
-            s.map_srid = None;
-        }
     }
     // Otomatik seçim (docs/adr/0622 §5): the project's choice, written even when it is the type's own.
     if let Some(on) = input.auto_select {
@@ -457,12 +441,9 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
         arch.level_view = arch.level_view.filter(|v| *v != LevelView::All);
         s.arch = (!arch.is_empty()).then_some(arch);
     }
-    // What the elevations are and the epoch (docs/adr/0519 §1): assigned, no coordinate moves.
+    // What the elevations are (docs/adr/0519 §1): assigned, no elevation changes.
     if let Some(h) = &input.heights {
         s.heights = (h.kind != HeightKind::Unknown).then(|| h.clone());
-    }
-    if let Some(e) = input.coordinate_epoch {
-        s.coordinate_epoch = (e != 0.0).then_some(e);
     }
     // the project's k (the default 0.13 is not written: the settings' own rule).
     if let Some(k) = input.refraction {
@@ -487,24 +468,18 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
             .heights
             .as_ref()
             .is_some_and(|h| h.kind == HeightKind::Ellipsoidal);
-        let (given, path) = if input.coordinate_epoch.is_some_and(|e| e != 0.0) {
-            (true, "coordinateEpoch")
-        } else {
-            (ellipsoidal && input.heights.is_some(), "heights.kind")
-        };
-        if given {
+        if ellipsoidal && input.heights.is_some() {
             return Err(fail(
                 codes::HEIGHTS_NEED_SYSTEM,
-                "Koordinat sistemi olmayan yerel projede elipsoit yüksekliği ve koordinat epoku olmaz: ikisi de bir datumun elipsoidine ve zamanına bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin."
+                "Koordinat sistemi olmayan yerel projede elipsoit yüksekliği olmaz: bir datumun elipsoidine bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin."
                     .into(),
-                path,
+                "heights.kind",
             ));
         }
         // A system taken away takes what rests on it.
         if ellipsoidal {
             s.heights = None;
         }
-        s.coordinate_epoch = None;
     }
     Ok(s)
 }
@@ -721,12 +696,6 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
         (before.srid, &before.custom_crs) != (after.srid, &after.custom_crs),
         "srid",
     );
-    key(
-        (before.second_srid, &before.second_custom_crs)
-            != (after.second_srid, &after.second_custom_crs),
-        "secondSrid",
-    );
-    key(before.map_srid != after.map_srid, "mapSrid");
     key(before.auto_select != after.auto_select, "autoSelect");
     key(before.drawing_unit != after.drawing_unit, "drawingUnit");
     key(before.length_style != after.length_style, "lengthStyle");
@@ -741,10 +710,6 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
     key(before.drawing_font != after.drawing_font, "drawingFont");
     key(before.arch != after.arch, "arch");
     key(before.heights != after.heights, "heights");
-    key(
-        before.coordinate_epoch != after.coordinate_epoch,
-        "coordinateEpoch",
-    );
     key(before.standard_docs != after.standard_docs, "standardDocs");
     key(
         before.survey.clone().unwrap_or_default().refraction()
