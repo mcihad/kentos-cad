@@ -403,8 +403,9 @@ fn the_headings_fold_and_the_explanations_start_folded() {
     let mut snapshot = tall(&mut app);
     let order = [
         "Genel",
-        "Renk",
         "Katman",
+        // “Renk” and “Çizgi tipi” are columns of the layer table too.
+        "Çizgi tipi ölçeği",
         "Geometri",
         "Köşe sayısı",
         "Bu değer nereden geliyor?",
