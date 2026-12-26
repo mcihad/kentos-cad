@@ -222,6 +222,11 @@ impl App {
         )
     }
 
+    /// Where Genel bakış stands on the drawing area, while it is shown.
+    pub(crate) fn overview_rect(&self) -> Option<[f64; 4]> {
+        self.cards().overview.map(|c| c.card)
+    }
+
     /// Whether the overview fades: the pointer works on the drawing near it, not on it, and nothing is dragged.
     fn overview_faded(&self, cards: &Cards) -> bool {
         let (Some(card), Some(at)) = (cards.overview, self.viewport.cursor) else {

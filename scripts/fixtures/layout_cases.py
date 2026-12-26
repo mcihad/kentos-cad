@@ -49,6 +49,10 @@ DEFAULTS = {
     # Katmanlar's table: its columns, widths and sort; the tree in its place (ADR 9507 §16).
     'layerColumns': '',
     'layerTree': False,
+    # What the status bar's menu leaves out, and the two over the drawing (ADR 9509).
+    'statusHidden': ['draft.rightAngle', 'view.transparency'],
+    'viewControls': True,
+    'navigationBar': True,
 }
 DOCK = {'min': 240, 'max': 560, 'maxShare': 0.5, 'reset': 312}
 LAYERS = {'min': 0.15, 'max': 0.85, 'reset': 0.5}
@@ -76,6 +80,9 @@ FIELDS = {
     'magnifierY': {'kind': 'number', 'min': -8000, 'max': 8000},
     'layerColumns': {'kind': 'text'},
     'layerTree': {'kind': 'boolean'},
+    'statusHidden': {'kind': 'texts'},
+    'viewControls': {'kind': 'boolean'},
+    'navigationBar': {'kind': 'boolean'},
 }
 QUICK_FIXED = ['file.new', 'file.open', 'file.save', 'file.saveAs', 'file.print', 'edit.undo', 'edit.redo']
 
@@ -173,6 +180,7 @@ FULL = {
     'ribbonSplits': {'circle': 'tool.circle|3N', 'rectangle': 'tool.regularPolygon|'},
     'overview': True, 'magnifier': True, 'magnifierZoom': 8,
     'layerColumns': 'name:211 on:44 sort:-color', 'layerTree': True,
+    'statusHidden': ['draft.grid'], 'viewControls': False, 'navigationBar': False,
 }
 compact = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
 READS = [

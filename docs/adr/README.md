@@ -545,6 +545,7 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9506 | [kenet-secim-gorunum](kenet-secim-gorunum.md) |
 | 9507 | [katman-standart](katman-standart.md) |
 | 9508 | [komutlar](komutlar.md) |
+| 9509 | [arayuz](arayuz.md) |
 | 9511 | [dosya-bicimleri](dosya-bicimleri.md), [tarama-cizgi-tipi](tarama-cizgi-tipi.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

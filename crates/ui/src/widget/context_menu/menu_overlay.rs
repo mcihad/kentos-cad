@@ -133,6 +133,29 @@ impl<'b, Message: Clone> Overlay<'_, 'b, Message> {
             .map(Target::Main)
     }
 
+    /// The mark of row `target` under `position` ([`Menu::mark`]) and what it sends.
+    fn mark_under(
+        &self,
+        layout: Layout<'_>,
+        target: Target,
+        position: Point,
+    ) -> Option<Option<Message>> {
+        let (panel, menu, index) = match target {
+            Target::Main(index) => (
+                layout.children().next()?.children().next()?,
+                self.menu,
+                index,
+            ),
+            Target::Sub(level, index) => (
+                layout.children().nth(level + 1)?,
+                self.menu_at(level)?,
+                index,
+            ),
+        };
+        let row = rows(panel).nth(index)?.bounds();
+        menu.mark_at(index, position.x - row.x)
+    }
+
     /// The highlighted command of a scrolled menu stays in view (the arrows).
     pub(super) fn keep_in_view(&mut self, layout: Layout<'_>, shell: &mut Shell<'_, Message>) {
         let Some(Target::Main(index)) = self.state.hovered else {
@@ -614,7 +637,20 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Overlay<'_, 
                     shell.capture_event();
 
                     if let (true, Some(target)) = (pressed, target) {
-                        self.activate(target, shell);
+                        match cursor
+                            .position()
+                            .and_then(|position| self.mark_under(layout, target, position))
+                        {
+                            Some(message) => {
+                                // The menu stays, built again from the app's new state.
+                                if let Some(message) = message {
+                                    shell.publish(message);
+                                }
+                                shell.invalidate_layout();
+                                shell.request_redraw();
+                            }
+                            None => self.activate(target, shell),
+                        }
                     }
                 }
             }

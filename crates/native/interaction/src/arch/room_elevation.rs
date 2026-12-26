@@ -201,7 +201,7 @@ impl RoomElevationTool {
             cx.say(
                 Level::Success,
                 format!(
-                    "“{}” katmanına {} yan çizildi; model değişince Öznitelikler “eski” der, Yeniden üret günceller.",
+                    "“{}” katmanına {} yan çizildi; model değişince Özellikler “eski” der, Yeniden üret günceller.",
                     out.name,
                     out.sides.len()
                 ),

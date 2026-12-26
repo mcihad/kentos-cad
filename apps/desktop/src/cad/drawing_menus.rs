@@ -140,6 +140,9 @@ pub enum Kind {
 }
 
 /// The user's choice that a quick right click is Enter (the time-sensitive right click).
+/// How many rows Son girdiler lists.
+const RECENT: usize = 10;
+
 pub const RIGHT_CLICK_ENTER: &str = "drafting.rightClickEnter";
 
 /// An open menu and where (logical pixels from the drawing area's top-left).
@@ -219,8 +222,8 @@ impl App {
     }
 
     /// The right button came up sooner than the hold: the menu of what is
-    /// going on; Enter only when the user chose it so, never for a grip
-    /// (docs/adr/0622 §6).
+    /// going on; Enter when the user chose it so or the step offers no option, never for a grip
+    /// (docs/adr/0622 §6, 9509).
     pub(crate) fn right_clicked(&mut self, at: Point) -> Task<Message> {
         if self.cad.drawing_menu.is_some() {
             return Task::none();
@@ -233,14 +236,23 @@ impl App {
             self.field = None;
         }
         self.line_focused = false;
-        if self.settings.bool(RIGHT_CLICK_ENTER)
-            && self.session.confirms()
-            && !self.session.grip_active()
-        {
+        if self.right_click_enters() && self.session.confirms() && !self.session.grip_active() {
             return self.confirm();
         }
         self.open_drawing_menu(at);
         Task::none()
+    }
+
+    /// Whether a right click is Enter: by the user's choice, or when the running step offers no option a menu would
+    /// show (docs/adr/9509).
+    fn right_click_enters(&self) -> bool {
+        self.settings.bool(RIGHT_CLICK_ENTER)
+            || self.session.is_running()
+                && self
+                    .prompt()
+                    .options
+                    .iter()
+                    .all(|o| matches!(o.key, "Enter" | "Esc"))
     }
 
     /// The menu of what is going on, at `at`: a grip's while one is moved,
@@ -381,8 +393,10 @@ impl App {
         // A building object's own tools first, under its tab's name (docs/adr/8017).
         if let Some((name, tools)) = self.building_tools() {
             menu = menu.header(name);
+            // Özellikler closes the whole menu.
             menu = tools
                 .into_iter()
+                .filter(|id| *id != "view.properties")
                 .fold(menu, |menu, id| self.command_item(menu, id));
             menu = menu.separator();
         }
@@ -398,63 +412,115 @@ impl App {
                 .item(format!("Yinele: {title}"), Message::Run("tool.repeat"))
                 .shortcut("Enter");
         }
-        // The edit menu with a selection, the default menu without one (docs/adr/0622 §6).
-        let items: &[&'static str] = if self.selection.is_empty() {
-            &[
-                "-",
+        // What was run and typed before, then the clipboard, isolation and the order in lists of their own; the edit menu
+        // with a selection, the default menu without one (docs/adr/0622 §6, 9509).
+        let recent = self.recent_menu();
+        if !recent.is_empty() {
+            menu = menu.submenu("Son girdiler", recent);
+        }
+        let list = |ids: &[&'static str]| {
+            ids.iter().fold(Menu::new(), |menu, id| match *id {
+                "-" => menu.separator(),
+                id => self.command_item(menu, id),
+            })
+        };
+        let web = |name: &str| crate::icons::from_web(Some(name));
+        let clipboard = list(&[
+            "edit.cut",
+            "edit.copy",
+            "edit.paste",
+            "edit.pasteOriginal",
+            "edit.pasteBlock",
+        ]);
+        let isolation = list(&[
+            "view.isolateObjects",
+            "view.endObjectIsolation",
+            "-",
+            "tool.layerIsolate",
+            "layer.unisolate",
+        ]);
+        let mut menu = menu
+            .separator()
+            .submenu("Pano", clipboard)
+            .icon(web("paste"))
+            .submenu("Yalıt", isolation)
+            .icon(web("layerIsolate"))
+            .separator();
+        if self.selection.is_empty() {
+            menu = menu.append(list(&[
                 "edit.undo",
                 "edit.redo",
                 "-",
-                "edit.paste",
-                "edit.pasteOriginal",
-                "-",
-                "view.zoomExtents",
-                "tool.zoomWindow",
                 "tool.pan",
+                "tool.zoomWindow",
+                "view.zoomExtents",
                 "view.previous",
                 "-",
                 "edit.selectAll",
                 "edit.previousSelection",
-                "-",
-                "view.endObjectIsolation",
-                "view.coords",
-            ]
+            ]));
         } else {
-            &[
-                "-",
-                "tool.move",
-                "tool.copy",
-                "tool.rotate",
-                "tool.scale",
-                "tool.mirror",
-                "tool.erase",
-                "-",
-                "edit.copy",
-                "edit.cut",
-                "edit.paste",
-                "-",
-                "edit.bringToFront",
-                "edit.sendToBack",
-                "-",
-                "tool.selectSimilar",
-                "edit.deselect",
-                "view.zoomSelection",
-                "view.isolateObjects",
-                "view.endObjectIsolation",
-                "-",
-                "view.coords",
-            ]
-        };
-        let menu = items.iter().fold(menu, |menu, id| match *id {
-            "-" => menu.separator(),
-            id => self.command_item(menu, id),
-        });
+            menu = menu
+                .append(list(&[
+                    "tool.erase",
+                    "tool.move",
+                    "tool.copy",
+                    "tool.scale",
+                    "tool.rotate",
+                    "tool.mirror",
+                ]))
+                .separator()
+                .submenu(
+                    "Çizim sırası",
+                    list(&[
+                        "edit.bringToFront",
+                        "edit.sendToBack",
+                        "tool.drawOrderAbove",
+                        "tool.drawOrderUnder",
+                    ]),
+                )
+                .icon(web("bringToFront"))
+                .separator()
+                .append(list(&[
+                    "tool.selectSimilar",
+                    "edit.deselect",
+                    "view.zoomSelection",
+                ]));
+        }
+        if let Some(quick) = crate::properties::quick_select() {
+            menu = self.command_item(menu, quick.id);
+        }
+        menu = menu.separator();
+        let menu = self.command_item(menu, "text.findReplace");
+        let menu = self.command_item(menu, "view.coords");
+        // Last: the objects' Özellikler, or the program's settings.
+        let menu = self.command_item(
+            menu,
+            if self.selection.is_empty() {
+                "tools.options"
+            } else {
+                "view.properties"
+            },
+        );
         // What the extensions add to the drawing's menu (extensions/ribbon.rs, docs/adr/8057 §3).
         self.extension_menu(kentos_extensions::manifest::MenuTarget::Drawing, None, menu)
     }
 
+    /// Son girdiler ▸: while a command runs what was typed to one, else the commands last run; the latest first.
+    fn recent_menu(&self) -> Menu<Message> {
+        if self.session.is_running() {
+            return self.recent_typed.iter().fold(Menu::new(), |menu, text| {
+                menu.item(text.clone(), Message::TypeAgain(text.clone()))
+            });
+        }
+        self.recent_runs
+            .iter()
+            .take(RECENT)
+            .fold(Menu::new(), |menu, id| self.command_item(menu, id))
+    }
+
     /// The selection's building tab's name and its own tools (docs/adr/8017): the first panel after Seçim and
-    /// Düzenle, as the ribbon shows it (a family's every tool), Nesne özellikleri last; none for any other selection.
+    /// Düzenle, as the ribbon shows it (a family's every tool), Özellikler last; none for any other selection.
     pub(crate) fn building_tools(&self) -> Option<(&'static str, Vec<&'static str>)> {
         let tab = self
             .selection_tab()
@@ -472,7 +538,7 @@ impl App {
                 Item::Builtin(_) => {}
             }
         }
-        // Nesne özellikleri closes the section on every building object (the ribbon puts it first on most tabs):
+        // Özellikler closes the section on every building object (the ribbon puts it first on most tabs):
         // the object's own tools lead.
         if let Some(at) = ids.iter().position(|id| *id == "view.properties") {
             let properties = ids.remove(at);
@@ -531,7 +597,7 @@ impl App {
     pub(crate) fn step_words(&self, text: &str) -> String {
         // The shortcuts in the platform's spelling (UR-016): ⌘Enter on macOS, as the editors beside it say.
         let text = crate::keys::shown(text);
-        if self.settings.bool(RIGHT_CLICK_ENTER) || !text.contains("sağ tık") {
+        if self.right_click_enters() || !text.contains("sağ tık") {
             return text;
         }
         right_click_words(&text, &self.confirm_label())
@@ -558,8 +624,12 @@ impl App {
             .shortcut("Enter")
             .item("İptal", Message::Run("tool.cancel"))
             .icon(Icon::Close)
-            .shortcut("Esc")
-            .separator();
+            .shortcut("Esc");
+        let recent = self.recent_menu();
+        if !recent.is_empty() {
+            menu = menu.submenu("Son girdiler", recent);
+        }
+        let mut menu = menu.separator();
         for option in prompt
             .options
             .iter()
@@ -600,6 +670,8 @@ impl App {
             "draft.polar",
             "draft.tracking",
             "-",
+            "tool.pan",
+            "tool.zoomWindow",
             "view.zoomExtents",
         ]
         .into_iter()
@@ -882,7 +954,8 @@ mod tests {
         let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         assert!(app.cad.drawing_menu.is_none());
         // A command running: its menu, the command goes on (docs/adr/0622 §6).
-        let _ = app.update(Message::Run("tool.line"));
+        // Daire asks with options (2 nokta, 3 nokta): they are in the menu.
+        let _ = app.update(Message::Run("tool.circle"));
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
         assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Command));
@@ -893,7 +966,15 @@ mod tests {
             "{menu}"
         );
         let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
-        // The time-sensitive right click, chosen: a quick click is Enter.
+        let _ = app.update(Message::Run("tool.cancel"));
+        // Çizgi's first point has no option: Enter is all there is to choose, and a right click is it (docs/adr/9509).
+        let _ = app.update(Message::Run("tool.line"));
+        view(&mut app, viewport::Event::RightPressed(at));
+        view(&mut app, viewport::Event::RightClick(at));
+        assert!(app.cad.drawing_menu.is_none());
+        assert!(!app.session.is_running());
+        // The time-sensitive right click, chosen: a quick click is Enter with options too.
+        let _ = app.update(Message::Run("tool.circle"));
         let _ = app
             .settings
             .choose(&[(super::RIGHT_CLICK_ENTER, serde_json::Value::Bool(true))]);
@@ -902,7 +983,7 @@ mod tests {
         assert!(app.cad.drawing_menu.is_none());
         assert!(
             !app.session.is_running(),
-            "Enter with no point leaves the line tool"
+            "Enter with no point leaves the tool"
         );
     }
 
@@ -969,9 +1050,8 @@ mod tests {
         use kentos_domain::Slot;
 
         fn menu(app: &mut App) -> String {
-            let at = Point::new(300.0, 200.0);
-            view(app, viewport::Event::RightPressed(at));
-            view(app, viewport::Event::RightClick(at));
+            // The menu itself: a right click is Enter where Enter is all the step takes (docs/adr/9509).
+            app.open_drawing_menu(Point::new(300.0, 200.0));
             let text = format!("{:?}", app.drawing_menu_items());
             let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
             text

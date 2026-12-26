@@ -25,10 +25,11 @@ fn the_tabs_open_a_sheet_and_go_back_to_the_model() {
     assert_eq!(d.update(Message::Tab(0)), [Effect::ShowModel]);
     assert!(!d.is_active());
     assert_eq!(d.update(Message::Tab(1)), [Effect::ShowSheet]);
-    // A second sheet, then closing it: the book loses it, and the undo brings it back.
+    // A second sheet, then deleting it: the book loses it, and the undo brings it back.
     new_sheet(&mut d);
     assert_eq!(d.book().sheets.len(), 2);
-    let effects = d.update(Message::CloseTab(2));
+    let second = d.book().sheets[1].id.clone();
+    let effects = d.update(Message::RemoveSheet(second));
     assert!(matches!(effects.last(), Some(Effect::Notice(_))));
     assert_eq!(d.book().sheets.len(), 1);
     d.update(Message::Undo);
@@ -37,6 +38,16 @@ fn the_tabs_open_a_sheet_and_go_back_to_the_model() {
     let first = d.book().sheets[0].id.clone();
     d.update(Message::MoveTab(1, 2));
     assert_eq!(d.book().sheets[1].id, first);
+    // The tabs' menu: to a place among the sheets, and a sheet behind brought in front for what is asked of it.
+    d.update(Message::PlaceSheet(first.clone(), 0));
+    assert_eq!(d.book().sheets[0].id, first);
+    d.update(Message::Tab(0));
+    let effects = d.update(Message::OnSheet(
+        first.clone(),
+        Box::new(Message::StartRenameSheet(first.clone())),
+    ));
+    assert_eq!(effects, [Effect::ShowSheet, Effect::FocusRename]);
+    assert_eq!(d.open_sheet().map(|s| s.id.clone()), Some(first));
 }
 
 #[test]

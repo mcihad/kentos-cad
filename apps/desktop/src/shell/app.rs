@@ -76,7 +76,7 @@ impl Panel {
             Panel::Navigator => "Gezgin",
             Panel::Assistant => "Asistan",
             Panel::Extension => "Eklenti",
-            Panel::Properties => "Öznitelikler",
+            Panel::Properties => "Özellikler",
         }
     }
 
@@ -175,6 +175,10 @@ pub enum Message {
     /// the selection filter's and the snap kinds, docs/adr/0187 §5): as
     /// `Run`, but the ribbon opened over the drawing stays as it is.
     RunKept(&'static str),
+    /// A cell of the status bar's ☰: shown, or left out (docs/adr/9509).
+    StatusCell(&'static str),
+    /// Kutupsal ▾: the angle polar tracking holds to, degrees.
+    PolarStep(u16),
     /// Draw with the style library's object template of this id
     /// (`template.draw`, docs/adr/0176 §3; templates.rs).
     DrawTemplate(String),
@@ -224,6 +228,8 @@ pub enum Message {
     Colour(crate::colour_window::Event),
     CommandInput(String),
     CommandSubmitted,
+    /// Son girdiler: a text typed before, given to the running command again.
+    TypeAgain(String),
     CommandRun(String),
     CommandHistoryToggled,
     /// The command line's Geçmiş: the panel on Komut geçmişi, or closed when it shows it (UR2-006).
@@ -408,6 +414,9 @@ pub struct App {
     /// The contextual Seçim tab is the one shown, while something is
     /// selected; an empty selection gives the ribbon back to `tab`.
     pub ribbon_context: bool,
+    /// The going work whose tab the user left for another, and the one they opened (cad/activity.rs).
+    pub(crate) activity_left: Option<crate::activity::Activity>,
+    pub(crate) activity_opened: Option<crate::activity::Activity>,
     /// The contextual tab the selection opens, kept by the selection's and
     /// the drawing's change counts (docs/adr/0622 §4): the view asks it often.
     pub(crate) selection_tab_cache: std::cell::Cell<Option<crate::modes::SelectionTab>>,
@@ -442,6 +451,8 @@ pub struct App {
     /// The commands last run from the ribbon, a menu or a key, the latest first: a long menu lists its own first
     /// (usage review G30-45).
     pub(crate) recent_runs: Vec<&'static str>,
+    /// What was last typed to a running command, the latest first (the right-click menu's Son girdiler).
+    pub(crate) recent_typed: Vec<String>,
     /// The layer tree has the keyboard: a row was pressed and nothing else
     /// took the keyboard since (layer_tree.rs).
     pub(crate) layers_keyboard: bool,

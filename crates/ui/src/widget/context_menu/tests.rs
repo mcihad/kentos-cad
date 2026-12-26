@@ -456,3 +456,68 @@ fn only_a_long_list_opened_from_a_button_searches() {
     assert!(!searchable(Trigger::Secondary, &long));
     assert!(!searchable(Trigger::Primary, &short));
 }
+
+/// A row's marks are found by where they stand, each sends its own; the label's side of the row is the command's.
+#[test]
+fn a_rows_marks_are_buttons_of_their_own() {
+    let menu = Menu::new()
+        .item("Duvar", 1_u8)
+        .mark(Icon::Eye, true, 2_u8)
+        .mark(Icon::Lock, false, None)
+        .item("Kapı", 3_u8);
+    assert_eq!(menu.marks(), 2);
+    let at = |place: f32| menu.mark_at(0, MARKS_LEFT + MARK_WIDTH * place);
+    assert_eq!(at(0.5), Some(Some(2)));
+    assert_eq!(at(1.5), Some(None), "shown, but not to be pressed");
+    assert_eq!(at(2.5), None, "the label");
+    assert_eq!(menu.mark_at(0, 4.0), None, "the check's column");
+    assert_eq!(
+        menu.mark_at(1, MARKS_LEFT + 1.0),
+        None,
+        "no marks of its own"
+    );
+    let plain = Menu::new().item("Duvar ile kapının arasındaki boşluk", 1_u8);
+    let marked = plain.clone().mark(Icon::Eye, true, 2_u8);
+    assert!(marked.width() > plain.width());
+}
+
+/// With real clicks: a mark's click sends its message and leaves the menu open, the label's runs the command.
+#[cfg(feature = "snapshot")]
+#[test]
+fn a_marks_click_leaves_the_menu_open() {
+    use crate::snapshot::{Input, Snapshot};
+    fn view(_: &Vec<u8>) -> Element<'_, u8> {
+        MenuButton::new(
+            container(label::body("Katman")).height(20).width(60),
+            || {
+                (0..8_u8).fold(Menu::new(), |menu, i| {
+                    menu.item("Duvar", i).mark(Icon::Eye, true, i + 100)
+                })
+            },
+        )
+        .into()
+    }
+    let mut snapshot = Snapshot::new(Size::new(400.0, 300.0)).expect("a renderer");
+    let mut sent: Vec<u8> = Vec::new();
+    let mut update = |sent: &mut Vec<u8>, message| sent.push(message);
+    snapshot.input(
+        &mut sent,
+        view,
+        &mut update,
+        Input::Click(Point::new(20.0, 10.0)),
+    );
+    // Within the eye's column whether the menu starts at the button's left or at the window's margin.
+    let eye = Point::new(
+        PADDING + MARKS_LEFT + MARK_WIDTH / 2.0 + MARGIN / 2.0,
+        120.0,
+    );
+    snapshot.input(&mut sent, view, &mut update, Input::Click(eye));
+    snapshot.input(&mut sent, view, &mut update, Input::Click(eye));
+    assert_eq!(sent.len(), 2, "open after the first: {sent:?}");
+    assert!(sent[0] >= 100 && sent[0] == sent[1], "{sent:?}");
+    let name = Point::new(120.0, 120.0);
+    snapshot.input(&mut sent, view, &mut update, Input::Click(name));
+    snapshot.input(&mut sent, view, &mut update, Input::Click(name));
+    assert_eq!(sent.len(), 3, "closed by the command: {sent:?}");
+    assert_eq!(sent[2] + 100, sent[0], "the same row's command");
+}

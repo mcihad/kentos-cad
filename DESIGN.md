@@ -168,7 +168,7 @@ Tek kabuk şerittir (sahibin kararı, ADR 0155). Menü çubuğu, araç çubuğu 
 │                                                                               K │ Katmanlar (ağaç)                   │
 │                                                                               ↑  │                                     │
 │                         Çizim alanı                                              ├──────────── ayırıcı ────────────────┤
-│                                                                   0 ─── 50 m   │ Öznitelikler                       │
+│                                                                   0 ─── 50 m   │ Özellikler                         │
 ├ [alt panel: Komut geçmişi | Koordinat listesi | Arama | Uyarılar] (F2)          │                                     │
 ├ Komut satırı (36) ─ İstem: [girdi……]                                          ⌃ │                                     │
 ├ Durum çubuğu (28) ─ X … Y … │ mesaj │ n seçili │ ▪Kenet ▪Izgara ▫Orto ▫Kutupsal │ Ekran 1:2.470 │ koordinat sistemi  ┤
@@ -230,7 +230,7 @@ Tek istisna şeridin gölgesidir (§7.3.1): şeridin altında yalnız çizim ala
 Şeridin sekme satırındaki KentOS logosuna tıklayınca açılır (`apps/desktop/src/shell/app_menu/`, ADR 0050).
 
 - **Panel:** logonun altında, ~780 px genişliğinde, `--c-popover` zeminli, `--r-lg` köşeli ve `--shadow-pop` gölgeli. **Başlık:** 28 px logo, lacivert “KentOS” ve ikincil “CAD”, altında çizimin adı (kaydedilmemişse sonunda •); başlığın zemini laciverten saydama hafif bir geçiştir.
-- **Sol sütun:** Yeni, Aç, Kaydet, Farklı kaydet, İçe aktar ▸, Dışa aktar ▸, Yazdır ve pafta, Proje ayarları. Satırda 34 px zeminli simge, ad (600) ve altında durumu söyleyen üçüncül satır (Kaydet'te dosyanın adı ya da “İlk kayıtta yer sorulur”); sağda kısayol ya da ›.
+- **Sol sütun:** Yeni, Aç, Kaydet, Farklı kaydet, Seçimi dosyaya kaydet, İçe aktar ▸, Dışa aktar ▸, Yazdır ve pafta, Paftaları yayınla, Paketle, Çizim araçları ▸ (birimler, denetim, temizlik), Proje ayarları, Başlangıç ekranı, Çizimi kapat. Satırda 34 px zeminli simge, ad (600) ve altında durumu söyleyen üçüncül satır (Kaydet'te dosyanın adı ya da “İlk kayıtta yer sorulur”); sağda kısayol ya da ›.
 - **Sağ bölme:** ▸ taşıyan satırın üzerine gelince ya da odaklanınca onun içeriği, başta “Bu çizim”: adı ve nerede durduğu, yongalar (koordinat sistemi, ölçek, çizim yazı tipi), nesne ve katman sayısı, kayıt durumu (kaydedilmemişse vurgu noktası ve Kaydet düğmesi) ve hızlı karolar (Yeni proje, Dosya aç, DXF içe aktar).
   - **İçe/Dışa aktar:** biçimler iki satırlı satırlardır; solda eş aralıklı yazılı biçim rozeti (DXF, DWG, NCZ …), ad ve ne aldığı; hazır olmayanın sağında “Yakında” hapı.
 - **Alt şerit:** Uygulama ayarları, Kısayollar, Hakkında; sağda “KentOS CAD”.
@@ -270,8 +270,9 @@ denetler (`scripts/dev/ribbon_rules.py`).
   alt çizgidir (dok sekmeleriyle aynı, §7.5).
 - **Sekmenin yükü:** bir sekmede görünür düğmeler (bölünmüş düğme ve açılır menü birer) 40'ı geçmez; grupların köşe
   listeleri sayılmaz (ADR 9504). Bir sekmede aynı ad iki kez geçmez.
-- **Bağlamsal sekmeler:** yalnız seçili nesne varken sekmelerin sonunda görünür; seçimin rengindedir (amber metin, üstte
-  amber çizgi, sayı yumuşak amber hapta). Seçim bitince kaybolur ve önceki sekmeye dönülür.
+- **Bağlamsal sekmeler:** seçili nesne varken ve bir tarama, dizi, metin düzenleyici ya da blok düzenleyici sürerken
+  sekmelerin sonunda görünür (amber metin, üstte amber çizgi; seçimin sayısı yumuşak amber hapta, süren işin hapı
+  yoktur). Seçim ya da iş bitince kaybolur ve önceki sekmeye dönülür ([ADR 9509](docs/adr/arayuz.md)).
 - **Çalışan araç noktası:** çalışan araç açık olmayan bir sekmede de bulunuyorsa o sekmenin sağ üstünde 5 px amber nokta
   vardır; ipucu aracın adını söyler.
 - **Alt kenar:** 1 px çizgi; altında yalnız çizim alanına düşen hafif gölge (`--shadow-bar`, §5.4), yan paneller
@@ -413,17 +414,16 @@ Bir komut çalışırken çizim alanının üst ortasında yüzen şerittir (`ap
   - Gizli katmanın adı %45 saydamdır. Kilitli katmanın kilidi amberdir.
   - Çift tıklama etkin yapar, Boşluk gizler, F2 yeniden adlandırır, sağ tık bağlam menüsünü açar.
   - Göz, kilit ve renk düğmeleri tıklanınca klavye odağını almaz: Enter ve Boşluk ağaçta ya da çizimde kalır.
-- **Öznitelikler** ([ADR 9254](docs/adr/arayuz.md)):
-  - Üstte seçim satırı: türüyle ve sayısıyla seçilenin listesi, Özelliklerle seç ve geçici yalıtım düğmeleri. Seçilen şimdi değişmiyorsa altında uyarı renginde tek satır nedeni ve çözümü söyler ("Kilitli katmanda: değişmez. Kilidini Katmanlar panelinden açın.").
-  - **Ana ölçüler:** onun altında bir ya da iki ölçü (önce alan, sonra uzunluk): sönük adı, eş aralıklı sayısı, sönük birimi. Kaydırmadan görünür.
-  - **Değişenler üstte:** katlanabilir bölümler (Genel, Geometri, Öznitelik bilgileri). Değeri başka yerden gelen satır yerinde durur, sağında nereden geldiği sönük yazar ("Stilden", "Kattan"). Uyaran satır, onu düzelten satırların yanında ve uyarı rengindedir.
-  - **Salt okunanlar altta, Bilgiler kısmında:** üstünde 10 px aralık ve koyu çizgi; başlığı bölüm başlığından bir basamak belirgindir (tablo başlığının zemini), sağında sönük "salt okunur" yazar. Bölümler gibi katlanır, açık başlar. Önce nesnenin ne olduğu ("Nesne türü"), sonra öbür salt okunanlar başlıksız; bütünüyle salt okunan bölümler kendi başlıklarıyla.
+- **Özellikler** ([ADR 9509](docs/adr/arayuz.md)):
+  - Üstte seçilenin tür listesi (sayılarıyla), Nesne seç, Hızlı seç ve geçici yalıtım düğmeleri. Seçilen şimdi değişmiyorsa altında uyarı renginde tek satır nedeni ve çözümü söyler ("Kilitli katmanda: değişmez. Kilidini Katmanlar panelinden açın.").
+  - **Bölümler** sabit sıradadır: Genel (Renk, Katman, Çizgi tipi, Çizgi tipi ölçeği, Kalınlık, Saydamlık), Geometri, Metin ve türün kendi başlıkları, Çeşitli. Açıklama bölümleri katlı açılır. Değeri başka yerden gelen satırın sağında nereden geldiği sönük yazar ("Stilden", "Kattan"). Salt okunan satır kendi bölümünde, zeminsiz durur.
+  - Seçilenlerde ayrı olan değer `*DEĞİŞİK*` yazar; yazılan değer hepsine gider.
   - Açıklama satırı panelin genişliğindedir ve bütün okunur.
-  - **Satır:** ad sütunu, ince sütun çizgisi, değer hücresi ve altında ince çizgi. Bütün ızgaralar (Öznitelikler, Nesne inceleyici, salt okunur ızgara) aynı satırı ve aynı bölüm başlığını kullanır; sütunlar tam pikselde durur. Üzerine gelinen satır bütünüyle hafifçe aydınlanır.
+  - **Satır:** ad sütunu, ince sütun çizgisi, değer hücresi ve altında ince çizgi. Bütün ızgaralar (Özellikler, Nesne inceleyici, salt okunur ızgara) aynı satırı ve aynı bölüm başlığını kullanır; sütunlar tam pikselde durur. Üzerine gelinen satır bütünüyle hafifçe aydınlanır.
   - **Hücre (`Cell`, ADR 0804):** düzenleyici hücreyi çizgiden çizgiye doldurur, köşesizdir, küçük bir kutu olarak durmaz. Yazılabilir değer gömük zeminde, salt okunur değer panelin üstünde düz yazıdır: zemini olan değişir, olmayan değişmez. İmleçte zemin aydınlanır; düzenlenirken ya da listesi açıkken alan zeminini ve 1 px vurgu kenarını alır; geçersiz değerde kenar kırmızıdır. Yazı bu durumlarda bir piksel bile kaymaz. Enter kaydeder, Esc vazgeçer.
   - Evet/hayır gibi kısa seçimler parçalı seçimin hücre biçimiyle hücreyi paylaşır; yan yana iki sayı ince çizgiyle ayrılır.
   - Sayılar tabular yazılır, birim üçüncül renktedir.
-  - Seçim yokken "Seçili nesne yok" ve yönlendirme metni, altında çizim özeti gösterilir.
+  - Seçim yokken tür listesi "Seçim yok" yazar; ilk bölüm yeni nesnelerin güncel değerleridir ve oradan değişir, altında çizimin satırları durur.
 
 ### 7.6 Komut satırı ve alt panel
 
@@ -434,10 +434,11 @@ Bir komut çalışırken çizim alanının üst ortasında yüzen şerittir (`ap
 
 ### 7.7 Durum çubuğu
 
-- Hücreler: imleç koordinatı (tabular, X/Y) │ son mesaj (5–9 sn görünür) │ seçim sayısı (amber) │ çizim yardımcıları │ ekran ölçeği (tıklanınca ölçekler ve “Ölçek yaz…”; yazarken hücrenin yerinde “Ekran 1:” ve alan, Enter uygular, Esc bırakır) │ koordinat sistemi │ çizim motoru (en sağda; küp simgesi ve “wgpu”, ipucunda son karenin sayıları).
+- Hücreler: imleç koordinatı (tabular, X/Y) │ son mesaj (5–9 sn görünür) │ seçim sayısı (amber) │ MODEL (paftada en solda KÂĞIT) │ çizim yardımcıları │ ekran ölçeği (tıklanınca ölçekler ve “Ölçek yaz…”; yazarken hücrenin yerinde “Ekran 1:” ve alan, Enter uygular, Esc bırakır) │ koordinat sistemi │ çizim motoru (küp simgesi, ipucunda son karenin sayıları) │ Tam ekran │ ☰ (en sağda; hangi hücrelerin görüneceği, [ADR 9509](docs/adr/arayuz.md)).
+- **Yardımcıların sırası:** Izgara, Orto, Kutupsal, Dik açı, İzleme, Kenet, Kalınlık, Saydamlık, Süzgeç, Oto. seçim. Türü ya da adımı olanın (Kutupsal, Kenet, Süzgeç) yanında listesini açan ▾ vardır; sağ tık aynı listeyi açar.
 - **Çizim yardımcısı düğmeleri** bir gösterge lambası taşır: kapalıyken boş kare, açıkken dolu amber kare. Metin kapalıyken üçüncül renktedir.
 - Kenet, Çakışma ve Süzgeç'in sağ tık menüleri **işaret listesidir** (§7.2): türler ve katmanlar menü açıkken art arda işaretlenir. Süzgeç'in listesi Giriş › Seçim süzgeci ▾ ile aynıdır.
-- **Pencere daralınca** hücreler, son mesaja kısa bir ileti sığacak yer (yazı boyunun 15 katı) kalana dek sırayla yer açar; her hücre ipucunu ve tıklamasını korur: çizim motorunun adı (küp simgesi kalır), koordinat sistemi hücresi (sekme satırında da vardır), ekran ölçeği, en sonda yardımcı düğmelerinin iç boşluğu. Koordinat, seçim sayısı ve yardımcıların adları her zaman görünür.
+- **Pencere daralınca** hücreler, son mesaja kısa bir ileti sığacak yer (yazı boyunun 15 katı) kalana dek sırayla yer açar; her hücre ipucunu ve tıklamasını korur: çizim motorunun simgesi, koordinat sistemi hücresi ve Tam ekran (ikisi de sekme satırında da vardır), hiçbir nesne yalıtılmamışken Yalıt, en sonda yardımcı düğmelerinin iç boşluğu. Koordinat, seçim sayısı ve yardımcıların adları her zaman görünür.
 
 ### 7.8 İpucu
 

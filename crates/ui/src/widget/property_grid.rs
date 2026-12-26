@@ -51,9 +51,9 @@ pub(crate) const HEAD_GUTTER: f32 = 24.0;
 const PART_GAP: f32 = 10.0;
 
 /// What a row says when the selected objects' values differ.
-pub const VARIES: &str = "Çeşitli";
+pub const VARIES: &str = "*DEĞİŞİK*";
 
-/// Whether a shown value says the selection's values differ: “Çeşitli”, or “Çeşitli (2/3 nesnede)” of a common
+/// Whether a shown value says the selection's values differ: “*DEĞİŞİK*”, or “*DEĞİŞİK* (2/3 nesnede)” of a common
 /// attribute. It is drawn in the muted tone, not as a value (docs/adr/0748).
 pub fn varies(text: &str) -> bool {
     text.strip_prefix(VARIES)
@@ -737,10 +737,10 @@ mod tests {
 
     #[test]
     fn only_a_mixed_value_is_said_to_vary() {
-        assert!(varies("Çeşitli"));
-        assert!(varies("Çeşitli (2/3 nesnede)"));
-        assert!(!varies("Çeşitlik"));
-        assert!(!varies("Çeşitli renkler"));
+        assert!(varies("*DEĞİŞİK*"));
+        assert!(varies("*DEĞİŞİK* (2/3 nesnede)"));
+        assert!(!varies("*DEĞİŞİK*lik"));
+        assert!(!varies("Çeşitli"));
         assert!(!varies(""));
     }
 

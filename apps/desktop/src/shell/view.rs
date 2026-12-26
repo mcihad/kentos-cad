@@ -96,7 +96,7 @@ impl App {
             // “Model | Pafta 1 | +” under the drawing (sheets.rs).
             stack![
                 column![
-                    // The open drawings' tabs while there is more than one (doc_tabs.rs, docs/adr/0351 §3).
+                    // The open drawings' tabs (doc_tabs.rs, docs/adr/0351 §3, 9509).
                     self.doc_tabs_view(),
                     self.drawing_area(),
                     // Blok düzenleyici's bar in the tabs' place while it is open (block_editor.rs).
@@ -427,22 +427,36 @@ pub(crate) fn checklist_of(
     menu
 }
 
-/// The status bar's drafting aids, as the web's (`StatusBar.ts`).
-pub const STATUS_AIDS: [(&str, &str); 9] = [
-    ("draft.snap", "Kenet"),
+/// The status bar's drafting aids in their usual order (docs/adr/9509): the grid, what holds the pointer to a direction,
+/// tracking and snapping, how lines are drawn, what a click selects.
+pub const STATUS_AIDS: [(&str, &str); 10] = [
     ("draft.grid", "Izgara"),
     ("draft.ortho", "Orto"),
-    ("draft.rightAngle", "Dik açı"),
     ("draft.polar", "Kutupsal"),
+    ("draft.rightAngle", "Dik açı"),
     ("draft.tracking", "İzleme"),
+    ("draft.snap", "Kenet"),
+    ("view.lineWeights", "Kalınlık"),
+    ("view.transparency", "Saydamlık"),
     ("edit.selectFilter", "Süzgeç"),
     // Otomatik seçim (docs/adr/0622 §5): off, a click selects the active layer's objects alone.
     ("edit.autoSelect", "Oto. seçim"),
-    ("view.lineWeights", "Kalınlık"),
+];
+
+/// The status bar's other cells its ☰ shows and leaves out, by the names they are kept under.
+pub const STATUS_CELLS: [(&str, &str); 8] = [
+    ("coordinates", "Koordinatlar"),
+    ("space", "MODEL / KÂĞIT"),
+    ("scale", "Çizim ölçeği"),
+    ("level", "Kat"),
+    ("zoning", "Emsal ve TAKS"),
+    ("crs", "Koordinat sistemi"),
+    ("isolation", "Nesne yalıtımı"),
+    ("fullscreen", "Tam ekran"),
 ];
 
 /// The status bar's narrow-window steps: the engine's
-/// name, the coordinate system, the zoning's and the level's words, the aids' padding, the aids in one menu.
+/// icon, the coordinate system, the zoning's and the level's words, the aids' padding, the aids in one menu.
 const STATUS_STEPS: u8 = 8;
 
 /// A launcher's message: another tab, or a command the desktop runs.
@@ -692,6 +706,8 @@ pub(crate) mod ribbon;
 #[path = "view/area.rs"]
 mod area;
 
+#[path = "view/controls.rs"]
+pub(crate) mod controls;
 #[path = "view/status.rs"]
 mod status;
 

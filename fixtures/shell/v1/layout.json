@@ -24,7 +24,13 @@
   "magnifierX": 0,
   "magnifierY": 0,
   "layerColumns": "",
-  "layerTree": false
+  "layerTree": false,
+  "statusHidden": [
+   "draft.rightAngle",
+   "view.transparency"
+  ],
+  "viewControls": true,
+  "navigationBar": true
  },
  "fields": {
   "theme": {
@@ -121,6 +127,15 @@
   },
   "layerTree": {
    "kind": "boolean"
+  },
+  "statusHidden": {
+   "kind": "texts"
+  },
+  "viewControls": {
+   "kind": "boolean"
+  },
+  "navigationBar": {
+   "kind": "boolean"
   }
  },
  "limits": {
@@ -166,7 +181,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -193,7 +214,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -220,7 +247,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -247,7 +280,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -274,7 +313,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -301,12 +346,18 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
    "title": "every field kept, none a default",
-   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"blocks\",\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8,\"layerColumns\":\"name:211 on:44 sort:-color\",\"layerTree\":true}",
+   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"blocks\",\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8,\"layerColumns\":\"name:211 on:44 sort:-color\",\"layerTree\":true,\"statusHidden\":[\"draft.grid\"],\"viewControls\":false,\"navigationBar\":false}",
    "layout": {
     "theme": "light",
     "rightVisible": false,
@@ -334,7 +385,12 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "name:211 on:44 sort:-color",
-    "layerTree": true
+    "layerTree": true,
+    "statusHidden": [
+     "draft.grid"
+    ],
+    "viewControls": false,
+    "navigationBar": false
    }
   },
   {
@@ -361,7 +417,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -388,7 +450,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -415,7 +483,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -442,7 +516,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -473,7 +553,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -500,7 +586,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -527,7 +619,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -554,7 +652,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -581,7 +685,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -608,7 +718,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -635,7 +751,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   },
   {
@@ -662,7 +784,13 @@
     "magnifierX": 0,
     "magnifierY": 0,
     "layerColumns": "",
-    "layerTree": false
+    "layerTree": false,
+    "statusHidden": [
+     "draft.rightAngle",
+     "view.transparency"
+    ],
+    "viewControls": true,
+    "navigationBar": true
    }
   }
  ],

@@ -217,8 +217,8 @@ impl App {
             // The sheets' list's Ad ver: the name is typed in the list.
             "sheet.rename" => Sheet::StartRenameSheet(open?),
             "sheet.duplicate" => Sheet::DuplicateSheet(open?),
-            // As the tab's ×: said, and Geri al brings it back.
-            "sheet.delete" => Sheet::CloseTab(tab?),
+            // As the tab's menu: said, and Geri al brings it back.
+            "sheet.delete" => Sheet::RemoveSheet(open?),
             "sheet.moveLeft" => Sheet::MoveTab(tab?, tab? - 1),
             "sheet.moveRight" => Sheet::MoveTab(tab?, tab? + 1),
             "sheet.tool.select" => Sheet::Tool(Tool::Select),

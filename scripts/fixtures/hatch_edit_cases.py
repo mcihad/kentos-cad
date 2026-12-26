@@ -316,7 +316,7 @@ def cases():
         refused("Açık çizgi ada olmaz", edit({"kind": "addIslands", "uid": UID(4), "uids": [UID(6)]}), "not_closed",
                 "Nesne kapalı değil: ada alan, daire, tam elips ya da kapalı eğri olur.", "edit.uids[0]"),
         refused("İlişkili taramanın adası değil", edit({"kind": "removeIslands", "uid": UID(t), "uids": [UID(5)]}), "island_not_found",
-                "Verilen nesne taramanın adalarından biri değil; ilişkideki adaları Öznitelikler gösterir.", "edit.uids[0]",
+                "Verilen nesne taramanın adalarından biri değil; ilişkideki adaları Özellikler gösterir.", "edit.uids[0]",
                 steps_before=[tied_hatch_step()]),
         refused("İlişkili taramanın adası deliğin sırasıyla verilmez", edit({"kind": "removeIslands", "uid": UID(t), "holes": [0]}), "island_not_found",
                 "İlişkili taramanın adası nesnesiyle (uids) verilir; deliğin sırası onu izlemez.", "edit.holes", steps_before=[tied_hatch_step()]),

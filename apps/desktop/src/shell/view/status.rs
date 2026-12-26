@@ -1,7 +1,19 @@
 //! The command line with the running command's step and options, and the status bar: its narrow-window
 //! steps, drafting aids, the Çakışma menu, the cursor's coordinates and the engine's tip.
 
+use iced::widget::space;
+use kentos_ui::icon::icon;
+
 use super::*;
+
+/// The space in front, as the status bar and the sheets' say it.
+const MODEL: &str = "MODEL";
+/// The status bar's ☰.
+const CUSTOMIZE: &str = "<path d=\"M4 6h12M4 10h12M4 14h12\"/>";
+/// The aids with a list of their own under a ▾.
+const LISTED_AIDS: [&str; 3] = ["edit.selectFilter", "draft.snap", "draft.polar"];
+/// The angles polar tracking holds to, as the settings offer them.
+const POLAR_STEPS: [u16; 4] = [90, 45, 30, 15];
 
 impl App {
     /// The command line: one row, the history is the
@@ -147,16 +159,12 @@ impl App {
             })
     }
 
-    /// The status bar, as the web's (`StatusBar.ts`, DESIGN.md §7.7): the
-    /// cursor's coordinates, the newest message for its few seconds, then at
-    /// the right the selection, the drafting aids, the screen scale, the
-    /// work mode, the coordinate system, the cloud cells and the engine. In a
-    /// narrow window the least needed cell gives way first
-    /// until the message has room for a short line (10 × the type
-    /// size): the engine's name, the coordinate system (also in the tab
-    /// row), the screen scale, the cloud cells' words (their lamps stay),
-    /// the mode's name, the drafting aids' padding. Every cell keeps its
-    /// tip.
+    /// The status bar (DESIGN.md §7.7, docs/adr/9509): the cursor's coordinates, the newest message for its few
+    /// seconds, then at the right the selection, MODEL, the drafting aids, the drawing's scale, the level, the zoning,
+    /// the coordinate system, isolation, full screen and ☰, which shows and leaves out each. In a narrow window the
+    /// least needed cell gives way first until the message has room for a short line (10 × the type size): the engine's
+    /// icon, the coordinate system (also in the tab row), the words of the others, the drafting aids' padding, then the
+    /// aids go into one menu. Every cell keeps its tip.
     pub(crate) fn status_bar(&self) -> Element<'_, Message> {
         // A sheet in front: its cells (sheets.rs).
         if self.sheets.is_active() {
@@ -227,8 +235,11 @@ impl App {
             _ => "X —   Y —".to_owned(),
         };
         let f = self.format();
-        let mut bar = StatusBar::new().push(
-            Readout::new(label::mono(coordinates))
+        let shown = |id: &str| self.layout.status_shown(id);
+        let mut bar = StatusBar::new();
+        if shown("coordinates") {
+            bar = bar.push(
+                Readout::new(label::mono(coordinates))
                 .icon(Icon::Crosshair)
                 .tip(if f.ucs.is_some() {
                     format!(
@@ -243,8 +254,10 @@ impl App {
                         f.north_label()
                     )
                 }),
-        );
-        bar = bar.separator().push(self.flash_cell());
+            )
+            .separator();
+        }
+        bar = bar.push(self.flash_cell());
         if !self.selection.is_empty() {
             // The web's status cell: how many are selected, in the accent (DESIGN.md, durum çubuğu).
             let n = self.selection.len();
@@ -255,6 +268,16 @@ impl App {
                     }),
                 )
                 .tip("Seçili nesne sayısı; Esc seçimi kaldırır"),
+            );
+        }
+        // MODEL: the drawing is in front; a click goes to the sheets, as KÂĞIT on a sheet comes back (docs/adr/9509).
+        if shown("space") {
+            bar = bar.separator().push(
+                Readout::new(label::strong(MODEL))
+                    .on_press(Message::Run("sheet.open"))
+                    .tip(Tip::new("Model uzayı").body(
+                        "Çizim önde. Tıklayınca pafta öne gelir; paftadaki KÂĞIT düğmesi ve Model sekmesi buraya döner.",
+                    )),
             );
         }
         // The drafting aids: a lamp each, lit while on.
@@ -275,7 +298,7 @@ impl App {
                 .menu(move || self.compact_aids_menu()),
             );
         } else {
-            for (id, name) in STATUS_AIDS {
+            for (id, name) in self.shown_aids() {
                 bar = bar.push(self.status_aid(id, name, fit >= 7));
             }
         }
@@ -285,29 +308,34 @@ impl App {
             // unit's scales or typed.
             let scale = settings.plot_scale;
             let unit = settings.unit();
-            bar = bar.separator().push(
-                Readout::new(label::strong(kentos_project::scales::scale_text(scale)))
+            if shown("scale") {
+                bar = bar.separator().push(
+                    Readout::new(label::strong(kentos_project::scales::scale_text(scale)))
                     .icon(crate::icons::from_web(Some("plotScale")))
                     .tip(Tip::new("Çizim ölçeği").body(
                         "Yazılar ve ölçüler kâğıtta bu ölçekte okunacak boyda çizilir; çizimin kendisi gerçek boyundadır. Değiştirmek için tıklayın.",
                     ))
                     .menu(move || crate::annotation_scale::plot_scale_menu(scale, unit)),
-            );
+                );
+            }
             // Kat (docs/adr/0713): while the project has levels, the one new architectural objects go on; its
             // words stay longer than the mode's: what new objects get is worth the room.
-            if let Some(cell) = self.level_cell(fit < 7) {
+            if let Some(cell) = shown("level").then(|| self.level_cell(fit < 7)).flatten() {
                 bar = bar.separator().push(cell);
             }
             // Emsal ve TAKS (docs/adr/8030): while the project has a zoning; the limits while there is room, the
             // ratios alone until the lamps go compact, then its icon (and “!” past a limit) as Kat's.
-            if let Some(cell) = crate::zoning_badge::cell(self, (fit < 7).then_some(fit < 2)) {
+            if let Some(cell) = shown("zoning")
+                .then(|| crate::zoning_badge::cell(self, (fit < 7).then_some(fit < 2)))
+                .flatten()
+            {
                 bar = bar.separator().push(cell);
             }
             // Eski kesit (docs/adr/8042 §5): while a section is no longer what the model would draw.
             if let Some(cell) = crate::section_badge::cell(self) {
                 bar = bar.separator().push(cell);
             }
-            if fit < 2 {
+            if fit < 2 && shown("crs") {
                 // Clicked, Proje ayarları on its coordinate system page.
                 let cell = Readout::new(label::muted(crate::crs::project_name(settings)))
                     .icon(crate::icons::from_web(Some("crs")))
@@ -329,14 +357,122 @@ impl App {
         if let Some(cell) = self.extension_trouble_cell() {
             bar = bar.separator().push(cell);
         }
-        let engine = if fit < 1 { "wgpu" } else { "" };
-        bar.separator()
-            .push(
-                Readout::new(label::muted(engine))
+        // Room is made before the aids give up their names: Tam ekran (it is on the tab row too), then Yalıt while nothing
+        // is isolated.
+        if self.isolation_shown(fit) {
+            bar = bar.separator().push(self.isolation_cell());
+        }
+        // What the drawing engine did, while there is room.
+        if fit < 1 {
+            bar = bar.push(
+                Readout::new(space::horizontal().width(0))
                     .icon(Icon::Cube)
                     .tip(self.engine_tip()),
-            )
+            );
+        }
+        if fit < 3 && shown("fullscreen") {
+            bar = bar.push(
+                Readout::new(space::horizontal().width(0))
+                    .icon(crate::icons::from_web(Some("fullscreen")))
+                    .on_press(Message::Run("view.fullscreen"))
+                    .tip(if self.fullscreen {
+                        Tip::new("Tam ekrandan çık")
+                    } else {
+                        Tip::new("Tam ekran")
+                    }),
+            );
+        }
+        bar.push(
+            Readout::new(icon(Icon::Svg(CUSTOMIZE)).size(13.0))
+                .menu(move || self.status_menu())
+                .tip("Durum çubuğunda gösterilenler"),
+        )
+        .into()
+    }
+
+    /// The aids the status bar shows (its ☰).
+    fn shown_aids(&self) -> impl Iterator<Item = (&'static str, &'static str)> + '_ {
+        STATUS_AIDS
+            .into_iter()
+            .filter(|(id, _)| self.layout.status_shown(id))
+    }
+
+    /// Whether Yalıt has a cell with `fit` of the narrow-window steps taken: always while objects are isolated.
+    fn isolation_shown(&self, fit: u8) -> bool {
+        self.layout.status_shown("isolation")
+            && self
+                .document
+                .as_ref()
+                .is_some_and(|doc| fit < 5 || doc.model.objects_isolated())
+    }
+
+    /// Objects isolated or not, with what can be done about it.
+    fn isolation_cell(&self) -> Element<'_, Message> {
+        let isolated = self
+            .document
+            .as_ref()
+            .is_some_and(|doc| doc.model.objects_isolated());
+        let words: Element<'_, Message> = if isolated {
+            label::body("Yalıtılmış")
+                .style(|theme: &iced::Theme| text::Style {
+                    color: Some(Tokens::of(theme).accent),
+                })
+                .into()
+        } else {
+            space::horizontal().width(0).into()
+        };
+        Readout::new(words)
+            .icon(crate::icons::from_web(Some("layerIsolate")))
+            .menu(move || {
+                let menu = self.command_item(Menu::new(), "view.isolateObjects");
+                let menu = self
+                    .command_item(menu, "view.endObjectIsolation")
+                    .separator();
+                let menu = self.command_item(menu, "tool.layerIsolate");
+                self.command_item(menu, "layer.unisolate")
+            })
             .into()
+    }
+
+    /// ☰: every cell of the bar, ticked while it shows; the menu stays as they are ticked, the choice is kept.
+    pub fn status_menu(&self) -> Menu<Message> {
+        let row = |menu: Menu<Message>, (id, name): (&'static str, &'static str)| {
+            menu.check(name, self.layout.status_shown(id), Message::StatusCell(id))
+                .stay()
+        };
+        let menu = STATUS_CELLS[..2]
+            .iter()
+            .copied()
+            .fold(Menu::new().header("Durum çubuğu"), row)
+            .separator();
+        let menu = STATUS_AIDS.into_iter().fold(menu, row).separator();
+        STATUS_CELLS[2..].iter().copied().fold(menu, row)
+    }
+
+    /// Kutupsal ▾: the angle the pointer is held to; a choice turns it on.
+    fn polar_menu(&self) -> Menu<Message> {
+        let step = self.settings.number("drafting.polarIncrement");
+        POLAR_STEPS
+            .into_iter()
+            .fold(Menu::new().header("Kutupsal açı"), |menu, v| {
+                menu.radio(format!("{v}°"), step == f64::from(v), Message::PolarStep(v))
+            })
+            .separator()
+            .item(
+                "Çizim yardımcıları ayarları…",
+                Message::Cad(crate::cad::Event::Snap(crate::snap_menu::Event::Settings)),
+            )
+            .icon(crate::icons::from_web(Some("settings")))
+    }
+
+    /// A choice of Kutupsal ▾: the angle, and polar tracking on.
+    pub(crate) fn choose_polar_step(&mut self, step: u16) {
+        let _ = self.settings.choose(&[
+            ("drafting.polarIncrement", serde_json::Value::from(step)),
+            ("drafting.polar", serde_json::Value::Bool(true)),
+        ]);
+        self.apply_settings();
+        self.output(format!("Kutupsal izleme açık: {step}°"));
     }
 
     /// A drafting aid's toggle: its lamp lit while on; one the desktop does
@@ -379,6 +515,16 @@ impl App {
         if runs {
             toggle = toggle.on_press(Message::Run(id));
         }
+        // The kinds and the angle under the name's ▾, and under a right click.
+        toggle = match id {
+            "edit.selectFilter" => toggle.menu(move || self.select_filter_menu()),
+            "draft.snap" => toggle.menu(move || self.snap_cell_menu()),
+            "draft.polar" => toggle.menu(move || self.polar_menu()),
+            _ => toggle,
+        };
+        if id == "draft.polar" {
+            return ContextMenu::new(toggle, move |_| self.polar_menu()).into();
+        }
         // Seçim süzgeci's kinds on the cell's right-click menu (docs/adr/0187 §5).
         if id == "edit.selectFilter" {
             return ContextMenu::new(toggle, move |_| self.select_filter_menu()).into();
@@ -416,8 +562,24 @@ impl App {
         let text = |s: &str| s.chars().count() as f32 * size * 0.52;
         let cell = |s: &str, icon: bool| text(s) + 16.0 + if icon { 19.0 } else { 0.0 };
         const SEPARATOR: f32 = 9.0;
-        // The bar's padding, the coordinates and the message's separator.
-        let mut width = 12.0 + 28.0 * size * 0.6 + 35.0 + SEPARATOR;
+        let shown = |id: &str| self.layout.status_shown(id);
+        // An icon alone, and one with its menu's ▴.
+        const GLYPH: f32 = 37.0;
+        const MENU: f32 = 16.0;
+        // The bar's padding, the coordinates and the message's separator, ☰.
+        let mut width = 12.0 + GLYPH + MENU;
+        if shown("coordinates") {
+            width += 28.0 * size * 0.6 + 35.0 + SEPARATOR;
+        }
+        if shown("space") {
+            width += SEPARATOR + cell(MODEL, false) + 8.0;
+        }
+        if fit < 3 && shown("fullscreen") {
+            width += GLYPH;
+        }
+        if self.isolation_shown(fit) {
+            width += SEPARATOR + GLYPH + MENU;
+        }
         if !self.selection.is_empty() {
             width += SEPARATOR + cell(&format!("{} seçili", self.selection.len()), false);
         }
@@ -430,13 +592,18 @@ impl App {
             // The drawing scale (docs/adr/0626 §3), its icon, and the unit beside the coordinates.
             width += text(self.coordinate_unit());
             let scale = kentos_project::scales::scale_text(doc.settings().plot_scale);
-            width += SEPARATOR + cell(&scale, true);
+            if shown("scale") {
+                width += SEPARATOR + cell(&scale, true);
+            }
             // Kat (docs/adr/0713), as Senaryo, its words kept until the lamps fold.
-            if let Some(words) = self.level_words() {
+            if let Some(words) = shown("level").then(|| self.level_words()).flatten() {
                 width += SEPARATOR + if fit < 7 { cell(&words, true) } else { 35.0 };
             }
             // Emsal ve TAKS (docs/adr/8030), its limits while there is room, its icon and a “!” once tight.
-            if let Some((words, _)) = crate::zoning_badge::words(doc, fit < 2) {
+            if let Some((words, _)) = shown("zoning")
+                .then(|| crate::zoning_badge::words(doc, fit < 2))
+                .flatten()
+            {
                 width += SEPARATOR
                     + if fit < 7 {
                         cell(&words, true)
@@ -444,7 +611,7 @@ impl App {
                         35.0 + text("!")
                     };
             }
-            if fit < 2 {
+            if fit < 2 && shown("crs") {
                 width += SEPARATOR + cell(&crate::crs::project_name(doc.settings()), true);
             }
         }
@@ -452,7 +619,8 @@ impl App {
         if let Some(words) = self.works_words(fit >= 4) {
             width += SEPARATOR + cell(&words, true);
         }
-        width + SEPARATOR + if fit < 1 { cell("wgpu", true) } else { 35.0 }
+        // The engine's icon.
+        width + if fit < 1 { GLYPH } else { 0.0 }
     }
 
     /// How wide the drafting aids' lamps are, `compact` once the bar is tight: each its name as the interface's
@@ -462,10 +630,20 @@ impl App {
     pub fn status_aids_width(&self, compact: bool) -> f32 {
         let size = kentos_ui::theme::typography::body();
         let (pad, gap) = if compact { (6.0, 4.0) } else { (9.0, 6.0) };
-        STATUS_AIDS
-            .iter()
-            .map(|(_, name)| {
-                typography::measured_width(name, size, false) + 2.0 + 2.0 * pad + 6.0 + gap + 2.0
+        self.shown_aids()
+            .map(|(id, name)| {
+                let arrow = if LISTED_AIDS.contains(&id) {
+                    kentos_ui::widget::status_bar::ARROW_WIDTH
+                } else {
+                    0.0
+                };
+                typography::measured_width(name, size, false)
+                    + 2.0
+                    + 2.0 * pad
+                    + 6.0
+                    + gap
+                    + 2.0
+                    + arrow
             })
             .sum()
     }

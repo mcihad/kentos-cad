@@ -263,7 +263,7 @@ fn own_findings(doc: &Document, uid: Uuid, e: &Entity) -> Vec<InspectionFinding>
                 };
                 out.push(finding(uid, &sources, "dimension_override", InspectionSeverity::Warning, point,
                     format!("Ölçü yazısı elle değiştirilmiş. Gerçek: {actual} · Gösterilen: {}", read.shown),
-                    "Öznitelikler'de ölçü yazısını kontrol edin; ölçülen değeri göstermek için <> kullanın veya yazı değişikliğini kaldırın."));
+                    "Özellikler'de ölçü yazısını kontrol edin; ölçülen değeri göstermek için <> kullanın veya yazı değişikliğini kaldırın."));
             }
         }
         Entity::Leader(l) => {

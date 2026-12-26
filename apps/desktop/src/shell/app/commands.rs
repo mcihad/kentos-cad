@@ -89,6 +89,16 @@ impl App {
         self.recent_runs.truncate(12);
     }
 
+    /// A text typed to the running command, first among the ones typed again; ten kept.
+    pub(crate) fn note_typed(&mut self, text: &str) {
+        if text.is_empty() || !self.session.is_running() {
+            return;
+        }
+        self.recent_typed.retain(|t| t != text);
+        self.recent_typed.insert(0, text.to_owned());
+        self.recent_typed.truncate(10);
+    }
+
     /// The commands of `ids` last run, the latest first, five at most: a long menu's first rows.
     pub(crate) fn recent_of(&self, ids: &[&'static str]) -> Vec<&'static str> {
         self.recent_runs

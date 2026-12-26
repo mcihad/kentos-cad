@@ -41,6 +41,7 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(follow_selection_layers),
     hook!(follow_scene_browse),
     hook!(follow_selection_tab),
+    hook!(follow_activity),
     // The key tips follow what the ribbon shows now (ribbon_keys.rs): the selection's tab is followed first, so the
     // keyboard's targets are those of the tab on screen.
     hook!(refresh_key_tips).after(&["follow_selection_tab"]),

@@ -58,6 +58,9 @@ pub fn height() -> f32 {
     typography::scaled(HEIGHT)
 }
 
+/// The width of the ▾ of a switch with a list ([`Toggle::menu`]).
+pub const ARROW_WIDTH: f32 = 16.0;
+
 fn item_height() -> f32 {
     typography::scaled(ITEM_HEIGHT)
 }
@@ -228,6 +231,7 @@ pub struct Toggle<'a, Message> {
     description: Option<String>,
     compact: bool,
     on_press: Option<Message>,
+    menu: Option<Box<dyn Fn() -> Menu<Message> + 'a>>,
 }
 
 impl<'a, Message: Clone + 'a> Toggle<'a, Message> {
@@ -241,7 +245,14 @@ impl<'a, Message: Clone + 'a> Toggle<'a, Message> {
             description: None,
             compact: false,
             on_press: None,
+            menu: None,
         }
+    }
+
+    /// The switch's own list, opened by the small ▾ after its name (the kinds of Kenet, the angles of Kutupsal).
+    pub fn menu(mut self, menu: impl Fn() -> Menu<Message> + 'a) -> Self {
+        self.menu = Some(Box::new(menu));
+        self
     }
 
     /// İpucunun gövdesi: anahtarın ne yaptığı.
@@ -348,7 +359,7 @@ impl<'a, Message: Clone + 'a> From<Toggle<'a, Message>> for Element<'a, Message>
             (false, None) => 9,
             (false, Some(_)) => 8,
         };
-        tip(
+        let switch = tip(
             button(content.push(label::body(toggle.label)))
                 .on_press_maybe(toggle.on_press)
                 .padding([0, padding])
@@ -356,6 +367,16 @@ impl<'a, Message: Clone + 'a> From<Toggle<'a, Message>> for Element<'a, Message>
                 .style(style::button::status_toggle(lit)),
             description,
             tooltip::Position::Top,
-        )
+        );
+        let Some(menu) = toggle.menu else {
+            return switch;
+        };
+        let arrow = container(icon(Icon::ChevronUp).size(10.0).tone(Tone::Muted))
+            .width(ARROW_WIDTH)
+            .center_x(ARROW_WIDTH)
+            .center_y(item_height());
+        row![switch, MenuButton::new(arrow, menu)]
+            .align_y(Center)
+            .into()
     }
 }

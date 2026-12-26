@@ -247,7 +247,7 @@ def issues(st, tree, entities, settings):
     if st.get("byLayer") and own:
         out.append(issue("ownLook", "Katmana göre", objects=own,
                          message=f"{own} nesnenin kendi rengi, çizgi tipi ya da kalınlığı var; standartta nesneler görünüşünü katmanından "
-                                 "alır. Özellik kopyala ya da Öznitelikler'in “Katmana göre”siyle düzeltin."))
+                                 "alır. Özellik kopyala ya da Özellikler'in “Katmana göre”siyle düzeltin."))
     return out
 
 

@@ -616,7 +616,7 @@ pub(crate) fn pages(
                 ("kesiti", "Kesiti")
             };
             notes.push(format!(
-                "{} eski: plan çıkarıldığından beri değişti; paftası eski {what} gösterir. {it} seçip Öznitelikler › \
+                "{} eski: plan çıkarıldığından beri değişti; paftası eski {what} gösterir. {it} seçip Özellikler › \
                  Durum › Yeniden çiz ile güncelleyin",
                 row.name
             ));
@@ -661,7 +661,7 @@ pub(crate) fn pages(
     if sections > 0 && section_scale != scale {
         notes.push(format!(
             "Kesit ve görünüşler çizimin ölçeğinde (1/{section_scale}) basıldı, planlar 1/{scale}: yazıları ancak o \
-             ölçekte doğru boydadır. Planlarla aynı ölçek için Öznitelikler › Çizim ölçeğini 1/{scale} yapıp onları \
+             ölçekte doğru boydadır. Planlarla aynı ölçek için Özellikler › Çizim ölçeğini 1/{scale} yapıp onları \
              yeniden çizin"
         ));
     }

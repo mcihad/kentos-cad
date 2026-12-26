@@ -147,6 +147,9 @@ pub(super) fn place_methods(tabs: &mut [Tab], methods: &[Entry]) {
     for panel in tabs.iter_mut().flat_map(|t| t.panels.iter_mut()) {
         for item in &mut panel.items {
             match item {
+                // Only chosen methods, none of them the tool itself: the list is as written (Geometrik and Boyutsal
+                // part one tool's between them, docs/adr/9509).
+                Item::Split { entries, .. } if entries.iter().all(|e| e.option.is_some()) => {}
                 Item::Split { entries, .. } => {
                     for m in methods.iter().filter(|m| m.option.is_some()) {
                         let Some(last) = entries.iter().rposition(|e| e.id == m.id) else {

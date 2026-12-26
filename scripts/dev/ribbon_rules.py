@@ -97,7 +97,8 @@ class Ribbon:
             for tool in dict.fromkeys(e["command"] for e in entries):
                 taken = {e.get("option") for e in entries if e["command"] == tool}
                 extra = [m for m in self.methods.get(tool, []) if m.get("option") and m["option"] not in taken]
-                if extra:
+                # A list of chosen methods alone is as written (reading.rs `place_methods`).
+                if extra and None in [e.get("option") for e in entries]:
                     at = len(rows) - [c for c, _ in rows][::-1].index(tool)
                     rows[at:at] = [(tool, rows[at - 1][1])] * len(extra)
             # A group's title before its first row (the list's sections).

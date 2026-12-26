@@ -514,7 +514,7 @@ pub fn issues(doc: &Document, standard: &DrawingStandard) -> Vec<StandardIssue> 
             own,
             false,
             format!(
-                "{own} nesnenin kendi rengi, çizgi tipi ya da kalınlığı var; standartta nesneler görünüşünü katmanından alır. Özellik kopyala ya da Öznitelikler'in “Katmana göre”siyle düzeltin."
+                "{own} nesnenin kendi rengi, çizgi tipi ya da kalınlığı var; standartta nesneler görünüşünü katmanından alır. Özellik kopyala ya da Özellikler'in “Katmana göre”siyle düzeltin."
             ),
         );
     }

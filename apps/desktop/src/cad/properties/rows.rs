@@ -1,4 +1,4 @@
-//! What Öznitelikler shows, as data: the
+//! What Özellikler shows, as data: the
 //! summary over the grid, the header's meta, and the sections and rows for
 //! no selection, one object and several, each row with its editor. The view
 //! draws them (`properties::view`); the edits come back as `Event`s.
@@ -14,6 +14,7 @@ use kentos_interaction::{
 };
 use kentos_interaction::{leader, text};
 use kentos_ui::icon::Icon;
+use kentos_ui::widget::property_grid::VARIES;
 
 use super::{ArchField, Event, Field, Spot};
 
@@ -55,6 +56,8 @@ pub struct Panel {
     /// is not being edited.
     pub notice: Option<Cow<'static, str>>,
     pub sections: Vec<Section>,
+    /// The one object's kind: its own values have that kind's headings (`arrange`).
+    pub kind: Option<&'static str>,
     /// All selected types; a property-only filter never changes scene selection.
     pub types: Vec<(&'static str, usize)>,
     pub total: usize,
@@ -109,8 +112,7 @@ pub struct Row {
     pub source: Option<&'static str>,
     /// The stored figure an edit starts from when `value` shows it rounded (a point's elevation, UR2-015).
     pub full: Option<String>,
-    /// Changed here, but not now: its layer is locked, or its style or its level sets it (`source` says which). It
-    /// keeps its place among what changes (docs/adr/9254).
+    /// Changed here, but not now: its layer is locked, or its style or its level sets it (`source` says which).
     pub held: bool,
 }
 
@@ -347,6 +349,7 @@ pub(crate) fn panel(
             sections: std::iter::once(document_section(doc))
                 .chain(zoning_section(doc))
                 .collect(),
+            kind: None,
             types: Vec::new(),
             total: 0,
         },
@@ -368,6 +371,7 @@ pub(crate) fn panel(
                 meta: Some(format!("#{}", base.id)),
                 notice: locked_words(1, usize::from(locked)),
                 sections,
+                kind: Some(one.kind()),
                 types: Vec::new(),
                 total: 1,
             }
@@ -404,6 +408,7 @@ pub(crate) fn panel(
                 meta: Some(format!("{} nesne", many.len())),
                 notice: locked_words(many.len(), locked),
                 sections,
+                kind: None,
                 types: Vec::new(),
                 total: many.len(),
             }
@@ -431,6 +436,7 @@ fn fixed_number(n: f64, places: usize) -> f64 {
 }
 
 mod document;
+pub(super) use document::current_section;
 use document::*;
 
 mod look;

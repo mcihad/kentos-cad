@@ -141,7 +141,7 @@ pub fn levels_in_use(
             (true, 0) => continue,
             (false, 0) => (
                 format!("{} anıyor", listed(&objects)),
-                "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın.",
+                "Önce bu nesnelere başka kat verin (seçip Özellikler › Kat) ya da katı bırakın.",
             ),
             (true, n) => (
                 format!("{n} pafta penceresi gösteriyor"),
