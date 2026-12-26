@@ -1296,8 +1296,8 @@ fn cad_entities_flatten() -> CommandDescriptor {
                 output: None,
             },
             CommandExample {
-                title: "Kotları 0 düzlemine getir, ölçüleri de kaldır".into(),
-                input: json!({ "uids": ["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"], "plane": 0.0, "measures": true }),
+                title: "Kotları 0 düzlemine getir".into(),
+                input: json!({ "uids": ["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"], "plane": 0.0 }),
                 output: None,
             },
         ],

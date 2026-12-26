@@ -518,12 +518,12 @@ class _EntitiesBreak(LocalCommand[EntitiesBreak, EntitiesEdited, EntitiesEditPla
     yardımcı çizgi ve ışın kırılır; öbürleri not_breakable. Kilitli katmandaki nesne
     kırılmaz. Nesnenin yerini ilk parça alır, öbür parçalar ondan yeni nesnelerdir. Her
     parça nesnenin taşıdıklarını alır: katman, renk, kalınlık, çizgi tipi, saydamlık,
-    sembol, öznitelikler, etiket ve ekler; kot, ölçü (M) ve genişlikler köşeleriyle
-    gider. İlişkili ölçünün nesnedeki noktası üstünde durduğu parçayı izler, silinen
-    kısımdaysa kopar (vertex_gone). Parçaları paylaşılan geometri çekirdeği bulur;
-    bulamadığında break_failed çekirdeğin sözüyle döner. Çıktı ve plan
-    cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse
-    hiçbir şey yazılmaz, sonuç conflict olur.
+    sembol, öznitelikler, etiket ve ekler; kot ve genişlikler köşeleriyle gider.
+    İlişkili ölçünün nesnedeki noktası üstünde durduğu parçayı izler, silinen kısımdaysa
+    kopar (vertex_gone). Parçaları paylaşılan geometri çekirdeği bulur; bulamadığında
+    break_failed çekirdeğin sözüyle döner. Çıktı ve plan cad.entities.edit'inkidir.
+    expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
+    conflict olur.
     """
     __slots__ = ()
     id = "cad.entities.break"
@@ -552,11 +552,11 @@ class _EntitiesBreak(LocalCommand[EntitiesBreak, EntitiesEdited, EntitiesEditPla
         öbürleri not_breakable. Kilitli katmandaki nesne kırılmaz. Nesnenin yerini ilk parça
         alır, öbür parçalar ondan yeni nesnelerdir. Her parça nesnenin taşıdıklarını alır:
         katman, renk, kalınlık, çizgi tipi, saydamlık, sembol, öznitelikler, etiket ve
-        ekler; kot, ölçü (M) ve genişlikler köşeleriyle gider. İlişkili ölçünün nesnedeki
-        noktası üstünde durduğu parçayı izler, silinen kısımdaysa kopar (vertex_gone).
-        Parçaları paylaşılan geometri çekirdeği bulur; bulamadığında break_failed çekirdeğin
-        sözüyle döner. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse
-        ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+        ekler; kot ve genişlikler köşeleriyle gider. İlişkili ölçünün nesnedeki noktası
+        üstünde durduğu parçayı izler, silinen kısımdaysa kopar (vertex_gone). Parçaları
+        paylaşılan geometri çekirdeği bulur; bulamadığında break_failed çekirdeğin sözüyle
+        döner. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim
+        o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -2271,7 +2271,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         *,
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
-        measures: bool | Unset = UNSET,
         plane: float | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -2290,7 +2289,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
             doc: The drawing it works on.
             uids: The objects' persistent ids, at least one; a repeated one counts once.
             expected_revision:
-            measures: Remove the measures (M) too; absent: they stay (a route's measure is not geometry).
             plane: The level every elevation becomes, m; absent: the elevations are removed (a vertex without one is not 0).
                 A vertex without an elevation stays without one either way. Unit: elevation.
             request_id: Names this write: sent again with the same call it is answered as
@@ -2308,7 +2306,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         return self.execute_input(doc, EntitiesFlatten(
             uids=list(uids),
             expected_revision=expected_revision,
-            measures=measures,
             plane=plane,
         ), request_id=request_id, expected=expected)
 
@@ -2319,7 +2316,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         *,
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
-        measures: bool | Unset = UNSET,
         plane: float | None | Unset = UNSET,
     ) -> EntitiesFlattened:
         """What it would write, with nothing written; the plan's ``revision``, given as
@@ -2328,7 +2324,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         return self.plan_input(doc, EntitiesFlatten(
             uids=list(uids),
             expected_revision=expected_revision,
-            measures=measures,
             plane=plane,
         ))
 
@@ -2339,7 +2334,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         *,
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
-        measures: bool | Unset = UNSET,
         plane: float | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
@@ -2348,7 +2342,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         return self.validate_input(doc, EntitiesFlatten(
             uids=list(uids),
             expected_revision=expected_revision,
-            measures=measures,
             plane=plane,
         ))
 
@@ -2359,7 +2352,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         *,
         uids: Sequence[str],
         expected_revision: str | None | Unset = UNSET,
-        measures: bool | Unset = UNSET,
         plane: float | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
@@ -2373,7 +2365,6 @@ class _EntitiesFlatten(LocalCommand[EntitiesFlatten, EntitiesFlattened, Entities
         return self.answer_input(doc, EntitiesFlatten(
             uids=list(uids),
             expected_revision=expected_revision,
-            measures=measures,
             plane=plane,
         ), op=op, request_id=request_id, expected=expected)
 
@@ -3143,12 +3134,12 @@ class _EntitiesLengthen(LocalCommand[EntitiesLengthen, EntitiesEdited, EntitiesE
     yere gider). Çizgi, yay, elips yayı ve tek parçalı açık çoklu çizgi uzar ya da
     kısalır; kapalı çoklu çizgi, alan, daire, bütün elips ve eğri not_lengthenable.
     Uzatma uç kenarı kendi doğrusunda, çemberinde ya da elipsinde sürdürür: kenarlar
-    genişliklerini korur, taşınan ucun kotu ve ölçüsü (M) uç kenar boyunca uzunlukla
-    sürer. Kısaltma yolu keser: kalan köşeler kendilerininkini, yeni uç kesilen
-    kenarınkini uzunlukla alır. Yeni uzunluk sıfırdan büyük değilse invalid_length, yay
-    ya da yaylı kenar kendini kapatırsa arc_closes, açı yay dışında angle_needs_arc.
-    Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    genişliklerini korur, taşınan ucun kotu uç kenar boyunca uzunlukla sürer. Kısaltma
+    yolu keser: kalan köşeler kendilerininkini, yeni uç kesilen kenarınkini uzunlukla
+    alır. Yeni uzunluk sıfırdan büyük değilse invalid_length, yay ya da yaylı kenar
+    kendini kapatırsa arc_closes, açı yay dışında angle_needs_arc. Çıktı ve plan
+    cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse
+    hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.entities.lengthen"
@@ -3178,13 +3169,12 @@ class _EntitiesLengthen(LocalCommand[EntitiesLengthen, EntitiesEdited, EntitiesE
         noktasına nesnenin kendi yolu boyunca en yakın yere gider). Çizgi, yay, elips yayı
         ve tek parçalı açık çoklu çizgi uzar ya da kısalır; kapalı çoklu çizgi, alan, daire,
         bütün elips ve eğri not_lengthenable. Uzatma uç kenarı kendi doğrusunda, çemberinde
-        ya da elipsinde sürdürür: kenarlar genişliklerini korur, taşınan ucun kotu ve ölçüsü
-        (M) uç kenar boyunca uzunlukla sürer. Kısaltma yolu keser: kalan köşeler
-        kendilerininkini, yeni uç kesilen kenarınkini uzunlukla alır. Yeni uzunluk sıfırdan
-        büyük değilse invalid_length, yay ya da yaylı kenar kendini kapatırsa arc_closes,
-        açı yay dışında angle_needs_arc. Çıktı ve plan cad.entities.edit'inkidir.
-        expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur.
+        ya da elipsinde sürdürür: kenarlar genişliklerini korur, taşınan ucun kotu uç kenar
+        boyunca uzunlukla sürer. Kısaltma yolu keser: kalan köşeler kendilerininkini, yeni
+        uç kesilen kenarınkini uzunlukla alır. Yeni uzunluk sıfırdan büyük değilse
+        invalid_length, yay ya da yaylı kenar kendini kapatırsa arc_closes, açı yay dışında
+        angle_needs_arc. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision
+        verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
@@ -3452,11 +3442,11 @@ class _EntitiesOffset(LocalCommand[EntitiesOffset, EntitiesOffsetMade, EntitiesO
     Ötele aracı, Python ve ajan aynı nesneyi aynı mesafeyle öteleyince aynı kopyayı
     bulur. Kopya kaynağının katmanını, rengini ve çizgi kalınlığını alır;
     özniteliklerini, etiketini, simgesini ve eklerini almaz; köşeler kaynağın
-    köşelerinin kotunu ve ölçüsünü (M) taşır. Yapılamayan kopya (merkezini geçen daire,
-    içe dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey
-    yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. expectedRevision
-    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan
-    yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar.
+    köşelerinin kotunu taşır. Yapılamayan kopya (merkezini geçen daire, içe dönen yay)
+    offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey yazılmaz.
+    Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. expectedRevision verilmişse
+    ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan yazmadan
+    kopyaları gösterir; planın sürümüyle yazma planı yazar.
     """
     __slots__ = ()
     id = "cad.entities.offset"
@@ -3503,12 +3493,11 @@ class _EntitiesOffset(LocalCommand[EntitiesOffset, EntitiesOffsetMade, EntitiesO
         çekirdeği hesaplar: Ötele aracı, Python ve ajan aynı nesneyi aynı mesafeyle
         öteleyince aynı kopyayı bulur. Kopya kaynağının katmanını, rengini ve çizgi
         kalınlığını alır; özniteliklerini, etiketini, simgesini ve eklerini almaz; köşeler
-        kaynağın köşelerinin kotunu ve ölçüsünü (M) taşır. Yapılamayan kopya (merkezini
-        geçen daire, içe dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya
-        yapılamazsa hiçbir şey yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey
-        yazılmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
-        yazılmaz, sonuç conflict olur. Plan yazmadan kopyaları gösterir; planın sürümüyle
-        yazma planı yazar.
+        kaynağın köşelerinin kotunu taşır. Yapılamayan kopya (merkezini geçen daire, içe
+        dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey
+        yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. expectedRevision
+        verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan
+        yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar.
 
         Args:
             doc: The drawing it works on.
@@ -4253,9 +4242,9 @@ class _EntitiesReverse(LocalCommand[EntitiesReverse, EntitiesEdited, EntitiesEdi
     biçimde, öbür yöne çevirir; tek geri alma adımı “Yönü çevir”. Çizginin uçları yer
     değiştirir; çoklu çizgi, kapalı çoklu çizgi, alan (delikleriyle), eğri ve NURBS
     eğrisi geriye doğru gider, yayları öbür yöne döner. Her nesne kimliğini ve
-    taşıdıklarını korur; kot, ölçü (M) ve genişlikler köşeleriyle gider, yani onlar da
-    tersine döner; ilişkili ölçünün noktası nesnedeki yerinde kalır. Yay, daire ve elips
-    hep saat yönünün tersine gider: onlar ve yönsüz türler not_reversible, kilitli
+    taşıdıklarını korur; kot ve genişlikler köşeleriyle gider, yani onlar da tersine
+    döner; ilişkili ölçünün noktası nesnedeki yerinde kalır. Yay, daire ve elips hep
+    saat yönünün tersine gider: onlar ve yönsüz türler not_reversible, kilitli
     katmandakiler layer_locked uyarısıyla atlanır; hiçbiri çevrilemezse ret. Çıktı ve
     plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde
     değilse hiçbir şey yazılmaz, sonuç conflict olur.
@@ -4282,10 +4271,10 @@ class _EntitiesReverse(LocalCommand[EntitiesReverse, EntitiesEdited, EntitiesEdi
         """Yönü çevir: Kalıcı kimlikleriyle verilen nesneleri aynı biçimde, öbür yöne çevirir;
         tek geri alma adımı “Yönü çevir”. Çizginin uçları yer değiştirir; çoklu çizgi,
         kapalı çoklu çizgi, alan (delikleriyle), eğri ve NURBS eğrisi geriye doğru gider,
-        yayları öbür yöne döner. Her nesne kimliğini ve taşıdıklarını korur; kot, ölçü (M)
-        ve genişlikler köşeleriyle gider, yani onlar da tersine döner; ilişkili ölçünün
-        noktası nesnedeki yerinde kalır. Yay, daire ve elips hep saat yönünün tersine gider:
-        onlar ve yönsüz türler not_reversible, kilitli katmandakiler layer_locked uyarısıyla
+        yayları öbür yöne döner. Her nesne kimliğini ve taşıdıklarını korur; kot ve
+        genişlikler köşeleriyle gider, yani onlar da tersine döner; ilişkili ölçünün noktası
+        nesnedeki yerinde kalır. Yay, daire ve elips hep saat yönünün tersine gider: onlar
+        ve yönsüz türler not_reversible, kilitli katmandakiler layer_locked uyarısıyla
         atlanır; hiçbiri çevrilemezse ret. Çıktı ve plan cad.entities.edit'inkidir.
         expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
         conflict olur.

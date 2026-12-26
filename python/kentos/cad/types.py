@@ -50,17 +50,7 @@ UNITS: dict[str, str] = {
     "area": "Projenin düzleminde alan: m² (units.area).",
     "elevation": "Düşey metre: kot, z, yükseklik.",
     "volume": "Hacim: m³ (alan × düşey metre).",
-    "volume-m": "Taşıma momenti: m³·m (hacim × taşıma uzaklığı).",
-    "discharge": "Debi: m³/s.",
-    "velocity": "Hız: m/s.",
-    "rainfall": "Yağış şiddeti: mm/sa.",
-    "area-per-person": "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan).",
-    "density": "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu).",
-    "money": "Para: tanımın para biriminde.",
-    "money/volume": "Birim fiyat: para / m³, tanımın para biriminde.",
-    "money/volume-km": "Taşıma birim fiyatı: para / (m³·km), tanımın para biriminde.",
     "m": "Her sistemde metre: izdüşümün parametreleri, ölçme doğrulukları.",
-    "measure": "Rotanın ölçüsü (M), rotanın kendi biriminde.",
     "constraint": "Ölçü kısıtının değeri: uzunlukta metre, açıda radyan.",
     "parameter": "Kısıt parametresinin kendi biriminde: uzunluk çizim biriminde, açı projenin açı biriminde, sayı birimsiz.",
     "paper-mm": "Kâğıtta milimetre: kalınlık, kâğıttaki yazı yüksekliği, pafta boyları.",
@@ -73,12 +63,9 @@ UNITS: dict[str, str] = {
     "deg": "Derece; yön ise doğudan saat yönünün tersine (alanın açıklaması başkasını söylemiyorsa).",
     "rad": "Radyan; yön ise doğudan saat yönünün tersine (alanın açıklaması başkasını söylemiyorsa).",
     "azimuth-deg": "Kuzeyden saat yönünde derece.",
-    "survey-angle": "Ölçme açısı girdinin unit'inde, yoksa projenin açı biriminde (grad ya da derece); saat yönünde.",
     "1": "Birimsiz sayı: çarpan, oran, büküm, saydamlık (0–1), ağırlık, öncelik, katsayı.",
     "percent": "Yüzde (0–100).",
-    "station-grade": "Km (m) ve o km'deki eğim oranı çifti: dever çizelgesinin kırık noktaları.",
-    "grade": "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Boyuna eğim, enine eğim ve dever bununla yazılır, ekranda yüzdeye açıkça çevrilir.",
-    "ppm": "Milyonda bir.",
+    "grade": "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Ekranda yüzdeye açıkça çevrilir.",
     "pattern": "Tarama deseninin tanımının birimi; taramanın ölçeğiyle çarpılınca metre.",
     "count": "Adet.",
     "index": "0'dan başlayan sıra.",
@@ -86,39 +73,11 @@ UNITS: dict[str, str] = {
     "insunits": "DXF'in $INSUNITS birim kodu: 1 inç, 2 fit, 4 mm, 5 cm, 6 m, 21 ABD ölçme fiti …; 0 birimsiz.",
     "epsg": "Koordinat sisteminin EPSG kodu; 0: yok (yerel proje).",
     "scale": "Ölçeğin paydası: 1:N'nin N'si.",
-    "zoom": "Karo düzeyi.",
     "bytes": "Bayt.",
     "version": "Sürüm numarası.",
     "value": "Verinin kendi birimi: kuralın eşiği, alanın değeri.",
-    "km/h": "Kilometre bölü saat.",
-    "t/m3": "Yoğunluk: ton bölü metreküp.",
-    "m2/s": "Metre başına debi: m³/s bölü metre, birim genişlikten geçen su (yolu aşan suyun metresi).",
-    "m/s2": "Metre bölü saniye kare: ivme ve yavaşlama.",
-    "m/s3": "Metre bölü saniye küp: ivmenin değişme hızı (klotoidde konfor).",
-    "s": "Saniye.",
-    "m2": "Metre kare: bir konum kovaryansının ve varyansının birimi (σ²).",
-    "day-min": "Günün dakikası: 0 gece yarısı, 1440 ertesi gece yarısı (07:30 450'dir).",
     "system": "Adı verilen koordinat sisteminin kendi birimi.",
-    "arcsec": "Yay saniyesi (″).",
-    "year": "Ondalık yıl: koordinat epoku (2023.5 yılın ortası).",
-    "m/yr": "Yılda metre: bir noktanın hızı, yer merkezli X, Y, Z (TUSAGA-Aktif istasyonlarının yayımlanan hızları gibi).",
-    "size-unit": "Birimi yanındaki sizeUnit alanının söylediği: piksel ya da projenin uzunluğu.",
-    "px/length": "Görünümün ölçeği: ekran pikseli bölü projenin uzunluk birimi (px/m).",
-    "ms": "Milisaniye: bir işin süresi.",
-    "1/m": "Eğrilik: metrede dönüş (radyan bölü metre), 1/yarıçap; sola dönüş artı.",
-    "m/%": "Düşey kurbun K değeri: yatay metre bölü yüzde eğim farkı.",
-    "1/m2": "Yoğunluk: metrekare başına sayı (nokta bölü m²).",
-    "t": "Ton: kütle (1000 kg).",
-    "kg": "Kilogram: kütle.",
-    "kW": "Kilovat: güç.",
-    "kWh": "Kilovatsaat: iş ve enerji.",
-    "min": "Dakika.",
     "h": "Saat.",
-    "L": "Litre: yakıt.",
-    "L/kWh": "Litre bölü kilovatsaat: motorun özgül yakıt tüketimi.",
-    "L/h": "Litre bölü saat: rölantide yakıt.",
-    "kg/L": "Kilogram bölü litre: yakıtın litresinin salımı.",
-    "volume/h": "Saatte hacim: üretim.",
     "W/m2K": "Isıl geçirgenlik: watt bölü metrekare kelvin (TS 825'in U değeri).",
 }
 
@@ -2024,7 +1983,7 @@ HatchWayName = Literal["object", "lines"]
 class HeightKind(_StrEnum):
     """What a drawing's elevations are.
 
-    - ``ellipsoidal``: Heights above the horizontal datum's ellipsoid (a GNSS receiver's).
+    - ``ellipsoidal``: Heights above the horizontal datum's ellipsoid.
     - ``orthometric``: Heights above a geoid or a mean sea level (levelling's).
     - ``unknown``: Not said: what `cad.settings.set` takes to forget the project's. A project never keeps it (its settings leave `heights` out instead).
     """
@@ -10912,13 +10871,10 @@ class AreaPart(_Model):
     Attributes:
         pts: Its vertices, each with its elevation when the part has any (`null` for a vertex without one). Unit: length.
         bulges: Unit: 1.
-        ms: A polyline's part's measures, as the polyline's own `ms`;
-            an area's part has none. Unit: measure.
     """
     pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     holes: list[RingGeometry] | None | Unset = UNSET
-    ms: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -10927,8 +10883,6 @@ class AreaPart(_Model):
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.holes is not UNSET:
             out["holes"] = None if self.holes is None else [e0.to_json() for e0 in self.holes]
-        if self.ms is not UNSET:
-            out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
         return out
 
     @classmethod
@@ -10938,7 +10892,6 @@ class AreaPart(_Model):
             pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             holes=UNSET if "holes" not in data else None if data["holes"] is None else [RingGeometry.from_json(e0) for e0 in data["holes"]],
-            ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
         )
 
 
@@ -21595,7 +21548,7 @@ class EntitiesBreak(_Model):
     pieces, the first in its place keeping its id, the others new objects
     from it. Every piece keeps what the object carried (docs/adr/0296): its
     layer, colour, line weight, line type, transparency, symbol, attributes,
-    label and attachments; its elevations, measures and widths go with the
+    label and attachments; its elevations and widths go with the
     vertices where they lie. An associative dimension's point on the object
     follows the piece it lies on, or breaks (`vertex_gone`) when it lay in
     the part taken away. Lines, polylines, areas, arcs, circles, ellipses,
@@ -22490,7 +22443,7 @@ class EntitiesFillet(_Model):
 @dataclass(kw_only=True, slots=True)
 class EntitiesFlatten(_Model):
     """Input of `cad.entities.flatten` v1: the objects (points, lines, polylines and areas with their parts and holes)
-    whose vertex elevations go, or become `plane`; with `measures`, whose measures go too. An object with neither
+    whose vertex elevations go, or become `plane`. An object with none
     to change is left as it is; nothing to change at all is `nothing_to_flatten`. Other kinds hold no elevation and
     are passed over.
 
@@ -22499,13 +22452,11 @@ class EntitiesFlatten(_Model):
     warning `layer_locked`), `nothing_to_flatten`.
     Attributes:
         uids: The objects' persistent ids, at least one; a repeated one counts once.
-        measures: Remove the measures (M) too; absent: they stay (a route's measure is not geometry).
         plane: The level every elevation becomes, m; absent: the elevations are removed (a vertex without one is not 0).
             A vertex without an elevation stays without one either way. Unit: elevation.
     """
     uids: list[str]
     expected_revision: str | None | Unset = UNSET
-    measures: bool | Unset = UNSET
     plane: float | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -22513,8 +22464,6 @@ class EntitiesFlatten(_Model):
         out["uids"] = list(self.uids)
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
-        if self.measures is not UNSET:
-            out["measures"] = self.measures
         if self.plane is not UNSET:
             out["plane"] = None if self.plane is None else float(self.plane)
         return out
@@ -22524,7 +22473,6 @@ class EntitiesFlatten(_Model):
         return cls(
             uids=list(data["uids"]),
             expected_revision=data.get("expectedRevision", UNSET),
-            measures=data.get("measures", UNSET),
             plane=UNSET if "plane" not in data else None if data["plane"] is None else float(data["plane"]),
         )
 
@@ -22536,14 +22484,12 @@ class EntitiesFlattened(_Model):
         changed: The objects changed, by persistent id, in the input's order.
         ids: Their slots, in the same order. Unit: id.
         vertices: The vertices whose elevation went or changed. Unit: count.
-        measures: The measures removed. Unit: count.
         z_max: Unit: elevation.
         z_min: The lowest and highest elevation those vertices had, m. Unit: elevation.
     """
     changed: list[str]
     ids: list[int]
     vertices: int
-    measures: int
     revision: str
     z_max: float | None | Unset = UNSET
     z_min: float | None | Unset = UNSET
@@ -22553,7 +22499,6 @@ class EntitiesFlattened(_Model):
         out["changed"] = list(self.changed)
         out["ids"] = list(self.ids)
         out["vertices"] = self.vertices
-        out["measures"] = self.measures
         out["revision"] = self.revision
         if self.z_max is not UNSET:
             out["zMax"] = None if self.z_max is None else float(self.z_max)
@@ -22567,7 +22512,6 @@ class EntitiesFlattened(_Model):
             changed=list(data["changed"]),
             ids=list(data["ids"]),
             vertices=data["vertices"],
-            measures=data["measures"],
             revision=data["revision"],
             z_max=UNSET if "zMax" not in data else None if data["zMax"] is None else float(data["zMax"]),
             z_min=UNSET if "zMin" not in data else None if data["zMin"] is None else float(data["zMin"]),
@@ -22853,7 +22797,7 @@ class EntitiesJoin(_Model):
     Join (docs/adr/0296): a chain of lines on one straight line
     is that line; a chain of arcs of one circle is one arc, or the circle
     when it closes; any other chain a polyline. The joined object keeps all
-    its first object carried; the others' elevations, measures and widths go
+    its first object carried; the others' elevations and widths go
     with their vertices, their attributes and label do not: a key whose value
     differs is said (`data_conflict`). An object of `uids` that joins nothing
     is said with why (`not_joined`). An associative dimension's point on a
@@ -23626,7 +23570,7 @@ class EntitiesReverse(_Model):
     step “Yönü çevir”. Lines swap their ends; polylines, areas (and their
     holes), closed polylines, fit-point curves and NURBS curves run
     backwards, their arcs turning the other way. Every object keeps its id
-    and all it carries; its elevations, measures and widths go with their
+    and all it carries; its elevations and widths go with their
     vertices, so they run backwards too; an associative dimension's point
     keeps its place on it (docs/adr/0296). Arcs, circles and ellipses always
     run counter-clockwise: they, and kinds with no direction, are left out
@@ -24842,7 +24786,6 @@ class ExchangeNumeric(_Model):
         height: Unit: length.
         length: Unit: length.
         length_above: Unit: count.
-        measure: Unit: measure.
         offset: Unit: length.
         shape: The greatest distance of a read-back curve's points between its vertices from the original's geometry. Unit: length.
         shape_above: Unit: count.
@@ -24855,7 +24798,6 @@ class ExchangeNumeric(_Model):
     length: float | None | Unset = UNSET
     length_above: int | Unset = UNSET
     length_uid: str | None | Unset = UNSET
-    measure: float | None | Unset = UNSET
     offset: float | None | Unset = UNSET
     offset_uid: str | None | Unset = UNSET
     shape: float | None | Unset = UNSET
@@ -24879,8 +24821,6 @@ class ExchangeNumeric(_Model):
             out["lengthAbove"] = self.length_above
         if self.length_uid is not UNSET:
             out["lengthUid"] = self.length_uid
-        if self.measure is not UNSET:
-            out["measure"] = None if self.measure is None else float(self.measure)
         if self.offset is not UNSET:
             out["offset"] = None if self.offset is None else float(self.offset)
         if self.offset_uid is not UNSET:
@@ -24904,7 +24844,6 @@ class ExchangeNumeric(_Model):
             length=UNSET if "length" not in data else None if data["length"] is None else float(data["length"]),
             length_above=data.get("lengthAbove", UNSET),
             length_uid=data.get("lengthUid", UNSET),
-            measure=UNSET if "measure" not in data else None if data["measure"] is None else float(data["measure"]),
             offset=UNSET if "offset" not in data else None if data["offset"] is None else float(data["offset"]),
             offset_uid=data.get("offsetUid", UNSET),
             shape=UNSET if "shape" not in data else None if data["shape"] is None else float(data["shape"]),
@@ -31236,9 +31175,6 @@ class LineEntity(Entity):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
-        ma: The start's measure (M) on a route, in the route's own unit; absent =
-            none. Unit: measure.
-        mb: The end's measure; absent = none. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
@@ -31267,8 +31203,6 @@ class LineEntity(Entity):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
-    ma: float | None | Unset = UNSET
-    mb: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
     symbol_of: str | None | Unset = UNSET
@@ -31301,10 +31235,6 @@ class LineEntity(Entity):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
-        if self.ma is not UNSET:
-            out["ma"] = None if self.ma is None else float(self.ma)
-        if self.mb is not UNSET:
-            out["mb"] = None if self.mb is None else float(self.mb)
         if self.order is not UNSET:
             out["order"] = self.order
         if self.symbol is not UNSET:
@@ -31337,8 +31267,6 @@ class LineEntity(Entity):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
-            ma=UNSET if "ma" not in data else None if data["ma"] is None else float(data["ma"]),
-            mb=UNSET if "mb" not in data else None if data["mb"] is None else float(data["mb"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
             symbol_of=data.get("symbolOf", UNSET),
@@ -37281,7 +37209,7 @@ class PackageReviewed(_Model):
 class PackagedFile(_Model):
     """A file copied into the package.
     Attributes:
-        path: Its path in the package, `/` between its parts (`veri/kadastro.gpkg`).
+        path: Its path in the package, `/` between its parts (`veri/plan.dxf`).
         from_: The file it was copied from.
         bytes: Unit: bytes.
         links: How many links point to it. Unit: count.
@@ -39909,9 +39837,6 @@ class PathEntity(_Model):
             (`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's
             ("katmana göre"). What a DXF's group 370 and an NCZ's pen give an
             object (docs/adr/0139). Unit: paper-mm.
-        ms: A polyline's vertices' measures (M) on a route, as many as `pts`;
-            `null` for a vertex without one; absent when none has one.
-            A polygon has none: a route is a line. Unit: measure.
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         parts: A polygon's or a polyline's parts past its first, whose own are the
@@ -39951,7 +39876,6 @@ class PathEntity(_Model):
     line_type: LineType | LineTypeName | None | Unset = UNSET
     line_type_scale: float | None | Unset = UNSET
     line_weight: float | None | Unset = UNSET
-    ms: list[float | None] | None | Unset = UNSET
     order: int | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
     space_separator: ArchInfo | None | Unset = UNSET
@@ -39992,8 +39916,6 @@ class PathEntity(_Model):
             out["lineTypeScale"] = None if self.line_type_scale is None else float(self.line_type_scale)
         if self.line_weight is not UNSET:
             out["lineWeight"] = None if self.line_weight is None else float(self.line_weight)
-        if self.ms is not UNSET:
-            out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
         if self.order is not UNSET:
             out["order"] = self.order
         if self.parts is not UNSET:
@@ -40034,7 +39956,6 @@ class PathEntity(_Model):
             line_type=UNSET if "lineType" not in data else None if data["lineType"] is None else _enum_in(LineType, data["lineType"]),
             line_type_scale=UNSET if "lineTypeScale" not in data else None if data["lineTypeScale"] is None else float(data["lineTypeScale"]),
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
-            ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
             space_separator=UNSET if "spaceSeparator" not in data else None if data["spaceSeparator"] is None else ArchInfo.from_json(data["spaceSeparator"]),
@@ -54770,7 +54691,7 @@ class UnitsChange(_Model):
     hatch's spacing and pattern scale, a picture's frame; the
     block definitions (base point, objects, attribute definitions); the home
     view, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,
-    paper sizes and a route's measures stay. The sheet book stays
+    and paper sizes stay. The sheet book stays
     (`sheets_kept`).
 
     Refusals (`CommandError.code`), checked in this order: `same_unit`
@@ -62498,20 +62419,15 @@ class LineEntityGeometry(EntityGeometry):
     Attributes:
         a: Unit: length.
         b: Unit: length.
-        ms: The ends' measures (M) as written, as `zs`;
-            absent: each takes one from the objects the edit names. Unit: measure.
     """
     TAG_VALUE: ClassVar[str] = "line"
     a: Coord
     b: Coord
-    ms: list[float | None] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {"kind": "line"}
         out["a"] = _coord_out(self.a)
         out["b"] = _coord_out(self.b)
-        if self.ms is not UNSET:
-            out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
         return out
 
     @classmethod
@@ -62520,7 +62436,6 @@ class LineEntityGeometry(EntityGeometry):
         return cls(
             a=Coord.from_json(data["a"]),
             b=Coord.from_json(data["b"]),
-            ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
         )
 
 
@@ -62536,9 +62451,6 @@ class PolylineEntityGeometry(EntityGeometry):
         closed: A closed line, not an area (docs/adr/0258 §1): its last vertex
             joins its first by the edge the last of `bulges` bends. Absent:
             open. One part only.
-        ms: The vertices' measures (M) as written, as
-            `zs`; a part's come with it (`AreaPart.ms`). Absent: each vertex
-            takes one from the objects the edit names. Unit: measure.
         parts: A multi-part polyline's parts past its first, each its vertices,
             arcs and elevations, without holes (docs/adr/0174). The geometry
             is the whole polyline: absent, it has one part, so an edit of a
@@ -62553,7 +62465,6 @@ class PolylineEntityGeometry(EntityGeometry):
     pts: list[Coord]
     bulges: list[float] | None | Unset = UNSET
     closed: bool | Unset = UNSET
-    ms: list[float | None] | None | Unset = UNSET
     parts: list[AreaPart] | None | Unset = UNSET
     widths: list[list[float]] | None | Unset = UNSET
 
@@ -62564,8 +62475,6 @@ class PolylineEntityGeometry(EntityGeometry):
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.closed is not UNSET:
             out["closed"] = self.closed
-        if self.ms is not UNSET:
-            out["ms"] = None if self.ms is None else [None if e0 is None else float(e0) for e0 in self.ms]
         if self.parts is not UNSET:
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
         if self.widths is not UNSET:
@@ -62579,7 +62488,6 @@ class PolylineEntityGeometry(EntityGeometry):
             pts=[Coord.from_json(e0) for e0 in data["pts"]],
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             closed=data.get("closed", UNSET),
-            ms=UNSET if "ms" not in data else None if data["ms"] is None else [None if e0 is None else float(e0) for e0 in data["ms"]],
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
             widths=UNSET if "widths" not in data else None if data["widths"] is None else [[float(e1) for e1 in e0] for e0 in data["widths"]],
         )

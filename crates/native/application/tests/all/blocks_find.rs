@@ -151,7 +151,6 @@ fn unsupported_path_data_has_a_specific_reason_even_in_geometry_only_mode() {
     .unwrap();
     for (key, values, reason) in [
         ("zs", serde_json::json!([0., 0., 1.]), "(Z)"),
-        ("ms", serde_json::json!([0., 1., 2.]), "(M)"),
         (
             "pts",
             Value::Array(vec![serde_json::json!({"x":40.,"y":0.}); 4097]),

@@ -32,17 +32,17 @@ class _FileExchangeCheck(LocalCommand[ExchangeCheck, ExchangeChecked, ExchangeCh
     silinir, açık çizim değişmez. Eşleme: kalıcı kimliği aynı olan, yoksa sınıfı (nokta,
     çizgi, alan) aynı ve kutu merkezi en yakın nesne. Sayısal (numeric): geri okunan her
     köşenin özgün geometriye uzaklığı (çizgi, yay, daire kesin; elips, eğri, NURBS 1024
-    parçalık çevreyle), köşe sayısı aynıysa kot ve ölçü farkı, uzunluk ve alan farkı; en
+    parçalık çevreyle), köşe sayısı aynıysa kot farkı, uzunluk ve alan farkı; en
     büyükleri, en büyük kaymanın nesnesi ve toleransı (metre, varsayılan 0,001)
     aşanların sayısı. Anlamsal (losses): notWritten (türüne göre), kindChanged (circle →
-    polygon gibi), chorded (eğri kirişe döndü), zLost, zAdded, mLost, attrLost,
-    attrChanged, attrAdded (öznitelik adıyla), styleLost (color, lineWeight, symbol),
-    identityLost (kalıcı kimlik korunmadı), extra (eşleşmeyen geri okunan), blockChanged
-    (blok başka tanımla geri okundu: ad, taban, nesnelerin türü ve yeri, ekin ölçeği,
-    dönüklüğü, aynası; blok adıyla), tableChanged (tablonun cells, sizes ya da merges'i
-    değişti); her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100). Yazıcının
-    ve okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla
-    okuyucusunun birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler:
+    polygon gibi), chorded (eğri kirişe döndü), zLost, zAdded, attrLost, attrChanged,
+    attrAdded (öznitelik adıyla), styleLost (color, lineWeight, symbol), identityLost
+    (kalıcı kimlik korunmadı), extra (eşleşmeyen geri okunan), blockChanged (blok başka
+    tanımla geri okundu: ad, taban, nesnelerin türü ve yeri, ekin ölçeği, dönüklüğü,
+    aynası; blok adıyla), tableChanged (tablonun cells, sizes ya da merges'i değişti);
+    her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100). Yazıcının ve
+    okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla okuyucusunun
+    birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler:
     invalid_tolerance, layer_not_found (layers[i]), yazıcının kendi reddi
     (export.<alan>), exchange_unreadable, file_unwritable.
     """
@@ -74,11 +74,11 @@ class _FileExchangeCheck(LocalCommand[ExchangeCheck, ExchangeChecked, ExchangeCh
         kalıcı kimliği aynı olan, yoksa sınıfı (nokta, çizgi, alan) aynı ve kutu merkezi en
         yakın nesne. Sayısal (numeric): geri okunan her köşenin özgün geometriye uzaklığı
         (çizgi, yay, daire kesin; elips, eğri, NURBS 1024 parçalık çevreyle), köşe sayısı
-        aynıysa kot ve ölçü farkı, uzunluk ve alan farkı; en büyükleri, en büyük kaymanın
-        nesnesi ve toleransı (metre, varsayılan 0,001) aşanların sayısı. Anlamsal (losses):
-        notWritten (türüne göre), kindChanged (circle → polygon gibi), chorded (eğri kirişe
-        döndü), zLost, zAdded, mLost, attrLost, attrChanged, attrAdded (öznitelik adıyla),
-        styleLost (color, lineWeight, symbol), identityLost (kalıcı kimlik korunmadı), extra
+        aynıysa kot farkı, uzunluk ve alan farkı; en büyükleri, en büyük kaymanın nesnesi ve
+        toleransı (metre, varsayılan 0,001) aşanların sayısı. Anlamsal (losses): notWritten
+        (türüne göre), kindChanged (circle → polygon gibi), chorded (eğri kirişe döndü),
+        zLost, zAdded, attrLost, attrChanged, attrAdded (öznitelik adıyla), styleLost
+        (color, lineWeight, symbol), identityLost (kalıcı kimlik korunmadı), extra
         (eşleşmeyen geri okunan), blockChanged (blok başka tanımla geri okundu: ad, taban,
         nesnelerin türü ve yeri, ekin ölçeği, dönüklüğü, aynası; blok adıyla), tableChanged
         (tablonun cells, sizes ya da merges'i değişti); her biri sayısı ve özgün nesnelerin

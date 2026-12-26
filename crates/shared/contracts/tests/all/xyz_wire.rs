@@ -141,12 +141,12 @@ fn the_new_form_is_written_as_it_was_read() {
         object("point", json!({"p": {"x": 1.0, "y": 2.0, "z": -12.25}})),
         object(
             "line",
-            json!({"a": {"x": 0.0, "y": 0.0, "z": null}, "b": {"x": 3.0, "y": 4.0, "z": 0.0}, "ma": 10.0}),
+            json!({"a": {"x": 0.0, "y": 0.0, "z": null}, "b": {"x": 3.0, "y": 4.0, "z": 0.0}}),
         ),
         object(
             "polyline",
             json!({"pts": [{"x": 0.0, "y": 0.0, "z": 1.0}, {"x": 1.0, "y": 1.0, "z": null}],
-                   "bulges": [0.5, 0.0], "ms": [0.0, null], "closed": true}),
+                   "bulges": [0.5, 0.0], "closed": true}),
         ),
         object(
             "dimension",

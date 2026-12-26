@@ -2287,7 +2287,6 @@
           "invalid_radius",
           "invalid_path",
           "invalid_elevations",
-          "invalid_measures",
           "invalid_polyline",
           "invalid_nurbs",
           "empty_text",
@@ -2317,7 +2316,6 @@
         ],
         "warnings": [
           "elevation_lost",
-          "measure_lost",
           "widths_lost",
           "hatch_association_lost"
         ]
@@ -6343,7 +6341,7 @@
       "id": "cad.entities.offset",
       "version": 1,
       "title": "Nesneleri ötele",
-      "summary": "Kalıcı kimlikleriyle verilen nesnelerin paralel kopyalarını yapar; kopyalar ve kaynakların silinmesi tek geri alma adımındadır, adı “Ötele”. Girdi sonucun geometrisi değil, istenen öteleme: distance ile mesafe (metre, sıfırdan büyük) ve side noktası (çizgide ve yolda noktaya en yakın kenarın o yanı, daire, yay ve elipste nokta dışarıdaysa büyür, içerideyse küçülür) ya da through ile kopyanın geçeceği nokta (Noktadan geç: mesafe noktanın nesneye uzaklığıdır). bothSides (İki yana) öbür yana da aynı mesafede bir kopya yapar; deleteSource (Kaynağı sil) kopyası yapılan kaynakları aynı adımda siler; layerId kopyaların katmanıdır, verilmezse her kopya kaynağının katmanına gider. Çizgi, çoklu çizgi (yaylarıyla, çok parçalısı parça parça), kapalı alan, daire, yay, elips, fit eğrisi, NURBS ve yardımcı çizgi ile ışın ötelenir; diğer türler not_offsettable ile reddedilir. Elips/fit/NURBS için approximation.tolerance (metre, pozitif) ile yaklaşık çoklu çizgi üretimine açık onay gerekir; verilmezse invalid_tolerance ile reddedilir. Sonuç approximations raporu kaynak UID, created/entities dizinindeki copyIndex, istenen tolerans, türev sınırı ve f64 payından errorBound, köşe ve kendi kesişim sayısını verir. Görüntü LOD'u hesap toleransı değildir. Tekil normal, içe katlanma, teğetsiz birleşim ve hesap bütçesi aşımı yaklaşık işlemin tamamını atomik reddeder. Rapor kaynak izidir; sonraki kaynak değişikliğini izleyen bir kısıt değildir. Kopyayı ortak geometri çekirdeği hesaplar: Ötele aracı, Python ve ajan aynı nesneyi aynı mesafeyle öteleyince aynı kopyayı bulur. Kopya kaynağının katmanını, rengini ve çizgi kalınlığını alır; özniteliklerini, etiketini, simgesini ve eklerini almaz; köşeler kaynağın köşelerinin kotunu ve ölçüsünü (M) taşır. Yapılamayan kopya (merkezini geçen daire, içe dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar.",
+      "summary": "Kalıcı kimlikleriyle verilen nesnelerin paralel kopyalarını yapar; kopyalar ve kaynakların silinmesi tek geri alma adımındadır, adı “Ötele”. Girdi sonucun geometrisi değil, istenen öteleme: distance ile mesafe (metre, sıfırdan büyük) ve side noktası (çizgide ve yolda noktaya en yakın kenarın o yanı, daire, yay ve elipste nokta dışarıdaysa büyür, içerideyse küçülür) ya da through ile kopyanın geçeceği nokta (Noktadan geç: mesafe noktanın nesneye uzaklığıdır). bothSides (İki yana) öbür yana da aynı mesafede bir kopya yapar; deleteSource (Kaynağı sil) kopyası yapılan kaynakları aynı adımda siler; layerId kopyaların katmanıdır, verilmezse her kopya kaynağının katmanına gider. Çizgi, çoklu çizgi (yaylarıyla, çok parçalısı parça parça), kapalı alan, daire, yay, elips, fit eğrisi, NURBS ve yardımcı çizgi ile ışın ötelenir; diğer türler not_offsettable ile reddedilir. Elips/fit/NURBS için approximation.tolerance (metre, pozitif) ile yaklaşık çoklu çizgi üretimine açık onay gerekir; verilmezse invalid_tolerance ile reddedilir. Sonuç approximations raporu kaynak UID, created/entities dizinindeki copyIndex, istenen tolerans, türev sınırı ve f64 payından errorBound, köşe ve kendi kesişim sayısını verir. Görüntü LOD'u hesap toleransı değildir. Tekil normal, içe katlanma, teğetsiz birleşim ve hesap bütçesi aşımı yaklaşık işlemin tamamını atomik reddeder. Rapor kaynak izidir; sonraki kaynak değişikliğini izleyen bir kısıt değildir. Kopyayı ortak geometri çekirdeği hesaplar: Ötele aracı, Python ve ajan aynı nesneyi aynı mesafeyle öteleyince aynı kopyayı bulur. Kopya kaynağının katmanını, rengini ve çizgi kalınlığını alır; özniteliklerini, etiketini, simgesini ve eklerini almaz; köşeler kaynağın köşelerinin kotunu taşır. Yapılamayan kopya (merkezini geçen daire, içe dönen yay) offset_failed uyarısıyla atlanır; hiçbir kopya yapılamazsa hiçbir şey yazılmaz. Kilitli katmandaki nesne ötelenmez: hiçbir şey yazılmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Plan yazmadan kopyaları gösterir; planın sürümüyle yazma planı yazar.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -6644,7 +6642,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.entities.flatten` v1: the objects (points, lines, polylines and areas with their parts and holes)\nwhose vertex elevations go, or become `plane`; with `measures`, whose measures go too. An object with neither\nto change is left as it is; nothing to change at all is `nothing_to_flatten`. Other kinds hold no elevation and\nare passed over.\n\nRefusals, checked in this order: `no_entities`, `invalid_uid`, `not_finite` (`plane`), `invalid_revision`,\n`revision_conflict`, `entity_not_found`, `layer_locked` (every object on a locked layer; some: left out with the\nwarning `layer_locked`), `nothing_to_flatten`.",
+        "description": "Input of `cad.entities.flatten` v1: the objects (points, lines, polylines and areas with their parts and holes)\nwhose vertex elevations go, or become `plane`. An object with none\nto change is left as it is; nothing to change at all is `nothing_to_flatten`. Other kinds hold no elevation and\nare passed over.\n\nRefusals, checked in this order: `no_entities`, `invalid_uid`, `not_finite` (`plane`), `invalid_revision`,\n`revision_conflict`, `entity_not_found`, `layer_locked` (every object on a locked layer; some: left out with the\nwarning `layer_locked`), `nothing_to_flatten`.",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -6652,10 +6650,6 @@
               "string",
               "null"
             ]
-          },
-          "measures": {
-            "description": "Remove the measures (M) too; absent: they stay (a route's measure is not geometry).",
-            "type": "boolean"
           },
           "plane": {
             "description": "The level every elevation becomes, m; absent: the elevations are removed (a vertex without one is not 0).\nA vertex without an elevation stays without one either way.",
@@ -6702,13 +6696,6 @@
             "type": "array",
             "x-unit": "id"
           },
-          "measures": {
-            "description": "The measures removed.",
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
           "revision": {
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
@@ -6742,7 +6729,6 @@
           "changed",
           "ids",
           "vertices",
-          "measures",
           "revision"
         ],
         "title": "EntitiesFlattened",
@@ -6769,13 +6755,6 @@
             "type": "array",
             "x-unit": "id"
           },
-          "measures": {
-            "description": "The measures removed.",
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
           "revision": {
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": "string"
@@ -6809,7 +6788,6 @@
           "changed",
           "ids",
           "vertices",
-          "measures",
           "revision"
         ],
         "title": "EntitiesFlattened",
@@ -6847,9 +6825,8 @@
           }
         },
         {
-          "title": "Kotları 0 düzlemine getir, ölçüleri de kaldır",
+          "title": "Kotları 0 düzlemine getir",
           "input": {
-            "measures": true,
             "plane": 0.0,
             "uids": [
               "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"
@@ -27235,7 +27212,7 @@
       "id": "cad.entities.break",
       "version": 1,
       "title": "Nesneyi kır",
-      "summary": "Kalıcı kimliğiyle verilen nesnenin first ile second arasındaki kısmını siler; second yoksa nesneyi first'te ikiye böler. Tek geri alma adımı “Kır”. Çizgi, çoklu çizgi, alan, yay, daire, elips, NURBS eğrisi, yardımcı çizgi ve ışın kırılır; öbürleri not_breakable. Kilitli katmandaki nesne kırılmaz. Nesnenin yerini ilk parça alır, öbür parçalar ondan yeni nesnelerdir. Her parça nesnenin taşıdıklarını alır: katman, renk, kalınlık, çizgi tipi, saydamlık, sembol, öznitelikler, etiket ve ekler; kot, ölçü (M) ve genişlikler köşeleriyle gider. İlişkili ölçünün nesnedeki noktası üstünde durduğu parçayı izler, silinen kısımdaysa kopar (vertex_gone). Parçaları paylaşılan geometri çekirdeği bulur; bulamadığında break_failed çekirdeğin sözüyle döner. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Kalıcı kimliğiyle verilen nesnenin first ile second arasındaki kısmını siler; second yoksa nesneyi first'te ikiye böler. Tek geri alma adımı “Kır”. Çizgi, çoklu çizgi, alan, yay, daire, elips, NURBS eğrisi, yardımcı çizgi ve ışın kırılır; öbürleri not_breakable. Kilitli katmandaki nesne kırılmaz. Nesnenin yerini ilk parça alır, öbür parçalar ondan yeni nesnelerdir. Her parça nesnenin taşıdıklarını alır: katman, renk, kalınlık, çizgi tipi, saydamlık, sembol, öznitelikler, etiket ve ekler; kot ve genişlikler köşeleriyle gider. İlişkili ölçünün nesnedeki noktası üstünde durduğu parçayı izler, silinen kısımdaysa kopar (vertex_gone). Parçaları paylaşılan geometri çekirdeği bulur; bulamadığında break_failed çekirdeğin sözüyle döner. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -27249,7 +27226,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.break` v1: the part of the object between `first`\nand `second` goes; without `second` (or with it on `first`) the object\nsplits at `first`. One undo step “Kır”. The object is replaced by its\npieces, the first in its place keeping its id, the others new objects\nfrom it. Every piece keeps what the object carried (docs/adr/0296): its\nlayer, colour, line weight, line type, transparency, symbol, attributes,\nlabel and attachments; its elevations, measures and widths go with the\nvertices where they lie. An associative dimension's point on the object\nfollows the piece it lies on, or breaks (`vertex_gone`) when it lay in\nthe part taken away. Lines, polylines, areas, arcs, circles, ellipses,\nNURBS curves, construction lines and rays break.\n\nRefusals (`CommandError.code`), checked in this order: `invalid_uid`,\n`not_finite` (`first`, then `second`), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_breakable` (another kind; an area with holes, which would lose\nthem), `layer_locked`, `break_failed` (the\ncore's words: the points off the object, a closed object split at one\npoint); on the desktop also `slots_exhausted`.",
+        "description": "Input of `cad.entities.break` v1: the part of the object between `first`\nand `second` goes; without `second` (or with it on `first`) the object\nsplits at `first`. One undo step “Kır”. The object is replaced by its\npieces, the first in its place keeping its id, the others new objects\nfrom it. Every piece keeps what the object carried (docs/adr/0296): its\nlayer, colour, line weight, line type, transparency, symbol, attributes,\nlabel and attachments; its elevations and widths go with the\nvertices where they lie. An associative dimension's point on the object\nfollows the piece it lies on, or breaks (`vertex_gone`) when it lay in\nthe part taken away. Lines, polylines, areas, arcs, circles, ellipses,\nNURBS curves, construction lines and rays break.\n\nRefusals (`CommandError.code`), checked in this order: `invalid_uid`,\n`not_finite` (`first`, then `second`), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_breakable` (another kind; an area with holes, which would lose\nthem), `layer_locked`, `break_failed` (the\ncore's words: the points off the object, a closed object split at one\npoint); on the desktop also `slots_exhausted`.",
         "properties": {
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal\ntext. When given and the document is no longer at it, nothing is\nwritten and the answer is `conflict`.",
@@ -27456,7 +27433,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.join` v1: the lines, arcs and open polylines of\n`uids` meeting end to end within `tolerance` become one object each\nchain (a chain that closes, a closed area), in the place and with the\npersistent id and the data of its first object; the others go. One undo\nstep “Birleştir”. Those on a locked layer are left out with a\n`locked_skipped` warning at `uids[i]`.\n\nJoin (docs/adr/0296): a chain of lines on one straight line\nis that line; a chain of arcs of one circle is one arc, or the circle\nwhen it closes; any other chain a polyline. The joined object keeps all\nits first object carried; the others' elevations, measures and widths go\nwith their vertices, their attributes and label do not: a key whose value\ndiffers is said (`data_conflict`). An object of `uids` that joins nothing\nis said with why (`not_joined`). An associative dimension's point on a\njoined object follows the joined one.\n\nZincir (`chain`, docs/adr/0161 §2): `uids` is one object, the seed; the\nobjects joined end to end with it among `chain`'s objects (lines, arcs,\nopen polylines) are joined with it, up to a free end, a junction, a\nlocked object (a `chain_stopped` warning) or the start again. The seed\nkeeps its place, its id and its data.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`\n(no id; with `chain` more than one), `invalid_uid` (at `uids[i]`), then\n`chain`'s ids, `invalid_distance` (`tolerance` not over 0 or not\nfinite), `not_finite` (`chain`'s rectangle), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_joinable` (a seed that is not a line, an arc or an open polyline),\n`layer_locked` (the seed), `nothing_to_join` (no chain of two),\n`join_failed` (the core's words), `mixed_dimensions` (status `needs_input`, at `mixedDimensions`: a chain joins\nobjects with Zs and objects without, docs/adr/9407 §4); on the desktop also `slots_exhausted`.",
+        "description": "Input of `cad.entities.join` v1: the lines, arcs and open polylines of\n`uids` meeting end to end within `tolerance` become one object each\nchain (a chain that closes, a closed area), in the place and with the\npersistent id and the data of its first object; the others go. One undo\nstep “Birleştir”. Those on a locked layer are left out with a\n`locked_skipped` warning at `uids[i]`.\n\nJoin (docs/adr/0296): a chain of lines on one straight line\nis that line; a chain of arcs of one circle is one arc, or the circle\nwhen it closes; any other chain a polyline. The joined object keeps all\nits first object carried; the others' elevations and widths go\nwith their vertices, their attributes and label do not: a key whose value\ndiffers is said (`data_conflict`). An object of `uids` that joins nothing\nis said with why (`not_joined`). An associative dimension's point on a\njoined object follows the joined one.\n\nZincir (`chain`, docs/adr/0161 §2): `uids` is one object, the seed; the\nobjects joined end to end with it among `chain`'s objects (lines, arcs,\nopen polylines) are joined with it, up to a free end, a junction, a\nlocked object (a `chain_stopped` warning) or the start again. The seed\nkeeps its place, its id and its data.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`\n(no id; with `chain` more than one), `invalid_uid` (at `uids[i]`), then\n`chain`'s ids, `invalid_distance` (`tolerance` not over 0 or not\nfinite), `not_finite` (`chain`'s rectangle), `invalid_revision`,\n`revision_conflict` (status `conflict`), `entity_not_found`,\n`not_joinable` (a seed that is not a line, an arc or an open polyline),\n`layer_locked` (the seed), `nothing_to_join` (no chain of two),\n`join_failed` (the core's words), `mixed_dimensions` (status `needs_input`, at `mixedDimensions`: a chain joins\nobjects with Zs and objects without, docs/adr/9407 §4); on the desktop also `slots_exhausted`.",
         "properties": {
           "chain": {
             "anyOf": [
@@ -27674,7 +27651,7 @@
       "id": "cad.entities.reverse",
       "version": 1,
       "title": "Yönü çevir",
-      "summary": "Kalıcı kimlikleriyle verilen nesneleri aynı biçimde, öbür yöne çevirir; tek geri alma adımı “Yönü çevir”. Çizginin uçları yer değiştirir; çoklu çizgi, kapalı çoklu çizgi, alan (delikleriyle), eğri ve NURBS eğrisi geriye doğru gider, yayları öbür yöne döner. Her nesne kimliğini ve taşıdıklarını korur; kot, ölçü (M) ve genişlikler köşeleriyle gider, yani onlar da tersine döner; ilişkili ölçünün noktası nesnedeki yerinde kalır. Yay, daire ve elips hep saat yönünün tersine gider: onlar ve yönsüz türler not_reversible, kilitli katmandakiler layer_locked uyarısıyla atlanır; hiçbiri çevrilemezse ret. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Kalıcı kimlikleriyle verilen nesneleri aynı biçimde, öbür yöne çevirir; tek geri alma adımı “Yönü çevir”. Çizginin uçları yer değiştirir; çoklu çizgi, kapalı çoklu çizgi, alan (delikleriyle), eğri ve NURBS eğrisi geriye doğru gider, yayları öbür yöne döner. Her nesne kimliğini ve taşıdıklarını korur; kot ve genişlikler köşeleriyle gider, yani onlar da tersine döner; ilişkili ölçünün noktası nesnedeki yerinde kalır. Yay, daire ve elips hep saat yönünün tersine gider: onlar ve yönsüz türler not_reversible, kilitli katmandakiler layer_locked uyarısıyla atlanır; hiçbiri çevrilemezse ret. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -27688,7 +27665,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.reverse` v1, Yönü çevir: the\nobjects of `uids` run the other way round, the same outline, as one undo\nstep “Yönü çevir”. Lines swap their ends; polylines, areas (and their\nholes), closed polylines, fit-point curves and NURBS curves run\nbackwards, their arcs turning the other way. Every object keeps its id\nand all it carries; its elevations, measures and widths go with their\nvertices, so they run backwards too; an associative dimension's point\nkeeps its place on it (docs/adr/0296). Arcs, circles and ellipses always\nrun counter-clockwise: they, and kinds with no direction, are left out\nwith a `not_reversible` warning; those on a locked layer with a\n`layer_locked` warning counting them.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (at `uids[i]`), `invalid_revision`, `revision_conflict`\n(status `conflict`), `entity_not_found`, `layer_locked` (every object on\na locked layer), `not_reversible` (none has a direction).",
+        "description": "Input of `cad.entities.reverse` v1, Yönü çevir: the\nobjects of `uids` run the other way round, the same outline, as one undo\nstep “Yönü çevir”. Lines swap their ends; polylines, areas (and their\nholes), closed polylines, fit-point curves and NURBS curves run\nbackwards, their arcs turning the other way. Every object keeps its id\nand all it carries; its elevations and widths go with their\nvertices, so they run backwards too; an associative dimension's point\nkeeps its place on it (docs/adr/0296). Arcs, circles and ellipses always\nrun counter-clockwise: they, and kinds with no direction, are left out\nwith a `not_reversible` warning; those on a locked layer with a\n`layer_locked` warning counting them.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (at `uids[i]`), `invalid_revision`, `revision_conflict`\n(status `conflict`), `entity_not_found`, `layer_locked` (every object on\na locked layer), `not_reversible` (none has a direction).",
         "properties": {
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal\ntext. When given and the document is no longer at it, nothing is\nwritten and the answer is `conflict`.",
@@ -27823,7 +27800,7 @@
       },
       "examples": [
         {
-          "title": "Bir rotanın yönünü çevir; ölçüleri (M) de tersine döner",
+          "title": "Bir çoklu çizginin yönünü çevir; kotları da tersine döner",
           "input": {
             "uids": [
               "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001"
@@ -27844,7 +27821,7 @@
       "id": "cad.entities.lengthen",
       "version": 1,
       "title": "Uzat-kısalt",
-      "summary": "Kalıcı kimliğiyle verilen nesnenin uzunluğunu bir ucunda (end: start ya da end) değiştirir; tek geri alma adımı “Uzat-kısalt”. change: delta (length kadar uzar, eksiyle kısalır; yayda angle radyan kadar açısı değişir), percent (uzunluğun yüzdesi), total (yeni toplam length ya da yayın açısı angle), dynamic (uç to noktasına nesnenin kendi yolu boyunca en yakın yere gider). Çizgi, yay, elips yayı ve tek parçalı açık çoklu çizgi uzar ya da kısalır; kapalı çoklu çizgi, alan, daire, bütün elips ve eğri not_lengthenable. Uzatma uç kenarı kendi doğrusunda, çemberinde ya da elipsinde sürdürür: kenarlar genişliklerini korur, taşınan ucun kotu ve ölçüsü (M) uç kenar boyunca uzunlukla sürer. Kısaltma yolu keser: kalan köşeler kendilerininkini, yeni uç kesilen kenarınkini uzunlukla alır. Yeni uzunluk sıfırdan büyük değilse invalid_length, yay ya da yaylı kenar kendini kapatırsa arc_closes, açı yay dışında angle_needs_arc. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Kalıcı kimliğiyle verilen nesnenin uzunluğunu bir ucunda (end: start ya da end) değiştirir; tek geri alma adımı “Uzat-kısalt”. change: delta (length kadar uzar, eksiyle kısalır; yayda angle radyan kadar açısı değişir), percent (uzunluğun yüzdesi), total (yeni toplam length ya da yayın açısı angle), dynamic (uç to noktasına nesnenin kendi yolu boyunca en yakın yere gider). Çizgi, yay, elips yayı ve tek parçalı açık çoklu çizgi uzar ya da kısalır; kapalı çoklu çizgi, alan, daire, bütün elips ve eğri not_lengthenable. Uzatma uç kenarı kendi doğrusunda, çemberinde ya da elipsinde sürdürür: kenarlar genişliklerini korur, taşınan ucun kotu uç kenar boyunca uzunlukla sürer. Kısaltma yolu keser: kalan köşeler kendilerininkini, yeni uç kesilen kenarınkini uzunlukla alır. Yeni uzunluk sıfırdan büyük değilse invalid_length, yay ya da yaylı kenar kendini kapatırsa arc_closes, açı yay dışında angle_needs_arc. Çıktı ve plan cad.entities.edit'inkidir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -38701,7 +38678,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.units.change` v1: the drawing unit goes from `from` to\n`to`, with `geometry` saying what becomes of the drawing, as one undo\nstep “Birimi değiştir” (the unit and the scaled drawing undone together).\n\nWith `scale`, everything the drawing measures in its unit is scaled by\none whole factor (×1000 from mm to m, ÷10 from cm to mm): every object's\ncoordinates, lengths, radii, elevations, its text, dimension, leader and\ntable heights and sizes, a paragraph's box, a curved text's curve, a\nhatch's spacing and pattern scale, a picture's frame; the\nblock definitions (base point, objects, attribute definitions); the home\nview, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,\npaper sizes and a route's measures stay. The sheet book stays\n(`sheets_kept`).\n\nRefusals (`CommandError.code`), checked in this order: `same_unit`\n(`from` is `to`), `invalid_revision`, `revision_conflict` (status\n`conflict`), `unit_needs_local` (the project has a coordinate system:\nits unit is the system's), `unit_mismatch` (`from` is not the drawing's\nunit, which the message names), `layer_locked` (with `scale`: objects on\na locked layer, whose `uids` the error lists, the first 100), `far_point`\n(with `scale`: a current or named UCS origin would leave its allowed range).",
+        "description": "Input of `cad.units.change` v1: the drawing unit goes from `from` to\n`to`, with `geometry` saying what becomes of the drawing, as one undo\nstep “Birimi değiştir” (the unit and the scaled drawing undone together).\n\nWith `scale`, everything the drawing measures in its unit is scaled by\none whole factor (×1000 from mm to m, ÷10 from cm to mm): every object's\ncoordinates, lengths, radii, elevations, its text, dimension, leader and\ntable heights and sizes, a paragraph's box, a curved text's curve, a\nhatch's spacing and pattern scale, a picture's frame; the\nblock definitions (base point, objects, attribute definitions); the home\nview, the drawing's anchor and current/named UCS origins. Angles, ratios, an insert's own scale,\nand paper sizes stay. The sheet book stays\n(`sheets_kept`).\n\nRefusals (`CommandError.code`), checked in this order: `same_unit`\n(`from` is `to`), `invalid_revision`, `revision_conflict` (status\n`conflict`), `unit_needs_local` (the project has a coordinate system:\nits unit is the system's), `unit_mismatch` (`from` is not the drawing's\nunit, which the message names), `layer_locked` (with `scale`: objects on\na locked layer, whose `uids` the error lists, the first 100), `far_point`\n(with `scale`: a current or named UCS origin would leave its allowed range).",
         "properties": {
           "expectedRevision": {
             "description": "The document revision the input was prepared against, as decimal\ntext. When given and the document is no longer at it, nothing is\nwritten and the answer is `conflict`.",
@@ -47436,7 +47413,7 @@
       "id": "file.exchange.check",
       "version": 1,
       "title": "Dışa aktarma kaybı denetimi",
-      "summary": "Çizimi (layers boşsa biçimin yazıcısının varsayılan katmanlarını) seçilen değişim biçimine (dxf) KentOS'un yazıcısıyla geçici bir dosyaya yazar, KentOS'un aynı biçim okuyucusuyla çizimin boş bir kopyasına (ayarlar ve katmanlar; nesne, blok tanımı ve ilişki olmadan: geri okunanlar okuyucunundur) geri okur ve nesne nesne karşılaştırır; dosya silinir, açık çizim değişmez. Eşleme: kalıcı kimliği aynı olan, yoksa sınıfı (nokta, çizgi, alan) aynı ve kutu merkezi en yakın nesne. Sayısal (numeric): geri okunan her köşenin özgün geometriye uzaklığı (çizgi, yay, daire kesin; elips, eğri, NURBS 1024 parçalık çevreyle), köşe sayısı aynıysa kot ve ölçü farkı, uzunluk ve alan farkı; en büyükleri, en büyük kaymanın nesnesi ve toleransı (metre, varsayılan 0,001) aşanların sayısı. Anlamsal (losses): notWritten (türüne göre), kindChanged (circle → polygon gibi), chorded (eğri kirişe döndü), zLost, zAdded, mLost, attrLost, attrChanged, attrAdded (öznitelik adıyla), styleLost (color, lineWeight, symbol), identityLost (kalıcı kimlik korunmadı), extra (eşleşmeyen geri okunan), blockChanged (blok başka tanımla geri okundu: ad, taban, nesnelerin türü ve yeri, ekin ölçeği, dönüklüğü, aynası; blok adıyla), tableChanged (tablonun cells, sizes ya da merges'i değişti); her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100). Yazıcının ve okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla okuyucusunun birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler: invalid_tolerance, layer_not_found (layers[i]), yazıcının kendi reddi (export.<alan>), exchange_unreadable, file_unwritable.",
+      "summary": "Çizimi (layers boşsa biçimin yazıcısının varsayılan katmanlarını) seçilen değişim biçimine (dxf) KentOS'un yazıcısıyla geçici bir dosyaya yazar, KentOS'un aynı biçim okuyucusuyla çizimin boş bir kopyasına (ayarlar ve katmanlar; nesne, blok tanımı ve ilişki olmadan: geri okunanlar okuyucunundur) geri okur ve nesne nesne karşılaştırır; dosya silinir, açık çizim değişmez. Eşleme: kalıcı kimliği aynı olan, yoksa sınıfı (nokta, çizgi, alan) aynı ve kutu merkezi en yakın nesne. Sayısal (numeric): geri okunan her köşenin özgün geometriye uzaklığı (çizgi, yay, daire kesin; elips, eğri, NURBS 1024 parçalık çevreyle), köşe sayısı aynıysa kot farkı, uzunluk ve alan farkı; en büyükleri, en büyük kaymanın nesnesi ve toleransı (metre, varsayılan 0,001) aşanların sayısı. Anlamsal (losses): notWritten (türüne göre), kindChanged (circle → polygon gibi), chorded (eğri kirişe döndü), zLost, zAdded, attrLost, attrChanged, attrAdded (öznitelik adıyla), styleLost (color, lineWeight, symbol), identityLost (kalıcı kimlik korunmadı), extra (eşleşmeyen geri okunan), blockChanged (blok başka tanımla geri okundu: ad, taban, nesnelerin türü ve yeri, ekin ölçeği, dönüklüğü, aynası; blok adıyla), tableChanged (tablonun cells, sizes ya da merges'i değişti); her biri sayısı ve özgün nesnelerin kimlikleriyle (en çok 100). Yazıcının ve okuyucunun uyarıları writer ve reader'da. Sonuç KentOS'un yazıcısıyla okuyucusunun birlikte yaptığıdır; başka bir programın okuduğu kendisinindir. Retler: invalid_tolerance, layer_not_found (layers[i]), yazıcının kendi reddi (export.<alan>), exchange_unreadable, file_unwritable.",
       "aliases": [
         "aktarmakaybi",
         "kayipraporu",
@@ -49528,18 +49505,6 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Geometriyle yazılan kotlar her köşeye bir tane değil."
-    },
-    {
-      "code": "measure_lost",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Düzenleme rotanın bazı köşelerinin ölçüsünü (M) taşıyamadı."
-    },
-    {
-      "code": "invalid_measures",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Ölçüler her köşeye bir tane değil ya da alana ölçü verildi."
     },
     {
       "code": "widths_lost",
@@ -51807,7 +51772,7 @@
       "code": "nothing_to_flatten",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Seçilen nesnelerde kaldırılacak kot (Z) ya da ölçü (M) yok."
+      "meaning": "Seçilen nesnelerde kaldırılacak kot (Z) yok."
     },
     {
       "code": "exchange_unreadable",
@@ -54442,48 +54407,8 @@
       "meaning": "Hacim: m³ (alan × düşey metre)."
     },
     {
-      "unit": "volume-m",
-      "meaning": "Taşıma momenti: m³·m (hacim × taşıma uzaklığı)."
-    },
-    {
-      "unit": "discharge",
-      "meaning": "Debi: m³/s."
-    },
-    {
-      "unit": "velocity",
-      "meaning": "Hız: m/s."
-    },
-    {
-      "unit": "rainfall",
-      "meaning": "Yağış şiddeti: mm/sa."
-    },
-    {
-      "unit": "area-per-person",
-      "meaning": "Bir kişiye düşen alan: m²/kişi (imar planının donatı standartları, kişi başına yeşil alan)."
-    },
-    {
-      "unit": "density",
-      "meaning": "Nüfus yoğunluğu: kişi/ha (imar planının net ve brüt yoğunluğu)."
-    },
-    {
-      "unit": "money",
-      "meaning": "Para: tanımın para biriminde."
-    },
-    {
-      "unit": "money/volume",
-      "meaning": "Birim fiyat: para / m³, tanımın para biriminde."
-    },
-    {
-      "unit": "money/volume-km",
-      "meaning": "Taşıma birim fiyatı: para / (m³·km), tanımın para biriminde."
-    },
-    {
       "unit": "m",
       "meaning": "Her sistemde metre: izdüşümün parametreleri, ölçme doğrulukları."
-    },
-    {
-      "unit": "measure",
-      "meaning": "Rotanın ölçüsü (M), rotanın kendi biriminde."
     },
     {
       "unit": "constraint",
@@ -54534,10 +54459,6 @@
       "meaning": "Kuzeyden saat yönünde derece."
     },
     {
-      "unit": "survey-angle",
-      "meaning": "Ölçme açısı girdinin unit'inde, yoksa projenin açı biriminde (grad ya da derece); saat yönünde."
-    },
-    {
       "unit": "1",
       "meaning": "Birimsiz sayı: çarpan, oran, büküm, saydamlık (0–1), ağırlık, öncelik, katsayı."
     },
@@ -54546,16 +54467,8 @@
       "meaning": "Yüzde (0–100)."
     },
     {
-      "unit": "station-grade",
-      "meaning": "Km (m) ve o km'deki eğim oranı çifti: dever çizelgesinin kırık noktaları."
-    },
-    {
       "unit": "grade",
-      "meaning": "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Boyuna eğim, enine eğim ve dever bununla yazılır, ekranda yüzdeye açıkça çevrilir."
-    },
-    {
-      "unit": "ppm",
-      "meaning": "Milyonda bir."
+      "meaning": "Eğim oranı: düşey bölü yatay, birimsiz; 0,02 %2'dir. Ekranda yüzdeye açıkça çevrilir."
     },
     {
       "unit": "pattern",
@@ -54586,10 +54499,6 @@
       "meaning": "Ölçeğin paydası: 1:N'nin N'si."
     },
     {
-      "unit": "zoom",
-      "meaning": "Karo düzeyi."
-    },
-    {
       "unit": "bytes",
       "meaning": "Bayt."
     },
@@ -54602,120 +54511,12 @@
       "meaning": "Verinin kendi birimi: kuralın eşiği, alanın değeri."
     },
     {
-      "unit": "km/h",
-      "meaning": "Kilometre bölü saat."
-    },
-    {
-      "unit": "t/m3",
-      "meaning": "Yoğunluk: ton bölü metreküp."
-    },
-    {
-      "unit": "m2/s",
-      "meaning": "Metre başına debi: m³/s bölü metre, birim genişlikten geçen su (yolu aşan suyun metresi)."
-    },
-    {
-      "unit": "m/s2",
-      "meaning": "Metre bölü saniye kare: ivme ve yavaşlama."
-    },
-    {
-      "unit": "m/s3",
-      "meaning": "Metre bölü saniye küp: ivmenin değişme hızı (klotoidde konfor)."
-    },
-    {
-      "unit": "s",
-      "meaning": "Saniye."
-    },
-    {
-      "unit": "m2",
-      "meaning": "Metre kare: bir konum kovaryansının ve varyansının birimi (σ²)."
-    },
-    {
-      "unit": "day-min",
-      "meaning": "Günün dakikası: 0 gece yarısı, 1440 ertesi gece yarısı (07:30 450'dir)."
-    },
-    {
       "unit": "system",
       "meaning": "Adı verilen koordinat sisteminin kendi birimi."
     },
     {
-      "unit": "arcsec",
-      "meaning": "Yay saniyesi (″)."
-    },
-    {
-      "unit": "year",
-      "meaning": "Ondalık yıl: koordinat epoku (2023.5 yılın ortası)."
-    },
-    {
-      "unit": "m/yr",
-      "meaning": "Yılda metre: bir noktanın hızı, yer merkezli X, Y, Z (TUSAGA-Aktif istasyonlarının yayımlanan hızları gibi)."
-    },
-    {
-      "unit": "size-unit",
-      "meaning": "Birimi yanındaki sizeUnit alanının söylediği: piksel ya da projenin uzunluğu."
-    },
-    {
-      "unit": "px/length",
-      "meaning": "Görünümün ölçeği: ekran pikseli bölü projenin uzunluk birimi (px/m)."
-    },
-    {
-      "unit": "ms",
-      "meaning": "Milisaniye: bir işin süresi."
-    },
-    {
-      "unit": "1/m",
-      "meaning": "Eğrilik: metrede dönüş (radyan bölü metre), 1/yarıçap; sola dönüş artı."
-    },
-    {
-      "unit": "m/%",
-      "meaning": "Düşey kurbun K değeri: yatay metre bölü yüzde eğim farkı."
-    },
-    {
-      "unit": "1/m2",
-      "meaning": "Yoğunluk: metrekare başına sayı (nokta bölü m²)."
-    },
-    {
-      "unit": "t",
-      "meaning": "Ton: kütle (1000 kg)."
-    },
-    {
-      "unit": "kg",
-      "meaning": "Kilogram: kütle."
-    },
-    {
-      "unit": "kW",
-      "meaning": "Kilovat: güç."
-    },
-    {
-      "unit": "kWh",
-      "meaning": "Kilovatsaat: iş ve enerji."
-    },
-    {
-      "unit": "min",
-      "meaning": "Dakika."
-    },
-    {
       "unit": "h",
       "meaning": "Saat."
-    },
-    {
-      "unit": "L",
-      "meaning": "Litre: yakıt."
-    },
-    {
-      "unit": "L/kWh",
-      "meaning": "Litre bölü kilovatsaat: motorun özgül yakıt tüketimi."
-    },
-    {
-      "unit": "L/h",
-      "meaning": "Litre bölü saat: rölantide yakıt."
-    },
-    {
-      "unit": "kg/L",
-      "meaning": "Kilogram bölü litre: yakıtın litresinin salımı."
-    },
-    {
-      "unit": "volume/h",
-      "meaning": "Saatte hacim: üretim."
     },
     {
       "unit": "W/m2K",
@@ -57221,21 +57022,6 @@
             "array",
             "null"
           ]
-        },
-        "ms": {
-          "description": "A polyline's part's measures, as the polyline's own `ms`;\nan area's part has none.",
-          "items": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-unit": "measure"
         },
         "pts": {
           "description": "Its vertices, each with its elevation when the part has any (`null` for a vertex without one).",
@@ -71324,21 +71110,6 @@
             "kind": {
               "const": "line",
               "type": "string"
-            },
-            "ms": {
-              "description": "The ends' measures (M) as written, as `zs`;\nabsent: each takes one from the objects the edit names.",
-              "items": {
-                "format": "double",
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "type": [
-                "array",
-                "null"
-              ],
-              "x-unit": "measure"
             }
           },
           "required": [
@@ -71369,21 +71140,6 @@
             "kind": {
               "const": "polyline",
               "type": "string"
-            },
-            "ms": {
-              "description": "The vertices' measures (M) as written, as\n`zs`; a part's come with it (`AreaPart.ms`). Absent: each vertex\ntakes one from the objects the edit names.",
-              "items": {
-                "format": "double",
-                "type": [
-                  "number",
-                  "null"
-                ]
-              },
-              "type": [
-                "array",
-                "null"
-              ],
-              "x-unit": "measure"
             },
             "parts": {
               "description": "A multi-part polyline's parts past its first, each its vertices,\narcs and elevations, without holes (docs/adr/0174). The geometry\nis the whole polyline: absent, it has one part, so an edit of a\nmulti-part polyline writes every part.",
@@ -73044,14 +72800,6 @@
             "string",
             "null"
           ]
-        },
-        "measure": {
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "measure"
         },
         "offset": {
           "format": "double",
@@ -76344,7 +76092,7 @@
       "oneOf": [
         {
           "const": "ellipsoidal",
-          "description": "Heights above the horizontal datum's ellipsoid (a GNSS receiver's).",
+          "description": "Heights above the horizontal datum's ellipsoid.",
           "type": "string"
         },
         {
@@ -80260,24 +80008,6 @@
             "null"
           ],
           "x-unit": "paper-mm"
-        },
-        "ma": {
-          "description": "The start's measure (M) on a route, in the route's own unit; absent =\nnone.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "measure"
-        },
-        "mb": {
-          "description": "The end's measure; absent = none.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ],
-          "x-unit": "measure"
         },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
@@ -89028,7 +88758,7 @@
           "x-unit": "count"
         },
         "path": {
-          "description": "Its path in the package, `/` between its parts (`veri/kadastro.gpkg`).",
+          "description": "Its path in the package, `/` between its parts (`veri/plan.dxf`).",
           "type": "string"
         },
         "sha256": {
@@ -96486,21 +96216,6 @@
             "null"
           ],
           "x-unit": "paper-mm"
-        },
-        "ms": {
-          "description": "A polyline's vertices' measures (M) on a route, as many as `pts`;\n`null` for a vertex without one; absent when none has one.\nA polygon has none: a route is a line.",
-          "items": {
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-unit": "measure"
         },
         "order": {
           "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
