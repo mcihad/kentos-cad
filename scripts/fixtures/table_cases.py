@@ -565,8 +565,7 @@ def coordinates(objects, u):
         return refused("Seçili nesnelerde nokta ya da köşe yok; koordinat çizelgesi noktalardan, çizgilerden ve alanlardan yazılır.")
     numbers = numbering({p["name"] for p in places if p["name"] is not None})
     elevated = any(p["z"] is not None for p in places)
-    east, north = ("X", "Y") if u["axes"] == "cad" else ("Y", "X")
-    rows = [["Nokta", east, north] + (["Z"] if elevated else [])]
+    rows = [["Nokta", "X", "Y"] + (["Z"] if elevated else [])]
     for p in places:
         row = [p["name"] if p["name"] is not None else next(numbers), length_text(p["p"][0], u), length_text(p["p"][1], u)]
         if elevated:
@@ -753,8 +752,8 @@ SIZES = [
     ("kendi yazı tipi kalın", FACED, "barlow"),
 ]
 
-GIS = {"axes": "gis", "unit": "m", "areaUnit": "m2", "lengthDecimals": 3, "areaDecimals": 2}
-CAD_MM = {"axes": "cad", "unit": "mm", "areaUnit": "m2", "lengthDecimals": 1, "areaDecimals": 0}
+METRE = {"unit": "m", "areaUnit": "m2", "lengthDecimals": 3, "areaDecimals": 2}
+MILLI = {"unit": "mm", "areaUnit": "m2", "lengthDecimals": 1, "areaDecimals": 0}
 
 
 def point(x, y, z=None, label=None, parts=None, attrs=None):
@@ -806,7 +805,7 @@ SCHEDULES = [
             point(E0 - 10.0005, N0 - 10.0015),
             other({"kind": "circle", "c": v(E0, N0), "r": 5.0}),
         ],
-        GIS,
+        METRE,
     ),
     (
         "koordinat: CAD projesi, milimetre, kotsuz",
@@ -815,13 +814,13 @@ SCHEDULES = [
             {"shape": {"kind": "polyline", "pts": [v(0, 0), v(1.25, 0.5), v(2.5, -0.75)]}, "paths": [path([(0, 0), (1.25, 0.5), (2.5, -0.75)])], "label": None, "attrs": {}},
             point(0.00005, 0.00005, label="A"),
         ],
-        CAD_MM,
+        MILLI,
     ),
     (
         "koordinat: noktası ya da köşesi olmayan nesneler",
         "coordinates",
         [other({"kind": "circle", "c": v(0, 0), "r": 1.0}), other({"kind": "text", "p": v(0, 0), "text": "x", "height": 1.0, "rotation": 0.0})],
-        GIS,
+        METRE,
     ),
     (
         "alan: delikli parsel, daire, tam elips, yaylı ve çok parçalı alan; yarım elips ve tarama dışarıda",
@@ -835,31 +834,31 @@ SCHEDULES = [
             polygon([(0, 0), (4, 0), (4, 3)], parts=[[(10, 10), (13, 10), (13, 14)]]),
             other({"kind": "hatch", "ring": [v(0, 0), v(1, 0), v(1, 1)], "pattern": {"type": "solid", "angle": 0.0, "spacing": 1.0}}),
         ],
-        GIS,
+        METRE,
     ),
     (
         "alan: dönüm, tek alan, toplam yok",
         "areas",
         [polygon(SQUARE, label="12/3")],
-        {"axes": "gis", "unit": "m", "areaUnit": "donum", "lengthDecimals": 2, "areaDecimals": 3},
+        {"unit": "m", "areaUnit": "donum", "lengthDecimals": 2, "areaDecimals": 3},
     ),
     (
         "alan: hektar",
         "areas",
         [polygon([(0, 0), (150, 0), (150, 80), (0, 80)]), polygon([(200, 0), (260, 0), (260, 45)], label="B")],
-        {"axes": "gis", "unit": "m", "areaUnit": "ha", "lengthDecimals": 2, "areaDecimals": 4},
+        {"unit": "m", "areaUnit": "ha", "lengthDecimals": 2, "areaDecimals": 4},
     ),
     (
         "alan: CAD projesi, santimetre",
         "areas",
         [polygon([(0, 0), (1.5, 0), (1.5, 0.8), (0, 0.8)], label="Oda"), other({"kind": "circle", "c": v(0, 0), "r": 0.25})],
-        {"axes": "cad", "unit": "cm", "areaUnit": "m2", "lengthDecimals": 1, "areaDecimals": 1},
+        {"unit": "cm", "areaUnit": "m2", "lengthDecimals": 1, "areaDecimals": 1},
     ),
     (
         "alan: alanı olmayan nesneler",
         "areas",
         [line((0, 0), (1, 1)), point(0, 0, label="1")],
-        GIS,
+        METRE,
     ),
     (
         "öznitelik: adlar sıralı, eksik değer boş, adsız ve özniteliksiz nesne dışarıda",
@@ -870,19 +869,19 @@ SCHEDULES = [
             line((0, 0), (1, 1)),
             point(0, 0, label="Taş", attrs={"Kod": "SN"}),
         ],
-        GIS,
+        METRE,
     ),
     (
         "öznitelik: adsız nesneler, çok satırlı değer tek satır",
         "attributes",
         [point(0, 0, attrs={"Not": "birinci\nikinci"}), point(1, 1, attrs={"Not": "kısa", "No": "-3"})],
-        GIS,
+        METRE,
     ),
     (
         "öznitelik: hiçbirinin ne adı ne özniteliği var",
         "attributes",
         [line((0, 0), (1, 1)), point(0, 0, label="  ")],
-        GIS,
+        METRE,
     ),
 ]
 

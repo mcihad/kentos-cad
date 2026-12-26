@@ -16,9 +16,9 @@ pub const ID: &str = "pickPoint";
 /// Asks for one point for a window.
 #[derive(Clone, Debug)]
 pub struct PickPoint {
-    /// The window's title (“Poligon hesabı”), the prompt's name.
+    /// The window's title (“DWG ya da DXF referansı”), the prompt's name.
     title: &'static str,
-    /// The field the point is for (“Başlangıç noktası (A)”).
+    /// The field the point is for (“Yerleştirme noktası”).
     field: String,
     hover: Option<Vec2>,
     done: bool,
@@ -61,8 +61,8 @@ impl Tool for PickPoint {
         self.title
     }
 
-    /// “Poligon hesabı: Başlangıç noktası (A): çizimde bir nokta gösterin ya
-    /// da X,Y yazın [Vazgeç (Esc)]”; without a title (a processing tool's
+    /// “DWG ya da DXF referansı: Yerleştirme noktası: çizimde bir nokta gösterin ya
+    /// da X,Y yazın [Vazgeç (Esc)]”; without a title (an extension panel's
     /// point) the field's name leads.
     fn prompt(&self) -> Prompt {
         let step = format!("{}: çizimde bir nokta gösterin ya da X,Y yazın", self.field);

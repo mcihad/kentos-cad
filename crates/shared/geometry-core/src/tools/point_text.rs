@@ -2,10 +2,9 @@
 //! command line send the same text to a tool.
 //!
 //! ```text
-//! 486512.34,4420118.9   absolute: east, then north (CBS's Y,X, CAD's X,Y; also ; or a space)
+//! 486512.34,4420118.9   absolute: east, then north (X,Y; also ; or a space)
 //! @12.5,-3              relative to the last point: east, then north
-//! @25<45                distance<angle (the @ may be left out): a CAD project's angle from east,
-//!                       counter-clockwise, a CBS project's semt from north, clockwise, in the
+//! @25<45                distance<angle (the @ may be left out): from east, counter-clockwise, in the
 //!                       project's angle unit (docs/adr/0165 §4)
 //! 18.4                  a distance along the tracking line, else towards the cursor
 //! 2.5m  250cm  0.4km    a length with its metric unit, in any project (docs/adr/0266 §1)
@@ -44,13 +43,6 @@ impl Len {
             Len::Unit(v) => metres(v),
             Len::Inches(v) => v * 254.0 / 10_000.0,
             Len::Metres(v) => v,
-        }
-    }
-
-    /// The number as typed, in its own unit (metres for a metric one).
-    pub fn value(self) -> f64 {
-        match self {
-            Len::Unit(v) | Len::Inches(v) | Len::Metres(v) => v,
         }
     }
 }
@@ -94,21 +86,6 @@ pub fn parse_point_text(text: &str) -> Option<PointText> {
         return Some(PointText::Absolute(x, y));
     }
     whole_len(t).map(PointText::Distance)
-}
-
-/// The point typed text gives: `last` is the
-/// tool's last point, `cursor` the effective cursor, `along` a point that far
-/// along an active tracking line (object tracking; `None` when there is none).
-/// Relative and polar input need a last point, a distance a last point and a
-/// cursor apart from it; without them the text gives no point. A polar
-/// angle is in degrees from east, counter-clockwise.
-pub fn point_from_text(
-    text: &str,
-    last: Option<Vec2>,
-    cursor: Option<Vec2>,
-    along: impl FnOnce(f64) -> Option<Vec2>,
-) -> Option<Vec2> {
-    point_from_text_in(text, last, cursor, along, |v| v, Angles::default())
 }
 
 /// [`point_from_text`] in a project's way: the typed lengths and
@@ -180,17 +157,6 @@ pub fn parse_length_pair(text: &str) -> Option<(Len, Len)> {
 /// (docs/adr/0166 §6) is read with it.
 pub fn parse_plain_number(text: &str) -> Option<f64> {
     whole(trim_white(text))
-}
-
-/// Whether text starts like a number or a coordinate: a digit, `.`, `@`,
-/// `+`, `-`, `#` (a point's name, docs/adr/0152 §4), `<` (a direction
-/// lock, docs/adr/0166 §6) or `(` (a sum,
-/// docs/adr/0266 §2).
-pub fn looks_like_coordinate(text: &str) -> bool {
-    trim_white(text)
-        .chars()
-        .next()
-        .is_some_and(|c| c.is_ascii_digit() || matches!(c, '@' | '.' | '+' | '-' | '#' | '<' | '('))
 }
 
 /// `#ad`: a point's name typed for its place (docs/adr/0152 §4), the name
@@ -431,7 +397,7 @@ mod tests {
     const LAST: Vec2 = Vec2::new(100.0, 200.0);
 
     fn point(text: &str, last: Option<Vec2>, cursor: Option<Vec2>) -> Option<Vec2> {
-        point_from_text(text, last, cursor, |_| None)
+        point_from_text_in(text, last, cursor, |_| None, |v| v, Angles::default())
     }
 
     /// Taşı's Yer değiştirme with its rise (docs/adr/9407 decision 34): the plan pair's text and the third length.
@@ -552,7 +518,14 @@ mod tests {
             point("5", Some(LAST), cursor),
             Some(Vec2::new(105.0, 200.0))
         );
-        let tracked = point_from_text("5", Some(LAST), cursor, |d| Some(Vec2::new(0.0, d)));
+        let tracked = point_from_text_in(
+            "5",
+            Some(LAST),
+            cursor,
+            |d| Some(Vec2::new(0.0, d)),
+            |v| v,
+            Angles::default(),
+        );
         assert_eq!(tracked, Some(Vec2::new(0.0, 5.0)));
         assert_eq!(point("5", Some(LAST), None), None);
         assert_eq!(
@@ -584,7 +557,6 @@ mod tests {
     fn javascript_white_space_not_rust_s() {
         assert_eq!(parse_number("\u{feff}12"), Some(12.0));
         assert_eq!(parse_number("12\u{85}"), None);
-        assert!(looks_like_coordinate("\u{3000}@1"));
     }
 
     #[test]

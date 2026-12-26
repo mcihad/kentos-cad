@@ -128,11 +128,9 @@ fn rounds(first: &Entity, second: &Entity) -> Option<(Round, Round)> {
 }
 
 pub(crate) static OPS: &[Op] = &[
-    // The common tangents of two circles or arcs, in order; none when either is neither.
     op!("commonTangents", |first: Entity, second: Entity| {
         rounds(&first, &second).map_or_else(Vec::new, |(a, b)| common_tangents(&a, &b))
     }),
-    // The tangent clicks at `p1` on the first and `p2` on the second choose; null when there is none.
     op!("chosenTangent", |first: Entity,
                           second: Entity,
                           p1: Vec2,
@@ -142,7 +140,6 @@ pub(crate) static OPS: &[Op] = &[
     op!("fourthCorner", |a: Vec2, b: Vec2, c: Vec2| fourth_corner(
         a, b, c
     )),
-    // Null for a spacing not above zero, a count not 1 to 100, rays above 360.
 ];
 
 #[cfg(test)]

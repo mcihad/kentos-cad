@@ -947,9 +947,8 @@ def transform_cases():
             lambda sim: moved_in_place(sim, only, m_move(1.0, 0.0))[0])
     alls = everything(plain)
     first = next(i for i, u in enumerate(alls) if u in members)
-    out.append(case('Ret: afin dönüşüm dizinin biçimini korumaz', plain,
-                    step('execute', {'uids': alls, 'transform': {'kind': 'affine', 'from': pt(0, 0), 'to': pt(0, 0),
-                                                                   'm': [1.0, 0.2, 0.0, 1.0]}},
+    out.append(case('Ret: sola hizalamak dizinin biçimini korumaz', plain,
+                    step('execute', {'uids': alls, 'transform': {'kind': 'arrange', 'mode': 'left', 'at': 0.0}},
                          failed(OWNED, f'uids[{first}]', code='dimension_set_owned'), unchanged(plain))))
     return out
 

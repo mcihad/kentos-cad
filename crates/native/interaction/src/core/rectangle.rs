@@ -20,8 +20,7 @@
 //! the command what was given (the corners, the size, the rotation, the
 //! corners' style); the ring, for the preview too, is the command's
 //! (`shapes::rectangle_ring`). Corners that do not fit are said and the
-//! rectangle is written sharp. With the overlap control or Topoloji changing
-//! the area, it is written as any new area is (`points::write_area_by`).
+//! rectangle is written sharp.
 
 use kentos_commands::{RectangleCorners, RectangleCreate, RectangleFrame};
 use kentos_geometry_core::geom::shapes::rect_side_for_area;

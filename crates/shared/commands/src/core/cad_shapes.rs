@@ -27,9 +27,6 @@ pub const CAD_SECTOR_CREATE_VERSION: u32 = 1;
 pub const CAD_REVCLOUD_CREATE: &str = "cad.revcloud.create";
 pub const CAD_REVCLOUD_CREATE_VERSION: u32 = 1;
 
-/// The layer parcels go on, opened as a new project has it when the drawing lacks it.
-pub const PARCEL_LAYER: &str = "parsel";
-
 /// The most arcs a revision cloud has.
 pub const MOST_CLOUD_ARCS: usize = 10_000;
 

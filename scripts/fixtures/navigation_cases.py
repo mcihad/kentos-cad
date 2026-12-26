@@ -26,7 +26,6 @@ OUT = ROOT / "fixtures/navigation/v1/cases.json"
 MARGIN = 8
 GAP = 8
 NEAR = 16
-NORTH = 52
 OVERVIEW = (240, 160)
 LENS = (220, 220)
 PAD = 6
@@ -42,11 +41,11 @@ def card(x, y, content, header):
     return {"card": [x, y, w + 2, header + h + 2], "content": [x + 1, y + 1 + header, w, h]}
 
 
-def cards(area, header, cbs, overview, side):
+def cards(area, header, overview, side):
     W, H = area
     out = {"overview": card(MARGIN, MARGIN, OVERVIEW, header) if overview else None}
     lens_w, lens_h = LENS[0] + 2, header + LENS[1] + 2
-    right = card(W - MARGIN - lens_w, MARGIN + (NORTH if cbs else 0), LENS, header)
+    right = card(W - MARGIN - lens_w, MARGIN, LENS, header)
     if overview:
         below = MARGIN + header + OVERVIEW[1] + 2 + GAP
         if below + lens_h <= H - MARGIN:
@@ -65,10 +64,16 @@ def near(rect, p):
     return x - NEAR <= p[0] <= x + w + NEAR and y - NEAR <= p[1] <= y + h + NEAR
 
 
+def flees(c, p):
+    """On or near the card's picture, not on its title row."""
+    x, y, w, _ = c["card"]
+    on_title = x <= p[0] <= x + w and y <= p[1] < c["content"][1]
+    return near(c["content"], p) and not on_title
+
+
 def next_side(layout, side, pointer):
-    here = layout[side]["card"]
     other = "left" if side == "right" else "right"
-    if near(here, pointer) and not near(layout[other]["card"], pointer):
+    if flees(layout[side], pointer) and not flees(layout[other], pointer):
         return other
     return side
 
@@ -283,18 +288,18 @@ def picture(objects, colors, size, dpr):
 
 def cases():
     card_cases = []
-    for name, area, header, cbs, overview, side, pointer in [
-        ("CBS, Genel bakış kapalı, büyüteç sağda, imleç ortada", (1112, 640), 24, True, False, "right", (556, 320)),
-        ("CBS, imleç sağdaki büyütecin yakınında: sola geçer", (1112, 640), 24, True, False, "right", (900, 100)),
-        ("CBS, solda iken imleç yaklaşınca sağa döner", (1112, 640), 24, True, False, "left", (40, 120)),
-        ("CAD: sağdaki büyüteç kuzey okusuz en üstte", (1112, 640), 24, False, True, "right", (556, 320)),
-        ("Genel bakış açık: soldaki büyüteç onun altında", (1112, 640), 24, True, True, "left", (556, 320)),
-        ("1100 × 650'de alan alçak: soldaki büyüteç Genel bakışın yanında", (788, 426), 24, True, True, "left", (700, 300)),
-        ("Dar alanda iki yan da yakın: yerinde kalır", (480, 300), 24, False, False, "right", (240, 100)),
-        ("Büyük yazı: başlık 30 piksel", (1112, 640), 30, True, True, "right", (556, 320)),
+    for name, area, header, overview, side, pointer in [
+        ("Genel bakış kapalı, büyüteç sağda, imleç ortada", (1112, 640), 24, False, "right", (556, 320)),
+        ("İmleç sağdaki büyütecin yakınında: sola geçer", (1112, 640), 24, False, "right", (900, 100)),
+        ("Solda iken imleç yaklaşınca sağa döner", (1112, 640), 24, False, "left", (40, 120)),
+        ("Genel bakış açık: sağdaki büyüteç en üstte", (1112, 640), 24, True, "right", (556, 320)),
+        ("Genel bakış açık: soldaki büyüteç onun altında", (1112, 640), 24, True, "left", (556, 320)),
+        ("1100 × 650'de alan alçak: soldaki büyüteç Genel bakışın yanında", (788, 426), 24, True, "left", (700, 300)),
+        ("Dar alanda iki yan da yakın: yerinde kalır", (480, 300), 24, False, "right", (240, 100)),
+        ("Büyük yazı: başlık 30 piksel", (1112, 640), 30, True, "right", (556, 320)),
     ]:
-        layout = cards(area, header, cbs, overview, side)
-        card_cases.append({"name": name, "area": list(area), "header": header, "cbs": cbs, "overview": overview, "side": side,
+        layout = cards(area, header, overview, side)
+        card_cases.append({"name": name, "area": list(area), "header": header, "overview": overview, "side": side,
                            "pointer": list(pointer), "layout": layout, "next": next_side(layout, side, pointer)})
 
     fits = []

@@ -6,7 +6,7 @@ use kentos_geometry_core::Vec2 as Point;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::intersect::{Edge, intersect_edges, point_at};
 use kentos_geometry_core::geom::region::{inside_area, ring_edges};
-use kentos_geometry_core::ops::geoprocess::{buffer, subtract_all, union_all, union_buffers};
+use kentos_geometry_core::ops::area_tools::{buffer, subtract_all, union_all, union_buffers};
 
 use crate::ExecutionContext;
 use crate::checks::{Stop, error};

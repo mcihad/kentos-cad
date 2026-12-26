@@ -287,7 +287,7 @@ fn edge_normal(r: &Ring, ring: usize, closed: bool, edge: usize) -> Result<Vec2,
 }
 
 /// The unit normal [`shifted`] moves edge `edge` of ring `ring` along (its `d`): away from an area's inside, to the
-/// right of a polyline's way; an arc's at its middle. A map bond turns its shift into this distance (docs/adr/2580).
+/// right of a polyline's way; an arc's at its middle. An edge bond turns its shift into this distance (docs/adr/2580).
 pub fn normal(shape: &Shape, ring: usize, edge: usize) -> Result<Vec2, &'static str> {
     let rings = rings_of(shape)?;
     let r = rings.rings.get(ring).ok_or(NO_EDGE)?;

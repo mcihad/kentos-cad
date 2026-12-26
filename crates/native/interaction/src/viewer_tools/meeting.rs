@@ -10,7 +10,7 @@
 //!   of A towards B; a single meeting point (touching circles) is taken at
 //!   once. Enter at a distance takes the one kept from last time.
 //! - **İki doğrultu** (`D`): A and its direction, B and its direction. A
-//!   direction is a survey bearing (from grid north, clockwise) typed in the
+//!   direction is a bearing (from grid north, clockwise) typed in the
 //!   project's angle unit, or shown by clicking along it. The meeting must
 //!   lie ahead of both points.
 //! - **İki doğru** (`L`): the four points of two lines, the first pair and
@@ -406,7 +406,7 @@ impl Default for IntersectPoint {
     }
 }
 
-/// The survey bearing from `from` to `to`, radians from grid north, clockwise.
+/// The bearing from `from` to `to`, radians from grid north, clockwise.
 fn bearing(from: Vec2, to: Vec2) -> f64 {
     atan2(to.x - from.x, to.y - from.y).rem_euclid(TAU)
 }

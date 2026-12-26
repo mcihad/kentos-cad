@@ -14,12 +14,12 @@ fn core(p: Vec2) -> CoreVec2 {
 /// measured in the real window, 14 November 2026).
 pub const CHORD_TOLERANCE: f64 = 1e-3;
 
-/// A path's vertices with its arcs as chords within [`CHORD_TOLERANCE`] (`ops::derive::path_chords`, the shared
+/// A path's vertices with its arcs as chords within [`CHORD_TOLERANCE`] (`ops::chords::path_chords`, the shared
 /// core's); `closed`: on round to its first vertex.
 fn flattened(pts: &[Vec2], bulges: Option<&[f64]>, closed: bool) -> Vec<[f64; 2]> {
     let core: Vec<_> = pts.iter().map(|p| core(*p)).collect();
     let chords =
-        kentos_geometry_core::ops::derive::path_chords(&core, bulges, closed, CHORD_TOLERANCE);
+        kentos_geometry_core::ops::chords::path_chords(&core, bulges, closed, CHORD_TOLERANCE);
     let mut out: Vec<[f64; 2]> = chords.pts.iter().map(|p| [p.x, p.y]).collect();
     if closed && out.len() > 1 && out.first() != out.last() {
         let first = out[0];
@@ -80,7 +80,7 @@ pub fn geojson(e: &Entity) -> Value {
             }
         }
         Entity::Circle(c) => {
-            let chords = kentos_geometry_core::ops::derive::arc_chords(
+            let chords = kentos_geometry_core::ops::chords::arc_chords(
                 core(c.c),
                 c.r,
                 0.0,

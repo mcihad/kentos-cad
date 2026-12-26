@@ -3,8 +3,7 @@
 //! whose objects have no command of their own write through
 //! `cad.entities.create` on the web and on the
 //! desktop (`crates/native/application`): Elips, Eğri, Yardımcı çizgi, Işın,
-//! Halka, Paralel çizgi, Dik in, Dik çık and Böl; so do the Hesap windows'
-//! “Çizime ekle” (Poligon hesabı, Kutupsal alım, Önden and Geriden kestirme).
+//! Halka, Paralel çizgi, Dik in, Dik çık and Böl.
 //! Both pass the shared cases in `fixtures/commands/v1`.
 //!
 //! The geometry is given, not computed here: the tools compute it with the
@@ -27,7 +26,7 @@ use crate::entity::Entity;
 pub const CAD_ENTITIES_CREATE: &str = "cad.entities.create";
 pub const CAD_ENTITIES_CREATE_VERSION: u32 = 1;
 
-/// The drawing tool or Hesap window whose step has its own name; without
+/// The drawing tool whose step has its own name; without
 /// one the step is “Ekle”, as for every object a drawing tool adds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

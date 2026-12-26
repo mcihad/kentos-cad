@@ -197,7 +197,7 @@ impl Libraries {
                 })
                 .collect();
             let names: Vec<String> = files.iter().map(|p| name_of(p)).collect();
-            let order = kentos_geometry_core::ops::point_editor::natural_order(&names);
+            let order = kentos_geometry_core::text::natural::natural_order(&names);
             files = order
                 .into_iter()
                 .map(|i| files[i as usize].clone())

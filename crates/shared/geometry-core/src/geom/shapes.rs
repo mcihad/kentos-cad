@@ -192,12 +192,6 @@ pub fn arc_start_center_to(start: Vec2, center: Vec2, end: Vec2) -> Option<ArcGe
     arc_start_center_end(start, center, end)
 }
 
-/// Start, centre, included angle (degrees; negative runs clockwise).
-pub fn arc_start_center_angle(start: Vec2, center: Vec2, degrees: f64) -> Option<ArcGeom> {
-    let r = sub(start, center).len();
-    ccw(center, r, ang(center, start), (degrees * PI) / 180.0)
-}
-
 /// Start, centre, included angle in radians (negative runs clockwise), as `cad.curves.construct` takes it
 /// (docs/adr/0289): none for a zero or a whole turn or more.
 pub fn arc_start_center_sweep(start: Vec2, center: Vec2, sweep: f64) -> Option<ArcGeom> {
@@ -222,11 +216,6 @@ pub fn arc_start_center_chord(start: Vec2, center: Vec2, chord: f64) -> Option<A
         ang(center, start),
         if chord > 0.0 { minor } else { 2.0 * PI - minor },
     )
-}
-
-/// Start, end, included angle (degrees; positive counter-clockwise from start to end).
-pub fn arc_start_end_angle(start: Vec2, end: Vec2, degrees: f64) -> Option<ArcGeom> {
-    arc_start_end_sweep(start, end, (degrees * PI) / 180.0)
 }
 
 /// Start, end, included angle in radians (positive counter-clockwise from start to end).
@@ -263,11 +252,6 @@ pub fn arc_start_end_radius(start: Vec2, end: Vec2, radius: f64) -> Option<ArcGe
             2.0 * PI - 2.0 * half
         },
     )
-}
-
-/// Start, end and centre (radius from the start; the end fixes the direction).
-pub fn arc_start_end_center(start: Vec2, end: Vec2, center: Vec2) -> Option<ArcGeom> {
-    arc_start_center_end(start, center, end)
 }
 
 /// Bulge of the cloud's scallops: about 106° arcs, outward on a counter-clockwise ring.
@@ -341,16 +325,8 @@ pub(crate) static OPS: &[Op] = &[
         |start: Vec2, center: Vec2, end: Vec2| arc_start_center_end(start, center, end)
     ),
     op!(
-        "arcStartCenterAngle",
-        |start: Vec2, center: Vec2, degrees: f64| arc_start_center_angle(start, center, degrees)
-    ),
-    op!(
         "arcStartCenterChord",
         |start: Vec2, center: Vec2, chord: f64| arc_start_center_chord(start, center, chord)
-    ),
-    op!(
-        "arcStartEndAngle",
-        |start: Vec2, end: Vec2, degrees: f64| arc_start_end_angle(start, end, degrees)
     ),
     op!(
         "arcStartEndDirection",
@@ -360,23 +336,12 @@ pub(crate) static OPS: &[Op] = &[
         "arcStartEndRadius",
         |start: Vec2, end: Vec2, radius: f64| arc_start_end_radius(start, end, radius)
     ),
-    op!(
-        "arcStartEndCenter",
-        |start: Vec2, end: Vec2, center: Vec2| arc_start_end_center(start, end, center)
-    ),
     op!("cloudOf", |ring: Vec<Vec2>, arc: f64| cloud_of(&ring, arc)),
     op!(
         "rectSideForArea",
         |area: f64, side: f64| rect_side_for_area(area, side)
     ),
 ];
-
-/// REVCLOUD's Nesne (docs/adr/0287): the cloud round a closed object's outer
-/// outline (an area's, a closed polyline's, a circle's, a closed curve's, a
-/// full ellipse's), its curves at `segments` a turn; none for an open object.
-pub fn cloud_around(shape: &crate::entity::Shape, arc: f64, segments: f64) -> Option<Cloud> {
-    cloud_of(&closed_outline(shape, segments)?, arc)
-}
 
 /// A closed object's outer outline as a ring (its curves at `segments` a turn), its last point not repeating the
 /// first; none for an open object or a hatch (docs/adr/0287, 0622 §9).
@@ -405,8 +370,6 @@ pub fn cloud_arcs(ring: &[Vec2], arc: f64) -> f64 {
 #[cfg(test)]
 mod method_tests {
     use super::*;
-    use crate::coords::Coords;
-    use crate::entity::Shape;
 
     /// RECTANG's Alan (docs/adr/0287): the other side is the area over the side given.
     #[test]
@@ -417,36 +380,5 @@ mod method_tests {
         assert_eq!(rect_side_for_area(0.0, 20.0), None);
         assert_eq!(rect_side_for_area(-5.0, 20.0), None);
         assert_eq!(rect_side_for_area(f64::INFINITY, 20.0), None);
-    }
-
-    /// REVCLOUD's Nesne: an area's cloud is its outline's; an open line has none.
-    #[test]
-    fn the_cloud_round_an_object() {
-        let square = vec![
-            Vec2::new(0.0, 0.0),
-            Vec2::new(10.0, 0.0),
-            Vec2::new(10.0, 10.0),
-            Vec2::new(0.0, 10.0),
-        ];
-        let area = Shape::Polygon {
-            pts: Coords::plane(square.clone()),
-            bulges: None,
-            holes: None,
-            parts: None,
-        };
-        assert_eq!(cloud_around(&area, 2.0, 64.0), cloud_of(&square, 2.0));
-        let circle = Shape::Circle {
-            c: Vec2::new(0.0, 0.0),
-            r: 5.0,
-            z: None,
-        };
-        assert!(cloud_around(&circle, 2.0, 64.0).is_some_and(|c| c.pts.len() >= 8));
-        let line = Shape::Line {
-            a: Vec2::new(0.0, 0.0),
-            b: Vec2::new(10.0, 0.0),
-            za: None,
-            zb: None,
-        };
-        assert_eq!(cloud_around(&line, 2.0, 64.0), None);
     }
 }

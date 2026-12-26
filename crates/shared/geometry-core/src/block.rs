@@ -23,7 +23,7 @@
 //! an unknown block expands to nothing and a cycle stops where it closes.
 //!
 //! An insert's own y factor (docs/adr/0315 §3) makes its placement an affine:
-//! its pieces are then warped as Vektör oturtma's affine warps them
+//! its pieces are then carried by that affine
 //! (`ops::warp`): straight geometry exactly, a circle, an arc and an ellipse
 //! the exact ellipse of their image, a path's arc segments straight vertices
 //! within 0.1 mm.
@@ -1186,16 +1186,12 @@ pub fn place_in(shape: &Shape, m: &Affine, similar: bool, font: Font) -> Shape {
     if similar {
         return transform_shape_in(shape, m, TextPolicy::Readable, font);
     }
-    let warp = Warp::Affine {
+    let warp = Warp {
         from: Vec2::new(0.0, 0.0),
         to: Vec2::new(m[4], m[5]),
         m: [m[0], m[1], m[2], m[3]],
     };
-    let mut placed = match warp_in_space(shape, &warp) {
-        Ok(w) => w.shape,
-        // An affine has no horizon; the similarity's own way all the same.
-        Err(_) => transform_shape_in(shape, m, TextPolicy::Readable, font),
-    };
+    let mut placed = warp_in_space(shape, &warp).shape;
     crate::ops::transform::keep_unicode_mirror_center(
         shape,
         &mut placed,
@@ -1261,16 +1257,8 @@ pub fn insert_through(shape: &Shape, m: &Affine) -> Option<Shape> {
     })
 }
 
-/// The whole matrix of an insert of a definition whose base point is `base`
-/// (`placement` after moving the base point to the origin).
-pub fn insert_matrix(base: Vec2, p: Vec2, scale: f64, rotation: f64, mirror: bool) -> Affine {
-    compose(
-        &placement(p, scale, rotation, mirror),
-        &translation(-base.x, -base.y),
-    )
-}
-
-/// [`insert_matrix`] with an own y factor (docs/adr/0315 §3).
+/// The whole matrix of an insert of a definition whose base point is `base` (`placement` after moving the base point
+/// to the origin), with an own y factor (docs/adr/0315 §3).
 pub fn insert_matrix_xy(
     base: Vec2,
     p: Vec2,

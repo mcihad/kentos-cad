@@ -116,7 +116,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        refraction: float | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
@@ -199,8 +198,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name:
             pens: The project's named pens (docs/adr/9369), whole; empty: none.
             plot_scale: Unit: scale.
-            refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
-                written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
             srid: Unit: epsg.
             standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
                 the current list; an empty list removes it.
@@ -234,7 +231,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            refraction=refraction,
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
@@ -261,7 +257,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        refraction: float | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
@@ -286,7 +281,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            refraction=refraction,
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
@@ -313,7 +307,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        refraction: float | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
@@ -338,7 +331,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            refraction=refraction,
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),
@@ -365,7 +357,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         name: str | None | Unset = UNSET,
         pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
-        refraction: float | None | Unset = UNSET,
         srid: int | None | Unset = UNSET,
         standard_docs: Sequence[ProjectStandardDocument] | None | Unset = UNSET,
         tool_layers: Sequence[ToolLayer] | None | Unset = UNSET,
@@ -395,7 +386,6 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             name=name,
             pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
-            refraction=refraction,
             srid=srid,
             standard_docs=_opt(standard_docs, lambda x: list(x)),
             tool_layers=_opt(tool_layers, lambda x: list(x)),

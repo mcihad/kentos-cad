@@ -15,14 +15,12 @@
 //! bulutu eklendi: 24 yay.” The tool gives the rectangle's corners, the
 //! polygon's or the object's persistent id and the arc in metres (paper
 //! millimetres at the plot scale); the preview is the command's ring
-//! (`shapes::revcloud_ring`). With Çakışma or Topoloji changing the area it is
-//! written as any area is (`points::write_area_by`).
+//! (`shapes::revcloud_ring`).
 //!
 //! Revizyon işaretle (docs/adr/0721 §4) is the same tool with a revision's number: Revizyon (R) types it (the
 //! drawing's last delta's by default, else 1), Tarih (T) and Açıklama (A) its date and description (a number the
 //! drawing has brings its revision's); the cloud and its delta are written by `cad.revisions.mark` in one undo step
-//! (“Revizyon”), the delta's ghost beside the cloud's from the command's plan. Çakışma and Topoloji do not clip a
-//! revision's cloud.
+//! (“Revizyon”), the delta's ghost beside the cloud's from the command's plan.
 
 use kentos_commands::{CommandResult, Entity, RevcloudCreate, RevcloudFrame, RevisionsMark};
 use kentos_geometry_core::geom::arc::DEFAULT_STEP;
@@ -243,7 +241,7 @@ impl RevCloud {
         self.tag.clear();
     }
 
-    /// The cloud as the command makes it, written by the command unless Çakışma or Topoloji changes it; a refusal
+    /// The cloud as the command makes it, written by it; a refusal
     /// says the command's reason.
     fn write(&mut self, input: RevcloudCreate, cx: &mut Context<'_>) {
         if self.mark.is_some() {

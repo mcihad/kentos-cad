@@ -1,9 +1,9 @@
 //! Point input: typed relative, polar and distance input, the ortho and polar cursor, and the point calculator's own
-//! arithmetic around the surveying constructions (`geom::survey`).
+//! arithmetic around the point constructions (`geom::constructions`).
 
 use crate::api::Op;
 use crate::api::json::Nullable;
-use crate::geom::survey::{along_line, polar_point};
+use crate::geom::constructions::{along_line, polar_point};
 use crate::geometry::dist;
 use crate::op;
 use crate::vec2::Vec2;
@@ -14,38 +14,17 @@ pub fn relative_point(last: Vec2, dx: f64, dy: f64) -> Vec2 {
     Vec2::new(last.x + dx, last.y + dy)
 }
 
-/// `@distance<angle`: from the last point, the angle in degrees counter-clockwise from east.
-pub fn polar_offset(last: Vec2, distance: f64, angle: f64) -> Vec2 {
-    polar_point_in(last, distance, angle, Angles::default())
-}
-
-/// Where a typed polar angle starts and which way it runs (docs/adr/0165 §4).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum AngleFrom {
-    /// A CAD project's: from east, counter-clockwise.
-    #[default]
-    East,
-    /// A CBS project's: from north, clockwise, the surveyor's semt.
-    North,
-}
-
-/// A typed polar angle's way and unit: a project's type and angle unit.
+/// A typed polar angle's unit, the project's (docs/adr/0165 §4); it runs from east, counter-clockwise.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Angles {
-    pub from: AngleFrom,
     /// Grads; else degrees.
     pub grads: bool,
 }
 
-/// `@distance<angle` in a project's way (docs/adr/0165 §4): from east
-/// counter-clockwise, or a semt from north clockwise (ΔY = s·sin, ΔX =
-/// s·cos), in degrees or grads.
+/// `@distance<angle` (docs/adr/0165 §4): from east, counter-clockwise, in degrees or grads.
 pub fn polar_point_in(last: Vec2, distance: f64, angle: f64, angles: Angles) -> Vec2 {
     let a = (angle * PI) / if angles.grads { 200.0 } else { 180.0 };
-    match angles.from {
-        AngleFrom::East => Vec2::new(last.x + cos(a) * distance, last.y + sin(a) * distance),
-        AngleFrom::North => Vec2::new(last.x + sin(a) * distance, last.y + cos(a) * distance),
-    }
+    Vec2::new(last.x + cos(a) * distance, last.y + sin(a) * distance)
 }
 
 /// A bare number: that far from the last point towards the cursor; None when they coincide.
@@ -168,27 +147,11 @@ pub(crate) static OPS: &[Op] = &[
     op!("relativePoint", |last: Vec2, dx: f64, dy: f64| {
         relative_point(last, dx, dy)
     }),
-    op!("polarOffset", |last: Vec2, distance: f64, angle: f64| {
-        polar_offset(last, distance, angle)
-    }),
     op!("polarPointIn", |last: Vec2,
                          distance: f64,
                          angle: f64,
-                         from_north: bool,
                          grads: bool| {
-        polar_point_in(
-            last,
-            distance,
-            angle,
-            Angles {
-                from: if from_north {
-                    AngleFrom::North
-                } else {
-                    AngleFrom::East
-                },
-                grads,
-            },
-        )
+        polar_point_in(last, distance, angle, Angles { grads })
     }),
     op!("towardPoint", |last: Vec2, cursor: Vec2, distance: f64| {
         toward_point(last, cursor, distance)

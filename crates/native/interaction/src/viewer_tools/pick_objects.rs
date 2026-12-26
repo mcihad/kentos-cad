@@ -14,15 +14,13 @@
 //! shown layer, Otomatik seçim on or off, as the edge-picking steps take
 //! theirs (docs/adr/0622 §5); the selection filter still holds (docs/adr/0278
 //! §2). The field's own scopes (Görünen, Tümü, Katman) take every layer too;
-//! with Otomatik seçim off a parcel on Kadastro was not taken while Taslak
+//! with Otomatik seçim off an area on Alanlar was not taken while Taslak
 //! was active, and nothing said why (the owner, 19 November 2026). A click
 //! that takes nothing though an object lies under it says why.
 //!
 //! [`PickObjects::one`] picks a single object (the expression builder's
 //! preview object): a click on one takes it and ends the pick; there is no
-//! box. [`PickObjects::on_layer`] picks one object of a layer (a form's list
-//! from that layer): the selection filter and Otomatik
-//! seçim do not narrow it, the layer does. [`PickObjects::selection`] picks
+//! box. [`PickObjects::selection`] picks
 //! the selection a window works on (Çizimden seç, docs/adr/8006): a
 //! selecting step, Otomatik seçim narrows it to the active layer.
 
@@ -65,8 +63,6 @@ pub struct PickObjects {
     count: usize,
     /// One object only: a click takes it and ends the pick.
     one: bool,
-    /// Only this layer's objects, whatever the selection filter says.
-    layer: Option<String>,
     /// The selection a window works on, not a field's objects: Otomatik seçim narrows it as every selecting step.
     selects: bool,
     done: bool,
@@ -81,7 +77,6 @@ impl PickObjects {
             press: None,
             count: 0,
             one: false,
-            layer: None,
             selects: false,
             done: false,
         }
@@ -104,23 +99,11 @@ impl PickObjects {
         }
     }
 
-    /// A single object of `layer`: the first click on one takes it.
-    pub fn on_layer(field: impl Into<String>, layer: impl Into<String>) -> Self {
-        Self {
-            one: true,
-            layer: Some(layer.into()),
-            ..Self::new(field, None)
-        }
-    }
-
     /// Whether the field takes this object.
     fn takes(&self, slot: Slot, cx: &Context<'_>) -> bool {
         let Some(e) = cx.doc.get(slot) else {
             return false;
         };
-        if let Some(layer) = &self.layer {
-            return e.base().layer_id == *layer;
-        }
         // The selection filter's kinds, as every step that picks objects (docs/adr/0278 §2); Otomatik seçim's layer
         // only for the selection a window works on (docs/adr/0622 §5).
         let allowed = if self.selects {
@@ -135,8 +118,8 @@ impl PickObjects {
                 .is_none_or(|kinds| kinds.iter().any(|k| k == e.kind()))
     }
 
-    /// A click that took nothing though an object lies under it (or holds it) says why: the layer a form's list
-    /// is from, the selection filter, Otomatik seçim's layer or a kind the field does not take (docs/adr/0278 §4,
+    /// A click that took nothing though an object lies under it (or holds it) says why: the
+    /// selection filter, Otomatik seçim's layer or a kind the field does not take (docs/adr/0278 §4,
     /// 0622 §5).
     fn say_left(&self, at: Vec2, cx: &mut Context<'_>) {
         let tol = cx.pick_tolerance();
@@ -149,17 +132,7 @@ impl PickObjects {
             return;
         };
         let kind = kind_name(e);
-        let words = if let Some(layer) = &self.layer {
-            let name = cx
-                .doc
-                .layers()
-                .get(layer)
-                .map_or(layer.as_str(), |l| l.name.as_str());
-            format!(
-                "{}: yalnız “{name}” katmanının nesneleri alınır; tıklanan nesne ({kind}) başka katmanda.",
-                self.field
-            )
-        } else if !selectable::entity_allowed(cx.draft.select_kinds, e) {
+        let words = if !selectable::entity_allowed(cx.draft.select_kinds, e) {
             format!("Seçim süzgeci tıklanan nesneyi ({kind}) dışarıda bıraktı.")
         } else if self.selects && !selectable::on_selected_layer(cx.doc, e) {
             cx.view_changes.push(ViewChange::LayerLeftOut);

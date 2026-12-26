@@ -182,7 +182,6 @@ fn mode_of(key: &str) -> Result<Mode, String> {
 }
 
 pub(crate) static OPS: &[Op] = &[
-    // The objects' boxes, their blocks' definitions given (the contract's list).
     op!(
         "arrangeBoxes",
         |objects: Vec<Entity>, blocks: Json, font: Option<String>| {

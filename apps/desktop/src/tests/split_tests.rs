@@ -3,7 +3,7 @@
 //! read-only revision (history, file, a downloaded file) with what changed marked.
 
 use iced::{Point, Rectangle, Size};
-use kentos_geometry_core::tools::view_link::{self, Link};
+use kentos_geometry_core::tools::view_link::Link;
 use kentos_native_application::{ExecutionContext, registry};
 
 use crate::app::{App, Message};
@@ -76,7 +76,7 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
     );
     // The scale each view says is the camera's.
     for c in [app.viewport.camera, before] {
-        assert_eq!(view_link::screen_scale(c.scale), c.screen_scale());
+        assert_eq!(kentos_geometry_core::scale::denominator(c.scale), c.screen_scale());
     }
 }
 

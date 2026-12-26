@@ -13,9 +13,9 @@ use kentos_geometry_core::geom::affine::translation;
 use kentos_geometry_core::geom::centroid::shape_centroid;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
+use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::draw::{LINE, MARKERS};
 use kentos_geometry_core::store::snap::SnapKind;
-use kentos_geometry_core::store::{Packer, Store};
 use kentos_geometry_core::text::Font;
 
 fn v(x: f64, y: f64) -> Vec2 {
@@ -139,16 +139,6 @@ fn the_store_draws_picks_snaps_selects_and_packs_every_part() {
         store.in_fence(&[v(-1.0, 9.05), v(1.0, 9.05)], 0.1),
         vec![2.0]
     );
-    // Packed and read back as they were (kinds 16 and 17).
-    let mut out = Packer::default();
-    out.object(1.0, "a", false, &road());
-    let kind = out.nums[3];
-    out.object(2.0, "a", false, &marks());
-    let mut back = Store::new();
-    back.put_packed(&out.nums, &out.strings).expect("reads");
-    assert_eq!(kind, 16.0);
-    assert_eq!(back.get(1.0).map(|it| &it.shape), Some(&road()));
-    assert_eq!(back.get(2.0).map(|it| &it.shape), Some(&marks()));
 }
 
 #[test]
@@ -190,7 +180,7 @@ fn grips_and_moves_take_every_part() {
 
 #[test]
 fn an_offset_an_explosion_and_a_reversal_take_every_part() {
-    use kentos_geometry_core::ops::explode::explode_entity;
+    use kentos_geometry_core::ops::explode::explode_with;
     use kentos_geometry_core::ops::offset::offset_entity;
     use kentos_geometry_core::ops::reshape::reverse;
     // From below the first strip (right of its travel), both strips go 1 m right of theirs: down.
@@ -206,14 +196,14 @@ fn an_offset_an_explosion_and_a_reversal_take_every_part() {
         matches!(&parts[0], Shape::Polyline { pts, .. } if pts[0] == v(0.0, -1.0) && pts[1] == v(11.0, -1.0))
     );
     // Every strip's edges; every mark a point.
-    let Cut::Pieces(pieces) = explode_entity(&road(), "", Font::DEFAULT) else {
+    let Cut::Pieces(pieces) = explode_with(&road(), "", Font::DEFAULT, None) else {
         panic!("explodes")
     };
     assert_eq!(pieces.len(), 3);
     assert!(
         matches!(pieces[2].shape, Shape::Line { a, b, .. } if a == v(30.0, 0.0) && b == v(36.0, 0.0))
     );
-    let Cut::Pieces(points) = explode_entity(&marks(), "", Font::DEFAULT) else {
+    let Cut::Pieces(points) = explode_with(&marks(), "", Font::DEFAULT, None) else {
         panic!("comes apart")
     };
     assert_eq!(points.len(), 3);
@@ -231,7 +221,6 @@ fn edits_that_run_along_one_path_refuse_a_multi_part_polyline() {
     use kentos_geometry_core::ops::breaking::break_entity;
     use kentos_geometry_core::ops::continuation::path_ends;
     use kentos_geometry_core::ops::join::join_entities;
-    use kentos_geometry_core::ops::lengthen::lengthen_entity;
     use kentos_geometry_core::ops::reshape_by::{ReshapeRefusal, reshape};
     use kentos_geometry_core::ops::split::split_equal;
     use kentos_geometry_core::ops::trim::{extend_entity, trim_entity};
@@ -241,9 +230,6 @@ fn edits_that_run_along_one_path_refuse_a_multi_part_polyline() {
     assert!(refused(trim_entity(&e, v(31.0, 0.0), &[])));
     assert!(
         matches!(extend_entity(&e, v(35.0, 0.0), &[]), Geometry::Error(m) if m == MULTI_PART_REFUSED)
-    );
-    assert!(
-        matches!(lengthen_entity(&e, true, 30.0), Geometry::Error(m) if m == MULTI_PART_REFUSED)
     );
     assert!(split_equal(&e, 2.0).is_none());
     assert!(path_ends(&road()).is_none());

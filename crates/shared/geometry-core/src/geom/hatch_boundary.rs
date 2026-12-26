@@ -319,18 +319,6 @@ pub fn whole_curve(l: &HatchLoop) -> Option<Shape> {
     }
 }
 
-/// A boundary of lines and arcs: an area's rings.
-pub fn of_rings(area: &Area) -> Vec<HatchLoop> {
-    std::iter::once(&area.outer)
-        .chain(&area.holes)
-        .map(|r| HatchLoop {
-            pts: r.pts.to_vec(),
-            bulges: r.bulges.clone().filter(|b| has_bulges(Some(b))),
-            curves: None,
-        })
-        .collect()
-}
-
 /// A closed curve an area was cut from, as `areas_of_entity` takes it: its
 /// ring's vertices and the curve whose points they are.
 struct Source {
@@ -960,7 +948,6 @@ mod tests {
             holes: Vec::new(),
         };
         let loops = of_area(&area, &[]);
-        assert_eq!(loops, of_rings(&area));
         assert_eq!(loops[0].bulges.as_deref(), Some(&[0.0, 0.5, 0.0, 0.0][..]));
         let (ring, _) = rings(&loops);
         assert_eq!(

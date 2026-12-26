@@ -4,8 +4,8 @@
 //! walls read back from their jambs) and openings slid along their walls. `constraint_solve::solve_set` runs it beside
 //! the general solver, which never sees these constraints; every command that solves goes through there.
 //!
-//! Map bonds (docs/adr/2580) go through it too: a boundary edge is a line whose shift Paralel kaydır writes
-//! (`map_bonds`), and the straight segment it keeps its distance from a line that only holds, unless the same edge is
+//! Edge bonds (docs/adr/2580) go through it too: a boundary edge is a line whose shift Paralel kaydır writes
+//! (`edge_bonds`), and the straight segment it keeps its distance from a line that only holds, unless the same edge is
 //! the boundary of another bond (a chain: then it is that boundary's shift).
 //!
 //! A straight grid's line (docs/adr/8049 §2) is a line as a wall's is: moved square to itself, the grid's points
@@ -14,7 +14,7 @@
 //! grid parallel to that side, so the side is that grid's shift, and the column is settled on its grids again here.
 //!
 //! The shared cases are `fixtures/commands/v1/cad.constraints.edit.arch.json` (`scripts/fixtures/arch_bond_cases.py`)
-//! and, for map bonds, `cad.shapes.edit.bond.json` (`scripts/fixtures/map_bond_cases.py`).
+//! and, for edge bonds, `cad.shapes.edit.bond.json` (`scripts/fixtures/edge_bond_cases.py`).
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -151,7 +151,7 @@ impl<'a> View<'a> {
         }
     }
 
-    /// An object as the adapter has it so far: moved by a map bond, else the document's.
+    /// An object as the adapter has it so far: moved by an edge bond, else the document's.
     fn entity(&self, slot: Slot) -> Option<Entity> {
         match self.shapes.get(&slot) {
             Some(e) => Some(e.clone()),
@@ -291,7 +291,7 @@ enum Var {
     Opening(Slot),
     /// A boundary edge (docs/adr/2580): its object, part, ring and edge.
     Boundary(Slot, u32, u32, u32),
-    /// A straight segment a map bond keeps its distance from, not the boundary of another bond: always held.
+    /// A straight segment an edge bond keeps its distance from, not the boundary of another bond: always held.
     Segment(Slot, u32, u32, u32),
     /// A straight grid's line (docs/adr/8049 §2).
     Grid(Slot),
@@ -311,8 +311,8 @@ impl Var {
         }
     }
 
-    /// A map bond's: a boundary edge or the segment it keeps its distance from.
-    fn is_map(&self) -> bool {
+    /// An edge bond's: a boundary edge or the segment it keeps its distance from.
+    fn is_boundary(&self) -> bool {
         matches!(self, Var::Boundary(..) | Var::Segment(..))
     }
 }
@@ -386,7 +386,7 @@ fn item(view: &View<'_>, vars: &mut Vec<Var>, e: &ElementRef) -> Option<Item> {
         }
         CadElement::Boundary { part, ring, index } => {
             let (at, dir) =
-                crate::map_bonds::boundary_line(&shape(&view.entity(slot)?), part, ring, index)?;
+                crate::edge_bonds::boundary_line(&shape(&view.entity(slot)?), part, ring, index)?;
             Some(Item::Line(Line {
                 var: var(vars, Var::Boundary(slot, part, ring, index)),
                 at,
@@ -394,10 +394,10 @@ fn item(view: &View<'_>, vars: &mut Vec<Var>, e: &ElementRef) -> Option<Item> {
                 round: None,
             }))
         }
-        // Only a map bond names a segment here (the contract's rule): its reference.
+        // Only an edge bond names a segment here (the contract's rule): its reference.
         CadElement::Segment { part, ring, index } => {
             let (at, dir) =
-                crate::map_bonds::segment_line(&shape(&view.entity(slot)?), part, ring, index)?;
+                crate::edge_bonds::segment_line(&shape(&view.entity(slot)?), part, ring, index)?;
             // The same edge as another bond's boundary is that boundary (a chain); else it only holds.
             let k = match vars
                 .iter()
@@ -432,7 +432,7 @@ fn read(view: &View<'_>, set: &ConstraintSet, values: &BTreeMap<String, f64>) ->
         bonds: Vec::new(),
         broken: Vec::new(),
     };
-    // Edges first, so a jamb finds its wall's edge when that edge is one of the problem's, and a map bond's segment
+    // Edges first, so a jamb finds its wall's edge when that edge is one of the problem's, and an edge bond's segment
     // the boundary edge it is (docs/adr/2580).
     for c in &set.constraints {
         if !kentos_commands::rule_is_bond(&c.rule) {
@@ -739,11 +739,11 @@ fn equations(
     };
     match outcome {
         Outcome::Conflict { bonds, why } => {
-            // Map bonds' own words when one of them is in the conflict (docs/adr/2580).
-            let map = bonds.iter().any(|&b| {
+            // Edge bonds' own words when one of them is in the conflict (docs/adr/2580).
+            let edge = bonds.iter().any(|&b| {
                 read.bonds
                     .get(b)
-                    .is_some_and(|bond| bond_vars(bond).iter().any(|&v| read.vars[v].is_map()))
+                    .is_some_and(|bond| bond_vars(bond).iter().any(|&v| read.vars[v].is_boundary()))
             });
             let grid = bonds.iter().any(|&b| {
                 read.bonds.get(b).is_some_and(|bond| {
@@ -756,7 +756,7 @@ fn equations(
             let words = if round && why == Why::NotParallel {
                 "Bağlı yay çizgileri artık eş merkezli değil (bir yay ya da duvar taşındı)"
             } else {
-                why_words(why, map, grid)
+                why_words(why, edge, grid)
             };
             Err((bonds, words.into()))
         }
@@ -777,7 +777,7 @@ fn held(
     let mut fixed_moved = Vec::new();
     let uid = |s: Slot| doc.uid(s).map(|u| EntityId(u.into_bytes()));
     for (k, v) in read.vars.iter().enumerate() {
-        // A map bond's reference only holds (docs/adr/2580).
+        // An edge bond's reference only holds (docs/adr/2580).
         if matches!(v, Var::Segment(..)) {
             out[k] = true;
             continue;
@@ -819,7 +819,7 @@ fn held(
                     Var::Boundary(s, p, r, i),
                 ) if (part, ring) == (*p, *r)
                     && view.entity(*s).is_some_and(|e| {
-                        crate::map_bonds::ends(&shape(&e), *r, *i)
+                        crate::edge_bonds::ends(&shape(&e), *r, *i)
                             .is_some_and(|(a, b)| index == a || index == b)
                     }) =>
                 {
@@ -919,7 +919,7 @@ fn held(
             // A boundary edge the write turned or moved across (docs/adr/2580).
             (Var::Boundary(s, p, r, i), was) => view
                 .entity(*s)
-                .is_none_or(|now| crate::map_bonds::moved(was, &shape(&now), *p, *r, *i)),
+                .is_none_or(|now| crate::edge_bonds::moved(was, &shape(&now), *p, *r, *i)),
             _ => false,
         };
         if moved {
@@ -949,10 +949,10 @@ fn held(
     (out, fixed_moved)
 }
 
-/// Why the bonds do not hold, in Turkish; `map`: a map bond is among them (docs/adr/2580); `grid`: a grid's line
+/// Why the bonds do not hold, in Turkish; `edge`: an edge bond is among them (docs/adr/2580); `grid`: a grid's line
 /// (docs/adr/8049 §2).
-fn why_words(why: Why, map: bool, grid: bool) -> &'static str {
-    match (why, map) {
+fn why_words(why: Why, edge: bool, grid: bool) -> &'static str {
+    match (why, edge) {
         (Why::NotParallel, true) => {
             "Bağlı kenar artık referansına paralel değil (referans ya da kenar döndü; bağlı kenar döndürülmez)"
         }
@@ -1032,7 +1032,7 @@ fn solve_once(
         }
     }
     carry(&mut view, &moved_walls);
-    // The map bonds' boundary edges as Paralel kaydır moves them, in the shifts' order (docs/adr/2580).
+    // The edge bonds' boundary edges as Paralel kaydır moves them, in the shifts' order (docs/adr/2580).
     for (k, v) in read.vars.iter().enumerate() {
         let Var::Boundary(slot, part, ring, index) = *v else {
             continue;
@@ -1112,11 +1112,11 @@ fn solve_once(
     let again = self::read(&view, set, values);
     for (b, bond) in again.bonds.iter().enumerate() {
         if core::miss(bond).is_none_or(|m| m.abs() > SETTLED) {
-            let map = bond_vars(bond).iter().any(|&v| again.vars[v].is_map());
+            let edge = bond_vars(bond).iter().any(|&v| again.vars[v].is_boundary());
             conflict(
                 &mut out,
                 vec![b],
-                if map {
+                if edge {
                     "Bağlar kenarların izleyebildiği kadar tutamadı (bağlı kenarlar birbirini engelliyor)".into()
                 } else {
                     "Bağlar duvarların izleyebildiği kadar tutamadı (bağlı duvarlar birbirini engelliyor)".into()
@@ -1230,7 +1230,7 @@ fn boundary_shift(
             "Bağ “{name}” katmanındaki bir kenarı kaydırmak istiyor ve o katman kilitli. Kilidi açın ya da bağı kaldırın."
         ));
     }
-    crate::map_bonds::shifted(&e, part, ring, index, by)
+    crate::edge_bonds::shifted(&e, part, ring, index, by)
 }
 
 /// A grid's line moved `by` along its left normal on the view (docs/adr/8049 §2): the grid as it would be written; why
@@ -1450,8 +1450,8 @@ pub(crate) fn side_now(doc: &Document, a: &ElementRef, b: &ElementRef) -> Option
 /// arc edge or an edge it has not, a jamb on no opening or off its wall, two jambs on different edges, a jamb's line
 /// along its wall, lines a bond wants parallel that are not.
 pub(crate) fn rule_problem(doc: &Document, rule: &ConstraintRule) -> Option<String> {
-    if kentos_commands::rule_is_map_bond(rule) {
-        return crate::map_bonds::rule_problem(doc, rule);
+    if kentos_commands::rule_is_edge_bond(rule) {
+        return crate::edge_bonds::rule_problem(doc, rule);
     }
     let view = View::new(doc);
     let mut vars = Vec::new();

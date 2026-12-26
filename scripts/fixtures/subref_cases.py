@@ -40,6 +40,7 @@ def pts(*xy):
 
 # ---- the rules -------------------------------------------------------------------------------------------------
 
+
 def family(e):
     k = e["kind"]
     return {"point": 0, "line": 1, "polyline": 2, "polygon": 2, "circle": 3, "arc": 4, "ellipse": 5, "grid": 10}.get(k, 6)
@@ -139,6 +140,7 @@ def point(e, pl):
 
 
 # ---- places along an edge or a curve (docs/adr/0263 §1) ----------------------------------------------------------
+
 
 def lerp(a, b, t):
     return v(a["x"] + (b["x"] - a["x"]) * t, a["y"] + (b["y"] - a["y"]) * t)
@@ -296,96 +298,6 @@ def along_at(e, at):
         if t is not None:
             return {"kind": "along", "part": pl["part"], "ring": pl["ring"], "index": pl["index"], "t": t}
     return None
-
-
-# ---- ranges (docs/adr/0263 §2) -----------------------------------------------------------------------------------
-
-def edge_length(a, b, kb, t0, t1):
-    arc = bulge_circle(a, b, kb)
-    if not arc:
-        return math.hypot(b["x"] - a["x"], b["y"] - a["y"]) * (t1 - t0)
-    _, r, _, sw = arc
-    return r * abs(sw) * (t1 - t0)
-
-
-def ellipse_piece(e, s0, s1):
-    """The length of an ellipse's curve from parameter s0 to s1: ∫|C′(t)|dt by adaptive Simpson to 1e-13 (a different
-    rule from the core's Gauss–Legendre)."""
-    mj = e["major"]
-    mn = (-mj["y"] * e["ratio"], mj["x"] * e["ratio"])
-
-    def speed(t):
-        return math.hypot(-mj["x"] * math.sin(t) + mn[0] * math.cos(t), -mj["y"] * math.sin(t) + mn[1] * math.cos(t))
-
-    def simpson(a, b, fa, fm, fb):
-        return (b - a) / 6 * (fa + 4 * fm + fb)
-
-    def go(a, b, fa, fm, fb, whole, depth):
-        m = (a + b) / 2
-        lm, rm = speed((a + m) / 2), speed((m + b) / 2)
-        left, right = simpson(a, m, fa, lm, fm), simpson(m, b, fm, rm, fb)
-        if depth > 40 or abs(left + right - whole) <= 1e-14 * 15:
-            return left + right + (left + right - whole) / 15
-        return go(a, m, fa, lm, fm, left, depth + 1) + go(m, b, fm, rm, fb, right, depth + 1)
-
-    fa, fm, fb = speed(s0), speed((s0 + s1) / 2), speed(s1)
-    return go(s0, s1, fa, fm, fb, simpson(s0, s1, fa, fm, fb), 0)
-
-
-def range_length(e, a, b):
-    """The length from along place a to along place b in the object's direction, or None."""
-    if a["kind"] != "along" or b["kind"] != "along" or point(e, a) is None or point(e, b) is None:
-        return None
-    if (a["part"], a["ring"]) != (b["part"], b["ring"]):
-        return None
-    k = e["kind"]
-    ka, kb = (a["index"], a["t"]), (b["index"], b["t"])
-    if k in ("line", "arc", "ellipse") and not (k == "ellipse" and ccw(e["t0"], e["t1"]) >= 2 * math.pi):
-        if kb < ka:
-            return None
-        if k == "line":
-            return math.hypot(e["b"]["x"] - e["a"]["x"], e["b"]["y"] - e["a"]["y"]) * (b["t"] - a["t"])
-        if k == "arc":
-            return e["r"] * ccw(e["a0"], e["a1"]) * (b["t"] - a["t"])
-        sw = ccw(e["t0"], e["t1"])
-        return ellipse_piece(e, e["t0"] + a["t"] * sw, e["t0"] + b["t"] * sw)
-    if k == "circle":
-        d = b["t"] - a["t"]
-        return e["r"] * 2 * math.pi * (d if d >= 0 else d + 1)
-    if k == "ellipse":
-        d = b["t"] - a["t"]
-        s0 = e["t0"] + a["t"] * 2 * math.pi
-        return ellipse_piece(e, s0, s0 + (d if d >= 0 else d + 1) * 2 * math.pi)
-    p, bl, closed = ring(e, a["part"], a["ring"])
-    n = len(p)
-    edges = n if closed else n - 1
-    if kb < ka and not closed:
-        return None
-    total = 0.0
-    i, t = ka
-    # Whole edges and pieces from a to b, around the ring when b comes before a.
-    wrapped = kb < ka
-    while True:
-        last = (i == kb[0]) and (not wrapped)
-        x0, x1 = p[i], p[(i + 1) % n]
-        end = kb[1] if last else 1.0
-        total += edge_length(x0, x1, bulge(bl, i), t, end)
-        if last:
-            return total
-        i, t = (i + 1) % edges, 0.0
-        if i == 0 and wrapped:
-            wrapped = False
-
-
-def follow_range(a, b, before, after):
-    fa, fb = follow(a, before, after), follow(b, before, after)
-    if "broken" in fa:
-        return fa
-    if "broken" in fb:
-        return fb
-    if (fa["at"]["part"], fa["at"]["ring"]) != (fb["at"]["part"], fb["at"]["ring"]):
-        return {"broken": "vertex_gone"}
-    return {"from": fa["at"], "to": fb["at"]}
 
 
 def vertices(e):
@@ -623,6 +535,7 @@ def place_in(defs, ins, snap, at):
 
 # ---- the sub-object a click falls on (docs/adr/0276) ---------------------------------------------------------
 
+
 def closest_seg(a, b, at):
     dx, dy = b["x"] - a["x"], b["y"] - a["y"]
     ll = dx * dx + dy * dy
@@ -720,6 +633,7 @@ def place_near_in(defs, ins, at, tl):
 
 
 # ---- the cases -------------------------------------------------------------------------------------------------
+
 
 def place(kind, part=None, ring_=None, index=None):
     d = {"kind": kind}
@@ -874,8 +788,6 @@ SNAP_CASES = [
     ("Kesişim: yer değil", LINE, "intersection", v(2, 0)),
 ]
 
-ALONG = {"kind": "along"}
-
 
 def along(part, ring_, index, t):
     return {"kind": "along", "part": part, "ring": ring_, "index": index, "t": t}
@@ -910,27 +822,6 @@ ALONG_FOLLOW_CASES = [
     ("Büyüyen dairede oran kalır", along(0, 0, 0, 0.125), CIRCLE, dict(CIRCLE, r=3)),
     ("Silinen yay", along(0, 0, 0, 0.5), ARC, None),
     ("Elips yaya döndü", along(0, 0, 0, 0.5), ELLIPSE, ARC),
-]
-
-RANGE_CASES = [
-    ("Çizginin ortadaki yarısı", LINE, along(0, 0, 0, 0.25), along(0, 0, 0, 0.75)),
-    ("Çizgide ters sıra", LINE, along(0, 0, 0, 0.75), along(0, 0, 0, 0.25)),
-    ("Yolun iki kenarından", WALL, along(0, 0, 0, 0.5), along(0, 0, 2, 0.5)),
-    ("Kapalı alanda dolanan", ROOM, along(0, 0, 3, 0.5), along(0, 0, 0, 0.5)),
-    ("Açık yolda ters sıra", WALL, along(0, 0, 2, 0.5), along(0, 0, 0, 0.5)),
-    ("Yaylı kenarla", ARCED, along(0, 0, 0, 0.0), along(0, 0, 1, 0.5)),
-    ("Yayın parçası", ARC, along(0, 0, 0, 0.25), along(0, 0, 0, 0.75)),
-    ("Dairede dolanan", CIRCLE, along(0, 0, 0, 0.75), along(0, 0, 0, 0.25)),
-    ("Elips yayının parçası", ELLIPSE, along(0, 0, 0, 0.0), along(0, 0, 0, 1.0)),
-    ("Farklı halkalar", HOLED, along(0, 0, 0, 0.5), along(0, 1, 0, 0.5)),
-    ("Köşe yer değil", WALL, place("vertex", 0, 0, 1), along(0, 0, 2, 0.5)),
-]
-
-RANGE_FOLLOW_CASES = [
-    ("Taşınan yolda aralık izler", WALL, along(0, 0, 0, 0.5), along(0, 0, 2, 0.5), moved(WALL, 1, 1)),
-    ("Ucu kopan aralık kopar", ROOM, along(0, 0, 0, 0.5), along(0, 0, 1, 0.5),
-     with_pts(ROOM, (0, 0), (4, 0), (4.5, 1.5), (4, 3), (0, 3))),
-    ("Silinen nesne", LINE, along(0, 0, 0, 0.25), along(0, 0, 0, 0.75), None),
 ]
 
 # Blocks: a door (a line and a leaf), a room that holds the door twice, a frame that holds the room.
@@ -1085,10 +976,6 @@ def build():
         follows.append({"name": name, "place": pl, "before": before, "after": after,
                         "expect": follow(pl, before, after), "exact": name not in TRIG})
     snaps = [{"name": n, "entity": e, "snap": s, "at": at, "place": place_at(e, s, at)} for n, e, s, at in SNAP_CASES]
-    ranges = [{"name": n, "entity": e, "from": a, "to": b, "length": range_length(e, a, b)}
-              for n, e, a, b in RANGE_CASES]
-    range_follows = [{"name": n, "from": a, "to": b, "before": e, "after": after,
-                      "expect": follow_range(a, b, e, after)} for n, e, a, b, after in RANGE_FOLLOW_CASES]
     pieces = [{"name": n, "definitions": list(DEFS.values()), "insert": ins, "path": path, "place": pl,
                "point": (lambda e: point(e, pl) if e else None)(piece(DEFS, ins, path))}
               for n, ins, path, pl in PIECE_CASES]
@@ -1115,8 +1002,6 @@ def build():
         "points": points,
         "follows": follows,
         "snaps": snaps,
-        "ranges": ranges,
-        "rangeFollows": range_follows,
         "pieces": pieces,
         "pieceFollows": piece_follows,
         "pieceSnaps": piece_snaps,
@@ -1136,7 +1021,7 @@ def main():
             return 1
         b = build()
         print(f"alt nesne başvuruları tutarlı: {len(b['points'])} nokta, {len(b['follows'])} izleme, {len(b['snaps'])} kenet, "
-              f"{len(b['ranges']) + len(b['rangeFollows'])} aralık, {len(b['pieces']) + len(b['pieceFollows']) + len(b['pieceSnaps'])} blok durumu, "
+              f"{len(b['pieces']) + len(b['pieceFollows']) + len(b['pieceSnaps'])} blok durumu, "
               f"{len(b['nears']) + len(b['pieceNears'])} alt nesne seçimi")
         return 0
     OUT.parent.mkdir(parents=True, exist_ok=True)

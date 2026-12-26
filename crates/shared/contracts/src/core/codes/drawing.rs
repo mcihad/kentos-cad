@@ -147,23 +147,10 @@ codes! {
     /// An alignment's second pair given by half, or its points within a
     /// nanometre of the first pair's (`cad.entities.transform`).
     INVALID_ALIGN = "invalid_align", Failed, false, "Hizalamanın ikinci çifti yarım verildi ya da ilk çiftle aynı yerde.";
-    /// An affine or projective transform whose linear part squashes the plane.
-    INVALID_TRANSFORM = "invalid_transform", Failed, false, "Dönüşümün doğrusal kısmı düzlemi eziyor.";
-    /// A point of an object beyond a projective transform's horizon.
-    BEYOND_HORIZON = "beyond_horizon", Failed, false, "Bir nesnenin noktası izdüşümsel dönüşümün ufkunun ötesinde.";
-    /// Objects whose curves became straight vertices under a transform that
-    /// is not a similarity (a warning).
-    WARP_CURVES = "warp_curves", Warning, false, "Benzerlik olmayan dönüşümde eğriler düz kenarlı köşelere çevrildi.";
-    /// Texts, notes, blocks, dimensions and hatch patterns that kept their
-    /// shape under a transform that is not a similarity (a warning).
-    WARP_SHAPES = "warp_shapes", Warning, false, "Benzerlik olmayan dönüşümde yazılar, notlar, bloklar, ölçüler ve tarama desenleri biçimlerini korudu.";
-    /// A rubber sheet's links that give no sheet.
-    INVALID_LINKS = "invalid_links", Failed, false, "Kauçuk levhanın bağları bir levha vermiyor: 3'ten az ya da 1000'den çok, aynı noktadan iki, kaynakları bir doğru üstünde ya da tek çözümü yok.";
+    /// An arrangement's `at` missing for an alignment, or given for a spread.
+    INVALID_TRANSFORM = "invalid_transform", Failed, false, "Hizalamanın varacağı değer verilmedi ya da dağıtmaya değer verildi.";
     /// A spread of Hizala ve dağıt with fewer than three objects off locked layers (docs/adr/0194).
     TOO_FEW_OBJECTS = "too_few_objects", Failed, false, "İşlemin istediğinden az nesne verildi (dağıtmak için kilitsiz katmanlarda en az üç, birleştirmek için en az iki alan).";
-    /// Shapes on a rubber sheet whose kept edges or curves lie over 0.1 mm
-    /// from their true image (a warning).
-    RUBBER_BENDS = "rubber_bends", Warning, false, "Kauçuk levhada bazı kenarlar ya da eğriler gerçek görüntülerinden 0,1 mm'den uzak kaldı.";
     /// Rows and columns, or a polar array's count, out of their range (`cad.entities.array`).
     INVALID_COUNT = "invalid_count", Failed, false, "Dizinin satır, sütun ya da öğe sayısı aralığının dışında.";
     /// A grid direction with more than one place and no spacing (`cad.entities.array`).
@@ -335,8 +322,6 @@ codes! {
     INVALID_RASTER = "invalid_raster", Failed, false, "Rasterin dönüşümü, boyu, bantları, kaynağı ya da görünüşü kurallarına uymuyor.";
     /// A raster among the objects a block is defined from.
     RASTER_IN_BLOCK = "raster_in_block", Failed, false, "Blok tanımının nesneleri arasında raster olamaz.";
-    /// A raster under a projective transform or a rubber sheet.
-    RASTER_NOT_WARPED = "raster_not_warped", Failed, false, "Raster izdüşümsel dönüşüme ya da kauçuk levhaya uyamaz; yalnız pikselleri yeniden örneklenerek izlenebilir.";
     /// A point cloud's files, bounds, points, look or opacity out of their rules.
     INVALID_POINTCLOUD = "invalid_pointcloud", Failed, false, "Nokta bulutunun dosyaları, kutusu, noktaları ya da görünüşü kurallarına uymuyor.";
     /// A point cloud among the objects a block is defined from.

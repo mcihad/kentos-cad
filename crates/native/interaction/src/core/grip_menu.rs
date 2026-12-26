@@ -11,7 +11,7 @@
 //! - a path's edge middle, also (docs/adr/0288): Yay… (the edge, straight or
 //!   an arc, becomes the arc through a point clicked or of a radius typed) and,
 //!   on a polyline, Kenar genişliği… (its start and end widths typed; not in a
-//!   program without a polyline's widths, KentOS GIS): both
+//!   program without a polyline's widths): both
 //!   start Kenar düzenle (`segment_edit`) on the edge;
 //! - every grip: Esnet (the grip turns hot, the next click places it), then
 //!   Taşı, Döndür, Ölçekle and Aynala with the grip as their base point, on
@@ -22,8 +22,7 @@
 //! (docs/adr/0143); the heading counts in that part.
 //! The vertex and edge actions write through `cad.entities.vertex`, its
 //! action naming the step (Köşe sil, Köşe ekle, Düz kenar yap, Yaya
-//! dönüştür); with Topolojik düzenleme on, the shared corners and edges of
-//! the objects around go in the same step (docs/adr/0160). The command's
+//! dönüştür). The command's
 //! refusal (a triangle's corner, a lock) is said; else “<step>: tamam.”.
 //! The transforms are the host's: it starts the tool and gives it the grip.
 
@@ -331,14 +330,5 @@ pub fn apply(menu: GripMenu, action: GripAction, cx: &mut Context<'_>) {
             return;
         }
         cx.say(Level::Success, format!("{step}: tamam."));
-        if output.changed.len() > 1 {
-            cx.say(
-                Level::Info,
-                format!(
-                    "Topolojik düzenleme: {} komşu nesne de değişti.",
-                    output.changed.len() - 1
-                ),
-            );
-        }
     }
 }

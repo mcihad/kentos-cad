@@ -9,13 +9,6 @@
 //! (`transform_shape`); Taşı's `dz` raises the objects' Zs by the core's rule
 //! (`Shape::raise_z`, docs/adr/9407 decision 34). Nothing is computed here.
 //!
-//! Oturt's similarity, affine and projective transforms
-//! are the core's warp (`ops::warp`): what it does to each kind, with the
-//! paths' elevations; an object may change its kind (a circle becomes an
-//! ellipse or a polyline). Kauçuk levha is the core's sheet
-//! (`ops::rubber`) and its rules (`ops::warp::sheet_shape`): only vertices
-//! move, kinds stay, how far a shape bends from its true image is counted.
-//!
 //! Hizala ve dağıt (docs/adr/0194) moves each object on its own: the
 //! objects' boxes (`ops::arrange::object_bounds`, the drawing's blocks and
 //! typeface) give each its displacement (`ops::arrange::moves`), which
@@ -25,16 +18,13 @@
 //! 1. at least one id; every id lowercase UUID text with hyphens (in order);
 //! 2. the transform's numbers finite, in their order; a scale factor above
 //!    zero; a mirror axis with a direction; an alignment's second pair whole,
-//!    its points apart from the first pair's; an affine or projective
-//!    transform not singular; a rubber sheet's links giving one sheet; an
-//!    arrangement's `at` given for an alignment and only for one;
+//!    its points apart from the first pair's; an arrangement's `at` given
+//!    for an alignment and only for one;
 //! 3. the expected revision (every command's, `checks.rs`);
 //! 4. every id names an object of the document (in order);
 //! 5. not every object on a locked layer (with others, a warning); a
 //!    spread with at least three objects off locked layers;
-//! 6. no raster under a projective transform or a rubber sheet;
-//!    no point of an object beyond a projective transform's horizon;
-//! 7. no coordinate or Z carried past the largest float64 by the transform.
+//! 6. no coordinate or Z carried past the largest float64 by the transform.
 //!
 //! Objects on a locked layer are neither changed nor copied (ADR 0037).
 
@@ -44,24 +34,19 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::display::fixed_comma;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::affine::{Affine, similarity};
 use kentos_geometry_core::geom::arrangement::Ring;
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::arrange::{self, Mode};
-use kentos_geometry_core::ops::rubber::{Link, RubberError, Sheet};
 use kentos_geometry_core::ops::transform::{TextPolicy, transform_shape, transform_shape_in};
-use kentos_geometry_core::ops::warp::{CHORD, Warp, sheet_shape, warp_shape};
 use kentos_geometry_core::text::Font;
-use kentos_num::{hypot, maximum};
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
 /// The stable codes of the answers (`CommandError.code`, `CommandWarning.code`).
 pub use crate::codes;
-use crate::elevation;
-use crate::geometry::{drawing_font, edit_geometry, entity_of, shape, unlinked, with_shape};
+use crate::geometry::{drawing_font, shape, unlinked, with_shape};
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesTransform) -> CommandResult<()> {
@@ -260,10 +245,6 @@ pub fn label(transform: &Transform, copy: bool) -> &'static str {
         Transform::Scale { .. } => "Ölçekle",
         Transform::Mirror { .. } => "Aynala",
         Transform::Align { .. } => "Hizala",
-        Transform::Similarity { .. } | Transform::Affine { .. } | Transform::Projective { .. } => {
-            "Oturt"
-        }
-        Transform::Rubbersheet { .. } => "Kauçuk levha",
         Transform::Arrange { mode, .. } => arrange_mode(*mode).label(),
     }
 }
@@ -283,14 +264,10 @@ pub fn arrange_mode(mode: ArrangeMode) -> Mode {
 }
 
 /// The affine of a transform, built by the shared core (`similarity`). None for numbers the checks would refuse first,
-/// and for Oturt's transforms (the core's warp).
+/// and for an arrangement (each object has its own).
 pub fn affine(transform: &Transform) -> Option<Affine> {
     match *transform {
-        Transform::Similarity { .. }
-        | Transform::Affine { .. }
-        | Transform::Projective { .. }
-        | Transform::Rubbersheet { .. }
-        | Transform::Arrange { .. } => None,
+        Transform::Arrange { .. } => None,
         Transform::Move { dx, dy, .. } => similarity("move", &[dx, dy]),
         Transform::Rotate { center, angle } => similarity("rotate", &[center.x, center.y, angle]),
         Transform::Scale { center, factor } => similarity("scale", &[center.x, center.y, factor]),
@@ -381,12 +358,9 @@ fn locked_message(n: usize) -> String {
     )
 }
 
-/// What a transform does once checked: the modify tools' matrix, Oturt's
-/// warp or Kauçuk levha's sheet.
+/// What a transform does once checked: the modify tools' matrix, or an arrangement.
 enum How {
     Matrix(Affine),
-    Warp(Warp),
-    Sheet(Box<Sheet>),
     /// Hizala ve dağıt's mode and its easting or northing.
     Arrange(Mode, Option<f64>),
 }
@@ -421,159 +395,11 @@ fn check_arrange(mode: ArrangeMode, at: Option<f64>) -> Result<How, Stop> {
     }
 }
 
-/// Why a rubber sheet's links give no sheet, in the user's words.
-fn links_message(e: RubberError) -> String {
-    match e {
-        RubberError::TooFew => "Kauçuk levha için en az 3 bağ gerekir. Bağ ekleyin.",
-        RubberError::Duplicate => {
-            "İki bağın kaynağı aynı nokta. Birini çıkarın ya da Kullan'dan bırakın."
-        }
-        RubberError::Collinear => {
-            "Bağların kaynakları bir doğru üstünde; levha kurulamaz. Doğrunun dışında bir bağ ekleyin."
-        }
-        RubberError::Singular => {
-            "Bağların denklem takımının tek çözümü yok. Birbirine çok yakın kaynakları birleştirin."
-        }
-        RubberError::TooMany => "En çok 1000 bağ alınır. Bağları azaltın.",
-    }
-    .into()
-}
-
-/// Kauçuk levha's links: finite (named by their place), then one sheet.
-fn check_sheet(links: &[kentos_commands::RubberLink]) -> Result<Sheet, Stop> {
-    for (i, l) in links.iter().enumerate() {
-        let n = i + 1;
-        checks::point(
-            l.from,
-            &format!("{n}. bağın kaynağının"),
-            &format!("transform.links[{i}].from"),
-        )?;
-        checks::point(
-            l.to,
-            &format!("{n}. bağın hedefinin"),
-            &format!("transform.links[{i}].to"),
-        )?;
-    }
-    let core: Vec<Link> = links
-        .iter()
-        .map(|l| Link {
-            from: Vec2::new(l.from.x, l.from.y),
-            to: Vec2::new(l.to.x, l.to.y),
-        })
-        .collect();
-    Sheet::solve(&core).map_err(|e| {
-        Stop::failed(checks::error(
-            codes::INVALID_LINKS,
-            links_message(e),
-            Some("transform.links".into()),
-        ))
-    })
-}
-
-/// The rubber sheet's warning: how many shapes bend over [`CHORD`] and the
-/// largest bend, millimetres with one decimal by the display rule
-/// (docs/adr/0149), a decimal comma.
-pub fn bends_message(bent: usize, bend: f64) -> String {
-    let mm = fixed_comma(bend * 1000.0, 1);
-    format!(
-        "{bent} nesne gerçek görüntüsünden 0,1 mm'den çok sapıyor (en çok {mm} mm): kauçuk levha yalnız köşeleri taşır, kenarlar doğru, yaylar şişkinliğiyle kalır."
-    )
-}
-
-const NUMBER_FIX: &str = "Dönüşümün sayılarını sonlu verin.";
-
-/// Whether a linear part [a, b, c, d] (columns (a, b) and (c, d)) squashes
-/// the plane: its determinant within 1e-12 of its columns' lengths' product.
-fn singular([a, b, c, d]: [f64; 4]) -> bool {
-    (a * d - b * c).abs() <= 1e-12 * hypot(a, b) * hypot(c, d)
-}
-
-fn refuse_singular() -> Stop {
-    Stop::failed(checks::error(
-        codes::INVALID_TRANSFORM,
-        "Dönüşüm tekil: doğrusal kısmı nesneleri bir doğruya ya da noktaya ezer. Dönüşümün sayılarını denetleyin ya da başka bir dönüşüm türü seçin.".into(),
-        Some("transform".into()),
-    ))
-}
-
-fn core(p: kentos_commands::Vec2) -> Vec2 {
-    Vec2::new(p.x, p.y)
-}
-
-/// Oturt's centres and numbers, in their order: finite (named by their
-/// place), then not singular.
-fn check_warp(transform: &Transform) -> Result<Option<Warp>, Stop> {
-    let centres = |from, to| -> Result<(), Stop> {
-        checks::point(from, "Kaynak merkezinin", "transform.from")?;
-        checks::point(to, "Hedef merkezinin", "transform.to")
-    };
-    let numbers = |values: &[f64], field: &str| -> Result<(), Stop> {
-        for (i, &v) in values.iter().enumerate() {
-            checks::finite(
-                v,
-                &format!("Dönüşümün {}. sayısı", i + 1),
-                NUMBER_FIX,
-                &format!("transform.{field}[{i}]"),
-            )?;
-        }
-        Ok(())
-    };
-    Ok(Some(match *transform {
-        Transform::Similarity { from, to, a, b } => {
-            centres(from, to)?;
-            checks::finite(a, "Dönüşümün a sayısı", NUMBER_FIX, "transform.a")?;
-            checks::finite(b, "Dönüşümün b sayısı", NUMBER_FIX, "transform.b")?;
-            if singular([a, b, -b, a]) {
-                return Err(refuse_singular());
-            }
-            Warp::Similarity {
-                from: core(from),
-                to: core(to),
-                a,
-                b,
-            }
-        }
-        Transform::Affine { from, to, m } => {
-            centres(from, to)?;
-            numbers(&m, "m")?;
-            if singular(m) {
-                return Err(refuse_singular());
-            }
-            Warp::Affine {
-                from: core(from),
-                to: core(to),
-                m,
-            }
-        }
-        Transform::Projective { from, to, h } => {
-            centres(from, to)?;
-            numbers(&h, "h")?;
-            // The derivative at the source centre (w = 1 there).
-            let [a1, a2, a3, b1, b2, b3, c1, c2] = h;
-            if singular([a1 - a3 * c1, b1 - b3 * c1, a2 - a3 * c2, b2 - b3 * c2]) {
-                return Err(refuse_singular());
-            }
-            Warp::Projective {
-                from: core(from),
-                to: core(to),
-                h,
-            }
-        }
-        _ => return Ok(None),
-    }))
-}
-
 /// The transform's own checks, in its fields' order: finite numbers, then
-/// what they mean. Its matrix or warp when they pass.
+/// what they mean. Its matrix when they pass.
 fn check_transform(transform: &Transform) -> Result<How, Stop> {
-    if let Transform::Rubbersheet { links } = transform {
-        return check_sheet(links).map(|s| How::Sheet(Box::new(s)));
-    }
     if let Transform::Arrange { mode, at } = *transform {
         return check_arrange(mode, at);
-    }
-    if let Some(warp) = check_warp(transform)? {
-        return Ok(How::Warp(warp));
     }
     let finite =
         |value: f64, what: &str, fix: &str, path: &str| checks::finite(value, what, fix, path);
@@ -641,11 +467,7 @@ fn check_transform(transform: &Transform) -> Result<How, Stop> {
             }
             check_align(source, target, source2, target2)?;
         }
-        Transform::Similarity { .. }
-        | Transform::Affine { .. }
-        | Transform::Projective { .. }
-        | Transform::Rubbersheet { .. }
-        | Transform::Arrange { .. } => {}
+        Transform::Arrange { .. } => {}
     }
     affine(transform).map(How::Matrix).ok_or_else(|| {
         Stop::failed(checks::error(
@@ -706,9 +528,7 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
     let mut sources = Vec::new();
     let mut moved = Vec::new();
     let mut locked = Vec::new();
-    let (mut overflow, mut beyond) = (false, false);
-    let (mut curves, mut kept) = (0, 0);
-    let (mut bent, mut bend) = (0, 0.0_f64);
+    let mut overflow = false;
     // Hizala ve dağıt's objects wait for every box (a spread reads them all).
     let mut arranged = Vec::new();
     for (slot, entity, uid) in checks::objects(doc, &input.uids)? {
@@ -733,16 +553,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
         {
             crate::shape_edits::text_orientation_ready(doc, uid, t, "uids")?;
         }
-        // Only resampling its pixels could follow a projective map or a rubber sheet.
-        let bends = matches!(&how, How::Sheet(_) | How::Warp(Warp::Projective { .. }));
-        if bends && matches!(entity, Entity::Raster(_)) {
-            let i = input.uids.iter().position(|u| u == uid).unwrap_or(0);
-            return Err(Stop::failed(checks::error(
-                codes::RASTER_NOT_WARPED,
-                "Raster projektif dönüşümle ya da kauçuk levhayla taşınmaz: pikselleri yeniden örneklenmeli. Rasteri seçimden çıkarın; Raster oturt ile oturtun.".into(),
-                Some(format!("uids[{i}]")),
-            )));
-        }
         let e = match &how {
             How::Arrange(..) => {
                 arranged.push((slot, entity, uid, before));
@@ -765,54 +575,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
                 }
                 overflow |= finite_shape(&before) && !finite_shape(&after);
                 with_shape(entity, after).map(|e| carry_scales(entity, e, m))
-            }
-            How::Sheet(sheet) => {
-                let zs: Vec<Vec<Option<f64>>> =
-                    elevation::paths(entity).into_iter().map(|p| p.zs).collect();
-                let (w, b) = sheet_shape(&before, &zs, sheet);
-                overflow |= finite_shape(&before) && !finite_shape(&w.shape);
-                kept += usize::from(w.kept);
-                bent += usize::from(b > CHORD);
-                bend = maximum(bend, b);
-                // Kinds stay on a sheet; the elevations stay with their vertices, a route's measures too.
-                let mut e = with_shape(entity, w.shape);
-                if let Some(e) = e.as_mut() {
-                    elevation::assign(e, &w.zs);
-                    if let Some(ms) = measures_of(entity) {
-                        elevation::assign_measures(e, &sheet_shape(&before, &ms, sheet).0.zs);
-                    }
-                }
-                e
-            }
-            How::Warp(warp) => {
-                let zs: Vec<Vec<Option<f64>>> =
-                    elevation::paths(entity).into_iter().map(|p| p.zs).collect();
-                match warp_shape(&before, &zs, warp) {
-                    Err(_) => {
-                        beyond = true;
-                        sources.push((slot, uid.clone()));
-                        continue;
-                    }
-                    Ok(w) => {
-                        overflow |= finite_shape(&before) && !finite_shape(&w.shape);
-                        curves += usize::from(w.curves);
-                        kept += usize::from(w.kept);
-                        // A curve may come back of another kind: the object takes it, its own fields kept.
-                        let mut e = with_shape(entity, w.shape.clone()).or_else(|| {
-                            edit_geometry(w.shape).map(|g| entity_of(&g, entity.base().clone()))
-                        });
-                        if let Some(e) = e.as_mut() {
-                            elevation::assign(e, &w.zs);
-                            // A route's measures stay with their vertices, new ones on an edge linear along it.
-                            if let Some(ms) = measures_of(entity)
-                                && let Ok(wm) = warp_shape(&before, &ms, warp)
-                            {
-                                elevation::assign_measures(e, &wm.zs);
-                            }
-                        }
-                        e
-                    }
-                }
             }
         };
         // The core keeps an object's kind for the modify tools; a shape it cannot write would be its fault.
@@ -882,13 +644,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             Some("uids".into()),
         )));
     }
-    if beyond {
-        return Err(Stop::failed(checks::error(
-            codes::BEYOND_HORIZON,
-            "Projektif dönüşümün ufku nesnelerin arasından geçiyor: bir nesnenin noktası ufkun ötesinde kalıyor, dönüştürülemez. O nesneleri dışarıda bırakın ya da kontrol noktalarını denetleyin.".into(),
-            Some("transform".into()),
-        )));
-    }
     if overflow {
         return Err(Stop::failed(checks::error(
             codes::NOT_FINITE,
@@ -902,27 +657,6 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
             code: codes::LAYER_LOCKED.into(),
             message: locked_message(locked.len()),
             path: Some("uids".into()),
-        });
-    }
-    if curves > 0 {
-        warnings.push(CommandWarning {
-            code: codes::WARP_CURVES.into(),
-            message: format!("{curves} nesnenin eğrileri 0,1 mm'lik köşelere açıldı; dönüşüm benzerlik değil, eğri olarak kalamazlar."),
-            path: Some("transform".into()),
-        });
-    }
-    if kept > 0 {
-        warnings.push(CommandWarning {
-            code: codes::WARP_SHAPES.into(),
-            message: format!("{kept} yazı, not, blok, ölçü ya da tarama deseni yerinde döndürülüp ölçeklendi; dönüşüm benzerlik değil, biçimleri eğilmez."),
-            path: Some("transform".into()),
-        });
-    }
-    if bent > 0 {
-        warnings.push(CommandWarning {
-            code: codes::RUBBER_BENDS.into(),
-            message: bends_message(bent, bend),
-            path: Some("transform".into()),
         });
     }
     if flat > 0 {
@@ -961,7 +695,7 @@ fn check(doc: &Document, input: &EntitiesTransform) -> Result<Checked, Stop> {
 
 /// An annotative object's other scales moved with it (docs/adr/0323 §4): their points by the
 /// affine, their directions by the turn its own took, a dimension's offset and value shift by
-/// the affine's length scale. A rubber sheet or a warp keeps them as they were.
+/// the affine's length scale.
 fn carry_scales(before: &Entity, mut after: Entity, m: &Affine) -> Entity {
     use kentos_geometry_core::geom::affine::{apply, determinant};
     let Some(field) = kentos_commands::annotative_field(&mut after) else {
@@ -1226,14 +960,6 @@ pub(crate) fn finite_shape(s: &Shape) -> bool {
                 && assoc.as_ref().is_none_or(|a| pt(&a.seed))
         }
     }
-}
-
-/// A route's measures path by path (`elevation::measure_paths`' order) when
-/// a vertex has one, for a warp to carry as it carries
-/// elevations.
-fn measures_of(entity: &Entity) -> Option<Vec<Vec<Option<f64>>>> {
-    let paths = elevation::measure_paths(entity);
-    elevation::elevated(&paths).then(|| paths.into_iter().map(|p| p.zs).collect())
 }
 
 /// One object by the matrix `m`, as Taşı, Döndür and Aynala move it (a room module's instance, docs/adr/0775); none

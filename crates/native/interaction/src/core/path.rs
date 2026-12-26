@@ -15,8 +15,7 @@
 //!   Çoklu çizgi's Kapat (K) in arc mode closes with an arc tangent to the
 //!   last edge; Genişlik (E) asks the start width, then the end width (Enter:
 //!   the same), the next edge tapers and the ones after keep the end width,
-//!   each edge keeping the widths it was drawn with (not in a program without
-//!   a polyline's widths, KentOS GIS);
+//!   each edge keeping the widths it was drawn with;
 //!   in line mode U continues the last direction by a typed length; G takes
 //!   the last point back;
 //! - closed: giving the first corner again closes and finishes the area:
@@ -126,8 +125,6 @@ pub const MEASURE_LABEL: &str = "Mesafe ölç";
 /// Alan hesapla: `tool.area`.
 pub const AREA_ID: &str = "area";
 pub const AREA_LABEL: &str = "Alan hesapla";
-/// The layer parcels go on and are numbered by.
-pub const PARCEL_LAYER: &str = "parsel";
 /// Alan olarak çiz's undo step (docs/adr/0141).
 pub const DRAW_AREA_LABEL: &str = "Alan olarak çiz";
 /// Maske's id: its command is `tool.wipeout` (docs/adr/0310 §5).
@@ -328,7 +325,7 @@ pub struct Path {
     memory: Memory,
     /// The project's units, as of the last call (Adım boyu's value in the prompt).
     format: Format,
-    /// A geographic project's system (GIS-040): Mesafe ölç and Alan hesapla measure on its ellipsoid.
+    /// A geographic project's system: Mesafe ölç and Alan hesapla measure on its ellipsoid.
     geographic: Option<kentos_geometry_core::crs::System>,
     /// İçine tıkla: where the pointer is and the region around it.
     inside: Option<(Vec2, Option<Region>)>,
@@ -475,7 +472,7 @@ impl Path {
         }
     }
 
-    /// A geographic project's measure on its ellipsoid (GIS-040): the path's length and the ring's area; none in a
+    /// A geographic project's measure on its ellipsoid: the path's length and the ring's area; none in a
     /// projected project or beyond the system.
     fn on_ellipsoid(
         &self,
@@ -853,7 +850,7 @@ impl Path {
     }
 }
 
-/// A geographic project's measure (GIS-040): its drawing is in degrees, so the path's length or the area and its
+/// A geographic project's measure: its drawing is in degrees, so the path's length or the area and its
 /// perimeter are taken on the system's ellipsoid and said so, in metres; none in a projected project.
 fn measured_on_ellipsoid(rings: &[Ring], closed: bool, cx: &Context<'_>) -> Option<String> {
     let f = cx.format();

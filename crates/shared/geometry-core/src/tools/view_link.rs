@@ -19,25 +19,6 @@ pub enum Link {
     CentreScale,
 }
 
-impl Link {
-    pub fn from_key(key: &str) -> Option<Link> {
-        Some(match key {
-            "off" => Link::Off,
-            "centre" => Link::Centre,
-            "centreScale" => Link::CentreScale,
-            _ => return None,
-        })
-    }
-
-    pub fn key(self) -> &'static str {
-        match self {
-            Link::Off => "off",
-            Link::Centre => "centre",
-            Link::CentreScale => "centreScale",
-        }
-    }
-}
-
 /// A view's frame: the world point at its middle, its scale (pixels per metre) and its twist (radians).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Frame {
@@ -57,9 +38,4 @@ pub fn follow(link: Link, active: Frame, other: Frame) -> Frame {
         },
         Link::CentreScale => active,
     }
-}
-
-/// A scale in pixels per metre as 1:N on a 96 dpi screen.
-pub fn screen_scale(scale: f64) -> f64 {
-    crate::scale::denominator(scale)
 }

@@ -161,7 +161,7 @@ pub fn cell_words(aspect: &str, c: &ExchangeCell) -> String {
     let numeric = matches!(aspect, "position" | "shape" | "length" | "area");
     match (c.state, detail) {
         (ExchangeState::Kept, Some(d)) if numeric => format!("{word} ({d})"),
-        // GIS-039: a difference beyond what the tolerance allows, not a kind's conversion.
+        // A difference beyond what the tolerance allows, not a kind's conversion.
         (ExchangeState::Converted, Some(d)) if numeric => {
             format!("Toleransı aşar, {} nesne: en çok {d}", c.count)
         }

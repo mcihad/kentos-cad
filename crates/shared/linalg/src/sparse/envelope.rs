@@ -1,7 +1,7 @@
 //! A symmetric matrix kept by rows within its envelope (each row from its first non-zero column to the diagonal), its
 //! Cholesky factor, which fills nothing outside the envelope, and the inverse's entries within the envelope by the
 //! Takahashi equations (Takahashi, Fagan and Chin 1973: the sparse inverse subset on the factor's pattern), the inverse
-//! itself never formed. A large survey network's normal equations are kept so: every entry its
+//! itself never formed. A large network's normal equations are kept so: every entry its
 //! statistics read lies within the envelope.
 
 use crate::dense::Definite;

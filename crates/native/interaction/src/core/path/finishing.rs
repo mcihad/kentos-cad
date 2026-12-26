@@ -172,7 +172,7 @@ impl Path {
     }
 
     /// Maske (docs/adr/0310 §5): the ring written through `cad.polygon.create` as a mask on the active layer, its
-    /// frame as the session's option, one undo step. A mask is not cut by Çakışma nor joined by Topoloji: it covers.
+    /// frame as the session's option, one undo step.
     pub(super) fn create_wipeout(
         &self,
         pts: &[Vec2],
@@ -269,11 +269,9 @@ impl Path {
     /// Writes the area through the product command `cad.polygon.create`
     /// (docs/adr/0022), as one undo step. What the web's tool knows
     /// implicitly is explicit in its input (CMD-07): the active layer and
-    /// the current colour. The overlap control cuts what
-    /// overlaps the neighbours and writes the rest as one object; Topoloji
-    /// joins it with its neighbours corner by corner (§4), in the same step.
+    /// the current colour.
     /// The area written; `None`, with the command's message, when it refused
-    /// (a locked layer), or when the neighbours covered it; a hidden layer is
+    /// (a locked layer); a hidden layer is
     /// written with its warning.
     pub(super) fn create_polygon(
         &self,

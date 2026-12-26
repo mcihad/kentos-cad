@@ -333,7 +333,7 @@ fn arc_points(a: Vec2, b: Vec2, bulge: f64) -> Vec<Vec2> {
         .collect()
 }
 
-/// The points of an object read back between its vertices, on its curved edges (GIS-039): a wrong arc whose ends are
+/// The points of an object read back between its vertices, on its curved edges: a wrong arc whose ends are
 /// right shows there.
 pub(crate) fn curve_points(e: &Entity) -> Vec<Vec2> {
     let ring = |pts: &[Vec2], bulges: Option<&Vec<f64>>, closed: bool| -> Vec<Vec2> {
@@ -690,7 +690,7 @@ fn compare(
         if offset > tolerance {
             numeric.above += 1;
         }
-        // The curves' shape between the vertices (GIS-039), apart from the vertices' places.
+        // The curves' shape between the vertices, apart from the vertices' places.
         let bend = curve_points(n)
             .into_iter()
             .map(|p| to_original(o, p))
@@ -729,7 +729,7 @@ fn compare(
             }
         }
         let (so, sn) = (shape(o), shape(n));
-        // Length and area within what the vertices' tolerance allows (GIS-039): each vertex within the tolerance moves
+        // Length and area within what the vertices' tolerance allows: each vertex within the tolerance moves
         // its two edges' length by at most twice it; the boundary within it moves the area by at most its length times.
         // An area read back as a line (its hole split off in DXF) is the kind's loss, said apart: not measured here.
         let comparable = class(o) == class(n);
@@ -957,7 +957,7 @@ mod tests {
         compare(doc, back, &input, 0.001, Vec::new(), Vec::new())
     }
 
-    /// GIS-039 (docs/adr/1096): a buffer's arc read back bulging the other way, its ends right: the vertices pass, the
+    /// A buffer's arc read back bulging the other way, its ends right: the vertices pass, the
     /// curve's shape and the area do not, each with the object's id; the same square read back passes everything.
     #[test]
     fn a_wrong_arc_with_right_ends_fails_its_shape_and_area() {

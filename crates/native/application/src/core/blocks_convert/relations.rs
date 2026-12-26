@@ -242,7 +242,7 @@ pub(super) fn dependencies(
     // UUID scan covers constraints/arrays/dimension sets/modules/options/groups and root links in
     // settings, layers, definitions and sheets; no narrow copy_links count is treated as a gate.
     scan.value(&value, "document", false)?;
-    // GIS/form/feed/join references can name a layer rather than an individual feature UUID.
+    // References in the settings can name a layer rather than an individual feature UUID.
     scan.value(&value["settings"], "settings", true)?;
     for node in doc.layers().nodes() {
         scan_layer(&mut scan, node)?;

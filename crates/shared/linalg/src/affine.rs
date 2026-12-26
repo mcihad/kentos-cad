@@ -5,8 +5,7 @@
 //! the JSON and the style's SVG carry it so. A raster keeps its six numbers origin first, `[x₀, a, b, y₀, c, d]`
 //! with x = x₀ + a·u + b·v and y = y₀ + c·u + d·v; [`from_raster`] and [`to_raster`] are the one place the orders
 //! meet.
-//! Each operation is written in one order (the copies' it replaces: `geom/affine.rs`, the SVG editor's `multiply`,
-//! the point cloud network's rotation), so its answer is the same double on every platform.
+//! Each operation is written in one order, so its answer is the same double on every platform.
 
 use kentos_num::{cos, given_or, sin, sin_cos};
 

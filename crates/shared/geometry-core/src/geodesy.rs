@@ -9,6 +9,7 @@
 //! (the reference is PROJ's `get_factors`, scripts/fixtures/ground_cases.py).
 
 use crate::api::Op;
+use crate::op;
 use crate::vec2::Vec2;
 use kentos_num::PI;
 
@@ -217,7 +218,7 @@ pub fn tm_inverse(p: &Tm, east: f64, north: f64) -> Option<(f64, f64)> {
     (lat.is_finite() && lon.is_finite()).then_some((lat, lon))
 }
 
-pub(crate) static OPS: &[Op] = &[crate::op!("tmForward", |p: Tm, lat: f64, lon: f64| {
+pub(crate) static OPS: &[Op] = &[op!("tmForward", |p: Tm, lat: f64, lon: f64| {
     tm_forward(&p, lat, lon)
 })];
 

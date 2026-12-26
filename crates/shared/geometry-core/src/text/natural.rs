@@ -1,6 +1,6 @@
-//! Doğal sıra: how the point editor sorts names and codes
-//! on both platforms, so that P2 comes before P10 and 101/2 before 101/10.
-//! The independent reference is `scripts/fixtures/point_editor_cases.py`.
+//! Doğal sıra: how lists sort names, so that P2 comes before P10 and 101/2
+//! before 101/10. The independent reference is
+//! `scripts/fixtures/natural_order_cases.py`.
 //!
 //! A text is read as tokens: each run of ASCII digits is a number, every
 //! other character a token of its own. Two texts compare token by token:
@@ -16,6 +16,9 @@
 //!    before `1`): no two different texts are equal.
 
 use std::cmp::Ordering;
+
+use crate::api::Op;
+use crate::op;
 
 use super::edit::fold;
 
@@ -89,6 +92,17 @@ pub(crate) fn tokens_cmp((a, ta): (&str, &[Token<'_>]), (b, tb): (&str, &[Token<
     }
     ta.len().cmp(&tb.len()).then_with(|| a.cmp(b))
 }
+
+/// `names` in the natural order, as their indices; equal names keep their order.
+pub fn natural_order(names: &[String]) -> Vec<u32> {
+    let mut out: Vec<u32> = (0..names.len() as u32).collect();
+    out.sort_by(|&a, &b| natural_cmp(&names[a as usize], &names[b as usize]).then(a.cmp(&b)));
+    out
+}
+
+pub(crate) static OPS: &[Op] = &[op!("naturalOrder", |names: Vec<String>| natural_order(
+    &names
+))];
 
 #[cfg(test)]
 mod tests {

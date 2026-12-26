@@ -1901,7 +1901,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.entities.transform` v1: objects named by their persistent\nids (docs/adr/0014) moved by one transform as one undo step, in place or\nas copies. The modify tools make the selection explicit here: they give the selected objects' ids; the command reads no\nselection, layer or view.\n\nIn place, each object keeps its slot, its persistent id and every other\nfield; only its geometry changes. As copies, each new object takes every\nfield of its original (layer, colour, attributes, label, symbol) and a new\npersistent id; the originals stay. The undo step is the tool's name:\n“Taşı” (a move), “Kopyala” (a move as copies), “Döndür”, “Ölçekle”,\n“Aynala”, “Hizala”; of an arrangement the mode's name (“Sola hizala”,\n“Ortala”, “Sağa hizala”, “Üste hizala”, “Ortaya hizala”, “Alta hizala”,\n“Yatay dağıt”, “Dikey dağıt”).\n\nObjects on a locked layer (by itself or a group above it) stay where they\nare and are not copied: with others to transform they are named in the\noutput's `locked` with a `layer_locked` warning; when every one is locked\nnothing is written and the answer is `layer_locked`. A repeated id counts\nonce.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (each id in order), `not_finite` (the transform's numbers,\nin their order), `invalid_factor` (a scale not above zero),\n`invalid_axis` (a mirror axis without a direction), `invalid_align` (an\nalignment's second pair given by half, or its source or target points\nwithin a nanometre of the first's), `invalid_transform` (an affine or\nprojective transform whose linear part squashes the plane: its\ndeterminant under 1e-12 of its columns' lengths' product; an\narrangement's `at` missing for an alignment or given for a spread),\n`invalid_links` (Kauçuk levha's links: fewer than 3 or more than 1000,\ntwo from one point, all their sources on one line, or equations with no\nsingle solution; path `transform.links`),\n`invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `layer_locked`, `too_few_objects`\n(a spread with fewer than three objects off locked layers), `beyond_horizon`\n(a point of an object beyond a projective transform's horizon), then\n`not_finite` again (path `transform`) when the transform would carry a\ncoordinate past the largest float64; on the desktop also\n`slots_exhausted` for copies.\n\nA move's `dz` raises every Z the objects hold; the objects without any are\ncounted in a `z_not_moved` warning (they move in plan only). A Z carried\npast the largest float64 is the `not_finite` above.\n\nThe undo step of the similarity, affine and projective transforms is\n“Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a\nsimilarity the output warns with `warp_curves` (objects whose curves\nbecame straight vertices) and `warp_shapes` (texts, notes, blocks,\ndimensions and hatch patterns that kept their shape), each with its\ncount; a rubber sheet with `rubber_bends` (objects whose kept edges or\ncurves lie over 0.1 mm from their true image, and the largest, mm).",
+        "description": "Input of `cad.entities.transform` v1: objects named by their persistent\nids (docs/adr/0014) moved by one transform as one undo step, in place or\nas copies. The modify tools make the selection explicit here: they give the selected objects' ids; the command reads no\nselection, layer or view.\n\nIn place, each object keeps its slot, its persistent id and every other\nfield; only its geometry changes. As copies, each new object takes every\nfield of its original (layer, colour, attributes, label, symbol) and a new\npersistent id; the originals stay. The undo step is the tool's name:\n“Taşı” (a move), “Kopyala” (a move as copies), “Döndür”, “Ölçekle”,\n“Aynala”, “Hizala”; of an arrangement the mode's name (“Sola hizala”,\n“Ortala”, “Sağa hizala”, “Üste hizala”, “Ortaya hizala”, “Alta hizala”,\n“Yatay dağıt”, “Dikey dağıt”).\n\nObjects on a locked layer (by itself or a group above it) stay where they\nare and are not copied: with others to transform they are named in the\noutput's `locked` with a `layer_locked` warning; when every one is locked\nnothing is written and the answer is `layer_locked`. A repeated id counts\nonce.\n\nRefusals (`CommandError.code`), checked in this order: `no_entities`,\n`invalid_uid` (each id in order), `not_finite` (the transform's numbers,\nin their order), `invalid_factor` (a scale not above zero),\n`invalid_axis` (a mirror axis without a direction), `invalid_align` (an\nalignment's second pair given by half, or its source or target points\nwithin a nanometre of the first's), `invalid_transform` (an arrangement's\n`at` missing for an alignment or given for a spread), `invalid_revision`, `revision_conflict` (status `conflict`),\n`entity_not_found` (each id in order), `layer_locked`, `too_few_objects`\n(a spread with fewer than three objects off locked layers), then\n`not_finite` again (path `transform`) when the transform would carry a\ncoordinate past the largest float64; on the desktop also\n`slots_exhausted` for copies.\n\nA move's `dz` raises every Z the objects hold; the objects without any are\ncounted in a `z_not_moved` warning (they move in plan only). A Z carried\npast the largest float64 is the `not_finite` above.",
         "properties": {
           "copy": {
             "description": "True: copies are made and the originals stay (Kopyala, Kopya (K),\nAynala keeping its source). Absent or false: the objects themselves change.",
@@ -2036,28 +2036,6 @@
             ],
             "refusedWith": "pointcloud_fixed",
             "note": "Nokta bulutunun yeri dosyalarınındır."
-          },
-          {
-            "operation": "projective",
-            "kinds": [
-              "*"
-            ],
-            "except": [
-              "raster",
-              "pointcloud"
-            ],
-            "refusedWith": "raster_not_warped"
-          },
-          {
-            "operation": "rubbersheet",
-            "kinds": [
-              "*"
-            ],
-            "except": [
-              "raster",
-              "pointcloud"
-            ],
-            "refusedWith": "raster_not_warped"
           }
         ],
         "refusals": [
@@ -2072,11 +2050,8 @@
           "invalid_axis",
           "invalid_align",
           "invalid_transform",
-          "beyond_horizon",
-          "invalid_links",
           "too_few_objects",
           "pointcloud_fixed",
-          "raster_not_warped",
           "slots_exhausted",
           "layer_not_found",
           "not_a_layer",
@@ -2087,9 +2062,6 @@
         "warnings": [
           "layer_locked",
           "layer_hidden",
-          "warp_curves",
-          "warp_shapes",
-          "rubber_bends",
           "constraints_not_copied",
           "room_sources_not_copied",
           "z_not_moved",
@@ -34253,23 +34225,23 @@
       },
       "examples": [
         {
-          "title": "Bina katmanını kilitle",
+          "title": "Duvar katmanını kilitle",
           "input": {
-            "layer": "bina",
+            "layer": "duvar",
             "operation": "locked",
             "value": true
           },
           "output": {
-            "active": "parsel",
+            "active": "kapi",
             "changed": true,
             "revision": "14"
           }
         },
         {
-          "title": "Yalnız Kadastro grubu görünsün",
+          "title": "Yalnız Mimari grubu görünsün",
           "input": {
             "layers": [
-              "kadastro"
+              "mimari"
             ],
             "operation": "isolate"
           }
@@ -37607,7 +37579,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
+        "description": "Input of `cad.settings.set` v1: the keys given change, the others stay.\nUnknown keys are refused by the schema (a user's or a device's setting,\na theme, a key of another command): they are not the project's.\n\n- `name`: the drawing's name, trimmed;\n- `srid`: the project's coordinate system, an EPSG code of the registry,\n  or 0 for a local project without one; it is assigned, the coordinates\n  stay as they are (CLAUDE.md §5). It takes the place of a defined system\n  (docs/adr/0168 §1); a system makes the drawing unit metres;\n- `secondSrid`: the second system (docs/adr/0167 §1), an EPSG code of the\n  registry other than the project's own, or 0 for none; it takes the\n  place of a defined second system;\n- `drawingUnit`: a local project's unit (docs/adr/0165 §2), mm, cm, m,\n  in or ft (docs/adr/0262 §1);\n- `lengthStyle`: `decimal`, or in an inch or foot drawing\n  `architectural`, `engineering`, `fractional` (docs/adr/0262 §2); a\n  metric unit takes the style back to decimal;\n- `lengthDecimals`, `areaDecimals`: 0 to 4;\n- `areaUnit`, `angleUnit`;\n- `plotScale`: a whole denominator from 1 to 1 000 000; the texts,\n  leaders, dimensions and tables at the old general height take the new\n  one, the scale and they in one undo step “Çizim ölçeği” (one undo gives\n  both back; docs/adr/0205 §3); none following, the scale is a setting;\n- `drawingFont`: the drawing's typeface;\n- `arch`: the project's levels and the detail its walls are drawn at\n  (docs/adr/0339 §3), whole: the given settings take the place of the\n  old ones, an empty object takes them away; with them `activeLevel` (a level's id, null for Katsız) and\n  `levelView` (`active`, `below`; `all` is no setting), the level and view the drawing opens with\n  (docs/adr/0720 §1); `cutHeight` (metres above each level's floor, 0.3–3; absent 1.10) the height its plans\n  are cut at (docs/adr/8012); `lineGroups` (`byScale`: TS 88-23's line group of the plan's scale; `own` or\n  absent: every object its own pen) how its lines are weighted (docs/adr/8013); `planNotes` the parcel's plan notes\n  the regulation's rules read over the municipality's and the national one (docs/adr/8084: `key`\n  `groundStoreyHeight` or `storeyHeight`, `value` metres over 0 and at most 20; docs/adr/8098: `buildingHeight`\n  metres over 0 and at most 1000, `storeys` a whole number from 1 to 200; docs/adr/8158: `plinthMost`,\n  `plinthLeast` the subasman's metres over ±0.00, −10 to 10, the least not above the most; docs/adr/8160:\n  `ridgeMost` metres over 0 and at most 20, `roofSlopeMost` per cent over 0 and at most 200, `eavesMost` metres 0 to\n  5; docs/adr/8162: `projectionMost` metres 0 to 5, `basementsMost` a whole number 0 to 20; `source` where the note\n  stands, one note a key); `zone` the parcel's area's use in the plan the storey heights are read by (docs/adr/8085:\n  `residential`, `residentialShops`, `mixed`, `commercial`, `other`); `structure` the building's structural system\n  (docs/adr/8094: `system` `reinforcedConcrete`, `steel`, `masonry`, `cutStoneMasonry`, `timber`, `composite`;\n  `traditional` only with `cutStoneMasonry`);\n- `heights`: what the drawing's elevations are (docs/adr/0519 §1), whole: `ellipsoidal`, or `orthometric` with\n  the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its\n  file); `{\"kind\": \"unknown\"}` takes them away. Assigned: no elevation changes;\n- `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.\n- `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them\n  away and the tools draw on the active layer (usage review UR-003).\n- `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever\n  the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an\n  empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects\n  holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem\n  kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps\n  its weight and is counted.\n- `workingElevation`: the project's working elevation (Çalışma kotu, docs/adr/9407 §4), in the drawing's unit, any\n  finite number: the Z a vertex without one takes when a command joins it with vertices that have one and is told\n  to (`mixedDimensions: work`). 0 is the default and takes it away. No object changes.\n- `standardDocs`: the entire ordered list of versioned drawing-standard\n  documents retained by the project; an empty list removes all bindings.\n  An ordered, byte-identical subset may remove unsupported existing\n  documents for recovery; new or changed documents are validated.\n  This changes the association only and does not apply the standards.\n\nSettings are an edit of the project, no undo step (docs/adr/0049).\n\nRefusals (`CommandError.code`), checked in this order: `nothing_to_set`\n(no key), `empty_name`, `invalid_decimals`\n(`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`\n(`srid` not 0 and not in the registry), `invalid_arch`\n(two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or\nview without levels), `invalid_heights`, `invalid_epoch`, `invalid_tool_layers` (a tool twice,\na layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then\n`invalid_revision`, `revision_conflict` (status `conflict`);\n`unit_needs_local`\n(a unit other than metres for a project with a system),\n`style_needs_imperial` (a feet-and-inches style for a metric unit),\n`level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a\nsheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),\n`heights_need_system` (ellipsoidal heights or an epoch for a project without a system).",
         "properties": {
           "angleUnit": {
             "anyOf": [
@@ -37745,15 +37717,6 @@
               "null"
             ],
             "x-unit": "scale"
-          },
-          "refraction": {
-            "description": "The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one\nwritten to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting.",
-            "format": "double",
-            "type": [
-              "number",
-              "null"
-            ],
-            "x-unit": "1"
           },
           "srid": {
             "format": "uint32",
@@ -37932,7 +37895,6 @@
           "level_in_use",
           "invalid_heights",
           "invalid_epoch",
-          "invalid_refraction",
           "invalid_tool_layers",
           "invalid_pens",
           "heights_need_system",
@@ -50060,43 +50022,13 @@
       "code": "invalid_transform",
       "kind": "failed",
       "retryable": false,
-      "meaning": "Dönüşümün doğrusal kısmı düzlemi eziyor."
-    },
-    {
-      "code": "beyond_horizon",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Bir nesnenin noktası izdüşümsel dönüşümün ufkunun ötesinde."
-    },
-    {
-      "code": "warp_curves",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Benzerlik olmayan dönüşümde eğriler düz kenarlı köşelere çevrildi."
-    },
-    {
-      "code": "warp_shapes",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Benzerlik olmayan dönüşümde yazılar, notlar, bloklar, ölçüler ve tarama desenleri biçimlerini korudu."
-    },
-    {
-      "code": "invalid_links",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Kauçuk levhanın bağları bir levha vermiyor: 3'ten az ya da 1000'den çok, aynı noktadan iki, kaynakları bir doğru üstünde ya da tek çözümü yok."
+      "meaning": "Hizalamanın varacağı değer verilmedi ya da dağıtmaya değer verildi."
     },
     {
       "code": "too_few_objects",
       "kind": "failed",
       "retryable": false,
       "meaning": "İşlemin istediğinden az nesne verildi (dağıtmak için kilitsiz katmanlarda en az üç, birleştirmek için en az iki alan)."
-    },
-    {
-      "code": "rubber_bends",
-      "kind": "warning",
-      "retryable": false,
-      "meaning": "Kauçuk levhada bazı kenarlar ya da eğriler gerçek görüntülerinden 0,1 mm'den uzak kaldı."
     },
     {
       "code": "invalid_count",
@@ -50507,12 +50439,6 @@
       "meaning": "Blok tanımının nesneleri arasında raster olamaz."
     },
     {
-      "code": "raster_not_warped",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Raster izdüşümsel dönüşüme ya da kauçuk levhaya uyamaz; yalnız pikselleri yeniden örneklenerek izlenebilir."
-    },
-    {
       "code": "invalid_pointcloud",
       "kind": "failed",
       "retryable": false,
@@ -50835,12 +50761,6 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Silmek için kimlik verilmedi."
-    },
-    {
-      "code": "invalid_refraction",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Kırılma katsayısı k −1 ile 1 arasında olmalı (öntanımlı 0,13)."
     },
     {
       "code": "invalid_tool_layers",
@@ -62680,7 +62600,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "A boundary edge (docs/adr/2580): an area's or a single path's straight edge from vertex `index` to the next\n(part 0, ring 0 the outer ring or the path, 1… the holes) that moves only parallel to itself, its neighbours\nlengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the map bond takes it: the\ndistance from a straight segment (`Segment`, or another boundary) to it.",
+          "description": "A boundary edge (docs/adr/2580): an area's or a single path's straight edge from vertex `index` to the next\n(part 0, ring 0 the outer ring or the path, 1… the holes) that moves only parallel to itself, its neighbours\nlengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the edge bond takes it: the\ndistance from a straight segment (`Segment`, or another boundary) to it.",
           "properties": {
             "index": {
               "format": "uint32",
@@ -66977,7 +66897,7 @@
       "type": "object"
     },
     "CreateOperation": {
-      "description": "The drawing tool or Hesap window whose step has its own name; without\none the step is “Ekle”, as for every object a drawing tool adds.",
+      "description": "The drawing tool whose step has its own name; without\none the step is “Ekle”, as for every object a drawing tool adds.",
       "oneOf": [
         {
           "const": "parallel",
@@ -85891,7 +85811,7 @@
           "type": "boolean"
         },
         "path": {
-          "description": "Its names from the top of the tree, “Kadastro / Parsel”.",
+          "description": "Its names from the top of the tree, “Mimari / Duvar”.",
           "type": "string"
         },
         "plot": {
@@ -89535,7 +89455,7 @@
           "type": "object"
         },
         {
-          "description": "İki doğrultu: from `a` along the survey bearing `ta` and from `b` along `tb` (radians from grid north,\nclockwise); the meeting ahead of both.",
+          "description": "İki doğrultu: from `a` along the bearing `ta` and from `b` along `tb` (radians from grid north,\nclockwise); the meeting ahead of both.",
           "properties": {
             "a": {
               "$ref": "#/$defs/Vec2",
@@ -105778,7 +105698,7 @@
           "type": "array"
         },
         "layers": {
-          "description": "The layers and groups made, by their paths (“Kadastro / Bina”).",
+          "description": "The layers and groups made, by their paths (“Mimari / Duvar”).",
           "items": {
             "type": "string"
           },
@@ -114900,24 +114820,6 @@
         }
       ]
     },
-    "RubberLink": {
-      "description": "A link of Kauçuk levha: a point of the drawing and where it is to go.",
-      "properties": {
-        "from": {
-          "$ref": "#/$defs/Vec2",
-          "x-unit": "length"
-        },
-        "to": {
-          "$ref": "#/$defs/Vec2",
-          "x-unit": "length"
-        }
-      },
-      "required": [
-        "from",
-        "to"
-      ],
-      "type": "object"
-    },
     "ScaleBasis": {
       "description": "What a pattern's Ölçek is of (docs/adr/0331 §3).",
       "oneOf": [
@@ -115827,7 +115729,7 @@
           "x-unit": "index"
         },
         "displayedColor": {
-          "description": "CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.",
+          "description": "CAD paint after layer inheritance, before theme palette conversion.",
           "type": [
             "string",
             "null"
@@ -128942,7 +128844,7 @@
       "type": "object"
     },
     "Transform": {
-      "description": "One transform of the plane: a similarity as the modify tools ask for it\n(docs/adr/0037, 0047), Vektör oturtma's similarity, affine or projective\ntransform in centred form, or Kauçuk levha's links.\nCoordinates are x east (Y), y north (X), in the\nproject's units (m), float64.",
+      "description": "One transform of the plane: a similarity as the modify tools ask for it\n(docs/adr/0037, 0047).\nCoordinates are x east (Y), y north (X), in the\nproject's units (m), float64.",
       "oneOf": [
         {
           "description": "Move (taşı) by a displacement: `dx` east, `dy` north, and `dz` up (docs/adr/9407 §7, decision 34): every Z an\nobject holds rises by it (a vertex's, a point's, a line's ends', a curve's points', a dimension's points', a\nkind in a plane its plane's); a missing Z stays missing. An object without any Z moves in plan and stays\nwithout; the answer counts them (`z_not_moved`). Absent or 0: the Zs stay.",
@@ -129106,129 +129008,6 @@
             "kind",
             "source",
             "target"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Oturt: a similarity between centred frames, `from`\nthe source centre, `to` the target's: x′ = to.x + a·x̄ − b·ȳ,\ny′ = to.y + b·x̄ + a·ȳ, x̄ = x − from.x, ȳ = y − from.y. Every kind\nmoves as the modify tools move it.",
-          "properties": {
-            "a": {
-              "format": "double",
-              "type": "number",
-              "x-unit": "1"
-            },
-            "b": {
-              "format": "double",
-              "type": "number",
-              "x-unit": "1"
-            },
-            "from": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            },
-            "kind": {
-              "const": "similarity",
-              "type": "string"
-            },
-            "to": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            }
-          },
-          "required": [
-            "kind",
-            "from",
-            "to",
-            "a",
-            "b"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Oturt: an affine transform between centred frames, `m` = [a, b, c, d]:\nx′ = to.x + a·x̄ + c·ȳ, y′ = to.y + b·x̄ + d·ȳ. Not a similarity: a\ncircle, an arc or an ellipse becomes the ellipse of its image (an\nobject may change its kind), a path's arc segments straight vertices\nwithin 0.1 mm; texts, notes, blocks, dimensions and hatch patterns\nkeep their shape at their anchor.",
-          "properties": {
-            "from": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            },
-            "kind": {
-              "const": "affine",
-              "type": "string"
-            },
-            "m": {
-              "items": {
-                "format": "double",
-                "type": "number"
-              },
-              "maxItems": 4,
-              "minItems": 4,
-              "type": "array",
-              "x-unit": "1"
-            },
-            "to": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            }
-          },
-          "required": [
-            "kind",
-            "from",
-            "to",
-            "m"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Oturt: a projective transform between centred frames, `h` = [a1, a2,\na3, b1, b2, b3, c1, c2]: w = c1·x̄ + c2·ȳ + 1, x′ = to.x + (a1·x̄ +\na2·ȳ + a3)/w, y′ = to.y + (b1·x̄ + b2·ȳ + b3)/w. Lines stay straight;\ncurves become straight vertices within 0.1 mm; a point where w is\n1e-9 or less lies beyond the horizon.",
-          "properties": {
-            "from": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            },
-            "h": {
-              "items": {
-                "format": "double",
-                "type": "number"
-              },
-              "maxItems": 8,
-              "minItems": 8,
-              "type": "array",
-              "x-unit": "1"
-            },
-            "kind": {
-              "const": "projective",
-              "type": "string"
-            },
-            "to": {
-              "$ref": "#/$defs/Vec2",
-              "x-unit": "length"
-            }
-          },
-          "required": [
-            "kind",
-            "from",
-            "to",
-            "h"
-          ],
-          "type": "object"
-        },
-        {
-          "description": "Kauçuk levha: the thin plate spline of the links'\ndisplacements, through every link exactly (a link whose `to` is its\n`from` holds its point), following their affine trend far from them.\nOnly vertices move: straight edges stay straight, an arc segment keeps\nits bulge; a circle, an arc and an ellipse move by the nearest\nsimilarity at their centre; texts, notes, blocks, dimensions and hatch\npatterns keep their shape at their anchor. 3 to 1000 links, their\nsources apart and not all on one line.",
-          "properties": {
-            "kind": {
-              "const": "rubbersheet",
-              "type": "string"
-            },
-            "links": {
-              "items": {
-                "$ref": "#/$defs/RubberLink"
-              },
-              "type": "array"
-            }
-          },
-          "required": [
-            "kind",
-            "links"
           ],
           "type": "object"
         },

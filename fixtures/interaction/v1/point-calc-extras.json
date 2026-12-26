@@ -2,7 +2,7 @@
  "format": "kentos.interaction-trace",
  "version": 1,
  "id": "point-calc-extras",
- "title": "Nokta hesaplayıcı ekleri, çalışan Çizgi'nin içinde: Obje üzerinde nokta (yakın uçtan, uzunluğun dışı reddedilir, yazılan uzunluk ucu bulur, nesnede tıklama), Km ve sapma (Başlangıç (B), aralığın dışı reddedilir, Esc ve Ctrl+Z), Nokta adından (bulunamayan ad; adlar sayı, oynatıcılar komut satırına büyük harfi Shift'siz yazar), Mesafe ve eğim (Türkçe yazılan takma ad, #ad referansı, % ile eğim), Açıortay (Ctrl+Z, yazılan uzaklık, açıortayın yanına tıklama); takma adlar küçük harfle de; bellek başladığı gibi bırakılır (Başlangıç 0+000'a döner)",
+ "title": "Nokta hesaplayıcı ekleri, çalışan Çizgi'nin içinde: Obje üzerinde nokta (yakın uçtan, uzunluğun dışı reddedilir, yazılan uzunluk ucu bulur, nesnede tıklama), Mesafe ve eğim (Türkçe yazılan takma ad, #ad referansı, % ile eğim), Açıortay (Ctrl+Z, yazılan uzaklık, açıortayın yanına tıklama); takma adlar küçük harfle de",
  "source": "tools/pointCalc.ts, tools/pointCalcRoute.ts; kentos_interaction::point_calc; docs/adr/0188",
  "covers": [
   "CAD-26"
@@ -168,228 +168,6 @@
    "focus": "commandLine"
   },
   {
-   "text": "km"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "points": 0,
-    "options": [
-     "B"
-    ],
-    "prompt": "Km ve sapma: güzergâha tıklayın (km’si ilk köşesinde başlar) [Başlangıç (B): 0+000.000]"
-   }
-  },
-  {
-   "click": [
-    -30,
-    -10
-   ],
-   "expect": {
-    "points": 1,
-    "prompt": "Km ve sapma: km’yi yazın: km ya da km,sapma (sapma sağa artı); ya da güzergâhta tıklayın [Başlangıç (B): 0+000.000]"
-   }
-  },
-  { "text": "b" },
-  {
-   "key": "Enter",
-   "expect": {
-    "prompt": "Km ve sapma: güzergâhın başındaki km’yi yazın (şimdi 0+000.000)"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "1+"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "log": "warn",
-    "logged": [
-     "“1+” anlaşılamadı. Güzergâhın başındaki km’yi yazın: k+mmm.mmm ya da metre (ör. 0+000)."
-    ]
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "1+000"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "points": 1,
-    "prompt": "Km ve sapma: km’yi yazın: km ya da km,sapma (sapma sağa artı); ya da güzergâhta tıklayın [Başlangıç (B): 1+000.000]"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "0+010,-3"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "log": "warn",
-    "logged": [
-     "Km 1+000.000 ile 1+042.214 arasında olmalı."
-    ],
-    "points": 1
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "1+010,-3"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "tool": "line",
-    "points": 3,
-    "entities": 9,
-    "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
-    "newest": {
-     "kind": "line",
-     "points": [
-      [
-       -25,
-       12
-      ],
-      [
-       -30,
-       -7
-      ]
-     ]
-    },
-    "logged": [
-     "Hesaplanan nokta: X 486970.000  Y 4419993.000"
-    ]
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "KM"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "prompt": "Km ve sapma: güzergâha tıklayın (km’si ilk köşesinde başlar) [Başlangıç (B): 1+000.000]"
-   }
-  },
-  {
-   "click": [
-    -38,
-    -10
-   ],
-   "expect": {
-    "points": 1
-   }
-  },
-  { "text": "b" },
-  {
-   "key": "Enter",
-   "expect": {
-    "prompt": "Km ve sapma: güzergâhın başındaki km’yi yazın (şimdi 1+000.000)"
-   }
-  },
-  {
-   "key": "Esc",
-   "note": "Başlangıç sorulurken Esc değere döner.",
-   "expect": {
-    "points": 1,
-    "prompt": "Km ve sapma: km’yi yazın: km ya da km,sapma (sapma sağa artı); ya da güzergâhta tıklayın [Başlangıç (B): 1+000.000]"
-   }
-  },
-  {
-   "key": "Ctrl+Z",
-   "note": "Ctrl+Z seçilen nesneyi bırakır; çizim geri alınmaz.",
-   "expect": {
-    "points": 0,
-    "entities": 9,
-    "prompt": "Km ve sapma: güzergâha tıklayın (km’si ilk köşesinde başlar) [Başlangıç (B): 1+000.000]"
-   }
-  },
-  {
-   "key": "Esc",
-   "expect": {
-    "tool": "line",
-    "points": 3,
-    "entities": 9,
-    "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "NAD"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "points": 0,
-    "prompt": "Nokta adından: noktanın adını yazın (P12 ya da #P12)"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "999"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "log": "warn",
-    "logged": [
-     "#999: bu adda nokta yok."
-    ],
-    "prompt": "Nokta adından: noktanın adını yazın (P12 ya da #P12)"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "101"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "tool": "line",
-    "points": 4,
-    "entities": 10,
-    "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
-    "newest": {
-     "kind": "line",
-     "points": [
-      [
-       -30,
-       -7
-      ],
-      [
-       20,
-       10
-      ]
-     ]
-    },
-    "logged": [
-     "Hesaplanan nokta: X 487020.000  Y 4420010.000"
-    ]
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
    "text": "eğim"
   },
   {
@@ -432,15 +210,15 @@
    "key": "Enter",
    "expect": {
     "tool": "line",
-    "points": 5,
-    "entities": 11,
+    "points": 3,
+    "entities": 9,
     "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
     "newest": {
      "kind": "line",
      "points": [
       [
-       20,
-       10
+       -25,
+       12
       ],
       [
        30,
@@ -500,7 +278,7 @@
    "key": "Ctrl+Z",
    "expect": {
     "points": 2,
-    "entities": 11,
+    "entities": 9,
     "prompt": "Açıortay: ikinci kolun noktası (B) gösterin"
    }
   },
@@ -523,8 +301,8 @@
    "key": "Enter",
    "expect": {
     "tool": "line",
-    "points": 6,
-    "entities": 12,
+    "points": 4,
+    "entities": 10,
     "prompt": "Çizgi: sonraki noktayı belirtin [Geri (G) / Kapat (K) / Bitir (Enter)]",
     "newest": {
      "kind": "line",
@@ -582,8 +360,8 @@
    "note": "Tıklamadan türeyen nokta: pikselin yuvarlaması ondalıkları değiştirebilir, ileti karşılaştırılmaz.",
    "expect": {
     "tool": "line",
-    "points": 7,
-    "entities": 13,
+    "points": 5,
+    "entities": 11,
     "newest": {
      "kind": "line",
      "points": [
@@ -631,8 +409,8 @@
    "key": "Enter",
    "expect": {
     "tool": "line",
-    "points": 8,
-    "entities": 14,
+    "points": 6,
+    "entities": 12,
     "newest": {
      "kind": "line",
      "points": [
@@ -677,8 +455,8 @@
    "note": "Yayın merkezinin altında: yayın en alt noktası.",
    "expect": {
     "tool": "line",
-    "points": 9,
-    "entities": 15,
+    "points": 7,
+    "entities": 13,
     "newest": {
      "kind": "line",
      "points": [
@@ -695,55 +473,10 @@
    }
   },
   {
-   "focus": "commandLine"
-  },
-  {
-   "text": "KM"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "prompt": "Km ve sapma: güzergâha tıklayın (km’si ilk köşesinde başlar) [Başlangıç (B): 1+000.000]"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "B"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "prompt": "Km ve sapma: güzergâhın başındaki km’yi yazın (şimdi 1+000.000)"
-   }
-  },
-  {
-   "focus": "commandLine"
-  },
-  {
-   "text": "0+000"
-  },
-  {
-   "key": "Enter",
-   "expect": {
-    "points": 0,
-    "prompt": "Km ve sapma: güzergâha tıklayın (km’si ilk köşesinde başlar) [Başlangıç (B): 0+000.000]"
-   }
-  },
-  {
-   "key": "Esc",
-   "expect": {
-    "tool": "line",
-    "points": 9,
-    "entities": 15
-   }
-  },
-  {
    "key": "Esc",
    "expect": {
     "tool": "select",
-    "entities": 15
+    "entities": 13
    }
   }
  ]

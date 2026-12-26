@@ -121,12 +121,6 @@ impl<T> CellGrid<T> {
         self.cells.get(&cell).map_or(&[], Vec::as_slice)
     }
 
-    /// The things of `cell`, to change.
-    #[inline]
-    pub fn at_mut(&mut self, cell: Cell) -> Option<&mut Vec<T>> {
-        self.cells.get_mut(&cell)
-    }
-
     /// The things of the cells from `lo` to `hi`: columns in turn, each column's rows in turn.
     pub fn over(&self, lo: Cell, hi: Cell) -> impl Iterator<Item = &T> {
         (lo.0..=hi.0).flat_map(move |c| (lo.1..=hi.1).flat_map(move |r| self.at((c, r))))

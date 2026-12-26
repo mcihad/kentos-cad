@@ -2665,7 +2665,6 @@ dependencies = [
  "kentos-sheet",
  "kentos-style-core",
  "kentos-style-library",
- "kentos-terrain",
  "serde",
  "serde_json",
  "sha2",
@@ -2905,18 +2904,6 @@ dependencies = [
  "roxmltree 0.21.2",
  "serde_json",
  "tiny-skia",
-]
-
-[[package]]
-name = "kentos-terrain"
-version = "0.1.0"
-dependencies = [
- "kentos-contracts",
- "kentos-geometry-core",
- "kentos-linalg",
- "kentos-num",
- "serde",
- "serde_json",
 ]
 
 [[package]]

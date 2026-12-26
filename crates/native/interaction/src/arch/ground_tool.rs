@@ -1,8 +1,8 @@
-//! Arazi zemini (docs/adr/8174 §5): a click on a survey point makes the site's natural ground of its layer's points (Tür
+//! Arazi zemini (docs/adr/8174 §5): a click on a point with a height makes the site's natural ground of its layer's points (Tür
 //! T: or its graded ground), a terrain surface the sections draw (PAİY 57/2-a, EK-4 4.30). The natural ground without
 //! ±0.00's elevation gives it: the mean of its heights at the building's corners (PAİY 12/4). With both grounds and
 //! the parcel, the garden's earthwork is said: within the parcel, out of the building's footprint (hafriyat). A
-//! setting, as a surface of the road's is, not an undo step.
+//! setting, not an undo step.
 
 use kentos_commands::Entity;
 use kentos_domain::Slot;
@@ -24,7 +24,7 @@ pub struct GroundTool {
     /// The graded ground (Tesviye zemin), else the natural one (Tabii zemin).
     graded: bool,
     hover: Option<Vec2>,
-    /// The survey point under the pointer and its layer's name.
+    /// The point with a height under the pointer and its layer's name.
     point: Option<(Slot, String)>,
 }
 
@@ -46,7 +46,7 @@ impl GroundTool {
         }
     }
 
-    /// The survey point (a point with a height) under `at`, and its layer's id.
+    /// The point with a height under `at`, and its layer's id.
     fn point_at(at: Vec2, cx: &Context<'_>) -> Option<(Slot, String)> {
         cx.spatial
             .hits(at, cx.pick_tolerance())

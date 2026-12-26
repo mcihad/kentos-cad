@@ -325,10 +325,7 @@ impl Path {
     /// Alan olarak çiz: the area last measured, holes and all, written to the
     /// active layer through `cad.polygon.create` as one undo step named “Alan
     /// olarak çiz”. A refusal (a locked layer) is the command's own message,
-    /// and nothing is written. With the overlap control on,
-    /// what overlaps the neighbours is cut away first and the rest written
-    /// through `cad.entities.create`; with Topoloji on, the area is joined
-    /// with its neighbours corner by corner (§4); all in the same step.
+    /// and nothing is written.
     pub(super) fn draw_measured(&mut self, cx: &mut Context<'_>) {
         let Some(region) = self.measured.clone() else {
             return;

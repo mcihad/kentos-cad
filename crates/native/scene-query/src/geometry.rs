@@ -26,7 +26,6 @@ use kentos_geometry_core::geom::dimension::{Arrow, Look, LookLines};
 use kentos_geometry_core::geom::hatch_pattern::{
     Gradient as CoreGradient, PatternLine as CoreLine,
 };
-use kentos_geometry_core::ops::lrs::{Route, RoutePart};
 use kentos_geometry_core::text::face::Face;
 
 // Parts of this file in their own files, at their old paths.
@@ -1077,42 +1076,6 @@ pub fn shape(entity: &Entity) -> Shape {
             }),
             z: i.z,
         },
-    }
-}
-
-/// An object as a route: a line's two ends and their
-/// measures, a polyline's own part and its parts, a vertex without a
-/// measure none; none of another kind. Km yaz and the Doğrusal referans
-/// tools read routes through here.
-pub fn route(entity: &Entity) -> Option<Route> {
-    // Each part with its vertices' Zs, read as the object's shape reads them (docs/adr/9407 §2).
-    let part = |pts: &[Point],
-                zs: &Option<Vec<Option<f64>>>,
-                bulges: &Option<Vec<f64>>,
-                ms: &Option<Vec<Option<f64>>>| RoutePart {
-        pts: Coords::read_or_plane(points(pts), zs.as_deref()),
-        bulges: bulges.clone(),
-        ms: ms.clone().unwrap_or_else(|| vec![None; pts.len()]),
-    };
-    match entity {
-        Entity::Line(l) => Some(Route {
-            parts: vec![RoutePart {
-                pts: Coords::ends(v(&l.a), v(&l.b), l.za, l.zb),
-                bulges: None,
-                ms: vec![l.ma, l.mb],
-            }],
-        }),
-        Entity::Polyline(p) => Some(Route {
-            parts: std::iter::once(part(&p.pts, &p.zs, &p.bulges, &p.ms))
-                .chain(
-                    p.parts
-                        .iter()
-                        .flatten()
-                        .map(|r| part(&r.pts, &r.zs, &r.bulges, &r.ms)),
-                )
-                .collect(),
-        }),
-        _ => None,
     }
 }
 

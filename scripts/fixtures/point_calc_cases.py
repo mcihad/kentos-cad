@@ -5,10 +5,9 @@ ADR's rules without KentOS code, at 50 digits with mpmath.
 - stations: a path's point at a distance from its start and an offset square
   to it (the travel direction's right positive); the start is the first
   vertex, or the last one when walked from the end; a distance outside
-  [0, length] gives none (Obje üzerinde nokta, Km ve sapma).
+  [0, length] gives none (Obje üzerinde nokta).
 - readings: where a point stands against a path: the distance of its nearest
   point from the start and its signed offset.
-- km: the km notation read (`k+mmm.mmm` or metres) and written.
 - slope: a slope distance and a percent slope as the horizontal distance and
   the rise (Mesafe ve eğim).
 - bisector: the point at a distance along the inner bisector of an angle,
@@ -31,7 +30,6 @@ The core runs the cases on every platform (crates/shared/geometry-core/tests/all
 
 import json
 import sys
-from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import mpmath as mp
@@ -387,41 +385,6 @@ def curve_reading(e, from_end, at_p):
     return {"s": float(sw), "offset": float(offset), "length": float(total)}
 
 
-# ── Km ──────────────────────────────────────────────────────────────────────
-
-def km_value(text):
-    t = text.strip()
-    import re
-    m1 = re.fullmatch(r"([0-9]+)\+([0-9]+(?:\.[0-9]+)?)", t)
-    if m1:
-        metres = mp.mpf(m1.group(2))
-        if metres >= 1000:
-            return None
-        return float(int(m1.group(1)) * 1000 + metres)
-    m2 = re.fullmatch(r"-?[0-9]+(?:\.[0-9]+)?", t)
-    return float(mp.mpf(t)) if m2 else None
-
-
-def display_fixed(v, d):
-    """The display rule (docs/adr/0149): the float's exact value rounded to seven decimals, then to d, halves away
-    from zero; no minus sign on a zero."""
-    x = Decimal(abs(v))
-    if d < 7:
-        x = x.quantize(Decimal("1e-7"), ROUND_HALF_UP)
-    body = x.quantize(Decimal(1).scaleb(-d), ROUND_HALF_UP)
-    text = f"{body:.{d}f}"
-    return "-" + text if v < 0 and any(c in "123456789" for c in text) else text
-
-
-def km_text(value, decimals):
-    """k+mmm.ddd: the value written by the display rule, its whole metres parted at the thousands."""
-    text = display_fixed(value, decimals)
-    sign = "-" if text.startswith("-") else ""
-    whole, _, frac = text.lstrip("-").partition(".")
-    k, metres = divmod(int(whole), 1000)
-    return f"{sign}{k}+{metres:03d}" + (f".{frac}" if frac else "")
-
-
 # ── Mesafe ve eğim, Açıortay ────────────────────────────────────────────────
 
 def slope(s, percent):
@@ -519,8 +482,6 @@ READINGS = [
     ("beside a fit-point curve from its end", CURVE, True, (12, 1)),
 ]
 
-KM_TEXTS = ["0+000", "1+250.5", "12+005.25", "250.5", "-3", "1+1000", "1+", "+250", "abc", " 3+125.125 ", "1+250,5", "1.5+250", "١+٢٥٠"]
-KM_WRITES = [(1250.5, 3), (12.3454, 3), (999.9996, 3), (0, 2), (5000, 0), (12005.25, 2), (12.0005, 3), (-12.5, 3), (-0.0004, 3)]
 SLOPES = [(100, 0), (100, 10), (50, -5), (10, 100)]
 BISECTORS = [
     ("a right angle", (0, 0), (10, 0), (0, 10), 5),
@@ -559,8 +520,6 @@ def cases():
              "expect": (curve_reading if curved(e) else reading)(e, f, p)}
             for n, e, f, p in READINGS
         ],
-        "km": [{"text": t, "value": km_value(t)} for t in KM_TEXTS],
-        "kmText": [{"value": v, "decimals": d, "text": km_text(v, d)} for v, d in KM_WRITES],
         "slopes": [{"s": s, "percent": p, "expect": slope(s, p)} for s, p in SLOPES],
         "bisectors": [
             {"name": n, "k": list(k), "a": list(a), "b": list(b), "d": d, "expect": bisector(k, a, b, d)}

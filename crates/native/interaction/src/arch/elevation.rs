@@ -24,15 +24,6 @@ use kentos_native_application::geometry::shape;
 
 use crate::format::Format;
 
-/// Whether an object is a line, a polyline or an area: what has vertex
-/// elevations beside a point's `z`.
-pub fn is_path(e: &Entity) -> bool {
-    matches!(
-        e,
-        Entity::Line(_) | Entity::Polyline(_) | Entity::Polygon(_)
-    )
-}
-
 /// Every vertex's elevation, in the order above; empty for a kind without any.
 pub fn vertex_elevations(e: &Entity) -> Vec<Option<f64>> {
     let list =
@@ -236,15 +227,9 @@ impl Summary {
     }
 }
 
-/// What was typed into a Kot cell (docs/adr/0142): a number, a decimal comma
-/// allowed and a trailing “m”, is `Some(Some(z))`; nothing (or an “m” alone)
-/// is `Some(None)`, the elevation cleared; anything else is `None`, not taken.
-pub fn parse_typed(text: &str) -> Option<Option<f64>> {
-    parse_typed_in(text, "m")
-}
-
-/// [`parse_typed`] in a project whose unit is `unit` (docs/adr/0165 §2): its
-/// mark may follow the number; the number is in the unit it was typed in.
+/// What was typed into a Kot cell (docs/adr/0142) of a project whose unit is `unit` (docs/adr/0165 §2): a number, a
+/// decimal comma allowed and the unit's mark after it, in the unit it was typed in, is `Some(Some(z))`; nothing (or the
+/// mark alone) is `Some(None)`, the elevation cleared; anything else is `None`, not taken.
 pub fn parse_typed_in(text: &str, unit: &str) -> Option<Option<f64>> {
     let typed = trim_white(text);
     let typed = match typed.strip_suffix(unit) {
@@ -801,19 +786,19 @@ mod tests {
     /// A typed Kot: a number, a decimal comma and a trailing m allowed; nothing clears.
     #[test]
     fn a_typed_kot_is_a_number_nothing_or_not_taken() {
-        assert_eq!(parse_typed("100.5"), Some(Some(100.5)));
-        assert_eq!(parse_typed(" 112,5 "), Some(Some(112.5)));
-        assert_eq!(parse_typed("-4.25 m"), Some(Some(-4.25)));
-        assert_eq!(parse_typed("0"), Some(Some(0.0)));
-        assert_eq!(parse_typed("12m"), Some(Some(12.0)));
-        assert_eq!(parse_typed(""), Some(None));
-        assert_eq!(parse_typed("   "), Some(None));
-        assert_eq!(parse_typed("m"), Some(None));
+        assert_eq!(parse_typed_in("100.5", "m"), Some(Some(100.5)));
+        assert_eq!(parse_typed_in(" 112,5 ", "m"), Some(Some(112.5)));
+        assert_eq!(parse_typed_in("-4.25 m", "m"), Some(Some(-4.25)));
+        assert_eq!(parse_typed_in("0", "m"), Some(Some(0.0)));
+        assert_eq!(parse_typed_in("12m", "m"), Some(Some(12.0)));
+        assert_eq!(parse_typed_in("", "m"), Some(None));
+        assert_eq!(parse_typed_in("   ", "m"), Some(None));
+        assert_eq!(parse_typed_in("m", "m"), Some(None));
         // Neither: the cell shows its value again.
         for text in [
             "kot yok", "yüz", "12abc", "1,2,3", "NaN", "Infinity", "@5,3",
         ] {
-            assert_eq!(parse_typed(text), None, "{text}");
+            assert_eq!(parse_typed_in(text, "m"), None, "{text}");
         }
     }
 
@@ -851,6 +836,6 @@ mod tests {
             ],
             "the ring, then the hole"
         );
-        assert!(is_path(&polyline(None)) && takes(&polyline(None)));
+        assert!(takes(&polyline(None)));
     }
 }

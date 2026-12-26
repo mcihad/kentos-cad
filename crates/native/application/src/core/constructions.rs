@@ -10,9 +10,9 @@ use kentos_commands::{
     PerpendicularReference, Vec2 as Wire,
 };
 use kentos_geometry_core::geom::arrangement::Area;
+use kentos_geometry_core::geom::constructions::{distance_intersection, side_offsets, side_point};
 use kentos_geometry_core::geom::intersect::line_line;
 use kentos_geometry_core::geom::parallel::{clean_axis, corridor_area, parallel_sides};
-use kentos_geometry_core::geom::survey::{distance_intersection, side_offsets, side_point};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::construct::{Between, bearing_bearing, points_between};
 use kentos_geometry_core::tools::drawing::{radial_point, xline_direction, xline_offset};

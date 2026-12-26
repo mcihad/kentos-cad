@@ -3,12 +3,10 @@
 //! qhull's triangles checked exactly), and the rules every triangulation
 //! keeps on random and degenerate sets, checked with the exact predicates:
 //! counter-clockwise triangles, twins that match, no point inside a
-//! neighbour's circle, a convex hull, Euler's count; then `locate`, `star`
-//! and `fill_star` against plain answers.
+//! neighbour's circle, a convex hull, Euler's count; then `locate` against
+//! the plain answer.
 
-use kentos_geometry_core::geom::delaunay::{
-    Delaunay, Located, NONE, TOO_FEW, fill_star, next, triangulate,
-};
+use kentos_geometry_core::geom::delaunay::{Delaunay, Located, NONE, TOO_FEW, next, triangulate};
 use kentos_geometry_core::predicates::{incircle, orient2d};
 use kentos_geometry_core::vec2::Vec2;
 use kentos_num::{cos, round_half_up, sin};
@@ -264,92 +262,4 @@ fn a_point_is_located_in_its_triangle_or_outside() {
             (got, want) => panic!("{q:?}: located {got:?}, the plain answer {want:?}"),
         }
     }
-}
-
-#[test]
-fn a_star_runs_round_its_point_and_its_hole_fills_as_the_triangulation_without_it() {
-    let mut g = Rng(4242);
-    let points: Vec<Vec2> = (0..300)
-        .map(|_| Vec2::new(g.range(0.0, 10.0), g.range(0.0, 10.0)))
-        .collect();
-    let d = triangulate(&points).expect("triangulates");
-    let out = d.out_edges(points.len());
-    let mut interior = 0;
-    for v in 0..points.len() as u32 {
-        let (ring, on_hull) = d.star(&out, v);
-        assert_eq!(on_hull, d.hull.contains(&v), "point {v}");
-        // Each neighbour shares a triangle edge with v.
-        for w in &ring {
-            assert!(
-                (0..d.halfedges.len()).any(|e| d.triangles[e] == v
-                    && d.triangles[next(e as u32) as usize] == *w
-                    || d.triangles[e] == *w && d.triangles[next(e as u32) as usize] == v),
-                "{v}–{w} is no edge"
-            );
-        }
-        // Counter-clockwise: consecutive neighbours turn left round v.
-        let pv = points[v as usize];
-        let m = ring.len();
-        let turns = if on_hull { m - 1 } else { m };
-        for k in 0..turns {
-            let (a, b) = (points[ring[k] as usize], points[ring[(k + 1) % m] as usize]);
-            assert!(
-                orient2d(pv, a, b) > 0.0,
-                "point {v}: the star turns right at {k}"
-            );
-        }
-        if on_hull || interior >= 60 {
-            continue;
-        }
-        interior += 1;
-        // The hole v leaves, filled: the triangles of the set without v that use only its neighbours.
-        let mut filled: Vec<[u32; 3]> = fill_star(&points, &ring);
-        let others: Vec<Vec2> = points
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| *i != v as usize)
-            .map(|(_, p)| *p)
-            .collect();
-        let without = triangulate(&others).expect("triangulates");
-        let back = |i: u32| if i >= v { i + 1 } else { i };
-        // Inside the hole: three neighbours of v whose triangle's centroid is
-        // inside the ring (a triangle of three neighbours can lie in a pocket
-        // outside it).
-        let inside = |p: Vec2| {
-            let mut odd = false;
-            for k in 0..ring.len() {
-                let (a, b) = (
-                    points[ring[k] as usize],
-                    points[ring[(k + 1) % ring.len()] as usize],
-                );
-                if (a.y > p.y) != (b.y > p.y) && p.x < a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)
-                {
-                    odd = !odd;
-                }
-            }
-            odd
-        };
-        let mut want: Vec<[u32; 3]> = (0..without.len() as u32)
-            .map(|t| without.corners(t).map(back))
-            .filter(|c| c.iter().all(|i| ring.contains(i)))
-            .filter(|c| {
-                let [a, b, cc] = c.map(|i| points[i as usize]);
-                inside(Vec2::new(
-                    (a.x + b.x + cc.x) / 3.0,
-                    (a.y + b.y + cc.y) / 3.0,
-                ))
-            })
-            .collect();
-        let rot = |c: &mut [u32; 3]| {
-            while c[0] != *c.iter().min().expect("three") {
-                *c = [c[1], c[2], c[0]];
-            }
-        };
-        filled.iter_mut().for_each(rot);
-        want.iter_mut().for_each(rot);
-        filled.sort_unstable();
-        want.sort_unstable();
-        assert_eq!(filled, want, "point {v}'s hole");
-    }
-    assert!(interior >= 60);
 }

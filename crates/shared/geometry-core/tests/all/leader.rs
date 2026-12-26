@@ -194,7 +194,7 @@ fn a_window_takes_it_whole_and_a_crossing_by_any_part() {
 #[test]
 fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
     use kentos_geometry_core::ops::curve_cuts::Cut;
-    use kentos_geometry_core::ops::explode::explode_entity;
+    use kentos_geometry_core::ops::explode::explode_with;
     use kentos_geometry_core::text::{Font, TextAlign};
     let filled = Shape::Leader {
         blocks: None,
@@ -208,7 +208,7 @@ fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
         mask: Some(true),
         z: None,
     };
-    let Cut::Pieces(pieces) = explode_entity(&filled, "", Font::DEFAULT) else {
+    let Cut::Pieces(pieces) = explode_with(&filled, "", Font::DEFAULT, None) else {
         panic!("a leader explodes");
     };
     let shapes: Vec<&Shape> = pieces.iter().map(|e| &e.shape).collect();
@@ -243,7 +243,7 @@ fn it_explodes_into_a_polyline_its_arrowhead_and_its_note() {
         mask: None,
         z: None,
     };
-    let Cut::Pieces(pieces) = explode_entity(&open, "", Font::DEFAULT) else {
+    let Cut::Pieces(pieces) = explode_with(&open, "", Font::DEFAULT, None) else {
         panic!("a leader explodes");
     };
     assert_eq!(pieces.len(), 2);

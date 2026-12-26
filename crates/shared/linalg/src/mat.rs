@@ -1,9 +1,7 @@
 //! Small matrices (docs/adr/9406 §2): 2×2 and 3×3 row by row, 4×4 column by column as WGSL's `mat4x4` reads it.
 //!
 //! Each product and determinant is written in one order, left to right, so its answer is the same double on every
-//! platform and an independent reference (`fixtures/linalg/v1/mat.json`) takes the same steps. The orders are the ones
-//! the copies this replaces used (`tangent_circle.rs` `det3`, the point cloud's determinant, the 3D camera's `M4`), so
-//! their results do not change.
+//! platform and an independent reference (`fixtures/linalg/v1/mat.json`) takes the same steps.
 
 use std::ops::Index;
 

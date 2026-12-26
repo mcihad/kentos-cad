@@ -114,7 +114,7 @@ pub fn source_words(t: &TableEntity) -> String {
 
 impl crate::app::App {
     /// A table a tool made, placed from the cursor by Tablo ekle's tool under
-    /// the tool's name (Köşelere koordinat yaz's Çizelge, docs/adr/0185 §1).
+    /// the table's name.
     /// Blok çizelgesi tablosu (`table.blockSchedule`, docs/adr/0327 §4): the blocks of the selected inserts (every
     /// block placed with none selected) counted in a table placed from the cursor; the document keeps it at every
     /// step.

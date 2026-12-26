@@ -21,8 +21,6 @@
 use crate::display::fixed;
 use kentos_num::{round_half_away, round_half_up};
 
-/// Metres in an inch, exactly.
-pub const METRES_PER_INCH: f64 = 0.0254;
 /// Inches in a foot.
 pub const INCHES_PER_FOOT: f64 = 12.0;
 

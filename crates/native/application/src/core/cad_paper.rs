@@ -131,7 +131,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
     let zero = p([0., 0.]);
     let a = f64::from(item.rotation).to_radians() / 1000.;
     let (sn, cs) = kentos_num::sin_cos(a);
-    let warp = Warp::Affine {
+    let warp = Warp {
         from: Vec2::new(0., 0.),
         to: zero,
         m: [
@@ -328,7 +328,7 @@ pub fn write(cad: &CadShape, item: &Item, height: f64, base: &Value) -> Option<(
                 fit_tolerance: fit_tolerance.map(|t| t * sx.max(sy) / 1e6),
             }
         } else {
-            warp_shape(&shape, &[], &warp).ok()?.shape
+            warp_shape(&shape, &[], &warp).shape
         };
         let mut raw = serde_json::to_value(crate::geometry::edit_geometry(mapped)?).ok()?;
         for (k, value) in base.as_object()? {

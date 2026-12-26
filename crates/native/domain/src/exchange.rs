@@ -39,7 +39,7 @@ pub enum Same {
     Replace,
 }
 
-/// What Başka çizimden al takes: layers by their paths (“Kadastro / Bina”),
+/// What Başka çizimden al takes: layers by their paths (“Mimari / Duvar”),
 /// blocks, styles and states by name, library items by id, the project's
 /// units and scale.
 #[derive(Clone, Debug, Default, PartialEq)]

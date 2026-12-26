@@ -952,11 +952,9 @@ impl Viewport {
             | ViewChange::AttributeValues(_)
             | ViewChange::OpenTextFile
             | ViewChange::OpenImageFile
-            | ViewChange::Command(_)
             | ViewChange::InfoCard(_)
             | ViewChange::InfoHits(..)
-            | ViewChange::LayerLeftOut
-            | ViewChange::PlaceTable(..) => {}
+            | ViewChange::LayerLeftOut => {}
             // Görünümü döndür: the view turns about its middle (docs/adr/0285 §2).
             ViewChange::Twist(t) => self.camera.twist = kentos_render_wgpu::normal_twist(t),
         }

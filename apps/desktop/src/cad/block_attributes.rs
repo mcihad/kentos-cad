@@ -1,6 +1,6 @@
 //! Blok öznitelikleri (the web's `ui/blocks/BlockAttributesDialog.ts`,
 //! docs/adr/0144 §7): the Bloklar panel's window for a block's attribute
-//! definitions, a table as the Hesap windows' (calc/grid.rs): tag, prompt,
+//! definitions, a table of entry cells (entry_grid.rs): tag, prompt,
 //! default, text height, turn and place (east Y and north X of the base
 //! point, in the block's own units), one row each (attribute_table.rs). A
 //! row's place is typed, or shown on an insert of the block (the selected
@@ -26,8 +26,8 @@ use crate::app::{App, Message};
 use crate::attribute_table::{self as table, COLUMNS, Extent, Row};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
+use crate::entry_grid::{self as grid, Owner, Table};
 use crate::exchange::words::{self, Kind};
-use crate::survey_calc::grid::{self, Owner, Table};
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -185,7 +185,7 @@ impl DialogWindow for BlockAttributesWindow {
     }
 }
 
-/// The table's cells and messages (calc/grid.rs).
+/// The table's cells and messages (entry_grid.rs).
 #[derive(Clone, Copy, Debug)]
 struct Sheet;
 
@@ -281,7 +281,7 @@ impl Window {
 }
 
 /// ↑ (`up`) or ↓ with the window open: the focused field is found, then the
-/// table moves the keyboard (`grid::arrow`).
+/// table moves the keyboard (`entry_grid::arrow`).
 pub(crate) fn arrow(up: bool) -> Task<Message> {
     use iced::advanced::widget::{operate, operation::focusable::find_focused};
     operate(find_focused()).map(move |from| msg(Event::Arrow(up, from)))

@@ -130,8 +130,7 @@ fn the_level_above_draws_the_stair_past_its_cut_and_never_picks_it() {
     assert!(
         view.simple()
             && pieces.shapes.len() + 2
-                == kentos_geometry_core::geom::arch::stair_upper_pieces(pts, &above, view.scale)
-                    .len(),
+                == kentos_geometry_core::geom::arch::stair_pieces(pts, &above, view.scale).len(),
         "its two railings past the cut drawn only from 1:150 on"
     );
     // Never picked, snapped to: its end's corner (the U's last flight ends at (0, 2.6) ± 0.6).

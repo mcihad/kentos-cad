@@ -10,8 +10,8 @@ use crate::entity::{Clipping, Shape, entity_bounds};
 use crate::geom::affine::{Affine, apply};
 use crate::geom::arrangement::{Area, WindingIndex};
 use crate::geometry::Bounds;
-use crate::ops::geoprocess::clip::within;
-use crate::ops::geoprocess::{Class, Place, Region, boundary_edges, chain, class_of, shape_of};
+use crate::ops::area_tools::clip::within;
+use crate::ops::area_tools::{Class, Place, Region, boundary_edges, chain, class_of, shape_of};
 use crate::vec2::Vec2;
 
 /// The boundary in the drawing: its corners in the definition's coordinates through the insert's placement (`m`

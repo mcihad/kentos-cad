@@ -36,8 +36,6 @@ members = [
     "crates/shared/kcad",
     # Formulas of dynamic blocks, attribute fields, title blocks, tables and extension panels.
     "crates/shared/formula",
-    # The terrain surface: a site's ground from its points, breaklines and contours.
-    "crates/shared/terrain",
     # The 3D scene core (docs/adr/0910 §3): camera, tiles, LOD selection, chunking; no GPU.
     "crates/shared/scene3d",
     "crates/shared/model-view",
@@ -110,7 +108,6 @@ default-members = [
     "crates/shared/ncz",
     "crates/shared/kcad",
     "crates/shared/formula",
-    "crates/shared/terrain",
     "crates/shared/scene3d",
     "crates/shared/model-view",
     "crates/shared/digital-project",

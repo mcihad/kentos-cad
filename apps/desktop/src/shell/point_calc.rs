@@ -1,10 +1,10 @@
 //! Nokta hesapla on the desktop (docs/adr/0083, 0188): its menu, the command
 //! line's alias and chip and the strip's button. While a command waits for a point, one of
-//! kentos_interaction's eleven constructions runs over it
+//! kentos_interaction's nine constructions runs over it
 //! (`kentos_interaction::point_calc`). It starts from:
 //!
 //! - its alias typed on the command line (YAN, KKES, DKES, HAT, AM, ORTA,
-//!   OBJE, KM, NAD, EGIM, AO; without Turkish marks too);
+//!   OBJE, EGIM, AO; without Turkish marks too);
 //! - Nokta hesapla ▸ in the drawing's command menu (the right button held);
 //! - the command line's Nokta hesabı chip while the strip over the drawing
 //!   is off, or the strip's button while it is on.
@@ -23,13 +23,10 @@ pub const CHIP: &str = "Nokta hesabı";
 pub const CHIP_TIP: &str = "Ölçüyle nokta hesapla (yan nokta, kesişim, açı-mesafe…)";
 
 /// The calculator's rows: its heading, then each
-/// construction with its icon, what it computes and its alias, but `hidden`: a module's program leaves out
-/// the constructions it has not (KentOS Mimari a route's km and a named point).
+/// construction with its icon, what it computes and its alias.
 pub fn calc_menu() -> Menu<Message> {
     CALC_KINDS
         .iter()
-        // A road's chainage and a surveyed point's name are not a building's.
-        .filter(|def| !matches!(def.kind, CalcKind::Km | CalcKind::Name))
         .fold(Menu::new().header(MENU_HEADER), |menu, def| {
             menu.item(def.label, Message::PointCalc(def.kind))
                 .icon(crate::icons::from_web(Some(def.icon)))

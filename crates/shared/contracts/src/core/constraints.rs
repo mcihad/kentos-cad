@@ -73,7 +73,7 @@ pub enum CadElement {
     },
     /// A boundary edge (docs/adr/2580): an area's or a single path's straight edge from vertex `index` to the next
     /// (part 0, ring 0 the outer ring or the path, 1… the holes) that moves only parallel to itself, its neighbours
-    /// lengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the map bond takes it: the
+    /// lengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the edge bond takes it: the
     /// distance from a straight segment (`Segment`, or another boundary) to it.
     Boundary {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
@@ -151,7 +151,7 @@ impl CadElement {
         matches!(self, CadElement::ColumnSide { .. })
     }
 
-    /// Whether it is a map bond's boundary edge (docs/adr/2580).
+    /// Whether it is an edge bond's boundary edge (docs/adr/2580).
     pub fn is_boundary(&self) -> bool {
         matches!(self, CadElement::Boundary { .. })
     }
@@ -583,18 +583,18 @@ pub fn rule_names_column_side(rule: &ConstraintRule) -> bool {
     rule.elements().iter().any(|e| e.element.is_column_side())
 }
 
-/// Whether a rule is a map bond: it names a boundary edge (docs/adr/2580).
-pub fn rule_is_map_bond(rule: &ConstraintRule) -> bool {
+/// Whether a rule is an edge bond: it names a boundary edge (docs/adr/2580).
+pub fn rule_is_edge_bond(rule: &ConstraintRule) -> bool {
     rule.elements().iter().any(|e| e.element.is_boundary())
 }
 
-/// Whether the bond adapter solves a rule (an architectural bond or a map bond, docs/adr/0770 §4, 2580); the general
+/// Whether the bond adapter solves a rule (an architectural bond or an edge bond, docs/adr/0770 §4, 2580); the general
 /// solver never sees it.
 pub fn rule_is_bond(rule: &ConstraintRule) -> bool {
     rule.elements().iter().any(|e| e.element.is_bonded())
 }
 
-/// Why a map bond's parts do not fit it (docs/adr/2580): only a distance, along the line between them, from a straight
+/// Why an edge bond's parts do not fit it (docs/adr/2580): only a distance, along the line between them, from a straight
 /// segment or a boundary edge (`a`, what is held) to a boundary edge (`b`, what follows).
 fn map_problem(rule: &ConstraintRule, kinds: &[Shape]) -> Option<String> {
     use Shape::{Boundary, Segment};
@@ -614,7 +614,7 @@ fn map_problem(rule: &ConstraintRule, kinds: &[Shape]) -> Option<String> {
     };
     (!fits).then(|| {
         format!(
-            "{} kısıtı sınır kenarı almaz; harita bağı bir düz kenardan (çizgi, yolun düz kenarı ya da başka bir sınır kenarı) sınır kenarına uzaklıktır",
+            "{} kısıtı sınır kenarı almaz; kenar bağı bir düz kenardan (çizgi, yolun düz kenarı ya da başka bir sınır kenarı) sınır kenarına uzaklıktır",
             rule_label(rule)
         )
     })
@@ -669,7 +669,7 @@ fn rule_problem(rule: &ConstraintRule) -> Option<String> {
         }
     }
     let kinds: Vec<Shape> = elements.iter().map(|e| shape(e)).collect();
-    if rule_is_map_bond(rule) {
+    if rule_is_edge_bond(rule) {
         return map_problem(rule, &kinds);
     }
     if rule_is_architectural(rule) {
@@ -1022,7 +1022,7 @@ mod tests {
     }
 
     /// A grid's line (docs/adr/8049 §2) is a line as a wall's is: a distance to a wall's line, parallel and equal
-    /// spacing with lines, a jamb's distance to it, a fix; never a point's rule or a map bond's.
+    /// spacing with lines, a jamb's distance to it, a fix; never a point's rule or an edge bond's.
     #[test]
     fn a_grid_s_line_takes_the_rules_a_wall_s_line_takes() {
         let grid = |n: u8| ElementRef {

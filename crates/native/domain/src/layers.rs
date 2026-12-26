@@ -185,7 +185,7 @@ impl LayerTree {
     }
 
     /// A node's names from the top of the tree down:
-    /// “Kadastro / Parsel”; empty for an unknown id.
+    /// “Mimari / Duvar”; empty for an unknown id.
     pub fn path(&self, id: &str) -> String {
         let Some(path) = self.paths.get(id) else {
             return String::new();

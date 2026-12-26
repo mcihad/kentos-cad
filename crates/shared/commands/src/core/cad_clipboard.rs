@@ -152,7 +152,7 @@ pub struct PasteRenamed {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct PasteReport {
-    /// The layers and groups made, by their paths (“Kadastro / Bina”).
+    /// The layers and groups made, by their paths (“Mimari / Duvar”).
     pub layers: Vec<String>,
     /// The block definitions added, by name.
     pub blocks: Vec<String>,

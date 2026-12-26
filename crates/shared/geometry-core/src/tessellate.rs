@@ -1,6 +1,5 @@
-//! Linear approximations of curves within a chord tolerance: the PostGIS
-//! projection of analytic CAD objects (CLAUDE.md §15). The analytic object
-//! stays the source; these points only serve GIS queries, indexes and tiles.
+//! Linear approximations of curves within a chord tolerance (CLAUDE.md §15).
+//! The analytic object stays the source; these points are derived from it.
 //! `tol` is the largest distance allowed between the curve and a chord
 //! (sagitta), in world units.
 
@@ -12,8 +11,8 @@ use crate::geom::bulge::{bulge_arc, bulge_at};
 use kentos_num::{acos, cos, hypot, minimum, sin};
 
 /// Most chords one curve piece may get. Beyond it the tolerance is not met: at
-/// 1 mm a full circle reaches the cap at about 1.3 km radius. The projection is
-/// for GIS queries only; the analytic source is unaffected.
+/// 1 mm a full circle reaches the cap at about 1.3 km radius. The analytic
+/// source is unaffected.
 pub const MAX_SEGMENTS: usize = 4096;
 
 /// Chords needed for a circular arc of radius `r` sweeping `|sweep|` radians.

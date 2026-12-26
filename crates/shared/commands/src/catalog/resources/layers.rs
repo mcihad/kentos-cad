@@ -67,13 +67,13 @@ pub(super) fn cad_layers_set() -> CommandDescriptor {
         capabilities: None,
         examples: vec![
             CommandExample {
-                title: "Bina katmanını kilitle".into(),
-                input: json!({ "operation": "locked", "layer": "bina", "value": true }),
-                output: Some(json!({ "changed": true, "active": "parsel", "revision": "14" })),
+                title: "Duvar katmanını kilitle".into(),
+                input: json!({ "operation": "locked", "layer": "duvar", "value": true }),
+                output: Some(json!({ "changed": true, "active": "kapi", "revision": "14" })),
             },
             CommandExample {
-                title: "Yalnız Kadastro grubu görünsün".into(),
-                input: json!({ "operation": "isolate", "layers": ["kadastro"] }),
+                title: "Yalnız Mimari grubu görünsün".into(),
+                input: json!({ "operation": "isolate", "layers": ["mimari"] }),
                 output: None,
             },
         ],

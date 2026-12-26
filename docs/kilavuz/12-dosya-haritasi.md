@@ -19,7 +19,7 @@ crates/sheet-ui/       pafta tasarımcısının Iced bileşeni (kentos-sheet-ui)
 crates/render/wgpu/    native wgpu çizim hattı (Iced bilmez)
 crates/render/scene3d/ 3B sahnenin çizicisi (kentos-render-scene3d; kesit düzlemleriyle, ADR 8073 §3)
 shaders/wgsl/          paylaşılabilir WGSL ve sürümlü düzen sözleşmesi
-crates/shared/         contracts, commands (komut türleri ve katalog), geometry-core, terrain (vaziyetin zemini), formula, formats, ncz, kcad, sheet, extensions, num, linalg;
+crates/shared/         contracts, commands (komut türleri ve katalog), geometry-core, formula, formats, ncz, kcad, sheet, extensions, num, linalg;
                        digital-project (Dijital Proje Yönetmeliği'nin kural kataloğu, kararları ve profil katmanları; ADR 8062), ifc,
                        scene3d (3B sahne çekirdeği), model-view (model görüntüleyicisinin saf çekirdeği; ADR 8073)
 fixtures/              sürümlü ortak test verisi

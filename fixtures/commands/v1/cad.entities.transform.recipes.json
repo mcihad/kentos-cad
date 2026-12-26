@@ -43442,7 +43442,7 @@
       ]
     },
     {
-      "name": "Ret: afin dönüşüm dizinin biçimini korumaz",
+      "name": "Ret: sola hizalamak dizinin biçimini korumaz",
       "steps": [
         {
           "op": "execute",
@@ -43476,21 +43476,9 @@
               "0192f5a1-7290-7000-8000-00000000010e"
             ],
             "transform": {
-              "kind": "affine",
-              "from": {
-                "x": 0.0,
-                "y": 0.0
-              },
-              "to": {
-                "x": 0.0,
-                "y": 0.0
-              },
-              "m": [
-                1.0,
-                0.2,
-                0.0,
-                1.0
-              ]
+              "kind": "arrange",
+              "mode": "left",
+              "at": 0.0
             }
           },
           "result": {

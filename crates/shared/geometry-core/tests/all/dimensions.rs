@@ -371,9 +371,9 @@ fn the_transforms_keep_what_each_measures() {
 #[test]
 fn each_kind_explodes_into_lines_and_its_value() {
     use kentos_geometry_core::ops::curve_cuts::Cut;
-    use kentos_geometry_core::ops::explode::explode_entity;
+    use kentos_geometry_core::ops::explode::explode_with;
     use kentos_geometry_core::text::Font;
-    let pieces = |s: &Shape, value: &str| match explode_entity(s, value, Font::DEFAULT) {
+    let pieces = |s: &Shape, value: &str| match explode_with(s, value, Font::DEFAULT, None) {
         Cut::Pieces(p) => p.into_iter().map(|e| e.shape).collect::<Vec<_>>(),
         _ => panic!("{s:?} explodes"),
     };

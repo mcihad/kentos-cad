@@ -17,10 +17,6 @@
 //! window dashed in the snap colour, the objects as they would be (dashed),
 //! the line from the base with its length.
 //!
-//! With Topolojik düzenleme on, the objects sharing a moved vertex go with
-//! the stretched ones in the same step, selected or not, and are previewed
-//! with them (docs/adr/0160 §3; the command's `topology`).
-//!
 //! The objects tied to them (associative dimensions and hatches, linked
 //! texts) are previewed as they will follow, finely dotted in the snap
 //! colour (the plan's `dependents`, docs/adr/0297 §3); the document's copy
@@ -107,7 +103,7 @@ impl Stretch {
     }
 
     /// The command's input for the window and a displacement: the selection
-    /// restricts it, Topolojik düzenleme's state goes with it.
+    /// restricts it.
     fn request(window: &Bounds, dx: f64, dy: f64, cx: &Context<'_>) -> EntitiesStretch {
         let doc = &*cx.doc;
         let uids = (!cx.selection.is_empty()).then(|| {

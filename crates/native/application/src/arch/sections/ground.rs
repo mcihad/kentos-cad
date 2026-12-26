@@ -1,10 +1,9 @@
 //! The ground a section draws (docs/adr/8174; EK-4 4.30; Planlı Alanlar İmar Yönetmeliği 4, 57/2-a: "tabii ve tesviye
-//! zemin" in every section). Where the site has the natural and the graded ground (each its survey layers' terrain
-//! surface) and ±0.00's elevation, each surface's section along the line (exact where it crosses a triangle's edge, the road's own
-//! `Surface::section`), its heights relative to ±0.00: the natural ground light and dashed, the graded ground heavy.
+//! zemin" in every section). Where the site has the natural and the graded ground (each the surface of its layers' points
+//! with a height) and ±0.00's elevation, each surface's section along the line (exact where it crosses a triangle's edge), its heights relative to ±0.00: the natural ground light and dashed, the graded ground heavy.
 //! Without them the graded ground lies flat at ±0.00, as before. Neither runs through what is cut.
 
-use kentos_terrain::surface::Surface;
+use kentos_geometry_core::geom::site_surface::Surface;
 
 use super::*;
 
@@ -24,12 +23,10 @@ pub(super) struct Grounds {
 pub(super) fn grounds(doc: &Document) -> Option<Grounds> {
     let site = doc.settings().arch.as_ref()?.site.as_ref()?;
     let datum = site.datum?;
-    let made = |g: Option<&kentos_commands::SiteGround>, graded| {
-        crate::site_ground::made_of(doc, g?, graded)
-    };
+    let made = |g: Option<&kentos_commands::SiteGround>| crate::site_ground::made_of(doc, g?);
     let g = Grounds {
-        natural: made(site.natural_ground.as_ref(), false),
-        graded: made(site.graded_ground.as_ref(), true),
+        natural: made(site.natural_ground.as_ref()),
+        graded: made(site.graded_ground.as_ref()),
         datum,
     };
     (g.natural.is_some() || g.graded.is_some()).then_some(g)
@@ -88,7 +85,7 @@ fn drape(
     out: &mut Out,
 ) {
     let (a, b) = (frame.at(span.0, 0.0), frame.at(span.1, 0.0));
-    let places = s.section(&[[a.x, a.y], [b.x, b.y]]);
+    let places = s.section([a.x, a.y], [b.x, b.y]);
     // The places along the line (u, height over ±0.00), a stretch off the surface breaking it.
     let mut runs: Vec<Vec<P>> = Vec::new();
     let mut run: Vec<P> = Vec::new();

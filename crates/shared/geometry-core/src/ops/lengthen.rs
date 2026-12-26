@@ -19,7 +19,6 @@ use crate::geom::ellipse::{
 };
 use crate::geom::intersect::Edge;
 use crate::op;
-use crate::ops::curve_cuts::Geometry;
 use crate::ops::path::{nearest_s, path_of, sub_path};
 use crate::vec2::Vec2;
 use kentos_num::{PI, TAU, atan2, cos, given_or, hypot, maximum, sign, sin};
@@ -212,13 +211,6 @@ pub fn lengthen(e: &Entity, at_end: bool, change: Change) -> Result<Lengthened, 
         before,
         after,
     })
-}
-
-pub fn lengthen_entity(e: &Entity, at_end: bool, new_length: f64) -> Geometry {
-    match lengthened(e, at_end, new_length) {
-        Ok(g) => Geometry::Ok(g),
-        Err(why) => Geometry::Error(why.message().into()),
-    }
 }
 
 /// `e` with the new total length `new_length`, changed at its end or start.
@@ -491,10 +483,6 @@ pub fn length_toward(e: &Shape, at_end: bool, p: Vec2) -> Option<f64> {
 pub(crate) static OPS: &[Op] = &[
     op!("lengthOf", |e: Entity| length_of(&e.shape)),
     op!("nearEnd", |e: Entity, p: Vec2| near_end(&e.shape, p)),
-    op!(
-        "lengthenEntity",
-        |e: Entity, at_end: bool, new_length: f64| lengthen_entity(&e, at_end, new_length)
-    ),
     op!("lengthToward", |e: Entity, at_end: bool, p: Vec2| {
         length_toward(&e.shape, at_end, p)
     }),

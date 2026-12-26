@@ -1,6 +1,5 @@
 //! What the host asks of the running tool through the session, without a pointer or a key (split from session.rs):
-//! its option's values, its settings and those the value field offers, a change of the drawing, and İşlemler ›
-//! Geçmiş's Yeniden aç on a run it recorded.
+//! its option's values, its settings and those the value field offers and a change of the drawing.
 
 use crate::session::Session;
 use crate::tool::Context;
@@ -18,18 +17,6 @@ impl Session {
         self.tool
             .as_ref()
             .map_or_else(Vec::new, |tool| tool.settings(format))
-    }
-
-    /// İşlemler › Geçmiş's Yeniden aç: the running tool takes a run's values back; false when it
-    /// records no runs.
-    pub fn reopen(
-        &mut self,
-        values: &std::collections::BTreeMap<String, serde_json::Value>,
-        cx: &mut Context<'_>,
-    ) -> bool {
-        self.tool
-            .as_mut()
-            .is_some_and(|tool| tool.reopen(values, cx))
     }
 
     /// Refresh decorations after a model change, even with the pointer in

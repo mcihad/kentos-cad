@@ -96,7 +96,8 @@ fn close(app: &mut App) {
 fn at_scale(app: &mut App, denominator: f64) {
     app.viewport.camera.center.x = E + 3.5;
     app.viewport.camera.center.y = N + 2.5;
-    app.viewport.camera.scale = kentos_geometry_core::scale::px_per_metre(denominator);
+    // The conversion is its own inverse: a scale of 1:N gives its pixels a metre.
+    app.viewport.camera.scale = kentos_geometry_core::scale::denominator(denominator);
 }
 
 fn window_at(app: &mut App, p: [f64; 2]) {

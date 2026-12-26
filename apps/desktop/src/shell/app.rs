@@ -450,8 +450,7 @@ pub struct App {
     pub(crate) navigator: crate::navigator::PanelState,
     /// The bound standards' tool palettes (docs/adr/1014).
     pub(crate) office_palettes: crate::office_palettes::OfficePalettes,
-    /// What a tool asked the host to do once the update is over (asked.rs): file dialogs, values read off the
-    /// thread, the network tools' questions, commands to run.
+    /// What a tool asked the host to do once the update is over (asked.rs): file dialogs.
     pub asked: crate::asked::Asked,
     pub(crate) text_field_select: bool,
     pub(crate) text_field_release: bool,

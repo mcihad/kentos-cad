@@ -327,11 +327,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_axis",
                 "invalid_align",
                 "invalid_transform",
-                "beyond_horizon",
-                "invalid_links",
                 "too_few_objects",
                 "pointcloud_fixed",
-                "raster_not_warped",
                 "slots_exhausted",
                 "layer_not_found",
                 "not_a_layer",
@@ -342,37 +339,18 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &[
             "layer_locked",
             "layer_hidden",
-            "warp_curves",
-            "warp_shapes",
-            "rubber_bends",
             "constraints_not_copied",
             "room_sources_not_copied",
             "z_not_moved",
         ],
         targets: || {
-            vec![
-                target(
-                    None,
-                    &["*"],
-                    &["pointcloud"],
-                    Some("pointcloud_fixed"),
-                    Some("Nokta bulutunun yeri dosyalarınındır."),
-                ),
-                target(
-                    Some("projective"),
-                    &["*"],
-                    &["raster", "pointcloud"],
-                    Some("raster_not_warped"),
-                    None,
-                ),
-                target(
-                    Some("rubbersheet"),
-                    &["*"],
-                    &["raster", "pointcloud"],
-                    Some("raster_not_warped"),
-                    None,
-                ),
-            ]
+            vec![target(
+                None,
+                &["*"],
+                &["pointcloud"],
+                Some("pointcloud_fixed"),
+                Some("Nokta bulutunun yeri dosyalarınındır."),
+            )]
         },
     },
     Entry {

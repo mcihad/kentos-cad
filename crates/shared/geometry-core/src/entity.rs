@@ -1447,7 +1447,7 @@ pub fn entity_length(e: &Shape) -> Option<f64> {
         | Shape::Polygon {
             pts, bulges, holes, ..
         } => {
-            // A polygon's perimeter includes its holes (as in GIS); a closed polyline's
+            // A polygon's perimeter includes its holes; a closed polyline's
             // length its closing edge (docs/adr/0258 §1).
             let closed = is_closed_path(e);
             let holes = holes.iter().flatten().fold(0.0, |s, h| {
@@ -1593,14 +1593,11 @@ pub(crate) static OPS: &[Op] = &[
         &e.shape, p
     )),
     op!("textBox", |e: Json| text_box_json(&e)),
-    // Where a text's point is on it (docs/adr/0145): [along its width, up of its height]; none: [0, 0].
     op!("textAlignShares", |a: Option<TextAlign>| a
         .map_or([0.0, 0.0], |a| [a.along(), a.up()])),
-    // Artır (docs/adr/0145 §3): the text with the number it ends with one more; none without one.
     op!("textIncrement", |t: String| crate::text::edit::increment(
         &t
     )),
-    // Bul ve değiştir: each text as it becomes, none where nothing matched ({wildcard, caseless, wholeWord}).
     op!(
         "textReplace",
         |texts: Vec<String>, find: String, with: String, how: crate::text::edit::Find| texts
@@ -1608,16 +1605,11 @@ pub(crate) static OPS: &[Op] = &[
             .map(|t| crate::text::edit::replace(t, &find, &with, how))
             .collect::<Vec<_>>()
     ),
-    // Okunur yap: a text's new point and turn, none when it reads (`text_readable_json`).
     op!("textReadable", |t: Json| text_readable_json(&t)),
-    // Hizayı değiştir: a text's point with the alignment `to` (null: the left of the baseline), where it stays.
     op!("textRealign", |t: Json, to: Option<TextAlign>| {
         text_realign_json(&t, to)
     }),
-    // A multi-line text's label records as the store gives them (docs/adr/0182 §3), for a text to come
-    // (its mask's box with `mask`, then its lines): what the tools' previews draw.
     op!("textLines", |t: Json| text_lines_json(&t)),
-    // A format toggled over the letters start..end of a text of `len` letters (the editor's buttons).
     op!(
         "textRunsToggle",
         |runs: Vec<crate::text::paragraph::Run>,
@@ -1628,7 +1620,6 @@ pub(crate) static OPS: &[Op] = &[
             &runs, len, start, end, &toggle
         )
     ),
-    // The runs after the editor's text `before` became `after`.
     op!("textRunsRetext", |runs: Vec<
         crate::text::paragraph::Run,
     >,
@@ -1636,10 +1627,7 @@ pub(crate) static OPS: &[Op] = &[
                            after: String| {
         crate::text::paragraph::retext(&runs, &before, &after)
     }),
-    // A text's lines and box (docs/adr/0182 §2): the shared cases' layout (fixtures/text/v1/paragraph.json).
     op!("textLayout", |t: Json| text_layout_json(&t)),
-    // Çok satırlı yazı's box from two corners for a text turned `rotation` degrees (docs/adr/0182 §4):
-    // its top left corner and its width along the turn (null: no box).
     op!("textCornerBox", |a: Vec2, b: Vec2, rotation: f64| {
         let (corner, width) = crate::text::paragraph::corner_box(a, b, rotation);
         CornerBox { corner, width }

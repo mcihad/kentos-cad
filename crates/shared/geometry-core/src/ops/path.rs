@@ -399,34 +399,6 @@ pub fn division_params(path: &Path, opts: &Division) -> Vec<f64> {
     out
 }
 
-/// The Böl tool's points in one call (S3): `division_params` along the
-/// path, counted from the end when `from_end`; an ellipse is measured along
-/// fine chords, so its points are then placed on the true curve.
-pub fn division_points(e: &Shape, opts: &Division, from_end: bool) -> Vec<Vec2> {
-    let Some(path) = path_of(e) else {
-        return Vec::new();
-    };
-    let at = |s: f64| point_at_s(&path, if from_end { path.length - s } else { s });
-    let params = division_params(&path, opts);
-    match *e {
-        Shape::Ellipse {
-            c,
-            major,
-            ratio,
-            t0,
-            t1,
-            ..
-        } => {
-            let g = ellipse_geom(c, major, ratio, t0, t1);
-            params
-                .into_iter()
-                .map(|s| ellipse_point(&g, closest_param(&g, at(s))))
-                .collect()
-        }
-        _ => params.into_iter().map(at).collect(),
-    }
-}
-
 /// Which of an open path's own ends Böl and Ölç also mark (docs/adr/0299 §2): its start, its end or both.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DivisionEnds {
@@ -601,8 +573,4 @@ pub(crate) static OPS: &[Op] = &[
     op!("divisionParams", |path: Path, opts: Division| {
         division_params(&path, &opts)
     }),
-    op!(
-        "divisionPoints",
-        |e: Entity, opts: Division, from_end: bool| { division_points(&e.shape, &opts, from_end) }
-    ),
 ];

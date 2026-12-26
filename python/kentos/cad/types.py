@@ -1378,7 +1378,7 @@ ConventionName = Literal["positionVector", "coordinateFrame"]
 
 
 class CreateOperation(_StrEnum):
-    """The drawing tool or Hesap window whose step has its own name; without
+    """The drawing tool whose step has its own name; without
     one the step is “Ekle”, as for every object a drawing tool adds.
 
     - ``parallel``: Paralel çizgi: the lines beside an axis, the corridor between them, the axis.
@@ -10390,8 +10390,7 @@ class TextEdit(_Union):
 
 class Transform(_Union):
     """One transform of the plane: a similarity as the modify tools ask for it
-    (docs/adr/0037, 0047), Vektör oturtma's similarity, affine or projective
-    transform in centred form, or Kauçuk levha's links.
+    (docs/adr/0037, 0047).
     Coordinates are x east (Y), y north (X), in the
     project's units (m), float64.
 
@@ -10402,10 +10401,6 @@ class Transform(_Union):
     - :class:`ScaleTransform` (``kind: scale``)
     - :class:`MirrorTransform` (``kind: mirror``)
     - :class:`AlignTransform` (``kind: align``)
-    - :class:`SimilarityTransform` (``kind: similarity``)
-    - :class:`AffineTransform` (``kind: affine``)
-    - :class:`ProjectiveTransform` (``kind: projective``)
-    - :class:`RubbersheetTransform` (``kind: rubbersheet``)
     - :class:`ArrangeTransform` (``kind: arrange``)
     """
     __slots__ = ()
@@ -27784,17 +27779,10 @@ class EntitiesTransform(_Model):
     in their order), `invalid_factor` (a scale not above zero),
     `invalid_axis` (a mirror axis without a direction), `invalid_align` (an
     alignment's second pair given by half, or its source or target points
-    within a nanometre of the first's), `invalid_transform` (an affine or
-    projective transform whose linear part squashes the plane: its
-    determinant under 1e-12 of its columns' lengths' product; an
-    arrangement's `at` missing for an alignment or given for a spread),
-    `invalid_links` (Kauçuk levha's links: fewer than 3 or more than 1000,
-    two from one point, all their sources on one line, or equations with no
-    single solution; path `transform.links`),
-    `invalid_revision`, `revision_conflict` (status `conflict`),
+    within a nanometre of the first's), `invalid_transform` (an arrangement's
+    `at` missing for an alignment or given for a spread), `invalid_revision`, `revision_conflict` (status `conflict`),
     `entity_not_found` (each id in order), `layer_locked`, `too_few_objects`
-    (a spread with fewer than three objects off locked layers), `beyond_horizon`
-    (a point of an object beyond a projective transform's horizon), then
+    (a spread with fewer than three objects off locked layers), then
     `not_finite` again (path `transform`) when the transform would carry a
     coordinate past the largest float64; on the desktop also
     `slots_exhausted` for copies.
@@ -27802,14 +27790,6 @@ class EntitiesTransform(_Model):
     A move's `dz` raises every Z the objects hold; the objects without any are
     counted in a `z_not_moved` warning (they move in plan only). A Z carried
     past the largest float64 is the `not_finite` above.
-
-    The undo step of the similarity, affine and projective transforms is
-    “Oturt”, of the rubber sheet “Kauçuk levha”. When the transform is not a
-    similarity the output warns with `warp_curves` (objects whose curves
-    became straight vertices) and `warp_shapes` (texts, notes, blocks,
-    dimensions and hatch patterns that kept their shape), each with its
-    count; a rubber sheet with `rubber_bends` (objects whose kept edges or
-    curves lie over 0.1 mm from their true image, and the largest, mm).
     Attributes:
         uids: The objects' persistent ids (lowercase UUID text with hyphens), at least one.
         transform: What happens to them.
@@ -35561,7 +35541,7 @@ class LayerFilter(_Model):
 class LayerFound(_Model):
     """A layer found, as the Katmanlar panel shows it.
     Attributes:
-        path: Its names from the top of the tree, “Kadastro / Parsel”.
+        path: Its names from the top of the tree, “Mimari / Duvar”.
         objects: Unit: count.
         line_weight: Unit: paper-mm.
     """
@@ -47605,7 +47585,7 @@ class PasteRenamed(_Model):
 class PasteReport(_Model):
     """What a paste brought in besides its objects (docs/adr/0309 §3).
     Attributes:
-        layers: The layers and groups made, by their paths (“Kadastro / Bina”).
+        layers: The layers and groups made, by their paths (“Mimari / Duvar”).
         blocks: The block definitions added, by name.
         kept: The copy's block names this drawing has: its own definitions are used.
         styles: The text and dimension styles added, by name.
@@ -55500,30 +55480,6 @@ class RoofsPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RubberLink(_Model):
-    """A link of Kauçuk levha: a point of the drawing and where it is to go.
-    Attributes:
-        from_: Unit: length.
-        to: Unit: length.
-    """
-    from_: Vec2
-    to: Vec2
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["from"] = _vec2_out(self.from_)
-        out["to"] = _vec2_out(self.to)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RubberLink:
-        return cls(
-            from_=Vec2.from_json(data["from"]),
-            to=Vec2.from_json(data["to"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ScenarioInfo(_Model):
     """A group made a scenario: its layers are an alternative
     kept apart from the field state (Mevcut durum).
@@ -56137,7 +56093,7 @@ class SelectProperties(_Model):
         block_path: Optional picked block-piece path (zero-based definition indexes, as cad.entities.pick returns).
             Colour criteria inspect that piece through each placement; the result is the owning insert UID.
             Never edits a definition. Height criteria cannot be combined with this path. Unit: index.
-        displayed_color: CAD paint after layer inheritance, before theme palette conversion. This is not a GIS thematic pixel colour.
+        displayed_color: CAD paint after layer inheritance, before theme palette conversion.
         text_height_max: Unit: length.
         text_height_min: Unit: length.
     """
@@ -56567,7 +56523,6 @@ class SettingsSet(_Model):
       the vertical system (`verticalSrid`, one KentOS knows) and the geoid model (`geoid`: name, SHA-256 of its
       file); `{"kind": "unknown"}` takes them away. Assigned: no elevation changes;
     - `coordinateEpoch`: the coordinates' epoch, a decimal year from 1900 to 2100; 0 takes it away.
-    - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1].
     - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
       away and the tools draw on the active layer (usage review UR-003).
     - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
@@ -56592,7 +56547,7 @@ class SettingsSet(_Model):
     (`lengthDecimals`, then `areaDecimals`), `invalid_scale`, `unknown_srid`
     (`srid` not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
-    view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
+    view without levels), `invalid_heights`, `invalid_epoch`, `invalid_tool_layers` (a tool twice,
     a layer the drawing has not or a group), `invalid_pens` (`pens_problem`), `not_finite` (`workingElevation`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
     `unit_needs_local`
@@ -56616,8 +56571,6 @@ class SettingsSet(_Model):
             engineering and fractional feet and inches in an inch or foot drawing.
         pens: The project's named pens (docs/adr/9369), whole; empty: none.
         plot_scale: Unit: scale.
-        refraction: The refraction coefficient k of trigonometric heights, within [−1, 1]: a measured one
-            written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
         srid: Unit: epsg.
         standard_docs: Replace the project's ordered drawing-standard documents. Missing keeps
             the current list; an empty list removes it.
@@ -56639,7 +56592,6 @@ class SettingsSet(_Model):
     name: str | None | Unset = UNSET
     pens: list[Pen] | None | Unset = UNSET
     plot_scale: float | None | Unset = UNSET
-    refraction: float | None | Unset = UNSET
     srid: int | None | Unset = UNSET
     standard_docs: list[ProjectStandardDocument] | None | Unset = UNSET
     tool_layers: list[ToolLayer] | None | Unset = UNSET
@@ -56677,8 +56629,6 @@ class SettingsSet(_Model):
             out["pens"] = None if self.pens is None else [e0.to_json() for e0 in self.pens]
         if self.plot_scale is not UNSET:
             out["plotScale"] = None if self.plot_scale is None else float(self.plot_scale)
-        if self.refraction is not UNSET:
-            out["refraction"] = None if self.refraction is None else float(self.refraction)
         if self.srid is not UNSET:
             out["srid"] = self.srid
         if self.standard_docs is not UNSET:
@@ -56707,7 +56657,6 @@ class SettingsSet(_Model):
             name=data.get("name", UNSET),
             pens=UNSET if "pens" not in data else None if data["pens"] is None else [Pen.from_json(e0) for e0 in data["pens"]],
             plot_scale=UNSET if "plotScale" not in data else None if data["plotScale"] is None else float(data["plotScale"]),
-            refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
             srid=data.get("srid", UNSET),
             standard_docs=UNSET if "standardDocs" not in data else None if data["standardDocs"] is None else [ProjectStandardDocument.from_json(e0) for e0 in data["standardDocs"]],
             tool_layers=UNSET if "toolLayers" not in data else None if data["toolLayers"] is None else [ToolLayer.from_json(e0) for e0 in data["toolLayers"]],
@@ -72869,7 +72818,7 @@ class ColumnSideCadElement(CadElement):
 class BoundaryCadElement(CadElement):
     """A boundary edge (docs/adr/2580): an area's or a single path's straight edge from vertex `index` to the next
     (part 0, ring 0 the outer ring or the path, 1… the holes) that moves only parallel to itself, its neighbours
-    lengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the map bond takes it: the
+    lengthening or shortening to meet it (Paralel kaydır's rule, docs/adr/0191). Only the edge bond takes it: the
     distance from a straight segment (`Segment`, or another boundary) to it.
     Attributes:
         part: Unit: index.
@@ -80046,7 +79995,7 @@ class DistancesMeeting(Meeting):
 
 @dataclass(kw_only=True, slots=True)
 class BearingsMeeting(Meeting):
-    """İki doğrultu: from `a` along the survey bearing `ta` and from `b` along `tb` (radians from grid north,
+    """İki doğrultu: from `a` along the bearing `ta` and from `b` along `tb` (radians from grid north,
     clockwise); the meeting ahead of both.
     Attributes:
         a: Unit: length.
@@ -89020,135 +88969,6 @@ class AlignTransform(Transform):
 
 
 @dataclass(kw_only=True, slots=True)
-class SimilarityTransform(Transform):
-    """Oturt: a similarity between centred frames, `from`
-    the source centre, `to` the target's: x′ = to.x + a·x̄ − b·ȳ,
-    y′ = to.y + b·x̄ + a·ȳ, x̄ = x − from.x, ȳ = y − from.y. Every kind
-    moves as the modify tools move it.
-    Attributes:
-        from_: Unit: length.
-        to: Unit: length.
-        a: Unit: 1.
-        b: Unit: 1.
-    """
-    TAG_VALUE: ClassVar[str] = "similarity"
-    from_: Vec2
-    to: Vec2
-    a: float
-    b: float
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "similarity"}
-        out["from"] = _vec2_out(self.from_)
-        out["to"] = _vec2_out(self.to)
-        out["a"] = float(self.a)
-        out["b"] = float(self.b)
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> SimilarityTransform:
-        return cls(
-            from_=Vec2.from_json(data["from"]),
-            to=Vec2.from_json(data["to"]),
-            a=float(data["a"]),
-            b=float(data["b"]),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class AffineTransform(Transform):
-    """Oturt: an affine transform between centred frames, `m` = [a, b, c, d]:
-    x′ = to.x + a·x̄ + c·ȳ, y′ = to.y + b·x̄ + d·ȳ. Not a similarity: a
-    circle, an arc or an ellipse becomes the ellipse of its image (an
-    object may change its kind), a path's arc segments straight vertices
-    within 0.1 mm; texts, notes, blocks, dimensions and hatch patterns
-    keep their shape at their anchor.
-    Attributes:
-        from_: Unit: length.
-        to: Unit: length.
-        m: Unit: 1.
-    """
-    TAG_VALUE: ClassVar[str] = "affine"
-    from_: Vec2
-    to: Vec2
-    m: list[float]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "affine"}
-        out["from"] = _vec2_out(self.from_)
-        out["to"] = _vec2_out(self.to)
-        out["m"] = [float(e0) for e0 in self.m]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> AffineTransform:
-        return cls(
-            from_=Vec2.from_json(data["from"]),
-            to=Vec2.from_json(data["to"]),
-            m=[float(e0) for e0 in data["m"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class ProjectiveTransform(Transform):
-    """Oturt: a projective transform between centred frames, `h` = [a1, a2,
-    a3, b1, b2, b3, c1, c2]: w = c1·x̄ + c2·ȳ + 1, x′ = to.x + (a1·x̄ +
-    a2·ȳ + a3)/w, y′ = to.y + (b1·x̄ + b2·ȳ + b3)/w. Lines stay straight;
-    curves become straight vertices within 0.1 mm; a point where w is
-    1e-9 or less lies beyond the horizon.
-    Attributes:
-        from_: Unit: length.
-        to: Unit: length.
-        h: Unit: 1.
-    """
-    TAG_VALUE: ClassVar[str] = "projective"
-    from_: Vec2
-    to: Vec2
-    h: list[float]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "projective"}
-        out["from"] = _vec2_out(self.from_)
-        out["to"] = _vec2_out(self.to)
-        out["h"] = [float(e0) for e0 in self.h]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> ProjectiveTransform:
-        return cls(
-            from_=Vec2.from_json(data["from"]),
-            to=Vec2.from_json(data["to"]),
-            h=[float(e0) for e0 in data["h"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RubbersheetTransform(Transform):
-    """Kauçuk levha: the thin plate spline of the links'
-    displacements, through every link exactly (a link whose `to` is its
-    `from` holds its point), following their affine trend far from them.
-    Only vertices move: straight edges stay straight, an arc segment keeps
-    its bulge; a circle, an arc and an ellipse move by the nearest
-    similarity at their centre; texts, notes, blocks, dimensions and hatch
-    patterns keep their shape at their anchor. 3 to 1000 links, their
-    sources apart and not all on one line.
-    """
-    TAG_VALUE: ClassVar[str] = "rubbersheet"
-    links: list[RubberLink]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {"kind": "rubbersheet"}
-        out["links"] = [e0.to_json() for e0 in self.links]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RubbersheetTransform:
-        return cls(
-            links=[RubberLink.from_json(e0) for e0 in data["links"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class ArrangeTransform(Transform):
     """Hizala ve dağıt (docs/adr/0194): each object moves on its own along
     one axis. The six alignments put its box's west side (`left`),
@@ -90758,7 +90578,7 @@ _TABLES_OPERATION: dict[str, type[TablesOperation]] = {"edit": EditTablesOperati
 _TEXT_EDIT: dict[str, type[TextEdit]] = {"height": HeightTextEdit, "replace": ReplaceTextEdit, "number": NumberTextEdit, "combine": CombineTextEdit, "split": SplitTextEdit, "fit": FitTextEdit, "turn": TurnTextEdit, "straighten": StraightenTextEdit}
 
 
-_TRANSFORM: dict[str, type[Transform]] = {"move": MoveTransform, "rotate": RotateTransform, "scale": ScaleTransform, "mirror": MirrorTransform, "align": AlignTransform, "similarity": SimilarityTransform, "affine": AffineTransform, "projective": ProjectiveTransform, "rubbersheet": RubbersheetTransform, "arrange": ArrangeTransform}
+_TRANSFORM: dict[str, type[Transform]] = {"move": MoveTransform, "rotate": RotateTransform, "scale": ScaleTransform, "mirror": MirrorTransform, "align": AlignTransform, "arrange": ArrangeTransform}
 
 
 _TRIM_BOUNDARIES: dict[str, type[TrimBoundaries]] = {"all": AllTrimBoundaries, "area": AreaTrimBoundaries, "objects": ObjectsTrimBoundaries}
@@ -90822,7 +90642,6 @@ __all__ = [
     "AffectReasonName",
     "AffectedFrame",
     "AffineCrsPlane",
-    "AffineTransform",
     "AlignHatchEdit",
     "AlignLeaderEdit",
     "AlignPaperOp",
@@ -92842,7 +92661,6 @@ __all__ = [
     "ProjectValue",
     "ProjectValueName",
     "ProjectVariable",
-    "ProjectiveTransform",
     "PropertiesOperation",
     "PropertiesOperationName",
     "PropertiesSelectRegion",
@@ -93077,8 +92895,6 @@ __all__ = [
     "RotateUcsTo",
     "RowHeightTableEdit",
     "RowOffsetDimensionSetEdit",
-    "RubberLink",
-    "RubbersheetTransform",
     "SaveComboOptionsOperation",
     "SavePageSetupsPaperOp",
     "SavePlotProfilesPaperOp",
@@ -93224,7 +93040,6 @@ __all__ = [
     "SimilarCriteria",
     "SimilarSelectRegion",
     "SimilarityCrsPlane",
-    "SimilarityTransform",
     "SimplifyShapeWork",
     "SiteEdge",
     "SiteEdgeKind",

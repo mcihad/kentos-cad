@@ -4,7 +4,7 @@
 //! separator is the point, as typed input takes it.
 
 use kentos_contracts::{AngleUnit, AreaUnit, DrawingUnit, ProjectSettings};
-use kentos_geometry_core::tools::point_input::{AngleFrom, Angles};
+use kentos_geometry_core::tools::point_input::Angles;
 pub use kentos_num::text::shortest;
 
 use kentos_geometry_core::Vec2;
@@ -88,7 +88,6 @@ impl Format {
     /// How a typed polar angle runs, from east, counter-clockwise, and its unit (docs/adr/0165 §4).
     pub fn angles(&self) -> Angles {
         Angles {
-            from: AngleFrom::East,
             grads: self.angle_unit == AngleUnit::Grad,
         }
     }
@@ -648,13 +647,7 @@ mod tests {
             let f = Format::of(&settings);
             assert_eq!(f.point(Vec2::new(120.0, 45.5)), "X 120.000  Y 45.500");
             assert_eq!(f.input_hint(), "mesafe · X,Y · @dX,dY · @mesafe<açı");
-            assert_eq!(
-                f.angles(),
-                Angles {
-                    from: AngleFrom::East,
-                    grads: false
-                }
-            );
+            assert_eq!(f.angles(), Angles { grads: false });
         }
         // A bearing of 0 g (north) is 90° from east, 300 g (west) 180°, 100 g (east) 0°.
         let f = Format::of(&settings);

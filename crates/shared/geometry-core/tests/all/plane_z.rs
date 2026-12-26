@@ -18,11 +18,10 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::ops::areas::area_of_entity;
 use kentos_geometry_core::ops::breaking::break_entity;
 use kentos_geometry_core::ops::curve_cuts::{Cut, Geometry};
-use kentos_geometry_core::ops::explode::explode_entity;
+use kentos_geometry_core::ops::explode::explode_with;
 use kentos_geometry_core::ops::join::{join_entities, simplest};
 use kentos_geometry_core::ops::offset::offset_entity;
 use kentos_geometry_core::ops::path::{Division, DivisionEnds, division_places};
-use kentos_geometry_core::ops::split::cleanup_findings;
 use kentos_geometry_core::ops::transform::transform_shape;
 use kentos_geometry_core::ops::trim::trim_entity;
 use kentos_geometry_core::text::Font;
@@ -159,7 +158,7 @@ fn the_pieces_cut_from_an_object_in_a_plane_lie_in_it() {
     );
     cut.push((
         "Patlat a leader",
-        pieces(explode_entity(&leader.shape, "", Font::DEFAULT)),
+        pieces(explode_with(&leader.shape, "", Font::DEFAULT, None)),
     ));
     for (what, list) in cut {
         assert!(!list.is_empty(), "{what}: no pieces");
@@ -201,37 +200,6 @@ fn arcs_of_one_circle_are_one_circle_only_in_one_plane() {
         let zs: Vec<Option<f64>> = pts.with_z().map(|(_, z)| z).collect();
         assert!(zs.contains(&Some(6.0)), "{zs:?}");
         assert!(z1.is_none() || zs.contains(&z1), "{zs:?}");
-    }
-}
-
-#[test]
-fn an_object_at_another_z_is_no_repeat() {
-    let circle = |id: u32, z: &str| {
-        read(&format!(
-            r#"{{"id":{id},"kind":"circle","layerId":"a","c":{{"x":0,"y":0}},"r":10{z}}}"#
-        ))
-    };
-    let text = |id: u32, z: &str| {
-        read(&format!(
-            r#"{{"id":{id},"kind":"text","layerId":"a","p":{{"x":0,"y":0}},"text":"A","height":1,"rotation":0{z}}}"#
-        ))
-    };
-    for of in [circle, text] {
-        let at = |id, z| of(id, z);
-        assert_eq!(
-            cleanup_findings(&[at(1, r#","z":1"#), at(2, r#","z":1"#)]).repeats,
-            vec![Json::Num(2.0)]
-        );
-        assert!(
-            cleanup_findings(&[at(1, r#","z":1"#), at(2, r#","z":2"#)])
-                .repeats
-                .is_empty()
-        );
-        assert!(
-            cleanup_findings(&[at(1, r#","z":1"#), at(2, "")])
-                .repeats
-                .is_empty()
-        );
     }
 }
 
@@ -528,7 +496,7 @@ fn dimension(a: (f64, f64, Option<f64>), b: (f64, f64, Option<f64>), more: &str)
 
 #[test]
 fn patlat_puts_a_dimensions_pieces_in_the_plane_its_points_share() {
-    let explode = |e: &Entity| pieces(explode_entity(&e.shape, "1.000", Font::DEFAULT));
+    let explode = |e: &Entity| pieces(explode_with(&e.shape, "1.000", Font::DEFAULT, None));
     let z = Some(Z);
     let aligned = r#""offset":3,"height":1,"arrow":"closed""#;
     let angular =

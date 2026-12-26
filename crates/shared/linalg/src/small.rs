@@ -3,11 +3,9 @@
 //! eigenvalues and eigenvectors by cyclic Jacobi rotations.
 //!
 //! Each is IEEE 754 arithmetic in the order written here, so its answer is the same double on every platform and an
-//! independent reference (`fixtures/linalg/v1/small.json`) takes the same steps. The orders are those of the copies
-//! this replaces (the projective fit's and the NCZ sheet's eliminations, a GNSS baseline's 3×3 covariance, the error
-//! ellipses' 2×2, the point cloud registration's Jacobi), so their results do not change, but for the 2×2's eigenvalue
-//! of the smaller size: it is the determinant over the other, without the copies' cancellation (docs/adr/9406 §5.1;
-//! its exact values are `fixtures/linalg/v1/sym2.json`). When a pivot is too small is the caller's rule, named:
+//! independent reference (`fixtures/linalg/v1/small.json`) takes the same steps. The 2×2's eigenvalue
+//! of the smaller size is the determinant over the other, without cancellation (docs/adr/9406 §5.1; its exact values
+//! are `fixtures/linalg/v1/sym2.json`). When a pivot is too small is the caller's rule, named:
 //! [`Pivot`], [`Definite`].
 
 use kentos_num::{atan2, diff_of_products, hypot};

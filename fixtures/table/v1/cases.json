@@ -4056,7 +4056,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -4066,8 +4065,8 @@
     "cells": [
      [
       "Nokta",
-      "Y",
       "X",
+      "Y",
       "Z"
      ],
      [
@@ -4197,7 +4196,6 @@
     }
    ],
    "units": {
-    "axes": "cad",
     "unit": "mm",
     "areaUnit": "m2",
     "lengthDecimals": 1,
@@ -4274,7 +4272,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -4619,7 +4616,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -4732,7 +4728,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "donum",
     "lengthDecimals": 2,
@@ -4865,7 +4860,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "ha",
     "lengthDecimals": 2,
@@ -4976,7 +4970,6 @@
     }
    ],
    "units": {
-    "axes": "cad",
     "unit": "cm",
     "areaUnit": "m2",
     "lengthDecimals": 1,
@@ -5065,7 +5058,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -5248,7 +5240,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -5339,7 +5330,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,
@@ -5419,7 +5409,6 @@
     }
    ],
    "units": {
-    "axes": "gis",
     "unit": "m",
     "areaUnit": "m2",
     "lengthDecimals": 3,

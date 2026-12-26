@@ -138,30 +138,9 @@ pub fn carry_measures(
     }
 }
 
-/// `entity`'s routes given the measures `ms`, in [`measure_paths`]' order,
-/// as [`assign`] gives elevations.
-pub fn assign_measures(entity: &mut Entity, ms: &[Vec<Option<f64>>]) {
-    let take = |k: usize| ms.get(k).filter(|m| m.iter().any(Option::is_some)).cloned();
-    match entity {
-        Entity::Line(l) => {
-            let ends = ms.first();
-            l.ma = ends.and_then(|m| m.first().copied().flatten());
-            l.mb = ends.and_then(|m| m.get(1).copied().flatten());
-        }
-        Entity::Polyline(p) => {
-            p.ms = take(0);
-            for (k, part) in p.parts.iter_mut().flatten().enumerate() {
-                part.ms = take(k + 1);
-            }
-        }
-        _ => {}
-    }
-}
-
 /// `entity`'s paths given the elevations `zs`, in [`paths`]' order (a
 /// line's two ends); a path where no vertex has one keeps none
-/// (docs/adr/0142). What Oturt writes: the core warps the paths with their
-/// elevations.
+/// (docs/adr/0142).
 pub fn assign(entity: &mut Entity, zs: &[Vec<Option<f64>>]) {
     let take = |k: usize| zs.get(k).filter(|z| z.iter().any(Option::is_some)).cloned();
     match entity {

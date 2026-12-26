@@ -1,14 +1,13 @@
-//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) in a CBS
-//! project at 1:500, the shared trace's ground (`point-calc-extras.kcad`): a
-//! route with a straight and a quarter-turn arc, a line, the point named 101
-//! and an angle's corner and arms. Çizgi runs and the calculator over it:
-//! Obje üzerinde nokta with the cursor beside the arc, Km ve sapma from
-//! 1+000, Mesafe ve eğim, Açıortay, and the command line's chip with its
-//! eleven constructions. The web's are `shots.mjs pointcalc`. `tools_screens`
+//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) in a project at
+//! 1:500, on the shared trace's ground (`point-calc-extras.kcad`): a path with
+//! a straight and a quarter-turn arc, a line, the point named 101 and an
+//! angle's corner and arms. Çizgi runs and the calculator over it: Obje
+//! üzerinde nokta with the cursor beside the arc, Mesafe ve eğim, Açıortay,
+//! and the command line's chip with its constructions. `tools_screens`
 //! takes them in the dark and the light theme at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=hesap-obje,hesap-km cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=hesap-obje,hesap-egim cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -16,10 +15,10 @@
 use kentos_interaction::point_calc::CalcKind;
 
 use crate::app::{App, Message};
-use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
+use crate::tools_scenes::{E, N, Objects, click, hover, open, run};
 use crate::tools_screens::{Pointed, Scene, press_caption};
 
-/// The route (1), the line (2), the point 101 (3) and the angle's corner and arms (4–6).
+/// The path (1), the line (2), the point 101 (3) and the angle's corner and arms (4–6).
 fn ground() -> Objects {
     let mut o = Objects::new();
     let quarter = kentos_num::tan(std::f64::consts::PI / 8.0);
@@ -38,13 +37,12 @@ fn ground() -> Objects {
     o
 }
 
-/// The drawing in a CBS project at 1:500, Çizgi started at its first point.
+/// The drawing in a project at 1:500, Çizgi started at its first point.
 fn shown(app: &mut App) {
     open(app, ground());
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(kentos_commands::Workspace::Gis);
         settings.plot_scale = 500.0;
         doc.model.set_settings(settings);
     }
@@ -67,22 +65,12 @@ fn calc(app: &mut App, kind: CalcKind) {
     let _ = app.update(Message::PointCalc(kind));
 }
 
-/// Obje üzerinde nokta on the route, from its start; the cursor beside the arc.
+/// Obje üzerinde nokta on the path, from its start; the cursor beside the arc.
 fn object(app: &mut App) {
     shown(app);
     calc(app, CalcKind::Object);
     click(app, [-38.0, -10.0]);
     hover(app, [-6.0, -18.0]);
-}
-
-/// Km ve sapma from 1+000; the cursor beside the arc.
-fn km(app: &mut App) {
-    shown(app);
-    calc(app, CalcKind::Km);
-    click(app, [-30.0, -10.0]);
-    typed(app, "B");
-    typed(app, "1+000");
-    hover(app, [-14.0, -18.0]);
 }
 
 /// Mesafe ve eğim from the point 101 towards the point east of it.
@@ -107,13 +95,12 @@ fn bisector(app: &mut App) {
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("hesap-obje", object),
-        ("hesap-km", km),
         ("hesap-egim", slope),
         ("hesap-aciortay", bisector),
     ]
 }
 
-/// The command line's Nokta hesabı chip and its eleven constructions.
+/// The command line's Nokta hesabı chip and its constructions.
 pub(crate) fn pointed() -> Vec<Pointed> {
     vec![("hesap-menu", shown, |s, app| {
         press_caption(s, app, "Nokta hesabı", false, false)

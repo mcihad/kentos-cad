@@ -5,14 +5,11 @@
 //! snaps on), the distance and an area's new size beside it. A click there,
 //! a typed distance, or Alan (A) and a target size writes it through
 //! `cad.entities.edit` (step “Paralel kaydır”) and the tool waits for the
-//! next edge. Esc and Ctrl+Z let the edge go; Esc with none leaves. While
-//! Topolojik düzenleme is on (docs/adr/0160, 1960) the objects sharing the
-//! edge's corners move with it: the preview draws them and a neighbour
-//! area's new size, the command writes them in the same step.
+//! next edge. Esc and Ctrl+Z let the edge go; Esc with none leaves.
 //!
 //! Referans (R, docs/adr/2580): a parallel straight edge of another object is clicked; the distance shown and typed is
 //! then the edge's distance from it (“şimdi bu değere getir”). Koru (K) turns Bu uzaklığı koru on: the distance is
-//! written as a map bond, so the edge follows when the reference moves (“bu ilişkiyi koru”); Enter keeps the distance
+//! written as an edge bond, so the edge follows when the reference moves (“bu ilişkiyi koru”); Enter keeps the distance
 //! there is now. The reference stays for the next edge while it is parallel.
 
 use kentos_commands::{ConstraintRule, Entity, ShapeWork, ShiftReference};

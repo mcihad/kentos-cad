@@ -3,8 +3,8 @@
 //! scripts/fixtures/linalg_cases.py): bit for bit. The stack's 3×3 Cholesky factor and forward substitution are the
 //! same steps and give the same bits.
 
-use kentos_linalg::dense::{Cholesky, Definite, Dense, Lu};
-use kentos_linalg::small::{self, Pivot};
+use kentos_linalg::dense::{Cholesky, Definite, Dense};
+use kentos_linalg::small;
 use serde_json::Value;
 
 use crate::cases::{Got, load, numbers, report, same};
@@ -53,24 +53,11 @@ fn stack_agrees(a: &Dense, b: &[f64], rule: Definite, l: &[f64]) -> bool {
         )
 }
 
-fn lu_matches(a: Dense, b: &[f64], c: &[f64], pivot: Pivot, want: &Value) -> bool {
-    match Lu::factor(a, pivot) {
-        None => want.is_null(),
-        Some(lu) => {
-            let mut tmp = Vec::new();
-            let (mut x, mut y) = (b.to_vec(), c.to_vec());
-            lu.solve(&mut x, &mut tmp);
-            lu.solve(&mut y, &mut tmp);
-            same(&Got::Many(x), &want["x"]) && same(&Got::Many(y), &want["y"])
-        }
-    }
-}
-
 #[test]
 fn every_case_is_the_reference_s_double() {
     let file = load("dense");
     let cases = file["cases"].as_array().expect("cases");
-    assert!(cases.len() > 900, "{} cases", cases.len());
+    assert!(cases.len() > 290, "{} cases", cases.len());
     let mut failures = Vec::new();
     for c in cases {
         let op = c[1].as_str().expect("operation");
@@ -91,22 +78,6 @@ fn every_case_is_the_reference_s_double() {
             "cholesky_largest" => {
                 cholesky_matches(&a, &args[1], Definite::RelativeToLargest(share(2)), &c[3])
             }
-            "lu_exact" => lu_matches(a, &args[1], &args[2], Pivot::Exact, &c[3]),
-            "lu_absolute" => lu_matches(a, &args[1], &args[2], Pivot::Absolute(share(3)), &c[3]),
-            "lu_diagonal" => lu_matches(
-                a,
-                &args[1],
-                &args[2],
-                Pivot::RelativeToDiagonal(share(3)),
-                &c[3],
-            ),
-            "lu_largest" => lu_matches(
-                a,
-                &args[1],
-                &args[2],
-                Pivot::RelativeToLargest(share(3)),
-                &c[3],
-            ),
             other => panic!("unknown operation {other}"),
         };
         if !ok {

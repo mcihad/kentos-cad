@@ -6,9 +6,9 @@ use std::collections::HashMap;
 
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::store::Store;
-use kentos_geometry_core::store::overview::{OverviewLayer, OverviewRequest, overview_picture_of};
+use kentos_geometry_core::store::overview::OverviewRequest;
 use kentos_geometry_core::tools::navigation::{
-    Card, Side, cards, cards_moved, fit, is_near, mirrored, moved, next_side, next_side_by_picture,
+    Card, Side, cards, cards_moved, fit, is_near, mirrored, moved, next_side_by_picture,
 };
 use serde_json::{Value, json};
 
@@ -46,7 +46,6 @@ fn the_cards_stand_where_the_reference_puts_them() {
         let laid = cards(
             (area[0], area[1]),
             num(&c["header"]),
-            c["cbs"].as_bool().unwrap_or_default(),
             c["overview"].as_bool().unwrap_or_default(),
         );
         let want = &c["layout"];
@@ -63,7 +62,7 @@ fn the_cards_stand_where_the_reference_puts_them() {
             Side::Right
         };
         let pointer = nums(&c["pointer"]);
-        let next = next_side(&laid, side, (pointer[0], pointer[1]));
+        let next = next_side_by_picture(&laid, side, (pointer[0], pointer[1]));
         assert_eq!(
             next.word(),
             c["next"].as_str().unwrap_or_default(),
@@ -175,20 +174,21 @@ fn the_overview_picture_is_the_references_pixel_for_pixel() {
             .map(|(l, c)| ((*l).to_owned(), c))
             .collect();
         let size = nums(&c["size"]);
-        let picture = store
-            .overview_picture(&OverviewRequest {
+        let extent = store.overview_extent().expect("an extent");
+        let picture = store.overview_picture(
+            &extent,
+            &OverviewRequest {
                 width: size[0],
                 height: size[1],
                 dpr: num(&c["dpr"]),
                 colors: &colors,
-            })
-            .expect("a picture");
+            },
+        );
         same(
             &[picture.fit.cx, picture.fit.cy, picture.fit.k],
             &nums(&c["fit"]),
             name,
         );
-        let extent = store.overview_extent().expect("an extent");
         same(
             &[extent.min_x, extent.min_y, extent.max_x, extent.max_y],
             &nums(&c["extent"]),
@@ -251,107 +251,6 @@ fn hidden_layers_and_construction_lines_stay_out_of_the_overview() {
     assert_eq!([e.min_x, e.min_y, e.max_x, e.max_y], [0.0, 0.0, 10.0, 0.0]);
     let empty = Store::new();
     assert!(empty.overview_extent().is_none());
-    assert!(
-        empty
-            .overview_picture(&OverviewRequest {
-                width: 240.0,
-                height: 160.0,
-                dpr: 1.0,
-                colors: &HashMap::new(),
-            })
-            .is_none()
-    );
-}
-
-/// docs/adr/9327: the overview of several stores over the extent the host gives: a data layer's outline (rows the drawing
-/// does not hold) drawn first, the drawing's objects over it; one store over its own extent is the store's own picture.
-#[test]
-fn the_overview_draws_the_data_layers_outlines_under_the_drawing() {
-    let mut drawing = Store::new();
-    drawing
-        .put_json(
-            &json!([{ "id": 1, "layerId": "a", "kind": "line", "attrs": {}, "a": { "x": 0, "y": 0 }, "b": { "x": 10, "y": 0 } }])
-                .to_string(),
-        )
-        .expect("entities");
-    let mut data = Store::new();
-    data.put_json(
-        &json!([
-            { "id": 1, "layerId": "veri", "kind": "point", "attrs": {}, "p": { "x": 100, "y": 50 } },
-            { "id": 2, "layerId": "veri", "kind": "line", "attrs": {}, "a": { "x": 0, "y": 0 }, "b": { "x": 10, "y": 0 } }
-        ])
-        .to_string(),
-    )
-    .expect("rows");
-    let colors: HashMap<String, [u8; 3]> = [
-        ("a".to_owned(), [200, 0, 0]),
-        ("veri".to_owned(), [0, 0, 200]),
-    ]
-    .into_iter()
-    .collect();
-    let request = OverviewRequest {
-        width: 240.0,
-        height: 160.0,
-        dpr: 1.0,
-        colors: &colors,
-    };
-    // The drawing alone, over its own extent: the store's own picture, bit for bit.
-    let own = drawing.overview_picture(&request).expect("a picture");
-    let extent = drawing.overview_extent().expect("an extent");
-    assert_eq!(
-        overview_picture_of(
-            &[OverviewLayer {
-                store: &drawing,
-                dot: 1.0
-            }],
-            &extent,
-            &request
-        ),
-        own
-    );
-    // The data layer's box with the drawing's: the point a dot of three pixels about its place, the line the drawing's
-    // colour over the outline's.
-    let both = Bounds {
-        min_x: 0.0,
-        min_y: 0.0,
-        max_x: 100.0,
-        max_y: 50.0,
-    };
-    let picture = overview_picture_of(
-        &[
-            OverviewLayer {
-                store: &data,
-                dot: 3.0,
-            },
-            OverviewLayer {
-                store: &drawing,
-                dot: 1.0,
-            },
-        ],
-        &both,
-        &request,
-    );
-    let (u, v) = picture.fit.to_card((240.0, 160.0), 100.0, 50.0);
-    let pixel = |i: i64, j: i64| {
-        let at = (j as usize * picture.width + i as usize) * 4;
-        picture.pixels[at..at + 4].to_vec()
-    };
-    let (i, j) = (u.floor() as i64, v.floor() as i64);
-    for (di, dj) in [(-1, -1), (0, 0), (1, 1), (1, -1)] {
-        assert_eq!(
-            pixel(i + di, j + dj)[..3],
-            [0, 0, 200],
-            "the data point's dot at {di} {dj}"
-        );
-    }
-    assert_eq!(pixel(i + 2, j)[3], 0, "three pixels across");
-    let (u, v) = picture.fit.to_card((240.0, 160.0), 5.0, 0.0);
-    assert_eq!(
-        pixel(u.floor() as i64, v.floor() as i64)[..3],
-        [200, 0, 0],
-        "the drawing over the outline"
-    );
-    assert_eq!(picture.fit, fit(&both, (240.0, 160.0)));
 }
 
 /// docs/adr/9370: a dragged card keeps its offset inside the area; a moved magnifier's other side is its mirror; a card
@@ -359,8 +258,8 @@ fn the_overview_draws_the_data_layers_outlines_under_the_drawing() {
 #[test]
 fn moved_cards_stay_inside_and_mirror() {
     let area = (1000.0, 700.0);
-    let placed = cards(area, 24.0, false, true);
-    let still = cards_moved(area, 24.0, false, true, (0.0, 0.0), (0.0, 0.0));
+    let placed = cards(area, 24.0, true);
+    let still = cards_moved(area, 24.0, true, (0.0, 0.0), (0.0, 0.0));
     assert_eq!(still, placed);
     let c = moved(placed.right, (-100.0, 50.0), area);
     assert_eq!(c.card[0], placed.right.card[0] - 100.0);
@@ -375,7 +274,7 @@ fn moved_cards_stay_inside_and_mirror() {
     assert_eq!(far.card[1] + far.card[3], area.1);
     let m = mirrored(c, area.0);
     assert_eq!(m.card[0], area.0 - c.card[0] - c.card[2]);
-    let both = cards_moved(area, 24.0, false, true, (30.0, 40.0), (-100.0, 50.0));
+    let both = cards_moved(area, 24.0, true, (30.0, 40.0), (-100.0, 50.0));
     assert_eq!(both.left, m);
     assert_eq!(
         both.overview.map(|o| (o.card[0], o.card[1])),
@@ -395,7 +294,7 @@ fn moved_cards_stay_inside_and_mirror() {
 /// row, where it is dragged.
 #[test]
 fn the_magnifier_stays_under_a_pointer_on_its_title_row() {
-    let c = cards((1000.0, 700.0), 24.0, false, false);
+    let c = cards((1000.0, 700.0), 24.0, false);
     let r = c.right;
     let on_title = (r.card[0] + 40.0, r.card[1] + 10.0);
     let on_picture = (r.content[0] + 40.0, r.content[1] + 40.0);

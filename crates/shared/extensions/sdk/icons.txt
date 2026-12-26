@@ -81,10 +81,8 @@ calc
 calc-along
 calc-bisector
 calc-distances
-calc-km
 calc-lines
 calc-mid
-calc-name
 calc-object
 calc-polar
 calc-side

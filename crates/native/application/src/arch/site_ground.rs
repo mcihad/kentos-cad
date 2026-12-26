@@ -1,23 +1,19 @@
-//! The site's ground (docs/adr/8174 §5): a terrain surface made from a layer's survey points, set as the site's natural
-//! or graded ground (the site's own: its layers; an architecture project keeps no road settings); the garden's
-//! earthwork, the graded ground over the natural one within the parcel and out of the building's footprint (hafriyat,
+//! The site's ground (docs/adr/8174 §5): a surface made from a layer's points with a height, set as the site's natural
+//! or graded ground (the site's own: its layers); the garden's earthwork, the graded ground over the natural one within the parcel and out of the building's footprint (hafriyat,
 //! PAİY 57/2-a); and ±0.00 from the natural ground at the building's corners, their arithmetic mean (PAİY 12/4: "Tabii
 //! zeminden kotlandırmada, ± 0.00 kotu binanın köşe kotlarının aritmetik ortalaması alınarak bulunur"). The building is
 //! its footprint level's walls' outline: the lowest level at or over ±0.00 with walls (its zemin kat).
 
-use kentos_commands::{
-    Entity, ProjectSettings, SiteGround, SurfaceSources, TerrainSurfaceDef, Vec2,
-};
-use kentos_domain::{Document, Uuid};
-use kentos_terrain::sources::{self, SourceObject};
-use kentos_terrain::surface::{self, Region, Surface};
-use kentos_terrain::volume_materials;
+use std::collections::HashSet;
 
-/// The natural ground's surface id, and its name.
-pub const NATURAL_ID: &str = "tabii-zemin";
+use kentos_commands::{Entity, LayerNode, ProjectSettings, SiteGround, Vec2};
+use kentos_domain::{Document, Uuid};
+use kentos_geometry_core::geom::site_surface::Surface;
+use kentos_geometry_core::geom::site_volume::{self, Zone};
+
+/// The natural ground's name.
 pub const NATURAL_NAME: &str = "Tabii zemin";
 /// The graded ground's.
-pub const GRADED_ID: &str = "tesviye-zemin";
 pub const GRADED_NAME: &str = "Tesviye zemin";
 
 /// A ground made: its triangles, its plan area (m²) and its lowest and highest heights (m, absolute).
@@ -38,36 +34,40 @@ pub struct Earthwork {
     pub area: f64,
 }
 
-/// The surface of `ground`, made now (its heights absolute): the terrain surface of its layers' points with a height; none
-/// when they make none.
-pub fn made_of(doc: &Document, ground: &SiteGround, graded: bool) -> Option<Surface> {
-    let def = definition(ground, graded).ok()?;
-    let uids: Vec<(String, &Entity)> = doc
-        .entities_with_uids()
-        .map(|(uid, e)| (uid.to_string(), e))
+/// The surface of `ground`, made now (its heights absolute) of its layers' points with a height; none when they make
+/// none.
+pub fn made_of(doc: &Document, ground: &SiteGround) -> Option<Surface> {
+    let mut layers = HashSet::new();
+    layers_named(doc.layers().nodes(), &ground.layers, false, &mut layers);
+    let points: Vec<[f64; 3]> = doc
+        .entities()
+        .filter_map(|e| match e {
+            Entity::Point(p) if layers.contains(p.base.layer_id.as_str()) => Some(p),
+            _ => None,
+        })
+        .flat_map(|p| {
+            let parts = p.parts.iter().flatten().map(|q| (&q.p, q.z));
+            std::iter::once((&p.p, p.z)).chain(parts)
+        })
+        .filter_map(|(at, z)| Some([at.x, at.y, z?]))
         .collect();
-    let gathered = sources::gather_among(
-        &def,
-        &[],
-        doc.layers().nodes(),
-        uids.iter()
-            .map(|(uid, entity)| SourceObject { uid, entity }),
-    );
-    surface::build(&gathered.input).ok()
+    Surface::of(&points)
 }
 
-/// `ground` as a terrain surface's definition: its id and name, its layers its points' sources; serde's defaults for
-/// the rest (the contract derives no Default).
-fn definition(ground: &SiteGround, graded: bool) -> Result<TerrainSurfaceDef, String> {
-    let (id, name) = if graded {
-        (GRADED_ID, GRADED_NAME)
-    } else {
-        (NATURAL_ID, NATURAL_NAME)
-    };
-    serde_json::from_value(serde_json::json!({
-        "id": id, "name": name, "points": SurfaceSources { layers: ground.layers.clone(), uids: Vec::new() },
-    }))
-    .map_err(|e| e.to_string())
+/// The ids of the layers `named` and of every layer under a named group.
+fn layers_named<'a>(
+    nodes: &'a [LayerNode],
+    named: &[String],
+    under: bool,
+    out: &mut HashSet<&'a str>,
+) {
+    for n in nodes {
+        let taken = under || named.contains(&n.id);
+        if taken {
+            out.insert(&n.id);
+        }
+        layers_named(&n.children, named, taken, out);
+    }
 }
 
 /// The settings with the site's natural ground (or `graded`) made of the points on `layer`, the surface made; or why
@@ -97,7 +97,7 @@ pub fn with_ground(
             }
         ));
     }
-    let surface = made_of(doc, &ground, graded).ok_or_else(|| {
+    let surface = made_of(doc, &ground).ok_or_else(|| {
         format!(
             "Bu katmanın noktalarından {} kurulamadı: kotlu en az üç nokta gerekir.",
             name.to_lowercase()
@@ -123,8 +123,8 @@ fn made(s: &Surface) -> Made {
     Made {
         triangles: f.triangles,
         area: f.area,
-        low: f.min_z.unwrap_or(0.0),
-        high: f.max_z.unwrap_or(0.0),
+        low: f.low,
+        high: f.high,
     }
 }
 
@@ -151,29 +151,22 @@ fn parcel(doc: &Document) -> Option<Vec<[f64; 2]>> {
 /// its walls enclose one) left out.
 pub fn earthwork(doc: &Document) -> Option<Earthwork> {
     let site = doc.settings().arch.as_ref()?.site.as_ref()?;
-    let natural = made_of(doc, site.natural_ground.as_ref()?, false)?;
-    let graded = made_of(doc, site.graded_ground.as_ref()?, true)?;
+    let natural = made_of(doc, site.natural_ground.as_ref()?)?;
+    let graded = made_of(doc, site.graded_ground.as_ref()?)?;
     let ring = parcel(doc)?;
     let holes = building_corners(doc)
         .map(|c| c.iter().map(|p| [p.x, p.y]).collect())
         .into_iter()
         .collect();
-    let triangles = |s: &Surface| -> Vec<_> {
-        s.triangles
-            .iter()
-            .map(|t| t.map(|i| s.vertices[i as usize]))
-            .collect()
-    };
-    let m = volume_materials::measure(
-        &triangles(&graded),
-        &triangles(&natural),
-        &[Region { outer: ring, holes }],
+    let v = site_volume::earthwork(
+        &graded.solid_triangles(),
+        &natural.solid_triangles(),
+        &Zone { outer: ring, holes },
     );
-    let m = m.first()?;
     Some(Earthwork {
-        cut: m.cut,
-        fill: m.fill,
-        area: m.covered,
+        cut: v.cut,
+        fill: v.fill,
+        area: v.covered,
     })
 }
 
@@ -259,10 +252,10 @@ fn corners(ring: &[Vec2]) -> Vec<Vec2> {
 /// ground or the building, or with a corner off the ground.
 pub fn datum_from_corners(doc: &Document) -> Option<f64> {
     let site = doc.settings().arch.as_ref()?.site.as_ref()?;
-    let natural = made_of(doc, site.natural_ground.as_ref()?, false)?;
+    let natural = made_of(doc, site.natural_ground.as_ref()?)?;
     let heights: Option<Vec<f64>> = building_corners(doc)?
         .iter()
-        .map(|p| natural.height(p.x, p.y).z)
+        .map(|p| natural.height(p.x, p.y))
         .collect();
     let heights = heights?;
     (!heights.is_empty()).then(|| heights.iter().sum::<f64>() / heights.len() as f64)
@@ -283,7 +276,7 @@ impl SiteSurfaces {
 
     /// The natural and the graded ground's heights at (x, y), absolute; none off a ground.
     pub fn heights(&self, x: f64, y: f64) -> (Option<f64>, Option<f64>) {
-        let at = |s: &Option<Surface>| s.as_ref().and_then(|s| s.height(x, y).z);
+        let at = |s: &Option<Surface>| s.as_ref().and_then(|s| s.height(x, y));
         (at(&self.natural), at(&self.graded))
     }
 }
@@ -294,14 +287,8 @@ pub fn surfaces(doc: &Document) -> SiteSurfaces {
         return SiteSurfaces::default();
     };
     SiteSurfaces {
-        natural: site
-            .natural_ground
-            .as_ref()
-            .and_then(|g| made_of(doc, g, false)),
-        graded: site
-            .graded_ground
-            .as_ref()
-            .and_then(|g| made_of(doc, g, true)),
+        natural: site.natural_ground.as_ref().and_then(|g| made_of(doc, g)),
+        graded: site.graded_ground.as_ref().and_then(|g| made_of(doc, g)),
     }
 }
 

@@ -1,4 +1,4 @@
-//! Dik in and Dik çık on their shared base, step for step (docs/adr/0057). In surveying terms: dik ayak along the reference line from its start,
+//! Dik in and Dik çık on their shared base, step for step (docs/adr/0057): dik ayak along the reference line from its start,
 //! dik boy square to it, positive to the right.
 //!
 //! - First the reference: the straight edge clicked (Dik in also takes an
@@ -19,8 +19,8 @@
 use kentos_commands::{Construction, Entity, PerpendicularReference, PerpendicularStation};
 use kentos_domain::Document;
 use kentos_geometry_core::entity::Shape;
+use kentos_geometry_core::geom::constructions::{side_offsets, side_point};
 use kentos_geometry_core::geom::intersect::{Edge, closest_on_edge};
-use kentos_geometry_core::geom::survey::{side_offsets, side_point};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::edges::entity_edges;
 use kentos_geometry_core::tools::drawing::radial_point;

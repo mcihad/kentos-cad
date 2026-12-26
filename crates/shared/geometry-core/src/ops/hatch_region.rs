@@ -373,25 +373,6 @@ pub fn face_region(
     pick(&cut.parts, seed).cloned()
 }
 
-/// `region` of objects as the documents hold them: the cutouts' boxes from
-/// the texts and inserts (their blocks' definitions given), in the
-/// drawing's typeface.
-pub fn region_of_entities(
-    outer: &Entity,
-    islands: &[Entity],
-    cutouts: &[Entity],
-    blocks: &Blocks,
-    seed: Vec2,
-    font: Font,
-) -> Option<Region> {
-    let islands: Vec<Shape> = islands.iter().map(|e| e.shape.clone()).collect();
-    let boxes: Vec<Vec<Vec2>> = cutouts
-        .iter()
-        .map(|e| cutout(&e.shape, blocks, font).unwrap_or_default())
-        .collect();
-    region(&outer.shape, &islands, &boxes, seed)
-}
-
 /// The blocks' definitions given to an operation (the contract's list), or none.
 pub(crate) fn blocks_of(v: &Json) -> Result<Blocks, String> {
     match v {
@@ -401,7 +382,6 @@ pub(crate) fn blocks_of(v: &Json) -> Result<Blocks, String> {
 }
 
 pub(crate) static OPS: &[Op] = &[
-    // The cutouts' boxes come from `hatchCutout` (a text's or an insert's).
     op!("hatchRegion", |outer: Entity,
                         islands: Vec<Entity>,
                         boxes: Vec<Vec<Vec2>>,
@@ -409,7 +389,6 @@ pub(crate) static OPS: &[Op] = &[
         let islands: Vec<Shape> = islands.into_iter().map(|e| e.shape).collect();
         region(&outer.shape, &islands, &boxes, seed)
     }),
-    // The tools' two halves of `hatchRegion`: the cut once, the part under the cursor each move.
     op!("hatchCut", |base: Area,
                      islands: Vec<Vec<Area>>,
                      cutouts: Vec<Vec<Vec2>>| {
