@@ -35,6 +35,7 @@ pub fn apply(source: &[u8], was: &[u8], now: &[u8]) -> Result<Vec<u8>, Error> {
             return Err(refused("DXF metni tam okunamadı".to_owned()));
         }
         let mut into = Into {
+            inserts: inserts(&read.document),
             doc: &mut read.document,
             made: &made.document,
         };
@@ -84,7 +85,17 @@ pub fn apply(source: &[u8], was: &[u8], now: &[u8]) -> Result<Vec<u8>, Error> {
     })
 }
 
+/// The handles of a drawing's inserts.
+fn inserts(doc: &CadDocument) -> HashSet<Handle> {
+    doc.entities()
+        .filter(|e| matches!(e, EntityType::Insert(_)))
+        .map(|e| e.common().handle)
+        .collect()
+}
+
 struct Into<'d> {
+    /// The inserts the source had.
+    inserts: HashSet<Handle>,
     doc: &'d mut CadDocument,
     /// The merged drawing, decoded from its DXF text.
     made: &'d CadDocument,
@@ -502,7 +513,7 @@ impl Into<'_> {
         }
     }
 
-    /// The inserts each block's record names: those there are.
+    /// The inserts each block's record names: those there are, and those the codec did not decode.
     fn inserts(&mut self) {
         let mut by: HashMap<String, Vec<Handle>> = HashMap::new();
         for e in self.doc.entities() {
@@ -516,7 +527,8 @@ impl Into<'_> {
             let now = by.remove(&b.name.to_uppercase()).unwrap_or_default();
             let there: HashSet<Handle> = now.iter().copied().collect();
             let mut list: Vec<Handle> = Vec::with_capacity(now.len());
-            list.extend(b.insert_handles.iter().filter(|h| there.contains(h)));
+            let left = |h: &&Handle| there.contains(h) || !self.inserts.contains(h);
+            list.extend(b.insert_handles.iter().filter(left));
             let had: HashSet<Handle> = list.iter().copied().collect();
             list.extend(now.into_iter().filter(|h| !had.contains(h)));
             b.insert_handles = list;
@@ -539,5 +551,50 @@ impl Into<'_> {
         while self.doc.next_handle() <= last {
             self.doc.allocate_handle();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A block names an insert the codec does not decode: a save that changes nothing leaves the name, one that
+    /// removes an insert takes that one's out.
+    #[test]
+    fn an_insert_not_decoded_stays_named_by_its_block() {
+        let dxf = std::fs::read(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../../fixtures/exchange/v1/kinds.dxf"),
+        )
+        .expect("the drawing");
+        let mut doc = DxfReader::from_reader(Cursor::new(dxf))
+            .and_then(DxfReader::read)
+            .expect("read");
+        let made = CadDocument::new();
+        let names = |doc: &CadDocument| {
+            let block = doc.block_records.iter().find(|b| b.name == "PARCA");
+            block.expect("the block").insert_handles.clone()
+        };
+        let inserts = inserts(&doc);
+        let of_block: Vec<Handle> = doc
+            .entities()
+            .filter(|e| matches!(e, EntityType::Insert(i) if i.block_name == "PARCA"))
+            .map(|e| e.common().handle)
+            .collect();
+        assert_eq!(of_block.len(), 2);
+        let lost = Handle::new(0xFFF0);
+        for b in doc.block_records.iter_mut().filter(|b| b.name == "PARCA") {
+            b.insert_handles = vec![of_block[0], lost, of_block[1]];
+        }
+        let gather = |doc: &mut CadDocument| {
+            let inserts = inserts.clone();
+            let made = &made;
+            Into { inserts, doc, made }.inserts();
+        };
+        gather(&mut doc);
+        assert_eq!(names(&doc), [of_block[0], lost, of_block[1]]);
+        doc.remove_entity(of_block[0]);
+        gather(&mut doc);
+        assert_eq!(names(&doc), [lost, of_block[1]]);
     }
 }

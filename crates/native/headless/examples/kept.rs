@@ -2,12 +2,13 @@
 //! file's records compared with the source's, kind by kind. `scripts/cad/kept.py` runs it over the fixtures.
 //!
 //! ```text
-//! cargo run -p kentos-headless --example kept -- [--whole] [--edit] [--as VERSION] [--out DIR] FILE...
+//! cargo run -p kentos-headless --example kept -- [--whole] [--edit] [--as VERSION] [--out DIR] [--text] FILE...
 //! ```
 //!
 //! `--whole` writes the file from the drawing alone, as a save does when the file cannot be kept. `--as AC1015` makes
 //! a DWG of that version of each DXF first and measures that one: `made` says what the DWG codec lost making it. One
-//! line of JSON a file: its name, the time, what was lost by kind, or why it did not open or save.
+//! line of JSON a file: its name, the time, what opening it said, what was lost by kind, or why it did not open or save. `--text` writes the
+//! two texts compared into `--out` too.
 use std::path::{Path, PathBuf};
 
 use kentos_commands::{DwgVersion, Entity};
@@ -67,18 +68,23 @@ fn said(rows: &Rows) -> serde_json::Value {
         .into()
 }
 
-/// `out`: where the saved file is written, if anywhere.
+/// `out`: where the saved file is written, if anywhere; with `texts` what was compared stands beside it as DXF text.
 fn one(
     path: &Path,
     whole: bool,
     change: bool,
     out: Option<&Path>,
-) -> Result<(Rows, usize), String> {
+    texts: bool,
+) -> Result<(Rows, usize, serde_json::Value), String> {
     let format = Format::of(path).ok_or("DWG ya da DXF değil")?;
     let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-    let mut doc = open_in(path, &bytes, format, None, &mut Quiet)
-        .map_err(|e| e.message)?
-        .document;
+    let opened = open_in(path, &bytes, format, None, &mut Quiet).map_err(|e| e.message)?;
+    let notes = opened.report.skipped.iter().chain(&opened.report.notes);
+    let notes = notes
+        .map(|n| serde_json::json!([n.what, n.count, n.reason]))
+        .collect::<Vec<_>>()
+        .into();
+    let mut doc = opened.document;
     if !whole && doc.file_base().is_none() {
         let why = kentos_formats::dxf::keep::check(&text(&bytes, format)?);
         return Err(match why {
@@ -100,14 +106,20 @@ fn one(
             return Err(n.reason.clone());
         }
     }
+    let (was, now) = (text(&bytes, format)?, text(&made.bytes, format)?);
     if let Some(out) = out {
         std::fs::write(out, &made.bytes[..]).map_err(|e| e.to_string())?;
+        if texts {
+            std::fs::write(out.with_extension("source.txt"), &was).map_err(|e| e.to_string())?;
+            std::fs::write(out.with_extension("saved.txt"), &now).map_err(|e| e.to_string())?;
+        }
     }
-    let rows = rows(&text(&bytes, format)?, &text(&made.bytes, format)?)?;
-    Ok((rows, doc.entities().count()))
+    let rows = rows(&was, &now)?;
+    Ok((rows, doc.entities().count(), notes))
 }
 
 fn main() {
+    let mut texts = false;
     let (mut whole, mut change, mut out, mut version) = (false, false, None, None);
     let mut files = Vec::new();
     let mut args = std::env::args().skip(1);
@@ -115,6 +127,7 @@ fn main() {
         match a.as_str() {
             "--whole" => whole = true,
             "--edit" => change = true,
+            "--text" => texts = true,
             "--out" => out = args.next().map(PathBuf::from),
             "--as" => {
                 let name = args.next().unwrap_or_default();
@@ -146,14 +159,15 @@ fn main() {
         let started = std::time::Instant::now();
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         let saved = out.as_ref().map(|dir| dir.join(format!("{i}-{name}")));
-        let made = std::panic::catch_unwind(|| one(&path, whole, change, saved.as_deref()))
+        let made = std::panic::catch_unwind(|| one(&path, whole, change, saved.as_deref(), texts))
             .unwrap_or_else(|_| Err("durdu (panic)".into()));
         let mut line = serde_json::json!({
             "file": path.display().to_string(),
             "ms": started.elapsed().as_millis() as u64,
         });
         match made {
-            Ok((rows, objects)) => {
+            Ok((rows, objects, notes)) => {
+                line["opening"] = notes;
                 line["saved"] = saved.map(|s| s.display().to_string()).into();
                 let total: usize = rows.values().map(|r| r.source).sum();
                 let same: usize = rows.values().map(|r| r.same).sum();

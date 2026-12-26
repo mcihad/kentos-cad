@@ -81,12 +81,18 @@ def told(r: dict) -> str:
     return f"{r['same']}/{r['records']} records, audit {found}"
 
 
+def named(r: dict) -> str:
+    """The repository's file by its path; another's, or a DWG made here, by its name."""
+    path = pathlib.Path(r["file"])
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+
+
 def against(before: dict, now: dict) -> None:
     for name in now:
-        old = {pathlib.Path(r["file"]).name: r for r in before.get(name, [])}
+        old = {named(r): r for r in before.get(name, [])}
         moved = 0
         for r in now[name]:
-            file = pathlib.Path(r["file"]).name
+            file = named(r)
             was = old.get(file)
             if was is None:
                 print(f"  {name} {file}: new, {told(r)}")

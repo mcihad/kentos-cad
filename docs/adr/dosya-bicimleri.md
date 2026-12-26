@@ -136,13 +136,22 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
   sözlüğünün tam olması gerekir. Değilse dosya yalnız okunur, Farklı kaydet istenir. Kayıtta fark dosyaya giremezse dosya
   bütün yazılır, neden raporda söylenir, önceki dosya `<ad>.bak`'tır.
 - Kapalı çoklu çizgi, bloktaki de, tek kapalı nesne olarak açılır; sınaması bütün örnek dosyalarda koşar.
-- Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 214 DWG ve DXF'i açıp kaydeder, kayıtları
-  tür tür karşılaştırır, DXF'i ezdxf'in denetiminden geçirir.
-  İçine yazılabilen 39 dosyanın (5 DWG, 34 DXF) 10.021 kaydından düzenlemesiz kayıtta 9.980'i olduğu gibi kalır (bütün
-  yazınca 5.492), kalan 41'i KentOS belgesini adlandıran kök sözlük ve bir KentOS dosyasının kendi kayıtlarıdır. Üç
-  düzenlemeden sonra 9.924'ü kalır (bütün yazınca 5.377). ezdxf denetiminde kaynağından kötü çıkan dosya yoktur. Kalan
-  dosyaların 153'ü eksik tablolu ya da tanıtıcısız küçük örnektir, yalnız okunur; 20'si KentOS'un kaynaksız kendi
-  dosyasıdır, bütün yazılır; ikisi okunamaz (biri kesik, biri AC1033).
+- Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 215 DWG ve DXF'i açıp kaydeder, kayıtları
+  tür tür karşılaştırır, DXF'i ezdxf'in denetiminden geçirir; `--against` önceki ölçümle dosya dosya karşılaştırır.
+  İçine yazılabilen 39 dosyanın (5 DWG, 34 DXF) 10.739 kaydından düzenlemesiz kayıtta 10.700'ü olduğu gibi kalır; kalan 39'u
+  her dosyanın KentOS belgesini adlandıran kök sözlüğüdür. Üç düzenlemeden sonra 10.642'si kalır. ezdxf denetiminde
+  kaynağından kötü çıkan dosya yoktur. Kalan dosyaların 154'ü eksik tablolu ya da tanıtıcısız küçük örnektir, yalnız okunur;
+  20'si KentOS'un kaynaksız kendi dosyasıdır, bütün yazılır; ikisi okunamaz (biri kesik, biri AC1033).
+- Her nesne türünden bir tane taşıyan çizim (`scripts/fixtures/dxf_kinds_drawing.py`, 65 tür) DXF'in altı sürümünde ve
+  kodeğin yazdığı yedi DWG sürümünde kök sözlük dışında bütün kalır. DWG'yi yazan da okuyan da aynı kodektir: bu ölçü
+  kodeğin iki yönde birden yaptığı yanlışı görmez.
+- Başka programların yazdığı 35 DWG'de (kodeğin sınama dosyaları, R14–2018, depoda durmaz) düzenlemesiz kayıtta kodek şunları
+  değiştirir: tarih değişkenleri 1 ms geriler, boş çizimin `$EXTMIN`/`$EXTMAX`'ı 0 olur, sınıfların kullanım sayısı yeniden
+  sayılır; açıklama ölçekli nesnelerde 2004 biçiminin MTEXT'i tanımlı yüksekliğini (46, genişletilmiş veride kalır), 2007
+  biçiminin MULTILEADER bağlamı kılavuz çizgisinin çizgi tipini ve ok boyunu yitirir.
+- Kodeğin `59c3e8e1`'den `32197fc9`'a geçişi aynı dosyalarda ölçüldü: önceden kalan her kayıt yine kalır, kötüleşen dosya
+  yoktur; DWG başına 42 başlık değişkeni daha okunur ve kalır. Çevremizdeki üç düzeltme yerinde kalır, kodekte aynı kusur
+  sürer: sabit genişliğin köşelere yazılması, R14 nesnesinin kalınlığı, SAB dönüşümünün okunması. (9510, 9512)
 - Başka klasöre kaydedilen çizimin göreli resim bağları yeni klasöre göre yazılır, resim bulunur. Kısmi dışa aktarma yalnız
   kullandığı resimleri yazar. Çizimin yanına yazılan resimler raporda adlarıyla söylenir.
 - Dönük görünüm penceresinin 51'i kâğıttaki çizimi saat yönünün tersine döndürür, KentOS'un dönüşü saat yönündedir:
