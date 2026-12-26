@@ -200,7 +200,7 @@ IDS = [e["id"] for e in ENTITIES]
 def setup():
     return {"format": "kentos.document", "version": 1, "name": "Ekler", "settings": {
         "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000,
-        "workspace": "gis", "drawingFont": "barlow"}, "origin": P(0, 0),
+        "workspace": "cad", "drawingFont": "barlow"}, "origin": P(0, 0),
         "layers": [{"id": "bina", "name": "Bina", "type": "layer", "visible": True, "locked": False, "expanded": True,
                     "style": {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}, "children": []}],
         "activeLayer": "bina", "entities": ENTITIES, "styles": {"items": copy.deepcopy(ASSETS), "categories": []}}

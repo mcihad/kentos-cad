@@ -44,7 +44,7 @@ def layer(i, name, fields=None, locked=False):
 
 SETUP = {"format": "kentos.document", "version": 1, "name": "Alanlar",
          "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                      "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
+                      "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow"},
          "origin": {"x": E0, "y": N0},
          "layers": [layer("agac", "Ağaç", FIELDS), layer("serbest", "Serbest")],
          "activeLayer": "agac", "entities": [], "styles": {"items": [], "categories": []}}

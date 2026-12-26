@@ -150,16 +150,6 @@ fn check(doc: &Document, input: &PhotosEdit) -> Result<Planned, Stop> {
             "index",
         ));
     };
-    if a.cloud_id().is_some() {
-        return Err(refuse(
-            codes::PHOTO_IN_CLOUD,
-            format!(
-                "“{}” dosyası bu projede olmayan bir fotoğraf; düzenlenemez. Fotoğrafı bilgisayarınızdan yeniden ekleyin.",
-                a.name
-            ),
-            "index",
-        ));
-    }
     let bytes = if let Some(id) = &a.asset {
         asset_bytes(doc, id).ok_or_else(|| {
             refuse(

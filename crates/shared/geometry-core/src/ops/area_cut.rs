@@ -1,5 +1,5 @@
 //! Alanla böl (docs/adr/1069): the line that cuts a closed area into a piece of a target size beside a chosen edge,
-//! the line parallel to that edge. Geometry only: a parcel's legal subdivision (ifraz) is recorded apart. The
+//! the line parallel to that edge. Geometry only. The
 //! independent reference is `scripts/fixtures/area_cut_cases.py` (`fixtures/area-cut/v1/cases.json`).
 //!
 //! In the edge's own frame (s along the edge from its first vertex, h square to it into the area) the piece is the

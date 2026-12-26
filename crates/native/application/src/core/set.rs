@@ -363,11 +363,9 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
             Some(format!("uids[{i}]")),
         )));
     }
-    // An embedded photo is an image of the project's library (docs/adr/0225 §1); one the cloud keeps is the server's
-    // to judge (`cloud:<id>`).
+    // An embedded photo is an image of the project's library (docs/adr/0225 §1).
     for (k, a) in input.attachments.iter().flatten().enumerate() {
         if let Some(asset) = &a.asset
-            && a.cloud_id().is_none()
             && !crate::edit::has_picture(doc, asset)
         {
             return Err(Stop::failed(error(

@@ -424,7 +424,7 @@ impl<'a> Reader<'a> {
             BYTES => "bayt dizgisi",
             TEXT => "metin",
             ARRAY => "dizi",
-            MAP => "harita",
+            MAP => "eşlem",
             TAG => "etiket",
             _ => match h.info {
                 20 | 21 => "true/false",
@@ -550,7 +550,7 @@ impl<'a> Reader<'a> {
     pub fn map(&mut self) -> Result<(usize, usize), KcadError> {
         let (h, _) = self.checked()?;
         if h.major != MAP {
-            return Err(self.wrong(h, "harita"));
+            return Err(self.wrong(h, "eşlem"));
         }
         Ok((self.enter(h, 2)?, h.at))
     }

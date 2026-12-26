@@ -2012,7 +2012,7 @@
    "id": "tool.areaUnion",
    "title": "Alan birleştir",
    "icon": "areaUnion",
-   "description": "Seçili alanları tek alanda birleştirir (tevhit): ortak sınırlar kalkar, köşe koordinatları aynen korunur.",
+   "description": "Seçili alanları tek alanda birleştirir: ortak sınırlar kalkar, köşe koordinatları aynen korunur.",
    "aliases": [
     "UNI",
     "UNION",

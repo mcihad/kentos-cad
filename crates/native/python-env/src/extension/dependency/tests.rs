@@ -61,7 +61,7 @@ printf 'version = 1\n# yeni kilit\n' > uv.lock
 #[test]
 fn a_package_is_added_to_an_extension_s_project_only_when_it_locks() {
     assert_eq!(requirement_for("numpy", "2.5.4"), "numpy>=2.5.4,<3");
-    assert_eq!(requirement_for("fiona", "0.13.1"), "fiona>=0.13.1,<0.14");
+    assert_eq!(requirement_for("numba", "0.62.1"), "numba>=0.62.1,<0.63");
     assert_eq!(requirement_for("tzdata", "2025.2"), "tzdata>=2025.2,<2026");
     assert_eq!(requirement_for("x", "1.0rc1"), "x>=1.0rc1,<2");
     assert_eq!(requirement_for("x", "dev"), "x>=dev");

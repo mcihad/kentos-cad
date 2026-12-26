@@ -250,7 +250,7 @@
     {"file": "cad-work.kcad", "sniff": "kcad", "content": "cad-work.json"},
     {"file": "broken/cad-work-in-schema-134.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/cad-work-unknown.kcad", "sniff": "kcad", "error": "bad_value"},
-    {"file": "broken/cad-work-on-gis.kcad", "sniff": "kcad", "error": "bad_value"},
+    {"file": "broken/workspace-unknown.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "broken/cad-work-no-type.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "arch-bonds.kcad", "sniff": "kcad", "content": "arch-bonds.json"},
     {"file": "broken/arch-bonds-in-schema-136.kcad", "sniff": "kcad", "error": "bad_value"},

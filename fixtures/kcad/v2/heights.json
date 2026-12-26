@@ -9,7 +9,7 @@
     "areaUnit": "m2",
     "angleUnit": "deg",
     "plotScale": 50.0,
-    "workspace": "gis",
+    "workspace": "cad",
     "heights": {
       "kind": "orthometric",
       "verticalSrid": 5775

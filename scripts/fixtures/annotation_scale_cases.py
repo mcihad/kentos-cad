@@ -35,17 +35,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/text/v1/scale.json"
 
-KINDS = ["text", "leader", "dimension", "table", "coordinate", "station", "measure"]
+KINDS = ["text", "leader", "dimension", "table", "measure"]
 LABEL = {
     "text": "Yazı",
     "leader": "Kılavuz",
     "dimension": "Ölçü",
     "table": "Tablo",
-    "coordinate": "Koordinat yazısı",
-    "station": "Km yazısı",
     "measure": "Kenar ve köşe yazıları",
 }
-DEFAULT_MM = {"text": 2.5, "leader": 2.5, "dimension": 2.5, "table": 2.5, "coordinate": 2.0, "station": 2.0, "measure": 2.0}
+DEFAULT_MM = {"text": 2.5, "leader": 2.5, "dimension": 2.5, "table": 2.5, "measure": 2.0}
 MAX_MM = 100.0
 MEASURE_TEXTS = ("Kenar ölçüsü", "Köşe noktası")
 
@@ -166,7 +164,7 @@ def cases():
     # ── The heights ─────────────────────────────────────────────────────
     for name, h in [
         ("Hiçbiri: varsayılanlar", {}),
-        ("Yazı 3,5 mm, koordinat 1,8 mm", {"text": 3.5, "coordinate": 1.8}),
+        ("Yazı 3,5 mm, nokta adı 1,8 mm", {"text": 3.5, "measure": 1.8}),
         ("Kılavuz 0 mm", {"leader": 0.0}),
         ("Ölçü 101 mm", {"dimension": 101.0}),
         ("Tablo 100 mm olabilir", {"table": 100.0}),
@@ -174,7 +172,7 @@ def cases():
         add(name, "problem", {"heights": h}, problem(h))
     for name, h in [
         ("Varsayılana eşit olan yazılmaz", {"text": 2.5, "measure": 2.0}),
-        ("Kendi yükseklikleri kalır, varsayılanlar gider", {"text": 3.0, "leader": 2.5, "station": 1.5}),
+        ("Kendi yükseklikleri kalır, varsayılanlar gider", {"text": 3.0, "leader": 2.5, "measure": 1.5}),
         ("Tutmayan değer gider", {"table": -1.0, "dimension": 3.5}),
     ]:
         add(name, "sanitize", {"heights": h}, sanitized(h))
@@ -195,7 +193,7 @@ def cases():
     paragraph = dict(base(2), kind="text", p={"x": 0.0, "y": 0.0}, text="Uzun bir not", height=at("text", 1000.0), rotation=15.0, boxWidth=40.0, lineSpacing=1.2)
     edge = dict(base(3, **{"Tür": "Kenar ölçüsü", "Uzunluk (m)": "12.345"}), kind="text", p={"x": 5.0, "y": 0.0}, text="12.35", height=at("measure", 1000.0), rotation=30.0, align="baselineCenter")
     corner = dict(base(4, **{"Tür": "Köşe noktası", "Nokta": "1"}), kind="text", p={"x": 0.0, "y": 0.0}, text="1", height=at("measure", 1000.0), rotation=0.0)
-    coordinate = dict(base(5), kind="text", p={"x": 0.0, "y": 0.0}, text="Y=487000.00", height=at("coordinate", 1000.0), rotation=0.0)
+    coordinate = dict(base(5), kind="text", p={"x": 0.0, "y": 0.0}, text="Y=487000.00", height=paper(2.0, 1000.0), rotation=0.0)
     own = dict(base(6), kind="text", p={"x": 0.0, "y": 0.0}, text="Elle", height=1.75, rotation=0.0)
     styled = dict(base(7), kind="text", p={"x": 0.0, "y": 0.0}, text="101", height=paper(ADA["height"], 1000.0), rotation=0.0, textStyle=ADA["id"], font="arimo")
     styled_own = dict(styled, id=8, height=at("text", 1000.0))
@@ -238,7 +236,7 @@ def cases():
         ("kılavuz", dict(leader, height=at("leader", 500.0))),
         ("ölçü", dict(dimension, height=at("dimension", 500.0))),
         ("tablo", dict(table, height=at("table", 500.0))),
-        ("koordinat yazısı izlemez", dict(coordinate, height=at("coordinate", 500.0))),
+        ("koordinat yazısı izlemez", dict(coordinate, height=paper(2.0, 500.0))),
     ]:
         add(f"Yükseklikler 1:500'de: {name}", "follow", {"change": heights_only, "textStyles": TEXT_STYLES, "dimensionStyles": DIMENSION_STYLES, "entity": e}, follow(e, heights_only, TEXT_STYLES, DIMENSION_STYLES))
     return out

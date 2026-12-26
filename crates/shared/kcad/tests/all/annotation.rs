@@ -95,7 +95,7 @@ fn a_drawing_with_heights_lines_or_new_arrowheads_is_schema_30_and_one_without_s
     let mut one = without.clone();
     one.settings.annotation = Some(
         AnnotationHeights::default()
-            .with(kentos_kcad::contracts::AnnotationKind::Station, Some(1.5)),
+            .with(kentos_kcad::contracts::AnnotationKind::Measure, Some(1.5)),
     );
     assert_eq!(written(&one), 30);
     let mut one = without.clone();

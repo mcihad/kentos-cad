@@ -1,5 +1,5 @@
 //! Önerilen paketler (P04; the owner, 13 November 2026: "Paketler … aranabilmeli, listeden seçilerek kurulabilmeli"): a
-//! short list of packages a municipality's engineer often needs (`paketler.json`), each with a Turkish line and its
+//! short list of packages an architect or engineer often needs (`paketler.json`), each with a Turkish line and its
 //! group, searched offline in Turkish ("sayisal" finds "Sayısal"). It is a starting point, not a gate: any other
 //! package of the index can be asked for by its name.
 

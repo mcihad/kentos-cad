@@ -291,19 +291,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             "cadWork" if has.cad_work => {
                 cad_work = Some(named(r, &[("architecture", CadWork::Architecture)])?);
             }
-            "workspace" => {
-                workspace = Some(named(
-                    r,
-                    &[
-                        ("cad", Workspace::Cad),
-                        ("gis", Workspace::Gis),
-                        ("plan3d", Workspace::Plan3d),
-                        ("disaster", Workspace::Disaster),
-                        // The former Hibrit mode: a type not asked yet (docs/adr/0165 §1).
-                        ("hybrid", Workspace::LegacyHybrid),
-                    ],
-                )?)
-            }
+            "workspace" => workspace = Some(named(r, &[("cad", Workspace::Cad)])?),
             "drawingFont" => drawing_font = Some(font(r)?),
             "drawingUnit" if has.drawing_unit => {
                 // Inches and feet are schema 50's (docs/adr/0262 §1).

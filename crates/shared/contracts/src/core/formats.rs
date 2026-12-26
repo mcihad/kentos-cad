@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::annotation::{DimensionStyleDef, TextStyleDef};
 use crate::document::{Bounds, DrawingFont, DrawingUnit};
-use crate::entity::{BlockDefinition, Entity, Vec2};
+use crate::entity::{BlockDefinition, Entity};
 use crate::identity::EntityId;
 use crate::layer::LineType;
 
@@ -259,61 +259,6 @@ pub struct ImportResult {
     /// The file's line type scale ($LTSCALE), when other than 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_type_scale: Option<f64>,
-}
-
-// ── Coordinate lists ─────────────────────────────
-
-/// A GNSS position as the file wrote it: its kind
-/// (`wpt`, `rtept`, `trkpt` of GPX; `gga` of NMEA), its name, its WGS 84
-/// latitude and longitude (degrees), its height as written (GPX's `ele`;
-/// GGA's above mean sea level), the geoid's height above the WGS 84
-/// ellipsoid, the ellipsoidal height (the two summed, when both are
-/// given), its time as the file gives it, its fix (named: `3B`, `RTK
-/// sabit` …), satellites in use, HDOP, and the file's line.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase")]
-pub struct GnssPoint {
-    pub kind: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
-    pub lat: f64,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
-    pub lon: f64,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub height: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub geoid: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
-    pub ellipsoidal: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub time: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub fix: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub satellites: Option<u32>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
-    pub hdop: Option<f64>,
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub line: u32,
-}
-
-/// A point to write into a coordinate list.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-pub struct CoordPoint {
-    pub name: String,
-    pub p: Vec2,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub z: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub code: Option<String>,
 }
 
 // ── DXF ─────────────────────────────────────────────────────────────────

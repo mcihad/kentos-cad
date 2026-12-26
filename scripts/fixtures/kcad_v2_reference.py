@@ -60,7 +60,7 @@ SCHEMA_62_STYLES = DIMENSION_STYLES[10:]
 LEADER_ARROWS = ("open", "dot", "none")
 LEADER_ARROWS_30 = ("closed", "open30", "open90", "dotSmall", "dotBlank", "oblique", "archTick", "boxFilled", "boxBlank", "datumFilled")
 # Schema 30 (docs/adr/0205): the annotation heights' kinds, a dimension's line fields and their bounds.
-ANNOTATION_KINDS = ("text", "leader", "dimension", "table", "coordinate", "station", "measure")
+ANNOTATION_KINDS = ("text", "leader", "dimension", "table", "measure")
 LINE_TYPES = ("continuous", "dashed", "dashdot", "dotted")
 DIMENSION_LINES = ("dimLineColor", "dimLineWeight", "dimLineType", "extColor", "extWeight", "extLineType", "textColor")
 # Schema 21 (docs/adr/0183): the drawing typefaces and a dimension's arrowheads by name.
@@ -260,7 +260,7 @@ def settings(s):
                 "areaUnit": (enum(("m2", "donum", "ha")), True),
                 "angleUnit": (enum(("grad", "deg")), True),
                 "plotScale": (f64, True),
-                "workspace": (enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
+                "workspace": (enum(("cad",)), False),
                 # Schema 135: what a CAD project is drawn for.
                 "cadWork": (enum(("architecture",)), False),
                 "drawingFont": (enum(DRAWING_FONTS), False),
@@ -1488,7 +1488,7 @@ def sheets(s):
     """The project's sheet book (schema 44, docs/adr/0251): the book an opaque map, as the sheet core keeps it; its
     pictures' bytes (base64 in the JSON) under the SHA-256 the book names them by, none given twice; no pictures, no
     field."""
-    assert type(s["book"]) is dict, "pafta kitabı bir harita olmalı"
+    assert type(s["book"]) is dict, "pafta kitabı bir eşlem olmalı"
     assert s.get("pictures", [None]), "boş resim listesi yazılmaz"
     seen = set()
 
@@ -2614,9 +2614,6 @@ def migrated():
         return out
 
     settings = typed(v1["settings"], {"plotScale"})
-    # The former Hibrit mode is a project type not asked yet: not written (docs/adr/0165 §1).
-    if settings.get("workspace") == "hybrid":
-        del settings["workspace"]
     return {
         "format": "kentos.document",
         "version": 2,
@@ -4677,7 +4674,7 @@ def build():
     # A refers without its table (the writer would not write one): the valid file's map with the pair taken out.
     whole = cmap({"table": text("kbs.ilceler"), "column": text("id")})
     # Schema 135: a CAD project drawn for a building; schema 134 refuses its work, a work KentOS does
-    # not know, a CBS project's and a project's without a type are refused too.
+    # not know, a type it does not know and a project's without a type are refused too.
     worked = load("cad-work.json")
     cw = document(worked)
     assert cw.count(b"\x67version\x18\x87") == 1, "the work is schema 135"
@@ -4686,9 +4683,9 @@ def build():
     work = cmap({"cadWork": text("architecture")})[1:]
     assert cw.count(work) == 1
     out["broken/cad-work-unknown.kcad"] = container(cw.replace(work, cmap({"cadWork": text("survey")})[1:]))
-    gis = cmap({"workspace": text("cad")})[1:]
-    assert cw.count(gis) == 1
-    out["broken/cad-work-on-gis.kcad"] = container(cw.replace(gis, cmap({"workspace": text("gis")})[1:]))
+    typed = cmap({"workspace": text("cad")})[1:]
+    assert cw.count(typed) == 1
+    out["broken/workspace-unknown.kcad"] = container(cw.replace(typed, cmap({"workspace": text("model")})[1:]))
     untyped = copy.deepcopy(worked)
     del untyped["settings"]["workspace"]
     out["broken/cad-work-no-type.kcad"] = container(document(untyped))

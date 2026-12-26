@@ -78,7 +78,7 @@ SETUP = {
     "version": 1,
     "name": "Karışık boyut",
     "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                 "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow", "workingElevation": LEVEL},
+                 "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow", "workingElevation": LEVEL},
     "origin": {"x": X, "y": Y},
     "layers": [{"id": "yapi", "name": "Yapı", "type": "layer", "visible": True, "locked": False, "expanded": True,
                 "style": STYLE, "children": []}],

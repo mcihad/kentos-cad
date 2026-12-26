@@ -24,7 +24,7 @@ pub(crate) fn object(
         return Err(r.fail_at(
             Code::BadValue,
             at,
-            &format!("nesne haritasında tek anahtar (tür) olmalı, {n} var"),
+            &format!("nesne eşleminde tek anahtar (tür) olmalı, {n} var"),
         ));
     }
     let mut previous = None;

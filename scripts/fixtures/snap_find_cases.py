@@ -63,7 +63,7 @@ SLOT = {e["id"]: e for e in ENTITIES}
 SETUP = {
     "format": "kentos.document", "version": 1, "name": "Kenet bul",
     "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                 "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow"},
+                 "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow"},
     "origin": P(E0, N0), "layers": [layer("yapi", "Yapı"), layer("gizli", "Gizli", visible=False)],
     "activeLayer": "yapi", "entities": ENTITIES, "styles": {"items": [], "categories": []},
     "blocks": [DOOR, ROOM],

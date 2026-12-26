@@ -656,7 +656,7 @@ MAX_ATTACHMENT_NAME = 256
 MAX_ATTACHMENT_NOTE = 1000
 MAX_ATTACHMENT_LINK = 4096
 # The project's annotation heights by kind (docs/adr/0205 §1): each on paper, over 0 and at most 100 mm.
-ANNOTATION_KINDS = ("text", "leader", "dimension", "table", "coordinate", "station", "measure")
+ANNOTATION_KINDS = ("text", "leader", "dimension", "table", "measure")
 MAX_ANNOTATION_MM = 100.0
 # A leader's arrowhead's size, times its note's height (docs/adr/0205 §7).
 MIN_LEADER_ARROW = 0.1
@@ -1561,7 +1561,7 @@ class _Schema:
 
     def attrs(self, v):
         if type(v) is not dict:
-            self.fail("wrong_type", "harita olmalı")
+            self.fail("wrong_type", "eşlem olmalı")
         return {k: self.at(k, self.text, x) for k, x in v.items()}
 
     def any(self, v):
@@ -1583,7 +1583,7 @@ class _Schema:
 
         def check(v):
             if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             for key in v:
                 if key not in table:
                     self.path.append(key)
@@ -2201,7 +2201,7 @@ class _Schema:
 
         def layout(v):
             if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             kind = self.at("kind", self.enum(tuple(kinds)), v.get("kind"))
             if kind == "lattice" and not self.lattice_arrays:
                 self.fail("bad_value", "eğik ızgara şema 161 veya üstünü gerektirir")
@@ -2251,7 +2251,7 @@ class _Schema:
 
         def place(v):
             if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             kind = self.at("kind", self.enum(tuple(places)), v.get("kind"))
             return self.fields({"kind": (self.text, True), **places[kind]})(v)
 
@@ -2278,7 +2278,7 @@ class _Schema:
 
         def element(v):
             if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             if v.get("kind") == "arcEdge" and not self.arc_edge_bonds:
                 self.fail("bad_value", "yaylı kenar kısıtları şema 157 ister")
             if v.get("kind") == "boundary" and not self.boundary_bonds:
@@ -2317,7 +2317,7 @@ class _Schema:
 
         def rule(v):
             if type(v) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             kind = self.at("kind", self.enum(tuple(rules)), v.get("kind"))
             return self.fields({"kind": (self.text, True), **rules[kind]})(v)
 
@@ -2627,7 +2627,7 @@ class _Schema:
                 "areaUnit": (self.enum(("m2", "donum", "ha")), True),
                 "angleUnit": (self.enum(("grad", "deg")), True),
                 "plotScale": (self.float, True),
-                "workspace": (self.enum(("hybrid", "cad", "gis", "plan3d", "disaster")), False),
+                "workspace": (self.enum(("cad",)), False),
                 **({"cadWork": (self.enum(("architecture",)), False)} if self.cad_work else {}),
                 "drawingFont": (self.enum(("barlow", "arimo", "overpass", "quicksand", "architects-daughter", "courier-prime", "plex-mono")), False),
                 **({"drawingUnit": (self.enum(("mm", "cm", "m", "in", "ft") if self.imperial else ("mm", "cm", "m")), False)} if self.drawing_unit else {}),
@@ -4167,7 +4167,7 @@ class _Schema:
         def kinded(kinds):
             def check(x):
                 if type(x) is not dict:
-                    self.fail("wrong_type", "harita olmalı")
+                    self.fail("wrong_type", "eşlem olmalı")
                 kind = x.get("kind")
                 if kind not in kinds:
                     self.path.append("kind")
@@ -4188,7 +4188,7 @@ class _Schema:
             def row(r):
                 def values(m):
                     if type(m) is not dict:
-                        self.fail("wrong_type", "harita olmalı")
+                        self.fail("wrong_type", "eşlem olmalı")
                     return {k: self.at(k, self.json_value, x) for k, x in m.items()}
                 return self.fields({"label": (self.text, True), "values": (values, True)})(r)
             return self.array(row)(x)
@@ -4242,7 +4242,7 @@ class _Schema:
     def param_values(self, v):
         """An insert's parameter values (schema 59): name → true/false, a float, a text or a point [x, y]; not empty."""
         if type(v) is not dict:
-            self.fail("wrong_type", "harita olmalı")
+            self.fail("wrong_type", "eşlem olmalı")
         if not v:
             self.fail("bad_value", "boş parametre değerleri yazılmaz")
         out = {}
@@ -4442,7 +4442,7 @@ class _Schema:
 
         def source(src):
             if type(src) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             if src.get("kind") == "object":
                 return self.fields({"kind": (self.text, True), "uid": (uid, True), "value": (self.enum(FIELD_OBJECT_VALUES), True), "name": (self.text, False)})(src)
             if src.get("kind") == "project":
@@ -4780,7 +4780,7 @@ class _Schema:
     def cell_fields(self, v):
         def source(src):
             if type(src) is not dict:
-                self.fail("wrong_type", "harita olmalı")
+                self.fail("wrong_type", "eşlem olmalı")
             if src.get("kind") == "object":
                 return self.fields({"kind": (self.text, True), "uid": (self.uid_text, True), "value": (self.enum(FIELD_OBJECT_VALUES), True), "name": (self.text, False)})(src)
             if src.get("kind") == "project":
@@ -5675,7 +5675,7 @@ class _Schema:
 
     def hatch_curve(self, v):
         if type(v) is not dict:
-            self.fail("wrong_type", "harita olmalı")
+            self.fail("wrong_type", "eşlem olmalı")
         if v.get("kind") == "ellipse":
             c = self.fields({"kind": (self.text, True), "c": (self.xy, True), "major": (self.xy, True), "ratio": (self.float, True), "t0": (self.float, True), "t1": (self.float, True)})(v)
             nums = [c["c"]["x"], c["c"]["y"], c["major"]["x"], c["major"]["y"], c["ratio"], c["t0"], c["t1"]]
@@ -7175,7 +7175,7 @@ class _Schema:
         if type(v) is dict and not v:
             self.fail("bad_value", "boş öznitelik yerleri yazılmaz")
         if type(v) is not dict:
-            self.fail("wrong_type", "harita olmalı")
+            self.fail("wrong_type", "eşlem olmalı")
         out = {}
         for k, p in v.items():
             self.path.append(k)

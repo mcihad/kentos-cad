@@ -27,7 +27,7 @@ const LIMIT: Duration = Duration::from_secs(10 * 60);
 const FILES: [&str; 3] = ["pyproject.toml", "uv.lock", "uv.toml"];
 
 /// The requirement an extension writes for `version` of `name`: that version and the later ones of its series
-/// (`numpy>=2.5.4,<3`; a 0.x series is its minor's: `fiona>=0.13.1,<0.14`); a version that does not read, from it on.
+/// (`numpy>=2.5.4,<3`; a 0.x series is its minor's: `numba>=0.62.1,<0.63`); a version that does not read, from it on.
 pub fn requirement_for(name: &str, version: &str) -> String {
     let parts: Vec<Option<u64>> = version.split('.').map(|p| p.parse().ok()).collect();
     let upper = match parts.as_slice() {

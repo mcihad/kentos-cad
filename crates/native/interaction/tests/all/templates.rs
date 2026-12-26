@@ -42,7 +42,7 @@ fn drawing(tree: &[Value]) -> Document {
         "format": "kentos.document",
         "version": 1,
         "name": "Şablon katmanı",
-        "settings": { "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow" },
+        "settings": { "srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "cad", "drawingFont": "barlow" },
         "origin": { "x": 487000, "y": 4420000 },
         "layers": layers,
         "activeLayer": "zz-test",

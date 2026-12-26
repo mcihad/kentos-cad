@@ -29,23 +29,17 @@ pub enum AnnotationKind {
     Dimension,
     /// Tablo: a table's cells.
     Table,
-    /// Koordinat yazısı: Koordinat yaz and its schedule.
-    Coordinate,
-    /// Km yazısı: Km yaz's texts.
-    Station,
-    /// Kenar ve köşe yazıları: İşlemler's edge lengths and corner numbers.
+    /// Nokta adı: the name written beside a point.
     Measure,
 }
 
 impl AnnotationKind {
     /// Every kind, in the settings' order.
-    pub const ALL: [AnnotationKind; 7] = [
+    pub const ALL: [AnnotationKind; 5] = [
         AnnotationKind::Text,
         AnnotationKind::Leader,
         AnnotationKind::Dimension,
         AnnotationKind::Table,
-        AnnotationKind::Coordinate,
-        AnnotationKind::Station,
         AnnotationKind::Measure,
     ];
 
@@ -56,20 +50,9 @@ impl AnnotationKind {
             AnnotationKind::Leader => "leader",
             AnnotationKind::Dimension => "dimension",
             AnnotationKind::Table => "table",
-            AnnotationKind::Coordinate => "coordinate",
-            AnnotationKind::Station => "station",
             AnnotationKind::Measure => "measure",
         }
     }
-
-    /// The kinds a tool writes with, in the settings' order; the rest are an older file's.
-    pub const WRITTEN: [AnnotationKind; 5] = [
-        AnnotationKind::Text,
-        AnnotationKind::Leader,
-        AnnotationKind::Dimension,
-        AnnotationKind::Table,
-        AnnotationKind::Measure,
-    ];
 
     /// The kind of this key; none for any other.
     pub fn from_key(key: &str) -> Option<AnnotationKind> {
@@ -83,8 +66,6 @@ impl AnnotationKind {
             AnnotationKind::Leader => "Kılavuz",
             AnnotationKind::Dimension => "Ölçü",
             AnnotationKind::Table => "Tablo",
-            AnnotationKind::Coordinate => "Koordinat yazısı",
-            AnnotationKind::Station => "Km yazısı",
             AnnotationKind::Measure => "Nokta adı",
         }
     }
@@ -97,7 +78,7 @@ impl AnnotationKind {
             | AnnotationKind::Leader
             | AnnotationKind::Dimension
             | AnnotationKind::Table => 2.5,
-            AnnotationKind::Coordinate | AnnotationKind::Station | AnnotationKind::Measure => 2.0,
+            AnnotationKind::Measure => 2.0,
         }
     }
 }
@@ -134,12 +115,6 @@ pub struct AnnotationHeights {
     pub table: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
-    pub coordinate: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
-    pub station: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub measure: Option<f64>,
 }
 
@@ -151,8 +126,6 @@ impl AnnotationHeights {
             AnnotationKind::Leader => self.leader,
             AnnotationKind::Dimension => self.dimension,
             AnnotationKind::Table => self.table,
-            AnnotationKind::Coordinate => self.coordinate,
-            AnnotationKind::Station => self.station,
             AnnotationKind::Measure => self.measure,
         }
     }
@@ -163,8 +136,6 @@ impl AnnotationHeights {
             AnnotationKind::Leader => &mut self.leader,
             AnnotationKind::Dimension => &mut self.dimension,
             AnnotationKind::Table => &mut self.table,
-            AnnotationKind::Coordinate => &mut self.coordinate,
-            AnnotationKind::Station => &mut self.station,
             AnnotationKind::Measure => &mut self.measure,
         }
     }

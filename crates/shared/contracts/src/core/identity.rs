@@ -403,7 +403,7 @@ pub fn migrate_v1(snapshot: DocumentSnapshotV1) -> Result<DocumentSnapshotV2, St
         version: DOCUMENT_VERSION_2,
         name,
         settings: ProjectSettings {
-            workspace: settings.project_type(),
+            workspace: settings.workspace,
             ..settings
         },
         origin,

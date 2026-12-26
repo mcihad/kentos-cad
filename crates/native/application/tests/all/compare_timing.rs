@@ -17,7 +17,7 @@ fn parcels(n: u32) -> Document {
             "pts":[{"x":x,"y":y},{"x":x + 10.0,"y":y},{"x":x + 10.0,"y":y + 10.0},{"x":x,"y":y + 10.0}]}));
     }
     let snapshot = json!({"format":"kentos.document","version":1,"name":"Fark","settings":{"srid":5256,
-        "lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000,"workspace":"gis"},
+        "lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000,"workspace":"cad"},
         "origin":{"x":0,"y":0},"layers":[{"id":"parsel","name":"Parsel","type":"layer","visible":true,"locked":false,
         "expanded":true,"style":{"color":"fg","lineType":"continuous","lineWeight":0.18},"children":[]}],
         "activeLayer":"parsel","entities":entities,"styles":{"items":[],"categories":[]}});
