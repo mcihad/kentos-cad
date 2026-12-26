@@ -53,6 +53,8 @@ pub struct ImportPlan {
 #[derive(Debug, PartialEq)]
 pub struct Applied {
     pub slots: Vec<Slot>,
+    /// Each one's place among the objects given.
+    pub places: Vec<usize>,
     /// The names of the layers made.
     pub created: Vec<String>,
     /// The layers made as `(id, name)`, in the tree's order, and the group
@@ -702,6 +704,7 @@ fn apply_inner(
     let styles = added_styles;
     Ok(Applied {
         slots,
+        places,
         created: made.names(),
         targets: targets_of(&prepared),
         made: made.layers,

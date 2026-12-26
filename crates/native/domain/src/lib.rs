@@ -55,6 +55,7 @@ mod deliveries;
 pub mod derived_roles;
 mod element_types;
 pub mod escape;
+pub mod file_base;
 pub mod fire_elements;
 pub mod fire_use;
 mod form_answers;

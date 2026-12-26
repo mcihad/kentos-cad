@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 
 use kentos_commands::{AngleUnit, DxfWriteInput, DxfWriteLayer, Entity, LayerNodeType};
 use kentos_domain::Document;
+use kentos_native_application::cad_layouts::SheetItems;
 use kentos_project::format::Format;
 
 /// Shared wording for the desktop's preview and the native export report.
@@ -95,8 +96,29 @@ pub(crate) fn mask_loss(
     })
 }
 
+/// The whole drawing as Kaydet writes it (docs/adr/9510): every layer, the ones without objects too, and which item
+/// each object of its sheets is.
+pub fn whole_input(doc: &Document) -> (DxfWriteInput, Vec<SheetItems>) {
+    let (mut input, sheets) = named_input(doc, &by_layer(doc, doc.entities()));
+    let mut layers: Vec<DxfWriteLayer> = Vec::new();
+    for l in doc.layers().leaves() {
+        layers.extend(write_layer(doc, &l.id));
+    }
+    input.layers = layers;
+    // What DXF cannot say of a polyline is said in the report; the KentOS document keeps it.
+    input.allow_polyline_loss = true;
+    (input, sheets)
+}
+
 /// The writer's input for `chosen` (from [`by_layer`]).
 pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteInput {
+    named_input(doc, chosen).0
+}
+
+fn named_input(
+    doc: &Document,
+    chosen: &[(String, Vec<&Entity>)],
+) -> (DxfWriteInput, Vec<SheetItems>) {
     // Design options (docs/adr/0788 §5): DXF gets the drawing as it shows, the main model and each set's primary;
     // the other options are not written and are said.
     let option_out = doc.option_out();
@@ -275,7 +297,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             lines: Vec::new(),
         });
     }
-    let (layouts, layout_notes) = kentos_native_application::cad_layouts::export(doc);
+    let (layouts, layout_notes, sheets) = kentos_native_application::cad_layouts::export_named(doc);
     notes.extend(layout_notes);
     let settings = doc.settings();
     if settings
@@ -350,7 +372,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
     }
     let (pictures, picture_notes) = crate::cad_picture_files::of(doc, &entities);
     notes.extend(picture_notes);
-    DxfWriteInput {
+    let input = DxfWriteInput {
         pictures,
         views: settings.named_views.clone(),
         allow_polyline_loss: false,
@@ -383,5 +405,6 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
         dimension_styles: settings.dimension_styles.clone(),
         // The project's table styles as TABLESTYLE objects (docs/adr/1128 §3).
         table_styles: settings.table_styles.clone(),
-    }
+    };
+    (input, sheets)
 }

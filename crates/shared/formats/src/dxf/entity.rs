@@ -135,6 +135,13 @@ pub enum Kind {
         prompt: Option<String>,
         /// An ATTDEF whose value is fixed (flag 2): a text of the block.
         constant: bool,
+        /// An ATTDEF asked for twice (flag 4), and one that takes its default unasked (8).
+        verify: bool,
+        preset: bool,
+        /// A multiline attribute's lines: the MTEXT embedded in its record (101).
+        lines: Option<Box<Kind>>,
+        /// An ATTDEF or ATTRIB whose text stays where the definition puts it (280 after its tag).
+        locked: bool,
     },
     MText {
         p: P3,
@@ -429,6 +436,43 @@ fn common(list: &[Pair<'_>], dec: Decoder) -> Result<Common, Unreadable> {
     })
 }
 
+/// An MTEXT's groups.
+fn mtext(g: &Groups<'_, '_>) -> Result<Kind, Unreadable> {
+    // The text is split over 3 groups (250-character chunks) and a final 1.
+    let mut text = String::new();
+    for p in g.list.iter().filter(|p| p.code == 3 || p.code == 1) {
+        text.push_str(&g.dec.string(p.value));
+    }
+    Ok(Kind::MText {
+        p: g.point_or_zero(10)?,
+        height: g.num_or(40, 0.0)?,
+        attach: g.int(71),
+        xdir: g.point(11)?,
+        rotation: g.num(50)?,
+        text,
+        width: g.num_or(41, 0.0)?,
+        spacing: g.num_or(44, 1.0)?,
+        fill: g.int(90),
+        style: g.string(7),
+    })
+}
+
+/// The MTEXT embedded in a multiline attribute's record; none where there is none to read.
+fn embedded_lines(all: &[Pair<'_>], dec: Decoder) -> Option<Box<Kind>> {
+    let from = all.iter().position(|p| p.code == 101)? + 1;
+    let list = &all[from..];
+    let end = list.iter().position(|p| p.code == 1001);
+    let g = Groups {
+        list: &list[..end.unwrap_or(list.len())],
+        dec,
+    };
+    match mtext(&g) {
+        Ok(Kind::MText { text, .. }) if text.trim().is_empty() => None,
+        Ok(m) => Some(Box::new(m)),
+        Err(_) => None,
+    }
+}
+
 /// An entity from its type name and groups; `after` are the VERTEX or ATTRIB entities that followed it.
 pub fn parse(
     name: &str,
@@ -587,27 +631,19 @@ pub fn parse(
                 },
                 prompt: (name == "ATTDEF").then(|| g.string(3)),
                 constant: name == "ATTDEF" && g.int(70) & 2 == 2,
+                verify: name == "ATTDEF" && g.int(70) & 4 == 4,
+                preset: name == "ATTDEF" && g.int(70) & 8 == 8,
+                lines: attribute.then(|| embedded_lines(all, dec)).flatten(),
+                // An earlier 280 is the record's version.
+                locked: attribute
+                    && list
+                        .iter()
+                        .skip_while(|p| p.code != 2)
+                        .find(|p| p.code == 280)
+                        .is_some_and(|p| parse_int(p.text()) == Some(1)),
             }
         }
-        "MTEXT" => {
-            // The text is split over 3 groups (250-character chunks) and a final 1.
-            let mut text = String::new();
-            for p in list.iter().filter(|p| p.code == 3 || p.code == 1) {
-                text.push_str(&dec.string(p.value));
-            }
-            Kind::MText {
-                p: g.point_or_zero(10)?,
-                height: g.num_or(40, 0.0)?,
-                attach: g.int(71),
-                xdir: g.point(11)?,
-                rotation: g.num(50)?,
-                text,
-                width: g.num_or(41, 0.0)?,
-                spacing: g.num_or(44, 1.0)?,
-                fill: g.int(90),
-                style: g.string(7),
-            }
-        }
+        "MTEXT" => mtext(&g)?,
         "SOLID" | "TRACE" | "3DFACE" => {
             let a = g.point_or_zero(10)?;
             let b = g.point_or_zero(11)?;

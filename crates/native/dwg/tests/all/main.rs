@@ -281,6 +281,7 @@ fn the_kentos_document_survives_every_dwg_version() {
         document: (0..600_001u32)
             .map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8)
             .collect(),
+        links: Some((0..300_000u32).map(|i| (i % 253) as u8).collect()),
     };
     let (dxf, _) = kentos_formats::dxf::write_with(&input, Some(&own));
     let (plain, _) = kentos_formats::dxf::write_with(&input, None);

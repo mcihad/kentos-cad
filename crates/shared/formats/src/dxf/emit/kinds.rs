@@ -196,6 +196,10 @@ impl<'l> Emitter<'l> {
                 tag,
                 prompt,
                 constant,
+                verify,
+                preset,
+                lines,
+                locked,
             } => {
                 // An attribute definition (ATTDEF, docs/adr/0144 §7).
                 if let Some(prompt) = prompt {
@@ -216,8 +220,17 @@ impl<'l> Emitter<'l> {
                         &def,
                         tag,
                         prompt,
-                        *hidden,
-                        *constant,
+                        kentos_contracts::AttributeOptions {
+                            invisible: *hidden,
+                            constant: *constant,
+                            verify: *verify,
+                            preset: *preset,
+                            // A constant one is the definition's own everywhere: it has no place of an insert's.
+                            movable: !*locked && !*constant,
+                            multiline: lines.is_some(),
+                            ..Default::default()
+                        },
+                        lines.as_deref(),
                         b(),
                         e,
                     );
@@ -230,6 +243,10 @@ impl<'l> Emitter<'l> {
                     );
                 }
                 let start = self.out.entities.len();
+                if let Some(lines) = lines {
+                    self.lines(ctx, ext, lines, b(), e);
+                    return;
+                }
                 self.text(
                     ctx,
                     ext,
@@ -342,6 +359,16 @@ impl<'l> Emitter<'l> {
                 let mut attrs: BTreeMap<String, String> = attribs
                     .iter()
                     .filter_map(|a| match &a.kind {
+                        Kind::Text {
+                            tag,
+                            lines: Some(lines),
+                            ..
+                        } if !tag.is_empty() => match &**lines {
+                            Kind::MText { text, .. } => {
+                                Some((tag.clone(), mtext_content(&caret_decode(text)).text))
+                            }
+                            _ => None,
+                        },
                         Kind::Text { tag, text, .. } if !tag.is_empty() => {
                             Some((tag.clone(), text.clone()))
                         }
@@ -420,7 +447,9 @@ impl<'l> Emitter<'l> {
                     return;
                 }
                 let clip = self.clip_of(e, name);
-                if self.keep_insert(ctx, e, &layer, name, &placed, (attrs, clip.clone())) {
+                let moved = self.moved_attributes(ctx, name, &placed, attribs);
+                let own = (attrs, moved, clip.clone());
+                if self.keep_insert(ctx, e, &layer, name, &placed, own) {
                     // Its values are the insert's attributes (docs/adr/0144 §7): the insert shows
                     // those its definition defines; any other shown one comes in as a text too.
                     let defined = self.defined_tags(name);

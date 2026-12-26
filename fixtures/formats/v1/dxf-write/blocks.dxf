@@ -1442,6 +1442,8 @@ Direk numarası
 No
  70
 0
+280
+1
 1001
 KENTOS
 1002
@@ -1482,6 +1484,8 @@ Lamba türü
 Tür
  70
 0
+280
+1
   0
 ATTDEF
   5
@@ -1514,6 +1518,8 @@ AcDbAttributeDefinition
 Kol_boyu
  70
 0
+280
+1
 1001
 KENTOS
 1002
@@ -1698,6 +1704,8 @@ No
 0
  74
 3
+280
+1
   0
 ATTRIB
   5
@@ -1742,6 +1750,8 @@ Tür
 0
  74
 3
+280
+1
   0
 ATTRIB
   5
@@ -1786,6 +1796,8 @@ Kol_boyu
 0
  74
 3
+280
+1
   0
 ATTRIB
   5
@@ -1814,6 +1826,8 @@ AcDbAttribute
 Malzeme
  70
 1
+280
+0
   0
 SEQEND
   5
@@ -1884,6 +1898,8 @@ AcDbAttribute
 No
  70
 0
+280
+1
   0
 ATTRIB
   5
@@ -1912,6 +1928,8 @@ AcDbAttribute
 Tür
  70
 0
+280
+1
   0
 ATTRIB
   5
@@ -1944,6 +1962,8 @@ AcDbAttribute
 Kol_boyu
  70
 0
+280
+1
   0
 SEQEND
   5

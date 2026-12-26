@@ -38,6 +38,8 @@ mod pens;
 #[path = "headless/scales.rs"]
 mod scales;
 
+#[path = "headless/cad_keep.rs"]
+mod cad_keep;
 #[path = "headless/cad_open.rs"]
 mod cad_open;
 #[path = "headless/cad_save.rs"]

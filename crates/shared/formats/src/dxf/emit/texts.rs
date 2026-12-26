@@ -184,15 +184,14 @@ impl<'l> Emitter<'l> {
         })
     }
 
-    /// An attribute definition (ATTDEF, docs/adr/0144 §7). A constant one is
-    /// a text wherever it is (the block's fixed text). Otherwise, in a block
-    /// read as a definition it is one of the definition's attributes: its
-    /// tag, prompt and default, placed as a text is (docs/adr/0145 §7: an
-    /// aligned or fitted one measured by its default, else its tag); an invisible
-    /// one is not taken (the inserts' values stay their attributes); one
-    /// without a tag, or with a tag taken before, is left out; each is said.
-    /// Outside a definition (the drawing, an opened block) it is no drawing
-    /// object: nothing, as ever (an insert's ATTRIBs carry the values).
+    /// An attribute definition (ATTDEF, docs/adr/0144 §7). In a block read as a
+    /// definition it is one of the definition's attributes: its tag, prompt,
+    /// default and modes (docs/adr/9510), placed as a text is (docs/adr/0145 §7:
+    /// an aligned or fitted one measured by its default, else its tag); one
+    /// without a tag, or with a tag taken before, is left out and said.
+    /// Outside a definition (the drawing, an opened block) a constant one is
+    /// the text it shows and any other is no drawing object: nothing, as ever
+    /// (an insert's ATTRIBs carry the values).
     #[allow(clippy::too_many_arguments)]
     pub(super) fn attribute_definition(
         &mut self,
@@ -200,13 +199,17 @@ impl<'l> Emitter<'l> {
         t: &Text<'_>,
         tag: &str,
         prompt: &str,
-        hidden: bool,
-        constant: bool,
+        mut options: kentos_contracts::AttributeOptions,
+        lines: Option<&Kind>,
         b: EntityBase,
         e: &Parsed,
     ) {
         const WHAT: &str = "Blok öznitelik tanımı (ATTDEF)";
-        if constant {
+        let defines = self.defining && ctx.definition && ctx.tf.is_identity();
+        if options.constant && !defines {
+            if options.invisible {
+                return;
+            }
             self.note(
                 "Sabit öznitelik (ATTDEF)",
                 "değeri değişmeyen öznitelik yazı olarak alındı",
@@ -217,15 +220,8 @@ impl<'l> Emitter<'l> {
                 t.style, b, e,
             );
         }
-        if !(self.defining && ctx.definition && ctx.tf.is_identity()) {
+        if !defines {
             return;
-        }
-        if hidden {
-            return self.skip(
-                "Görünmez öznitelik tanımı (ATTDEF)",
-                "tanıma alınmadı; yerleştirmelerdeki değerleri öznitelik olarak kalır",
-                e.line,
-            );
         }
         let tag = tag.trim();
         if tag.is_empty() {
@@ -238,6 +234,26 @@ impl<'l> Emitter<'l> {
             let why = format!("“{tag}” etiketi blokta ikinci kez var; ilki alındı");
             return self.skip(WHAT, &why, e.line);
         }
+        // A multiline one is as its embedded MTEXT stands (docs/adr/9510).
+        if let Some(text) = lines.and_then(|l| self.lines_text(ctx, t.ext, l, e)) {
+            let prompt = text_codes(&caret_decode(prompt));
+            options.box_width = text.paragraph.box_width;
+            // A definition without a default shows its tag.
+            let default = (!t.text.trim().is_empty()).then(|| text.text.clone());
+            self.out.attributes.push(AttributeDefinition {
+                options,
+                tag: tag.to_owned(),
+                prompt: (!prompt.trim().is_empty()).then_some(prompt),
+                value: default,
+                p: text.p,
+                height: text.height,
+                rotation: text.rotation,
+                align: text.align,
+                width_factor: text.width_factor,
+            });
+            return;
+        }
+        options.multiline = false;
         let value = text_codes(&caret_decode(t.text));
         let words = if value.trim().is_empty() {
             tag.to_owned()
@@ -254,7 +270,7 @@ impl<'l> Emitter<'l> {
             Ok((Some((p, rotation, height, widen)), f)) => {
                 let prompt = text_codes(&caret_decode(prompt));
                 self.out.attributes.push(AttributeDefinition {
-                    options: Default::default(),
+                    options,
                     tag: tag.to_owned(),
                     prompt: (!prompt.trim().is_empty()).then_some(prompt),
                     value: (!value.trim().is_empty()).then_some(value),
@@ -266,6 +282,136 @@ impl<'l> Emitter<'l> {
                 });
             }
         }
+    }
+
+    /// A multiline attribute's lines as a multi-line text.
+    pub(super) fn lines(&mut self, ctx: &Ctx, ext: P3, lines: &Kind, b: EntityBase, e: &Parsed) {
+        if let Kind::MText {
+            p,
+            height,
+            attach,
+            xdir,
+            rotation,
+            text,
+            width,
+            spacing,
+            fill,
+            style,
+        } = lines
+        {
+            self.mtext(
+                ctx, ext, *p, *height, *attach, *xdir, *rotation, text, *width, *spacing, *fill,
+                style, b, e,
+            );
+        }
+    }
+
+    /// [`Self::lines`] as the text it is, nothing drawn.
+    fn lines_text(
+        &mut self,
+        ctx: &Ctx,
+        ext: P3,
+        lines: &Kind,
+        e: &Parsed,
+    ) -> Option<kentos_contracts::TextEntity> {
+        let start = self.out.entities.len();
+        self.lines(ctx, ext, lines, base("0", None, None), e);
+        let made = self
+            .out
+            .entities
+            .pop()
+            .filter(|_| self.out.entities.len() == start)?;
+        match made {
+            Entity::Text(t) => Some(t),
+            _ => None,
+        }
+    }
+
+    /// Where an insert of the block `name` shows its movable attributes away from the definition's places
+    /// (docs/adr/9510): each such ATTRIB's point in the definition's coordinates.
+    pub(super) fn moved_attributes(
+        &mut self,
+        ctx: &Ctx,
+        name: &str,
+        placed: &Placed,
+        attribs: &[Parsed],
+    ) -> std::collections::BTreeMap<String, Vec2> {
+        let mut out = std::collections::BTreeMap::new();
+        let Some((base, defined)) = self.attribute_points.get(&name.to_uppercase()).cloned() else {
+            return out;
+        };
+        let [sx, sy, _] = placed.scale;
+        if sx == 0.0 || sy == 0.0 {
+            return out;
+        }
+        let (sn, cs) = crate::math::sin_cos_deg(placed.rotation);
+        for a in attribs {
+            let Kind::Text {
+                p,
+                p2,
+                height,
+                rotation,
+                text,
+                halign,
+                valign,
+                width,
+                style,
+                tag,
+                lines,
+                locked: false,
+                ..
+            } = &a.kind
+            else {
+                continue;
+            };
+            let wanted = tag.trim().to_uppercase();
+            let Some((name, at, align)) = defined
+                .iter()
+                .find(|(file, ..)| *file == wanted)
+                .map(|(_, name, at, align)| (name, *at, *align))
+            else {
+                continue;
+            };
+            let multi = lines
+                .as_deref()
+                .and_then(|l| self.lines_text(ctx, a.common.extrusion, l, a));
+            // The points compare only when both are the same corner of the text.
+            let mirrored = sx * sy < 0.0;
+            if let Some(t) = multi {
+                if same_corner(align, t.align, mirrored) {
+                    let far = t.height * 1e-3;
+                    note_moved(&mut out, (name, at), t.p, far, (base, placed), (sn, cs));
+                }
+                continue;
+            }
+            if !same_corner(align, justify::align_of(*halign, *valign), mirrored)
+                || matches!(*halign, justify::ALIGNED | justify::FIT)
+            {
+                continue;
+            }
+            let words = text_codes(&caret_decode(text));
+            let t = Text {
+                ext: a.common.extrusion,
+                p: *p,
+                p2: *p2,
+                height: *height,
+                rotation: *rotation,
+                text,
+                halign: *halign,
+                valign: *valign,
+                width: *width,
+                style,
+            };
+            let Ok(f) = self.text_frame(ctx, &t, &words, a) else {
+                continue;
+            };
+            let Some((world, ..)) = mapped_text(f.m, f.anchor, f.rotation, f.height) else {
+                continue;
+            };
+            let far = f.height * 1e-3;
+            note_moved(&mut out, (name, at), world, far, (base, placed), (sn, cs));
+        }
+        out
     }
 
     /// The tags a block's attribute definitions show (visible, not constant):
@@ -488,5 +634,40 @@ impl<'l> Emitter<'l> {
                 e.line,
             );
         }
+    }
+}
+
+/// Whether an insert's text with the alignment `seen` stands on the point its definition's `defined` names: in a
+/// `mirrored` insert a text that stays readable is held by the corner across.
+fn same_corner(
+    defined: Option<kentos_contracts::TextAlign>,
+    seen: Option<kentos_contracts::TextAlign>,
+    mirrored: bool,
+) -> bool {
+    let shares = |a: Option<kentos_contracts::TextAlign>| {
+        a.map_or((0.0, 0.0), |a| (a.along(), a.up().max(0.0)))
+    };
+    let ((a, u), (b, w)) = (shares(defined), shares(seen));
+    defined == seen || mirrored && ((a == b && u + w == 1.0) || (a + b == 1.0 && u == w))
+}
+
+/// Keeps an attribute's point `world` in its definition's coordinates when it is farther than `far` (a thousandth of
+/// its height) from where the definition puts it.
+fn note_moved(
+    out: &mut std::collections::BTreeMap<String, Vec2>,
+    (name, at): (&str, Vec2),
+    world: Vec2,
+    far: f64,
+    (base, placed): (Vec2, &Placed),
+    (sn, cs): (f64, f64),
+) {
+    let [sx, sy, _] = placed.scale;
+    let (x, y) = (world.x - placed.p[0], world.y - placed.p[1]);
+    let local = v(
+        base.x + (cs * x + sn * y) / sx,
+        base.y + (cs * y - sn * x) / sy,
+    );
+    if hypot(local.x - at.x, local.y - at.y) * sx.abs().max(sy.abs()) > far {
+        out.insert(name.to_owned(), local);
     }
 }

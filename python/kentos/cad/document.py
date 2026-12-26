@@ -558,8 +558,9 @@ class Document:
         """Saves to ``path``, or where it was read from, as the kind its name says: ``.dwg`` or ``.dxf``.
         The file keeps the whole KentOS drawing in itself, so it opens here as it was; the file before it stays
         beside it as ``.bak``. The bytes are read back before they replace the old ones; a failed save leaves them as
-        they were. Another program's DWG or DXF is not replaced (``source_overwrite``); an NCZ is only read and
-        no other kind of file is written (``invalid_file_path``). Saved to a path, the drawing is that file's from then on."""
+        they were. A drawing opened from another program's DWG or DXF is written into that file: what KentOS does not
+        read of it stays as it was. Another drawing's file is not replaced, nor one changed on disk since it was opened
+        (``source_overwrite``); an NCZ is only read and no other kind of file is written (``invalid_file_path``). Saved to a path, the drawing is that file's from then on."""
         raw = json.loads(_host(self._session.save, None if path is None else os.fspath(path)))
         return Saved(Path(raw["path"]), int(raw["bytes"]), str(raw["revision"]), raw.get("report"))
 

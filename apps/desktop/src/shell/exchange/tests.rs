@@ -845,7 +845,15 @@ fn a_dxfs_attribute_definitions_come_in_with_its_blocks() {
         .find(|b| b.name == "ROGAR")
         .expect("ROGAR");
     let tags: Vec<&str> = rogar.attributes.iter().map(|a| a.tag.as_str()).collect();
-    assert_eq!(tags, ["NO", "KOT", "ORTA"]);
+    // The invisible and the constant one too, each with its mode (docs/adr/9510).
+    assert_eq!(tags, ["NO", "KOT", "GIZLI", "SABIT", "ORTA"]);
+    let modes: Vec<(bool, bool)> = rogar
+        .attributes
+        .iter()
+        .map(|a| (a.options.invisible, a.options.constant))
+        .collect();
+    let plain = (false, false);
+    assert_eq!(modes, [plain, plain, (true, false), (false, true), plain]);
     let valued = model.entities().find_map(|e| match e {
         Entity::Insert(i) if i.block == rogar.id && !i.base.attrs.is_empty() => {
             i.base.attrs.get("NO").cloned()
@@ -913,7 +921,8 @@ fn a_blocks_attributes_go_out_to_dxf_and_come_back() {
             })
             .expect("the insert written");
         let mut shown = i.base.attrs.clone();
-        for a in &rogar.attributes {
+        // A constant one's value is its definition's.
+        for a in rogar.attributes.iter().filter(|a| !a.options.constant) {
             let value = i
                 .base
                 .attrs

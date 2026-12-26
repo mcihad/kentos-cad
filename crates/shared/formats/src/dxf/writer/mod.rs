@@ -19,6 +19,7 @@
 //! (docs/adr/0144 §5, `blocks.rs`).
 
 mod attached;
+mod attribute_lines;
 mod blocks;
 mod entities;
 pub(crate) use entities::OneLine;
@@ -35,6 +36,7 @@ pub fn rounded_weight(mm: f64) -> f64 {
     layers::line_weight(mm).0 as f64 / 100.0
 }
 mod template;
+pub(super) use template::FIRST_FREE;
 mod views;
 
 pub use input::{WriteInput, input_from_json};
@@ -234,7 +236,7 @@ pub(crate) fn arial_fit(line: &str, bold: bool) -> Option<f64> {
 
 /// Handles for the drawing's own records and entities, after the template's.
 pub(crate) struct Handles {
-    next: u64,
+    pub(super) next: u64,
 }
 
 impl Handles {
@@ -386,8 +388,53 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
     write_with(input, None)
 }
 
+/// Where the input's objects are in a file written: how many bytes each one's records take, in the file's order. What
+/// a save that keeps another program's file compares and copies (`dxf::keep`).
+#[derive(Clone, Debug, Default)]
+pub struct Places {
+    /// The drawing's objects by their ids.
+    pub model: Vec<(u32, usize)>,
+    /// A block's objects under its name in the file; its attribute definitions come after them.
+    pub blocks: Vec<(String, Vec<usize>)>,
+    /// A sheet's objects under its name; its view windows come after them.
+    pub layouts: Vec<(String, Vec<usize>)>,
+    /// The names the drawing's layers, styles and blocks have in the file.
+    pub names: Vec<Named>,
+}
+
+/// A layer, a style or a block (by its id) in the file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Named {
+    /// The symbol table: LAYER, STYLE, DIMSTYLE or BLOCK_RECORD.
+    pub table: &'static str,
+    pub id: String,
+    pub name: String,
+}
+
 /// [`write`] with the KentOS document the file keeps beside its own drawing (`dxf::own`, docs/adr/9501).
 pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<u8>, ExportReport) {
+    write_all(input, own, (false, false), &mut Places::default())
+}
+
+/// The drawing's own file (Kaydet): [`write_with`] with the blocks nothing places too, and where each object is in it.
+/// `embeds`: a multiline attribute's lines are embedded in its record, for a file of the 2018 format on or a DWG.
+pub fn write_saved(
+    input: &DxfWriteInput,
+    own: Option<&super::own::Own>,
+    embeds: bool,
+) -> (Vec<u8>, ExportReport, Places) {
+    let mut places = Places::default();
+    let (bytes, report) = write_all(input, own, (true, embeds), &mut places);
+    (bytes, report, places)
+}
+
+/// `every`: the blocks nothing places too; `embeds` as [`write_saved`] says it.
+fn write_all(
+    input: &DxfWriteInput,
+    own: Option<&super::own::Own>,
+    (every, embeds): (bool, bool),
+    places: &mut Places,
+) -> (Vec<u8>, ExportReport) {
     // A local project's drawing is written in its unit (docs/adr/0165 §2).
     let unit = input.unit.unwrap_or(DrawingUnit::M);
     let to = units::to_unit(unit);
@@ -431,6 +478,13 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
     // The associative hatches and their sources take their handles first (docs/adr/0333 §3).
     let ties = hatch_ties::ties_of(input, &mut handles);
     let mut layers = Layers::new(&input.layers, &mut report);
+    places.names.extend(input.layers.iter().filter_map(|l| {
+        Some(Named {
+            table: "LAYER",
+            id: l.id.clone(),
+            name: layers.name_of(&l.id)?.to_owned(),
+        })
+    }));
     let viewport_no_plot = if input
         .layouts
         .iter()
@@ -456,7 +510,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
     let mut blocks = Out::default();
     let mut records = Vec::new();
     // The blocks the objects place, each written before the inserts of it (docs/adr/0144 §5).
-    let order = blocks::order(&input.blocks, &input.entities);
+    let order = blocks::order(&input.blocks, &input.entities, every);
     let names = blocks::names(order.iter().copied(), &mut report);
     let mut defined: HashMap<BlockId, Written> = HashMap::new();
     // The objects pictures, masks and clipped inserts need beside them (docs/adr/9503).
@@ -489,10 +543,16 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
         .iter()
         .map(|s| (s.id.clone(), handles.take()))
         .collect();
+    places.names.extend(style_names.named());
     for def in order {
         let Some(name) = names.get(&def.id) else {
             continue;
         };
+        places.names.push(Named {
+            table: "BLOCK_RECORD",
+            id: def.id.to_text(),
+            name: name.clone(),
+        });
         let record = handles.take();
         let mut objects = Out::default();
         let extent = {
@@ -529,10 +589,15 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 attached: &mut attached,
                 dictionary: None,
                 link: None,
+                embeds,
             };
+            let mut lengths = Vec::with_capacity(def.entities.len());
             for e in &def.entities {
+                let from = w.out.s.len();
                 w.entity(e);
+                lengths.push(w.out.s.len() - from);
             }
+            places.blocks.push((name.clone(), lengths));
             points |= w.points;
             w.extent
         };
@@ -544,7 +609,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
             (record, name),
             def,
             &objects,
-            &tags,
+            (&tags, embeds),
         );
         // Its insertion unit (docs/adr/0315 §4): the file's, its numbers being in it; 0 for a unitless block.
         let code = if def.units == Some(kentos_contracts::BlockUnits::Unitless) {
@@ -560,6 +625,7 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 base: def.base,
                 extent,
                 tags,
+                modes: def.attributes.iter().map(|a| a.options.clone()).collect(),
                 heights,
             },
         );
@@ -598,14 +664,18 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
             attached: &mut attached,
             dictionary: None,
             link: None,
+            embeds,
         };
         // In their drawing order (docs/adr/0260 §5): a DXF reader draws a file's objects in its order.
         let mut drawn: Vec<&kentos_contracts::Entity> = input.entities.iter().collect();
         if drawn.iter().any(|e| e.base().look.order.is_some()) {
             drawn.sort_by_key(|e| e.base().look.order.unwrap_or(0));
         }
+        places.model.reserve(drawn.len());
         for e in drawn {
+            let from = w.out.s.len();
             w.entity(e);
+            places.model.push((e.base().id, w.out.s.len() - from));
         }
         points |= w.points;
         w.extent
@@ -656,10 +726,15 @@ pub fn write_with(input: &DxfWriteInput, own: Option<&super::own::Own>) -> (Vec<
                 attached: &mut attached,
                 dictionary: None,
                 link: None,
+                embeds,
             };
+            let mut lengths = Vec::with_capacity(objects.len());
             for e in &objects {
+                let from = w.out.s.len();
                 w.entity(e);
+                lengths.push(w.out.s.len() - from);
             }
+            places.layouts.push((paper.data.name.clone(), lengths));
         }
         // The overall paper editor is viewport 1. DWG does not persist DXF
         // viewport IDs; a real first record keeps model frames numbered >=2.

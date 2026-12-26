@@ -93,7 +93,7 @@ pub(crate) fn run_typed_with_progress(
                     },
                     CallOp::Execute => {
                         let written=if matches!(command,FILE_EXPORT_DXF|kentos_commands::FILE_EXPORT_DWG) {
-                            write_cad_bytes(doc,&path,&bytes,typed.overwrite)
+                            write_cad_files(doc,&path,&bytes,typed.overwrite,&serde_json::to_value(&output).unwrap_or(Value::Null)["report"])
                         } else {write_guarded(&path,&bytes,typed.overwrite)};
                         if let Err(refused) = written {
                             return Ok((CommandResult::Failed { error: *refused }, None));

@@ -13,6 +13,7 @@ use acadrust::{DwgReader, DwgWriter, DxfReader, DxfVersion, DxfWriter};
 use kentos_contracts::{DwgVersion, DxfReadOptions, ImportResult};
 use kentos_formats::watch::{Quiet, STOPPED, Watch};
 
+pub mod keep;
 pub mod regions;
 
 /// The DWG codec: acadrust, from its repository's main and never pinned (docs/adr/8053); its version and revision are
@@ -543,6 +544,16 @@ pub fn read_bridge(
     options: &DxfReadOptions,
     watch: &mut dyn Watch,
 ) -> Result<ImportResult, Error> {
+    Ok(read_bridge_traced(bridge, options, watch)?.0)
+}
+
+/// [`read_bridge`] with the records behind the objects read, by their handles, which are the DWG's own
+/// (`kentos_formats::dxf::read_traced`).
+pub fn read_bridge_traced(
+    bridge: &Bridge,
+    options: &DxfReadOptions,
+    watch: &mut dyn Watch,
+) -> Result<(ImportResult, Option<kentos_formats::dxf::trace::Trace>), Error> {
     let Bridge {
         dxf,
         stats,
@@ -554,13 +565,9 @@ pub fn read_bridge(
     let mut phase = kentos_formats::watch::Steps(|done: u64, total: u64| {
         watch.step(400 + done.saturating_mul(600) / total.max(1), 1000)
     });
-    let mut result = kentos_formats::dxf::read_checked_watched_within(
-        dxf,
-        options,
-        &mut phase,
-        MAX_BRIDGE_BYTES,
-    )
-    .map_err(|e| error(e.code, e.message))?;
+    let (mut result, trace) =
+        kentos_formats::dxf::read_traced(dxf, options, &mut phase, MAX_BRIDGE_BYTES)
+            .map_err(|e| error(e.code, e.message))?;
     result.report.source.retain(|f| f.label != "Sürüm");
     for (label, value) in [
         ("Kaynak biçimi", "DWG".to_owned()),
@@ -676,7 +683,7 @@ pub fn read_bridge(
             lines: Vec::new(),
         });
     }
-    Ok(result)
+    Ok((result, trace))
 }
 
 /// A document's entities other than viewports, and its viewports. An external reference's own objects are not counted:

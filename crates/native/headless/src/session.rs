@@ -87,7 +87,15 @@ impl Session {
         }
         let source =
             json!({"path":path.display().to_string(), "unit":opened.unit, "report":opened.report});
-        let mut session = Self::of(opened.document, None);
+        // Another program's file that can be kept is the drawing's own: a save writes into it (docs/adr/9510). One whose
+        // KentOS document no longer fits it is not: a save would take that document out of it.
+        let kept = opened.kept == kentos_native_application::cad_own::Kept::None
+            && opened.document.file_base().is_some();
+        let mut session = Self::of(opened.document, kept.then(|| path.to_path_buf()));
+        if kept {
+            let revision = session.doc.revision();
+            session.doc.mark_saved(revision);
+        }
         session.opened_cad = Some(source);
         Ok(session)
     }
@@ -130,9 +138,10 @@ impl Session {
     }
 
     /// Saves to `path`, or where it was read from, as the kind its name says: a DWG or a DXF that keeps the whole
-    /// KentOS document in itself (docs/adr/9501); no other kind is written (docs/adr/9502). Another program's CAD
-    /// drawing is not written over: the drawing goes to a new path. The drawing is clean afterwards; the answer says
-    /// where, how much and what other programs do not see (`report`).
+    /// KentOS document in itself (docs/adr/9501); no other kind is written (docs/adr/9502). A drawing opened from
+    /// another program's file is written into that file, what KentOS does not read of it kept (docs/adr/9510); another
+    /// drawing's file is not written over. The drawing is clean afterwards; the answer says where, how much and what
+    /// other programs do not see (`report`).
     pub fn save(&mut self, path: Option<&Path>) -> Result<Value, HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(
@@ -150,39 +159,51 @@ impl Session {
                 ));
             }
         };
-        let Some(cad) = crate::cad_save::CadFile::of(&target) else {
+        let Some(cad) = crate::cad_save::CadFile::for_drawing(&self.doc, &target) else {
             return Err(HeadlessError::new(
                 "invalid_file_path",
                 crate::cad_save::NOT_SAVED,
             ));
         };
+        // A file the drawing does not stand on (an NCZ, one changed since KentOS wrote it) is only its source.
         let source = self
             .opened_cad
             .as_ref()
+            .filter(|_| self.path.is_none())
             .and_then(|o| o["path"].as_str())
             .map(PathBuf::from);
         if let Some(why) = source.and_then(|s| crate::cad_save::over_source(&target, &s)) {
             return Err(HeadlessError::new("source_overwrite", why));
         }
-        let revision = self.doc.revision();
-        // Another program's drawing holds what KentOS does not read: it is not replaced by a plain save.
-        if crate::file_commands::foreign_cad(&target) {
-            return Err(HeadlessError::new(
-                "source_overwrite",
-                format!(
-                    "{} KentOS'un kaydetmediği bir çizim; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Başka bir ad verin.",
-                    target.display()
-                ),
-            ));
+        if let Some(why) = crate::cad_save::not_replaced(&self.doc, &target) {
+            return Err(HeadlessError::new("source_overwrite", why));
         }
-        let (bytes, report) = crate::cad_save::write(&self.doc, &target, cad)?;
+        // Into another folder: the linked pictures stay found, and stay as they were when the save does not happen.
+        let own = self
+            .path
+            .clone()
+            .or_else(|| Some(PathBuf::from(self.opened_cad.as_ref()?["path"].as_str()?)));
+        let group = self.doc.begin_group("Resim yolları");
+        if let (Some(from), Some(to)) = (own.as_deref().and_then(Path::parent), target.parent()) {
+            kentos_native_application::links::follow(&mut self.doc, from, to);
+        }
+        let written = match crate::cad_save::write(&self.doc, &target, cad) {
+            Ok(written) => written,
+            Err(e) => {
+                self.doc.cancel_group(group);
+                return Err(e);
+            }
+        };
+        self.doc.end_group(group);
+        let revision = self.doc.revision();
+        self.doc.set_file_base(written.base);
         self.doc.mark_saved(revision);
         self.path = Some(target.clone());
         Ok(json!({
             "path": target.display().to_string(),
-            "bytes": bytes,
+            "bytes": written.bytes,
             "revision": revision.to_string(),
-            "report": report,
+            "report": written.report,
         }))
     }
 

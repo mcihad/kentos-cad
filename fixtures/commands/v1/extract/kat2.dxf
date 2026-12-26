@@ -113,7 +113,7 @@ $PDSIZE
   9
 $HANDSEED
   5
-60
+65
   9
 $TILEMODE
  70
@@ -585,7 +585,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-3
+4
   0
 LAYER
   5
@@ -613,7 +613,31 @@ Continuous
   0
 LAYER
   5
-5B
+5F
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Genel
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+25
+390
+13
+347
+21
+  0
+LAYER
+  5
+60
 330
 1
 100
@@ -637,7 +661,7 @@ Continuous
   0
 LAYER
   5
-5C
+61
 330
 1
 100
@@ -933,7 +957,7 @@ BLOCK_RECORD
 100
 AcDbSymbolTable
  70
-5
+6
   0
 BLOCK_RECORD
   5
@@ -1026,6 +1050,26 @@ AcDbSymbolTableRecord
 AcDbBlockTableRecord
   2
 Kapı V1
+340
+0
+ 70
+6
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+49
+330
+9
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+Kapı
 340
 0
  70
@@ -1214,6 +1258,8 @@ AcDbAttributeDefinition
 KOD
  70
 0
+280
+1
 1001
 KENTOS
 1002
@@ -1370,6 +1416,8 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
@@ -1448,6 +1496,8 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
@@ -1526,6 +1576,8 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
@@ -1604,6 +1656,8 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
@@ -1644,6 +1698,8 @@ AcDbAttributeDefinition
 KOD
  70
 2
+280
+1
 1001
 KENTOS
 1002
@@ -1771,6 +1827,76 @@ AcDbEntity
 100
 AcDbBlockEnd
   0
+BLOCK
+  5
+4B
+330
+49
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+Kapı
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+Kapı
+  1
+
+  0
+LINE
+  5
+4A
+330
+49
+100
+AcDbEntity
+  8
+0
+  6
+ByBlock
+ 62
+0
+370
+-2
+440
+16777216
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+0.875
+ 21
+0.0
+ 31
+0.0
+  0
+ENDBLK
+  5
+4C
+330
+49
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
 ENDSEC
   0
 SECTION
@@ -1779,7 +1905,7 @@ ENTITIES
   0
 INSERT
   5
-49
+4D
 330
 17
 100
@@ -1809,9 +1935,9 @@ Masa
   0
 SEQEND
   5
-4A
+4E
 330
-49
+4D
 100
 AcDbEntity
   8
@@ -1819,7 +1945,7 @@ Mobilya
   0
 INSERT
   5
-4B
+4F
 330
 17
 100
@@ -1849,9 +1975,9 @@ Sandalye
   0
 ATTRIB
   5
-4C
+50
 330
-4B
+4F
 100
 AcDbEntity
   8
@@ -1876,12 +2002,14 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
-4D
+51
 330
-4B
+4F
 100
 AcDbEntity
   8
@@ -1889,7 +2017,7 @@ Mobilya
   0
 INSERT
   5
-4E
+52
 330
 17
 100
@@ -1919,9 +2047,9 @@ Sandalye
   0
 ATTRIB
   5
-4F
+53
 330
-4E
+52
 100
 AcDbEntity
   8
@@ -1946,12 +2074,14 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
-50
+54
 330
-4E
+52
 100
 AcDbEntity
   8
@@ -1959,7 +2089,7 @@ Mobilya
   0
 INSERT
   5
-51
+55
 330
 17
 100
@@ -1987,139 +2117,71 @@ Kapı V1
   0
 INSERT
   5
-52
-330
-17
-100
-AcDbEntity
-  8
-Mobilya
-100
-AcDbBlockReference
- 66
-1
-  2
-Sandalye
- 10
-0.0
- 20
-4.0
- 30
-0.0
- 41
-1.0
- 42
-1.0
- 43
-1.0
- 50
-0.0
-  0
-ATTRIB
-  5
-53
-330
-52
-100
-AcDbEntity
-  8
-Mobilya
-100
-AcDbText
- 10
-0.0
- 20
-4.0
- 30
-0.0
- 40
-0.07158203125
-  1
-S-01
- 41
-0.902
-100
-AcDbAttribute
-  2
-KOD
- 70
-0
-  0
-SEQEND
-  5
-54
-330
-52
-100
-AcDbEntity
-  8
-Mobilya
-  0
-INSERT
-  5
-55
-330
-17
-100
-AcDbEntity
-  8
-Mobilya
-100
-AcDbBlockReference
- 66
-1
-  2
-Sandalye
- 10
-1.0
- 20
-4.0
- 30
-0.0
- 41
-1.0
- 42
-1.0
- 43
-1.0
- 50
-0.0
-  0
-ATTRIB
-  5
 56
 330
-55
+17
 100
 AcDbEntity
   8
 Mobilya
 100
-AcDbText
+AcDbBlockReference
+ 66
+1
+  2
+Sandalye
  10
-1.0
+0.0
  20
 4.0
  30
 0.0
- 40
-0.07158203125
-  1
-S-01
  41
-0.902
-100
-AcDbAttribute
-  2
-KOD
- 70
-0
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
   0
-SEQEND
+ATTRIB
   5
 57
 330
-55
+56
+100
+AcDbEntity
+  8
+Mobilya
+100
+AcDbText
+ 10
+0.0
+ 20
+4.0
+ 30
+0.0
+ 40
+0.07158203125
+  1
+S-01
+ 41
+0.902
+100
+AcDbAttribute
+  2
+KOD
+ 70
+0
+280
+1
+  0
+SEQEND
+  5
+58
+330
+56
 100
 AcDbEntity
   8
@@ -2127,7 +2189,79 @@ Mobilya
   0
 INSERT
   5
-58
+59
+330
+17
+100
+AcDbEntity
+  8
+Mobilya
+100
+AcDbBlockReference
+ 66
+1
+  2
+Sandalye
+ 10
+1.0
+ 20
+4.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+ATTRIB
+  5
+5A
+330
+59
+100
+AcDbEntity
+  8
+Mobilya
+100
+AcDbText
+ 10
+1.0
+ 20
+4.0
+ 30
+0.0
+ 40
+0.07158203125
+  1
+S-01
+ 41
+0.902
+100
+AcDbAttribute
+  2
+KOD
+ 70
+0
+280
+1
+  0
+SEQEND
+  5
+5B
+330
+59
+100
+AcDbEntity
+  8
+Mobilya
+  0
+INSERT
+  5
+5C
 330
 17
 100
@@ -2157,9 +2291,9 @@ Sandalye
   0
 ATTRIB
   5
-59
+5D
 330
-58
+5C
 100
 AcDbEntity
   8
@@ -2184,12 +2318,14 @@ AcDbAttribute
 KOD
  70
 0
+280
+1
   0
 SEQEND
   5
-5A
+5E
 330
-58
+5C
 100
 AcDbEntity
   8
@@ -2257,7 +2393,7 @@ ACAD_VISUALSTYLE
   3
 KENTOS
 350
-5D
+62
   0
 DICTIONARY
   5
@@ -3169,7 +3305,7 @@ Standard
   0
 DICTIONARY
   5
-5D
+62
 330
 A
 100
@@ -3179,17 +3315,17 @@ AcDbDictionary
   3
 BELGE
 350
-5E
+63
   3
 BELGE_0001
 350
-5F
+64
   0
 XRECORD
   5
-5E
+63
 330
-5D
+62
 100
 AcDbXrecord
 280
@@ -3201,13 +3337,13 @@ KENTOS.BELGE/1
  91
 1
   1
-244cb76e9effc2e4725980a5c98f5498642f0723778ecaf7b75b6cd530a18458
+f39a9b7d952c23a956aea0692bea7ca7d78072985db25adadfed676ec8a623a6
   0
 XRECORD
   5
-5F
+64
 330
-5D
+62
 100
 AcDbXrecord
 280

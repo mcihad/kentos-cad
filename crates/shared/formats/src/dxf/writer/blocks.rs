@@ -18,7 +18,7 @@ use std::collections::{HashMap, HashSet};
 use kentos_contracts::{BlockDefinition, BlockId, Bounds, Entity, InsertEntity, Vec2};
 
 use super::layers::{REFUSED, key, valid_name};
-use super::{Handles, Justified, Out};
+use super::{Handles, Justified, Out, attribute_lines};
 use crate::geom::v;
 use crate::math::{cos, sin};
 use crate::report::Report;
@@ -31,6 +31,8 @@ pub(super) struct Written {
     pub base: Vec2,
     pub extent: Option<Bounds>,
     pub tags: Vec<(String, String)>,
+    /// Their options, in the same order.
+    pub modes: Vec<kentos_contracts::AttributeOptions>,
     pub heights: bool,
 }
 
@@ -143,10 +145,11 @@ pub(super) fn names<'b>(
 
 /// The definitions the objects place, and those nested in them, each after
 /// the ones it holds. A definition that holds itself (through others) is
-/// written once; its insert of itself is left for the writer to say.
+/// written once; its insert of itself is left for the writer to say. `every`: those nothing places too.
 pub(super) fn order<'b>(
     blocks: &'b [BlockDefinition],
     entities: &[Entity],
+    every: bool,
 ) -> Vec<&'b BlockDefinition> {
     let by_id: HashMap<BlockId, &BlockDefinition> = blocks.iter().map(|b| (b.id, b)).collect();
     let mut done: HashSet<BlockId> = HashSet::new();
@@ -156,7 +159,8 @@ pub(super) fn order<'b>(
         Entity::Insert(i) => Some(i.block),
         _ => None,
     });
-    for root in placed {
+    let rest = blocks.iter().filter(|_| every).map(|b| b.id);
+    for root in placed.chain(rest) {
         if done.contains(&root) || !by_id.contains_key(&root) {
             continue;
         }
@@ -207,7 +211,7 @@ pub(super) fn placed(i: &InsertEntity, base: Vec2, q: Vec2) -> Vec2 {
 
 /// A definition's BLOCK: its head (name, base point, description), its
 /// objects (`body`, owned by `record`), ENDBLK. The description is one line;
-/// a line break in it becomes a space, and is said.
+/// a line break in it becomes a space, and is said. `embeds`: a multiline attribute's lines go into its record.
 pub(super) fn block(
     out: &mut Out,
     handles: &mut Handles,
@@ -215,7 +219,7 @@ pub(super) fn block(
     (record, name): (u64, &str),
     def: &BlockDefinition,
     body: &Out,
-    tags: &[(String, String)],
+    (tags, embeds): (&[(String, String)], bool),
 ) {
     let h = handles.take();
     out.str(0, "BLOCK");
@@ -270,7 +274,8 @@ pub(super) fn block(
             a.prompt.as_deref().unwrap_or(""),
         );
         let (value, prompt) = (one_line(given), one_line(asked));
-        if value != given || prompt != asked {
+        let lines = embeds && a.options.multiline;
+        if (value != given && !lines) || prompt != asked {
             report.note("Öznitelik", ONE_LINE, 0);
         }
         let h = handles.take();
@@ -296,10 +301,26 @@ pub(super) fn block(
         out.str(100, "AcDbAttributeDefinition");
         out.str(3, &prompt);
         out.str(2, tag);
-        // Its options (docs/adr/0317 §1): invisible 1, constant 2, verify 4, preset 8.
+        // Its options (docs/adr/0317 §1): invisible 1, constant 2, verify 4, preset 8; after them whether its place is
+        // locked (docs/adr/9510).
         out.int(70, attribute_flags(&a.options));
         if vertical != 0 {
             out.int(74, vertical);
+        }
+        out.int(280, i64::from(!a.options.movable));
+        if lines {
+            let lines = attribute_lines::Lines {
+                // A definition shows its tag where it has no default.
+                text: if given.is_empty() { tag } else { given },
+                p: a.p,
+                height: a.height,
+                rotation: a.rotation,
+                align: a.align,
+                width_factor: a.width_factor,
+                box_width: a.options.box_width,
+                z: None,
+            };
+            attribute_lines::embedded(out, attribute_lines::Of::Definition, &lines);
         }
         // Its own height and point in KentOS's data when the file's do not give them back exactly; docs/adr/4800: a tag
         // DXF's tags could not hold as the name is gets the name there too. Read back, the definition and its inserts'
@@ -325,8 +346,7 @@ pub(super) fn block(
     out.str(100, "AcDbBlockEnd");
 }
 
-/// An attribute's options as DXF's group 70 holds them (docs/adr/0317 §1): invisible 1, constant 2, verify 4, preset
-/// 8. The lock position bit (16) is not written: a drawing opened elsewhere moves every attribute.
+/// An attribute's options as DXF's group 70 holds them (docs/adr/0317 §1): invisible 1, constant 2, verify 4, preset 8.
 pub(super) fn attribute_flags(o: &kentos_contracts::AttributeOptions) -> i64 {
     i64::from(o.invisible)
         | i64::from(o.constant) << 1

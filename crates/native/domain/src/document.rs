@@ -85,6 +85,8 @@ pub struct Document {
     /// Whether a step works out the tables' computed cells (docs/adr/0327): not on a dry run's copy that never reads
     /// them (docs/adr/8051 §3).
     pub(crate) works_tables: bool,
+    /// The DWG or DXF the drawing was opened from or last saved to, which a save writes into (docs/adr/9510).
+    pub(crate) file_base: Option<Arc<crate::file_base::FileBase>>,
 }
 
 impl Document {
@@ -314,6 +316,7 @@ impl Document {
             generation: self.generation,
             dirty: self.dirty,
             object_isolation: self.object_isolation.clone(),
+            file_base: self.file_base.clone(),
             isolation_version: self.isolation_version,
             works_tables: self.works_tables,
         }

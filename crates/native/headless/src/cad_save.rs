@@ -4,10 +4,14 @@
 //!
 //! What is written is read back before it is a file: its document byte for byte, its drawing by its digest.
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use kentos_commands::{DwgVersion, ExportReport, codes};
 use kentos_domain::Document;
+use kentos_domain::file_base::FileBase;
+use kentos_formats::dxf::keep::NeedsWhole;
 use kentos_formats::dxf::own::{self, Own};
+use kentos_formats::dxf::trace::Trace;
 use kentos_formats::watch::{Quiet, Watch};
 use kentos_native_application::cad_own;
 
@@ -38,21 +42,33 @@ impl CadFile {
             _ => None,
         }
     }
+
+    /// [`CadFile::of`] for `doc`: a drawing that stands on a DWG is written in that DWG's version.
+    pub fn for_drawing(doc: &Document, path: &Path) -> Option<Self> {
+        let file = Self::of(path)?;
+        let own = doc.file_base().filter(|b| b.dwg);
+        match own.and_then(|b| kentos_dwg::version(&b.bytes).ok()) {
+            Some(version) if file != Self::Dxf => Some(Self::Dwg(version)),
+            _ => Some(file),
+        }
+    }
 }
 
 /// A file made in memory and read back.
 #[derive(Debug)]
 pub struct Made {
-    pub bytes: Vec<u8>,
+    pub bytes: Arc<Vec<u8>>,
     /// What the file's own objects do not carry for other programs; the KentOS document has it all.
     pub report: ExportReport,
+    /// What the next save writes into, for a drawing that stands on a file (docs/adr/9510).
+    pub base: Option<Arc<FileBase>>,
 }
 
-fn unwritable(message: impl Into<String>) -> HeadlessError {
+pub(crate) fn unwritable(message: impl Into<String>) -> HeadlessError {
     HeadlessError::new(codes::FILE_UNWRITABLE, message)
 }
 
-fn stopped() -> HeadlessError {
+pub(crate) fn stopped() -> HeadlessError {
     HeadlessError::new(codes::CANCELLED, kentos_formats::watch::STOPPED)
 }
 
@@ -67,7 +83,8 @@ pub fn of_snapshot(
 ) -> Result<Vec<u8>, HeadlessError> {
     let kept = kentos_kcad::encode_verified(&drawing).map_err(|e| unwritable(e.message))?;
     let doc = Document::from_snapshot_v2(drawing).map_err(unwritable)?;
-    Ok(make(&doc, kept, file, &mut Quiet)?.bytes)
+    let made = make(&doc, kept, file, &mut Quiet)?;
+    Ok(Arc::unwrap_or_clone(made.bytes))
 }
 
 /// `doc` as a DWG or DXF that keeps `kcad`, its KentOS document's bytes. `watch` hears the thousandths done and stops it.
@@ -88,11 +105,27 @@ pub fn make_in(
     folder: Option<&Path>,
     watch: &mut dyn Watch,
 ) -> Result<Made, HeadlessError> {
-    let grouped = crate::export::by_layer(doc, doc.entities());
-    let mut input = crate::export::dxf_input(doc, &grouped);
-    crate::cad_picture_files::link_from(doc, &mut input, folder);
-    // What DXF cannot say of a polyline is said in the report; the KentOS document keeps it.
-    input.allow_polyline_loss = true;
+    let mut left = None;
+    if let Some(base) = doc.file_base() {
+        match crate::cad_keep::make(doc, base, &kcad, file, folder, watch)? {
+            Ok(made) => return Ok(made),
+            // The file cannot be kept: it is written whole, and what goes with it is said.
+            Err(NeedsWhole(why)) => {
+                left = Some(kentos_commands::ReportItem {
+                    severity: Some(kentos_commands::ReportSeverity::Warning),
+                    details: Vec::new(),
+                    what: REWRITTEN.into(),
+                    count: 1,
+                    reason: format!(
+                        "Dosya baştan yazıldı ({why}); KentOS'un okumadığı nesneler, sözlükler ve ayarlar bu dosyada yok. Önceki dosya yanında .bak olarak duruyor."
+                    ),
+                    lines: Vec::new(),
+                });
+            }
+        }
+    }
+    let (mut input, _) = crate::export::whole_input(doc);
+    crate::cad_picture_files::link_from(doc, &mut input, None, folder);
     let mut step = |done: u64| watch.step(done, 1000).then_some(()).ok_or_else(stopped);
     step(50)?;
     let encode = |dxf: Vec<u8>| match file {
@@ -102,36 +135,56 @@ pub fn make_in(
         }
     };
     // The drawing the file will say it holds is the one read from the file, not the one meant.
-    let (plain, mut report) = kentos_formats::dxf::write_with(&input, None);
+    // A DXF is written in the 2007 format, which has no place for a multiline attribute's lines.
+    let embeds = matches!(file, CadFile::Dwg(_));
+    let (plain, mut report, _) = kentos_formats::dxf::write_saved(&input, None, embeds);
+    report.notes.splice(0..0, left);
     if let CadFile::Dwg(version) = file {
         report.notes.extend(crate::export::mask_loss(doc, version));
     }
-    let drawn = look(&encode(plain)?, file)?.0;
+    let drawn = look(&encode(plain)?, file)?.digest;
     step(450)?;
     let own = Own {
         digest: drawn,
         document: kcad,
+        links: None,
     };
-    let (whole, _) = kentos_formats::dxf::write_with(&input, Some(&own));
+    let (whole, ..) = kentos_formats::dxf::write_saved(&input, Some(&own), embeds);
     let bytes = encode(whole)?;
     step(750)?;
-    let (digest, back) = look(&bytes, file)?;
-    if digest != own.digest || back.as_ref() != Some(&own) {
-        return Err(unwritable(
-            "Yazılan dosya geri okununca çizimle aynı çıkmadı; dosya yazılmadı.",
-        ));
+    let back = look(&bytes, file)?;
+    if back.digest != own.digest || back.own.as_ref() != Some(&own) {
+        return Err(unwritable(NOT_THE_SAME));
     }
     step(1000)?;
-    Ok(Made { bytes, report })
+    Ok(Made {
+        bytes: Arc::new(bytes),
+        report,
+        base: None,
+    })
+}
+
+/// The report's item of a file written whole though it held more than the drawing: always said with its reason.
+pub const REWRITTEN: &str = "Dosyanın öbür verileri";
+
+pub(crate) const NOT_THE_SAME: &str =
+    "Yazılan dosya geri okununca çizimle aynı çıkmadı; dosya yazılmadı.";
+
+/// What is read of a file made.
+pub(crate) struct Look {
+    pub digest: String,
+    pub own: Option<Own>,
+    /// The records its objects were read from.
+    pub trace: Option<Trace>,
 }
 
 /// A file's drawing by its digest and the document it keeps, as an open reads them.
-fn look(bytes: &[u8], file: CadFile) -> Result<(String, Option<Own>), HeadlessError> {
+pub(crate) fn look(bytes: &[u8], file: CadFile) -> Result<Look, HeadlessError> {
     let options = cad_own::options();
     let kept = |dxf: &[u8]| own::read(dxf).transpose().map_err(unwritable);
-    let (read, own) = match file {
+    let ((read, trace), own) = match file {
         CadFile::Dxf => (
-            kentos_formats::dxf::read_checked_watched_within(
+            kentos_formats::dxf::read_traced(
                 bytes,
                 &options,
                 &mut Quiet,
@@ -144,13 +197,17 @@ fn look(bytes: &[u8], file: CadFile) -> Result<(String, Option<Own>), HeadlessEr
             let bridge = kentos_dwg::bridge(bytes, &mut Quiet)
                 .map_err(|e| HeadlessError::new(e.code, e.message))?;
             (
-                kentos_dwg::read_bridge(&bridge, &options, &mut Quiet)
+                kentos_dwg::read_bridge_traced(&bridge, &options, &mut Quiet)
                     .map_err(|e| HeadlessError::new(e.code, e.message))?,
                 kept(bridge.dxf())?,
             )
         }
     };
-    Ok((cad_own::digest(&read), own))
+    Ok(Look {
+        digest: cad_own::digest(&read),
+        own,
+        trace,
+    })
 }
 
 /// Why a drawing is not saved over `source`, the CAD file it was opened from without being its own (docs/adr/9501):
@@ -163,6 +220,22 @@ pub fn over_source(path: &Path, source: &Path) -> Option<String> {
             path.display()
         )
     })
+}
+
+/// Why `doc` is not saved over the file at `path`: another program's drawing that is not the one `doc` stands on, or
+/// is not any more as `doc` read it. What KentOS does not read of it would be lost.
+pub fn not_replaced(doc: &Document, path: &Path) -> Option<String> {
+    let its_own = || {
+        let there = std::fs::read(path).ok()?;
+        Some(*doc.file_base()?.bytes == there)
+    };
+    if !crate::file_commands::foreign_cad(path) || its_own() == Some(true) {
+        return None;
+    }
+    Some(format!(
+        "{} başka bir programın çizimi; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin ya da önce o dosyayı açın.",
+        path.display()
+    ))
 }
 
 /// Where the file a save replaces is kept.
@@ -191,8 +264,8 @@ pub fn keep_backup(path: &Path) -> std::io::Result<()> {
 }
 
 /// Runs `write` with the shape files the drawing names written beside `path` first; they go again when it fails. One
-/// that cannot be written is left out and said in the answer: the drawing keeps it, so the save goes on. The window
-/// writes its checked bytes this way.
+/// that cannot be written is left out: the drawing keeps it, so the save goes on. The answer says what went beside the
+/// drawing and what did not. The window writes its checked bytes this way.
 pub fn with_shapes(
     doc: &Document,
     path: &Path,
@@ -203,16 +276,22 @@ pub fn with_shapes(
         write().map_err(|m| crate::file_commands::refuse(codes::FILE_UNWRITABLE, m, "path"))
     })
     .map_err(|r| r.message.clone())?;
-    Ok(left)
+    let mut notes = crate::cad_shape_files::beside_notes(&sources);
+    notes.extend(left);
+    Ok(notes)
 }
 
-/// Writes `doc` to `path` as the CAD file its name says, the file there kept as `.bak`. The bytes written and what
-/// other programs will not see.
-pub fn write(
-    doc: &Document,
-    path: &Path,
-    file: CadFile,
-) -> Result<(usize, ExportReport), HeadlessError> {
+/// A drawing written to its file.
+pub struct Written {
+    pub bytes: usize,
+    /// What other programs will not see.
+    pub report: ExportReport,
+    /// What the drawing stands on from now on ([`Document::set_file_base`]).
+    pub base: Option<Arc<FileBase>>,
+}
+
+/// Writes `doc` to `path` as the CAD file its name says, the file there kept as `.bak`.
+pub fn write(doc: &Document, path: &Path, file: CadFile) -> Result<Written, HeadlessError> {
     let kcad = crate::files::encoded(doc, path)?;
     let made = make_in(doc, kcad, file, path.parent(), &mut Quiet)?;
     keep_backup(path).map_err(|e| {
@@ -229,5 +308,9 @@ pub fn write(
     .map_err(unwritable)?;
     let mut report = made.report;
     report.notes.extend(left);
-    Ok((made.bytes.len(), report))
+    Ok(Written {
+        bytes: made.bytes.len(),
+        report,
+        base: made.base,
+    })
 }

@@ -45,7 +45,7 @@ use super::super::links::Link;
 use super::super::xdata::{self, DimMeta, Meta};
 use super::blocks::{self, Written};
 use super::layers::Layers;
-use super::{Handles, Justified, Out};
+use super::{Handles, Justified, Out, attribute_lines};
 
 mod curved;
 mod kinds;
@@ -57,6 +57,7 @@ use crate::num::dxf_real;
 use crate::report::Report;
 use kentos_geometry_core::coords::Coords;
 pub(crate) use paragraph::OneLine;
+pub(super) use paragraph::{attachment, paragraph_value};
 
 /// The elevation of each vertex of a run: none when no vertex has one, else one entry per vertex.
 type Zs = Option<Vec<Option<f64>>>;
@@ -253,6 +254,8 @@ pub(super) struct Writer<'a> {
     pub dictionary: Option<u64>,
     /// The address (its hyperlink) of the object being written (docs/adr/9503).
     pub link: Option<Link>,
+    /// Whether a multiline attribute's lines are embedded in its record.
+    pub embeds: bool,
 }
 
 /// What the report says of a table, a dimension or a leader as `forms` writes it (docs/adr/0327 §6).
@@ -836,7 +839,7 @@ impl Writer<'_> {
         let kept = m.clip.is_some();
         self.end(m);
         if attributed {
-            self.attributes(i, h, &block.tags, &extra);
+            self.attributes(i, h, block, &extra);
         }
         if let (Some(c), Some(d)) = (clipped, dictionary) {
             self.attached.filter(self.handles, d, h, &c.ring);
@@ -951,16 +954,21 @@ impl Writer<'_> {
         &mut self,
         i: &InsertEntity,
         owner: u64,
-        tags: &[(String, String)],
+        block: &blocks::Written,
         extra: &[(String, String, String)],
     ) {
         let layers = self.layers;
         let layer = layers.name_of(&i.base.layer_id).unwrap_or("0").to_owned();
         let placing = self.placing;
         for (tag, t) in placing.attribute_texts(i) {
-            let Some((_, dxf)) = tags.iter().find(|(own, _)| *own == tag) else {
+            let mut named = block.tags.iter().zip(&block.modes);
+            let Some(((_, dxf), modes)) = named.find(|((own, _), _)| *own == tag) else {
                 continue;
             };
+            // A constant one's text is the definition's: no insert has an ATTRIB of it.
+            if modes.constant {
+                continue;
+            }
             let h = self.handles.take();
             self.out.str(0, "ATTRIB");
             self.out.handle(5, h);
@@ -977,7 +985,8 @@ impl Writer<'_> {
             let value = blocks::one_line(&t.text);
             // The insert's own value says what was lost: a single-line attribute shows its breaks as spaces.
             let raw = i.base.attrs.get(&tag);
-            if value != t.text || raw.is_some_and(|v| blocks::one_line(v) != *v) {
+            let lines = self.embeds && modes.multiline;
+            if !lines && (value != t.text || raw.is_some_and(|v| blocks::one_line(v) != *v)) {
                 self.report.note("Öznitelik", blocks::ONE_LINE, 0);
             }
             self.out.str(100, "AcDbText");
@@ -1000,9 +1009,23 @@ impl Writer<'_> {
             );
             self.out.str(100, "AcDbAttribute");
             self.out.str(2, dxf);
-            self.out.int(70, 0);
+            self.out.int(70, blocks::attribute_flags(modes));
             if vertical != 0 {
                 self.out.int(74, vertical);
+            }
+            self.out.int(280, i64::from(!modes.movable));
+            if lines {
+                let lines = attribute_lines::Lines {
+                    text: &t.text,
+                    p: t.p,
+                    height: t.height,
+                    rotation: t.rotation,
+                    align: t.align,
+                    width_factor: t.width_factor,
+                    box_width: t.paragraph.box_width,
+                    z: i.z,
+                };
+                attribute_lines::embedded(self.out, attribute_lines::Of::Insert, &lines);
             }
         }
         let height = 0.0025 * self.per_metre;
@@ -1029,6 +1052,7 @@ impl Writer<'_> {
             self.out.str(100, "AcDbAttribute");
             self.out.str(2, tag);
             self.out.int(70, 1);
+            self.out.int(280, 0);
         }
         let h = self.handles.take();
         self.out.str(0, "SEQEND");
@@ -1040,7 +1064,7 @@ impl Writer<'_> {
 }
 
 /// An MTEXT's text: 250-byte pieces in group 3, the rest in group 1 (never splitting a character or a caret pair).
-fn mtext_chunks(o: &mut Out, text: &str) {
+pub(super) fn mtext_chunks(o: &mut Out, text: &str) {
     let mut rest = text;
     while rest.len() > 250 {
         let mut cut = 250;

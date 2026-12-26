@@ -40,7 +40,7 @@ pub(crate) struct OneLine {
 /// MTEXT's attachment point (71) of an alignment: 1 to 3 the top's left,
 /// centre and right, 4 to 6 the middle's, 7 to 9 the bottom's; none for a
 /// baseline alignment (MTEXT has none).
-fn attachment(a: Option<TextAlign>) -> Option<i64> {
+pub(crate) fn attachment(a: Option<TextAlign>) -> Option<i64> {
     use TextAlign::*;
     Some(match a? {
         TopLeft => 1,

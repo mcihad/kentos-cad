@@ -47,7 +47,18 @@ pub fn digest(read: &ImportResult) -> String {
     }
     part("nesne", of(&read.entities));
     part("katman", of(&read.layers));
-    part("blok", of(&read.blocks));
+    // Whether an attribute's place is locked is not said by the older DWG versions: no edit when it is gone.
+    let mut blocks = of(&read.blocks);
+    for a in blocks
+        .iter_mut()
+        .filter_map(|b| b.get_mut("attributes")?.as_array_mut())
+        .flatten()
+    {
+        if let Some(a) = a.as_object_mut() {
+            a.remove("movable");
+        }
+    }
+    part("blok", blocks);
     part("yerlesim", of(&read.layouts));
     part("yazi", of(&read.text_styles));
     part("olcu", of(&read.dimension_styles));

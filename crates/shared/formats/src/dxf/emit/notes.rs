@@ -280,8 +280,13 @@ impl Emitter<'_> {
     }
 
     /// The text at `index` gives its place to `leader`.
-    fn take_place(&mut self, index: usize, leader: Entity) {
+    fn take_place(&mut self, index: usize, mut leader: Entity) {
         self.tally(&leader, true);
+        if let Some(t) = &mut self.out.trace {
+            // The leader and its note's record are one object from here on.
+            leader.base_mut().id = self.out.entities[index].base().id;
+            t.join_current(leader.base().id);
+        }
         let text = std::mem::replace(&mut self.out.entities[index], leader);
         self.tally(&text, false);
     }
@@ -484,6 +489,9 @@ impl Emitter<'_> {
             };
             give_note(l, &first, w.hook, &w.exact);
             let l = l.clone();
+            if let Some(t) = &mut self.out.trace {
+                t.join_current(l.base.id);
+            }
             match rest {
                 Some(rest) => {
                     self.out.entities[start] = Entity::Text(Self::under_note(&l, rest));

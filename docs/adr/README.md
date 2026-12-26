@@ -541,5 +541,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9500 | [9500-only-mimari](9500-only-mimari.md) |
 | 9501–9503 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9504 | [arayuz](arayuz.md), [kenet-secim-gorunum](kenet-secim-gorunum.md) |
+| 9510 | [dosya-bicimleri](dosya-bicimleri.md), [blok-sembol](blok-sembol.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

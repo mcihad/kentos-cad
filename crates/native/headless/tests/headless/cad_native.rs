@@ -42,7 +42,7 @@ fn foreign(s: &Session, folder: &std::path::Path) -> Vec<(String, Vec<Entity>)> 
         &mut kentos_formats::watch::Quiet,
     )
     .expect("made");
-    let text = String::from_utf8(made.bytes)
+    let text = String::from_utf8(made.bytes.to_vec())
         .expect("UTF-8")
         .replace("\r\nKENTOS\r\n", "\r\nBASKA\r\n");
     let read = |bytes: &[u8]| {
@@ -81,11 +81,16 @@ fn pictures_stand_where_they_were_and_their_files_are_beside_the_drawing() {
         std::fs::write(dir.join("foto/saha.jpg"), PHOTO).expect("the photo");
         let mut s = sample("images.kcad");
         let said = s.save(Some(&dir.join(name))).expect("saves");
-        let notes = said["report"].to_string();
-        assert!(
-            !notes.contains("Resim") && !notes.contains("resim"),
-            "{notes}"
-        );
+        // Said, and nothing lost: the file written beside the drawing.
+        let about: Vec<_> = said["report"]["notes"]
+            .as_array()
+            .expect("notes")
+            .iter()
+            .filter(|n| n.to_string().to_lowercase().contains("resim"))
+            .collect();
+        assert_eq!(about.len(), 1, "{said}");
+        assert_eq!(about[0]["severity"], "info", "{said}");
+        assert!(about[0]["reason"].to_string().contains(LOGO), "{said}");
         let logo = std::fs::read(dir.join(LOGO)).expect("the embedded picture's file");
         assert_eq!(
             kentos_native_application::images_edit::picture_size(&logo),
@@ -392,4 +397,74 @@ fn named_views_are_in_the_dwg() {
         &numbers,
         &[4_400_000.0, -500_000.0, 40.0, 60.0, 270.0],
     );
+}
+
+/// Farklı kaydet into another folder (docs/adr/9510): the linked picture keeps being found, by its path from there; the
+/// save says which picture went beside the drawing.
+#[test]
+fn a_linked_picture_is_found_after_a_save_into_another_folder() {
+    let root = scratch("cad-native-moved");
+    let (from, to) = (root.join("proje"), root.join("teslim/cad"));
+    std::fs::create_dir_all(from.join("foto")).expect("a folder");
+    std::fs::create_dir_all(&to).expect("a folder");
+    std::fs::write(from.join("foto/saha.jpg"), PHOTO).expect("the photo");
+    let mut s = sample("images.kcad");
+    s.save(Some(&from.join("plan.dwg"))).expect("saved");
+    let saved = s.save(Some(&to.join("plan.dwg"))).expect("saved elsewhere");
+    let notes = saved["report"]["notes"].as_array().expect("notes").clone();
+    let beside = notes
+        .iter()
+        .find(|n| n["what"] == "Çizimin yanına yazılan resim")
+        .expect("the picture beside is said");
+    assert!(beside["reason"].to_string().contains(LOGO), "{beside}");
+    assert!(
+        !notes
+            .iter()
+            .any(|n| n.to_string().contains("çerçevesi yazıldı")),
+        "{notes:?}"
+    );
+    assert!(to.join(LOGO).is_file());
+    let link = |d: &kentos_domain::Document| {
+        d.entities().find_map(|e| match e {
+            Entity::Image(i) => i.image.file.clone(),
+            _ => None,
+        })
+    };
+    let moved = "../../proje/foto/saha.jpg";
+    assert_eq!(link(s.document()).as_deref(), Some(moved));
+    let again = Session::open(&to.join("plan.dwg")).expect("opens");
+    assert_eq!(link(again.document()).as_deref(), Some(moved));
+    // Another program finds it too.
+    let bytes = std::fs::read(to.join("plan.dwg")).expect("the file");
+    let read = kentos_dwg::read(&bytes, &options()).expect("reads");
+    assert!(read.entities.iter().any(|e| matches!(
+        e,
+        Entity::Image(i) if i.image.file.as_deref() == Some(moved)
+    )));
+    std::fs::remove_dir_all(root).expect("removed");
+}
+
+/// An export of some layers puts only the pictures it shows beside itself.
+#[test]
+fn a_partial_export_writes_only_its_own_pictures() {
+    let dir = scratch("cad-native-part");
+    let mut s = sample("images.kcad");
+    let uid = s
+        .document()
+        .entities_with_uids()
+        .find(|(_, e)| !matches!(e, Entity::Image(i) if i.image.asset.is_some()))
+        .map(|(uid, _)| uid.to_string())
+        .expect("an object that is not the embedded picture");
+    let path = dir.join("parca.dwg");
+    let done = s
+        .call(json!({"command": "file.export.dwg", "input": {"path": path, "uids": [uid], "version": "AC1032"}}))
+        .expect("answers");
+    assert_eq!(done["status"], "completed", "{done}");
+    assert!(done["output"]["report"]["pictureFiles"].is_null(), "{done}");
+    assert_eq!(
+        std::fs::read_dir(&dir).expect("the folder").count(),
+        1,
+        "the drawing alone"
+    );
+    std::fs::remove_dir_all(dir).expect("removed");
 }

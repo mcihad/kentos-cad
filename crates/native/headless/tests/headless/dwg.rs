@@ -235,7 +235,7 @@ fn real_paper_space_becomes_a_sheet_book_and_undo_restores_both_model_and_book()
         json!({"left":50000,"top":177000,"width":100000,"height":80000})
     );
     assert_eq!(view["kind"]["view"]["scale"], 2500);
-    assert_eq!(view["kind"]["view"]["center"], json!({"x":90.,"y":205.}));
+    assert_eq!(view["kind"]["view"]["center"], json!({"x":110.,"y":195.}));
     let target = folder.join("paper.dxf");
     let exported = session
         .call(json!({"command":"file.export.dxf","input":{"path":target}}))

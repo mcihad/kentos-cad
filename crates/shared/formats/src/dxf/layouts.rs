@@ -4,6 +4,7 @@ use super::{
     entity::Parsed,
     lexer::{Lexer, Pair},
     strings::Decoder,
+    trace::{Part, Trace},
 };
 use crate::{
     num::{parse_int, parse_real},
@@ -30,6 +31,15 @@ fn text(groups: &[Pair<'_>], code: i32, dec: Decoder) -> String {
         .unwrap_or_default()
 }
 
+/// The handle `code` holds; 0 for none.
+fn handle_of(groups: &[Pair<'_>], code: i32) -> u64 {
+    groups
+        .iter()
+        .find(|p| p.code == code)
+        .and_then(|p| u64::from_str_radix(p.text().trim(), 16).ok())
+        .unwrap_or(0)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn read(
     bytes: &[u8],
@@ -40,7 +50,10 @@ pub(super) fn read(
     model_scale: units::Scale,
     report: &mut Report,
     watch: &mut dyn Watch,
+    trace: Option<&mut Trace>,
 ) -> Result<Vec<CadLayout>, String> {
+    let mut traced: HashMap<String, Part> = HashMap::new();
+    let mut joined = Vec::new();
     let mut lex = Lexer::new(bytes);
     let mut layouts: BTreeMap<String, (CadLayout, f64)> = BTreeMap::new();
     let mut owners = HashMap::new();
@@ -259,7 +272,9 @@ pub(super) fn read(
             report.skip("VIEWPORT", "görünümün kâğıt/model boyutu geçersiz", line);
             continue;
         }
-        let twist = num(&groups, 51, 0.).to_radians();
+        // The file turns the drawing counter-clockwise on the paper; the sheet's angle is clockwise.
+        let turn = (-num(&groups, 51, 0.)).rem_euclid(360.);
+        let twist = if turn < 360. { turn } else { 0. }.to_radians();
         let (sn, cs) = (crate::math::sin(twist), crate::math::cos(twist));
         let (cx, cy) = (num(&groups, 12, 0.), num(&groups, 22, 0.));
         let mut boundary = Vec::new();
@@ -321,6 +336,14 @@ pub(super) fn read(
                 used_boundaries.insert((name.to_string(), h));
             }
         }
+        traced
+            .entry(name.clone())
+            .or_default()
+            .viewports
+            .push(handle_of(&groups, 5));
+        if flags & 65536 != 0 {
+            joined.push((handle_of(&groups, 340), handle_of(&groups, 5)));
+        }
         layout.viewports.push(CadViewport {
             paper_clip_mm: boundary,
             frame_plot,
@@ -359,10 +382,16 @@ pub(super) fn read(
         emitter.project_font = options
             .drawing_font
             .unwrap_or(kentos_contracts::DrawingFont::Barlow);
+        emitter.out.trace = trace.is_some().then(Default::default);
         for entity in objects.remove(name).unwrap_or_default() {
             emitter.emit(&entity, &Ctx::model());
         }
         emitter.notes_done();
+        if let Some(marks) = emitter.out.trace.take() {
+            let read = marks.finish(&mut emitter.out.entities, &[]);
+            traced.entry(name.clone()).or_default().objects = read.model;
+            joined.extend(read.joined);
+        }
         layout.entities = emitter.out.entities;
         for entity in &mut layout.entities {
             if entity.base().color.is_none() {
@@ -400,6 +429,16 @@ pub(super) fn read(
         kept
     });
     result.sort_by_key(|l| l.tab_order);
+    if let Some(trace) = trace {
+        trace.layouts = result
+            .iter()
+            .map(|l| Part {
+                name: l.name.clone(),
+                ..traced.remove(&l.name).unwrap_or_default()
+            })
+            .collect();
+        trace.joined.extend(joined);
+    }
     if !result.is_empty() {
         report.decide_quiet(
             Paper,

@@ -7,7 +7,12 @@
 //! DICTIONARY (the file's root)   3 KENTOS      350 → DICTIONARY
 //!                                              3 BELGE      350 → XRECORD  1 KENTOS.BELGE/1  90 <bytes> 91 <parts> 1 <digest>
 //!                                              3 BELGE_0001 350 → XRECORD  310 <hex, 127 bytes a group> …
+//!                                              3 BAG        350 → XRECORD  1 KENTOS.BAG/1    90 <bytes> 91 <parts>
+//!                                              3 BAG_0001   350 → XRECORD  310 …
 //! ```
+//!
+//! BAG names the file's records behind each object of the document (`keep::Links`, docs/adr/9510): a file opened again
+//! is saved into, not written whole. A file without it, or with one that is not whole, still opens.
 //!
 //! The digest says what drawing the file held when KentOS wrote it: the caller compares it with the drawing it reads,
 //! so an edit made in another program is seen and the document kept here never overrides it in silence.
@@ -22,6 +27,9 @@ pub const DICTIONARY: &str = "KENTOS";
 /// The record that says what the parts are, and its first text.
 const RECORD: &str = "BELGE";
 const FORMAT: &str = "KENTOS.BELGE/1";
+/// The same of the records behind the document's objects.
+const LINKS: &str = "BAG";
+const LINKS_FORMAT: &str = "KENTOS.BAG/1";
 /// Bytes in one 310 group (a group's text is at most 254 characters) and in one record.
 const GROUP: usize = 127;
 const PART: usize = 256 * 1024;
@@ -33,25 +41,42 @@ pub struct Own {
     pub digest: String,
     /// The `.kcad` bytes.
     pub document: Vec<u8>,
+    /// The file's records behind its objects (`keep::Links::pack`).
+    pub links: Option<Vec<u8>>,
 }
 
 /// What the root dictionary gets, and the objects: written after the template's.
 pub(crate) fn write(own: &Own, handles: &mut Handles) -> (u64, String) {
+    write_under(own, 0xA, handles)
+}
+
+/// [`write`] into a file whose root dictionary is `root`.
+pub(super) fn write_under(own: &Own, root: u64, handles: &mut Handles) -> (u64, String) {
     let dictionary = handles.take();
     let mut out = Out::default();
-    let parts: Vec<&[u8]> = own.document.chunks(PART).collect();
-    let record = handles.take();
-    let part_handles: Vec<u64> = parts.iter().map(|_| handles.take()).collect();
+    let mut streams = vec![(RECORD, FORMAT, own.document.as_slice(), Some(&own.digest))];
+    if let Some(links) = &own.links {
+        streams.push((LINKS, LINKS_FORMAT, links.as_slice(), None));
+    }
+    let taken: Vec<(u64, Vec<u64>)> = streams
+        .iter()
+        .map(|(_, _, bytes, _)| {
+            let head = handles.take();
+            (head, bytes.chunks(PART).map(|_| handles.take()).collect())
+        })
+        .collect();
     out.str(0, "DICTIONARY");
     out.handle(5, dictionary);
-    out.str(330, "A");
+    out.handle(330, root);
     out.str(100, "AcDbDictionary");
     out.int(281, 1);
-    out.str(3, RECORD);
-    out.handle(350, record);
-    for (i, h) in part_handles.iter().enumerate() {
-        out.str(3, &part_name(i));
-        out.handle(350, *h);
+    for ((name, ..), (head, parts)) in streams.iter().zip(&taken) {
+        out.str(3, name);
+        out.handle(350, *head);
+        for (i, h) in parts.iter().enumerate() {
+            out.str(3, &part_name(name, i));
+            out.handle(350, *h);
+        }
     }
     let begin = |out: &mut Out, h: u64| {
         out.str(0, "XRECORD");
@@ -60,22 +85,26 @@ pub(crate) fn write(own: &Own, handles: &mut Handles) -> (u64, String) {
         out.str(100, "AcDbXrecord");
         out.int(280, 1);
     };
-    begin(&mut out, record);
-    out.str(1, FORMAT);
-    out.int(90, i64::try_from(own.document.len()).unwrap_or(i64::MAX));
-    out.int(91, i64::try_from(parts.len()).unwrap_or(i64::MAX));
-    out.str(1, &own.digest);
-    for (part, h) in parts.iter().zip(&part_handles) {
-        begin(&mut out, *h);
-        for group in part.chunks(GROUP) {
-            out.str(310, &hex(group));
+    for ((_, format, bytes, digest), (head, parts)) in streams.iter().zip(&taken) {
+        begin(&mut out, *head);
+        out.str(1, format);
+        out.int(90, i64::try_from(bytes.len()).unwrap_or(i64::MAX));
+        out.int(91, i64::try_from(parts.len()).unwrap_or(i64::MAX));
+        if let Some(digest) = digest {
+            out.str(1, digest);
+        }
+        for (part, h) in bytes.chunks(PART).zip(parts) {
+            begin(&mut out, *h);
+            for group in part.chunks(GROUP) {
+                out.str(310, &hex(group));
+            }
         }
     }
     (dictionary, out.s)
 }
 
-fn part_name(i: usize) -> String {
-    format!("{RECORD}_{:04}", i + 1)
+fn part_name(stream: &str, i: usize) -> String {
+    format!("{stream}_{:04}", i + 1)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -193,13 +222,17 @@ fn gather(objects: &[u8]) -> Result<Own, String> {
                     .position(|g| g.is(100, "AcDbXrecord"))
                     .map_or(&groups[..0], |i| &groups[i + 1..]);
                 let mut texts = data.iter().filter(|g| g.code == 1);
-                if texts.next().is_some_and(|g| g.text() == FORMAT) {
+                let format = texts.next().map(|g| g.text());
+                if format == Some(FORMAT) || format == Some(LINKS_FORMAT) {
                     let number = |code| {
                         data.iter()
                             .find(|g| g.code == code)
                             .and_then(|g| g.text().parse::<u64>().ok())
                     };
-                    let digest = texts.next().map(|g| g.text().to_owned());
+                    let digest = match format {
+                        Some(FORMAT) => texts.next().map(|g| g.text().to_owned()),
+                        _ => Some(String::new()),
+                    };
                     let (Some(length), Some(count), Some(digest)) =
                         (number(90), number(91), digest)
                     else {
@@ -228,20 +261,21 @@ fn gather(objects: &[u8]) -> Result<Own, String> {
     let (Some((entries, (length, count, digest))), None) = (found.next(), found.next()) else {
         return Err(cut());
     };
-    let mut document = Vec::new();
-    for i in 0..usize::try_from(*count).unwrap_or(usize::MAX) {
-        let part = entries
-            .get(&part_name(i))
-            .and_then(|h| parts.get(h))
-            .ok_or_else(cut)?;
-        document.extend_from_slice(part);
-    }
-    if u64::try_from(document.len()).ok() != Some(*length) {
-        return Err(cut());
-    }
+    let stream = |name: &str, length: u64, count: u64| {
+        let mut bytes = Vec::new();
+        for i in 0..usize::try_from(count).unwrap_or(usize::MAX) {
+            bytes.extend_from_slice(parts.get(entries.get(&part_name(name, i))?)?);
+        }
+        (u64::try_from(bytes.len()).ok() == Some(length)).then_some(bytes)
+    };
+    let links = entries
+        .get(LINKS)
+        .and_then(|h| heads.get(h))
+        .and_then(|(length, count, _)| stream(LINKS, *length, *count));
     Ok(Own {
         digest: digest.clone(),
-        document,
+        document: stream(RECORD, *length, *count).ok_or_else(cut)?,
+        links,
     })
 }
 
@@ -253,6 +287,7 @@ mod tests {
         Own {
             digest: "ab12".repeat(16),
             document: (0..bytes).map(|i| (i * 31 % 251) as u8).collect(),
+            links: None,
         }
     }
 
@@ -284,6 +319,20 @@ mod tests {
             let got = crate::dxf::read(&dxf, &Default::default()).expect("reads");
             assert_eq!(got.entities.len(), 1);
         }
+    }
+
+    /// The links come back with the document, and one without them, or with a part of them lost, still has it.
+    #[test]
+    fn the_links_come_back_beside_the_document() {
+        let own = Own {
+            links: Some((0..PART + 9).map(|i| (i * 7 % 241) as u8).collect()),
+            ..sample(700)
+        };
+        let dxf = file(&own);
+        assert_eq!(read(&dxf), Some(Ok(own.clone())));
+        let text = String::from_utf8(dxf).expect("text");
+        let lost = text.replacen("BAG_0002", "BASKA_0002", 1);
+        assert_eq!(read(lost.as_bytes()), Some(Ok(Own { links: None, ..own })));
     }
 
     #[test]

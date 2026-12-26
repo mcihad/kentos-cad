@@ -1304,6 +1304,8 @@ def check_attributes(o: list[list[tuple[int, str]]], e: dict, b: dict, layer: st
         ensure(group(r, 330) == own, f"{w}: owned by its insert")
         ensure(group(r, 8) == layer, f"{w}: on the insert's layer")
         ensure(group(r, 2) == tag and group(r, 70) == "0", f"{w}: tag {tag!r}, shown (70 0)")
+        # Its place is locked unless its definition lets an insert move it (docs/adr/9510).
+        ensure(group(r, 280) == ("0" if a.get("movable") else "1"), f"{w}: its lock (280)")
         value = (e.get("attrs") or {}).get(a["tag"]) or a.get("value") or ""
         ensure(group(r, 1) == value, f"{w}: shows {value!r}, not {group(r, 1)!r}")
         x, y = placed(e, b["base"], a["p"])
@@ -1979,6 +1981,7 @@ def check(name: str) -> list[str]:
             ensure(group(d, 1) == (a.get("value") or ""), f"{w}: its default")
             ensure(group(d, 3) == (a.get("prompt") or ""), f"{w}: its prompt")
             ensure(group(d, 2) == tag and group(d, 70) == "0", f"{w}: tag {tag!r}, visible")
+            ensure(group(d, 280) == ("0" if a.get("movable") else "1"), f"{w}: its lock (280)")
             ensure((group(d, 50) is None) if a["rotation"] == 0 else float(group(d, 50)) == a["rotation"], f"{w}: its turn")
             # docs/adr/4800: a tag that is not the name holds the name in its own KentOS data; any other holds none.
             record = kentos(d).get("tagname")

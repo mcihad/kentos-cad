@@ -28,6 +28,7 @@
 
 /// The agents' tools, one surface for the MCP server and the desktop's chat (docs/adr/8056 §2).
 pub mod agent_tools;
+mod cad_keep;
 pub mod cad_picture_files;
 pub mod cad_save;
 mod cad_shape_files;

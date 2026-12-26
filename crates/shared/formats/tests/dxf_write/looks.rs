@@ -503,7 +503,8 @@ fn complex_linetype_exports_its_actual_style_handle_fixed_height_and_degree_angl
     );
 }
 
-/// An attribute's options go into the ATTDEF's 70 (docs/adr/0317 §1): invisible 1, verify 4.
+/// An attribute's options go into the ATTDEF's 70 (docs/adr/0317 §1): invisible 1, verify 4; its lock into the 280
+/// after them (docs/adr/9510). An insert's ATTRIB says the same, and a constant one has none.
 #[test]
 fn an_attribute_s_options_are_its_flags() {
     let mut input = blocks_input();
@@ -520,7 +521,15 @@ fn an_attribute_s_options_are_its_flags() {
     assert!(def.contains(" 70\r\n5\r\n"), "{def:?}");
     let (plain, _) = write(&blocks_input());
     let at = plain.find("AcDbAttributeDefinition").expect("an ATTDEF");
-    assert!(plain[at..at + 120].contains(" 70\r\n0\r\n"));
+    assert!(plain[at..at + 120].contains(" 70\r\n0\r\n280\r\n1\r\n"));
+    let attribs = |t: &str| t.matches("  0\r\nATTRIB\r\n").count();
+    assert_eq!(attribs(&text), attribs(&plain));
+    let mut input = blocks_input();
+    for a in input.blocks.iter_mut().flat_map(|b| &mut b.attributes) {
+        a.options.constant = true;
+    }
+    let (fixed, _) = write(&input);
+    assert!(attribs(&fixed) < attribs(&plain));
 }
 
 /// A leader's other arms (docs/adr/0326 §1) go out each as a LEADER of its own (other programs draw them) and in the
@@ -1451,5 +1460,88 @@ fn a_hatch_s_background_goes_out_as_autocad_keeps_it_and_comes_back() {
     assert_eq!(
         yellow.entities[0].base().look.background.as_deref(),
         Some("#FFFF00")
+    );
+}
+
+/// Every mode of a block's attributes comes back from the file (docs/adr/9510): invisible, constant, verified, preset,
+/// movable, and a multiline one with its lines and box; an insert's moved attribute stands where it was moved to.
+#[test]
+fn an_attribute_s_modes_lines_and_places_come_back() {
+    let mut input = blocks_input();
+    let direk = input
+        .blocks
+        .iter_mut()
+        .find(|b| b.name == "Direk")
+        .expect("Direk");
+    let id = direk.id;
+    let first = direk.attributes[0].clone();
+    let with = |tag: &str, set: &dyn Fn(&mut kentos_contracts::AttributeOptions)| {
+        let mut a = first.clone();
+        a.tag = tag.to_owned();
+        a.value = Some("bir".to_owned());
+        set(&mut a.options);
+        a
+    };
+    direk.attributes = vec![
+        with("GIZLI", &|o| o.invisible = true),
+        with("SABIT", &|o| o.constant = true),
+        with("SOR", &|o| o.verify = true),
+        with("HAZIR", &|o| o.preset = true),
+        with("GEZER", &|o| o.movable = true),
+        with("NOT", &|o| {
+            o.multiline = true;
+            o.box_width = Some(4.0);
+        }),
+    ];
+    direk.attributes[5].value = Some("bir\niki".to_owned());
+    let modes: Vec<_> = direk.attributes.iter().map(|a| a.options.clone()).collect();
+    let moved = v(first.p.x + 3.0, first.p.y - 2.0);
+    let insert = input
+        .entities
+        .iter_mut()
+        .find_map(|e| match e {
+            Entity::Insert(i) if i.block == id => Some(i),
+            _ => None,
+        })
+        .expect("an insert of it");
+    insert.base.attrs = [
+        ("GEZER".to_owned(), "burada".to_owned()),
+        ("NOT".to_owned(), "üç\ndört".to_owned()),
+        ("GIZLI".to_owned(), "saklı".to_owned()),
+    ]
+    .into();
+    insert.attribute_places = [("GEZER".to_owned(), moved)].into();
+    let (bytes, report, _) = dxf::write_saved(&input, None, true);
+    assert!(
+        !report
+            .notes
+            .iter()
+            .any(|n| n.what == "Öznitelik" && n.reason.contains("satır sonları")),
+        "{:?}",
+        report.notes
+    );
+    let r = read(&String::from_utf8(bytes).expect("UTF-8"));
+    let back = r.blocks.iter().find(|b| b.name == "Direk").expect("Direk");
+    let got: Vec<_> = back.attributes.iter().map(|a| a.options.clone()).collect();
+    assert_eq!(got, modes);
+    assert_eq!(back.attributes[5].value.as_deref(), Some("bir\niki"));
+    let i = r
+        .entities
+        .iter()
+        .find_map(|e| match e {
+            Entity::Insert(i) if i.block == back.id => Some(i),
+            _ => None,
+        })
+        .expect("the insert");
+    let value = |tag: &str| i.base.attrs.get(tag).map(String::as_str);
+    assert_eq!(
+        (value("GEZER"), value("NOT"), value("GIZLI"), value("SABIT")),
+        (Some("burada"), Some("üç\ndört"), Some("saklı"), None)
+    );
+    assert_eq!(i.attribute_places.len(), 1, "{:?}", i.attribute_places);
+    let at = i.attribute_places["GEZER"];
+    assert!(
+        (at.x - moved.x).abs() < 1e-6 && (at.y - moved.y).abs() < 1e-6,
+        "{at:?} for {moved:?}"
     );
 }

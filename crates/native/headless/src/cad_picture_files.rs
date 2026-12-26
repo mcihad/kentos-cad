@@ -152,11 +152,27 @@ pub(crate) fn of(
     (out, notes)
 }
 
-/// Adds the linked pictures of `input` whose path is relative, from the folder of the file being written: what others
-/// find the picture by is the path in that file. The project's own search folders are looked in as well.
-pub fn link_from(doc: &Document, input: &mut DxfWriteInput, folder: Option<&Path>) {
-    let Some(folder) = folder.filter(|f| !f.as_os_str().is_empty()) else {
+/// Adds the linked pictures of `input` whose path is relative, found from `own`, the drawing's folder, else from `to`,
+/// the folder of the file being written: what others find the picture by is the path in that file, so one found from
+/// another folder is named from `to`. The project's own search folders are looked in as well.
+pub fn link_from(doc: &Document, input: &mut DxfWriteInput, own: Option<&Path>, to: Option<&Path>) {
+    let given = |f: Option<&Path>| {
+        f.filter(|f| !f.as_os_str().is_empty())
+            .map(Path::to_path_buf)
+    };
+    let (own, to) = (given(own), given(to));
+    let Some(folder) = own.as_deref().or(to.as_deref()) else {
         return;
+    };
+    let named = |file: &str, at: &Path| -> String {
+        let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        match &to {
+            Some(to) if real(to) != real(folder) => {
+                kentos_native_application::source_places::relative_path(&real(to), &real(at))
+                    .unwrap_or_else(|| real(at).display().to_string())
+            }
+            _ => file.to_owned(),
+        }
     };
     let mut found = BTreeMap::new();
     for (key, image) in images(&input.entities) {
@@ -173,9 +189,12 @@ pub fn link_from(doc: &Document, input: &mut DxfWriteInput, folder: Option<&Path
             &doc.settings().xref_paths,
         )
         .at;
-        if let Some((width, height)) = at.and_then(|p| size_of(&p)) {
+        if let Some((at, (width, height))) = at
+            .and_then(|p| Some((size_of(&p)?, p)))
+            .map(|(s, p)| (p, s))
+        {
             let picture = DxfPicture {
-                path: file.to_owned(),
+                path: named(file, &at),
                 width,
                 height,
             };

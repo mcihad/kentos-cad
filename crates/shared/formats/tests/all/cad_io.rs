@@ -223,8 +223,10 @@ fn foreign_layouts_paper_entities_and_viewports_cross_the_writer_as_real_records
         "inactive paperspace block"
     );
     let viewport = &read.layouts[0].viewports[0];
-    assert!((viewport.view_center.x - 90.).abs() < 1e-10);
-    assert!((viewport.view_center.y - 205.).abs() < 1e-10);
+    // Turned 90° counter-clockwise on the paper (51): (5, 10) of the view is (10, -5) from its target, (100, 200).
+    assert!((viewport.view_center.x - 110.).abs() < 1e-10);
+    assert!((viewport.view_center.y - 195.).abs() < 1e-10);
+    assert!((viewport.twist - 1.5 * std::f64::consts::PI).abs() < 1e-12);
     assert_eq!(viewport.view_height, 200.);
     let input = dxf::input_from_json(
         &serde_json::json!({"entities":read.entities,"layouts":read.layouts,
@@ -246,7 +248,9 @@ fn foreign_layouts_paper_entities_and_viewports_cross_the_writer_as_real_records
     assert_eq!(back.layouts.len(), 2);
     assert_eq!(back.layouts[0].entities.len(), 2);
     assert_eq!(back.layouts[1].entities.len(), 1);
-    assert!((back.layouts[0].viewports[0].view_center.x - 90.).abs() < 1e-10);
+    let again = &back.layouts[0].viewports[0];
+    assert!((again.view_center.x - 110.).abs() < 1e-10);
+    assert!((again.twist - viewport.twist).abs() < 1e-12);
     let kentos_contracts::Entity::Line(line) = &back.layouts[0].entities[0] else {
         panic!("paper line");
     };

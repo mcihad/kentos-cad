@@ -94,6 +94,22 @@ pub struct StyleNames {
 }
 
 impl StyleNames {
+    /// The project's styles by their ids, as their records are named.
+    pub fn named(&self) -> impl Iterator<Item = super::Named> {
+        let of = |table, map: &HashMap<String, String>| {
+            map.iter()
+                .map(|(id, name)| super::Named {
+                    table,
+                    id: id.clone(),
+                    name: name.clone(),
+                })
+                .collect::<Vec<_>>()
+        };
+        of("STYLE", &self.text)
+            .into_iter()
+            .chain(of("DIMSTYLE", &self.dims))
+    }
+
     /// The TABLESTYLE object's handle of the project's table style `id`.
     pub fn table_handle(&self, id: &str) -> Option<u64> {
         self.tables.get(id).copied()

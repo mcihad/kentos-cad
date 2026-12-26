@@ -11,7 +11,6 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet yalnız
 DWG ve DXF yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501, 9502](docs/adr/dosya-bicimleri.md)).
 
-- [ ] `DWG-04` Açılan dosyanın nesne kimlikleri ve özgün verisi taşınır; değişmeyen nesne olduğu gibi geri yazılır.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
   okuyucumuzla gidiş dönüş kanıt sayılmaz.
 

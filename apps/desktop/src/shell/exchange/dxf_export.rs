@@ -335,7 +335,7 @@ impl App {
         let mut input = kentos_headless::export::dxf_input(&doc.model, &chosen);
         let file = doc.path.as_deref().or(doc.source.as_deref());
         let folder = file.and_then(std::path::Path::parent);
-        kentos_headless::cad_picture_files::link_from(&doc.model, &mut input, folder);
+        kentos_headless::cad_picture_files::link_from(&doc.model, &mut input, folder, None);
         input.annotations = s.annotations;
         input.allow_polyline_loss = s.allow_polyline_loss;
         let count = input.layers.len();

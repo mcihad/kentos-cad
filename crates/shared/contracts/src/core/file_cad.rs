@@ -167,6 +167,7 @@ pub struct CadViewport {
     pub view_center: crate::Vec2,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub view_height: f64,
+    /// How far the drawing is turned on the paper, clockwise (a sheet item's own sense).
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub twist: f64,
 }

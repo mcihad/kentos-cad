@@ -4,8 +4,12 @@ use crate::cad_own::{self, Kept};
 use crate::import_apply::{self, ImportPlan, LayerTarget, Styles};
 use kentos_commands::{DrawingFont, DrawingUnit, DxfReadOptions, ImportReport, LayerStyle};
 use kentos_domain::Document;
+use kentos_domain::file_base::FileBase;
+use kentos_formats::dxf::keep::{BlockLinks, Links};
+use kentos_formats::dxf::trace::Trace;
 use kentos_formats::watch::Watch;
 use std::path::Path;
+use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
@@ -108,8 +112,17 @@ pub fn open_in(
                 .map_err(|e| refused("import_unreadable", e.message))?,
             };
             if cad_own::digest(&now) == own.digest {
+                let mut document = cad_own::document(&own.document)?;
+                let order = document.uid_texts();
+                if let Some(links) = own.links.and_then(|l| Links::unpack(&l, &order)) {
+                    let dwg = format == Format::Dwg;
+                    let bytes = Arc::new(bytes.to_vec());
+                    let folder = path.parent().map(Path::to_path_buf);
+                    let base = FileBase::new(bytes, dwg, folder, &document, links);
+                    document.set_file_base(Some(base));
+                }
                 return Ok(Opened {
-                    document: cad_own::document(&own.document)?,
+                    document,
                     report: ImportReport::default(),
                     unit: None,
                     kept: Kept::Whole,
@@ -191,11 +204,15 @@ fn read_by(
     };
     // A DWG is decoded once for both reads below (its unit, then at its scale): the second decoding of a 32 MB DWG
     // cost 9 of its 24 s (12 November 2026).
+    // Which of the file's records the last reading made its objects of.
+    let mut trace: Option<Trace> = None;
     let mut read_at = |options: &DxfReadOptions, watch: &mut dyn Watch| match format {
-        Format::Dxf => {
-            kentos_formats::dxf::read_checked_watched_within(bytes, options, watch, MAX_OPEN_BYTES)
-                .map_err(|e| refused("import_unreadable", e.message))
-        }
+        Format::Dxf => kentos_formats::dxf::read_traced(bytes, options, watch, MAX_OPEN_BYTES)
+            .map(|(read, records)| {
+                trace = records;
+                read
+            })
+            .map_err(|e| refused("import_unreadable", e.message)),
         Format::Dwg => {
             if bridge.is_none() {
                 bridge =
@@ -207,7 +224,12 @@ fn read_by(
                     "DWG aktarma verisi üretilemedi.",
                 ));
             };
-            kentos_dwg::read_bridge(made, options, watch).map_err(|e| refused(e.code, e.message))
+            kentos_dwg::read_bridge_traced(made, options, watch)
+                .map(|(read, records)| {
+                    trace = records;
+                    read
+                })
+                .map_err(|e| refused(e.code, e.message))
         }
         Format::Ncz => kentos_ncz::read(bytes, &kentos_commands::NczReadOptions::default(), watch)
             .map_err(|e| refused("import_unreadable", e)),
@@ -395,7 +417,14 @@ fn read_by(
         .find(|l| l.name == "0")
         .map(|l| (l.locked, l.plot, l.frozen));
     let report = result.report;
+    // The drawing is written in its own unit again: a file in another one (a kilometre's) is not.
+    let same_unit = result
+        .unit
+        .as_ref()
+        .is_some_and(|u| [1, 2, 4, 5, 6].contains(&u.used));
     let unit = result.unit;
+    let views = crate::cad_layouts::usable_views(&result.layouts);
+    let block_names: Vec<String> = result.blocks.iter().map(|b| b.name.clone()).collect();
     let styles = Styles {
         layouts: result.layouts,
         text: result.text_styles,
@@ -412,7 +441,8 @@ fn read_by(
             sha256: Some(kentos_commands::encoding::sha256_hex(bytes)),
         }),
     };
-    import_apply::apply_styled_import(&mut doc, result.entities, result.blocks, styles, &plan)?;
+    let applied =
+        import_apply::apply_styled_import(&mut doc, result.entities, result.blocks, styles, &plan)?;
     // Opening is the baseline, not an import the user can accidentally undo away.
     let mut snapshot = doc.to_snapshot_v2();
     if let Some(zero) = result_zero {
@@ -422,12 +452,67 @@ fn read_by(
     }
     let mut document = Document::from_snapshot_v2(snapshot)?;
     document.mark_unsaved();
+    // A file a save cannot write into (one before 2000, one without handles) is read only.
+    let kept = |trace: &Trace| {
+        let text = match (format, &bridge) {
+            (Format::Dxf, _) => bytes,
+            (_, Some(made)) => made.dxf(),
+            _ => return false,
+        };
+        same_unit && !trace.model.contains(&0) && kentos_formats::dxf::keep::check(text).is_ok()
+    };
+    if let Some(trace) = trace.filter(kept) {
+        let links = Links {
+            model: applied
+                .places
+                .iter()
+                .zip(&applied.slots)
+                .filter_map(|(i, slot)| {
+                    let h = trace.model.get(*i).copied().unwrap_or(0);
+                    let of = Some(h).filter(|h| *h != 0).into_iter().collect();
+                    Some((doc.uid(*slot)?.to_string(), of))
+                })
+                .collect(),
+            blocks: block_links(&trace, &block_names, &applied.renamed),
+            sheets: crate::cad_layouts::sheet_links(&document, &trace.layouts, &views),
+            joined: trace.joined,
+        };
+        let base = FileBase::new(
+            Arc::new(bytes.to_vec()),
+            format == Format::Dwg,
+            path.parent().map(Path::to_path_buf),
+            &document,
+            links,
+        );
+        document.set_file_base(Some(base));
+    }
     Ok(Opened {
         document,
         report,
         unit,
         kept: Kept::None,
     })
+}
+
+/// The blocks' records by the names the blocks went in with.
+fn block_links(trace: &Trace, names: &[String], renamed: &[(String, String)]) -> Vec<BlockLinks> {
+    trace
+        .blocks
+        .iter()
+        .zip(names)
+        .map(|(part, name)| BlockLinks {
+            name: renamed
+                .iter()
+                .find(|(from, _)| from == name)
+                .map_or_else(|| name.clone(), |(_, to)| to.clone()),
+            objects: part
+                .objects
+                .iter()
+                .map(|h| Some(*h).filter(|h| *h != 0).into_iter().collect())
+                .collect(),
+            attributes: part.attributes.clone(),
+        })
+        .collect()
 }
 
 /// Where a file's numbers lie when they are a national survey grid's metres: the

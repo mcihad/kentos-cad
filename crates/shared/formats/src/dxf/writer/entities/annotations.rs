@@ -613,6 +613,7 @@ impl Writer<'_> {
                 pictures: self.pictures,
                 attached: &mut *self.attached,
                 dictionary: None,
+                embeds: self.embeds,
                 link: None,
             };
             for p in pieces {

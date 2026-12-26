@@ -214,6 +214,7 @@ impl Document {
             object_isolation: None,
             isolation_version: 0,
             works_tables: true,
+            file_base: None,
         }
     }
 

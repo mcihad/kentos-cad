@@ -230,6 +230,18 @@ class Refusals(unittest.TestCase):
                 self.assertEqual(caught.exception.code, code)
             self.assertEqual(office.read_bytes(), source.read_bytes())
 
+    def test_another_programs_drawing_opened_here_is_saved_into_its_file(self) -> None:
+        source = Path(__file__).parents[2] / "fixtures/exchange/v1/set.dxf"
+        with tempfile.TemporaryDirectory() as tmp:
+            office = Path(tmp) / "ofis.dxf"
+            office.write_bytes(source.read_bytes())
+            doc = cad.Document.open(office)
+            count = len(doc.page().items)
+            cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(10, 0))
+            self.assertEqual(doc.save().path, office)
+            self.assertEqual((Path(tmp) / "ofis.dxf.bak").read_bytes(), source.read_bytes())
+            self.assertEqual(len(cad.Document.open(office).page().items), count + 1)
+
 
 class Reading(unittest.TestCase):
     def test_pages_kinds_boxes_and_layers(self) -> None:

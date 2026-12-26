@@ -64,15 +64,13 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Kaydet ya
 
 - Kaydet ve Farklı kaydet DWG ve DXF yazar; yeni çizimde ilk önerilen DWG'dir. Dosya iki şeyi birlikte taşır: her
   programın okuduğu sıradan nesneler ve kök sözlüğün `KENTOS` sözlüğünde KentOS belgesinin bütün baytları (`BELGE` künyesi ve
-  256 KiB'lik `BELGE_0001`… parçaları).
+  256 KiB'lik `BELGE_0001`… parçaları). `BAG`, çizimin her nesnesinin dosyadaki kayıtlarının tanıtıcılarıdır (9510).
 - Künyede çizimin dosyadan geri okunan hâlinin özeti durur (sayılar 7 ondalıkla). Açarken özet yeniden hesaplanır: aynıysa
-  belge KentOS verisidir ve birebir döner; değişikse çizim başka programın bıraktığı hâliyle açılır ve bu söylenir. Nesne nesne
-  birleştirme yapılmadı (DWG-04).
+  belge KentOS verisidir ve birebir döner; değişikse çizim başka programın bıraktığı hâliyle açılır ve bu söylenir.
 - Kayıt yazılanı geri okur: çizim de belge de tutmazsa dosyaya dokunulmaz. Önceki dosya `<ad>.bak` olarak kalır. Var olan DWG
   sürümünü korur, yeni DWG 2018 biçimindedir (AC1032).
-- KentOS'un kaydetmediği DWG ya da DXF'nin üzerine Kaydet yazmaz (`source_overwrite`): okunmayan nesneleri kaybolurdu. Çizimin
-  açıldığı ama bütünüyle alınmayan dosya da (başka programda değişmiş ya da kesik KentOS dosyası) kaynaktır, üzerine
-  yazılmaz. Farklı kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
+- Kaydet, çizimin açıldığı dosyanın içine yazar (9510). Çizimin açılmadığı başka bir DWG ya da DXF'nin, açıldıktan sonra
+  başka programda değişen dosyanın ve içine yazılamayan dosyanın üzerine yazmaz (`source_overwrite`). Farklı kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
 - Öbür programların eksik ya da farklı göreceği veriler türleriyle bir kez, liste değişince yeniden söylenir; Python ve MCP'de
   cevabın `report`'undadır.
 - Çizgi tiplerinin ve yazı stillerinin gömülü SHX dosyaları çizimin yanına yazılır. Yazılamayanı (bozuk dosya, dosyada
@@ -121,6 +119,45 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
 | MCP ve ajan | var | var | `drawing.save`, aynı komutlar |
 | Eklenti | yok | yok | Dosya işleri eklentiye kapalıdır |
 
+## Açılan dosyanın içine kaydetmek (9510)
+
+Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280, gömülü MTEXT) ve görünüm penceresi (VIEWPORT:
+12, 17, 45, 51) grupları.
+
+- Açılan DWG ya da DXF, çizimin temelidir. Kayıtta açılıştaki çizim ve şimdiki çizim aynı yazıcıyla yazılıp kayıt kayıt
+  karşılaştırılır; yalnız fark dosyaya girer. KentOS'un okumadığı nesne, sözlük, genişletilmiş veri, başlık değişkeni ve
+  tablo kaydı olduğu gibi kalır; değişen kaydın KentOS'un bilmediği grupları da kalır. Tanıtıcılar ve dosyanın sürümü korunur.
+- DWG'de karşılaştırma kodeğin verdiği DXF metninde yapılır; değişen kayıtlar tanıtıcılarıyla çözülmüş DWG'ye taşınır.
+  Kodeğin kendi ürettiği üç kayıt (tablo stilinin hücre stili eşlemesi, sözlüğü ve `ACDB_RECOMPOSE_DATA`) aynı içerikle
+  yeni tanıtıcı alır.
+- Değişmiş sayılan nesne bütünüyle yeniden kurulmaz: yalnız katmanı değişenin yalnız katmanı yazılır. Açarken parçalarına
+  ayrılan nesne (eşit olmayan ölçekli blok, hücreleri okunmayan tablo) parçası düzenlenince parçalarıyla yazılır.
+- İçine yazmak için dosyanın 2000 biçiminde ya da sonrasında olması, her kaydında tekil tanıtıcı bulunması ve tablolarıyla kök
+  sözlüğünün tam olması gerekir. Değilse dosya yalnız okunur, Farklı kaydet istenir. Kayıtta fark dosyaya giremezse dosya
+  bütün yazılır, neden raporda söylenir, önceki dosya `<ad>.bak`'tır.
+- Kapalı çoklu çizgi, bloktaki de, tek kapalı nesne olarak açılır; sınaması bütün örnek dosyalarda koşar.
+- Ölçüm: `scripts/cad/kept.py` (`crates/native/headless/examples/kept.rs`) depodaki 214 DWG ve DXF'i açıp kaydeder, kayıtları
+  tür tür karşılaştırır, DXF'i ezdxf'in denetiminden geçirir.
+  İçine yazılabilen 39 dosyanın (5 DWG, 34 DXF) 10.021 kaydından düzenlemesiz kayıtta 9.980'i olduğu gibi kalır (bütün
+  yazınca 5.492), kalan 41'i KentOS belgesini adlandıran kök sözlük ve bir KentOS dosyasının kendi kayıtlarıdır. Üç
+  düzenlemeden sonra 9.924'ü kalır (bütün yazınca 5.377). ezdxf denetiminde kaynağından kötü çıkan dosya yoktur. Kalan
+  dosyaların 153'ü eksik tablolu ya da tanıtıcısız küçük örnektir, yalnız okunur; 20'si KentOS'un kaynaksız kendi
+  dosyasıdır, bütün yazılır; ikisi okunamaz (biri kesik, biri AC1033).
+- Başka klasöre kaydedilen çizimin göreli resim bağları yeni klasöre göre yazılır, resim bulunur. Kısmi dışa aktarma yalnız
+  kullandığı resimleri yazar. Çizimin yanına yazılan resimler raporda adlarıyla söylenir.
+- Dönük görünüm penceresinin 51'i kâğıttaki çizimi saat yönünün tersine döndürür, KentOS'un dönüşü saat yönündedir:
+  işaret çevrilir ve bakılan nokta (12, 17) döndürülerek bulunur.
+- Öznitelik kipleri iki yönlüdür: görünmez, sabit, doğrulanan, önceden dolu (70) ve yeri kilitli (280). Çok satırlı öznitelik
+  AC1032'de gömülü MTEXT'tir; daha eski sürümde satırları birleştirilir ve söylenir. Taşınmış özniteliğin yeri ATTRIB'den
+  okunur. DWG 2004 ve öncesi yer kilidini taşımaz: çizimin özeti onu saymaz.
+
+| Kanal | Dosyanın içine kaydet | Yol |
+|---|---|---|
+| Arayüz | var | `shell/saving.rs`, `cad_save::make_in` |
+| Python | var | `Document.save` |
+| MCP ve ajan | var | `drawing.save` |
+| Eklenti | yok | dosya işleri eklentiye kapalıdır (§9.2) |
+
 ## DXF
 
 - INSERT dönüşümü üç baz vektörüyle, kotlar dahil tam uygulanır; eğik blok hiyerarşisi korunmaz, patlatılır. (0625)
@@ -130,7 +167,7 @@ olanı uyumlu kılacak bir teknik geliştir” (26 Aralık 2026).
   değildir. Açılış kotları kendiliğinden silmez, düzleme indirme ayrı komuttur. (1061)
 - Tablo stilleri TABLESTYLE olarak yazılır ve okunur; ACAD_TABLE hücreleri okunmaz, bloğuyla çizilir. (1128)
 - Dinamik bloğun ve bağlı ölçünün davranışı DXF/DWG'de kaybolur; pencere bunu dosya yolundan önce söyler. (0865)
-- Tanımı olmayan blok özniteliği görünmez ATTRIB olarak yazılır; çok satırlı değer yalnız KentOS verisinde kalır. (3980)
+- Tanımı olmayan blok özniteliği görünmez ATTRIB olarak yazılır. (3980)
 - Boşluklu öznitelik adı etikette `_` ile yazılır, asıl adı XDATA'dadır; geri okumada dosyanın etiketi kazanır. Aynı kural
   tanımlı öznitelikte de geçerlidir. (4380, 4800)
 - Aç en çok 1 GiB okur ve dosyanın sırasıyla ilk bir milyon nesneyi alır; kalanı sayısıyla söyler. (9211)

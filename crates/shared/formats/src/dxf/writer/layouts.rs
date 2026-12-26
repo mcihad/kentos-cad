@@ -93,7 +93,9 @@ pub(super) fn viewport(
     out.real(27, 0.);
     out.real(37, 0.);
     out.real(45, view.view_height * per_metre);
-    out.real(51, view.twist.to_degrees());
+    // How far the drawing is turned on the paper, counter-clockwise: the other way from the sheet's own angle.
+    let turn = (-view.twist).to_degrees().rem_euclid(360.);
+    out.real(51, if turn < 360. { turn } else { 0. });
     // DXF 90: 0x8000 is enabled; 0x20000 would turn the viewport off.
     out.int(
         90,

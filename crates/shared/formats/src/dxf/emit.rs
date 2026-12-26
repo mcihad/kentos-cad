@@ -206,6 +206,8 @@ pub struct Out {
     pub arch_uids: Vec<Option<String>>,
     /// The attribute definitions of the block being read (docs/adr/0144 §7).
     pub attributes: Vec<AttributeDefinition>,
+    /// Which record of the file each object came from, when it was asked for (`trace.rs`).
+    pub trace: Option<Box<super::trace::Marks>>,
 }
 
 /// An associative HATCH taken as one hatch (docs/adr/0333 §2): its index among the objects, each path's flags (1
@@ -236,6 +238,7 @@ impl Out {
             ties: Vec::new(),
             arch_uids: Vec::new(),
             attributes: Vec::new(),
+            trace: None,
         }
     }
 
@@ -600,6 +603,9 @@ pub struct Placed {
     pub array: (i64, i64, f64, f64),
 }
 
+/// A movable attribute of a definition: its tag in the file (upper case), its name, point and alignment.
+type AttributePoint = (String, String, Vec2, Option<kentos_contracts::TextAlign>);
+
 pub struct Emitter<'l> {
     pub lib: &'l Library,
     pub out: Out,
@@ -610,6 +616,8 @@ pub struct Emitter<'l> {
     explode: bool,
     /// A definition's objects are being read: they are not the drawing's.
     defining: bool,
+    /// The movable attributes of the definitions read, by the block's name, with its base point.
+    attribute_points: HashMap<String, (Vec2, Vec<AttributePoint>)>,
     /// Leaders and notes waiting for each other (docs/adr/0146 §8).
     pending: notes::Pending,
     /// The project's typeface: a style's KentOS has no family for (docs/adr/0183 §7).
@@ -659,6 +667,7 @@ impl<'l> Emitter<'l> {
             kept: HashMap::new(),
             explode,
             defining: false,
+            attribute_points: HashMap::new(),
             looked_upto: 0,
             scope: 0,
             wipeout_frames: true,
@@ -709,7 +718,6 @@ impl<'l> Emitter<'l> {
             .filter_map(|x| match &x.kind {
                 Kind::Text {
                     prompt: Some(_),
-                    constant: false,
                     tag,
                     ..
                 } if !tag.trim().is_empty() => Some((tag.trim(), x.meta.as_ref())),
@@ -1010,6 +1018,24 @@ impl<'l> Emitter<'l> {
             self.out.handles = handles;
             self.out.holes = holes;
             self.pending = pending;
+            let (named, _) = self.defined_names(n);
+            let points = self
+                .out
+                .attributes
+                .iter()
+                .filter(|a| a.options.movable && !a.options.constant)
+                .map(|a| {
+                    let file = named
+                        .iter()
+                        .find(|(_, name)| **name == a.tag)
+                        .map_or_else(|| a.tag.to_uppercase(), |(file, _)| file.clone());
+                    (file, a.tag.clone(), a.p, a.align)
+                })
+                .collect::<Vec<_>>();
+            if !points.is_empty() {
+                let base = v(block.base[0], block.base[1]);
+                self.attribute_points.insert(n.clone(), (base, points));
+            }
             defs.push(BlockDefinition {
                 dynamic: None,
                 xref: block.xref.then(|| kentos_contracts::XrefSource {
@@ -1036,7 +1062,12 @@ impl<'l> Emitter<'l> {
                 base: v(block.base[0], block.base[1]),
                 entities,
                 units: None,
-                attributes: std::mem::take(&mut self.out.attributes),
+                attributes: {
+                    if let Some(t) = &mut self.out.trace {
+                        t.attributes(&block.name);
+                    }
+                    std::mem::take(&mut self.out.attributes)
+                },
                 description: (!block.description.trim().is_empty())
                     .then(|| block.description.clone()),
             });
@@ -1047,6 +1078,9 @@ impl<'l> Emitter<'l> {
             defs.iter().enumerate().map(|(i, d)| (d.id, i)).collect();
         nesting(&defs, &index).ok()?;
         for d in &mut defs {
+            if let Some(t) = &mut self.out.trace {
+                t.block(&d.name, &d.entities);
+            }
             for (k, e) in d.entities.iter_mut().enumerate() {
                 e.base_mut().id = k as u32 + 1;
             }
@@ -1424,6 +1458,9 @@ impl<'l> Emitter<'l> {
 
     pub fn emit(&mut self, e: &Parsed, ctx: &Ctx) {
         let start = self.out.entities.len();
+        if let Some(t) = &mut self.out.trace {
+            t.begin(e.handle);
+        }
         let outer = std::mem::replace(&mut self.looked_upto, start);
         self.emit_kind(e, ctx);
         let end = self.out.entities.len();
@@ -1460,6 +1497,9 @@ impl<'l> Emitter<'l> {
                     list.push(link.attachment());
                 }
             }
+        }
+        if let Some(t) = &mut self.out.trace {
+            t.end(&mut self.out.entities[start..], self.out.attributes.len());
         }
         // Holes and the polygons they belong to are linked by handle, in model space or in a
         // kept block's own objects (as KentOS writes them).
@@ -1510,6 +1550,9 @@ impl<'l> Emitter<'l> {
             if let Entity::Polygon(p) = &mut out.entities[o] {
                 p.holes.get_or_insert_with(Vec::new).push(ring);
                 gone[hole - from] = true;
+                if let Some(t) = &mut out.trace {
+                    t.join(out.entities[hole].base().id, out.entities[o].base().id);
+                }
             }
         }
         if !gone.contains(&true) {

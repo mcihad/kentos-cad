@@ -216,7 +216,8 @@ fn dxf_selected(
     objects.retain(|e| seen.insert(e.base().id));
     let grouped = crate::export::by_layer(doc, objects);
     let mut dxf_input = crate::export::dxf_input(doc, &grouped);
-    crate::cad_picture_files::link_from(doc, &mut dxf_input, path.parent());
+    let own_folder = doc.file_base().and_then(|b| b.folder.as_deref());
+    crate::cad_picture_files::link_from(doc, &mut dxf_input, own_folder, path.parent());
     let paper_only = input.layers.is_none()
         && uids.is_none()
         && dxf_input
@@ -239,7 +240,9 @@ fn dxf_selected(
     let layers = u32::try_from(dxf_input.layers.len()).unwrap_or(u32::MAX);
     let (bytes, report) = kentos_formats::dxf::write_checked(&dxf_input)
         .map_err(|e| refuse(e.code, e.message, "allowPolylineLoss"))?;
-    let sources = crate::cad_shape_files::plan(doc, &path)?;
+    let sources = crate::cad_shape_files::plan(doc, &path, &|file| {
+        dxf_input.pictures.values().any(|p| p.path == file)
+    })?;
     let mut export_report = serde_json::to_value(&report).unwrap_or(Value::Null);
     for (key, pictures) in [("shapeResources", false), ("pictureFiles", true)] {
         let files = crate::cad_shape_files::report(&sources, pictures);
@@ -308,7 +311,7 @@ pub fn export_dwg(
     input: &kentos_commands::ExportDwg,
 ) -> Result<kentos_commands::DwgExported, Refused> {
     let (path, _, bytes, output) = dwg(doc, input)?;
-    write_cad_bytes(doc, &path, &bytes, input.overwrite)?;
+    write_cad_files(doc, &path, &bytes, input.overwrite, &output.report)?;
     Ok(output)
 }
 
@@ -594,15 +597,33 @@ fn write_guarded(path: &Path, bytes: &[u8], overwrite: bool) -> Result<(), Refus
         .map_err(|e| refuse(e.code, e.message, "path"))
 }
 
-/// Commit a shared-builder CAD file together with its embedded SHX sources.
-/// The drawing's overwrite permission never replaces a different SHX file.
+/// Commit a shared-builder DXF together with its embedded SHX sources and the pictures it names.
+/// The drawing's overwrite permission never replaces a different file beside it.
 pub fn write_cad_bytes(
     doc: &Document,
     path: &Path,
     bytes: &[u8],
     overwrite: bool,
 ) -> Result<(), Refused> {
-    let sources = crate::cad_shape_files::plan(doc, path)?;
+    let text = std::str::from_utf8(bytes).unwrap_or_default();
+    let sources = crate::cad_shape_files::plan(doc, path, &|file| text.contains(file))?;
+    crate::cad_shape_files::commit(&sources, || write_guarded(path, bytes, overwrite))
+}
+
+/// [`write_cad_bytes`] for a DXF or DWG whose export `report` lists the pictures it names.
+fn write_cad_files(
+    doc: &Document,
+    path: &Path,
+    bytes: &[u8],
+    overwrite: bool,
+    report: &Value,
+) -> Result<(), Refused> {
+    let named = |file: &str| {
+        report["pictureFiles"]
+            .as_array()
+            .is_some_and(|l| l.iter().any(|p| p["file"] == file))
+    };
+    let sources = crate::cad_shape_files::plan(doc, path, &named)?;
     crate::cad_shape_files::commit(&sources, || write_guarded(path, bytes, overwrite))
 }
 

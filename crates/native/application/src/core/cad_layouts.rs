@@ -391,14 +391,88 @@ pub(crate) fn world_point(item: &Item, p: [f64; 2], height: f64) -> Vec2 {
     }
 }
 
+/// Which item each of a written layout's objects and view windows is.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SheetItems {
+    /// The sheet's id.
+    pub id: String,
+    /// The item's id for each object, in the layout's order.
+    pub objects: Vec<String>,
+    pub views: Vec<String>,
+}
+
+impl SheetItems {
+    /// The objects and windows `layout` has now that no item is named for yet are `item`'s.
+    fn name(&mut self, layout: &CadLayout, item: Option<&str>) {
+        let item = item.unwrap_or_default();
+        self.objects.resize(layout.entities.len(), item.to_owned());
+        self.views.resize(layout.viewports.len(), item.to_owned());
+    }
+}
+
 pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
+    let (layouts, notes, _) = export_named(doc);
+    (layouts, notes)
+}
+
+/// The records of a file's layouts behind the items of the sheets opened from them (docs/adr/9510): `usable` is what
+/// [`usable_views`] said of the layouts.
+pub fn sheet_links(
+    doc: &Document,
+    parts: &[kentos_formats::dxf::trace::Part],
+    usable: &[Vec<usize>],
+) -> Vec<(String, Vec<(String, Vec<u64>)>)> {
     let Some((book, _)) = doc
         .sheets()
         .and_then(|s| kentos_sheet::project::read_project_sheets(s).ok())
     else {
-        return (Vec::new(), Vec::new());
+        return Vec::new();
+    };
+    book.sheets
+        .iter()
+        .zip(parts)
+        .zip(usable)
+        .map(|((sheet, part), usable)| {
+            let mut views = usable.iter();
+            let mut objects = Vec::with_capacity(sheet.items.len());
+            for item in &sheet.items {
+                let record = match (&item.cad_origin, &item.kind) {
+                    (Some(origin), _) => part.objects.get(origin.record as usize),
+                    (None, ItemKind::Viewport(_)) => {
+                        views.next().and_then(|i| part.viewports.get(*i))
+                    }
+                    _ => None,
+                };
+                let of = record.filter(|h| **h != 0).map(|h| vec![*h]);
+                objects.push((item.id.clone(), of.unwrap_or_default()));
+            }
+            (sheet.id.clone(), objects)
+        })
+        .collect()
+}
+
+/// The places of each layout's view windows that make a sheet frame.
+pub fn usable_views(layouts: &[CadLayout]) -> Vec<Vec<usize>> {
+    let of = |l: &CadLayout| {
+        let views = l.viewports.iter().enumerate();
+        views
+            .filter(|(_, v)| usable_viewport(v))
+            .map(|(i, _)| i)
+            .collect()
+    };
+    layouts.iter().map(of).collect()
+}
+
+/// [`export`] with the item behind each object of the layouts.
+pub fn export_named(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>, Vec<SheetItems>) {
+    let Some((book, _)) = doc
+        .sheets()
+        .and_then(|s| kentos_sheet::project::read_project_sheets(s).ok())
+    else {
+        return (Vec::new(), Vec::new(), Vec::new());
     };
     let mut result = Vec::new();
+    let mut named = Vec::new();
     let mut omitted = 0u32;
     for (i, sheet) in book.sheets.iter().enumerate() {
         let mut layout = CadLayout {
@@ -411,7 +485,13 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
         if sheet.master.is_some() {
             omitted += 1;
         }
+        let mut items = SheetItems {
+            id: sheet.id.clone(),
+            ..Default::default()
+        };
+        let mut before = None;
         for item in &sheet.items {
+            items.name(&layout, before.replace(item.id.as_str()));
             let mut at = Some(item);
             let mut printable = true;
             for _ in 0..=sheet.items.len() {
@@ -648,6 +728,8 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                 Err(_) => omitted += 1,
             }
         }
+        items.name(&layout, before);
+        named.push(items);
         result.push(layout);
     }
     let notes = if omitted == 0 {
@@ -656,5 +738,5 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
         vec![ReportItem { severity: Some(ReportSeverity::Warning), details: Vec::new(), what: "Pafta dışa aktarımı".into(), count: omitted,
         reason: "Desteklenmeyen pafta öğesi/özelliği (ana pafta, grup, dolgu, kenarlık, opaklık, veri bağlama, iç boşluk, görünüm katman ezmesi) aktarılmadı; desteklenen metin, çizgi, çokgen ve sabit görünüm aktarıldı.".into(), lines: Vec::new() }]
     };
-    (result, notes)
+    (result, notes, named)
 }

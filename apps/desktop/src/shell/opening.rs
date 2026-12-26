@@ -199,10 +199,20 @@ fn read_source(
             if opened.kept == kentos_native_application::cad_own::Kept::Whole {
                 return Ok(Some(Document::of_file(opened.document, path.to_path_buf())));
             }
-            let mut notes = vec![format!(
-                "{} ayrı bir CAD çizimi olarak açıldı. Kaydet yeni bir dosya adı sorar; kaynak dosya korunur.",
-                path.display()
-            )];
+            // Another program's file a save can write into is the drawing's own too (docs/adr/9510).
+            let kept = opened.kept == kentos_native_application::cad_own::Kept::None
+                && opened.document.file_base().is_some();
+            let mut notes = vec![if kept {
+                format!(
+                    "{} açıldı. Kaydet bu dosyaya yazar: değiştirdikleriniz yazılır, KentOS'un okumadığı nesneler ve ayarlar dosyada olduğu gibi kalır.",
+                    path.display()
+                )
+            } else {
+                format!(
+                    "{} ayrı bir CAD çizimi olarak açıldı. Kaydet yeni bir dosya adı sorar; kaynak dosya korunur.",
+                    path.display()
+                )
+            }];
             if let Some(unit) = &opened.unit {
                 let bounds = asks_unit(unit)
                     .then(|| {
@@ -232,6 +242,11 @@ fn read_source(
             );
             let report = crate::open_report_window::OpenReport::of(file, &opened.report);
             tell(Stage::Source(notes, Box::new(report)));
+            if kept {
+                let mut model = opened.document;
+                model.mark_saved(model.revision());
+                return Ok(Some(Document::of_file(model, path.to_path_buf())));
+            }
             Ok(Some(Document {
                 source: Some(path.to_path_buf()),
                 ..Document::of_model(opened.document)
@@ -1022,10 +1037,16 @@ mod tests {
             "dxf-import/nested-anonymous-looks.dxf",
         ] {
             let dir = scratch("external-cad");
-            let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../fixtures/formats/v1")
-                .join(file);
-            let original = std::fs::read(&path).expect("source");
+            let original = std::fs::read(
+                PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../fixtures/formats/v1")
+                    .join(file),
+            )
+            .expect("source");
+            let name = std::path::Path::new(file).file_name().expect("a name");
+            let path = dir.join("kaynak").join(name);
+            std::fs::create_dir_all(dir.join("kaynak")).expect("a folder");
+            std::fs::write(&path, &original).expect("a copy");
             let mut app = app_with_drawing();
             app.document = None;
             app.picker = crate::app::Picker::File(path.clone());
@@ -1036,11 +1057,13 @@ mod tests {
                 doc.settings().workspace,
                 Some(kentos_commands::Workspace::Cad)
             );
-            assert!(doc.path.is_none());
-            assert!(doc.model.is_dirty());
+            // A file a save can write into is the drawing's own (docs/adr/9510); any other only its source.
+            let own = file == "dwg/mm.dwg";
+            assert_eq!(doc.path.as_deref(), own.then_some(path.as_path()));
+            assert_eq!(doc.model.is_dirty(), !own);
             assert!(doc.entity_count() > 0);
             app.picker = crate::app::Picker::File(dir.join("kayit.dwg"));
-            let task = app.run("file.save");
+            let task = app.run(if own { "file.saveAs" } else { "file.save" });
             drive(&mut app, task);
             let back = Document::read(&dir.join("kayit.dwg")).expect("opens again");
             assert_eq!(
@@ -1050,6 +1073,43 @@ mod tests {
             assert_eq!(std::fs::read(&path).expect("original"), original);
             let _ = std::fs::remove_dir_all(dir);
         }
+    }
+
+    #[test]
+    fn a_foreign_dwg_opened_and_changed_is_saved_into_itself() {
+        let dir = scratch("external-cad-own");
+        let original = std::fs::read(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/formats/v1/dwg/mm.dwg"),
+        )
+        .expect("source");
+        let path = dir.join("plan.dwg");
+        std::fs::write(&path, &original).expect("a copy");
+        let mut app = app_with_drawing();
+        app.document = None;
+        app.picker = crate::app::Picker::File(path.clone());
+        let task = app.run("file.open");
+        drive(&mut app, task);
+        let model = &mut app.document.as_mut().expect("opened").model;
+        let line = model
+            .entities()
+            .find(|e| matches!(e, kentos_commands::Entity::Line(_)))
+            .cloned()
+            .expect("a line");
+        model.add(line).expect("a place");
+        // No name is asked: the picker would refuse.
+        app.picker = crate::app::Picker::File(dir.join("sorulmamali.dwg"));
+        let task = app.run("file.save");
+        drive(&mut app, task);
+        assert!(!dir.join("sorulmamali.dwg").exists());
+        let now = std::fs::read(&path).expect("saved");
+        assert_ne!(now, original);
+        assert_eq!(now[..6], original[..6], "the file's own version");
+        assert_eq!(std::fs::read(dir.join("plan.dwg.bak")).ok(), Some(original));
+        let doc = app.document.as_ref().expect("open");
+        assert!(!doc.model.is_dirty());
+        let back = Document::read(&path).expect("opens again");
+        assert_eq!(back.model.to_snapshot_v2(), doc.model.to_snapshot_v2());
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

@@ -432,8 +432,9 @@ impl<'l> Emitter<'l> {
         layer: &str,
         name: &str,
         placed: &Placed,
-        (attrs, clipping): (
+        (attrs, attribute_places, clipping): (
             BTreeMap<String, String>,
+            BTreeMap<String, Vec2>,
             Option<kentos_contracts::InsertClip>,
         ),
     ) -> bool {
@@ -499,7 +500,7 @@ impl<'l> Emitter<'l> {
             arch: Default::default(),
             clipping,
             parameters: Default::default(),
-            attribute_places: Default::default(),
+            attribute_places,
             base,
             block: id,
             p: v(placed.p[0], placed.p[1]),

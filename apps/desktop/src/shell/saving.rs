@@ -21,6 +21,7 @@ use iced::futures::channel::mpsc;
 use iced::widget::container;
 use iced::{Bottom, Element, Fill, Right, Task};
 use kentos_commands::DocumentSnapshotV2;
+use kentos_domain::file_base::FileBase;
 use kentos_kcad::{Code, Step};
 use kentos_ui::style;
 use kentos_ui::widget::progress::{Task as Job, TaskList};
@@ -231,9 +232,21 @@ pub fn write_watched(
     .map(|_| ())
 }
 
+/// What a save wrote.
+#[derive(Debug, Clone)]
+pub struct Saved {
+    /// What other programs do not see of the drawing, by kind.
+    pub unseen: Vec<String>,
+    /// What is said in whole sentences: the files that went beside the drawing (its pictures, its shape files), and
+    /// that the file was written anew.
+    pub beside: Vec<String>,
+    /// The file the drawing stands on now (docs/adr/9510).
+    pub base: Option<Arc<FileBase>>,
+}
+
 /// Writes the drawing as a DWG or DXF that keeps its KentOS document (docs/adr/9501), read back before it is a file;
-/// the file it replaces stays beside it as `.bak`. Another program's drawing is not replaced: what KentOS does not read
-/// of it would be lost.
+/// the file it replaces stays beside it as `.bak`. Another program's drawing is replaced only by the drawing opened
+/// from it: what KentOS does not read of any other would be lost.
 pub fn write_cad(
     model: &kentos_domain::Document,
     head: &DocumentSnapshotV2,
@@ -242,7 +255,7 @@ pub fn write_cad(
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
-) -> Result<Vec<String>, SaveError> {
+) -> Result<Saved, SaveError> {
     write_kept(
         model,
         &mut |tell| encode_shared(head, objects, stop, tell),
@@ -264,17 +277,14 @@ fn write_kept(
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
-) -> Result<Vec<String>, SaveError> {
-    let Some(file) = kentos_headless::cad_save::CadFile::of(path) else {
+) -> Result<Saved, SaveError> {
+    let Some(file) = kentos_headless::cad_save::CadFile::for_drawing(model, path) else {
         return Err(SaveError::Failed(
             kentos_headless::cad_save::NOT_SAVED.to_owned(),
         ));
     };
-    if kentos_headless::file_commands::foreign_cad(path) {
-        return Err(SaveError::Failed(format!(
-            "{} başka bir programın çizimi; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin.",
-            path.display()
-        )));
+    if let Some(why) = kentos_headless::cad_save::not_replaced(model, path) {
+        return Err(SaveError::Failed(why));
     }
     let kept = encode(tell)?;
     let mut watch = kentos_formats::watch::Steps(|done, total| {
@@ -312,12 +322,24 @@ fn write_kept(
     })?;
     let mut unseen: Vec<String> = Vec::new();
     let report = &made.report;
-    for item in report.notes.iter().chain(&report.skipped).chain(&left) {
+    let written = report.notes.iter().chain(&report.skipped).cloned();
+    let (beside, left): (Vec<_>, Vec<_>) = written.chain(left).partition(|i| {
+        i.severity == Some(kentos_commands::ReportSeverity::Info)
+            || i.what == kentos_headless::cad_save::REWRITTEN
+    });
+    for item in &left {
         if !unseen.contains(&item.what) {
             unseen.push(item.what.clone());
         }
     }
-    Ok(unseen)
+    Ok(Saved {
+        unseen,
+        beside: beside
+            .iter()
+            .map(|i| format!("{} ({}). {}", i.what, i.count, i.reason))
+            .collect(),
+        base: made.base,
+    })
 }
 
 /// Writes checked bytes as the file `path` (see the module comment).
@@ -424,8 +446,7 @@ pub enum Event {
     /// The save `id` ended.
     Done {
         id: u64,
-        /// For a DWG or DXF, what other programs do not see of the drawing, by kind.
-        result: Result<Vec<String>, SaveError>,
+        result: Result<Saved, SaveError>,
     },
     /// Durdur in the save's panel.
     Stop,
@@ -449,6 +470,9 @@ pub struct Saving {
     pub fraction: f32,
     started: Instant,
     stop: Arc<AtomicBool>,
+    /// The folders the drawing's linked pictures were moved between for this save; a save that does not happen moves
+    /// them back.
+    moved: Option<(PathBuf, PathBuf)>,
 }
 
 impl Saving {
@@ -533,6 +557,15 @@ impl App {
                 doc.model.set_name(&stem);
             }
         }
+        // Farklı kaydet into another folder: the linked pictures stay found (docs/adr/9510).
+        let moved = self.document.as_ref().and_then(|d| {
+            let own = d.path.as_deref().or(d.source.as_deref())?.parent()?;
+            Some((own.to_path_buf(), path.parent()?.to_path_buf()))
+        });
+        let moved = moved.filter(|(from, to)| {
+            let model = self.document.as_mut().map(|d| &mut d.model);
+            model.is_some_and(|m| kentos_native_application::links::follow(m, from, to) > 0)
+        });
         let Some(doc) = &self.document else {
             return Task::none();
         };
@@ -551,6 +584,7 @@ impl App {
             fraction: 0.0,
             started: Instant::now(),
             stop: stop.clone(),
+            moved,
         });
         iced_runtime::task::blocking(move |mut out: mpsc::Sender<Message>| {
             let mut last = Instant::now();
@@ -576,20 +610,28 @@ impl App {
         })
     }
 
-    /// Says what other CAD programs do not see of a drawing saved as DWG or DXF: once for a file, and again when the
-    /// list changes, so an ordinary save stays one line.
-    fn say_unseen(&mut self, session: u64, path: &Path, unseen: Vec<String>) {
-        let doc = match &mut self.document {
+    /// The drawing a save was of, wherever its tab is now.
+    fn saved_doc(&mut self, session: u64) -> Option<&mut crate::document::Document> {
+        match &mut self.document {
             Some(doc) if doc.session == session => Some(doc),
             _ => self.doc_tabs.find_mut(session),
-        };
-        let Some(doc) = doc else {
+        }
+    }
+
+    /// Says what other CAD programs do not see of a drawing saved as DWG or DXF and which files went beside it: once for
+    /// a file, and again when that changes, so an ordinary save stays one line.
+    fn say_unseen(&mut self, session: u64, path: &Path, unseen: Vec<String>, beside: Vec<String>) {
+        let Some(doc) = self.saved_doc(session) else {
             return;
         };
-        if doc.unseen == unseen && doc.path.as_deref() == Some(path) {
+        let said: Vec<String> = unseen.iter().chain(&beside).cloned().collect();
+        if doc.unseen == said && doc.path.as_deref() == Some(path) {
             return;
         }
-        doc.unseen.clone_from(&unseen);
+        doc.unseen = said;
+        for line in beside {
+            self.output(line);
+        }
         if !unseen.is_empty() {
             self.output(format!(
                 "Öbür CAD programları bu dosyada şunları eksik ya da farklı görür: {}. KentOS dosyayı bütün verisiyle açar.",
@@ -628,10 +670,18 @@ impl App {
                     return Task::none();
                 };
                 let name = s.name();
+                if let (Err(_), Some((from, to))) = (&result, &s.moved)
+                    && let Some(doc) = self.saved_doc(s.session)
+                {
+                    kentos_native_application::links::follow(&mut doc.model, to, from);
+                }
                 let task = match result {
-                    Ok(unseen) => match s.target {
+                    Ok(saved) => match s.target {
                         Target::File(path) => {
-                            self.say_unseen(s.session, &path, unseen);
+                            if let Some(doc) = self.saved_doc(s.session) {
+                                doc.model.set_file_base(saved.base);
+                            }
+                            self.say_unseen(s.session, &path, saved.unseen, saved.beside);
                             self.update(Message::Saved(Some(Ok(Written {
                                 session: s.session,
                                 path,

@@ -3,10 +3,9 @@
 use super::*;
 
 /// ROGAR's attribute definitions (docs/adr/0144 §7, fixtures/formats/v1/attributes.dxf):
-/// NO (a default, left), KOT (none), ORTA (centred on 0, 1.2) become its
-/// attributes in the file's order; the invisible GIZLI is not taken, the
-/// constant SABIT is a text of the block, a second NO and one without a tag
-/// are left out, each said. The first insert's ATTRIBs are its attributes:
+/// NO (a default, left), KOT (none), the invisible GIZLI, the constant SABIT
+/// and ORTA (centred on 0, 1.2) become its attributes in the file's order
+/// (docs/adr/9510); a second NO and one without a tag are left out, each said. The first insert's ATTRIBs are its attributes:
 /// NO and KOT shown by the insert itself (no text of their own), the hidden
 /// GIZLI kept as a value, EK (no definition) a value and a text as before.
 #[test]
@@ -48,10 +47,26 @@ fn a_blocks_attribute_definitions_come_in_as_its_attributes() {
     let orta = v(0.0, 1.2);
     assert_eq!(
         rogar.attributes.iter().map(|a| a.align).collect::<Vec<_>>(),
-        [None, None, Some(TextAlign::BaselineCenter)]
+        [None, None, None, None, Some(TextAlign::BaselineCenter)]
+    );
+    let modes: Vec<(bool, bool, bool)> = rogar
+        .attributes
+        .iter()
+        .map(|a| (a.options.invisible, a.options.constant, a.options.movable))
+        .collect();
+    // The file locks none of them (no 280 after the tag); a constant one never moves.
+    assert_eq!(
+        modes,
+        [
+            (false, false, true),
+            (false, false, true),
+            (true, false, true),
+            (false, true, false),
+            (false, false, true)
+        ]
     );
     assert_eq!(
-        attributes[..2],
+        attributes[..4],
         [
             (
                 "NO",
@@ -62,22 +77,20 @@ fn a_blocks_attribute_definitions_come_in_as_its_attributes() {
                 0.0
             ),
             ("KOT", Some("Kapak kotu"), None, v(0.9, -0.55), 0.4, 0.0),
+            ("GIZLI", Some("Gizli"), Some("x"), v(0.0, -1.0), 0.3, 0.0),
+            ("SABIT", None, Some("SBT"), v(-0.2, -1.2), 0.3, 0.0),
         ]
     );
-    let (tag, prompt, value, p, height, rotation) = attributes[2];
+    let (tag, prompt, value, p, height, rotation) = attributes[4];
     assert_eq!(
         (tag, prompt, value, height, rotation),
         ("ORTA", Some("Orta"), Some("MERKEZ"), 0.3, 0.0)
     );
     assert_eq!(p, orta);
-    // The circle, and the constant SABIT as a text of the block.
-    let [Entity::Circle(c), Entity::Text(fixed)] = rogar.entities.as_slice() else {
+    let [Entity::Circle(c)] = rogar.entities.as_slice() else {
         panic!("{:?}", rogar.entities)
     };
     assert_eq!(c.r, 0.75);
-    assert_eq!((fixed.text.as_str(), fixed.p), ("SBT", v(-0.2, -1.2)));
-    assert!(noted(&r, "Sabit öznitelik (ATTDEF)").is_some());
-    assert!(skipped(&r, "Görünmez öznitelik tanımı (ATTDEF)").is_some());
     let left_out: Vec<&str> = r
         .report
         .skipped

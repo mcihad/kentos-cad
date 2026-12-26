@@ -24,6 +24,7 @@ mod emit;
 mod entity;
 mod hatch;
 mod justify;
+pub mod keep;
 mod layouts;
 mod leaders;
 mod lexer;
@@ -38,6 +39,7 @@ pub use polyline_policy::write_checked;
 mod strings;
 mod styles;
 mod table_styles;
+pub mod trace;
 mod writer;
 pub mod xdata;
 
@@ -45,7 +47,7 @@ pub mod xdata;
 /// and unit): the desktop's DXF export gives each dimension without its own
 /// text the value it shows, as the web does with the same function.
 pub use dimension::layout as dimension_layout;
-pub use writer::{WriteInput, input_from_json, write, write_with};
+pub use writer::{Named, Places, WriteInput, input_from_json, write, write_saved, write_with};
 
 /// Current export keeps a dimension's measured geometry, but does not encode its object association.
 /// Shared by the writer's loss report and the desktop's pre-export disclosure.
@@ -861,6 +863,16 @@ pub fn read_checked_watched_within(
     watch: &mut dyn Watch,
     max_bytes: usize,
 ) -> Result<ImportResult, preflight::ReadError> {
+    read_within(bytes, opts, watch, max_bytes, None)
+}
+
+fn read_within(
+    bytes: &[u8],
+    opts: &DxfReadOptions,
+    watch: &mut dyn Watch,
+    max_bytes: usize,
+    trace: Option<&mut trace::Trace>,
+) -> Result<ImportResult, preflight::ReadError> {
     if opts.scale_reference.is_some_and(|r| r.factor().is_none())
         || (opts.scale_reference.is_some() && opts.file_unit.is_some())
     {
@@ -868,14 +880,14 @@ pub fn read_checked_watched_within(
     }
     preflight::check_within(bytes, max_bytes, watch)?;
     let read = (|| {
-        let mut result = match read_once(bytes, opts, watch, false)? {
+        let mut result = match read_once(bytes, opts, watch, false, trace)? {
             Some(result) => result,
             None => {
                 let opened = DxfReadOptions {
                     explode_blocks: true,
                     ..opts.clone()
                 };
-                read_once(bytes, &opened, watch, true)?
+                read_once(bytes, &opened, watch, true, None)?
                     .ok_or_else(|| "Bloklar açılarak da okunamadı.".to_owned())?
             }
         };
@@ -899,6 +911,22 @@ pub fn read_checked_watched_within(
     Ok(result)
 }
 
+/// [`read_checked_watched_within`] with the records behind the objects read (`keep`); no trace when the blocks nest
+/// too deep to keep, since their objects are then not the file's.
+pub fn read_traced(
+    bytes: &[u8],
+    opts: &DxfReadOptions,
+    watch: &mut dyn Watch,
+    max_bytes: usize,
+) -> Result<(ImportResult, Option<trace::Trace>), preflight::ReadError> {
+    let mut trace = trace::Trace::default();
+    let result = read_within(bytes, opts, watch, max_bytes, Some(&mut trace))?;
+    let whole = trace.model.len() == result.entities.len()
+        && trace.blocks.len() == result.blocks.len()
+        && trace.layouts.len() == result.layouts.len();
+    Ok((result, whole.then_some(trace)))
+}
+
 /// One reading; none when the blocks nest too deep to keep (the caller reads
 /// again with them opened). `deep`: this is that reading (said in the report).
 fn read_once(
@@ -906,6 +934,7 @@ fn read_once(
     opts: &DxfReadOptions,
     watch: &mut dyn Watch,
     deep: bool,
+    mut trace: Option<&mut trace::Trace>,
 ) -> Result<Option<ImportResult>, String> {
     let total = bytes.len().max(1) as u64;
     let mut ask = |pos: usize| watch.step((pos as u64).min(total) * 950 / total, 1000);
@@ -994,6 +1023,7 @@ fn read_once(
     for block in lib.blocks.values_mut() {
         ordering::reorder(&mut block.entities, &order);
     }
+    out.trace = trace.is_some().then(Default::default);
     let mut em = Emitter::new(&lib, out, opts.explode_blocks);
     // Without WIPEOUTVARIABLES the frames show, the format's default (docs/adr/9227).
     em.wipeout_frames = objects.wipeout_frames.unwrap_or(true);
@@ -1096,6 +1126,9 @@ fn read_once(
     } else {
         em.keep_used(defs)
     };
+    if let (Some(to), Some(marks)) = (trace.as_deref_mut(), em.out.trace.take()) {
+        *to = marks.finish(&mut em.out.entities, &blocks);
+    }
     let (mut text_used, dim_used, project_font) = (
         std::mem::take(&mut em.text_used),
         std::mem::take(&mut em.dim_used),
@@ -1490,6 +1523,7 @@ fn read_once(
         scale,
         &mut out.report,
         watch,
+        trace,
     )?;
     let mut result = ImportResult {
         source_handles,

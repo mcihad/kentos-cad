@@ -65,7 +65,8 @@ impl Placing {
                                 rotation: a.rotation,
                                 align: a.align.and_then(core_align),
                                 width_factor: a.width_factor,
-                                invisible: a.options.invisible,
+                                // Not drawn, but an ATTRIB all the same.
+                                invisible: false,
                                 constant: a.options.constant,
                                 movable: a.options.movable,
                                 multiline: a.options.multiline,

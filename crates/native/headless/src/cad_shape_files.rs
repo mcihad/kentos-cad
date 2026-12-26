@@ -190,8 +190,13 @@ fn beside(target: &Path, picture: crate::cad_picture_files::Embedded) -> Result<
 /// The bytes one export may put beside its drawing.
 const TOTAL: usize = 64 * 1024 * 1024;
 
-/// An export's SHX and picture files, every one whole and usable, or the export is refused.
-pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused> {
+/// An export's SHX and picture files, every one whole and usable, or the export is refused. Of the pictures only the
+/// ones `shown` says the exported drawing names.
+pub(crate) fn plan(
+    doc: &Document,
+    target: &Path,
+    shown: &dyn Fn(&str) -> bool,
+) -> Result<Vec<Source>, Refused> {
     let mut out = Vec::new();
     let mut total = 0usize;
     for (id, named) in named(doc) {
@@ -207,7 +212,9 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
         out.push(made);
     }
     for picture in crate::cad_picture_files::beside(doc) {
-        out.push(beside(target, picture)?);
+        if shown(&picture.file) {
+            out.push(beside(target, picture)?);
+        }
     }
     Ok(out)
 }
@@ -246,6 +253,41 @@ pub(crate) fn plan_save(doc: &Document, target: &Path) -> (Vec<Source>, Vec<Repo
         );
     }
     (out, left)
+}
+
+/// What a save says of the files it puts beside the drawing: other programs find the pictures and fonts there, so they
+/// go where the drawing goes.
+pub(crate) fn beside_notes(sources: &[Source]) -> Vec<ReportItem> {
+    [
+        (true, "Çizimin yanına yazılan resim"),
+        (false, "Çizimin yanına yazılan yazı tipi ve şekil dosyası"),
+    ]
+    .into_iter()
+    .filter_map(|(picture, what)| {
+        let names: Vec<&str> = sources
+            .iter()
+            .filter(|s| s.picture == picture && s.bytes.is_some())
+            .map(|s| s.file.as_str())
+            .collect();
+        let count = u32::try_from(names.len()).unwrap_or(u32::MAX);
+        let said = match names.split_at_checked(5) {
+            Some((first, rest)) if !rest.is_empty() => {
+                format!("{} ve {} dosya daha", first.join(", "), rest.len())
+            }
+            _ => names.join(", "),
+        };
+        (count > 0).then(|| ReportItem {
+            severity: Some(kentos_commands::ReportSeverity::Info),
+            details: Vec::new(),
+            what: what.to_owned(),
+            count,
+            reason: format!(
+                "Başka programlar bunları çizimin klasöründe arar; çizimi birine verirken onları da verin: {said}."
+            ),
+            lines: Vec::new(),
+        })
+    })
+    .collect()
 }
 
 /// The shape files of `sources`, or its pictures.
@@ -324,7 +366,7 @@ mod tests {
         ));
         fs::create_dir(&root).unwrap();
         let target = root.join("out.dxf");
-        let sources = plan(&doc, &target).unwrap();
+        let sources = plan(&doc, &target, &|_| true).unwrap();
         let report = report(&sources, false);
         let files: Vec<_> = report.iter().map(|s| s["file"].as_str().unwrap()).collect();
         assert_eq!(files, ["kentos-uni.shx", "kentos-big.shx"], "{report:?}");
@@ -367,8 +409,13 @@ mod tests {
         let save = |doc: &Document, name: &str| {
             let path = root.join(name);
             let file = crate::cad_save::CadFile::of(&path).unwrap();
-            let (_, report) = crate::cad_save::write(doc, &path, file).unwrap();
-            assert!(plan(doc, &path).is_err(), "an export is still refused");
+            let report = crate::cad_save::write(doc, &path, file)
+                .map(|w| w.report)
+                .unwrap();
+            assert!(
+                plan(doc, &path, &|_| true).is_err(),
+                "an export is still refused"
+            );
             let bytes = fs::read(&path).unwrap();
             let back = kentos_native_application::cad_own::drawing(&bytes, &path).unwrap();
             assert_eq!(back, doc.to_snapshot_v2(), "{name}");
@@ -411,7 +458,7 @@ mod tests {
         fs::create_dir(&root).unwrap();
         let target = root.join("out.dxf");
         let doc = doc();
-        let sources = plan(&doc, &target).unwrap();
+        let sources = plan(&doc, &target, &|_| true).unwrap();
         assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
         assert!(commit(&sources, || Err(refuse("test", "test", "path"))).is_err());
         assert_eq!(fs::read_dir(&root).unwrap().count(), 0);
@@ -423,7 +470,7 @@ mod tests {
         .unwrap();
         let saved = fs::read(root.join("fence.shx")).unwrap();
         assert_eq!(saved, *sources[0].bytes.as_ref().unwrap());
-        let sources = plan(&doc, &target).unwrap();
+        let sources = plan(&doc, &target, &|_| true).unwrap();
         assert!(sources[0].reused);
         assert!(commit(&sources, || Err(refuse("test", "test", "path"))).is_err());
         assert_eq!(fs::read(root.join("fence.shx")).unwrap(), saved);
@@ -439,7 +486,7 @@ mod tests {
             b"Other user's source"
         );
         assert_eq!(fs::read(&target).unwrap(), b"CAD");
-        assert!(plan(&doc, &root.join("fence.shx")).is_err());
+        assert!(plan(&doc, &root.join("fence.shx"), &|_| true).is_err());
         fs::remove_dir_all(root).unwrap();
     }
 }
