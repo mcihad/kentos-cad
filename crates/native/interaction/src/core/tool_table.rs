@@ -177,7 +177,7 @@ tools! {
     // Mesafe ölç and Alan hesapla: the path tool's other shapes (docs/adr/0067).
     path::MEASURE_ID => Path::new(path::Shape::MeasureLength),
     path::AREA_ID => Path::new(path::Shape::MeasureArea),
-    erase::ID => Erase::new(),
+    erase::ID => Erase::tool(),
     point::ID => Point::new(),
     circle::ID => Circle::new(),
     arc::ID => Arc::new(),

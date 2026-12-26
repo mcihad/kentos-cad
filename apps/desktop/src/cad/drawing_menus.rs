@@ -231,7 +231,7 @@ impl App {
     fn open_drawing_menu(&mut self, at: Point) {
         let kind = if self.session.grip_active() {
             Kind::Grip
-        } else if self.session.is_running() {
+        } else if self.session.takes_text() {
             Kind::Command
         } else {
             Kind::Idle
@@ -981,6 +981,9 @@ mod tests {
 
         // At a target point Enter leaves without placing the preview.
         let _ = app.update(Message::Run("tool.move"));
+        view(&mut app, viewport::Event::Pressed(at));
+        view(&mut app, viewport::Event::Released(at));
+        let _ = app.update(Message::Run("tool.confirm"));
         view(&mut app, viewport::Event::Pressed(at));
         view(&mut app, viewport::Event::Released(at));
         assert!(menu(&mut app).contains("Taşımadan bitir"));

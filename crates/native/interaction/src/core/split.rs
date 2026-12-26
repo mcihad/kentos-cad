@@ -450,6 +450,12 @@ impl Tool for Split {
         self.crossings.activate(cx)
     }
 
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        if self.mode == Mode::Crossings {
+            self.crossings.ended(cx);
+        }
+    }
+
     fn snaps(&self) -> bool {
         self.mode == Mode::Crossings && self.crossings.snaps()
     }
@@ -539,8 +545,8 @@ impl Tool for Split {
         true
     }
 
-    fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+    fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
+        self.mode == Mode::Crossings && self.crossings.undo_step(cx)
     }
 
     fn finished(&self) -> bool {
@@ -628,6 +634,11 @@ impl Crossings {
 impl Stages for Crossings {
     fn id(&self) -> &'static str {
         ID
+    }
+
+    /// The objects it made stay selected.
+    fn keeps_selection(&self) -> bool {
+        true
     }
 
     fn label(&self) -> &'static str {

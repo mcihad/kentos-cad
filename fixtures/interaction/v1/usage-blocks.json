@@ -27,7 +27,7 @@
     { "key": "Enter", "expect": { "entities": 14 } },
     { "key": "Esc", "expect": { "tool": "select" } },
     { "run": "tool.blockDefine" },
-    { "drag": [[11, 2.5], [13, 0.5]], "note": "Soldan sağa pencere: çember ve çizgi.", "expect": { "selected": [13, 14] } },
+    { "box": [[11, 2.5], [13, 0.5]], "note": "Soldan sağa pencere: çember ve çizgi.", "expect": { "selected": [13, 14] } },
     { "rightClick": [13, 0.5] },
     { "text": "487032,4420011.5" },
     { "key": "Enter", "note": "Taban noktası çemberin merkezi: adı soran pencere açılır.", "expect": { "dialog": "Blok oluştur" } },

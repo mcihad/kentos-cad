@@ -712,15 +712,16 @@ Bir IFC dosyasının görüntüleyicisi ([ADR 8073](docs/adr/mimari-3b-ifc.md), 
 | Girdi | Davranış |
 |---|---|
 | Harf / Shift+harf / Alt+harf | Araç (tuşu şerit düğmesinin ipucunda ve Komut ara'da) |
-| Esc | Araçtan çık; seçim aracındaysa seçimi temizle; metin kutusunda önce metni temizle |
+| Esc | Araçtan çık; seçim aracındaysa önce çizilen bölgeyi bırakır, sonra seçimi temizler; metin kutusunda önce metni temizle |
 | Enter, sağ tık | Geçerli nesneyi bitir; seçim aracında son aracı tekrarla |
 | Boşluk | Komut satırına git |
 | Rakam, `@`, `.` | Komut satırına odaklanır ve koordinat yazılmaya başlanır |
 | Orta tuşla sürükleme | Kaydır (her araçta). Orta tuşa çift tıklama: tümünü göster. |
 | Tekerlek | İmleç etrafında yakınlaştır ya da uzaklaştır |
 | Shift (çizimde) | Ortoyu geçici olarak tersine çevirir |
-| Shift+tık (seçimde) | Seçime ekle ya da çıkar |
-| Tutamaç sürükleme | Seçili nesnenin köşesini taşır. Tıklayıp bırakmak tutamacı sıcak yapar; sonraki tıklama yerleştirir, Esc vazgeçer. |
+| Tık, boş yere iki tık, basılı sürükleme (seçimde) | Nesneyi seçime ekler; pencere (soldan sağa içindekiler, sağdan sola dokunduğu da); kement (Boşluk pencere, çit, kesen) |
+| Shift ile (seçimde) | Aynısı seçimden çıkarır |
+| Tutamaç sürükleme | Seçili nesnenin köşesini taşır. Tıklayıp bırakmak tutamacı sıcak yapar; sonraki tıklama yerleştirir, Enter ve Boşluk işi değiştirir (esnet, taşı, döndür, ölçekle, aynala), Esc vazgeçer. |
 | Kenar ortası tutamacını sürükleme | Düz kenara yeni köşe ekler, yay kenarını sürüklenen noktadan geçecek biçimde büker. |
 | Değiştirme araçlarında sayı | Aşamaya göre açı (Döndür), faktör (Ölçekle), mesafe (Ötele), yarıçap (Köşe yuvarla), "satır,sütun" ve "dY,dX" (Dizi) |
 | Değiştirme araçlarında harf | `K` kopya (Döndür), `S` kaynağı sil (Aynala). Seçeneğin güncel durumu istem metninde yazar: "[Kopya (K): kapalı]" |
@@ -731,7 +732,7 @@ Bir IFC dosyasının görüntüleyicisi ([ADR 8073](docs/adr/mimari-3b-ifc.md), 
 
 - **Odak:** Görünür odak halkası 2 px amber'dir. Programla odaklanan kapsayıcılarda (pencere kartı, çizim alanı) halka çizilmez.
 - **Yeniden çizimde odak korunur.** Ayar bölümü yeniden kurulduğunda aynı etiketli kontrol tekrar odak alır.
-- **Seçim önceliği:** nokta ve kenar önce gelir, sonra içindeki en küçük çokgen. Pafta çerçevesi içine tıklanınca seçilmez.
+- **Seçim önceliği:** nokta ve kenar önce gelir, sonra içindeki en küçük dolgulu alan; dolgusuz çokgenin içi boştur. Pafta çerçevesi içine tıklanınca seçilmez.
 
 ---
 

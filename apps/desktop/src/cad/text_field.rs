@@ -82,27 +82,34 @@ impl App {
         self.text_field_focus = true;
     }
 
-    /// A left press on the drawing with no command running: a second one on
-    /// the same text or dimension soon after opens its field.
-    pub(crate) fn maybe_edit_text(&mut self, world: Vec2) {
+    /// Whether a press at `world` is the second of a double click on the object the last one selected.
+    pub(crate) fn pressed_again(&self, world: Vec2) -> bool {
+        let tolerance = self.draft.pick_aperture / self.viewport.camera.scale;
+        self.last_click.is_some_and(|(last, at, place)| {
+            at.elapsed() <= DOUBLE_CLICK
+                && kentos_num::hypot(place.x - world.x, place.y - world.y) <= tolerance
+                && self.spatial.pick(world, tolerance) == Some(last)
+        })
+    }
+
+    /// A left press on the drawing with no command running: a second one on the same object soon after opens its
+    /// editor (docs/adr/9506): a text's and a dimension's field, a table's window, or [`App::edit_object`]'s.
+    pub(crate) fn maybe_edit(&mut self, world: Vec2) -> Task<Message> {
         let Some(doc) = &self.document else {
-            return;
+            return Task::none();
         };
         let tolerance = self.draft.pick_aperture / self.viewport.camera.scale;
         let Some(slot) = self.spatial.pick(world, tolerance) else {
             self.last_click = None;
-            return;
+            return Task::none();
         };
-        let now = Instant::now();
-        let double = self
-            .last_click
-            .is_some_and(|(last, at)| last == slot && now.duration_since(at) <= DOUBLE_CLICK);
-        self.last_click = Some((slot, now));
+        let double = self.pressed_again(world);
+        self.last_click = Some((slot, Instant::now(), world));
         if !double {
-            return;
+            return Task::none();
         }
         let Some(entity) = doc.model.get(slot) else {
-            return;
+            return Task::none();
         };
         // A zoning sign bound to its object (İmar sembolü, docs/adr/9383): the object's values in Öznitelikler, where a
         // change is the object's and every sign bound to it follows in the same step.
@@ -128,23 +135,24 @@ impl App {
                     "İmar sembolünün bağlı olduğu nesne çizimde yok; sembolü silin ya da İmar sembolü ile yeniden koyun.",
                 ),
             }
-            return;
+            return Task::none();
         }
         // A table opens in Tabloyu düzenle (tables/editor.rs, docs/adr/0184 §5).
         if matches!(entity, Entity::Table(_)) {
             self.last_click = None;
             let _ = self.open_table_editor(slot);
-            return;
+            return Task::none();
         }
         if !matches!(
             entity,
             Entity::Text(_) | Entity::Dimension(_) | Entity::Leader(_)
         ) {
-            return;
+            self.last_click = None;
+            return self.edit_object(slot);
         }
         if doc.model.layers().is_locked(&entity.base().layer_id) {
             self.warn("Kilitli katmandaki yazı düzenlenemez.");
-            return;
+            return Task::none();
         }
         self.last_click = None;
         // A multi-line text opens in the paragraph editor (paragraph_editor.rs, docs/adr/0182 §4).
@@ -153,7 +161,7 @@ impl App {
         {
             let t = t.clone();
             self.edit_paragraph(slot, &t);
-            return;
+            return Task::none();
         }
         let format = kentos_interaction::Format::of(doc.settings());
         let open = match entity {
@@ -172,7 +180,7 @@ impl App {
             // typed where it will stand (docs/adr/0146 §7).
             Entity::Leader(l) => {
                 let Some((at, align)) = kentos_interaction::leader::note_place(entity) else {
-                    return;
+                    return Task::none();
                 };
                 Open {
                     at,
@@ -188,7 +196,7 @@ impl App {
             }
             Entity::Dimension(d) => {
                 let Some(layout) = dimension_layout(entity) else {
-                    return;
+                    return Task::none();
                 };
                 Open {
                     at: layout.text_at,
@@ -209,11 +217,53 @@ impl App {
                     empty: false,
                 }
             }
-            _ => return,
+            _ => return Task::none(),
         };
         self.cad.text_field = Some(open);
         self.text_field_focus = true;
         self.text_field_select = true;
+        // The press is the editor's: its release selects nothing.
+        self.with_tool(|s, cx| s.pointer_cancel(cx));
+        Task::none()
+    }
+
+    /// The editor of an object with no words to type over the drawing: a polyline's and a NURBS curve's Eğriyi
+    /// düzenle, a hatch's Taramayı düzenle, a plain block's editor; every other object's, a block's with attributes
+    /// too, Öznitelikler.
+    fn edit_object(&mut self, slot: kentos_domain::Slot) -> Task<Message> {
+        let Some(doc) = &self.document else {
+            return Task::none();
+        };
+        let Some(entity) = doc.model.get(slot) else {
+            return Task::none();
+        };
+        let command = match entity {
+            _ if doc.model.layers().is_locked(&entity.base().layer_id) => None,
+            Entity::Polyline(_) | Entity::Nurbs(_) => Some("tool.curveEdit"),
+            Entity::Hatch(_) => Some("tool.hatchEdit"),
+            Entity::Insert(i)
+                if doc
+                    .model
+                    .block(i.block)
+                    .is_some_and(|b| b.attributes.is_empty()) =>
+            {
+                Some("block.edit")
+            }
+            _ => None,
+        };
+        // The press is the editor's: its release selects nothing.
+        self.with_tool(|s, cx| s.pointer_cancel(cx));
+        self.selection.set([slot]);
+        match command.filter(|id| self.offers(id)) {
+            Some(id) => self.run(id),
+            None => {
+                self.docks.show(
+                    crate::app::Panel::Properties,
+                    kentos_ui::widget::docking::Side::Right,
+                );
+                Task::none()
+            }
+        }
     }
 
     pub(crate) fn text_field_event(&mut self, event: Event) {
@@ -561,8 +611,8 @@ mod tests {
         }
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
-        app.maybe_edit_text(at);
-        app.maybe_edit_text(at);
+        let _ = app.maybe_edit(at);
+        let _ = app.maybe_edit(at);
         let open = app
             .cad
             .text_field
@@ -580,8 +630,8 @@ mod tests {
         model.toggle_layer_locked(&layer);
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
-        app.maybe_edit_text(at);
-        app.maybe_edit_text(at);
+        let _ = app.maybe_edit(at);
+        let _ = app.maybe_edit(at);
         assert!(app.cad.text_field.is_none());
         assert_eq!(
             crate::files_testing::last_said(&app),
@@ -645,8 +695,8 @@ mod tests {
         // Its note past the landing, 2h + h/2 to the right of its last vertex.
         let note = kentos_interaction::Vec2::new(486_611.0, 4_420_155.0);
         let inside = kentos_interaction::Vec2::new(486_614.0, 4_420_155.0);
-        app.maybe_edit_text(inside);
-        app.maybe_edit_text(inside);
+        let _ = app.maybe_edit(inside);
+        let _ = app.maybe_edit(inside);
         let open = app
             .cad
             .text_field
@@ -669,8 +719,8 @@ mod tests {
         // Emptied: the arrow alone, its line still opens a field where the note will stand.
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
-        app.maybe_edit_text(inside);
-        app.maybe_edit_text(inside);
+        let _ = app.maybe_edit(inside);
+        let _ = app.maybe_edit(inside);
         let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
             "  ".into(),
         ))));
@@ -679,8 +729,8 @@ mod tests {
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
         let on_line = kentos_interaction::Vec2::new(486_603.0, 4_420_152.5);
-        app.maybe_edit_text(on_line);
-        app.maybe_edit_text(on_line);
+        let _ = app.maybe_edit(on_line);
+        let _ = app.maybe_edit(on_line);
         let open = app
             .cad
             .text_field
@@ -752,8 +802,8 @@ fn screens() {
                                 })
                             })
                             .expect("a text");
-                        app.maybe_edit_text(at);
-                        app.maybe_edit_text(at);
+                        let _ = app.maybe_edit(at);
+                        let _ = app.maybe_edit(at);
                     }
                 }
                 snapshot.settle(&mut app, App::view, &mut update);

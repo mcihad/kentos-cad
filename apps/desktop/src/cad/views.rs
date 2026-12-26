@@ -652,24 +652,18 @@ mod tests {
         assert_eq!(app.selection.len(), 1);
         // A window drawn on the screen round it selects it; a window round half of it does not.
         app.selection.clear();
-        let drag = |app: &mut App, a: Point, b: Point| {
-            let _ = app.update(Message::Viewport(Area::Moved(a)));
-            let _ = app.update(Message::Viewport(Area::Pressed(a)));
-            let _ = app.update(Message::Viewport(Area::Moved(Point::new(
-                (a.x + b.x) / 2.0,
-                (a.y + b.y) / 2.0,
-            ))));
-            let _ = app.update(Message::Viewport(Area::Moved(b)));
-            let _ = app.update(Message::Viewport(Area::Released(b)));
+        let window = |app: &mut App, a: Point, b: Point| {
+            click(app, a);
+            click(app, b);
         };
-        drag(&mut app, Point::new(180.0, 280.0), Point::new(340.0, 440.0));
+        window(&mut app, Point::new(180.0, 280.0), Point::new(340.0, 440.0));
         assert_eq!(
             app.selection.len(),
             1,
             "wholly inside the box on the screen"
         );
         app.selection.clear();
-        drag(&mut app, Point::new(180.0, 280.0), Point::new(330.0, 380.0));
+        window(&mut app, Point::new(180.0, 280.0), Point::new(330.0, 380.0));
         assert!(app.selection.is_empty(), "half outside a window");
     }
 }

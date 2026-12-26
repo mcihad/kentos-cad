@@ -417,7 +417,14 @@ impl Tool for HatchEditor {
         prompt
     }
 
+    /// One hatch selected: it is the one to edit, and the option chosen next acts on it.
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        if let [slot] = *cx.selection.ids()
+            && matches!(cx.doc.get(slot), Some(e @ Entity::Hatch(_)) if crate::edge::unlocked(e, cx.doc))
+        {
+            self.picked = Some(slot);
+            self.outline(cx);
+        }
         self.see(cx);
         Flow::Stay
     }

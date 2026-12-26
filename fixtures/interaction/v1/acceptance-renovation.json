@@ -29,7 +29,7 @@
  "steps": [
   {
    "note": "§ Çizgiden duvar: Çiftler, Kaynağı koru, kilitli altlık",
-   "drag": [
+   "box": [
     [
      -5.5,
      -4.5

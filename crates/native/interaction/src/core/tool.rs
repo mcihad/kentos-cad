@@ -216,6 +216,29 @@ pub enum Cursor {
     Grab,
 }
 
+/// What draws a region to select with (`drafting.pickDrag`, docs/adr/9506).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum PickDrag {
+    /// A box by two clicks; a drag only gives its first corner.
+    Clicks,
+    /// A lasso by dragging; a click on empty space draws nothing.
+    Lasso,
+    /// Both.
+    #[default]
+    Both,
+}
+
+impl PickDrag {
+    /// The setting's value; one this version does not know is the default.
+    pub fn from_key(key: &str) -> Self {
+        match key {
+            "clicks" => Self::Clicks,
+            "lasso" => Self::Lasso,
+            _ => Self::Both,
+        }
+    }
+}
+
 /// Drafting aids that change where a point goes, and what a click picks
 /// (the typed settings' `drafting.*` and `snap.*`, docs/adr/0023, 0029).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -246,6 +269,13 @@ pub struct Draft {
     pub snap_scale: [f64; 2],
     /// How near a click must be to an object to pick it (`drafting.pickAperture`), logical pixels.
     pub pick_aperture: f64,
+    /// What draws a region to select with: two clicks, a drag or both (`drafting.pickDrag`, docs/adr/9506).
+    pub pick_drag: PickDrag,
+    /// A pick joins the selection and Shift takes out; off, it takes the selection's place and Shift adds
+    /// (`drafting.pickAdd`).
+    pub pick_add: bool,
+    /// A command takes the objects selected before it starts (`drafting.pickFirst`); off, it drops them and asks.
+    pub pick_first: bool,
     /// Object tracking is on (Shift+F3, `drafting.tracking`, docs/adr/0085).
     pub tracking: bool,
     /// The colour new objects take (the ribbon's Renk): one of the drawing colours (`ink`, `#E5484D`
@@ -285,6 +315,9 @@ impl Default for Draft {
             snap_self: true,
             snap_scale: [0.0, 0.0],
             pick_aperture: 5.0,
+            pick_drag: PickDrag::Both,
+            pick_add: true,
+            pick_first: true,
             tracking: true,
             color: None,
             line_type: None,
@@ -899,6 +932,14 @@ pub trait Tool {
 
     fn activate(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Stay
+    }
+    /// The tool ended: it finished, was left with Esc, or another command took its place (docs/adr/9506).
+    fn ended(&mut self, _cx: &mut Context<'_>) {}
+
+    /// Another command took this one's place: as [`Tool::ended`], but a selection given to this one before it started
+    /// and not used yet goes on to the next.
+    fn replaced(&mut self, cx: &mut Context<'_>) {
+        self.ended(cx);
     }
     /// Whether object snaps apply while it runs.
     fn snaps(&self) -> bool {

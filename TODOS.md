@@ -21,9 +21,8 @@ Hedef: DWG ile çalışan standart CAD programından gelen kullanıcı yabancıl
 görünüm bildiği gibidir ([9504](docs/adr/arayuz.md)). Kabul: ezbere bilinen komut dizileri (çiz, ötele, buda, yuvarla,
 taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltme yapmadan biter.
 
-- [ ] `UX-01` Seçim: tık ekler, Shift+tık çıkarır; boş yere tık iki tıklı kutu, sürükleme serbest seçim; seçim sorusunda
-  W, C, F, WP, CP, L, P, ALL, R, A, U yazılır; Sil önce toplar, Enter siler.
-- [ ] `UX-02` Tutamaç: Enter ve Boşluk esnet, taşı, döndür, ölçekle, aynala arasında gezer; C kopyalar.
+- [ ] `UX-01` Seçimin kabulü ([9506](docs/adr/kenet-secim-gorunum.md)): sahip, ezbere bildiği seçme ve silme sırasını
+  gerçek ofis çiziminde dener. Grup nesnesi gelince (UX-09) seçim sorusundaki G onu toplar.
 - [ ] `UX-03` Koordinat: ikinci nokta imleç girişi açıkken görelidir, `#` mutlak; `.5` ve tek başına `@` okunur.
 - [ ] `UX-04` Komut sürerken yazılan kenet (END, MID, CEN…), FROM, TK, M2P; başında `'` olan komut araya girer, başka
   komut kendiliğinden başlamaz.

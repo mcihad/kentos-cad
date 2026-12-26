@@ -146,6 +146,9 @@ mod edge_shift_bond_scenes;
 #[path = "tests/grip_z_tests.rs"]
 mod grip_z_tests;
 #[cfg(test)]
+#[path = "tests/double_click_tests.rs"]
+mod double_click_tests;
+#[cfg(test)]
 #[path = "tests/elevation_scenes.rs"]
 mod elevation_scenes;
 #[cfg(test)]

@@ -57,6 +57,7 @@ fn a_level_mirror_keeps_a_text_readable_or_turns_it_with_aynali() {
 
     // Aynalı: half a turn more, right for left; the session keeps it.
     b.doc.undo();
+    b.selection.set([slot]);
     b.start("mirror");
     assert!(b.type_text("S"));
     assert!(b.type_text("Y"));
@@ -68,6 +69,7 @@ fn a_level_mirror_keeps_a_text_readable_or_turns_it_with_aynali() {
     assert_eq!(rotation, 180.0);
     assert_eq!(align.as_deref(), Some("baselineRight"));
     assert!(b.memory.mirror_text_mirrored, "the session keeps it");
+    b.selection.set([slot]);
     b.start("mirror");
     assert!(b.session.prompt().text().ends_with("Yazılar (Y): aynalı]"));
 }

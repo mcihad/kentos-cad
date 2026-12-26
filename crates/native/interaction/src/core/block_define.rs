@@ -39,6 +39,11 @@ impl Stages for BlockDefine {
         ID
     }
 
+    /// The window it opens names the objects selected.
+    fn keeps_selection(&self) -> bool {
+        true
+    }
+
     fn label(&self) -> &'static str {
         LABEL
     }

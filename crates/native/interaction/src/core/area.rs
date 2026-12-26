@@ -473,6 +473,15 @@ impl Stages for AreaAction {
         }
     }
 
+    /// The objects it made stay selected.
+    fn keeps_selection(&self) -> bool {
+        true
+    }
+
+    fn picks_inside(&self) -> bool {
+        true
+    }
+
     fn label(&self) -> &'static str {
         match self.kind {
             Kind::Union => "Alan birleştir",
@@ -608,6 +617,15 @@ impl AreaSubtract {
 impl Stages for AreaSubtract {
     fn id(&self) -> &'static str {
         SUBTRACT_ID
+    }
+
+    /// The objects it made stay selected.
+    fn keeps_selection(&self) -> bool {
+        true
+    }
+
+    fn picks_inside(&self) -> bool {
+        true
     }
 
     fn label(&self) -> &'static str {
@@ -846,6 +864,15 @@ impl Stages for AreaSplit {
     /// Hedef alan picks an edge and reads a size: no snaps then.
     fn snaps(&self) -> bool {
         self.by_area.is_none()
+    }
+
+    /// The objects it made stay selected.
+    fn keeps_selection(&self) -> bool {
+        true
+    }
+
+    fn picks_inside(&self) -> bool {
+        true
     }
 
     fn label(&self) -> &'static str {

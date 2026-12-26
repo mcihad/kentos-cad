@@ -3,9 +3,10 @@
 //! with the options of docs/adr/0294:
 //!
 //! - the boundaries are every visible edge in view (the quick mode), or
-//!   the objects picked after Sınır seç (S): a click turns one over in the
-//!   selection, a confirm (Enter, Space, a quick right click) takes them and
-//!   they stay highlighted as the selection; Tüm kenarlar (T) goes back to
+//!   the objects picked after Sınır seç (S) by the rules of every step that
+//!   asks for objects ([`crate::picking`]); a confirm (Enter, Space, a quick
+//!   right click) takes them and they stay highlighted as the selection until
+//!   the tool ends; Tüm kenarlar (T) goes back to
 //!   every edge; Esc leaves the picking and keeps what was taken before;
 //! - a click on an edge trims the part between the boundaries around the
 //!   click (Buda) or extends the end nearest the click to the first boundary
@@ -50,8 +51,10 @@ use crate::edge::{self, Hover, Outline};
 use crate::fence::Fence;
 use crate::format::Format;
 use crate::log::Level;
+use crate::picking::{Picked, Picker, Said, Set};
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
+use crate::select::SelectBox;
 use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tone, Tool};
 use crate::{Vec2, trim_white};
 
@@ -94,6 +97,9 @@ pub struct Boundary {
     bounds: Option<Vec<Slot>>,
     /// Sınır seç: clicks pick boundaries until a confirm.
     picking: bool,
+    /// Sınır seç's gesture in progress, and what its picks did to the set.
+    picker: Picker,
+    set: Set,
     /// Shift was held at the last pointer move: the preview shows the other act.
     shift: bool,
     hover: Option<Hover>,
@@ -118,6 +124,8 @@ impl Boundary {
             act,
             bounds: None,
             picking: false,
+            picker: Picker::default(),
+            set: Set::default(),
             shift: false,
             hover: None,
             selected: 0,
@@ -432,6 +440,25 @@ impl Boundary {
         }
     }
 
+    /// Sınır seç: what a gesture or a typed point ended.
+    fn picked(&mut self, picked: Picked, shift: bool, cx: &mut Context<'_>) {
+        match picked {
+            Picked::Nothing => {}
+            Picked::Empty => self.set.take(Vec::new(), shift, cx),
+            Picked::Region(region) => {
+                let found = crate::selectable::query(cx, region);
+                self.set.take(found, shift, cx);
+            }
+            Picked::Click(at) => match self.set.hit(at, shift, false, cx) {
+                Some(hit) => self.set.take(vec![hit], shift, cx),
+                None => {
+                    self.picker.open(at, cx);
+                }
+            },
+        }
+        self.selected = cx.selection.len();
+    }
+
     /// Whether nothing at all is under the pointer: a click there starts a crossing window.
     fn empty_at(p: &Pointer, cx: &Context<'_>) -> bool {
         let tol = cx.pick_tolerance();
@@ -446,7 +473,7 @@ impl Tool for Boundary {
         if self.fence.on || self.windowing() {
             Cursor::Cross
         } else {
-            Cursor::Pick
+            self.picker.cursor()
         }
     }
 
@@ -464,6 +491,29 @@ impl Tool for Boundary {
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         self.edges = cx.memory.trim_edge_mode;
         Flow::Stay
+    }
+
+    /// The boundaries picked are not the next command's objects.
+    fn ended(&mut self, cx: &mut Context<'_>) {
+        if self.picking || self.bounds.is_some() {
+            cx.selection.clear();
+        }
+    }
+
+    fn select_box(&self) -> Option<SelectBox> {
+        self.picker.select_box()
+    }
+
+    fn pointer_cancel(&mut self, _cx: &mut Context<'_>) {
+        self.picker.release();
+    }
+
+    /// Sınır seç's click or region ends; the other steps act on the press.
+    fn pointer_up(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        if self.picking {
+            let picked = self.picker.up(p, cx);
+            self.picked(picked, p.shift, cx);
+        }
     }
 
     fn prompt(&self) -> Prompt {
@@ -496,6 +546,20 @@ impl Tool for Boundary {
                 .option("Budamaya dön", "R");
         }
         if self.picking {
+            if let Some(prompt) = self.picker.prompt(Some(label)) {
+                return prompt;
+            }
+            if self.set.removing {
+                return Prompt::new(
+                    label,
+                    format!(
+                        "sınırlardan çıkarılacak nesnelere tıklayın ({} seçili)",
+                        self.selected
+                    ),
+                )
+                .option("Ekle", "A")
+                .option("Seçilen sınırları kullan", "Enter");
+            }
             return Prompt::new(
                 label,
                 format!("sınır olacak nesnelere tıklayın ({} seçili)", self.selected),
@@ -554,10 +618,13 @@ impl Tool for Boundary {
         }
         self.shift = p.shift;
         if self.picking || self.erasing {
+            self.picker.moved(p, cx);
             let hit = if self.erasing {
                 edge::pick(p, cx, edge::unlocked)
+            } else if self.picker.busy() {
+                None
             } else {
-                cx.spatial.pick(p.raw, cx.pick_tolerance())
+                crate::selectable::hover(cx, p.raw)
             };
             cx.selection.set_hover(hit);
             return;
@@ -589,11 +656,8 @@ impl Tool for Boundary {
             return;
         }
         if self.picking {
-            if let Some(hit) = cx.spatial.pick(p.raw, cx.pick_tolerance()) {
-                cx.selection.toggle(hit);
-            }
-            self.selected = cx.selection.len();
-            return;
+            let picked = self.picker.down(p, cx);
+            return self.picked(picked, p.shift, cx);
         }
         if self.erasing {
             return self.erase_at(p, cx);
@@ -679,9 +743,24 @@ impl Tool for Boundary {
             cx.selection.set_hover(None);
             return true;
         }
+        if self.picking && (self.picker.drawing() || !matches!(key.as_str(), "S" | "T")) {
+            match self.picker.typed(text, cx) {
+                Said::Unknown => return false,
+                Said::Taken => cx.selection.set_hover(None),
+                Said::Ended(picked) => self.picked(picked, cx.shift, cx),
+                Said::Word(word) => {
+                    self.set
+                        .word(word, cx, crate::selectable::query, |_, _| true);
+                }
+            }
+            self.selected = cx.selection.len();
+            return true;
+        }
         match key.as_str() {
             "S" => {
                 self.picking = true;
+                self.picker.reset();
+                self.set = Set::default();
                 cx.selection.set(self.bounds.clone().unwrap_or_default());
             }
             "T" => {
@@ -737,6 +816,10 @@ impl Tool for Boundary {
         if !self.picking {
             return Flow::Exit;
         }
+        if let Some(picked) = self.picker.confirm(cx) {
+            self.picked(picked, cx.shift, cx);
+            return Flow::Stay;
+        }
         let ids = cx.selection.ids().to_vec();
         self.bounds = (!ids.is_empty()).then_some(ids);
         self.picking = false;
@@ -769,19 +852,30 @@ impl Tool for Boundary {
         if !self.picking {
             return false;
         }
+        if self.picker.cancel() {
+            return true;
+        }
         self.picking = false;
         cx.selection.set(self.bounds.clone().unwrap_or_default());
         true
     }
 
-    /// Ctrl+Z takes a fence point back; otherwise it undoes the drawing.
+    /// Ctrl+Z takes a fence point or Sınır seç's last pick back; otherwise it undoes the drawing.
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
+        if self.picking {
+            let taken = self.picker.undo() || self.set.undo(cx);
+            self.selected = cx.selection.len();
+            return taken;
+        }
         self.fence.on && self.fence.pop(cx)
     }
 
     fn preview(&self, _format: &Format) -> Preview {
         if self.fence.on {
             return self.fence.preview(self.act == Act::Trim);
+        }
+        if self.picking {
+            return self.picker.preview();
         }
         self.drawn.clone()
     }

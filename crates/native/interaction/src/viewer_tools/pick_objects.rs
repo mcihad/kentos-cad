@@ -1,8 +1,8 @@
 //! Sahneden seç: objects picked on the drawing for a window's field (the
 //! processing window's input objects, docs/adr/0088), as the KentOS UI
-//! inspector picks a referenced object on the drawing. While it runs, a click
-//! turns the object under it over in the selection and a drag past 4 px adds
-//! what its box holds (left to right a window, right to left a crossing),
+//! inspector picks a referenced object on the drawing. While it runs, objects
+//! are picked by the rules of every step that asks for them
+//! ([`crate::picking`]: clicks, boxes, lassos, typed letters, Shift takes out),
 //! only objects of the field's kinds (a click on a point where only areas
 //! are wanted takes the nearest area's edge instead, and away from any
 //! edge the area it falls in). Enter, Space or a
@@ -25,12 +25,12 @@
 //! selecting step, Otomatik seçim narrows it to the active layer.
 
 use kentos_domain::Slot;
-use kentos_num::hypot;
 
 use crate::Vec2;
 use crate::data_search::kind_name;
 use crate::format::Format;
 use crate::log::Level;
+use crate::picking::{Picked, Picker, Said, Set};
 use crate::prompt::Prompt;
 use crate::select::SelectBox;
 use crate::selectable;
@@ -38,18 +38,6 @@ use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Tool, ViewChange};
 
 /// The tool's id, as the traces would read it.
 pub const ID: &str = "pickObjects";
-/// How far the pointer must move with the button down to draw a box, logical pixels.
-const DRAG_THRESHOLD: f64 = 4.0;
-
-/// A press on the drawing: where it began and where the pointer is.
-#[derive(Clone, Copy, Debug)]
-struct Press {
-    from: [f64; 2],
-    from_world: Vec2,
-    to: [f64; 2],
-    to_world: Vec2,
-    dragging: bool,
-}
 
 /// Picks objects for a window's field.
 #[derive(Clone, Debug)]
@@ -58,7 +46,9 @@ pub struct PickObjects {
     field: String,
     /// The kinds the field takes (`polygon`, `polyline` …); none: any.
     kinds: Option<Vec<String>>,
-    press: Option<Press>,
+    /// The picking gesture in progress, and what the picks did to the set.
+    picker: Picker,
+    set: Set,
     /// How many are selected, for the prompt.
     count: usize,
     /// One object only: a click takes it and ends the pick.
@@ -74,7 +64,8 @@ impl PickObjects {
         Self {
             field: field.into(),
             kinds: kinds.filter(|k| !k.is_empty()),
-            press: None,
+            picker: Picker::default(),
+            set: Set::default(),
             count: 0,
             one: false,
             selects: false,
@@ -158,6 +149,42 @@ impl PickObjects {
         }
     }
 
+    /// What a gesture or a typed point ended.
+    fn picked(&mut self, picked: Picked, shift: bool, cx: &mut Context<'_>) {
+        match picked {
+            Picked::Nothing => {}
+            Picked::Click(at) => match self.hit(at, cx) {
+                // One object: a click on it takes it.
+                Some(hit) if self.one => {
+                    cx.selection.set([hit]);
+                    self.count = 1;
+                    self.finish(true, cx);
+                    return;
+                }
+                Some(hit) => self.set.take(vec![hit], shift, cx),
+                None => {
+                    self.say_left(at, cx);
+                    if !self.one {
+                        self.picker.open(at, cx);
+                    }
+                }
+            },
+            // One object is not taken by a region.
+            Picked::Region(_) | Picked::Empty if self.one => {}
+            Picked::Empty => self.set.take(Vec::new(), shift, cx),
+            Picked::Region(region) => {
+                let mut found = if self.selects {
+                    selectable::query(cx, region)
+                } else {
+                    selectable::query_read(cx, region)
+                };
+                found.retain(|s| self.takes(*s, cx));
+                self.set.take(found, shift, cx);
+            }
+        }
+        self.count = cx.selection.len();
+    }
+
     fn finish(&mut self, keep: bool, cx: &mut Context<'_>) {
         if !self.done {
             cx.selection.set_hover(None);
@@ -170,7 +197,7 @@ impl PickObjects {
 impl Tool for PickObjects {
     /// An object is picked.
     fn cursor(&self) -> Cursor {
-        Cursor::Pick
+        self.picker.cursor()
     }
 
     fn id(&self) -> &'static str {
@@ -187,6 +214,18 @@ impl Tool for PickObjects {
         if self.one {
             return Prompt::untitled(format!("{}: bir nesne tıklayın", self.field))
                 .option("Vazgeç", "Esc");
+        }
+        if let Some(prompt) = self.picker.prompt(None) {
+            return prompt;
+        }
+        if self.set.removing {
+            return Prompt::untitled(format!(
+                "{}: çıkarılacak nesneleri tıklayın ya da pencereyle seçin ({} seçili)",
+                self.field, self.count
+            ))
+            .option("Ekle", "A")
+            .option("Bitti", "Enter")
+            .option("Vazgeç", "Esc");
         }
         Prompt::untitled(format!(
             "{}: nesneleri tıklayın ya da pencereyle seçin ({} seçili)",
@@ -211,97 +250,73 @@ impl Tool for PickObjects {
     }
 
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        match &mut self.press {
-            Some(press) => {
-                press.to = p.screen;
-                // The first corner stays on the drawing through a pan or a zoom (docs/adr/0277).
-                press.from = cx.view.to_screen(press.from_world);
-                press.to_world = p.raw;
-                let moved = hypot(p.screen[0] - press.from[0], p.screen[1] - press.from[1]);
-                if !press.dragging && moved > DRAG_THRESHOLD {
-                    press.dragging = true;
-                    cx.selection.set_hover(None);
-                }
-            }
-            None => {
-                let hit = self.hit(p.raw, cx);
-                cx.selection.set_hover(hit);
-            }
+        self.picker.moved(p, cx);
+        if self.one {
+            // There is no region to draw for one object.
+            self.picker.cancel();
         }
+        let hit = (!self.picker.busy()).then(|| self.hit(p.raw, cx)).flatten();
+        cx.selection.set_hover(hit);
     }
 
-    fn pointer_down(&mut self, p: &Pointer, _cx: &mut Context<'_>) {
-        // A click turns one object over; a drag draws a box (decided on release).
-        self.press = Some(Press {
-            from: p.screen,
-            from_world: p.raw,
-            to: p.screen,
-            to_world: p.raw,
-            dragging: false,
-        });
+    fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
+        let picked = self.picker.down(p, cx);
+        self.picked(picked, p.shift, cx);
     }
 
     fn pointer_cancel(&mut self, _cx: &mut Context<'_>) {
-        self.press = None;
+        self.picker.release();
     }
 
     fn pointer_up(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        let Some(press) = self.press.take() else {
-            return;
-        };
-        if self.one {
-            // One object: a click on it takes it; a drag takes nothing.
-            if !press.dragging {
-                match self.hit(p.raw, cx) {
-                    Some(hit) => {
-                        cx.selection.set([hit]);
-                        self.count = 1;
-                        self.finish(true, cx);
-                    }
-                    None => self.say_left(p.raw, cx),
-                }
-            }
-            return;
-        }
-        if press.dragging {
-            // The box as it was drawn decides: one rule for the look and the query.
-            let crossing = SelectBox {
-                from: cx.view.to_screen(press.from_world),
-                to: p.screen,
-                worlds: None,
-            }
-            .crossing();
-            let found = if self.selects {
-                selectable::in_box(cx, press.from_world, p.raw, crossing)
-            } else {
-                selectable::in_box_read(cx, press.from_world, p.raw, crossing)
-            };
-            let ids: Vec<Slot> = found.into_iter().filter(|s| self.takes(*s, cx)).collect();
-            cx.selection.add(ids);
-        } else if let Some(hit) = self.hit(p.raw, cx) {
-            cx.selection.toggle(hit);
-        } else {
-            self.say_left(p.raw, cx);
-        }
-        self.count = cx.selection.len();
+        let picked = self.picker.up(p, cx);
+        self.picked(picked, p.shift, cx);
     }
 
-    fn input(&mut self, _text: &str, _cx: &mut Context<'_>) -> bool {
-        false
+    fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
+        if self.one {
+            return false;
+        }
+        match self.picker.typed(text, cx) {
+            Said::Unknown => return false,
+            Said::Taken => cx.selection.set_hover(None),
+            Said::Ended(picked) => self.picked(picked, cx.shift, cx),
+            Said::Word(word) => {
+                let mut set = std::mem::take(&mut self.set);
+                let query = if self.selects {
+                    selectable::query
+                } else {
+                    selectable::query_read
+                };
+                set.word(word, cx, query, |s, cx| self.takes(s, cx));
+                self.set = set;
+            }
+        }
+        self.count = cx.selection.len();
+        true
     }
 
     /// Enter, Space or a quick right click: what is selected goes to the field.
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
+        if let Some(picked) = self.picker.confirm(cx) {
+            self.picked(picked, cx.shift, cx);
+            return Flow::Stay;
+        }
         self.finish(true, cx);
         Flow::Exit
     }
 
-    fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+    fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
+        let taken = self.picker.undo() || self.set.undo(cx);
+        self.count = cx.selection.len();
+        taken
     }
 
-    /// Esc: the field stays as it was.
+    /// Esc: a region being drawn is dropped; else the field stays as it was.
     fn cancel(&mut self, cx: &mut Context<'_>) -> bool {
+        if self.picker.cancel() {
+            return true;
+        }
         self.finish(false, cx);
         false
     }
@@ -311,15 +326,10 @@ impl Tool for PickObjects {
     }
 
     fn select_box(&self) -> Option<SelectBox> {
-        let press = self.press.filter(|press| press.dragging && !self.one)?;
-        Some(SelectBox {
-            from: press.from,
-            to: press.to,
-            worlds: Some((press.from_world, press.to_world)),
-        })
+        self.picker.select_box()
     }
 
     fn preview(&self, _format: &Format) -> Preview {
-        Preview::default()
+        self.picker.preview()
     }
 }

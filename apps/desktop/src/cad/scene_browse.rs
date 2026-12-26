@@ -45,9 +45,7 @@ impl App {
             && self.cad.paragraph.is_none()
             && self.cad.text_field.is_none()
             && self.field.is_none()
-            && !self.session.is_running()
-            && !self.session.grip_active()
-            && self.session.select_box().is_none()
+            && !self.session.takes_text()
     }
 
     fn browse_scope(&self) -> Option<Scope> {

@@ -193,6 +193,12 @@ impl Bench {
         self.run(|s, cx| s.pointer_up(&p, cx));
     }
 
+    /// A selection window by two clicks: its first corner on empty space, then the other (docs/adr/9506).
+    pub fn window(&mut self, from: [f64; 2], to: [f64; 2]) {
+        self.click(from[0], from[1]);
+        self.click(to[0], to[1]);
+    }
+
     pub fn type_text(&mut self, text: &str) -> bool {
         self.run(|s, cx| s.input(text, cx))
     }

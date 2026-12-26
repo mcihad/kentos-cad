@@ -309,6 +309,7 @@ pub(crate) mod tests {
             "every object on a shown layer"
         );
         assert!(app.available("edit.deselect"));
+        let _ = app.run("edit.deselect");
         click(&mut app, -16.0, -12.25);
         assert_eq!(selected(&app), [1]);
         let _ = app.run("edit.invertSelection");

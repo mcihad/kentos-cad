@@ -61,7 +61,7 @@
       }
     },
     {
-      "drag": [
+      "box": [
         [
           -40,
           30
@@ -144,7 +144,6 @@
         0,
         5
       ],
-      "shift": true,
       "note": "Parsel artık başka katmanda: seçime eklenmez",
       "expect": {
         "selected": [
@@ -165,6 +164,12 @@
       }
     },
     {
+      "key": "Esc",
+      "expect": {
+        "selected": []
+      }
+    },
+    {
       "click": [
         -30,
         0
@@ -181,7 +186,6 @@
         0,
         5
       ],
-      "shift": true,
       "note": "ve Parsel'inki eklenir",
       "expect": {
         "selected": [

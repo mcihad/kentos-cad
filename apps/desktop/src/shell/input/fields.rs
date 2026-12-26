@@ -29,7 +29,7 @@ impl App {
     /// drawing, a command runs and the preference is on.
     pub(super) fn field_place(&self) -> Option<Vec2> {
         // A grip waiting for its new place takes one too (docs/adr/0068, 0069).
-        let takes = self.session.is_running() || self.session.grip_active();
+        let takes = self.session.takes_text();
         (self.cursor_input && takes)
             .then_some(self.viewport.cursor)
             .flatten()
@@ -511,8 +511,8 @@ impl App {
         if text.is_empty() {
             return self.run("tool.confirm");
         }
-        // A value for the running command, or for a grip being moved (docs/adr/0068).
-        if self.session.is_running() || self.session.grip_active() {
+        // A value for the running command, for a grip being moved (docs/adr/0068) or for a region being drawn.
+        if self.session.takes_text() {
             self.echo_value(text);
             self.remember(text);
             if self.with_tool(|s, cx| s.input(text, cx)) != Some(true) {
@@ -536,7 +536,10 @@ impl App {
                 let f = self.format();
                 let step = self.session.prompt().step.into_owned();
                 self.warn(
-                    if self.session.takes_points() || self.session.grip_active() {
+                    if self.session.takes_points()
+                        || self.session.grip_active()
+                        || self.session.picking_region()
+                    {
                         format!(
                             "“{text}” anlaşılamadı. {step}. Koordinat: {} ya da {}.",
                             f.pair_label(),
@@ -655,7 +658,7 @@ impl App {
         if !keys::is_chorded(chord) && command.standing != Standing::Runs {
             return None;
         }
-        let takes = self.session.is_running() || self.session.grip_active();
+        let takes = self.session.takes_text();
         if takes && matches!(command.id, "view.zoomIn" | "view.zoomOut") {
             return None;
         }

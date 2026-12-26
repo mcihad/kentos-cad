@@ -1,43 +1,44 @@
-//! Sil: the web's `EraseTool`, writing
-//! through the product command `cad.entities.delete` (docs/adr/0029):
+//! Sil, writing through the product command `cad.entities.delete` (docs/adr/0029, 9506):
 //!
 //! - started with a selection (the Delete key after selecting), it deletes
 //!   the selection and leaves;
-//! - started without one, it waits: every click deletes the object under
-//!   the pointer (picked as the select tool picks), which is hovered as the
-//!   pointer moves, until Esc.
+//! - started without one, it picks objects as every modify tool does
+//!   ([`crate::modify`]); Enter, Space or a quick right click deletes them
+//!   and leaves.
 //!
 //! The selection becomes the command's explicit input: the
 //! persistent ids of the selected objects. Objects on a locked layer stay,
 //! with the command's warning; when every one is locked the command refuses
-//! and nothing is deleted. One undo step, “Sil”. The messages are the web's.
+//! and nothing is deleted. One undo step, “Sil”.
 
 use kentos_commands::EntitiesDelete;
 use kentos_domain::Slot;
+use kentos_geometry_core::geom::affine::Affine;
 use kentos_native_application::{ExecutionContext, delete};
 
-use crate::format::Format;
+use crate::Vec2;
 use crate::log::Level;
+use crate::modify::{Modify, Stages};
 use crate::points;
 use crate::prompt::Prompt;
-use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Tool};
+use crate::tool::{Context, Flow};
 
 /// The erase tool's id: its command is `tool.erase`.
 pub const ID: &str = "erase";
 pub const LABEL: &str = "Sil";
 
-/// The erase tool.
-#[derive(Clone, Debug, Default)]
+/// Sil's part after the objects are picked: it deletes them.
+#[derive(Clone, Copy, Debug, Default)]
 pub struct Erase;
 
 impl Erase {
-    pub fn new() -> Self {
-        Self
+    pub fn tool() -> Modify<Self> {
+        Modify::with(Self)
     }
 
-    /// Deletes these objects through `cad.entities.delete`, saying what the
-    /// web's tool says: the command's refusal or warning, then how many went.
-    fn erase(&self, ids: &[Slot], cx: &mut Context<'_>) {
+    /// Deletes these objects through `cad.entities.delete` and says the
+    /// command's refusal or warning, then how many went.
+    fn erase(ids: &[Slot], cx: &mut Context<'_>) {
         let uids = ids
             .iter()
             .filter_map(|slot| cx.doc.uid(*slot))
@@ -81,12 +82,7 @@ impl Erase {
     }
 }
 
-impl Tool for Erase {
-    /// An object is picked.
-    fn cursor(&self) -> Cursor {
-        Cursor::Pick
-    }
-
+impl Stages for Erase {
     fn id(&self) -> &'static str {
         ID
     }
@@ -95,53 +91,30 @@ impl Tool for Erase {
         LABEL
     }
 
-    fn prompt(&self) -> Prompt {
-        Prompt::new(LABEL, "silinecek nesneye tıklayın")
-    }
-
-    fn point_count(&self) -> usize {
-        0
-    }
-
-    /// With a selection: deletes it and leaves.
-    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
-        if cx.selection.is_empty() {
-            return Flow::Stay;
-        }
+    /// Acts on the selection at once, and the tool leaves.
+    fn begin(&mut self, cx: &mut Context<'_>) -> Flow {
         let ids = cx.selection.ids().to_vec();
-        self.erase(&ids, cx);
+        Self::erase(&ids, cx);
         Flow::Exit
     }
 
-    fn snaps(&self) -> bool {
-        false
+    fn anchor(&self) -> Option<Vec2> {
+        None
     }
 
-    fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        let hit = cx.spatial.pick(p.raw, cx.pick_tolerance());
-        cx.selection.set_hover(hit);
+    fn prompt(&self, _n: usize) -> Prompt {
+        Prompt::new(LABEL, "")
     }
 
-    fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
-        if let Some(hit) = cx.spatial.pick(p.raw, cx.pick_tolerance()) {
-            self.erase(&[hit], cx);
-        }
-    }
-
-    fn input(&mut self, _text: &str, _cx: &mut Context<'_>) -> bool {
-        false
-    }
-
-    /// Enter: the web starts the tool again (`repeatLast`), which waits as this one does.
-    fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
+    fn point(&mut self, _p: Vec2, _cx: &mut Context<'_>) -> Flow {
         Flow::Stay
     }
 
-    fn undo_step(&mut self, _cx: &mut Context<'_>) -> bool {
-        false
+    fn typed(&mut self, _text: &str, _cx: &mut Context<'_>) -> Option<Flow> {
+        None
     }
 
-    fn preview(&self, _format: &Format) -> Preview {
-        Preview::default()
+    fn preview(&self, _hover: Vec2) -> Option<Affine> {
+        None
     }
 }

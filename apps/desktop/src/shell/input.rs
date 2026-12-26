@@ -483,11 +483,13 @@ impl App {
     }
 
     /// `tool.select`: back to selecting; the running command's draft is
-    /// dropped, the selection stays.
+    /// dropped with what it picked, a selection made without a command stays.
     pub(crate) fn leave_tool(&mut self) {
         self.field = None;
         self.snap = None;
-        self.session.exit();
+        if self.with_tool(|s, cx| s.leave(cx)).is_none() {
+            self.session.exit();
+        }
     }
 
     /// `tool.confirm`: Enter, Space or the Onayla button. The running tool
@@ -526,12 +528,9 @@ impl App {
     }
 
     /// Whether Esc has something to cancel: a value being typed, a running
-    /// command, a grip being moved, a selection.
+    /// command, a grip being moved, a region being drawn, a selection.
     pub(crate) fn cancellable(&self) -> bool {
-        self.field.is_some()
-            || self.session.is_running()
-            || self.session.grip_active()
-            || !self.selection.is_empty()
+        self.field.is_some() || self.session.takes_text() || !self.selection.is_empty()
     }
 
     /// `tool.cancel`: Esc. The running tool steps back when it can (an edge
@@ -546,8 +545,8 @@ impl App {
             if self.with_tool(|s, cx| s.cancel(cx)) != Some(true) {
                 self.session.exit();
             }
-        } else if self.session.grip_active() {
-            // A grip being moved stays where it was; the selection stays (docs/adr/0068).
+        } else if self.session.takes_text() {
+            // A region being drawn goes, a grip being moved stays where it was; the selection stays (docs/adr/0068).
             self.with_tool(|s, cx| s.cancel(cx));
         } else {
             self.selection.clear();
@@ -563,7 +562,7 @@ impl App {
 
     fn undo_tool_step(&mut self) -> bool {
         let before = self.document.as_ref().map(|d| d.model.revision());
-        if self.session.is_running() && self.with_tool(|s, cx| s.undo_step(cx)) == Some(true) {
+        if self.session.takes_text() && self.with_tool(|s, cx| s.undo_step(cx)) == Some(true) {
             if before != self.document.as_ref().map(|d| d.model.revision()) {
                 self.echo_history(true);
             }
@@ -666,15 +665,23 @@ impl App {
                 self.cad.vertices.keyboard = false;
                 // The snap is taken again here, never from the last move (CLAUDE.md §4.7).
                 let p = self.pointer_at(at);
-                let running = self.session.is_running();
-                let gripping = self.session.grip_active();
+                let taken = self.session.takes_text();
+                let world = self.viewport.world(at);
+                // The second press of a double click opens the object's editor, though the first one's selection
+                // put a grip there.
+                if !taken && !p.shift && self.pressed_again(world) {
+                    self.snap_once = None;
+                    return self.maybe_edit(world);
+                }
                 self.with_tool(|s, cx| s.pointer_down(&p, cx));
                 // A one-shot snap was for this press.
                 self.snap_once = None;
-                // No command: a second press on a text or a dimension edits it
-                // (text_field.rs), unless the press took or placed a grip.
-                if !running && !gripping && !self.session.grip_active() {
-                    self.maybe_edit_text(self.viewport.world(at));
+                // No command: the press may be a double click's first (text_field.rs), unless it took or placed a grip,
+                // or a region's corner; Shift's presses gather and take out.
+                if taken || p.shift || self.session.takes_text() {
+                    self.last_click = None;
+                } else {
+                    return self.maybe_edit(world);
                 }
             }
             viewport::Event::Released(at) => {
@@ -955,7 +962,7 @@ impl App {
         }
         // 3. A running command owns every letter, an option's too (docs/adr/9504): letters gather on the line and are
         // sent with Enter or Space, so a name, a snap or an option of more than one letter can be typed.
-        if (self.session.is_running() || self.session.grip_active())
+        if self.session.takes_text()
             && keys::option_letter(&press).is_some()
             && let Some(text) = keys::typed(&press)
         {

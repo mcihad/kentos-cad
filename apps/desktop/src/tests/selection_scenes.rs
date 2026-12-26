@@ -5,7 +5,8 @@
 //! last corner and its answer; Benzerini seç from the first parcel; Seçim
 //! süzgeci without Kapalı alan after a window over the drawing, the Süzgeç cell's
 //! menu, the menu still open after two more kinds unticked from it, and the
-//! ribbon's Seçim süzgeci ▾. The web's are `shots.mjs selecting`. `tools_screens` takes them in
+//! ribbon's Seçim süzgeci ▾. A window, a crossing and a lasso being drawn, a selection question and a hot grip with its
+//! menu (docs/adr/9506). `tools_screens` takes them in
 //! the dark and the light theme at 1440×900 and 1100×650:
 //!
 //! ```text
@@ -123,12 +124,61 @@ fn similar(app: &mut App) {
 fn filtered(app: &mut App) {
     shown(app);
     run(app, "edit.selectFilter.polygon");
-    let (from, to) = (at(app, [-28.0, 21.0]), at(app, [28.0, -18.0]));
+    click(app, [-28.0, 21.0]);
+    click(app, [28.0, -18.0]);
+    hover(app, [26.0, 18.0]);
+}
+
+/// docs/adr/9506: a window from left to right, its second corner not given yet.
+fn window(app: &mut App) {
+    shown(app);
+    click(app, [-28.0, 21.0]);
+    hover(app, [2.0, -12.0]);
+}
+
+/// The same leftwards: a crossing.
+fn crossing(app: &mut App) {
+    shown(app);
+    click(app, [27.0, 14.0]);
+    hover(app, [-6.0, -4.0]);
+}
+
+/// The button held and the pointer led round the red parcel and the circle.
+fn lasso(app: &mut App) {
+    shown(app);
+    let from = at(app, [-27.0, 20.5]);
     let _ = app.update(Message::Viewport(Event::Moved(from)));
     let _ = app.update(Message::Viewport(Event::Pressed(from)));
-    let _ = app.update(Message::Viewport(Event::Moved(to)));
-    let _ = app.update(Message::Viewport(Event::Released(to)));
-    hover(app, [26.0, 18.0]);
+    for p in [
+        [-12.0, 20.0],
+        [3.0, 19.0],
+        [4.0, 11.0],
+        [-4.0, 4.0],
+        [-4.0, -6.0],
+        [-14.0, -6.0],
+        [-26.0, 4.0],
+    ] {
+        let to = at(app, p);
+        let _ = app.update(Message::Viewport(Event::Moved(to)));
+    }
+}
+
+/// Sil with two objects picked: what the question reads and the history says.
+fn question(app: &mut App) {
+    shown(app);
+    run(app, "tool.erase");
+    click(app, [10.0, 0.0]);
+    click(app, [-7.0, 0.0]);
+    hover(app, [8.0, -5.0]);
+}
+
+/// A line's hot grip on Taşı after one Enter.
+fn hot_grip(app: &mut App) {
+    shown(app);
+    click(app, [10.0, 0.0]);
+    click(app, [15.0, 0.0]);
+    run(app, "tool.confirm");
+    hover(app, [18.0, 5.0]);
 }
 
 /// docs/adr/1027: 30 001 lines all selected, past both limits: the selection highlighted as the box round it and
@@ -156,6 +206,11 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("secim-cokgen-sonuc", polygon_done),
         ("secim-benzeri", similar),
         ("secim-suzgec", filtered),
+        ("secim-pencere", window),
+        ("secim-kesen", crossing),
+        ("secim-kement", lasso),
+        ("secim-soru", question),
+        ("tutamac-kip", hot_grip),
     ]
 }
 
@@ -176,6 +231,10 @@ pub(crate) fn pointed() -> Vec<Pointed> {
             press_keys(s, app, &[ArrowDown, Enter, ArrowDown, Enter]);
         }),
         ("secim-suzgec-serit", filtered, ribbon_filter_menu),
+        ("tutamac-menu", hot_grip, |_, app| {
+            let to = at(app, [18.0, 5.0]);
+            let _ = app.right_clicked(to);
+        }),
     ]
 }
 

@@ -46,7 +46,7 @@ fn without_a_selection_the_tool_picks_first() {
         b.session.prompt().text(),
         "Taşı: nesnelere tıklayın ya da pencereyle seçin (0 seçili) [Bitir (Enter)]"
     );
-    // A click turns one object over; a second click on it takes it out again.
+    // A click adds one object; Shift takes it out again.
     b.click(-16.0, -12.0);
     assert_eq!(b.selected(), [1]);
     assert!(
@@ -56,17 +56,21 @@ fn without_a_selection_the_tool_picks_first() {
             .ends_with("(1 seçili) [Seçimi tamamla (Enter)]")
     );
     b.click(-16.0, -12.0);
+    assert_eq!(b.selected(), [1], "again changes nothing");
+    b.shift = true;
+    b.click(-16.0, -12.0);
+    b.shift = false;
     assert!(b.selected().is_empty());
     // Hovering names what a click would pick.
     b.move_to(-16.0, -12.0);
     assert_eq!(b.selection.hover(), Some(Slot(1)));
-    // A drag adds what its box holds (left to right: wholly inside), with no Shift.
+    // Two clicks add what their window holds (left to right: wholly inside).
     b.click(-16.0, -12.0);
-    b.drag([-26.0, 2.0], [-10.0, 16.0]);
+    b.window([-26.0, 2.0], [-10.0, 16.0]);
     assert_eq!(b.selected(), [1, 4]);
     assert!(
         b.session.select_box().is_none(),
-        "the box is gone once released"
+        "the box is gone once it took them"
     );
     // Typed text means nothing while picking.
     assert!(!b.type_text("@1,1"));
@@ -91,10 +95,8 @@ fn enter_with_nothing_selected_leaves() {
 fn the_box_shows_while_it_is_drawn() {
     let mut b = bench(&[]);
     b.start("mirror");
-    let p = b.snapped(10.0, 10.0);
-    b.run(|s, cx| s.pointer_down(&p, cx));
-    let p = b.snapped(-10.0, -10.0);
-    b.run(|s, cx| s.pointer_move(&p, cx));
+    b.click(10.0, 0.0);
+    b.move_to(-10.0, -10.0);
     let shown = b.session.select_box().expect("a box");
     assert!(shown.crossing(), "right to left");
 }
@@ -215,7 +217,8 @@ fn a_selection_moves_by_its_base_and_target_in_one_step() {
         [(Level::Success, "1 nesne taşındı: ΔX 12.500  ΔY -7.250")]
     );
     assert_eq!(b.session.tool_id(), "select", "the move leaves");
-    assert_eq!(b.selected(), [1], "the selection stays");
+    assert!(b.selected().is_empty(), "nothing stays selected");
+    assert_eq!(b.selection.previous(), [Slot(1)], "it is the previous set");
     assert_eq!(b.doc.undo().as_deref(), Some("Taşı"));
     assert!(near(line(&b, 1), [[-24.0, -12.0], [-8.0, -12.0]]));
 }
@@ -331,6 +334,7 @@ fn scale_by_a_factor_and_by_reference() {
     assert_eq!(b.last_text(), Some("1 nesne 2.0000 faktörüyle ölçeklendi."));
 
     // By reference: 32 m (the line as it is now) becomes 8 m.
+    b.selection.set([Slot(1)]);
     b.start("scale");
     b.click(-24.0, -12.0);
     assert!(b.type_text("r"));
@@ -373,6 +377,7 @@ fn mirror_copies_or_turns_the_source_over() {
         Some("1 nesnenin simetriği kopya olarak oluşturuldu.")
     );
     // Kaynağı sil: the source itself turns over, in place.
+    b.selection.set([Slot(1)]);
     b.start("mirror");
     assert!(b.type_text("s"));
     assert!(

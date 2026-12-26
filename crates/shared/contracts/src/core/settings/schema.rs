@@ -130,6 +130,33 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Seçim yarıçapı",
                 "Tıklamanın bir çizgiyi yakalaması için gereken yakınlık.",
             ),
+        // How objects are selected (docs/adr/9506).
+        boolean("drafting.pickFirst", true)
+            .hosts(&[Desktop])
+            .text(
+                "Önce seçim, sonra komut",
+                "Komut, başlamadan önce seçilmiş nesnelerle çalışır; kapalıyken seçimi bırakır ve nesneleri kendi sorar.",
+            ),
+        boolean("drafting.pickAdd", true)
+            .hosts(&[Desktop])
+            .text(
+                "Seçime ekle",
+                "Her tıklama ve pencere seçime eklenir, Shift çıkarır; kapalıyken son seçilen öncekinin yerini alır, Shift ekler.",
+            ),
+        choice(
+            "drafting.pickDrag",
+            "both",
+            &[
+                ("both", "Tıkla-tıkla pencere, basılı sürüklerken kement"),
+                ("clicks", "Yalnız tıkla-tıkla pencere"),
+                ("lasso", "Yalnız basılı sürüklenen kement"),
+            ],
+        )
+        .hosts(&[Desktop])
+        .text(
+            "Bölge seçimi",
+            "Boş yere tıklamak pencerenin ilk köşesini verir, basılı sürüklemek kement çizer.",
+        ),
         boolean("drafting.cursorInput", true)
             .hosts(&[Desktop])
             .text(

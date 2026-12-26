@@ -280,7 +280,7 @@ impl App {
         }
         self.hover_seen = version;
         self.hover_card = None;
-        let idle = !self.session.is_running() && !self.session.grip_active();
+        let idle = !self.session.takes_text();
         if self.hover_info && idle && self.selection.hover().is_some() {
             return after(DELAY, Message::HoverCard(version));
         }
@@ -290,7 +290,7 @@ impl App {
     /// The wait is over: the card shows if the pointer still rests on the
     /// same object and nothing runs.
     pub(crate) fn hover_card_due(&mut self, version: u64) {
-        let idle = !self.session.is_running() && !self.session.grip_active();
+        let idle = !self.session.takes_text();
         if version == self.selection.hover_version() && self.hover_info && idle {
             self.hover_card = self.selection.hover();
         }

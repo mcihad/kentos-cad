@@ -21,7 +21,8 @@ click 760 560    # inside the building: its walls' outer faces
 wait 2000
 key Escape
 wait 600
-drag 20 200 1510 900   # a window round the storey
+click 20 200
+click 1510 900   # a window round the storey
 wait 1500
 click 1700 328   # Öznitelikler's kinds
 wait 1000
