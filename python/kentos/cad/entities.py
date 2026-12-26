@@ -4540,6 +4540,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         operation: PropertiesOperation | PropertiesOperationName,
         attachments: Sequence[Attachment] | None | Unset = UNSET,
         attrs: Mapping[str, str | None] | None | Unset = UNSET,
+        blocks: bool | Unset = UNSET,
+        by_layer: bool | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         label: str | None | Unset = UNSET,
@@ -4548,6 +4550,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_type_scale: float | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         name_text: bool | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         transparency: float | None | Unset = UNSET,
@@ -4580,6 +4583,11 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
                 §1), the whole list; empty: none. Absent: unchanged.
             attrs: Attributes by name, text in v1: a text sets the attribute (added when
                 an object lacks it), null removes it. Absent or empty: none change.
+            blocks: With `byLayer`: the objects in the definitions of the blocks among them follow their own layers too, in every
+                block inside them, wherever those blocks are placed. Absent or false: the definitions stay.
+            by_layer: Katmana göre yap (docs/adr/9507 §13): `true` takes away their own colour (their block's too), line type,
+                pattern, line weight and transparency, so each follows its layer; the line type scale, the symbol and the
+                drawing order stay. It comes before the properties given beside it. Absent or false: unchanged.
             color: Their own colour (`EntityBase.color`, as `#E5484D`); null: their
                 layer's (katmana göre). Absent: unchanged.
             expected_revision: The document revision the input was prepared against, as decimal text
@@ -4598,6 +4606,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             line_weight: Their own line weight, paper mm (`EntityBase.line_weight`, 0 the
                 thinnest, at most 100); null: their layer's (katmana göre). Absent:
                 unchanged. Unit: paper-mm.
+            line_weight_default: `true`: their own line weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+                says.
             name_text: A point given a new name here (its `label`, or a map's `Ad` it mirrors) that no text writes the name of gets
                 one in the same step (docs/adr/9314, 9316), as `cad.point.create`'s `nameText` writes it: up and right of the
                 point, at the project's measure text height on paper, in its typeface, upright, on the point's layer, linked to
@@ -4630,6 +4640,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             operation=operation,
             attachments=_opt(attachments, lambda x: list(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
+            blocks=blocks,
+            by_layer=by_layer,
             color=color,
             expected_revision=expected_revision,
             label=label,
@@ -4638,6 +4650,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             line_type=line_type,
             line_type_scale=line_type_scale,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             name_text=name_text,
             symbol=symbol,
             transparency=transparency,
@@ -4654,6 +4667,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         operation: PropertiesOperation | PropertiesOperationName,
         attachments: Sequence[Attachment] | None | Unset = UNSET,
         attrs: Mapping[str, str | None] | None | Unset = UNSET,
+        blocks: bool | Unset = UNSET,
+        by_layer: bool | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         label: str | None | Unset = UNSET,
@@ -4662,6 +4677,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_type_scale: float | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         name_text: bool | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         transparency: float | None | Unset = UNSET,
@@ -4676,6 +4692,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             operation=operation,
             attachments=_opt(attachments, lambda x: list(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
+            blocks=blocks,
+            by_layer=by_layer,
             color=color,
             expected_revision=expected_revision,
             label=label,
@@ -4684,6 +4702,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             line_type=line_type,
             line_type_scale=line_type_scale,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             name_text=name_text,
             symbol=symbol,
             transparency=transparency,
@@ -4700,6 +4719,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         operation: PropertiesOperation | PropertiesOperationName,
         attachments: Sequence[Attachment] | None | Unset = UNSET,
         attrs: Mapping[str, str | None] | None | Unset = UNSET,
+        blocks: bool | Unset = UNSET,
+        by_layer: bool | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         label: str | None | Unset = UNSET,
@@ -4708,6 +4729,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_type_scale: float | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         name_text: bool | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         transparency: float | None | Unset = UNSET,
@@ -4722,6 +4744,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             operation=operation,
             attachments=_opt(attachments, lambda x: list(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
+            blocks=blocks,
+            by_layer=by_layer,
             color=color,
             expected_revision=expected_revision,
             label=label,
@@ -4730,6 +4754,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             line_type=line_type,
             line_type_scale=line_type_scale,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             name_text=name_text,
             symbol=symbol,
             transparency=transparency,
@@ -4746,6 +4771,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         operation: PropertiesOperation | PropertiesOperationName,
         attachments: Sequence[Attachment] | None | Unset = UNSET,
         attrs: Mapping[str, str | None] | None | Unset = UNSET,
+        blocks: bool | Unset = UNSET,
+        by_layer: bool | Unset = UNSET,
         color: str | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         label: str | None | Unset = UNSET,
@@ -4754,6 +4781,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
         line_type: LineType | LineTypeName | None | Unset = UNSET,
         line_type_scale: float | None | Unset = UNSET,
         line_weight: float | None | Unset = UNSET,
+        line_weight_default: bool | Unset = UNSET,
         name_text: bool | Unset = UNSET,
         symbol: str | None | Unset = UNSET,
         transparency: float | None | Unset = UNSET,
@@ -4773,6 +4801,8 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             operation=operation,
             attachments=_opt(attachments, lambda x: list(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
+            blocks=blocks,
+            by_layer=by_layer,
             color=color,
             expected_revision=expected_revision,
             label=label,
@@ -4781,6 +4811,7 @@ class _EntitiesSet(LocalCommand[EntitiesSetProperties, EntitiesPropertiesSet, En
             line_type=line_type,
             line_type_scale=line_type_scale,
             line_weight=line_weight,
+            line_weight_default=line_weight_default,
             name_text=name_text,
             symbol=symbol,
             transparency=transparency,

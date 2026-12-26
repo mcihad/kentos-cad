@@ -16,10 +16,11 @@ use crate::cad::REVISION_TEXT;
 use crate::fields::LayerField;
 use crate::layer::{LayerNodeType, LineType};
 
-/// Whether `color` may be a layer's colour: `#rrggbb` (either case) or one
-/// of the theme's tokens `fg`, `fg-dim`, `ink`, `paper` (`LayerStyle::color`).
+/// Whether `color` may be a layer's colour: `#rrggbb` (either case), a number
+/// of the colour index (`aci:1` … `aci:255`, docs/adr/9507 §6) or one of the
+/// theme's tokens `fg`, `fg-dim`, `ink`, `paper` (`LayerStyle::color`).
 pub fn layer_color_ok(color: &str) -> bool {
-    matches!(color, "fg" | "fg-dim" | "ink" | "paper") || crate::is_hex_colour(color)
+    kentos_contracts::colour::is_colour(color)
 }
 
 // ── cad.layers.edit ─────────────────────────────────────────────────────────
@@ -114,11 +115,11 @@ pub struct FieldRename {
 ///   goes into, or a layer whose group it goes into; absent: the top),
 ///   `index` (its place among the group's nodes, first on top; absent or
 ///   past the end: last), `color`, `lineType`, `lineWeight` (absent: `fg`,
-///   continuous, 0.18 mm), `visible` (absent: true), `locked` (absent:
+///   continuous, 0.18 mm), `transparency` (absent: none), `visible` (absent: true), `locked` (absent:
 ///   false), `activate` (a new layer becomes the active one in the same step;
 ///   a group never does);
-/// - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`; a locked
-///   node takes it too (a look);
+/// - `style`: `layer`, and any of `color`, `lineType`, `lineWeight`,
+///   `lineWeightDefault`, `transparency`; a locked node takes it too (a look);
 /// - `move`: `layer`, `parent` (a group; absent: the top), `index` (as add's);
 /// - `remove`: `layer`; the objects on it (on every layer under a group) go
 ///   in the same step;
@@ -144,9 +145,10 @@ pub struct FieldRename {
 /// (style, move, remove, duplicate, merge and fields without `layer`),
 /// `no_layers` (merge without a source), `empty_name` (add and duplicate
 /// with a name that is empty or only white space), `nothing_to_set` (style
-/// without a colour, line type or line weight), `invalid_color` (not
-/// `#rrggbb` nor `fg`, `fg-dim`, `ink`, `paper`), `invalid_line_weight`
-/// (not from 0 to 100 mm), `invalid_fields` (`fields_problem`); then
+/// without a colour, line type, line weight or transparency), `invalid_color`
+/// (not `#rrggbb`, `aci:1`–`aci:255` nor `fg`, `fg-dim`, `ink`, `paper`),
+/// `invalid_line_weight` (not from 0 to 100 mm), `invalid_transparency` (not
+/// from 0 to 0.9), `invalid_fields` (`fields_problem`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`); then, for the
 /// node: `layer_not_found` (`layer`, `parent`, `layers[i]`), `not_a_group`
 /// (move's `parent` a layer), `move_into_itself` (move's `parent` the node or
@@ -206,6 +208,15 @@ pub struct LayersEdit {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<f64>,
+    /// add, style: `true`, the weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+    /// says.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
+    /// add, style: how transparent the layer's objects are, 0 to 0.9 (docs/adr/9507 §7); 0: not at all.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(range(min = 0.0, max = 0.9)))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub transparency: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visible: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -243,6 +254,8 @@ impl LayersEdit {
             color: None,
             line_type: None,
             line_weight: None,
+            line_weight_default: false,
+            transparency: None,
             visible: None,
             locked: None,
             activate: None,
@@ -306,6 +319,10 @@ pub enum LayerSetOperation {
     Frozen,
     /// Bütün katmanları çöz: every node thawed.
     ThawAll,
+    /// Yeni görünüm pencerelerinde dondur (docs/adr/9507 §7): whether a viewport added later starts with it frozen.
+    ViewportFrozen,
+    /// Açıklama (docs/adr/9507 §7): what is written about the node.
+    Describe,
     /// Yalıtımı kaldır: the nodes the last `isolate` hid, still hidden, shown again.
     Unisolate,
     /// Önceki katman durumu (docs/adr/9507 §11): the last change of the
@@ -336,6 +353,9 @@ pub enum LayerSetOperation {
 ///   drawn, picked, snapped to nor counted in the extent; a group's covers
 ///   everything under it;
 /// - `thawAll`: every node thawed;
+/// - `viewportFrozen`: `layer`, `value` (docs/adr/9507 §7): a viewport added
+///   to a sheet later starts with the node frozen in it;
+/// - `describe`: `layer`, `description` (trimmed; absent or empty: none);
 /// - `previous`: the last change of the layers' colour, line type, weight or
 ///   flags in this session taken back as a new undo step, the objects drawn
 ///   since left alone; called again, the one before it. Names, layers added,
@@ -345,10 +365,11 @@ pub enum LayerSetOperation {
 /// (docs/adr/0311 §2).
 ///
 /// Refusals (`CommandError.code`), checked in this order: `no_layer`
-/// (rename, visible, locked, plot, frozen, active without `layer`),
+/// (rename, visible, locked, plot, frozen, viewportFrozen, describe, active without `layer`),
 /// `no_layers` (isolate without a node), `empty_name` (rename with a name
-/// empty or only white space), `no_value` (visible, locked, plot, frozen
-/// without `value`); then `invalid_revision`, `revision_conflict` (status
+/// empty or only white space), `no_value` (visible, locked, plot, frozen,
+/// viewportFrozen without `value`), `invalid_description` (longer than 255
+/// letters or more than one line); then `invalid_revision`, `revision_conflict` (status
 /// `conflict`); `layer_not_found` (`layer`, `layers[i]`), `not_a_layer`
 /// (active: a group), `layer_frozen` (active: a frozen layer, or one
 /// in a frozen group), `active_frozen` (frozen: the active layer, or a group
@@ -367,6 +388,9 @@ pub struct LayersSet {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<bool>,
+    /// describe: what is written about the node; absent or empty: nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
@@ -382,6 +406,7 @@ impl LayersSet {
             layers: None,
             name: None,
             value: None,
+            description: None,
             expected_revision: None,
         }
     }

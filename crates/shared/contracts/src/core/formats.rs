@@ -30,7 +30,7 @@ pub struct ImportLayer {
     /// `line_types`; `line_type` its nearest built-in.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_pattern: Option<String>,
-    /// Plot line weight in mm, when the file gives one.
+    /// Plot line weight in mm, when the file gives one; absent: the drawing's default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_weight: Option<f64>,
     /// Yazdır (docs/adr/0260 §4): `false` when the file's layer is not printed (DXF's 290).
@@ -39,6 +39,15 @@ pub struct ImportLayer {
     /// Dondur (docs/adr/0311 §1): `true` when the file's layer is frozen (DXF's 70 bit 1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub frozen: Option<bool>,
+    /// Frozen in new viewports (DXF's 70 bit 2; docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub viewport_frozen: Option<bool>,
+    /// The layer's transparency, above 0 to 0.9 (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transparency: Option<f64>,
+    /// The layer's description (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     /// Objects read onto this layer.
     pub count: u32,
     /// Those objects by kind (`point`, `line`, …): what a choice of layers
@@ -591,6 +600,18 @@ pub struct DxfWriteLayer {
     pub line_pattern: Option<String>,
     /// Plot line weight in mm (written as the nearest DXF weight).
     pub line_weight: f64,
+    /// The weight is the drawing's default (written −3; docs/adr/9507 §5).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
+    /// The layer's transparency (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transparency: Option<f64>,
+    /// The layer's description (docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    /// Frozen in new viewports (70 bit 2; docs/adr/9507 §7).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub viewport_frozen: Option<bool>,
     /// Yazdır (docs/adr/0260 §4): absent, printed; `false`, written with
     /// DXF's plot switch off (290).
     #[serde(default, skip_serializing_if = "Option::is_none")]

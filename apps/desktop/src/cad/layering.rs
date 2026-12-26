@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use iced::widget::{button, container, row, tooltip};
 use iced::{Center, Element, Task};
+use kentos_commands::colour;
 use kentos_commands::{
     LayerEditOperation, LayerNode, LayerNodeType, LayerSetOperation, LayersEdit, LayersSet,
     LineType,
@@ -31,7 +32,7 @@ pub(crate) const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 // The colours of the layer's colour menu after the theme's two inks and the line types, kept once for the desktop
 // (ribbon_panels.rs); the weights are ribbon_panels::weights's (docs/adr/9369).
 use crate::command_rows::{CommandRow, command_row};
-use crate::ribbon_panels::{DRAW_COLORS as COLORS, LINE_TYPES};
+use crate::ribbon_panels::LINE_TYPES;
 
 /// The window as the shell knows it (dialogs.rs).
 pub static REMOVE_LAYER: crate::dialogs::Plain =
@@ -73,6 +74,10 @@ pub enum Event {
     /// A project line type with a pattern by its name (docs/adr/0313 §7).
     LinePattern(String, String),
     LineWeight(String, f64),
+    /// A change of a node's look (its default weight, its transparency; docs/adr/9507).
+    Edit(Box<LayersEdit>),
+    /// A change of the tree's own flags (frozen in new viewports).
+    Set(LayersSet),
     /// Yeniden adlandır: the row's name becomes a text box.
     Rename(String),
     RenameInput(String),
@@ -143,7 +148,16 @@ impl App {
             .as_ref()
             .is_some_and(|(last, at)| *last == id && now.duration_since(*at) <= DOUBLE_CLICK);
         self.last_layer_press = (!double).then(|| (id.clone(), now));
+        // The table chooses several with Ctrl and Shift (layer_table.rs).
+        let last = (!self.cad.layer_table.tree).then(|| {
+            let (add, run) = (self.modifiers.command(), self.modifiers.shift());
+            self.choose_layer(&id, add, run);
+            self.selected_layer.clone()
+        });
         self.row_chosen(&id);
+        if let Some(last) = last {
+            self.selected_layer = last;
+        }
         if double {
             self.activate_row(&id);
         }
@@ -208,7 +222,7 @@ impl App {
             }
             Event::Isolate(id) => {
                 let mut input = LayersSet::new(LayerSetOperation::Isolate, None);
-                input.layers = Some(vec![id]);
+                input.layers = Some(self.layer_targets(&id));
                 self.set_layers(input);
                 return Task::none();
             }
@@ -216,28 +230,36 @@ impl App {
                 let mut input = LayersEdit::new(LayerEditOperation::Style);
                 input.layer = Some(id);
                 input.color = Some(color);
-                self.edit_layers(input);
+                self.edit_chosen_layers(input);
                 return Task::none();
             }
             Event::LineType(id, line_type) => {
                 let mut input = LayersEdit::new(LayerEditOperation::Style);
                 input.layer = Some(id);
                 input.line_type = Some(line_type);
-                self.edit_layers(input);
+                self.edit_chosen_layers(input);
                 return Task::none();
             }
             Event::LinePattern(id, name) => {
                 let mut input = LayersEdit::new(LayerEditOperation::Style);
                 input.layer = Some(id);
                 input.line_pattern = Some(Some(name));
-                self.edit_layers(input);
+                self.edit_chosen_layers(input);
                 return Task::none();
             }
             Event::LineWeight(id, weight) => {
                 let mut input = LayersEdit::new(LayerEditOperation::Style);
                 input.layer = Some(id);
                 input.line_weight = Some(weight);
-                self.edit_layers(input);
+                self.edit_chosen_layers(input);
+                return Task::none();
+            }
+            Event::Edit(input) => {
+                self.edit_chosen_layers(*input);
+                return Task::none();
+            }
+            Event::Set(input) => {
+                self.set_chosen_layers(input);
                 return Task::none();
             }
             Event::RenameDone => {
@@ -282,6 +304,8 @@ impl App {
             | Event::LineType(..)
             | Event::LinePattern(..)
             | Event::LineWeight(..)
+            | Event::Edit(_)
+            | Event::Set(_)
             | Event::RenameDone
             | Event::AddBeside(_) => {}
             // Handled above, before the drawing is borrowed.
@@ -350,11 +374,28 @@ impl App {
             return;
         };
         let model = &doc.model;
-        if let Some(refused) = model.layer_removal_refused(&id) {
+        // Every chosen one; those the drawing keeps are said and stay.
+        let (kept, going): (Vec<_>, Vec<_>) = self
+            .layer_targets(&id)
+            .into_iter()
+            .map(|id| (model.layer_removal_refused(&id), id))
+            .partition(|(refused, _)| refused.is_some());
+        let objects: usize = going
+            .iter()
+            .map(|(_, id)| removal_counts(model, id).1)
+            .sum();
+        for refused in kept.into_iter().filter_map(|(refused, _)| refused) {
             self.warn(refused);
+        }
+        if going.is_empty() {
             return;
         }
-        if removal_counts(model, &id).1 > 0 {
+        // One alone goes: the question names it, whichever row was asked.
+        let id = match going.as_slice() {
+            [(_, one)] => one.clone(),
+            _ => id,
+        };
+        if objects > 0 {
             self.removing_layer = Some(id);
             self.show(&REMOVE_LAYER);
         } else {
@@ -365,6 +406,24 @@ impl App {
     /// The question before a layer or group goes with its objects.
     pub(crate) fn remove_layer_question(&self) -> Element<'_, Message> {
         let id = self.removing_layer.as_deref().unwrap_or_default();
+        let many = self.document.as_ref().and_then(|doc| {
+            let going: Vec<String> = self
+                .layer_targets(id)
+                .into_iter()
+                .filter(|id| doc.model.layer_removal_refused(id).is_none())
+                .collect();
+            let objects: usize = going
+                .iter()
+                .map(|id| removal_counts(&doc.model, id).1)
+                .sum();
+            (going.len() > 1).then(|| (going.len(), objects))
+        });
+        if let Some((layers, objects)) = many {
+            return self.removal_window(
+                "Katmanları sil",
+                format!("{layers} katman üzerlerindeki {objects} nesneyle birlikte silinsin mi?"),
+            );
+        }
         let (title, message) = match self.document.as_ref().and_then(|doc| {
             let node = doc.model.layers().get(id)?;
             Some((node, removal_counts(&doc.model, id)))
@@ -385,6 +444,10 @@ impl App {
             ),
             None => ("Katmanı sil", String::new()),
         };
+        self.removal_window(title, message)
+    }
+
+    fn removal_window(&self, title: &'static str, message: String) -> Element<'_, Message> {
         kentos_ui::widget::overlay::modal(
             kentos_ui::widget::Confirm::new(title, Message::DialogConfirmed, Message::DialogClosed)
                 .message(message)
@@ -400,6 +463,11 @@ impl App {
     /// changed meanwhile, so a node that is gone is left and a refusal is
     /// asked again (by the document).
     pub(crate) fn remove_layer(&mut self, id: &str) {
+        let targets = self.layer_targets(id);
+        if targets.len() > 1 {
+            self.remove_layers(targets);
+            return;
+        }
         let Some(doc) = &mut self.document else {
             return;
         };
@@ -429,6 +497,39 @@ impl App {
                 self.say(Level::Success, said);
             }
         }
+    }
+
+    /// The chosen layers with their objects, as one undo step; what the drawing keeps was said before the question.
+    fn remove_layers(&mut self, targets: Vec<String>) {
+        let Some(doc) = &mut self.document else {
+            return;
+        };
+        let going: Vec<String> = targets
+            .into_iter()
+            .filter(|id| doc.model.layer_removal_refused(id).is_none())
+            .collect();
+        let group = doc.model.begin_group("Katman sil");
+        let (mut layers, mut objects) = (0usize, 0usize);
+        for id in going {
+            let mut input = LayersEdit::new(LayerEditOperation::Remove);
+            input.layer = Some(id);
+            if let Some(done) = self.edit_layers(input) {
+                layers += 1;
+                objects += done.objects as usize;
+            }
+        }
+        if let Some(doc) = &mut self.document {
+            doc.model.end_group(group);
+        }
+        self.selected_layer = None;
+        self.say(
+            Level::Success,
+            if objects == 0 {
+                format!("{layers} katman silindi.")
+            } else {
+                format!("{layers} katman ve üzerlerindeki {objects} nesne silindi.")
+            },
+        );
     }
 
     /// Whether the node is the active layer or a group holding it: never frozen.
@@ -493,44 +594,34 @@ impl App {
             .map_or(0, |doc| doc.count_below(node))
     }
 
-    /// The layer's colour menu, from its swatch: the ink colours,
-    /// then the colours, each with its sample, the layer's chosen.
+    /// The layer's colour menu, from its swatch: the index's first seven, the theme's inks, and Renk seç… for the rest
+    /// of the index or a true colour (docs/adr/9507 §6).
     pub(crate) fn layer_colors(&self, node: &LayerNode) -> Menu<Message> {
-        let id = node.id.clone();
-        let current = node.style.color.clone();
-        COLORS.iter().fold(
-            Menu::new()
-                .radio(
-                    "Ana mürekkep",
-                    current == "fg",
-                    Message::Cad(crate::cad::Event::Layer(Event::Color(
-                        id.clone(),
-                        "fg".into(),
-                    ))),
-                )
-                .swatch(self.drawing_color("fg"))
-                .radio(
-                    "İkincil mürekkep",
-                    current == "fg-dim",
-                    Message::Cad(crate::cad::Event::Layer(Event::Color(
-                        id.clone(),
-                        "fg-dim".into(),
-                    ))),
-                )
-                .swatch(self.drawing_color("fg-dim"))
-                .separator(),
-            |menu, (name, value)| {
-                menu.radio(
-                    *name,
-                    current.eq_ignore_ascii_case(value),
-                    Message::Cad(crate::cad::Event::Layer(Event::Color(
-                        id.clone(),
-                        (*value).into(),
-                    ))),
-                )
-                .swatch(self.drawing_color(value))
-            },
+        let id = &node.id;
+        let current = node.style.color.as_str();
+        let pick = |menu: Menu<Message>, name: String, value: String| {
+            let swatch = self.drawing_color(&value);
+            menu.radio(
+                name,
+                current.eq_ignore_ascii_case(&value),
+                Message::Cad(crate::cad::Event::Layer(Event::Color(id.clone(), value))),
+            )
+            .swatch(swatch)
+        };
+        let menu = (1..=7u8).fold(Menu::new(), |menu, n| {
+            let value = colour::from_index(n);
+            pick(menu, colour::index_words(&value).unwrap_or_default(), value)
+        });
+        let menu = pick(menu.separator(), "Ana mürekkep".into(), "fg".into());
+        let menu = pick(menu, "İkincil mürekkep".into(), "fg-dim".into()).separator();
+        menu.item(
+            "Renk seç…",
+            crate::colour_window::msg(crate::colour_window::Event::Open(
+                crate::colour_window::Target::Layers(self.layer_targets(id)),
+                Some(current.to_owned()),
+            )),
         )
+        .icon(crate::icons::from_web(Some("color")))
     }
 
     /// Whether the tree shows this row selected: the selection's layers

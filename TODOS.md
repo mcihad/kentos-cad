@@ -29,8 +29,9 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
   komut kendiliğinden başlamaz.
 - [ ] `UX-05` Komutların soru sırası, seçenek harfleri ve `<varsayılan>` gösterimi (ötele, yuvarla, pah, taşı, aynala,
   çokgen, metin, esnet, yakınlaştır).
-- [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
-  açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
+- [ ] `UX-06` Katmanlar ([ADR 9507](docs/adr/katman-standart.md)): kalan: gruplar dosyada katman süzgeci olur; çizim sırası
+  nesnenin olur (ölçümüyle); yalıtımda kilitle ve soluklaştır; nesnenin renk numarasına göre baskı kalemi; saydamlığın ve
+  açıklamanın yeri başka programın yazdığı dosyayla sınanır.
 - [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
 - [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
   sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.

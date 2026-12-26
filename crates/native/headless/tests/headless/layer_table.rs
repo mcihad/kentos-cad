@@ -45,12 +45,47 @@ fn layered() -> Session {
         "cad.layers.set",
         json!({ "operation": "frozen", "layer": cold, "value": true }),
     );
+    // Each property the format's layer record has (docs/adr/9507 §5–§7).
+    let all = layer(
+        &mut s,
+        "A-PROP",
+        json!({ "color": "aci:30", "lineWeightDefault": true, "transparency": 0.4 }),
+    );
+    for set in [
+        json!({ "operation": "describe", "layer": all, "description": "Taşıyıcı akslar" }),
+        json!({ "operation": "viewportFrozen", "layer": all, "value": true }),
+        json!({ "operation": "plot", "layer": all, "value": false }),
+    ] {
+        done(&mut s, "cad.layers.set", set);
+    }
+    layer(
+        &mut s,
+        "A-THIN",
+        json!({ "color": "aci:7", "lineWeight": 0.0 }),
+    );
+    layer(
+        &mut s,
+        "A-QUARTER",
+        json!({ "color": "#FF7F00", "lineWeight": 0.25 }),
+    );
+    let made = done(
+        &mut s,
+        "cad.point.create",
+        json!({ "layerId": all, "p": { "x": 5.0, "y": 6.0 } }),
+    );
+    let point = made["output"]["uid"].as_str().expect("its id").to_owned();
+    for set in [
+        json!({ "uids": [point], "operation": "color", "color": "aci:5" }),
+        json!({ "uids": [point], "operation": "lineWeight", "lineWeightDefault": true }),
+    ] {
+        done(&mut s, "cad.entities.set", set);
+    }
     layer(&mut s, "A-NOW", json!({ "activate": true }));
     s
 }
 
 /// The files `s` saves, as (its name, its bytes).
-fn saved(s: &mut Session, dir: &Path) -> Vec<(&'static str, Vec<u8>)> {
+pub(super) fn saved(s: &mut Session, dir: &Path) -> Vec<(&'static str, Vec<u8>)> {
     ["plan.dxf", "plan.dwg"]
         .into_iter()
         .map(|name| {
@@ -88,7 +123,7 @@ fn changed(name: &str, bytes: &[u8]) -> (Vec<u8>, Format) {
     (again, Format::Dwg)
 }
 
-fn reopened(name: &str, bytes: &[u8]) -> Opened {
+pub(super) fn reopened(name: &str, bytes: &[u8]) -> Opened {
     let (bytes, format) = changed(name, bytes);
     let opened = open_in(Path::new(name), &bytes, format, None, &mut Quiet)
         .unwrap_or_else(|e| panic!("{name}: {}", e.message));
@@ -116,6 +151,56 @@ fn the_file_s_own_table_holds_every_layer_and_the_active_one() {
         assert_eq!(seen("A-COLD"), (true, false, true), "{name}");
         let active = layers.get(layers.active()).expect("the active layer");
         assert_eq!(active.name, "A-NOW", "{name}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Colour numbers, the default weight apart from 0 and 0.25, transparency, description, plotting and the freeze in new
+/// viewports: each from the layer's own record.
+#[test]
+fn every_property_of_a_layer_is_in_its_record() {
+    let dir = scratch("layer-properties");
+    for (name, bytes) in saved(&mut layered(), &dir) {
+        let opened = reopened(name, &bytes);
+        let layers = opened.document.layers();
+        let of = |n: &str| {
+            layers
+                .leaves()
+                .into_iter()
+                .find(|l| l.name == n)
+                .unwrap_or_else(|| panic!("{name}: {n} yok"))
+        };
+        let all = of("A-PROP");
+        assert_eq!(all.style.color, "aci:30", "{name}");
+        assert!(all.style.default_weight(), "{name}");
+        assert_eq!(all.style.transparency, Some(0.4), "{name}");
+        assert_eq!(
+            all.description.as_deref(),
+            Some("Taşıyıcı akslar"),
+            "{name}"
+        );
+        assert_eq!(all.viewport_frozen, Some(true), "{name}");
+        assert_eq!(all.plot, Some(false), "{name}");
+        let thin = of("A-THIN");
+        assert_eq!(
+            (thin.style.color.as_str(), thin.style.line_weight),
+            ("ink", 0.0),
+            "{name}"
+        );
+        assert!(!thin.style.default_weight(), "{name}");
+        let quarter = of("A-QUARTER");
+        assert_eq!(quarter.style.color.to_uppercase(), "#FF7F00", "{name}");
+        assert_eq!(quarter.style.line_weight, 0.25, "{name}");
+        assert!(!quarter.style.default_weight(), "{name}");
+        assert_eq!(quarter.viewport_frozen, None, "{name}");
+        let point = opened
+            .document
+            .entities()
+            .find(|e| e.base().layer_id == all.id)
+            .expect("its point");
+        assert_eq!(point.base().color.as_deref(), Some("aci:5"), "{name}");
+        assert_eq!(point.base().line_weight, Some(0.25), "{name}");
+        assert!(point.base().look.line_weight_default, "{name}");
     }
     let _ = std::fs::remove_dir_all(dir);
 }

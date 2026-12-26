@@ -148,6 +148,9 @@ impl App {
                     .map(|s| s.plot_scale.round())
                     .filter(|s| *s >= 1.0)
                     .map(|s| s as u32),
+                frozen_layers: doc.map_or_else(Vec::new, |d| {
+                    kentos_native_application::cad_layouts::new_viewport_frozen(&d.model)
+                }),
             },
             project: ProjectInfo {
                 name: doc.map_or_else(String::new, |d| d.name().to_owned()),

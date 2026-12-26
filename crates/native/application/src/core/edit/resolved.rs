@@ -382,6 +382,7 @@ pub(super) fn check_resolved(doc: &Document, input: &EntitiesEdit) -> Result<Che
                 }
                 if let Some(weight) = line_weight {
                     own.line_weight = Some(*weight);
+                    own.look.line_weight_default = false;
                 }
                 if let Some(attrs) = attrs {
                     own.attrs = attrs.clone();

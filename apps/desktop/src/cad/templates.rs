@@ -281,6 +281,7 @@ impl App {
         };
         let text = |key: &str| set.get(key).map(|v| v.as_str().map(str::to_owned));
         let input = EntitiesSetProperties {
+            line_weight_default: false,
             line_pattern: None,
             line_type: None,
             line_type_scale: None,
@@ -300,6 +301,8 @@ impl App {
             label: text("label"),
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             operation: PropertiesOperation::Template,
             expected_revision: None,
             attachments: None,

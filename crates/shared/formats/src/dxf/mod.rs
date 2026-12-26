@@ -24,6 +24,7 @@ mod emit;
 mod entity;
 mod hatch;
 mod justify;
+mod layer_data;
 mod layouts;
 mod leaders;
 mod lexer;
@@ -34,6 +35,7 @@ pub mod polyline_policy;
 pub mod preflight;
 mod raster;
 mod spatial;
+mod viewport_layers;
 pub use polyline_policy::write_checked;
 mod strings;
 mod styles;
@@ -92,6 +94,11 @@ struct LayerDef {
     /// The table's pattern it draws with (docs/adr/0313 §6).
     pattern: Option<String>,
     line_weight: Option<f64>,
+    /// Frozen in new viewports: 70 bit 2 (docs/adr/9507 §7).
+    viewport_frozen: bool,
+    /// Its transparency and description, extended data of the format's own applications (docs/adr/9507 §7).
+    transparency: Option<f64>,
+    description: Option<String>,
     /// Printed: DXF's 290 (docs/adr/0260 §4); absent, printed.
     plot: bool,
     /// Frozen: 70 bit 1 (docs/adr/0311 §1); its eye is the colour's sign alone.
@@ -556,8 +563,14 @@ impl<'a> Reader<'a> {
                         .unwrap_or_else(|| classify_name(&ltype));
                     let weight = g(370)
                         .and_then(|x| parse_int(x.text()))
-                        .filter(|&w| w > 0)
+                        .filter(|&w| w >= 0)
                         .map(|w| w as f64 / 100.0);
+                    // KentOS data keeps the exact weight while the number is still the one it rounds to.
+                    let weight = entity::xdata_of(&groups, self.dec)
+                        .and_then(|m| m.line_weight)
+                        .filter(|w| Some(writer::rounded_weight(*w)) == weight)
+                        .or(weight);
+                    let (transparency, description) = layer_data::read(&groups, self.dec);
                     // A pattern of the table (docs/adr/0313 §6), by the name it has there.
                     let pattern = self
                         .lib
@@ -575,6 +588,9 @@ impl<'a> Reader<'a> {
                         line_type,
                         pattern,
                         line_weight: weight,
+                        viewport_frozen: flags & 2 != 0,
+                        transparency,
+                        description,
                         plot: g(290).and_then(|x| parse_int(x.text())) != Some(0),
                     };
                     let key = def.name.to_uppercase();
@@ -1162,6 +1178,9 @@ fn read_once(
                 locked: l.locked,
                 line_type: l.line_type,
                 line_weight: l.line_weight,
+                viewport_frozen: l.viewport_frozen.then_some(true),
+                transparency: l.transparency,
+                description: l.description.clone(),
                 plot: (!l.plot).then_some(false),
                 frozen: l.frozen.then_some(true),
                 count,
@@ -1255,6 +1274,9 @@ fn read_once(
             locked: false,
             line_type: LineType::Continuous,
             line_weight: None,
+            viewport_frozen: None,
+            transparency: None,
+            description: None,
             count,
             kinds: BTreeMap::new(),
             bounds: None,

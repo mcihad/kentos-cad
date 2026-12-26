@@ -746,7 +746,9 @@ impl Designer {
             if let Some(c) = &o.color
                 && !colors.iter().any(|(_, x)| x.as_deref() == Some(c.as_str()))
             {
-                colors.push((format!("Özel {c}"), Some(c.clone())));
+                let words =
+                    kentos_contracts::colour::index_words(c).unwrap_or_else(|| format!("Özel {c}"));
+                colors.push((words, Some(c.clone())));
             }
             let color_at = colors.iter().position(|(_, c)| *c == o.color);
             let picked = colors.clone();
@@ -768,6 +770,28 @@ impl Designer {
                     Message::ViewportOverride(
                         k,
                         OverrideEdit::Weight(WEIGHTS.get(i).and_then(|(_, w)| *w)),
+                    )
+                },
+            );
+            let mut clear: Vec<(String, Option<u8>)> = vec![
+                ("Saydamlık: katmana göre".to_owned(), None),
+                ("Saydam değil".to_owned(), Some(0)),
+            ];
+            clear.extend((1..=9).map(|t| (format!("%{}", t * 10), Some(t * 10))));
+            if let Some(t) = o.transparency
+                && !clear.iter().any(|(_, x)| *x == Some(t))
+            {
+                clear.push((format!("%{t}"), Some(t)));
+            }
+            let clear_at = clear.iter().position(|(_, t)| *t == o.transparency);
+            let picked = clear.clone();
+            let transparency = Select::new(
+                clear.into_iter().map(|(n, _)| Choice::new(n)),
+                clear_at,
+                move |i| {
+                    Message::ViewportOverride(
+                        k,
+                        OverrideEdit::Transparency(picked.get(i).and_then(|(_, t)| *t)),
                     )
                 },
             );
@@ -823,7 +847,11 @@ impl Designer {
                     container(small(weight)).width(Fill)
                 ]
                 .spacing(6),
-                small(line),
+                row![
+                    container(small(line)).width(Fill),
+                    container(small(transparency)).width(Fill)
+                ]
+                .spacing(6),
             ]
             .spacing(4);
             col = col.push(

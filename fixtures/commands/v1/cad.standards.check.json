@@ -15680,7 +15680,7 @@
             "status": "failed",
             "error": {
               "code": "invalid_standard",
-              "message": "Standart geçersiz: “A-DUVAR” katmanının rengi (“kırmızı”) bir katman rengi değil; #rrggbb ya da fg, fg-dim, ink, paper yazın.",
+              "message": "Standart geçersiz: “A-DUVAR” katmanının rengi (“kırmızı”) bir katman rengi değil; #rrggbb, aci:1–aci:255 ya da fg, fg-dim, ink, paper yazın.",
               "path": "standard"
             }
           },

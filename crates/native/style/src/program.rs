@@ -333,7 +333,7 @@ fn call(
         // The object's own weight, else its layer's (docs/adr/0139).
         let weight = base.line_weight.unwrap_or(style.line_weight);
         // Its own line type, pattern scale and transparency (docs/adr/0260).
-        let stroke = Stroke::of(&base.look);
+        let stroke = Stroke::of(&base.look, style);
         let (c, s) = if let Some(w) = base.look.wipeout {
             // An area's mask (docs/adr/0310 §2): the ground's fill, its frame or none.
             (
@@ -413,7 +413,7 @@ fn call(
                 let own_stroke = x.strokes.get(i).cloned().unwrap_or_default();
                 // Its share of the object's pen (docs/adr/8009): a door's swing, a wall's boundary the narrow line.
                 let weight = weight * own_stroke.weight_scale.unwrap_or(1.0);
-                let insert_stroke = Stroke::of(&base.look);
+                let insert_stroke = stroke;
                 let piece_stroke = Stroke {
                     line_type: own_stroke
                         .line_type
@@ -427,8 +427,12 @@ fn call(
                     scale: own_stroke.scale.unwrap_or(insert_stroke.scale),
                     opacity: match own_stroke.transparency {
                         Some(t) => 1.0 - t,
-                        None if follows(kentos_geometry_core::block::BY_LAYER_TRANSPARENCY) => 1.0,
-                        None => insert_stroke.opacity,
+                        None => {
+                            match layer_of(kentos_geometry_core::block::BY_LAYER_TRANSPARENCY) {
+                                Some(s) => 1.0 - s.transparency.unwrap_or(0.0),
+                                None => insert_stroke.opacity,
+                            }
+                        }
                     },
                 };
                 // Its pattern (docs/adr/0313 §3): its own, else none with its own built-in type, else a pattern its layer
@@ -525,7 +529,11 @@ fn call(
                 }
                 _ => match &base.symbol {
                     Some(id) => {
-                        let t = base.look.transparency.filter(|t| *t > 0.0);
+                        let t = base
+                            .look
+                            .transparency
+                            .or(style.transparency)
+                            .filter(|t| *t > 0.0);
                         // A point's own size and turn (docs/adr/9377); another object's is refused when written.
                         let place = base
                             .look

@@ -83,13 +83,13 @@ fn layer_overrides(path: &str, list: &[crate::kinds::LayerOverride]) -> Result<(
         }
         if let Some(c) = &o.color
             && !is_color(c)
-            && !["fg", "fg-dim", "ink", "paper"].contains(&c.as_str())
+            && !kentos_contracts::colour::is_colour(c)
         {
             return Err(err(
                 "bad_color",
                 &format!("{at}.color"),
                 format!(
-                    "“{c}” bir renk değil: #rrggbb ya da tema adı (fg, fg-dim, ink, paper) yazın."
+                    "“{c}” bir renk değil: #rrggbb, renk numarası (aci:1 – aci:255) ya da tema adı (fg, fg-dim, ink, paper) yazın."
                 ),
             ));
         }
@@ -119,6 +119,13 @@ fn layer_overrides(path: &str, list: &[crate::kinds::LayerOverride]) -> Result<(
                 "out_of_range",
                 &format!("{at}.lineWeight"),
                 "Çizgi kalınlığı 0 ile 20 mm arasında olmalı.",
+            ));
+        }
+        if o.transparency.is_some_and(|t| t > 90) {
+            return Err(err(
+                "out_of_range",
+                &format!("{at}.transparency"),
+                "Saydamlık yüzde 0 ile 90 arasında olmalı.",
             ));
         }
     }

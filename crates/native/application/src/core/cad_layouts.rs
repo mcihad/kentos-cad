@@ -1,6 +1,7 @@
 //! CAD paper-space ↔ the real sheet book. Model and paper coordinates never share a layer.
 use kentos_commands::{
-    CadLayout, CadViewport, Entity, ProjectSheets, ReportItem, ReportSeverity, Vec2,
+    CadLayout, CadViewport, CadViewportLayer, Entity, LayerNode, LayerNodeType, LineType,
+    ProjectSheets, ReportItem, ReportSeverity, Vec2,
 };
 use kentos_domain::{Document, Uuid};
 use kentos_sheet::{
@@ -213,6 +214,7 @@ pub fn merge_with_source(
             if let ItemKind::Viewport(viewport) = &mut kind {
                 viewport.view_locked = view.locked;
                 viewport.frame_plot = view.frame_plot;
+                viewport.layer_overrides = view.layers.iter().map(layer_override).collect();
                 if !view.paper_clip_mm.is_empty() {
                     viewport.clip = kentos_sheet::clip::Clip::Polygon {
                         points: view
@@ -275,6 +277,226 @@ pub fn merge_with_source(
         book: serde_json::to_value(book).map_err(|e| e.to_string())?,
         pictures: doc.sheets().map(|s| s.pictures.clone()).unwrap_or_default(),
     }))
+}
+
+/// A file's look of one layer in one viewport as the sheet book keeps it (docs/adr/9507 §8); the layer still by its name
+/// in the file (`place_layers` puts the drawing's in its place).
+fn layer_override(l: &CadViewportLayer) -> kinds::LayerOverride {
+    kinds::LayerOverride {
+        layer: l.layer.clone(),
+        frozen: l.frozen,
+        plot: None,
+        color: l.color.clone(),
+        line_type: l.line_type.map(|t| line_type_name(t).to_owned()),
+        line_pattern: l.line_pattern.clone(),
+        line_weight: l
+            .line_weight
+            .map(|w| (w * 1000.0).round().clamp(0.0, 20_000.0) as i32),
+        transparency: l
+            .transparency
+            .map(|t| (t * 100.0).round().clamp(0.0, 90.0) as u8),
+    }
+}
+
+fn line_type_name(t: LineType) -> &'static str {
+    match t {
+        LineType::Continuous => "continuous",
+        LineType::Dashed => "dashed",
+        LineType::Dashdot => "dashdot",
+        LineType::Dotted => "dotted",
+    }
+}
+
+/// The layers a new viewport starts with frozen (docs/adr/9507 §7), by their ids: those marked so and those under a
+/// marked group, in the tree's order.
+pub fn new_viewport_frozen(doc: &Document) -> Vec<String> {
+    fn walk(nodes: &[LayerNode], under: bool, out: &mut Vec<String>) {
+        for n in nodes {
+            let marked = under || n.viewport_frozen == Some(true);
+            if marked && n.kind == LayerNodeType::Layer {
+                out.push(n.id.clone());
+            }
+            walk(&n.children, marked, out);
+        }
+    }
+    let mut out = Vec::new();
+    walk(doc.layers().nodes(), false, &mut out);
+    out
+}
+
+/// Puts the drawing's layers in the viewports of the sheets an import added (those after the drawing's own): `targets`
+/// has each source layer's id in the drawing. A layer left out of the import leaves its look out too; when several
+/// source layers go to one, the viewport freezes it only if it froze them all.
+pub fn place_layers(
+    doc: &Document,
+    sheets: &mut ProjectSheets,
+    targets: &std::collections::HashMap<String, String>,
+) {
+    let own = doc
+        .sheets()
+        .and_then(|s| s.book.get("sheets"))
+        .and_then(serde_json::Value::as_array)
+        .map_or(0, Vec::len);
+    let Some(list) = sheets
+        .book
+        .get_mut("sheets")
+        .and_then(serde_json::Value::as_array_mut)
+    else {
+        return;
+    };
+    let mut sources: std::collections::HashMap<&str, Vec<&str>> = std::collections::HashMap::new();
+    for (source, target) in targets {
+        sources.entry(target).or_default().push(source);
+    }
+    for item in list
+        .iter_mut()
+        .skip(own)
+        .filter_map(|s| s.get_mut("items").and_then(serde_json::Value::as_array_mut))
+        .flatten()
+    {
+        let Some(rows) = item
+            .get_mut("kind")
+            .and_then(|k| k.get_mut("layerOverrides"))
+        else {
+            continue;
+        };
+        let Ok(read) = serde_json::from_value::<Vec<kinds::LayerOverride>>(rows.clone()) else {
+            continue;
+        };
+        let froze = |name: &str| read.iter().any(|o| o.layer == name && o.frozen);
+        let mut placed: Vec<kinds::LayerOverride> = Vec::new();
+        for o in &read {
+            let Some(target) = targets.get(&o.layer) else {
+                continue;
+            };
+            if placed.iter().any(|p| p.layer == *target) {
+                continue;
+            }
+            let o = kinds::LayerOverride {
+                layer: target.clone(),
+                frozen: o.frozen
+                    && sources
+                        .get(target.as_str())
+                        .is_some_and(|s| s.iter().all(|s| froze(s))),
+                ..o.clone()
+            };
+            // Nothing left of it: a layer frozen here that shares its place with one that is not.
+            let empty = kinds::LayerOverride {
+                layer: o.layer.clone(),
+                ..layer_override(&CadViewportLayer::default())
+            };
+            if o != empty {
+                placed.push(o);
+            }
+        }
+        *rows = json!(placed);
+    }
+}
+
+/// How a viewport shows the drawing's layers, layer by layer (docs/adr/9507 §8): the layers it does not draw are frozen
+/// in it, a layer's own colour, line type, weight and transparency there are its overrides. The list, the layer state
+/// and the groups' rows are resolved, since the format has only layers. True when something has no place in the format:
+/// a layer the drawing keeps off, frozen or unprinted that this viewport draws.
+fn viewport_layers(
+    doc: &Document,
+    viewport: &kinds::ViewportItem,
+) -> (Vec<CadViewportLayer>, bool) {
+    if matches!(viewport.layers, kinds::ViewportLayers::All(_))
+        && viewport.layer_overrides.is_empty()
+    {
+        return (Vec::new(), false);
+    }
+    fn open(nodes: &[LayerNode]) -> Vec<LayerNode> {
+        nodes
+            .iter()
+            .map(|n| LayerNode {
+                visible: true,
+                frozen: None,
+                plot: None,
+                children: open(&n.children),
+                ..n.clone()
+            })
+            .collect()
+    }
+    fn each<'a>(nodes: &'a [LayerNode], out: &mut Vec<&'a LayerNode>) {
+        for n in nodes {
+            if n.kind == LayerNodeType::Layer {
+                out.push(n);
+            }
+            each(&n.children, out);
+        }
+    }
+    let states = &doc.settings().layer_states;
+    let nodes = doc.layers().nodes();
+    let drawn = |nodes: &[LayerNode], overrides: &[kinds::LayerOverride]| -> Vec<LayerNode> {
+        kentos_sheet::layers::viewport_layers(nodes, states, &viewport.layers, overrides)
+            .into_iter()
+            .map(std::borrow::Cow::into_owned)
+            .collect()
+    };
+    let everywhere = open(nodes);
+    let shown = drawn(&everywhere, &viewport.layer_overrides);
+    let here = drawn(nodes, &viewport.layer_overrides);
+    // A layer frozen here keeps the look it would have.
+    let thawed: Vec<kinds::LayerOverride> = viewport
+        .layer_overrides
+        .iter()
+        .map(|o| kinds::LayerOverride {
+            frozen: false,
+            plot: None,
+            ..o.clone()
+        })
+        .collect();
+    let looks = drawn(&everywhere, &thawed);
+    let plain: Vec<String> = kentos_sheet::layers::viewport_layers(
+        nodes,
+        states,
+        &kinds::ViewportLayers::default(),
+        &[],
+    )
+    .iter()
+    .map(|n| n.id.clone())
+    .collect();
+    let unlike = here.iter().any(|n| !plain.contains(&n.id));
+    let mut layers = Vec::new();
+    each(nodes, &mut layers);
+    let rows = layers
+        .into_iter()
+        .filter_map(|layer| {
+            let mut out = CadViewportLayer {
+                layer: layer.id.clone(),
+                ..CadViewportLayer::default()
+            };
+            out.frozen = !shown.iter().any(|n| n.id == layer.id);
+            let Some(n) = looks.iter().find(|n| n.id == layer.id) else {
+                return Some(out);
+            };
+            let (own, there) = (&layer.style, &n.style);
+            if own.color != there.color {
+                out.color = Some(there.color.clone());
+            }
+            if own.line_type != there.line_type || own.line_pattern != there.line_pattern {
+                out.line_pattern.clone_from(&there.line_pattern);
+                if there.line_pattern.is_none() {
+                    out.line_type = Some(there.line_type);
+                }
+            }
+            if own.line_weight != there.line_weight
+                || own.default_weight() != there.default_weight()
+            {
+                out.line_weight = Some(there.line_weight);
+            }
+            if own.transparency != there.transparency {
+                out.transparency = Some(there.transparency.unwrap_or(0.0));
+            }
+            let same = CadViewportLayer {
+                layer: layer.id.clone(),
+                ..CadViewportLayer::default()
+            };
+            (out != same).then_some(out)
+        })
+        .collect();
+    (rows, unlike)
 }
 
 /// The smallest side of a viewport the sheet book holds, mm (the book's 1000 µm item).
@@ -441,11 +663,6 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
             let mut base = json!({"id": layout.entities.len() + 1, "layerId": "0", "attrs": {}});
             let raw = match &item.kind {
                 ItemKind::Viewport(viewport) => {
-                    if !matches!(viewport.layers, kinds::ViewportLayers::All(_))
-                        || !viewport.layer_overrides.is_empty()
-                    {
-                        omitted += 1;
-                    }
                     if let Ok(view) = kentos_sheet::viewport::effective_fixed_view(
                         item,
                         &doc.settings().drawn_views(),
@@ -467,6 +684,10 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                         } else {
                             (f64::from(rect.width), f64::from(rect.height))
                         };
+                        let (layers, unlike) = viewport_layers(doc, viewport);
+                        if unlike {
+                            omitted += 1;
+                        }
                         layout.viewports.push(CadViewport {
                             paper_clip_mm: if viewport.clip.is_frame() && !angled {
                                 Vec::new()
@@ -505,6 +726,7 @@ pub fn export(doc: &Document) -> (Vec<CadLayout>, Vec<ReportItem>) {
                             ))
                             .to_radians()
                                 / 1000.,
+                            layers,
                         });
                     } else {
                         omitted += 1;

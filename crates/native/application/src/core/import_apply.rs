@@ -35,6 +35,9 @@ pub enum LayerTarget {
         plot: Option<bool>,
         /// `Some(true)`: the file's layer is frozen (docs/adr/0311 §1).
         frozen: Option<bool>,
+        /// Frozen in new viewports, and its description (docs/adr/9507 §7).
+        viewport_frozen: Option<bool>,
+        description: Option<String>,
     },
 }
 
@@ -580,6 +583,8 @@ fn make_layers(
             fields,
             plot,
             frozen,
+            viewport_frozen,
+            description,
         } = t
         else {
             continue;
@@ -591,6 +596,8 @@ fn make_layers(
             .map(|(_, id)| id.clone());
         let new = NewLayer {
             frozen: *frozen,
+            viewport_frozen: *viewport_frozen,
+            description: description.clone(),
             id,
             name: name.clone(),
             kind: LayerNodeType::Layer,
@@ -692,7 +699,8 @@ fn apply_inner(
         tie_placeholders(doc, &placed);
         doc.with_import_metadata(&plan.label, |doc| {
             added_styles = styles.add(doc);
-            if let Some(sheets) = sheets {
+            if let Some(mut sheets) = sheets {
+                crate::cad_layouts::place_layers(doc, &mut sheets, &prepared.targets);
                 doc.set_sheets(Some(sheets))?;
             }
             Ok::<_, String>(())
@@ -958,7 +966,8 @@ impl Progressive {
                 tie_placeholders(doc, &placed);
                 let meta = doc.with_import_metadata(&self.label, |doc| {
                     self.added_styles = self.styles.add(doc);
-                    if let Some(sheets) = self.sheets.take() {
+                    if let Some(mut sheets) = self.sheets.take() {
+                        crate::cad_layouts::place_layers(doc, &mut sheets, &self.targets);
                         doc.set_sheets(Some(sheets))?;
                     }
                     Ok::<_, String>(())
@@ -1259,6 +1268,8 @@ mod tests {
                 (
                     "PARSEL".into(),
                     LayerTarget::New {
+                        viewport_frozen: None,
+                        description: None,
                         frozen: None,
                         plot: None,
                         name: "PARSEL".into(),
@@ -1271,6 +1282,8 @@ mod tests {
                 (
                     "YOL".into(),
                     LayerTarget::New {
+                        viewport_frozen: None,
+                        description: None,
                         frozen: None,
                         plot: None,
                         name: "YOL".into(),
@@ -1390,6 +1403,8 @@ mod tests {
                     (
                         "1".into(),
                         LayerTarget::New {
+                            viewport_frozen: None,
+                            description: None,
                             frozen: None,
                             plot: None,
                             name: "Yeni".into(),

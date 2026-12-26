@@ -218,6 +218,8 @@ pub enum Message {
     RibbonPanel(crate::ribbon_panels::Event),
     /// Çizgi kalınlığı's “Diğer…” window (weight_ask.rs).
     WeightAsk(crate::weight_ask::Event),
+    /// Renk seç (colour_window.rs).
+    Colour(crate::colour_window::Event),
     CommandInput(String),
     CommandSubmitted,
     CommandRun(String),
@@ -619,6 +621,8 @@ pub struct App {
     pub(crate) ribbon_peek: bool,
     /// Çizgi kalınlığı's “Diğer…” window while it is open (weight_ask.rs, docs/adr/9369).
     pub(crate) weight_ask: Option<crate::weight_ask::WeightAsk>,
+    /// Renk seç while it is open (colour_window.rs, docs/adr/9507 §6).
+    pub(crate) colour: Option<crate::colour_window::ColourWindow>,
     /// The layer or group Katmanlar → Sil asks about (`Dialog::Own(crate::dialogs::Shown(&crate::layering::REMOVE_LAYER))`).
     pub removing_layer: Option<String>,
     /// The bound layer Kaynaktan oku asks about (bound.rs, `Dialog::Own(crate::dialogs::Shown(&crate::bound::SOURCE_DISCARD))`).

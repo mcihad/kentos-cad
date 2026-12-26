@@ -592,9 +592,10 @@ fn follow_pens(
         .nodes()
         .iter()
         .filter_map(|n| {
-            let new = to(n.style.line_weight)?;
+            let new = to(n.style.line_weight).filter(|_| !n.style.default_weight())?;
             let mut style = n.style.clone();
             style.line_weight = new;
+            style.line_weight_default = false;
             Some((n.id.clone(), style))
         })
         .collect();

@@ -11,6 +11,9 @@ pub const DXF_HUNDREDTHS: [u16; 24] = [
     211,
 ];
 
+/// The drawing's default weight, mm: what an object or a layer of “Varsayılan” weight is drawn with.
+pub const DEFAULT_LINE_WEIGHT: f64 = 0.25;
+
 /// The ISO 128 series of line widths (each about √2 times the one before): the lists' first weights.
 pub const ISO_SERIES: [f64; 9] = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0];
 

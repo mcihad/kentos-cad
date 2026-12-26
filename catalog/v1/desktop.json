@@ -1096,6 +1096,34 @@
    "status": "implemented"
   },
   {
+   "id": "layer.walk",
+   "title": "Katmanları gez…",
+   "short": "Gez",
+   "icon": "layerWalk",
+   "description": "Listede seçilen katmanları çizim alanında tek başına gösterir; pencere kapanınca görünüm eski hâline döner. Çıkışta geri yükle kapalıysa seçilmeyen katmanlar gizli kalır.",
+   "aliases": [
+    "LAYWALK",
+    "KATMANGEZ"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "layer.viewportIsolate",
+   "title": "Katmanı pencerede yalıt",
+   "short": "Pencerede yalıt",
+   "icon": "layerViewportIsolate",
+   "description": "Paftada içine girilmiş görünüm penceresinde seçili nesnelerin katmanlarını paftanın öbür pencerelerinde dondurur; bu pencerede görünür kalırlar.",
+   "aliases": [
+    "LAYVPI",
+    "KATMANPENCEREYALIT"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
    "id": "layer.merge",
    "title": "Katmanları birleştir…",
    "icon": "layerMerge",
@@ -2687,6 +2715,33 @@
    "aliases": [
     "LAYCUR",
     "KATMANETKINE"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.setByLayer",
+   "title": "Katmana göre yap",
+   "short": "Katmana göre",
+   "icon": "byLayer",
+   "description": "Seçili nesnelerin kendi rengini, çizgi tipini, kalınlığını ve saydamlığını bırakır: hepsi katmanınınkini alır. Seçimde blok varsa içindekilerin de katmanına göre olması sorulur.",
+   "aliases": [
+    "SETBYLAYER",
+    "KATMANAGORE"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "tool.layerDelete",
+   "title": "Katmanı sil",
+   "icon": "layerDelete",
+   "description": "Tıklanan nesnelerin katmanlarını, üzerlerindeki bütün nesnelerle birlikte siler; blokların içindekiler de gider. Silmeden önce sorar, tek geri alma adımıdır. Etkin ve kilitli katman silinmez.",
+   "aliases": [
+    "LAYDEL",
+    "KATMANSIL"
    ],
    "shortcuts": [],
    "category": "Katman",
@@ -4704,6 +4759,20 @@
    "aliases": [
     "LAYERP",
     "KATMANONCEKI"
+   ],
+   "shortcuts": [],
+   "category": "Katman",
+   "status": "implemented"
+  },
+  {
+   "id": "edit.color",
+   "title": "Renk",
+   "icon": "color",
+   "description": "Seçili nesnelerin, seçim yoksa yeni çizilecek nesnelerin rengini sorar: renk numarası (1–255), gerçek renk, katmana göre ya da bloğa göre. Numara çizimde ve dosyada numara olarak kalır.",
+   "aliases": [
+    "COLOR",
+    "COL",
+    "RENK"
    ],
    "shortcuts": [],
    "category": "Katman",
@@ -9093,6 +9162,17 @@
    "icon": "layerCurrent"
   },
   {
+   "id": "setByLayer",
+   "label": "Katmana göre yap",
+   "icon": "byLayer",
+   "productCommand": "cad.entities.set"
+  },
+  {
+   "id": "layerDelete",
+   "label": "Katmanı sil",
+   "icon": "layerDelete"
+  },
+  {
    "id": "layerOff",
    "label": "Katmanı gizle",
    "icon": "layerOff"
@@ -9650,6 +9730,8 @@
   "layerMakeActive": "<path d=\"m10 7.4 7 3.6-7 3.6-7-3.6z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 14.6 7 3.6 7-3.6\"/><path d=\"m7 3.9 2.2 2.2 4.4-4.3\" stroke-width=\"1.4\"/>",
   "layerMatch": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"2.8\" y=\"2.4\" width=\"5\" height=\"5\" rx=\".6\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.2\"/><path d=\"M9.2 4.9h4.6v4.6M12.1 7.8l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
   "layerCurrent": "<path d=\"m10 9.4 7 3.4-7 3.4-7-3.4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 15.6 7 3.4 7-3.4\"/><path d=\"M10 1.8v5.4M7.8 5.2 10 7.4l2.2-2.2\" stroke-width=\"1.4\"/>",
+  "byLayer": "<path d=\"m10 9.4 7 3.4-7 3.4-7-3.4z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m3 15.6 7 3.4 7-3.4\"/><circle cx=\"4.8\" cy=\"3.8\" r=\"2\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M8.4 3.8h2.2a2 2 0 0 1 2 2v1.4M10.9 5.6l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
+  "layerDelete": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><path d=\"m7 2.6 6 6M13 2.6l-6 6\" stroke-width=\"1.6\"/>",
   "copyToLayer": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><rect x=\"2.4\" y=\"2\" width=\"4.4\" height=\"4.4\" rx=\".6\" stroke-width=\"1.1\"/><rect x=\"4.4\" y=\"4\" width=\"4.4\" height=\"4.4\" rx=\".6\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.1\"/><path d=\"M10.2 6.2h3.6v3.6M12.1 8.1l1.7 1.7 1.7-1.7\" stroke-width=\"1.2\"/>",
   "layerDuplicate": "<path d=\"m8 9.6 6 3.1-6 3.1-6-3.1z\"/><path d=\"m12 4.2 6 3.1-6 3.1\" fill=\"currentColor\" fill-opacity=\".3\" stroke-dasharray=\"1.6 1.4\"/><path d=\"M14.5 13.6v4.6M12.2 15.9h4.6\" stroke-width=\"1.3\"/>",
   "layerMerge": "<path d=\"m10 12.4 7 3.6-7 3.6-7-3.6z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"M4.5 2.5v2.4A3 3 0 0 0 7.5 8H10m5.5-5.5v2.4a3 3 0 0 1-3 3.1H10v3.4m-1.6-1.6L10 11.4l1.6-1.6\" stroke-width=\"1.3\"/>",
@@ -9658,6 +9740,8 @@
   "layerStateSave": "<path d=\"m3 12.2 7 3.4 7-3.4M3 15.2l7 3.4 7-3.4\"/><path d=\"M4.4 2.2h5v7.6l-2.5-1.9-2.5 1.9z\" stroke-width=\"1.2\"/><path d=\"M14.2 2v6M11.2 5h6\" stroke-width=\"1.3\"/>",
   "layerPurge": "<path d=\"m2.5 13.2 6.5 3.2 6.5-3.2-6.5-3.2z\" stroke-dasharray=\"1.6 1.4\"/><path d=\"m2.5 16.2 6.5 3.2 6.5-3.2\"/><path d=\"M17.6 1.6 14.4 5.6\" stroke-width=\"1.2\"/><path d=\"M11.8 5.8h4.8l.9 3.6h-6.6z\" stroke-width=\"1.2\"/>",
   "layerList": "<path d=\"m2.6 4.6 2.3-1.3 2.3 1.3-2.3 1.3zM2.6 10l2.3-1.3 2.3 1.3-2.3 1.3zM2.6 15.4l2.3-1.3 2.3 1.3-2.3 1.3z\" stroke-width=\"1.1\"/><path d=\"M9.5 4.6h8M9.5 10h8M9.5 15.4h8\"/>",
+  "layerWalk": "<path d=\"m8.4 3 6.4 3.2-6.4 3.2L2 6.2z\" fill=\"currentColor\" fill-opacity=\".3\"/><path d=\"m2 9.8 6.4 3.2 2.2-1.1M2 13.4l6.4 3.2 2.2-1.1\"/><path d=\"M15.6 9.6v7.6M13.6 11.6l2-2 2 2M13.6 15.2l2 2 2-2\" stroke-width=\"1.2\"/>",
+  "layerViewportIsolate": "<rect x=\"2\" y=\"3\" width=\"9.4\" height=\"13.6\" rx=\"1\"/><path d=\"m6.7 6.6 3.2 1.7-3.2 1.7-3.2-1.7z\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1.1\"/><path d=\"m3.5 11.2 3.2 1.7 3.2-1.7\" stroke-width=\"1.1\"/><rect x=\"13.4\" y=\"3\" width=\"4.8\" height=\"5.8\" rx=\".8\" stroke-dasharray=\"1.5 1.3\" stroke-width=\"1.1\"/><rect x=\"13.4\" y=\"10.8\" width=\"4.8\" height=\"5.8\" rx=\".8\" stroke-dasharray=\"1.5 1.3\" stroke-width=\"1.1\"/>",
   "folderAdd": "<path d=\"M2.5 15.5v-10h5l1.5 2h8.5v3\"/><path d=\"M2.5 15.5h9M15 11.5v6M12 14.5h6\"/>",
   "folder": "<path d=\"M2.5 15.5v-10h5l1.5 2h8.5v8z\"/>",
   "eye": "<path d=\"M1.8 10S5 4.6 10 4.6 18.2 10 18.2 10 15 15.4 10 15.4 1.8 10 1.8 10z\"/><circle cx=\"10\" cy=\"10\" r=\"2.4\"/>",
@@ -9729,6 +9813,7 @@
   "exportPng": "<path d=\"M7.5 2.5H14l3.5 3.5v11.5h-10z\" stroke-width=\"1.2\"/><path d=\"M14 2.5V6h3.5\" stroke-width=\"1.1\"/><path d=\"M7 11.5H1.5M4 9l-2.5 2.5L4 14\"/><path d=\"m9.4 15.2 2.4-3.2 1.7 2 1.1-1.3 1.4 2.5z\" fill=\"currentColor\" fill-opacity=\".3\" stroke-width=\"1\"/><circle cx=\"14.3\" cy=\"9.6\" r=\"0.9\" fill=\"currentColor\" stroke=\"none\"/>",
   "exportKpafta": "<path d=\"M7.5 2.5H14l3.5 3.5v11.5h-10z\" stroke-width=\"1.2\"/><path d=\"M14 2.5V6h3.5\" stroke-width=\"1.1\"/><path d=\"M7 11.5H1.5M4 9l-2.5 2.5L4 14\"/><rect x=\"9.4\" y=\"8.6\" width=\"6.4\" height=\"7\" stroke-width=\"1\"/><path d=\"M9.4 13.4h6.4M13 13.4v2.2\" stroke-width=\"1\"/>",
   "print": "<path d=\"M5.5 7.5v-4h9v4\"/><rect x=\"2.5\" y=\"7.5\" width=\"15\" height=\"6.5\" rx=\"1\"/><path d=\"M5.5 12h9v5h-9z\"/>",
+  "printOff": "<path d=\"M5.5 7.5v-4h9v4\"/><rect x=\"2.5\" y=\"7.5\" width=\"15\" height=\"6.5\" rx=\"1\"/><path d=\"M5.5 12h9v5h-9z\"/><path d=\"M3 3l14 14\" stroke-width=\"1.3\"/>",
   "info": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M10 9v4.5M10 6.3v.2\"/>",
   "warning": "<path d=\"M10 3 17.5 16h-15z\"/><path d=\"M10 8v3.8M10 13.8v.2\"/>",
   "error": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m7.3 7.3 5.4 5.4M12.7 7.3l-5.4 5.4\"/>",

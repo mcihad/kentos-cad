@@ -230,6 +230,7 @@ pub fn sample_inputs(book: &SheetBook, sheet_id: &str, georeferenced: bool) -> R
         capabilities: Capabilities {
             georeferenced,
             plot_scale: None,
+            frozen_layers: Vec::new(),
         },
         ..RenderInputs::default()
     };

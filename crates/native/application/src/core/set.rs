@@ -30,9 +30,9 @@
 use std::collections::BTreeMap;
 
 use kentos_commands::{
-    CommandResult, CommandWarning, EntitiesPropertiesSet, EntitiesSetProperties,
-    EntitiesSetPropertiesPlan, Entity, EntityId, LayerNodeType, PropertiesOperation,
-    attachments_problem,
+    BlockDefinition, BlockId, CommandResult, CommandWarning, EntitiesPropertiesSet,
+    EntitiesSetProperties, EntitiesSetPropertiesPlan, Entity, EntityId, LayerNodeType, LookPart,
+    PropertiesOperation, attachments_problem,
 };
 use kentos_domain::{Document, Slot};
 
@@ -71,6 +71,7 @@ pub fn plan_in(
             output: EntitiesSetPropertiesPlan {
                 changed: checked.changes.into_iter().map(|c| c.entity).collect(),
                 texts: checked.texts,
+                blocks: checked.blocks.iter().map(|b| b.name.clone()).collect(),
                 revision: doc.revision().to_string(),
             },
             warnings: checked.warnings,
@@ -111,13 +112,31 @@ fn write_execute(
         .iter()
         .map(|c| (c.uid.clone(), c.slot.0))
         .unzip();
-    if !checked.changes.is_empty() {
-        let writes = checked
-            .changes
-            .into_iter()
-            .map(|c| (c.slot, c.entity))
-            .collect();
-        cx.doc.update_many(writes, label(&input));
+    let blocks: Vec<String> = checked.blocks.iter().map(|b| b.name.clone()).collect();
+    let writes: Vec<(Slot, Entity)> = checked
+        .changes
+        .into_iter()
+        .map(|c| (c.slot, c.entity))
+        .collect();
+    if !writes.is_empty() || !blocks.is_empty() {
+        // The definitions and the objects as one undo step.
+        let written = cx.doc.transact(label(&input), |doc| {
+            if !checked.blocks.is_empty() {
+                doc.merge_blocks(&checked.blocks)?;
+            }
+            if !writes.is_empty() {
+                doc.update_many(writes, label(&input));
+            }
+            Ok::<_, kentos_domain::Refusal>(())
+        });
+        if let Err(refusal) = written {
+            return Stop::failed(error(
+                codes::BLOCK_REFUSED,
+                refusal.0,
+                Some("blocks".into()),
+            ))
+            .into();
+        }
     }
     // The points' names as texts, in the same step (docs/adr/9316).
     let (mut texts, mut text_ids) = (Vec::new(), Vec::new());
@@ -137,6 +156,7 @@ fn write_execute(
             revision: cx.doc.revision().to_string(),
             texts,
             text_ids,
+            blocks,
         },
         warnings: checked.warnings,
     }
@@ -167,6 +187,7 @@ pub fn label(input: &EntitiesSetProperties) -> &'static str {
         PropertiesOperation::Transparency => "Saydamlık değiştir",
         // An area's mask (docs/adr/0310 §1).
         PropertiesOperation::Wipeout => "Maske",
+        PropertiesOperation::ByLayer => "Katmana göre yap",
     }
 }
 
@@ -184,6 +205,56 @@ struct Checked {
     warnings: Vec<CommandWarning>,
     /// The texts `nameText` writes for the points' new names (docs/adr/9316), in the input's order.
     texts: Vec<Entity>,
+    /// The definitions `blocks` changes, as they will be, in the drawing's order (docs/adr/9507 §13).
+    blocks: Vec<BlockDefinition>,
+}
+
+/// The definitions the inserts among `found` place, and those inside them, with every object's look from its own layer;
+/// only those that change.
+fn blocks_by_layer<'a>(
+    doc: &Document,
+    found: impl Iterator<Item = &'a Entity>,
+) -> Vec<BlockDefinition> {
+    fn placed<'a>(entities: impl Iterator<Item = &'a Entity>, out: &mut Vec<BlockId>) {
+        for e in entities {
+            if let Entity::Insert(i) = e
+                && !out.contains(&i.block)
+            {
+                out.push(i.block);
+            }
+        }
+    }
+    let mut ids = Vec::new();
+    placed(found, &mut ids);
+    let mut at = 0;
+    while let Some(id) = ids.get(at).copied() {
+        if let Some(b) = doc.block(id) {
+            placed(b.entities.iter(), &mut ids);
+        }
+        at += 1;
+    }
+    doc.blocks()
+        .iter()
+        .filter(|b| ids.contains(&b.id))
+        .filter_map(|b| {
+            let mut next = BlockDefinition::clone(b);
+            for e in &mut next.entities {
+                look_by_layer(e.base_mut());
+                e.base_mut().look.by_layer = LookPart::ALL.to_vec();
+            }
+            (next != **b).then_some(next)
+        })
+        .collect()
+}
+
+/// Takes away the look an object has of its own, so its layer's shows.
+fn look_by_layer(base: &mut kentos_commands::EntityBase) {
+    base.color = None;
+    base.line_weight = None;
+    base.look.line_weight_default = false;
+    base.look.line_type = None;
+    base.look.line_pattern = None;
+    base.look.transparency = None;
 }
 
 /// `e` as the input asks, its attributes `attrs` (the input's in their
@@ -217,11 +288,21 @@ fn changed(
     if let Some(layer) = &input.layer_id {
         base.layer_id.clone_from(layer);
     }
+    if input.by_layer {
+        look_by_layer(base);
+    }
     if let Some(color) = &input.color {
-        base.color.clone_from(color);
+        base.color = color
+            .as_deref()
+            .map(|c| kentos_commands::colour::canonical(c).to_owned());
     }
     if let Some(weight) = input.line_weight {
         base.line_weight = weight;
+        base.look.line_weight_default = false;
+    }
+    if input.line_weight_default {
+        base.line_weight = Some(kentos_commands::line_weights::DEFAULT_LINE_WEIGHT);
+        base.look.line_weight_default = true;
     }
     if let Some(t) = input.line_type {
         base.look.line_type = t;
@@ -275,6 +356,7 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
     if input.layer_id.is_none()
         && input.color.is_none()
         && input.line_weight.is_none()
+        && !input.line_weight_default
         && input.line_type.is_none()
         && input.line_pattern.is_none()
         && input.line_type_scale.is_none()
@@ -285,6 +367,7 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
         && input.label.is_none()
         && input.attachments.is_none()
         && !input.unlink
+        && !input.by_layer
     {
         return Err(Stop::failed(error(
             codes::NOTHING_TO_SET,
@@ -495,10 +578,16 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
     } else {
         Vec::new()
     };
+    let blocks = if input.by_layer && input.blocks {
+        blocks_by_layer(doc, found.iter().map(|(_, _, e, _)| *e))
+    } else {
+        Vec::new()
+    };
     Ok(Checked {
         changes,
         warnings,
         texts,
+        blocks,
     })
 }
 

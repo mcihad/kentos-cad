@@ -165,6 +165,9 @@ pub(crate) struct Features {
     pub(crate) symbol_of: bool,
     /// The extension `kentos.hatch-backgrounds` (docs/adr/9382): a hatch's background; set from the header.
     pub(crate) hatch_backgrounds: bool,
+    /// The extension `kentos.layer-properties` (docs/adr/9507): a layer's description, freeze in new viewports and
+    /// transparency, a layer's and an object's default weight; set from the header.
+    pub(crate) layer_properties: bool,
     /// The extension `kentos.annotative-inserts` (docs/adr/9385): an insert's scales; set from the header.
     pub(crate) annotative_inserts: bool,
     /// The extension `kentos.hatch-tiles` (docs/adr/9388): a tile pattern's drawing; set from the header.
@@ -451,6 +454,7 @@ impl Features {
             symbol_places: false,
             symbol_of: false,
             hatch_backgrounds: false,
+            layer_properties: false,
             annotative_inserts: false,
             hatch_tiles: false,
             pattern_categories: false,
@@ -545,6 +549,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         // The drawing's objects only: a definition's object names no object of the drawing.
         || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.hatch_backgrounds && key == "background")
+        || (has.layer_properties && key == "lineWeightDefault")
         || (has.patterns && key == "linePattern")
         || (has.xyz && xyz_allowed(kind, key))
         || match kind {

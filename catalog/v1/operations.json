@@ -383,6 +383,21 @@
    "level": "query",
    "python": "Document.layers"
   },
+  "layer.walk": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.set"
+   ],
+   "operation": "isolate",
+   "note": "Pencere açıkken yalnız görünüm değişir; çizime ancak Çıkışta geri yükle kapalıyken yazılır."
+  },
+  "layer.viewportIsolate": {
+   "level": "semantic",
+   "via": [
+    "cad.sheets.edit"
+   ],
+   "note": "Öbür görünüm pencerelerinin layerOverrides alanı yazılır; pafta işlemidir."
+  },
   "style.textStyles": {
    "level": "semantic",
    "via": [
@@ -719,6 +734,14 @@
     "cad.layers.set"
    ],
    "operation": "previous"
+  },
+  "edit.color": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "color",
+   "note": "Seçimin rengi komutla yazılır; seçim yoksa yeni nesnelerin rengi oturumundur."
   },
   "layer.translate": {
    "level": "semantic",
@@ -2615,6 +2638,21 @@
    ],
    "operation": "layer",
    "note": "Araç etkin katmanı hedef verir; komut nesneleri ve katmanın kimliğini alır."
+  },
+  "setByLayer": {
+   "level": "semantic",
+   "via": [
+    "cad.entities.set"
+   ],
+   "operation": "byLayer"
+  },
+  "layerDelete": {
+   "level": "semantic",
+   "via": [
+    "cad.layers.edit"
+   ],
+   "operation": "remove",
+   "note": "Araç tıklanan nesnelerin katmanlarını bulur; komut katman katman çalışır, hepsi tek geri alma adımıdır."
   },
   "blockDefine": {
    "level": "semantic"

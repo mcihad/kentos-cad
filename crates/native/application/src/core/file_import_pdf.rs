@@ -498,6 +498,8 @@ fn plan_of(
                 .position(|l| l == name)
                 .is_some_and(|i| page.hidden.get(i).copied().unwrap_or(false));
             LayerTarget::New {
+                viewport_frozen: None,
+                description: None,
                 name: name.clone(),
                 style: Box::new(kentos_domain::default_style()),
                 visible: !hidden,

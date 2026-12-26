@@ -134,6 +134,20 @@ pub(crate) fn completed_with<T>(
     }
 }
 
+/// A transparency within 0 and 0.9.
+pub(crate) fn transparency(value: Option<f64>, path: &str) -> Result<(), Stop> {
+    match value {
+        Some(x) if !(0.0..=kentos_commands::MAX_TRANSPARENCY).contains(&x) => {
+            Err(Stop::failed(error(
+                codes::INVALID_TRANSPARENCY,
+                "Saydamlık 0 ile 0,9 arasında olmalı (%0–90). Bir saydamlık yazın; 0 saydam yapmaz.".into(),
+                Some(path.to_owned()),
+            )))
+        }
+        _ => Ok(()),
+    }
+}
+
 /// The line weight an input gives, when it gives one: a number from 0 to
 /// 100 mm (`invalid_line_weight`, docs/adr/0139); NaN and ±∞ are not. `path`
 /// names it. The message names no value: Rust and JavaScript write some

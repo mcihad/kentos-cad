@@ -153,6 +153,7 @@ impl App {
             alt_armed: false,
             ribbon_peek: false,
             weight_ask: None,
+            colour: None,
             removing_layer: None,
             bound_pending: None,
             settings,
@@ -185,6 +186,7 @@ impl App {
             dialogs: crate::dialogs::DialogStates::start(),
             cad: crate::cad::CadState {
                 layer_props: Default::default(),
+                layer_table: Default::default(),
                 drawing_menu: None,
                 text_field: None,
                 paragraph: None,
@@ -232,6 +234,7 @@ impl App {
                 layer_purge: None,
                 take_from: None,
                 layer_list: None,
+                layer_walk: None,
                 table_insert: Default::default(),
                 table_editor: None,
                 extract: None,

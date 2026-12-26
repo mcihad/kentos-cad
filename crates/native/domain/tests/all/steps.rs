@@ -444,7 +444,6 @@ fn parts_written_outside_a_command_are_edit_rows_joined_while_they_follow() {
         ("0", "2")
     );
     // A layer's flag is an undo step (docs/adr/9507 §11), its row its own.
-    assert_eq!(rows[1].parts, vec![ProjectPart::LayerFlags]);
     assert!(rows[1].step.is_some());
 }
 

@@ -131,7 +131,11 @@ fn detail_of(doc: &Document, r: &DetailRequest, path: &str) -> Result<SheetDetai
                 .iter()
                 .map(|v| serde_json::from_value(v.clone()).map_err(|_| read("layerOverrides", v)))
                 .collect::<Result<_, _>>()?,
-            None => Vec::new(),
+            // The layers frozen in new viewports (docs/adr/9507 §7), unless the request says its own.
+            None => crate::cad_layouts::new_viewport_frozen(doc)
+                .iter()
+                .map(|l| kentos_sheet::kinds::LayerOverride::frozen(l))
+                .collect(),
         },
         annotation: match &r.annotation {
             Some(v) => Some(serde_json::from_value(v.clone()).map_err(|_| read("annotation", v))?),

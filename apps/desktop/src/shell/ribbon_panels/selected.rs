@@ -38,7 +38,7 @@ fn keep<T: PartialEq>(shared: &mut Shared<T>, value: &T) {
 
 impl App {
     /// The objects a choice of Katmanlar or Özellikler goes to; none: to the new ones.
-    pub(super) fn chosen_objects(&self) -> Option<Vec<Slot>> {
+    pub(crate) fn chosen_objects(&self) -> Option<Vec<Slot>> {
         (!self.selection.is_empty() && !self.session.is_running())
             .then(|| self.selection.ids().to_vec())
     }

@@ -8,7 +8,7 @@ codes! {
     /// A layer's fields against their rules (`fields_problem`).
     INVALID_FIELDS = "invalid_fields", Failed, false, "Katmanın alanları kurallarına uymuyor.";
     /// The document refused the change (a layer that may not be removed).
-    LAYER_REFUSED = "layer_refused", Failed, false, "Belge değişikliği reddetti (silinemeyecek bir katman).";
+    LAYER_REFUSED = "layer_refused", Failed, false, "Belge değişikliği reddetti (silinemeyecek bir katman, Defpoints'i yazdırmak).";
     /// Add's id against its rules, or one the tree has (docs/adr/8057 §23).
     INVALID_LAYER_ID = "invalid_layer_id", Failed, false, "Katmanın kimliği kurallarına uymuyor ya da ağaçta var.";
 

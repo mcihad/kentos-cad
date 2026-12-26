@@ -1,62 +1,19 @@
-//! The AutoCAD Color Index (ACI): 1–9 named colours, 10–249 hues in five
-//! shades and two saturations, 250–255 greys (the values AutoCAD shows).
-//! Colour 7 is black on a light sheet and white on a dark one: the app's
-//! `ink` token.
+//! The colour index of a DXF file (62) beside its true colours (420), and the
+//! app's colours as they are written with them. The table itself is
+//! `kentos_contracts::colour`'s, the one the screen and the paper read.
 
-/// RGB of an ACI colour 1–255 (0 and 256 are BYBLOCK and BYLAYER, not colours).
-pub fn rgb(index: u8) -> [u8; 3] {
-    match index {
-        1 => [255, 0, 0],
-        2 => [255, 255, 0],
-        3 => [0, 255, 0],
-        4 => [0, 255, 255],
-        5 => [0, 0, 255],
-        6 => [255, 0, 255],
-        7 | 0 => [255, 255, 255],
-        8 => [128, 128, 128],
-        9 => [192, 192, 192],
-        10..=249 => {
-            let hue = u32::from((index - 10) / 10);
-            let k = (index - 10) % 10;
-            // Full-saturation hue at 255, in 24 steps round the wheel.
-            let step = |s: u32| -> f64 { f64::from(s) / 4.0 };
-            let sextant = hue / 4;
-            let f = step(hue % 4);
-            let (r, g, b) = match sextant {
-                0 => (1.0, f, 0.0),
-                1 => (1.0 - f, 1.0, 0.0),
-                2 => (0.0, 1.0, f),
-                3 => (0.0, 1.0 - f, 1.0),
-                4 => (f, 0.0, 1.0),
-                _ => (1.0, 0.0, 1.0 - f),
-            };
-            let value = [255.0, 204.0, 153.0, 127.0, 76.0][usize::from(k / 2)];
-            let pastel = k % 2 == 1;
-            let ch = |c: f64| -> u8 {
-                let x = if pastel {
-                    value * (1.0 + c) / 2.0
-                } else {
-                    value * c
-                };
-                x.floor().clamp(0.0, 255.0) as u8
-            };
-            [ch(r), ch(g), ch(b)]
-        }
-        _ => {
-            // 250–255: AutoCAD's greys, from dark to white (not evenly spaced).
-            let g = [51, 80, 105, 130, 190, 255][usize::from(index - 250).min(5)];
-            [g, g, g]
-        }
-    }
+pub use kentos_contracts::colour::rgb;
+use kentos_contracts::colour::{BY_BLOCK, drawn, from_index, index_of};
+
+/// The app's colour for an index: the number itself (`aci:N`, `ink` for 7; docs/adr/9507 §6).
+pub fn color(index: u8) -> String {
+    from_index(index)
 }
 
-/// The app's colour for an ACI index: `ink` for 7, else "#RRGGBB".
-pub fn color(index: u8) -> String {
-    if index == 7 {
-        return "ink".to_string();
-    }
-    let [r, g, b] = rgb(index);
-    format!("#{r:02X}{g:02X}{b:02X}")
+/// An index colour where the app holds no number (a paragraph's run, a cell, a gradient's end): `ink` for 7, else
+/// "#RRGGBB".
+pub fn fixed(index: u8) -> String {
+    drawn(&from_index(index)).to_owned()
 }
 
 /// A true colour (group 420, 0x00RRGGBB) as "#RRGGBB".
@@ -65,7 +22,7 @@ pub fn true_color(v: i64) -> String {
 }
 
 /// A colour as a DXF file holds it: the ACI index (group 62) and, for a
-/// colour of the app's own, its exact RGB (group 420, AutoCAD 2004 on).
+/// colour of the app's own, its exact RGB (group 420, from the 2004 form on).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DxfColor {
     pub aci: u8,
@@ -73,7 +30,7 @@ pub struct DxfColor {
 }
 
 impl DxfColor {
-    /// What the reader makes of it: `ink` for 7, else "#RRGGBB".
+    /// What the reader makes of it: a true colour, else the index colour.
     pub fn read_back(self) -> String {
         match self.rgb {
             Some(v) => true_color(v),
@@ -108,8 +65,12 @@ fn parse_hex(c: &str) -> Option<([u8; 3], bool)> {
 /// the others become the nearest fixed colour.
 pub fn from_app(c: &str) -> (DxfColor, Option<&'static str>) {
     let aci = |n: u8| DxfColor { aci: n, rgb: None };
+    if let Some(n) = index_of(c) {
+        return (aci(n), None);
+    }
     match c {
-        "ink" => (aci(7), None),
+        // The insert's colour: 62 0.
+        BY_BLOCK => (aci(0), None),
         "fg" => (
             aci(7),
             Some("“fg” (ana mürekkep) tema rengi DXF'te 7 (siyah/beyaz) oldu"),
@@ -161,7 +122,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_palette_follows_autocad() {
+    fn the_index_has_its_fixed_colours() {
         assert_eq!(rgb(1), [255, 0, 0]);
         assert_eq!(rgb(10), [255, 0, 0]);
         assert_eq!(rgb(11), [255, 127, 127]);
@@ -181,7 +142,9 @@ mod tests {
         assert_eq!(rgb(254), [190, 190, 190]);
         assert_eq!(rgb(255), [255, 255, 255]);
         assert_eq!(color(7), "ink");
-        assert_eq!(color(1), "#FF0000");
+        assert_eq!(color(1), "aci:1");
+        assert_eq!(fixed(1), "#FF0000");
+        assert_eq!(fixed(7), "ink");
         assert_eq!(true_color(0x00A0B0C0), "#A0B0C0");
     }
 
@@ -204,7 +167,7 @@ mod tests {
         assert_eq!(from_app("ink"), (DxfColor { aci: 7, rgb: None }, None));
         assert_eq!(from_app("ink").0.read_back(), "ink");
         assert_eq!(from_app("fg").0.aci, 7);
-        assert_eq!(from_app("fg-dim").0.read_back(), "#808080");
+        assert_eq!(from_app("fg-dim").0.read_back(), "aci:8");
         assert!(
             from_app("fg").1.is_some()
                 && from_app("kırmızı").1.is_some()

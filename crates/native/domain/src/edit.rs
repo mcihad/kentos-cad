@@ -40,6 +40,8 @@ pub mod labels {
     pub const LAYER_UNLOCK: &str = "Katman kilidini aç";
     pub const LAYER_FREEZE: &str = "Katmanı dondur";
     pub const LAYER_THAW: &str = "Katmanı çöz";
+    pub const LAYER_VIEWPORTS: &str = "Yeni görünüm pencerelerinde dondur";
+    pub const LAYER_DESCRIBE: &str = "Katman açıklaması";
     pub const LAYER_PLOT: &str = "Katmanın yazdırılması";
     pub const LAYER_RENAME: &str = "Katmanı yeniden adlandır";
     pub const LAYER_SNAP: &str = "Katmanın keneti";
@@ -517,17 +519,29 @@ impl Document {
             parent,
             index,
         };
-        let _ = self.transact(labels::LAYER_REMOVE, |doc| {
+        // The objects block definitions hold on those layers go too (docs/adr/9507 §13): nothing is left on a layer the
+        // drawing no longer has.
+        let leaves: HashSet<String> = self
+            .layers
+            .leaves_of(id)
+            .into_iter()
+            .map(|l| l.id.clone())
+            .collect();
+        let definitions = self.blocks_on(&leaves, |_| None);
+        self.transact(labels::LAYER_REMOVE, |doc| {
+            if !definitions.is_empty() {
+                doc.merge_blocks(&definitions)?;
+            }
             doc.remove(&gone);
             doc.record(vec![Op::LayerRemove(Box::new(place))], labels::LAYER_REMOVE);
             Ok::<(), Refusal>(())
-        });
+        })?;
         Ok(gone.len())
     }
 
     /// Why [`Document::remove_layer`] would refuse, in its words, or none
     /// when it would not: the interface asks this before its own question
-    ///. In this order: the last layer (or a
+    ///. In this order: `0` and Defpoints (or a group holding one), the last layer (or a
     /// group holding every layer), the active layer (or a group holding it),
     /// a locked node (by itself or a group above it), a group with a locked
     /// layer under it.
@@ -538,6 +552,22 @@ impl Document {
         let group = node.kind == LayerNodeType::Group;
         let leaves = layers.leaves_of(id);
         let kept: HashSet<&str> = leaves.iter().map(|l| l.id.as_str()).collect();
+        // The two the files count on (docs/adr/9507 §14).
+        if let Some(fixed) = leaves.iter().find(|l| layers.is_fixed(l)) {
+            let why = if kentos_contracts::layer_name::is_zero(&fixed.name) {
+                "“0” her çizimde bulunur"
+            } else {
+                "ölçülerin tanım noktaları onun üstündedir"
+            };
+            return Some(if group {
+                format!(
+                    "“{name}” grubu “{}” katmanını içeriyor; silinemez: {why}.",
+                    fixed.name
+                )
+            } else {
+                format!("“{name}” katmanı silinemez: {why}.")
+            });
+        }
         if layers.leaves().iter().all(|l| kept.contains(l.id.as_str())) {
             return Some(if group {
                 format!(
@@ -646,6 +676,18 @@ impl Document {
             labels::LAYER_THAW
         };
         self.write_flags(label, |tree| tree.set_frozen(id, frozen))
+    }
+
+    /// Yeni görünüm pencerelerinde dondur (docs/adr/9507 §7). Whether it changed.
+    pub fn set_layer_viewport_frozen(&mut self, id: &str, frozen: bool) -> bool {
+        self.write_flags(labels::LAYER_VIEWPORTS, |tree| {
+            tree.set_viewport_frozen(id, frozen)
+        })
+    }
+
+    /// A layer's or group's description (docs/adr/9507 §7), none to take it away. Whether it changed.
+    pub fn describe_layer(&mut self, id: &str, text: Option<&str>) -> bool {
+        self.write_flags(labels::LAYER_DESCRIBE, |tree| tree.describe(id, text))
     }
 
     /// Bütün katmanları çöz. Whether one was frozen.

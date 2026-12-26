@@ -8,7 +8,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use kentos_contracts::{LayerField, LayerNode, LayerNodeType, LayerSnap, LayerStyle, LineType};
+use kentos_contracts::{
+    LayerField, LayerNode, LayerNodeType, LayerSnap, LayerStyle, LineType, layer_name,
+};
 
 #[derive(Clone, Debug)]
 pub struct LayerTree {
@@ -46,6 +48,9 @@ pub struct NewLayer {
     pub plot: Option<bool>,
     /// Dondur (docs/adr/0311 §1): `Some(true)` frozen (a DXF's frozen layer).
     pub frozen: Option<bool>,
+    /// Frozen in new viewports, and what is written about it (docs/adr/9507 §7).
+    pub viewport_frozen: Option<bool>,
+    pub description: Option<String>,
     /// What a layer holds (docs/adr/0622 §5); a group keeps none.
     pub geometry: Option<kentos_contracts::LayerGeometry>,
 }
@@ -54,6 +59,8 @@ impl NewLayer {
     /// A shown, unlocked layer in the default style.
     pub fn layer(name: impl Into<String>) -> Self {
         Self {
+            viewport_frozen: None,
+            description: None,
             plot: None,
             frozen: None,
             id: None,
@@ -84,6 +91,8 @@ pub fn default_style() -> LayerStyle {
         color: "fg".into(),
         line_type: LineType::Continuous,
         line_weight: 0.18,
+        line_weight_default: false,
+        transparency: None,
         fill: None,
         point: None,
         pick_interior: None,
@@ -279,12 +288,36 @@ impl LayerTree {
         }
     }
 
-    /// Whether a node and every group above it are printed.
+    /// Whether a viewport added later starts with the node frozen; whether it changed.
+    pub(crate) fn set_viewport_frozen(&mut self, id: &str, frozen: bool) -> bool {
+        let want = frozen.then_some(true);
+        match self.node_mut(id) {
+            Some(node) if node.viewport_frozen != want => {
+                node.viewport_frozen = want;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// What is written about the node; whether it changed.
+    pub(crate) fn describe(&mut self, id: &str, text: Option<&str>) -> bool {
+        match self.node_mut(id) {
+            Some(node) if node.description.as_deref() != text => {
+                node.description = text.map(str::to_owned);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether a node and every group above it are printed; the defining points' layer never is (docs/adr/9507 §14).
     pub fn printed(&self, id: &str) -> bool {
         fn walk(nodes: &[kentos_contracts::LayerNode], id: &str) -> Option<bool> {
             for n in nodes {
                 if n.id == id {
-                    return Some(n.plot != Some(false));
+                    let never = n.kind == LayerNodeType::Layer && layer_name::is_defpoints(&n.name);
+                    return Some(n.plot != Some(false) && !never);
                 }
                 if let Some(below) = walk(&n.children, id) {
                     return Some(below && n.plot != Some(false));
@@ -578,6 +611,8 @@ impl LayerTree {
             None => self.next_id(),
         };
         LayerNode {
+            viewport_frozen: new.viewport_frozen.filter(|v| *v),
+            description: new.description,
             geometry: new.geometry.filter(|_| new.kind == LayerNodeType::Layer),
             plot: new.plot.filter(|p| !p),
             frozen: new.frozen.filter(|f| *f),
@@ -649,19 +684,66 @@ impl LayerTree {
     pub fn unique_name(&self, base: &str) -> String {
         let mut names = HashSet::new();
         names_of(&self.roots, &mut names);
-        if !names.contains(base) {
+        if !names.contains(&layer_name::key(base)) {
             return base.to_owned();
         }
         (2u64..)
             .map(|i| format!("{base} {i}"))
-            .find(|name| !names.contains(name.as_str()))
+            .find(|name| !names.contains(&layer_name::key(name)))
             .unwrap_or_else(|| base.to_owned())
+    }
+
+    /// Whether it is one of the two layers a drawing keeps as they are, `0` and Defpoints: the outermost of its name, for
+    /// an external reference brings its own `0` in its group and takes it back (docs/adr/9507 §14).
+    pub(crate) fn is_fixed(&self, layer: &LayerNode) -> bool {
+        if layer.kind != LayerNodeType::Layer
+            || !(layer_name::is_zero(&layer.name) || layer_name::is_defpoints(&layer.name))
+        {
+            return false;
+        }
+        let key = layer_name::key(&layer.name);
+        self.leaves()
+            .into_iter()
+            .filter(|l| layer_name::key(&l.name) == key)
+            // The first of the least depth (`min_by_key` keeps the first of equals).
+            .min_by_key(|l| self.paths.get(&l.id).map_or(usize::MAX, Vec::len))
+            .is_some_and(|l| l.id == layer.id)
+    }
+
+    /// Why the layer `id` (none: a new one) cannot have this name, in its words (docs/adr/9507 §14): the files refuse
+    /// it, another layer has it, or the layer's own name stays.
+    pub fn name_refused(&self, id: Option<&str>, name: &str) -> Option<String> {
+        let own = id.and_then(|id| self.get(id));
+        if own.is_some_and(|n| n.name == name.trim()) {
+            return None;
+        }
+        if let Some(n) = own
+            && self.is_fixed(n)
+        {
+            return Some(format!(
+                "“{}” katmanının adı değişmez: DWG ve DXF onu bu adla tanır.",
+                n.name
+            ));
+        }
+        if let Some(problem) = layer_name::problem(name) {
+            return Some(problem);
+        }
+        let key = layer_name::key(name);
+        self.leaves()
+            .into_iter()
+            .find(|l| Some(l.id.as_str()) != id && layer_name::key(&l.name) == key)
+            .map(|taken| {
+                format!(
+                    "“{}” adlı bir katman zaten var; büyük ve küçük harf ayrı ad yapmaz. Başka bir ad yazın.",
+                    taken.name
+                )
+            })
     }
 }
 
-fn names_of<'a>(nodes: &'a [LayerNode], out: &mut HashSet<&'a str>) {
+fn names_of(nodes: &[LayerNode], out: &mut HashSet<String>) {
     for node in nodes {
-        out.insert(node.name.as_str());
+        out.insert(layer_name::key(&node.name));
         names_of(&node.children, out);
     }
 }
@@ -729,6 +811,8 @@ struct NodeFlags {
     snap: Option<LayerSnap>,
     frozen: Option<bool>,
     plot: Option<bool>,
+    viewport_frozen: Option<bool>,
+    description: Option<String>,
 }
 
 /// Every node's flags, by id: what a failed command's step puts back, and,
@@ -783,6 +867,8 @@ impl LayerTree {
                         snap: node.snap.clone(),
                         frozen: node.frozen,
                         plot: node.plot,
+                        viewport_frozen: node.viewport_frozen,
+                        description: node.description.clone(),
                     },
                 );
                 walk(&node.children, out);
@@ -805,6 +891,8 @@ impl LayerTree {
                 node.snap = f.snap.clone();
                 node.frozen = f.frozen;
                 node.plot = f.plot;
+                node.viewport_frozen = f.viewport_frozen;
+                node.description.clone_from(&f.description);
             }
         });
     }
@@ -833,6 +921,12 @@ impl LayerTree {
             }
             if b.plot != a.plot {
                 node.plot = a.plot;
+            }
+            if b.viewport_frozen != a.viewport_frozen {
+                node.viewport_frozen = a.viewport_frozen;
+            }
+            if b.description != a.description {
+                node.description.clone_from(&a.description);
             }
         });
     }

@@ -69,6 +69,8 @@ pub mod catalog;
 pub mod change_effects;
 #[path = "core/codes.rs"]
 pub mod codes;
+#[path = "core/colour.rs"]
+pub mod colour;
 #[path = "core/command.rs"]
 pub mod command;
 #[path = "core/command_call.rs"]
@@ -101,6 +103,8 @@ pub mod images;
 pub mod inserts_clip;
 #[path = "arch/land_share.rs"]
 pub mod land_share;
+#[path = "core/layer_name.rs"]
+pub mod layer_name;
 #[path = "core/lean.rs"]
 pub mod lean;
 #[path = "core/line_types.rs"]

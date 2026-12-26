@@ -85,12 +85,12 @@ fn every_kind_with_layers_colours_and_the_turkish_code_page() {
     };
     assert_eq!(
         (layer("PARSEL").color.as_str(), layer("PARSEL").line_weight),
-        ("#FF0000", Some(0.35))
+        ("aci:1", Some(0.35))
     );
     let road = layer("Yol ekseni");
     assert_eq!(
         (road.color.as_str(), road.visible, road.line_type),
-        ("#0000FF", false, LineType::Dashed)
+        ("aci:5", false, LineType::Dashed)
     );
     assert!(layer("Kot").locked);
     // The Turkish name came through Windows-1254; a frozen layer is frozen, its eye open (docs/adr/0311 §1).
@@ -133,7 +133,7 @@ fn every_kind_with_layers_colours_and_the_turkish_code_page() {
     };
     assert_eq!(
         (c.c, c.r, c.base.color.as_deref()),
-        (v(100.0, 200.0), 2.5, Some("#FF0000"))
+        (v(100.0, 200.0), 2.5, Some("aci:1"))
     );
     let Entity::Arc(a) = &e[5] else {
         panic!("{:?}", e[5])
@@ -189,7 +189,7 @@ fn every_kind_with_layers_colours_and_the_turkish_code_page() {
             v(452005.0, 4412005.0),
             2.5,
             30.0,
-            Some("#00FF00")
+            Some("aci:3")
         )
     );
     let Entity::Text(t) = &e[12] else {
@@ -393,7 +393,7 @@ fn blocks_are_kept_as_definitions_and_inserts_place_them() {
                 1.0,
                 PI / 2.0,
                 "KAPILAR",
-                Some("#0000FF")
+                Some("aci:5")
             ),
             (id(3), v(50.0, 50.0), 3.0, 0.0, "0", None),
             (id(4), v(0.0, 0.0), 1.0, 0.0, "0", None),
@@ -850,7 +850,7 @@ fn layer_names_are_spelled_as_the_layer_table_spells_them() {
             .iter()
             .map(|l| (l.name.as_str(), l.color.as_str(), l.count))
             .collect::<Vec<_>>(),
-        vec![("Parsel", "#FF0000", 2)]
+        vec![("Parsel", "aci:1", 2)]
     );
     assert!(
         r.entities
@@ -1168,7 +1168,8 @@ fn an_object_takes_its_own_line_weight_and_a_block_member_its_inserts() {
             Some(0.35),
             Some(0.0),
             None,
-            None,
+            // -3 is the drawing's default, drawn 0.25 (docs/adr/9507 §5).
+            Some(0.25),
             None,
             None,
             Some(2.11),

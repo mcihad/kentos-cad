@@ -728,6 +728,11 @@ impl App {
                 input.line_weight = Some(weight);
                 properties::set_properties(model, input)
             }
+            Event::DefaultWeight(ids) => {
+                let mut input = set_input(model, &ids, PropertiesOperation::LineWeight);
+                input.line_weight_default = true;
+                properties::set_properties(model, input)
+            }
             Event::LineType(ids, t) => {
                 let mut input = set_input(model, &ids, PropertiesOperation::LineType);
                 input.line_type = Some(t);

@@ -124,6 +124,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/tarama-cizgi-tipi.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.working-elevation` | projenin çalışma kotu, `settings.workingElevation` ([ADR 9407](../adr/sayisal-geometri.md) §4) | KentOS, 3 Aralık 2026 |
 | `kentos.xyz` | dokuz türün düzlem kotu `z`; spline'ın noktalarının, NURBS eğrisinin denetim ve uydurma noktalarının kotları `zs`, `fitZs` ([ADR 9407](../adr/sayisal-geometri.md) karar 18) | KentOS, 4 Aralık 2026 |
+| `kentos.layer-properties` | katmanın açıklaması, saydamlığı, yeni görünüm pencerelerinde donması; katmanın ve nesnenin varsayılan kalınlığı ([ADR 9507](../adr/katman-standart.md)) | KentOS, 26 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -197,6 +198,16 @@ dışında), `zs` (yolunki dışında) ve `fitZs` bilinmeyen alandır (`broken/x
 çizginin `z`'si bilinmeyen alandır, çünkü çizginin kotları uçlarınındır (`-z-on-a-line`). Noktalarından az ya da çok
 kot `bad_value`'dur (`-spline-zs-short`, `-nurbs-zs-long`, `-fit-zs-short`); `fit`'siz `fitZs` de öyledir
 (`-fit-zs-without-fit`). Örnek `xyz.kcad`; bloktaki dairenin `z`'si −1,5, elipsin `z`'si −0'dır.
+
+**`kentos.layer-properties`:** katman ağacının düğümünde `description` (tek satır, kırpılmış, 1–255 harf) ve
+`viewportFrozen` (yalnız `true`: sonradan eklenen görünüm penceresi düğüm donmuş açılır); katman stilinde, katman
+durumlarınınkinde de, `transparency` (float64, 0'dan büyük, en çok 0,9) ve `lineWeightDefault` (yalnız `true`: kalınlık
+çizimin varsayılanıdır, `lineWeight` 0,25 yazılır); nesnede `lineWeightDefault` (yalnız `true`, `lineWeight`'i 0,25).
+Yazıcı adı listeye yalnız biri varken yazar. Ad listede değilken beşi de bilinmeyen alandır
+(`broken/layer-properties-without-extension.kcad`); boş açıklama, yazılmış `false`, 0 saydamlık ve 0,25'ten başka
+varsayılan kalınlık `bad_value` (`-empty-description`, `-viewport-frozen-false`, `-transparency-zero`,
+`-default-of-another-weight`, `-object-default-of-another-weight`). Örnek `layer-properties.kcad`. Sütunlu aktarımda
+nesnenin görünüşünün 2048 biti; ardından bir değer gelmez.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

@@ -1228,6 +1228,9 @@ impl Emitter {
             .map(|i| {
                 let l = &self.layers[i];
                 ImportLayer {
+                    viewport_frozen: None,
+                    transparency: None,
+                    description: None,
                     line_pattern: None,
                     frozen: None,
                     plot: None,

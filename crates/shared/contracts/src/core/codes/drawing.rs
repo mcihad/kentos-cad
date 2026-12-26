@@ -337,6 +337,7 @@ codes! {
     /// A symbol's part that has no drawing object (a picture), left out of its drawing.
     SYMBOL_PART_LEFT_OUT = "symbol_part_left_out", Warning, false, "Sembolün çizim nesnesi karşılığı olmayan bir parçası (resim) çizilmedi.";
     /// A block name empty or only white space.
+    INVALID_LAYER_NAME = "invalid_layer_name", Failed, false, "Katmanın adı kurallara uymuyor: DXF ve DWG'nin kabul etmediği bir karakter, 255'ten uzun, başka bir katmanın adı (harf büyüklüğüne bakılmaz) ya da adı değişmeyen bir katman (0, Defpoints).";
     EMPTY_NAME = "empty_name", Failed, false, "Ad boş ya da yalnız boşluk.";
     /// A block name the drawing already has, Turkish case folded.
     DUPLICATE_BLOCK = "duplicate_block", Failed, false, "Çizimde bu adda bir blok zaten var.";

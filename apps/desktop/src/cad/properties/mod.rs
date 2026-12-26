@@ -77,6 +77,8 @@ pub enum Event {
     Color(Vec<Slot>, Option<String>),
     /// Kalınlık ▾: the objects' own line weight in mm; none, the layer's (docs/adr/0139).
     Weight(Vec<Slot>, Option<f64>),
+    /// Their own weight the drawing's default, Varsayılan (docs/adr/9507 §5).
+    DefaultWeight(Vec<Slot>),
     /// Çizgi tipi ▾, Çizgi tipi ölçeği ▾, Saydamlık ▾ (docs/adr/0260 §2, §3):
     /// the objects' own; none, their source's (a scale of 1).
     LineType(Vec<Slot>, Option<kentos_commands::LineType>),

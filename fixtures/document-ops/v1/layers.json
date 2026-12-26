@@ -543,8 +543,8 @@
       ]
     },
     {
-      "name": "Görünürlük işlemin dışındadır: geri alınan işlem onu geri çevirmez",
-      "note": "Görünürlük, kilit ve ad işlemin adımı olmadığı için geri alınan işlem onları olduğu gibi bırakır; belge bu yüzden kirli kalır (web bugün böyle).",
+      "name": "Görünürlük işlemin içindedir: geri alınan işlem onu geri çevirir",
+      "note": "Görünürlük, dondurma, kilit, yazdırma, ad ve etkin katman geri alma adımıdır (docs/adr/9507 §11): bırakılan işlem onları da geri çevirir, belge işlemden önceki gibidir.",
       "steps": [
         {
           "op": "transact",
@@ -562,9 +562,9 @@
           "expect": {
             "ids": [1, 2, 3],
             "canUndo": false,
-            "dirty": true,
-            "revision": "changed",
-            "layers": {"c": {"visible": false}}
+            "dirty": false,
+            "revision": "same",
+            "layers": {"c": {"visible": true}}
           }
         }
       ]
@@ -651,7 +651,7 @@
       ]
     },
     {
-      "name": "Benzersiz ad: kullanılan ada sayı eklenir; grupların adları da sayılır; büyük küçük harf ayrıdır",
+      "name": "Benzersiz ad: kullanılan ada sayı eklenir; grupların adları da sayılır; büyük küçük harf ayrı ad yapmaz (docs/adr/9507 §14)",
       "steps": [
         {"op": "uniqueLayerName", "base": "Yeni katman", "returns": "Yeni katman"},
         {"op": "addLayer", "layer": {"id": "n1", "name": "Yeni katman"}, "parent": null},
@@ -659,7 +659,7 @@
         {"op": "addLayer", "layer": {"id": "n2", "name": "Yeni katman 2"}, "parent": null},
         {"op": "uniqueLayerName", "base": "Yeni katman", "returns": "Yeni katman 3"},
         {"op": "uniqueLayerName", "base": "Yapılar", "returns": "Yapılar 2"},
-        {"op": "uniqueLayerName", "base": "bina", "returns": "bina"},
+        {"op": "uniqueLayerName", "base": "bina", "returns": "bina 2"},
         {"op": "check", "expect": {"dirty": true}}
       ]
     },

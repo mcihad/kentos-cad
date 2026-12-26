@@ -180,6 +180,7 @@ impl App {
         layers.extend(self.importing_view());
         // Çizgi kalınlığı's “Diğer…” over the window or panel that asked (weight_ask.rs).
         layers.extend(self.weight_ask_view());
+        layers.extend(self.colour_view());
         layers.extend(self.opening_view());
         // A stack even of the window alone: a panel or a dialog coming and going
         // changes the layers over the window, not the window's place in the tree,
@@ -558,6 +559,7 @@ pub(crate) fn theme_color_words(token: &str) -> Option<&'static str> {
         "fg" => Some("Tema ön planı"),
         "fg-dim" => Some("Tema ön planı, soluk"),
         "ink" => Some("Çizim rengi (tema)"),
+        kentos_commands::colour::BY_BLOCK => Some("Bloğa göre"),
         "paper" => Some("Kâğıt (arka plan)"),
         _ => None,
     }
@@ -669,9 +671,9 @@ pub(crate) fn rgba8(color: Color) -> Rgba8 {
     Rgba8(color.into_rgba8())
 }
 
-/// A layer colour from the file: `#rrggbb`; theme colours (`fg` …) as grey.
+/// A layer colour from the file: `#rrggbb` or a number of the colour index; theme colours (`fg` …) as grey.
 pub fn hex_color(text: &str) -> Color {
-    let hex = text.trim_start_matches('#');
+    let hex = kentos_commands::colour::drawn(text).trim_start_matches('#');
     if hex.len() == 6
         && let Ok(value) = u32::from_str_radix(hex, 16)
     {

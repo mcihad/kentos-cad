@@ -57,6 +57,10 @@ pub fn viewport_layers<'a>(
                         }
                         if let Some(w) = o.line_weight {
                             style.line_weight = f64::from(w) / 1000.0;
+                            style.line_weight_default = false;
+                        }
+                        if let Some(t) = o.transparency {
+                            style.transparency = (t > 0).then(|| f64::from(t) / 100.0);
                         }
                     }
                     if style == node.style {

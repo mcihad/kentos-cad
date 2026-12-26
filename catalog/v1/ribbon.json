@@ -375,6 +375,8 @@
       "tool.layerUnlock",
       "tool.layerMatch",
       "tool.layerCurrent",
+      "tool.setByLayer",
+      "tool.layerDelete",
       "tool.copyToLayer",
       {
        "header": "Bütün katmanlar"
@@ -388,6 +390,8 @@
       "layer.merge",
       "layer.translate",
       "layer.list",
+      "layer.walk",
+      "layer.viewportIsolate",
       {
        "header": "Katman durumları"
       },
@@ -456,6 +460,7 @@
       }
      ],
      "overflow": [
+      "edit.color",
       "tool.identify"
      ]
     },

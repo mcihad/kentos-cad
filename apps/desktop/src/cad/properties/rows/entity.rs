@@ -78,8 +78,12 @@ pub(super) fn origin_rows(
 ) -> Vec<Row> {
     let mut rows = Vec::new();
     // A theme's colour by its name, not its key (docs/adr/9366): `ink` reads Çizim rengi (tema).
-    let shown =
-        |v: &str| crate::view::theme_color_words(v).map_or_else(|| v.to_owned(), str::to_owned);
+    let shown = |v: &str| {
+        crate::view::theme_color_words(v)
+            .map(str::to_owned)
+            .or_else(|| kentos_commands::colour::index_words(v))
+            .unwrap_or_else(|| v.to_owned())
+    };
     for p in parts {
         rows.push(Row::text(
             p.label,
@@ -208,8 +212,15 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, locked: bool) -> Vec<S
     if e.draws_lines() {
         let weight = Some(base.line_weight);
         general.push(
-            Row::text("Çizgi kalınlığı", weight_text(&doc.settings().pens, weight))
-                .editor(edit(weight_editor(&doc.settings().pens, &ids, weight))),
+            Row::text(
+                "Çizgi kalınlığı",
+                if kentos_commands::default_weight(&base.look, base.line_weight) {
+                    "Varsayılan".to_owned()
+                } else {
+                    weight_text(&doc.settings().pens, weight)
+                },
+            )
+            .editor(edit(weight_editor(&doc.settings().pens, &ids, weight))),
         );
         // Its own line type, its scale and transparency (docs/adr/0260).
         general.push(

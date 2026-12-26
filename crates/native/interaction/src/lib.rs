@@ -190,6 +190,8 @@ pub mod symbol_place;
 mod format {
     pub use kentos_project::format::*;
 }
+#[path = "core/by_layer.rs"]
+pub mod by_layer;
 #[path = "core/grip_edit.rs"]
 pub mod grip_edit;
 #[path = "core/grip_menu.rs"]

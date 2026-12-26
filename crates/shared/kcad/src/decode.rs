@@ -346,6 +346,10 @@ fn body(r: &mut Reader<'_>, schema: u32, arch: u16) -> Result<DocumentSnapshotV2
         .extensions
         .iter()
         .any(|n| n == crate::header::WORKING_ELEVATION);
+    has.layer_properties = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::LAYER_PROPERTIES);
     has.xyz = r.extensions.iter().any(|n| n == crate::header::XYZ);
     let body_at = r.position();
     let mut name = None;
@@ -1028,11 +1032,7 @@ fn annotation_heights(r: &mut Reader<'_>) -> Result<AnnotationHeights, KcadError
 /// a node its id, visibility and, when kept, its lock and a layer's style;
 /// checked whole (`layer_states_problem`): no empty or repeated id or name,
 /// no empty or repeated node in a state.
-fn layer_states_list(
-    r: &mut Reader<'_>,
-    frozen: bool,
-    patterns: bool,
-) -> Result<Vec<LayerState>, KcadError> {
+fn layer_states_list(r: &mut Reader<'_>, has: Features) -> Result<Vec<LayerState>, KcadError> {
     let at = r.position();
     let all = list(r, |r, _| {
         let (mut id, mut name, mut nodes) = (None, None, None);
@@ -1040,7 +1040,7 @@ fn layer_states_list(
             match key {
                 "id" => id = Some(text(r)?),
                 "name" => name = Some(text(r)?),
-                "nodes" => nodes = Some(list(r, |r, _| layer_state_node(r, frozen, patterns))?),
+                "nodes" => nodes = Some(list(r, |r, _| layer_state_node(r, has))?),
                 _ => return Err(unknown(r)),
             }
             Ok(())
@@ -1058,19 +1058,15 @@ fn layer_states_list(
 }
 
 /// A state's node; schema 55's `frozen` and `plot` (docs/adr/0311 §3).
-fn layer_state_node(
-    r: &mut Reader<'_>,
-    frozen_too: bool,
-    patterns: bool,
-) -> Result<LayerStateNode, KcadError> {
+fn layer_state_node(r: &mut Reader<'_>, has: Features) -> Result<LayerStateNode, KcadError> {
     let (mut node, mut visible, mut locked, mut style) = (None, None, None, None);
     let (mut frozen, mut plot) = (None, None);
     map(r, |r, key| {
         match key {
             "node" => node = Some(text(r)?),
-            "plot" if frozen_too => plot = Some(r.bool()?),
-            "style" => style = Some(layer_style(r, patterns)?),
-            "frozen" if frozen_too => frozen = Some(r.bool()?),
+            "plot" if has.frozen => plot = Some(r.bool()?),
+            "style" => style = Some(layer_style(r, has)?),
+            "frozen" if has.frozen => frozen = Some(r.bool()?),
             "locked" => locked = Some(r.bool()?),
             "visible" => visible = Some(r.bool()?),
             _ => return Err(unknown(r)),

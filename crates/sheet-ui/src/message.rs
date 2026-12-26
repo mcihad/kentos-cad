@@ -295,6 +295,9 @@ pub enum Message {
     ViewportLevelBelow(bool),
     /// Yeni ▾'s Kat planı paftaları (docs/adr/0718): a sheet per level from the project's default template.
     LevelSheets,
+    /// Freezes the layers in every other viewport of the open sheet than the one the model is edited through
+    /// (docs/adr/9507 §13).
+    FreezeElsewhere(Vec<String>),
     ViewportOverrideAdd(String),
     ViewportOverride(usize, OverrideEdit),
     ViewportOverrideRemove(usize),
@@ -337,4 +340,6 @@ pub enum OverrideEdit {
     Line(Option<String>),
     /// Micrometres on the paper.
     Weight(Option<i32>),
+    /// Percent, 0 opaque.
+    Transparency(Option<u8>),
 }

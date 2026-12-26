@@ -64,6 +64,9 @@ pub enum PropertiesOperation {
     /// Maske (docs/adr/0310 §1): areas made masks, their frames shown or
     /// hidden, or ordinary areas again. “Maske”.
     Wipeout,
+    /// Katmana göre yap (docs/adr/9507 §13): the look of the objects, and of their blocks' objects, taken from
+    /// their layers (`byLayer`, `blocks`). “Katmana göre yap”.
+    ByLayer,
 }
 
 /// Input of `cad.entities.set` v1: properties set for objects named by their
@@ -139,6 +142,10 @@ pub struct EntitiesSetProperties {
     )]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
     pub line_weight: Option<Option<f64>>,
+    /// `true`: their own line weight is the drawing's default, “Varsayılan” (docs/adr/9507 §5), whatever `lineWeight`
+    /// says.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub line_weight_default: bool,
     /// Their own line type (`ObjectLook.line_type`, docs/adr/0260 §2); null:
     /// their source's (katmana göre). Absent: unchanged.
     #[serde(default, with = "nullable", skip_serializing_if = "Option::is_none")]
@@ -200,6 +207,15 @@ pub struct EntitiesSetProperties {
     /// objects are left alone. Absent or false: none is written.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub name_text: bool,
+    /// Katmana göre yap (docs/adr/9507 §13): `true` takes away their own colour (their block's too), line type,
+    /// pattern, line weight and transparency, so each follows its layer; the line type scale, the symbol and the
+    /// drawing order stay. It comes before the properties given beside it. Absent or false: unchanged.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_layer: bool,
+    /// With `byLayer`: the objects in the definitions of the blocks among them follow their own layers too, in every
+    /// block inside them, wherever those blocks are placed. Absent or false: the definitions stay.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blocks: bool,
     /// What the change is; it names the undo step.
     pub operation: PropertiesOperation,
     /// The document revision the input was prepared against, as decimal text
@@ -218,6 +234,7 @@ impl EntitiesSetProperties {
             layer_id: None,
             color: None,
             line_weight: None,
+            line_weight_default: false,
             line_type: None,
             line_pattern: None,
             line_type_scale: None,
@@ -229,6 +246,8 @@ impl EntitiesSetProperties {
             attachments: None,
             unlink: false,
             name_text: false,
+            by_layer: false,
+            blocks: false,
             operation,
             expected_revision: None,
         }
@@ -252,6 +271,10 @@ pub struct EntitiesPropertiesSet {
     /// joins it, and the revision changes when that ends.
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
+    /// The names of the block definitions whose objects changed (`blocks`), in the drawing's order; absent when none
+    /// did.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub blocks: Vec<String>,
     /// The texts written for the points' names (`nameText`), their persistent ids, in the input's order; absent when
     /// none was written.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -271,6 +294,10 @@ pub struct EntitiesSetPropertiesPlan {
     /// The objects that would change, each as execute would write it, with
     /// its own slot (`id`), in the input's order.
     pub changed: Vec<Entity>,
+    /// The names of the block definitions execute would change (`blocks`), in the drawing's order; absent when none
+    /// would be.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub blocks: Vec<String>,
     /// The texts execute would write for the points' names (`nameText`), each linked to its point, with no slot
     /// (`id` 0), in the input's order; absent when none would be.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

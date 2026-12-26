@@ -213,8 +213,13 @@ pub(crate) fn as_drawn(mut objects: Vec<Entity>) -> Vec<Entity> {
         if base.layer_id.is_empty() {
             continue;
         }
+        // BYBLOCK of an object of the drawing is a definition's object without a colour: the insert's (docs/adr/9507 §6).
+        let by_block = base.color.as_deref() == Some(kentos_commands::colour::BY_BLOCK);
+        if by_block {
+            base.color = None;
+        }
         let own = [
-            (LookPart::Color, base.color.is_some()),
+            (LookPart::Color, by_block || base.color.is_some()),
             (
                 LookPart::LineType,
                 base.look.line_type.is_some() || base.look.line_pattern.is_some(),

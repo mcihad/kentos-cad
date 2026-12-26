@@ -196,7 +196,7 @@ impl App {
         };
         let mut input = LayersSet::new(LayerSetOperation::Visible, Some(id.to_owned()));
         input.value = Some(!shown);
-        self.set_layers(input);
+        self.set_chosen_layers(input);
     }
 
     /// The lock: a node locked or unlocked (`cad.layers.set`'s `locked`).
@@ -211,7 +211,7 @@ impl App {
         };
         let mut input = LayersSet::new(LayerSetOperation::Locked, Some(id.to_owned()));
         input.value = Some(!locked);
-        self.set_layers(input);
+        self.set_chosen_layers(input);
     }
 
     /// Yazdır: a node printed or not (`cad.layers.set`'s `plot`, docs/adr/0260 §4).
@@ -226,7 +226,7 @@ impl App {
         };
         let mut input = LayersSet::new(LayerSetOperation::Plot, Some(id.to_owned()));
         input.value = Some(!printed);
-        self.set_layers(input);
+        self.set_chosen_layers(input);
     }
 
     /// Dondur / Çöz (docs/adr/0311 §1): the node's freeze turned over; the
@@ -242,7 +242,7 @@ impl App {
         };
         let mut input = LayersSet::new(LayerSetOperation::Frozen, Some(id.to_owned()));
         input.value = Some(!frozen);
-        self.set_layers(input);
+        self.set_chosen_layers(input);
     }
 
     /// Bütün katmanları çöz (`layer.thawAll`, docs/adr/0311 §1).

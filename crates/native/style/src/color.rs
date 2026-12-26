@@ -40,7 +40,7 @@ impl StylePalette {
 
 /// A colour with its theme token resolved (`resolveColor`).
 pub fn resolve<'a>(color: &'a str, palette: &'a StylePalette) -> &'a str {
-    match color {
+    match kentos_contracts::colour::drawn(color) {
         "fg" => &palette.fg,
         "fg-dim" => &palette.fg_dim,
         "ink" => &palette.ink,
@@ -114,6 +114,20 @@ impl ColorMode {
 pub struct ViewColors {
     pub mode: ColorMode,
     pub opaque: bool,
+    /// How far a locked layer's colours go to the ground's, percent (docs/adr/9507 §12); 0: as they are.
+    pub fade: u8,
+}
+
+/// `c` faded `percent` of the way to the palette's ground, its alpha kept: a locked layer reads as behind the others
+/// while what it covers stays covered.
+pub fn faded(c: [f64; 4], percent: u8, palette: &StylePalette) -> [f64; 4] {
+    if percent == 0 {
+        return c;
+    }
+    let ground = parse_hex(&palette.paper, 1.0);
+    let t = f64::from(percent.min(100)) / 100.0;
+    let mix = |i: usize| c[i] + (ground[i] - c[i]) * t;
+    [mix(0), mix(1), mix(2), c[3]]
 }
 
 /// `c` as the mode draws it, its alpha kept: in one
@@ -136,11 +150,11 @@ pub fn view_rgba(c: [f64; 4], mode: ColorMode, palette: &StylePalette) -> [f64; 
 /// A resolved colour's text as the mode draws it (a text's colour, an SVG
 /// symbol's parameter): `#RRGGBB`, with its alpha byte
 /// when it is not opaque; a colour that does not read stays as it is.
-pub fn view_hex(hex: &str, mode: ColorMode, palette: &StylePalette) -> String {
-    if mode == ColorMode::Color {
+pub fn view_hex(hex: &str, mode: ColorMode, fade: u8, palette: &StylePalette) -> String {
+    if mode == ColorMode::Color && fade == 0 {
         return hex.to_owned();
     }
-    let c = view_rgba(parse_hex(hex, 1.0), mode, palette);
+    let c = faded(view_rgba(parse_hex(hex, 1.0), mode, palette), fade, palette);
     if c.iter().any(|v| v.is_nan()) {
         return hex.to_owned();
     }
@@ -181,9 +195,9 @@ mod tests {
         let y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
         assert_eq!(view_rgba(c, ColorMode::Gray, &p), [y, y, y, c[3]]);
         // 0.2126·62 + 0.7152·99 + 0.0722·221 = 99.94 → 100 (0x64).
-        assert_eq!(view_hex("#3E63DD", ColorMode::Gray, &p), "#646464");
-        assert_eq!(view_hex("#3E63DD33", ColorMode::Mono, &p), "#00000033");
-        assert_eq!(view_hex("kırmızı", ColorMode::Gray, &p), "kırmızı");
+        assert_eq!(view_hex("#3E63DD", ColorMode::Gray, 0, &p), "#646464");
+        assert_eq!(view_hex("#3E63DD33", ColorMode::Mono, 0, &p), "#00000033");
+        assert_eq!(view_hex("kırmızı", ColorMode::Gray, 0, &p), "kırmızı");
         assert_eq!(view_alpha(0.2, true), 1.0);
         assert_eq!(view_alpha(0.0, true), 0.0);
         assert_eq!(view_alpha(0.2, false), 0.2);
@@ -194,5 +208,23 @@ mod tests {
         let p = StylePalette::graphite();
         assert_eq!(resolve("ink", &p), "#FFFFFF");
         assert_eq!(resolve("#123456", &p), "#123456");
+    }
+
+    #[test]
+    fn a_locked_layer_s_colour_goes_to_the_ground() {
+        let p = StylePalette::graphite();
+        let red = parse_hex("#FF0000", 0.5);
+        assert_eq!(faded(red, 0, &p), red);
+        // Half way from FF 00 00 to the ground's 14 1A 21, the alpha as it was.
+        let half = faded(red, 50, &p);
+        for (got, want) in half
+            .iter()
+            .zip([137.5 / 255.0, 13.0 / 255.0, 16.5 / 255.0, 0.5])
+        {
+            assert!((got - want).abs() < 1e-12, "{half:?}");
+        }
+        assert_eq!(view_hex("#FF0000", ColorMode::Color, 0, &p), "#FF0000");
+        assert_eq!(view_hex("#FFFFFF", ColorMode::Color, 100, &p), "#141A21");
+        assert_eq!(view_hex("#C80001", ColorMode::Color, 50, &p), "#6E0D11");
     }
 }

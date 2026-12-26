@@ -239,6 +239,7 @@ fn builds_the_recorded_batches() {
                 view: ViewColors {
                     mode: ColorMode::from_key(view["colorMode"].as_str().unwrap_or("color")),
                     opaque: view["transparency"] == false,
+                    fade: 0,
                 },
                 hold_weights: false,
                 fixed_weights: false,

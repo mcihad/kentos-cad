@@ -83,13 +83,13 @@ fn colour_name(c: GradientColour) -> Option<String> {
             let [r, g, b] = aci::rgb(n);
             let own = (i64::from(r) << 16) | (i64::from(g) << 8) | i64::from(b);
             Some(if own == v & 0xFF_FFFF {
-                aci::color(n)
+                aci::fixed(n)
             } else {
                 aci::true_color(v)
             })
         }
         (None, Some(v)) => Some(aci::true_color(v)),
-        (Some(n), None) => Some(aci::color(n)),
+        (Some(n), None) => Some(aci::fixed(n)),
         (None, None) => None,
     }
 }

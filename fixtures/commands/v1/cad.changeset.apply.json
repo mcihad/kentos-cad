@@ -678,7 +678,7 @@
    ]
   },
   {
-   "name": "Ayar ve görünürlük geri alma adımı değildir; nesneler tek adımdır",
+   "name": "Ayar geri alma adımı değildir; görünürlük ve nesneler tek adımdır",
    "steps": [
     {
      "op": "execute",
@@ -802,7 +802,7 @@
         "id": "gizli",
         "name": "Gizli katman",
         "type": "layer",
-        "visible": true,
+        "visible": false,
         "locked": false,
         "expanded": true,
         "style": {

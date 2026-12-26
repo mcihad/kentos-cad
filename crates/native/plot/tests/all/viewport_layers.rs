@@ -54,6 +54,7 @@ fn over(layer: &str) -> LayerOverride {
         line_type: None,
         line_pattern: None,
         line_weight: None,
+        transparency: None,
     }
 }
 

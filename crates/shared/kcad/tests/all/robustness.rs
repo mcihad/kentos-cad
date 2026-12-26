@@ -287,6 +287,8 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
         ids.push(id.clone());
     }
     LayerNode {
+        viewport_frozen: None,
+        description: None,
         geometry: None,
         frozen: None,
         plot: None,
@@ -301,6 +303,8 @@ fn layer(rng: &mut Rng, depth: u32, ids: &mut Vec<String>) -> LayerNode {
         locked: rng.chance(20),
         expanded: rng.chance(50),
         style: LayerStyle {
+            line_weight_default: false,
+            transparency: None,
             line_pattern: None,
             color: "fg".to_owned(),
             line_type: LineType::Dashdot,
@@ -333,6 +337,8 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
     if ids.is_empty() {
         ids.push("son".to_owned());
         layers.push(LayerNode {
+            viewport_frozen: None,
+            description: None,
             geometry: None,
             frozen: None,
             plot: None,
@@ -343,6 +349,8 @@ fn drawing(rng: &mut Rng) -> DocumentSnapshotV2 {
             locked: false,
             expanded: true,
             style: LayerStyle {
+                line_weight_default: false,
+                transparency: None,
                 line_pattern: None,
                 color: "fg".to_owned(),
                 line_type: LineType::Continuous,

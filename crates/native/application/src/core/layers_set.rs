@@ -39,11 +39,25 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
             "name",
         ));
     }
-    if matches!(op, Op::Visible | Op::Locked | Op::Plot | Op::Frozen) && input.value.is_none() {
+    if matches!(
+        op,
+        Op::Visible | Op::Locked | Op::Plot | Op::Frozen | Op::ViewportFrozen
+    ) && input.value.is_none()
+    {
         return Err(fail(
             codes::NO_VALUE,
             "Açık mı kapalı mı olduğunu value ile verin (true ya da false).".into(),
             "value",
+        ));
+    }
+    if op == Op::Describe
+        && let Some(text) = described(input)
+        && let Some(problem) = kentos_commands::layer_description_problem(text)
+    {
+        return Err(fail(
+            codes::INVALID_DESCRIPTION,
+            format!("Açıklama yazılamadı: {problem}."),
+            "description",
         ));
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -65,6 +79,29 @@ fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
         )
     }) {
         let n = known(id, "layer")?;
+        if op == Op::Rename
+            && n.kind == LayerNodeType::Layer
+            && let Some(problem) = input
+                .name
+                .as_deref()
+                .and_then(|name| doc.layers().name_refused(Some(id), name))
+        {
+            return Err(fail(codes::INVALID_LAYER_NAME, problem, "name"));
+        }
+        if op == Op::Plot
+            && input.value == Some(true)
+            && n.kind == LayerNodeType::Layer
+            && kentos_commands::layer_name::is_defpoints(&n.name)
+        {
+            return Err(fail(
+                codes::LAYER_REFUSED,
+                format!(
+                    "“{}” katmanı hiç yazdırılmaz: ölçülerin tanım noktaları onun üstündedir. Yazdırılacak nesneleri başka bir katmana taşıyın.",
+                    n.name
+                ),
+                "layer",
+            ));
+        }
         if op == Op::Active {
             if n.kind == LayerNodeType::Group {
                 return Err(fail(
@@ -159,6 +196,15 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: LayersSet) -> CommandResu
     }
 }
 
+/// The description given, trimmed; none when it is empty.
+fn described(input: &LayersSet) -> Option<&str> {
+    input
+        .description
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+}
+
 fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
     use LayerSetOperation as Op;
     let id = input.layer.as_deref().unwrap_or_default();
@@ -169,6 +215,8 @@ fn write(doc: &mut Document, input: &LayersSet) -> LayersChanged {
         Op::Locked => doc.set_layer_locked(id, value),
         Op::Plot => doc.set_layer_plot(id, value),
         Op::Frozen => doc.set_layer_frozen(id, value),
+        Op::ViewportFrozen => doc.set_layer_viewport_frozen(id, value),
+        Op::Describe => doc.describe_layer(id, described(input)),
         Op::ThawAll => doc.thaw_all_layers(),
         Op::Unisolate => doc.unisolate_layers(),
         Op::Active => {

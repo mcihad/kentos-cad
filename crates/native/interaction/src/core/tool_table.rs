@@ -313,6 +313,9 @@ tools! {
     layer_tools::UNLOCK_ID => layer_tools::LayerTool::unlock(),
     layer_tools::ACTIVE_ID => layer_tools::LayerTool::make_active(),
     layer_tools::FREEZE_ID => layer_tools::LayerTool::freeze(),
+    layer_tools::DELETE_ID => layer_tools::LayerTool::delete(),
+    // docs/adr/9507 §13: Katmana göre yap.
+    crate::by_layer::ID => crate::by_layer::ByLayer::tool(),
     // Bilgi (docs/adr/0225 §5): an object's card.
     crate::identify::ID => crate::identify::IdentifyTool::default(),
     // docs/adr/0177 §2: Katmanı eşle and Katmana kopyala.

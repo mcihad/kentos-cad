@@ -27,6 +27,8 @@ pub(crate) mod auto_select;
 pub mod cad;
 pub(crate) mod clip_frames;
 pub(crate) mod clipboard;
+/// Çizgi kalınlığı's “Diğer…” (docs/adr/9369).
+pub(crate) mod colour_window;
 pub(crate) mod constraint_relax;
 pub(crate) mod constraint_view;
 pub(crate) mod crs;
@@ -55,8 +57,10 @@ pub(crate) mod layer_order;
 pub(crate) mod layer_purge;
 pub(crate) mod layer_snap;
 pub(crate) mod layer_states;
+pub mod layer_table;
 pub(crate) mod layer_translate;
 pub(crate) mod layer_tree;
+pub mod layer_walk;
 pub(crate) mod layering;
 pub(crate) mod leader_tools;
 pub(crate) mod line_types_window;
@@ -108,7 +112,6 @@ pub mod vertices;
 pub(crate) mod view_commands;
 pub mod views;
 pub(crate) mod views_recipe;
-/// Çizgi kalınlığı's “Diğer…” (docs/adr/9369).
 pub(crate) mod weight_ask;
 pub(crate) mod xrefs_review_view;
 pub(crate) mod xrefs_watch;

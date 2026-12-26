@@ -169,6 +169,7 @@ impl LayerMove {
 /// The write of Katmanı eşle and Etkin katmana taşı: one `cad.entities.set` in the step `label`.
 fn move_to(label: &str, objects: &[Slot], layer: &str, name: &str, cx: &mut Context<'_>) {
     let input = EntitiesSetProperties {
+        line_weight_default: false,
         line_pattern: None,
         line_type: None,
         line_type_scale: None,
@@ -189,6 +190,8 @@ fn move_to(label: &str, objects: &[Slot], layer: &str, name: &str, cx: &mut Cont
         expected_revision: None,
         unlink: false,
         name_text: false,
+        by_layer: false,
+        blocks: false,
         attachments: None,
     };
     let group = cx.doc.begin_group(label);

@@ -83,6 +83,10 @@ fn layer(
     weight: f64,
 ) -> DxfWriteLayer {
     DxfWriteLayer {
+        line_weight_default: false,
+        transparency: None,
+        description: None,
+        viewport_frozen: None,
         line_pattern: None,
         frozen: None,
         plot: None,

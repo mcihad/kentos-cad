@@ -249,6 +249,7 @@ pub(super) fn set_input(
     operation: PropertiesOperation,
 ) -> EntitiesSetProperties {
     EntitiesSetProperties {
+        line_weight_default: false,
         line_pattern: None,
         line_type: None,
         line_type_scale: None,
@@ -265,6 +266,8 @@ pub(super) fn set_input(
         expected_revision: None,
         unlink: false,
         name_text: false,
+        by_layer: false,
+        blocks: false,
         attachments: None,
     }
 }

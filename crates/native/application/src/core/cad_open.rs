@@ -384,17 +384,18 @@ fn read_by(
                             fields: l.fields.clone(),
                             plot: l.plot,
                             frozen: l.frozen,
+                            viewport_frozen: l.viewport_frozen,
+                            description: l.description.clone(),
                         }
                     },
                 )
             })
             .collect(),
     };
-    let result_zero = result
-        .layers
-        .iter()
-        .find(|l| l.name == "0")
-        .map(|l| (l.locked, l.plot, l.frozen));
+    let result_zero = result.layers.iter().find(|l| l.name == "0").map(|l| {
+        let new = (l.viewport_frozen, l.description.clone());
+        (l.locked, l.plot, l.frozen, new)
+    });
     let report = result.report;
     let unit = result.unit;
     let styles = Styles {
@@ -430,6 +431,10 @@ fn read_by(
         snapshot.layers[0].locked = zero.0;
         snapshot.layers[0].plot = zero.1;
         snapshot.layers[0].frozen = zero.2;
+        (
+            snapshot.layers[0].viewport_frozen,
+            snapshot.layers[0].description,
+        ) = zero.3;
     }
     let mut document = Document::from_snapshot_v2(snapshot)?;
     document.mark_unsaved();
@@ -517,7 +522,11 @@ fn source_style(l: &kentos_commands::ImportLayer) -> LayerStyle {
     LayerStyle {
         color: l.color.clone(),
         line_type: l.line_type,
-        line_weight: l.line_weight.unwrap_or(0.25),
+        line_weight: l
+            .line_weight
+            .unwrap_or(kentos_commands::line_weights::DEFAULT_LINE_WEIGHT),
+        line_weight_default: l.line_weight.is_none(),
+        transparency: l.transparency,
         line_pattern: l.line_pattern.clone(),
         ..kentos_domain::default_style()
     }

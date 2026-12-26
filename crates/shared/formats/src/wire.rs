@@ -621,6 +621,7 @@ impl<'de> Deserialize<'de> for Wire {
                         "label" => f.label = map.next_value()?,
                         "symbol" => f.symbol = map.next_value()?,
                         "lineWeight" => f.line_weight = map.next_value()?,
+                        "lineWeightDefault" => f.look.line_weight_default = map.next_value()?,
                         "lineType" => f.look.line_type = map.next_value()?,
                         "linePattern" => f.look.line_pattern = map.next_value()?,
                         "lineTypeScale" => f.look.line_type_scale = map.next_value()?,

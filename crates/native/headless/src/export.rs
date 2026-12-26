@@ -70,7 +70,24 @@ fn write_layer(doc: &Document, id: &str) -> Option<DxfWriteLayer> {
         locked: layers.is_locked(id),
         line_type: l.style.line_type,
         line_weight: l.style.line_weight,
+        line_weight_default: l.style.default_weight(),
+        transparency: l.style.transparency,
+        description: l.description.clone(),
+        viewport_frozen: viewport_frozen(doc, id).then_some(true),
     })
+}
+
+/// Whether the layer or a group above it starts frozen in a new viewport (docs/adr/9507 §7).
+fn viewport_frozen(doc: &Document, id: &str) -> bool {
+    let layers = doc.layers();
+    let mut at = layers.get(id);
+    while let Some(n) = at {
+        if n.viewport_frozen == Some(true) {
+            return true;
+        }
+        at = layers.parent(&n.id);
+    }
+    false
 }
 
 /// Every layer of the drawing, empty ones too, in the tree's order: a saved drawing's (docs/adr/9507 §1).

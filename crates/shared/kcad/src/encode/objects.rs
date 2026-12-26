@@ -335,6 +335,10 @@ impl<'d> Encoder<'d> {
             self.path.push(Seg::Name("background"));
             return Err(self.fail(Code::BadValue, &problem));
         }
+        // The default weight (docs/adr/9507 §5): the header names `kentos.layer-properties`.
+        if kentos_contracts::default_weight(look, base.line_weight) {
+            f.push(("lineWeightDefault", Val::Bool(true)));
+        }
         if let Some(colour) = &look.background {
             f.push(("background", Val::Text(colour)));
         }

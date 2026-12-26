@@ -1267,6 +1267,23 @@
       "apply": "live"
     },
     {
+      "key": "graphics.lockedLayerFade",
+      "type": "integer",
+      "default": 50,
+      "min": 0.0,
+      "max": 90.0,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "graphics",
+      "title": "Kilitli katmanları soldur",
+      "description": "Kilitli katmanlardaki nesneler çizim alanında bu kadar soluk çizilir, yüzde. 0: olduğu gibi çizilir. Pafta ve çıktılar soldurulmaz.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "graphics.highlightColor",
       "type": "enum",
       "default": "accent",
