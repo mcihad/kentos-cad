@@ -31,19 +31,19 @@ taşı, ölçülendir, yazdır) gerçek pencerede yardım açmadan, tek düzeltm
   çokgen, metin, esnet, yakınlaştır).
 - [ ] `UX-06` Katmanlar: boş katman ve güncel katman dosyada kalır; `0` hep vardır; Varsayılan kalınlık, renk numarası,
   açıklama, saydamlık, pencerede dondurma; katman değişikliği geri alınır; kilitli katman soluk; palet sıralanan tablo.
-- [ ] `UX-07` Şeritteki katman, renk, çizgi tipi ve kalınlık listeleri seçiliye uygulanır, seçim yokken günceli kurar.
-- [ ] `UX-08` Ekran: çizim sekmeleri hep görünür ve sağ tık menülüdür; sekmedeki × paftayı silmez; durum çubuğu alışılmış
-  sıradadır (▾ ve ☰ ile); Özellikler paletinin adı ve yeri; görünüm denetimi ve gezinme çubuğu; sağ tık menüleri.
+- [~] `UX-07` Yeni nesnenin saydamlığı ve çizgi tipi ölçeği seçilemez, katmanınkini alır: çizim komutlarının girdisine
+  eklenince şeritteki ve Özellikler'deki satırları açılır.
+- [~] `UX-08` Kabul: çizim ve pafta sekmeleri, durum çubuğu, görünüm denetimi, gezinme çubuğu ve sağ tık menüleri gerçek
+  pencerede fare ve klavyeyle denenir.
 - [ ] `UX-09` Eksik komutlar: yazdır, grup, hızlı seç, metin düzenle (çift tık), OOPS, nesne gizle, benzerini ekle, yazılan
   ayar adları (LTSCALE, OSMODE, FILLETRAD…).
-- [ ] `UX-10` Özellikler paleti: bölümler ve satırların sırası ve adı (Genel, Geometri, Metin, Çeşitli), tür listesi, nesne
-  seç ve hızlı seç düğmeleri, seçim yokken güncel değerler, karışık seçimde `*DEĞİŞİK*`.
+- [~] `UX-10` Özellikler paletinin Hızlı seç düğmesi, komut gelince (UX-09) görünür.
 - [ ] `UX-11` Blok öznitelikleri: ATTDEF, ATTEDIT, EATTEDIT, BATTMAN, ATTSYNC, ATTDISP, ATTREQ adları ve soruları; görünmez,
   sabit, doğrulanan, önceden dolu kipleri; çift tıkla düzenleme.
 - [ ] `UX-12` Kısayollar ve takma adlar: standart tuş ve takma ad listesinin tamamı tek tek denetlenir; karşılığı olmayan
   yazılır, başka işe giden kalmaz.
-- [ ] `UX-13` Şerit sekmeleri: her sekmenin grupları, düğmelerin sırası ve açılır listeleri standart yerleşimle tek tek
-  karşılaştırılır; bağlamsal sekmeler (Tarama, Metin, Dizi, Blok) tamamlanır.
+- [~] `UX-13` Kabul: süren işin sekmeleri (Tarama, Dizi, Metin, Blok düzenleyici) gerçek pencerede denenir; şerit grubunu
+  gizleme ve açık tutma.
 
 Görünüm (renk, simge, yazı) sahibince beğenildi: bu işlerde değiştirilmez.
 

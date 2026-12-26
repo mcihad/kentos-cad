@@ -9356,6 +9356,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "view.navigationBar",
+   "kind": "command",
+   "title": "Gezinme çubuğu",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
    "id": "view.next",
    "kind": "command",
    "title": "Sonraki görünüm",
@@ -9410,7 +9423,7 @@
   {
    "id": "view.properties",
    "kind": "command",
-   "title": "Nesne özellikleri",
+   "title": "Özellikler",
    "level": "host",
    "via": [],
    "operation": null,
@@ -9580,6 +9593,19 @@
    "id": "view.twistUcs",
    "kind": "command",
    "title": "Görünümü UCS'e döndür",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok.",
+   "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.viewControls",
+   "kind": "command",
+   "title": "Görünüm denetimleri",
    "level": "session",
    "via": [],
    "operation": null,
