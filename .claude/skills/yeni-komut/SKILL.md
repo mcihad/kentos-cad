@@ -23,7 +23,7 @@ Bu liste sıradır; bir satırı eksik komut bitmiş sayılmaz.
 6. **Arayüz kataloğu:** `catalog/v1/desktop.json` (ad, ikon, açıklama, takma ad, tuş, çalışıyor mu),
    `catalog/v1/ribbon.json` (şeritteki yeri; başlıksız düğme yok), `catalog/v1/operations.json` (`semantic`, `via`).
    İşleyici `command_list.rs`'teki bir satırdır (§9.7b). Yeni hareket ya da tuş `shortcuts.rs`'e de.
-7. **Python:** `python3 scripts/python/sdk.py`, `pnpm py:test`.
+7. **Python:** `python3 scripts/python/sdk.py`, `make test-python`.
 8. **MCP ve ajan:** katalogdan gelir; var olanı değiştiren komut `agent_tools.rs`'in `DESTRUCTIVE` listesine.
 9. **Eklenti:** `run`/`call`, `document.read`/`document.write`; `kentos.ext` değiştiyse
    `KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack`.

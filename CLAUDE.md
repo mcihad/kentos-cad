@@ -1,13 +1,13 @@
 # KentOS CAD — Geliştirme kılavuzu
 
-Güncelleme: 25 Aralık 2026. Bu dosya her oturumda okunan çekirdektir: çalışma biçimi, değişmez kurallar ve kılavuzun
+Güncelleme: 26 Aralık 2026. Bu dosya her oturumda okunan çekirdektir: çalışma biçimi, değişmez kurallar ve kılavuzun
 geri kalanının haritası. Ayrıntılı bölümler [docs/kilavuz/](docs/kilavuz/) altındadır. Gelecek işler ve kabul kapıları
 [TODOS.md](TODOS.md), görsel kurallar [DESIGN.md](DESIGN.md), kararlar [docs/adr/README.md](docs/adr/README.md)
 içindedir.
 
 Ürün yalnız **KentOS Mimari**'dir: mimarlık için masaüstü CAD programı ve CAD çekirdeği, Python ve eklentiler, DWG,
-DXF, PDF ve NCZ ([ADR 9500](docs/adr/9500-only-mimari.md)). Kaldırılan kısımlar geri eklenmez; onlara ait adım,
-not ve atıf yazılmaz.
+DXF, PDF ve NCZ ([ADR 9500](docs/adr/9500-only-mimari.md)). Kapsam dışındaki kısımlar (harita, coğrafi bilgi, yol,
+web ve bulut) eklenmez; onlara ait adım, not ve atıf yazılmaz.
 
 Mevcut özellik ile hedefi ayırın. Kodun bulunması testlerin bu oturumda çalıştırıldığı ya da üretim kabulünün
 tamamlandığı anlamına gelmez. Çelişkide kodu doğrulayın; ürün yönünde son kullanıcı kararlarını ve güncel TODOS.md
@@ -15,7 +15,7 @@ sınırlarını izleyin.
 
 ## Kılavuzun haritası
 
-Bölüm numaraları korunur: koddaki “CLAUDE.md §N” atıfları aşağıdaki dosyayı ya da bu dosyadaki bölümü gösterir.
+Bölüm numaraları korunur, sıradaki boş numara kullanılmaz: koddaki “CLAUDE.md §N” atıfları aşağıdaki dosyayı ya da bu dosyadaki bölümü gösterir.
 
 | § | Dosya | Ne zaman okunur |
 |---|---|---|
@@ -25,10 +25,7 @@ Bölüm numaraları korunur: koddaki “CLAUDE.md §N” atıfları aşağıdaki
 | 4 | [Program davranışı](docs/kilavuz/04-web-mimarisi.md) | Durum kapsamı, komut, klavye, araç, belge ve kayıt |
 | 9 | [Yeni iş ekleme tarifleri](docs/kilavuz/09-yeni-is-tarifleri.md) | Komut, araç (§9.2), ayar, test, render, dosya biçimi, pencere, ayrı işletim sistemi penceresi (§9.8) eklerken |
 | 12 | [Dosya haritası](docs/kilavuz/12-dosya-haritasi.md) | Hangi iş hangi dizinde |
-| 21 | [Bağlantı, açılış ve autosave](docs/kilavuz/21-baglanti-acilis-autosave.md) | Asenkron açılış, otomatik kayıt |
-
-Kaldırılan bölümler (konusu gitti, ADR 9500): 10 yol haritası, 13 backend, 16 yetki ve paylaşım, 17 harita yayını,
-22 gelecekte 3D şehir, 24 kapsam izleme.
+| 21 | [Açılış ve otomatik kayıt](docs/kilavuz/21-baglanti-acilis-autosave.md) | Asenkron açılış, otomatik kayıt |
 
 Öbür başvurular: bir maddeyi baştan sona yapma sırası [docs/MADDE-TARIFI.md](docs/MADDE-TARIFI.md); GUI resimlerinin
 kuralı [docs/baseline/README.md](docs/baseline/README.md); sayısal temel
@@ -93,7 +90,7 @@ Yeni runtime bağımlılığı veya sürüm değişikliği bakım, lisans, platf
 - Her proje CRS/SRID taşır; metadata kaynağı `crates/native/project/src/crs.rs`'tir (kayıt `fixtures/crs/v1/registry.json`).
   SRID atamak koordinat dönüşümü değildir. Kaynak CRS bilinmiyorsa sorun;
   sessiz reprojection/fallback veya tahmin yapmayın.
-- Geometri açısı ile kuzeyden saat yönünde ölçmecilik semtini karıştırmayın.
+- Geometri açısı ile kuzeyden saat yönünde ölçülen yönü (kuzey oku, güneş) karıştırmayın.
   Birim dönüşümü açık; metre, m², dönüm (1000 m²), hektar (10000 m²).
 - UI sayıları projenin ayarlarından `kentos_domain::format::Format` üzerinden gösterilir (`crates/native/domain/src/format.rs`); yuvarlama
   iş kuralı değildir.
@@ -125,9 +122,9 @@ Belge değişiklikleri geri alınabilir ve kilitli katman kurallarına uygun olm
 Kilitli katmandaki nesnenin kopyası da yapılmaz; dizilerde de (ADR 0037, 0047). Düzenleme (`cad.entities.edit`) bütün
 yazılır ya da hiç: bir nesnesi kilitliyse hepsi reddedilir (ADR 0047).
 Gizli katmana çizimde uyarı, atlanan/kayıplı nesnelerde açıklanabilir rapor gerekir.
-Geometrik alan, kayıtlı/hukuki alan ve gösterim değeri ayrıdır; birbirini
+Geometrik alan, kullanıcının yazdığı alan (tapudaki arsa alanı gibi) ve gösterim değeri ayrıdır; birbirini
 otomatik ezmez. Analitik CAD kaynağı §15'e uyar.
-Topoloji ve resmî çıktılar bağımsız referans/kurum kabulü olmadan
+Resmî çıktılar bağımsız referans/kurum kabulü olmadan
 tamamlanmış veya mevzuata uygun diye sunulmaz.
 
 ## 8. Kod kuralları
@@ -211,37 +208,35 @@ doğrulama, çalışan bir örneği bütün ürünün tamamlanması saymayın.
 - **Ölçüm:** başlangıç ve parça açılışını üretim (release) derlemesinde ölçün. Python ve 3B sıradan 2D açılışa zorunlu
   yük olmamalı.
 
-## 23. Sayısal ve kadastral doğruluk
+## 23. Sayısal doğruluk
 
-Kaynak sınır, koordinat, alan ve hak doğruluğu performanstan önce gelir.
-f64/decimal veya ortak Rust tek başına sıfır hata/kadastral uygunluk kanıtı değildir.
+Kaynak sınır, koordinat ve alan doğruluğu performanstan önce gelir.
+f64/decimal veya ortak Rust tek başına sıfır hata kanıtı değildir.
 
 ### 23.1 Kayıpsız sayı yolu
 
 Kaynağın hassasiyet, birim, CRS/datum ve gerekiyorsa özgün ondalık değerlerini
 koruyun. Kesin decimal/rasyonel değerler `f64` ya da JSON sayısı üzerinden geçmez;
-decimal string ve pay/payda sözleşmesi kullanılır. `NUMERIC` ölçeğinin örtük
-yuvarlamasına güvenmeyin; taşma/NaN/Infinity kontrollü hatadır.
-Geometrik alan, kayıtlı alan ve gösterim ayrı anlamlardır.
+decimal string ve pay/payda sözleşmesi kullanılır. Taşma/NaN/Infinity
+kontrollü hatadır.
+Geometrik alan, yazılan alan ve gösterim ayrı anlamlardır.
 
 ### 23.2 Yuvarlama
 
 `numeric_policy_id/version`, birim, ölçek, eşitlik yönü, ara adımlar ve
 dağıtım artığı kuralı açık/sürümlü olmalı. Gösterim metni hesap girdisi değildir.
 Kütüphanenin yuvarlama varsayılanını iş kuralı yapmayın.
-Hisse/alan toplamı korunur; artığı rastgele son parsele vermeyin.
+Paylaştırılan toplam (arsa payı, alan) korunur; artığı rastgele son paya vermeyin.
 Onaysız veya belirsiz kuralda nihai kayıt tamamlanmaz.
 
 ### 23.3 Geometrik kararlar
 
 Robust/adaptive gerektiğinde exact predicates kullanın; kesin predicate
 üretilen koordinatın kesinliğini garanti etmez. Seçim piksel toleransı,
-snap/topoloji toleransı, hesap hata sınırı ve kaynak belirsizliği ayrıdır.
+kenet toleransı, hesap hata sınırı ve kaynak belirsizliği ayrıdır.
 Gizli snap/grid/repair/simplify veya büyük epsilon ile hata örtmeyin.
-Alan/uzunluk kaynaktan ve açık düzlemsel/elipsoidal/3D yöntemle hesaplanır;
-render tessellation'ı nihai ölçü değildir. CRS grid/epoch/sürümü kaydedilir;
-eksik grid'de sessiz düşük doğruluk fallback'i yapılmaz.
-Eşiği kesen hata aralığında hassasiyeti artırın; hâlâ belirsizse `needs_review`
+Alan/uzunluk kaynaktan ve açık düzlemsel ya da 3B yöntemle hesaplanır;
+render tessellation'ı nihai ölçü değildir. Eşiği kesen hata aralığında hassasiyeti artırın; hâlâ belirsizse `needs_review`
 veya atomik ret, dayanağı kayıtlı çözüm gerekir.
 
 ### 23.4 Bağımsız doğrulama
@@ -249,7 +244,7 @@ veya atomik ret, dayanağı kayıtlı çözüm gerekir.
 Bağımsız yüksek hassasiyetli referans gerekir; sonuç her platformda (macOS, Windows, Linux) aynıdır.
 Sınır, yarım değer, negatif, yakın paralel/teğet, büyük koordinat, delik/eğri,
 ortak sınır ve alan/hisse korunumu fixture'larını koruyun.
-Nihai decimal, yuvarlama yönü ve topolojik karar platformlar arasında aynı
+Nihai decimal, yuvarlama yönü ve geometrik karar platformlar arasında aynı
 olmalıdır; farkta birinin sonucunu sessiz seçmeyin. Algoritma/build, kaynak
 revision, numeric policy ve dönüşüm provenance'ı sonucu yeniden üretilebilir kılsın.
 Mevcut toleransı büyütmek veya beklenen fixture'ı hataya göre yenilemek yasaktır.
@@ -257,8 +252,6 @@ Ayrıntı: [sayısal geometri](docs/adr/sayisal-geometri.md), TODOS.md §3/§20 
 büyük koordinatta küçük ayrıntının testleri).
 
 ## 25. Yüzey ve kabuk
-
-Harita, CBS ve Yol modülleri ile modül ve istemci ayrımının kuralları kaldırıldı (ADR 9500). Kalan kurallar:
 
 1. **Her yüzey açıkça yerleşir.** Yeni panel, sekme, menü öğesi, ayar ya da komut profil tablosuna açıkça eklenir;
    tablolar joker kolsuz eşleşmedir (`apps/desktop/src/shell/module_profile.rs`).
