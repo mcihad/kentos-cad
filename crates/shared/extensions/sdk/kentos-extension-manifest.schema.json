@@ -148,7 +148,7 @@
             "null"
           ]
         },
-        "form": {
+        "drawingTool": {
           "type": [
             "string",
             "null"
@@ -312,11 +312,6 @@
         "drawingTools": {
           "items": {
             "$ref": "#/$defs/DrawingToolEntry"
-          },
-          "type": "array"
-        },
-          "items": {
-            "$ref": "#/$defs/FormEntry"
           },
           "type": "array"
         },
@@ -627,7 +622,7 @@
             "null"
           ]
         },
-        "form": {
+        "drawingTool": {
           "type": [
             "string",
             "null"

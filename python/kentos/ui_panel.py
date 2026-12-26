@@ -842,7 +842,7 @@ def card(
 
 __all__ = [
     "Choice", "choice", "file_filter", "panel", "text", "section", "divider", "text_field", "number_field", "select",
-    "layer_picker", "field_picker", "file_picker", "point_picker", "shape_picker", "feature_picker", "multi_select", "date_field", "time_field", "date_time_field", "checkbox", "button", "attachments",
-    "table", "tree",
-    "stats", "chart", "image", "card",
+    "layer_picker", "field_picker", "file_picker", "point_picker", "shape_picker", "feature_picker", "multi_select",
+    "date_field", "time_field", "date_time_field", "checkbox", "button", "attachments", "table", "tree", "stats",
+    "chart", "image", "card",
 ]
