@@ -551,5 +551,6 @@ Yan yana gelen numaralar aynı dosyadaysa aralık olarak yazılır; aralıktaki 
 | 9512 | [dosya-bicimleri](dosya-bicimleri.md) |
 | 9513 | [arayuz](arayuz.md) |
 | 9514 | [mimari-denetim](mimari-denetim.md) |
+| 9515 | [kurulum](kurulum.md) |
 
 Listede olmayan numaralar 25 Aralık 2026'da silinen kısımlarındır; metinleri git geçmişindedir.

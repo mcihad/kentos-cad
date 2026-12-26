@@ -8,7 +8,10 @@
 #
 # `heavy` runs a build, test or measurement under the shared lock
 # /tmp/kentos-heavy.lock, one at a time on this machine (CLAUDE.md §2): a
-# second one waits instead of starving the desktop.
+# second one waits instead of starving the desktop. On Linux it runs in a
+# systemd scope of its own: at most 8 cores and 10 GB, and the owner's other
+# work goes first. Over the limit the job is stopped, not the desktop.
+# KENTOS_HEAVY_UNLIMITED=1 lifts the limits (a performance measurement).
 #
 #   scripts/dev/svc.sh start <name> <command…>   start in the background
 #   scripts/dev/svc.sh stop <name…>              stop (no name: every service)
@@ -144,7 +147,19 @@ heavy() {
     echo "• ne flock ne lockf var: ağır iş kilitsiz koşuyor; aynı anda ikincisini başlatmayın" >&2
     exec "$@"
   fi
-  nice -n 10 "$@" 9>&-
+  export RUST_TEST_THREADS="${RUST_TEST_THREADS:-8}"
+  local limits=()
+  if [ -z "${KENTOS_HEAVY_UNLIMITED:-}" ] && command -v systemd-run >/dev/null 2>&1; then
+    limits=(systemd-run --user --scope --quiet --collect --expand-environment=no
+      -p CPUQuota=800% -p CPUWeight=20 -p MemoryMax=10G -p MemorySwapMax=1G --)
+    # No user manager (a container, a bare ssh session): the job runs with the lower priority only.
+    "${limits[@]}" true 2>/dev/null || limits=()
+  fi
+  ${limits[@]+"${limits[@]}"} nice -n 10 "$@" 9>&- || {
+    local code=$?
+    [ "$code" -ne 137 ] || echo "• iş durduruldu (KILL); 10 GB bellek sınırını aşmış olabilir: işi bölün" >&2
+    exit "$code"
+  }
 }
 
 cmd=${1:-}
@@ -157,7 +172,7 @@ case "$cmd" in
   status) status ;;
   heavy) heavy "$@" ;;
   *)
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
     exit 2
     ;;
 esac
