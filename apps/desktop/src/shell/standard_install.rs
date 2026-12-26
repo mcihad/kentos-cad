@@ -444,7 +444,6 @@ impl App {
 #[cfg(test)]
 pub(crate) fn scenes() -> Vec<crate::tools_screens::Scene> {
     vec![("standart-proje-kitaplik", |app| {
-        crate::files_testing::make_cad(app);
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
         settings.standard_docs = vec![kentos_commands::ProjectStandardDocument {
@@ -486,7 +485,6 @@ pub(crate) mod tests {
     #[test]
     fn a_project_library_added_in_the_window_is_searched_for_the_blocks() {
         let mut app = crate::files_testing::app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
         settings.standard_docs = vec![kentos_commands::ProjectStandardDocument { text: package() }];

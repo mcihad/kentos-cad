@@ -3,12 +3,12 @@
 //! shx_font_reference.py) puts them, at the object's line weight; what the font cannot draw blocks the PDF with
 //! `text_shx_unsupported`, and a font the project does not embed stays an explicit substitute.
 use kentos_domain::Document;
-use kentos_plot::{book, maps::MapSource};
+use kentos_plot::{book, viewports::ViewportSource};
 use kentos_scene_query::Spatial;
 use kentos_sheet::{
     SheetBook,
     display::{self, Prim},
-    pdf::MapPath,
+    pdf::ViewportPath,
     project::project_sheets,
 };
 use serde_json::{Value, json};
@@ -64,19 +64,25 @@ fn drawn(case: &Value, scale: u32, fonts: &[&str], words: Option<&str>) -> (Docu
     (doc, book)
 }
 
-/// The first sheet's map as the PDF receives it: its paths and how many texts it writes in a face.
-fn vectors(doc: &Document, book: &SheetBook, scale: f64) -> (Vec<MapPath>, usize) {
+/// The first sheet's viewport as the PDF receives it: its paths and how many texts it writes in a face.
+fn vectors(doc: &Document, book: &SheetBook, scale: f64) -> (Vec<ViewportPath>, usize) {
     let render = book::base_inputs(doc, "Test", "2026-11-06");
     let list = display::display_list(book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
     let library = book::library_of(doc);
-    let src = MapSource {
+    let src = ViewportSource {
         doc,
         store: spatial.store(),
         library: &library,
@@ -89,13 +95,13 @@ fn vectors(doc: &Document, book: &SheetBook, scale: f64) -> (Vec<MapPath>, usize
         mono: false,
         options: &[],
     };
-    let labels = kentos_plot::labels::map_labels(doc, &spatial, map);
-    let kentos_sheet::pdf::MapContent::Vector(v) = kentos_plot::maps::vector_content(
+    let labels = kentos_plot::labels::viewport_labels(doc, &spatial, viewport);
+    let kentos_sheet::pdf::ViewportContent::Vector(v) = kentos_plot::viewports::vector_content(
         &src,
-        &map.layers,
-        &map.layer_overrides,
+        &viewport.layers,
+        &viewport.layer_overrides,
         scale,
-        map.extent.unwrap(),
+        viewport.extent.unwrap(),
         &labels,
     )
     .unwrap() else {
@@ -186,7 +192,7 @@ fn the_cpu_picture_draws_the_shx_strokes() {
     let (doc, _) = drawn(&case, 20, &["kentos-uni.shx", "kentos-big.shx"], None);
     let image =
         kentos_plot::preview::page(&doc, "ground", "Test", "2026-11-06", None, 200).unwrap();
-    // The map's centre (11, 21) is the paper's (215, 125) mm; at 1:20 a ground metre is 50 mm.
+    // The viewport's centre (11, 21) is the paper's (215, 125) mm; at 1:20 a ground metre is 50 mm.
     let k = 200. / 25.4;
     let px = |x: f64, y: f64| {
         let (mx, my) = (215. + (x - 11.) * 50., 125. - (y - 21.) * 50.);
@@ -401,12 +407,18 @@ fn a_dimension_writes_its_value_in_its_styles_shx_font() {
         spatial.reload(&doc);
         let render = book::base_inputs(&doc, "Test", "2026-11-06");
         let list = display::display_list(&b, "ground", &render).unwrap();
-        let map = list
+        let viewport = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
-        let labels = kentos_plot::labels::map_labels(&doc, &spatial, map);
+        let labels = kentos_plot::labels::viewport_labels(&doc, &spatial, viewport);
         let value = labels
             .iter()
             .find(|l| l.text == "SU")
@@ -515,12 +527,18 @@ fn a_leaders_note_is_written_in_its_styles_shx_font() {
         spatial.reload(&doc);
         let render = book::base_inputs(&doc, "Test", "2026-11-06");
         let list = display::display_list(&b, "ground", &render).unwrap();
-        let map = list
+        let viewport = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
-        let labels = kentos_plot::labels::map_labels(&doc, &spatial, map);
+        let labels = kentos_plot::labels::viewport_labels(&doc, &spatial, viewport);
         let note = labels
             .iter()
             .find(|l| l.text == "SU")
@@ -596,12 +614,18 @@ fn a_tables_cells_are_written_in_its_shx_face() {
         spatial.reload(&doc);
         let render = book::base_inputs(&doc, "Test", "2026-11-06");
         let list = display::display_list(&b, "ground", &render).unwrap();
-        let map = list
+        let viewport = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
-        let labels = kentos_plot::labels::map_labels(&doc, &spatial, map);
+        let labels = kentos_plot::labels::viewport_labels(&doc, &spatial, viewport);
         let cell = labels
             .iter()
             .find(|l| l.text == "SU")

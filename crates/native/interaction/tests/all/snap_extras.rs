@@ -187,8 +187,8 @@ fn an_edge_rested_on_gives_its_direction_and_a_typed_distance_goes_along_the_par
 }
 
 #[test]
-fn an_extensions_map_tool_snaps_to_its_snap_layers_only() {
-    // A map tool's points snap to the layers its manifest names (snapLayers, docs/adr/8057 §9); they were checked and
+fn an_extensions_drawing_tool_snaps_to_its_snap_layers_only() {
+    // A drawing tool's points snap to the layers its manifest names (snapLayers, docs/adr/8057 §9); they were checked and
     // never used until 15 November 2026. Parcel 7 is on "parsel"; its corner at (−20, −10).
     use kentos_interaction::capture::{Capture, Kind};
     let mut b = bench();

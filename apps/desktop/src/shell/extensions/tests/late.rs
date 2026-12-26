@@ -72,10 +72,10 @@ fn a_late_answer_does_not_reach_a_panel_opened_again() {
 #[test]
 fn a_late_call_of_the_code_does_not_reach_a_panel_opened_again() {
     let dir = temp("gec-cagri");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
-    gis.extensions.panel_calls.push(PanelCall {
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
+    app.extensions.panel_calls.push(PanelCall {
         ext: VITRIN.into(),
         command: "yapi-ara".into(),
         params: json!({ "sorgu": "", "katman": null, "numarasiz": false }),
@@ -84,17 +84,17 @@ fn a_late_call_of_the_code_does_not_reach_a_panel_opened_again() {
             panel: "yapi-paneli".into(),
             button: "ara".into(),
             table: Some("sonuc".into()),
-            instance: gis.extensions.instance_of(VITRIN, "yapi-paneli"),
+            instance: app.extensions.instance_of(VITRIN, "yapi-paneli"),
         },
     });
-    gis.extensions.panels[0].running = Some("ara".into());
-    let package = gis
+    app.extensions.panels[0].running = Some("ara".into());
+    let package = app
         .extensions
         .registry
         .as_ref()
         .and_then(|r| r.package_dir(VITRIN))
         .unwrap();
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "yapi-ara".into(),
@@ -107,22 +107,22 @@ fn a_late_call_of_the_code_does_not_reach_a_panel_opened_again() {
         )),
     ));
     // Its own panel takes the call while it is open.
-    let own = gis.ext_panel_session(
+    let own = app.ext_panel_session(
         VITRIN,
         "panel.say",
         &json!({ "text": "Aranıyor…", "kind": "info" }),
     );
     assert_eq!(own.ok(), Some(json!({ "applied": true })));
     // Closed while it runs, opened again: another panel.
-    let _ = gis.ext_panel_close(0);
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
-    let late = gis.ext_panel_session(
+    let _ = app.ext_panel_close(0);
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
+    let late = app.ext_panel_session(
         VITRIN,
         "panel.set",
         &json!({ "id": "sorgu", "value": "Y-09" }),
     );
     assert_eq!(late.ok(), Some(json!({ "applied": false, "closed": true })));
-    let panel = gis.extensions.panel().expect("the panel opened again");
+    let panel = app.extensions.panel().expect("the panel opened again");
     assert!(
         panel.texts.get("sorgu").is_none_or(String::is_empty),
         "{:?}",

@@ -3,370 +3,125 @@
   "backend": "tiny-skia",
   "command": "node scripts/ui/snapshots.mjs --write",
   "wallClock": [
-    "onay",
-    "bildirimler",
-    "galeri-yerlesim",
-    "galeri-geri-bildirim"
+    "yerlesim",
+    "geri-bildirim"
   ],
   "images": [
     {
-      "name": "bos",
+      "name": "renkler",
       "args": [
-        "--senaryo",
-        "bos"
-      ],
-      "bytes": 215872,
-      "sha256": "9de01c3cd660092204a3f15dd7f7d5aad9f0c240e83f79798cfbb9aaa9dd47dc"
-    },
-    {
-      "name": "secim",
-      "args": [
-        "--senaryo",
-        "secim"
-      ],
-      "bytes": 231946,
-      "sha256": "041484416b59e4667563664163b21779df7052d49abfb6adab1e51d84a1d1838"
-    },
-    {
-      "name": "agac",
-      "args": [
-        "--senaryo",
-        "agac"
-      ],
-      "bytes": 205062,
-      "sha256": "a95adfcd202ee75fdd507027a367b773f0fd34cae02b142f30421cbd6a03df0f"
-    },
-    {
-      "name": "yol",
-      "args": [
-        "--senaryo",
-        "yol"
-      ],
-      "bytes": 250540,
-      "sha256": "e93bece2486043be9dfe4bc75e430b4708c7ab565d40cdc96423c04ed83a9e20"
-    },
-    {
-      "name": "sorgu",
-      "args": [
-        "--senaryo",
-        "sorgu"
-      ],
-      "bytes": 221945,
-      "sha256": "be8592475a374397aecdeb3836a6ab2a9f0724eb012192615a55c6bf955c7cf2"
-    },
-    {
-      "name": "sorgu-hata",
-      "args": [
-        "--senaryo",
-        "sorgu-hata"
-      ],
-      "bytes": 223710,
-      "sha256": "e029c1cdb6c31c002cc704df295bab73741d68180e371a39631d7dd4d60a83ee"
-    },
-    {
-      "name": "filtre",
-      "args": [
-        "--senaryo",
-        "filtre"
-      ],
-      "bytes": 238268,
-      "sha256": "d0a7c42290c1e9d7f9902c8c67ffb26df94b98f10d8f94f1c2a68a829f3ae5cf"
-    },
-    {
-      "name": "yardim",
-      "args": [
-        "--senaryo",
-        "yardim"
-      ],
-      "bytes": 328873,
-      "sha256": "488e634a3a02d0bb0e93442717b731fbf538cae1d61539c9e840dcab6a11bf84"
-    },
-    {
-      "name": "cizim",
-      "args": [
-        "--senaryo",
-        "cizim"
-      ],
-      "bytes": 223420,
-      "sha256": "971ed9e725c1edda84c5d562bb429e8faa54e9cacf5a223605d1a62366e8bff8"
-    },
-    {
-      "name": "gecmis",
-      "args": [
-        "--senaryo",
-        "gecmis"
-      ],
-      "bytes": 219117,
-      "sha256": "27497cec787a78471456600adda1ade9618c07a5b77067fd5bde70bdb9d849cf"
-    },
-    {
-      "name": "pencereler",
-      "args": [
-        "--senaryo",
-        "pencereler"
-      ],
-      "bytes": 245002,
-      "sha256": "31121ce93b84356cf07f4a5d0911bad32a2994f246308c73b1755bb0f952c44d"
-    },
-    {
-      "name": "bildirimler",
-      "args": [
-        "--senaryo",
-        "bildirimler"
-      ],
-      "bytes": 212632,
-      "sha256": "7966e733f4ad3e4e40d403f897aec3d073ed47c9f4f1ecf1707ed46823140945"
-    },
-    {
-      "name": "gorevler",
-      "args": [
-        "--senaryo",
-        "gorevler"
-      ],
-      "bytes": 215536,
-      "sha256": "0e38105007e2f1b1a1f122499395ebd10352eac542fcbb1cd17607c34079bbe5"
-    },
-    {
-      "name": "onay",
-      "args": [
-        "--senaryo",
-        "onay"
-      ],
-      "bytes": 213898,
-      "sha256": "aa0cd8d27290f423b9f7a9b088f553939bd73b491094dc1b062528195e1bd6b7"
-    },
-    {
-      "name": "bos-durumlar",
-      "args": [
-        "--senaryo",
-        "bos-durumlar"
-      ],
-      "bytes": 192429,
-      "sha256": "8a3837fd9a88a84f5c35012448a58f9baa495ca21ea11333e54bb5957c265d14"
-    },
-    {
-      "name": "sihirbaz",
-      "args": [
-        "--senaryo",
-        "sihirbaz"
-      ],
-      "bytes": 229726,
-      "sha256": "d2252ccb2d45bac60bb0c3ab13e50db1f1107c7a449072dda17524185a1d2db4"
-    },
-    {
-      "name": "ozellikler",
-      "args": [
-        "--senaryo",
-        "ozellikler"
-      ],
-      "bytes": 206483,
-      "sha256": "143f589629af3b475a3f35569b2d596e32decbf078ff0af9c9909bd19811c975"
-    },
-    {
-      "name": "yuva",
-      "args": [
-        "--senaryo",
-        "yuva"
-      ],
-      "bytes": 211818,
-      "sha256": "9672b9b4689ffdb64b654bd663eaeb690bdd1143b155f33e5678ac43a9876921"
-    },
-    {
-      "name": "duzen",
-      "args": [
-        "--senaryo",
-        "duzen"
-      ],
-      "bytes": 199349,
-      "sha256": "3dd2d32e6484bc87b2faf5393507fa76329e88acb6314f29e5f500148cd6449d"
-    },
-    {
-      "name": "mini",
-      "args": [
-        "--senaryo",
-        "mini"
-      ],
-      "bytes": 249009,
-      "sha256": "d23f98954dac45f5aeaa5c699d2cf00a1717ae5fa119386626aee45805b90b86"
-    },
-    {
-      "name": "daire",
-      "args": [
-        "--senaryo",
-        "daire"
-      ],
-      "bytes": 232980,
-      "sha256": "fd980c8de4bd6aa90c52f99a273e7347b7517506fffc9cc11a98b37b9a4b1f7a"
-    },
-    {
-      "name": "kilavuz",
-      "args": [
-        "--senaryo",
-        "kilavuz"
-      ],
-      "bytes": 199210,
-      "sha256": "ff1ab50780b7e7fc022adf00a44883d20fd23b36800a8207e9a419c11ac19384"
-    },
-    {
-      "name": "lejant",
-      "args": [
-        "--senaryo",
-        "lejant"
-      ],
-      "bytes": 233951,
-      "sha256": "1d4f7e94f59837182430266cb669384d9eaa3e62dd3af3eaa78f7936bc594797"
-    },
-    {
-      "name": "karsilastir",
-      "args": [
-        "--senaryo",
-        "karsilastir"
-      ],
-      "bytes": 225854,
-      "sha256": "a7ebea02bab07c2227e3b79eb37a0ffe3fc198e76a73dc36541d4829ef714ee7"
-    },
-    {
-      "name": "galeri-renkler",
-      "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "renkler"
       ],
-      "bytes": 184442,
-      "sha256": "5248478221783a7a0dd45bd3692a75eb013842d5d35f813be3e182aea7bd97d6"
+      "bytes": 161417,
+      "sha256": "a3d417f447c7e5d08f6d0301129d7a95e234d77c611f9de70c9bfc5efb167299"
     },
     {
-      "name": "galeri-yazi",
+      "name": "yazi",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "yazi"
       ],
-      "bytes": 173885,
-      "sha256": "5f463ce8de5db02a72fcb90dca7db2b3208751e6b9b5d7ffd17230621328cb54"
+      "bytes": 149019,
+      "sha256": "34785d4487cf9bad14297aaf22d0e808b1821a92d1fa20bb27f36db1eb280c02"
     },
     {
-      "name": "galeri-ikonlar",
+      "name": "ikonlar",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "ikonlar"
       ],
-      "bytes": 130549,
-      "sha256": "addd398d31c40f2de262127e05300bdc6a155c70ffff8c090ad7ce57edf8a367"
+      "bytes": 106541,
+      "sha256": "c56f57d0e61428a17197ba62f9b38b933cc983bb7ee9c7a92a902565a429e64e"
     },
     {
-      "name": "galeri-dugmeler",
+      "name": "dugmeler",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "dugmeler"
       ],
-      "bytes": 166472,
-      "sha256": "b0ef1f77b837ab84a18f4fe475f991571c45048d69383f78a1605e2340fe1029"
+      "bytes": 143621,
+      "sha256": "b99d7eb9aec97352b61e12b57b1d0ca272146978e57ca0e09d4d60cb923f9452"
     },
     {
-      "name": "galeri-veri",
+      "name": "veri",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "veri"
       ],
-      "bytes": 147559,
-      "sha256": "a06f343f2ec75b87ab737e44dda6267596d721a5f22964c3a7fc76f29e052512"
+      "bytes": 125521,
+      "sha256": "80fc6db616dcec94d7ed6ed8b02825569f81ac143daad21b1bcdb7bba14b1ffa"
     },
     {
-      "name": "galeri-cerceve",
+      "name": "cerceve",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "cerceve"
       ],
-      "bytes": 154835,
-      "sha256": "46b6819785bd4a1a3da943341fbbe15bff631aee0ca0a15c9e0b67cf9b79b127"
+      "bytes": 133351,
+      "sha256": "c67bc865aa43e2431cc2f32677ce0329d4308a85e373474128061aeb601abe25"
     },
     {
-      "name": "galeri-yerlesim",
+      "name": "yerlesim",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "yerlesim"
       ],
-      "bytes": 152992,
-      "sha256": "0abc1ba3d8069e98c12243c0772a5a32b23ebb6eb55b513ac6dd91a4cc814034"
+      "bytes": 128501,
+      "sha256": "8f95f8cac277c77e29670842d7bf20d5c0f9e629ec95537a42dbbcc219052a4d"
     },
     {
-      "name": "galeri-girdiler",
+      "name": "girdiler",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "girdiler"
       ],
-      "bytes": 172789,
-      "sha256": "7ea0e4411bda0363835cc25678eda7b9fe6edcc7fc1747383a1cee54ef1f1557"
+      "bytes": 140945,
+      "sha256": "5f8edf51c78b29e3a4bb580b892139a66292512b10d1021be26a7a2795abd29c"
     },
     {
-      "name": "galeri-geri-bildirim",
+      "name": "geri-bildirim",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "geri-bildirim"
       ],
-      "bytes": 158514,
-      "sha256": "8c08fda3abde969a955c91a3017450b7a0b61b1dcf7535038ea8dd91d2eca081"
+      "bytes": 137898,
+      "sha256": "90aad02bf0b392ca80440a7e69832ab930d462f6d649d62167c80ab5a84c5b23"
     },
     {
-      "name": "galeri-oznitelikler",
+      "name": "oznitelikler",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "oznitelikler"
       ],
-      "bytes": 190824,
-      "sha256": "72a20d00b986289da5d208eebf972d845843ad071268436ae3b878ba6fb0c9cc"
+      "bytes": 165299,
+      "sha256": "53f3fda3bca4c767f5c2c3f4ecf1482b735f6d973f57b671dfce6acdae6eb43e"
     },
     {
-      "name": "galeri-mekansal",
+      "name": "kitaplik",
       "args": [
-        "--senaryo",
-        "galeri",
-        "--sayfa",
-        "mekansal"
-      ],
-      "bytes": 122787,
-      "sha256": "8f65d69939f69c318135a0936df28ce99be4b7e4f34ed0e64fd6f4fa6b517c8e"
-    },
-    {
-      "name": "galeri-kitaplik",
-      "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
         "kitaplik"
       ],
-      "bytes": 326935,
-      "sha256": "675b12c5e3565210cab96d235a692f30de850d6f1ee51f981c6c5f54fc55b41f"
+      "bytes": 305186,
+      "sha256": "24c44937d5d3a7cc74c30e98ec0b838616131a80203b23c9f010097992c661d2"
     },
     {
-      "name": "galeri-sehir",
+      "name": "yapi",
       "args": [
-        "--senaryo",
-        "galeri",
         "--sayfa",
-        "sehir"
+        "yapi"
       ],
-      "bytes": 181349,
-      "sha256": "607608fc9fda309875dd39932dc92c2bdada5668b6d91a780517df70e019af3d"
+      "bytes": 149802,
+      "sha256": "c051b0d8f2e0e473a05d93d4954e63049eebb87c27678c2c2d35129d327f97e8"
+    },
+    {
+      "name": "gorunum",
+      "args": [
+        "--gorunum"
+      ],
+      "bytes": 167574,
+      "sha256": "bcb9f6dc8d88093ca016b9c278dcbe5e41244c38d27befbfcc19cf2cc2401efa"
     }
   ]
 }

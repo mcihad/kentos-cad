@@ -12,7 +12,6 @@ use super::{Button, ICON, ROW_GAP, caption_height, content_height, row_height};
 use crate::icon::{Icon, Tone, icon};
 use crate::style;
 use crate::theme::typography;
-use crate::widget::color::{self, Ramp};
 use crate::widget::context_menu::{Menu, MenuButton};
 use crate::widget::dropdown::{Dropdown, Reaction};
 use crate::widget::key_tip::{KeyTip, Place, key_tip};
@@ -179,8 +178,8 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
     }
 
     /// Sekmenin ana araçları: öbür paneller tek düğmeye katlanana kadar büyük
-    /// düğmelerini korur (Giriş'te Çizim ve Değiştir, CBS'nin Düzenle'sinde
-    /// Oluştur ve Değiştir; bkz. [`fit`](super::fit)).
+    /// düğmelerini korur (Giriş'te Çizim ve
+    /// Değiştir; bkz. [`fit`](super::fit)).
     pub fn keep(mut self, keep: bool) -> Self {
         self.keep = keep;
         self
@@ -937,8 +936,6 @@ impl<'a, Message: Clone + 'a> From<Choice<'a, Message>> for Element<'a, Message>
 pub enum Preview {
     /// Renk örneği.
     Color(Color),
-    /// Renk rampası.
-    Ramp(Ramp),
     /// İkon.
     Icon(Icon),
     /// Çizgi örneği: rengi ve kalınlığı (piksel).
@@ -1074,7 +1071,6 @@ fn preview<'a, Message: 'a>(preview: &Preview) -> Element<'a, Message> {
             .height(size.height)
             .style(style::container::swatch(*color))
             .into(),
-        Preview::Ramp(ramp) => color::preview(ramp, size.width, size.height),
         Preview::Icon(glyph) => container(icon(*glyph).size(20.0))
             .center_x(size.width)
             .center_y(size.height)

@@ -79,7 +79,7 @@ pub mod constraint_expr;
 pub mod constraints;
 #[path = "arch/covering.rs"]
 pub mod covering;
-#[path = "map/crs.rs"]
+#[path = "core/crs.rs"]
 pub mod crs;
 #[path = "arch/deliveries.rs"]
 pub mod deliveries;
@@ -93,7 +93,7 @@ pub mod document;
 pub mod ek4;
 #[path = "arch/element_types.rs"]
 pub mod element_types;
-#[path = "map/heights.rs"]
+#[path = "core/heights.rs"]
 pub mod heights;
 #[path = "core/images.rs"]
 pub mod images;

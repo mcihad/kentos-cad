@@ -1,4 +1,4 @@
-//! The styled shaders on the CPU (docs/sheet/design.md §9a): a map frame of
+//! The styled shaders on the CPU (docs/sheet/design.md §9a): a viewport frame of
 //! a sheet drawn as a picture where its drawing has something the PDF's
 //! vectors cannot write (a pattern or picture fill, a picture or text marker,
 //! a soft-edged line, a hatch too dense for paths), on the screen and in the
@@ -36,7 +36,7 @@ pub struct CpuView {
     pub px_per_m: f64,
     /// Picture pixels per CSS pixel: a `Unit::Px` length (`frame.dpr`).
     pub dpr: f64,
-    /// The map's scale denominator: the batches' scale ranges.
+    /// The viewport's scale denominator: the batches' scale ranges.
     pub scale: f64,
 }
 

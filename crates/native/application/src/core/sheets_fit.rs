@@ -92,7 +92,7 @@ fn prepare(cx: &ExecutionContext<'_>, input: &SheetsFit) -> Result<SheetsEdit, S
             Some("item".into()),
         ))
     })?[index];
-    let op = kentos_sheet::fit::map(item, bounds, input.margin_pct, input.standard_scales)
+    let op = kentos_sheet::fit::viewport(item, bounds, input.margin_pct, input.standard_scales)
         .map_err(|e| Stop::failed(error(&e.code, e.message, e.path)))?;
     Ok(SheetsEdit {
         ops: vec![serde_json::to_value(op).unwrap_or_default()],

@@ -24,13 +24,13 @@ class _NavigatorRead(LocalCommand[NavigatorRead, NavigatorReadResult, NavigatorR
     paftalarını ve çizelgelerini aralarındaki bağlarla listeler; çizimi ve kitabı
     değiştirmez. Her kat: kimliği, adı, kotu, üzerindeki nesnelerin sayısı (açıklık
     duvarının, etiket nesnesinin katında), tarifi o katı çizen görünümler ve o katı
-    çizen pafta haritaları. Her görünüm: tarifinin katı, sürümü ve ölçeği, ona bağlı
-    haritalar. Her pafta: serisi ve haritaları (bağlı görünüm, kayıp görünüm, kat,
+    çizen pafta pencereleri. Her görünüm: tarifinin katı, sürümü ve ölçeği, ona bağlı
+    pencereler. Her pafta: serisi ve pencereleri (bağlı görünüm, kayıp görünüm, kat,
     ölçek; cad.sheets.set'inkiler). Her çizelge: tablonun kimliği, neyi listelediği,
     başlığı ve listelediği nesne sayısı. unleveled katsız nesnelerin sayısıdır. uid
     verilince nesnenin nerede göründüğü: katı, onu çizen görünümler (alanının kutusu
     nesnenin kutusuyla kesişen, tarifi katını, tadilat durumunu ve türünü dışarıda
-    bırakmayan), onu çizen haritalar (cad.sheets.set'in shows'u), onu listeleyen
+    bırakmayan), onu çizen pencereler (cad.sheets.set'in shows'u), onu listeleyen
     çizelgeler ve onu adlandıran etiketler. Kutu kesişimidir: fazladan listelenebilir,
     eksik listelenmez.
     """
@@ -55,13 +55,13 @@ class _NavigatorRead(LocalCommand[NavigatorRead, NavigatorReadResult, NavigatorR
         """Proje gezgini: Projenin katlarını, adlı görünümlerini, paftalarını ve çizelgelerini
         aralarındaki bağlarla listeler; çizimi ve kitabı değiştirmez. Her kat: kimliği, adı,
         kotu, üzerindeki nesnelerin sayısı (açıklık duvarının, etiket nesnesinin katında),
-        tarifi o katı çizen görünümler ve o katı çizen pafta haritaları. Her görünüm:
-        tarifinin katı, sürümü ve ölçeği, ona bağlı haritalar. Her pafta: serisi ve
-        haritaları (bağlı görünüm, kayıp görünüm, kat, ölçek; cad.sheets.set'inkiler). Her
+        tarifi o katı çizen görünümler ve o katı çizen pafta pencereleri. Her görünüm:
+        tarifinin katı, sürümü ve ölçeği, ona bağlı pencereler. Her pafta: serisi ve
+        pencereleri (bağlı görünüm, kayıp görünüm, kat, ölçek; cad.sheets.set'inkiler). Her
         çizelge: tablonun kimliği, neyi listelediği, başlığı ve listelediği nesne sayısı.
         unleveled katsız nesnelerin sayısıdır. uid verilince nesnenin nerede göründüğü:
         katı, onu çizen görünümler (alanının kutusu nesnenin kutusuyla kesişen, tarifi
-        katını, tadilat durumunu ve türünü dışarıda bırakmayan), onu çizen haritalar
+        katını, tadilat durumunu ve türünü dışarıda bırakmayan), onu çizen pencereler
         (cad.sheets.set'in shows'u), onu listeleyen çizelgeler ve onu adlandıran etiketler.
         Kutu kesişimidir: fazladan listelenebilir, eksik listelenmez.
 

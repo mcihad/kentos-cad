@@ -1174,20 +1174,15 @@
     {"file": "broken/field-unit-in-schema-71.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/value-description-in-schema-71.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/modules-arch-newer.kcad", "sniff": "kcad", "error": "schema_version"},
-    {"file": "broken/kept-adjustments-in-schema-250.kcad", "sniff": "kcad", "error": "unknown_field"},
+    {"file": "broken/point-parts-in-schema-15.kcad", "sniff": "kcad", "error": "unknown_field"},
+    {"file": "broken/polyline-parts-in-schema-15.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/measures-in-schema-37.kcad", "sniff": "kcad", "error": "unknown_field"},
-    {"file": "broken/addresses-in-schema-40.kcad", "sniff": "kcad", "error": "unknown_field"},
-    {"file": "broken/join-views-in-schema-87.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/field-kinds-in-schema-102.kcad", "sniff": "kcad", "error": "bad_value"},
-    {"file": "broken/lineage-in-schema-99.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/annotation-in-schema-28.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/dimension-lines-in-schema-28.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/dimension-style-lines-in-schema-28.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/leader-arrow-closed-in-schema-28.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "broken/leader-arrow-size-in-schema-28.kcad", "sniff": "kcad", "error": "unknown_field"},
-    {"file": "broken/service-in-schema-30.kcad", "sniff": "kcad", "error": "unknown_field"},
-    {"file": "broken/feed-in-schema-30.kcad", "sniff": "kcad", "error": "unknown_field"},
-    {"file": "broken/connections-in-schema-30.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/variables-in-schema-35.kcad", "sniff": "kcad", "error": "unknown_field"}
   ]
 }

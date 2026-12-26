@@ -78,7 +78,7 @@ impl App {
     /// The window: a widget's own change on an event (a letter typed into a number field, a grid's cell, a chip) is
     /// drawn at the next frame, not at the next timer (kentos_ui's `presented`, docs/adr/0976).
     pub fn view(&self) -> Element<'_, Message> {
-        // A ⌘ shortcut's letter is never typed into the focused box (GIS-025: ⌘S made a field's 18 “18s”); the
+        // A ⌘ shortcut's letter is never typed into the focused box (⌘S made a field's 18 “18s”); the
         // shortcut itself goes on through the app's keyboard subscription.
         kentos_ui::widget::presented(kentos_ui::widget::command_keys(self.shell_view())).into()
     }
@@ -367,7 +367,7 @@ fn command_row(
     let Some(command) = catalog().get(ids[k]) else {
         return menu;
     };
-    // Tam ekran on says how to leave it (CBS review, docs/adr/9337).
+    // Tam ekran on says how to leave it (docs/adr/9337).
     let title = if command.id == "view.fullscreen" && checked == Some(true) {
         "Tam ekrandan çık"
     } else {
@@ -377,7 +377,7 @@ fn command_row(
     let run = enabled(command).filter(|_| !is_off);
     let mut menu = match checked {
         Some(on) if is_choice(command.id) => menu.radio(title, on, run).icon(command.icon),
-        // A switch's row has its icon beside its tick (CBS review, docs/adr/9337): Tam ekran, Çizgi kalınlığını
+        // A switch's row has its icon beside its tick (docs/adr/9337): Tam ekran, Çizgi kalınlığını
         // göster, Mevcut durum.
         Some(on) if !command.id.starts_with("tool.") => {
             menu.check(title, on, run).icon(command.icon)

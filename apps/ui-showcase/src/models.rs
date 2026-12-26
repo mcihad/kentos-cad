@@ -1,5 +1,5 @@
-//! 3B nesne tarayıcısı örneğinin kitaplığı: kentin yapıları, kent
-//! mobilyası, bitkiler, altyapı ve afet donatısı. Ağlar KentOS UI'ın yapı
+//! 3B nesne tarayıcısı örneğinin kitaplığı: yapılar, dış mekân
+//! mobilyası, bitkiler ve altyapı. Ağlar KentOS UI'ın yapı
 //! taşlarından kurulur (gerçek kitaplıkta buluttan gelecek modellerin yerini
 //! tutar); ölçüler metredir.
 
@@ -7,7 +7,6 @@ use std::rc::Rc;
 
 use iced::Color;
 
-use kentos_ui::widget::class_scale::Class;
 use kentos_ui::widget::floor_picker::Floor;
 use kentos_ui::widget::mesh::Mesh;
 use kentos_ui::widget::object_browser::{Lod, Object3d, Source};
@@ -33,7 +32,6 @@ pub fn sample_objects() -> Vec<Object3d> {
     let leaf = rgb(0x5d8f3a);
     let deep = rgb(0x3f6e33);
     let red = rgb(0xc8372d);
-    let green = rgb(0x2e8b57);
 
     let item = |id: &str, name: &str, category: &str, mesh: Mesh| {
         Object3d::new(id, name, category, Some(Rc::new(mesh)))
@@ -42,7 +40,7 @@ pub fn sample_objects() -> Vec<Object3d> {
     vec![
         item("ev-mustakil", "Müstakil ev", "Yapı", house(plaster, tile))
             .lod(Lod::Lod2)
-            .format("CityGML")
+            .format("IFC")
             .source(Source::Library)
             .tags(["konut", "beşik çatı"]),
         item(
@@ -52,9 +50,9 @@ pub fn sample_objects() -> Vec<Object3d> {
             block(concrete, plaster),
         )
         .lod(Lod::Lod1)
-        .format("CityGML")
+        .format("IFC")
         .source(Source::Project)
-        .tags(["konut", "5 kat", "deprem envanteri"]),
+        .tags(["konut", "5 kat", "betonarme"]),
         item("kule-ofis", "Ofis kulesi", "Yapı", tower(concrete, glass))
             .lod(Lod::Lod2)
             .format("IFC")
@@ -63,32 +61,27 @@ pub fn sample_objects() -> Vec<Object3d> {
             .tags(["ticari", "yüksek yapı"]),
         item("okul", "Okul", "Yapı", school(plaster, tile))
             .lod(Lod::Lod2)
-            .format("CityGML")
+            .format("IFC")
             .source(Source::Cloud)
-            .tags(["eğitim", "toplanma alanı"]),
+            .tags(["eğitim"]),
         item("cami", "Cami", "Yapı", mosque(stone, lead))
             .lod(Lod::Lod3)
             .format("glTF")
             .triangles(26_480)
             .source(Source::Cloud)
             .tags(["ibadet", "kubbe", "minare"]),
-        item("lamba", "Sokak lambası", "Kent mobilyası", lamp(metal))
+        item("lamba", "Sokak lambası", "Dış mekân", lamp(metal))
             .lod(Lod::Lod3)
             .source(Source::Library)
             .tags(["aydınlatma"]),
-        item("bank", "Park bankı", "Kent mobilyası", bench(wood, metal))
+        item("bank", "Park bankı", "Dış mekân", bench(wood, metal))
             .lod(Lod::Lod3)
             .source(Source::Library)
             .tags(["oturma", "park"]),
-        item(
-            "durak",
-            "Otobüs durağı",
-            "Kent mobilyası",
-            shelter(metal, glass),
-        )
-        .lod(Lod::Lod2)
-        .source(Source::Cloud)
-        .tags(["ulaşım"]),
+        item("durak", "Otobüs durağı", "Dış mekân", shelter(metal, glass))
+            .lod(Lod::Lod2)
+            .source(Source::Cloud)
+            .tags(["ulaşım"]),
         item("cinar", "Çınar", "Bitki", plane_tree(wood, leaf))
             .lod(Lod::Lod2)
             .source(Source::Library)
@@ -109,33 +102,6 @@ pub fn sample_objects() -> Vec<Object3d> {
             .lod(Lod::Lod3)
             .source(Source::Cloud)
             .tags(["kavşak", "sinyalizasyon"]),
-        item(
-            "tabela",
-            "Toplanma alanı tabelası",
-            "Afet",
-            sign(metal, green),
-        )
-        .lod(Lod::Lod2)
-        .source(Source::Library)
-        .tags(["AFAD", "toplanma alanı", "yönlendirme"]),
-        item(
-            "cadir",
-            "Afet çadırı",
-            "Afet",
-            tent(rgb(0xe8ecef), rgb(0x2f6fb5)),
-        )
-        .lod(Lod::Lod2)
-        .source(Source::Cloud)
-        .tags(["barınma", "geçici"]),
-        item(
-            "konteyner",
-            "Konteyner kent birimi",
-            "Afet",
-            container(rgb(0xece8dc)),
-        )
-        .lod(Lod::Lod1)
-        .source(Source::Cloud)
-        .tags(["barınma", "geçici", "konteyner kent"]),
     ]
 }
 
@@ -321,40 +287,6 @@ fn traffic_light(metal: Color) -> Mesh {
     mesh
 }
 
-fn sign(metal: Color, green: Color) -> Mesh {
-    Mesh::cuboid([0.0, 0.0, 0.0], [0.08, 0.08, 2.6], metal)
-        .merge(Mesh::cuboid([1.42, 0.0, 0.0], [1.5, 0.08, 2.6], metal))
-        .merge(Mesh::cuboid([-0.1, -0.04, 1.6], [1.6, 0.04, 2.6], green))
-        .merge(Mesh::cuboid(
-            [0.2, -0.06, 1.85],
-            [1.3, -0.04, 2.35],
-            rgb(0xf4f4f0),
-        ))
-}
-
-fn tent(fabric: Color, roof: Color) -> Mesh {
-    Mesh::gable([4.0, 3.0], 1.3, 2.5, fabric, roof)
-}
-
-fn container(shell: Color) -> Mesh {
-    Mesh::cuboid([0.0, 0.0, 0.0], [6.0, 2.4, 2.6], shell)
-        .merge(Mesh::cuboid(
-            [2.6, -0.04, 0.0],
-            [3.5, 0.0, 2.1],
-            rgb(0x6b7580),
-        ))
-        .merge(Mesh::cuboid(
-            [0.6, -0.04, 1.2],
-            [1.8, 0.0, 2.0],
-            rgb(0x7fa6b8),
-        ))
-        .merge(Mesh::cuboid(
-            [4.3, -0.04, 1.2],
-            [5.5, 0.0, 2.0],
-            rgb(0x7fa6b8),
-        ))
-}
-
 fn scale(color: Color, amount: f32) -> Color {
     Color {
         r: (color.r * amount).min(1.0),
@@ -364,7 +296,7 @@ fn scale(color: Color, amount: f32) -> Color {
     }
 }
 
-/// Şehir ve afet sayfasının yapısı: iki bodrum, zemin ve beş kat; her kat
+/// Yapı sayfasının yapısı: iki bodrum, zemin ve beş kat; her kat
 /// ayrı bir dilim. Dizinin ilki bütün katlar, sonrakiler sırasıyla katın
 /// vurgulandığı hâller (önizlemenin önbelleği seçime göre değişsin diye
 /// önceden kurulur).
@@ -408,50 +340,22 @@ pub fn floor_meshes() -> Vec<Rc<Mesh>> {
         .collect()
 }
 
-/// Hasar sınıflarının renkleri: yeşilden koyu kırmızıya (veridir; sınıfın
-/// adı ve sayısı her zaman yazar).
-pub fn damage_classes() -> Vec<Class> {
-    vec![
-        Class::new("Hasarsız", rgb(0x4fa86b)).count(612),
-        Class::new("Az hasarlı", rgb(0xc9c24f)).count(318),
-        Class::new("Orta hasarlı", rgb(0xe3923c)).count(201),
-        Class::new("Ağır hasarlı", rgb(0xd24b3e)).count(112),
-        Class::new("Göçmüş", rgb(0x7d1f24)).count(41),
-    ]
-}
-
-/// Sel senaryosunun su derinliği sınıfları: aralıklarıyla, eşit bantlı.
-pub fn depth_classes() -> Vec<Class> {
-    vec![
-        Class::new("Islak zemin", rgb(0xbfddee))
-            .note("0–0,1 m")
-            .count(2_140),
-        Class::new("Sığ", rgb(0x86bfe0))
-            .note("0,1–0,5 m")
-            .count(860),
-        Class::new("Orta", rgb(0x4a95cf)).note("0,5–1 m").count(310),
-        Class::new("Derin", rgb(0x2263a8)).note("1–2 m").count(96),
-        Class::new("Çok derin", rgb(0x133a6e))
-            .note("2 m üstü")
-            .count(18),
-    ]
-}
-
 /// Yapının katları, alttan üste: iki bodrum, zemin ve beş kat; katın rengi
-/// senaryodaki hasar sınıfı.
+/// kullanımıdır.
 pub fn building_floors() -> Vec<Floor> {
-    let classes = damage_classes();
-    let tone = |class: usize| classes[class].color;
+    let shop = rgb(0xe3923c);
+    let office = rgb(0x4a95cf);
+    let flat = rgb(0x4fa86b);
     let floor = |name: &str, index: i32| Floor::new(name, index as f32 * 3.2);
 
     vec![
         floor("−2", -2).note("Otopark"),
         floor("−1", -1).note("Sığınak"),
-        floor("Z", 0).note("Ağır hasar").tone(tone(3)),
-        floor("1", 1).note("Orta hasar").tone(tone(2)),
-        floor("2", 2).note("Orta hasar").tone(tone(2)),
-        floor("3", 3).note("Az hasar").tone(tone(1)),
-        floor("4", 4).note("Az hasar").tone(tone(1)),
-        floor("5", 5).note("Hasarsız").tone(tone(0)),
+        floor("Z", 0).note("Dükkân").tone(shop),
+        floor("1", 1).note("Ofis").tone(office),
+        floor("2", 2).note("Ofis").tone(office),
+        floor("3", 3).note("Konut").tone(flat),
+        floor("4", 4).note("Konut").tone(flat),
+        floor("5", 5).note("Konut").tone(flat),
     ]
 }

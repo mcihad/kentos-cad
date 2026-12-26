@@ -116,10 +116,10 @@ fn entries(m: &Manifest) -> Vec<Entry<'_>> {
     );
     add(
         &mut out,
-        "map_tool",
-        "harita aracı",
-        "mapTools",
-        e.map_tools
+        "drawing_tool",
+        "çizim aracı",
+        "drawingTools",
+        e.drawing_tools
             .iter()
             .map(|c| (c.id.as_str(), c.handler.as_str())),
     );

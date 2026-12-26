@@ -68,7 +68,7 @@ mod tests {
         assert_eq!(read.schedules.len(), 1);
         assert!(read.levels[0].objects > 0);
         assert_eq!(read.levels[0].views.len(), 2, "both views draw the ground floor");
-        assert_eq!(read.levels[0].maps.len(), 2, "both sheets' maps draw it");
+        assert_eq!(read.levels[0].viewports.len(), 2, "both sheets' viewports draw it");
         assert!(read.object.is_none());
 
         nav(&mut app, Event::Level(Some("kat-1".into())));
@@ -95,7 +95,7 @@ mod tests {
         assert_eq!(o.kind, "opening");
         assert_eq!(o.level.as_deref(), Some("zemin"));
         assert_eq!(o.views.len(), 2);
-        assert_eq!(o.maps.len(), 2);
+        assert_eq!(o.viewports.len(), 2);
         assert_eq!(o.schedules, vec![read.schedules[0].uid.clone()]);
         // The schedule's row selects the table.
         let table = read.schedules[0].uid.clone();

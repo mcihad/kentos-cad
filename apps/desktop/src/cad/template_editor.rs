@@ -614,7 +614,7 @@ impl App {
                     labelled("Ad", text(Some(NAME_FIELD), &f.name, "", Event::Name), None),
                     labelled(
                         "Kategori",
-                        text(None, &f.category, "Kadastro / Sınırlar", Event::Category),
+                        text(None, &f.category, "Vaziyet / Sınırlar", Event::Category),
                         None
                     ),
                 ]
@@ -760,7 +760,7 @@ impl App {
                 row![
                     labelled(
                         "Gruplar",
-                        text(None, &f.layer_groups, "Kadastro / Tapu", Event::LayerGroups),
+                        text(None, &f.layer_groups, "Vaziyet / Arsa", Event::LayerGroups),
                         None
                     ),
                     labelled(

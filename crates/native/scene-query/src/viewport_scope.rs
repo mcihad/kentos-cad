@@ -59,7 +59,7 @@ pub fn record_at<'a>(
 }
 
 pub fn visible_layers(doc: &Document, scope: &Viewport) -> std::collections::HashSet<String> {
-    kentos_sheet::layers::map_layers(
+    kentos_sheet::layers::viewport_layers(
         doc.layers().nodes(),
         &doc.settings().layer_states,
         &scope.layers,
@@ -78,7 +78,7 @@ pub fn apply_boundary(store: &mut Store, scope: &Viewport) {
         .into_iter()
         .map(|p| Vec2::new(p[0], p[1]))
         .collect::<Vec<_>>();
-    // Whatever the view hides or draws faint now (docs/adr/0716): the map's level may change without the boundary.
+    // Whatever the view hides or draws faint now (docs/adr/0716): the viewport's level may change without the boundary.
     let inside = store.touching_ring(&ring);
     store.set_scope_visible(Some(inside));
 }

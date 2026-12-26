@@ -37,7 +37,7 @@ use crate::widget::sash::Sash;
 /// Sürüklenerek verilebilecek genişlikler (12 piksellik gövde metninde).
 const WIDTHS: RangeInclusive<f32> = 240.0..=720.0;
 
-/// Genişletilirken ana alana (haritaya) bırakılan en az yer.
+/// Genişletilirken ana alana (çizime) bırakılan en az yer.
 const KEEP: f32 = 420.0;
 
 /// Panelleri alt alta dizen yan yuva. Paneller arasına bölücü çizgi konur;

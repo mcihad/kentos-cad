@@ -87,8 +87,8 @@ Schedules (§3), numbers by the display rule in the project's unit:
   name is the first name given there (a point's label, spaces aside; a
   multi-point object's later points the label and “ (2)”, “ (3)” …), its
   elevation the first given there. The unnamed take 1, 2, … in order, past
-  every name the table has. Heading: Nokta, the east axis (Y in a CBS
-  project, X in a CAD one), the north axis, Z when a place has an elevation.
+  every name the table has. Heading: Nokta, X (east),
+  Y (north), Z when a place has an elevation.
 - Alan çizelgesi: a row for every area, circle and whole ellipse (its sweep,
   (t1 − t0) mod 2π, a whole turn when 0, within 10⁻¹² of a turn): its label
   or a number (as above), its area (in m², dönüm = 1000 m², ha = 10 000 m²;
@@ -808,7 +808,7 @@ SCHEDULES = [
         METRE,
     ),
     (
-        "koordinat: CAD projesi, milimetre, kotsuz",
+        "koordinat: milimetre, kotsuz",
         "coordinates",
         [
             {"shape": {"kind": "polyline", "pts": [v(0, 0), v(1.25, 0.5), v(2.5, -0.75)]}, "paths": [path([(0, 0), (1.25, 0.5), (2.5, -0.75)])], "label": None, "attrs": {}},
@@ -849,7 +849,7 @@ SCHEDULES = [
         {"unit": "m", "areaUnit": "ha", "lengthDecimals": 2, "areaDecimals": 4},
     ),
     (
-        "alan: CAD projesi, santimetre",
+        "alan: santimetre",
         "areas",
         [polygon([(0, 0), (1.5, 0), (1.5, 0.8), (0, 0.8)], label="Oda"), other({"kind": "circle", "c": v(0, 0), "r": 0.25})],
         {"unit": "cm", "areaUnit": "m2", "lengthDecimals": 1, "areaDecimals": 1},

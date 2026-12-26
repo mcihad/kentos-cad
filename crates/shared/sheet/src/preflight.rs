@@ -4,7 +4,7 @@
 //! as operations the interface offers as a button. An export with errors
 //! asks the user to say “yine de aktar”.
 //!
-//! A value only the user can give (a template's unanswered question, a map
+//! A value only the user can give (a template's unanswered question, a viewport
 //! not placed yet, the data a legend or table waits for) is a placeholder:
 //! still a finding, marked so the interface can list them together.
 
@@ -14,7 +14,7 @@ use crate::display::{self, Note, RenderInputs};
 use crate::error::Result;
 use crate::kinds::*;
 use crate::model::*;
-use crate::ops::{ItemIds, MoveItems, Op, SetAtlas, SetItemProps};
+use crate::ops::{ItemIds, MoveItems, Op, SetItemProps};
 use crate::paper;
 use crate::scene::Scene;
 use crate::style::{TextStyle, alpha};
@@ -29,7 +29,7 @@ pub enum Severity {
     Info,
 }
 
-/// A way to put a finding right: operations the core can apply, or an action of the host (`project.crs`, `map.placeFromView`, `sheet.variables`).
+/// A way to put a finding right: operations the core can apply, or an action of the host (`project.crs`, `viewport.placeFromView`, `sheet.variables`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Fix {
@@ -61,8 +61,7 @@ pub struct Finding {
 /// The codes that are placeholders: data the user gives, not a fault of the layout.
 pub const PLACEHOLDERS: &[&str] = &[
     "value_missing",
-    "map_unplaced",
-    "table_data_missing",
+    "viewport_unplaced",
     "coordinates_missing",
     "legend_empty",
     "picture_empty",
@@ -122,27 +121,6 @@ fn action(label: &str, action: &str) -> Fix {
     }
 }
 
-/// “Sapmayı elle gir”: the north arrow's declination typed by hand from now on (the inspector
-/// then asks for it), starting, when nothing was typed yet, from the model's value to the minute
-/// (mdeg) where there is one: what the inspector's switch does. Otherwise the value is kept.
-fn by_hand(i: &Item, from: Option<i32>) -> Fix {
-    let mut kind = serde_json::json!({ "type": "northArrow", "declinationHand": true });
-    let typed = match &i.kind {
-        ItemKind::NorthArrow(n) => n.declination,
-        _ => 0,
-    };
-    if let Some(v) = from.filter(|_| typed == 0) {
-        kind["declination"] = serde_json::json!(v);
-    }
-    op_fix(
-        "Sapmayı elle gir",
-        Op::SetItemProps(SetItemProps {
-            id: i.id.clone(),
-            patch: serde_json::json!({ "kind": kind }),
-        }),
-    )
-}
-
 /// The text styles an item writes with.
 fn styles(it: &Item) -> Vec<&TextStyle> {
     fn cells<'a>(rows: &'a [TitleRow], out: &mut Vec<&'a TextStyle>) {
@@ -157,7 +135,7 @@ fn styles(it: &Item) -> Vec<&TextStyle> {
     }
     let mut out = Vec::new();
     match &it.kind {
-        ItemKind::Map(m) => out.extend(m.grids.iter().map(|g| &g.labels.style)),
+        ItemKind::Viewport(m) => out.extend(m.grids.iter().map(|g| &g.labels.style)),
         ItemKind::Text(t) => out.push(&t.style),
         ItemKind::ScaleBar(s) => out.push(&s.text),
         ItemKind::NorthArrow(n) => out.push(&n.text),
@@ -192,7 +170,7 @@ fn nearest_standard(scale: u32) -> Option<u32> {
 }
 
 /// Every finding of a sheet, errors first.
-/// How much a view's area (`width` × `height` metres, in its own turn, which the linked map follows) is larger than a map
+/// How much a view's area (`width` × `height` metres, in its own turn, which the linked viewport follows) is larger than a viewport
 /// frame's content (`rect`, paper micrometres) shows at 1:`denominator`, across and along; none when it fits within a
 /// millionth of its size.
 pub fn view_overrun(
@@ -219,12 +197,12 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
     let page = sheet.page.rect();
     let margins = sheet.page.margin_rect();
     let caps = &inputs.capabilities;
-    let maps: Vec<&Item> = scene
+    let viewports: Vec<&Item> = scene
         .all()
         .map(|(i, _)| i)
-        .filter(|i| matches!(i.kind, ItemKind::Map(_)))
+        .filter(|i| matches!(i.kind, ItemKind::Viewport(_)))
         .collect();
-    let is_map = |id: &str| maps.iter().any(|m| m.id == id);
+    let is_viewport = |id: &str| viewports.iter().any(|m| m.id == id);
     let mut has_text = false;
     for (it, master) in scene.all() {
         if !scene.shown(it) || it.is_group() {
@@ -291,13 +269,13 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                 Vec::new(),
             );
         }
-        // Links to a map.
+        // Links to a viewport.
         let link_kinds = matches!(
             it.kind,
             ItemKind::ScaleBar(_) | ItemKind::NorthArrow(_) | ItemKind::Legend(_)
         );
         if link_kinds {
-            match it.kind.map_link() {
+            match it.kind.viewport_link() {
                 None => out.add(
                     Severity::Error,
                     "broken_link",
@@ -306,7 +284,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     "Denetçide “Görünüm penceresi” alanından bağlı olduğu görünüm penceresini seçin.",
                     Vec::new(),
                 ),
-                Some(m) if !is_map(m) => out.add(
+                Some(m) if !is_viewport(m) => out.add(
                     Severity::Error,
                     "broken_link",
                     Some(it),
@@ -318,8 +296,8 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
             }
         }
         if let ItemKind::Text(t) = &it.kind
-            && let Some(m) = &t.map
-            && !is_map(m)
+            && let Some(m) = &t.viewport
+            && !is_viewport(m)
         {
             out.add(
                 Severity::Error,
@@ -333,7 +311,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                 Vec::new(),
             );
         }
-        if let ItemKind::Map(m) = &it.kind {
+        if let ItemKind::Viewport(m) = &it.kind {
             let effective = crate::viewport::effective_fixed_view(it, &inputs.named_views);
             if m.source.is_link()
                 && let Err(e) = &effective
@@ -357,7 +335,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
             {
                 out.add(
                     Severity::Warning,
-                    "map_view_cut",
+                    "viewport_view_cut",
                     Some(it),
                     format!(
                         "{} “{}” görünümünün alanını 1:{scale} ölçeğinde kesiyor: alan çerçeveden {} büyük.",
@@ -374,23 +352,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     Vec::new(),
                 );
             }
-            if let Some(o) = &m.overview_of
-                && !is_map(o)
-            {
-                out.add(
-                    Severity::Error,
-                    "broken_link",
-                    Some(it),
-                    format!(
-                        "{} silinmiş bir görünüm penceresinin genel bakışı (bağı kopuk).",
-                        named(it)
-                    ),
-                    "Genel bakışın göstereceği görünüm penceresini yeniden seçin.",
-                    Vec::new(),
-                );
-            }
             if let Ok(f) = &effective
-                && m.overview_of.is_none()
                 && !paper::standard_scales()
                     .iter()
                     .any(|s| f64::from(*s) == f.denominator())
@@ -408,7 +370,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                             Op::SetItemProps(SetItemProps {
                                 id: it.id.clone(),
                                 patch: {
-                                    let mut patch=serde_json::json!({ "kind": { "type": "map", "view": { "type": "fixed", "scale": s } } });
+                                    let mut patch=serde_json::json!({ "kind": { "type": "viewport", "view": { "scale": s } } });
                                     if f.ratio.is_some(){patch["kind"]["view"]["ratio"]=serde_json::Value::Null;}patch
                                 },
                             }),
@@ -439,7 +401,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                             "Karelajı kaldır",
                             Op::SetItemProps(SetItemProps {
                                 id: it.id.clone(),
-                                patch: serde_json::json!({ "kind": { "type": "map", "grids": [] } }),
+                                patch: serde_json::json!({ "kind": { "type": "viewport", "grids": [] } }),
                             }),
                         ),
                     ],
@@ -468,40 +430,6 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
                     ),
                 ],
             );
-        }
-        if let ItemKind::Table(t) = &it.kind
-            && let TableSource::Layer(l) = &t.source
-        {
-            if !caps.attribute_layers {
-                out.add(
-                    Severity::Error,
-                    "needs_attribute_layers",
-                    Some(it),
-                    format!("{} öznitelikli bir katman ister; projede yok.", named(it)),
-                    "Öznitelikli bir katman ekleyin ya da tabloyu sabit tabloya çevirin.",
-                    vec![op_fix(
-                        "Tabloyu kaldır",
-                        Op::RemoveItems(ItemIds {
-                            ids: vec![it.id.clone()],
-                        }),
-                    )],
-                );
-            }
-            if let Some(m) = &l.only_in_map
-                && !is_map(m)
-            {
-                out.add(
-                    Severity::Error,
-                    "broken_link",
-                    Some(it),
-                    format!(
-                        "{} silinmiş bir görünüm penceresinin içindekileri listeliyor (bağı kopuk).",
-                        named(it)
-                    ),
-                    "Tablonun görünüm penceresini yeniden seçin.",
-                    Vec::new(),
-                );
-            }
         }
         // Typefaces.
         for s in styles(it) {
@@ -585,7 +513,7 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
             }
         }
     }
-    // Items whose content runs into another's (a map, a frame or a shape under them is meant to be).
+    // Items whose content runs into another's (a viewport, a frame or a shape under them is meant to be).
     let content = |it: &Item| {
         matches!(
             it.kind,
@@ -621,24 +549,6 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
             }
         }
     }
-    // An older book's atlas: the sheet is drawn once, without it.
-    if sheet.atlas.is_some() {
-        out.add(
-            Severity::Warning,
-            "atlas_dropped",
-            None,
-            "Paftada eski bir atlas tanımı var; atlas desteklenmiyor: pafta atlassız, tek sayfa çizilir."
-                .to_owned(),
-            "Atlas tanımını kaldırın.",
-            vec![op_fix(
-                "Atlası kaldır",
-                Op::SetAtlas(SetAtlas {
-                    sheet: sheet.id.clone(),
-                    atlas: None,
-                }),
-            )],
-        );
-    }
     // Assets the book lacks or the host has no bytes for.
     for (it, _) in scene.all() {
         for sha in crate::template::used_assets(std::slice::from_ref(it)) {
@@ -673,10 +583,6 @@ pub fn preflight(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> Res
     }
     // What the layout found.
     for n in &notes {
-        // No coordinate system at all is `needs_crs` already (above).
-        if n.code == "magnetic_no_place" && !caps.georeferenced {
-            continue;
-        }
         let it = scene.item(&n.item);
         note(&mut out, n, it);
     }
@@ -737,9 +643,9 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "Bağın ifadesinin özelliğe uyan bir değer verdiğini denetleyin (sayı, metin ya da doğru/yanlış).",
             Vec::new(),
         ),
-        // A text the core writes itself (a north diagram's angles, a scale bar's line, a
-        // legend's label): it has no “Sığdır” of its own; the diagram's and the note's have
-        // already been wrapped and made as small as they may be.
+        // A text the core writes itself (a north arrow's note, a scale bar's line, a
+        // legend's label): it has no “Sığdır” of its own; the note has already been
+        // wrapped and made as small as it may be.
         "text_overflow" => match n.detail.split_once('\u{1f}') {
             Some(("written", what)) => out.add(
                 Severity::Warning,
@@ -793,7 +699,7 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
                     "Yazı bandını genişlet",
                     Op::SetItemProps(SetItemProps {
                         id: i.id.clone(),
-                        patch: serde_json::json!({ "kind": { "type": "map", "labelBand": n.detail.parse::<i64>().unwrap_or(0) + 500 } }),
+                        patch: serde_json::json!({ "kind": { "type": "viewport", "labelBand": n.detail.parse::<i64>().unwrap_or(0) + 500 } }),
                     }),
                 )]
             })
@@ -807,37 +713,13 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "Karelaj aralığını büyütün ya da 0 yapın (ölçekten seçilir).",
             Vec::new(),
         ),
-        "grid_crs_unsupported" => out.add(
-            Severity::Warning,
-            "grid_crs_unsupported",
-            it,
-            format!("{who}: başka koordinat sisteminde ({}) karelaj bu sürümde çizilmiyor.", n.detail),
-            "Karelajın koordinat sistemini görünüm penceresininkiyle aynı bırakın.",
-            Vec::new(),
-        ),
-        "grid_format_unsupported" => out.add(
-            Severity::Warning,
-            "grid_format_unsupported",
-            it,
-            format!("{who}: derece-dakika-saniye yazıları yalnız coğrafi karelajda olur; metre yazıldı."),
-            "Yazı biçimini “Metre” yapın.",
-            Vec::new(),
-        ),
-        "map_unplaced" => out.add(
+        "viewport_unplaced" => out.add(
             Severity::Error,
-            "map_unplaced",
+            "viewport_unplaced",
             it,
             format!("{who}: görünüm penceresinin yeri seçilmedi."),
             "Denetçide “Görünümden al” ile görünüm penceresinin merkezini çizim alanından alın.",
-            vec![action("Görünümden al", "map.placeFromView")],
-        ),
-        "map_atlas" => out.add(
-            Severity::Warning,
-            "map_atlas",
-            it,
-            format!("{who}: görünüm penceresi eski bir atlasın sayfalarını izliyordu; atlas desteklenmiyor, görünüm penceresi boş çizilir."),
-            "Görünüm penceresini sabit görünüme çevirin, sonra yerini çizim alanından alın.",
-            it.and_then(fixed_view).into_iter().collect(),
+            vec![action("Görünümden al", "viewport.placeFromView")],
         ),
         "picture_empty" => out.add(
             Severity::Info,
@@ -853,14 +735,6 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             it,
             format!("{who}: meridyen yakınsaması bilinmiyor; ok grid kuzeyini gösteriyor."),
             "Projenin koordinat sistemi bir TM ya da UTM dilimi olmalı.",
-            Vec::new(),
-        ),
-        "table_data_missing" => out.add(
-            Severity::Info,
-            "table_data_missing",
-            it,
-            format!("{who}: tablonun katmanı{} henüz veri vermedi.", if n.detail.is_empty() { String::new() } else { format!(" ({})", n.detail) }),
-            "Tablonun katmanını seçin; satırlar katmanın nesnelerinden gelir.",
             Vec::new(),
         ),
         "coordinates_missing" => out.add(
@@ -887,49 +761,6 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
             "Çerçeveyi genişletin ya da parça sayısını azaltın.",
             Vec::new(),
         ),
-        "magnetic_no_place" => out.add(
-            Severity::Error,
-            "magnetic_no_place",
-            it,
-            format!("{who}: manyetik sapma hesaplanamıyor: görünüm penceresinin yeri bilinmiyor (koordinat sistemi TM ya da UTM değil)."),
-            "Projeye bir TM ya da UTM koordinat sistemi seçin ya da sapmayı elle girin.",
-            {
-                let mut fixes = vec![action("Koordinat sistemi seç", "project.crs")];
-                fixes.extend(it.map(|i| by_hand(i, None)));
-                fixes
-            },
-        ),
-        "magnetic_no_date" => out.add(
-            Severity::Error,
-            "magnetic_no_date",
-            it,
-            format!("{who}: manyetik sapma için paftanın tarihi yok (@tarih)."),
-            "Paftaya ya da projeye ISO biçiminde bir “tarih” değişkeni girin (2026-10-03).",
-            vec![action("Değişkenleri aç", "sheet.variables")],
-        ),
-        "magnetic_out_of_model" => {
-            let mut parts = n.detail.split('\u{1f}');
-            let (model, year) = (
-                parts.next().unwrap_or_default(),
-                parts.next().unwrap_or_default(),
-            );
-            let value = parts.next().and_then(|v| v.parse::<i32>().ok());
-            let validity = crate::wmm::info().map_or_else(String::new, |i| {
-                format!(" ({}–{})", i.valid_from, i.valid_until)
-            });
-            out.add(
-                Severity::Warning,
-                "magnetic_out_of_model",
-                it,
-                format!("{who}: paftanın tarihi ({year}) {model} modelinin geçerlilik döneminin{validity} dışında; manyetik sapma yaklaşıktır."),
-                "Paftanın tarihini denetleyin ya da sapmayı elle girin.",
-                {
-                    let mut fixes = vec![action("Değişkenleri aç", "sheet.variables")];
-                    fixes.extend(it.map(|i| by_hand(i, value)));
-                    fixes
-                },
-            )
-        }
         "glyph_missing" => {
             let mut parts = n.detail.split('\u{1f}');
             let (chars, face, other) = (
@@ -975,34 +806,15 @@ fn note(out: &mut Out, n: &Note, it: Option<&Item>) {
     }
 }
 
-/// An older atlas's map turned into one with a fixed view, at its policy's scale.
-fn fixed_view(it: &Item) -> Option<Fix> {
-    let ItemKind::Map(m) = &it.kind else {
-        return None;
-    };
-    let MapView::Atlas(a) = &m.view else {
-        return None;
-    };
-    Some(op_fix(
-        "Sabit görünüme çevir",
-        Op::SetItemProps(SetItemProps {
-            id: it.id.clone(),
-            patch: serde_json::json!({ "kind": { "type": "map", "view": { "type": "fixed", "scale": a.policy.denominator(), "rotation": a.rotation } } }),
-        }),
-    ))
-}
-
-/// A map that leaves part of the drawing out (usage review UR-011): its fixed view of the drawing, at its scale and
+/// A viewport that leaves part of the drawing out (usage review UR-011): its fixed view of the drawing, at its scale and
 /// centre, does not take in the drawing's extent `bounds` (ground metres: min x, min y, max x, max y). A warning, not
 /// an error: a detail view leaves the rest out on purpose; the fix fits the whole drawing at the next standard scale.
-/// None for a map that holds it, an atlas map, a map of another source or a view without a centre.
+/// None for a viewport that holds it, a viewport of another source or a view without a centre.
 pub fn drawing_overrun(item: &Item, bounds: [f64; 4]) -> Option<Finding> {
-    let ItemKind::Map(m) = &item.kind else {
+    let ItemKind::Viewport(m) = &item.kind else {
         return None;
     };
-    let MapView::Fixed(view) = &m.view else {
-        return None;
-    };
+    let view = &m.view;
     if !m.source.is_drawing()
         || bounds.iter().any(|v| !v.is_finite())
         || bounds[2] < bounds[0]
@@ -1014,7 +826,7 @@ pub fn drawing_overrun(item: &Item, bounds: [f64; 4]) -> Option<Finding> {
     // The box about the view's centre that holds the drawing: the scale it needs against the one it has.
     let half_w = (bounds[0] - c.x).abs().max((bounds[2] - c.x).abs());
     let half_h = (bounds[1] - c.y).abs().max((bounds[3] - c.y).abs());
-    let frame = display::map_content_rect(item, m);
+    let frame = display::viewport_content_rect(item, m);
     if frame.width <= 0 || frame.height <= 0 {
         return None;
     }
@@ -1027,7 +839,7 @@ pub fn drawing_overrun(item: &Item, bounds: [f64; 4]) -> Option<Finding> {
     let fixes = if item.locked || m.view_locked {
         Vec::new()
     } else {
-        crate::fit::map(item, bounds, 5, true)
+        crate::fit::viewport(item, bounds, 5, true)
             .ok()
             .map(|op| vec![op_fix("Çizimin tamamını sığdır", op)])
             .unwrap_or_default()

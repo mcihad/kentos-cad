@@ -97,7 +97,7 @@ impl Designer {
                     if self
                         .book
                         .item(&item)
-                        .is_some_and(|i| matches!(i.kind, kentos_sheet::ItemKind::Map(_)))
+                        .is_some_and(|i| matches!(i.kind, kentos_sheet::ItemKind::Viewport(_)))
                     {
                         return self.enter_model(&item);
                     }
@@ -440,12 +440,12 @@ impl Designer {
                 round_um(h).max(1000),
             )
         };
-        // The new item reads the first map (a scale bar's, a legend's), or the map under it.
+        // The new item reads the first viewport (a scale bar's, a legend's), or the viewport under it.
         let link = self
             .items()
             .iter()
             .rev()
-            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::kinds::ItemKind::Viewport(_)))
             .map(|i| i.id.clone());
         let label = self
             .profile
@@ -473,15 +473,14 @@ impl Designer {
             frame,
             link,
         };
-        match new_item(self.ctx.workspace, &self.ctx.capabilities, &req) {
+        match new_item(&self.ctx.capabilities, &req) {
             Ok(mut item) => {
-                // A new map looks where the drawing area does.
-                if let (kentos_sheet::kinds::ItemKind::Map(m), Some(c)) =
+                // A new viewport looks where the drawing area does.
+                if let (kentos_sheet::kinds::ItemKind::Viewport(m), Some(c)) =
                     (&mut item.kind, self.ctx.center)
-                    && let kentos_sheet::kinds::MapView::Fixed(f) = &mut m.view
-                    && f.center.is_none()
+                    && m.view.center.is_none()
                 {
-                    f.center = Some(c);
+                    m.view.center = Some(c);
                 }
                 if self.commit(vec![Op::AddItems(AddItems {
                     to: owner,
@@ -500,7 +499,7 @@ impl Designer {
 /// A clicked new item's size by its tool, millimetres.
 fn default_size(tool: &str) -> (f64, f64) {
     match tool {
-        "map" | "overviewMap" => (120.0, 90.0),
+        "viewport" => (120.0, 90.0),
         "text" => (60.0, 12.0),
         "legend" => (50.0, 60.0),
         "scaleBar" => (60.0, 12.0),

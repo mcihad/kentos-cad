@@ -2136,7 +2136,7 @@ def document(d):
 
 def schema_of(entities, blocks=None, layers=(), settings=None, has_sheets=False, has_requests=False, has_arrays=False, has_constraints=False, has_dimension_sets=False):
     """The oldest schema that holds the drawing: 53 with associative arrays (docs/adr/0300), 44 with the project's sheet book (docs/adr/0251), 43 with a dimension's references (docs/adr/0249 §4), 42 with the project's address data, §4), 40 with an object's
-    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 37 with the settings' variables35 with a layer's filter, 34 with a layer's time
+    attachments or a layer's actions or card (docs/adr/0225), 39 with vertex measures, 37 with the settings' variables, 35 with a layer's filter, 34 with a layer's time
     setting, a scenario or a scenario layer's base
     layer, 33 with the project's networks, 32 with a layer drawn
     from a map service or one whose objects came from

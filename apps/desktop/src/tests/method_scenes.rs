@@ -1,4 +1,4 @@
-//! The pictures of docs/adr/0287 (the drawing tools' methods after the comparison with AutoCAD): the
+//! The pictures of docs/adr/0287 (the drawing tools' methods): the
 //! ribbon's menus of Yay, Dikdörtgen (with Düzgün çokgen), Elips and Revizyon bulutu in a CAD project;
 //! Yay's Başlangıç, merkez, açı, Dikdörtgen's Alan (500 m², a side of 20 m), Yardımcı çizgi's Paralel (3 m
 //! from a building's edges) and Revizyon bulutu's Nesne in use. `tools_screens` takes them in both themes at
@@ -11,7 +11,6 @@
 //! Test code only.
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, click, hover, method, open, typed};
 use crate::tools_screens::{Pointed, Scene, open_split};
 
@@ -29,7 +28,6 @@ fn ground(app: &mut App) {
         true,
     );
     open(app, o);
-    make_cad(app);
     app.tab = "home";
 }
 

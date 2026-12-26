@@ -110,7 +110,7 @@ pub(super) fn paper_widths_are_held(gpu: &mut Gpu) {
             (10_000., cap, paper_px),
             // Zoomed out to 1:500: thinner with the world.
             (cap / 5., cap, paper_px / 5.),
-            // A sheet's map, a width on the ground: swells with the world as before (the view is 128 px).
+            // A sheet's viewport, a width on the ground: swells with the world as before (the view is 128 px).
             (cap * 10., 0., paper_px * 10.),
         ]
         .into_iter()

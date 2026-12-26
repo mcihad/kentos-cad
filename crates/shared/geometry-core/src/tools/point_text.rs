@@ -2,9 +2,9 @@
 //! command line send the same text to a tool.
 //!
 //! ```text
-//! 486512.34,4420118.9   absolute: east, then north (X,Y; also ; or a space)
+//! 486512.34,4420118.9   absolute: X, then Y (also ; or a space)
 //! @12.5,-3              relative to the last point: east, then north
-//! @25<45                distance<angle (the @ may be left out): from east, counter-clockwise, in the
+//! @25<45                distance<angle (the @ may be left out), from east counter-clockwise, in the
 //!                       project's angle unit (docs/adr/0165 §4)
 //! 18.4                  a distance along the tracking line, else towards the cursor
 //! 2.5m  250cm  0.4km    a length with its metric unit, in any project (docs/adr/0266 §1)

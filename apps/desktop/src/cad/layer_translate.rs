@@ -1,4 +1,4 @@
-//! Katmanları çevir (docs/adr/0311 §5; AutoCAD's LAYTRANS): a window of
+//! Katmanları çevir (docs/adr/0311 §5): a window of
 //! rules, each a name pattern (`A-*`, `duvar*,wall*`), the standard layer it
 //! goes to and that layer's colour and weight, with the preview below: the
 //! command's plan (`cad.layers.translate`), what goes where with its objects

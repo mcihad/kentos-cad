@@ -11,10 +11,10 @@
 //! └─────┘ └─────┘ └─────┘ └─────┘               │ [   Yerleştir    ]│
 //! ```
 //!
-//! Bileşen yalnız görüntüleyicidir: nesneleri uygulama verir (kitaplık,
-//! proje ya da sonradan bulut kitaplığı). Önizleme nesnenin ağından
+//! Bileşen yalnız görüntüleyicidir: nesneleri uygulama verir (kitaplık
+//! ya da proje). Önizleme nesnenin ağından
 //! ([`Mesh`]) çizilir; ağ henüz yüklenmemişse yeri boş kalır. Ayrıntı
-//! düzeyi CityGML'in LOD kademeleridir.
+//! düzeyi kademelidir (LOD).
 //!
 //! ```ignore
 //! ObjectBrowser::new(&self.objects, self.selected, Message::ObjectSelected)
@@ -45,7 +45,7 @@ const PREVIEW: f32 = 72.0;
 const DETAIL: f32 = 268.0;
 const DETAIL_PREVIEW: f32 = 210.0;
 
-/// Ayrıntı düzeyi (CityGML LOD).
+/// Ayrıntı düzeyi (LOD).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Lod {
     /// İz: taban ve çatı izdüşümü.
@@ -118,7 +118,7 @@ pub struct Object3d {
     /// Önizlemenin ağı; henüz yüklenmemişse yok.
     pub mesh: Option<Rc<Mesh>>,
     pub lod: Lod,
-    /// Dosya biçimi (ör. glTF, IFC, CityGML).
+    /// Dosya biçimi (ör. glTF, IFC).
     pub format: String,
     /// Kaynaktaki üçgen sayısı; verilmezse önizleme ağınınki.
     pub triangles: Option<usize>,

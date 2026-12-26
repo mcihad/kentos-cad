@@ -6,12 +6,12 @@ mod files;
 mod legend_drawing;
 
 mod book;
-mod map_layers;
-mod map_levels;
-mod map_view_cut;
 mod output;
 mod ramp_levels;
 mod stair_levels;
+mod viewport_layers;
+mod viewport_levels;
+mod viewport_view_cut;
 
 mod viewport_annotations;
 

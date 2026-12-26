@@ -692,9 +692,8 @@ fn screens() {
         ("alan-bol", "areas", 10),
         ("alan-cikar", "areas", 18),
         ("alan-icine-tikla", "areas", 22),
-        // On the Harita tab, where their commands are.
-        ("harita-mesafe", "measure-area", 7),
-        ("harita-alan", "measure-area", 16),
+        ("olc-mesafe", "measure-area", 7),
+        ("olc-alan", "measure-area", 16),
     ];
     for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
         for (width, height) in [(1440.0, 900.0), (1100.0, 650.0)] {
@@ -704,13 +703,7 @@ fn screens() {
                     .settings
                     .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
                 app.apply_settings();
-                // A CBS project's ribbon (the drawings are not asked their type): Harita
-                // holds the measuring, Düzenle the drawing tools.
-                app.tab = if name.starts_with("harita-") {
-                    "map"
-                } else {
-                    "edit"
-                };
+                app.tab = "home";
                 let trace = Trace::by_id(id).expect("the trace");
                 let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
                 let mut update = |app: &mut App, message| {

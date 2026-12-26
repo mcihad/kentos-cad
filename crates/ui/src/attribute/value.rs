@@ -6,8 +6,8 @@ use std::fmt;
 use super::text;
 use super::time::{Date, DateTime, Time};
 
-/// Bir katman ya da tablo içindeki nesnenin kalıcı numarası (ArcGIS'teki
-/// OBJECTID). Nesne silinse de başka nesnelerin numarası değişmez.
+/// Bir katman ya da tablo içindeki nesnenin kalıcı numarası.
+/// Nesne silinse de başka nesnelerin numarası değişmez.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub struct ObjectId(pub u64);
 
@@ -20,7 +20,7 @@ impl fmt::Display for ObjectId {
 /// Tek bir öznitelik değeri.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub enum Value {
-    /// Değer girilmemiş (ArcGIS'teki `<Null>`).
+    /// Değer girilmemiş.
     #[default]
     Null,
     Bool(bool),

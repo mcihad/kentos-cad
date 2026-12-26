@@ -31,8 +31,7 @@ pub fn tool_icon(id: &str) -> Icon {
     match id {
         "select" => icons::SELECT,
         "pan" => icons::PAN,
-        "map" => icons::MAP,
-        "overviewMap" => icons::OVERVIEW,
+        "viewport" => icons::VIEWPORT,
         "text" => icons::TEXT,
         "legend" => icons::LEGEND,
         "scaleBar" => icons::SCALE_BAR,
@@ -162,7 +161,7 @@ impl Designer {
                 let mut m = Menu::new()
                     .item("Yeni pafta", wrap(Message::NewSheet))
                     .icon(icons::NEW);
-                // A sheet per level, each map drawing its level (docs/adr/0718).
+                // A sheet per level, each viewport drawing its level (docs/adr/0718).
                 if levels {
                     m = m
                         .item("Kat planı paftaları", wrap(Message::LevelSheets))

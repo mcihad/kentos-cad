@@ -58,7 +58,7 @@ pub(super) struct Page<'a> {
     set: (f32, f32),
     saved: Vec<(f32, f32, f32)>,
     /// The colours and line style in force, saved with `q`: a path drawn as the one before it writes none of them
-    /// again (a map's thousands of parcels share one pen).
+    /// again (a viewport's thousands of parcels share one pen).
     pen: Pen,
     pens: Vec<Pen>,
     /// What the page paints, counted as it is written (docs/adr/1090 §4).
@@ -605,7 +605,7 @@ impl<'a> Page<'a> {
     }
 
     /// A frozen glyph plan. Matrices are relative paper mm with y up;
-    /// only the map/frame's rotation and the page's unit conversion remain.
+    /// only the viewport/frame's rotation and the page's unit conversion remain.
     pub fn glyph_text(
         &mut self,
         text: &super::GlyphText,

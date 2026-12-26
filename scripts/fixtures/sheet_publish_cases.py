@@ -35,7 +35,7 @@ bad('relative destination',dict(path='relative-folder'),'invalid_file_path')
 bad('existing nonempty folder survives',{},'file_exists',dict(target='nonempty'))
 bad('preview pin moved',dict(pin=dict(revision='0',sha256='0'*64)),'pin_mismatch',status='conflict')
 bad('no sheet book',{},'no_sheets',dict(noBook=True))
-for label,prepare,code in [('missing named view after a good page',dict(missing=['section']),'missing_named_view'),('unplaced model frame after a good page',dict(unplaced=['section']),'map_unplaced')]:
+for label,prepare,code in [('missing named view after a good page',dict(missing=['section']),'missing_named_view'),('unplaced model frame after a good page',dict(unplaced=['section']),'viewport_unplaced')]:
  cases.append(dict(name=label,prepare=prepare,steps=[dict(op='plan',input=dict(path='$out',mode='separate'),result=dict(status='completed',output=dict(ready=False)),issue=code,published=False),dict(op='execute',input=dict(path='$out',mode='separate'),result=dict(status='failed',error=dict(code='publish_blocked')),published=False)]))
 bad('invalid requested dpi',dict(dpi=0),'invalid_input')
 bad('empty name pattern',dict(mode='separate',naming=''),'invalid_input')

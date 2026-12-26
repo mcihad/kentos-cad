@@ -180,7 +180,7 @@ pub(super) fn cad_sheets_create() -> CommandDescriptor {
 
 pub(super) fn cad_sheets_fit() -> CommandDescriptor {
     CommandDescriptor {
-        title: "Görünüm penceresini nesnelere sığdır".into(), summary: "Sabit görünüm penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas görünüm penceresi reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.".into(),
+        title: "Görünüm penceresini nesnelere sığdır".into(), summary: "Görünüm penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.".into(),
         aliases: vec![], effect: CommandEffect::Document,
         headless: true,
         requires: vec![CommandRequirement::Document],
@@ -195,7 +195,7 @@ pub(super) fn cad_sheets_fit() -> CommandDescriptor {
 pub(super) fn cad_sheets_levels() -> CommandDescriptor {
     CommandDescriptor {
         title: "Kat planı paftaları".into(),
-        summary: "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info."
+        summary: "Projenin her katı için bir pafta yapar: aynı şablondan (source; yok: sys:cad-mimari), görünüm penceresi o katı çizer (below: alt kat soluk), bütün görünüm pencereleri aynı zemini gösterir: seçilen katların nesnelerinin kutusu (yoksa bütün çizim), options.scale ölçeğinde ya da verilmezse sığdığı standart ölçekte; planlar kâğıtta üst üste oturur. levels: katların kimlikleri (yok: projenin bütün katları). Paftalar first'ten (yok: A-101) son rakamları artarak numaralanır, kullanılan numaralar atlanır; adı “A-101 Zemin kat planı”, çizim bilgisi numara, başlık ve Mimari › Kat planları. Bir görünüm penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_viewport, rakamla bitmeyen first bad_drawing_info."
             .into(),
         aliases: vec![],
         effect: CommandEffect::Document,
@@ -270,9 +270,9 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
                                   "size": { "width": 420000, "height": 297000 },
                                   "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
                         "items": [{
-                            "id": "harita", "name": "Görünüm penceresi",
+                            "id": "gorunum", "name": "Görünüm penceresi",
                             "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
-                            "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": 2.0, "y": 1.5 }, "scale": 50, "rotation": 0 } }
+                            "kind": { "type": "viewport", "view": { "center": { "x": 2.0, "y": 1.5 }, "scale": 50, "rotation": 0 } }
                         }]
                     }
                 }] }),
@@ -280,7 +280,7 @@ pub(super) fn cad_sheets_edit() -> CommandDescriptor {
                     "label": "Pafta ekle: Kat planı",
                     "inverse": [{ "op": "removeSheet", "id": "kat-plani" }],
                     "sheets": [{ "id": "kat-plani", "name": "Kat planı", "width": 420.0, "height": 297.0, "items": 1,
-                                 "maps": [{ "item": "harita", "name": "Görünüm penceresi", "scale": 50 }] }],
+                                 "viewports": [{ "item": "gorunum", "name": "Görünüm penceresi", "scale": 50 }] }],
                     "revision": "12"
                 })),
             },

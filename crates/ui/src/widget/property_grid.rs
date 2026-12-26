@@ -9,11 +9,11 @@
 //!
 //! ```text
 //!   ▾ Genel
-//!     Katman        │▒■ Parseller▒▒▒▒▒▒▒▒▒▒▒▒▒▾
+//!     Katman        │▒■ Mahaller▒▒▒▒▒▒▒▒▒▒▒▒▒▒▾
 //!     Renk          │▒Katmana göre▒▒▒▒▒▒▒▒▒▒▒▒▾
 //!   ▸ Geometri
 //!   ▾ Öznitelik bilgileri
-//!     Parsel        │▒12▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+//!     Mahal         │▒12▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
 //!
 //!   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //!   ▾ Bilgiler                      salt okunur
@@ -716,7 +716,7 @@ mod tests {
         fn view<'a>(open: bool) -> Element<'a, ()> {
             PropertySheet::new()
                 .section("Genel", true, ())
-                .row("Katman", value("Parseller", false, None))
+                .row("Katman", value("Mahaller", false, None))
                 .part("Bilgiler", "salt okunur", open, ())
                 .row("Nesne türü", value("Kapalı alan", false, None))
                 .section("Bu değer nereden geliyor?", true, ())

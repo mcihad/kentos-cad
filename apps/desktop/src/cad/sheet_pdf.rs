@@ -1,10 +1,10 @@
-//! A sheet PDF on the desktop (docs/sheet/design.md §9a): its maps as the
+//! A sheet PDF on the desktop (docs/sheet/design.md §9a): its viewports as the
 //! drawing's vectors — every shown layer through the style engine at the
-//! map's scale on the paper's palette (the web's map frames: line weights,
+//! viewport's scale on the paper's palette (the web's viewports: line weights,
 //! line types, point symbols and hatches as styled), turned into paths
-//! (kentos_plot, docs/adr/0252), and the drawing's text as its map frames write it
-//! (labels.rs, anchored as the web anchors it) — the drawing's faces, the
-//! system for GeoPDF, every sheet's tables and legends; written to the file
+//! (kentos_plot, docs/adr/0252), and the drawing's text as its viewports write it
+//! (labels.rs, anchored as the web anchors it) — the drawing's faces, every
+//! sheet's coordinate lists and legends; written to the file
 //! chosen, or, to print, to a file of its own opened in the system's viewer.
 
 use std::path::Path;
@@ -15,8 +15,8 @@ use kentos_sheet_ui::export::PdfHost;
 
 use crate::app::{App, Message};
 
-// A map's content, its labels' unit and the paper's palette are the plotter's (docs/adr/0252).
-pub(crate) use kentos_plot::maps::{PX_MM, paper_style};
+// A viewport's content, its labels' unit and the paper's palette are the plotter's (docs/adr/0252).
+pub(crate) use kentos_plot::viewports::{PX_MM, paper_style};
 
 /// A colour of the screen as the PDF writes it: `#rrggbb`, with its opacity `#rrggbbaa`.
 #[cfg(test)]
@@ -30,9 +30,8 @@ pub(crate) fn hex_of(c: iced::Color) -> String {
 }
 
 impl App {
-    /// What a sheet PDF takes from the desktop: the drawing's faces, the project's system as
-    /// WKT, and the inputs every sheet going is drawn with (each one's tables, coordinate lists
-    /// and legends; the screen's are the sheet in front's).
+    /// What a sheet PDF takes from the desktop: the drawing's faces and the
+    /// inputs every sheet going is drawn with (each one's coordinate lists and legends; the screen's are the sheet in front's).
     #[cfg(test)]
     pub(crate) fn sheet_pdf_host(&self) -> PdfHost {
         let mut render = self.sheets.export_inputs();
@@ -60,17 +59,13 @@ impl App {
                     sheet,
                     list.as_ref(),
                 );
-                render.tables.extend(data.tables);
+                render.viewports.extend(data.viewports);
                 render.coordinates.extend(data.coordinates);
                 render.legends.extend(data.legends);
             }
         }
         PdfHost {
             fonts: kentos_plot::fonts::pdf_fonts(),
-            crs: self
-                .document
-                .as_ref()
-                .and_then(|d| kentos_plot::inputs::pdf_crs(d.settings().srid)),
             render,
         }
     }

@@ -9,7 +9,6 @@ use iced::widget::{button, column, container, row, scrollable, space};
 use iced::{Center, Element, Fill};
 use kentos_sheet::model::{Item, Orientation, Paper};
 use kentos_sheet::preflight::Severity;
-use kentos_sheet::profile;
 use kentos_sheet::units::mm_text;
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::label;
@@ -102,8 +101,9 @@ impl Designer {
     pub fn inspector_panel(&self) -> Element<'_, Message> {
         if let Some(view) = self.active_viewport() {
             let item = self.book.item(&view.item);
-            let locked = item
-                .is_some_and(|i| matches!(&i.kind,kentos_sheet::ItemKind::Map(m) if m.view_locked));
+            let locked = item.is_some_and(
+                |i| matches!(&i.kind,kentos_sheet::ItemKind::Viewport(m) if m.view_locked),
+            );
             let body=column![
                 label::body("Model düzenleme"),
                 label::caption(item.map_or("Görünüm",|i|i.name.as_str())),
@@ -183,14 +183,7 @@ impl Designer {
             .padding(16)
             .into();
         }
-        let names = &self.profile.names;
-        let kind_name = |i: &Item| {
-            names
-                .get(profile::tool_of(i))
-                .or_else(|| names.get(i.kind.type_name()))
-                .cloned()
-                .unwrap_or_else(|| i.kind.label().to_owned())
-        };
+        let kind_name = |i: &Item| i.kind.label().to_owned();
         // The head: one item's kind and name, or how many of which kinds.
         let (glyph, title, sub) = if let [one] = chosen.as_slice() {
             let k = kind_name(one);
@@ -337,72 +330,29 @@ impl Designer {
                 Message::Section("kind"),
             ));
             if self.open_section("kind") {
-                if let Some(row) = self.map_row(&chosen, editable) {
+                if let Some(row) = self.viewport_row(&chosen, editable) {
                     col = col.push(row);
                 }
-                // A north arrow's declination part stands after “Biçim”, the value typed by hand
-                // and its year after it with their hint.
-                let north = self.north_part(&chosen, editable);
-                let len = self.kind_fields.len();
-                let after_style = self
-                    .kind_fields
-                    .iter()
-                    .position(|kf| kf.prop.path == ["kind", "style"])
-                    .map_or(len, |i| i + 1);
-                let typed_end = (after_style..len)
-                    .take_while(|&i| {
-                        matches!(
-                            self.kind_fields[i].prop.path,
-                            ["kind", "declination"] | ["kind", "declinationYear"]
-                        )
-                    })
-                    .last()
-                    .map_or(after_style, |i| i + 1);
-                let fields = |range: std::ops::Range<usize>| {
-                    let mut insp = Inspector::new(&self.inspector, Message::Inspector)
-                        .toolbar(false)
-                        .help(false);
-                    for (id, kf) in self.kind_fields.iter().enumerate() {
-                        if range.contains(&id) {
-                            insp = insp.field(id, &kf.field, &kf.value);
-                            if kf.varies {
-                                insp = insp.varies(id);
-                            }
-                        }
+                let mut insp = Inspector::new(&self.inspector, Message::Inspector)
+                    .toolbar(false)
+                    .help(false);
+                for (id, kf) in self.kind_fields.iter().enumerate() {
+                    insp = insp.field(id, &kf.field, &kf.value);
+                    if kf.varies {
+                        insp = insp.varies(id);
                     }
-                    container(insp).padding([2, 4])
-                };
+                }
                 if let Some(part) = self.coordinate_part(&chosen, editable) {
                     col = col.push(part);
                 }
-                match north {
-                    Some(part) => {
-                        col = col.push(fields(0..after_style)).push(part);
-                        if typed_end > after_style {
-                            col = col.push(fields(after_style..typed_end)).push(
-                                container(
-                                    label::caption(
-                                        "Doğu artı, batı eksi; yıl kâğıtta “elle, 2024” diye yazılır.",
-                                    )
-                                    .style(style::text::muted),
-                                )
-                                .padding([0, 16])
-                                .width(Fill),
-                            );
-                        }
-                        if typed_end < len {
-                            col = col.push(fields(typed_end..len));
-                        }
-                    }
-                    None => col = col.push(fields(0..len)),
-                }
+                col = col.push(container(insp).padding([2, 4]));
                 if let Some(row) = self.picture_row(&chosen, editable) {
                     col = col.push(row);
                 }
-                if let Some(part) = self.map_level_part(&chosen, editable) {
+                if let Some(part) = self.viewport_level_part(&chosen, editable) {
                     col = col.push(part);
                 }
-                if let Some(part) = self.map_layers_part(&chosen, editable) {
+                if let Some(part) = self.viewport_layers_part(&chosen, editable) {
                     col = col.push(part);
                 }
             }
@@ -527,104 +477,6 @@ impl Designer {
         col.push(data).into()
     }
 
-    /// A north arrow's declination (design §8a): what the
-    /// paper writes and from what (the core's `north_info`: the World Magnetic Model at the map's
-    /// centre on the sheet's date), the date it is for and where that comes from with the way to
-    /// change it; “Sapmayı elle gir”, and the value typed by hand with its year. Several arrows
-    /// chosen: a line saying it is shown for one.
-    fn north_part(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
-        use crate::inspect::{by_hand, date_hint, declination_text, shows_magnetic, value_hint};
-        use crate::message::NorthMessage;
-        use kentos_sheet::kinds::ItemKind;
-        let arrows: Vec<&kentos_sheet::kinds::NorthArrowItem> = chosen
-            .iter()
-            .filter_map(|i| match &i.kind {
-                ItemKind::NorthArrow(k) => Some(k),
-                _ => None,
-            })
-            .collect();
-        if arrows.is_empty() || arrows.len() != chosen.len() {
-            return None;
-        }
-        if let [k] = arrows.as_slice() {
-            if !shows_magnetic(k) {
-                return None;
-            }
-            let hand = by_hand(k);
-            let info = self
-                .north_info
-                .as_ref()
-                .filter(|(id, _)| *id == chosen[0].id)
-                .and_then(|(_, i)| i.as_ref());
-            let mut part = column![].spacing(4).padding([6, 4]);
-            match info {
-                None => part = part.push(hint("Manyetik sapma şimdi okunamadı.".into())),
-                Some(info) => {
-                    let known = info.declination.is_some() && info.missing.is_none();
-                    let value = label::body(declination_text(info));
-                    part = part.push(labelled(
-                        "Manyetik sapma",
-                        if known {
-                            value.into()
-                        } else {
-                            value.style(crate::gallery::warning).into()
-                        },
-                        value_hint(info, hand),
-                    ));
-                    if !hand {
-                        let variables = tip(
-                            button(
-                                row![
-                                    icon(crate::icons::VARIABLES).size(14.0),
-                                    label::caption("Değişkenler…")
-                                ]
-                                .spacing(4)
-                                .align_y(Center),
-                            )
-                            .on_press_maybe(editable.then_some(Message::Variables(
-                                crate::variables::VariablesMessage::Open,
-                            )))
-                            .padding(kentos_ui::theme::metrics::action_small())
-                            .style(style::button::secondary),
-                            Tip::new("Tarihi değiştir").body(
-                                "Paftaya ya da projeye ISO biçiminde bir “tarih” değişkeni girin (2026-10-03); sapma o günün değeriyle yazılır.",
-                            ),
-                            iced::widget::tooltip::Position::Bottom,
-                        );
-                        part = part.push(labelled(
-                            "Hesap tarihi",
-                            row![
-                                label::body(info.date.clone().unwrap_or_else(|| "—".into()))
-                                    .font(kentos_ui::theme::typography::mono())
-                                    .width(Fill),
-                                variables,
-                            ]
-                            .spacing(8)
-                            .align_y(Center)
-                            .into(),
-                            date_hint(info),
-                        ));
-                    }
-                }
-            }
-            let switch = if editable {
-                Switch::new(hand, |on| Message::North(NorthMessage::Hand(on)))
-            } else {
-                Switch::disabled(hand)
-            };
-            part = part.push(PropertySheet::new().row("Sapmayı elle gir", Cell::padded(switch)));
-            part = part.push(hint(
-                "Kapalıyken sapma modelden hesaplanır; açıkken buraya girilen değer kullanılır ve kâğıtta “elle” yazılır.".into(),
-            ));
-            return Some(part.into());
-        }
-        // Several arrows: the declination is shown for one.
-        arrows
-            .iter()
-            .all(|k| shows_magnetic(k))
-            .then(|| hint("Manyetik sapma tek kuzey oku seçiliyken gösterilir.".into()))
-    }
-
     /// Picture frames: the picture they show and “Resim seç…”.
     /// A coordinate list's source and names (docs/adr/0206 §2):
     /// Noktalar (the objects taken, a layer, or the drawing's choice now), what it gives in the
@@ -733,13 +585,17 @@ impl Designer {
         )
     }
 
-    /// One map's level (docs/adr/0716) while the project has levels: Kat (Bütün katlar, or a level: its plan) and Alt kat
+    /// One viewport's level (docs/adr/0716) while the project has levels: Kat (Bütün katlar, or a level: its plan) and Alt kat
     /// soluk (the level under it faint); a level the project no longer has is said so.
-    fn map_level_part(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
+    fn viewport_level_part(
+        &self,
+        chosen: &[&Item],
+        editable: bool,
+    ) -> Option<Element<'_, Message>> {
         use kentos_sheet::kinds::ItemKind;
         use kentos_ui::widget::select::{Choice, Select};
         let [one] = chosen else { return None };
-        let ItemKind::Map(m) = &one.kind else {
+        let ItemKind::Viewport(m) = &one.kind else {
             return None;
         };
         let levels = self.ctx.levels.clone();
@@ -761,7 +617,7 @@ impl Designer {
         let ids: Vec<String> = levels.iter().map(|(id, _)| id.clone()).collect();
         let kept = m.level.as_ref().map(|l| l.id.clone());
         let choose = Select::new(labels.into_iter().map(Choice::new), at, move |i| {
-            Message::MapLevel(match i {
+            Message::ViewportLevel(match i {
                 0 => None,
                 i => ids.get(i - 1).cloned().or_else(|| kept.clone()),
             })
@@ -778,32 +634,37 @@ impl Designer {
         let mut col = column![labelled("Kat", choose.into(), said)].spacing(6);
         if m.level.is_some() {
             let below = Switch::new(m.level.as_ref().is_some_and(|l| l.below), |on| {
-                Message::MapLevelBelow(on)
+                Message::ViewportLevelBelow(on)
             })
             .label("Alt kat soluk");
             col = col.push(container(below).padding([0, 12]));
         }
-        // A locked map is not patched (`patch_map_layers`); its choices show what it is.
+        // A locked viewport is not patched (`patch_viewport_layers`); its choices show what it is.
         let _ = editable;
         Some(container(col).padding([4, 4]).into())
     }
 
-    /// One map's own layers (docs/adr/0314 §1): Katman durumu (a layer state of the project in this map only, or the
+    /// One viewport's own layers (docs/adr/0314 §1): Katman durumu (a layer state of the project in this viewport only, or the
     /// drawing's), and a card per overridden layer: Dondur, Yazdır, Renk, Kalınlık, Çizgi tipi, Kaldır; Katman ekle
     /// lists the layers not overridden yet. The drawing's layers stay as they are.
-    fn map_layers_part(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
+    fn viewport_layers_part(
+        &self,
+        chosen: &[&Item],
+        editable: bool,
+    ) -> Option<Element<'_, Message>> {
         use crate::message::OverrideEdit;
-        use kentos_sheet::kinds::{ItemKind, MapLayers};
+        use kentos_sheet::kinds::{ItemKind, ViewportLayers};
         use kentos_ui::widget::select::{Choice, Select};
         let [one] = chosen else { return None };
-        let ItemKind::Map(m) = &one.kind else {
+        let ItemKind::Viewport(m) = &one.kind else {
             return None;
         };
         let states = self.ctx.layer_states.clone();
         let mut labels = vec!["Çizimdeki gibi".to_owned()];
         labels.extend(states.iter().cloned());
         let at = match &m.layers {
-            MapLayers::Theme(t) => match states.iter().position(|s| s.trim() == t.name.trim()) {
+            ViewportLayers::Theme(t) => match states.iter().position(|s| s.trim() == t.name.trim())
+            {
                 Some(i) => Some(i + 1),
                 None => {
                     labels.push(format!("{} (projede yok)", t.name));
@@ -814,13 +675,13 @@ impl Designer {
         };
         let kept = states.clone();
         let state = Select::new(labels.into_iter().map(Choice::new), at, move |i| {
-            Message::MapLayerState(i.checked_sub(1).and_then(|i| kept.get(i).cloned()))
+            Message::ViewportLayerState(i.checked_sub(1).and_then(|i| kept.get(i).cloned()))
         })
         .searchable(false);
         let said = match &m.layers {
-            MapLayers::Theme(_) => "Durumun görünürlüğü, dondurması, yazdırması ve sakladığı görünüşler yalnız bu görünüm penceresinde.".to_owned(),
-            MapLayers::List(_) => "Görünüm penceresi seçilen katmanları gösterir.".to_owned(),
-            MapLayers::All(_) => "Çizimin katmanları olduğu gibi.".to_owned(),
+            ViewportLayers::Theme(_) => "Durumun görünürlüğü, dondurması, yazdırması ve sakladığı görünüşler yalnız bu görünüm penceresinde.".to_owned(),
+            ViewportLayers::List(_) => "Görünüm penceresi seçilen katmanları gösterir.".to_owned(),
+            ViewportLayers::All(_) => "Çizimin katmanları olduğu gibi.".to_owned(),
         };
         let mut col = column![labelled("Katman durumu", state.into(), said)].spacing(6);
         let name_of = |id: &str| {
@@ -860,7 +721,7 @@ impl Designer {
         ];
         for (k, o) in m.layer_overrides.iter().enumerate() {
             let frozen = Switch::new(o.frozen, move |on| {
-                Message::MapOverride(k, OverrideEdit::Frozen(on))
+                Message::ViewportOverride(k, OverrideEdit::Frozen(on))
             })
             .label("Dondur");
             let plot_at = match o.plot {
@@ -872,7 +733,7 @@ impl Designer {
                 ["Yazdır: katmana göre", "Yazdır", "Yazdırma"].map(Choice::new),
                 Some(plot_at),
                 move |i| {
-                    Message::MapOverride(
+                    Message::ViewportOverride(
                         k,
                         OverrideEdit::Plot([None, Some(true), Some(false)][i.min(2)]),
                     )
@@ -893,7 +754,7 @@ impl Designer {
                 colors.into_iter().map(|(n, _)| Choice::new(n)),
                 color_at,
                 move |i| {
-                    Message::MapOverride(
+                    Message::ViewportOverride(
                         k,
                         OverrideEdit::Color(picked.get(i).and_then(|(_, c)| c.clone())),
                     )
@@ -904,7 +765,7 @@ impl Designer {
                 WEIGHTS.iter().map(|(n, _)| Choice::new(*n)),
                 weight_at,
                 move |i| {
-                    Message::MapOverride(
+                    Message::ViewportOverride(
                         k,
                         OverrideEdit::Weight(WEIGHTS.get(i).and_then(|(_, w)| *w)),
                     )
@@ -934,14 +795,14 @@ impl Designer {
                 lines.into_iter().map(|(n, _)| Choice::new(n)),
                 line_at,
                 move |i| {
-                    Message::MapOverride(
+                    Message::ViewportOverride(
                         k,
                         OverrideEdit::Line(picked.get(i).and_then(|(_, v)| v.clone())),
                     )
                 },
             );
             let remove = button(icon(Icon::Close).size(12.0))
-                .on_press_maybe(editable.then_some(Message::MapOverrideRemove(k)))
+                .on_press_maybe(editable.then_some(Message::ViewportOverrideRemove(k)))
                 .padding(kentos_ui::theme::metrics::icon_small(12.0))
                 .style(style::button::ghost);
             let card = column![
@@ -985,7 +846,7 @@ impl Designer {
                 free.into_iter().map(|(_, n)| Choice::new(n)),
                 None,
                 move |i| {
-                    Message::MapOverrideAdd(
+                    Message::ViewportOverrideAdd(
                         names.get(i).map(|(id, _)| id.clone()).unwrap_or_default(),
                     )
                 },
@@ -996,12 +857,12 @@ impl Designer {
         Some(container(col).padding([4, 4]).into())
     }
 
-    /// Fixed maps' scale and centre from the drawing (docs/adr/0206 §1):
-    /// Çizim ölçeğini al (off when every map is at it), Görünüme sığdır and Görünümden al (off
+    /// Fixed viewports' scale and centre from the drawing (docs/adr/0206 §1):
+    /// Çizim ölçeğini al (off when every viewport is at it), Görünüme sığdır and Görünümden al (off
     /// without a drawing area); the scale typed above stays.
-    fn map_row(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
-        use crate::inspect::fixed_map;
-        if chosen.is_empty() || !chosen.iter().all(|i| fixed_map(i).is_some()) {
+    fn viewport_row(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
+        use crate::inspect::fixed_viewport;
+        if chosen.is_empty() || !chosen.iter().all(|i| fixed_viewport(i).is_some()) {
             return None;
         }
         let plot = self
@@ -1012,7 +873,7 @@ impl Designer {
         let at_plot = plot.is_some_and(|p| {
             chosen
                 .iter()
-                .all(|i| fixed_map(i).is_some_and(|v| v.denominator() == p))
+                .all(|i| fixed_viewport(i).is_some_and(|v| v.denominator() == p))
         });
         let has_view = self.ctx.center.is_some();
         let fit_view = self.ctx.center.is_some() && self.ctx.view_size.is_some();
@@ -1030,7 +891,7 @@ impl Designer {
                 editable
                     && chosen
                         .iter()
-                        .all(|i| matches!(&i.kind,kentos_sheet::ItemKind::Map(m)if !m.view_locked&&!m.source.is_link()))
+                        .all(|i| matches!(&i.kind,kentos_sheet::ItemKind::Viewport(m)if !m.view_locked&&!m.source.is_link()))
             }))
             .padding(kentos_ui::theme::metrics::action_small())
             .style(style::button::secondary)
@@ -1039,18 +900,18 @@ impl Designer {
         let source_editable = editable
             && chosen
                 .iter()
-                .all(|i| matches!(&i.kind,kentos_sheet::ItemKind::Map(m)if !m.view_locked));
+                .all(|i| matches!(&i.kind,kentos_sheet::ItemKind::Viewport(m)if !m.view_locked));
         let camera_editable = source_editable
-            && chosen
-                .iter()
-                .all(|i| !matches!(&i.kind,kentos_sheet::ItemKind::Map(m) if m.source.is_link()));
+            && chosen.iter().all(
+                |i| !matches!(&i.kind,kentos_sheet::ItemKind::Viewport(m) if m.source.is_link()),
+            );
         let source: Element<'_, Message> = if let [one] = chosen {
             use kentos_sheet::viewport::{ScaleRatio, SetViewport, Source};
             use kentos_ui::widget::select::{Choice, Select};
-            let kentos_sheet::ItemKind::Map(map) = &one.kind else {
+            let kentos_sheet::ItemKind::Viewport(viewport) = &one.kind else {
                 return None;
             };
-            let stored = crate::inspect::fixed_map(one)?;
+            let stored = crate::inspect::fixed_viewport(one)?;
             let effective =
                 kentos_sheet::viewport::effective_fixed_view(one, &self.ctx.named_views).ok();
             let view = effective.as_ref().unwrap_or(stored);
@@ -1068,7 +929,7 @@ impl Designer {
             }
             let selected = choices
                 .iter()
-                .position(|s| match (s, &map.source) {
+                .position(|s| match (s, &viewport.source) {
                     (Source::Drawing, Source::Drawing) => true,
                     (Source::ViewSnapshot { view: a }, Source::ViewSnapshot { view: b }) => {
                         kentos_sheet::viewport::view_key(a) == kentos_sheet::viewport::view_key(b)
@@ -1086,10 +947,11 @@ impl Designer {
                 .unwrap_or_else(|| {
                     labels.push(format!(
                         "{} ({} bulunamadı)",
-                        map.source
+                        viewport
+                            .source
                             .captured_view()
                             .map_or("Görünüm", |v| v.name.as_str()),
-                        if map.source.is_link() {
+                        if viewport.source.is_link() {
                             "bağlantı"
                         } else {
                             "kopya"
@@ -1111,7 +973,7 @@ impl Designer {
                     }),
                     Some(selected),
                     move |index| {
-                        Message::MapConfigure(Box::new(SetViewport {
+                        Message::ViewportConfigure(Box::new(SetViewport {
                             id: id.clone(),
                             source: Some(kept.get(index).cloned().unwrap_or(Source::Drawing)),
                             ..Default::default()
@@ -1156,7 +1018,7 @@ impl Designer {
                     }),
                     Some(picked),
                     move |index| {
-                        Message::MapConfigure(Box::new(SetViewport {
+                        Message::ViewportConfigure(Box::new(SetViewport {
                             id: preset_id.clone(),
                             ratio: presets.get(index).copied(),
                             ..Default::default()
@@ -1170,15 +1032,15 @@ impl Designer {
             };
             let lock_id = one.id.clone();
             let lock = if editable && !one.locked {
-                Switch::new(map.view_locked, move |on| {
-                    Message::MapConfigure(Box::new(SetViewport {
+                Switch::new(viewport.view_locked, move |on| {
+                    Message::ViewportConfigure(Box::new(SetViewport {
                         id: lock_id.clone(),
                         locked: Some(on),
                         ..Default::default()
                     }))
                 })
             } else {
-                Switch::disabled(map.view_locked)
+                Switch::disabled(viewport.view_locked)
             }
             .label("Görünüm kilidi");
             let shown_ratio = view.ratio.map_or_else(
@@ -1187,22 +1049,22 @@ impl Designer {
             );
             let frame_id = one.id.clone();
             let frame_plot = if editable && !one.locked {
-                Switch::new(map.frame_plot, move |on| {
-                    Message::MapConfigure(Box::new(SetViewport {
+                Switch::new(viewport.frame_plot, move |on| {
+                    Message::ViewportConfigure(Box::new(SetViewport {
                         id: frame_id.clone(),
                         frame_plot: Some(on),
                         ..Default::default()
                     }))
                 })
             } else {
-                Switch::disabled(map.frame_plot)
+                Switch::disabled(viewport.frame_plot)
             }
             .label("Çerçeve baskıya çıksın");
             let annotation_id = one.id.clone();
             let physical = view.denominator();
             let annotation = if editable && !one.locked {
-                Switch::new(map.annotation_scale.is_none(), move |automatic| {
-                    Message::MapConfigure(Box::new(SetViewport {
+                Switch::new(viewport.annotation_scale.is_none(), move |automatic| {
+                    Message::ViewportConfigure(Box::new(SetViewport {
                         id: annotation_id.clone(),
                         annotation: Some(if automatic {
                             kentos_sheet::viewport::AnnotationScale::Auto
@@ -1215,45 +1077,46 @@ impl Designer {
                     }))
                 })
             } else {
-                Switch::disabled(map.annotation_scale.is_none())
+                Switch::disabled(viewport.annotation_scale.is_none())
             }
             .label("Açıklamalar görünüm ölçeğini izlesin");
-            let representation: Element<'_, Message> = if let Some(scale) = map.annotation_scale {
-                let mut choices = self
-                    .ctx
-                    .annotation_scales
-                    .iter()
-                    .map(|s| Choice::new(format!("1:{s}")))
-                    .collect::<Vec<_>>();
-                let selected = self
-                    .ctx
-                    .annotation_scales
-                    .iter()
-                    .position(|s| *s == scale)
-                    .unwrap_or_else(|| {
-                        choices.push(Choice::new(format!("1:{scale} (temsil yok)")).disabled());
-                        choices.len() - 1
-                    });
-                let scales = self.ctx.annotation_scales.clone();
-                let id = one.id.clone();
-                if editable && !one.locked {
-                    Select::new(choices, Some(selected), move |i| {
-                        Message::MapConfigure(Box::new(SetViewport {
-                            id: id.clone(),
-                            annotation: Some(kentos_sheet::viewport::AnnotationScale::Fixed {
-                                scale: scales.get(i).copied().unwrap_or(scale),
-                            }),
-                            ..Default::default()
-                        }))
-                    })
-                    .into()
+            let representation: Element<'_, Message> =
+                if let Some(scale) = viewport.annotation_scale {
+                    let mut choices = self
+                        .ctx
+                        .annotation_scales
+                        .iter()
+                        .map(|s| Choice::new(format!("1:{s}")))
+                        .collect::<Vec<_>>();
+                    let selected = self
+                        .ctx
+                        .annotation_scales
+                        .iter()
+                        .position(|s| *s == scale)
+                        .unwrap_or_else(|| {
+                            choices.push(Choice::new(format!("1:{scale} (temsil yok)")).disabled());
+                            choices.len() - 1
+                        });
+                    let scales = self.ctx.annotation_scales.clone();
+                    let id = one.id.clone();
+                    if editable && !one.locked {
+                        Select::new(choices, Some(selected), move |i| {
+                            Message::ViewportConfigure(Box::new(SetViewport {
+                                id: id.clone(),
+                                annotation: Some(kentos_sheet::viewport::AnnotationScale::Fixed {
+                                    scale: scales.get(i).copied().unwrap_or(scale),
+                                }),
+                                ..Default::default()
+                            }))
+                        })
+                        .into()
+                    } else {
+                        label::caption(format!("Açıklama temsili 1:{scale}")).into()
+                    }
                 } else {
-                    label::caption(format!("Açıklama temsili 1:{scale}")).into()
-                }
-            } else {
-                label::caption(format!("Açıklama temsili: görünümdeki 1:{physical}")).into()
-            };
-            let clip_name = match &map.clip {
+                    label::caption(format!("Açıklama temsili: görünümdeki 1:{physical}")).into()
+                };
+            let clip_name = match &viewport.clip {
                 kentos_sheet::clip::Clip::Frame => "Tam çerçeve",
                 kentos_sheet::clip::Clip::Rectangle { .. } => "Dikdörtgen sınır",
                 kentos_sheet::clip::Clip::Polygon { .. } => "Çokgen sınır",
@@ -1289,7 +1152,7 @@ impl Designer {
                         "Oran belirt"
                     },
                     crate::icons::PLOT_SCALE,
-                    camera_editable.then_some(Message::MapConfigure(Box::new(ratio)))
+                    camera_editable.then_some(Message::ViewportConfigure(Box::new(ratio)))
                 ),
                 label::caption(format!("Ölçek {shown_ratio}"))
             ]
@@ -1306,7 +1169,7 @@ impl Designer {
                     action(
                         "Çizim ölçeğini al",
                         crate::icons::PLOT_SCALE,
-                        (plot.is_some() && !at_plot).then_some(Message::MapScaleFromDrawing),
+                        (plot.is_some() && !at_plot).then_some(Message::ViewportScaleFromDrawing),
                     ),
                     action(
                         "Çizime sığdır",
@@ -1314,7 +1177,7 @@ impl Designer {
                         self.ctx
                             .drawing_bounds
                             .is_some()
-                            .then_some(Message::MapFitDrawing),
+                            .then_some(Message::ViewportFitDrawing),
                     ),
                     action(
                         "Seçime sığdır",
@@ -1322,17 +1185,17 @@ impl Designer {
                         self.ctx
                             .selection_bounds
                             .is_some()
-                            .then_some(Message::MapFitSelection),
+                            .then_some(Message::ViewportFitSelection),
                     ),
                     action(
                         "Görünüme sığdır",
                         crate::icons::ZOOM_EXTENTS,
-                        fit_view.then_some(Message::MapFitView),
+                        fit_view.then_some(Message::ViewportFitView),
                     ),
                     action(
                         "Görünümden al",
                         crate::icons::TARGET,
-                        has_view.then_some(Message::MapCentreFromView),
+                        has_view.then_some(Message::ViewportCentreFromView),
                     ),
                 ]
                 .spacing(6)

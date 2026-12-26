@@ -138,11 +138,8 @@ pub fn rows(
                 if !scene.shown(item) || !printable {
                     continue;
                 }
-                if let ItemKind::Map(m) = &item.kind {
-                    if m.overview_of.is_some()
-                        || (m.source.is_drawing()
-                            && matches!(&m.view, crate::MapView::Fixed(v) if v.center.is_none()))
-                    {
+                if let ItemKind::Viewport(m) = &item.kind {
+                    if m.source.is_drawing() && m.view.center.is_none() {
                         continue;
                     }
                     let view = match &m.source {

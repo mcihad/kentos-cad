@@ -483,7 +483,7 @@ fn perf() {
     let doc = &app.document.as_ref().expect("open").model;
     let labels = Labels {
         doc,
-        map_layer_colors: None,
+        viewport_layer_colors: None,
         own_colors: true,
         spots: parts_of(
             app.spatial
@@ -591,7 +591,7 @@ fn file_paint() {
     let doc = &app.document.as_ref().expect("open").model;
     let labels = Labels {
         doc,
-        map_layer_colors: None,
+        viewport_layer_colors: None,
         own_colors: true,
         spots: parts_of(answered),
         view: camera,

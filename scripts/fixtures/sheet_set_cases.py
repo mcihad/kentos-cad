@@ -7,7 +7,7 @@ Writes fixtures/commands/v1/cad.sheets.set.json; `--check` compares and writes n
   `.` or space, and the first digit of the number after them (`A-101` → `A-1`); a name without them `Diğer`; the series
   sorted by their text, `Diğer` last, each with its sheets in the book's order and its title (A-0 Genel, A-1 Planlar,
   A-2 Görünüşler, A-3 Kesitler, A-4 Büyük ölçekli çizimler, A-5 Detaylar; none for another);
-- a map frame's ground: a fixed view with a centre only; its content is the frame less its padding and then its label
+- a viewport's ground: a fixed view with a centre only; its content is the frame less its padding and then its label
   band (micrometres on the paper); a content point `p` lies on the ground at `centre + (a, b) / k` where `k` is
   1 000 000 / scale micrometres per metre, `(x, y) = p − content centre`, `a = x·cos + y·sin`, `b = x·sin − y·cos` and
   the angle is the view's turn (here only quarter turns, exact); its corners from the content's top left clockwise, its
@@ -88,14 +88,12 @@ def box(i):
 # ── The book ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def frame(item, name, *, center=None, scale=50, rotation=0, padding=0, band=0, atlas=False, left=20000):
-    view = ({"policy": {"scale": 500, "type": "fixed"}, "rotation": 0, "type": "atlas"} if atlas else
-            {**({"center": center} if center else {}), "rotation": rotation, "scale": scale, "type": "fixed"})
+def frame(item, name, *, center=None, scale=50, rotation=0, padding=0, band=0, left=20000):
+    view = {**({"center": center} if center else {}), "rotation": rotation, "scale": scale}
     return {"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
             "frame": {"height": 120000, "left": left, "top": 10000, "width": 180000}, "hidden": False, "id": item,
-            "kind": {"clipToAtlasFeature": False, "grids": [], "labelBand": band, "layers": {"type": "all"},
-                     "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                     "type": "map", "view": view},
+            "kind": {"grids": [], "labelBand": band, "layers": {"type": "all"},
+                     "type": "viewport", "view": view},
             "locked": False, "name": name, "opacity": 100, "padding": padding, "printable": True, "rotation": 0}
 
 
@@ -113,7 +111,7 @@ BOOK = [
     sheet("a-101", "A-101 Zemin kat planı", [frame("plan", "Plan", center=P(2, 0))]),
     sheet("kapak", "Kapak", []),
     sheet("a-102", "a102 1. kat planı", [frame("plan-1", "Plan", center=P(22, 21.5), scale=100, rotation=90000),
-                                          frame("anahtar", "Anahtar plan", atlas=True, left=210000)]),
+                                          frame("anahtar", "Anahtar plan", scale=500, left=210000)]),
     sheet("a-501", "A.501 Detaylar", [frame("detay-1", "Detay 1", center=P(10, 0), scale=20, rotation=180000),
                                        frame("detay-2", "Detay 2", left=210000)]),
     sheet("s-101", "S 101 Statik plan", [frame("statik", "Statik", center=P(-40, 0), scale=200)]),
@@ -143,7 +141,7 @@ TURNS = {0: (0.0, 1.0), 90000: (1.0, 0.0), 180000: (0.0, -1.0), 270000: (-1.0, 0
 
 def corners(item):
     view = item["kind"]["view"]
-    if view["type"] != "fixed" or "center" not in view:
+    if "center" not in view:
         return None
     s, co = TURNS[view["rotation"] % 360000]
     f, pad, band = item["frame"], item["padding"], item["kind"]["labelBand"]
@@ -181,9 +179,7 @@ class Book:
             for item in s["items"]:
                 c = corners(item)
                 view = item["kind"]["view"]
-                f = {"item": item["id"], "name": item["name"]}
-                if view["type"] == "fixed":
-                    f["scale"] = view["scale"]
+                f = {"item": item["id"], "name": item["name"], "scale": view["scale"]}
                 if c:
                     f["corners"] = c
                     xs, ys = [p["x"] for p in c], [p["y"] for p in c]

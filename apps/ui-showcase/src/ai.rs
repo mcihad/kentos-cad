@@ -14,7 +14,7 @@ use kentos_ui::widget::ai::{
 use crate::message::Message;
 
 pub const OUTPUT: &str = "gallery-ai-output";
-pub const RESPONSE: &str = "## Parsel analizi hazır\n\nÜç örnek parseli inceledim. Toplam alan **1545.25 m²**; en büyük parsel **1244 / 7**.\n\n| Parsel | Alan |\n| --- | --- |\n| 1244 / 7 | 642.50 m² |\n| 1244 / 8 | 384.00 m² |\n| 1244 / 9 | 518.75 m² |\n\nAynı hesabı Python ile de yapabilirsiniz:\n\n```python\nareas = [642.5, 384.0, 518.75]\ntotal = sum(areas)\nprint(f\"Toplam: {total:.2f} m²\")\n```\n\n- Geometriler değişmedi.\n- Hesap, örnek katmanın alan değerlerini kullanıyor.\n\nİsterseniz sonraki adımda parselleri alanlarına göre sıralayabiliriz.";
+pub const RESPONSE: &str = "## Mahal analizi hazır\n\nÜç örnek mahali inceledim. Toplam alan **1545.25 m²**; en büyüğü **Sergi salonu**.\n\n| Mahal | Alan |\n| --- | --- |\n| Sergi salonu | 642.50 m² |\n| Fuaye | 384.00 m² |\n| Depo | 518.75 m² |\n\nAynı hesabı Python ile de yapabilirsiniz:\n\n```python\nareas = [642.5, 384.0, 518.75]\ntotal = sum(areas)\nprint(f\"Toplam: {total:.2f} m²\")\n```\n\n- Geometriler değişmedi.\n- Hesap, örnek katmanın alan değerlerini kullanıyor.\n\nİsterseniz sonraki adımda mahalleri alanlarına göre sıralayabiliriz.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Scenario {
@@ -68,23 +68,23 @@ impl Default for Studio {
         conversation.push(MessageData::new(
             1,
             Role::User,
-            "Parsellerin toplam alanını hesapla ve bir Python örneği göster.",
+            "Mahallerin toplam alanını hesapla ve bir Python örneği göster.",
         ));
         let mut assistant = MessageData::new(2, Role::Assistant, RESPONSE);
-        assistant.thought = Some(Thought { summary: "Örnek katmanın alan değerleri karşılaştırıldı; toplam ve en büyük parsel hesaplandı.".into(), elapsed: Duration::from_millis(1240), expanded: false, complete: true });
+        assistant.thought = Some(Thought { summary: "Örnek katmanın alan değerleri karşılaştırıldı; toplam ve en büyük mahal hesaplandı.".into(), elapsed: Duration::from_millis(1240), expanded: false, complete: true });
         assistant.tools.push(ToolCall {
             id: 1,
-            name: "Parsel alanlarını hesapla".into(),
+            name: "Mahal alanlarını hesapla".into(),
             detail: "3 örnek kayıt incelendi.".into(),
             phase: ToolPhase::Complete,
-            output: "toplam: 1545.25 m²\nen büyük: 1244 / 7".into(),
+            output: "toplam: 1545.25 m²\nen büyük: Sergi salonu".into(),
             elapsed: Some(Duration::from_millis(42)),
             expanded: false,
             progress: None,
         });
         assistant.sources.push(Source {
-            title: "Parseller · 3 örnek kayıt".into(),
-            location: "drawing://sample/parcels".into(),
+            title: "Mahaller · 3 örnek kayıt".into(),
+            location: "drawing://sample/rooms".into(),
         });
         assistant.usage = Some(Usage {
             input_tokens: 36,
@@ -97,21 +97,21 @@ impl Default for Studio {
             conversation, scenario: Scenario::Stream, speed: 1,
             question: question(77),
             thought: Thought { summary: "Katman yapısını ve seçili nesneleri inceliyorum. Hesap için gerekli alanlar hazırlanıyor.".into(), elapsed: Duration::from_millis(840), expanded: true, complete: false },
-            tool: ToolCall { id: 9, name: "Katmanı incele".into(), detail: "Parseller · alan ve geometri".into(), phase: ToolPhase::Running, output: "3 kayıt bulundu.\nKoordinat sistemi: EPSG:5254".into(), elapsed: None, expanded: false, progress: Some(0.4) },
+            tool: ToolCall { id: 9, name: "Katmanı incele".into(), detail: "Mahaller · alan ve geometri".into(), phase: ToolPhase::Running, output: "3 kayıt bulundu.\nBirim: metre".into(), elapsed: None, expanded: false, progress: Some(0.4) },
             notice: String::new(), started: None, stream_started: None, offset: 0, waiting: false,
         }
     }
 }
 
 pub fn question(id: u64) -> Question {
-    Question::new(id, "Hangi parselleri inceleyelim?")
+    Question::new(id, "Hangi mahalleri inceleyelim?")
         .detail("Hesabın kapsamını seçin. Katmanda değişiklik yapılmayacak.")
         .option(
-            AnswerOption::new("Seçili parseller", "Çizimde seçili 3 parseli incele.").recommended(),
+            AnswerOption::new("Seçili mahaller", "Çizimde seçili 3 mahali incele.").recommended(),
         )
         .option(AnswerOption::new(
             "Bütün katman",
-            "Katmandaki tüm parselleri incele.",
+            "Katmandaki tüm mahalleri incele.",
         ))
         .allow_skip(true)
 }
@@ -148,7 +148,7 @@ impl Studio {
                             request,
                             ToolCall {
                                 id: tool,
-                                name: "Parsel alanlarını hesapla".into(),
+                                name: "Mahal alanlarını hesapla".into(),
                                 detail: if approved {
                                     "Araç onaylandı."
                                 } else {
@@ -184,7 +184,7 @@ impl Studio {
                             + 1;
                         self.conversation.prompt.attachments.push(Attachment {
                             id,
-                            name: "parseller.geojson".into(),
+                            name: "mahaller.csv".into(),
                             kind: AttachmentKind::Drawing,
                             detail: "Örnek ek · 3 kayıt".into(),
                         });
@@ -209,7 +209,7 @@ impl Studio {
                 self.scenario = scenario;
                 self.conversation = Conversation::default();
                 self.conversation.prompt =
-                    PromptState::with_text("Parselleri incele ve sonucu açıkla.");
+                    PromptState::with_text("Mahalleri incele ve sonucu açıkla.");
                 return self.update(Event::Conversation(AiEvent::Submit));
             }
             Event::Tick(now) => {
@@ -258,7 +258,7 @@ impl Studio {
                 if elapsed < Duration::from_millis(700) {
                     "Örnek katmanın alan değerlerini inceliyorum."
                 } else {
-                    "Toplam alanı ve en büyük parseli karşılaştırıyorum."
+                    "Toplam alanı ve en büyük mahali karşılaştırıyorum."
                 },
                 elapsed,
             );
@@ -267,7 +267,7 @@ impl Studio {
                     id,
                     ToolCall {
                         id: 1,
-                        name: "Parsel alanlarını hesapla".into(),
+                        name: "Mahal alanlarını hesapla".into(),
                         detail: "3 örnek kayıt".into(),
                         phase: ToolPhase::Running,
                         output: String::new(),
@@ -289,7 +289,7 @@ impl Studio {
                 id,
                 ToolCall {
                     id: 1,
-                    name: "Parsel alanlarını hesapla".into(),
+                    name: "Mahal alanlarını hesapla".into(),
                     detail: "3 örnek kayıt".into(),
                     phase: if self.scenario == Scenario::Approval {
                         ToolPhase::Approval

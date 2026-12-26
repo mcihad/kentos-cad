@@ -4,7 +4,7 @@
 //! Önizleme iki biçimdedir ([`Shape`]): ışıklı küre (pürüzlülük parlamanın
 //! boyunu ve keskinliğini, metaliklik rengini belirler; desen enlem ve
 //! boylam çizgileriyle küreye oturur) ve düz karo (desenin ölçeği okunur).
-//! Görüntü dosyası gerekmez: malzemeler buluttan gelmeden de, yalnız
+//! Görüntü dosyası gerekmez: malzemeler yalnız
 //! görünüş değerleriyle önizlenir. Çizim önbelleğe alınır; görünüş, boyut ya
 //! da tema değişmedikçe yeniden kurulmaz.
 //!

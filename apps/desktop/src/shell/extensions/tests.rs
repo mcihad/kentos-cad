@@ -75,15 +75,15 @@ const KENT: &str = "tr.ornek.kent-rehberi";
 #[test]
 fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
     let root = temp("sekme");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     assert_eq!(
-        gis.extensions.note.as_ref().map(|(e, _)| *e),
+        app.extensions.note.as_ref().map(|(e, _)| *e),
         Some(false),
         "{:?}",
-        gis.extensions.note
+        app.extensions.note
     );
-    let tab = gis.extension_tabs().next().expect("the tab in Mimari");
+    let tab = app.extension_tabs().next().expect("the tab in Mimari");
     assert_eq!(
         (tab.id, tab.label.as_str()),
         ("ext.tr.ornek.kent-rehberi.kent", "Kent Rehberi")
@@ -101,53 +101,40 @@ fn a_vertical_extensions_tab_shows_in_its_own_program_only() {
             &Action::Builtin("layer.showAll"),
         ]
     );
-    assert_eq!(gis.extension_groups(tab).len(), 3);
+    assert_eq!(app.extension_groups(tab).len(), 3);
     // Chosen, the tab stays chosen; the ribbon draws it.
     let id = tab.id;
-    gis.choose_tab(id);
-    assert_eq!(gis.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
-    let _ = gis.ribbon(false);
-    let _ = std::fs::remove_dir_all(&root);
-    // One made for another program: no tab.
-    let root = temp("sekme-baska");
-    let mut other = app(&root);
-    install(
-        &mut other,
-        "kent-rehberi.kek",
-        package("ornek-kent", |m| {
-            let text = m.to_string().replace("\"mimari\"", "\"cbs\"");
-            *m = serde_json::from_str(&text).unwrap();
-        }),
-    );
-    assert_eq!(other.extension_tabs().count(), 0);
+    app.choose_tab(id);
+    assert_eq!(app.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
+    let _ = app.ribbon(false);
     let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
 fn a_disabled_extension_leaves_no_tab_and_no_button_behind() {
     let root = temp("hayalet");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    let id = gis.extension_tabs().next().unwrap().id;
-    gis.choose_tab(id);
-    let _ = gis.extensions_event(Event::Disable(KENT.into()));
-    assert_eq!(gis.extension_tabs().count(), 0);
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let id = app.extension_tabs().next().unwrap().id;
+    app.choose_tab(id);
+    let _ = app.extensions_event(Event::Disable(KENT.into()));
+    assert_eq!(app.extension_tabs().count(), 0);
     assert_ne!(
-        gis.regular_tab(),
+        app.regular_tab(),
         id,
         "the chosen tab falls back to the program's own"
     );
-    let registry = gis.extensions.registry.as_ref().unwrap();
+    let registry = app.extensions.registry.as_ref().unwrap();
     assert!(registry.contributions().is_empty());
     assert_eq!(registry.state(KENT), Some(State::Disabled));
-    let _ = gis.ribbon(false);
-    let _ = gis.extensions_event(Event::Enable(KENT.into()));
-    assert_eq!(gis.extension_tabs().count(), 1);
+    let _ = app.ribbon(false);
+    let _ = app.extensions_event(Event::Enable(KENT.into()));
+    assert_eq!(app.extension_tabs().count(), 1);
     // Removed: nothing left either.
-    let _ = gis.extensions_event(Event::Remove(KENT.into()));
-    assert_eq!(gis.extension_tabs().count(), 0);
+    let _ = app.extensions_event(Event::Remove(KENT.into()));
+    assert_eq!(app.extension_tabs().count(), 0);
     assert!(
-        gis.extensions
+        app.extensions
             .registry
             .as_ref()
             .unwrap()
@@ -160,8 +147,8 @@ fn a_disabled_extension_leaves_no_tab_and_no_button_behind() {
 #[test]
 fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
     let root = temp("guncelleme");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let newer = package("ornek-kent", |m| {
         m["version"] = "1.1.0".into();
         m["contributions"]["contextMenus"] = serde_json::json!([{ "builtin": "layer.showAll", "label": "Tümünü göster", "target": "layer" }]);
@@ -169,11 +156,11 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
             "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne Tümünü göster komutunu ekler."
         }));
     });
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "kent-rehberi-1.1.0.kek".into(),
         newer,
     ))));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let pending = app.extensions.review.as_ref().unwrap();
     let line = pending
         .review
         .capabilities
@@ -189,13 +176,13 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
         !pending.granted.contains(&Capability::UiContextMenu),
         "an update's new capability starts ungranted (docs/adr/8057 §121)"
     );
-    let _ = gis
+    let _ = app
         .extension_review_window()
         .expect("the review over the manager");
     // The user leaves the new capability out: the update installs, the menu item does not register.
-    let _ = gis.extensions_event(Event::Grant(Capability::UiContextMenu, false));
-    let _ = gis.extensions_event(Event::Install);
-    let registry = gis.extensions.registry.as_ref().unwrap();
+    let _ = app.extensions_event(Event::Grant(Capability::UiContextMenu, false));
+    let _ = app.extensions_event(Event::Install);
+    let registry = app.extensions.registry.as_ref().unwrap();
     assert_eq!(registry.lease(KENT).unwrap().version, "1.1.0");
     assert!(
         !registry
@@ -203,9 +190,9 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
             .iter()
             .any(|c| c.kind == ContributionKind::ContextMenuItem)
     );
-    assert!(gis.extensions.menus.is_empty(), "not granted: no menu item");
+    assert!(app.extensions.menus.is_empty(), "not granted: no menu item");
     assert_eq!(
-        gis.extension_tabs().count(),
+        app.extension_tabs().count(),
         1,
         "the tab came back on the new lease"
     );
@@ -217,34 +204,34 @@ fn an_updates_new_capability_is_shown_and_left_out_unless_granted() {
             "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne Tümünü göster komutunu ekler."
         }));
     });
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "kent-rehberi-1.1.0.kek".into(),
         again,
     ))));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let pending = app.extensions.review.as_ref().unwrap();
     assert!(
         !pending.granted.contains(&Capability::UiContextMenu),
         "left out before: the person grants it, not the package (docs/adr/8057 §121)"
     );
     assert_eq!(pending.withheld, [Capability::UiContextMenu]);
-    let _ = gis.extensions_event(Event::Grant(Capability::UiContextMenu, true));
-    let _ = gis.extensions_event(Event::Install);
-    assert_eq!(gis.extensions.menus.len(), 1);
-    let item = &gis.extensions.menus[0];
+    let _ = app.extensions_event(Event::Grant(Capability::UiContextMenu, true));
+    let _ = app.extensions_event(Event::Install);
+    assert_eq!(app.extensions.menus.len(), 1);
+    let item = &app.extensions.menus[0];
     assert_eq!(item.target, kentos_extensions::manifest::MenuTarget::Layer);
     assert_eq!(
         (item.item.label.as_str(), &item.item.action),
         ("Tümünü göster", &Action::Builtin("layer.showAll"))
     );
-    let _ = gis.extension_menu(
+    let _ = app.extension_menu(
         kentos_extensions::manifest::MenuTarget::Layer,
         Some("cizim"),
         kentos_ui::widget::Menu::new(),
     );
     // Back to 1.0.0 from the manager.
-    let _ = gis.extensions_event(Event::Switch(KENT.into(), "1.0.0".into()));
+    let _ = app.extensions_event(Event::Switch(KENT.into(), "1.0.0".into()));
     assert_eq!(
-        gis.extensions
+        app.extensions
             .registry
             .as_ref()
             .unwrap()
@@ -277,9 +264,9 @@ fn the_report_cards_signals_filter_the_catalog() {
     }
     let index = kentos_extensions::catalog::index("Sinyaller", &list, &Limits::default()).unwrap();
     std::fs::write(folder.join("index.json"), index.to_json()).unwrap();
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     let shown = |app: &mut App, signal: super::browse::Signal| -> Vec<String> {
         let i = super::browse::SIGNALS
             .iter()
@@ -294,12 +281,12 @@ fn the_report_cards_signals_filter_the_catalog() {
             .collect()
     };
     use super::browse::Signal;
-    assert_eq!(shown(&mut gis, Signal::All).len(), 2);
-    assert_eq!(shown(&mut gis, Signal::ByAgent), ["tr.ornek.altlik"]);
-    assert_eq!(shown(&mut gis, Signal::ByPerson), ["tr.ornek.kent-rehberi"]);
-    assert_eq!(shown(&mut gis, Signal::Runs), ["tr.ornek.altlik"]);
-    assert_eq!(shown(&mut gis, Signal::Offline).len(), 2);
-    assert_eq!(shown(&mut gis, Signal::NoPackages).len(), 2);
+    assert_eq!(shown(&mut app, Signal::All).len(), 2);
+    assert_eq!(shown(&mut app, Signal::ByAgent), ["tr.ornek.altlik"]);
+    assert_eq!(shown(&mut app, Signal::ByPerson), ["tr.ornek.kent-rehberi"]);
+    assert_eq!(shown(&mut app, Signal::Runs), ["tr.ornek.altlik"]);
+    assert_eq!(shown(&mut app, Signal::Offline).len(), 2);
+    assert_eq!(shown(&mut app, Signal::NoPackages).len(), 2);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&folder);
 }
@@ -310,8 +297,8 @@ fn the_report_cards_signals_filter_the_catalog() {
 fn an_imitation_installs_only_when_the_person_says_so() {
     const COPY: &str = "tr.ornek.kent-rehberl";
     let root = temp("taklit");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let installed = |app: &App, id: &str| {
         app.extensions
             .registry
@@ -319,7 +306,7 @@ fn an_imitation_installs_only_when_the_person_says_so() {
             .and_then(|r| r.manifest(id))
             .is_some()
     };
-    let name = gis
+    let name = app
         .extensions
         .registry
         .as_ref()
@@ -332,8 +319,8 @@ fn an_imitation_installs_only_when_the_person_says_so() {
         m["id"] = serde_json::json!(COPY);
         m["name"] = serde_json::json!(name.to_uppercase());
     });
-    let _ = gis.extensions_event(Event::Picked(Some(("kent-rehberi.kek".into(), copy))));
-    let pending = gis.extensions.review.as_ref().expect("reviewed");
+    let _ = app.extensions_event(Event::Picked(Some(("kent-rehberi.kek".into(), copy))));
+    let pending = app.extensions.review.as_ref().expect("reviewed");
     let said: Vec<&str> = pending
         .review
         .resemblances
@@ -345,18 +332,18 @@ fn an_imitation_installs_only_when_the_person_says_so() {
         ["imitates_name", "imitates_id", "imitates_icon"],
         "its icon too"
     );
-    let _ = gis.extension_review_window().expect("drawn");
-    let _ = gis.extensions_event(Event::Install);
+    let _ = app.extension_review_window().expect("drawn");
+    let _ = app.extensions_event(Event::Install);
     assert!(
-        gis.extensions.review.is_some() && !installed(&gis, COPY),
+        app.extensions.review.is_some() && !installed(&app, COPY),
         "Kur waits for the answer"
     );
-    let _ = gis.extensions_event(Event::AcceptImitation(true));
-    let _ = gis.extensions_event(Event::Install);
+    let _ = app.extensions_event(Event::AcceptImitation(true));
+    let _ = app.extensions_event(Event::Install);
     assert!(
-        gis.extensions.review.is_none() && installed(&gis, COPY),
+        app.extensions.review.is_none() && installed(&app, COPY),
         "{:?}",
-        gis.extensions.note
+        app.extensions.note
     );
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -364,23 +351,23 @@ fn an_imitation_installs_only_when_the_person_says_so() {
 #[test]
 fn a_broken_package_is_reviewed_not_installed_and_the_windows_draw() {
     let root = temp("bozuk");
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_view();
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_view();
+    let _ = app.extensions_event(Event::Picked(Some((
         "bozuk.kek".into(),
         b"PK\x03\x04 yarim".to_vec(),
     ))));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let pending = app.extensions.review.as_ref().unwrap();
     assert!(!pending.review.inspection.is_valid() && !pending.review.installable);
-    let _ = gis
+    let _ = app
         .extension_review_window()
         .expect("the problems are shown");
     // Esc closes the review first, then the manager.
-    gis.close_dialog();
-    assert!(gis.extensions.review.is_none() && gis.shows(&crate::extensions::EXTENSIONS));
-    gis.close_dialog();
-    assert_eq!(gis.dialog, None);
+    app.close_dialog();
+    assert!(app.extensions.review.is_none() && app.shows(&crate::extensions::EXTENSIONS));
+    app.close_dialog();
+    assert_eq!(app.dialog, None);
     // Without a registry the window says why.
     let (mut bare, _) = App::boot(None);
     bare.open_extensions();
@@ -401,21 +388,21 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
     )
     .unwrap();
     std::fs::write(folder.join("index.json"), index.to_json()).unwrap();
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     assert_eq!(
-        gis.extensions.part,
+        app.extensions.part,
         Part::Available,
         "nothing to update: what can be installed"
     );
     assert_eq!(
-        gis.extensions.chosen.as_deref(),
+        app.extensions.chosen.as_deref(),
         Some("kent-rehberi-1.0.0.kek")
     );
-    let _ = gis.extensions_view();
-    let _ = gis.extensions_event(Event::Get("kent-rehberi-1.0.0.kek".into()));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let _ = app.extensions_view();
+    let _ = app.extensions_event(Event::Get("kent-rehberi-1.0.0.kek".into()));
+    let pending = app.extensions.review.as_ref().unwrap();
     assert_eq!(pending.source.kind, SourceKind::Organization);
     assert!(
         pending
@@ -424,17 +411,17 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
             .unwrap()
             .contains("Kent Rehberi sekmesi")
     );
-    let _ = gis.extensions_event(Event::Install);
-    assert_eq!(gis.extension_tabs().count(), 1);
+    let _ = app.extensions_event(Event::Install);
+    assert_eq!(app.extension_tabs().count(), 1);
     // A file changed in the folder after indexing is refused.
     std::fs::write(folder.join("kent-rehberi-1.0.0.kek"), b"degisti").unwrap();
-    let _ = gis.extensions_event(Event::Get("kent-rehberi-1.0.0.kek".into()));
-    let refused = gis
+    let _ = app.extensions_event(Event::Get("kent-rehberi-1.0.0.kek".into()));
+    let refused = app
         .extensions
         .note
         .as_ref()
         .is_some_and(|(error, words)| *error && words.contains("katalogdakiyle"));
-    assert!(refused, "{:?}", gis.extensions.note);
+    assert!(refused, "{:?}", app.extensions.note);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&folder);
 }
@@ -446,23 +433,23 @@ fn a_catalog_folder_lists_its_packages_and_installs_the_verified_one() {
 #[test]
 fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     let root = temp("hata");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let snapshot = kentos_commands::DocumentSnapshotV1::from_json(include_str!(
         "../../../../../fixtures/document/v1/sample.json"
     ))
     .expect("the demo file reads");
-    gis.document = Some(crate::document::Document::new(snapshot, None).expect("opens"));
+    app.document = Some(crate::document::Document::new(snapshot, None).expect("opens"));
 
     // Its panel's description does not read.
-    gis.extension_failed(
+    app.extension_failed(
         KENT,
         "panel “Rehber (2026)”",
         "panel_invalid",
         "Panelin tanımı okunamadı.",
         Some("beklenmeyen alan: 4. satır"),
     );
-    let said = gis.log.last().expect("said");
+    let said = app.log.last().expect("said");
     assert_eq!(said.level, Level::Error);
     assert!(
         said.text.starts_with(
@@ -474,39 +461,39 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
         "{}",
         said.text
     );
-    let view = gis.extensions.registry.as_ref().unwrap().extensions();
+    let view = app.extensions.registry.as_ref().unwrap().extensions();
     let problem = view[0].problem.clone().expect("the problem");
     assert_eq!(
         (problem.code.as_str(), problem.version.as_deref()),
         ("panel_invalid", Some("1.0.0"))
     );
-    assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
+    assert_eq!(app.extensions.chosen.as_deref(), Some(KENT));
     // The status bar's cell stays until it is mended; clicked, the manager on it.
     assert_eq!(
-        gis.extensions
+        app.extensions
             .troubles
             .iter()
             .map(|t| t.name.as_str())
             .collect::<Vec<_>>(),
         ["Kent Rehberi"]
     );
-    assert!(gis.extension_trouble_cell().is_some());
-    gis.extensions.chosen = None;
-    let _ = gis.extensions_event(Event::ShowTrouble);
+    assert!(app.extension_trouble_cell().is_some());
+    app.extensions.chosen = None;
+    let _ = app.extensions_event(Event::ShowTrouble);
     assert_eq!(
-        gis.dialog,
+        app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
             &crate::extensions::EXTENSIONS
         )))
     );
-    assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
+    assert_eq!(app.extensions.chosen.as_deref(), Some(KENT));
 
     // The manager: the problem first, the log by level, the report.
-    gis.open_extensions();
-    let _ = gis.extensions_view();
-    let _ = gis.extensions_event(Event::FullLog(true));
-    let _ = gis.extensions_view();
-    let report = gis.extension_report(KENT).expect("a report");
+    app.open_extensions();
+    let _ = app.extensions_view();
+    let _ = app.extensions_event(Event::FullLog(true));
+    let _ = app.extensions_view();
+    let report = app.extension_report(KENT).expect("a report");
     for part in [
         "# Eklenti raporu: Kent Rehberi 1.0.0",
         "- Kimlik: `tr.ornek.kent-rehberi`",
@@ -519,33 +506,33 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
         assert!(report.contains(part), "{part}:\n{report}");
     }
     // The panel reads at last: it works again, its error no longer stands and the cell goes.
-    gis.extension_worked(
+    app.extension_worked(
         KENT,
         "panel “Rehber (2026)”",
         "panel_opened",
         "Panel açıldı.",
     );
     assert!(
-        gis.extensions.troubles.is_empty(),
+        app.extensions.troubles.is_empty(),
         "{:#?}",
-        gis.extensions.troubles
+        app.extensions.troubles
     );
     assert_eq!(
-        gis.extensions.registry.as_ref().unwrap().extensions()[0].problem,
+        app.extensions.registry.as_ref().unwrap().extensions()[0].problem,
         None
     );
-    let _ = gis.extensions_event(Event::CopyReport(KENT.into()));
+    let _ = app.extensions_event(Event::CopyReport(KENT.into()));
     assert!(
-        gis.extensions
+        app.extensions
             .note
             .as_ref()
             .is_some_and(|(error, words)| !error && words.contains("panoya kopyalandı")),
         "{:?}",
-        gis.extensions.note
+        app.extensions.note
     );
 
     // A file changed on disk: the next start says it as an error with the name and the file.
-    drop(gis);
+    drop(app);
     let panel = root
         .join("packages")
         .join(KENT)
@@ -599,10 +586,10 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
 #[test]
 fn komut_ara_finds_an_extensions_buttons() {
     let root = temp("ara");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    gis.ribbon_search = "bina denetimi".into();
-    let rows = gis.search_rows();
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    app.ribbon_search = "bina denetimi".into();
+    let rows = app.search_rows();
     let at = rows
         .iter()
         .position(|r| r.title == "Bina denetimi listesi")
@@ -617,8 +604,8 @@ fn komut_ara_finds_an_extensions_buttons() {
         )
     );
     // By the extension's name: its own buttons, not the KentOS commands it also shows (Tümünü göster).
-    gis.ribbon_search = "kent rehberi".into();
-    let titles: Vec<String> = gis
+    app.ribbon_search = "kent rehberi".into();
+    let titles: Vec<String> = app
         .search_rows()
         .iter()
         .map(|r| r.title.to_string())
@@ -629,14 +616,14 @@ fn komut_ara_finds_an_extensions_buttons() {
     );
     assert!(!titles.contains(&"Tümünü göster".to_owned()), "{titles:?}");
     // Alt+Enter: its tab, the button outlined.
-    gis.ribbon_search = "bina denetimi".into();
-    let _ = gis.search_reveal(at);
-    assert_eq!(gis.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
-    let hit = gis.extensions.flash.expect("outlined");
+    app.ribbon_search = "bina denetimi".into();
+    let _ = app.search_reveal(at);
+    assert_eq!(app.regular_tab(), "ext.tr.ornek.kent-rehberi.kent");
+    let hit = app.extensions.flash.expect("outlined");
     assert_eq!((hit.panel, hit.item), (1, 0));
-    let _ = gis.ribbon(false);
-    let _ = gis.extensions_event(Event::FlashEnd(hit.tab, hit.panel, hit.item));
-    assert_eq!(gis.extensions.flash, None);
+    let _ = app.ribbon(false);
+    let _ = app.extensions_event(Event::FlashEnd(hit.tab, hit.panel, hit.item));
+    assert_eq!(app.extensions.flash, None);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -663,31 +650,31 @@ fn an_extensions_tab_and_its_buttons_have_key_tips() {
     let root = temp("ipucu");
     let bare_root = temp("ipucu-bos");
     let mut bare = app(&bare_root);
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::Close);
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    app.open_extensions();
+    let _ = app.extensions_event(Event::Close);
     let _ = bare.update(Message::Run("view.keyTips"));
-    let _ = gis.update(Message::Run("view.keyTips"));
+    let _ = app.update(Message::Run("view.keyTips"));
     // KentOS's own tabs keep their tips.
     let ids: Vec<&'static str> = bare.ribbon_tabs().map(|t| t.id).collect();
     for id in ids {
         assert_eq!(
-            tip(&gis, TipKey::Tab(id)),
+            tip(&app, TipKey::Tab(id)),
             tip(&bare, TipKey::Tab(id)),
             "{id}"
         );
     }
     let tab = "ext.tr.ornek.kent-rehberi.kent";
-    assert_eq!(tip(&gis, TipKey::Tab(tab)).as_deref(), Some("K"));
-    let _ = gis.ribbon(false);
+    assert_eq!(tip(&app, TipKey::Tab(tab)).as_deref(), Some("K"));
+    let _ = app.ribbon(false);
     // Typed: the tab opens, its buttons get tips; a builtin button too, where the program offers it.
-    letter(&mut gis, "k");
-    assert_eq!(gis.shown_tab(), tab);
-    assert!(tip(&gis, TipKey::ExtItem(tab, 0, 0)).is_some());
-    assert!(tip(&gis, TipKey::ExtItem(tab, 1, 0)).is_some());
-    let _ = gis.ribbon(false);
-    let controls = gis.extension_tip_controls(tab);
+    letter(&mut app, "k");
+    assert_eq!(app.shown_tab(), tab);
+    assert!(tip(&app, TipKey::ExtItem(tab, 0, 0)).is_some());
+    assert!(tip(&app, TipKey::ExtItem(tab, 1, 0)).is_some());
+    let _ = app.ribbon(false);
+    let controls = app.extension_tip_controls(tab);
     assert!(
         controls
             .iter()
@@ -705,26 +692,26 @@ fn sorunlu_eklentiyi_bul_finds_the_culprit_in_the_window() {
     use super::bisect::BisectStep;
 
     let root = temp("sorun-bul");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    assert_eq!(gis.extension_tabs().count(), 1);
-    let _ = gis.extensions_event(Event::BisectOpen);
-    assert_eq!(gis.extensions.bisect, Some(BisectStep::Intro));
-    assert!(gis.extension_bisect_window().is_some());
-    let _ = gis.extensions_event(Event::BisectStart);
-    assert_eq!(gis.extensions.bisect, Some(BisectStep::Asking));
-    assert_eq!(gis.extension_tabs().count(), 0, "held off: its tab goes");
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    assert_eq!(app.extension_tabs().count(), 1);
+    let _ = app.extensions_event(Event::BisectOpen);
+    assert_eq!(app.extensions.bisect, Some(BisectStep::Intro));
+    assert!(app.extension_bisect_window().is_some());
+    let _ = app.extensions_event(Event::BisectStart);
+    assert_eq!(app.extensions.bisect, Some(BisectStep::Asking));
+    assert_eq!(app.extension_tabs().count(), 0, "held off: its tab goes");
     assert_eq!(
-        gis.extensions.registry.as_ref().unwrap().state(KENT),
+        app.extensions.registry.as_ref().unwrap().state(KENT),
         Some(State::Held)
     );
-    assert!(gis.extensions.troubles.is_empty(), "held is no trouble");
-    assert!(gis.extension_bisect_window().is_some());
-    assert!(gis.bisect_line().is_some(), "the manager says it goes on");
-    let _ = gis.extensions_view();
+    assert!(app.extensions.troubles.is_empty(), "held is no trouble");
+    assert!(app.extension_bisect_window().is_some());
+    assert!(app.bisect_line().is_some(), "the manager says it goes on");
+    let _ = app.extensions_view();
     // Closed in the middle: it goes on; a restart asks again.
-    let _ = gis.extensions_event(Event::BisectClose);
-    assert_eq!(gis.extensions.bisect, None);
+    let _ = app.extensions_event(Event::BisectClose);
+    assert_eq!(app.extensions.bisect, None);
     let (again, notes) = Extensions::open(&root, false);
     assert_eq!(again.bisect, Some(BisectStep::Asking));
     assert!(
@@ -734,29 +721,29 @@ fn sorunlu_eklentiyi_bul_finds_the_culprit_in_the_window() {
     );
     drop(again);
     // Not seen with none running: with one suspect, it is that one.
-    let _ = gis.extensions_event(Event::BisectOpen);
-    assert_eq!(gis.extensions.bisect, Some(BisectStep::Asking));
-    let _ = gis.extensions_event(Event::BisectAnswer(false));
+    let _ = app.extensions_event(Event::BisectOpen);
+    assert_eq!(app.extensions.bisect, Some(BisectStep::Asking));
+    let _ = app.extensions_event(Event::BisectAnswer(false));
     assert_eq!(
-        gis.extensions.bisect,
+        app.extensions.bisect,
         Some(BisectStep::Found {
             id: KENT.into(),
             rounds: 1
         })
     );
-    assert_eq!(gis.extension_tabs().count(), 1, "back");
-    assert!(gis.bisect_line().is_none());
-    assert!(gis.extension_bisect_window().is_some());
+    assert_eq!(app.extension_tabs().count(), 1, "back");
+    assert!(app.bisect_line().is_none());
+    assert!(app.extension_bisect_window().is_some());
     // Named in its log: the status bar's cell says so until it is mended or disabled.
-    assert_eq!(gis.extensions.troubles.len(), 1);
-    let _ = gis.extensions_event(Event::BisectDisable(KENT.into()));
-    assert_eq!(gis.extensions.bisect, None);
+    assert_eq!(app.extensions.troubles.len(), 1);
+    let _ = app.extensions_event(Event::BisectDisable(KENT.into()));
+    assert_eq!(app.extensions.bisect, None);
     assert_eq!(
-        gis.extensions.registry.as_ref().unwrap().state(KENT),
+        app.extensions.registry.as_ref().unwrap().state(KENT),
         Some(State::Disabled)
     );
     assert!(
-        gis.extensions.troubles.is_empty(),
+        app.extensions.troubles.is_empty(),
         "disabled: no trouble of now"
     );
     let _ = std::fs::remove_dir_all(&root);
@@ -776,9 +763,9 @@ fn a_packages_own_icons_are_drawn() {
         ))
     };
     let root = temp("ikon");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
-    let tab = gis.extension_tabs().next().expect("the tab");
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let tab = app.extension_tabs().next().expect("the tab");
     assert_eq!(
         tab.panels[1].items[0].icon,
         svg("denetim.svg"),
@@ -791,13 +778,13 @@ fn a_packages_own_icons_are_drawn() {
         "a command without one: the command's icon"
     );
     assert_eq!(
-        gis.extensions.icons.get(KENT),
+        app.extensions.icons.get(KENT),
         Some(&svg("kent-rehberi.svg")),
         "the package's icon"
     );
-    gis.open_extensions();
-    let _ = gis.extensions_view();
-    let _ = gis.ribbon(false);
+    app.open_extensions();
+    let _ = app.extensions_view();
+    let _ = app.ribbon(false);
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -808,9 +795,9 @@ fn a_built_in_icon_is_named_with_dashes() {
     use kentos_ui::icon::Icon;
 
     let root = temp("ikon-adi");
-    let mut gis = app(&root);
+    let mut app = app(&root);
     install(
-        &mut gis,
+        &mut app,
         "kent-rehberi.kek",
         package("ornek-kent", |m| {
             m["contributions"]["ribbonTabs"][0]["panels"][0]["items"][0]["icon"] =
@@ -818,7 +805,7 @@ fn a_built_in_icon_is_named_with_dashes() {
         }),
     );
     let markup = crate::icons::web_markup("zoomExtents").expect("the set's icon");
-    let tab = gis.extension_tabs().next().expect("the tab");
+    let tab = app.extension_tabs().next().expect("the tab");
     assert_eq!(tab.panels[0].items[0].icon, Icon::Svg(markup));
     let _ = std::fs::remove_dir_all(&root);
 }
@@ -851,31 +838,31 @@ fn the_manager_lists_by_part_word_and_program() {
         ("kent-1.0.0.kek", kent.clone()),
         ("altlik-1.0.0.kek", altlik.clone()),
     ]);
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::PickedCatalog(Some(folder.clone())));
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_event(Event::PickedCatalog(Some(folder.clone())));
     let counts =
         |app: &App| -> Vec<usize> { Part::ALL.iter().map(|p| app.extensions.count(*p)).collect() };
     // Kurulu, Bulunabilir, Güncellenebilir, Yeni (a first opening: all), Sorunlu.
-    assert_eq!(counts(&gis), [0, 2, 0, 2, 0]);
-    assert_eq!(gis.extensions.part, Part::Available);
+    assert_eq!(counts(&app), [0, 2, 0, 2, 0]);
+    assert_eq!(app.extensions.part, Part::Available);
     for part in Part::ALL {
-        let _ = gis.extensions_event(Event::Part(part));
-        let _ = gis.extensions_view();
+        let _ = app.extensions_event(Event::Part(part));
+        let _ = app.extensions_view();
     }
     // Kent Rehberi from the catalog.
-    let _ = gis.extensions_event(Event::Get("kent-1.0.0.kek".into()));
-    let _ = gis.extensions_event(Event::Install);
-    assert_eq!(counts(&gis), [1, 1, 0, 2, 0]);
+    let _ = app.extensions_event(Event::Get("kent-1.0.0.kek".into()));
+    let _ = app.extensions_event(Event::Install);
+    assert_eq!(counts(&app), [1, 1, 0, 2, 0]);
     // A word: its name, its summary, a publisher; nothing found says so.
-    let _ = gis.extensions_event(Event::Query("altlık kısayolu".into()));
-    assert_eq!(counts(&gis), [0, 1, 0, 1, 0]);
-    let _ = gis.extensions_event(Event::Query("denetim listesi".into()));
-    assert_eq!(counts(&gis), [1, 0, 0, 1, 0], "Kent Rehberi's summary");
-    let _ = gis.extensions_event(Event::Query("yok böyle".into()));
-    assert_eq!(counts(&gis), [0, 0, 0, 0, 0]);
-    let _ = gis.extensions_view();
-    let _ = gis.extensions_event(Event::Query(String::new()));
+    let _ = app.extensions_event(Event::Query("altlık kısayolu".into()));
+    assert_eq!(counts(&app), [0, 1, 0, 1, 0]);
+    let _ = app.extensions_event(Event::Query("denetim listesi".into()));
+    assert_eq!(counts(&app), [1, 0, 0, 1, 0], "Kent Rehberi's summary");
+    let _ = app.extensions_event(Event::Query("yok böyle".into()));
+    assert_eq!(counts(&app), [0, 0, 0, 0, 0]);
+    let _ = app.extensions_view();
+    let _ = app.extensions_event(Event::Query(String::new()));
     // Kent Rehberi 1.1.0 comes to the catalog: an update, and the one new thing since the previous opening.
     let newer = package("ornek-kent", |m| m["version"] = "1.1.0".into());
     write_catalog(&[
@@ -883,26 +870,26 @@ fn the_manager_lists_by_part_word_and_program() {
         ("kent-1.1.0.kek", newer),
         ("altlik-1.0.0.kek", altlik),
     ]);
-    gis.open_extension_catalog(&folder, true);
+    app.open_extension_catalog(&folder, true);
     assert_eq!(
-        gis.extensions.part,
+        app.extensions.part,
         Part::Updates,
         "updates first when there are"
     );
-    assert_eq!(counts(&gis), [1, 1, 1, 1, 0]);
-    assert_eq!(gis.extensions.entries_of(Part::New)[0].version, "1.1.0");
+    assert_eq!(counts(&app), [1, 1, 1, 1, 0]);
+    assert_eq!(app.extensions.entries_of(Part::New)[0].version, "1.1.0");
     // Sorunlu: an extension with an error standing.
-    gis.extension_failed(
+    app.extension_failed(
         KENT,
         "panel “bina-denetimi”",
         "panel_invalid",
         "Panel okunamadı.",
         None,
     );
-    assert_eq!(counts(&gis)[4], 1);
-    let _ = gis.extensions_event(Event::Part(Part::Troubled));
-    assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
-    let _ = gis.extensions_view();
+    assert_eq!(counts(&app)[4], 1);
+    let _ = app.extensions_event(Event::Part(Part::Troubled));
+    assert_eq!(app.extensions.chosen.as_deref(), Some(KENT));
+    let _ = app.extensions_view();
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&folder);
 }
@@ -915,19 +902,19 @@ fn a_kek_file_opened_is_reviewed_not_installed() {
     let files = temp("cift-tik-dosya");
     let file = files.join("kent-rehberi.kek");
     std::fs::write(&file, package("ornek-kent", |_| {})).unwrap();
-    let mut gis = app(&root);
-    gis.review_kek_file(&file);
+    let mut app = app(&root);
+    app.review_kek_file(&file);
     assert_eq!(
-        gis.dialog,
+        app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
             &crate::extensions::EXTENSIONS
         )))
     );
-    let pending = gis.extensions.review.as_ref().expect("its review");
+    let pending = app.extensions.review.as_ref().expect("its review");
     assert_eq!(pending.source.kind, SourceKind::File);
     assert!(pending.review.installable);
     assert!(
-        gis.extensions
+        app.extensions
             .registry
             .as_ref()
             .unwrap()
@@ -935,16 +922,16 @@ fn a_kek_file_opened_is_reviewed_not_installed() {
             .is_empty(),
         "nothing installed by opening it"
     );
-    assert!(gis.extension_review_window().is_some());
-    gis.extensions.review = None;
-    gis.review_kek_file(&files.join("yok.kek"));
+    assert!(app.extension_review_window().is_some());
+    app.extensions.review = None;
+    app.review_kek_file(&files.join("yok.kek"));
     assert!(
-        gis.extensions
+        app.extensions
             .note
             .as_ref()
             .is_some_and(|(error, words)| *error && words.contains("okunamadı")),
         "{:?}",
-        gis.extensions.note
+        app.extensions.note
     );
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&files);

@@ -573,7 +573,7 @@ pub fn rings_and_lines_cover_their_areas(gpu: &Gpu) {
 }
 
 /// The overlays' shapes (docs/adr/9214): a polygon keeps its hole, and a shape anchored on the screen stays where it is
-/// whatever the view (a pan, a turn), where one on the map moves with it.
+/// whatever the view (a pan, a turn), where one on the drawing moves with it.
 pub fn holes_stay_open_and_screen_marks_stay_put(gpu: &Gpu) {
     let mut glyphs = GlyphGpu::new(&gpu.device, FORMAT);
     let red = Rgba8([255, 0, 0, 255]);

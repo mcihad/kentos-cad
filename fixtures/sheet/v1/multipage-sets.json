@@ -887,22 +887,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -910,7 +902,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -985,22 +976,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -1008,7 +991,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -1083,22 +1065,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -1106,7 +1080,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -1181,22 +1154,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -1204,7 +1169,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -1290,22 +1254,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -1313,7 +1269,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -2253,22 +2208,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -2276,7 +2223,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -2351,22 +2297,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -2374,7 +2312,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -2449,22 +2386,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -2472,7 +2401,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -2547,22 +2475,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -2570,7 +2490,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -2656,22 +2575,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -2679,7 +2590,6 @@
                     },
                     "rotation": 30000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -3619,22 +3529,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -3642,7 +3544,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -3717,22 +3618,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -3740,7 +3633,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -3815,22 +3707,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -3838,7 +3722,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -3913,22 +3796,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -3936,7 +3811,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -4022,22 +3896,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -4045,7 +3911,6 @@
                     },
                     "rotation": 90000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -4985,22 +4850,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -5008,7 +4865,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -5083,22 +4939,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -5106,7 +4954,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -5181,22 +5028,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -5204,7 +5043,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -5279,22 +5117,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -5302,7 +5132,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -5388,22 +5217,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -5411,7 +5232,6 @@
                     },
                     "rotation": 180000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 20.0
@@ -6351,22 +6171,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -6374,7 +6186,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -6449,22 +6260,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -6472,7 +6275,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -6547,22 +6349,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -6570,7 +6364,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -6645,22 +6438,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -6668,7 +6453,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -6754,22 +6538,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -6777,7 +6553,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -7717,22 +7492,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -7740,7 +7507,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -7815,22 +7581,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -7838,7 +7596,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -7913,22 +7670,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -7936,7 +7685,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -8011,22 +7759,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -8034,7 +7774,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -8120,22 +7859,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -8143,7 +7874,6 @@
                     },
                     "rotation": 30000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -9083,22 +8813,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -9106,7 +8828,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -9181,22 +8902,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -9204,7 +8917,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -9279,22 +8991,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -9302,7 +9006,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -9377,22 +9080,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -9400,7 +9095,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -9486,22 +9180,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -9509,7 +9195,6 @@
                     },
                     "rotation": 90000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -10449,22 +10134,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -10472,7 +10149,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -10547,22 +10223,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -10570,7 +10238,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -10645,22 +10312,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -10668,7 +10327,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -10743,22 +10401,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -10766,7 +10416,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -10852,22 +10501,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -10875,7 +10516,6 @@
                     },
                     "rotation": 180000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 37.5
@@ -11815,22 +11455,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -11838,7 +11470,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -11913,22 +11544,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -11936,7 +11559,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -12011,22 +11633,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -12034,7 +11648,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -12109,22 +11722,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -12132,7 +11737,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -12218,22 +11822,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -12241,7 +11837,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -13181,22 +12776,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -13204,7 +12791,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -13279,22 +12865,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -13302,7 +12880,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -13377,22 +12954,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -13400,7 +12969,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -13475,22 +13043,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -13498,7 +13058,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -13584,22 +13143,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -13607,7 +13158,6 @@
                     },
                     "rotation": 30000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -14547,22 +14097,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -14570,7 +14112,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -14645,22 +14186,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -14668,7 +14201,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -14743,22 +14275,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -14766,7 +14290,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -14841,22 +14364,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -14864,7 +14379,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -14950,22 +14464,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -14973,7 +14479,6 @@
                     },
                     "rotation": 90000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -15913,22 +15418,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -15936,7 +15433,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -16011,22 +15507,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -16034,7 +15522,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -16109,22 +15596,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -16132,7 +15611,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -16207,22 +15685,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -16230,7 +15700,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -16316,22 +15785,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -16339,7 +15800,6 @@
                     },
                     "rotation": 180000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 50.0
@@ -17279,22 +16739,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -17302,7 +16754,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -17377,22 +16828,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -17400,7 +16843,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -17475,22 +16917,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -17498,7 +16932,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -17573,22 +17006,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -17596,7 +17021,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -17682,22 +17106,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -17705,7 +17121,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -18645,22 +18060,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -18668,7 +18075,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -18743,22 +18149,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -18766,7 +18164,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -18841,22 +18238,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -18864,7 +18253,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -18939,22 +18327,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -18962,7 +18342,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -19048,22 +18427,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -19071,7 +18442,6 @@
                     },
                     "rotation": 30000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -20011,22 +19381,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -20034,7 +19396,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -20109,22 +19470,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -20132,7 +19485,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -20207,22 +19559,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -20230,7 +19574,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -20305,22 +19648,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -20328,7 +19663,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -20414,22 +19748,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -20437,7 +19763,6 @@
                     },
                     "rotation": 90000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -21377,22 +20702,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -21400,7 +20717,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -21475,22 +20791,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -21498,7 +20806,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -21573,22 +20880,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -21596,7 +20895,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -21671,22 +20969,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -21694,7 +20984,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -21780,22 +21069,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -21803,7 +21084,6 @@
                     },
                     "rotation": 180000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 100.0
@@ -22743,22 +22023,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -22766,7 +22038,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -22841,22 +22112,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -22864,7 +22127,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -22939,22 +22201,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -22962,7 +22216,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -23037,22 +22290,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -23060,7 +22305,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -23146,22 +22390,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -23169,7 +22405,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -24109,22 +23344,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -24132,7 +23359,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -24207,22 +23433,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -24230,7 +23448,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -24305,22 +23522,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -24328,7 +23537,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -24403,22 +23611,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -24426,7 +23626,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -24512,22 +23711,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -24535,7 +23726,6 @@
                     },
                     "rotation": 30000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -25475,22 +24665,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 501000.125,
@@ -25498,7 +24680,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -25573,22 +24754,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 502000.125,
@@ -25596,7 +24769,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -25671,22 +24843,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 503000.125,
@@ -25694,7 +24858,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -25769,22 +24932,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 504000.125,
@@ -25792,7 +24947,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -25878,22 +25032,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 500000.125,
@@ -25901,7 +25047,6 @@
                     },
                     "rotation": 90000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -26841,22 +25986,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "plan-harita",
+                "id": "plan-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 1000.0,
@@ -26864,7 +26001,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -26939,22 +26075,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "elev-harita",
+                "id": "elev-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 2000.0,
@@ -26962,7 +26090,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -27037,22 +26164,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "sect-harita",
+                "id": "sect-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 3000.0,
@@ -27060,7 +26179,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -27135,22 +26253,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "detail-harita",
+                "id": "detail-gorunum",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 4000.0,
@@ -27158,7 +26268,6 @@
                     },
                     "rotation": 0,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0
@@ -27244,22 +26353,14 @@
                   "height": 200000
                 },
                 "hidden": false,
-                "id": "shared-map",
+                "id": "shared-viewport",
                 "kind": {
-                  "clipToAtlasFeature": false,
                   "grids": [],
                   "labelBand": 0,
                   "layers": {
                     "type": "all"
                   },
-                  "overviewFrame": {
-                    "cap": "butt",
-                    "color": "#d0021b",
-                    "dash": [],
-                    "join": "miter",
-                    "width": 500
-                  },
-                  "type": "map",
+                  "type": "viewport",
                   "view": {
                     "center": {
                       "x": 0.0,
@@ -27267,7 +26368,6 @@
                     },
                     "rotation": 180000,
                     "scale": 1,
-                    "type": "fixed",
                     "ratio": {
                       "paper": 1.0,
                       "model": 200.0

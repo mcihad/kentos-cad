@@ -2,9 +2,9 @@
 //! `kentos-sheet-ui`): the tabs under the drawing (“Model | Pafta 1 | +”),
 //! the contextual Pafta tab, the mode in place of the drawing and its docks
 //! while a sheet is in front, its status cells, its keys, the project's
-//! values and the maps' content: the drawing's layers through the style
-//! engine at the map's scale on the paper's palette, the same paths its PDF
-//! writes (sheet_pdf.rs, map_vectors.rs), and where a
+//! values and the viewports' content: the drawing's layers through the style
+//! engine at the viewport's scale on the paper's palette, the same paths its PDF
+//! writes (sheet_pdf.rs, viewport_vectors.rs), and where a
 //! layer has no vector form the drawing pipeline's plain scene. The books
 //! are in the drawing's file (sheet_book.rs).
 
@@ -21,11 +21,13 @@ use kentos_interaction::{Format, Level, Spatial};
 use kentos_render_wgpu::precision::join;
 use kentos_render_wgpu::scene::{self, ScenePart};
 use kentos_render_wgpu::{Camera, Vec2};
-use kentos_sheet::display::{CrsInfo, ProjectInfo};
-use kentos_sheet::kinds::{GroundPoint, MapLayers};
+use kentos_sheet::display::ProjectInfo;
+use kentos_sheet::kinds::{GroundPoint, ViewportLayers};
 use kentos_sheet::profile::Capabilities;
 use kentos_sheet_ui::painter::{clip_polygon, clip_segment};
-use kentos_sheet_ui::{Context, Effect, ExportKind, MapPainter, MapRequest, Painter, Say, Store};
+use kentos_sheet_ui::{
+    Context, Effect, ExportKind, Painter, Say, Store, ViewportPainter, ViewportRequest,
+};
 
 use crate::app::{App, Message};
 use crate::document::Document;
@@ -35,12 +37,12 @@ mod dashes;
 
 /// The Pafta tab's id in the ribbon.
 pub const SHEET_TAB: &str = "sheet";
-/// The curves of a map's content: chords within 5 cm on the ground (a quarter
-/// pixel of a 1:1000 map at its real size), at most this many in all.
+/// The curves of a viewport's content: chords within 5 cm on the ground (a quarter
+/// pixel of a 1:1000 viewport at its real size), at most this many in all.
 const CURVE_TOLERANCE_M: f64 = 0.05;
 const CURVE_BUDGET: usize = 2_000_000;
-/// The drawing's text in a map is laid out at least this many pixels a side, as the web draws a
-/// map's picture (app/sheet/mapFrames.ts `MIN_SIDE`): a small map's labels are a larger one's, shrunk.
+/// The drawing's text in a viewport is laid out at least this many pixels a side, as the web draws a
+/// viewport's picture (app/sheet/viewportFrames.ts `MIN_SIDE`): a small viewport's labels are a larger one's, shrunk.
 const MAP_LABEL_SIDE: f64 = 640.0;
 
 /// Where the books, this device's templates and the pictures are kept: beside the recovery copies.
@@ -49,26 +51,26 @@ pub fn default_store() -> Option<Store> {
     Store::open(&root.with_file_name("pafta")).ok()
 }
 
-/// The drawing as its maps show it: its layers through the style engine at a
-/// map's scale and local centre (a bounded cache for each drawing state), and
+/// The drawing as its viewports show it: its layers through the style engine at a
+/// viewport's scale and local centre (a bounded cache for each drawing state), and
 /// the drawing pipeline's plain scene of the open document on paper's palette
-/// for a map whose layers have no vector form.
+/// for a viewport whose layers have no vector form.
 #[derive(Default)]
-pub struct SheetMaps {
+pub struct SheetViewports {
     annotation_scales: RefCell<Vec<f64>>,
-    scene: RefCell<Option<MapScene>>,
-    /// The styled layers at the scales the maps were last drawn at (a few kept).
+    scene: RefCell<Option<ViewportScene>>,
+    /// The styled layers at the scales the viewports were last drawn at (a few kept).
     styled: RefCell<Vec<Rc<StyledAt>>>,
-    /// The drawing as the maps at a few scales draw it, its annotative objects as each scale says
+    /// The drawing as the viewports at a few scales draw it, its annotative objects as each scale says
     /// (docs/adr/0323 §2); none at a scale where that is the drawing itself.
     scaled: RefCell<Vec<Rc<Scaled>>>,
-    /// Counts the scenes built: the maps are painted again when it changes.
+    /// Counts the scenes built: the viewports are painted again when it changes.
     built: Cell<u64>,
 }
 
 /// The shown layers through the style engine at one scale on the paper's palette.
 struct StyledAt {
-    /// The drawing (its session and state), the library's version, the scale and the map's own layers (its layer
+    /// The drawing (its session and state), the library's version, the scale and the viewport's own layers (its layer
     /// state and overrides, docs/adr/0314 §1; 0 for none), and the local viewport origin.
     key: (u64, u64, u64, u64, u64, u64, u64, u64),
     origin: Vec2,
@@ -92,26 +94,26 @@ type ScaledKey = (
     Option<(String, bool)>,
     Option<kentos_commands::WallDetail>,
     Vec<kentos_commands::OptionChoice>,
-    // A map showing a phase other than the drawing's (docs/adr/8039 §2).
+    // A viewport showing a phase other than the drawing's (docs/adr/8039 §2).
     Option<kentos_commands::PhaseView>,
 );
 
-/// The drawing as the maps at one scale draw it (docs/adr/0323 §2): a reading copy with the annotative
+/// The drawing as the viewports at one scale draw it (docs/adr/0323 §2): a reading copy with the annotative
 /// texts, dimensions and leaders as that scale says, and its geometry store; none when that is the drawing. A level's
-/// plan showing the stairs under it from above (docs/adr/0724 §4) has its own, its store's level view the map's.
+/// plan showing the stairs under it from above (docs/adr/0724 §4) has its own, its store's level view the viewport's.
 struct Scaled {
     key: ScaledKey,
     view: Option<(Document, Spatial)>,
 }
 
-struct MapScene {
+struct ViewportScene {
     session: u64,
     generation: u64,
     origin: Vec2,
     parts: [ScenePart; 2],
 }
 
-impl SheetMaps {
+impl SheetViewports {
     /// Builds the scene again when the open drawing changed since the last one.
     pub fn sync(&self, doc: Option<&Document>) {
         let Some(doc) = doc else {
@@ -137,7 +139,7 @@ impl SheetMaps {
         let origin = scene::scene_origin(doc);
         let fixed = scene::build_fixed(doc, &paper, origin);
         let curves = scene::build_curves(doc, &paper, origin, CURVE_TOLERANCE_M, CURVE_BUDGET);
-        *self.scene.borrow_mut() = Some(MapScene {
+        *self.scene.borrow_mut() = Some(ViewportScene {
             session: doc.session,
             generation,
             origin,
@@ -147,23 +149,23 @@ impl SheetMaps {
     }
 }
 
-impl SheetMaps {
-    /// The drawing as the maps at `scale` draw it (docs/adr/0323 §2), from the copies kept; none when
+impl SheetViewports {
+    /// The drawing as the viewports at `scale` draw it (docs/adr/0323 §2), from the copies kept; none when
     /// that is the drawing itself (no annotative object draws otherwise there).
     #[allow(clippy::too_many_arguments)]
     fn scaled(
         &self,
         drawing: &Document,
-        view: &kentos_sheet::display::MapViewPrim,
-        level: Option<&kentos_sheet::kinds::MapLevel>,
+        view: &kentos_sheet::display::CameraPrim,
+        level: Option<&kentos_sheet::kinds::ViewportLevel>,
         detail: Option<kentos_commands::WallDetail>,
         options: &[kentos_commands::OptionChoice],
-        // The map's own phase view (docs/adr/0774 §3); none: the drawing's.
+        // The viewport's own phase view (docs/adr/0774 §3); none: the drawing's.
         phase: Option<kentos_commands::PhaseView>,
         main: &Spatial,
     ) -> Option<Rc<Scaled>> {
-        // A model camera can draw more detail than this paper map, even at the same plot scale.
-        // Such a map gets its own index so screen navigation cannot change paper/PDF output (ADR 0696).
+        // A model camera can draw more detail than this paper viewport, even at the same plot scale.
+        // Such a viewport gets its own index so screen navigation cannot change paper/PDF output (ADR 0696).
         // The screen's stairs seen from above (docs/adr/0724 §4) are not the paper's either.
         let unscoped = main.draws_otherwise()
             || (drawing.model.has_scale_dependent_geometry()
@@ -175,7 +177,7 @@ impl SheetMaps {
                     ));
         let scale = view.scale;
         let annotation = view.annotation_denominator();
-        // A map showing a phase other than the drawing's joins and cuts its walls as that phase stands
+        // A viewport showing a phase other than the drawing's joins and cuts its walls as that phase stands
         // (docs/adr/8039 §2).
         let drawn = drawing
             .model
@@ -260,7 +262,7 @@ impl SheetMaps {
 
     /// The shown layers through the style engine at `scale` on the paper's palette, from the
     /// ones kept when nothing they depend on changed. Construction lines are cut to the
-    /// drawing's box and a margin (the maps cut them again to their frames).
+    /// drawing's box and a margin (the viewports cut them again to their frames).
     #[allow(clippy::too_many_arguments)]
     #[allow(clippy::type_complexity)]
     fn styled_at(
@@ -268,9 +270,9 @@ impl SheetMaps {
         doc: &Document,
         store: &kentos_geometry_core::store::Store,
         library: &kentos_native_style::library::StyleLibrary,
-        view: &kentos_sheet::display::MapViewPrim,
-        own: (&MapLayers, &[kentos_sheet::kinds::LayerOverride]),
-        level: Option<&kentos_sheet::kinds::MapLevel>,
+        view: &kentos_sheet::display::CameraPrim,
+        own: (&ViewportLayers, &[kentos_sheet::kinds::LayerOverride]),
+        level: Option<&kentos_sheet::kinds::ViewportLevel>,
         recipe: (
             Option<kentos_commands::PhaseView>,
             &[kentos_commands::ViewCategory],
@@ -307,7 +309,7 @@ impl SheetMaps {
                     .hash(&mut h);
                 h.finish() | 1
             }
-            ((MapLayers::Theme(_), _), _) | ((_, [_, ..]), _) | (_, Some(_)) => {
+            ((ViewportLayers::Theme(_), _), _) | ((_, [_, ..]), _) | (_, Some(_)) => {
                 use std::hash::{Hash, Hasher};
                 let mut h = std::collections::hash_map::DefaultHasher::new();
                 serde_json::to_string(&own.0)
@@ -316,13 +318,13 @@ impl SheetMaps {
                 serde_json::to_string(own.1)
                     .unwrap_or_default()
                     .hash(&mut h);
-                // The map's level (docs/adr/0716).
+                // The viewport's level (docs/adr/0716).
                 level.map(|l| (l.id.as_str(), l.below)).hash(&mut h);
                 h.finish() | 1
             }
             _ => 0,
         };
-        // The walls' detail the store draws (a linked view's own, docs/adr/0781 §1): two maps at one scale may differ.
+        // The walls' detail the store draws (a linked view's own, docs/adr/0781 §1): two viewports at one scale may differ.
         let walls = {
             use kentos_geometry_core::geom::wall::Detail;
             match store.wall_view().detail {
@@ -344,7 +346,7 @@ impl SheetMaps {
         if let Some(at) = self.styled.borrow().iter().find(|a| a.key == key) {
             return Rc::clone(at);
         }
-        // The map's level (docs/adr/0716): the other levels' objects left out, the one under it faint.
+        // The viewport's level (docs/adr/0716): the other levels' objects left out, the one under it faint.
         let (left_out, faint) = level
             .map(|l| kentos_plot::layers::level_looks(&doc.model, l))
             .unwrap_or_default();
@@ -373,7 +375,7 @@ impl SheetMaps {
             phasing: std::sync::Arc::new({
                 // A level's plan (docs/adr/0716): the level under it faint; a linked view's phase and categories
                 // (docs/adr/0774 §3).
-                let mut p = kentos_plot::layers::map_drawing_of(
+                let mut p = kentos_plot::layers::viewport_drawing_of(
                     &doc.model, recipe.0, recipe.1, recipe.2, recipe.3, recipe.4,
                 );
                 if let Some(range) = recipe.5 {
@@ -412,8 +414,8 @@ impl SheetMaps {
         kentos_plot::layers::styles(doc.model.layers().nodes(), &mut styles);
         let mut layers = Vec::new();
         // What a sheet prints: Yazdır off leaves a layer out; its objects in their drawing order (docs/adr/0260).
-        // The map's layer state and overrides (docs/adr/0314 §1): its own layers, the drawing's untouched.
-        for node in kentos_plot::layers::map_layers(
+        // The viewport's layer state and overrides (docs/adr/0314 §1): its own layers, the drawing's untouched.
+        for node in kentos_plot::layers::viewport_layers(
             doc.model.layers().nodes(),
             &doc.model.settings().layer_states,
             own.0,
@@ -497,11 +499,11 @@ fn clip_runs(pts: &[Point], bounds: iced::Rectangle) -> Vec<Vec<Point>> {
     runs
 }
 
-/// Prepare the whole map before painting: an excessive/dense/dotted recipe
+/// Prepare the whole viewport before painting: an excessive/dense/dotted recipe
 /// falls back as a whole to the existing CPU painter, without double compositing.
 fn stroke_runs(
-    r: &MapRequest<'_>,
-    paths: &[kentos_sheet::pdf::MapPath],
+    r: &ViewportRequest<'_>,
+    paths: &[kentos_sheet::pdf::ViewportPath],
     px_mm: f64,
 ) -> Option<Vec<Vec<Vec<Point>>>> {
     paths
@@ -542,14 +544,14 @@ fn stroke_runs(
         .collect()
 }
 
-/// The core's map paths on a canvas, as its PDF writer draws them and cut to the map's box as
+/// The core's viewport paths on a canvas, as its PDF writer draws them and cut to the viewport's box as
 /// the PDF's clip cuts them (a turned frame's canvas cannot cut to its turned box): areas filled
 /// (even-odd with holes), lines at their paper width (`px_mm` pixels a paper mm, at least
 /// `thinnest`), dashed, capped and joined as styled.
 fn draw_paths(
     frame: &mut Frame,
-    r: &MapRequest<'_>,
-    paths: &[kentos_sheet::pdf::MapPath],
+    r: &ViewportRequest<'_>,
+    paths: &[kentos_sheet::pdf::ViewportPath],
     strokes: &[Vec<Vec<Point>>],
     px_mm: f32,
     thinnest: f32,
@@ -633,33 +635,33 @@ fn color(c: [u8; 4]) -> iced::Color {
     iced::Color::from_rgba8(c[0], c[1], c[2], f32::from(c[3]) / 255.0)
 }
 
-/// The maps' content as the sheet mode paints it now: the drawing
+/// The viewports' content as the sheet mode paints it now: the drawing
 /// pipeline's scene and the drawing's text (texts, dimension values, names:
-/// what the drawing area writes, labels.rs), as the web's map frames draw
+/// what the drawing area writes, labels.rs), as the web's viewports draw
 /// them. It borrows the open drawing for as long as the view lives.
 pub(crate) struct SheetPainter<'a> {
     book: Option<&'a kentos_sheet::SheetBook>,
     sheet: Option<&'a str>,
     interaction: Option<&'a App>,
-    maps: &'a SheetMaps,
+    viewports: &'a SheetViewports,
     doc: Option<&'a kentos_domain::Document>,
     /// The open drawing as the drawing pipeline reads it (a PDF's vectors).
     drawing: Option<&'a Document>,
     spatial: &'a Spatial,
     /// The style library the drawing's layers are built with (a PDF's vectors).
     library: &'a kentos_native_style::library::StyleLibrary,
-    /// The style atlas's pictures and glyphs (a map drawn as a picture: its picture and text
+    /// The style atlas's pictures and glyphs (a viewport drawn as a picture: its picture and text
     /// markers, its picture fills).
     images: &'a crate::style::images::Images,
     format: Format,
     font: DrawingFont,
 }
 
-impl MapPainter for SheetPainter<'_> {
-    fn interaction(&self, r: &MapRequest<'_>, frame: &mut Frame) {
+impl ViewportPainter for SheetPainter<'_> {
+    fn interaction(&self, r: &ViewportRequest<'_>, frame: &mut Frame) {
         crate::sheet_model::paint(self.interaction, r, frame);
     }
-    fn paint(&self, r: &MapRequest<'_>, frame: &mut Frame) -> bool {
+    fn paint(&self, r: &ViewportRequest<'_>, frame: &mut Frame) -> bool {
         if let Some(primitive) = r.primitive
             && (r.export || !primitive.clip_shape.is_frame() || self.plot_profile(r).is_some())
         {
@@ -671,7 +673,7 @@ impl MapPainter for SheetPainter<'_> {
             let Some(center) = r.view.center else {
                 return false;
             };
-            let src = kentos_plot::maps::MapSource {
+            let src = kentos_plot::viewports::ViewportSource {
                 level: primitive.level.as_ref(),
                 phase: primitive.phase,
                 ceiling: primitive.ceiling,
@@ -684,7 +686,7 @@ impl MapPainter for SheetPainter<'_> {
                 library: self.library,
                 origin: Vec2::new(center.x, center.y),
             };
-            let labels = kentos_plot::labels::map_labels(doc, spatial, primitive);
+            let labels = kentos_plot::labels::viewport_labels(doc, spatial, primitive);
             let cap = if r.export { 8192. } else { 4096. };
             let factor = (cap / f64::from(r.size.width.max(r.size.height)).max(1.)).min(1.);
             let size = [
@@ -695,7 +697,7 @@ impl MapPainter for SheetPainter<'_> {
                 .drawing
                 .and_then(|d| d.path.as_ref())
                 .and_then(|p| p.to_str());
-            let Ok(image) = kentos_plot::render_map_image_profile(
+            let Ok(image) = kentos_plot::render_viewport_image_profile(
                 &src,
                 primitive,
                 &labels,
@@ -715,7 +717,7 @@ impl MapPainter for SheetPainter<'_> {
             return true;
         }
         // The styled vectors its PDF writes; where a layer has none, the plain scene.
-        if !self.paint_styled(r, frame) && !self.maps.paint_scene(r, frame) {
+        if !self.paint_styled(r, frame) && !self.viewports.paint_scene(r, frame) {
             return false;
         }
         let mut keep = None;
@@ -729,29 +731,29 @@ impl MapPainter for SheetPainter<'_> {
     fn revision(&self) -> u64 {
         let mut h = DefaultHasher::new();
         (
-            self.maps.revision(),
+            self.viewports.revision(),
             self.library.version(),
             self.font,
             format!("{:?}", self.format),
         )
             .hash(&mut h);
-        // The labels of a map are placed against the drawing, at the map's own scale (the request's).
+        // The labels of a viewport are placed against the drawing, at the viewport's own scale (the request's).
         if let Some(d) = self.drawing {
             (d.session, d.model.generation()).hash(&mut h);
         }
         h.finish()
     }
 
-    /// The map as the drawing's vectors and text (sheet_pdf.rs): the PDF's map content; none
-    /// where a layer draws something with no vector form (the map then goes as a picture).
-    fn vector(&self, r: &MapRequest<'_>) -> Option<kentos_sheet::pdf::MapContent> {
+    /// The viewport as the drawing's vectors and text (sheet_pdf.rs): the PDF's viewport content; none
+    /// where a layer draws something with no vector form (the viewport then goes as a picture).
+    fn vector(&self, r: &ViewportRequest<'_>) -> Option<kentos_sheet::pdf::ViewportContent> {
         self.export_content(r).ok().flatten()
     }
 
     fn export_content(
         &self,
-        r: &MapRequest<'_>,
-    ) -> Result<Option<kentos_sheet::pdf::MapContent>, String> {
+        r: &ViewportRequest<'_>,
+    ) -> Result<Option<kentos_sheet::pdf::ViewportContent>, String> {
         let mut keep = None;
         let (drawing, spatial) = self.source(r, &mut keep);
         let Some(drawing) = drawing else {
@@ -782,7 +784,7 @@ impl MapPainter for SheetPainter<'_> {
             ),
             r.extent,
         );
-        let src = kentos_plot::maps::MapSource {
+        let src = kentos_plot::viewports::ViewportSource {
             level,
             phase: r.primitive.and_then(|p| p.phase),
             ceiling: r.primitive.and_then(|p| p.ceiling),
@@ -798,7 +800,7 @@ impl MapPainter for SheetPainter<'_> {
                 |p| Vec2::new(p.x, p.y),
             ),
         };
-        kentos_plot::maps::collect_vector_profile(
+        kentos_plot::viewports::collect_vector_profile(
             &src,
             r.layers,
             r.overrides,
@@ -809,8 +811,8 @@ impl MapPainter for SheetPainter<'_> {
         )
         .map(Some)
         .or_else(|e| match e {
-            kentos_plot::maps::VectorIssue::Unsupported(_) => Ok(None),
-            kentos_plot::maps::VectorIssue::Invalid(message) => Err(message),
+            kentos_plot::viewports::VectorIssue::Unsupported(_) => Ok(None),
+            kentos_plot::viewports::VectorIssue::Invalid(message) => Err(message),
         })
     }
 
@@ -818,14 +820,14 @@ impl MapPainter for SheetPainter<'_> {
         self.drawing.is_some()
     }
 
-    fn no_vectors(&self, r: &MapRequest<'_>) -> Option<String> {
+    fn no_vectors(&self, r: &ViewportRequest<'_>) -> Option<String> {
         self.why_no_vectors(r)
     }
 }
 
-/// The maps' painter of a drawing, from the app's parts (an export borrows them beside the sheet mode).
+/// The viewports' painter of a drawing, from the app's parts (an export borrows them beside the sheet mode).
 pub(crate) fn painter_of<'a>(
-    maps: &'a SheetMaps,
+    viewports: &'a SheetViewports,
     doc: Option<&'a Document>,
     spatial: &'a Spatial,
     library: &'a kentos_native_style::library::StyleLibrary,
@@ -835,7 +837,7 @@ pub(crate) fn painter_of<'a>(
         book: None,
         sheet: None,
         interaction: None,
-        maps,
+        viewports,
         doc: doc.map(|d| &d.model),
         drawing: doc,
         spatial,
@@ -848,11 +850,14 @@ pub(crate) fn painter_of<'a>(
     }
 }
 
-/// What a map draws from: the drawing and its geometry store, or their copies at the map's scale.
+/// What a viewport draws from: the drawing and its geometry store, or their copies at the viewport's scale.
 type Source<'s> = (Option<&'s Document>, &'s Spatial);
 
 impl SheetPainter<'_> {
-    fn plot_profile(&self, r: &MapRequest<'_>) -> Option<&kentos_sheet::plot_profile::PlotProfile> {
+    fn plot_profile(
+        &self,
+        r: &ViewportRequest<'_>,
+    ) -> Option<&kentos_sheet::plot_profile::PlotProfile> {
         if !r.export {
             return None;
         }
@@ -861,15 +866,19 @@ impl SheetPainter<'_> {
             .flatten()
     }
 
-    /// The drawing and store a map at `scale` draws from (docs/adr/0323 §2): the copy at that scale
+    /// The drawing and store a viewport at `scale` draws from (docs/adr/0323 §2): the copy at that scale
     /// when an annotative object draws otherwise there; `keep` holds the copy while it is used.
-    fn source<'s>(&'s self, r: &MapRequest<'_>, keep: &'s mut Option<Rc<Scaled>>) -> Source<'s> {
+    fn source<'s>(
+        &'s self,
+        r: &ViewportRequest<'_>,
+        keep: &'s mut Option<Rc<Scaled>>,
+    ) -> Source<'s> {
         let level = r.primitive.and_then(|m| m.level.as_ref());
         let detail = r.primitive.and_then(|m| m.wall_detail);
         let options = r.primitive.map_or(&[][..], |m| &m.options[..]);
         let phase = r.primitive.and_then(|m| m.phase);
         *keep = self.drawing.and_then(|d| {
-            self.maps
+            self.viewports
                 .scaled(d, r.view, level, detail, options, phase, self.spatial)
         });
         match keep.as_ref().and_then(|s| s.view.as_ref()) {
@@ -878,12 +887,12 @@ impl SheetPainter<'_> {
         }
     }
 
-    /// The map's drawing as its PDF draws it (the styled layers at its scale, what reaches its
+    /// The viewport's drawing as its PDF draws it (the styled layers at its scale, what reaches its
     /// box); where a shown layer has something no vector writes (a pattern or picture fill, a
-    /// picture or text marker, a soft-edged line), the whole map as the styled shaders draw it,
+    /// picture or text marker, a soft-edged line), the whole viewport as the styled shaders draw it,
     /// on the CPU ([`Self::paint_picture`]): what its PDF then embeds. False where it cannot (no
     /// drawing, no place).
-    fn paint_styled(&self, r: &MapRequest<'_>, frame: &mut Frame) -> bool {
+    fn paint_styled(&self, r: &ViewportRequest<'_>, frame: &mut Frame) -> bool {
         let mut keep = None;
         let (drawing, spatial) = self.source(r, &mut keep);
         let (Some(drawing), Some(extent)) = (drawing, r.extent) else {
@@ -893,7 +902,7 @@ impl SheetPainter<'_> {
             return false;
         }
         let scale = r.view.scale.max(1e-6);
-        let at = self.maps.styled_at(
+        let at = self.viewports.styled_at(
             drawing,
             spatial.store(),
             self.library,
@@ -922,7 +931,7 @@ impl SheetPainter<'_> {
             origin: [at.origin.x, at.origin.y],
         };
         let only = match r.layers {
-            MapLayers::List(l) => Some(&l.layers),
+            ViewportLayers::List(l) => Some(&l.layers),
             _ => None,
         };
         // Pixels a paper mm; a line never thinner than the screen shows (a printed one as it is).
@@ -935,7 +944,7 @@ impl SheetPainter<'_> {
                 continue;
             }
             let (paths, missing) = kentos_plot::vectors::layer_paths(layer, &o, Some(reach));
-            // A layer with no vector form here: the map as a picture, styled all the same.
+            // A layer with no vector form here: the viewport as a picture, styled all the same.
             if !missing.is_empty() {
                 return self.paint_picture(r, frame, &at, only, s);
             }
@@ -954,12 +963,12 @@ impl SheetPainter<'_> {
         true
     }
 
-    /// The map's shown layers as a picture the styled shaders' CPU twin draws (render-wgpu
+    /// The viewport's shown layers as a picture the styled shaders' CPU twin draws (render-wgpu
     /// `styled::cpu`: the drawing area's look), at the frame's
     /// pixels (a screen's at most 4096 a side, an export's 8192), drawn over the frame.
     fn paint_picture(
         &self,
-        r: &MapRequest<'_>,
+        r: &ViewportRequest<'_>,
         frame: &mut Frame,
         at: &StyledAt,
         only: Option<&Vec<String>>,
@@ -976,7 +985,7 @@ impl SheetPainter<'_> {
             (w * f).ceil().max(1.0) as u32,
             (h * f).ceil().max(1.0) as u32,
         );
-        // `MapRequest::to_px`, for metres from the layers' origin, at the picture's pixels.
+        // `ViewportRequest::to_px`, for metres from the layers' origin, at the picture's pixels.
         let ppm = r.pixels_per_metre * f;
         let camera = kentos_sheet::projection::Transform::at_resolution(
             c,
@@ -1007,15 +1016,15 @@ impl SheetPainter<'_> {
         true
     }
 
-    /// The layers (and what of them) that keep a map from going to a PDF as vectors, as the web's
+    /// The layers (and what of them) that keep a viewport from going to a PDF as vectors, as the web's
     /// export window says it (“Yapı (desen dolgusu)”); none when it goes as vectors.
-    fn why_no_vectors(&self, r: &MapRequest<'_>) -> Option<String> {
+    fn why_no_vectors(&self, r: &ViewportRequest<'_>) -> Option<String> {
         let mut keep = None;
         let (drawing, spatial) = self.source(r, &mut keep);
         let drawing = drawing?;
         let extent = r.extent?;
         let scale = r.view.scale.max(1e-6);
-        let at = self.maps.styled_at(
+        let at = self.viewports.styled_at(
             drawing,
             spatial.store(),
             self.library,
@@ -1044,7 +1053,7 @@ impl SheetPainter<'_> {
             origin: [at.origin.x, at.origin.y],
         };
         let only = match r.layers {
-            MapLayers::List(l) => Some(&l.layers),
+            ViewportLayers::List(l) => Some(&l.layers),
             _ => None,
         };
         let why: Vec<String> = at
@@ -1059,16 +1068,16 @@ impl SheetPainter<'_> {
         (!why.is_empty()).then(|| why.join("; "))
     }
 
-    /// Where the drawing's text over a map is laid out: a camera on the map's view, north up,
+    /// Where the drawing's text over a viewport is laid out: a camera on the viewport's view, north up,
     /// in the paper's CSS pixels (25.4/96 mm each: a label keeps its size on the paper whatever
     /// the zoom), over the box the turned content
     /// covers; the frame as the labels see it (turned by the view's turn about the content's
-    /// middle, the picture's pixels to the frame's); the spots of the layers the map shows.
+    /// middle, the picture's pixels to the frame's); the spots of the layers the viewport shows.
     fn label_layout(
         &self,
         doc: &kentos_domain::Document,
         spatial: &Spatial,
-        r: &MapRequest<'_>,
+        r: &ViewportRequest<'_>,
     ) -> Option<(
         Camera,
         Vec<kentos_interaction::LabelSpot>,
@@ -1088,7 +1097,7 @@ impl SheetPainter<'_> {
         );
         // Rounded to a thousandth of a pixel before the ceiling: the content's size is a float32 of the screen's
         // or the file's own zoom, and a 1e-7 of noise must not make the window a pixel larger in one and not the
-        // other (the same map at the same scale is placed the same on both).
+        // other (the same viewport at the same scale is placed the same on both).
         let up = |v: f64| ((v * 1000.0).round() / 1000.0).ceil();
         let (bw, bh) = (up(w * co + h * s), up(w * s + h * co));
         let camera = Camera {
@@ -1102,7 +1111,7 @@ impl SheetPainter<'_> {
             twist: 0.0,
         };
         let view = camera.visible_bounds();
-        let drawn: std::collections::HashSet<String> = kentos_plot::layers::map_layers(
+        let drawn: std::collections::HashSet<String> = kentos_plot::layers::viewport_layers(
             doc.layers().nodes(),
             &doc.settings().layer_states,
             r.layers,
@@ -1126,19 +1135,19 @@ impl SheetPainter<'_> {
         Some((camera, spots, fence))
     }
 
-    /// The drawing's text over the map, as [`label_layout`](Self::label_layout) lays it out; a
+    /// The drawing's text over the viewport, as [`label_layout`](Self::label_layout) lays it out; a
     /// text crossing the frame's edge left out.
     fn labels(
         &self,
         doc: &kentos_domain::Document,
         spatial: &Spatial,
-        r: &MapRequest<'_>,
+        r: &ViewportRequest<'_>,
         frame: &mut Frame,
     ) {
         let Some((camera, spots, fence)) = self.label_layout(doc, spatial, r) else {
             return;
         };
-        // The map's level (docs/adr/0716): the other levels' words out, the one under it faint.
+        // The viewport's level (docs/adr/0716): the other levels' words out, the one under it faint.
         let (left_out, faint) = r
             .primitive
             .and_then(|p| p.level.as_ref())
@@ -1147,7 +1156,7 @@ impl SheetPainter<'_> {
         // A linked view's recipe (docs/adr/0774 §3): the words of what its phase or categories leave out.
         let mut recipe_out: std::collections::HashSet<u32> = match r.primitive {
             Some(p) if p.phase.is_some() || !p.hidden.is_empty() || !p.options.is_empty() => {
-                kentos_plot::layers::map_phasing_of(doc, p.phase, &p.hidden, &p.options)
+                kentos_plot::layers::viewport_phasing_of(doc, p.phase, &p.hidden, &p.options)
                     .hidden()
                     .collect()
             }
@@ -1172,7 +1181,7 @@ impl SheetPainter<'_> {
         if spots.is_empty() {
             return;
         }
-        let layer_colors = kentos_plot::layers::map_layers(
+        let layer_colors = kentos_plot::layers::viewport_layers(
             doc.layers().nodes(),
             &doc.settings().layer_states,
             r.layers,
@@ -1188,7 +1197,7 @@ impl SheetPainter<'_> {
             }
             f.scale(fence.scale);
             f.translate(Vector::new(-fence.from.x, -fence.from.y));
-            crate::labels::paint_in_map(
+            crate::labels::paint_in_viewport(
                 f,
                 doc,
                 spots,
@@ -1204,10 +1213,10 @@ impl SheetPainter<'_> {
     }
 }
 
-impl SheetMaps {
-    /// The scene's fills, lines and points in the map's content, kept to its
+impl SheetViewports {
+    /// The scene's fills, lines and points in the viewport's content, kept to its
     /// box (a turned frame turns the box: nothing crosses its edge).
-    fn paint_scene(&self, r: &MapRequest<'_>, frame: &mut Frame) -> bool {
+    fn paint_scene(&self, r: &ViewportRequest<'_>, frame: &mut Frame) -> bool {
         let scene = self.scene.borrow();
         let (Some(s), Some(e)) = (scene.as_ref(), r.extent) else {
             return false;
@@ -1224,7 +1233,7 @@ impl SheetMaps {
         };
         let px = |p: [f64; 2]| r.to_px(p[0], p[1]);
         // Hairlines, as the drawing area draws them; a little heavier on a printed sheet. A small
-        // map is drawn as the web draws it: as a picture of at least MAP_LABEL_SIDE pixels a side,
+        // viewport is drawn as the web draws it: as a picture of at least MAP_LABEL_SIDE pixels a side,
         // shrunk (its lines and marks thinner, a gallery's card not a dark blot).
         let fine =
             (MAP_LABEL_SIDE / f64::from(r.size.width.max(r.size.height)).max(1.0)).max(1.0) as f32;
@@ -1369,7 +1378,7 @@ impl SheetMaps {
         true
     }
 
-    /// Counts the scenes built: the maps are painted again when it changes.
+    /// Counts the scenes built: the viewports are painted again when it changes.
     pub fn revision(&self) -> u64 {
         self.built.get()
     }

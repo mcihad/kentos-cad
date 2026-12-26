@@ -772,8 +772,7 @@ mod tests {
         app.say(kentos_interaction::Level::Success, line.to_owned());
         assert!(!app.command_expanded);
         shot.settle(&mut app, App::view, &mut update);
-        // The message's cell: after the cursor's coordinates, on the bar's line. A CBS project has no Kalınlık,
-        // so the bar has room for the mode's name and the message's cell ends sooner: near its start.
+        // The message's cell: after the cursor's coordinates, on the bar's line, near its start.
         let at = iced::Point::new(250.0, size.height - 14.0);
         shot.input(&mut app, App::view, &mut update, Input::Click(at));
         assert!(app.command_expanded, "the panel opens");

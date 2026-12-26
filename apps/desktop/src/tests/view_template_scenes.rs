@@ -84,8 +84,8 @@ mod tests {
     use super::*;
     use crate::views::Event;
 
-    /// The front sheet's linked map as the display list draws it.
-    fn front_map(app: &mut App) -> kentos_sheet::display::MapPrim {
+    /// The front sheet's linked viewport as the display list draws it.
+    fn front_map(app: &mut App) -> kentos_sheet::display::ViewportPrim {
         let ctx = app.sheet_context();
         app.sheets.set_context(ctx);
         app.sheets
@@ -94,13 +94,13 @@ mod tests {
             .prims
             .into_iter()
             .find_map(|p| match p {
-                kentos_sheet::display::Prim::Map(m) => Some(m),
+                kentos_sheet::display::Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .expect("its map")
     }
 
-    /// docs/adr/0783 §2: both views follow the template; changing it once redraws the linked map, its level kept, and
+    /// docs/adr/0783 §2: both views follow the template; changing it once redraws the linked viewport, its level kept, and
     /// both views resolve to it.
     #[test]
     fn a_template_change_redraws_every_linked_map() {

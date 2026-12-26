@@ -10,7 +10,7 @@ use kentos_native_style::{
 };
 use kentos_sheet::{
     LineCap, LineJoin,
-    pdf::MapPath,
+    pdf::ViewportPath,
     plot_profile::{
         PlotProfile, PlotStyle,
         apply::{self, Resolved},
@@ -32,7 +32,7 @@ fn rgba(c: &mut [f64; 4], s: &PlotStyle) {
 fn length(um: i32, unit: Unit, scale: f64) -> f64 {
     match unit {
         Unit::World => f64::from(um) * scale / 1e6,
-        Unit::Px => f64::from(um) / 1000. / crate::maps::PX_MM,
+        Unit::Px => f64::from(um) / 1000. / crate::viewports::PX_MM,
     }
 }
 fn cpu_style(layer: &mut StyledLayer, s: &PlotStyle, scale: f64) {
@@ -169,7 +169,7 @@ fn over(target: &mut Pixmap, rgba: &[u8], w: u32, h: u32) -> Result<(), String> 
     );
     Ok(())
 }
-fn path(p: &MapPath, view: &CpuView, origin: [f64; 2]) -> Option<tiny_skia::Path> {
+fn path(p: &ViewportPath, view: &CpuView, origin: [f64; 2]) -> Option<tiny_skia::Path> {
     let mut b = PathBuilder::new();
     for ring in std::iter::once(&p.points).chain(p.holes.iter()) {
         for (i, p) in ring.iter().enumerate() {
@@ -192,19 +192,19 @@ fn path(p: &MapPath, view: &CpuView, origin: [f64; 2]) -> Option<tiny_skia::Path
 }
 fn draw(
     target: &mut Pixmap,
-    paths: &mut [MapPath],
+    paths: &mut [ViewportPath],
     view: &CpuView,
     origin: [f64; 2],
     style: Option<&PlotStyle>,
 ) {
-    let px_mm = view.dpr / crate::maps::PX_MM;
+    let px_mm = view.dpr / crate::viewports::PX_MM;
     for p in paths {
         if let Some(s) = style {
             if let Some(c) = &mut p.fill {
                 *c = apply::color(c, s);
             }
             if let Some(stroke) = &mut p.stroke {
-                apply::map_stroke(stroke, s);
+                apply::viewport_stroke(stroke, s);
             }
         }
         let Some(shape) = path(p, view, origin) else {

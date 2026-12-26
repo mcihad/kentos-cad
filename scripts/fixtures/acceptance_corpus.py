@@ -306,8 +306,8 @@ def house() -> dict:
          "input": {"layerId": "$layer", "all": {"kinds": ["space"]}}, "label": "Etiket", "expect": {"count": n(5)}},
         {"name": "Paftalar: her kat için bir plan", "command": "cad.sheets.levels", "input": {}, "label": None,
          "expect": {"count": count, "output": {"sheets": [
-             {"name": "A-101 Zemin kat planı", "maps": [{"level": "zemin"}]},
-             {"name": "A-102 1. kat planı", "maps": [{"level": "kat1"}]}]}}},
+             {"name": "A-101 Zemin kat planı", "viewports": [{"level": "zemin"}]},
+             {"name": "A-102 1. kat planı", "viewports": [{"level": "kat1"}]}]}}},
         {"name": "Metraj: iki katın toplamları", "query": "cad.spaces.quantities", "input": {},
          "expect": {"output": {"totals": {"spaceArea": num(sum(ground.values()) + sum(upper.values())), "openings": 6,
                                           "slabArea": num(2 * slab - void)}}}},

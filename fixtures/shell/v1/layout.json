@@ -12,8 +12,6 @@
   "bottomHeight": 190,
   "bottomTab": "history",
   "dockTab": "layers",
-  "processingTab": "tools",
-  "processingFolded": [],
   "ribbonTab": "home",
   "ribbonCollapsed": false,
   "ribbonQuickAccess": [],
@@ -59,14 +57,7 @@
    "values": [
     "history",
     "coords",
-    "points",
-    "table",
-    "statistics",
-    "chart",
     "search",
-    "address",
-    "topology",
-    "serviceInfo",
     "messages",
     "audit",
     "python"
@@ -76,21 +67,9 @@
    "kind": "enum",
    "values": [
     "layers",
-    "processing",
     "blocks",
-    "templates",
-    "sources"
+    "templates"
    ]
-  },
-  "processingTab": {
-   "kind": "enum",
-   "values": [
-    "tools",
-    "history"
-   ]
-  },
-  "processingFolded": {
-   "kind": "texts"
   },
   "ribbonTab": {
    "kind": "text"
@@ -167,8 +146,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -194,8 +171,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -221,8 +196,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -248,8 +221,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -275,8 +246,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -302,8 +271,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -319,7 +286,7 @@
   },
   {
    "title": "every field kept, none a default",
-   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"processing\",\"processingTab\":\"history\",\"processingFolded\":[\"points\"],\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8}",
+   "stored": "{\"theme\":\"light\",\"rightVisible\":false,\"dockWidth\":400,\"layersFraction\":0.35,\"bottomExpanded\":true,\"bottomHeight\":260,\"bottomTab\":\"messages\",\"dockTab\":\"blocks\",\"ribbonTab\":\"draw\",\"ribbonCollapsed\":true,\"ribbonQuickAccess\":[\"view.zoomExtents\",\"tool.line\"],\"ribbonSplits\":{\"circle\":\"tool.circle|3N\",\"rectangle\":\"tool.regularPolygon|\"},\"overview\":true,\"magnifier\":true,\"magnifierZoom\":8}",
    "layout": {
     "theme": "light",
     "rightVisible": false,
@@ -328,11 +295,7 @@
     "bottomExpanded": true,
     "bottomHeight": 260,
     "bottomTab": "messages",
-    "dockTab": "processing",
-    "processingTab": "history",
-    "processingFolded": [
-     "points"
-    ],
+    "dockTab": "blocks",
     "ribbonTab": "draw",
     "ribbonCollapsed": true,
     "ribbonQuickAccess": [
@@ -354,7 +317,7 @@
   },
   {
    "title": "values of the wrong type are not taken",
-   "stored": "{\"theme\":\"blue\",\"rightVisible\":\"yes\",\"dockWidth\":\"300\",\"bottomTab\":\"log\",\"ribbonTab\":5,\"processingFolded\":\"points\",\"ribbonSplits\":[\"circle\"],\"ribbonQuickAccess\":{\"0\":\"tool.line\"},\"layersFraction\":null,\"bottomExpanded\":1}",
+   "stored": "{\"theme\":\"blue\",\"rightVisible\":\"yes\",\"dockWidth\":\"300\",\"bottomTab\":\"log\",\"ribbonTab\":5,\"ribbonSplits\":[\"circle\"],\"ribbonQuickAccess\":{\"0\":\"tool.line\"},\"layersFraction\":null,\"bottomExpanded\":1}",
    "layout": {
     "theme": "dark",
     "rightVisible": true,
@@ -364,8 +327,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -391,8 +352,6 @@
     "bottomHeight": 96,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -418,8 +377,6 @@
     "bottomHeight": 5000,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -445,8 +402,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -462,7 +417,7 @@
   },
   {
    "title": "lists keep their texts, maps their text values",
-   "stored": "{\"processingFolded\":[{\"id\":\"x\"},\"points\",3,null,\"tables\",true],\"ribbonQuickAccess\":[\"tool.line\",[\"tool.arc\"]],\"ribbonSplits\":{\"circle\":\"tool.circle|2N\",\"rectangle\":5,\"arc\":null}}",
+   "stored": "{\"ribbonQuickAccess\":[\"tool.line\",[\"tool.arc\"]],\"ribbonSplits\":{\"circle\":\"tool.circle|2N\",\"rectangle\":5,\"arc\":null}}",
    "layout": {
     "theme": "dark",
     "rightVisible": true,
@@ -472,11 +427,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [
-     "points",
-     "tables"
-    ],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [
@@ -506,8 +456,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "blocks",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -533,35 +481,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "templates",
-    "processingTab": "tools",
-    "processingFolded": [],
-    "ribbonTab": "home",
-    "ribbonCollapsed": false,
-    "ribbonQuickAccess": [],
-    "ribbonSplits": {},
-    "overview": false,
-    "magnifier": false,
-    "magnifierZoom": 4,
-    "overviewX": 0,
-    "overviewY": 0,
-    "magnifierX": 0,
-    "magnifierY": 0
-   }
-  },
-  {
-   "title": "the Kaynaklar tab in front is kept (docs/adr/0199 §7)",
-   "stored": "{\"dockTab\":\"sources\"}",
-   "layout": {
-    "theme": "dark",
-    "rightVisible": true,
-    "dockWidth": 312,
-    "layersFraction": 0.5,
-    "bottomExpanded": false,
-    "bottomHeight": 190,
-    "bottomTab": "history",
-    "dockTab": "sources",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -587,8 +506,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -614,8 +531,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -641,8 +556,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "draw",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -668,8 +581,6 @@
     "bottomHeight": 190,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],
@@ -695,8 +606,6 @@
     "bottomHeight": 200.25,
     "bottomTab": "history",
     "dockTab": "layers",
-    "processingTab": "tools",
-    "processingFolded": [],
     "ribbonTab": "home",
     "ribbonCollapsed": false,
     "ribbonQuickAccess": [],

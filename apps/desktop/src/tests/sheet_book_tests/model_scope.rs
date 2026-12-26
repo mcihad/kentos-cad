@@ -19,12 +19,10 @@ pub(super) fn model_scope_app(theme: &str, text: u32) -> App {
     let mut page: kentos_sheet::Sheet =
         serde_json::from_value(data["cases"][0]["sheet"].clone()).unwrap();
     page.name = "A-101 · Görünümden model düzenleme".into();
-    let kentos_sheet::ItemKind::Map(map) = &mut page.items[0].kind else {
+    let kentos_sheet::ItemKind::Viewport(map) = &mut page.items[0].kind else {
         panic!()
     };
-    let kentos_sheet::MapView::Fixed(f) = &mut map.view else {
-        panic!()
-    };
+    let f = &mut map.view;
     f.center = Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 });
     f.rotation = 0;
     page.items[0].frame = kentos_sheet::units::RectUm::new(40000, 40000, 310000, 190000);
@@ -189,7 +187,7 @@ fn sheet13_model_scope_screens() {
 #[test]
 #[ignore = "GPU images and independent PDF, run alone"]
 fn sheet14_named_view_screens() {
-    use kentos_sheet::{ItemKind, MapView, viewport::Source};
+    use kentos_sheet::{ItemKind, viewport::Source};
     crate::drawing_fonts::load();
     kentos_ui::theme::motion::set_reduced(true);
     let data: serde_json::Value = serde_json::from_str(include_str!(
@@ -240,13 +238,11 @@ fn sheet14_named_view_screens() {
         }
         .into();
         item.frame = kentos_sheet::units::RectUm::new(left, 60000, 150000, 120000);
-        let ItemKind::Map(map) = &mut item.kind else {
+        let ItemKind::Viewport(map) = &mut item.kind else {
             panic!()
         };
         map.source = source;
-        let MapView::Fixed(view) = &mut map.view else {
-            panic!()
-        };
+        let view = &mut map.view;
         view.center = Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 });
         view.scale = 100;
         view.ratio = None;
@@ -262,7 +258,7 @@ fn sheet14_named_view_screens() {
             "Kopya görünüm · [% @olcek %]"
         }
         .into();
-        t.map = Some(id.into());
+        t.viewport = Some(id.into());
         t.style.size = 3000;
         items.push(kentos_sheet::Item::new(
             &format!("title-{id}"),
@@ -337,7 +333,7 @@ fn sheet14_named_view_screens() {
             .prims
             .iter()
             .filter_map(|p| {
-                if let kentos_sheet::display::Prim::Map(m) = p {
+                if let kentos_sheet::display::Prim::Viewport(m) = p {
                     Some(m)
                 } else {
                     None
@@ -384,7 +380,7 @@ fn sheet15_annotation_layer_screens() {
             170000,
             85000,
         );
-        if let kentos_sheet::ItemKind::Map(m) = &mut item.kind {
+        if let kentos_sheet::ItemKind::Viewport(m) = &mut item.kind {
             m.label_band = 0;
         }
         let left = item.frame.left;
@@ -593,7 +589,7 @@ fn sheet16_original_identity_screens() {
 
 #[test]
 fn an_active_viewport_index_cannot_hide_source_objects_in_another_map_or_export() {
-    use kentos_sheet_ui::MapPainter;
+    use kentos_sheet_ui::ViewportPainter;
     let mut app = identity_scope_app(12, "light", 13);
     let mut map = app
         .sheets
@@ -602,7 +598,7 @@ fn an_active_viewport_index_cannot_hide_source_objects_in_another_map_or_export(
         .prims
         .into_iter()
         .find_map(|p| match p {
-            kentos_sheet::display::Prim::Map(m) => Some(m),
+            kentos_sheet::display::Prim::Viewport(m) => Some(m),
             _ => None,
         })
         .unwrap();
@@ -612,7 +608,7 @@ fn an_active_viewport_index_cannot_hide_source_objects_in_another_map_or_export(
     map.layers = Default::default();
     let content = |app: &App| {
         let request =
-            kentos_sheet_ui::MapRequest::of(&map, iced::Size::new(1000., 600.), 0.003, true);
+            kentos_sheet_ui::ViewportRequest::of(&map, iced::Size::new(1000., 600.), 0.003, true);
         app.sheet_painter()
             .vector(&request)
             .expect("source vector content")
@@ -645,7 +641,7 @@ fn a_lost_active_source_returns_to_paper_instead_of_using_an_unscoped_model_came
     ctx.named_views = vec![view.clone()];
     app.sheets.set_context(ctx.clone());
     let mut book = app.sheets.book().clone();
-    if let kentos_sheet::ItemKind::Map(m) = &mut book.sheets[0].items[0].kind {
+    if let kentos_sheet::ItemKind::Viewport(m) = &mut book.sheets[0].items[0].kind {
         m.source = kentos_sheet::viewport::Source::ViewLink { view };
     }
     app.sheets.load(book);

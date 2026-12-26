@@ -60,21 +60,21 @@ mod tests {
 
     #[test]
     fn a_changed_variant_is_replaced_and_comes_back_whole() {
-        let old = json!({ "view": { "type": "fixed", "scale": 1000, "rotation": 0 }, "x": 1 });
-        let patch = json!({ "view": { "type": "atlas", "policy": { "type": "fit" } } });
+        let old = json!({ "shape": { "type": "rect", "radius": 1000, "corner": 0 }, "x": 1 });
+        let patch = json!({ "shape": { "type": "cad", "geometry": { "type": "arc" } } });
         let mut t = old.clone();
         merge(&mut t, &patch);
         assert_eq!(
             t,
-            json!({ "view": { "type": "atlas", "policy": { "type": "fit" } }, "x": 1 })
+            json!({ "shape": { "type": "cad", "geometry": { "type": "arc" } }, "x": 1 })
         );
         let back = reverse(&old, &patch);
         merge(&mut t, &back);
         assert_eq!(t, old);
-        let same = json!({ "view": { "type": "fixed", "scale": 500 } });
+        let same = json!({ "shape": { "type": "rect", "radius": 500 } });
         let mut t = old.clone();
         merge(&mut t, &same);
-        assert_eq!(t["view"]["rotation"], 0);
+        assert_eq!(t["shape"]["corner"], 0);
         merge(&mut t, &reverse(&old, &same));
         assert_eq!(t, old);
     }

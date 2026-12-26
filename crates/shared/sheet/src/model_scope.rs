@@ -1,7 +1,7 @@
 //! Explicit access to the one model through a paper viewport. All lengths here are µm/metres.
 use crate::projection::Transform;
 use crate::units::{RectUm, sin_cos};
-use crate::{GroundPoint, Item, ItemKind, MapView, Result, SheetBook, SheetError};
+use crate::{GroundPoint, Item, ItemKind, Result, SheetBook, SheetError};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Viewport {
@@ -11,10 +11,10 @@ pub struct Viewport {
     pub center: GroundPoint,
     pub denominator: f64,
     pub annotation_scale: f64,
-    pub layers: crate::kinds::MapLayers,
+    pub layers: crate::kinds::ViewportLayers,
     pub layer_overrides: Vec<crate::kinds::LayerOverride>,
-    /// The level the map draws (docs/adr/0716): the paper's model edit picks and snaps as it shows.
-    pub level: Option<crate::kinds::MapLevel>,
+    /// The level the viewport draws (docs/adr/0716): the paper's model edit picks and snaps as it shows.
+    pub level: Option<crate::kinds::ViewportLevel>,
     pub ceiling: Option<kentos_contracts::CeilingRange>,
     pub rotation: i32,
     pivot: [f64; 2],
@@ -49,45 +49,39 @@ impl Viewport {
         Self::of_with_views(item, &[])
     }
     pub fn of_with_views(item: &Item, views: &[crate::viewport::NamedModelView]) -> Result<Self> {
-        let ItemKind::Map(map) = &item.kind else {
+        let ItemKind::Viewport(viewport) = &item.kind else {
             return Err(SheetError::new(
                 "not_viewport",
                 "Öğe bir model görünümü değil.",
-            ));
-        };
-        let MapView::Fixed(_) = &map.view else {
-            return Err(SheetError::new(
-                "atlas_scope",
-                "Atlas sayfası model düzenleme kapsamı olamaz.",
             ));
         };
         let view = crate::viewport::effective_fixed_view(item, views)?;
         let center = view
             .center
             .ok_or_else(|| SheetError::new("unplaced_viewport", "Görünümün model merkezi yok."))?;
-        let recipe = crate::viewport::linked_recipe(map, views);
+        let recipe = crate::viewport::linked_recipe(viewport, views);
         Ok(Self {
             sheet: None,
             item: item.id.clone(),
-            content: crate::display::map::content_rect(item, map),
+            content: crate::display::viewport::content_rect(item, viewport),
             center,
             denominator: view.denominator(),
-            annotation_scale: map.annotation_scale.unwrap_or(view.denominator()),
-            layers: map.layers.clone(),
-            layer_overrides: map.layer_overrides.clone(),
+            annotation_scale: viewport.annotation_scale.unwrap_or(view.denominator()),
+            layers: viewport.layers.clone(),
+            layer_overrides: viewport.layer_overrides.clone(),
             level: recipe
                 .and_then(|r| r.level.as_ref())
-                .map(|l| crate::kinds::MapLevel {
+                .map(|l| crate::kinds::ViewportLevel {
                     id: l.id.clone(),
                     below: l.below,
                     roof: false,
                 })
-                .or_else(|| map.level.clone()),
+                .or_else(|| viewport.level.clone()),
             ceiling: recipe.and_then(|r| r.ceiling),
             rotation: view.rotation,
             pivot: item.frame.center(),
             frame_rotation: item.rotation,
-            clip: map.clip.clone(),
+            clip: viewport.clip.clone(),
         })
     }
     /// The model boundary, unrotated from the paper's frame. Original model coordinates are retained.
@@ -152,7 +146,7 @@ pub struct NavigateViewport {
     pub anchor: Option<[f64; 2]>,
 }
 pub fn navigate(item: &Item, input: &NavigateViewport) -> Result<crate::ops::Op> {
-    if matches!(&item.kind,ItemKind::Map(m) if m.source.is_link()) {
+    if matches!(&item.kind,ItemKind::Viewport(m) if m.source.is_link()) {
         return Err(SheetError::new(
             "linked_view",
             "Kaydırmak için önce canlı görünüm bağını Bu çizim yapın.",

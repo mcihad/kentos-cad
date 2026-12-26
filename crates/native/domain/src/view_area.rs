@@ -1,4 +1,4 @@
-//! A named view's area as an undo step (docs/adr/0789 §1): the crop region a sheet's linked maps cut to. The step
+//! A named view's area as an undo step (docs/adr/0789 §1): the crop region a sheet's linked viewports cut to. The step
 //! keeps the view's key, its area before and after; undo and redo give the area back only to the view of that key,
 //! while it is still there, and leave its name, recipe and the other views as they are now.
 

@@ -138,7 +138,7 @@ fn two_viewports(doc: &mut Document) {
         "page": {"paper": "a3", "orientation": "landscape", "size": {"width": 420000, "height": 297000},
                  "margins": {"top": 10000, "right": 10000, "bottom": 10000, "left": 20000}},
         "items": [{"id": format!("{id}-plan"), "name": "Plan", "frame": {"left": 30000, "top": 20000, "width": 300000, "height": 200000},
-                   "kind": {"type": "map", "view": {"type": "fixed", "scale": 50}, "layerOverrides": [over]}}],
+                   "kind": {"type": "viewport", "view": {"scale": 50}, "layerOverrides": [over]}}],
         "origin": {"templateId": "sys:cad-mimari", "revision": 1}})
     };
     let book = json!({"schema": "kentos.sheet/1", "sheets": [

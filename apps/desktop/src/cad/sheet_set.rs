@@ -1,5 +1,5 @@
 //! Pafta seti (docs/adr/0347 §1; `arch.sheetSet`): the project's sheet book as a drawing set, as `cad.sheets.set` lists
-//! it — the sheets by series, each map frame with its scale and the marks pointing at it — and the sheets the selected
+//! it — the sheets by series, each viewport frame with its scale and the marks pointing at it — and the sheets the selected
 //! objects' change affects, marked to print again. Paftaya git opens a sheet in the sheet mode.
 
 use iced::widget::{Column, button, container, row};

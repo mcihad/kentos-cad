@@ -386,7 +386,7 @@ impl App {
                         b.x + b.width / 2.0 - a.x,
                         b.y + b.height / 2.0 - a.y,
                     ));
-                    // A world point, on the map when there is one.
+                    // A world point, on the drawing when there is one.
                     other.camera.center_on(middle);
                 } else if link != Link::Off {
                     let got = view_link::follow(link, frame_of(&active), frame_of(&other.camera));

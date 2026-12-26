@@ -1,38 +1,37 @@
-//! A map frame's content is the host's (design §11): the core lays out the
+//! A viewport's content is the host's (design §11): the core lays out the
 //! frame, its grid and its labels; what the drawing looks like inside is
 //! painted by the program that owns the drawing. The stage asks for it on a
-//! canvas of its own per map, and keeps what was painted while the map's
-//! view, its size on the screen and the painter's [`MapPainter::revision`]
+//! canvas of its own per viewport, and keeps what was painted while the viewport's
+//! view, its size on the screen and the painter's [`ViewportPainter::revision`]
 //! stay the same.
 //!
 //! The desktop paints with its drawing pipeline's scene (kentos-render-wgpu,
-//! apps/desktop/src/sheet_maps.rs); the tests and the screens use
-//! [`DemoMaps`], a made-up neighbourhood that is the same wherever it is
+//! apps/desktop/src/sheet_viewports.rs); the tests and the screens use
+//! [`DemoViewports`], a made-up neighbourhood that is the same wherever it is
 //! looked at from.
 
 use std::rc::Rc;
 
 use iced::widget::canvas::{self, Frame, Path};
 use iced::{Color, Point, Rectangle, Size};
-use kentos_sheet::display::{MapPrim, MapViewPrim};
-use kentos_sheet::kinds::MapLayers;
+use kentos_sheet::display::{CameraPrim, ViewportPrim};
+use kentos_sheet::kinds::ViewportLayers;
 
-/// What a map frame shows and how large it is on the screen.
+/// What a viewport shows and how large it is on the screen.
 #[derive(Clone, Debug, PartialEq)]
-pub struct MapRequest<'a> {
+pub struct ViewportRequest<'a> {
     /// Owner page, required when a shared master is exported with page-specific plot ink.
     pub sheet: Option<&'a str>,
-    pub primitive: Option<&'a MapPrim>,
-    /// The map item's id.
+    pub primitive: Option<&'a ViewportPrim>,
+    /// The viewport item's id.
     pub item: &'a str,
     /// The content's size, pixels (the frame turned with it, if it is turned).
     pub size: Size,
     /// The view: the ground point at the content's middle, the scale, the content's turn.
-    pub view: &'a MapViewPrim,
-    pub layers: &'a MapLayers,
-    /// Layers drawn otherwise in this map (docs/adr/0314 §1).
+    pub view: &'a CameraPrim,
+    pub layers: &'a ViewportLayers,
+    /// Layers drawn otherwise in this viewport (docs/adr/0314 §1).
     pub overrides: &'a [kentos_sheet::kinds::LayerOverride],
-    pub crs: Option<&'a str>,
     /// The ground the content covers: min east, min north, max east, max north.
     pub extent: Option<[f64; 4]>,
     /// Pixels per metre on the ground.
@@ -41,12 +40,12 @@ pub struct MapRequest<'a> {
     pub export: bool,
 }
 
-impl<'a> MapRequest<'a> {
-    /// The request of a map primitive drawn `size` pixels large at `k` pixels per micrometre.
-    pub fn of(m: &'a MapPrim, size: Size, k: f64, export: bool) -> Self {
+impl<'a> ViewportRequest<'a> {
+    /// The request of a viewport primitive drawn `size` pixels large at `k` pixels per micrometre.
+    pub fn of(m: &'a ViewportPrim, size: Size, k: f64, export: bool) -> Self {
         // A metre on the ground is 1 000 000 / scale micrometres on the paper.
         let ppm = kentos_sheet::projection::Scale::for_rendering(m.view.scale).pixels_per_metre(k);
-        MapRequest {
+        ViewportRequest {
             sheet: None,
             primitive: Some(m),
             item: &m.item,
@@ -54,7 +53,6 @@ impl<'a> MapRequest<'a> {
             view: &m.view,
             layers: &m.layers,
             overrides: &m.layer_overrides,
-            crs: m.crs.as_deref(),
             extent: m.extent,
             pixels_per_metre: ppm,
             export,
@@ -95,27 +93,27 @@ impl<'a> MapRequest<'a> {
     }
 }
 
-/// Paints the content of map frames.
-pub trait MapPainter {
+/// Paints the content of viewports.
+pub trait ViewportPainter {
     /// Ephemeral model tool aids. Never part of preview/export content or its cache.
-    fn interaction(&self, _request: &MapRequest<'_>, _frame: &mut Frame) {}
+    fn interaction(&self, _request: &ViewportRequest<'_>, _frame: &mut Frame) {}
     /// Paints the content into `frame`, whose origin is the content's top-left
-    /// corner; what it draws keeps inside [`MapRequest::bounds`] ([`clip_segment`],
+    /// corner; what it draws keeps inside [`ViewportRequest::bounds`] ([`clip_segment`],
     /// [`clip_polygon`]; a text wholly inside or not at all). False when there
     /// is nothing to show (the stage draws its placeholder then). Called only
-    /// for a map that has a place (a centre).
-    fn paint(&self, request: &MapRequest<'_>, frame: &mut Frame) -> bool;
+    /// for a viewport that has a place (a centre).
+    fn paint(&self, request: &ViewportRequest<'_>, frame: &mut Frame) -> bool;
 
     /// Changes whenever what [`paint`](Self::paint) draws would (the drawing
-    /// was edited, a layer hidden): the stage paints its maps again.
+    /// was edited, a layer hidden): the stage paints its viewports again.
     fn revision(&self) -> u64 {
         0
     }
 
-    /// The map's content as vectors for a PDF (`MapContent::Vector`: the drawing's paths and
-    /// texts on the ground, design §9a); none: the PDF has the map as a picture
+    /// The viewport's content as vectors for a PDF (`ViewportContent::Vector`: the drawing's paths and
+    /// texts on the ground, design §9a); none: the PDF has the viewport as a picture
     /// ([`paint`](Self::paint) at the export's resolution).
-    fn vector(&self, request: &MapRequest<'_>) -> Option<kentos_sheet::pdf::MapContent> {
+    fn vector(&self, request: &ViewportRequest<'_>) -> Option<kentos_sheet::pdf::ViewportContent> {
         let _ = request;
         None
     }
@@ -123,41 +121,41 @@ pub trait MapPainter {
     /// A vector/raster choice may be unavailable; invalid source geometry is an error, never a placeholder.
     fn export_content(
         &self,
-        request: &MapRequest<'_>,
-    ) -> Result<Option<kentos_sheet::pdf::MapContent>, String> {
+        request: &ViewportRequest<'_>,
+    ) -> Result<Option<kentos_sheet::pdf::ViewportContent>, String> {
         Ok(self.vector(request))
     }
 
-    /// Whether [`vector`](Self::vector) gives the maps' vectors (the export window says how the
-    /// maps go before anything is written).
+    /// Whether [`vector`](Self::vector) gives the viewports' vectors (the export window says how the
+    /// viewports go before anything is written).
     fn vectors(&self) -> bool {
         false
     }
 
-    /// What keeps a map from going to a PDF as vectors (“Yapı (desen dolgusu)”); none when it goes as vectors. Asked only of a painter that
+    /// What keeps a viewport from going to a PDF as vectors (“Yapı (desen dolgusu)”); none when it goes as vectors. Asked only of a painter that
     /// [`vectors`](Self::vectors).
-    fn no_vectors(&self, _request: &MapRequest<'_>) -> Option<String> {
+    fn no_vectors(&self, _request: &ViewportRequest<'_>) -> Option<String> {
         None
     }
 }
 
-/// A painter as the views keep it: shared by the canvases of the maps they
+/// A painter as the views keep it: shared by the canvases of the viewports they
 /// draw (the stage's, the gallery's pictures). The host's may borrow what it
 /// paints from (its drawing) for as long as the view lives.
-pub type Painter<'a> = Rc<dyn MapPainter + 'a>;
+pub type Painter<'a> = Rc<dyn ViewportPainter + 'a>;
 
 /// A borrowed painter as a shared one (an export paints with what it is lent).
-pub fn lend<'a>(painter: &'a dyn MapPainter) -> Painter<'a> {
+pub fn lend<'a>(painter: &'a dyn ViewportPainter) -> Painter<'a> {
     Rc::new(Lent(painter))
 }
 
-struct Lent<'a>(&'a dyn MapPainter);
+struct Lent<'a>(&'a dyn ViewportPainter);
 
-impl MapPainter for Lent<'_> {
-    fn interaction(&self, r: &MapRequest<'_>, f: &mut Frame) {
+impl ViewportPainter for Lent<'_> {
+    fn interaction(&self, r: &ViewportRequest<'_>, f: &mut Frame) {
         self.0.interaction(r, f)
     }
-    fn paint(&self, request: &MapRequest<'_>, frame: &mut Frame) -> bool {
+    fn paint(&self, request: &ViewportRequest<'_>, frame: &mut Frame) -> bool {
         self.0.paint(request, frame)
     }
 
@@ -165,14 +163,14 @@ impl MapPainter for Lent<'_> {
         self.0.revision()
     }
 
-    fn vector(&self, request: &MapRequest<'_>) -> Option<kentos_sheet::pdf::MapContent> {
+    fn vector(&self, request: &ViewportRequest<'_>) -> Option<kentos_sheet::pdf::ViewportContent> {
         self.0.vector(request)
     }
 
     fn export_content(
         &self,
-        request: &MapRequest<'_>,
-    ) -> Result<Option<kentos_sheet::pdf::MapContent>, String> {
+        request: &ViewportRequest<'_>,
+    ) -> Result<Option<kentos_sheet::pdf::ViewportContent>, String> {
         self.0.export_content(request)
     }
 
@@ -180,7 +178,7 @@ impl MapPainter for Lent<'_> {
         self.0.vectors()
     }
 
-    fn no_vectors(&self, request: &MapRequest<'_>) -> Option<String> {
+    fn no_vectors(&self, request: &ViewportRequest<'_>) -> Option<String> {
         self.0.no_vectors(request)
     }
 }
@@ -208,21 +206,21 @@ fn closed(points: &[Point]) -> Option<Path> {
     })
 }
 
-/// No content: every map shows its placeholder.
+/// No content: every viewport shows its placeholder.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct NoMaps;
+pub struct NoViewports;
 
-impl MapPainter for NoMaps {
-    fn paint(&self, _: &MapRequest<'_>, _: &mut Frame) -> bool {
+impl ViewportPainter for NoViewports {
+    fn paint(&self, _: &ViewportRequest<'_>, _: &mut Frame) -> bool {
         false
     }
 }
 
 /// A made-up neighbourhood for the tests and the screens: blocks of parcels
-/// along a road grid, a stream and a park, fixed on the ground, so a map
+/// along a road grid, a stream and a park, fixed on the ground, so a viewport
 /// shows the same streets wherever and at whatever scale it looks.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct DemoMaps;
+pub struct DemoViewports;
 
 /// A cheap, fixed hash of a block's place: which blocks are parks and how they are split.
 fn hash(x: i64, y: i64) -> u64 {
@@ -233,8 +231,8 @@ fn hash(x: i64, y: i64) -> u64 {
     h ^ (h >> 29)
 }
 
-impl MapPainter for DemoMaps {
-    fn paint(&self, r: &MapRequest<'_>, frame: &mut Frame) -> bool {
+impl ViewportPainter for DemoViewports {
+    fn paint(&self, r: &ViewportRequest<'_>, frame: &mut Frame) -> bool {
         let Some(e) = r.extent else {
             return false;
         };
@@ -355,11 +353,11 @@ mod tests {
     use kentos_sheet::kinds::GroundPoint;
 
     /// What a painter draws keeps inside the content's box, the content turned or not: a turned
-    /// frame turns that box, so the map never spills out of its frame.
+    /// frame turns that box, so the viewport never spills out of its frame.
     #[test]
     fn the_demo_town_keeps_inside_the_content_s_box() {
         for rotation in [0, 30_000] {
-            let view = MapViewPrim {
+            let view = CameraPrim {
                 annotation_scale: None,
                 center: Some(GroundPoint {
                     x: 1_000.0,
@@ -368,8 +366,8 @@ mod tests {
                 scale: 1000.0,
                 rotation,
             };
-            let layers = MapLayers::default();
-            let r = MapRequest {
+            let layers = ViewportLayers::default();
+            let r = ViewportRequest {
                 sheet: None,
                 primitive: None,
                 item: "m",
@@ -377,12 +375,11 @@ mod tests {
                 view: &view,
                 layers: &layers,
                 overrides: &[],
-                crs: None,
                 extent: Some([800.0, 1_800.0, 1_200.0, 2_200.0]),
                 pixels_per_metre: 1.0,
                 export: false,
             };
-            struct One<'a>(MapRequest<'a>);
+            struct One<'a>(ViewportRequest<'a>);
             impl canvas::Program<()> for One<'_> {
                 type State = ();
                 fn draw(
@@ -395,7 +392,7 @@ mod tests {
                 ) -> Vec<canvas::Geometry> {
                     let mut f = Frame::new(renderer, b.size());
                     f.fill_rectangle(Point::ORIGIN, b.size(), Color::WHITE);
-                    assert!(DemoMaps.paint(&self.0, &mut f));
+                    assert!(DemoViewports.paint(&self.0, &mut f));
                     vec![f.into_geometry()]
                 }
             }
@@ -425,7 +422,7 @@ mod tests {
 
     #[test]
     fn a_ground_point_lands_where_the_core_puts_it() {
-        let view = MapViewPrim {
+        let view = CameraPrim {
             annotation_scale: None,
             center: Some(GroundPoint {
                 x: 500_000.0,
@@ -434,8 +431,8 @@ mod tests {
             scale: 1000.0,
             rotation: 0,
         };
-        let layers = MapLayers::default();
-        let r = MapRequest {
+        let layers = ViewportLayers::default();
+        let r = ViewportRequest {
             sheet: None,
             primitive: None,
             item: "m",
@@ -443,7 +440,6 @@ mod tests {
             view: &view,
             layers: &layers,
             overrides: &[],
-            crs: None,
             extent: None,
             pixels_per_metre: 2.0,
             export: false,
@@ -452,12 +448,12 @@ mod tests {
         // East is right, north is up.
         assert_eq!(r.to_px(500_010.0, 4_400_005.0), Point::new(120.0, 40.0));
         // Turned a quarter clockwise: east points down.
-        let turned = MapViewPrim {
+        let turned = CameraPrim {
             annotation_scale: None,
             rotation: 90_000,
             ..view.clone()
         };
-        let r = MapRequest { view: &turned, ..r };
+        let r = ViewportRequest { view: &turned, ..r };
         let p = r.to_px(500_010.0, 4_400_000.0);
         assert!(
             (p.x - 100.0).abs() < 1e-3 && (p.y - 70.0).abs() < 1e-3,

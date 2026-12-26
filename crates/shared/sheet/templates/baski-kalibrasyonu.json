@@ -21,13 +21,6 @@
         "orientation": "portrait"
       }
     ],
-    "workspaces": [
-      "cad"
-    ],
-    "projectTypes": [
-      "cad",
-      "architecture"
-    ],
     "created": "2026-10-23T00:00:00Z",
     "updated": "2026-10-23T00:00:00Z",
     "author": "KentOS"
@@ -1633,16 +1626,15 @@
           "relativeTo": "page"
         },
         "kind": {
-          "type": "map",
+          "type": "viewport",
           "view": {
-            "type": "fixed",
             "scale": 50
           },
           "viewLocked": true
         },
         "bindings": [
           {
-            "property": "map.scale",
+            "property": "viewport.scale",
             "expression": "50"
           }
         ]

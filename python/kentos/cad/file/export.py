@@ -523,13 +523,12 @@ dxf = _FileExportDxf()
 
 class _FileExportPdf(LocalCommand[ExportPdf, PdfExported, PdfExported]):
     """``file.export.pdf`` v1. PDF olarak yazdır: Projenin pafta kitabını PDF olarak yazar:
-    sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa; projenin
-    sistemi transverse Mercator ise GeoPDF. Vektör haritaların yazıları aranabilir
-    kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük
-    sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya DXF'teki
-    gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya reddedilir. plan
-    yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması
-    dosyayı geri almaz.
+    sheets'teki paftalar (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. Vektör
+    görünümlerin yazıları aranabilir kalır; zengin stiller seçili dpi ile resme
+    çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları
+    findings içindedir. Dosya DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse
+    var olan dosya reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma
+    adımı değildir: çizimin geri alması dosyayı geri almaz.
     """
     __slots__ = ()
     id = "file.export.pdf"
@@ -553,13 +552,12 @@ class _FileExportPdf(LocalCommand[ExportPdf, PdfExported, PdfExported]):
         expected: Expected | None = None,
     ) -> PdfExported:
         """PDF olarak yazdır: Projenin pafta kitabını PDF olarak yazar: sheets'teki paftalar
-        (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa; projenin sistemi transverse
-        Mercator ise GeoPDF. Vektör haritaların yazıları aranabilir kalır; zengin stiller
-        seçili dpi ile resme çevrilir, notes nedeni ve çözünürlük sınırını söyler. Pafta
-        çekirdeğinin bulguları findings içindedir. Dosya DXF'teki gibi yarım kalmadan
-        yazılır; overwrite verilmezse var olan dosya reddedilir. plan yazmadan söyler.
-        Çizimi değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri
-        almaz.
+        (yoksa hepsi, kitabın sırasıyla), her biri bir sayfa. Vektör görünümlerin yazıları
+        aranabilir kalır; zengin stiller seçili dpi ile resme çevrilir, notes nedeni ve
+        çözünürlük sınırını söyler. Pafta çekirdeğinin bulguları findings içindedir. Dosya
+        DXF'teki gibi yarım kalmadan yazılır; overwrite verilmezse var olan dosya
+        reddedilir. plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir:
+        çizimin geri alması dosyayı geri almaz.
 
         Args:
             doc: The drawing it works on.

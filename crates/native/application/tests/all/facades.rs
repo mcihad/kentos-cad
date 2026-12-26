@@ -374,7 +374,7 @@ fn the_permit_set_gives_the_facade_its_gr_sheet_after_the_section() {
     let text = |t: &str| Some(kentos_sheet::model::VarValue::Text(t.into()));
     assert_eq!(var("dosya_turu"), text("GR"));
     assert_eq!(var("kat_konum"), text("KUZ"));
-    // The site plan's and the plans' maps leave the elevation placed beside the building out, as the sections.
+    // The site plan's and the plans' viewports leave the elevation placed beside the building out, as the sections.
     let plans: Vec<&kentos_sheet::Sheet> = book
         .sheets
         .iter()
@@ -387,7 +387,7 @@ fn the_permit_set_gives_the_facade_its_gr_sheet_after_the_section() {
     assert_eq!(plans.len(), 3, "site plan and two storeys");
     for s in plans {
         let frozen = s.items.iter().any(|i| {
-            matches!(&i.kind, kentos_sheet::ItemKind::Map(m)
+            matches!(&i.kind, kentos_sheet::ItemKind::Viewport(m)
                 if m.layer_overrides.iter().any(|o| o.layer == "mm-xxxx-gorunus" && o.frozen))
         });
         assert!(frozen, "{}", s.name);

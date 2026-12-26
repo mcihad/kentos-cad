@@ -19,7 +19,6 @@ use kentos_geometry_core::ops::table::ScheduleKind;
 use kentos_interaction::table;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tables::editor::Event as Edit;
 use crate::tables::insert::{Event as Insert, Lines, Source};
 use crate::tools_scenes::{E, N, Objects, hover, open, run};
@@ -153,7 +152,6 @@ fn titled(app: &mut App, p: [f64; 2], height: f64) {
 /// The ground in a CAD project at 1:500, its schedules beside it.
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();

@@ -16,7 +16,6 @@ use serde_json::{Value, json};
 
 use crate::app::{App, Message};
 use crate::exchange::dxf_export::{Event as Dxf, Form};
-use crate::files_testing::make_cad;
 use crate::tables::editor::Event as Edit;
 use crate::tools_scenes::{E, N, Objects, layer, open_edited, run};
 use crate::tools_screens::Scene;
@@ -160,7 +159,6 @@ fn drawing(app: &mut App) -> Plan {
                     { "x": -0.6, "y": -0.1 }, { "x": 0.6, "y": -0.1 }, { "x": 0.6, "y": 0.1 }, { "x": -0.6, "y": 0.1 }] }] }
         ]);
     });
-    make_cad(app);
     let u = uid(app, cost);
     let count = |name: &str| json!({ "kind": "project", "value": "blockCount", "name": name });
     command(

@@ -16,7 +16,6 @@ use kentos_domain::{Slot, Uuid};
 use serde_json::{Value, json};
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::properties::Event;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
@@ -69,7 +68,6 @@ fn room(app: &mut App) {
         ]);
         d["settings"]["plotScale"] = json!(50);
     });
-    make_cad(app);
     if let Some(doc) = app.document.as_mut() {
         doc.model.set_active_layer("mutfak");
     }

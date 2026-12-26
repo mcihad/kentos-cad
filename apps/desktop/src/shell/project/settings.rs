@@ -330,7 +330,7 @@ impl State {
         pens::read(&self.pens).is_err()
     }
 
-    /// A level the rows take away that objects or a sheet's map name (docs/adr/0720 §3): why it stays; Kaydet waits.
+    /// A level the rows take away that objects or a sheet's viewport name (docs/adr/0720 §3): why it stays; Kaydet waits.
     pub(super) fn levels_in_use(
         &self,
         doc: &kentos_domain::Document,

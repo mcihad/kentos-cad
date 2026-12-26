@@ -18,7 +18,7 @@ and writes nothing. The rules, as the ADR gives them:
 - `cad.viewmarks.edit`: the ids, view marks only, `set` something, its numbers finite, an angle an elevation's, each mark's
   fields again (a new target in the project); the revision; a locked layer refusing all;
 - `cad.viewmarks.references`: the marks in the drawing's order; the named views in the project's order, then the book's
-  map frames in its order (“Sheet › Frame”, an unnamed frame “Çerçeve n”), each with the marks pointing at it;
+  viewports in its order (“Sheet › Frame”, an unnamed frame “Çerçeve n”), each with the marks pointing at it;
 - `cad.spaces.finish`: the ids, spaces only, the numbers finite, a pattern on a floor and a grid on a ceiling, spacings
   in (0, 1000] m, a scale in (0, 10 000], the pattern's name known; the revision; the layer (none given: A-ZEMN-DSN or
   A-TAVN-IZG, opened in the same step when missing); a hatch for each part of each space, tied to the space, its ring
@@ -82,7 +82,7 @@ SEED = {
     5: ("viewmark", "kilitli", mark("elevation", [P(2, -2)], {"top": "1", "bottom": "Kesit A-A"}, mark="1",
                                     target={"view": "v-kesit"})),
     6: ("viewmark", "isaret", mark("detail", [P(6, 1)], {"top": "2", "bottom": "A-101"}, radius=0.8,
-                                   target={"sheet": "pafta-1", "item": "harita-2"})),
+                                   target={"sheet": "pafta-1", "item": "gorunum-2"})),
     7: ("space", "kilitli", {"parts": rect(10, 0, 12, 2), "number": "103", "name": "Depo"}),
 }
 IDS = sorted(SEED)
@@ -101,24 +101,23 @@ SETUP = {
 }
 
 
-def map_item(item, name, left):
+def viewport_item(item, name, left):
     return {"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
             "frame": {"height": 120000, "left": left, "top": 10000, "width": 180000}, "hidden": False, "id": item,
-            "kind": {"clipToAtlasFeature": False, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-                     "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-                     "type": "map", "view": {"center": {"x": 4.0, "y": 1.5}, "rotation": 0, "scale": 50, "type": "fixed"}},
+            "kind": {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+                     "type": "viewport", "view": {"center": {"x": 4.0, "y": 1.5}, "rotation": 0, "scale": 50}},
             "locked": False, "name": name, "opacity": 100, "padding": 0, "printable": True, "rotation": 0}
 
 
 def sheet(id, name, frames):
     return {"export": {"dpi": 300, "fileName": "[% @pafta_adi %]", "format": "svg"}, "guides": [], "id": id,
-            "items": [map_item(i, n, 20000 + 190000 * k) for k, (i, n) in enumerate(frames)], "name": name,
+            "items": [viewport_item(i, n, 20000 + 190000 * k) for k, (i, n) in enumerate(frames)], "name": name,
             "page": {"margins": {"bottom": 10000, "left": 20000, "right": 10000, "top": 10000}, "orientation": "landscape",
                      "paper": "a3", "size": {"height": 297000, "width": 420000}},
             "snapGrid": {"enabled": False, "spacing": 5000, "visible": False}, "variables": [], "variants": []}
 
 
-SHEETS = [("pafta-1", "A-101", [("harita-1", "Kat planı"), ("harita-2", "Kesit")])]
+SHEETS = [("pafta-1", "A-101", [("gorunum-1", "Kat planı"), ("gorunum-2", "Kesit")])]
 PRELUDE = [{"op": "execute", "command": "cad.sheets.edit", "note": "pafta kitabı: kurulum kitap veremez",
             "input": {"ops": [{"op": "addSheet", "sheet": sheet(s, n, fr)} for s, n, fr in SHEETS]},
             "result": ANY, "expect": {"revision": "changed"}}]
@@ -605,7 +604,7 @@ def undo_step(d_before, label, ids=None, entity_ids=()):
 # ── cad.viewmarks.create ───────────────────────────────────────────────────────────────────────────────────────
 
 
-SECTION = {"form": "section", "points": [P(0, 4), P(8, 4)], "mark": "B", "target": {"sheet": "pafta-1", "item": "harita-2"}}
+SECTION = {"form": "section", "points": [P(0, 4), P(8, 4)], "mark": "B", "target": {"sheet": "pafta-1", "item": "gorunum-2"}}
 ONE = {"layerId": "isaret", "marks": [SECTION]}
 
 
@@ -624,7 +623,7 @@ def create_cases():
         ("Kimliksiz görünüm adından türeyen kimlikle bulunur", {"form": "elevation", "points": [P(3, -1)], "mark": "3", "target": {"view": DETAY}}),
         ("Hedefsiz detay: alt yarıda tire", {"form": "detail", "points": [P(2, 2)], "radius": 0.5, "mark": "D1"}),
         ("Detay balonun yeriyle ve 3,5 mm yazıyla", {"form": "detail", "points": [P(2, 2)], "radius": 0.5, "at": P(4, 4), "size": 3.5,
-                                                     "target": {"sheet": "pafta-1", "item": "harita-1"}}),
+                                                     "target": {"sheet": "pafta-1", "item": "gorunum-1"}}),
         ("Kırık kesme çizgisi, bakış çevrilmiş", {"form": "section", "points": [P(0, 0), P(3, 0), P(3, 3), P(6, 3)], "flip": True, "mark": "C"}),
         ("Numarasız ve hedefsiz: üst yarı boş, alt yarıda tire", {"form": "elevation", "points": [P(0, 0)]}),
     ]:
@@ -644,10 +643,10 @@ def create_cases():
         ("On yedi harfli numara reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "mark": "ABCDEFGHIJKLMNOPQ"}]}, {}),
         ("Denetim karakterli numara reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "mark": "A\tB"}]}, {}),
         ("Altmış milimetrelik yazı reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "size": 60.0}]}, {}),
-        ("Görünüm ve pafta birlikte hedef olmaz", {"layerId": "isaret", "marks": [{**SECTION, "target": {"view": "v-kesit", "sheet": "pafta-1", "item": "harita-1"}}]}, {}),
+        ("Görünüm ve pafta birlikte hedef olmaz", {"layerId": "isaret", "marks": [{**SECTION, "target": {"view": "v-kesit", "sheet": "pafta-1", "item": "gorunum-1"}}]}, {}),
         ("Boş görünüm kimliği reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "target": {"view": " "}}]}, {}),
         ("Olmayan görünüm reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "target": {"view": "v-yok"}}]}, {}),
-        ("Olmayan pafta penceresi reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "target": {"sheet": "pafta-1", "item": "harita-9"}}]}, {}),
+        ("Olmayan pafta penceresi reddedilir", {"layerId": "isaret", "marks": [{**SECTION, "target": {"sheet": "pafta-1", "item": "gorunum-9"}}]}, {}),
         ("İkinci işaretin hatası yolunu söyler", {"layerId": "isaret", "marks": [SECTION, {"form": "elevation", "points": []}]}, {}),
         ("Sonlu olmayan nokta reddedilir", ONE, {"non_finite": {"marks[0].points[1].y": "NaN"}}),
         ("Sonlu olmayan yarıçap reddedilir", {"layerId": "isaret", "marks": [{"form": "detail", "points": [P(0, 0)], "radius": 1.0}]},
@@ -681,7 +680,7 @@ def edit_cases():
         ("Bakışı çevir", ed([4], {"kind": "set", "flip": True})),
         ("Yazı yüksekliği ve varsayılana dönüş", ed([4], {"kind": "set", "size": 5.0})),
         ("Detayın yarıçapı", ed([6], {"kind": "set", "radius": 1.25})),
-        ("Pafta penceresine yeniden bağla", ed([4], {"kind": "retarget", "target": {"sheet": "pafta-1", "item": "harita-1"}})),
+        ("Pafta penceresine yeniden bağla", ed([4], {"kind": "retarget", "target": {"sheet": "pafta-1", "item": "gorunum-1"}})),
         ("Görünüme yeniden bağla, kimliği addan", ed([6], {"kind": "retarget", "target": {"view": DETAY}})),
         ("Bağı kopar: alt yarıda tire", ed([4], {"kind": "detach"})),
         ("İki işaret birlikte kopar", ed([4, 6], {"kind": "detach"})),
@@ -706,7 +705,7 @@ def edit_cases():
         ("Kesite yarıçap verilemez", ed([4], {"kind": "set", "radius": 1.0}), {}),
         ("Uzun numara reddedilir", ed([4], {"kind": "set", "mark": "X" * 17}), {}),
         ("Sıfır yazı yüksekliği reddedilir", ed([4], {"kind": "set", "size": 0.0}), {}),
-        ("Olmayan pencereye bağlanmaz", ed([4], {"kind": "retarget", "target": {"sheet": "pafta-9", "item": "harita-1"}}), {}),
+        ("Olmayan pencereye bağlanmaz", ed([4], {"kind": "retarget", "target": {"sheet": "pafta-9", "item": "gorunum-1"}}), {}),
         ("Eksik pafta hedefi reddedilir", ed([4], {"kind": "retarget", "target": {"sheet": "pafta-1"}}), {}),
         ("Sonlu olmayan yazı yüksekliği reddedilir", ed([4], {"kind": "set", "size": 1.0}), {"non_finite": {"operation.size": "NaN"}}),
         ("Kilitli katmandaki işaret hepsini reddeder", ed([4, 5], {"kind": "set", "mark": "Q"}), {}),
@@ -754,11 +753,11 @@ def reference_cases():
           [remove_sheet(d, "pafta-1"), add_sheet(d, "pafta-1", "A-101", SHEETS[0][2]), references_step(d)])
     d = Drawing()
     c.add("Pencerenin sırası değişince numarasız işaretin üst yarısı izler",
-          [remove_sheet(d, "pafta-1"), add_sheet(d, "pafta-1", "A-101", [("harita-2", "Kesit"), ("harita-1", "Kat planı")]),
+          [remove_sheet(d, "pafta-1"), add_sheet(d, "pafta-1", "A-101", [("gorunum-2", "Kesit"), ("gorunum-1", "Kat planı")]),
            references_step(d)])
     d = Drawing()
     c.add("İkinci pafta listenin sonunda, penceresi sırasıyla",
-          [add_sheet(d, "pafta-2", "A-201", [("harita-3", "Görünüş"), ("harita-4", "Detaylar")]), references_step(d)])
+          [add_sheet(d, "pafta-2", "A-201", [("gorunum-3", "Görünüş"), ("gorunum-4", "Detaylar")]), references_step(d)])
     d = Drawing()
     c.add("Yeni işaret listede çizimin sırasıyla", [create_step(d, "execute", ONE), references_step(d)])
     d = Drawing()
@@ -781,7 +780,7 @@ def reference_cases():
     rn = rename_view(d, "Kesit A-A", "Kesit D-D")
     c.add("Yeniden adlandırma geri alma adımı değildir", [rn, {"op": "undo", "returns": None, "expect": {"entities": entities(d, [4])}}])
     d = Drawing()
-    c.add("Başa eklenen pafta işaretlerin sırasını değiştirmez", [add_sheet(d, "pafta-0", "A-001", [("harita-0", "Kapak")], index=0),
+    c.add("Başa eklenen pafta işaretlerin sırasını değiştirmez", [add_sheet(d, "pafta-0", "A-001", [("gorunum-0", "Kapak")], index=0),
                                                                  references_step(d)])
     d = Drawing()
     c.add("Kilitli katmandaki işaret de hedefini izler", [rename_view(d, "Kesit A-A", "Kesit E-E"),
@@ -805,9 +804,9 @@ def reference_cases():
           [copy_mark(d, 6, 0, 5), number_sheet(d, "pafta-1", "A-501"), references_step(d)])
     d = Drawing()
     c.add("İkinci paftanın numarası kendi işaretine yazılır",
-          [add_sheet(d, "pafta-2", "Kesitler", [("harita-3", "Kesit 1")]), number_sheet(d, "pafta-2", "A-301"),
+          [add_sheet(d, "pafta-2", "Kesitler", [("gorunum-3", "Kesit 1")]), number_sheet(d, "pafta-2", "A-301"),
            create_step(d, "execute", {"layerId": "isaret", "marks": [
-               {"form": "section", "points": [P(0, 6), P(8, 6)], "target": {"sheet": "pafta-2", "item": "harita-3"}}]}),
+               {"form": "section", "points": [P(0, 6), P(8, 6)], "target": {"sheet": "pafta-2", "item": "gorunum-3"}}]}),
            references_step(d)])
     d = Drawing()
     c.add("Numaralı pafta silinince işaret son yazısıyla kopar",

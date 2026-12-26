@@ -9,7 +9,7 @@ pub fn view_of(
     view_at(settings, settings.plot_scale)
 }
 
-/// The view a sheet's map at 1:`scale` draws the walls at: the settings' detail, else that scale's.
+/// The view a sheet's viewport at 1:`scale` draws the walls at: the settings' detail, else that scale's.
 pub fn view_at(
     settings: &kentos_commands::ProjectSettings,
     scale: f64,
@@ -43,7 +43,7 @@ pub fn view_with(
 }
 
 /// Model-space navigation changes only detail. Patterns retain their project paper scale;
-/// sheet maps and exports continue to use `view_at` (ADR 0696).
+/// sheet viewports and exports continue to use `view_at` (ADR 0696).
 /// `previous` gives automatic detail a 10% dead band at its two existing thresholds.
 pub fn screen_view(
     settings: &kentos_commands::ProjectSettings,

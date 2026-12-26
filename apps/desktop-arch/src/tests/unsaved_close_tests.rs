@@ -5,7 +5,6 @@
 use crate::arch;
 use crate::arch::ArchState;
 use crate::arch_ext::*;
-use kentos_commands::{CadWork, Workspace};
 use kentos_domain::Slot;
 
 use crate::app::{App, Dialog, Message};
@@ -14,13 +13,7 @@ use crate::unsaved_close::Answer;
 
 /// A building's drawing open in KentOS Mimari.
 fn app() -> App {
-    let mut app = app_with_drawing();
-    let doc = app.document.as_mut().expect("a drawing");
-    let mut s = doc.settings().clone();
-    s.workspace = Some(Workspace::Cad);
-    s.cad_work = Some(CadWork::Architecture);
-    doc.model.set_settings(s);
-    app
+    app_with_drawing()
 }
 
 #[test]

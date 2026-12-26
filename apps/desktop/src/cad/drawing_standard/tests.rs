@@ -7,7 +7,6 @@ fn combined_preview_must_be_refreshed_if_a_binding_changes() {
         StandardPackage, built_in_standard,
     };
     let mut app = crate::selecting::tests::objects();
-    crate::files_testing::make_cad(&mut app);
     let standard = built_in_standard("mimari-ofis").unwrap();
     let package = |id: &str| ProjectStandardDocument {
         text: serde_json::to_string(&StandardPackage {
@@ -88,7 +87,6 @@ fn project_standards_can_be_reordered_and_removed_only_after_confirmation() {
         StandardPackage, built_in_standard,
     };
     let mut app = crate::selecting::tests::objects();
-    crate::files_testing::make_cad(&mut app);
     let item = |id: &str| ProjectStandardDocument {
         text: serde_json::to_string(&StandardPackage {
             format: STANDARD_PACKAGE_FORMAT.into(),
@@ -174,7 +172,6 @@ fn invalid_embedded_standard_can_be_removed_but_not_applied() {
     use super::Event;
     use kentos_commands::ProjectStandardDocument;
     let mut app = crate::selecting::tests::objects();
-    crate::files_testing::make_cad(&mut app);
     let document = &mut app.document.as_mut().unwrap().model;
     let mut settings = document.settings().clone();
     let invalid = ProjectStandardDocument {
@@ -237,7 +234,6 @@ fn versioned_standard_attaches_and_selects_without_applying_changes() {
         STANDARD_PACKAGE_FORMAT, STANDARD_PACKAGE_VERSION, StandardPackage, built_in_standard,
     };
     let mut app = crate::selecting::tests::objects();
-    crate::files_testing::make_cad(&mut app);
     app.open_drawing_standard();
     let standard = built_in_standard("mimari-ofis").unwrap();
     let package = StandardPackage {
@@ -332,7 +328,6 @@ fn versioned_standard_attaches_and_selects_without_applying_changes() {
 #[test]
 fn stale_standard_preview_cannot_apply_to_changed_document() {
     let mut app = crate::selecting::tests::objects();
-    crate::files_testing::make_cad(&mut app);
     app.open_drawing_standard();
     let revision = app
         .cad

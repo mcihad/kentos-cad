@@ -37,7 +37,7 @@ class _AnnotationsScales(LocalCommand[AnnotationsScales, AnnotationsScaled, Anno
     kendi geometrisi annotative.at ölçeğindeki (yapıldığında projenin çizim ölçeği)
     temsilidir, diğer ölçeklerde ölçek/at kadar büyür, o ölçeğin ayrı değerleriyle
     (yazının ve notun yeri ve doğrultusu, ölçünün çizgisinin uzaklığı ve değerinin
-    yeri); katılmadığı ölçekte çizilmez. Paftanın haritası her nesneyi kendi ölçeğinde
+    yeri); katılmadığı ölçekte çizilmez. Paftanın penceresi her nesneyi kendi ölçeğinde
     çizer. make (Ölçekli yap; scales eklenir), unmake (tek yükseklik, nesnenin kendisi),
     add ve remove (scales; kendi ölçeği kaldırılmaz: own_scale), set (scale ölçeğinde
     point, rotation; ölçüde offset, textShift), reset (scales ya da bütün diğer
@@ -80,7 +80,7 @@ class _AnnotationsScales(LocalCommand[AnnotationsScales, AnnotationsScaled, Anno
         annotative.at ölçeğindeki (yapıldığında projenin çizim ölçeği) temsilidir, diğer
         ölçeklerde ölçek/at kadar büyür, o ölçeğin ayrı değerleriyle (yazının ve notun yeri
         ve doğrultusu, ölçünün çizgisinin uzaklığı ve değerinin yeri); katılmadığı ölçekte
-        çizilmez. Paftanın haritası her nesneyi kendi ölçeğinde çizer. make (Ölçekli yap;
+        çizilmez. Paftanın penceresi her nesneyi kendi ölçeğinde çizer. make (Ölçekli yap;
         scales eklenir), unmake (tek yükseklik, nesnenin kendisi), add ve remove (scales;
         kendi ölçeği kaldırılmaz: own_scale), set (scale ölçeğinde point, rotation; ölçüde
         offset, textShift), reset (scales ya da bütün diğer ölçeklerde ayrı değer kalmaz).

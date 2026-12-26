@@ -163,7 +163,7 @@ impl<'a, Message: Clone + 'a> InputField<'a, Message> {
         self
     }
 
-    /// Sağda ikon düğmesi (ör. haritadan seç); ipucunda ne yaptığı yazar.
+    /// Sağda ikon düğmesi (ör. çizimden seç); ipucunda ne yaptığı yazar.
     pub fn action(mut self, glyph: Icon, description: impl Into<String>, message: Message) -> Self {
         self.trailing.push(tip(
             button(container(icon(glyph).size(13.0)).center(Length::Fill))

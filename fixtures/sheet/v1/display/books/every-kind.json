@@ -39,8 +39,8 @@
      "locked": true
     },
     {
-     "id": "harita",
-     "name": "Harita",
+     "id": "gorunum",
+     "name": "Görünüm",
      "frame": {
       "left": 20000,
       "top": 20000,
@@ -48,9 +48,8 @@
       "height": 110000
      },
      "kind": {
-      "type": "map",
+      "type": "viewport",
       "view": {
-       "type": "fixed",
        "center": {
         "x": 487150,
         "y": 4417820
@@ -74,27 +73,6 @@
      }
     },
     {
-     "id": "ozet",
-     "name": "Genel bakış",
-     "frame": {
-      "left": 180000,
-      "top": 20000,
-      "width": 60000,
-      "height": 40000
-     },
-     "kind": {
-      "type": "map",
-      "view": {
-       "type": "fixed",
-       "scale": 5000
-      },
-      "overviewOf": "harita"
-     },
-     "border": {
-      "width": 250
-     }
-    },
-    {
      "id": "olcek",
      "name": "Ölçek çubuğu",
      "frame": {
@@ -105,7 +83,7 @@
      },
      "kind": {
       "type": "scaleBar",
-      "map": "harita",
+      "viewport": "gorunum",
       "segments": 4,
       "showScale": true
      }
@@ -121,7 +99,7 @@
      },
      "kind": {
       "type": "northArrow",
-      "map": "harita",
+      "viewport": "gorunum",
       "note": true
      }
     },
@@ -136,7 +114,7 @@
      },
      "kind": {
       "type": "legend",
-      "map": "harita",
+      "viewport": "gorunum",
       "title": "Lejant"
      }
     },

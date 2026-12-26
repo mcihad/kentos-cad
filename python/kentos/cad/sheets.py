@@ -516,16 +516,16 @@ edit = _SheetsEdit()
 
 
 class _SheetsFit(LocalCommand[SheetsFit, SheetsEdited, SheetsEdited]):
-    """``cad.sheets.fit`` v1. Görünüm penceresini nesnelere sığdır: Sabit görünüm
-    penceresini item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model
-    nesneleri, bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa
-    bütün model kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir.
-    Döndürme korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her
-    yanda kutu boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan
-    tam paydayı, true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak
-    nesneler ve modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir.
-    Kilitli öğe ve atlas görünüm penceresi reddedilir. Pafta tasarımcısı ile aynı
-    çekirdek; inverse geri alır, açık betik grubunda modelle tek adımdır.
+    """``cad.sheets.fit`` v1. Görünüm penceresini nesnelere sığdır: Görünüm penceresini
+    item kimliğiyle nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri,
+    bounds verilirse metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model
+    kullanılır. uids ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme
+    korunur, iç boşluk ve yazı bandından kalan alan kullanılır; marginPct her yanda kutu
+    boyunun yüzdesidir (varsayılan %5). standardScales=false en küçük sığan tam paydayı,
+    true standart paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve
+    modelin 1:1 boyu değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe
+    reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik
+    grubunda modelle tek adımdır.
     """
     __slots__ = ()
     id = "cad.sheets.fit"
@@ -550,16 +550,16 @@ class _SheetsFit(LocalCommand[SheetsFit, SheetsEdited, SheetsEdited]):
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> SheetsEdited:
-        """Görünüm penceresini nesnelere sığdır: Sabit görünüm penceresini item kimliğiyle
-        nesneye sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse
-        metre cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids
-        ve bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve
-        yazı bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir
+        """Görünüm penceresini nesnelere sığdır: Görünüm penceresini item kimliğiyle nesneye
+        sığdırır. uids verilirse kalıcı kimlikli model nesneleri, bounds verilirse metre
+        cinsinden [minX,minY,maxX,maxY], ikisi de yoksa bütün model kullanılır. uids ve
+        bounds birlikte verilmez; boş seçim reddedilir. Döndürme korunur, iç boşluk ve yazı
+        bandından kalan alan kullanılır; marginPct her yanda kutu boyunun yüzdesidir
         (varsayılan %5). standardScales=false en küçük sığan tam paydayı, true standart
         paydayı seçer. Tek nokta mevcut ölçeği korur. Kaynak nesneler ve modelin 1:1 boyu
-        değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe ve atlas görünüm
-        penceresi reddedilir. Pafta tasarımcısı ile aynı çekirdek; inverse geri alır, açık
-        betik grubunda modelle tek adımdır.
+        değişmez; yalnız görünüm merkez ve ölçeği değişir. Kilitli öğe reddedilir. Pafta
+        tasarımcısı ile aynı çekirdek; inverse geri alır, açık betik grubunda modelle tek
+        adımdır.
 
         Args:
             doc: The drawing it works on.
@@ -684,8 +684,8 @@ class _SheetsLevels(LocalCommand[SheetsLevels, SheetsEdited, SheetsEdited]):
     penceresi zaten gösterdiği kat atlanır; again true yeniden yapar. Plan yapılacak
     paftaları ve görünüm pencerelerini verir; hepsi tek değişiklik, inverse geri alır.
     Projede olmayan kat level_not_found, options.name invalid_options, katların hepsinin
-    paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_map, rakamla
-    bitmeyen first bad_drawing_info.
+    paftası varsa levels_have_sheets, görünüm penceresiz şablon not_fixed_viewport,
+    rakamla bitmeyen first bad_drawing_info.
     """
     __slots__ = ()
     id = "cad.sheets.levels"
@@ -722,12 +722,13 @@ class _SheetsLevels(LocalCommand[SheetsLevels, SheetsEdited, SheetsEdited]):
         again true yeniden yapar. Plan yapılacak paftaları ve görünüm pencerelerini verir;
         hepsi tek değişiklik, inverse geri alır. Projede olmayan kat level_not_found,
         options.name invalid_options, katların hepsinin paftası varsa levels_have_sheets,
-        görünüm penceresiz şablon not_fixed_map, rakamla bitmeyen first bad_drawing_info.
+        görünüm penceresiz şablon not_fixed_viewport, rakamla bitmeyen first
+        bad_drawing_info.
 
         Args:
             doc: The drawing it works on.
-            again: Make a sheet for a level some map shows already too.
-            below: Alt kat soluk on every map: the level under it faint.
+            again: Make a sheet for a level some viewport shows already too.
+            below: Alt kat soluk on every viewport: the level under it faint.
             expected_revision:
             first: The first sheet's number, its last digits counting on and numbers taken skipped; absent: A-101.
             levels: The levels, by their ids, in the order wanted; absent: every level of the project in its order.
@@ -1036,13 +1037,13 @@ class _SheetsSet(LocalCommand[SheetsSet, SheetsSetResult, SheetsSetResult]):
     baytlarını ekler. Canlı adlı görünümün çerçeve ölçeği ve köşeleri güncel kaynaktan
     hesaplanır; book içindeki capture değişmez. Paftalar kitabın sırasıyla, adlarının
     numarasıyla serilere ayrılır (A-101 → A-1 Planlar; A-2 Görünüşler, A-3 Kesitler, A-5
-    Detaylar; numarasız Diğer, en sonda). Her harita çerçevesi: kimliği, adı, ölçeği,
+    Detaylar; numarasız Diğer, en sonda). Her pencere çerçevesi: kimliği, adı, ölçeği,
     gösterdiği zemin (dört köşesi doğu ve kuzey, metre; kutusu) ve ona bakan görünüm
-    işaretleri; atlas gibi sabit görünümü olmayan çerçevenin zemini yoktur. uids
-    verilince etkilenen çerçeveler: nesnelerden birinin kutusu çerçevenin zemin
-    kutusuyla kesişen (shows), nesnelerden bir görünüm işaretinin hedefi olan (marked)
-    ve zemini bilinmeyen (unknown) çerçeveler, kitabın sırasıyla; paftaları yeniden
-    basılacaklardır. Kutu kesişimidir: fazladan pafta listelenebilir, eksik listelenmez.
+    işaretleri; yerleşmemiş çerçevenin zemini yoktur. uids verilince etkilenen
+    çerçeveler: nesnelerden birinin kutusu çerçevenin zemin kutusuyla kesişen (shows),
+    nesnelerden bir görünüm işaretinin hedefi olan (marked) ve zemini bilinmeyen
+    (unknown) çerçeveler, kitabın sırasıyla; paftaları yeniden basılacaklardır. Kutu
+    kesişimidir: fazladan pafta listelenebilir, eksik listelenmez.
     """
     __slots__ = ()
     id = "cad.sheets.set"
@@ -1072,13 +1073,13 @@ class _SheetsSet(LocalCommand[SheetsSet, SheetsSetResult, SheetsSetResult]):
         görünümün çerçeve ölçeği ve köşeleri güncel kaynaktan hesaplanır; book içindeki
         capture değişmez. Paftalar kitabın sırasıyla, adlarının numarasıyla serilere ayrılır
         (A-101 → A-1 Planlar; A-2 Görünüşler, A-3 Kesitler, A-5 Detaylar; numarasız Diğer,
-        en sonda). Her harita çerçevesi: kimliği, adı, ölçeği, gösterdiği zemin (dört köşesi
-        doğu ve kuzey, metre; kutusu) ve ona bakan görünüm işaretleri; atlas gibi sabit
-        görünümü olmayan çerçevenin zemini yoktur. uids verilince etkilenen çerçeveler:
-        nesnelerden birinin kutusu çerçevenin zemin kutusuyla kesişen (shows), nesnelerden
-        bir görünüm işaretinin hedefi olan (marked) ve zemini bilinmeyen (unknown)
-        çerçeveler, kitabın sırasıyla; paftaları yeniden basılacaklardır. Kutu kesişimidir:
-        fazladan pafta listelenebilir, eksik listelenmez.
+        en sonda). Her pencere çerçevesi: kimliği, adı, ölçeği, gösterdiği zemin (dört
+        köşesi doğu ve kuzey, metre; kutusu) ve ona bakan görünüm işaretleri; yerleşmemiş
+        çerçevenin zemini yoktur. uids verilince etkilenen çerçeveler: nesnelerden birinin
+        kutusu çerçevenin zemin kutusuyla kesişen (shows), nesnelerden bir görünüm
+        işaretinin hedefi olan (marked) ve zemini bilinmeyen (unknown) çerçeveler, kitabın
+        sırasıyla; paftaları yeniden basılacaklardır. Kutu kesişimidir: fazladan pafta
+        listelenebilir, eksik listelenmez.
 
         Args:
             doc: The drawing it works on.

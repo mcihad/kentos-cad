@@ -690,7 +690,7 @@ fn an_agent_gets_a_blueprint_that_verifies() {
         &mut guard,
         "extension.blueprint",
         &json!({ "id": "tr.ornek.mezarlik", "name": "Mezarlık bilgi",
-                 "contributions": ["command", "audit", "mapTool", "panel"] }),
+                 "contributions": ["command", "audit", "drawingTool", "panel"] }),
     )
     .unwrap();
     let files = answer["files"].as_object().expect("files");

@@ -92,7 +92,7 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// (a unit other than metres for a project with a system),
 /// `style_needs_imperial` (a feet-and-inches style for a metric unit),
 /// `level_in_use` (a level taken away that a wall, room, room separator, column, grid, stair or ramp names, or a
-/// sheet's map shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),
+/// sheet's viewport shows: said by its name with how many of each, the objects' `uids` given; docs/adr/0720 §3),
 /// `heights_need_system` (ellipsoidal heights for a project without a system).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

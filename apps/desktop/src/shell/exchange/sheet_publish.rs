@@ -187,7 +187,6 @@ impl App {
             name: Some("paftalar".into()),
             naming: "{index}-{sheet}".into(),
             dpi: None,
-            geo: options.geo,
             layers: options.layers,
             pdfa: false,
             pin: None,
@@ -1019,8 +1018,8 @@ impl App {
                     } else {
                         String::new()
                     },
-                    if pg.raster_maps > 0 {
-                        format!(", {} resim görünüm", pg.raster_maps)
+                    if pg.raster_viewports > 0 {
+                        format!(", {} resim görünüm", pg.raster_viewports)
                     } else {
                         String::new()
                     }

@@ -485,7 +485,7 @@ pub(super) fn extension_blueprint(host: &dyn Host, args: &Value) -> Result<Value
         contributions.push(Contribution::parse(word).ok_or_else(|| {
             HeadlessError::new(
                 "invalid_input",
-                format!("“{word}” bir katkı değil: command, audit, mapTool, panel."),
+                format!("“{word}” bir katkı değil: command, audit, drawingTool, panel."),
             )
         })?);
     }

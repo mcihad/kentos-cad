@@ -152,7 +152,7 @@ fn stands_in(password: &str) -> bool {
         || placeholder(password)
 }
 
-/// The places of a password written into an address (`postgresql://cbs:…@10.0.0.5/kent`), with the address's start.
+/// The places of a password written into an address (`postgresql://kentos:…@10.0.0.5/kent`), with the address's start.
 fn passwords_in_addresses(text: &str) -> Vec<(usize, std::ops::Range<usize>)> {
     let bytes = text.as_bytes();
     let mut out = Vec::new();
@@ -453,7 +453,7 @@ mod tests {
         let secret = format!("{}{}", "Gz8", "kQ2m");
         for (text, line) in [
             (
-                format!("DSN = \"postgresql://cbs:{secret}@10.0.0.5:5432/kent\"\n"),
+                format!("DSN = \"postgresql://kentos:{secret}@10.0.0.5:5432/kent\"\n"),
                 1,
             ),
             (
@@ -475,8 +475,8 @@ mod tests {
             );
         }
         for text in [
-            "postgresql://cbs:${PGPASSWORD}@db/kent",
-            "postgresql://cbs@db/kent",
+            "postgresql://kentos:${PGPASSWORD}@db/kent",
+            "postgresql://kentos@db/kent",
             "https://kullanici:password@ornek.bel.tr",
             "mysql://root:****@localhost/x",
             "postgres://u:parola@h/x",
@@ -545,7 +545,7 @@ mod tests {
             "PRIVATE"
         );
         let text = format!(
-            "Hata: istek reddedildi ({key}).\nAdres: postgres://ayse:{}@db.ornek.bel.tr/cbs\n{armour}\nson satır",
+            "Hata: istek reddedildi ({key}).\nAdres: postgres://ayse:{}@db.ornek.bel.tr/veri\n{armour}\nson satır",
             body(12, ALNUM)
         );
         let hidden = masked(&text);
@@ -556,7 +556,7 @@ mod tests {
         );
         assert!(
             hidden.contains(
-                "postgres://ayse:‹bağlantı adresindeki parola gizlendi›@db.ornek.bel.tr/cbs"
+                "postgres://ayse:‹bağlantı adresindeki parola gizlendi›@db.ornek.bel.tr/veri"
             ),
             "{hidden}"
         );

@@ -277,8 +277,8 @@ def hata_ornegi(ctx: ext.CommandContext) -> ext.CommandResult:
     raise ValueError("Bu bir örnek hatadır: eklenti hata verdiğinde KentOS onu böyle gösterir.")
 
 
-@ext.map_tool("yapi-yerlestir")
-def yapi_yerlestir(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult:
+@ext.drawing_tool("yapi-yerlestir")
+def yapi_yerlestir(ctx: ext.DrawingToolContext, sekil: ext.Shape) -> ext.CommandResult:
     """Kullanıcının gösterdiği yere 10 × 12 m bir yapı yazar (manifestteki şablon). Her yerleştirme tek geri alma
     adımıdır; araç Esc'e kadar sürer."""
     return ctx.add_feature("yapi", sekil, {"kaynak": "Vitrin", "kat": "2"})

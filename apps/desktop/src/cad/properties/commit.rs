@@ -305,8 +305,8 @@ pub(super) fn own_fire_rating(
         .map(|(d, _)| d.clone())
 }
 
-/// A length cell's text in metres. Only a CAD project's physical lengths take units and expressions; angles, paper
-/// sizes, coordinates and a CBS project's cells keep the plain number.
+/// A length cell's text in metres. Only physical lengths take units and expressions; angles, paper
+/// sizes and coordinates keep the plain number.
 pub(super) fn length_in(f: &kentos_interaction::Format, text: &str) -> Option<f64> {
     kentos_geometry_core::tools::point_text::parse_length(text)
         .map(|value| value.metres(|v| f.to_metres(v)))
@@ -730,7 +730,7 @@ pub(super) fn commit(
         let Some(base) = model.get(*slot).map(Entity::base) else {
             return Vec::new();
         };
-        // Keep the drawn number in step with the cadastral attribute, and a point's name with the attribute that
+        // Keep the drawn number in step with the Ada and Parsel attribute, and a point's name with the attribute that
         // mirrors it (Nokta, Ad: its name's text follows, docs/adr/9314), in the same step.
         let follows = matches!(key.as_str(), "Parsel" | "Ada" | "Nokta" | "Ad")
             && base.label.is_some()

@@ -1,5 +1,4 @@
-//! Araç çubuğu: tablo ve panellerin üstündeki küçük eylem satırı (ArcGIS'teki
-//! öznitelik tablosu araç çubuğu gibi).
+//! Araç çubuğu: tablo ve panellerin üstündeki küçük eylem satırı.
 //!
 //! ```ignore
 //! Toolbar::new()

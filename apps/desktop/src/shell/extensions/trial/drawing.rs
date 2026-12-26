@@ -1,4 +1,4 @@
-//! The synthetic drawing of an agent's trial (docs/adr/8057 §37): made of the objects the agent gives (a new GIS
+//! The synthetic drawing of an agent's trial (docs/adr/8057 §37): made of the objects the agent gives (a new
 //! project on TUREF / TM36, their layers by name, their attributes as text; `kentos_extension_tools::synthetic`, which
 //! a tool's call for a built-in tool runs on too), and what a tool wrote on it read back.
 
@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 /// The objects a tool wrote that a report shows of each layer; the rest are counted.
 const SAMPLE: usize = 5;
 
-/// A drawing made of `features` (`{layer, geometry, attrs?}`, GeoJSON shapes): a new GIS project on TUREF / TM36, each
+/// A drawing made of `features` (`{layer, geometry, attrs?}`, GeoJSON shapes): a new project on TUREF / TM36, each
 /// layer found by its name or id or added (its id the name when that is one), each object on it with its attributes as
 /// text. Why not, with the object's place.
 pub(crate) fn synthetic(features: &[Value]) -> Result<Synthetic, String> {
@@ -55,7 +55,7 @@ pub(super) fn layer_name(doc: &Document, e: &kentos_commands::Entity) -> String 
 mod tests {
     use super::*;
 
-    /// The synthetic drawing: a GIS project with the objects' layers by name (a simple name is the id too, a layer the
+    /// The synthetic drawing: a project with the objects' layers by name (a simple name is the id too, a layer the
     /// project has is used), each object with its attributes as text, in the agent's order; a shape that is not one is
     /// said with its place.
     #[test]

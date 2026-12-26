@@ -4,8 +4,7 @@ use super::time::{Date, DateTime, Time};
 use super::value::{ObjectId, Value};
 use super::{number, text};
 
-/// Alanın türü ve değer kısıtı. ArcGIS'teki alan türleri ve etki alanlarına
-/// (domain) karşılık gelir.
+/// Alanın türü ve değer kısıtı.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FieldKind {
     Text,
@@ -48,7 +47,7 @@ pub struct Field {
     pub editable: bool,
     /// Boş bırakılamaz mı.
     pub required: bool,
-    /// Alanın ne tuttuğunu anlatan metin (ArcGIS'teki alan açıklaması).
+    /// Alanın ne tuttuğunu anlatan metin.
     pub description: Option<String>,
     /// Uzun metin: çok satırlı düzenlenir.
     pub multiline: bool,
@@ -417,7 +416,7 @@ mod tests {
         assert!(Field::date("Tarih").parse("24.09.2026").is_ok());
         assert!(Field::date("Tarih").parse("2026").is_err());
         assert_eq!(
-            Field::object("Şehir", "Şehirler").parse("#12"),
+            Field::object("Proje", "Projeler").parse("#12"),
             Ok(Value::Object(ObjectId(12)))
         );
     }

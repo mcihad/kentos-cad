@@ -41,7 +41,7 @@
       { "id": "init-schema", "title": "MEBİS katmanlarını kur", "icon": "layers", "handler": "mebis.logic:init_schema" },
       { "id": "search", "title": "Mezar ara", "handler": "mebis.logic:search" }
     ],
-    "mapTools": [
+    "drawingTools": [
       {
         "id": "single-grave",
         "title": "Tekli mezar",
@@ -74,7 +74,7 @@
           { "label": "Proje ve katmanlar", "items": [{ "command": "init-schema", "size": "large" }] },
           {
             "label": "Mezar planlama",
-            "items": [{ "mapTool": "single-grave", "size": "large", "when": { "layerSchema": "mezar_parsel" } }]
+            "items": [{ "drawingTool": "single-grave", "size": "large", "when": { "layerSchema": "mezar_parsel" } }]
           },
           {
             "label": "Denetim ve rapor",
@@ -94,7 +94,7 @@
     { "id": "ui.contextMenu", "scope": "plugin-owned", "reason": "Katmanın sağ tık menüsüne katmanları kurmayı ekler." },
     { "id": "ui.panel", "scope": "plugin-owned", "reason": "Mezar ve merhum sorgulama panelini açar." },
     { "id": "audit.provider", "scope": "plugin-owned", "reason": "Defin kaydı ile mezar durumunu denetler." },
-    { "id": "mapTool", "scope": "plugin-owned", "reason": "Tekli mezarı haritada yerleştirme aracını ekler." },
+    { "id": "drawingTool", "scope": "plugin-owned", "reason": "Tekli mezarı haritada yerleştirme aracını ekler." },
     {
       "id": "network",
       "scope": "plugin-owned",

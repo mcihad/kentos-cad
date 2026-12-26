@@ -208,11 +208,6 @@ fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
             None,
         ),
         (
-            "görünüm penceresinin görünüşü atlasa",
-            json!({ "op": "setItemProps", "id": "m1", "patch": { "kind": { "type": "map", "view": { "type": "atlas", "policy": { "type": "fit", "marginPct": 10 } } } } }),
-            None,
-        ),
-        (
             "isteğe bağlı alan silinir",
             json!({ "op": "setItemProps", "id": "r1", "patch": { "kind": { "type": "shape", "fill": null } } }),
             None,
@@ -244,7 +239,7 @@ fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
         ),
         (
             "aynı ad verilmez",
-            json!({ "op": "renameItem", "id": "t1", "name": "Harita" }),
+            json!({ "op": "renameItem", "id": "t1", "name": "Görünüm" }),
             Some("duplicate_name"),
         ),
         (
@@ -367,11 +362,6 @@ fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
         (
             "ızgara",
             json!({ "op": "setSnapGrid", "sheet": "s1", "grid": { "spacing": 2500, "visible": true, "enabled": true } }),
-            None,
-        ),
-        (
-            "atlas",
-            json!({ "op": "setAtlas", "sheet": "s1", "atlas": { "layer": "parsel", "sort": [{ "expression": "parsel_no" }] } }),
             None,
         ),
         (

@@ -218,7 +218,6 @@ fn colour_legend_tool(app: &mut App) {
     // An architecture project whose colour plan is by use.
     if let Some(doc) = app.document.as_mut() {
         let mut settings = doc.settings().clone();
-        settings.cad_work = Some(kentos_commands::CadWork::Architecture);
         if let Some(arch) = settings.arch.as_mut() {
             arch.color_plan = Some(kentos_commands::ColorPlan {
                 scheme: kentos_commands::ColorScheme::Usage,

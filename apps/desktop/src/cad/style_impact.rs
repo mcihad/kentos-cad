@@ -1,6 +1,6 @@
 //! Değişikliğin etkisi (docs/adr/0314 §4): what changing a layer's look or a line type would reach, from the
 //! read-only `cad.styles.impact`: the objects that take it, those keeping values of their own, those a locked layer
-//! keeps, the block pieces and the inserts showing them, the layer states that bring an old look back, the sheet maps
+//! keeps, the block pieces and the inserts showing them, the layer states that bring an old look back, the sheet viewports
 //! that draw it otherwise, and the external references (none). Nesneleri seç chooses the objects that take it.
 //! Katmanlar's right-click menu and Çizgi tipleri open it.
 
@@ -199,7 +199,7 @@ impl App {
             ))
             .push(line(
                 "Geçersiz kılan pafta pencereleri",
-                i.sheet_maps.len().to_string(),
+                i.sheet_viewports.len().to_string(),
             ))
             .push(line(
                 "Dış başvurular",

@@ -392,7 +392,7 @@ impl<'a, Message: Clone + 'a> Toaster<'a, Message> {
     }
 
     /// Bildirimlerin alanın sağ ve alt kenarına uzaklığı (varsayılan 8
-    /// piksel); ör. haritanın sağındaki gezinme çubuğunu açık bırakmak için.
+    /// piksel); ör. çizimin sağındaki gezinme çubuğunu açık bırakmak için.
     pub fn padding(mut self, padding: impl Into<Padding>) -> Self {
         self.padding = padding.into();
         self

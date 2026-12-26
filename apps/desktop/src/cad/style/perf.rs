@@ -150,7 +150,7 @@ fn drawing(n: usize) -> Document {
     )
 }
 
-/// A GIS drawing of these layers and objects.
+/// A drawing of these layers and objects.
 fn document(name: String, layers: Vec<LayerNode>, entities: Vec<Entity>) -> Document {
     let snapshot = DocumentSnapshotV1 {
         format: "kentos.document".into(),

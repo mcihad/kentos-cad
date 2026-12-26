@@ -18,7 +18,9 @@ pub(crate) fn kind_words(kind: ContributionKind) -> Option<(&'static str, &'stat
         ),
         ContributionKind::Command => ("command", "Eklenti komutu: kullanıcı şeritten çalıştırır."),
         ContributionKind::Panel => ("panel", "Panel: kullanıcının ekranında açılır."),
-        ContributionKind::MapTool => ("mapTool", "Çizim aracı: kullanıcı çizimde kullanır."),
+        ContributionKind::DrawingTool => {
+            ("drawingTool", "Çizim aracı: kullanıcı çizimde kullanır.")
+        }
         ContributionKind::RibbonTab | ContributionKind::ContextMenuItem => return None,
     })
 }

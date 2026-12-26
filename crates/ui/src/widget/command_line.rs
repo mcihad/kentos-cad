@@ -1,9 +1,9 @@
 //! Komut kutusu: CAD tarzı komut satırı.
 //!
 //! ```text
-//!    KentOS CAD hazır: 6 katman, 60 öğe yüklendi.
-//!  › SORGU   Öznitelikle seç
-//!    Şehirler: Bölge = "Marmara". 2 öğe eşleşti.
+//!    KentOS CAD hazır: 6 katman, 60 nesne yüklendi.
+//!  › TUMUNUSEC   Hepsini seç
+//!    60 nesne seçildi.
 //! ├──────────────────────────────────────────────────────────────────────────┤
 //! ▌› CCIZGI  Sonraki noktayı belirtin  [Geri al] [Bitir Enter]  _   Komutlar
 //! ```
@@ -492,7 +492,7 @@ impl<'a, Message> Prompt<'a, Message> {
         self
     }
 
-    /// İstem sürerken girişte gösterilen metin (ör. "ya da enlem, boylam").
+    /// İstem sürerken girişte gösterilen metin (ör. "ya da x, y").
     pub fn placeholder(mut self, placeholder: impl IntoFragment<'a>) -> Self {
         self.placeholder = Some(placeholder.into_fragment());
         self

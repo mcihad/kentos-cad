@@ -471,16 +471,6 @@ pub struct SetSnapGrid {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperSetAtlas"))]
-pub struct SetAtlas {
-    pub sheet: SheetId,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub atlas: Option<Atlas>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
 #[cfg_attr(feature = "schema", schemars(rename = "PaperSetExport"))]
 pub struct SetExport {
     pub sheet: SheetId,
@@ -620,7 +610,6 @@ pub enum Op {
     MoveGuide(MoveGuide),
     RemoveGuide(RemoveGuide),
     SetSnapGrid(SetSnapGrid),
-    SetAtlas(SetAtlas),
     SetExport(SetExport),
     ApplyTemplate(Box<ApplyTemplate>),
     SaveVariables(SaveVariables),
@@ -639,7 +628,7 @@ pub enum Op {
 pub struct Applied {
     pub book: SheetBook,
     pub inverse: Vec<Op>,
-    /// “Taşı: Harita”.
+    /// “Taşı: Görünüm”.
     pub label: String,
 }
 

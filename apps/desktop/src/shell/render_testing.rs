@@ -233,7 +233,6 @@ impl Edit<'_> {
         let doc = Document::from_v2(snapshot, None).expect("the edited drawing opens");
         let _ = b.update(Message::Opened(Some(Ok(Box::new(doc)))));
         b.dialog = None;
-        crate::files_testing::make_cad(&mut b);
         b.tab = a.tab;
         b.command_expanded = a.command_expanded;
         still(&mut b, &mut hb);

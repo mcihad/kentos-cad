@@ -976,7 +976,7 @@ fn recommended_packages_are_found_in_turkish() {
     );
     assert_eq!(
         list.find("geopandas").map(|e| e.group.as_str()),
-        Some("CBS ve geometri")
+        Some("Geometri")
     );
 }
 

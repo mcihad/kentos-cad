@@ -199,9 +199,9 @@ pub enum PanelEvent {
     Tab(String),
     /// A file picker's Seç…: the computer's file window, its choice as `Picked`.
     PickFile(String),
-    /// A point picker's Çizimden seç: a point picked on the map, the field's words then (panel_points.rs).
+    /// A point picker's Çizimden seç: a point picked on the drawing, the field's words then (panel_points.rs).
     PickPoint(String),
-    /// A shape picker's Çizimde çiz: a shape drawn on the map (panel_points.rs).
+    /// A shape picker's Çizimde çiz: a shape drawn in the drawing (panel_points.rs).
     DrawShape(String),
     /// A shape picker's ✕: its shape let go.
     ClearShape(String),

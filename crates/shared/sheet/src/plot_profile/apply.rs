@@ -2,7 +2,7 @@
 use super::{PlotColor, PlotProfile, PlotStyle, StyleKey, Target};
 use crate::{
     display::{DisplayList, Prim},
-    pdf::{MapContent, MapStroke},
+    pdf::{ViewportContent, ViewportStroke},
     style::Stroke,
 };
 use std::collections::BTreeMap;
@@ -144,7 +144,7 @@ pub fn stroke(s: &mut Stroke, style: &PlotStyle) {
         s.join = j;
     }
 }
-pub fn map_stroke(s: &mut MapStroke, style: &PlotStyle) {
+pub fn viewport_stroke(s: &mut ViewportStroke, style: &PlotStyle) {
     s.color = color(&s.color, style);
     if let Some(w) = style.line_weight {
         s.width = f64::from(w) / 1000.;
@@ -203,8 +203,8 @@ pub(crate) fn paper(
         }
     }
 }
-pub fn map(content: &mut MapContent, profile: &PlotProfile) {
-    let MapContent::Vector(v) = content else {
+pub fn viewport(content: &mut ViewportContent, profile: &PlotProfile) {
+    let ViewportContent::Vector(v) = content else {
         return;
     };
     let resolved = Resolved::new(profile);
@@ -215,7 +215,7 @@ pub fn map(content: &mut MapContent, profile: &PlotProfile) {
                     *c = color(c, style);
                 }
                 if let Some(s) = &mut p.stroke {
-                    map_stroke(s, style);
+                    viewport_stroke(s, style);
                 }
             }
             for t in &mut layer.texts {

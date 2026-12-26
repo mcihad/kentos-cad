@@ -30,7 +30,6 @@ use serde_json::{Value, json};
 
 use crate::app::{App, Message};
 use crate::design_options_window::Event;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::run;
 use crate::tools_screens::Scene;
 
@@ -42,7 +41,6 @@ fn open(app: &mut App) {
         serde_json::from_value(file["setup"].clone()).expect("the drawing reads");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(app);
     app.draft.snap = false;
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {

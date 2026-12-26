@@ -1,16 +1,16 @@
 //! Öznitelikler's two parts (docs/adr/9254) over the objects of the shared samples: what can be changed stays first and
 //! in its order, what can only be read is under Bilgiler, and no row is lost between them.
 
+use kentos_commands::DocumentSnapshotV2;
 use kentos_commands::capabilities::KINDS;
-use kentos_commands::{DocumentSnapshotV2, Workspace};
 
 use super::super::arrange::{FACTS, arrange, changes, main_measures};
 use super::super::rows::{Panel, Section, panel};
 use super::*;
 use crate::document::Document;
 
-/// The samples' drawings as projects of `workspace`, each with its file's name.
-fn samples(workspace: Workspace) -> impl Iterator<Item = (String, Document)> {
+/// The samples' drawings, each with its file's name.
+fn samples() -> impl Iterator<Item = (String, Document)> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/kcad/v2");
     let mut files: Vec<_> = std::fs::read_dir(&dir)
         .expect("the samples")
@@ -20,23 +20,19 @@ fn samples(workspace: Workspace) -> impl Iterator<Item = (String, Document)> {
     files.sort();
     files.into_iter().filter_map(move |file| {
         let text = std::fs::read_to_string(&file).expect("reads");
-        let mut snapshot: DocumentSnapshotV2 = serde_json::from_str(&text).ok()?;
-        snapshot.settings.workspace = Some(workspace);
+        let snapshot: DocumentSnapshotV2 = serde_json::from_str(&text).ok()?;
         let doc = Document::from_v2(snapshot, None).ok()?;
         let name = file.file_stem().unwrap_or_default().to_string_lossy();
         Some((name.into_owned(), doc))
     })
 }
 
-/// Every object of the samples with its panel, as a drawing project's and as a GIS one's: `each` is told the project's
-/// kind, the sample and the object.
-fn every_object(mut each: impl FnMut(Workspace, &str, &Entity, &Panel)) {
-    for workspace in [Workspace::Cad] {
-        for (name, doc) in samples(workspace) {
-            for e in doc.model.entities() {
-                let shown = panel(&doc, &[Slot(e.base().id)], |_| (0.0, 0.0));
-                each(workspace, &name, e, &shown);
-            }
+/// Every object of the samples with its panel: `each` is told the sample and the object.
+fn every_object(mut each: impl FnMut(&str, &Entity, &Panel)) {
+    for (name, doc) in samples() {
+        for e in doc.model.entities() {
+            let shown = panel(&doc, &[Slot(e.base().id)], |_| (0.0, 0.0));
+            each(&name, e, &shown);
         }
     }
 }
@@ -44,28 +40,26 @@ fn every_object(mut each: impl FnMut(Workspace, &str, &Entity, &Panel)) {
 /// Several objects of the samples selected together with their panel, as [`every_object`]: all of a kind, and all a
 /// sample has. `each` is told what is selected.
 fn every_several(mut each: impl FnMut(String, &Panel)) {
-    for workspace in [Workspace::Cad] {
-        for (name, doc) in samples(workspace) {
-            let mut kinds: BTreeMap<&'static str, Vec<Slot>> = BTreeMap::new();
-            for e in doc.model.entities() {
-                kinds.entry(e.kind()).or_default().push(Slot(e.base().id));
-            }
-            let all = kinds.values().flatten().copied().collect();
-            for (what, slots) in kinds.into_iter().chain([("all", all)]) {
-                if slots.len() > 1 {
-                    let shown = panel(&doc, &slots, |_| (1.0, 1.0));
-                    each(format!("{workspace:?} {name} {what}"), &shown);
-                }
+    for (name, doc) in samples() {
+        let mut kinds: BTreeMap<&'static str, Vec<Slot>> = BTreeMap::new();
+        for e in doc.model.entities() {
+            kinds.entry(e.kind()).or_default().push(Slot(e.base().id));
+        }
+        let all = kinds.values().flatten().copied().collect();
+        for (what, slots) in kinds.into_iter().chain([("all", all)]) {
+            if slots.len() > 1 {
+                let shown = panel(&doc, &slots, |_| (1.0, 1.0));
+                each(format!("{name} {what}"), &shown);
             }
         }
     }
 }
 
-/// An object of every kind selected, each in a sample that has it on an open layer, as a project of `workspace`.
-fn every_kind(workspace: Workspace) -> Vec<(&'static str, App)> {
+/// An object of every kind selected, each in a sample that has it on an open layer.
+fn every_kind() -> Vec<(&'static str, App)> {
     let mut left: Vec<&'static str> = KINDS.to_vec();
     let mut out = Vec::new();
-    for (_, doc) in samples(workspace) {
+    for (_, doc) in samples() {
         let open = |e: &&Entity| !doc.model.layers().is_locked(&e.base().layer_id);
         let found: Vec<(&'static str, Slot)> = left
             .iter()
@@ -164,8 +158,8 @@ fn parted(at: &str, panel: &Panel) {
 #[test]
 fn what_is_only_read_is_not_between_what_changes_and_no_row_is_lost() {
     let mut met = std::collections::BTreeSet::new();
-    every_object(|workspace, file, e, panel| {
-        let at = format!("{workspace:?} {file} {} #{}", e.kind(), e.base().id);
+    every_object(|file, e, panel| {
+        let at = format!("{file} {} #{}", e.kind(), e.base().id);
         met.insert(e.kind());
         assert!(
             arrange(panel.sections.clone()).tells(),
@@ -217,8 +211,8 @@ fn in_order(at: &str, panel: &Panel) {
 
 #[test]
 fn both_parts_keep_the_rows_in_their_order() {
-    every_object(|workspace, file, e, panel| {
-        let at = format!("{workspace:?} {file} {} #{}", e.kind(), e.base().id);
+    every_object(|file, e, panel| {
+        let at = format!("{file} {} #{}", e.kind(), e.base().id);
         in_order(&at, panel);
         let parts = arrange(panel.sections.clone());
         assert_eq!(
@@ -255,7 +249,7 @@ fn nothing_read_has_the_name_of_something_that_changes() {
             }
         }
     };
-    every_object(|_, _, e, panel| look(e.kind(), panel));
+    every_object(|_, e, panel| look(e.kind(), panel));
     every_several(|at, panel| look(&at, panel));
     assert!(twice.is_empty(), "{twice:#?}");
 }
@@ -328,11 +322,10 @@ fn a_value_set_elsewhere_keeps_its_place_and_says_by_what() {
             }
         }
     };
-    every_object(|_, _, e, panel| hear(e.kind(), panel));
+    every_object(|_, e, panel| hear(e.kind(), panel));
     // Walls whose components are all of their own thickness, with a style and without one, and a roof in layers: no
     // sample has them.
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     let styled = styled_wall(&mut app);
     let plain = match entity(&app, styled) {
         Entity::Wall(mut w) => {
@@ -374,53 +367,51 @@ fn a_value_set_elsewhere_keeps_its_place_and_says_by_what() {
 /// why. What was only an action (Ekle) is not offered.
 #[test]
 fn a_locked_object_keeps_its_rows_where_they_were() {
-    for workspace in [Workspace::Cad] {
-        for (kind, mut app) in every_kind(workspace) {
-            let of = |app: &App| {
-                let doc = app.document.as_ref().expect("open");
-                app.properties_panel(doc)
-            };
-            let open = of(&app);
-            assert_eq!(open.notice, None, "{kind}");
-            let model = &mut app.document.as_mut().expect("open").model;
-            let slot = app.selection.ids()[0];
-            let layer = model.get(slot).expect("an object").base().layer_id.clone();
-            model.set_layer_locked(&layer, true);
-            let locked = of(&app);
-            assert!(
-                locked
-                    .notice
-                    .as_ref()
-                    .is_some_and(|n| n.contains("Kilidini")),
-                "{kind}: says why and how"
-            );
-            let places = |panel: &Panel| -> Vec<(String, String)> {
-                arrange(panel.sections.clone())
-                    .change
-                    .iter()
-                    .filter(|s| !whole(&s.id))
-                    .flat_map(|s| {
-                        let rows = s.rows.iter().filter(|r| !r.note && !r.warn);
-                        rows.map(|r| (s.id.to_string(), r.label.to_string()))
-                            .collect::<Vec<_>>()
-                    })
-                    .collect()
-            };
-            let (before, after) = (places(&open), places(&locked));
-            let there = |(id, label): &(String, String)| {
-                let mut rows = locked.sections.iter().filter(|s| s.id == *id);
-                rows.any(|s| s.rows.iter().any(|r| r.label == *label))
-            };
-            let gone: Vec<_> = before
+    for (kind, mut app) in every_kind() {
+        let of = |app: &App| {
+            let doc = app.document.as_ref().expect("open");
+            app.properties_panel(doc)
+        };
+        let open = of(&app);
+        assert_eq!(open.notice, None, "{kind}");
+        let model = &mut app.document.as_mut().expect("open").model;
+        let slot = app.selection.ids()[0];
+        let layer = model.get(slot).expect("an object").base().layer_id.clone();
+        model.set_layer_locked(&layer, true);
+        let locked = of(&app);
+        assert!(
+            locked
+                .notice
+                .as_ref()
+                .is_some_and(|n| n.contains("Kilidini")),
+            "{kind}: says why and how"
+        );
+        let places = |panel: &Panel| -> Vec<(String, String)> {
+            arrange(panel.sections.clone())
+                .change
                 .iter()
-                .filter(|p| there(p) && !after.contains(p))
-                .collect();
-            let come: Vec<_> = after.iter().filter(|p| !before.contains(p)).collect();
-            assert!(
-                gone.is_empty() && come.is_empty(),
-                "{workspace:?} {kind}: gone {gone:?}, come {come:?}"
-            );
-        }
+                .filter(|s| !whole(&s.id))
+                .flat_map(|s| {
+                    let rows = s.rows.iter().filter(|r| !r.note && !r.warn);
+                    rows.map(|r| (s.id.to_string(), r.label.to_string()))
+                        .collect::<Vec<_>>()
+                })
+                .collect()
+        };
+        let (before, after) = (places(&open), places(&locked));
+        let there = |(id, label): &(String, String)| {
+            let mut rows = locked.sections.iter().filter(|s| s.id == *id);
+            rows.any(|s| s.rows.iter().any(|r| r.label == *label))
+        };
+        let gone: Vec<_> = before
+            .iter()
+            .filter(|p| there(p) && !after.contains(p))
+            .collect();
+        let come: Vec<_> = after.iter().filter(|p| !before.contains(p)).collect();
+        assert!(
+            gone.is_empty() && come.is_empty(),
+            "{kind}: gone {gone:?}, come {come:?}"
+        );
     }
 }
 
@@ -484,7 +475,6 @@ fn shown(
 #[test]
 fn bilgiler_is_under_what_changes_and_folds_by_its_head() {
     let mut app = objects();
-    crate::files_testing::make_cad(&mut app);
     select(&mut app, &[4]);
     let mut snapshot = tall(&mut app);
     let order = [
@@ -577,22 +567,20 @@ fn listing() {
             .collect();
         all.join(" | ")
     };
-    for workspace in [Workspace::Cad] {
-        for (kind, app) in every_kind(workspace) {
-            let doc = app.document.as_ref().expect("open");
-            let parts = arrange(app.properties_panel(doc).sections);
-            let main: Vec<String> = main_measures(&parts)
-                .iter()
-                .map(|r| format!("{} {}", r.label, r.value))
-                .collect();
-            println!("== {kind} {workspace:?} ({})", main.join(", "));
-            for s in &parts.change {
-                println!("  [{}] {}: {}", s.id, s.title, words(&s.rows));
-            }
-            println!("  {FACTS}: {}", words(&parts.facts));
-            for s in &parts.told {
-                println!("  {FACTS} [{}] {}: {}", s.id, s.title, words(&s.rows));
-            }
+    for (kind, app) in every_kind() {
+        let doc = app.document.as_ref().expect("open");
+        let parts = arrange(app.properties_panel(doc).sections);
+        let main: Vec<String> = main_measures(&parts)
+            .iter()
+            .map(|r| format!("{} {}", r.label, r.value))
+            .collect();
+        println!("== {kind} ({})", main.join(", "));
+        for s in &parts.change {
+            println!("  [{}] {}: {}", s.id, s.title, words(&s.rows));
+        }
+        println!("  {FACTS}: {}", words(&parts.facts));
+        for s in &parts.told {
+            println!("  {FACTS} [{}] {}: {}", s.id, s.title, words(&s.rows));
         }
     }
 }
@@ -610,8 +598,8 @@ fn turns() {
         kinds.windows(2).filter(|w| w[0] != w[1]).count()
     };
     let mut kinds: BTreeMap<&'static str, (usize, usize, usize)> = BTreeMap::new();
-    every_object(|workspace, _, e, panel| {
-        if workspace != Workspace::Cad || panel.notice.is_some() {
+    every_object(|_, e, panel| {
+        if panel.notice.is_some() {
             return;
         }
         let before = turns(&mut panel.sections.iter().flat_map(|s| &s.rows));
@@ -671,16 +659,12 @@ fn screens() {
         "text",
         "arc",
     ];
-    let mut scenes: Vec<(String, App)> = every_kind(Workspace::Cad)
+    let mut scenes: Vec<(String, App)> = every_kind()
         .into_iter()
         .filter(|(kind, _)| SHOWN.contains(kind))
         .map(|(kind, app)| (kind.to_owned(), app))
         .collect();
-    let drawing = || {
-        let mut app = objects();
-        crate::files_testing::make_cad(&mut app);
-        app
-    };
+    let drawing = objects;
     let mut locked = drawing();
     select(&mut locked, &[4]);
     let model = &mut locked.document.as_mut().expect("open").model;
@@ -694,7 +678,7 @@ fn screens() {
     select(&mut several, &[4, 1, 6]);
     scenes.push(("coklu-biri-kilitli".into(), several));
     // Dimensions and leaders together, the sections of what changes folded: Bilgiler, with what is read of each.
-    let (_, notes) = samples(Workspace::Cad)
+    let (_, notes) = samples()
         .find(|(name, _)| name == "annotation")
         .expect("the sample of dimensions and leaders");
     let all: Vec<Slot> = notes

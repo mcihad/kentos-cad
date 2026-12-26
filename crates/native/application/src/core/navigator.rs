@@ -1,14 +1,14 @@
 //! `cad.navigator.read` v1 (docs/adr/0778): the project's levels, named
-//! views, sheets and schedules and how they link — a level's objects, the views whose recipe draws it and the maps that
-//! draw it; a view's linked maps; a sheet's maps with their view, level and scale; a schedule's objects — and, given one
-//! object, where it shows. The maps' answers are `cad.sheets.set`'s (`set_of`, its `shows`); a view draws an object when
+//! views, sheets and schedules and how they link — a level's objects, the views whose recipe draws it and the viewports that
+//! draw it; a view's linked viewports; a sheet's viewports with their view, level and scale; a schedule's objects — and, given one
+//! object, where it shows. The viewports' answers are `cad.sheets.set`'s (`set_of`, its `shows`); a view draws an object when
 //! the view's area's box meets the object's and its recipe takes it (`recipe_draws`). Read-only. The shared cases are
 //! `fixtures/commands/v1/cad.navigator.read.json`.
 
 use kentos_commands::{
-    AffectReason, CommandResult, Entity, NamedView, NavLevel, NavMap, NavObject, NavSchedule,
-    NavSheet, NavSheetMap, NavView, NavigatorRead, NavigatorReadResult, SheetsSet, TableSource,
-    view_key,
+    AffectReason, CommandResult, Entity, NamedView, NavLevel, NavObject, NavSchedule, NavSheet,
+    NavSheetViewport, NavView, NavViewport, NavigatorRead, NavigatorReadResult, SheetsSet,
+    TableSource, view_key,
 };
 use kentos_domain::{Document, Uuid};
 use kentos_geometry_core::geometry::Bounds;
@@ -102,11 +102,11 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
         }
     }
 
-    let sheet_maps = |pick: &dyn Fn(&kentos_commands::SetFrame) -> bool| -> Vec<NavMap> {
+    let sheet_viewports = |pick: &dyn Fn(&kentos_commands::SetFrame) -> bool| -> Vec<NavViewport> {
         set.sheets
             .iter()
             .flat_map(|s| {
-                s.frames.iter().filter(|f| pick(f)).map(|f| NavMap {
+                s.frames.iter().filter(|f| pick(f)).map(|f| NavViewport {
                     sheet: s.id.clone(),
                     item: f.item.clone(),
                 })
@@ -132,7 +132,7 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
                 })
                 .map(view_key)
                 .collect(),
-            maps: sheet_maps(&|f| f.level.as_deref() == Some(l.id.as_str())),
+            viewports: sheet_viewports(&|f| f.level.as_deref() == Some(l.id.as_str())),
         })
         .collect();
 
@@ -148,7 +148,7 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
                     .map(|l| l.id.clone()),
                 recipe: v.recipe.as_ref().map(|r| r.version),
                 scale: v.recipe.as_ref().and_then(|r| r.scale),
-                maps: sheet_maps(&|f| f.view.as_deref() == Some(key.as_str())),
+                viewports: sheet_viewports(&|f| f.view.as_deref() == Some(key.as_str())),
                 id: key,
                 name: v.name.clone(),
             }
@@ -162,10 +162,10 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
             id: s.id.clone(),
             name: s.name.clone(),
             series: s.series.clone(),
-            maps: s
+            viewports: s
                 .frames
                 .iter()
-                .map(|f| NavSheetMap {
+                .map(|f| NavSheetViewport {
                     item: f.item.clone(),
                     name: f.name.clone(),
                     view: f.view.clone(),
@@ -215,12 +215,12 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
             })
             .map(view_key)
             .collect();
-        let maps = set
+        let viewports = set
             .affected
             .iter()
             .flatten()
             .filter(|f| f.reasons.contains(&AffectReason::Shows))
-            .map(|f| NavMap {
+            .map(|f| NavViewport {
                 sheet: f.sheet.clone(),
                 item: f.item.clone(),
             })
@@ -236,7 +236,7 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
             kind: e.kind().to_owned(),
             level,
             views,
-            maps,
+            viewports,
             schedules: listing,
             tags,
             uid,

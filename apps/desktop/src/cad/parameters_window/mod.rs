@@ -1,4 +1,4 @@
-//! Parametreler (docs/adr/0338 §1; AutoCAD's PARAMETERS manager): the drawing's parameters, each its name, expression and
+//! Parametreler (docs/adr/0338 §1): the drawing's parameters, each its name, expression and
 //! value, an expression changed and the drawing solved with it (Enter or Uygula), a user parameter added or taken
 //! away; and the constraints, each its kind, its parameter and whether the drawing meets it, taken away or made a
 //! reference (a dimension). A value the constraints cannot meet is refused with nothing written: the constraints in

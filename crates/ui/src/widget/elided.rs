@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! ┌────────────────────────────┐
-//! │ ⚠ “yollar.shp” içinde alın…│
+//! │ ⚠ “duvarlar.dxf” içinde alın…│
 //! └────────────────────────────┘
 //! ```
 //!
@@ -255,7 +255,7 @@ mod tests {
         crate::theme::typography::load();
         let font = crate::theme::typography::ui();
         let long =
-            Elided::new("“yollar.shp” içinde alınmayanlar: Kısa halka: 1, üçten az köşesi var");
+            Elided::new("“duvarlar.dxf” içinde alınmayanlar: Kısa halka: 1, üçten az köşesi var");
         let whole = long.shaped(&long.content, 13.0, font).min_width();
         let room = (whole / 2.0).round();
         let (cut, was_cut) = long.fit(room, 13.0, font);

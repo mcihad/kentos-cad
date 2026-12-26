@@ -115,7 +115,6 @@ fn install(app: &mut App) {
         kentos_commands::DocumentSnapshotV1::from_json(&cases["setup"].to_string()).expect("the drawing reads");
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
@@ -136,7 +135,6 @@ fn install_library(app: &mut App) {
         serde_json::from_value(cases["setup"].clone()).expect("the drawing reads");
     let doc = Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
@@ -156,7 +154,6 @@ fn install_tables(app: &mut App) {
         kentos_commands::DocumentSnapshotV1::from_json(&cases["setup"].to_string()).expect("the drawing reads");
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
@@ -194,7 +191,6 @@ fn detail(app: &mut App) {
         kentos_commands::DocumentSnapshotV1::from_json(&scenario["setup"].to_string()).expect("the drawing reads");
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     let mut names = std::collections::BTreeMap::new();
     for (i, n) in scenario["names"].as_array().expect("names").iter().enumerate() {
         names.insert(n.as_str().unwrap().to_owned(), uid(app, i as u32 + 1));
@@ -238,7 +234,6 @@ fn health(app: &mut App) {
         kentos_commands::DocumentSnapshotV1::from_json(&cases["setup"].to_string()).expect("the drawing reads");
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     app.viewport.camera.fit(&kentos_render_wgpu::Bounds { min_x: -1.0, min_y: -1.0, max_x: 23.0, max_y: 6.0 }, 24.0);
     use crate::cad_inspection::Event as C;
     let task = app.update(Message::Run("cad.inspect"));
@@ -302,7 +297,7 @@ fn value_origin(app: &mut App, slot: u32) {
                  "margins": {"top": 10000, "right": 10000, "bottom": 10000, "left": 20000}},
         "items": [{"id": format!("{id}-plan"), "name": "Plan",
                    "frame": {"left": 30000, "top": 20000, "width": 300000, "height": 200000},
-                   "kind": {"type": "map", "view": {"type": "fixed", "scale": 50}, "layerOverrides": [over]}}]});
+                   "kind": {"type": "viewport", "view": {"scale": 50}, "layerOverrides": [over]}}]});
     let snapshot = serde_json::json!({
         "format": "kentos.document", "version": 2, "name": "Değerin kökeni",
         "settings": {"srid": 0, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
@@ -327,7 +322,6 @@ fn value_origin(app: &mut App, slot: u32) {
     });
     let doc = Document::from_v2(serde_json::from_value(snapshot).expect("the drawing"), None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     crate::elevation_scenes::select(app, &[kentos_domain::Slot(slot)]);
     crate::elevation_scenes::panel_room(app);
     let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("geometry"))));
@@ -366,7 +360,6 @@ fn block_origin(app: &mut App) {
     });
     let doc = Document::from_v2(serde_json::from_value(snapshot).expect("the drawing"), None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     crate::elevation_scenes::select(app, &[kentos_domain::Slot(1)]);
     crate::elevation_scenes::panel_room(app);
     let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("geometry"))));

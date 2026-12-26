@@ -47,18 +47,25 @@ fn a_blocks_text_prints_in_its_own_colour() {
     let (doc, book) = drawn();
     let render = kentos_plot::book::base_inputs(&doc, "Test", "2026-11-12");
     let list = display::display_list(&book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(&doc);
-    let mut colours: Vec<(String, String)> = kentos_plot::labels::map_labels(&doc, &spatial, map)
-        .into_iter()
-        .filter(|l| !l.text.is_empty())
-        .map(|l| (l.text, l.color.to_lowercase()))
-        .collect();
+    let mut colours: Vec<(String, String)> =
+        kentos_plot::labels::viewport_labels(&doc, &spatial, viewport)
+            .into_iter()
+            .filter(|l| !l.text.is_empty())
+            .map(|l| (l.text, l.color.to_lowercase()))
+            .collect();
     colours.sort();
     assert_eq!(
         colours,

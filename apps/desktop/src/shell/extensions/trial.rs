@@ -1,7 +1,7 @@
 //! Kapı 3's part that runs code (docs/adr/8057 §37, §52): an agent's trial of an installed
-//! extension. A synthetic drawing is made of the objects the agent gives (a new GIS drawing on TUREF / TM36, their
+//! extension. A synthetic drawing is made of the objects the agent gives (a new drawing on TUREF / TM36, their
 //! layers by name), never the user's; on it, one after another in the background, the extension's audit rules read its
-//! facts, then its commands and its map tools run (steps.rs, broker.rs), each in the extension's
+//! facts, then its commands and its drawing tools run (steps.rs, broker.rs), each in the extension's
 //! own process and each seeing what the steps before it wrote; asked for (`auditAfter`), the rules run again on the
 //! drawing the steps left. The report gives each rule's findings by the object's place in the agent's list, what each
 //! step wrote and changed, or the extension's error with its traceback.
@@ -125,7 +125,7 @@ impl App {
             self.extensions.trial_job = Some(task);
             return Ok(started);
         }
-        // A command or a map tool may start on an empty drawing (one that sets up the layers, §52).
+        // A command or a drawing tool may start on an empty drawing (one that sets up the layers, §52).
         let most = kentos_headless::agent_tools::TRIAL_MOST_FEATURES;
         let steps_given = kentos_headless::agent_tools::trial_steps_given(params);
         let features: &[Value] = match params.get("features") {
@@ -142,7 +142,7 @@ impl App {
             return Err((
                 "invalid_input",
                 format!(
-                    "features 1 ile {most} arasında nesne olmalı (yalnız komut ya da harita aracı denerken boş \
+                    "features 1 ile {most} arasında nesne olmalı (yalnız komut ya da çizim aracı denerken boş \
                      olabilir)."
                 ),
             ));
@@ -175,7 +175,7 @@ impl App {
                 format!("“{missing}” bu eklentinin bir denetimi değil (entrypoints.audits)."),
             ));
         }
-        // Its commands and map tools, checked before anything runs (steps.rs).
+        // Its commands and drawing tools, checked before anything runs (steps.rs).
         let (steps, rights) = self.trial_steps(&ext, &manifest, params, features.len())?;
         if rules.is_empty() && steps.is_empty() {
             return Err((
@@ -255,7 +255,7 @@ impl App {
     }
 }
 
-/// What a trial runs, in its order: the rules, the commands and map tools with the rights they run with,
+/// What a trial runs, in its order: the rules, the commands and drawing tools with the rights they run with,
 /// and whether the rules run again at the end.
 struct Plan {
     rules: Vec<Rule>,
@@ -298,7 +298,7 @@ fn run_rules(
     Some(audits)
 }
 
-/// The trial's steps, in the background: the rules on the drawing's facts, each command and map tool on the
+/// The trial's steps, in the background: the rules on the drawing's facts, each command and drawing tool on the
 /// drawing, then (asked for) the rules again; the report.
 fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     let Synthetic { mut doc, uids, .. } = made;
@@ -311,8 +311,8 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     let Some(audits) = run_rules(&doc, &plan.rules, &places, &stopped) else {
         return json!({ "status": "stopped" });
     };
-    // The commands and map tools, each in the extension's process kept for trials (broker.rs).
-    let (mut commands, mut map_tools) = (Vec::new(), Vec::new());
+    // The commands and drawing tools, each in the extension's process kept for trials (broker.rs).
+    let (mut commands, mut drawing_tools) = (Vec::new(), Vec::new());
     let mut panels = BTreeMap::new();
     for step in &plan.steps {
         if stopped() {
@@ -344,8 +344,8 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
         if out["status"] == "stopped" {
             return json!({ "status": "stopped" });
         }
-        if step.spec.map_tool {
-            map_tools.push(out);
+        if step.spec.drawing_tool {
+            drawing_tools.push(out);
         } else {
             commands.push(out);
         }
@@ -360,11 +360,16 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
     };
     let mut report = head;
     report["status"] = json!("done");
-    report["summary"] = json!(summary(&audits, &commands, &map_tools, after.as_deref()));
+    report["summary"] = json!(summary(
+        &audits,
+        &commands,
+        &drawing_tools,
+        after.as_deref()
+    ));
     report["audits"] = json!(audits);
     if !plan.steps.is_empty() {
         report["commands"] = json!(commands);
-        report["mapTools"] = json!(map_tools);
+        report["drawingTools"] = json!(drawing_tools);
     }
     if let Some(after) = after {
         report["auditsAfter"] = json!(after);
@@ -377,7 +382,7 @@ fn run(made: Synthetic, plan: Plan, head: Value, stop: &AtomicBool) -> Value {
 fn summary(
     audits: &[Value],
     commands: &[Value],
-    map_tools: &[Value],
+    drawing_tools: &[Value],
     after: Option<&[Value]>,
 ) -> String {
     let found = |list: &[Value]| -> usize {
@@ -385,18 +390,18 @@ fn summary(
             .filter_map(|a| a["findings"].as_array().map(Vec::len))
             .sum()
     };
-    let failed = [audits, commands, map_tools]
+    let failed = [audits, commands, drawing_tools]
         .iter()
         .flat_map(|l| l.iter())
         .filter(|s| matches!(s["status"].as_str(), Some("failed" | "refused" | "invalid")))
         .count()
         + after.map_or(0, |a| a.iter().filter(|s| s["status"] == "failed").count());
     let mut line = format!("{} kural, {} bulgu", audits.len(), found(audits));
-    if !commands.is_empty() || !map_tools.is_empty() {
+    if !commands.is_empty() || !drawing_tools.is_empty() {
         line.push_str(&format!(
             "; {} komut, {} çizim aracı",
             commands.len(),
-            map_tools.len()
+            drawing_tools.len()
         ));
     }
     if let Some(after) = after {

@@ -3,7 +3,7 @@
 
 use crate::app::{App, Message};
 use crate::blocks_library::Event;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 fn library(app: &mut App, e: Event) {
     let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Library(e))));
@@ -16,7 +16,6 @@ fn blocks(app: &App) -> usize {
 #[test]
 fn looking_at_the_library_changes_nothing_and_a_block_comes_in_alone() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     let before = blocks(&app);
     let revision = app.document.as_ref().expect("a drawing").model.revision();
     let _ = app.update(Message::Run("block.library"));
@@ -50,7 +49,6 @@ fn fixture_library_screens() {
         let mut app = app_with_drawing();
         let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
-        make_cad(&mut app);
         app.tab = "arch";
         let _ = app.update(Message::Run("block.library"));
         let mut snapshot = kentos_ui::snapshot::Snapshot::new(iced::Size::new(1440.0, 900.0)).expect("a renderer");

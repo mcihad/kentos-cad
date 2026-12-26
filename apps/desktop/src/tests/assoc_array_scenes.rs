@@ -32,7 +32,6 @@ use kentos_domain::Slot;
 use kentos_native_application::{ExecutionContext, array};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -58,7 +57,6 @@ fn ground() -> Objects {
 /// The drawing in a CAD project, the light made an associative path array of eight along the road.
 fn arrayed(app: &mut App) -> Vec<String> {
     open(app, ground());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,
@@ -172,7 +170,6 @@ fn trees() -> Objects {
 /// A 3 × 5 grid of trees, Taban asked: the first place at the mouse, the plan drawn.
 fn edit_base(app: &mut App) {
     open(app, trees());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,
@@ -210,7 +207,6 @@ fn edit_base(app: &mut App) {
 /// Yol boyunca dizi on the light's objects, the road picked, İlişkili turned on: the copies shown along it.
 fn path_associative(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 4.0,

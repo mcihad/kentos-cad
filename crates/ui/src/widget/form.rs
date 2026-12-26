@@ -3,12 +3,12 @@
 //!
 //! ```text
 //! Genel ─────────────────────────────────────────
-//!   Ad *         [Kadıköy imar planı          ]
+//!   Ad *         [Zemin kat planı             ]
 //!                Paftanın başlığında görünür.
-//!   Ölçek        [1:1000                     ⌄]
-//! Konum ─────────────────────────────────────────
-//!   Enlem        [91                          ]
-//!                ⚠ −90 ile 90 arasında olmalı.
+//!   Ölçek        [1:100                      ⌄]
+//! Yerleşim ──────────────────────────────────────
+//!   Dönüklük     [200                         ]
+//!                ⚠ −180 ile 180 arasında olmalı.
 //! ```
 //!
 //! Etiketler aynı genişlikte bir sütunda, alanın ilk satırına hizalı durur.
@@ -30,8 +30,8 @@
 //!     .field("Ad", text_input("", &self.name).on_input(Message::Named))
 //!     .required()
 //!     .help("Paftanın başlığında görünür.")
-//!     .field("Enlem", latitude)
-//!     .error(self.latitude_error.as_deref())
+//!     .field("Dönüklük", rotation)
+//!     .error(self.rotation_error.as_deref())
 //! ```
 
 use iced::advanced::layout::{self, Layout, Node};

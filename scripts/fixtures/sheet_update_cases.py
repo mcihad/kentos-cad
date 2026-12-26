@@ -13,7 +13,7 @@ from sheets_edit_command_cases import sheet  # noqa: E402
 
 E0, N0 = 500000.0, 4540000.0  # TUREF / TM30 (EPSG:5254): false easting 500 km, about 41° N.
 COLS, ROWS, W, H = 20, 3, 20.0, 20.0
-FRAME = dict(left=20.0, top=10.0, width=390.0, height=230.0)  # mm on the A3 page, the sheet core's map frame.
+FRAME = dict(left=20.0, top=10.0, width=390.0, height=230.0)  # mm on the A3 page, the sheet core's viewport.
 
 def layer(lid, name, color):
     return dict(id=lid, name=name, type='layer', visible=True, locked=False, expanded=True,
@@ -168,7 +168,6 @@ case('a renamed pattern carries the same bytes under new names', [T(n_of(17, 1),
 case('an update of two sheets in a chosen order', [T(n_of(17, 1), 1.0, 0.0)], sheets=['dogu-500', 'bati-500'],
      update=dict(sheets=['dogu-500', 'bati-500']))
 case('another resolution carries nothing', update=dict(dpi=150, _none=True))
-case('a delivery without geo-reference carries nothing into a geo-referenced one', first=dict(geo=False), update=dict(_none=True))
 case('the plan of an update says what it carries and writes nothing', [T(n_of(17, 1), 1.0, 0.0)], update=dict(_plan=True))
 case('an update is not a single PDF', update=dict(mode='single'), refuse=('failed', 'invalid_input'))
 case('an update is not resumable', update=dict(resumable=True), refuse=('failed', 'invalid_input'))
@@ -183,9 +182,9 @@ for c in cases:
 
 DIGESTS = {str(e['id']): digest(e) for e in MODEL['entities']}
 SOURCES = {sid: [UID(n) for n in sources(MODEL['entities'], sid)] for sid in IDS}
-# Acceptance: each page's viewport ground (TM30 metres) and a parcel edge's paper length (mm) at its scale.
-ACCEPTANCE = dict(frame=FRAME, sheets=[dict(sheet=sid, scale=scale, ground=list(ground(sid)), edge=W * 1000 / scale)
-                                       for sid, _, scale, _, _ in SHEETS])
+# Acceptance: a parcel edge's paper length (mm) at each page's scale.
+ACCEPTANCE = dict(sheets=[dict(sheet=sid, scale=scale, edge=W * 1000 / scale)
+                          for sid, _, scale, _, _ in SHEETS])
 fixture = dict(format='kentos.command-cases', version=1, command='file.publish.sheets', commandVersion=1,
                host='headless-file', runner='publish-update', title='Update publication from an earlier delivery',
                note='docs/adr/1320. Each case publishes the book into $first, applies its edits, asks file.publish.status of $first '

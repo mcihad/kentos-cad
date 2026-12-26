@@ -1,4 +1,4 @@
-//! The constraints over the drawing (docs/adr/0338 §1; AutoCAD's constraint bars): each constraint's mark by each part
+//! The constraints over the drawing (docs/adr/0338 §1): each constraint's mark by each part
 //! it names, its kind's icon in a small box beside the part, a dimension's name and value after it, a constraint the
 //! drawing does not meet in the danger colour; the pointer on a mark shows the parts it names, in the accent colour,
 //! and its name. Kısıtları göster (`constraint.show`) hides them and shows them again. The marks are worked out once

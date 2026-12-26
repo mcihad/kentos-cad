@@ -1,4 +1,4 @@
-"""Independent six-sheet 2D architectural sets and differently sized shared master maps."""
+"""Independent six-sheet 2D architectural sets and differently sized shared master viewports."""
 import copy,json,math,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
@@ -14,7 +14,7 @@ for scale in [20.,37.5,50.,100.,200.]:
   entity_text('CENTER',*origin)
   theta=math.radians(angle);far=(origin[0]+.15*scale*math.cos(theta),origin[1]+.15*scale*math.sin(theta));entity_text('FAR',*far)
   small=sheet('small','A-001 Küçük ortak sayfa',1);small['page']={'paper':'a4','orientation':'portrait','size':{'width':210000,'height':297000},'margins':dict(top=10000,right=10000,bottom=10000,left=10000)}
-  m=copy.deepcopy(small['items'][0]);m.update(id='shared-map',name='Ortak model görünümü',frame=dict(left=10000,top=30000,width=190000,height=200000),constraints=dict(h='leftRight',v='top',relativeTo='margins'))
+  m=copy.deepcopy(small['items'][0]);m.update(id='shared-viewport',name='Ortak model görünümü',frame=dict(left=10000,top=30000,width=190000,height=200000),constraints=dict(h='leftRight',v='top',relativeTo='margins'))
   m['kind']['view'].update(center=dict(x=origin[0],y=origin[1]),scale=1,ratio=dict(paper=1.,model=scale),rotation=angle*1000)
   small.update(items=[],master='shared');large=copy.deepcopy(small);large.update(id='large',name='A-002 Büyük ortak sayfa');large['page']['paper']='a3';large['page']['orientation']='landscape';large['page']['size']['width']=420000
   pages=[small,large]

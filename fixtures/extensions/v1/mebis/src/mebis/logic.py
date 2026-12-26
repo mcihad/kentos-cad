@@ -41,8 +41,8 @@ def search(ctx: ext.CommandContext) -> ext.CommandResult:
     return ctx.report(rows, title="Mezar sorgulama", message=f"{len(rows)} mezar yeri bulundu.")
 
 
-@ext.map_tool("single-grave")
-def on_single_grave_placed(ctx: ext.MapToolContext, shape) -> ext.CommandResult:
+@ext.drawing_tool("single-grave")
+def on_single_grave_placed(ctx: ext.DrawingToolContext, shape) -> ext.CommandResult:
     """Yerleştirilen 1,10 × 2,20 m şablonu mezar yeri olarak yazar; durumu 'BOS' başlar."""
     return ctx.add_feature("mezar_yeri", shape, {"durum": "BOS"})
 

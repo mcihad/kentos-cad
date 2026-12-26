@@ -1,13 +1,12 @@
-//! Solunda bölüm listesi olan özellikler penceresi (QGIS'in katman
-//! özellikleri gibi).
+//! Solunda bölüm listesi olan özellikler penceresi.
 //!
 //! ```text
-//! ┌ Katman özellikleri ─────────────────────────────── Şehirler, nokta ┐
+//! ┌ Katman özellikleri ─────────────────────────────────────── Duvarlar ┐
 //! ├────────────────┬─────────────────────────────────────────────────────┤
-//! │ ⓘ Genel        │ Sembolizasyon                                        │
-//! │ ⛁ Kaynak       │ Katmanın rengi, opaklığı ve alt katmanları.          │
-//! │▌◧ Sembolizasyon│ ───────────────────────────────────────              │
-//! │ T Etiketler    │ bölümün içeriği (kaydırılır)                         │
+//! │ ⓘ Genel        │ Görünüm                                              │
+//! │ ⛁ Kaynak       │ Katmanın rengi, opaklığı ve çizgi tipi.              │
+//! │▌◧ Görünüm      │ ───────────────────────────────────────              │
+//! │ T Notlar       │ bölümün içeriği (kaydırılır)                         │
 //! │ ▦ Alanlar      │                                                      │
 //! ├────────────────┴─────────────────────────────────────────────────────┤
 //! │ ● Kaydedilmemiş değişiklikler var         [İptal] [Uygula] [Tamam]  │
@@ -23,10 +22,10 @@
 //!
 //! ```ignore
 //! PropertiesDialog::new("Katman özellikleri")
-//!     .subtitle("Şehirler, nokta katmanı")
+//!     .subtitle("Duvarlar")
 //!     .section(Icon::Info, "Genel", section == Section::General, Message::Section(Section::General))
-//!     .section(Icon::Drop, "Sembolizasyon", section == Section::Style, Message::Section(Section::Style))
-//!     .body("Sembolizasyon", self.style_section())
+//!     .section(Icon::Drop, "Görünüm", section == Section::Style, Message::Section(Section::Style))
+//!     .body("Görünüm", self.style_section())
 //!     .description("Katmanın rengi ve opaklığı.")
 //!     .dirty(draft != layer)
 //!     .on_apply(Message::Apply)

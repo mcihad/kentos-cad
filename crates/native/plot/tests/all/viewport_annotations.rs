@@ -3,13 +3,13 @@ use kentos_domain::Document;
 use kentos_geometry_core::Vec2;
 use kentos_plot::{
     book::library_of,
-    maps::{MapSource, vector_content},
+    viewports::{ViewportSource, vector_content},
 };
 use kentos_scene_query::Spatial;
 use kentos_sheet::{
     display::{self, Prim, RenderInputs},
     ops::{self, Op},
-    pdf::MapContent,
+    pdf::ViewportContent,
     *,
 };
 #[test]
@@ -33,7 +33,7 @@ fn twenty_native_plot_cases_combine_representations_freeze_and_cad_overrides_wit
             .prims
             .iter()
             .find_map(|p| match p {
-                Prim::Map(m) => Some(m),
+                Prim::Viewport(m) => Some(m),
                 _ => None,
             })
             .unwrap();
@@ -43,7 +43,7 @@ fn twenty_native_plot_cases_combine_representations_freeze_and_cad_overrides_wit
         spatial.set_wall_scale(Some(m.view.scale));
         spatial.reload(source);
         let library = library_of(source);
-        let src = MapSource {
+        let src = ViewportSource {
             level: m.level.as_ref(),
             phase: None,
             ceiling: None,
@@ -56,7 +56,7 @@ fn twenty_native_plot_cases_combine_representations_freeze_and_cad_overrides_wit
             library: &library,
             origin: Vec2::new(0., 0.),
         };
-        let labels = kentos_plot::labels::map_labels(source, &spatial, m);
+        let labels = kentos_plot::labels::viewport_labels(source, &spatial, m);
         let text = labels
             .iter()
             .filter(|t| t.text == "ANNO")
@@ -79,7 +79,7 @@ fn twenty_native_plot_cases_combine_representations_freeze_and_cad_overrides_wit
                 t.size
             );
         }
-        let MapContent::Vector(vector) = vector_content(
+        let ViewportContent::Vector(vector) = vector_content(
             &src,
             &m.layers,
             &m.layer_overrides,
@@ -140,14 +140,14 @@ fn a_viewport_theme_can_show_globally_hidden_text_and_its_layer_list_can_hide_it
         .prims
         .iter()
         .find_map(|p| match p {
-            Prim::Map(m) => Some(m.clone()),
+            Prim::Viewport(m) => Some(m.clone()),
             _ => None,
         })
         .unwrap();
-    assert!(kentos_plot::labels::map_labels(&doc, &spatial, &m).is_empty());
+    assert!(kentos_plot::labels::viewport_labels(&doc, &spatial, &m).is_empty());
     m.layers = serde_json::from_value(serde_json::json!({"type":"theme","name":"Baskı"})).unwrap();
     assert_eq!(
-        kentos_plot::labels::map_labels(&doc, &spatial, &m)
+        kentos_plot::labels::viewport_labels(&doc, &spatial, &m)
             .iter()
             .filter(|l| l.text == "ANNO")
             .count(),
@@ -155,7 +155,7 @@ fn a_viewport_theme_can_show_globally_hidden_text_and_its_layer_list_can_hide_it
     );
     m.layers =
         serde_json::from_value(serde_json::json!({"type":"list","layers":["geom"]})).unwrap();
-    assert!(kentos_plot::labels::map_labels(&doc, &spatial, &m).is_empty());
+    assert!(kentos_plot::labels::viewport_labels(&doc, &spatial, &m).is_empty());
 }
 
 #[test]
@@ -192,8 +192,7 @@ fn preflight_reports_true_override_partial_dimension_and_a_broken_secondary_lead
     }));
     doc.update(Slot(2), dimension);
     let mut sheet = case["sheet"].clone();
-    sheet["items"][0]["kind"]["view"] =
-        json!({"type":"fixed","center":{"x":1.25,"y":0.},"rotation":0,"scale":50});
+    sheet["items"][0]["kind"]["view"] = json!({"center":{"x":1.25,"y":0.},"rotation":0,"scale":50});
     let mut book = SheetBook::default();
     book.sheets.push(serde_json::from_value(sheet).unwrap());
     let before = doc.to_snapshot_v2();

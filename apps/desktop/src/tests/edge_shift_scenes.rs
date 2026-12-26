@@ -18,7 +18,6 @@
 //! Test code only.
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -58,7 +57,6 @@ fn opened(app: &mut App) {
 /// As [`opened`], the view over `b` (west, south, east, north from the origin).
 fn opened_over(app: &mut App, b: [f64; 4]) {
     open(app, ground());
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();

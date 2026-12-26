@@ -22,7 +22,6 @@ use serde_json::Value;
 
 use crate::app::{App, Message};
 use crate::arch_audit::Event;
-use crate::files_testing::make_cad;
 use crate::tool_settings::Commit;
 use crate::tools_scenes::run;
 use crate::tools_screens::Scene;
@@ -38,7 +37,6 @@ fn open(app: &mut App, cases: &str, bounds: [f64; 4]) {
         serde_json::from_value(file["setup"].clone()).expect("the drawing reads");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(app);
     app.draft.snap = false;
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
@@ -132,7 +130,6 @@ fn quantities(app: &mut App) {
 fn placed(app: &mut App) {
     use crate::tools_scenes::{E, N, Objects, click, typed};
     crate::tools_scenes::open(app, Objects::new());
-    make_cad(app);
     app.draft.snap = false;
     app.command_expanded = true;
     app.viewport.camera.fit(

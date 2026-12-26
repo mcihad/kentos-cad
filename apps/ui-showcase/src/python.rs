@@ -20,7 +20,7 @@ pub const OUTPUT: &str = "gallery-python-output";
 pub const EXAMPLES: [(&str, &str); 4] = [
     (
         "Geometri",
-        "from math import hypot\n\n# Bir parselin çevresini hesaplayalım.\npoints = [(0, 0), (30, 0), (30, 20), (0, 20)]\n\ndef perimeter(points):\n    \"\"\"Kapalı bir çokgenin çevresi.\"\"\"\n    edges = zip(points, points[1:] + points[:1])\n    return sum(hypot(b[0] - a[0], b[1] - a[1])\n               for a, b in edges)\n\nlength = perimeter(points)\nprint(f\"Çevre: {length:.2f} m\")\nprint(f\"Köşe sayısı: {len(points)}\")",
+        "from math import hypot\n\n# Bir bahçenin çevresini hesaplayalım.\npoints = [(0, 0), (30, 0), (30, 20), (0, 20)]\n\ndef perimeter(points):\n    \"\"\"Kapalı bir çokgenin çevresi.\"\"\"\n    edges = zip(points, points[1:] + points[:1])\n    return sum(hypot(b[0] - a[0], b[1] - a[1])\n               for a, b in edges)\n\nlength = perimeter(points)\nprint(f\"Çevre: {length:.2f} m\")\nprint(f\"Köşe sayısı: {len(points)}\")",
     ),
     (
         "Veri",

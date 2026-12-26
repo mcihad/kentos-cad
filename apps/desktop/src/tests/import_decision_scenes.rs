@@ -11,7 +11,6 @@ use crate::exchange::{Event, drawing_import};
 use crate::tools_screens::Scene;
 
 fn decisions(app: &mut App) {
-    crate::files_testing::make_cad(app);
     app.picker = Picker::File(
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/exchange/v1/decisions.dxf"),
     );
@@ -25,7 +24,6 @@ fn decisions(app: &mut App) {
 /// decisions, what of the style KentOS cannot keep, and the style no table follows, left out.
 /// `KENTOS_SHOTS_ONLY=okuma-tablo-stili`.
 fn table_styles(app: &mut App) {
-    crate::files_testing::make_cad(app);
     app.picker = Picker::File(
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/exchange/v1/table-styles.dxf"),
     );
@@ -38,7 +36,6 @@ fn table_styles(app: &mut App) {
 /// puts them, and the flat symbol raised to a point's height kept as a block at that height (docs/adr/9407 decision
 /// 27). `KENTOS_SHOTS_ONLY=okuma-birim-bir-kez`.
 fn units_once(app: &mut App) {
-    crate::files_testing::make_cad(app);
     app.picker = Picker::File(
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/formats/v1/units-once/mm.dxf"),
     );

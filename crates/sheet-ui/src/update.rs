@@ -390,7 +390,6 @@ impl Designer {
             }
 
             Message::Gallery(g) => return self.gallery_update(g),
-            Message::North(m) => return self.north_update(m),
             Message::SaveTemplate(s) => return self.save_template_update(s),
             Message::Variables(v) => return self.variables_update(v),
             Message::Questions(q) => return self.questions_update(q),
@@ -417,7 +416,7 @@ impl Designer {
             Message::Print => self.open_pdf(true),
             Message::Pdf(m) => return self.pdf_update(m),
             Message::ViewportClip(m) => self.viewport_clip_update(m),
-            Message::MapConfigure(input) => {
+            Message::ViewportConfigure(input) => {
                 match kentos_sheet::viewport::prepare_source(
                     &self.book,
                     &input,
@@ -429,7 +428,7 @@ impl Designer {
                     Err(e) => self.error = Some(e.message),
                 }
             }
-            Message::MapScaleFromDrawing => {
+            Message::ViewportScaleFromDrawing => {
                 if let Some(scale) = self
                     .ctx
                     .exact_plot_scale
@@ -439,7 +438,7 @@ impl Designer {
                     let ops = self
                         .chosen()
                         .into_iter()
-                        .filter(|i| !i.locked && crate::inspect::fixed_map(i).is_some())
+                        .filter(|i| !i.locked && crate::inspect::fixed_viewport(i).is_some())
                         .map(|i| {
                             Op::SetViewport(kentos_sheet::viewport::SetViewport {
                                 id: i.id.clone(),
@@ -457,35 +456,35 @@ impl Designer {
                     self.commit(ops);
                 }
             }
-            Message::MapFitView => {
+            Message::ViewportFitView => {
                 if let (Some(c), Some([w, h])) = (self.ctx.center, self.ctx.view_size) {
-                    self.fit_maps(
+                    self.fit_viewports(
                         [c.x - w / 2., c.y - h / 2., c.x + w / 2., c.y + h / 2.],
                         0,
                         true,
                     );
                 }
             }
-            Message::MapFitDrawing => {
+            Message::ViewportFitDrawing => {
                 if let Some(bounds) = self.ctx.drawing_bounds {
-                    self.fit_maps(bounds, 5, false);
+                    self.fit_viewports(bounds, 5, false);
                 }
             }
-            Message::MapFitSelection => {
+            Message::ViewportFitSelection => {
                 if let Some(bounds) = self.ctx.selection_bounds {
-                    self.fit_maps(bounds, 5, false);
+                    self.fit_viewports(bounds, 5, false);
                 }
             }
             Message::CoordLive => {
                 self.patch_coordinate_lists(json!({ "source": { "type": "selection" } }))
             }
-            Message::MapLayerState(name) => self.patch_map_layers(|_| match &name {
+            Message::ViewportLayerState(name) => self.patch_viewport_layers(|_| match &name {
                 Some(n) => json!({ "layers": { "type": "theme", "name": n } }),
                 None => json!({ "layers": { "type": "all" } }),
             }),
-            // A map's level (docs/adr/0716), written whole: objects merge key by key. A storey chosen, or the one under
+            // A viewport's level (docs/adr/0716), written whole: objects merge key by key. A storey chosen, or the one under
             // it, makes a roof plan (docs/adr/8044 §7) a storey's plan.
-            Message::MapLevel(id) => self.patch_map_layers(|m| match &id {
+            Message::ViewportLevel(id) => self.patch_viewport_layers(|m| match &id {
                 Some(id) => json!({ "level": {
                     "id": id,
                     "below": m.level.as_ref().is_some_and(|l| l.below),
@@ -493,11 +492,11 @@ impl Designer {
                 } }),
                 None => json!({ "level": null }),
             }),
-            Message::MapLevelBelow(on) => self.patch_map_layers(|m| match &m.level {
+            Message::ViewportLevelBelow(on) => self.patch_viewport_layers(|m| match &m.level {
                 Some(l) => json!({ "level": { "id": l.id, "below": on, "roof": false } }),
                 None => json!({}),
             }),
-            Message::MapOverrideAdd(layer) => self.edit_overrides(|list| {
+            Message::ViewportOverrideAdd(layer) => self.edit_overrides(|list| {
                 if !list.iter().any(|o| o.layer == layer) {
                     list.push(kentos_sheet::kinds::LayerOverride {
                         layer: layer.clone(),
@@ -510,7 +509,7 @@ impl Designer {
                     });
                 }
             }),
-            Message::MapOverride(at, edit) => self.edit_overrides(|list| {
+            Message::ViewportOverride(at, edit) => self.edit_overrides(|list| {
                 let Some(o) = list.get_mut(at) else { return };
                 match edit.clone() {
                     crate::message::OverrideEdit::Frozen(on) => o.frozen = on,
@@ -531,7 +530,7 @@ impl Designer {
                     }
                 }
             }),
-            Message::MapOverrideRemove(at) => self.edit_overrides(|list| {
+            Message::ViewportOverrideRemove(at) => self.edit_overrides(|list| {
                 if at < list.len() {
                     list.remove(at);
                 }
@@ -555,9 +554,9 @@ impl Designer {
                 };
                 self.patch_coordinate_lists(json!({ "columns": { key: value } }));
             }
-            Message::MapCentreFromView => {
+            Message::ViewportCentreFromView => {
                 if let Some(c) = self.ctx.center {
-                    self.patch_maps(
+                    self.patch_viewports(
                         |_| json!({ "kind": { "view": { "center": { "x": c.x, "y": c.y } } } }),
                     );
                 }
@@ -609,7 +608,7 @@ impl Designer {
         Vec::new()
     }
 
-    /// The export window for a PDF: the sheet in front chosen first, GeoPDF on where it can be.
+    /// The export window for a PDF: the sheet in front chosen first.
     fn open_pdf(&mut self, print: bool) {
         self.error = None;
         if let Some(id) = &self.open
@@ -650,7 +649,6 @@ impl Designer {
                     self.pdf.chosen.remove(&id);
                 }
             }
-            PdfMessage::Geo(on) => self.pdf.geo = on,
             PdfMessage::Layers(on) => self.pdf.layers = on,
             PdfMessage::Save => {
                 self.dialog = None;
@@ -797,17 +795,17 @@ impl Designer {
         }
     }
 
-    /// The one chosen, unlocked map (fixed or atlas) patched in its kind (docs/adr/0314 §1), as one step.
-    fn patch_map_layers(
+    /// The one chosen, unlocked viewport (fixed or atlas) patched in its kind (docs/adr/0314 §1), as one step.
+    fn patch_viewport_layers(
         &mut self,
-        kind: impl Fn(&kentos_sheet::kinds::MapItem) -> serde_json::Value,
+        kind: impl Fn(&kentos_sheet::kinds::ViewportItem) -> serde_json::Value,
     ) {
         let op = {
             let chosen = self.chosen();
             match chosen.as_slice() {
                 [one] if !one.locked => match &one.kind {
                     // An empty patch is no step.
-                    kentos_sheet::kinds::ItemKind::Map(m) => Some(kind(m))
+                    kentos_sheet::kinds::ItemKind::Viewport(m) => Some(kind(m))
                         .filter(|k| k.as_object().is_none_or(|o| !o.is_empty()))
                         .map(|k| {
                             Op::SetItemProps(SetItemProps {
@@ -825,22 +823,22 @@ impl Designer {
         }
     }
 
-    /// The one chosen map's overrides changed by `edit` and written whole (docs/adr/0314 §1).
+    /// The one chosen viewport's overrides changed by `edit` and written whole (docs/adr/0314 §1).
     fn edit_overrides(&mut self, edit: impl Fn(&mut Vec<kentos_sheet::kinds::LayerOverride>)) {
-        self.patch_map_layers(|m| {
+        self.patch_viewport_layers(|m| {
             let mut list = m.layer_overrides.clone();
             edit(&mut list);
             json!({ "layerOverrides": list })
         });
     }
 
-    /// Each chosen, unlocked map with a fixed view patched (docs/adr/0206 §1), in one step.
-    fn fit_maps(&mut self, bounds: [f64; 4], margin: u8, standard: bool) {
+    /// Each chosen, unlocked viewport with a fixed view patched (docs/adr/0206 §1), in one step.
+    fn fit_viewports(&mut self, bounds: [f64; 4], margin: u8, standard: bool) {
         let ops = self
             .chosen()
             .into_iter()
-            .filter(|i| !i.locked && crate::inspect::fixed_map(i).is_some())
-            .map(|i| kentos_sheet::fit::map(i, bounds, margin, standard))
+            .filter(|i| !i.locked && crate::inspect::fixed_viewport(i).is_some())
+            .map(|i| kentos_sheet::fit::viewport(i, bounds, margin, standard))
             .collect::<kentos_sheet::Result<Vec<_>>>();
         match ops {
             Ok(ops) if !ops.is_empty() => {
@@ -851,11 +849,11 @@ impl Designer {
         }
     }
 
-    fn patch_maps(&mut self, patch: impl Fn(&kentos_sheet::model::Item) -> serde_json::Value) {
+    fn patch_viewports(&mut self, patch: impl Fn(&kentos_sheet::model::Item) -> serde_json::Value) {
         let ops: Vec<Op> = self
             .chosen()
             .into_iter()
-            .filter(|i| !i.locked && crate::inspect::fixed_map(i).is_some())
+            .filter(|i| !i.locked && crate::inspect::fixed_viewport(i).is_some())
             .map(|i| {
                 Op::SetItemProps(SetItemProps {
                     id: i.id.clone(),
@@ -927,8 +925,8 @@ impl Designer {
         if let Action::Change { id, value } = action
             && let Some(kf) = self.kind_fields.get(id)
         {
-            let maps = crate::inspect::maps_of(self.items());
-            if let Some(patch) = crate::inspect::write(&kf.prop, &value, &maps) {
+            let viewports = crate::inspect::viewports_of(self.items());
+            if let Some(patch) = crate::inspect::write(&kf.prop, &value, &viewports) {
                 self.patch_chosen(patch);
             } else if matches!(
                 kf.prop.conv,
@@ -937,53 +935,6 @@ impl Designer {
                 self.error = Some("Ölçek için sonlu bir sayı yazın; örnek: 37.5.".into());
             }
         }
-    }
-
-    /// The chosen north arrows' declination (the inspector's part).
-    pub(crate) fn north_update(&mut self, m: crate::message::NorthMessage) -> Vec<Effect> {
-        use crate::message::NorthMessage;
-        use kentos_sheet::kinds::ItemKind;
-        // The model's value to the minute, as the paper writes it, where the core gave one.
-        let model = self
-            .north_info
-            .as_ref()
-            .and_then(|(_, i)| i.as_ref())
-            .and_then(crate::inspect::model_declination)
-            .map(|d| ((d * 60.0).round() / 60.0 * 1000.0).round() as i64);
-        let ops: Vec<Op> = self
-            .chosen()
-            .iter()
-            .filter_map(|i| match &i.kind {
-                ItemKind::NorthArrow(k) => Some((i.id.clone(), k.declination)),
-                _ => None,
-            })
-            .map(|(id, typed)| {
-                let kind = match &m {
-                    // Turned on with nothing typed yet: it starts from the model's value.
-                    NorthMessage::Hand(true) => match model.filter(|_| typed == 0) {
-                        Some(d) => json!({ "type": "northArrow", "declinationHand": true, "declination": d }),
-                        None => json!({ "type": "northArrow", "declinationHand": true }),
-                    },
-                    NorthMessage::Hand(false) => {
-                        json!({ "type": "northArrow", "declinationHand": false })
-                    }
-                    NorthMessage::Declination(deg) => {
-                        json!({ "type": "northArrow", "declination": (deg * 1000.0).round() as i64 })
-                    }
-                    NorthMessage::Year(y) => {
-                        json!({ "type": "northArrow", "declinationYear": y.round() as i64 })
-                    }
-                };
-                Op::SetItemProps(SetItemProps {
-                    id,
-                    patch: json!({ "kind": kind }),
-                })
-            })
-            .collect();
-        if !ops.is_empty() {
-            self.commit(ops);
-        }
-        Vec::new()
     }
 
     fn group(&mut self) {
@@ -1232,13 +1183,13 @@ impl Designer {
             return Vec::new();
         };
         if let Some(action) = f.action {
-            // The variables are this mode's own window, a map's place is the drawing
+            // The variables are this mode's own window, a viewport's place is the drawing
             // area's (the host gives its centre); the other actions are the host's.
             match action.as_str() {
                 "sheet.variables" => {
                     return self.variables_update(crate::variables::VariablesMessage::Open);
                 }
-                "map.placeFromView" => {
+                "viewport.placeFromView" => {
                     let item = self.findings.get(finding).and_then(|x| x.item.clone());
                     match (item, self.ctx.center) {
                         (Some(id), Some(c)) => {
@@ -1323,7 +1274,7 @@ impl Designer {
                     (false, _, "-") => Message::ZoomOut,
                     (false, _, "v") => Message::Tool(Tool::Select),
                     (false, _, "h") => Message::Tool(Tool::Hand),
-                    (false, _, "m") => self.add_tool("map")?,
+                    (false, _, "m") => self.add_tool("viewport")?,
                     (false, _, "t") => self.add_tool("text")?,
                     (false, _, "l") => self.add_tool("legend")?,
                     _ => return None,

@@ -6,7 +6,7 @@
 //! └──────────────────────────────────────────────────────────────────┘
 //!
 //!                              (◎)
-//!                    Haritada görünür katman yok          ← EmptyState
+//!                    Çizimde görünür katman yok          ← EmptyState
 //!         Katmanlar gizlendi; ağaçtan ya da buradan gösterin.
 //!                         [Tümünü göster]
 //! ```

@@ -3621,7 +3621,7 @@
       }
     },
     {
-      "name": "pafta haritasının gösterdiği kat kaldırılmaz",
+      "name": "pafta penceresinin gösterdiği kat kaldırılmaz",
       "steps": [
         {
           "op": "execute",
@@ -3832,30 +3832,21 @@
                       "width": 390000
                     },
                     "hidden": false,
-                    "id": "ground-harita",
+                    "id": "ground-gorunum",
                     "kind": {
-                      "clipToAtlasFeature": false,
                       "grids": [],
                       "labelBand": 0,
                       "layers": {
                         "type": "all"
                       },
-                      "overviewFrame": {
-                        "cap": "butt",
-                        "color": "#d0021b",
-                        "dash": [],
-                        "join": "miter",
-                        "width": 500
-                      },
-                      "type": "map",
+                      "type": "viewport",
                       "view": {
                         "center": {
                           "x": 2.5,
                           "y": 0.0
                         },
                         "rotation": 0,
-                        "scale": 50,
-                        "type": "fixed"
+                        "scale": 50
                       },
                       "viewLocked": true,
                       "level": {
@@ -3863,7 +3854,7 @@
                       }
                     },
                     "locked": false,
-                    "name": "Harita",
+                    "name": "Görünüm",
                     "opacity": 100,
                     "padding": 0,
                     "printable": true,
@@ -3946,7 +3937,7 @@
       }
     },
     {
-      "name": "hem duvar hem pafta haritası",
+      "name": "hem duvar hem pafta penceresi",
       "steps": [
         {
           "op": "execute",
@@ -4183,30 +4174,21 @@
                       "width": 390000
                     },
                     "hidden": false,
-                    "id": "ground-harita",
+                    "id": "ground-gorunum",
                     "kind": {
-                      "clipToAtlasFeature": false,
                       "grids": [],
                       "labelBand": 0,
                       "layers": {
                         "type": "all"
                       },
-                      "overviewFrame": {
-                        "cap": "butt",
-                        "color": "#d0021b",
-                        "dash": [],
-                        "join": "miter",
-                        "width": 500
-                      },
-                      "type": "map",
+                      "type": "viewport",
                       "view": {
                         "center": {
                           "x": 2.5,
                           "y": 0.0
                         },
                         "rotation": 0,
-                        "scale": 50,
-                        "type": "fixed"
+                        "scale": 50
                       },
                       "viewLocked": true,
                       "level": {
@@ -4214,7 +4196,7 @@
                       }
                     },
                     "locked": false,
-                    "name": "Harita",
+                    "name": "Görünüm",
                     "opacity": 100,
                     "padding": 0,
                     "printable": true,
@@ -4527,7 +4509,7 @@
       }
     },
     {
-      "name": "haritanın katı kaldıkça öbür kat kaldırılır",
+      "name": "pencerenin katı kaldıkça öbür kat kaldırılır",
       "setup": {
         "format": "kentos.document",
         "version": 2,
@@ -4684,30 +4666,21 @@
                       "width": 390000
                     },
                     "hidden": false,
-                    "id": "ground-harita",
+                    "id": "ground-gorunum",
                     "kind": {
-                      "clipToAtlasFeature": false,
                       "grids": [],
                       "labelBand": 0,
                       "layers": {
                         "type": "all"
                       },
-                      "overviewFrame": {
-                        "cap": "butt",
-                        "color": "#d0021b",
-                        "dash": [],
-                        "join": "miter",
-                        "width": 500
-                      },
-                      "type": "map",
+                      "type": "viewport",
                       "view": {
                         "center": {
                           "x": 2.5,
                           "y": 0.0
                         },
                         "rotation": 0,
-                        "scale": 50,
-                        "type": "fixed"
+                        "scale": 50
                       },
                       "viewLocked": true,
                       "level": {
@@ -4715,7 +4688,7 @@
                       }
                     },
                     "locked": false,
-                    "name": "Harita",
+                    "name": "Görünüm",
                     "opacity": 100,
                     "padding": 0,
                     "printable": true,

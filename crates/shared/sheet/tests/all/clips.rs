@@ -25,25 +25,26 @@ fn viewport_boundaries_preserve_camera_and_match_the_independent_regions_and_cov
         }
         let done = result.unwrap_or_else(|e| panic!("{}: {e}", case["name"]));
         let item = &done.book.sheets[0].items[0];
-        let ItemKind::Map(map) = &item.kind else {
+        let ItemKind::Viewport(viewport) = &item.kind else {
             panic!()
         };
-        let ItemKind::Map(old) = &original.sheets[0].items[0].kind else {
+        let ItemKind::Viewport(old) = &original.sheets[0].items[0].kind else {
             panic!()
         };
-        assert_eq!(map.view, old.view, "camera must not change");
-        assert_eq!(map.view_locked, old.view_locked);
+        assert_eq!(viewport.view, old.view, "camera must not change");
+        assert_eq!(viewport.view_locked, old.view_locked);
         assert_eq!(
-            serde_json::to_value(&map.clip).unwrap(),
+            serde_json::to_value(&viewport.clip).unwrap(),
             case["expected"]["clip"]
         );
         assert_eq!(
-            map.frame_plot,
+            viewport.frame_plot,
             case["expected"]["framePlot"].as_bool().unwrap()
         );
         for probe in case["expected"]["probes"].as_array().unwrap() {
             assert_eq!(
-                map.clip
+                viewport
+                    .clip
                     .contains(probe[0].as_f64().unwrap(), probe[1].as_f64().unwrap()),
                 probe[2].as_bool().unwrap(),
                 "{}: {probe}",
@@ -51,7 +52,7 @@ fn viewport_boundaries_preserve_camera_and_match_the_independent_regions_and_cov
             );
         }
         let mut rgba = vec![255; 40 * 30 * 4];
-        assert!(map.clip.mask_rgba(&mut rgba, 40, 30));
+        assert!(viewport.clip.mask_rgba(&mut rgba, 40, 30));
         let area = rgba
             .as_chunks::<4>()
             .0
@@ -75,9 +76,15 @@ fn viewport_boundaries_preserve_camera_and_match_the_independent_regions_and_cov
         let prim = list
             .prims
             .iter()
-            .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+            .find_map(|p| {
+                if let Prim::Viewport(m) = p {
+                    Some(m)
+                } else {
+                    None
+                }
+            })
             .unwrap();
-        assert_eq!(prim.clip_shape, map.clip);
+        assert_eq!(prim.clip_shape, viewport.clip);
         let border_count = list
             .prims
             .iter()
@@ -86,7 +93,7 @@ fn viewport_boundaries_preserve_camera_and_match_the_independent_regions_and_cov
                     || matches!(p,Prim::Path(p)if p.stroke.is_some())
             })
             .count();
-        assert_eq!(border_count, usize::from(map.frame_plot));
+        assert_eq!(border_count, usize::from(viewport.frame_plot));
         let json = serde_json::to_vec(&done.book).unwrap();
         assert_eq!(
             serde_json::from_slice::<SheetBook>(&json).unwrap(),
@@ -120,10 +127,10 @@ fn custom_clip_hit_testing_keeps_the_void_click_through_and_the_actual_boundary_
     )
     .unwrap();
     let item = &done.book.sheets[0].items[0];
-    let ItemKind::Map(map) = &item.kind else {
+    let ItemKind::Viewport(viewport) = &item.kind else {
         panic!()
     };
-    let r = display::map_content_rect(item, map);
+    let r = display::viewport_content_rect(item, viewport);
     assert!(hit::point_on(
         item,
         [

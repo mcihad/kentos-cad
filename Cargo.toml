@@ -172,7 +172,6 @@ reqwest = { version = "=0.13.5", default-features = false, features = ["rustls",
 # was built and tested with (its lockfile, dc2e8df).
 iced = { version = "=0.14.0" }
 iced_runtime = { version = "=0.14.0" }
-glam = { version = "=0.34.3" }
 bytemuck = { version = "=1.25.2" }
 png = { version = "=0.18.1" }
 # Native open and save dialogs of the desktop app (owner's approval, 2026-09-25;

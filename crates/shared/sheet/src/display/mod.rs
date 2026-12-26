@@ -1,8 +1,8 @@
 //! The display list (design §8): a sheet turned into primitives the
 //! platforms only paint — rectangles, paths of lines and arcs, positioned
-//! text lines, pictures, map frames and clips. Every primitive names the
+//! text lines, pictures, viewports and clips. Every primitive names the
 //! item it comes from (selection and highlighting use it). The core lays
-//! out everything but a map's content: grids and their labels, scale bars
+//! out everything but a viewport's content: grids and their labels, scale bars
 //! (ADR 0110's 1-2-5 rule), north arrows, legends, tables, coordinate lists,
 //! title blocks, frames, text lines, the master page's items and the
 //! `‹ad?›` marks. The same book and inputs give the same list, byte for byte.
@@ -11,10 +11,9 @@ mod basic;
 mod border;
 mod inputs;
 mod legend;
-pub(crate) mod map;
 mod marks;
-pub use map::{content_rect as map_content_rect, fixed_corners};
-pub use marks::{DateSource, DeclinationSource, NorthInfo, NorthMissing};
+pub(crate) mod viewport;
+pub use viewport::{content_rect as viewport_content_rect, fixed_corners};
 mod table;
 mod title;
 /// A coordinate list's headings and what its source gives (docs/adr/0206 §2, §3).
@@ -25,7 +24,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 pub use inputs::*;
-pub(crate) use map::MapFrame;
+pub(crate) use viewport::ViewportFrame;
 
 use crate::error::Result;
 use crate::expr::{self, Eval, Scope};
@@ -105,7 +104,7 @@ pub struct TextPrim {
     pub rotation: Mdeg,
     /// The width the core measured (without kerning).
     pub width: Um,
-    /// A light outline under the letters (labels over a map).
+    /// A light outline under the letters (labels over a viewport).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub halo: Option<String>,
 }
@@ -121,13 +120,13 @@ pub struct ImagePrim {
     pub opacity: u8,
 }
 
-/// What a map frame shows: the host paints its content into the clip with this view.
+/// What a viewport shows: the host paints its content into the clip with this view.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapViewPrim {
+pub struct CameraPrim {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub annotation_scale: Option<f64>,
-    /// None: the map has no place yet (a template's).
+    /// None: the viewport has no place yet (a template's).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub center: Option<GroundPoint>,
     #[serde(serialize_with = "crate::viewport::serialize_denominator")]
@@ -136,7 +135,7 @@ pub struct MapViewPrim {
     pub rotation: Mdeg,
 }
 
-impl MapViewPrim {
+impl CameraPrim {
     pub fn annotation_denominator(&self) -> f64 {
         self.annotation_scale.unwrap_or(self.scale)
     }
@@ -144,21 +143,21 @@ impl MapViewPrim {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapPrim {
+pub struct ViewportPrim {
     #[serde(default, skip_serializing_if = "crate::clip::Clip::is_frame")]
     pub clip_shape: crate::clip::Clip,
     pub item: ItemId,
     /// The content's rectangle, before the frame's turn about its own centre.
     pub clip: RectUm,
     pub rotation: Mdeg,
-    pub view: MapViewPrim,
-    pub layers: MapLayers,
-    /// Layers drawn otherwise in this map (docs/adr/0314 §1).
+    pub view: CameraPrim,
+    pub layers: ViewportLayers,
+    /// Layers drawn otherwise in this viewport (docs/adr/0314 §1).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layer_overrides: Vec<crate::kinds::LayerOverride>,
-    /// The level the map draws (docs/adr/0716); none: every level.
+    /// The level the viewport draws (docs/adr/0716); none: every level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub level: Option<crate::kinds::MapLevel>,
+    pub level: Option<crate::kinds::ViewportLevel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ceiling: Option<kentos_contracts::CeilingRange>,
     /// The phases it shows (docs/adr/0774 §3: its linked view's recipe); none: the project's phase view.
@@ -181,8 +180,6 @@ pub struct MapPrim {
     /// slice: the primitives' enum stays small.
     #[serde(default, skip_serializing_if = "<[_]>::is_empty")]
     pub options: Box<[kentos_contracts::OptionChoice]>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<String>,
     /// The ground the clip covers: min east, min north, max east, max north.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extent: Option<[f64; 4]>,
@@ -212,7 +209,7 @@ pub struct ItemTag {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
-// A map is the display list's largest primitive (its recipe's pens and the like); the list is built once per change and
+// A viewport is the display list's largest primitive (its recipe's pens and the like); the list is built once per change and
 // read in order, so the variants stay unboxed.
 #[allow(clippy::large_enum_variant)]
 pub enum Prim {
@@ -220,7 +217,7 @@ pub enum Prim {
     Path(PathPrim),
     Text(TextPrim),
     Image(ImagePrim),
-    Map(MapPrim),
+    Viewport(ViewportPrim),
     PushClip(ClipPrim),
     PopClip(ItemTag),
     PushGroup(GroupPrim),
@@ -234,7 +231,7 @@ impl Prim {
             Prim::Path(p) => &p.item,
             Prim::Text(p) => &p.item,
             Prim::Image(p) => &p.item,
-            Prim::Map(p) => &p.item,
+            Prim::Viewport(p) => &p.item,
             Prim::PushClip(p) => &p.item,
             Prim::PopClip(p) => &p.item,
             Prim::PushGroup(p) => &p.item,
@@ -465,40 +462,30 @@ fn font_of(style: &TextStyle) -> String {
 
 // ── The context of one sheet's drawing ───────────────────────────────────
 
-/// Everything an item's drawing reads: the scene, the inputs, the scope of its values, the maps as they are drawn.
+/// Everything an item's drawing reads: the scene, the inputs, the scope of its values, the viewports as they are drawn.
 pub(crate) struct Ctx<'a> {
     pub book: &'a SheetBook,
     pub scene: &'a Scene<'a>,
     pub inputs: &'a RenderInputs,
     pub scope: Scope,
-    pub maps: BTreeMap<ItemId, MapFrame>,
+    pub viewports: BTreeMap<ItemId, ViewportFrame>,
     /// Continuation frames' rows, filled by the tables they continue.
     pub continued: std::cell::RefCell<BTreeMap<ItemId, table::Chunk>>,
 }
 
 impl Ctx<'_> {
-    /// The scope for an item: a text tied to a map reads that map's scale as `@olcek` and its north facts
-    /// (`@yakinsama`, `@manyetik_sapma`, `@grid_manyetik`).
+    /// The scope for an item: a text tied to a viewport reads that viewport's scale as `@olcek`.
     pub fn scope_for(&self, item: &Item) -> Scope {
         let mut s = self.scope.clone();
-        if let Some((id, m)) = item
+        if let Some(m) = item
             .kind
-            .map_link()
-            .and_then(|id| self.maps.get(id).map(|m| (id, m)))
+            .viewport_link()
+            .and_then(|id| self.viewports.get(id))
         {
-            s.builtins.retain(|(n, _)| {
-                ![
-                    "OLCEK",
-                    "OLCEK_PAYDA",
-                    "YAKINSAMA",
-                    "MANYETIK_SAPMA",
-                    "GRID_MANYETIK",
-                ]
-                .contains(&n.as_str())
-            });
+            s.builtins
+                .retain(|(n, _)| !["OLCEK", "OLCEK_PAYDA"].contains(&n.as_str()));
             s.builtin("olcek", VarValue::Text(format!("1/{}", m.scale)));
             s.builtin("olcek_payda", VarValue::Number(m.scale));
-            north_builtins(&mut s, self.inputs, id, m);
         }
         s
     }
@@ -516,28 +503,15 @@ impl Ctx<'_> {
     }
 }
 
-/// The sheet's first map: the first drawn that shows a map of its own (not an overview) with a frame.
-fn primary_of(drawn: &[(Item, bool)], maps: &BTreeMap<ItemId, map::MapFrame>) -> Option<ItemId> {
+/// The sheet's first viewport: the first drawn with a frame.
+fn primary_of(
+    drawn: &[(Item, bool)],
+    viewports: &BTreeMap<ItemId, viewport::ViewportFrame>,
+) -> Option<ItemId> {
     drawn.iter().find_map(|(it, _)| match &it.kind {
-        ItemKind::Map(m) if m.overview_of.is_none() && maps.contains_key(&it.id) => {
-            Some(it.id.clone())
-        }
+        ItemKind::Viewport(_) if viewports.contains_key(&it.id) => Some(it.id.clone()),
         _ => None,
     })
-}
-
-/// A map's north facts into a scope: the date is the scope's `@tarih` (a sheet's or the project's
-/// variable of that name, else today's), as the north arrow reads it.
-fn north_builtins(s: &mut Scope, inputs: &RenderInputs, id: &str, m: &map::MapFrame) {
-    let date = match s.lookup("@tarih") {
-        Some(VarValue::Text(t)) => Some(t.clone()),
-        _ => None,
-    };
-    let [gamma, declination, grid] = marks::north_texts(inputs, id, m, date.as_deref());
-    let value = |t: Option<String>| t.map_or(VarValue::Null, VarValue::Text);
-    s.builtin("yakinsama", value(gamma));
-    s.builtin("manyetik_sapma", value(declination));
-    s.builtin("grid_manyetik", value(grid));
 }
 
 pub(crate) fn eval_note(item: &str, expression: &str, e: &Eval) -> Note {
@@ -566,10 +540,6 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
     scope.builtin("proje_adi", text(&project.name));
     scope.builtin("kullanici", text(&project.user));
     scope.builtin("tarih", text(&project.date));
-    let crs = inputs
-        .crs
-        .as_ref()
-        .map_or(project.crs_name.as_str(), |c| c.name.as_str());
     let paper = match sheet.page.paper {
         Paper::Custom => format!(
             "{} × {} mm",
@@ -579,7 +549,7 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
         p => p.id().to_uppercase(),
     };
     scope.builtin("kagit", VarValue::Text(paper));
-    scope.builtin("koordinat_sistemi", text(crs));
+    scope.builtin("koordinat_sistemi", text(&project.crs_name));
     // The coordinate facts: the project's, never typed on the sheet.
     scope.builtin("datum", text(&project.datum));
     scope.builtin("elipsoit", text(&project.ellipsoid));
@@ -610,7 +580,7 @@ fn builtins(book: &SheetBook, sheet: &Sheet, inputs: &RenderInputs, scope: &mut 
     scope.builtin("revizyon", text(&info.revision));
 }
 
-/// The items as drawn: their bindings applied (maps first, so `@olcek` is the bound scale).
+/// The items as drawn: their bindings applied (viewports first, so `@olcek` is the bound scale).
 fn bound(item: &Item, scope: &Scope, notes: &mut Vec<Note>) -> Item {
     if item.bindings.is_empty() {
         return item.clone();
@@ -694,7 +664,7 @@ fn glyphs(prims: &mut [Prim], notes: &mut Vec<Note>) {
     }
 }
 
-/// The paper's colours a map's content is drawn in on a sheet, on the screen and in a PDF alike
+/// The paper's colours a viewport's content is drawn in on a sheet, on the screen and in a PDF alike
 /// (design §9a): white paper, black ink, whatever the interface's theme. A style's own colour is
 /// drawn as it is; what is the theme's ink on the drawing area (`fg`, `fg-dim`, `ink`), and the
 /// drawing's text, take these.
@@ -751,43 +721,6 @@ pub fn export_name(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> R
     })
 }
 
-/// What a north arrow of a sheet shows and from what (design §8a; `northInfo`): its map's
-/// centre on the ground, the convergence, the declination with its source, the date it was
-/// worked out for and where the date came from. An item that is not a north arrow of the sheet
-/// (its own or its master page's) is refused.
-pub fn north_info(
-    book: &SheetBook,
-    sheet_id: &str,
-    item_id: &str,
-    inputs: &RenderInputs,
-) -> Result<NorthInfo> {
-    let scene = Scene::new(book, sheet_id)?;
-    let mut notes = Vec::new();
-    let (scope, drawn, maps) = sheet_scope(book, &scene, inputs, &mut notes);
-    let ctx = Ctx {
-        book,
-        scene: &scene,
-        inputs,
-        scope,
-        maps,
-        continued: std::cell::RefCell::new(BTreeMap::new()),
-    };
-    let Some((item, _)) = drawn.iter().find(|(i, _)| i.id == item_id) else {
-        return Err(crate::error::SheetError::new(
-            "unknown_item",
-            format!("Paftada “{item_id}” öğesi yok."),
-        ));
-    };
-    let item = bound(item, &ctx.scope, &mut notes);
-    match &item.kind {
-        ItemKind::NorthArrow(n) => Ok(marks::north_info(&ctx, n)),
-        _ => Err(crate::error::SheetError::new(
-            "not_north_arrow",
-            format!("“{}” bir kuzey oku değil.", item.name),
-        )),
-    }
-}
-
 /// The display list and what did not come out right.
 pub fn build(
     book: &SheetBook,
@@ -797,18 +730,18 @@ pub fn build(
     let scene = Scene::new(book, sheet_id)?;
     let sheet = scene.sheet;
     let mut notes = Vec::new();
-    let (scope, mut drawn, maps) = sheet_scope(book, &scene, inputs, &mut notes);
+    let (scope, mut drawn, viewports) = sheet_scope(book, &scene, inputs, &mut notes);
     let ctx = Ctx {
         book,
         scene: &scene,
         inputs,
         scope,
-        maps,
+        viewports,
         continued: std::cell::RefCell::new(BTreeMap::new()),
     };
-    // Every item but the maps with its bindings (the maps' bound the scope's scale).
+    // Every item but the viewports with its bindings (the viewports' bound the scope's scale).
     for (it, _) in drawn.iter_mut() {
-        if !matches!(it.kind, ItemKind::Map(_)) {
+        if !matches!(it.kind, ItemKind::Viewport(_)) {
             *it = bound(it, &ctx.scope, &mut notes);
         }
     }
@@ -816,13 +749,13 @@ pub fn build(
 }
 
 /// The sheet's scope (its variables, the project's, the built-in values and the scale its
-/// first map is drawn at), the items with the maps' bindings applied, and the maps as drawn.
+/// first viewport is drawn at), the items with the viewports' bindings applied, and the viewports as drawn.
 fn sheet_scope(
     book: &SheetBook,
     scene: &Scene<'_>,
     inputs: &RenderInputs,
     notes: &mut Vec<Note>,
-) -> (Scope, Vec<(Item, bool)>, BTreeMap<ItemId, MapFrame>) {
+) -> (Scope, Vec<(Item, bool)>, BTreeMap<ItemId, ViewportFrame>) {
     let sheet = scene.sheet;
     // The book's project variables, then the drawing's own.
     let mut scope = Scope {
@@ -854,51 +787,36 @@ fn sheet_scope(
                 .push((crate::expr::fold(name), VarValue::Text(value)));
         }
     }
-    // Maps first: their bound views decide `@olcek` and what scale bars and north arrows read.
+    // Viewports first: their bound views decide `@olcek` and what scale bars and north arrows read.
     let mut drawn: Vec<(Item, bool)> = Vec::new();
     for (it, master) in scene.all() {
-        let b = if matches!(it.kind, ItemKind::Map(_)) {
+        let b = if matches!(it.kind, ItemKind::Viewport(_)) {
             bound(it, &scope, notes)
         } else {
             it.clone()
         };
         drawn.push((b, master));
     }
-    let mut maps = BTreeMap::new();
+    let mut viewports = BTreeMap::new();
     for (it, _) in &drawn {
-        if let ItemKind::Map(m) = &it.kind
-            && let Some(f) = map::frame_of(it, m, inputs)
+        if let ItemKind::Viewport(m) = &it.kind
+            && let Some(f) = viewport::frame_of(it, m, inputs)
         {
-            maps.insert(it.id.clone(), f);
+            viewports.insert(it.id.clone(), f);
         }
     }
-    // An overview with no place of its own follows the map it shows.
-    for (it, _) in &drawn {
-        if let ItemKind::Map(m) = &it.kind
-            && let Some(target) = &m.overview_of
-            && maps.get(&it.id).is_some_and(|f| f.center.is_none())
-            && let Some(c) = maps.get(target).and_then(|t| t.center)
-            && let Some(f) = maps.get_mut(&it.id)
-        {
-            f.center = Some(c);
-        }
-    }
-    let primary = primary_of(&drawn, &maps).and_then(|id| maps.get(&id).map(|f| (id, f.clone())));
+    let primary = primary_of(&drawn, &viewports).and_then(|id| viewports.get(&id));
     match primary {
-        Some((id, f)) => {
+        Some(f) => {
             scope.builtin("olcek", VarValue::Text(format!("1/{}", f.scale)));
             scope.builtin("olcek_payda", VarValue::Number(f.scale));
-            north_builtins(&mut scope, inputs, &id, &f);
         }
         None => {
             scope.builtin("olcek", VarValue::Null);
             scope.builtin("olcek_payda", VarValue::Null);
-            for name in ["yakinsama", "manyetik_sapma", "grid_manyetik"] {
-                scope.builtin(name, VarValue::Null);
-            }
         }
     }
-    (scope, drawn, maps)
+    (scope, drawn, viewports)
 }
 
 fn build_with(
@@ -918,7 +836,7 @@ fn build_with(
     if let Some(profile) = profile {
         let resolved = crate::plot_profile::apply::Resolved::new(profile);
         for (it, _) in &mut drawn {
-            let style = if matches!(it.kind, ItemKind::Map(_) | ItemKind::Group(_)) {
+            let style = if matches!(it.kind, ItemKind::Viewport(_) | ItemKind::Group(_)) {
                 resolved.explicit_paper(&it.id)
             } else {
                 resolved.paper(&it.id)
@@ -1050,14 +968,14 @@ fn opacity<'a>(it: &Item, limit: usize, parent: impl Fn(&str) -> Option<&'a Item
 }
 
 fn draw_item(ctx: &Ctx, it: &Item, pen: &mut Pen, notes: &mut Vec<Note>) {
-    // The frame's background, then the content, then the frame's line (a map's goes around its content).
+    // The frame's background, then the content, then the frame's line (a viewport's goes around its content).
     if let Some(f) = &it.fill
-        && !matches!(it.kind, ItemKind::Map(_))
+        && !matches!(it.kind, ItemKind::Viewport(_))
     {
         pen.rect(it.frame, Some(f), None, 0);
     }
     match &it.kind {
-        ItemKind::Map(m) => map::draw(ctx, it, m, pen, notes),
+        ItemKind::Viewport(m) => viewport::draw(ctx, it, m, pen, notes),
         ItemKind::Text(t) => basic::text(ctx, it, t, pen, notes),
         ItemKind::ScaleBar(s) => marks::scale_bar(ctx, it, s, pen, notes),
         ItemKind::NorthArrow(n) => marks::north_arrow(ctx, it, n, pen, notes),
@@ -1071,7 +989,7 @@ fn draw_item(ctx: &Ctx, it: &Item, pen: &mut Pen, notes: &mut Vec<Note>) {
         ItemKind::Group(_) => {}
     }
     if let Some(b) = &it.border
-        && !matches!(it.kind, ItemKind::Map(_))
+        && !matches!(it.kind, ItemKind::Viewport(_))
     {
         pen.rect(it.frame, None, Some(b), 0);
     }

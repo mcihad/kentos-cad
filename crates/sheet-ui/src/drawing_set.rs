@@ -163,10 +163,8 @@ impl Designer {
                     .into_iter()
                     .map(|heading| TableColumn {
                         heading: heading.into(),
-                        value: String::new(),
                         width: 0,
                         align: Default::default(),
-                        decimals: None,
                     })
                     .collect();
                     let id = self.new_id("dizin");

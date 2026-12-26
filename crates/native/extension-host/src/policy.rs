@@ -326,7 +326,7 @@ impl Policy {
             // The organisation's own names, from their own index only (§118).
             let pinned = self.pinned_package_indexes.iter().find(|(pattern, _)| {
                 match pattern.strip_suffix('*') {
-                    // `belediye-*` holds `belediye-cbs`, not `belediyeci`: the separator stays a separator.
+                    // `belediye-*` holds `belediye-mimari`, not `belediyeci`: the separator stays a separator.
                     Some(prefix) => {
                         let mut head = normalized(prefix);
                         if prefix.ends_with(['-', '_', '.']) {

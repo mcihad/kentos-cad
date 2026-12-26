@@ -725,7 +725,7 @@ fn visit_mut(
 }
 
 /// What a node keeps outside the undo history (docs/adr/0253 §1): its
-/// visibility, lock, fold, name and snapping, .
+/// visibility, lock, fold, name and snapping.
 #[derive(Clone, Debug, PartialEq)]
 struct NodeFlags {
     visible: bool,

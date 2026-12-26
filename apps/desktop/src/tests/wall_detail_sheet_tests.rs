@@ -18,7 +18,7 @@ use crate::viewport::Event;
 const SCALES: [f64; 4] = [20.0, 50.0, 100.0, 200.0];
 /// Pixels per millimetre of the crops (600 dpi).
 const DPI: f64 = 600.0;
-/// The map's centre on the page: its frame's middle (A3 landscape, 20 mm left and 10 mm top margins), mm.
+/// The viewport's centre on the page: its frame's middle (A3 landscape, 20 mm left and 10 mm top margins), mm.
 const CENTRE: [f64; 2] = [20.0 + 390.0 / 2.0, 10.0 + 277.0 / 2.0];
 
 fn out_dir() -> std::path::PathBuf {
@@ -52,9 +52,9 @@ fn sheet(scale: f64) -> Value {
         "id": id, "name": format!("Duvar {scale}"),
         "page": { "paper": "a3", "orientation": "landscape", "size": { "width": 420000, "height": 297000 },
             "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
-        "items": [{ "id": format!("{id}-harita"), "name": "Harita",
+        "items": [{ "id": format!("{id}-gorunum"), "name": "Görünüm",
             "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
-            "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": 3.0, "y": 0.0 },
+            "kind": { "type": "viewport", "view": { "center": { "x": 3.0, "y": 0.0 },
                 "scale": scale as u32, "rotation": 0 } } }]
     }})
 }

@@ -20,7 +20,6 @@ use kentos_native_application::dimension_create::dimensions_create;
 use kentos_native_application::transform;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, hover, layer, open_edited};
 use crate::tools_screens::Scene;
 
@@ -43,7 +42,6 @@ fn drawing(app: &mut App) {
         ]);
         d["settings"]["plotScale"] = serde_json::json!(50);
     });
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 1.5,

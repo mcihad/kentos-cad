@@ -216,7 +216,7 @@ impl App {
                         }
                     );
                 }
-                // The links whose files did not come : not there. The package is whole only
+                // The links whose files did not come: not there. The package is whole only
                 // without them; each is said with what keeps it and how to bind it again.
                 let missing: Vec<&kentos_commands::PackageLeft> = out
                     .left
@@ -266,7 +266,7 @@ impl App {
         }
     }
 
-    /// What keeps a link left out, as the user knows it (GIS-046): “ (“P-5” nesnesinde, Parsel katmanı)” for an object
+    /// What keeps a link left out, as the user knows it: “ (“P-5” nesnesinde, Parsel katmanı)” for an object
     /// by its lasting id, the reference otherwise; empty when it is not found.
     fn package_holder(&self, at: &str) -> String {
         let Some(doc) = &self.document else {

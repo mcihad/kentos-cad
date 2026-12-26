@@ -15,7 +15,6 @@ fn drawing() -> App {
     objects.line("cizim", [0., 0.], [2., 0.]);
     objects.line("cizim", [0., 2.], [0., 0.]);
     crate::tools_scenes::open(&mut app, objects);
-    crate::files_testing::make_cad(&mut app);
     update(&mut app, Message::DialogClosed);
     app
 }

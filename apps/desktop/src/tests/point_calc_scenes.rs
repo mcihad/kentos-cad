@@ -1,4 +1,4 @@
-//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) in a project at
+//! The pictures of docs/adr/0188 (Nokta hesaplayıcı ekleri) at
 //! 1:500, on the shared trace's ground (`point-calc-extras.kcad`): a path with
 //! a straight and a quarter-turn arc, a line, the point named 101 and an
 //! angle's corner and arms. Çizgi runs and the calculator over it: Obje
@@ -37,7 +37,7 @@ fn ground() -> Objects {
     o
 }
 
-/// The drawing in a project at 1:500, Çizgi started at its first point.
+/// The drawing at 1:500, Çizgi started at its first point.
 fn shown(app: &mut App) {
     open(app, ground());
     {

@@ -8,7 +8,7 @@
 //! │ ▢  Yeni          Ctrl+N │ Son kullanılanlar            │
 //! │    Görünümü sıfırlar    │ Bir çizimi açmak için...     │
 //! │ ▢  Dışa aktar         › │ ──────────────────────────── │
-//! │    PDF, PNG, DXF        │ ▢ Ankara imar planı     Dün  │
+//! │    PDF, PNG, DXF        │ ▢ Zemin kat planı       Dün  │
 //! ├─────────────────────────┴──────────────────────────────┤
 //! │ [⚙ Ayarlar] [? Kısayollar]                  KentOS CAD │
 //! └────────────────────────────────────────────────────────┘

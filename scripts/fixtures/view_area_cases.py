@@ -15,7 +15,7 @@ Writes fixtures/commands/v1/cad.views.edit.area.json and cad.sheets.set.area.jso
 - the same area again changes nothing; another one is one undo step, “Görünümün alanı”: undo gives the old area back and
   redo the new one, to the view of the step's key (its id, else the one its name gave) while it is there; whatever else
   changed since (its name, its recipe, other views, all settings edits outside the undo history) stays;
-- the maps linked to the view draw its area at once (their centre is the view's; a cropping recipe cuts them to the
+- the viewports linked to the view draw its area at once (their centre is the view's; a cropping recipe cuts them to the
   area's box), so `cad.sheets.set` after an area change (and after its undo) says what they show then (on top of
   ADR 0774's and 0781's references, `view_recipe_sheet_cases.py` and `view_recipe_crop_cases.py`).
 """
@@ -312,7 +312,7 @@ def view_cases():
 
 
 class Turned(vrs.Book):
-    """ADR 0774's book, a linked map turned with its view's twist (the view's twist in thousandths of a degree)."""
+    """ADR 0774's book, a linked viewport turned with its view's twist (the view's twist in thousandths of a degree)."""
 
     def camera(self, item):
         out, view, missing = super().camera(item)
@@ -353,20 +353,20 @@ def sheet_cases():
     undo = {"op": "undo", "expect": {"canUndo": False, "canRedo": True}}
     redo = {"op": "redo", "expect": {"canUndo": True, "canRedo": False}}
     wide = moved(vrs.P(4, 1.5), 6.0, 2.0)
-    add("Alan sağa genişleyince dar harita taramaya değer", [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide), [4])])
-    add("Genişleyen alanın haritası yeni ortasından çizer", [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide))])
-    add("Geri alınca dar harita taramayı yine göstermez",
+    add("Alan sağa genişleyince dar pencere taramaya değer", [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide), [4])])
+    add("Genişleyen alanın penceresi yeni ortasından çizer", [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide))])
+    add("Geri alınca dar pencere taramayı yine göstermez",
         [edit(vrs.P(4, 1.5), 6.0, 2.0), undo, step(book(), [4])])
     add("Yinelenince yine gösterir", [edit(vrs.P(4, 1.5), 6.0, 2.0), undo, redo, step(book(wide), [4])])
     small = moved(vrs.P(2, 2), 0.5, 0.5)
     add("Alan zemin kolonuna daralınca yalnız onu gösterir", [edit(vrs.P(2, 2), 0.5, 0.5), step(book(small), [1, 3])])
     away = moved(vrs.P(4, 1.5), 1.0, 1.0)
-    add("Alan kolondan uzaklaşınca dar harita onu göstermez", [edit(vrs.P(4, 1.5), 1.0, 1.0), step(book(away), [1])])
+    add("Alan kolondan uzaklaşınca dar pencere onu göstermez", [edit(vrs.P(4, 1.5), 1.0, 1.0), step(book(away), [1])])
     add("Uzaklaşan alan geri alınınca kolon döner", [edit(vrs.P(4, 1.5), 1.0, 1.0), undo, step(book(), [1])])
     turned = moved(vrs.P(2, 1.5), 4.0, 0.4, math.pi / 2)
     add("Dönen dar alan kutusuyla sayılır: dikey şerit kolonu ve çizgiyi tutar",
         [edit(vrs.P(2, 1.5), 4.0, 0.4, math.pi / 2), step(book(turned), [1, 3, 4])])
-    add("Dönen alanın haritası görünümün dönüşüyle çizer", [edit(vrs.P(2, 1.5), 4.0, 0.4, math.pi / 2), step(book(turned))])
+    add("Dönen alanın penceresi görünümün dönüşüyle çizer", [edit(vrs.P(2, 1.5), 4.0, 0.4, math.pi / 2), step(book(turned))])
     tall = moved(vrs.P(2, 1.5), 2.0, 5.0)
     add("Boy uzayınca bütün nesnelerden alanındakiler", [edit(vrs.P(2, 1.5), 2.0, 5.0), step(book(tall), vrs.IDS)])
     add("Genişleyen alanda bütün nesneler", [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide), vrs.IDS)])
@@ -375,24 +375,24 @@ def sheet_cases():
         [edit(vrs.P(0.5, 1.5), 2.0, 2.0), step(book(left), [1, 3, 4])])
     add("Yinelenince uzaklaşan alan kolonu yine göstermez",
         [edit(vrs.P(4, 1.5), 1.0, 1.0), undo, redo, step(book(away), [1])])
-    add("Geri alınınca harita eski ortasından çizer", [edit(vrs.P(4, 1.5), 6.0, 2.0), undo, step(book())])
-    add("Dar görünümün alanı değişince öbür haritalar değişmez",
+    add("Geri alınınca pencere eski ortasından çizer", [edit(vrs.P(4, 1.5), 6.0, 2.0), undo, step(book())])
+    add("Dar görünümün alanı değişince öbür pencereler değişmez",
         [edit(vrs.P(4, 1.5), 6.0, 2.0), step(book(wide), [1, 2, 4, 7, 8])])
     half = moved(vrs.P(2, 1.5), 2.0, 2.0, math.pi)
-    add("Yarım tur dönen alan: harita baş aşağı, kutu aynı", [edit(vrs.P(2, 1.5), 2.0, 2.0, math.pi), step(book(half), [1, 4])])
+    add("Yarım tur dönen alan: pencere baş aşağı, kutu aynı", [edit(vrs.P(2, 1.5), 2.0, 2.0, math.pi), step(book(half), [1, 4])])
     three = moved(vrs.P(2, 1.5), 4.0, 0.4, 3 * math.pi / 2)
     add("Üç çeyrek dönen dar şerit", [edit(vrs.P(2, 1.5), 4.0, 0.4, 3 * math.pi / 2), step(book(three), vrs.IDS)])
     plan = {"op": "plan", "command": "cad.views.edit",
             "input": {"edit": {"kind": "area", "name": "Dar", "center": vrs.P(4, 1.5), "width": 6.0, "height": 2.0}},
             "result": vrs.ANY, "expect": {"revision": "same", "canUndo": False}}
-    add("Alanın planı haritayı değiştirmez", [plan, step(book(), [4])])
+    add("Alanın planı pencereyi değiştirmez", [plan, step(book(), [4])])
     same = {"op": "execute", "command": "cad.views.edit",
             "input": {"edit": {"kind": "area", "name": "Dar", "center": vrs.P(2, 1.5), "width": 2.0, "height": 2.0}},
             "result": vrs.ANY, "expect": {"revision": "same", "canUndo": False}}
-    add("Aynı alan yeniden: harita aynı, geri alma adımı yok", [same, step(book(), vrs.IDS)])
+    add("Aynı alan yeniden: pencere aynı, geri alma adımı yok", [same, step(book(), vrs.IDS)])
     uncropped = copy.deepcopy(wide)
     uncropped[-1]["recipe"] = {"version": 2, "level": {"id": "zemin"}, "scale": 100}
-    add("Alan genişleyip kırpma kalkınca dar harita çerçevesinin bütününü sayar",
+    add("Alan genişleyip kırpma kalkınca dar pencere çerçevesinin bütününü sayar",
         [edit(vrs.P(4, 1.5), 6.0, 2.0),
          crop.edit("Dar", {"level": {"id": "zemin"}, "scale": 100}), step(book(uncropped), [4, 6])])
     return out

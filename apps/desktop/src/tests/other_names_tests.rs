@@ -85,7 +85,7 @@ fn files(folder: &Path, extensions: &[&str], out: &mut Vec<PathBuf>) {
 fn offence(file: &str, text: &str, cites: bool) -> Option<String> {
     for name in NAMES {
         let banned = text.match_indices(name).any(|(at, _)| {
-            // Inside a longer word it is not the name (`SheetMapInfo` is a sheet's map's info).
+            // Inside a longer word it is not the name.
             !text[..at].ends_with(|c: char| c.is_ascii_alphabetic())
                 && !ALLOWED
                 .iter()

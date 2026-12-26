@@ -496,12 +496,12 @@ mod tests {
                 "https://kayit.ornek.bel.tr/liste?bicim=json&access_token=***&katman=bina",
             ),
             (
-                "postgresql://kentos:gizli-parola@db.ornek.bel.tr:5432/cbs",
-                "postgresql://kentos:***@db.ornek.bel.tr:5432/cbs",
+                "postgresql://kentos:gizli-parola@db.ornek.bel.tr:5432/veri",
+                "postgresql://kentos:***@db.ornek.bel.tr:5432/veri",
             ),
             (
-                "host=db.ornek.bel.tr user=kentos password=s3cr3t dbname=cbs",
-                "host=db.ornek.bel.tr user=kentos password=*** dbname=cbs",
+                "host=db.ornek.bel.tr user=kentos password=s3cr3t dbname=veri",
+                "host=db.ornek.bel.tr user=kentos password=*** dbname=veri",
             ),
             (
                 r#"{"apiKey": "AIza-xyz", "katman": "orto"}"#,

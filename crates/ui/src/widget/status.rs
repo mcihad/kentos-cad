@@ -5,12 +5,11 @@
 //!   yeşil       amber        kırmızı          mavi         gri
 //! ```
 //!
-//! Hap küçük ve yumuşaktır: tonun %14'ü zemin, %35'i 1 px kenar, tonun kendisi nokta ve yazı (11 px, 500). Süzgeç
-//! hapı ([`status_filter`]) aynısının basılanıdır, sayısıyla: seçiliyken kenarı tam ton, zemini koyulaşır. Durum
-//! ağacı ([`StatusTree`](super::status_tree::StatusTree)), sunucu işleri, kaynak durumu ve denetimler aynı beş tonu
-//! kullanır: Güncel olan sessizdir, Bilgi ve Nötr dikkat istemez, Uyarı ve Hata ister.
+//! Hap küçük ve yumuşaktır: tonun %14'ü zemin, %35'i 1 px kenar, tonun kendisi nokta ve yazı (11 px, 500). Arka
+//! plan işleri, kaynak durumu ve denetimler aynı beş tonu kullanır: Güncel olan sessizdir, Bilgi ve Nötr dikkat
+//! istemez, Uyarı ve Hata ister.
 
-use iced::widget::{button, container, row, text};
+use iced::widget::{container, row, text};
 use iced::{Background, Border, Center, Color, Element, Theme};
 
 use crate::icon::Tone;
@@ -91,13 +90,13 @@ fn face<'a, Message: 'a>(status: Status, words: String) -> iced::widget::Row<'a,
     .align_y(Center)
 }
 
-fn pill_style(status: Status, strong: bool) -> impl Fn(&Theme) -> container::Style {
+fn pill_style(status: Status) -> impl Fn(&Theme) -> container::Style {
     move |t: &Theme| {
         let c = status.color(&Tokens::of(t));
         container::Style {
-            background: Some(Background::Color(mix(c, if strong { 0.24 } else { 0.14 }))),
+            background: Some(Background::Color(mix(c, 0.14))),
             border: Border {
-                color: mix(c, if strong { 0.9 } else { 0.35 }),
+                color: mix(c, 0.35),
                 width: 1.0,
                 radius: 9.0.into(),
             },
@@ -113,36 +112,6 @@ pub fn status_pill<'a, Message: 'a>(
 ) -> Element<'a, Message> {
     container(face(status, words.into()))
         .padding([1, 7])
-        .style(pill_style(status, false))
+        .style(pill_style(status))
         .into()
-}
-
-/// Süzgeç hapı: sözü ve sayısıyla basılan durum hapı; `active` seçili olandır.
-pub fn status_filter<'a, Message: Clone + 'a>(
-    status: Status,
-    words: impl Into<String>,
-    count: usize,
-    active: bool,
-    on_press: Message,
-) -> Element<'a, Message> {
-    let body = row![
-        face(status, words.into()),
-        text(count.to_string())
-            .size(typography::caption())
-            .font(typography::mono())
-            .style(move |t: &Theme| text::Style {
-                color: Some(status.color(&Tokens::of(t)))
-            }),
-    ]
-    .spacing(6)
-    .align_y(Center);
-    button(
-        container(body)
-            .padding([1, 8])
-            .style(pill_style(status, active)),
-    )
-    .padding(0)
-    .style(|_: &Theme, _| button::Style::default())
-    .on_press(on_press)
-    .into()
 }

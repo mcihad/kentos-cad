@@ -72,7 +72,7 @@ impl Spatial {
     /// The objects the project's phase view hides (docs/adr/0346 §2): every object again while a view other than
     /// Tümü is set (an object's phase may come from its wall or its tag's object), none to do otherwise.
     /// Kat görünümü (docs/adr/0715) joins it: the levels it hides are hidden as well, the level it draws faint is
-    /// snapped to only. A sheet's map edited in place shows its own level instead (docs/adr/0716).
+    /// snapped to only. A sheet's viewport edited in place shows its own level instead (docs/adr/0716).
     pub(super) fn sync_phases(&mut self, doc: &Document) {
         self.isolation_version = doc.isolation_version();
         // The design options not shown (docs/adr/0788 §4): hidden, their walls joining nothing, their openings cutting
@@ -145,7 +145,7 @@ impl Spatial {
             .set_renovation(renovation.map(|(added, infill, cut_in)| {
                 kentos_geometry_core::store::Renovation::new(added, infill, cut_in)
             }));
-        // A sheet's map edited in place shows its own level (docs/adr/0716), not the session's.
+        // A sheet's viewport edited in place shows its own level (docs/adr/0716), not the session's.
         let (view, active) = match &self.sheet_view {
             Some(v) => match &v.level {
                 Some(l) => (

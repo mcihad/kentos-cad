@@ -61,9 +61,8 @@ fn screens() {
                 .enumerate()
                 .filter_map(|(i, v)| {
                     let answer = match v.name.as_str() {
-                        "harita_basligi" => "Ada 101 Parsel 7 aplikasyon krokisi",
                         "alt_baslik" => "Örnek Mahallesi, Merkez / Sivas",
-                        "kaynak" => "Sivas Belediyesi Harita Müdürlüğü",
+                        "kaynak" => "Sivas Belediyesi",
                         _ => return None,
                     };
                     Some((i, answer))
@@ -257,14 +256,14 @@ fn sheet07_tools_screens() {
             .unwrap()
             .items
             .iter()
-            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Viewport(_)))
             .unwrap()
             .id
             .clone();
         sheet(&mut app, Sheet::Select(vec![map.clone()]));
-        sheet(&mut app, Sheet::MapFitDrawing);
+        sheet(&mut app, Sheet::ViewportFitDrawing);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
-        sheet(&mut app, Sheet::MapFitSelection);
+        sheet(&mut app, Sheet::ViewportFitSelection);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
         let item = app
             .sheets
@@ -274,12 +273,10 @@ fn sheet07_tools_screens() {
             .iter()
             .find(|i| i.id == map)
             .unwrap();
-        let kentos_sheet::ItemKind::Map(m) = &item.kind else {
+        let kentos_sheet::ItemKind::Viewport(m) = &item.kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &m.view else {
-            panic!()
-        };
+        let v = &m.view;
         assert_eq!(v.center, Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 }));
         for section in ["frame", "constraints"] {
             sheet(&mut app, Sheet::Section(section));
@@ -475,18 +472,18 @@ fn sheet09_viewport_screens() {
             .unwrap()
             .items
             .iter()
-            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Viewport(_)))
             .unwrap()
             .id
             .clone();
         sheet(&mut app, Sheet::Select(vec![map.clone()]));
-        sheet(&mut app, Sheet::MapFitDrawing);
+        sheet(&mut app, Sheet::ViewportFitDrawing);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
-        sheet(&mut app, Sheet::MapFitSelection);
+        sheet(&mut app, Sheet::ViewportFitSelection);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
         sheet(
             &mut app,
-            Sheet::MapConfigure(Box::new(kentos_sheet::viewport::SetViewport {
+            Sheet::ViewportConfigure(Box::new(kentos_sheet::viewport::SetViewport {
                 id: map.clone(),
                 source: Some(kentos_sheet::viewport::Source::ViewSnapshot {
                     view: named.clone(),
@@ -508,12 +505,10 @@ fn sheet09_viewport_screens() {
             .iter()
             .find(|i| i.id == map)
             .unwrap();
-        let kentos_sheet::ItemKind::Map(m) = &item.kind else {
+        let kentos_sheet::ItemKind::Viewport(m) = &item.kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &m.view else {
-            panic!()
-        };
+        let v = &m.view;
         assert_eq!(v.center, Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 }));
         for section in ["frame", "constraints"] {
             sheet(&mut app, Sheet::Section(section));
@@ -592,7 +587,7 @@ fn sheet10_precision_screens() {
         item["padding"] = serde_json::json!(0);
         item["kind"]["labelBand"] = serde_json::json!(0);
         item["frame"] = serde_json::json!({"left":left,"top":50000,"width":110000,"height":100000});
-        item["kind"]["view"] = serde_json::json!({"type":"fixed","center":{"x":x,"y":y},"scale":1,"ratio":{"paper":2,"model":1},"rotation":0});
+        item["kind"]["view"] = serde_json::json!({"center":{"x":x,"y":y},"scale":1,"ratio":{"paper":2,"model":1},"rotation":0});
         items.push(item);
     }
     page["items"] = serde_json::json!(items);
@@ -751,18 +746,18 @@ fn sheet11_exact_scale_screens() {
             .unwrap()
             .items
             .iter()
-            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Map(_)))
+            .find(|i| matches!(i.kind, kentos_sheet::ItemKind::Viewport(_)))
             .unwrap()
             .id
             .clone();
         sheet(&mut app, Sheet::Select(vec![map.clone()]));
-        sheet(&mut app, Sheet::MapFitDrawing);
+        sheet(&mut app, Sheet::ViewportFitDrawing);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
-        sheet(&mut app, Sheet::MapFitSelection);
+        sheet(&mut app, Sheet::ViewportFitSelection);
         assert!(app.sheets.error().is_none(), "{:?}", app.sheets.error());
         sheet(
             &mut app,
-            Sheet::MapConfigure(Box::new(kentos_sheet::viewport::SetViewport {
+            Sheet::ViewportConfigure(Box::new(kentos_sheet::viewport::SetViewport {
                 id: map.clone(),
                 source: Some(kentos_sheet::viewport::Source::ViewSnapshot {
                     view: named.clone(),
@@ -784,12 +779,10 @@ fn sheet11_exact_scale_screens() {
             .iter()
             .find(|i| i.id == map)
             .unwrap();
-        let kentos_sheet::ItemKind::Map(m) = &item.kind else {
+        let kentos_sheet::ItemKind::Viewport(m) = &item.kind else {
             panic!()
         };
-        let kentos_sheet::MapView::Fixed(v) = &m.view else {
-            panic!()
-        };
+        let v = &m.view;
         assert_eq!(v.center, Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 }));
         for section in ["frame", "constraints"] {
             sheet(&mut app, Sheet::Section(section));
@@ -846,13 +839,11 @@ fn sheet11_exact_scale_screens() {
                 kentos_ui::snapshot::Input::Click(iced::Point::new(1150., 357.)),
             );
             let item = app.sheets.book().item(&map).unwrap();
-            let kentos_sheet::ItemKind::Map(m) = &item.kind else {
+            let kentos_sheet::ItemKind::Viewport(m) = &item.kind else {
                 panic!()
             };
             assert!(m.view_locked, "a real mouse press locks the viewport");
-            let kentos_sheet::MapView::Fixed(v) = &m.view else {
-                panic!()
-            };
+            let v = &m.view;
             assert_eq!(v.denominator(), 37.123456789123);
             sheet(&mut app, Sheet::Undo);
             assert_eq!(app.sheets.book(), &before);
@@ -873,7 +864,7 @@ fn sheet11_exact_scale_screens() {
 #[test]
 #[ignore = "GPU pictures, run alone"]
 fn sheet12_clipping_screens() {
-    use kentos_sheet::{ItemKind, MapView};
+    use kentos_sheet::ItemKind;
     crate::drawing_fonts::load();
     kentos_ui::theme::motion::set_reduced(true);
     let fixture: serde_json::Value = serde_json::from_str(include_str!(
@@ -917,14 +908,12 @@ fn sheet12_clipping_screens() {
         item.id = id.into();
         item.name = name.into();
         item.frame = kentos_sheet::units::RectUm::new(left, 80000, 110000, 80000);
-        let ItemKind::Map(map) = &mut item.kind else {
+        let ItemKind::Viewport(map) = &mut item.kind else {
             panic!()
         };
         map.clip = serde_json::from_value(case["expected"]["clip"].clone()).unwrap();
         map.frame_plot = id != "tri";
-        let MapView::Fixed(v) = &mut map.view else {
-            panic!()
-        };
+        let v = &mut map.view;
         v.scale = 50;
         v.ratio = None;
         v.center = Some(kentos_sheet::GroundPoint { x: 2.5, y: 1.5 });
@@ -1029,7 +1018,7 @@ fn sheet12_clipping_screens() {
             );
             assert!(
                 app.sheets
-                    .window(kentos_sheet_ui::lend(&kentos_sheet_ui::NoMaps))
+                    .window(kentos_sheet_ui::lend(&kentos_sheet_ui::NoViewports))
                     .is_none(),
                 "real mouse click closes an unchanged valid boundary"
             );

@@ -662,7 +662,7 @@ fn screens() {
                     .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
                 app.apply_settings();
                 if name == "serit" {
-                    // Opened from Analiz › Komut › Python konsolu (a CBS project's ribbon).
+                    // Opened by its command.
                     app.tab = "analysis";
                     let _ = app.update(Message::Run(crate::catalog::PYTHON_CONSOLE));
                 } else {
@@ -1480,7 +1480,7 @@ fn an_agents_job_is_said_in_the_log_when_it_writes() {
     assert_eq!(said(&app), 1);
 }
 
-/// GIS-018 (docs/adr/1083): the console never says ready before the chosen Python opened KentOS's session; a Python
+/// docs/adr/1083: the console never says ready before the chosen Python opened KentOS's session; a Python
 /// that closes before that did not start, and one message says which Python, where to choose another and how to try
 /// again (no developer's command).
 #[test]

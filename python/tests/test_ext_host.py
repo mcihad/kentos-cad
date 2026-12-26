@@ -148,7 +148,7 @@ def schema(ctx):
     return ctx.apply_declarative_schema("schema.json")
 
 
-@ext.map_tool("place")
+@ext.drawing_tool("place")
 def place(ctx, shape):
     print(repr(shape))
     return ctx.add_feature(ctx.doc.active_layer, shape, {"durum": "BOS", "boyut": 1.1})
@@ -239,7 +239,7 @@ class Kentos:
             "handler": handler,
             "params": params or {},
             "settings": {},
-            "document": kind in ("command", "mapTool") if document is None else document,
+            "document": kind in ("command", "drawingTool") if document is None else document,
         }
         if panel is not None:
             message["panel"] = panel
@@ -288,7 +288,7 @@ class Kentos:
             applied = not (method == "panel.set" and params.get("id") in self.touched)
             self.send({"type": "reply", "id": call["id"], "ok": True, "result": {"applied": applied}})
         elif method == "run":
-            # A write, as KentOS's broker runs it on its drawing (the map tool's add_feature).
+            # A write, as KentOS's broker runs it on its drawing (the drawing tool's add_feature).
             result = json.loads(
                 self.session.run(params["command"], params["op"], json.dumps(params["input"]), params.get("version"))
             )
@@ -564,7 +564,7 @@ class ExtHostTest(unittest.TestCase):
         self.assertTrue(done.get("unavailable"), done)
         self.assertIn("facts.project", done["message"])
 
-    def test_a_map_tool_writes_the_shape_the_user_drew(self) -> None:
+    def test_a_drawing_tool_writes_the_shape_the_user_drew(self) -> None:
         # KentOS gives the drawn shape (GeoJSON) to the marked function with a command's
         # context; add_feature writes it to the layer through KentOS's commands (one undo step there).
         self.kentos.hello()
@@ -572,7 +572,7 @@ class ExtHostTest(unittest.TestCase):
         done, said = self.kentos.invoke(
             "place",
             "deneme.logic:place",
-            kind="mapTool",
+            kind="drawingTool",
             params={"shape": {"type": "Polygon", "coordinates": [ring]}},
         )
         self.assertTrue(done["ok"], done)

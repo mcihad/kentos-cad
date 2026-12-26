@@ -113,11 +113,11 @@ fn sample(id: &str, uid: impl Fn(u32) -> String) -> Option<(&'static str, Value)
         "sheet-maps" => (
             "cad.sheets.edit",
             json!({ "ops": [{ "op": "addSheet", "sheet": { "id": "kat-plani", "items": [{
-                "frame": { "height": 277000, "left": 20000, "top": 10000, "width": 390000 }, "id": "harita",
-                "kind": { "type": "map", "view": { "center": { "x": 2.0, "y": 1.5 }, "rotation": 0, "scale": 50, "type": "fixed" },
+                "frame": { "height": 277000, "left": 20000, "top": 10000, "width": 390000 }, "id": "gorunum",
+                "kind": { "type": "viewport", "view": { "center": { "x": 2.0, "y": 1.5 }, "rotation": 0, "scale": 50 },
                           "layers": { "type": "theme", "name": "Pafta" },
                           "layerOverrides": [{ "layer": "duvar", "frozen": true }] },
-                "name": "Harita" }], "name": "Kat planı",
+                "name": "Görünüm" }], "name": "Kat planı",
                 "page": { "margins": { "bottom": 10000, "left": 20000, "right": 10000, "top": 10000 }, "orientation": "landscape",
                           "paper": "a3", "size": { "height": 297000, "width": 420000 } } } }] }),
         ),

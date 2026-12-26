@@ -1,28 +1,27 @@
 //! The project's sheet book as a PDF without a window (docs/adr/0252 §3):
 //! what the headless host (Python, MCP) writes for `export_pdf`, as the
 //! desktop's Dışa aktar › PDF writes it — the sheets' display lists with the
-//! same inputs (the project, its system, the tables, coordinate lists and
-//! legends of [`crate::inputs`]), each placed map frame as the shown layers'
-//! paths at its scale ([`crate::maps`]), the drawing's faces, GeoPDF where the
-//! project's system is a transverse Mercator one.
+//! same inputs (the project, its system, the coordinate lists and legends
+//! of [`crate::inputs`]), each placed viewport as the shown layers'
+//! paths at its scale ([`crate::viewports`]), the drawing's faces.
 //!
-//! Map text is laid out by the shared spatial/paragraph engine with bundled faces.
-//! Rich map styles use the native CPU twin of the GPU shaders; SVG assets use
+//! Viewport text is laid out by the shared spatial/paragraph engine with bundled faces.
+//! Rich viewport styles use the native CPU twin of the GPU shaders; SVG assets use
 //! the bundled-font SVG rasterizer. Missing image sources fail the whole export.
 
-use kentos_contracts::{LayerNodeType, ProjectSettings};
+use kentos_contracts::ProjectSettings;
 use kentos_domain::Document;
 use kentos_native_style::library::{Source, StyleLibrary};
 use kentos_scene_query::Spatial;
-use kentos_sheet::display::{self, CrsInfo, Prim, ProjectInfo, RenderInputs, RenderMode};
+use kentos_sheet::display::{self, Prim, ProjectInfo, RenderInputs, RenderMode};
 use kentos_sheet::model::SheetBook;
-use kentos_sheet::pdf::{PdfAsset, PdfInputs, PdfMap, PdfOptions};
+use kentos_sheet::pdf::{PdfAsset, PdfInputs, PdfOptions, PdfViewport};
 use kentos_sheet::preflight::Finding;
 use kentos_sheet::profile::Capabilities;
 use kentos_sheet::project::read_project_sheets;
 
-use crate::inputs::{crs_info, pdf_crs, sheet_data};
-use crate::maps::MapSource;
+use crate::inputs::sheet_data;
+use crate::viewports::ViewportSource;
 
 /// A PDF of the book, the sheets it holds in order, and what it writes
 /// differently from the window's.
@@ -69,7 +68,7 @@ pub(crate) fn crs_name(settings: &ProjectSettings) -> Option<String> {
     })
 }
 
-/// The style library a drawing's maps are built with: the system's symbols and the project's own.
+/// The style library a drawing's viewports are built with: the system's symbols and the project's own.
 pub fn library_of(doc: &Document) -> StyleLibrary {
     let mut library = kentos_native_style::system::library();
     let own = doc.styles();
@@ -90,7 +89,7 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             name: doc.name().to_owned(),
             user: user.to_owned(),
             date: date.to_owned(),
-            crs_name: name.clone().unwrap_or_default(),
+            crs_name: name.unwrap_or_default(),
             datum: facts.datum,
             ellipsoid: facts.ellipsoid,
             projection: facts.projection,
@@ -101,21 +100,11 @@ pub fn base_inputs(doc: &Document, user: &str, date: &str) -> RenderInputs {
             variables: crate::inputs::drawing_variables(doc),
         },
         capabilities: Capabilities {
-            georeferenced: name.is_some(),
-            attribute_layers: doc
-                .layers()
-                .leaves()
-                .iter()
-                .any(|l| l.kind == LayerNodeType::Layer && !l.fields.is_empty()),
+            georeferenced: settings.has_system(),
             plot_scale: Some(settings.plot_scale.round())
                 .filter(|s| *s >= 1.0)
                 .map(|s| s as u32),
         },
-        crs: name.map(|n| {
-            crs_info(settings.srid)
-                .filter(|_| settings.srid != kentos_project::crs::LOCAL_SRID)
-                .unwrap_or(CrsInfo { name: n, tm: None })
-        }),
         ..RenderInputs::default()
     }
 }
@@ -138,7 +127,7 @@ pub fn today() -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
-/// Which copy of the drawing a map draws: its scale's and its annotation scale's bits, and the level whose plan shows
+/// Which copy of the drawing a viewport draws: its scale's and its annotation scale's bits, and the level whose plan shows
 /// the stairs under it from above with whether it shows the level below too.
 type ScaledKey = (
     u64,
@@ -146,18 +135,18 @@ type ScaledKey = (
     Option<(String, bool)>,
     Option<kentos_commands::WallDetail>,
     Vec<kentos_commands::OptionChoice>,
-    // A map showing a phase other than the drawing's (docs/adr/8039 §2): its walls joined and cut as it stands; the
+    // A viewport showing a phase other than the drawing's (docs/adr/8039 §2): its walls joined and cut as it stands; the
     // view's name.
     Option<&'static str>,
 );
 
-/// Draws the maps of a book's pages as vectors (the book PDF's): each map of a display
+/// Draws the viewports of a book's pages as vectors (the book PDF's): each viewport of a display
 /// list its content at its scale, what could not be said told in `finish`.
-pub(crate) struct MapDrawer<'a> {
+pub(crate) struct ViewportDrawer<'a> {
     doc: &'a Document,
     spatial: &'a Spatial,
     library: &'a StyleLibrary,
-    /// The drawing as the maps at a scale draw it (docs/adr/0323 §2): a copy per scale where an annotative
+    /// The drawing as the viewports at a scale draw it (docs/adr/0323 §2): a copy per scale where an annotative
     /// object draws otherwise there; per scale and level where the level's plan shows the stairs under it from above
     /// (docs/adr/0724 §4).
     annotative: bool,
@@ -167,11 +156,11 @@ pub(crate) struct MapDrawer<'a> {
     pub(crate) drawing: Option<String>,
     pub(crate) raster_only: bool,
     pub(crate) sources: Option<std::sync::Arc<crate::source_images::SourceImages>>,
-    /// Inspect the exact prepared source without producing any map pixels.
+    /// Inspect the exact prepared source without producing any viewport pixels.
     line_type_check: Option<Result<Vec<String>, String>>,
 }
 
-impl<'a> MapDrawer<'a> {
+impl<'a> ViewportDrawer<'a> {
     pub(crate) fn new(doc: &'a Document, spatial: &'a Spatial, library: &'a StyleLibrary) -> Self {
         Self {
             doc,
@@ -191,7 +180,7 @@ impl<'a> MapDrawer<'a> {
     pub(crate) fn inspect_line_types(
         &mut self,
         book: &SheetBook,
-        m: &kentos_sheet::display::MapPrim,
+        m: &kentos_sheet::display::ViewportPrim,
         sheet: &str,
     ) -> Result<Vec<String>, String> {
         self.line_type_check = Some(Ok(Vec::new()));
@@ -201,13 +190,13 @@ impl<'a> MapDrawer<'a> {
             .unwrap_or_else(|| Ok(Vec::new()))
     }
 
-    /// One map's content, or none for a map with no ground (an unplaced one).
+    /// One viewport's content, or none for a viewport with no ground (an unplaced one).
     pub(crate) fn draw(
         &mut self,
         book: &SheetBook,
-        m: &kentos_sheet::display::MapPrim,
+        m: &kentos_sheet::display::ViewportPrim,
         sheet: &str,
-    ) -> Option<PdfMap> {
+    ) -> Option<PdfViewport> {
         let doc = self.doc;
         let extent = m.extent?;
         let center = m.view.center?;
@@ -220,7 +209,7 @@ impl<'a> MapDrawer<'a> {
             .level
             .as_ref()
             .filter(|l| crate::layers::shows_from_above(doc, l));
-        // A map showing a phase other than the drawing's (docs/adr/0774 §3) joins and cuts its walls as that phase
+        // A viewport showing a phase other than the drawing's (docs/adr/0774 §3) joins and cuts its walls as that phase
         // stands (docs/adr/8039 §2): a new door in an existing wall is no hole in the existing plan.
         let drawn = doc
             .settings()
@@ -270,7 +259,7 @@ impl<'a> MapDrawer<'a> {
         let own;
         let src = match self.scaled.get(&key) {
             Some(Some((copy, spatial))) => {
-                own = MapSource {
+                own = ViewportSource {
                     level: m.level.as_ref(),
                     phase: m.phase,
                     ceiling: m.ceiling,
@@ -285,7 +274,7 @@ impl<'a> MapDrawer<'a> {
                 };
                 &own
             }
-            _ => &MapSource {
+            _ => &ViewportSource {
                 level: m.level.as_ref(),
                 phase: m.phase,
                 ceiling: m.ceiling,
@@ -300,18 +289,18 @@ impl<'a> MapDrawer<'a> {
             },
         };
         if self.line_type_check.is_some() {
-            self.line_type_check = Some(crate::maps::line_type_losses(src, m));
+            self.line_type_check = Some(crate::viewports::line_type_losses(src, m));
             return None;
         }
         let label_spatial = match self.scaled.get(&key) {
             Some(Some((_, spatial))) => spatial,
             _ => self.spatial,
         };
-        let labels = crate::labels::map_labels(src.doc, label_spatial, m);
+        let labels = crate::labels::viewport_labels(src.doc, label_spatial, m);
         let vector = if self.raster_only {
             Err(Vec::new())
         } else {
-            crate::maps::vector_content_clipped(
+            crate::viewports::vector_content_clipped(
                 src,
                 &m.layers,
                 &m.layer_overrides,
@@ -321,14 +310,14 @@ impl<'a> MapDrawer<'a> {
                 kentos_sheet::plot_profile::for_sheet(book, sheet)
                     .ok()
                     .flatten(),
-                crate::maps::ground_clip(m).as_deref(),
+                crate::viewports::ground_clip(m).as_deref(),
             )
         };
         let content = match vector {
             Ok(content) => content,
             Err(unsupported) => {
                 let dpi = book.sheet(sheet).map_or(300, |s| s.export.dpi);
-                match crate::raster::map(
+                match crate::raster::viewport(
                     src,
                     m,
                     &labels,
@@ -342,7 +331,7 @@ impl<'a> MapDrawer<'a> {
                     Ok(png) => {
                         self.notes.push(format!("“{}” görünüm penceresi {} dpi hedefiyle resim olarak yazıldı (en çok 8192 px/32 MP): {}.",book.item(&m.item).map_or(m.item.as_str(),|i|i.name.as_str()),dpi,
                             unsupported.iter().map(|(name,why)|format!("{name} ({})",why.join(", "))).collect::<Vec<_>>().join("; ")));
-                        kentos_sheet::pdf::MapContent::Raster(png)
+                        kentos_sheet::pdf::ViewportContent::Raster(png)
                     }
                     Err(e) => {
                         self.errors.push(e);
@@ -351,11 +340,10 @@ impl<'a> MapDrawer<'a> {
                 }
             }
         };
-        Some(PdfMap {
+        Some(PdfViewport {
             sheet: None,
             item: m.item.clone(),
             content,
-            corners: None,
         })
     }
 
@@ -532,20 +520,20 @@ pub(crate) fn prepare_captured(
             matches!(
                 f.code.as_str(),
                 "missing_named_view" | "bad_scale" | "bad_value" | "plot_provider_unsupported" | "linetype_unsupported"
-                    | "text_field_stale" | "text_field_unverified" | "map_text_unsupported"
+                    | "text_field_stale" | "text_field_unverified" | "viewport_text_unsupported"
                     | "text_layout_unsupported" | "text_shx_unsupported" | "table_field_stale" | "table_field_unverified"
                     | "table_field_source_stale" | "table_field_source_unverified"
                     | "block_field_unverified" | "block_text_field_stale" | "block_text_field_unverified" | "block_text_layout_unsupported"
                     | "block_table_field_stale" | "block_table_field_unverified"
                     | "block_table_field_source_stale" | "block_table_field_source_unverified"
-                    // A drawing not up to date on a map: not delivered until drawn again.
+                    // A drawing not up to date on a viewport: not delivered until drawn again.
                     | "outdated_drawing"
             )
         }) {
             return Err(PlotError::new(&f.code, &f.message));
         }
     }
-    // Each sheet's tables, coordinate lists and legends, from the ground its maps cover.
+    // Each sheet's coordinate lists, legends and convergence, from the ground its viewports cover.
     for id in &chosen {
         check_stop(progress)?;
         let Some(sheet) = book.sheet(id) else {
@@ -553,18 +541,18 @@ pub(crate) fn prepare_captured(
         };
         let list = display::display_list(&book, id, &render).ok();
         let data = sheet_data(doc, &spatial, &library, &[], &book, sheet, list.as_ref());
-        render.tables.extend(data.tables);
+        render.viewports.extend(data.viewports);
         render.coordinates.extend(data.coordinates);
         render.legends.extend(data.legends);
     }
     if chosen.is_empty() {
         return Err(PlotError::new("no_sheets", "Pafta kitabında pafta yok."));
     }
-    let mut drawer = MapDrawer::new(doc, &spatial, &library);
+    let mut drawer = ViewportDrawer::new(doc, &spatial, &library);
     drawer.raster_only = raster_only;
     drawer.drawing = drawing.map(str::to_owned);
     drawer.sources = sources.clone();
-    let mut maps: Vec<PdfMap> = Vec::new();
+    let mut viewports: Vec<PdfViewport> = Vec::new();
     for (page, id) in chosen.iter().enumerate() {
         check_stop(progress)?;
         if let Some(p) = progress {
@@ -573,19 +561,19 @@ pub(crate) fn prepare_captured(
         let list = display::display_list(&book, id, &render)
             .map_err(|e| PlotError::new(&e.code, e.message))?;
         for p in &list.prims {
-            let Prim::Map(m) = p else {
+            let Prim::Viewport(m) = p else {
                 continue;
             };
             if m.view.center.is_none()
-                || maps
+                || viewports
                     .iter()
                     .any(|x| x.item == m.item && x.sheet.as_ref() == Some(id))
             {
                 continue;
             }
-            if let Some(mut map) = drawer.draw(&book, m, id) {
-                map.sheet = Some(id.clone());
-                maps.push(map);
+            if let Some(mut viewport) = drawer.draw(&book, m, id) {
+                viewport.sheet = Some(id.clone());
+                viewports.push(viewport);
             }
         }
     }
@@ -602,18 +590,15 @@ pub(crate) fn prepare_captured(
             raster: None,
         })
         .collect();
-    let srid = doc.settings().srid;
     let inputs = PdfInputs {
         render,
         fonts: crate::fonts::pdf_fonts(),
         assets,
-        maps,
-        crs: pdf_crs(srid),
+        viewports,
         keywords: None,
     };
     let options = PdfOptions {
         sheets: chosen.clone(),
-        geo: inputs.crs.is_some(),
         layers: true,
         pdfa: false,
     };
@@ -668,11 +653,11 @@ mod phase_tests {
             .collect()
     }
 
-    /// A map showing a phase other than the drawing's (docs/adr/0774 §3) draws from a copy of its own whose walls are
+    /// A viewport showing a phase other than the drawing's (docs/adr/0774 §3) draws from a copy of its own whose walls are
     /// joined and cut as that phase stands (docs/adr/8039 §2): the drawing shows Mevcut durum (the window's hole, not
-    /// the new door's), the map Yeni durum (the door's hole, the window closed up).
+    /// the new door's), the viewport Yeni durum (the door's hole, the window closed up).
     #[test]
-    fn a_map_with_its_own_phase_cuts_its_walls_as_that_phase_stands() {
+    fn a_viewport_with_its_own_phase_cuts_its_walls_as_that_phase_stands() {
         let snapshot: kentos_contracts::DocumentSnapshotV2 = serde_json::from_str(include_str!(
             "../../../../fixtures/kcad/v2/opening-phases.json"
         ))
@@ -687,8 +672,8 @@ mod phase_tests {
             "the drawing: Mevcut durum"
         );
         let library = library_of(&doc);
-        let mut maps = MapDrawer::new(&doc, &spatial, &library);
-        let map = |phase: Option<&str>| -> kentos_sheet::display::MapPrim {
+        let mut viewports = ViewportDrawer::new(&doc, &spatial, &library);
+        let viewport = |phase: Option<&str>| -> kentos_sheet::display::ViewportPrim {
             let mut m = serde_json::json!({
                 "item": "m1",
                 "clip": {"left": 0, "top": 0, "width": 200000, "height": 100000},
@@ -703,10 +688,13 @@ mod phase_tests {
             serde_json::from_value(m).unwrap()
         };
         let book = SheetBook::default();
-        let _ = maps.draw(&book, &map(Some("proposed")), "page");
-        let copies: Vec<&(Document, Spatial)> =
-            maps.scaled.values().filter_map(Option::as_ref).collect();
-        assert_eq!(copies.len(), 1, "the map's own copy");
+        let _ = viewports.draw(&book, &viewport(Some("proposed")), "page");
+        let copies: Vec<&(Document, Spatial)> = viewports
+            .scaled
+            .values()
+            .filter_map(Option::as_ref)
+            .collect();
+        assert_eq!(copies.len(), 1, "the viewport's own copy");
         let (copy, copied) = copies[0];
         assert_eq!(
             copy.settings().arch.as_ref().and_then(|a| a.phase_view),
@@ -715,13 +703,13 @@ mod phase_tests {
         assert_eq!(
             holes(copied.store(), wall),
             vec![(1.05, 1.95), (5.1, 5.7)],
-            "the map: Yeni durum"
+            "the viewport: Yeni durum"
         );
-        // A map showing the drawing's own phase, or none, draws from the drawing.
-        let _ = maps.draw(&book, &map(Some("existing")), "page");
-        let _ = maps.draw(&book, &map(None), "page");
+        // A viewport showing the drawing's own phase, or none, draws from the drawing.
+        let _ = viewports.draw(&book, &viewport(Some("existing")), "page");
+        let _ = viewports.draw(&book, &viewport(None), "page");
         assert_eq!(
-            maps.scaled.values().filter(|v| v.is_some()).count(),
+            viewports.scaled.values().filter(|v| v.is_some()).count(),
             1,
             "no other copy"
         );
@@ -729,11 +717,11 @@ mod phase_tests {
         assert_eq!(holes(spatial.store(), wall), vec![(3.4, 4.6), (5.1, 5.7)]);
     }
 
-    /// A map showing a view other than the drawing's leaves out on paper what that view hides (docs/adr/8039 §6): the
+    /// A viewport showing a view other than the drawing's leaves out on paper what that view hides (docs/adr/8039 §6): the
     /// drawing in Tümü, a new wall (layer `yeni`) is not drawn in Mevcut durum, a wall pulled down (layer `iptal`) not in
     /// Yeni durum; in Tümü both are.
     #[test]
-    fn a_map_with_its_own_phase_leaves_out_what_its_view_hides() {
+    fn a_viewport_with_its_own_phase_leaves_out_what_its_view_hides() {
         let mut snapshot: serde_json::Value = serde_json::from_str(include_str!(
             "../../../../fixtures/kcad/v2/opening-phases.json"
         ))
@@ -773,9 +761,9 @@ mod phase_tests {
         let doc = Document::from_snapshot_v2(serde_json::from_value(snapshot).unwrap()).unwrap();
         let spatial = Spatial::of(&doc);
         let library = library_of(&doc);
-        let mut maps = MapDrawer::new(&doc, &spatial, &library);
+        let mut viewports = ViewportDrawer::new(&doc, &spatial, &library);
         let book = SheetBook::default();
-        // The layers a map of `phase` draws something on.
+        // The layers a viewport of `phase` draws something on.
         let mut drawn = |phase: Option<&str>| -> Vec<String> {
             let mut m = serde_json::json!({
                 "item": "m1",
@@ -788,15 +776,15 @@ mod phase_tests {
             if let Some(p) = phase {
                 m["phase"] = serde_json::json!(p);
             }
-            let m: kentos_sheet::display::MapPrim = serde_json::from_value(m).unwrap();
-            match maps.draw(&book, &m, "page").map(|p| p.content) {
-                Some(kentos_sheet::pdf::MapContent::Vector(v)) => v
+            let m: kentos_sheet::display::ViewportPrim = serde_json::from_value(m).unwrap();
+            match viewports.draw(&book, &m, "page").map(|p| p.content) {
+                Some(kentos_sheet::pdf::ViewportContent::Vector(v)) => v
                     .layers
                     .into_iter()
                     .filter(|l| !l.paths.is_empty())
                     .map(|l| l.id)
                     .collect(),
-                other => panic!("a vector map: {other:?}"),
+                other => panic!("a vector viewport: {other:?}"),
             }
         };
         let all = drawn(None);
@@ -823,7 +811,7 @@ mod phase_tests {
             "Yeni durum: {proposed:?}"
         );
         // Tadilat projesi (docs/adr/8039 §5): the wall pulled down dashed on paper too, the others not.
-        let m: kentos_sheet::display::MapPrim = serde_json::from_value(serde_json::json!({
+        let m: kentos_sheet::display::ViewportPrim = serde_json::from_value(serde_json::json!({
             "item": "m1",
             "clip": {"left": 0, "top": 0, "width": 200000, "height": 100000},
             "rotation": 0,
@@ -833,10 +821,10 @@ mod phase_tests {
             "phase": "renovation"
         }))
         .unwrap();
-        let Some(kentos_sheet::pdf::MapContent::Vector(v)) =
-            maps.draw(&book, &m, "page").map(|p| p.content)
+        let Some(kentos_sheet::pdf::ViewportContent::Vector(v)) =
+            viewports.draw(&book, &m, "page").map(|p| p.content)
         else {
-            panic!("a vector map");
+            panic!("a vector viewport");
         };
         let dashed = |layer: &str| -> (usize, usize) {
             let paths = v

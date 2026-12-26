@@ -1,0 +1,152 @@
+{
+  "schema": "kentos.sheet.profile/1",
+  "tools": [
+    {"id": "select", "label": "Seç", "shortcut": "V"},
+    {"id": "pan", "label": "El", "shortcut": "H"},
+    {"id": "viewport", "label": "Görünüm penceresi", "item": "viewport", "shortcut": "M"},
+    {"id": "text", "label": "Metin", "item": "text", "shortcut": "T"},
+    {"id": "legend", "label": "Lejant", "item": "legend", "shortcut": "L"},
+    {"id": "scaleBar", "label": "Ölçek çubuğu", "item": "scaleBar"},
+    {"id": "northArrow", "label": "Kuzey oku", "item": "northArrow", "requires": ["georeferenced"]},
+    {"id": "grid", "label": "Karelaj", "requires": ["georeferenced"]},
+    {"id": "table", "label": "Tablo", "item": "table"},
+    {"id": "coordinateList", "label": "Koordinatlar", "item": "coordinateList"},
+    {"id": "titleBlock", "label": "Antet", "item": "titleBlock"},
+    {"id": "border", "label": "Pafta çerçevesi", "item": "border"},
+    {"id": "picture", "label": "Resim", "item": "picture"},
+    {"id": "shape", "label": "Şekil", "item": "shape"},
+    {"id": "line", "label": "Çizgi", "item": "line"},
+    {"id": "group", "label": "Grupla"}
+  ],
+  "groups": [
+    {"id": "tools", "label": "Araçlar", "tools": ["select", "pan"]},
+    {
+      "id": "insert",
+      "label": "Ekle",
+      "tools": ["viewport", "text", "legend", "scaleBar", "northArrow", "table", "coordinateList", "titleBlock", "border", "picture", "shape", "line"]
+    },
+    {"id": "viewport", "label": "Görünüm penceresi", "tools": ["grid"]},
+    {"id": "arrange", "label": "Düzen", "tools": ["group"]}
+  ],
+  "presets": {
+    "viewport": [{"id": "viewport", "label": "Görünüm penceresi", "item": {"kind": {"type": "viewport", "view": {"scale": 100}}}}],
+    "legend": [
+      {
+        "id": "layers",
+        "label": "Katmanlar ve çizgi tipleri",
+        "item": {"kind": {"type": "legend", "title": "Katmanlar", "symbol": {"width": 12000, "height": 3000}}}
+      }
+    ],
+    "scaleBar": [
+      {"id": "bar", "label": "Çubuk", "item": {"kind": {"type": "scaleBar", "style": "singleBox", "segments": 4}}},
+      {"id": "numeric", "label": "Sayısal ölçek", "item": {"kind": {"type": "scaleBar", "style": "numeric", "text": {"size": 3000, "weight": 600}}}}
+    ],
+    "northArrow": [{"id": "k", "label": "K kuzey oku", "item": {"kind": {"type": "northArrow", "style": "kentosK"}}}],
+    "table": [
+      {
+        "id": "revisions",
+        "label": "Revizyon tablosu",
+        "item": {
+          "kind": {
+            "type": "table",
+            "source": {"type": "fixed", "rows": [["A", "", "İlk yayın", ""]]},
+            "columns": [
+              {"heading": "Rev.", "width": 10000, "align": "center"},
+              {"heading": "Tarih", "width": 22000},
+              {"heading": "Açıklama"},
+              {"heading": "Çizen", "width": 20000}
+            ],
+            "title": "REVİZYONLAR"
+          }
+        }
+      },
+      {
+        "id": "drawings",
+        "label": "Çizim listesi",
+        "item": {
+          "kind": {
+            "type": "table",
+            "source": {"type": "fixed", "rows": [["1", "", ""]]},
+            "columns": [{"heading": "No", "width": 10000, "align": "center"}, {"heading": "Çizim"}, {"heading": "Ölçek", "width": 18000, "align": "center"}],
+            "title": "ÇİZİM LİSTESİ"
+          }
+        }
+      }
+    ],
+    "titleBlock": [
+      {
+        "id": "simple",
+        "label": "Basit antet",
+        "item": {
+          "kind": {
+            "type": "titleBlock",
+            "rows": [
+              {"height": 2, "cells": [{"label": "PROJE", "value": "[% @proje_adi %]", "style": {"size": 3500, "weight": 600}}]},
+              {"height": 1, "cells": [{"label": "PAFTA", "value": "[% @pafta_adi %]"}, {"label": "ÖLÇEK", "value": "[% @olcek %]", "width": 1}]},
+              {
+                "height": 1,
+                "cells": [{"label": "TARİH", "value": "[% @tarih %]"}, {"label": "SAYFA", "value": "[% @sayfa %] / [% @sayfa_sayisi %]"}]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "border": [
+      {
+        "id": "zones",
+        "label": "Bölge işaretli çerçeve",
+        "item": {"kind": {"type": "border", "style": "double", "gap": 5000, "zones": {"size": 50000}, "centringMarks": true}}
+      },
+      {"id": "neat", "label": "Tek çizgi", "item": {"kind": {"type": "border", "style": "single", "stroke": {"width": 700}}}}
+    ],
+    "shape": [
+      {"id": "rect", "label": "Dikdörtgen", "item": {"kind": {"type": "shape", "shape": {"type": "rect", "radius": 0}}}},
+      {"id": "rounded", "label": "Yuvarlak köşeli dikdörtgen", "item": {"kind": {"type": "shape", "shape": {"type": "rect", "radius": 3000}}}},
+      {"id": "ellipse", "label": "Elips", "item": {"kind": {"type": "shape", "shape": {"type": "ellipse"}}}},
+      {
+        "id": "arc",
+        "label": "Yay",
+        "item": {
+          "kind": {
+            "type": "shape",
+            "shape": {
+              "type": "cad",
+              "reference": {"width": 1000000, "height": 1000000},
+              "geometry": {"type": "arc", "center": [500000, 500000], "radius": 500000, "start": 0, "sweep": 3.141592653589793}
+            }
+          }
+        }
+      },
+      {
+        "id": "bezier",
+        "label": "Bézier eğrisi",
+        "item": {
+          "kind": {
+            "type": "shape",
+            "shape": {
+              "type": "cad",
+              "reference": {"width": 1000000, "height": 1000000},
+              "geometry": {"type": "bezier", "points": [[0, 1000000], [0, 0], [1000000, 0], [1000000, 1000000]]}
+            }
+          }
+        }
+      },
+      {"id": "triangle", "label": "Üçgen", "item": {"kind": {"type": "shape", "shape": {"type": "triangle"}}}}
+    ],
+    "line": [
+      {"id": "plain", "label": "Çizgi", "item": {"kind": {"type": "line"}}},
+      {"id": "arrow", "label": "Ok", "item": {"kind": {"type": "line", "end": "arrow"}}}
+    ]
+  },
+  "defaultTemplate": "sys:cad-mimari",
+  "gallery": [
+    "sys:cad-mimari",
+    "sys:mimari-ruhsat",
+    "sys:genel-a3-yatay",
+    "sys:genel-a4-dikey",
+    "sys:rapor-sayfasi",
+    "sys:cad-teknik",
+    "sys:baski-kalibrasyonu"
+  ]
+}

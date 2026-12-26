@@ -5,14 +5,12 @@ use crate::common;
 use std::collections::BTreeSet;
 
 use common::*;
-use kentos_contracts::{ProjectType, Workspace};
 use kentos_sheet::display::{RenderInputs, display_list};
 use kentos_sheet::hit::{HitQuery, hit_test};
 use kentos_sheet::ops::{Op, SetPage, apply};
 use kentos_sheet::preflight::preflight;
-use kentos_sheet::profile::{Capabilities, profile_for, rank_templates, tool_availability};
 use kentos_sheet::snap::{SnapOptions, SnapSession, snap_rotation};
-use kentos_sheet::template::{read_template, system_templates};
+use kentos_sheet::template::read_template;
 use kentos_sheet::validate::read_book;
 use kentos_sheet::*;
 use serde_json::{Value, json};
@@ -109,64 +107,6 @@ fn snap() {
             );
             assert_eq!(i64::from(got), q["expect"].as_i64().unwrap(), "{f}: {q}");
         }
-    }
-}
-
-#[test]
-fn profiles() {
-    let fx: Value = serde_json::from_str(include_str!("../data/profiles.json")).unwrap();
-    for case in fx["profiles"].as_array().unwrap() {
-        let ws: Option<Workspace> = serde_json::from_value(case["workspace"].clone()).unwrap();
-        let caps: Capabilities = serde_json::from_value(case["capabilities"].clone()).unwrap();
-        let d = case["description"].as_str().unwrap();
-        let p = profile_for(ws, &caps);
-        let e = &case["expect"];
-        assert_eq!(p.id, e["profile"].as_str().unwrap(), "{d}");
-        assert_eq!(
-            p.default_template,
-            e["defaultTemplate"].as_str().unwrap(),
-            "{d}"
-        );
-        let tools = tool_availability(ws, &caps);
-        for (id, want) in e["tools"].as_object().unwrap() {
-            let t = tools
-                .iter()
-                .find(|t| t.id == *id)
-                .unwrap_or_else(|| panic!("{d}: {id} yok"));
-            let have = serde_json::to_value(t).unwrap();
-            for (k, v) in want.as_object().unwrap() {
-                if k == "presets" {
-                    let ids: Vec<&str> = t.presets.iter().map(|p| p.id.as_str()).collect();
-                    let want: Vec<&str> = v
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|x| x.as_str().unwrap())
-                        .collect();
-                    assert_eq!(ids, want, "{d}: {id}");
-                } else {
-                    assert_eq!(&have[k], v, "{d}: {id}.{k}");
-                }
-            }
-        }
-        for id in e["absent"].as_array().unwrap() {
-            assert!(
-                !tools.iter().any(|t| t.id == id.as_str().unwrap()),
-                "{d}: {id} olmamalı"
-            );
-        }
-    }
-    let metas: Vec<_> = system_templates().iter().map(|t| t.meta.clone()).collect();
-    for case in fx["ranking"].as_array().unwrap() {
-        let ws: Option<Workspace> = serde_json::from_value(case["workspace"].clone()).unwrap();
-        let pt: Option<ProjectType> = serde_json::from_value(case["projectType"].clone()).unwrap();
-        let ranked = rank_templates(&metas, ws, pt);
-        assert_eq!(
-            serde_json::to_value(&ranked).unwrap(),
-            case["expect"],
-            "{}",
-            case["description"]
-        );
     }
 }
 
@@ -337,7 +277,6 @@ fn every_fixture_family_has_its_files() {
         "hit",
         "pdf",
         "glyphs",
-        "wmm",
     ] {
         let n = std::fs::read_dir(fixtures().join(dir)).unwrap().count();
         assert!(n > 0, "{dir} boş");
@@ -429,8 +368,7 @@ fn glyphs() {
         render: inputs.clone(),
         fonts: pdf_fonts(),
         assets: Vec::new(),
-        maps: Vec::new(),
-        crs: None,
+        viewports: Vec::new(),
         keywords: None,
     };
     let faces = fonts_needed(&book, &pdf_inputs, &PdfOptions::default()).unwrap();

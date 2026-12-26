@@ -3,7 +3,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::model::{ItemId, SortKey, yes};
+use crate::model::{ItemId, yes};
 use crate::style::{HAlign, Stroke, TextStyle, VAlign, black, white};
 use crate::units::{Mdeg, SizeUm, Um};
 
@@ -12,8 +12,8 @@ use crate::units::{Mdeg, SizeUm, Um};
 #[serde(tag = "type", rename_all = "camelCase")]
 #[cfg_attr(feature = "schema", schemars(rename = "PaperItemKind"))]
 pub enum ItemKind {
-    /// A map frame: in CAD the “Görünüm penceresi” (profiles name it).
-    Map(MapItem),
+    /// A viewport: in CAD the “Görünüm penceresi” (profiles name it).
+    Viewport(ViewportItem),
     Text(TextItem),
     ScaleBar(ScaleBarItem),
     NorthArrow(NorthArrowItem),
@@ -48,7 +48,7 @@ impl ItemKind {
     /// The kind's `type` (stable).
     pub fn type_name(&self) -> &'static str {
         match self {
-            ItemKind::Map(_) => "map",
+            ItemKind::Viewport(_) => "viewport",
             ItemKind::Text(_) => "text",
             ItemKind::ScaleBar(_) => "scaleBar",
             ItemKind::NorthArrow(_) => "northArrow",
@@ -67,7 +67,7 @@ impl ItemKind {
     /// The kind's Turkish name, for messages.
     pub fn label(&self) -> &'static str {
         match self {
-            ItemKind::Map(_) => "Görünüm penceresi",
+            ItemKind::Viewport(_) => "Görünüm penceresi",
             ItemKind::Text(_) => "Metin",
             ItemKind::ScaleBar(_) => "Ölçek çubuğu",
             ItemKind::NorthArrow(_) => "Kuzey oku",
@@ -83,21 +83,21 @@ impl ItemKind {
         }
     }
 
-    /// The map an item is tied to (scale bar, north arrow, legend, overview, text's `@olcek`).
-    pub fn map_link(&self) -> Option<&ItemId> {
+    /// The viewport an item is tied to (scale bar, north arrow, legend, text's `@olcek`).
+    pub fn viewport_link(&self) -> Option<&ItemId> {
         match self {
-            ItemKind::ScaleBar(s) => s.map.as_ref(),
-            ItemKind::NorthArrow(n) => n.map.as_ref(),
-            ItemKind::Legend(l) => l.map.as_ref(),
-            ItemKind::Text(t) => t.map.as_ref(),
+            ItemKind::ScaleBar(s) => s.viewport.as_ref(),
+            ItemKind::NorthArrow(n) => n.viewport.as_ref(),
+            ItemKind::Legend(l) => l.viewport.as_ref(),
+            ItemKind::Text(t) => t.viewport.as_ref(),
             _ => None,
         }
     }
 }
 
-// ── Map ──────────────────────────────────────────────────────────────────
+// ── Viewport ──────────────────────────────────────────────────────────────────
 
-/// A point on the ground in the project's coordinate system, metres: `x` east (Y in the surveyor's words), `y` north (X).
+/// A point on the ground in the project's coordinate system, metres: `x` east, `y` north.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -109,12 +109,12 @@ pub struct GroundPoint {
     pub y: f64,
 }
 
-/// A map at a fixed place and scale. A template's map has no centre: it keeps its scale, not a place.
+/// A viewport at a fixed place and scale. A template's viewport has no centre: it keeps its scale, not a place.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperFixedView"))]
-pub struct FixedView {
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportView"))]
+pub struct ViewportCamera {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub center: Option<GroundPoint>,
     /// Denominator: 1000 is 1/1000.
@@ -123,92 +123,16 @@ pub struct FixedView {
     /// Exact paper:model ratio; overrides the legacy 1:scale denominator.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ratio: Option<crate::viewport::ScaleRatio>,
-    /// The map's content turned clockwise on the paper.
+    /// The viewport's content turned clockwise on the paper.
     #[serde(default)]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mdeg")))]
     pub rotation: Mdeg,
 }
 
-impl FixedView {
+impl ViewportCamera {
     pub fn denominator(&self) -> f64 {
         self.ratio
             .map_or(f64::from(self.scale), |r| r.denominator())
-    }
-}
-
-/// A map that followed an older book's atlas ([`crate::model::Atlas`]): kept as it is, drawn empty.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperAtlasView"))]
-pub struct AtlasView {
-    pub policy: AtlasScale,
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mdeg")))]
-    pub rotation: Mdeg,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(tag = "type", rename_all = "camelCase")]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapView"))]
-pub enum MapView {
-    Fixed(FixedView),
-    Atlas(AtlasView),
-}
-
-/// The object with a margin around it, at the largest standard scale it fits (or the exact scale).
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperFitScale"))]
-pub struct FitScale {
-    /// Margin around the object, percent of its size on each side.
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "percent")))]
-    pub margin_pct: u16,
-    #[serde(default = "yes")]
-    pub standard_scales: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperFixedScale"))]
-pub struct FixedScale {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
-    pub scale: u32,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperPredefinedScales"))]
-pub struct PredefinedScales {
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
-    pub scales: Vec<u32>,
-}
-
-/// How an atlas map chose its scale.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(tag = "type", rename_all = "camelCase")]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperAtlasScale"))]
-pub enum AtlasScale {
-    Fit(FitScale),
-    Fixed(FixedScale),
-    Predefined(PredefinedScales),
-}
-
-impl AtlasScale {
-    /// The scale's denominator a map of its has without an atlas page.
-    pub fn denominator(&self) -> u32 {
-        match self {
-            AtlasScale::Fixed(f) => f.scale,
-            AtlasScale::Predefined(p) => p.scales.first().copied().unwrap_or(1000),
-            AtlasScale::Fit(_) => 1000,
-        }
-        .max(1)
     }
 }
 
@@ -228,21 +152,21 @@ pub struct LayerList {
     pub layers: Vec<String>,
 }
 
-/// Which layers a map shows.
+/// Which layers a viewport shows.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapLayers"))]
-pub enum MapLayers {
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportLayers"))]
+pub enum ViewportLayers {
     /// The layers visible in the drawing.
     All(Empty),
-    /// A layer state of the project by its name, in this map only (docs/adr/0314 §1): the layers' visibility,
+    /// A layer state of the project by its name, in this viewport only (docs/adr/0314 §1): the layers' visibility,
     /// freezing, printing and, when the state kept them, their looks; the drawing stays as it is.
     Theme(ThemeRef),
     List(LayerList),
 }
 
-/// One layer drawn otherwise in one map (docs/adr/0314 §1; the map's own layer overrides and freezes): the model's
+/// One layer drawn otherwise in one viewport (docs/adr/0314 §1; the viewport's own layer overrides and freezes): the model's
 /// layer stays as it is. Absent fields keep the layer's own.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -251,10 +175,10 @@ pub enum MapLayers {
 pub struct LayerOverride {
     /// The layer's id.
     pub layer: String,
-    /// Not drawn in this map.
+    /// Not drawn in this viewport.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub frozen: bool,
-    /// Printed in this map or not, whatever the layer's own Yazdır.
+    /// Printed in this viewport or not, whatever the layer's own Yazdır.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plot: Option<bool>,
     /// A colour (`#RRGGBB` or a theme's name) for the layer's own.
@@ -272,26 +196,22 @@ pub struct LayerOverride {
     pub line_weight: Option<Um>,
 }
 
-impl Default for MapLayers {
+impl Default for ViewportLayers {
     fn default() -> Self {
-        MapLayers::All(Empty {})
+        ViewportLayers::All(Empty {})
     }
-}
-
-fn overview_frame() -> Stroke {
-    Stroke::solid("#d0021b", 500)
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapItem"))]
-pub struct MapItem {
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportItem"))]
+pub struct ViewportItem {
     /// None: the physical viewport scale; Some: explicitly choose this annotation representation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature="schema",schemars(extend("x-unit"="scale")))]
     pub annotation_scale: Option<f64>,
-    pub view: MapView,
+    pub view: ViewportCamera,
     #[serde(
         default,
         deserialize_with = "crate::viewport::default_on_null",
@@ -322,47 +242,35 @@ pub struct MapItem {
     #[cfg_attr(feature = "schema", schemars(with = "Option<bool>"))]
     pub frame_plot: bool,
     #[serde(default)]
-    pub layers: MapLayers,
-    /// Another coordinate system for the map (EPSG code text); none: the project's.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<String>,
+    pub layers: ViewportLayers,
     /// Coordinate grids (karelaj).
     #[serde(default)]
-    pub grids: Vec<MapGrid>,
-    /// An overview: this map shows where that map's frame is.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub overview_of: Option<ItemId>,
-    /// How the overview draws the other map's frame.
-    #[serde(default = "overview_frame")]
-    pub overview_frame: Stroke,
-    /// An older book's: the content was cut to the atlas object. Kept, not read.
-    #[serde(default)]
-    pub clip_to_atlas_feature: bool,
+    pub grids: Vec<ViewportGrid>,
     /// A band inside the frame and around the content for the grid's outside labels: the frame holds them (design §3.1).
     #[serde(default)]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-um")))]
     pub label_band: Um,
-    /// Layers drawn otherwise in this map (docs/adr/0314 §1), at most one per layer.
+    /// Layers drawn otherwise in this viewport (docs/adr/0314 §1), at most one per layer.
     #[serde(
         default,
         skip_serializing_if = "Vec::is_empty",
         deserialize_with = "crate::viewport::default_on_null"
     )]
     pub layer_overrides: Vec<LayerOverride>,
-    /// The project's level this map draws (docs/adr/0716): a level's plan. None: every level.
+    /// The project's level this viewport draws (docs/adr/0716): a level's plan. None: every level.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub level: Option<MapLevel>,
+    pub level: Option<ViewportLevel>,
 }
 
-/// A map's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on
-/// no level; `below`, the level under it faint as well. Objects on the other levels are left out of the map. With
-/// `roof` the map is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its
+/// A viewport's level (docs/adr/0716; a level's plan view and its underlay): the objects on the level and those on
+/// no level; `below`, the level under it faint as well. Objects on the other levels are left out of the viewport. With
+/// `roof` the viewport is the roof plan (çatı planı, docs/adr/8044 §7): every roof whole, as seen from above, with its
 /// chimneys and windows, and the objects on no level; nothing else of any level.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapLevel"))]
-pub struct MapLevel {
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportLevel"))]
+pub struct ViewportLevel {
     /// The level's id among the project's levels.
     pub id: String,
     /// The level under it drawn faint too. Null is false: an inverse writes null for a field the old level left out.
@@ -471,16 +379,6 @@ pub struct MetresFormat {
     pub group_thousands: bool,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperDmsFormat"))]
-pub struct DmsFormat {
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub seconds_decimals: u8,
-}
-
 /// An expression over `@deger` (the line's value) and `@eksen` (“Y” or “X”).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -496,7 +394,6 @@ pub struct ExpressionFormat {
 #[cfg_attr(feature = "schema", schemars(rename = "PaperGridLabelFormat"))]
 pub enum GridLabelFormat {
     Metres(MetresFormat),
-    Dms(DmsFormat),
     Expression(ExpressionFormat),
 }
 
@@ -569,12 +466,12 @@ fn zebra_width() -> Um {
     1_500
 }
 
-/// A coordinate grid on a map (karelaj, design §3.1).
+/// A coordinate grid on a viewport (karelaj, design §3.1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperMapGrid"))]
-pub struct MapGrid {
+#[cfg_attr(feature = "schema", schemars(rename = "PaperViewportGrid"))]
+pub struct ViewportGrid {
     #[serde(default)]
     pub name: String,
     #[serde(default = "yes")]
@@ -601,14 +498,11 @@ pub struct MapGrid {
     pub frame_width: Um,
     #[serde(default)]
     pub labels: GridLabels,
-    /// A grid in another coordinate system (EPSG code text); none: the map's.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub crs: Option<String>,
 }
 
-impl Default for MapGrid {
+impl Default for ViewportGrid {
     fn default() -> Self {
-        MapGrid {
+        ViewportGrid {
             name: String::new(),
             enabled: true,
             kind: GridKind::Cross,
@@ -619,7 +513,6 @@ impl Default for MapGrid {
             frame: GridFrame::Line,
             frame_width: zebra_width(),
             labels: GridLabels::default(),
-            crs: None,
         }
     }
 }
@@ -662,9 +555,9 @@ pub struct TextItem {
     pub wrap: bool,
     #[serde(default)]
     pub fit: TextFit,
-    /// The map `@olcek` reads; none: the sheet's first map.
+    /// The viewport `@olcek` reads; none: the sheet's first viewport.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map: Option<ItemId>,
+    pub viewport: Option<ItemId>,
 }
 
 // ── Scale bar ────────────────────────────────────────────────────────────
@@ -745,7 +638,7 @@ fn thin() -> Um {
 #[cfg_attr(feature = "schema", schemars(rename = "PaperScaleBarItem"))]
 pub struct ScaleBarItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map: Option<ItemId>,
+    pub viewport: Option<ItemId>,
     #[serde(default)]
     pub style: ScaleBarStyle,
     /// Segments right of zero.
@@ -789,13 +682,11 @@ pub struct ScaleBarItem {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(feature = "schema", schemars(rename = "PaperNorthKind"))]
 pub enum NorthKind {
-    /// The grid's north (the map's up).
+    /// The grid's north (the viewport's up).
     #[default]
     Grid,
     /// Geographic north: the grid's turned by the meridian convergence.
     True,
-    /// Magnetic north: the geographic turned by the declination.
-    Magnetic,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -809,9 +700,6 @@ pub enum NorthArrowStyle {
     Simple,
     /// A four-pointed star with K, D, G, B.
     Compass,
-    /// The Turkish topographic sheets' north diagram (design §8a): grid, true and magnetic
-    /// north from one point, the angles between them written under it.
-    Diagram,
 }
 
 fn north_text() -> TextStyle {
@@ -824,26 +712,12 @@ fn north_text() -> TextStyle {
 #[cfg_attr(feature = "schema", schemars(rename = "PaperNorthArrowItem"))]
 pub struct NorthArrowItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map: Option<ItemId>,
+    pub viewport: Option<ItemId>,
     #[serde(default)]
     pub north: NorthKind,
     #[serde(default)]
     pub style: NorthArrowStyle,
-    /// Magnetic declination typed by hand, east positive: used instead of the model's when
-    /// [`declination_hand`](Self::declination_hand) says so.
-    #[serde(default)]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "mdeg")))]
-    pub declination: Mdeg,
-    /// The declination is the one typed by hand (written “elle”); otherwise the magnetic model's
-    /// (WMM2025) at the map's centre on the sheet's date (design §8a). Absent (a book of before
-    /// the model): by hand when a declination was typed, else the model.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub declination_hand: Option<bool>,
-    /// The year a declination typed by hand is for, written in the note.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "year")))]
-    pub declination_year: Option<u16>,
-    /// A note under the arrow: the meridian convergence (and the declination).
+    /// A note under the arrow: the meridian convergence.
     #[serde(default)]
     pub note: bool,
     #[serde(default = "black")]
@@ -861,8 +735,7 @@ pub struct NorthArrowItem {
 pub enum LegendFilter {
     #[default]
     All,
-    VisibleInMap,
-    AtlasFeature,
+    VisibleInViewport,
 }
 
 fn legend_title_gap() -> Um {
@@ -984,7 +857,7 @@ fn legend_label() -> TextStyle {
 #[cfg_attr(feature = "schema", schemars(rename = "PaperLegendItem"))]
 pub struct LegendItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map: Option<ItemId>,
+    pub viewport: Option<ItemId>,
     #[serde(default)]
     pub filter: LegendFilter,
     #[serde(default)]
@@ -1130,33 +1003,12 @@ pub struct FixedRows {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-#[cfg_attr(feature = "schema", schemars(rename = "PaperLayerRows"))]
-pub struct LayerRows {
-    pub layer: String,
-    /// An expression; empty: every object.
-    #[serde(default)]
-    pub filter: String,
-    #[serde(default)]
-    pub sort: Vec<SortKey>,
-    /// Only objects inside this map's frame.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub only_in_map: Option<ItemId>,
-    /// An older book's: only objects of the atlas page's object. Kept, not read.
-    #[serde(default)]
-    pub atlas_filter: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(tag = "type", rename_all = "camelCase")]
 #[cfg_attr(feature = "schema", schemars(rename = "PaperTableSource"))]
 pub enum TableSource {
     /// Live drawing-set or placed-viewport index, rebuilt from the same book on every output.
     DrawingSet(crate::drawing_set::DrawingIndex),
     Fixed(FixedRows),
-    /// An attribute table: the host gives the layer's objects, the core filters, sorts and writes them.
-    Layer(LayerRows),
     /// A frame another table continues in (its `overflow`).
     Continued(Empty),
 }
@@ -1167,19 +1019,12 @@ pub enum TableSource {
 #[cfg_attr(feature = "schema", schemars(rename = "PaperTableColumn"))]
 pub struct TableColumn {
     pub heading: String,
-    /// An expression over the object (layer tables).
-    #[serde(default)]
-    pub value: String,
     /// 0: from the content.
     #[serde(default)]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-um")))]
     pub width: Um,
     #[serde(default)]
     pub align: HAlign,
-    /// Numbers with this many decimals (the display rule).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub decimals: Option<u8>,
 }
 
 fn cell_padding() -> Um {
@@ -1623,7 +1468,7 @@ fn border_gap() -> Um {
     5_000
 }
 
-/// The sheet's frame (pafta çerçevesi): one or two lines inside the item's frame; in CAD with zone and centring marks, in GIS a plain neat line.
+/// The sheet's frame (pafta çerçevesi): one or two lines inside the item's frame; with zone and centring marks when it has them.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -1666,24 +1511,20 @@ pub fn frame_point(frame: &crate::units::RectUm, p: [i32; 2]) -> [f64; 2] {
 /// What a kind's own text would be before it is written: the kinds a new item gets by default.
 pub fn default_kind(type_name: &str) -> Option<ItemKind> {
     Some(match type_name {
-        "map" => ItemKind::Map(MapItem {
+        "viewport" => ItemKind::Viewport(ViewportItem {
             annotation_scale: None,
             source: Default::default(),
             view_locked: false,
             clip: Default::default(),
             frame_plot: true,
-            view: MapView::Fixed(FixedView {
+            view: ViewportCamera {
                 center: None,
                 scale: 1000,
                 ratio: None,
                 rotation: 0,
-            }),
-            layers: MapLayers::All(Empty {}),
-            crs: None,
+            },
+            layers: ViewportLayers::All(Empty {}),
             grids: Vec::new(),
-            overview_of: None,
-            overview_frame: overview_frame(),
-            clip_to_atlas_feature: false,
             label_band: 0,
             layer_overrides: Vec::new(),
             level: None,
@@ -1696,10 +1537,10 @@ pub fn default_kind(type_name: &str) -> Option<ItemKind> {
             line_height: line_height(),
             wrap: true,
             fit: TextFit::None,
-            map: None,
+            viewport: None,
         }),
         "scaleBar" => ItemKind::ScaleBar(ScaleBarItem {
-            map: None,
+            viewport: None,
             style: ScaleBarStyle::SingleBox,
             segments: 4,
             left_segments: 0,
@@ -1714,18 +1555,15 @@ pub fn default_kind(type_name: &str) -> Option<ItemKind> {
             line_width: thin(),
         }),
         "northArrow" => ItemKind::NorthArrow(NorthArrowItem {
-            map: None,
+            viewport: None,
             north: NorthKind::Grid,
             style: NorthArrowStyle::KentosK,
-            declination: 0,
-            declination_hand: None,
-            declination_year: None,
             note: false,
             color: black(),
             text: north_text(),
         }),
         "legend" => ItemKind::Legend(LegendItem {
-            map: None,
+            viewport: None,
             filter: LegendFilter::All,
             title: "Lejant".to_owned(),
             columns: 1,

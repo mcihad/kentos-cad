@@ -35,17 +35,23 @@ fn drawn(table_style: Option<&str>, own: Value) -> (Document, SheetBook) {
     (doc, book)
 }
 
-fn labels(doc: &Document, book: &SheetBook) -> Vec<kentos_plot::maps::MapLabel> {
+fn labels(doc: &Document, book: &SheetBook) -> Vec<kentos_plot::viewports::ViewportLabel> {
     let render = kentos_plot::book::base_inputs(doc, "Test", "2026-11-06");
     let list = display::display_list(book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
-    kentos_plot::labels::map_labels(doc, &spatial, map)
+    kentos_plot::labels::viewport_labels(doc, &spatial, viewport)
 }
 
 #[test]
@@ -138,23 +144,32 @@ fn styled_doc(case: &Value, style: &Value, follow: bool) -> (Document, SheetBook
     (doc, book)
 }
 
-/// The map's printed paths with a stroke and two points (a table's lines), and its CPU picture (8 px a paper mm: the thinnest border two pixels).
+/// The viewport's printed paths with a stroke and two points (a table's lines), and its CPU picture (8 px a paper mm: the thinnest border two pixels).
 fn printed(
     doc: &Document,
     book: &SheetBook,
-) -> (Vec<kentos_sheet::pdf::MapPath>, kentos_plot::MapImage) {
+) -> (
+    Vec<kentos_sheet::pdf::ViewportPath>,
+    kentos_plot::ViewportImage,
+) {
     let render = kentos_plot::book::base_inputs(doc, "Test", "2026-11-06");
     let list = display::display_list(book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(doc);
     let library = kentos_plot::book::library_of(doc);
-    let c = map.view.center.unwrap();
-    let src = kentos_plot::maps::MapSource {
+    let c = viewport.view.center.unwrap();
+    let src = kentos_plot::viewports::ViewportSource {
         doc,
         store: spatial.store(),
         library: &library,
@@ -167,17 +182,17 @@ fn printed(
         mono: false,
         options: &[],
     };
-    let content = kentos_plot::maps::vector_content(
+    let content = kentos_plot::viewports::vector_content(
         &src,
-        &map.layers,
-        &map.layer_overrides,
-        map.view.scale,
-        map.extent.unwrap(),
+        &viewport.layers,
+        &viewport.layer_overrides,
+        viewport.view.scale,
+        viewport.extent.unwrap(),
         &[],
     )
     .unwrap();
-    let kentos_sheet::pdf::MapContent::Vector(v) = content else {
-        panic!("a vector map")
+    let kentos_sheet::pdf::ViewportContent::Vector(v) = content else {
+        panic!("a vector viewport")
     };
     let paths = v
         .layers
@@ -185,7 +200,8 @@ fn printed(
         .flat_map(|l| l.paths)
         .filter(|p| p.stroke.is_some() && p.points.len() == 2)
         .collect();
-    let image = kentos_plot::render_map_image(&src, map, &[], [3120, 1840], None).unwrap();
+    let image =
+        kentos_plot::render_viewport_image(&src, viewport, &[], [3120, 1840], None).unwrap();
     (paths, image)
 }
 
@@ -195,10 +211,10 @@ fn point(v: &Value) -> [f64; 2] {
 
 /// The printed paths from `a` to `b` (either way), their points within a nanometre.
 fn path_on(
-    paths: &[kentos_sheet::pdf::MapPath],
+    paths: &[kentos_sheet::pdf::ViewportPath],
     a: [f64; 2],
     b: [f64; 2],
-) -> Vec<&kentos_sheet::pdf::MapPath> {
+) -> Vec<&kentos_sheet::pdf::ViewportPath> {
     let near = |p: [f64; 2], q: [f64; 2]| (p[0] - q[0]).abs() < 1e-9 && (p[1] - q[1]).abs() < 1e-9;
     paths
         .iter()
@@ -210,7 +226,7 @@ fn path_on(
 }
 
 /// Whether the picture has an opaque pixel within 40 of `rgb` in every channel.
-fn has_colour(image: &kentos_plot::MapImage, rgb: [u8; 3]) -> bool {
+fn has_colour(image: &kentos_plot::ViewportImage, rgb: [u8; 3]) -> bool {
     image
         .rgba
         .as_chunks::<4>()

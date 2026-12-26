@@ -50,8 +50,8 @@ pub struct NamedView {
     /// The screen's x axis from east, counter-clockwise; 0 shows the north up.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
     pub twist: f64,
-    /// Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's map
-    /// linked to it draws with; none: the map's own.
+    /// Its architectural recipe (docs/adr/0774 §1): the level, phase, layer state, categories and scale a sheet's viewport
+    /// linked to it draws with; none: the viewport's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recipe: Option<ViewRecipe>,
 }
@@ -126,7 +126,7 @@ impl ViewCategory {
     }
 }
 
-/// The level a recipe draws (docs/adr/0716's map level): its id, the level under it faint with `below`.
+/// The level a recipe draws (docs/adr/0716's viewport level): its id, the level under it faint with `below`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -173,7 +173,7 @@ pub const CEILING_DEVICE_ATTR: &str = "Tavan cihazı";
 pub const CEILING_SPACE_ATTR: &str = "Tavan mahali";
 
 /// A named view's architectural recipe (docs/adr/0774 §1): what a
-/// sheet's map linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the
+/// sheet's viewport linked to the view draws. It is the view's, not the model's (no object changes) nor the person's (the
 /// screen's level view, theme and layer panel stay theirs). `version` counts its changes: written by `cad.views.edit`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -186,30 +186,30 @@ pub struct ViewRecipe {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "version")))]
     pub version: u32,
-    /// The level the map draws; none: the map's own.
+    /// The level the viewport draws; none: the viewport's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<RecipeLevel>,
     /// The phases it shows (docs/adr/0346 §2); none: the project's phase view.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub phase: Option<crate::arch::PhaseView>,
-    /// A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the map's layers.
+    /// A layer state of the project by its name, in this view only (docs/adr/0314 §1); none: the viewport's layers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layer_state: Option<String>,
     /// The categories left out, in their order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub hidden: Vec<ViewCategory>,
-    /// The scale's denominator a linked map draws at (1:N), the view's middle kept; none: the view's box fitted.
+    /// The scale's denominator a linked viewport draws at (1:N), the view's middle kept; none: the view's box fitted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<u32>,
-    /// The walls' detail the map draws (docs/adr/0781 §1);
+    /// The walls' detail the viewport draws (docs/adr/0781 §1);
     /// none: its scale's, or the project's when it fixes one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<crate::arch::WallDetail>,
-    /// The map draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).
+    /// The viewport draws only the view's area, its frame's paper outside it empty (docs/adr/0781 §2).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub crop: bool,
-    /// The pens the map draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a
+    /// The pens the viewport draws its categories with (docs/adr/0783 §1; pen sets, the categories' styles in a
     /// view), each category once, in their order.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<RecipePen>,
@@ -233,7 +233,7 @@ fn is_zero(v: &u32) -> bool {
 }
 
 impl ViewRecipe {
-    /// Whether it changes nothing a map draws (its version aside).
+    /// Whether it changes nothing a viewport draws (its version aside).
     pub fn is_empty(&self) -> bool {
         self.ceiling.is_none()
             && self.level.is_none()
@@ -260,9 +260,9 @@ impl ViewRecipe {
 pub const MOST_PEN_WEIGHT: f64 = 5.0;
 /// The most view templates a project keeps.
 pub const MOST_VIEW_TEMPLATES: usize = 50;
-/// The grey hatches draw in a black-and-white map (docs/adr/0783 §1).
+/// The grey hatches draw in a black-and-white viewport (docs/adr/0783 §1).
 pub const MONO_HATCH: &str = "#808080";
-/// The black lines draw in a black-and-white map.
+/// The black lines draw in a black-and-white viewport.
 pub const MONO_LINE: &str = "#000000";
 
 /// What a pen draws (docs/adr/0783 §1): the objects of a kind; `others` everything no category names.
@@ -469,7 +469,7 @@ pub fn sanitized_view_templates(templates: Vec<ViewTemplate>) -> Vec<ViewTemplat
     kept
 }
 
-/// A recipe as a map draws it (docs/adr/0783 §2): one following a template takes its fields, keeping its own version,
+/// A recipe as a viewport draws it (docs/adr/0783 §2): one following a template takes its fields, keeping its own version,
 /// level, crop and design options (docs/adr/0788 §3); the template's id is left out. One whose template is gone draws
 /// as it is.
 pub fn resolved_recipe(r: &ViewRecipe, templates: &[ViewTemplate]) -> ViewRecipe {
@@ -493,7 +493,7 @@ pub fn resolved_recipe(r: &ViewRecipe, templates: &[ViewTemplate]) -> ViewRecipe
     }
 }
 
-/// The named views as maps draw them: every recipe resolved by its template.
+/// The named views as viewports draw them: every recipe resolved by its template.
 pub fn resolved_named_views(views: &[NamedView], templates: &[ViewTemplate]) -> Vec<NamedView> {
     views
         .iter()
@@ -720,7 +720,7 @@ pub enum ViewsOp {
     /// Sil: a named view removed.
     Delete { name: String },
     /// Alanı değiştir (docs/adr/0789 §1; its area's grips and size): the view's area moved, resized or
-    /// turned, its id, name, place in the list and recipe kept. The maps linked to it follow; one undo step.
+    /// turned, its id, name, place in the list and recipe kept. The viewports linked to it follow; one undo step.
     Area {
         name: String,
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
@@ -734,7 +734,7 @@ pub enum ViewsOp {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "rad")))]
         twist: Option<f64>,
     },
-    /// Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the maps
+    /// Görünüş tarifi (docs/adr/0774 §2): the view's recipe set (its version one more) or, none, taken away; the viewports
     /// linked to the view draw with it from then on.
     Recipe {
         name: String,

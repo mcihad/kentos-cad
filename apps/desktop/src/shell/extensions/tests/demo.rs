@@ -31,9 +31,9 @@ fn the_demo_extension_installs_with_every_contribution_on_its_tab() {
     // samples/eklenti-vitrini: the extension every demo uses (the owner, 14 November 2026). Its tab
     // shows each of its Python contributions.
     let dir = temp("vitrin");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let tab = gis
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let tab = app
         .extension_tabs()
         .find(|t| t.extension == "tr.ornek.vitrin")
         .expect("Vitrin's tab");
@@ -68,11 +68,11 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
     use super::audits::{AuditDone, AuditRead, AuditState, Severity, findings_of};
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("denetim");
-    let mut gis = crate::files_testing::app_with_parcels();
-    gis.extensions = Extensions::open(&dir, false).0;
-    gis.extensions_changed();
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let doc = gis.document.as_ref().unwrap();
+    let mut app = crate::files_testing::app_with_parcels();
+    app.extensions = Extensions::open(&dir, false).0;
+    app.extensions_changed();
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let doc = app.document.as_ref().unwrap();
     let slot = doc
         .model
         .entities()
@@ -104,7 +104,7 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
     );
     assert_eq!(failed.unwrap_err().0, "TypeError: liste değil");
     // The run ends: its findings in the tab.
-    gis.extensions.audit = Some(AuditState {
+    app.extensions.audit = Some(AuditState {
         ext: VITRIN.into(),
         local: "yapi-no".into(),
         title: "Yapı numarası".into(),
@@ -118,40 +118,40 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
         error: None,
         session,
         version: vitrin_version(),
-        digest: gis.extensions.registry.as_ref().unwrap().digest(VITRIN),
-        revision: gis.document.as_ref().unwrap().model.revision(),
+        digest: app.extensions.registry.as_ref().unwrap().digest(VITRIN),
+        revision: app.document.as_ref().unwrap().model.revision(),
         drawing: None,
         facts: None,
         by: crate::works::By::You,
         started: std::time::Instant::now(),
     });
-    let model = &gis.document.as_ref().unwrap().model;
+    let model = &app.document.as_ref().unwrap().model;
     let facts = kentos_standards::audit_job::facts_of(model, &|| false).expect("the facts");
     let read = AuditRead {
         cut: false,
         drawing: kentos_standards::audit_job::drawing_stamp(model),
         facts: kentos_commands::audit_job::digest_of(&facts),
     };
-    gis.ext_audit_done(AuditDone {
+    app.ext_audit_done(AuditDone {
         ext: VITRIN.into(),
         local: "yapi-no".into(),
         answer: Ok(done),
         ms: 12,
         read: Some(read.clone()),
     });
-    let state = gis.extensions.audit.as_ref().unwrap();
+    let state = app.extensions.audit.as_ref().unwrap();
     assert!(state.running.is_none() && state.error.is_none());
     assert_eq!(state.findings.len(), 2);
     // What the rule read, as a cloud job's report says it (docs/adr/8057 §42).
-    let report = gis.ext_audit_report(0);
+    let report = app.ext_audit_report(0);
     assert_eq!(
         (report["drawing"].as_str(), report["facts"].as_str()),
         (Some(read.drawing.as_str()), Some(read.facts.as_str()))
     );
     assert!(read.facts.starts_with("sha256:") && read.drawing.len() == 16);
-    let _ = gis.ext_audit_tab();
+    let _ = app.ext_audit_tab();
     // Its provenance (plan ADIM 20's köken): the rule's version and package, the drawing's revision; nothing changed.
-    let (words, changed) = gis.ext_audit_provenance().unwrap();
+    let (words, changed) = app.ext_audit_provenance().unwrap();
     assert!(
         words.starts_with(&format!(
             "Köken: Eklenti Vitrini {} · yapi-no · paket ",
@@ -161,13 +161,13 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
     );
     assert_eq!(changed, None);
     // Göster: the object selected.
-    let _ = gis.ext_audit_show(0);
-    assert_eq!(gis.selection.ids(), [slot]);
+    let _ = app.ext_audit_show(0);
+    assert_eq!(app.selection.ids(), [slot]);
     // Düzelt: one undo step named by the fix; undone, the attribute goes.
-    assert_eq!(gis.ext_audit_fix_refused(0), None);
-    gis.ext_audit_fix(0);
-    let attr = |gis: &App| {
-        gis.document
+    assert_eq!(app.ext_audit_fix_refused(0), None);
+    app.ext_audit_fix(0);
+    let attr = |app: &App| {
+        app.document
             .as_ref()
             .unwrap()
             .model
@@ -178,22 +178,22 @@ fn an_audit_rules_findings_are_listed_shown_and_fixed_as_one_step() {
             .get("no")
             .cloned()
     };
-    assert_eq!(attr(&gis).as_deref(), Some("Y-01"));
-    assert!(gis.extensions.audit.as_ref().unwrap().findings[0].fixed);
+    assert_eq!(attr(&app).as_deref(), Some("Y-01"));
+    assert!(app.extensions.audit.as_ref().unwrap().findings[0].fixed);
     assert!(
-        gis.ext_audit_provenance()
+        app.ext_audit_provenance()
             .and_then(|(_, c)| c)
             .is_some_and(|c| c.starts_with("Çizim denetimden sonra değişti")),
         "a fix changed the drawing: said"
     );
-    assert_eq!(gis.ext_audit_fix_refused(0).as_deref(), Some("Düzeltildi."));
-    let undone = gis.document.as_mut().unwrap().model.undo();
+    assert_eq!(app.ext_audit_fix_refused(0).as_deref(), Some("Düzeltildi."));
+    let undone = app.document.as_mut().unwrap().model.undo();
     assert_eq!(undone.as_deref(), Some("Y-01 yaz"));
-    assert_eq!(attr(&gis), None);
+    assert_eq!(attr(&app), None);
     // An extension not allowed to write: its fix is refused with why.
-    gis.extensions.audit.as_mut().unwrap().findings[0].fixed = false;
-    gis.extensions.audit.as_mut().unwrap().ext = "tr.ornek.yok".into();
-    let why = gis.ext_audit_fix_refused(0).expect("refused");
+    app.extensions.audit.as_mut().unwrap().findings[0].fixed = false;
+    app.extensions.audit.as_mut().unwrap().ext = "tr.ornek.yok".into();
+    let why = app.ext_audit_fix_refused(0).expect("refused");
     assert!(why.contains("document.write"), "{why}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -220,9 +220,9 @@ fn a_blueprint_installs_with_every_contribution_and_passes_the_desktops_own_chec
         .unwrap_or_else(|p| panic!("{p:#?}"))
         .bytes;
     let dir = temp("iskelet");
-    let mut gis = app(&dir);
-    install(&mut gis, "iskelet.kek", bytes);
-    let tab = gis
+    let mut app = app(&dir);
+    install(&mut app, "iskelet.kek", bytes);
+    let tab = app
         .extension_tabs()
         .find(|t| t.extension == "tr.belediye.mezarlik-bilgi")
         .expect("its tab");
@@ -251,9 +251,9 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
     use super::panels::{PanelEvent, PanelOrigin};
 
     let dir = temp("panel");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let tab = gis
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let tab = app
         .extension_tabs()
         .find(|t| t.extension == "tr.ornek.vitrin")
         .expect("Vitrin's tab");
@@ -268,32 +268,32 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
         "a panel opens without Python: {:?}",
         item.action
     );
-    let _ = gis.extensions_event(Event::OpenPanel(
+    let _ = app.extensions_event(Event::OpenPanel(
         "tr.ornek.vitrin".into(),
         "yapi-paneli".into(),
     ));
     assert_eq!(
-        gis.extensions.panel().map(|p| p.definition.title.as_str()),
+        app.extensions.panel().map(|p| p.definition.title.as_str()),
         Some("Yapı ara")
     );
     assert!(
-        gis.docks.contains(crate::app::Panel::Extension),
+        app.docks.contains(crate::app::Panel::Extension),
         "shown in the dock"
     );
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Text("sorgu".into(), "Y-0".into())));
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Check("numarasiz".into(), true)));
-    let panel = gis.extensions.panel().unwrap();
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Text("sorgu".into(), "Y-0".into())));
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Check("numarasiz".into(), true)));
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(
         panel.params().unwrap(),
         serde_json::json!({ "sorgu": "Y-0", "katman": null, "numarasiz": true }),
         "no layer chosen: none"
     );
     // Its environment not prepared here: the button says why in the panel, nothing starts.
-    gis.extensions
+    app.extensions
         .python_reasons
         .insert("tr.ornek.vitrin".into(), Some("Ortam hazırlanmadı.".into()));
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Press("ara".into())));
-    let panel = gis.extensions.panel().unwrap();
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Press("ara".into())));
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(
         panel.said,
         Some((
@@ -301,21 +301,21 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
             "Ortam hazırlanmadı.".to_owned()
         ))
     );
-    assert!(panel.running.is_none() && gis.extensions.panel_calls.is_empty());
+    assert!(panel.running.is_none() && app.extensions.panel_calls.is_empty());
     // A run's answer: its rows into the table, its words under the panel; a panel since closed takes none.
     let origin = PanelOrigin {
         ext: "tr.ornek.vitrin".into(),
         panel: "yapi-paneli".into(),
         button: "ara".into(),
         table: Some("sonuc".into()),
-        instance: gis.extensions.instance_of("tr.ornek.vitrin", "yapi-paneli"),
+        instance: app.extensions.instance_of("tr.ornek.vitrin", "yapi-paneli"),
     };
-    gis.ext_panel_answer(
+    app.ext_panel_answer(
         &origin,
         Ok(serde_json::json!({ "rows": [{ "no": "Y-01", "alan (m²)": 120.0 }], "columns": ["no", "alan (m²)"],
                                "message": "1 yapı bulundu." })),
     );
-    let panel = gis.extensions.panel().unwrap();
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(panel.tables["sonuc"].1.len(), 1);
     assert_eq!(
         panel.said,
@@ -324,12 +324,12 @@ fn an_extensions_panel_opens_in_the_dock_and_its_table_takes_its_commands_rows()
             "1 yapı bulundu.".to_owned()
         ))
     );
-    let _ = gis.extension_panel_view();
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Close(0)));
-    assert!(gis.extensions.panel().is_none());
-    gis.ext_panel_answer(&origin, Err("geç".into()));
+    let _ = app.extension_panel_view();
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Close(0)));
+    assert!(app.extensions.panel().is_none());
+    app.ext_panel_answer(&origin, Err("geç".into()));
     assert!(
-        gis.extensions.panel().is_none(),
+        app.extensions.panel().is_none(),
         "a late answer goes nowhere"
     );
     let _ = std::fs::remove_dir_all(&dir);
@@ -343,52 +343,52 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
     use super::panels::PanelEvent;
 
     let dir = temp("secici");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.dwg");
     let snapshot =
         kentos_native_application::cad_own::drawing(&std::fs::read(&path).unwrap(), &path)
             .expect("the demo drawing");
-    gis.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
-    let _ = gis.extensions_event(Event::OpenPanel(
+    app.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
+    let _ = app.extensions_event(Event::OpenPanel(
         "tr.ornek.vitrin".into(),
         "deger-paneli".into(),
     ));
-    let names = |gis: &App, layer: Option<&str>| -> Vec<String> {
-        gis.panel_fields(layer, &[])
+    let names = |app: &App, layer: Option<&str>| -> Vec<String> {
+        app.panel_fields(layer, &[])
             .into_iter()
             .map(|(name, _)| name)
             .collect()
     };
-    assert_eq!(names(&gis, None), [""], "no layer: none only");
-    let say = |gis: &mut App, e: PanelEvent| {
-        let _ = gis.extensions_event(Event::Panel(e));
+    assert_eq!(names(&app, None), [""], "no layer: none only");
+    let say = |app: &mut App, e: PanelEvent| {
+        let _ = app.extensions_event(Event::Panel(e));
     };
     say(
-        &mut gis,
+        &mut app,
         PanelEvent::Choose("katman".into(), "parsel".into()),
     );
-    assert_eq!(names(&gis, Some("parsel")), ["", "ada", "parsel"]);
+    assert_eq!(names(&app, Some("parsel")), ["", "ada", "parsel"]);
     assert_eq!(
-        gis.panel_fields(Some("parsel"), &["integer".to_owned()])
+        app.panel_fields(Some("parsel"), &["integer".to_owned()])
             .len(),
         1,
         "of a kind it has none of: none only"
     );
-    say(&mut gis, PanelEvent::Choose("alan".into(), "ada".into()));
+    say(&mut app, PanelEvent::Choose("alan".into(), "ada".into()));
     // Nothing selected: said, nothing taken.
-    say(&mut gis, PanelEvent::Pick("nesneler".into()));
-    let said = |gis: &App| gis.extensions.panel().unwrap().said.clone();
+    say(&mut app, PanelEvent::Pick("nesneler".into()));
+    let said = |app: &App| app.extensions.panel().unwrap().said.clone();
     assert_eq!(
-        said(&gis),
+        said(&app),
         Some((
             crate::exchange::words::Kind::Error,
             "“Nesneler”: önce çizimde nesne seçin.".to_owned()
         ))
     );
     // Two parcels and a building selected: the parcels taken.
-    let doc = gis.document.as_ref().unwrap();
+    let doc = app.document.as_ref().unwrap();
     let slots = |layer: &str| -> Vec<kentos_domain::Slot> {
         doc.model
             .by_layer(layer)
@@ -400,9 +400,9 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
         .iter()
         .map(|&s| doc.model.uid(s).unwrap().to_string())
         .collect();
-    gis.selection.set([parcels[0], parcels[1], buildings[0]]);
-    say(&mut gis, PanelEvent::Pick("nesneler".into()));
-    let panel = gis.extensions.panel().unwrap();
+    app.selection.set([parcels[0], parcels[1], buildings[0]]);
+    say(&mut app, PanelEvent::Pick("nesneler".into()));
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(
         panel.params().unwrap(),
         serde_json::json!({ "katman": "parsel", "alan": "ada", "nesneler": uids, "vurgula": "-" })
@@ -414,23 +414,23 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
         panel.said
     );
     // Only a building: none fits, said with the layer's name; the parcels stay.
-    gis.selection.set([buildings[0]]);
-    say(&mut gis, PanelEvent::Pick("nesneler".into()));
+    app.selection.set([buildings[0]]);
+    say(&mut app, PanelEvent::Pick("nesneler".into()));
     assert_eq!(
-        said(&gis),
+        said(&app),
         Some((
             crate::exchange::words::Kind::Error,
             "“Nesneler”: seçili 1 nesneden hiçbiri “Parsel sınırı” katmanından değil.".to_owned()
         ))
     );
-    assert_eq!(gis.extensions.panel().unwrap().picks["nesneler"].len(), 2);
+    assert_eq!(app.extensions.panel().unwrap().picks["nesneler"].len(), 2);
     // Another layer: the field and the objects chosen from the one before go.
-    say(&mut gis, PanelEvent::Choose("katman".into(), "yapi".into()));
+    say(&mut app, PanelEvent::Choose("katman".into(), "yapi".into()));
     assert_eq!(
-        gis.extensions.panel().unwrap().params().unwrap(),
+        app.extensions.panel().unwrap().params().unwrap(),
         serde_json::json!({ "katman": "yapi", "alan": null, "nesneler": [], "vurgula": "-" })
     );
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -454,31 +454,31 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
         "no total: its steps, the bar moving"
     );
     let dir = temp("ilerleme");
-    let mut gis = crate::files_testing::app_with_drawing();
-    gis.extensions = Extensions::open(&dir, false).0;
-    gis.extensions_changed();
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
+    let mut app = crate::files_testing::app_with_drawing();
+    app.extensions = Extensions::open(&dir, false).0;
+    app.extensions_changed();
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
     let origin = PanelOrigin {
         ext: VITRIN.into(),
         panel: "yapi-paneli".into(),
         button: "numarala".into(),
         table: Some("sonuc".into()),
-        instance: gis.extensions.instance_of(VITRIN, "yapi-paneli"),
+        instance: app.extensions.instance_of(VITRIN, "yapi-paneli"),
     };
     // The search's rows, then its Yapıları numarala button pressed (the launch the background step hands over).
-    gis.ext_panel_answer(
+    app.ext_panel_answer(
         &origin,
         Ok(json!({ "rows": [{ "no": "—" }], "columns": ["no"], "message": "1 yapı bulundu." })),
     );
-    gis.extensions.panel_mut().unwrap().running = Some("numarala".into());
-    gis.extensions.panel_calls.push(PanelCall {
+    app.extensions.panel_mut().unwrap().running = Some("numarala".into());
+    app.extensions.panel_calls.push(PanelCall {
         ext: VITRIN.into(),
         command: "yapilari-numarala".into(),
         params: json!({}),
         origin: origin.clone(),
     });
-    let package = gis
+    let package = app
         .extensions
         .registry
         .as_ref()
@@ -491,24 +491,24 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
         "Yapıları numarala",
         true,
     );
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "yapilari-numarala".into(),
         Ok(launch),
     ));
-    let runner = &gis.extensions.runners[VITRIN];
+    let runner = &app.extensions.runners[VITRIN];
     let run = runner.run.as_ref().expect("running");
     assert_eq!(run.origin.as_ref(), Some(&origin), "started from the panel");
     let (generation, id, notice) = (runner.generation, run.id, run.notice.expect("its notice"));
-    let _ = gis.extension_panel_view();
-    let _ = gis.extensions_event(Event::Runner(
+    let _ = app.extension_panel_view();
+    let _ = app.extensions_event(Event::Runner(
         VITRIN.into(),
         generation,
         Said::Message(json!({ "type": "progress", "id": id, "done": 2, "total": 5,
                              "text": "3. yapı numaralanıyor" })),
     ));
-    let toast = gis
+    let toast = app
         .toasts
         .iter()
         .find(|(t, _, _)| *t == notice)
@@ -516,15 +516,15 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
         .expect("its notice stays");
     assert_eq!(toast.description(), Some("%40 · 3. yapı numaralanıyor"));
     assert_eq!(toast.progress_value(), Some(Some(0.4)));
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     // Its message: said under the panel; the search's rows stay.
-    let _ = gis.extensions_event(Event::Runner(
+    let _ = app.extensions_event(Event::Runner(
         VITRIN.into(),
         generation,
         Said::Message(json!({ "type": "done", "id": id, "ok": true,
                              "result": { "kind": "message", "message": "5 yapı numaralandı." } })),
     ));
-    let panel = gis.extensions.panel().unwrap();
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(
         panel.said,
         Some((
@@ -539,9 +539,9 @@ fn a_commands_progress_shows_in_its_notice_and_its_panel() {
     );
     assert!(panel.running.is_none());
     // Durdur: said as the user's choice, not in red.
-    gis.ext_panel_stopped(&origin);
+    app.ext_panel_stopped(&origin);
     assert_eq!(
-        gis.extensions.panel().unwrap().said,
+        app.extensions.panel().unwrap().said,
         Some((
             crate::exchange::words::Kind::Info,
             "Durduruldu; çizime yazdıkları geri alındı.".to_owned()
@@ -558,33 +558,33 @@ fn a_panel_opens_on_its_side_and_a_moved_tab_stays() {
     use kentos_ui::widget::docking::{Event as Dock, Side, Slot, Target};
 
     let dir = temp("kenar");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let side = |gis: &App| match gis.docks.slot(Panel::Extension) {
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let side = |app: &App| match app.docks.slot(Panel::Extension) {
         Some(Slot::Docked(side, _)) => Some(side),
         _ => None,
     };
-    let open = |gis: &mut App, local: &str| {
-        let _ = gis.extensions_event(Event::OpenPanel("tr.ornek.vitrin".into(), local.into()));
+    let open = |app: &mut App, local: &str| {
+        let _ = app.extensions_event(Event::OpenPanel("tr.ornek.vitrin".into(), local.into()));
     };
-    open(&mut gis, "deger-paneli");
-    assert_eq!(side(&gis), Some(Side::Left), "Değer say asks for the left");
-    open(&mut gis, "yapi-paneli");
-    assert_eq!(side(&gis), Some(Side::Right));
+    open(&mut app, "deger-paneli");
+    assert_eq!(side(&app), Some(Side::Left), "Değer say asks for the left");
+    open(&mut app, "yapi-paneli");
+    assert_eq!(side(&app), Some(Side::Right));
     assert_eq!(
-        gis.docks
+        app.docks
             .slot(Panel::Extension)
-            .zip(gis.docks.slot(Panel::Layers))
+            .zip(app.docks.slot(Panel::Layers))
             .map(|(e, l)| e == l),
         Some(true),
         "beside Katmanlar"
     );
     // The user puts it under the map: it stays there for the next panel.
-    gis.docks
+    app.docks
         .update(Dock::Moved(Panel::Extension, Target::Edge(Side::Bottom)));
-    assert_eq!(side(&gis), Some(Side::Bottom));
-    open(&mut gis, "deger-paneli");
-    assert_eq!(side(&gis), Some(Side::Bottom), "the user's move is kept");
+    assert_eq!(side(&app), Some(Side::Bottom));
+    open(&mut app, "deger-paneli");
+    assert_eq!(side(&app), Some(Side::Bottom), "the user's move is kept");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -598,22 +598,22 @@ fn a_panels_card_shows_a_card_per_row() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("kart");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "parsel-paneli".into()));
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "parsel-paneli".into()));
     assert_eq!(
-        gis.extensions.panel().map(|p| p.definition.title.as_str()),
+        app.extensions.panel().map(|p| p.definition.title.as_str()),
         Some("Parsel kartı")
     );
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     let origin = PanelOrigin {
         ext: VITRIN.into(),
         panel: "parsel-paneli".into(),
         button: "parseller".into(),
         table: Some("kartlar".into()),
-        instance: gis.extensions.instance_of(VITRIN, "parsel-paneli"),
+        instance: app.extensions.instance_of(VITRIN, "parsel-paneli"),
     };
-    gis.ext_panel_answer(
+    app.ext_panel_answer(
         &origin,
         Ok(json!({ "rows": [
             { "uid": "6f1c2a52-0000-4000-8000-000000000001", "parsel": "101/1", "durum": "uygun", "alan (m²)": 400.0,
@@ -622,28 +622,28 @@ fn a_panels_card_shows_a_card_per_row() {
               "TAKS": 0.45 }
         ], "message": "2 parselin kartı." })),
     );
-    assert_eq!(gis.extensions.panel().unwrap().tables["kartlar"].1.len(), 2);
-    let _ = gis.extension_panel_view();
-    gis.ext_panel_answer(
+    assert_eq!(app.extensions.panel().unwrap().tables["kartlar"].1.len(), 2);
+    let _ = app.extension_panel_view();
+    app.ext_panel_answer(
         &origin,
         Ok(json!({ "kind": "message", "message": "Açık çizim yok." })),
     );
     assert_eq!(
-        gis.extensions.panel().unwrap().tables["kartlar"].1.len(),
+        app.extensions.panel().unwrap().tables["kartlar"].1.len(),
         2,
         "a message keeps them"
     );
-    gis.ext_panel_answer(
+    app.ext_panel_answer(
         &origin,
         Ok(json!({ "rows": [], "message": "Parselleri çizimde seçip Seçimi al'a basın." })),
     );
     assert!(
-        gis.extensions.panel().unwrap().tables["kartlar"]
+        app.extensions.panel().unwrap().tables["kartlar"]
             .1
             .is_empty(),
         "empty rows clear them"
     );
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -660,35 +660,35 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
     const VITRIN: &str = "tr.ornek.vitrin";
     const MEBIS: &str = "tr.ornek.mebis";
     let dir = temp("paneller");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
     install(
-        &mut gis,
+        &mut app,
         "mebis.kek",
         package("mebis", |m| {
             m["dependencies"]["extensions"] = json!([]);
         }),
     );
-    let open = |gis: &mut App, ext: &str, local: &str| {
-        let _ = gis.extensions_event(Event::OpenPanel(ext.into(), local.into()));
+    let open = |app: &mut App, ext: &str, local: &str| {
+        let _ = app.extensions_event(Event::OpenPanel(ext.into(), local.into()));
     };
-    let say = |gis: &mut App, e: PanelEvent| {
-        let _ = gis.extensions_event(Event::Panel(e));
+    let say = |app: &mut App, e: PanelEvent| {
+        let _ = app.extensions_event(Event::Panel(e));
     };
-    let shown = |gis: &App| gis.extensions.panel().map(|p| p.local.clone());
-    let origin = |gis: &App, ext: &str, panel: &str, button: &str| PanelOrigin {
+    let shown = |app: &App| app.extensions.panel().map(|p| p.local.clone());
+    let origin = |app: &App, ext: &str, panel: &str, button: &str| PanelOrigin {
         ext: ext.into(),
         panel: panel.into(),
         button: button.into(),
         table: None,
-        instance: gis.extensions.instance_of(ext, panel),
+        instance: app.extensions.instance_of(ext, panel),
     };
-    open(&mut gis, VITRIN, "yapi-paneli");
-    say(&mut gis, PanelEvent::Text("sorgu".into(), "Y-0".into()));
-    open(&mut gis, VITRIN, "deger-paneli");
-    open(&mut gis, MEBIS, "search-dock");
+    open(&mut app, VITRIN, "yapi-paneli");
+    say(&mut app, PanelEvent::Text("sorgu".into(), "Y-0".into()));
+    open(&mut app, VITRIN, "deger-paneli");
+    open(&mut app, MEBIS, "search-dock");
     assert_eq!(
-        gis.extensions
+        app.extensions
             .panels
             .iter()
             .map(|p| p.definition.title.as_str())
@@ -696,52 +696,52 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
         ["Yapı ara", "Değer say", "Mezar sorgulama"]
     );
     assert_eq!(
-        shown(&gis).as_deref(),
+        shown(&app).as_deref(),
         Some("search-dock"),
         "the one opened last"
     );
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     // Yapı ara opened again: shown, not opened twice, what was typed in it kept.
-    open(&mut gis, VITRIN, "yapi-paneli");
-    assert_eq!(gis.extensions.panels.len(), 3);
-    assert_eq!(gis.extensions.panel().unwrap().texts["sorgu"], "Y-0");
+    open(&mut app, VITRIN, "yapi-paneli");
+    assert_eq!(app.extensions.panels.len(), 3);
+    assert_eq!(app.extensions.panel().unwrap().texts["sorgu"], "Y-0");
     // Its search answers while MEBİS's panel is shown: its rows go to it, its tab marks it until it is shown.
-    say(&mut gis, PanelEvent::Activate(2));
-    gis.ext_panel_answer(
+    say(&mut app, PanelEvent::Activate(2));
+    app.ext_panel_answer(
         &PanelOrigin {
             table: Some("sonuc".into()),
-            ..origin(&gis, VITRIN, "yapi-paneli", "ara")
+            ..origin(&app, VITRIN, "yapi-paneli", "ara")
         },
         Ok(json!({ "rows": [{ "no": "Y-01" }], "columns": ["no"] })),
     );
-    let yapi = &gis.extensions.panels[0];
+    let yapi = &app.extensions.panels[0];
     assert!(yapi.unseen && yapi.tables["sonuc"].1.len() == 1);
-    assert_eq!(shown(&gis).as_deref(), Some("search-dock"), "nothing jumps");
-    let _ = gis.extension_panel_view();
-    say(&mut gis, PanelEvent::Activate(0));
-    assert!(!gis.extensions.panels[0].unseen, "seen once shown");
+    assert_eq!(shown(&app).as_deref(), Some("search-dock"), "nothing jumps");
+    let _ = app.extension_panel_view();
+    say(&mut app, PanelEvent::Activate(0));
+    assert!(!app.extensions.panels[0].unseen, "seen once shown");
     // Where each was scrolled is its own: shown again, it is given back.
-    say(&mut gis, PanelEvent::Scrolled(120.0));
-    say(&mut gis, PanelEvent::Activate(1));
-    assert_eq!(gis.extensions.panels[1].scroll, 0.0);
-    say(&mut gis, PanelEvent::Activate(0));
-    assert_eq!(gis.extensions.panels[0].scroll, 120.0);
+    say(&mut app, PanelEvent::Scrolled(120.0));
+    say(&mut app, PanelEvent::Activate(1));
+    assert_eq!(app.extensions.panels[1].scroll, 0.0);
+    say(&mut app, PanelEvent::Activate(0));
+    assert_eq!(app.extensions.panels[0].scroll, 120.0);
     // A run of Vitrin's going (Yapıları numarala) when Değer say's call is launched: Değer say says so, not stuck.
-    gis.extensions.panels[0].running = Some("numarala".into());
-    gis.extensions.panel_calls.push(PanelCall {
+    app.extensions.panels[0].running = Some("numarala".into());
+    app.extensions.panel_calls.push(PanelCall {
         ext: VITRIN.into(),
         command: "yapilari-numarala".into(),
         params: json!({}),
-        origin: origin(&gis, VITRIN, "yapi-paneli", "numarala"),
+        origin: origin(&app, VITRIN, "yapi-paneli", "numarala"),
     });
-    gis.extensions.panels[1].running = Some("say".into());
-    gis.extensions.panel_calls.push(PanelCall {
+    app.extensions.panels[1].running = Some("say".into());
+    app.extensions.panel_calls.push(PanelCall {
         ext: VITRIN.into(),
         command: "deger-say".into(),
         params: json!({}),
-        origin: origin(&gis, VITRIN, "deger-paneli", "say"),
+        origin: origin(&app, VITRIN, "deger-paneli", "say"),
     });
-    let package = gis
+    let package = app
         .extensions
         .registry
         .as_ref()
@@ -762,14 +762,14 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
             title,
             false,
         );
-        let _ = gis.extensions_event(Event::Launch(
+        let _ = app.extensions_event(Event::Launch(
             VITRIN.into(),
             "command".into(),
             command.into(),
             Ok(launch),
         ));
     }
-    let run = gis.extensions.runners[VITRIN]
+    let run = app.extensions.runners[VITRIN]
         .run
         .as_ref()
         .expect("running");
@@ -777,7 +777,7 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
         run.origin.as_ref().map(|o| o.panel.as_str()),
         Some("yapi-paneli")
     );
-    let deger = &gis.extensions.panels[1];
+    let deger = &app.extensions.panels[1];
     assert!(deger.running.is_none(), "its button pressable again");
     assert_eq!(
         deger.said,
@@ -786,30 +786,30 @@ fn several_panels_stay_open_in_tabs_each_with_its_own() {
             "“Yapıları numarala” sürüyor: bitmesini bekleyin ya da Durdur'a basın.".to_owned()
         ))
     );
-    assert!(gis.extensions.panel_calls.is_empty());
-    let _ = gis.extension_panel_view();
+    assert!(app.extensions.panel_calls.is_empty());
+    let _ = app.extension_panel_view();
     // Tabs moved: the panel shown stays shown. Closing it shows the next, else the one before.
-    say(&mut gis, PanelEvent::Move(0, 2));
-    assert_eq!(gis.extensions.active_panel, 2);
-    assert_eq!(shown(&gis).as_deref(), Some("yapi-paneli"));
-    say(&mut gis, PanelEvent::Activate(0));
-    say(&mut gis, PanelEvent::Close(0));
-    assert_eq!(shown(&gis).as_deref(), Some("search-dock"), "the next");
-    say(&mut gis, PanelEvent::Activate(1));
-    say(&mut gis, PanelEvent::Close(1));
+    say(&mut app, PanelEvent::Move(0, 2));
+    assert_eq!(app.extensions.active_panel, 2);
+    assert_eq!(shown(&app).as_deref(), Some("yapi-paneli"));
+    say(&mut app, PanelEvent::Activate(0));
+    say(&mut app, PanelEvent::Close(0));
+    assert_eq!(shown(&app).as_deref(), Some("search-dock"), "the next");
+    say(&mut app, PanelEvent::Activate(1));
+    say(&mut app, PanelEvent::Close(1));
     assert_eq!(
-        shown(&gis).as_deref(),
+        shown(&app).as_deref(),
         Some("search-dock"),
         "the one before"
     );
     // Vitrin disabled: its panels go, MEBİS's stays, with the dock's tab; MEBİS's too: the tab goes.
-    open(&mut gis, VITRIN, "deger-paneli");
-    let _ = gis.extensions_event(Event::Disable(VITRIN.into()));
-    assert_eq!(shown(&gis).as_deref(), Some("search-dock"));
-    assert_eq!(gis.extensions.panels.len(), 1);
-    assert!(gis.docks.contains(Panel::Extension));
-    let _ = gis.extensions_event(Event::Disable(MEBIS.into()));
-    assert!(gis.extensions.panels.is_empty() && !gis.docks.contains(Panel::Extension));
+    open(&mut app, VITRIN, "deger-paneli");
+    let _ = app.extensions_event(Event::Disable(VITRIN.into()));
+    assert_eq!(shown(&app).as_deref(), Some("search-dock"));
+    assert_eq!(app.extensions.panels.len(), 1);
+    assert!(app.docks.contains(Panel::Extension));
+    let _ = app.extensions_event(Event::Disable(MEBIS.into()));
+    assert!(app.extensions.panels.is_empty() && !app.docks.contains(Panel::Extension));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -821,13 +821,13 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
     use kentos_ui::widget::docking::{Event as Dock, Slot};
 
     let dir = temp("pay");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let share = |gis: &App| -> (usize, f32) {
-        let Some(Slot::Docked(side, index)) = gis.docks.slot(Panel::Extension) else {
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let share = |app: &App| -> (usize, f32) {
+        let Some(Slot::Docked(side, index)) = app.docks.slot(Panel::Extension) else {
             panic!("docked");
         };
-        let stacks = gis.docks.stacks(side);
+        let stacks = app.docks.stacks(side);
         let total: f32 = stacks
             .iter()
             .filter(|s| !s.collapsed)
@@ -835,21 +835,21 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
             .sum();
         (stacks.len(), stacks[index].weight / total)
     };
-    let open = |gis: &mut App| {
-        let _ = gis.extensions_event(Event::OpenPanel(
+    let open = |app: &mut App| {
+        let _ = app.extensions_event(Event::OpenPanel(
             "tr.ornek.vitrin".into(),
             "yapi-paneli".into(),
         ));
     };
-    open(&mut gis);
-    let (stacks, at) = share(&gis);
+    open(&mut app);
+    let (stacks, at) = share(&app);
     assert!(stacks > 1, "beside Katmanlar, above Öznitelikler");
     assert!((at - 0.6).abs() < 1e-3, "{at}");
     // The user makes it taller (the sash between the stacks): opening a panel again keeps that.
-    let Some(Slot::Docked(side, index)) = gis.docks.slot(Panel::Extension) else {
+    let Some(Slot::Docked(side, index)) = app.docks.slot(Panel::Extension) else {
         unreachable!()
     };
-    let mut weights: Vec<f32> = gis.docks.stacks(side).iter().map(|s| s.weight).collect();
+    let mut weights: Vec<f32> = app.docks.stacks(side).iter().map(|s| s.weight).collect();
     let others: f32 = weights
         .iter()
         .enumerate()
@@ -857,9 +857,9 @@ fn an_opened_panels_stack_takes_three_fifths_of_its_side() {
         .map(|(_, w)| w)
         .sum();
     weights[index] = 4.0 * others;
-    gis.docks.update(Dock::Shared(side, weights));
-    open(&mut gis);
-    assert!((share(&gis).1 - 0.8).abs() < 1e-3, "kept");
+    app.docks.update(Dock::Shared(side, weights));
+    open(&mut app);
+    assert!((share(&app).1 - 0.8).abs() < 1e-3, "kept");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -873,14 +873,14 @@ fn a_disabled_extensions_panel_and_audit_fixes_go_with_it() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("hayalet-panel");
-    let mut gis = crate::files_testing::app_with_drawing();
-    gis.extensions = Extensions::open(&dir, false).0;
-    gis.extensions_changed();
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
-    assert!(gis.extensions.panel().is_some() && gis.docks.contains(Panel::Extension));
-    let session = gis.document.as_ref().unwrap().session;
-    gis.extensions.audit = Some(AuditState {
+    let mut app = crate::files_testing::app_with_drawing();
+    app.extensions = Extensions::open(&dir, false).0;
+    app.extensions_changed();
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
+    assert!(app.extensions.panel().is_some() && app.docks.contains(Panel::Extension));
+    let session = app.document.as_ref().unwrap().session;
+    app.extensions.audit = Some(AuditState {
         ext: VITRIN.into(),
         local: "yapi-no".into(),
         title: "Yapı numarası".into(),
@@ -910,16 +910,16 @@ fn a_disabled_extensions_panel_and_audit_fixes_go_with_it() {
         started: std::time::Instant::now(),
     });
     assert_eq!(
-        gis.ext_audit_fix_refused(0),
+        app.ext_audit_fix_refused(0),
         None,
         "running: its fix applies"
     );
-    let _ = gis.extensions_event(Event::Disable(VITRIN.into()));
-    assert!(gis.extensions.panel().is_none(), "its panel went with it");
-    assert!(gis.extensions.panel_calls.is_empty());
-    assert!(!gis.docks.contains(Panel::Extension), "its tab too");
+    let _ = app.extensions_event(Event::Disable(VITRIN.into()));
+    assert!(app.extensions.panel().is_none(), "its panel went with it");
+    assert!(app.extensions.panel_calls.is_empty());
+    assert!(!app.docks.contains(Panel::Extension), "its tab too");
     assert_eq!(
-        gis.ext_audit_fix_refused(0).as_deref(),
+        app.ext_audit_fix_refused(0).as_deref(),
         Some("Eklenti Vitrini kapalı: düzeltmesi uygulanmaz; Eklentiler'den etkinleştirin."),
         "its findings stay to read, its fixes do not apply"
     );
@@ -934,72 +934,72 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("degisince");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
     let path =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.dwg");
     let snapshot =
         kentos_native_application::cad_own::drawing(&std::fs::read(&path).unwrap(), &path)
             .expect("the demo drawing");
-    gis.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "deger-paneli".into()));
-    gis.extensions.python_reasons.insert(VITRIN.into(), None);
-    let tried = |gis: &App| {
-        gis.toasts
+    app.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "deger-paneli".into()));
+    app.extensions.python_reasons.insert(VITRIN.into(), None);
+    let tried = |app: &App| {
+        app.toasts
             .iter()
             .filter(|(_, t, _)| t.title().ends_with("çalıştırılamadı"))
             .count()
     };
-    let say = |gis: &mut App, e: PanelEvent| {
-        let _ = gis.extensions_event(Event::Panel(e));
+    let say = |app: &mut App, e: PanelEvent| {
+        let _ = app.extensions_event(Event::Panel(e));
     };
     // The layer picker names no command: nothing runs.
     say(
-        &mut gis,
+        &mut app,
         PanelEvent::Choose("katman".into(), "parsel".into()),
     );
-    assert_eq!(tried(&gis), 0);
+    assert_eq!(tried(&app), 0);
     // A command running: the field's change waits, and runs once when it ends.
-    gis.extensions.panel_mut().unwrap().running = Some("say".into());
-    say(&mut gis, PanelEvent::Choose("alan".into(), "ada".into()));
+    app.extensions.panel_mut().unwrap().running = Some("say".into());
+    say(&mut app, PanelEvent::Choose("alan".into(), "ada".into()));
     assert_eq!(
-        gis.extensions.panel().unwrap().rerun.as_deref(),
+        app.extensions.panel().unwrap().rerun.as_deref(),
         Some("alan")
     );
-    assert_eq!(tried(&gis), 0, "nothing started meanwhile");
-    let _ = gis.ext_panel_rerun();
-    assert_eq!(tried(&gis), 0, "still running: it waits");
-    gis.extensions.panel_mut().unwrap().running = None;
-    let _ = gis.ext_panel_rerun();
+    assert_eq!(tried(&app), 0, "nothing started meanwhile");
+    let _ = app.ext_panel_rerun();
+    assert_eq!(tried(&app), 0, "still running: it waits");
+    app.extensions.panel_mut().unwrap().running = None;
+    let _ = app.ext_panel_rerun();
     // Its command started (no environment in a test: it says it cannot run, in the panel and a notice).
-    assert_eq!(tried(&gis), 1, "the rerun started its command");
-    let panel = gis.extensions.panel().unwrap();
+    assert_eq!(tried(&app), 1, "the rerun started its command");
+    let panel = app.extensions.panel().unwrap();
     assert!(panel.rerun.is_none() && panel.running.is_none());
     assert!(matches!(
         panel.said,
         Some((crate::exchange::words::Kind::Error, _))
     ));
     // A field chosen with nothing running: its command starts at once.
-    say(&mut gis, PanelEvent::Choose("alan".into(), "parsel".into()));
-    assert_eq!(tried(&gis), 1, "the same notice, counted");
+    say(&mut app, PanelEvent::Choose("alan".into(), "parsel".into()));
+    assert_eq!(tried(&app), 1, "the same notice, counted");
     assert!(
-        gis.toasts
+        app.toasts
             .iter()
             .any(|(_, t, n)| t.title().ends_with("çalıştırılamadı") && n == 2),
         "tried again"
     );
     // Durdur drops a change that waited: the user stopped it.
-    gis.extensions.panel_mut().unwrap().running = Some("say".into());
-    say(&mut gis, PanelEvent::Choose("alan".into(), "ada".into()));
+    app.extensions.panel_mut().unwrap().running = Some("say".into());
+    say(&mut app, PanelEvent::Choose("alan".into(), "ada".into()));
     let origin = super::panels::PanelOrigin {
         ext: VITRIN.into(),
         panel: "deger-paneli".into(),
         button: "say".into(),
         table: Some("dagilim".into()),
-        instance: gis.extensions.instance_of(VITRIN, "deger-paneli"),
+        instance: app.extensions.instance_of(VITRIN, "deger-paneli"),
     };
-    gis.ext_panel_stopped(&origin);
-    assert!(gis.extensions.panel().unwrap().rerun.is_none());
+    app.ext_panel_stopped(&origin);
+    assert!(app.extensions.panel().unwrap().rerun.is_none());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1008,18 +1008,18 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
 #[test]
 fn an_items_when_holds_it_back_until_its_layer_is_there() {
     let root = temp("kosul");
-    let mut gis = crate::files_testing::app_with_drawing();
-    gis.extensions = Extensions::open(&root, false).0;
-    gis.extensions_changed();
+    let mut app = crate::files_testing::app_with_drawing();
+    app.extensions = Extensions::open(&root, false).0;
+    app.extensions_changed();
     // Without its dependency on a base extension the fixtures do not carry: it activates here.
     install(
-        &mut gis,
+        &mut app,
         "mebis.kek",
         package("mebis", |m| {
             m.as_object_mut().unwrap().remove("dependencies");
         }),
     );
-    let tab = gis
+    let tab = app
         .extension_tabs()
         .find(|t| t.extension == "tr.ornek.mebis")
         .expect("MEBİS's tab");
@@ -1030,10 +1030,10 @@ fn an_items_when_holds_it_back_until_its_layer_is_there() {
         .find(|i| i.label == "Tekli mezar")
         .expect("the grave tool")
         .clone();
-    let why = gis.item_when_why(&grave).expect("held back");
+    let why = app.item_when_why(&grave).expect("held back");
     assert!(why.contains("mezar_parsel"), "{why}");
-    assert!(gis.item_on(&grave).is_none());
-    let doc = gis.document.as_mut().expect("a drawing");
+    assert!(app.item_on(&grave).is_none());
+    let doc = app.document.as_mut().expect("a drawing");
     let added = kentos_native_application::registry::run(
         &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
         "cad.layers.edit",
@@ -1042,7 +1042,7 @@ fn an_items_when_holds_it_back_until_its_layer_is_there() {
     )
     .expect("a known command");
     assert_eq!(added["status"], "completed", "{added}");
-    assert_eq!(gis.item_when_why(&grave), None, "its layer is there");
+    assert_eq!(app.item_when_why(&grave), None, "its layer is there");
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -1058,7 +1058,7 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
     let base = temp("atolye");
     let root = base.join("eklentiler");
     std::fs::create_dir_all(&root).unwrap();
-    let mut gis = app(&root);
+    let mut app = app(&root);
     let workshop = base.join("eklenti-atolyesi");
     let folder = workshop.join(VITRIN);
     // Vitrin's source, as the agent would have written it to its workshop.
@@ -1073,7 +1073,7 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
         std::fs::write(to, bytes).unwrap();
     }
     assert!(
-        gis.ext_workshop_reload(VITRIN)
+        app.ext_workshop_reload(VITRIN)
             .unwrap_err()
             .contains("kurulu değil"),
         "not installed: the user's review first"
@@ -1087,9 +1087,9 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
     };
     let package = workshop.join("tr.ornek.vitrin-paket.kek");
     std::fs::write(&package, pack(&folder)).unwrap();
-    gis.review_workshop_package(&package, &folder, "Asistan");
-    let _ = gis.extensions_event(Event::Install);
-    assert!(gis.extensions.review.is_none(), "{:?}", gis.extensions.note);
+    app.review_workshop_package(&package, &folder, "Asistan");
+    let _ = app.extensions_event(Event::Install);
+    assert!(app.extensions.review.is_none(), "{:?}", app.extensions.note);
     // The agent renames a panel and reloads: the same version, its new name on the ribbon.
     let edit = |file: &str, change: &dyn Fn(&mut Value)| {
         let path = folder.join(file);
@@ -1103,10 +1103,10 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
     edit("ui/yapi-ara.panel.json", &|p| {
         p["title"] = json!("Yapı bul")
     });
-    let said = gis.ext_workshop_reload(VITRIN).expect("reloaded");
+    let said = app.ext_workshop_reload(VITRIN).expect("reloaded");
     assert_eq!(said["changed"], true, "{said:#}");
     assert_eq!(said["version"], vitrin_version().as_str());
-    let labels: Vec<String> = gis
+    let labels: Vec<String> = app
         .extension_tabs()
         .filter(|t| t.extension == VITRIN)
         .flat_map(|t| {
@@ -1117,12 +1117,12 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
         .collect();
     assert!(labels.iter().any(|l| l == "Yapı bul"), "{labels:?}");
     assert_eq!(
-        gis.ext_workshop_reload(VITRIN).unwrap()["changed"],
+        app.ext_workshop_reload(VITRIN).unwrap()["changed"],
         false,
         "nothing changed since: said so"
     );
     // What the user sees, in words.
-    let preview = gis.ext_preview(VITRIN).unwrap();
+    let preview = app.ext_preview(VITRIN).unwrap();
     assert_eq!(preview["source"], "geliştirici klasörü");
     let items: Vec<&Value> = preview["ribbonTab"]["groups"]
         .as_array()
@@ -1164,10 +1164,10 @@ fn a_workshop_extension_reloads_without_closing_and_its_preview_says_what_the_us
             }));
         m["entrypoints"]["panels"][0]["title"] = json!("Yapı süz");
     });
-    let refused = gis.ext_workshop_reload(VITRIN).unwrap_err();
+    let refused = app.ext_workshop_reload(VITRIN).unwrap_err();
     assert!(refused.contains("vermediği yetenek"), "{refused}");
     assert!(
-        gis.extension_tabs()
+        app.extension_tabs()
             .flat_map(|t| t.panels.iter().flat_map(|p| p.items.iter()))
             .all(|i| i.label != "Yapı süz")
     );
@@ -1185,11 +1185,11 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("panel-oturumu");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let _ = app.extensions_event(Event::OpenPanel(VITRIN.into(), "yapi-paneli".into()));
     // Ara pressed (Python is off in tests: the state its press leaves): its call waits for its launch.
-    gis.extensions.panel_calls.push(super::panels::PanelCall {
+    app.extensions.panel_calls.push(super::panels::PanelCall {
         ext: VITRIN.into(),
         command: "yapi-ara".into(),
         params: json!({ "sorgu": "", "katman": null, "numarasiz": false }),
@@ -1198,11 +1198,11 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
             panel: "yapi-paneli".into(),
             button: "ara".into(),
             table: Some("sonuc".into()),
-            instance: gis.extensions.instance_of(VITRIN, "yapi-paneli"),
+            instance: app.extensions.instance_of(VITRIN, "yapi-paneli"),
         },
     });
-    gis.extensions.panels[0].running = Some("ara".into());
-    let package = gis
+    app.extensions.panels[0].running = Some("ara".into());
+    let package = app
         .extensions
         .registry
         .as_ref()
@@ -1217,16 +1217,16 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
             false,
         )
     };
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "yapi-ara".into(),
         Ok(launch("vitrin.logic:yapi_ara")),
     ));
-    let runner = &gis.extensions.runners[VITRIN];
+    let runner = &app.extensions.runners[VITRIN];
     let (generation, run) = (runner.generation, runner.run.as_ref().expect("running").id);
-    let call = |gis: &mut App, id: u64, method: &str, params: serde_json::Value| {
-        let _ = gis.extensions_event(Event::Runner(
+    let call = |app: &mut App, id: u64, method: &str, params: serde_json::Value| {
+        let _ = app.extensions_event(Event::Runner(
             VITRIN.into(),
             generation,
             Said::Message(json!({ "type": "call", "id": id, "method": method, "params": params })),
@@ -1234,58 +1234,58 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
     };
     // Through the broker: a value, words under the form, the cursor (left to do once the message is handled).
     call(
-        &mut gis,
+        &mut app,
         1,
         "panel.set",
         json!({ "id": "sorgu", "value": "Y-02" }),
     );
     call(
-        &mut gis,
+        &mut app,
         2,
         "panel.set",
         json!({ "id": "numarala", "enabled": false }),
     );
     call(
-        &mut gis,
+        &mut app,
         3,
         "panel.say",
         json!({ "text": "Aranıyor…", "kind": "info" }),
     );
-    call(&mut gis, 4, "panel.focus", json!({ "id": "sorgu" }));
+    call(&mut app, 4, "panel.focus", json!({ "id": "sorgu" }));
     assert!(
-        gis.extensions.later.is_empty(),
+        app.extensions.later.is_empty(),
         "the focus went with the message's task"
     );
-    let panel = gis.extensions.panel().unwrap();
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(panel.texts["sorgu"], "Y-02");
     assert!(panel.disabled.contains("numarala"));
     assert_eq!(
         panel.said,
         Some((crate::exchange::words::Kind::Info, "Aranıyor…".to_owned()))
     );
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     // The user types meanwhile: the code's value does not go over it.
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Text("sorgu".into(), "Y-1".into())));
-    let kept = gis.ext_panel_session(
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Text("sorgu".into(), "Y-1".into())));
+    let kept = app.ext_panel_session(
         VITRIN,
         "panel.set",
         &json!({ "id": "sorgu", "value": "Y-03" }),
     );
     assert_eq!(kept.ok(), Some(json!({ "applied": false })));
-    assert_eq!(gis.extensions.panel().unwrap().texts["sorgu"], "Y-1");
+    assert_eq!(app.extensions.panel().unwrap().texts["sorgu"], "Y-1");
     // A wrong id is the code's mistake: refused, and said in its log (the code may catch the error and go on).
-    let wrong = gis.ext_panel_session(VITRIN, "panel.set", &json!({ "id": "yok", "value": 1 }));
+    let wrong = app.ext_panel_session(VITRIN, "panel.set", &json!({ "id": "yok", "value": 1 }));
     assert!(
         matches!(&wrong, Err(e) if e.code == "unknown_component"),
         "{wrong:?}"
     );
     call(
-        &mut gis,
+        &mut app,
         5,
         "panel.set",
         json!({ "panel": "yapi-paneli", "id": "yok", "value": 1 }),
     );
-    let logged = gis
+    let logged = app
         .extensions
         .registry
         .as_ref()
@@ -1302,13 +1302,13 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
         logged.message
     );
     // Its answer has rows and no words: they go to the table, the code's words stay.
-    let _ = gis.extensions_event(Event::Runner(
+    let _ = app.extensions_event(Event::Runner(
         VITRIN.into(),
         generation,
         Said::Message(json!({ "type": "done", "id": run, "ok": true,
             "result": { "kind": "report", "rows": [{ "no": "Y-02" }], "columns": ["no"] } })),
     ));
-    let panel = gis.extensions.panel().unwrap();
+    let panel = app.extensions.panel().unwrap();
     assert_eq!(panel.tables["sonuc"].1.len(), 1);
     assert_eq!(
         panel.said,
@@ -1317,32 +1317,32 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
     );
     assert!(panel.touched.is_empty() && panel.running.is_none());
     // A run not started from a panel: no panel to change.
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "yapilari-numarala".into(),
         Ok(launch("vitrin.logic:yapilari_numarala")),
     ));
-    let none = gis.ext_panel_session(VITRIN, "panel.say", &json!({ "text": "x" }));
+    let none = app.ext_panel_session(VITRIN, "panel.say", &json!({ "text": "x" }));
     assert!(matches!(&none, Err(e) if e.code == "no_panel"), "{none:?}");
     // It opens one of its panels (ctx.open_panel): shown in front, held until the run ends; the user's choice there
     // stays the user's. A panel its manifest does not declare is the code's mistake.
-    let opened = gis.ext_panel_session(VITRIN, "panel.open", &json!({ "panel": "deger-paneli" }));
+    let opened = app.ext_panel_session(VITRIN, "panel.open", &json!({ "panel": "deger-paneli" }));
     assert_eq!(opened.ok(), Some(json!({ "applied": true })));
     assert_eq!(
-        gis.extensions.panel().map(|p| p.local.as_str()),
+        app.extensions.panel().map(|p| p.local.as_str()),
         Some("deger-paneli")
     );
-    assert!(gis.extensions.panel().unwrap().held);
+    assert!(app.extensions.panel().unwrap().held);
     let options = json!({ "panel": "deger-paneli", "id": "vurgula", "options": ["101", "102"], "value": "101" });
-    let set = gis.ext_panel_session(VITRIN, "panel.set", &options);
+    let set = app.ext_panel_session(VITRIN, "panel.set", &options);
     assert_eq!(set.ok(), Some(json!({ "applied": true })));
-    assert_eq!(gis.extensions.panel().unwrap().choices["vurgula"], "101");
-    let _ = gis.extensions_event(Event::Panel(PanelEvent::Choose(
+    assert_eq!(app.extensions.panel().unwrap().choices["vurgula"], "101");
+    let _ = app.extensions_event(Event::Panel(PanelEvent::Choose(
         "vurgula".into(),
         "102".into(),
     )));
-    let again = gis.ext_panel_session(
+    let again = app.ext_panel_session(
         VITRIN,
         "panel.set",
         &json!({ "panel": "deger-paneli", "id": "vurgula", "value": "101" }),
@@ -1352,22 +1352,22 @@ fn a_panels_command_changes_its_panel_as_it_runs() {
         Some(json!({ "applied": false })),
         "the user's choice stays"
     );
-    let unknown = gis.ext_panel_session(VITRIN, "panel.open", &json!({ "panel": "yok-paneli" }));
+    let unknown = app.ext_panel_session(VITRIN, "panel.open", &json!({ "panel": "yok-paneli" }));
     assert!(
         matches!(&unknown, Err(e) if e.code == "unknown_panel" && e.message.contains("yapi-paneli, deger-paneli")),
         "{unknown:?}"
     );
     // Its end: the panel is the user's again.
-    let run = gis.extensions.runners[VITRIN].run.as_ref().unwrap().id;
-    let _ = gis.extensions_event(Event::Runner(
+    let run = app.extensions.runners[VITRIN].run.as_ref().unwrap().id;
+    let _ = app.extensions_event(Event::Runner(
         VITRIN.into(),
         generation,
         Said::Message(json!({ "type": "done", "id": run, "ok": true,
             "result": { "kind": "message", "message": "Bitti." } })),
     ));
-    let panel = gis.extensions.panel().unwrap();
+    let panel = app.extensions.panel().unwrap();
     assert!(!panel.held && panel.touched.is_empty());
-    let _ = gis.extension_panel_view();
+    let _ = app.extension_panel_view();
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1379,9 +1379,9 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
 
     const VITRIN: &str = "tr.ornek.vitrin";
     let dir = temp("katman-menusu");
-    let mut gis = app(&dir);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let item = gis
+    let mut app = app(&dir);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let item = app
         .extensions
         .menus
         .iter()
@@ -1394,29 +1394,29 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
         "{:?}",
         item.item.action
     );
-    let _ = gis.extension_menu(
+    let _ = app.extension_menu(
         kentos_extensions::manifest::MenuTarget::Layer,
         Some("parsel"),
         kentos_ui::widget::Menu::new(),
     );
     // Run from a layer's menu; it did not start (no Python in tests): what it was run on goes with it.
-    let _ = gis.extensions_event(Event::RunOn(
+    let _ = app.extensions_event(Event::RunOn(
         VITRIN.into(),
         "command".into(),
         "katman-degerleri".into(),
         json!({ "layer": "parsel" }),
     ));
     assert!(
-        gis.extensions.target_params.is_none(),
+        app.extensions.target_params.is_none(),
         "dropped with its run"
     );
     // Its launch takes it (the state the menu leaves while the environment is found).
-    gis.extensions.target_params = Some((
+    app.extensions.target_params = Some((
         VITRIN.into(),
         "katman-degerleri".into(),
         json!({ "layer": "parsel" }),
     ));
-    let package = gis
+    let package = app
         .extensions
         .registry
         .as_ref()
@@ -1431,25 +1431,25 @@ fn a_layer_menus_command_gets_the_layer_it_was_run_on() {
             false,
         )
     };
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "katman-degerleri".into(),
         Ok(launch()),
     ));
-    let sent = gis.extensions.test_last_invoke.clone().expect("its call");
+    let sent = app.extensions.test_last_invoke.clone().expect("its call");
     assert_eq!(sent["params"], json!({ "layer": "parsel" }), "{sent:#}");
-    assert!(gis.extensions.target_params.is_none(), "taken");
-    let _ = gis.ext_stop(VITRIN);
-    gis.extensions.runners.clear();
+    assert!(app.extensions.target_params.is_none(), "taken");
+    let _ = app.ext_stop(VITRIN);
+    app.extensions.runners.clear();
     // From elsewhere (its ribbon or command search): no layer.
-    let _ = gis.extensions_event(Event::Launch(
+    let _ = app.extensions_event(Event::Launch(
         VITRIN.into(),
         "command".into(),
         "katman-degerleri".into(),
         Ok(launch()),
     ));
-    let sent = gis.extensions.test_last_invoke.clone().expect("its call");
+    let sent = app.extensions.test_last_invoke.clone().expect("its call");
     assert_eq!(sent["params"], json!({}), "{sent:#}");
     let _ = std::fs::remove_dir_all(&dir);
 }

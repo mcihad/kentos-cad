@@ -368,7 +368,7 @@ impl Tokens {
     }
 
     /// A chart's `k`th series (DESIGN.md §7.17, `--chart-1` … `--chart-8`): in order, never cycling; past the eighth
-    /// the muted ink. Every chart's series take these, CBS's and Yol's alike.
+    /// the muted ink. Every chart's series take these.
     pub fn series(&self, k: usize) -> Color {
         let series = if self.is_dark {
             &DARK_SERIES

@@ -1,8 +1,7 @@
-//! MAP-18's update publication (docs/adr/1320): the shared cases of `fixtures/commands/v1/file.publish.sheets.update.json`
+//! The update publication (docs/adr/1320): the shared cases of `fixtures/commands/v1/file.publish.sheets.update.json`
 //! (scripts/fixtures/sheet_update_cases.py computes stale sheets, page sources and object digests from boxes and JSON,
 //! never from KentOS), and the 1:500/1:1000/1:5000 acceptance read back by independent readers: the plot tests' PDF
-//! reader for paper lengths and, when installed, GDAL (`gdalinfo`) for the pages' ground coordinates and Poppler
-//! (`pdftotext`) for the printed revision and date.
+//! reader for paper lengths and, when installed, Poppler (`pdftotext`) for the printed revision and date.
 use crate::files;
 use kentos_commands::{CallEnvelope, CallOp, CommandResult, encoding::sha256_hex};
 use kentos_domain::{Document, Slot};
@@ -347,43 +346,8 @@ fn independent_update_cases_carry_unchanged_pages_and_make_the_changed_again() {
     );
 }
 
-/// GDAL's page georeference: X, Y of a page point given in mm from the page's top left.
-#[allow(clippy::type_complexity)]
-fn gdal_ground(pdf: &Path) -> Option<(impl Fn(f64, f64) -> (f64, f64), String)> {
-    let out = std::process::Command::new("gdalinfo")
-        .arg("-json")
-        .arg(pdf)
-        .output()
-        .ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let v: Value = serde_json::from_slice(&out.stdout).ok()?;
-    let gt: Vec<f64> = v["geoTransform"]
-        .as_array()?
-        .iter()
-        .filter_map(Value::as_f64)
-        .collect();
-    // GDAL rasterises the page to whole pixels on each axis (A3: 2480 × 1754 at 150 dpi) and georeferences that raster.
-    let (sx, sy) = (v["size"][0].as_f64()? / 420., v["size"][1].as_f64()? / 297.);
-    let wkt = v["coordinateSystem"]["wkt"]
-        .as_str()
-        .unwrap_or_default()
-        .to_owned();
-    Some((
-        move |x: f64, y: f64| {
-            let (px, py) = (x * sx, y * sy);
-            (
-                gt[0] + px * gt[1] + py * gt[2],
-                gt[3] + px * gt[4] + py * gt[5],
-            )
-        },
-        wkt,
-    ))
-}
-
 #[test]
-fn the_same_parcels_at_1_500_1_1000_and_1_5000_read_back_at_their_scales_and_ground() {
+fn the_same_parcels_at_1_500_1_1000_and_1_5000_read_back_at_their_scales() {
     let fx = fixture();
     let mut doc = model(&fx);
     let dir = temp("acceptance");
@@ -396,17 +360,6 @@ fn the_same_parcels_at_1_500_1_1000_and_1_5000_read_back_at_their_scales_and_gro
     );
     assert_eq!(p["status"], "completed", "{p}");
     let m = manifest(&target);
-    let frame = &fx["acceptance"]["frame"];
-    let (left, top, width, height) = (
-        frame["left"].as_f64().unwrap(),
-        frame["top"].as_f64().unwrap(),
-        frame["width"].as_f64().unwrap(),
-        frame["height"].as_f64().unwrap(),
-    );
-    let gdal = std::process::Command::new("gdalinfo")
-        .arg("--version")
-        .output()
-        .is_ok();
     let poppler = std::process::Command::new("pdftotext")
         .arg("-v")
         .output()
@@ -431,31 +384,6 @@ fn the_same_parcels_at_1_500_1_1000_and_1_5000_read_back_at_their_scales_and_gro
             "{sheet}: no {edge} mm edge among {} segments",
             page.segments.len()
         );
-        if gdal {
-            let (ground, wkt) =
-                gdal_ground(&path).unwrap_or_else(|| panic!("{sheet}: GDAL reads no georeference"));
-            assert!(
-                wkt.contains("TM30") || wkt.contains("5254"),
-                "{sheet}: {wkt}"
-            );
-            let g: Vec<f64> = a["ground"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|v| v.as_f64().unwrap())
-                .collect();
-            let (x0, y1) = ground(left, top);
-            let (x1, y0) = ground(left + width, top + height);
-            for (got, want) in [(x0, g[0]), (y0, g[1]), (x1, g[2]), (y1, g[3])] {
-                assert!(
-                    (got - want).abs() < 0.05,
-                    "{sheet}: GDAL reads {got:.3}, the frame's ground is {want:.3}"
-                );
-            }
-            eprintln!(
-                "{sheet}: GDAL corners ({x0:.3}, {y1:.3}) – ({x1:.3}, {y0:.3}); edge {edge} mm × {edges}"
-            );
-        }
         if poppler {
             let out = std::process::Command::new("pdftotext")
                 .arg(&path)

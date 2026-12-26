@@ -14,7 +14,6 @@ fn legend_entities(app: &App) -> Vec<kentos_commands::Entity> {
 #[test]
 fn the_legend_is_placed_with_mimarlar_odasi_s_three_techniques() {
     let mut app = crate::files_testing::app_with_drawing();
-    crate::files_testing::make_cad(&mut app);
     let _ = app.update(Message::Run("tool.renovationLegend"));
     assert_eq!(app.session.tool_id(), "renovationLegend");
     let _ = app.submit_line("10,0");

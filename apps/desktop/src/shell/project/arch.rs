@@ -16,7 +16,7 @@ use kentos_ui::{label, style};
 use crate::app::Message;
 use crate::numbers::field_number as number;
 
-/// A level the rows take away that objects or a sheet's map name (docs/adr/0720 §3): why it stays, under the
+/// A level the rows take away that objects or a sheet's viewport name (docs/adr/0720 §3): why it stays, under the
 /// levels, with Nesneleri seç when objects name it; nothing otherwise. Kaydet waits meanwhile.
 pub fn in_use_view<'a>(
     in_use: Option<&kentos_commands::CommandError>,

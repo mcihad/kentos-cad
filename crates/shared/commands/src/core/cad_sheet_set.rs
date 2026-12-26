@@ -1,5 +1,5 @@
 //! Pafta seti (docs/adr/0347 §1): the project's sheet book as a drawing set — its sheets by
-//! series from their names' numbers, each map frame's ground box and the view marks that point at it — and, given objects,
+//! series from their names' numbers, each viewport's ground box and the view marks that point at it — and, given objects,
 //! the sheets their change affects. `cad.sheets.set` reads; it writes nothing.
 
 use serde::{Deserialize, Serialize};
@@ -91,7 +91,7 @@ pub struct SheetSeries {
     pub sheets: Vec<String>,
 }
 
-/// A map frame of the set.
+/// A viewport of the set.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -99,12 +99,12 @@ pub struct SetFrame {
     /// The item's id.
     pub item: String,
     pub name: String,
-    /// Its scale (1:N); none for a map that follows something else (an atlas).
+    /// Its scale (1:N); none for a viewport that is not placed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub scale: Option<f64>,
     /// The ground its content shows, its four corners clockwise from the content's top left (east, north, metres); empty
-    /// for a map without a fixed view and centre (`unknown`).
+    /// for a viewport without a fixed view and centre (`unknown`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub corners: Vec<Vec2>,
@@ -149,7 +149,7 @@ pub struct SetSheet {
     pub id: String,
     pub name: String,
     pub series: String,
-    /// Its map frames, in its drawing order.
+    /// Its viewports, in its drawing order.
     pub frames: Vec<SetFrame>,
 }
 

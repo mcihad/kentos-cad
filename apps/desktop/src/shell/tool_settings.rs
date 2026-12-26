@@ -211,7 +211,7 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::files_testing::{app_with_drawing, make_cad};
+    use crate::files_testing::app_with_drawing;
     #[test]
     fn curve_handles_follow_undo_and_redo_while_the_pointer_is_over_a_panel() {
         use kentos_domain::Slot;
@@ -220,7 +220,6 @@ mod tests {
         let mut objects = crate::tools_scenes::Objects::new();
         objects.path("cizim", &[[0., 0.], [10., 10.], [20., 0.]], false);
         crate::tools_scenes::open(&mut app, objects);
-        make_cad(&mut app);
         let _ = app.update(Message::DialogClosed);
         app.selection.set([Slot(1)]);
         let _ = app.update(Message::Run("tool.curveEdit"));
@@ -275,7 +274,6 @@ mod tests {
     #[test]
     fn defaults_are_separate_from_the_selection_and_stale_commits_are_ignored() {
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.start_tool("wallRectangle");
         let _ = app.tool_setting(Commit {
@@ -314,7 +312,6 @@ mod tests {
     #[test]
     fn starting_an_architectural_tool_reveals_its_settings_but_regular_line_does_not() {
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         app.docks.close(crate::app::Panel::Properties);
         let _ = app.start_tool("line");
         assert!(!app.docks.is_shown(crate::app::Panel::Properties));

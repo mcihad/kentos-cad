@@ -94,7 +94,7 @@ fn line_type(style: &LayerStyle) -> String {
         .unwrap_or_else(|| style.line_type.label().to_owned())
 }
 
-/// The sheet viewports (map items) whose layer list or overrides draw `layer` otherwise: each its place's words and
+/// The sheet viewports whose layer list or overrides draw `layer` otherwise: each its place's words and
 /// the layer style it draws with there; none where the viewport's own override freezes it (docs/adr/1110 §3).
 fn viewport_styles(doc: &Document, node: &LayerNode) -> Vec<(String, Option<LayerStyle>)> {
     let mut out = Vec::new();
@@ -106,17 +106,17 @@ fn viewport_styles(doc: &Document, node: &LayerNode) -> Vec<(String, Option<Laye
     };
     for sheet in &book.sheets {
         for item in &sheet.items {
-            let kentos_sheet::kinds::ItemKind::Map(map) = &item.kind else {
+            let kentos_sheet::kinds::ItemKind::Viewport(viewport) = &item.kind else {
                 continue;
             };
-            let drawn = kentos_sheet::layers::map_layers(
+            let drawn = kentos_sheet::layers::viewport_layers(
                 doc.layers().nodes(),
                 &doc.settings().layer_states,
-                &map.layers,
-                &map.layer_overrides,
+                &viewport.layers,
+                &viewport.layer_overrides,
             );
             let at = format!("{} · {}", sheet.name, item.name);
-            if map
+            if viewport
                 .layer_overrides
                 .iter()
                 .any(|o| o.layer == node.id && o.frozen)

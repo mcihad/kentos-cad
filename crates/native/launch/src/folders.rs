@@ -203,7 +203,7 @@ mod tests {
     /// Linux alone. Those named here were right on Windows before this module, or look for another program's files.
     #[test]
     fn no_other_code_reads_the_systems_folder_variables() {
-        const OWN: [&str; 9] = [
+        const OWN: [&str; 6] = [
             "crates/native/launch/src/folders.rs",
             // What the user installs: the extensions' and the Python environment's folders, and the install folders.
             "crates/native/launch/src/install.rs",
@@ -212,11 +212,6 @@ mod tests {
             // The system's font folders; uv where its own installer puts it.
             "crates/native/application/src/core/font_folders.rs",
             "crates/native/python-env/src/uv.rs",
-            // The waiting data edits: on macOS beside the user's extensions, not in the state folder.
-            "apps/desktop/src/gis/data_journal.rs",
-            // KentOS İmza is a program apart, with no crate of KentOS CAD's.
-            "apps/imza-agent/src/autostart.rs",
-            "apps/imza-service/src/config_file.rs",
         ];
         // A call that names one of them: `env("HOME")`, `var_os("XDG_DATA_HOME")`.
         const READ: [&str; 7] = [

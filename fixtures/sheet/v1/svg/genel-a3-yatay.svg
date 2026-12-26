@@ -26,8 +26,8 @@
 <path d="M345000 56308L351959 81823L345000 76024Z" fill="#000000" stroke="#000000" stroke-width="464"/>
 <path d="M345000 56308L338041 81823L345000 76024Z" fill="none" stroke="#000000" stroke-width="464"/>
 <text x="343915" y="55450" font-family="Barlow, sans-serif" font-size="3500" font-weight="600" fill="#000000" xml:space="preserve">K</text>
-<text x="340762" y="84481" font-family="Barlow, sans-serif" font-size="1800" font-weight="400" fill="#000000" xml:space="preserve">Grid kuzeyi</text>
-<text x="337076" y="86641" font-family="Barlow, sans-serif" font-size="1800" font-weight="400" fill="#000000" xml:space="preserve">Yakınsama −0°05&apos;47&quot;</text>
+<text x="340677" y="84481" font-family="Barlow, sans-serif" font-size="1800" font-weight="400" fill="#000000" xml:space="preserve">Plan kuzeyi</text>
+<text x="338234" y="86641" font-family="Barlow, sans-serif" font-size="1800" font-weight="400" fill="#000000" xml:space="preserve">Yakınsama −0°06&apos;</text>
 <rect x="367725" y="70350" width="10000" height="1300" fill="#000000"/>
 <rect x="377725" y="70350" width="10000" height="1300" fill="#ffffff"/>
 <rect x="387725" y="70350" width="10000" height="1300" fill="#000000"/>
@@ -58,7 +58,7 @@
 <rect x="325000" y="131295" width="8000" height="4000" fill="#c9b3dd"/>
 <rect x="325000" y="131295" width="8000" height="4000" fill="none" stroke="#3c3c3c" stroke-width="180"/>
 <text x="335000" y="134214" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Sağlık</text>
-<text x="325000" y="139537" font-family="Barlow, sans-serif" font-size="2300" font-weight="600" fill="#000000" xml:space="preserve">Kadastro</text>
+<text x="325000" y="139537" font-family="Barlow, sans-serif" font-size="2300" font-weight="600" fill="#000000" xml:space="preserve">Arsa</text>
 <path d="M325000 143140L333000 143140" fill="none" stroke="#1f1f1f" stroke-width="250"/>
 <text x="335000" y="144059" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Parsel sınırı</text>
 <rect x="325000" y="146340" width="8000" height="4000" fill="#9a9a9a"/>
@@ -69,7 +69,7 @@
 <rect x="325000" y="156185" width="8000" height="4000" fill="none" stroke="#3c3c3c" stroke-width="180"/>
 <text x="335000" y="159104" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Yol</text>
 <path d="M329000 162085L330300 164685L327700 164685Z" fill="none" stroke="#1f1f1f" stroke-width="200"/>
-<text x="335000" y="164304" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Poligon noktası</text>
+<text x="335000" y="164304" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Röper noktası</text>
 <text x="321200" y="234550" font-family="Barlow, sans-serif" font-size="1500" font-weight="500" fill="#3c3c3c" xml:space="preserve">KURUM / İDARE</text>
 <text x="321200" y="240020" font-family="Barlow, sans-serif" font-size="2800" font-weight="600" fill="#000000" xml:space="preserve">Çankaya Belediyesi</text>
 <text x="321200" y="246550" font-family="Barlow, sans-serif" font-size="1500" font-weight="500" fill="#3c3c3c" xml:space="preserve">HAZIRLAYAN</text>

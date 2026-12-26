@@ -3,7 +3,7 @@
 //! and hands it to the area's glyph layer (`kentos_render_wgpu::glyphs`) as segments, rings and glyphs. A layer draws
 //! through the `Paint` trait, onto a canvas frame or onto this one, with the same code.
 //!
-//! What it draws is anchored on the map (a layer of the drawing: it moves and grows with the camera as a picture of it
+//! What it draws is anchored on the drawing (a layer of the drawing: it moves and grows with the camera as a picture of it
 //! would, until drawn again) or on the screen (grid north, the scale bar, the axes: they stay where they are).
 
 use iced::widget::canvas::path::lyon_path::{self, iterator::PathIterator};
@@ -118,7 +118,7 @@ pub trait Paint {
     fn with_save(&mut self, f: impl FnOnce(&mut Self));
     /// What `f` draws is anchored on the map of `view`, not the screen: a mark of a place on the drawing among the
     /// screen's marks (its 0,0) moves with the drawing while the view moves. A canvas frame draws it as it is.
-    fn on_map_of(&mut self, _view: &Camera, f: impl FnOnce(&mut Self)) {
+    fn on_drawing_of(&mut self, _view: &Camera, f: impl FnOnce(&mut Self)) {
         f(self);
     }
 }
@@ -501,7 +501,7 @@ impl Paint for GpuFrame {
         }
     }
 
-    fn on_map_of(&mut self, view: &Camera, f: impl FnOnce(&mut Self)) {
+    fn on_drawing_of(&mut self, view: &Camera, f: impl FnOnce(&mut Self)) {
         let anchor = std::mem::replace(&mut self.anchor, Anchor::Map(*view));
         f(self);
         self.anchor = anchor;

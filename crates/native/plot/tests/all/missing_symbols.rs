@@ -6,7 +6,7 @@ use kentos_plot::book;
 use kentos_sheet::project::project_sheets;
 use serde_json::{Value, json};
 
-/// The fixture's map over a polygon of “Çizim” drawn with `u-deneme`, the project holding that symbol or not.
+/// The fixture's viewport over a polygon of “Çizim” drawn with `u-deneme`, the project holding that symbol or not.
 fn drawing(held: bool) -> Document {
     let fx: Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/native-preflight.json"

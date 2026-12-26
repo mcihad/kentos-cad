@@ -5,7 +5,6 @@ use iced::{Bottom, Center, Color, Element, Fill};
 
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
-use kentos_ui::spatial::model_space;
 use kentos_ui::style;
 use kentos_ui::theme::typography::{self, Family, Mono, Typography};
 use kentos_ui::theme::{self, Accent, Mode, Tokens};
@@ -67,39 +66,13 @@ impl Showcase {
             ("danger", t.danger, "Hata ve silme"),
         ];
 
-        let canvas = model_space::Style::with(self.backdrop, &self.theme());
-
-        let model = [
-            ("background", canvas.background, "Model alanı zemini"),
-            ("grid", canvas.grid, "Izgara çizgileri"),
-            (
-                "grid_major",
-                canvas.grid_major,
-                "Her beşinci ızgara çizgisi",
-            ),
-            ("grid_label", canvas.grid_label, "Izgara etiketleri"),
-            ("label", canvas.label, "Öğe etiketleri ve ölçek çubuğu"),
-            ("selection", canvas.selection, "Seçili öğe"),
-            ("grip", canvas.grip, "Seçim tutamaçları"),
-            ("measure", canvas.measure, "Ölçüm çizgisi ve etiketleri"),
-            ("snap", canvas.snap, "Nesne yakalama işaretleri"),
-            ("axis_x", canvas.axis_x, "UCS X ekseni"),
-            ("axis_y", canvas.axis_y, "UCS Y ekseni"),
-            ("crosshair", canvas.crosshair, "Tam ekran artı imleç"),
-            (
-                "tag_background",
-                canvas.tag_background,
-                "İmleç bilgi kutuları",
-            ),
-        ];
-
         vec![
             entry(
                 "Temalar",
                 "kentos_ui::theme::Mode",
-                "Dört tema: CAD programlarının grafit koyusu, kâğıt zeminli aydınlık, gece \
+                "Dört tema: grafit koyu, kâğıt zeminli aydınlık, gece \
                  çalışması için çok koyu ve az parlak gece, siyah zemin ve beyaz yazıyla yüksek \
-                 karşıtlık. Her tema kendi harita zeminiyle gelir; gecede katman renkleri kısılır. \
+                 karşıtlık. \
                  Önizlemeler gerçek bileşenlerdir: iced'in themer'ı alt ağaca başka tema verir, \
                  belirteçler onu izler.",
                 self.theme_cards(),
@@ -113,7 +86,7 @@ impl Showcase {
                 "Vurgu rengi",
                 "kentos_ui::theme::Accent",
                 "Etkin araç, seçim, odak, birincil düğmeler ve öndeki pencerenin çizgisi vurgu \
-                 rengindedir; haritadaki seçim ve tutamaçlar da. Sekiz hazır rengin koyu ve \
+                 rengindedir. Sekiz hazır rengin koyu ve \
                  aydınlık tema için ayrı tonları var. Kendi renginiz VURGU komutuyla #RRGGBB \
                  olarak yazılır ve zeminde okunur kalacak kadar açılır ya da koyulaştırılır. \
                  Vurgu zeminindeki yazı, rengin açıklığına göre beyaz ya da koyudur. Bir renge \
@@ -137,21 +110,6 @@ impl Showcase {
                      color: Some(Tokens::of(theme).warning),\n})",
                 ),
             ),
-            entry(
-                "Model alanı renkleri",
-                "kentos_ui::spatial::model_space::Style",
-                "Zemin arayüzün temasından bağımsız seçilir: temaya uyan (koyu temada \
-                 arduvaz, aydınlıkta kâğıt), arduvaz, klasik CAD siyahı ya da kâğıt. Seçim \
-                 ve tutamaçlar vurgu rengindedir; katman renkleri kâğıt zeminde biraz \
-                 koyulaştırılır. Tablo o anki zemini gösterir.",
-                color_table(&model),
-                Some(
-                    "ModelSpace::new(viewport, &layers, Message::ModelSpace)\n    \
-                     .backdrop(Backdrop::Black)\n\n\
-                     let colors = model_space::Style::with(Backdrop::Black, theme);\n\
-                     let stroke = colors.layer_color(layer.color);",
-                ),
-            ),
         ]
     }
 }
@@ -168,7 +126,7 @@ impl Showcase {
             let preview = column![
                 row![
                     label::strong(mode.label()).width(Fill),
-                    label::mono_caption("1:25.000"),
+                    label::mono_caption("1:100"),
                 ]
                 .align_y(Center),
                 kentos_ui::widget::text_field("Katman adı", &gallery.text)
@@ -319,7 +277,7 @@ impl Showcase {
                 "label::figure",
                 typography::figure(),
                 mono.to_owned(),
-                label::figure("346,71 km"),
+                label::figure("346,71 m²"),
             ),
             (
                 "label::title",
@@ -349,7 +307,7 @@ impl Showcase {
                 "label::muted",
                 typography::body(),
                 family.to_owned(),
-                label::muted("Haritada bir öğeye tıklayın"),
+                label::muted("Çizimde bir nesneye tıklayın"),
             ),
             (
                 "label::caption",
@@ -361,13 +319,13 @@ impl Showcase {
                 "label::mono",
                 typography::body(),
                 mono.to_owned(),
-                label::mono("41.00820, 28.97840"),
+                label::mono("12.250, 8.500"),
             ),
             (
                 "label::mono_caption",
                 typography::caption(),
                 mono.to_owned(),
-                label::mono_caption("EPSG:3857"),
+                label::mono_caption("1:100"),
             ),
         ];
 

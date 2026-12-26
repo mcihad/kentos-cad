@@ -30,8 +30,6 @@ pub(crate) fn defaults() -> Map<String, Value> {
         "bottomHeight": 190,
         "bottomTab": "history",
         "dockTab": "layers",
-        "processingTab": "tools",
-        "processingFolded": [],
         "ribbonTab": "home",
         "ribbonCollapsed": false,
         "ribbonQuickAccess": [],
@@ -103,7 +101,7 @@ pub(crate) enum Rule {
 }
 
 /// Every field's rule, in the web's order.
-pub(crate) const FIELDS: [(&str, Rule); 21] = [
+pub(crate) const FIELDS: [(&str, Rule); 19] = [
     ("theme", Rule::Enum(&["dark", "light"])),
     ("rightVisible", Rule::Boolean),
     (
@@ -131,28 +129,12 @@ pub(crate) const FIELDS: [(&str, Rule); 21] = [
     (
         "bottomTab",
         Rule::Enum(&[
-            "history",
-            "coords",
-            "points",
-            "table",
-            "statistics",
-            "chart",
-            "search",
-            "address",
-            "topology",
-            "serviceInfo",
-            "messages",
+            "history", "coords", "search", "messages",
             // The desktop's own tabs (docs/adr/0703, 0132): Denetim and Python come back at start too.
-            "audit",
-            "python",
+            "audit", "python",
         ]),
     ),
-    (
-        "dockTab",
-        Rule::Enum(&["layers", "processing", "blocks", "templates", "sources"]),
-    ),
-    ("processingTab", Rule::Enum(&["tools", "history"])),
-    ("processingFolded", Rule::Texts),
+    ("dockTab", Rule::Enum(&["layers", "blocks", "templates"])),
     ("ribbonTab", Rule::Text),
     ("ribbonCollapsed", Rule::Boolean),
     ("ribbonQuickAccess", Rule::Texts),

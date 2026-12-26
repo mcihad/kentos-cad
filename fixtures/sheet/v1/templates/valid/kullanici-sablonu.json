@@ -15,12 +15,6 @@
     "orientation": "portrait"
    }
   ],
-  "workspaces": [
-   "cad"
-  ],
-  "projectTypes": [
-   "architecture"
-  ],
   "created": "2026-10-02T09:00:00Z",
   "updated": "2026-10-02T10:00:00Z",
   "author": "M. Demir"
@@ -44,8 +38,8 @@
   },
   "items": [
    {
-    "id": "harita",
-    "name": "Harita",
+    "id": "gorunum",
+    "name": "Görünüm",
     "frame": {
      "left": 25000,
      "top": 15000,
@@ -57,9 +51,8 @@
      "v": "topBottom"
     },
     "kind": {
-     "type": "map",
+     "type": "viewport",
      "view": {
-      "type": "fixed",
       "scale": 500
      }
     }

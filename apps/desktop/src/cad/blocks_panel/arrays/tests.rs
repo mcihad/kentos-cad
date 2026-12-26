@@ -28,7 +28,6 @@ fn app_with_array_source() -> App {
     assert!(matches!(made, CommandResult::Completed { .. }), "{made:?}");
     let mut app = crate::files_testing::app_with_drawing();
     app.document = Some(crate::document::Document::from_v2(model.to_snapshot_v2(), None).unwrap());
-    crate::files_testing::make_cad(&mut app);
     app.selection.set([Slot(4)]);
     app
 }
@@ -522,7 +521,6 @@ fn actual_grid_search_review_row_column_keep_and_apply_reuses_the_native_job() {
             .unwrap();
     let mut app = crate::files_testing::app_with_drawing();
     app.document = Some(crate::document::Document::from_v2(model.to_snapshot_v2(), None).unwrap());
-    crate::files_testing::make_cad(&mut app);
     app.selection.set([Slot(4)]);
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     app.open_array_find();
@@ -617,7 +615,6 @@ fn app_with_polar_source() -> App {
             .unwrap();
     let mut app = crate::files_testing::app_with_drawing();
     app.document = Some(crate::document::Document::from_v2(model.to_snapshot_v2(), None).unwrap());
-    crate::files_testing::make_cad(&mut app);
     app.selection.set([Slot(1)]);
     app
 }
@@ -754,7 +751,6 @@ fn a_selected_source_and_guide_open_path_search_and_review_the_native_proposal()
             .unwrap();
     let mut app = crate::files_testing::app_with_drawing();
     app.document = Some(crate::document::Document::from_v2(model.to_snapshot_v2(), None).unwrap());
-    crate::files_testing::make_cad(&mut app);
     app.selection.set([Slot(1), Slot(8)]);
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     app.open_array_find();

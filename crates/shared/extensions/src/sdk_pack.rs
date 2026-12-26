@@ -35,8 +35,8 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   sınıfları `factsApi`, şeması `factsSchema`): geometriyi yeniden hesaplamayın. Kural yazamaz; bulgu
   `ext.AuditFinding(message, severity="error"|"warning"|"info", feature_id, fix=ext.SemanticFix(title, command,
   args))`. Düzeltmeyi kullanıcı uygular (tek geri alma adımı; yalnız `document.write` izinli eklentide).
-- `@ext.map_tool("kimlik")` → `entrypoints.mapTools` (`capture`: point, line, polygon, rectangle,
-  orientedRectangle, circle): `def f(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult`; `ctx.add_feature(katman, sekil,
+- `@ext.drawing_tool("kimlik")` → `entrypoints.drawingTools` (`capture`: point, line, polygon, rectangle,
+  orientedRectangle, circle): `def f(ctx: ext.DrawingToolContext, sekil: ext.Shape) -> ext.CommandResult`; `ctx.add_feature(katman, sekil,
   öznitelikler)`. Şekli KentOS çizer (kenetleme, yazılan koordinat), kod yerleştirir.
 
 ## Katman şeması (`schema.json`)
@@ -45,7 +45,7 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
 çizime kurar: `@ext.command("katmanlari-kur") def f(ctx): return ctx.apply_declarative_schema("schema.json")`
 (`document.write` ister). Biçim `kentos.layerSchema` 1, sözcükler KentOS'un:
 
-- `layers`: her biri `name` (çizimdeki **kimliği**, `layer.id`: küçük harf, rakam, `_`; harita aracı ve denetim
+- `layers`: her biri `name` (çizimdeki **kimliği**, `layer.id`: küçük harf, rakam, `_`; çizim aracı ve denetim
   katmanı bununla bulur: `ctx.add_feature("mezar_yeri", …)`, `facts.features("mezar_yeri")`; bir komut
   `ctx.doc.layer("mezar_yeri")` ile, nesnelerini `ctx.doc.entities(layer="mezar_yeri")` ile okur), `title` (görünen
   adı, `layer.name`: "Mezar yeri"; katman ağacında adla aramak kimliği bulmaz), `geometry` (point, line, area,
@@ -376,7 +376,6 @@ fn verify_codes() -> Value {
         "audit_examples": "Kuralın örnek dosyası (kentos.auditExamples): biçim, nesneler, beklenen; yeriyle.",
         "manifest_icon": "İkon yerleşik bir ad (küçük harf, tire) ya da paketteki bir .svg yolu değil.",
         "manifest_icon_unknown": "Uyarı: bu KentOS'ta böyle bir yerleşik ikon yok; en yakınları önerilir.",
-        "manifest_modules_left_out": "Uyarı: eklenti Mimari için yazılmamış (modules); sekmesi ve denetimi görünmez.",
         "layer_schema": "schema.json'da bir kural bozuk; işaretçi yeri, ileti kuralı söyler.",
         "ui_panel": "Panel tanımında bir kural bozuk; işaretçi yeri söyler.",
         "secret_in_text": "Uyarı: metinde API anahtarı, jeton ya da özel anahtar biçiminde bir değer; katalog yayımlamaz. \
@@ -425,8 +424,8 @@ pub fn sdk_pack() -> Value {
               "capabilities": ["document.read ya da document.write (çizime erişirse)"] },
             { "kind": "audit", "decorator": "@ext.audit", "manifest": "entrypoints.audits",
               "capabilities": ["audit.provider"], "examples": "audits/<kimlik>.examples.json" },
-            { "kind": "mapTool", "decorator": "@ext.map_tool", "manifest": "entrypoints.mapTools",
-              "capabilities": ["mapTool", "document.write"] },
+            { "kind": "drawingTool", "decorator": "@ext.drawing_tool", "manifest": "entrypoints.drawingTools",
+              "capabilities": ["drawingTool", "document.write"] },
             { "kind": "panel", "manifest": "entrypoints.panels", "file": "ui/<kimlik>.panel.json",
               "capabilities": ["ui.panel"],
               "note": "Bildirimsel bileşenler; düğmesi bir komutu panelin değerleriyle (ctx.params) çalıştırır, satırlar tabloya." },
@@ -566,8 +565,8 @@ mod tests {
             "facts (``kentos.auditFacts`` 1, ``factsSchema``): each"
         );
         assert_eq!(
-            without_records("a map tool (docs/adr/8057 §21), as GeoJSON"),
-            "a map tool, as GeoJSON"
+            without_records("a drawing tool (docs/adr/8057 §21), as GeoJSON"),
+            "a drawing tool, as GeoJSON"
         );
         assert_eq!(
             without_records("(docs/adr/8057 §17; its rows)"),
@@ -1078,7 +1077,7 @@ mod tests {
             pack.to_string().len()
         );
         assert!(sdk_part("format").is_none());
-        // The map tool's shapes are the manifest's.
+        // The drawing tool's shapes are the manifest's.
         use crate::manifest::Capture;
         for capture in [
             Capture::Point,
@@ -1095,7 +1094,7 @@ mod tests {
             );
         }
         // Every decorator the guide names is one the SDK has.
-        for decorator in ["@ext.command", "@ext.audit", "@ext.map_tool"] {
+        for decorator in ["@ext.command", "@ext.audit", "@ext.drawing_tool"] {
             assert!(GUIDE.contains(decorator), "{decorator}");
         }
     }

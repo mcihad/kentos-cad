@@ -1085,7 +1085,6 @@ mod tests {
 
     fn profile_app(words: &str, curved: bool) -> (App, Slot, TextEntity) {
         let mut app = crate::files_testing::app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         let model = &mut app.document.as_mut().unwrap().model;
         let mut value = serde_json::json!({"kind":"text","id":0,"layerId":model.layers().active(),"attrs":{},
             "p":{"x":5000000.,"y":4400000.},"height":0.18,"rotation":17.,"text":words,"font":"arimo",
@@ -1438,7 +1437,6 @@ mod tests {
                         continue;
                     }
                     let mut app = crate::files_testing::app_with_drawing();
-                    crate::files_testing::make_cad(&mut app);
                     let _ = app
                         .settings
                         .choose(&[("appearance.theme", serde_json::Value::from(mode))]);

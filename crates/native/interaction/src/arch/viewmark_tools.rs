@@ -8,7 +8,7 @@
 //! - Döşeme deseni and Tavan ızgarası: a click inside a space writes its finish, the tool stays; Desen (D) and Aralık
 //!   (A), Başlangıç (B) for the grid.
 //!
-//! Hedef steps through the project's targets (`cad.viewmarks.references`): none, the named views, the sheets' map
+//! Hedef steps through the project's targets (`cad.viewmarks.references`): none, the named views, the sheets' viewport
 //! frames. A mark written with a number that ends in a digit or is one letter gives the next mark the next number.
 
 use kentos_commands::{

@@ -15,7 +15,6 @@
 use kentos_num::{cos, sin};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -54,7 +53,6 @@ fn fit(app: &mut App) {
 
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     fit(app);
 }
 

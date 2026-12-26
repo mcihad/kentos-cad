@@ -158,7 +158,7 @@ def expected_cell(check: dict, aspect: str) -> tuple[str, int]:
     if aspect == "position":
         above = check["numeric"]["above"]
         return ("approximated" if above else "kept"), above
-    # GIS-039 (docs/adr/1096): the curves' shape, the length and the area beyond what the tolerance allows.
+    # docs/adr/1096: the curves' shape, the length and the area beyond what the tolerance allows.
     if aspect in ("shape", "length", "area"):
         above = check["numeric"].get(f"{aspect}Above", 0)
         return ("converted" if above else "kept"), above

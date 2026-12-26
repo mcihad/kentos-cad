@@ -9,7 +9,6 @@ use iced::{Border, Center, Element, Fill, Theme, keyboard};
 
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
-use kentos_ui::spatial::{Tool, model_space};
 use kentos_ui::style;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::command_line::Prompt;
@@ -19,10 +18,10 @@ use kentos_ui::widget::{
     StatusBar, ToolWindow,
 };
 
-use super::{entry, pressed};
+use super::{entry, pressed, stage as drawing_stage};
 use crate::app::Showcase;
 use crate::command;
-use crate::gallery::{Demo, DemoPane, SHAPES, SNAP_KINDS};
+use crate::gallery::{Demo, DemoPane, RADIAL_TOOLS, SHAPES, SNAP_KINDS};
 use crate::message::Message;
 
 impl Showcase {
@@ -30,11 +29,11 @@ impl Showcase {
         let gallery = &self.gallery;
 
         let coordinates = row![
-            label::mono("41.00820°"),
-            label::caption("K"),
+            label::caption("X"),
+            label::mono("12.250"),
             space::horizontal().width(10),
-            label::mono("28.97840°"),
-            label::caption("D"),
+            label::caption("Y"),
+            label::mono("8.500"),
         ]
         .spacing(3)
         .align_y(Center);
@@ -47,10 +46,10 @@ impl Showcase {
                     .menu(|| {
                         Menu::new()
                             .header("Koordinat biçimi")
-                            .check("Ondalık derece", true, pressed("Ondalık derece"))
-                            .shortcut("41.00820° K")
-                            .check("Derece, dakika, saniye", false, pressed("DMS"))
-                            .shortcut("41°00'29.5\" K")
+                            .check("Mutlak", true, pressed("Mutlak"))
+                            .shortcut("12.250, 8.500")
+                            .check("Son noktaya göre", false, pressed("Son noktaya göre"))
+                            .shortcut("@3.000, 0.000")
                     }),
             )
             .separator()
@@ -85,18 +84,18 @@ impl Showcase {
                     .on_press(Message::Gallery(Demo::Toggled(2))),
             )
             .separator()
-            .push(Readout::new(label::mono("1:25.000")).menu(|| {
+            .push(Readout::new(label::mono("1:100")).menu(|| {
                 Menu::new()
                     .header("Ölçek")
-                    .check("1:5.000", false, pressed("1:5.000"))
-                    .check("1:25.000", true, pressed("1:25.000"))
-                    .check("1:100.000", false, pressed("1:100.000"))
+                    .check("1:50", false, pressed("1:50"))
+                    .check("1:100", true, pressed("1:100"))
+                    .check("1:200", false, pressed("1:200"))
             }))
             .separator()
             .push(
-                Readout::new(label::mono_caption("EPSG:3857"))
-                    .icon(Icon::Globe)
-                    .tip("WGS 84 / Pseudo-Mercator"),
+                Readout::new(label::caption("Metre"))
+                    .icon(Icon::Measure)
+                    .tip("Çizim birimi"),
             );
 
         let command_line = CommandLine::new(&gallery.history, &gallery.command)
@@ -131,9 +130,7 @@ impl Showcase {
                 ),
         )
         .padding(16)
-        .style(|theme: &Theme| {
-            style::container::solid(model_space::Style::of(theme).background)(theme)
-        });
+        .style(drawing_stage);
 
         let dialog = Dialog::new("Çizim kaydedilmedi")
             .hint("Ctrl+S")
@@ -160,7 +157,7 @@ impl Showcase {
             entry(
                 "Kayan araç pencereleri",
                 "kentos_ui::widget::Floating",
-                "Harita üstünde sürüklenen, arkadaki işi kilitlemeyen pencereler. Başlıktan \
+                "Çizimin üstünde sürüklenen, arkadaki işi kilitlemeyen pencereler. Başlıktan \
                  sürükleyin: kenarlara ve birbirlerine yaklaşınca yakalanırlar, sarı kılavuz \
                  nerede durduklarını gösterir (Ctrl yakalamayı kapatır). Tıklanan pencere öne \
                  gelir ve üstünde vurgu çizgisi belirir. Başlığa çift tıklamak pencereyi \
@@ -193,7 +190,7 @@ impl Showcase {
                      .separator()\n    \
                      .push(Toggle::new(\"Izgara\", grid).icon(Icon::Grid).shortcut(\"F7\").on_press(message))\n    \
                      .spacer()\n    \
-                     .push(Readout::new(label::mono_caption(\"EPSG:3857\")).icon(Icon::Globe).tip(name))",
+                     .push(Readout::new(label::caption(unit)).icon(Icon::Measure).tip(name))",
                 ),
             ),
             entry(
@@ -245,14 +242,7 @@ impl Showcase {
                  karartır ve başlıkta kapatma düğmesi gösterir; no_close düğmeyi gizler. Köşe ve \
                  kenarlardan boyutlanır: çekilebildiğini çerçevesinin köşesi söyler, imleç gelince o \
                  kenar aydınlanır. Çift tık ya da başlıktaki düğme tam ekran yapar.",
-                column![
-                    dialog,
-                    button(label::body("Kısayollar iletişim kutusunu aç"))
-                        .on_press(Message::HelpToggled)
-                        .padding(kentos_ui::theme::metrics::action())
-                        .style(style::button::secondary),
-                ]
-                .spacing(12),
+                dialog,
                 Some(
                     "Dialog::new(\"Çizim kaydedilmedi\")\n    .push(body)\n    .action(save)\n    \
                      .modal(Message::CloseDialog) // arkası kararır, × ve dışarısı kapatır\n\n\
@@ -287,7 +277,7 @@ impl Showcase {
                  şekil silinemez.",
                 self.mini_toolbar_sample(),
                 Some(
-                    "MiniToolbar::new(model_space, self.selection_bounds())\n    \
+                    "MiniToolbar::new(drawing, self.selection_bounds())\n    \
                      .button(Icon::Target, \"Seçime yakınlaştır\", Message::FocusSelection)\n    \
                      .button(Icon::Copy, \"Kopyala\", Message::Copy)\n    \
                      .shortcut(\"Ctrl+C\")\n    \
@@ -304,15 +294,14 @@ impl Showcase {
                 "İmlecin yerinde açılan, komutları çevresinde hep aynı yönlerde dizen menü. \
                  Alana basılı tutup \
                  bir yöne çekin ve bırakın; kısa tıklarsanız menü açık kalır, yönü seçip \
-                 tıklayın. Ortaya tıklamak, sağ tık ya da Esc kapatır. Model alanında Boşluk \
-                 tuşu aynı menüyü açar: basılı tutup çekip bırakmak aracı hemen seçer.",
+                 tıklayın. Ortaya tıklamak, sağ tık ya da Esc kapatır.",
                 self.radial_sample(),
                 Some(
-                    "RadialMenu::new(model_space, self.radial_open, Message::RadialClosed)\n    \
+                    "RadialMenu::new(drawing, self.radial_open, Message::RadialClosed)\n    \
                      .hold(keyboard::Key::Named(key::Named::Space))\n    \
-                     .item(Icon::Select, \"Seç\", Message::ToolSelected(Tool::Select))\n    \
-                     .item(Icon::Line, \"Çizgi\", Message::ToolSelected(Tool::Line))\n    \
-                     .item(Icon::Polyline, \"Çoklu çizgi\", Message::ToolSelected(Tool::Polyline))",
+                     .item(Icon::Select, \"Seç\", Message::ToolChosen(0))\n    \
+                     .item(Icon::Line, \"Çizgi\", Message::ToolChosen(1))\n    \
+                     .item(Icon::Polyline, \"Çoklu çizgi\", Message::ToolChosen(2))",
                 ),
             ),
             entry(
@@ -320,11 +309,8 @@ impl Showcase {
                 "kentos_ui::widget::AppMenu",
                 "Şeridin marka düğmesinden açılan büyük menü: solda komutlar, sağda \
                  ayrıntı bölmesi, altta eylemler. Bir kaplama olduğu için burada \
-                 gösterilmez; düğmeyle açın.",
-                button(label::body("Uygulama menüsünü aç"))
-                    .on_press(Message::AppMenuToggled)
-                    .padding(kentos_ui::theme::metrics::action())
-                    .style(style::button::secondary),
+                 gösterilmez.",
+                label::muted("Masaüstü programının sol üstteki düğmesi bu menüyü açar."),
                 Some(
                     "AppMenu::new(Message::CloseMenu)\n    \
                      .entry(Entry::new(Icon::DocumentNew, \"Yeni\", \"Görünümü sıfırlar\"))\n    \
@@ -362,9 +348,7 @@ impl Showcase {
         )
         .center_x(Fill)
         .center_y(Fill)
-        .style(|theme: &Theme| {
-            style::container::solid(model_space::Style::of(theme).background)(theme)
-        });
+        .style(drawing_stage);
 
         let floating = Floating::new(
             stage,
@@ -397,10 +381,10 @@ impl Showcase {
                 DemoPane::Layer => ToolWindow::new(
                     "Katman",
                     column![
-                        summary_row("Ad", "Parseller"),
+                        summary_row("Ad", "Duvarlar"),
                         summary_row("Öğe", "1.284"),
                         summary_row("Seçili", "12"),
-                        summary_row("Koordinat", "EPSG:5254"),
+                        summary_row("Çizgi", "0.50 mm"),
                     ]
                     .spacing(4)
                     .padding([10, 12]),
@@ -428,9 +412,7 @@ impl Showcase {
                 .padding([8, 12])
                 .width(Fill)
                 .height(Fill)
-                .style(|theme: &Theme| {
-                    style::container::solid(model_space::Style::of(theme).background)(theme)
-                }),
+                .style(drawing_stage),
         )
         .on_press(Message::Gallery(Demo::ShapeSelected(None)));
 
@@ -543,14 +525,14 @@ impl Showcase {
     /// Dairesel menü örneği: alana basmak menüyü imlecin yerinde açar.
     fn radial_sample(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
-        let tool = gallery.radial_tool;
+        let (glyph, name) = RADIAL_TOOLS[gallery.radial_tool];
 
         let stage = mouse_area(
             container(
                 column![
                     row![
-                        icon(tool.icon()).size(16.0),
-                        label::strong(format!("Etkin araç: {}", tool.label())),
+                        icon(glyph).size(16.0),
+                        label::strong(format!("Etkin araç: {name}")),
                     ]
                     .spacing(8)
                     .align_y(Center),
@@ -563,36 +545,19 @@ impl Showcase {
             .padding([10, 12])
             .width(Fill)
             .height(Fill)
-            .style(|theme: &Theme| {
-                style::container::solid(model_space::Style::of(theme).background)(theme)
-            }),
+            .style(drawing_stage),
         )
         .on_press(Message::Gallery(Demo::RadialOpened));
 
-        let menu = [
-            Tool::Select,
-            Tool::Line,
-            Tool::Polyline,
-            Tool::Polygon,
-            Tool::Measure,
-            Tool::Point,
-            Tool::Circle,
-            Tool::Rectangle,
-        ]
-        .into_iter()
-        .fold(
+        let menu = RADIAL_TOOLS.into_iter().enumerate().fold(
             RadialMenu::new(
                 container(stage).height(typography::scaled(300.0)),
                 gallery.radial_open,
                 Message::Gallery(Demo::RadialClosed),
             )
             .hold(keyboard::Key::Named(keyboard::key::Named::Space)),
-            |menu, tool| {
-                menu.item(
-                    tool.icon(),
-                    tool.label(),
-                    Message::Gallery(Demo::RadialChosen(tool)),
-                )
+            |menu, (index, (glyph, name))| {
+                menu.item(glyph, name, Message::Gallery(Demo::RadialChosen(index)))
             },
         );
 

@@ -119,7 +119,7 @@ fn special_doors_go_to_dxf_as_their_plan_symbols_and_come_back() {
 
 /// Pixels per millimetre of the crops (600 dpi).
 pub(crate) const PX: f64 = 600.0 / 25.4;
-/// The map's centre on the page (A3 landscape, 20 mm left and 10 mm top margins) and in the drawing, mm and m.
+/// The viewport's centre on the page (A3 landscape, 20 mm left and 10 mm top margins) and in the drawing, mm and m.
 const PAGE: [f64; 2] = [20.0 + 390.0 / 2.0, 10.0 + 277.0 / 2.0];
 const AT: [f64; 2] = [6.0, 0.0];
 
@@ -188,9 +188,9 @@ fn special_doors_print_at_1_50_with_the_drum_and_the_pocket() {
         "id": "ozel", "name": "Özel kapılar 1:50",
         "page": { "paper": "a3", "orientation": "landscape", "size": { "width": 420000, "height": 297000 },
             "margins": { "top": 10000, "right": 10000, "bottom": 10000, "left": 20000 } },
-        "items": [{ "id": "ozel-harita", "name": "Harita",
+        "items": [{ "id": "ozel-gorunum", "name": "Görünüm",
             "frame": { "left": 20000, "top": 10000, "width": 390000, "height": 277000 },
-            "kind": { "type": "map", "view": { "type": "fixed", "center": { "x": AT[0], "y": AT[1] },
+            "kind": { "type": "viewport", "view": { "center": { "x": AT[0], "y": AT[1] },
                 "scale": 50, "rotation": 0 } } }]
     }});
     let done = session

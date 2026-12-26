@@ -1,4 +1,4 @@
-//! A trial's command or map tool as it runs (docs/adr/8057 §52): what its code asks answered on the synthetic drawing
+//! A trial's command or drawing tool as it runs (docs/adr/8057 §52): what its code asks answered on the synthetic drawing
 //! as KentOS answers it on the user's (runner.rs's broker), and what it did read back for the report.
 //!
 //! - **The same rules:** reading with `document.read`, writing with `document.write`; the first write opens the step's
@@ -64,7 +64,11 @@ pub(crate) fn run(ground: Ground<'_>, spec: &Spec, call: &mut Call<'_>) -> Value
         uids,
     } = ground;
     let mut report = json!({ "title": spec.title });
-    report[if spec.map_tool { "mapTool" } else { "command" }] = json!(spec.id);
+    report[if spec.drawing_tool {
+        "drawingTool"
+    } else {
+        "command"
+    }] = json!(spec.id);
     if let Some(origin) = &spec.panel {
         report["from"] = json!({ "panel": origin.panel, "button": origin.button });
     }
@@ -101,7 +105,7 @@ pub(crate) fn run(ground: Ground<'_>, spec: &Spec, call: &mut Call<'_>) -> Value
         }
     }
     let mut invoke = json!({
-        "kind": if spec.map_tool { "mapTool" } else { "command" },
+        "kind": if spec.drawing_tool { "drawingTool" } else { "command" },
         "params": params,
         "settings": {},
     });

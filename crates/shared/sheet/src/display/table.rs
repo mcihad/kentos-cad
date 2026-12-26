@@ -9,9 +9,8 @@
 use std::rc::Rc;
 
 use super::{Ctx, Note, Pen};
-use crate::expr::{self, Eval, Scope};
 use crate::kinds::*;
-use crate::model::{Item, ItemId, VarValue};
+use crate::model::{Item, ItemId};
 use crate::style::{HAlign, TextStyle, VAlign};
 use crate::text::{self, Layout};
 use crate::units::*;
@@ -62,24 +61,6 @@ fn cell_layout(align: HAlign) -> Layout {
     }
 }
 
-fn number_text(v: &VarValue, decimals: Option<u8>) -> String {
-    match (v, decimals) {
-        (VarValue::Number(x), Some(d)) => kentos_geometry_core::display::fixed(*x, usize::from(d)),
-        _ => expr::value_text(v),
-    }
-}
-
-fn compare(a: &VarValue, b: &VarValue) -> std::cmp::Ordering {
-    use std::cmp::Ordering;
-    match (a, b) {
-        (VarValue::Null, VarValue::Null) => Ordering::Equal,
-        (VarValue::Null, _) => Ordering::Greater,
-        (_, VarValue::Null) => Ordering::Less,
-        (VarValue::Number(x), VarValue::Number(y)) => x.total_cmp(y),
-        _ => kentos_formula::compare_text(&expr::value_text(a), &expr::value_text(b)),
-    }
-}
-
 /// The model of a table or a coordinate list; none for a continuation frame.
 pub(crate) fn model_of(ctx: &Ctx, it: &Item, notes: &mut Vec<Note>) -> Option<Model> {
     match &it.kind {
@@ -105,7 +86,6 @@ pub(crate) fn model_of(ctx: &Ctx, it: &Item, notes: &mut Vec<Note>) -> Option<Mo
                     .iter()
                     .map(|r| RowData::Cells(r.iter().map(|c| ctx.render(it, c, notes)).collect()))
                     .collect(),
-                TableSource::Layer(l) => layer_rows(ctx, it, t, l, notes),
             };
             let header = t.header.then(|| {
                 t.columns
@@ -129,120 +109,6 @@ pub(crate) fn model_of(ctx: &Ctx, it: &Item, notes: &mut Vec<Note>) -> Option<Mo
         ItemKind::CoordinateList(c) => Some(coordinate_model(ctx, it, c, notes)),
         _ => None,
     }
-}
-
-fn layer_rows(
-    ctx: &Ctx,
-    it: &Item,
-    t: &TableItem,
-    l: &LayerRows,
-    notes: &mut Vec<Note>,
-) -> Vec<RowData> {
-    let Some(input) = ctx.inputs.tables.iter().find(|x| x.item == it.id) else {
-        notes.push(Note {
-            item: it.id.clone(),
-            code: "table_data_missing",
-            detail: l.layer.clone(),
-        });
-        return Vec::new();
-    };
-    if let Some(m) = &l.only_in_map
-        && !ctx.maps.contains_key(m)
-    {
-        notes.push(Note {
-            item: it.id.clone(),
-            code: "broken_link",
-            detail: m.clone(),
-        });
-    }
-    let base = ctx.scope_for(it);
-    let measure = |x: Option<f64>| x.map_or(VarValue::Null, VarValue::Number);
-    let row_scope = |f: &super::FeatureInput| -> Scope {
-        let mut s = base.clone();
-        s.fields = f
-            .attributes
-            .iter()
-            .map(|a| (a.name.clone(), a.value.clone()))
-            .chain([
-                (expr::AREA.to_owned(), measure(f.area)),
-                (expr::LENGTH.to_owned(), measure(f.length)),
-            ])
-            .collect();
-        s
-    };
-    let mut reported = false;
-    let mut kept: Vec<(&super::FeatureInput, Scope)> = Vec::new();
-    for f in &input.features {
-        if l.only_in_map.is_some() && !f.in_map {
-            continue;
-        }
-        let s = row_scope(f);
-        if !l.filter.trim().is_empty() {
-            match expr::evaluate(&l.filter, &s) {
-                Eval::Value(VarValue::Bool(true)) => {}
-                Eval::Value(v)
-                    if !matches!(v, VarValue::Bool(false) | VarValue::Null)
-                        && expr::value_text(&v) != "0" => {}
-                Eval::Error(e) if !reported => {
-                    reported = true;
-                    notes.push(super::eval_note(&it.id, &l.filter, &Eval::Error(e)));
-                    continue;
-                }
-                _ => continue,
-            }
-        }
-        kept.push((f, s));
-    }
-    if !l.sort.is_empty() {
-        let keys: Vec<Vec<VarValue>> = kept
-            .iter()
-            .map(|(_, s)| {
-                l.sort
-                    .iter()
-                    .map(|k| match expr::evaluate(&k.expression, s) {
-                        Eval::Value(v) => v,
-                        _ => VarValue::Null,
-                    })
-                    .collect()
-            })
-            .collect();
-        let mut order: Vec<usize> = (0..kept.len()).collect();
-        order.sort_by(|&a, &b| {
-            for (i, k) in l.sort.iter().enumerate() {
-                let o = compare(&keys[a][i], &keys[b][i]);
-                let o = if k.descending { o.reverse() } else { o };
-                if o != std::cmp::Ordering::Equal {
-                    return o;
-                }
-            }
-            a.cmp(&b)
-        });
-        kept = order.into_iter().map(|i| kept[i].clone()).collect();
-    }
-    let mut missing_reported = false;
-    kept.iter()
-        .map(|(_, s)| {
-            RowData::Cells(
-                t.columns
-                    .iter()
-                    .map(|c| match expr::evaluate(&c.value, s) {
-                        Eval::Value(v) => number_text(&v, c.decimals),
-                        Eval::Null => String::new(),
-                        e => {
-                            if !missing_reported {
-                                missing_reported = true;
-                                notes.push(super::eval_note(&it.id, &c.value, &e));
-                            }
-                            match e {
-                                Eval::Missing(n) => expr::missing_mark(&n),
-                                _ => expr::missing_mark("ifade"),
-                            }
-                        }
-                    })
-                    .collect(),
-            )
-        })
-        .collect()
 }
 
 /// What a coordinate list's source gives, as its section says it

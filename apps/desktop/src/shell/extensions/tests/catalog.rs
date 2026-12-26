@@ -14,9 +14,9 @@ const VITRIN: &str = "tr.ornek.vitrin";
 #[test]
 fn an_installed_extension_is_in_the_agents_catalog() {
     let root = temp("katalog-vitrin");
-    let mut gis = app(&root);
-    install(&mut gis, "vitrin.kek", vitrin_package());
-    let listed = gis.ext_catalog();
+    let mut app = app(&root);
+    install(&mut app, "vitrin.kek", vitrin_package());
+    let listed = app.ext_catalog();
     let vitrin = listed["extensions"]
         .as_array()
         .and_then(|l| l.iter().find(|e| e["id"] == VITRIN))
@@ -69,7 +69,7 @@ fn an_installed_extension_is_in_the_agents_catalog() {
     assert!(parts.iter().all(|p| p["kind"] != "ribbonTab"));
     // Through Asistan's door: found by its words, described by its id.
     let mut guard = Guard::new();
-    let mut host = crate::assistant::host::AppHost(&mut gis);
+    let mut host = crate::assistant::host::AppHost(&mut app);
     let found = agent_tools::call(
         &mut host,
         &mut guard,

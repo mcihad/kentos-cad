@@ -1,5 +1,5 @@
 //! The paper on its desk (design §11): millimetre rulers on the top and the
-//! left with their guides (KentOS UI `Rulers`), the sheet's layers and maps
+//! left with their guides (KentOS UI `Rulers`), the sheet's layers and viewports
 //! stacked in its drawing order, and on top of them the pointer's layer:
 //! the chosen items' frames and handles, the snapping lines and distances,
 //! the box being drawn. The paper is white in every theme; the desk is the
@@ -13,7 +13,7 @@ use iced::widget::{Stack, canvas as canvas_widget, container, pin, responsive};
 use iced::{
     Color, Element, Event, Fill, Point, Rectangle, Renderer, Size, Theme, Vector, keyboard, mouse,
 };
-use kentos_sheet::display::{DisplayList, MapPrim, Prim};
+use kentos_sheet::display::{DisplayList, Prim, ViewportPrim};
 use kentos_sheet::hit::{HandleHit, handle_points};
 use kentos_sheet::model::{Axis, Sheet};
 use kentos_sheet::snap::SnapKind;
@@ -22,11 +22,11 @@ use kentos_ui::theme::Tokens;
 use kentos_ui::widget::Rulers;
 use kentos_ui::widget::rulers::{self, Transform};
 
-use crate::designer::{Designer, Drag, MapCache};
+use crate::designer::{Designer, Drag, ViewportCache};
 use crate::interact::ROTATE_OFFSET_PX;
 use crate::message::{Message, StageEvent, Tool};
 use crate::paint::{self, Entry, Options, Xf};
-use crate::painter::{MapRequest, Painter};
+use crate::painter::{Painter, ViewportRequest};
 
 /// The paper's shadow on the desk.
 fn shadow(frame: &mut Frame, r: Rectangle, dark: bool) {
@@ -40,7 +40,7 @@ fn shadow(frame: &mut Frame, r: Rectangle, dark: bool) {
     }
 }
 
-/// A run of the paper's primitives between two maps; the first also lays the paper down.
+/// A run of the paper's primitives between two viewports; the first also lays the paper down.
 struct PaperLayer<'a> {
     d: &'a Designer,
     list: &'a DisplayList,
@@ -129,11 +129,11 @@ impl<'a, M> canvas::Program<M> for PaperLayer<'a> {
     }
 }
 
-/// A map's content on a canvas of its own, as large as the map's box on the screen.
-struct MapLayer<'a> {
-    prim: &'a MapPrim,
+/// A viewport's content on a canvas of its own, as large as the viewport's box on the screen.
+struct ViewportLayer<'a> {
+    prim: &'a ViewportPrim,
     painter: Painter<'a>,
-    cache: Option<&'a MapCache>,
+    cache: Option<&'a ViewportCache>,
     /// Pixels per micrometre.
     k: f64,
     /// The content's size unturned, pixels.
@@ -143,7 +143,7 @@ struct MapLayer<'a> {
     export: bool,
 }
 
-impl<'a> MapLayer<'a> {
+impl<'a> ViewportLayer<'a> {
     fn key(&self) -> u64 {
         let mut h = DefaultHasher::new();
         serde_json::to_string(&self.prim.view)
@@ -158,7 +158,6 @@ impl<'a> MapLayer<'a> {
         serde_json::to_string(&self.prim.layer_overrides)
             .unwrap_or_default()
             .hash(&mut h);
-        self.prim.crs.hash(&mut h);
         self.prim.rotation.hash(&mut h);
         (
             (self.size.width * 4.0).round() as i64,
@@ -170,7 +169,7 @@ impl<'a> MapLayer<'a> {
     }
 
     fn paint(&self, frame: &mut Frame) {
-        let request = MapRequest::of(self.prim, self.size, self.k, self.export);
+        let request = ViewportRequest::of(self.prim, self.size, self.k, self.export);
         frame.translate(Vector::new(self.middle.x, self.middle.y));
         if self.prim.rotation != 0 {
             frame.rotate(iced::Radians(paint::rad(self.prim.rotation) as f32));
@@ -183,7 +182,7 @@ impl<'a> MapLayer<'a> {
     }
 }
 
-impl<'a, M> canvas::Program<M> for MapLayer<'a> {
+impl<'a, M> canvas::Program<M> for ViewportLayer<'a> {
     type State = ();
 
     fn draw(
@@ -215,7 +214,7 @@ impl<'a, M> canvas::Program<M> for MapLayer<'a> {
             frame.rotate(iced::Radians(paint::rad(self.prim.rotation) as f32));
             frame.translate(Vector::new(-self.size.width / 2., -self.size.height / 2.));
             self.painter.interaction(
-                &MapRequest::of(self.prim, self.size, self.k, false),
+                &ViewportRequest::of(self.prim, self.size, self.k, false),
                 &mut frame,
             );
             layers.push(frame.into_geometry());
@@ -679,7 +678,7 @@ impl<'a> canvas::Program<Message> for Overlay<'a> {
     }
 }
 
-/// The paper's layers and its maps and pictures between them, in the drawing order: each map on
+/// The paper's layers and its viewports and pictures between them, in the drawing order: each viewport on
 /// a canvas of its own the size of its box, clipped to it; each picture on a canvas of its own
 /// (a renderer draws a canvas's pictures over its shapes).
 pub(crate) fn paper_layers<'a, M: 'a>(
@@ -708,7 +707,7 @@ pub(crate) fn paper_layers<'a, M: 'a>(
             .height(Fill)
             .into(),
         );
-        if let Some(e) = plan.maps.get(i)
+        if let Some(e) = plan.viewports.get(i)
             && let Some(Prim::Image(_)) = list.prims.get(e.prim)
         {
             layers.push(
@@ -727,7 +726,8 @@ pub(crate) fn paper_layers<'a, M: 'a>(
                 .into(),
             );
         }
-        if let Some(Prim::Map(mp)) = plan.maps.get(i).and_then(|e| list.prims.get(e.prim)) {
+        if let Some(Prim::Viewport(mp)) = plan.viewports.get(i).and_then(|e| list.prims.get(e.prim))
+        {
             let unturned = xf.rect(&mp.clip);
             let around = xf.rect(&rotated_bounds(&mp.clip, mp.rotation));
             if around.width >= 1.0 && around.height >= 1.0 {
@@ -735,13 +735,13 @@ pub(crate) fn paper_layers<'a, M: 'a>(
                     unturned.center_x() - around.x,
                     unturned.center_y() - around.y,
                 );
-                let map = canvas_widget(MapLayer {
+                let viewport = canvas_widget(ViewportLayer {
                     prim: mp,
                     painter: painter.clone(),
                     cache: if export {
                         None
                     } else {
-                        d.map_caches.get(&mp.item)
+                        d.viewport_caches.get(&mp.item)
                     },
                     k: xf.k,
                     size: unturned.size(),
@@ -751,7 +751,7 @@ pub(crate) fn paper_layers<'a, M: 'a>(
                 .width(around.width)
                 .height(around.height);
                 layers.push(
-                    pin(container(map).clip(true))
+                    pin(container(viewport).clip(true))
                         .x(around.x)
                         .y(around.y)
                         .into(),
@@ -763,7 +763,7 @@ pub(crate) fn paper_layers<'a, M: 'a>(
 }
 
 impl Designer {
-    /// The stage: rulers, the paper's layers and maps, the pointer's layer.
+    /// The stage: rulers, the paper's layers and viewports, the pointer's layer.
     pub fn stage<'a>(&'a self, painter: Painter<'a>) -> Element<'a, Message> {
         let Some(sheet) = self.open_sheet() else {
             return container(kentos_ui::label::muted("Önde bir pafta yok."))

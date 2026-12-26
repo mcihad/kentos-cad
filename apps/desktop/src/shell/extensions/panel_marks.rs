@@ -1,5 +1,5 @@
 //! What the shown extension panel's map pickers hold, on the drawing (docs/adr/8057 §62): the area or line drawn with
-//! a shape picker stays on the map while its panel is the one shown, since the rows beside it are about that area, and
+//! a shape picker stays on the drawing while its panel is the one shown, since the rows beside it are about that area, and
 //! a point picker's point is marked. Dashed in the accent on the area's halo, an area lightly filled, as the shape
 //! looked while it was drawn; only the shown panel's, so two panels' areas are not confused. Nothing is written to the
 //! drawing, and a component hidden (its rule, its code) shows nothing.

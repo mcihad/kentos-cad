@@ -787,7 +787,7 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
         "cad.sheets.levels",
         "*",
-        "Şablon okuyucusunun ve cad.sheets.edit çekirdeğinin retleri (cad.sheets.create'inkiler gibi; çekirdeğin testleri); kat retleri ve levels_have_sheets, not_fixed_map, bad_drawing_info ortak durumlarda (ADR 0718).",
+        "Şablon okuyucusunun ve cad.sheets.edit çekirdeğinin retleri (cad.sheets.create'inkiler gibi; çekirdeğin testleri); kat retleri ve levels_have_sheets, not_fixed_viewport, bad_drawing_info ortak durumlarda (ADR 0718).",
     ),
     (
         "cad.sheets.details",

@@ -1,5 +1,5 @@
-//! Yerleşim sayfası: belge sekmeleri, sekmeli yuva, görünüm alanları ve
-//! cetveller.
+//! Yerleşim sayfası: belge sekmeleri, sekmeli yuva, görünüm alanları,
+//! cetveller ve pusula.
 
 use iced::widget::{Column, button, canvas, column, container, responsive, row, space};
 use iced::{Center, Element, Fill, Point, Shadow, Size, Theme, Vector};
@@ -14,7 +14,8 @@ use kentos_ui::widget::progress;
 use kentos_ui::widget::rulers::Transform;
 use kentos_ui::widget::viewports::{self, View, Viewports};
 use kentos_ui::widget::{
-    Compare, DockSpace, Menu, NumberInput, Pane, Rulers, Segmented, Tab, Tabs, swatch,
+    Compare, Compass, Dial, DockSpace, Menu, NumberInput, Pane, Rulers, Segmented, Tab, Tabs,
+    swatch,
 };
 
 use super::{entry, pressed};
@@ -75,10 +76,9 @@ impl Showcase {
             entry(
                 "Karşılaştırma perdesi",
                 "kentos_ui::widget::Compare",
-                "İki içerik üst üste; aradaki perde birinin solunu, öbürünün sağını gösterir \
-                 (CBS'deki kaydırma aracı gibi). Perdeyi tutamağından ya da çizgisinden sürükleyin, \
-                 çift tıklamak ortaya alır. Fare olayları imlecin olduğu yana gider. Giriş \
-                 sekmesinde Görünüm → Harita zemini → Karşılaştır iki zemini yan yana gösterir.",
+                "İki içerik üst üste; aradaki perde birinin solunu, öbürünün sağını gösterir. \
+                 Perdeyi tutamağından ya da çizgisinden sürükleyin, \
+                 çift tıklamak ortaya alır. Fare olayları imlecin olduğu yana gider.",
                 self.compare_sample(),
                 Some(
                     "Compare::new(before, after, self.split, Message::SplitMoved)\n    \
@@ -88,6 +88,15 @@ impl Showcase {
                 ),
             ),
             entry(
+                "Pusula",
+                "kentos_ui::widget::Compass",
+                "Görünüm döndükçe kuzeyi gösteren iğne; harf hep dik kalır. 3B görünümün köşesinde \
+                 durur, tıklanınca görünümü kuzeye döndürür. Sade biçimi klasik kuzey okudur. Kadranı \
+                 çevirin, sonra pusulaya tıklayın.",
+                self.compass_sample(),
+                Some("Compass::new(self.rotation).on_press(Message::NorthReset)"),
+            ),
+            entry(
                 "Cetveller ve kılavuzlar",
                 "kentos_ui::widget::Rulers",
                 "İçeriğin üstünde ve solunda birimli cetveller; yakınlaştıkça aralıklar 1, 2, 5 × \
@@ -95,7 +104,7 @@ impl Showcase {
                  aşağı sürükleyin: yatay kılavuz; sol cetvelden sağa: dikey kılavuz. Kılavuzu \
                  sürükleyerek taşıyın, cetvele geri bırakarak silin; Shift küçük çizgilere \
                  oturtur, Esc vazgeçer. Dönüşüm uygulamanındır: sıfır noktası ve birim başına \
-                 piksel. Giriş sekmesinde düzen (pafta) sekmelerinde de vardır.",
+                 piksel.",
                 self.rulers_sample(),
                 Some(
                     "Rulers::new(sheet, Transform::new(paper_origin, pixels_per_mm))\n    \
@@ -113,8 +122,8 @@ impl Showcase {
              durur; üzerine gelince × olur, orta tık da kapatır. Sekmeleri sürükleyerek sıralayın. \
              Sekmeler daralmaz: sığmayan şerit kayar, sağda ‹ › okları ve bütün sekmelerin listesi \
              çıkar, tekerlek de kaydırır; kesilen kenar solar, seçilen sekme görünür yapılır. Alttaki \
-             dar şeritte deneyin. Şerit içeriğin altına da asılır: Giriş sekmesinde haritanın altındaki \
-             Model ve Düzen sekmeleri.",
+             dar şeritte deneyin. Şerit içeriğin altına da asılır: çizimin altındaki Model ve Düzen \
+             sekmeleri.",
                 self.documents_sample(),
                 Some(
                     "Tabs::new(\n    \
@@ -185,6 +194,28 @@ impl Showcase {
                 .style(style::container::bordered),
         ]
         .spacing(8)
+        .into()
+    }
+
+    /// Pusula örneği: görünümün dönüşünü değiştiren kadran, tıklanınca
+    /// kuzeye döndüren pusula ve sade kuzey oku.
+    fn compass_sample(&self) -> Element<'_, Message> {
+        let rotation = self.gallery.view_rotation;
+        let turned = |value| Message::Gallery(Demo::ViewRotated(value));
+
+        row![
+            Dial::new(rotation, turned).bearing().size(40.0),
+            NumberInput::new(rotation, turned)
+                .units(units::ANGLE)
+                .step(5.0)
+                .width(typography::scaled(120.0)),
+            Compass::new(rotation as f32)
+                .size(48.0)
+                .on_press(turned(0.0)),
+            Compass::<Message>::new(rotation as f32).plain().size(48.0),
+        ]
+        .spacing(24)
+        .align_y(Center)
         .into()
     }
 
@@ -503,10 +534,10 @@ fn demo_body<'a>(panel: DemoPanel) -> Element<'a, Message> {
 
     match panel {
         DemoPanel::Layers => [
-            ("Yapılar", iced::Color::from_rgb8(0xd9, 0x8c, 0x5f)),
-            ("Yollar", iced::Color::from_rgb8(0xe2, 0xa9, 0x3b)),
-            ("Parseller", iced::Color::from_rgb8(0x8f, 0xa8, 0x6e)),
-            ("Su", iced::Color::from_rgb8(0x4c, 0x9b, 0xe8)),
+            ("Duvarlar", iced::Color::from_rgb8(0xd9, 0x8c, 0x5f)),
+            ("Kapılar", iced::Color::from_rgb8(0xe2, 0xa9, 0x3b)),
+            ("Mahaller", iced::Color::from_rgb8(0x8f, 0xa8, 0x6e)),
+            ("Pencereler", iced::Color::from_rgb8(0x4c, 0x9b, 0xe8)),
         ]
         .into_iter()
         .fold(
@@ -531,15 +562,15 @@ fn demo_body<'a>(panel: DemoPanel) -> Element<'a, Message> {
             ("Etiket", "Ad"),
         ]),
         DemoPanel::Properties => rows(&[
-            ("Ad", "Moda Parkı"),
-            ("Tür", "Yeşil alan"),
-            ("Alan", "12.480 m²"),
-            ("Çevre", "512 m"),
-            ("İlçe", "Kadıköy"),
+            ("Ad", "Salon"),
+            ("Tür", "Mahal"),
+            ("Alan", "24,60 m²"),
+            ("Çevre", "20,40 m"),
+            ("Kat", "Zemin kat"),
             ("Güncelleme", "24.09.2026"),
         ]),
         DemoPanel::Tasks => column![
-            label::body("Dışa aktarma: Kadıköy.dxf"),
+            label::body("Dışa aktarma: Zemin kat.dxf"),
             progress::bar(Some(0.6)),
             label::body("Dizin oluşturma"),
             progress::bar(None),
@@ -550,7 +581,7 @@ fn demo_body<'a>(panel: DemoPanel) -> Element<'a, Message> {
         DemoPanel::Output => [
             "12:04:11  Katman eklendi: Yapılar (1.204 öğe)",
             "12:04:12  Dizin oluşturuldu: 0,4 sn",
-            "12:05:40  Dışa aktarma başladı: Kadıköy.dxf",
+            "12:05:40  Dışa aktarma başladı: Zemin kat.dxf",
             "12:06:02  Uyarı: 3 geometri boş, atlandı",
         ]
         .into_iter()

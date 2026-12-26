@@ -7,15 +7,15 @@ use super::*;
 #[test]
 fn what_the_person_left_out_stays_out_at_the_next_version() {
     let root = temp("izinler");
-    let mut gis = app(&root);
-    gis.open_extensions();
+    let mut app = app(&root);
+    app.open_extensions();
     // The first version without its panel.
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "kent-rehberi.kek".into(),
         package("ornek-kent", |_| {}),
     ))));
     assert!(
-        gis.extensions
+        app.extensions
             .review
             .as_ref()
             .unwrap()
@@ -23,9 +23,9 @@ fn what_the_person_left_out_stays_out_at_the_next_version() {
             .contains(&Capability::UiPanel),
         "a first install asks everything"
     );
-    let _ = gis.extensions_event(Event::Grant(Capability::UiPanel, false));
-    let _ = gis.extensions_event(Event::Install);
-    let registry = gis.extensions.registry.as_ref().unwrap();
+    let _ = app.extensions_event(Event::Grant(Capability::UiPanel, false));
+    let _ = app.extensions_event(Event::Install);
+    let registry = app.extensions.registry.as_ref().unwrap();
     assert!(
         !registry
             .grant(KENT)
@@ -35,19 +35,19 @@ fn what_the_person_left_out_stays_out_at_the_next_version() {
     );
     // The next version asks the same: the panel is still left out, and the line says why.
     let newer = package("ornek-kent", |m| m["version"] = "1.1.0".into());
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "kent-rehberi-1.1.0.kek".into(),
         newer,
     ))));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let pending = app.extensions.review.as_ref().unwrap();
     assert!(!pending.granted.contains(&Capability::UiPanel));
     assert!(pending.granted.contains(&Capability::UiRibbonTab));
     assert_eq!(pending.withheld, [Capability::UiPanel]);
-    let _ = gis
+    let _ = app
         .extension_review_window()
         .expect("the review over the manager");
-    let _ = gis.extensions_event(Event::Install);
-    let registry = gis.extensions.registry.as_ref().unwrap();
+    let _ = app.extensions_event(Event::Install);
+    let registry = app.extensions.registry.as_ref().unwrap();
     assert_eq!(registry.lease(KENT).unwrap().version, "1.1.0");
     assert!(
         !registry
@@ -62,21 +62,21 @@ fn what_the_person_left_out_stays_out_at_the_next_version() {
 #[test]
 fn declined_python_contributions_stay_declined_at_the_next_version() {
     let root = temp("izinler-python");
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_event(Event::Picked(Some((
         "imar.kek".into(),
         package("ornek-imar", |_| {}),
     ))));
     assert!(
-        gis.extensions.review.as_ref().unwrap().python,
+        app.extensions.review.as_ref().unwrap().python,
         "a first install offers them"
     );
-    let _ = gis.extensions_event(Event::Python(false));
-    let _ = gis.extensions_event(Event::Install);
+    let _ = app.extensions_event(Event::Python(false));
+    let _ = app.extensions_event(Event::Install);
     let newer = package("ornek-imar", |m| m["version"] = "9.9.9".into());
-    let _ = gis.extensions_event(Event::Picked(Some(("imar-9.9.9.kek".into(), newer))));
-    let pending = gis.extensions.review.as_ref().unwrap();
+    let _ = app.extensions_event(Event::Picked(Some(("imar-9.9.9.kek".into(), newer))));
+    let pending = app.extensions.review.as_ref().unwrap();
     assert!(
         pending.has_python && !pending.python,
         "declined before: declined now"
@@ -88,25 +88,25 @@ fn declined_python_contributions_stay_declined_at_the_next_version() {
 #[test]
 fn an_update_from_another_publisher_waits_for_the_persons_word() {
     let root = temp("yayimci");
-    let mut gis = app(&root);
-    install(&mut gis, "kent-rehberi.kek", package("ornek-kent", |_| {}));
+    let mut app = app(&root);
+    install(&mut app, "kent-rehberi.kek", package("ornek-kent", |_| {}));
     let other = package("ornek-kent", |m| {
         m["version"] = "1.1.0".into();
         m["publisherId"] = "baska-yayimci".into();
     });
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "kent-rehberi-1.1.0.kek".into(),
         other,
     ))));
     assert!(
-        gis.extensions
+        app.extensions
             .review
             .as_ref()
             .unwrap()
             .review
             .publisher_changed()
     );
-    let _ = gis
+    let _ = app
         .extension_review_window()
         .expect("the review over the manager");
     let version = |app: &App| {
@@ -119,11 +119,11 @@ fn an_update_from_another_publisher_waits_for_the_persons_word() {
             .version
             .clone()
     };
-    let _ = gis.extensions_event(Event::Install);
-    assert_eq!(version(&gis), "1.0.0", "not without the person's word");
-    assert!(gis.extensions.review.is_some(), "still in the review");
-    let _ = gis.extensions_event(Event::AcceptPublisher(true));
-    let _ = gis.extensions_event(Event::Install);
-    assert_eq!(version(&gis), "1.1.0");
+    let _ = app.extensions_event(Event::Install);
+    assert_eq!(version(&app), "1.0.0", "not without the person's word");
+    assert!(app.extensions.review.is_some(), "still in the review");
+    let _ = app.extensions_event(Event::AcceptPublisher(true));
+    let _ = app.extensions_event(Event::Install);
+    assert_eq!(version(&app), "1.1.0");
     let _ = std::fs::remove_dir_all(&root);
 }

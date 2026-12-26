@@ -54,7 +54,6 @@ fn drawing(app: &mut App) {
             {"name": "N", "unit": "drawing", "elements": [{"length": 0.0}, {"length": -2.0}]}
         ]);
     });
-    crate::files_testing::make_cad(app);
 }
 
 fn fit(app: &mut App, b: [f64; 4]) {

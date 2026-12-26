@@ -245,7 +245,6 @@ fn the_drawing_checks_eksik_kot_is_filled_by_its_button() {
         crate::files_testing::drive(app, task);
     };
     let mut app = app_after_picking();
-    crate::files_testing::make_cad(&mut app);
     let task = app.update(Message::Run("cad.inspect"));
     crate::files_testing::drive(&mut app, task);
     for e in [
@@ -313,7 +312,6 @@ fn a_multi_points_eksik_kot_has_no_fill() {
             "parts": [{"p": {"x": 64.0, "y": 24.0}}]}),
     );
     open(&mut app, objects);
-    crate::files_testing::make_cad(&mut app);
     let task = app.update(Message::Run("cad.inspect"));
     crate::files_testing::drive(&mut app, task);
     for e in [

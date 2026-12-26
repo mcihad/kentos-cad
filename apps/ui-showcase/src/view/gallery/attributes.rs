@@ -1,8 +1,8 @@
-//! Öznitelikler sayfası: nesne inceleyici, öznitelik tablosu, sorgu
-//! oluşturucu, parçalı seçim ve alan türleri.
+//! Öznitelikler sayfası: nesne inceleyici, öznitelik tablosu, parçalı
+//! seçim ve alan türleri.
 //!
 //! Örnekler aynı yapı envanterini paylaşır: tabloda tıklanan kayıt
-//! inceleyicide açılır, sorguya uyan kayıtlar tabloda vurgulanır.
+//! inceleyicide açılır.
 
 use iced::widget::text::Wrapping;
 use iced::widget::{column, container, row};
@@ -11,7 +11,6 @@ use iced::{Center, Element, Fill};
 use kentos_ui::attribute::{DateTime, Field, FieldKind, ObjectId, Value, text};
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
-use kentos_ui::spatial::SelectionMode;
 use kentos_ui::style;
 use kentos_ui::widget::cell::divider;
 use kentos_ui::widget::color::ColorPicker;
@@ -19,13 +18,12 @@ use kentos_ui::widget::inspector::Subject;
 use kentos_ui::widget::number::{self, units};
 use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{
-    Cell, Choice, DatePicker, Inspector, NumberInput, QueryBuilder, Segmented, Select, TimePicker,
-    Toolbar,
+    Cell, Choice, DatePicker, Inspector, NumberInput, Segmented, Select, TimePicker, Toolbar,
 };
 
 use super::{entry, pressed};
 use crate::app::{Showcase, TIME_ZONE};
-use crate::gallery::Demo;
+use crate::gallery::{Demo, PROJECTS};
 use crate::message::Message;
 
 /// İnceleyicinin kategorileri: başlık ve kapsadığı alanlar.
@@ -42,7 +40,7 @@ impl Showcase {
             entry(
                 "Nesne inceleyici",
                 "kentos_ui::widget::Inspector",
-                "CBS'nin öznitelik bölmesi ve CAD'in Özellikler paleti gibi: her alan \
+                "CAD'in Özellikler paleti gibi: her alan \
                  türü kendi düzenleyicisiyle. Üstte arama, kategorili ya da alfabetik görünüm \
                  ve boş alanları gizleme; kategoriler başlığa tıklanarak daralır. Değişen \
                  alanlar solda çizgiyle işaretlenir ve ↺ ile ilk değerine döner. Takvim, saat \
@@ -65,7 +63,7 @@ impl Showcase {
             entry(
                 "Çoklu seçim ve özel satırlar",
                 "kentos_ui::widget::inspector::{Subject, Inspector::varies, Inspector::row}",
-                "3B şehir modelinde üç yapı seçili. Değerleri farklı alanlar “Çeşitli” yazar; \
+                "Modelde üç yapı seçili. Değerleri farklı alanlar “Çeşitli” yazar; \
                  evet/hayır alanında hiçbir parça seçili değildir. Yazılan ya da seçilen değer \
                  üç yapıya da uygulanır ve alan ortak olur. Konum, dönüklük ve cephe rengi \
                  uygulamanın kendi düzenleyicileriyle eklenen satırlardır. Sayı alanlarının \
@@ -119,27 +117,13 @@ impl Showcase {
                 "kentos_ui::widget::Table, Toolbar",
                 "Araç çubuğu ve yatay kayan, sıralanabilir tablo. Başlığa tıklayarak \
                  sıralayın; satıra tıklayınca kayıt yukarıdaki inceleyicide açılır ve \
-                 kenarıyla işaretlenir. Aşağıdaki sorguya uyan satırlar seçili görünür.",
+                 kenarıyla işaretlenir.",
                 self.demo_table(),
                 Some(
                     "Table::new([\n    \
                      table::Column::new(\"Kat\").width(56).align_right()\n        \
                      .sortable(order, Message::Sort(2)),\n])\n\
                      .extend(rows)\n.horizontal()\n.height(196)",
-                ),
-            ),
-            entry(
-                "Sorgu oluşturucu",
-                "kentos_ui::widget::QueryBuilder",
-                "Öznitelikle seç ve tablo filtresi için koşullar. İşleçler alan türüne göre \
-                 değişir; seçenekli alanlarda değer açılır listeden seçilir. Metinler Türkçe \
-                 harf ve büyük/küçük harf duyarsız karşılaştırılır.",
-                self.demo_query(),
-                Some(
-                    "QueryBuilder::new(&schema, &query, Message::QueryEdited)\n\n\
-                     // update\n\
-                     query.apply(edit, &schema);\n\
-                     let found = records.filter(|values| query.matches(&schema, values));",
                 ),
             ),
             entry(
@@ -153,11 +137,11 @@ impl Showcase {
                  farklı değerleri gösterir.",
                 self.demo_segmented(),
                 Some(
-                    "Segmented::new(SelectionMode::ALL, mode, Message::ModeSelected)\n    \
+                    "Segmented::new(Mode::ALL, mode, Message::ModeSelected)\n    \
                      .icons([Icon::Select, Icon::Plus, Icon::Minus, Icon::Svg(INTERSECT)])\n    \
                      .width(Fill)\n\n\
                      Segmented::new(View::ALL, view, Message::ViewChosen).accent()\n\
-                     Segmented::optional(Hazard::ALL, None, Message::Hazard).compact()",
+                     Segmented::optional(Material::ALL, None, Message::Material).compact()",
                 ),
             ),
             entry(
@@ -191,7 +175,7 @@ impl Showcase {
                 .icon(Icon::Polygon)
                 .layer(iced::Color::from_rgb8(0x5a, 0x9c, 0xf0), "Yapılar")
                 .detail(format!("#{}", record + 1))
-                .action(Icon::Target, "Haritada göster", pressed("Haritada göster")),
+                .action(Icon::Target, "Çizimde göster", pressed("Çizimde göster")),
         );
 
         for (title, fields) in CATEGORIES {
@@ -205,8 +189,8 @@ impl Showcase {
                 let value = gallery.value(record, index);
 
                 inspector = match &field.kind {
-                    FieldKind::Object { target } => {
-                        inspector.object(index, field, value, self.candidates(target), true)
+                    FieldKind::Object { .. } => {
+                        inspector.object(index, field, value, projects(), true)
                     }
                     _ => inspector.field(index, field, value),
                 };
@@ -237,10 +221,7 @@ impl Showcase {
         .subject(
             Subject::new("3 yapı")
                 .icon(Icon::Cube)
-                .layer(
-                    iced::Color::from_rgb8(0xd9, 0x8c, 0x4a),
-                    "3B şehir › Yapılar",
-                )
+                .layer(iced::Color::from_rgb8(0xd9, 0x8c, 0x4a), "Model › Yapılar")
                 .detail("Çoklu seçim")
                 .action(
                     Icon::ZoomExtents,
@@ -249,7 +230,7 @@ impl Showcase {
                 ),
         );
 
-        for (title, fields) in [("Yapı", 0..5), ("Afet senaryosu", 5..9)] {
+        for (title, fields) in [("Yapı", 0..5), ("Cephe ve denetim", 5..9)] {
             inspector = inspector.category(title);
 
             for index in fields {
@@ -358,35 +339,22 @@ impl Showcase {
         .into()
     }
 
-    /// Bölgeler: renk örnekli ve şehir sayılı seçenekler.
+    /// Katlar: renk örnekli ve kotlu seçenekler.
     fn demo_select(&self) -> Element<'_, Message> {
-        let regions: Vec<Choice> = self
-            .layers
-            .get(1)
-            .map(|cities| {
-                cities
-                    .sublayers
-                    .iter()
-                    .enumerate()
-                    .map(|(index, sublayer)| {
-                        Choice::new(sublayer.name.clone())
-                            .color(sublayer.color)
-                            .detail(format!("{} şehir", cities.sublayer_features(index).count()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
+        let levels = self.gallery.floors.iter().map(|floor| {
+            Choice::new(floor.label.clone()).detail(format!("{:+.2}", floor.elevation))
+        });
 
         container(
-            Select::new(regions, self.gallery.picked_region, |index| {
-                Message::Gallery(Demo::RegionPicked(Some(index)))
+            Select::new(levels, self.gallery.picked_level, |index| {
+                Message::Gallery(Demo::LevelPicked(Some(index)))
             })
             .searchable(true)
-            .clear(Message::Gallery(Demo::RegionPicked(None)))
+            .clear(Message::Gallery(Demo::LevelPicked(None)))
             .action(
                 Icon::Target,
-                "Bölgeye yakınlaştır",
-                pressed("Bölgeye yakınlaştır"),
+                "Kata yakınlaştır",
+                pressed("Kata yakınlaştır"),
             ),
         )
         .width(260)
@@ -396,11 +364,6 @@ impl Showcase {
     fn demo_table(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
         let rows = gallery.rows();
-        let matched = rows
-            .iter()
-            .filter(|&&record| gallery.matches(record))
-            .count();
-
         let columns = gallery.schema.iter().enumerate().map(|(index, field)| {
             let title = match &field.unit {
                 Some(unit) => format!("{} ({unit})", field.name),
@@ -429,7 +392,6 @@ impl Showcase {
                 .map(|(index, field)| self.demo_cell(field, gallery.value(record, index)));
 
             table::Row::new(cells)
-                .selected(gallery.matches(record))
                 .current(record == gallery.record)
                 .on_press(Message::Gallery(Demo::RecordSelected(record)))
         });
@@ -439,10 +401,7 @@ impl Showcase {
                 Message::Gallery(Demo::SearchChanged(search))
             })
             .spacer()
-            .push(label::caption(format!(
-                "{} kayıt, {matched} tanesi sorguya uyuyor",
-                rows.len()
-            )));
+            .push(label::caption(format!("{} kayıt", rows.len())));
 
         container(column![
             toolbar,
@@ -460,7 +419,7 @@ impl Showcase {
 
     fn demo_cell<'a>(&'a self, field: &'a Field, value: &'a Value) -> Element<'a, Message> {
         let content = match (&field.kind, value) {
-            (FieldKind::Object { target }, Value::Object(id)) => city_name(self, target, *id),
+            (FieldKind::Object { .. }, Value::Object(id)) => project_name(*id),
             _ => field.format(value),
         };
 
@@ -490,61 +449,29 @@ impl Showcase {
         cell.wrapping(Wrapping::None).into()
     }
 
-    fn demo_query(&self) -> Element<'_, Message> {
-        let gallery = &self.gallery;
-        let problem = crate::view::query::problem(&gallery.query, &gallery.schema);
-        let matched = (0..gallery.records.len())
-            .filter(|&record| gallery.matches(record))
-            .count();
-
-        let expression = if gallery.query.is_empty() {
-            "Koşul yok".to_owned()
-        } else {
-            gallery.query.describe(&gallery.schema)
-        };
-
-        let outcome = match problem {
-            Some(problem) => problem.to_owned(),
-            None => format!("{matched} / {} kayıt eşleşiyor", gallery.records.len()),
-        };
-
-        column![
-            container(QueryBuilder::new(&gallery.schema, &gallery.query, |edit| {
-                Message::Gallery(Demo::QueryEdited(edit))
-            }))
-            .width(640),
-            container(
-                column![
-                    label::mono_caption(expression).style(style::text::default),
-                    label::caption(outcome),
-                ]
-                .spacing(4),
-            )
-            .padding([8, 10])
-            .width(640)
-            .style(style::container::field),
-        ]
-        .spacing(12)
-        .into()
-    }
-
     fn demo_segmented(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
         let mode = gallery.mode;
         let chosen = |slot: usize| gallery.segments[slot];
         let pick = |slot: usize| move |name: Named| Message::Gallery(Demo::Segment(slot, name.1));
 
-        let explanation = match mode {
-            SelectionMode::New => "Seçimi bulunan öğelerle değiştirir.",
-            SelectionMode::Add => "Bulunan öğeleri mevcut seçime ekler.",
-            SelectionMode::Remove => "Bulunan öğeleri mevcut seçimden çıkarır.",
-            SelectionMode::Intersect => "Seçimde yalnızca bulunan öğeleri bırakır.",
-        };
+        let modes = named(&[
+            "Yeni seçim",
+            "Seçime ekle",
+            "Seçimden çıkar",
+            "Seçim içinde",
+        ]);
+        let explanation = [
+            "Seçimi bulunan nesnelerle değiştirir.",
+            "Bulunan nesneleri mevcut seçime ekler.",
+            "Bulunan nesneleri mevcut seçimden çıkarır.",
+            "Seçimde yalnızca bulunan nesneleri bırakır.",
+        ][mode];
 
         let views = named(&["Plan", "3B", "Kesit"]);
         let windows = named(&["Pencere", "Kesişen", "Çokgen", "Çit"]);
         let aligns = named(&["Sola", "Ortaya", "Sağa"]);
-        let hazards = named(&["Deprem", "Sel", "Yangın"]);
+        let materials = named(&["Beton", "Tuğla", "Ahşap"]);
 
         let example =
             |title: &'static str, note: &'static str, control: Element<'static, Message>| {
@@ -563,8 +490,8 @@ impl Showcase {
                 "İkonlu, tam genişlik",
                 "Parçalar genişliği eşit paylaşır.",
                 column![
-                    Segmented::new(SelectionMode::ALL, mode, |mode| {
-                        Message::Gallery(Demo::ModeSelected(mode))
+                    Segmented::new(modes.clone(), modes[mode], |mode: Named| {
+                        Message::Gallery(Demo::ModeSelected(mode.1))
                     })
                     .icons([Icon::Select, Icon::Plus, Icon::Minus, Icon::Svg(INTERSECT)])
                     .width(Fill),
@@ -621,13 +548,16 @@ impl Showcase {
                 "Seçimsiz ve devre dışı",
                 "Çoklu seçimde değerler farklıysa hiçbiri seçili değildir.",
                 row![
-                    Segmented::optional(hazards.clone(), chosen(3).map(|i| hazards[i]), pick(3))
-                        .icons([Icon::Svg(QUAKE), Icon::Svg(FLOOD), Icon::Svg(FIRE)]),
+                    Segmented::optional(
+                        materials.clone(),
+                        chosen(3).map(|i| materials[i]),
+                        pick(3)
+                    ),
                     Segmented::new_with(
-                        SelectionMode::ALL,
-                        SelectionMode::New,
-                        |mode| Message::Gallery(Demo::ModeSelected(mode)),
-                        |mode| matches!(mode, SelectionMode::New | SelectionMode::Add),
+                        modes.clone(),
+                        modes[0],
+                        |mode: Named| Message::Gallery(Demo::ModeSelected(mode.1)),
+                        |mode: Named| mode.1 < 2,
                     )
                     .compact(),
                 ]
@@ -701,7 +631,7 @@ fn named(names: &[&'static str]) -> Vec<Named> {
         .collect()
 }
 
-// Örneklerin ikonları, web setinin 20×20 ızgarasında.
+// Örneklerin ikonları, 20×20 ızgarada.
 const INTERSECT: &str = r#"<rect x="3" y="3.5" width="9" height="9" rx="1"/><rect x="8" y="7.5" width="9" height="9" rx="1"/><rect x="8" y="7.5" width="4" height="5" fill="currentColor" fill-opacity="0.35" stroke="none"/>"#;
 const PLAN: &str = r#"<path d="M3.5 4.5h13v11h-13z"/><path d="M3.5 10.5h6v5M12 4.5v6h4.5"/>"#;
 const SECTION: &str = r#"<path d="M3 16.5h14"/><path d="M5 16.5V8.5l5-4 5 4v8"/><path d="M2.5 11.5h15" stroke-dasharray="2 2"/>"#;
@@ -713,18 +643,21 @@ const FENCE: &str = r#"<path d="M3 14l4-7 4 5 6-7"/>"#;
 const ALIGN_LEFT: &str = r#"<path d="M4 5h12M4 9h8M4 13h12M4 17h7"/>"#;
 const ALIGN_CENTER: &str = r#"<path d="M4 5h12M6 9h8M4 13h12M6.5 17h7"/>"#;
 const ALIGN_RIGHT: &str = r#"<path d="M4 5h12M8 9h8M4 13h12M9 17h7"/>"#;
-const QUAKE: &str = r#"<path d="M2 10.5h3l2-5.5 3 11 2-8 2 4.5h4"/>"#;
-const FLOOD: &str = r#"<path d="M2.5 8c2-1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 5 0M2.5 13c2-1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 5 0"/>"#;
-const FIRE: &str = r#"<path d="M10 17.5c-3 0-5-2-5-5 0-3 3-4 3-7.5 2 1 3.5 3 3.5 5.5 1-1 1.5-2 1.5-3 2 1.5 2 3.5 2 5 0 3-2 5-5 5z"/>"#;
-
-/// Başvurulan şehrin adı; bulunamazsa "#numara".
-fn city_name(showcase: &Showcase, target: &str, id: ObjectId) -> String {
-    showcase
-        .layers
+/// Başvuru alanının adayları.
+fn projects() -> Vec<(ObjectId, String)> {
+    PROJECTS
         .iter()
-        .find(|layer| layer.name == target)
-        .and_then(|layer| layer.feature(id).map(|feature| layer.label(feature)))
-        .unwrap_or_else(|| format!("#{id}"))
+        .enumerate()
+        .map(|(index, name)| (ObjectId(index as u64 + 1), (*name).to_owned()))
+        .collect()
+}
+
+/// Başvurulan projenin adı; bulunamazsa "#numara".
+fn project_name(id: ObjectId) -> String {
+    projects()
+        .into_iter()
+        .find(|(candidate, _)| *candidate == id)
+        .map_or_else(|| format!("#{id}"), |(_, name)| name)
 }
 
 /// Örnek tablonun sütun genişlikleri.
@@ -772,7 +705,7 @@ fn editor_table<'a>() -> Element<'a, Message> {
             ("Saat", "Saat ve dakika ızgarası, \"Şimdi\""),
             (
                 "Nesne başvurusu",
-                "Aranabilir liste, haritadan seçme, başvuruya git",
+                "Aranabilir liste, çizimden seçme, başvuruya git",
             ),
             ("Salt okunur", "Kilitli ve sönük"),
         ]
@@ -785,9 +718,9 @@ fn editor_table<'a>() -> Element<'a, Message> {
 
 /// Alan ve metin fonksiyonlarının canlı sonuçları.
 fn field_examples<'a>() -> Element<'a, Message> {
-    let population = Field::integer("Nüfus").unit("kişi");
+    let capacity = Field::integer("Kapasite").unit("kişi");
     let height = Field::real("Yükseklik", 1).unit("m");
-    let plate = Field::integer("Plaka").between(1, 81);
+    let storeys = Field::integer("Kat").between(1, 81);
     let usage = Field::choice("Kullanım", ["Konut", "Ticaret"]);
     let permit = Field::date("Ruhsat");
 
@@ -798,8 +731,8 @@ fn field_examples<'a>() -> Element<'a, Message> {
 
     let examples = [
         (
-            "population.format_with_unit(&Value::Integer(15_840_900))",
-            population.format_with_unit(&Value::Integer(15_840_900)),
+            "capacity.format_with_unit(&Value::Integer(1_240))",
+            capacity.format_with_unit(&Value::Integer(1_240)),
         ),
         (
             "height.format_with_unit(&Value::Real(1234.5))",
@@ -817,7 +750,10 @@ fn field_examples<'a>() -> Element<'a, Message> {
             "usage.parse(\"konut\")",
             shown(usage.parse("konut"), &usage),
         ),
-        ("plate.parse(\"82\")", shown(plate.parse("82"), &plate)),
+        (
+            "storeys.parse(\"82\")",
+            shown(storeys.parse("82"), &storeys),
+        ),
         (
             "text::compare(\"Çınar\", \"Cadde\")",
             format!("{:?}", text::compare("Çınar", "Cadde")),

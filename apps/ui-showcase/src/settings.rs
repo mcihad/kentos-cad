@@ -1,17 +1,15 @@
-//! Kalıcı ayarlar: tema, vurgu rengi, harita zemini, yazı ve yuva.
+//! Kalıcı ayarlar: tema, vurgu rengi ve yazı.
 //!
 //! Ayarlar kullanıcının ayar klasöründe (`kentos_launch::folders`) düz bir
 //! metin dosyasında, `ayarlar`da tutulur:
 //!
 //! ```text
-//! # KentOS CAD ayarları
+//! # KentOS UI vitrininin ayarları
 //! tema = gece
 //! vurgu = turuncu
-//! harita-zemini = siyah
 //! yazi-ailesi = inter
 //! es-aralikli = ibm-plex-mono
 //! yazi-boyutu = 14
-//! yuva = sol 260: ; sag 360: katmanlar* @0.45 / ozellikler* @0.55; alt 252: tablo* gorevler @1.00
 //! ```
 //!
 //! Bilinmeyen anahtarlar ve bozuk değerler yok sayılır; eksik ayar
@@ -21,36 +19,16 @@ use std::path::{Path, PathBuf};
 use std::{fs, io};
 
 use kentos_launch::folders::Folder;
-use kentos_ui::spatial::model_space::Backdrop;
 use kentos_ui::theme::typography::{Family, Mono, Typography};
 use kentos_ui::theme::{Accent, Mode};
-use kentos_ui::widget::Docks;
-
-use crate::message::DockPanel;
 
 /// Uygulamanın saklanan ayarları.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
     pub mode: Mode,
     /// Vurgu rengi: hazır renk ya da #RRGGBB.
     pub accent: Accent,
-    /// Harita zemini; varsayılanı temaya uyar.
-    pub backdrop: Backdrop,
     pub typography: Typography,
-    /// Yuvadaki panellerin yerleşimi.
-    pub docks: Docks<DockPanel>,
-}
-
-impl Default for Settings {
-    fn default() -> Self {
-        Self {
-            mode: Mode::default(),
-            accent: Accent::default(),
-            backdrop: Backdrop::default(),
-            typography: Typography::default(),
-            docks: DockPanel::layout(),
-        }
-    }
 }
 
 impl Settings {
@@ -102,11 +80,6 @@ impl Settings {
                         settings.accent = accent;
                     }
                 }
-                "harita-zemini" => {
-                    if let Some(backdrop) = Backdrop::parse(value) {
-                        settings.backdrop = backdrop;
-                    }
-                }
                 "yazi-ailesi" => {
                     if let Some(family) = Family::ALL
                         .into_iter()
@@ -132,11 +105,6 @@ impl Settings {
                         .clamped();
                     }
                 }
-                "yuva" => {
-                    if let Some(docks) = Docks::load(value, DockPanel::parse) {
-                        settings.docks = docks;
-                    }
-                }
                 _ => {}
             }
         }
@@ -148,14 +116,12 @@ impl Settings {
         let mode = mode_key(self.mode);
 
         format!(
-            "# KentOS CAD ayarları\ntema = {mode}\nvurgu = {}\nharita-zemini = {}\nyazi-ailesi = {}\n\
-             es-aralikli = {}\nyazi-boyutu = {}\nyuva = {}\n",
+            "# KentOS UI vitrininin ayarları\ntema = {mode}\nvurgu = {}\nyazi-ailesi = {}\n\
+             es-aralikli = {}\nyazi-boyutu = {}\n",
             self.accent.key(),
-            self.backdrop.key(),
             key_of(self.typography.family.name()),
             key_of(self.typography.mono.name()),
             self.typography.size,
-            self.docks.save(|panel| panel.key().to_owned()),
         )
     }
 }
@@ -178,9 +144,6 @@ fn key_of(name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use iced::{Point, Rectangle, Size};
-    use kentos_ui::widget::docking::{self, Side};
-
     use super::*;
 
     #[test]
@@ -188,58 +151,28 @@ mod tests {
         let settings = Settings {
             mode: Mode::Night,
             accent: Accent::Custom(0xff8800),
-            backdrop: Backdrop::Black,
             typography: Typography {
                 family: Family::PlusJakartaSans,
                 mono: Mono::JetBrainsMono,
                 size: 15.0,
             },
-            docks: {
-                let mut docks = DockPanel::layout();
-                docks.set_size(Side::Right, 410.0);
-                docks.update(docking::Event::Collapsed(
-                    docking::Slot::Docked(Side::Right, 0),
-                    true,
-                ));
-                docks.close(DockPanel::Tasks);
-                docks.float(
-                    DockPanel::Table,
-                    Rectangle::new(Point::new(120.0, 80.0), Size::new(600.0, 300.0)),
-                );
-                docks
-            },
         };
 
-        // Kapanan panelin kenarı saklanmaz; yeniden açılınca kendi
-        // kenarına döner.
-        let mut expected = settings.clone();
-        expected.docks = Docks::load(
-            &settings.docks.save(|panel| panel.key().to_owned()),
-            DockPanel::parse,
-        )
-        .expect("yerleşim");
-
-        assert_eq!(Settings::parse(&settings.render()), expected);
-        assert_eq!(
-            expected.docks.slot(DockPanel::Table),
-            Some(docking::Slot::Floating(0))
-        );
+        assert_eq!(Settings::parse(&settings.render()), settings);
     }
 
     #[test]
     fn broken_lines_keep_the_defaults() {
         let settings = Settings::parse(
             "# yorum\ntema = mor\nyazi-ailesi = comic-sans\nyazi-boyutu = 99\nbilinmeyen = 1\n\
-             bozuk satır\nyuva = bozuk\nvurgu = eflatun\nharita-zemini = mavi",
+             bozuk satır\nvurgu = eflatun",
         );
 
         assert_eq!(settings.mode, Mode::Dark);
         assert_eq!(settings.accent, Accent::Navy);
-        assert_eq!(settings.backdrop, Backdrop::Theme);
         // The default typeface, the product's (docs/adr/0126).
         assert_eq!(settings.typography.family, Family::PlusJakartaSans);
         assert_eq!(settings.typography.size, 18.0);
-        assert_eq!(settings.docks, DockPanel::layout());
     }
 
     #[test]
@@ -249,12 +182,10 @@ mod tests {
         let settings = Settings {
             mode: Mode::Dark,
             accent: Accent::Violet,
-            backdrop: Backdrop::Paper,
             typography: Typography {
                 family: Family::Inter,
                 ..Typography::DEFAULT
             },
-            docks: DockPanel::layout(),
         };
 
         settings.save(&path).expect("ayar dosyası yazılamadı");

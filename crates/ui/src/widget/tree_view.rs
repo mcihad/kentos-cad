@@ -3,12 +3,12 @@
 //!
 //! ```text
 //! Ad                                  Öğe  Opak.
-//! ▾ ☑ ▭ Türkiye                        50
-//! │ ▾ ☑ ▭ Yerleşim                     26
-//! │ │ ▾ ☑ ● Şehirler                   16  100%
-//! │ │ │   ☑ ■ Marmara                   2
-//! │ │ │   ☐ ■ Ege                       1
-//! │ ▸ ☑ ▭ Ulaşım                        7
+//! ▾ ☑ ▭ Zemin kat                      50
+//! │ ▾ ☑ ▭ Mimari                       26
+//! │ │ ▾ ☑ ━ Duvarlar                   16  100%
+//! │ │ │   ☑ ■ Dış duvar                 2
+//! │ │ │   ☐ ■ Bölme duvar               1
+//! │ ▸ ☑ ▭ Tesisat                       7
 //! ```
 //!
 //! İlk sütun ağacı taşır: girinti çizgileri, açma/kapama oku, isteğe bağlı
@@ -21,11 +21,11 @@
 //!     tree_view::Column::new("Öğe").width(28).align_right(),
 //! ])
 //! .push(
-//!     Node::new("Yerleşim")
+//!     Node::new("Mimari")
 //!         .icon(icon(Icon::Folder))
 //!         .check(group.visible, Message::GroupChecked(id))
 //!         .expanded(group.expanded, Message::GroupToggled(id))
-//!         .push(Node::new("Şehirler").cells([count.into()])),
+//!         .push(Node::new("Duvarlar").cells([count.into()])),
 //! )
 //! ```
 //!
@@ -170,7 +170,7 @@ impl<Message> Toggle<Message> {
         Self::new(
             selectable,
             (Icon::Select, Icon::NoSelect),
-            ("Seçilebilir", "Seçilemez: haritada tıklanınca seçilmez"),
+            ("Seçilebilir", "Seçilemez: çizimde tıklanınca seçilmez"),
             message,
         )
     }

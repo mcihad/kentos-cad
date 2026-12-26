@@ -30,8 +30,8 @@ sürecinde ve kendi Python ortamında çalışır. Ayrı süreç bir korumalı a
   sınıfları `factsApi`, şeması `factsSchema`): geometriyi yeniden hesaplamayın. Kural yazamaz; bulgu
   `ext.AuditFinding(message, severity="error"|"warning"|"info", feature_id, fix=ext.SemanticFix(title, command,
   args))`. Düzeltmeyi kullanıcı uygular (tek geri alma adımı; yalnız `document.write` izinli eklentide).
-- `@ext.map_tool("kimlik")` → `entrypoints.mapTools` (`capture`: point, line, polygon, rectangle,
-  orientedRectangle, circle): `def f(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult`; `ctx.add_feature(katman, sekil,
+- `@ext.drawing_tool("kimlik")` → `entrypoints.drawingTools` (`capture`: point, line, polygon, rectangle,
+  orientedRectangle, circle): `def f(ctx: ext.DrawingToolContext, sekil: ext.Shape) -> ext.CommandResult`; `ctx.add_feature(katman, sekil,
   öznitelikler)`. Şekli KentOS çizer (kenetleme, yazılan koordinat), kod yerleştirir.
 
 ### Katman şeması (`schema.json`)
@@ -40,7 +40,7 @@ Eklentinin katmanları `schema.json`'da bildirilir (manifestte `"schemaFile": "s
 çizime kurar: `@ext.command("katmanlari-kur") def f(ctx): return ctx.apply_declarative_schema("schema.json")`
 (`document.write` ister). Biçim `kentos.layerSchema` 1, sözcükler KentOS'un:
 
-- `layers`: her biri `name` (çizimdeki **kimliği**, `layer.id`: küçük harf, rakam, `_`; harita aracı ve denetim
+- `layers`: her biri `name` (çizimdeki **kimliği**, `layer.id`: küçük harf, rakam, `_`; çizim aracı ve denetim
   katmanı bununla bulur: `ctx.add_feature("mezar_yeri", …)`, `facts.features("mezar_yeri")`; bir komut
   `ctx.doc.layer("mezar_yeri")` ile, nesnelerini `ctx.doc.entities(layer="mezar_yeri")` ile okur), `title` (görünen
   adı, `layer.name`: "Mezar yeri"; katman ağacında adla aramak kimliği bulmaz), `geometry` (point, line, area,
@@ -168,7 +168,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 - `ui.panel`: Panel ekler (kapsam: plugin-owned)
 - `ui.contextMenu`: Sağ tık menüsüne öğe ekler (kapsam: plugin-owned)
 - `audit.provider`: Denetim ekler (kapsam: plugin-owned)
-- `mapTool`: Harita aracı ekler (kapsam: plugin-owned)
+- `drawingTool`: Çizim aracı ekler (kapsam: plugin-owned)
 - `files.userSelected`: Sizin seçtiğiniz dosyaları okur (kapsam: user-selected)
 - `files.userSelectedWrite`: Sizin seçtiğiniz yere dosya yazar (kapsam: user-selected)
 - `network`: İnternete bağlanır (kapsam: plugin-owned)
@@ -177,7 +177,7 @@ bütün panel `ui.panel(başlık, bileşenler)`); panelin şemasından üretilir
 
 - **command**: manifestte `entrypoints.commands`, işareti `@ext.command`; ister: document.read ya da document.write (çizime erişirse)
 - **audit**: manifestte `entrypoints.audits`, işareti `@ext.audit`, `examples`: `audits/<kimlik>.examples.json`; ister: audit.provider
-- **mapTool**: manifestte `entrypoints.mapTools`, işareti `@ext.map_tool`; ister: mapTool, document.write
+- **drawingTool**: manifestte `entrypoints.drawingTools`, işareti `@ext.drawing_tool`; ister: drawingTool, document.write
 - **panel**: manifestte `entrypoints.panels`, `file`: `ui/<kimlik>.panel.json`; ister: ui.panel. Bildirimsel bileşenler; düğmesi bir komutu panelin değerleriyle (ctx.params) çalıştırır, satırlar tabloya.
 - **schema**: manifestte `schemaFile`, `file`: `schema.json`; ister: document.write (kuran komut için). Katmanlar, alanları, değer listeleri; bir komut ctx.apply_declarative_schema("schema.json") ile kurar.
 - **ribbonTab**: manifestte `contributions.ribbonTabs`; ister: ui.ribbonTab. Yalnız dikey eklenti (kind: vertical); öğe her katkıyı (command, panel, audit…) açar.
@@ -217,8 +217,8 @@ def audit(local: str) -> Callable[[F], F]:
     """An audit rule (``entrypoints.audits``)."""
 
 
-def map_tool(local: str) -> Callable[[F], F]:
-    """A map tool (``entrypoints.mapTools``)."""
+def drawing_tool(local: str) -> Callable[[F], F]:
+    """A drawing tool (``entrypoints.drawingTools``)."""
 
 
 def marked(fn: Any) -> tuple[str, str] | None:
@@ -327,7 +327,7 @@ def polygon(pts: Iterable[Any], holes: Iterable[Iterable[Any]] = ()) -> dict[str
 
 
 class Shape:
-    """A shape the user drew with an extension's map tool, as GeoJSON (``__geo_interface__``, RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords, with ``circle`` its centre and radius), in the project's plane: x east, y north, metres."""
+    """A shape the user drew with an extension's drawing tool, as GeoJSON (``__geo_interface__``, RFC 7946): a ``Point``, a ``LineString`` or a ``Polygon`` (a rectangle's four corners; a circle's ring of chords, with ``circle`` its centre and radius), in the project's plane: x east, y north, metres."""
     type: str
     coordinates: Any
     #: A circle's centre ``(x, y)`` and radius, when the tool drew a circle; none otherwise.
@@ -340,8 +340,8 @@ class Shape:
         """Its corners in order: a point's one, a line's, an area's outer ring without its closing repeat."""
 
 
-class MapToolContext(CommandContext):
-    """A map tool's context: a command's, and the writes of what the user drew."""
+class DrawingToolContext(CommandContext):
+    """A drawing tool's context: a command's, and the writes of what the user drew."""
     def add_feature(self, layer: str, shape: Any, attrs: dict[str, Any] | None = None) -> CommandResult:
         """Writes ``shape`` (a :class:`Shape`, any GeoJSON geometry or anything with ``__geo_interface__``) as a new object of ``layer`` (its id, or its name when only one layer has it) with ``attrs``, and says what it wrote: an area for a polygon, a line for a line string, a point for a point."""
 

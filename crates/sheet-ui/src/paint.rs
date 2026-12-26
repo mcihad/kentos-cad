@@ -15,7 +15,7 @@
 //!   a canvas without its image codecs (the `image` crate, not in this
 //!   build); the cells give the same pixels on both renderers, with no
 //!   smoothing when magnified.
-//! - A map's content is the host's ([`MapPainter`]): the stage paints maps on
+//! - A viewport's content is the host's ([`ViewportPainter`]): the stage paints viewports on
 //!   canvases of their own, kept while their view does not change
 //!   ([`Plan`]); a thumbnail draws a placeholder; an export paints them in
 //!   place.
@@ -25,12 +25,12 @@ use std::f64::consts::TAU;
 use iced::widget::canvas::{self, Frame, LineCap, LineDash, LineJoin, Path, Text};
 use iced::widget::text::{Alignment, LineHeight, Shaping};
 use iced::{Color, Pixels, Point, Radians, Rectangle, Size, Vector, alignment};
-use kentos_sheet::display::{ArcSeg, DisplayList, MapPrim, Prim, Seg, TextPrim};
+use kentos_sheet::display::{ArcSeg, DisplayList, Prim, Seg, TextPrim, ViewportPrim};
 use kentos_sheet::style::{self as sheet_style, Stroke, TextStyle};
 use kentos_sheet::units::{Mdeg, PointUm, RectUm, Um};
 
 use crate::fonts;
-use crate::painter::{MapPainter, MapRequest};
+use crate::painter::{ViewportPainter, ViewportRequest};
 use crate::pictures::Raster;
 
 /// Micrometres on the paper to pixels: `px = origin + µm × k`.
@@ -126,7 +126,7 @@ fn faded(c: Color, alpha: f32) -> Color {
     }
 }
 
-// ── The plan: the list cut at its maps ───────────────────────────────────
+// ── The plan: the list cut at its viewports ───────────────────────────────────
 
 /// A primitive to paint, with the clip it is in and its groups' opacity.
 #[derive(Clone, Debug, PartialEq)]
@@ -137,7 +137,7 @@ pub struct Entry {
 }
 
 /// A clip on the paper: a rectangle and its turn about its own middle (a
-/// turned map frame's box, a turned picture's), as the core pushes it.
+/// turned viewport's box, a turned picture's), as the core pushes it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ClipBox {
     pub rect: RectUm,
@@ -226,15 +226,15 @@ impl Clip {
     }
 }
 
-/// The paper's primitives between its maps: `layers[0]` under the first
-/// map, `layers[i]` between map `i - 1` and map `i`, the last over every
-/// map. The stage paints each layer on its own canvas and each map on one
-/// of its own between them, so a map's content keeps its place in the
+/// The paper's primitives between its viewports: `layers[0]` under the first
+/// viewport, `layers[i]` between viewport `i - 1` and viewport `i`, the last over every
+/// viewport. The stage paints each layer on its own canvas and each viewport on one
+/// of its own between them, so a viewport's content keeps its place in the
 /// drawing order and is painted again only when its own view changes.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Plan {
     pub layers: Vec<Vec<Entry>>,
-    pub maps: Vec<Entry>,
+    pub viewports: Vec<Entry>,
 }
 
 /// The intersection of two clip rectangles (an empty one when they do not meet).
@@ -246,16 +246,16 @@ fn meet(a: &RectUm, b: &RectUm) -> RectUm {
     RectUm::from_edges(l, t, r, bo)
 }
 
-/// The list's plan: every primitive with its clip and opacity, cut at the maps and the
-/// pictures. A map or a picture stands between two layers (`maps`, after the layer of its
+/// The list's plan: every primitive with its clip and opacity, cut at the viewports and the
+/// pictures. A viewport or a picture stands between two layers (`viewports`, after the layer of its
 /// index): a renderer draws a canvas's pictures over its shapes, so a picture drawn in a layer
 /// of its own keeps its place in the drawing order (what comes after it is over it).
 pub fn plan(list: &DisplayList) -> Plan {
     let mut out = Plan {
         layers: vec![Vec::new()],
-        maps: Vec::new(),
+        viewports: Vec::new(),
     };
-    // The clips in force: upright ones meet; a turned one (a turned map's or picture's box) is
+    // The clips in force: upright ones meet; a turned one (a turned viewport's or picture's box) is
     // the innermost turned clip, whole (two turned boxes do not meet in a rectangle; the core
     // does not nest them).
     let mut clips: Vec<ClipBox> = Vec::new();
@@ -282,8 +282,8 @@ pub fn plan(list: &DisplayList) -> Plan {
             Prim::PopGroup(_) => {
                 alphas.pop();
             }
-            Prim::Map(_) | Prim::Image(_) => {
-                out.maps.push(Entry {
+            Prim::Viewport(_) | Prim::Image(_) => {
+                out.viewports.push(Entry {
                     prim: i,
                     clip,
                     alpha,
@@ -306,15 +306,15 @@ pub fn plan(list: &DisplayList) -> Plan {
 
 // ── Painting ─────────────────────────────────────────────────────────────
 
-/// What a map frame is filled with when it is painted in place.
+/// What a viewport is filled with when it is painted in place.
 #[derive(Clone, Copy)]
-pub enum Maps<'a> {
-    /// Nothing (the stage paints maps on canvases of their own).
+pub enum Viewports<'a> {
+    /// Nothing (the stage paints viewports on canvases of their own).
     Skip,
-    /// A light box saying “Harita” (a thumbnail, a frame with no place yet).
+    /// A light box saying “Görünüm” (a thumbnail, a frame with no place yet).
     Placeholder,
     /// The host's content; `export` asks for the printed look.
-    Painter(&'a dyn MapPainter, bool),
+    Painter(&'a dyn ViewportPainter, bool),
 }
 
 /// The pictures of the book, decoded.
@@ -333,18 +333,18 @@ pub fn paint_all(
     list: &DisplayList,
     xf: &Xf,
     pictures: Pictures<'_>,
-    maps: Maps<'_>,
+    viewports: Viewports<'_>,
     opts: Options,
 ) {
     paper(frame, list, xf);
     let plan = plan(list);
     for (i, layer) in plan.layers.iter().enumerate() {
         paint_entries(frame, list, layer, xf, pictures, opts);
-        let Some(m) = plan.maps.get(i) else {
+        let Some(m) = plan.viewports.get(i) else {
             continue;
         };
         match list.prims.get(m.prim) {
-            Some(Prim::Map(mp)) => paint_map_in_place(frame, mp, xf, maps, m.alpha),
+            Some(Prim::Viewport(mp)) => paint_viewport_in_place(frame, mp, xf, viewports, m.alpha),
             Some(Prim::Image(_)) => {
                 paint_entries(frame, list, std::slice::from_ref(m), xf, pictures, opts);
             }
@@ -421,7 +421,7 @@ fn paint_prim(
                 None => missing_picture(frame, rect, img.rotation, opacity),
             }
         }
-        Prim::Map(_)
+        Prim::Viewport(_)
         | Prim::PushClip(_)
         | Prim::PopClip(_)
         | Prim::PushGroup(_)
@@ -430,7 +430,7 @@ fn paint_prim(
 }
 
 /// Straight RGBA pixels `width` × `height`, row by row, drawn over `rect` smoothed: a picture a
-/// map's painter drew itself (a map whose drawing has something no vector writes). A renderer
+/// viewport's painter drew itself (a viewport whose drawing has something no vector writes). A renderer
 /// draws a canvas's pictures over its shapes and under its text.
 pub fn draw_pixels(frame: &mut Frame, rect: Rectangle, width: u32, height: u32, rgba: Vec<u8>) {
     if width == 0 || height == 0 || rgba.len() != width as usize * height as usize * 4 {
@@ -445,17 +445,23 @@ pub fn draw_pixels(frame: &mut Frame, rect: Rectangle, width: u32, height: u32, 
     );
 }
 
-/// A map frame painted in the frame itself (a thumbnail, an export).
-pub fn paint_map_in_place(frame: &mut Frame, m: &MapPrim, xf: &Xf, maps: Maps<'_>, alpha: f32) {
+/// A viewport painted in the frame itself (a thumbnail, an export).
+pub fn paint_viewport_in_place(
+    frame: &mut Frame,
+    m: &ViewportPrim,
+    xf: &Xf,
+    viewports: Viewports<'_>,
+    alpha: f32,
+) {
     let rect = xf.rect(&m.clip);
     if rect.width < 1.0 || rect.height < 1.0 {
         return;
     }
-    match maps {
-        Maps::Skip => {}
-        Maps::Placeholder => placeholder_mapped(frame, rect, m, alpha),
-        Maps::Painter(painter, export) => {
-            let request = MapRequest::of(m, rect.size(), xf.k, export);
+    match viewports {
+        Viewports::Skip => {}
+        Viewports::Placeholder => placeholder_mapped(frame, rect, m, alpha),
+        Viewports::Painter(painter, export) => {
+            let request = ViewportRequest::of(m, rect.size(), xf.k, export);
             // The painter keeps to the frame's own box; a turned frame reaches past the upright one.
             let around = xf.rect(&kentos_sheet::units::rotated_bounds(&m.clip, m.rotation));
             let painted = frame.with_clip(around, |f| {
@@ -472,17 +478,17 @@ pub fn paint_map_in_place(frame: &mut Frame, m: &MapPrim, xf: &Xf, maps: Maps<'_
     }
 }
 
-fn placeholder_mapped(frame: &mut Frame, rect: Rectangle, map: &MapPrim, alpha: f32) {
+fn placeholder_mapped(frame: &mut Frame, rect: Rectangle, viewport: &ViewportPrim, alpha: f32) {
     frame.with_save(|f| {
         f.translate(Vector::new(rect.x, rect.y));
-        if map.rotation != 0 {
-            turn_about(f, rect.size(), map.rotation);
+        if viewport.rotation != 0 {
+            turn_about(f, rect.size(), viewport.rotation);
         }
         placeholder_shaped(
             f,
             Rectangle::new(Point::ORIGIN, rect.size()),
             alpha,
-            &map.clip_shape,
+            &viewport.clip_shape,
         );
     });
 }
@@ -495,7 +501,7 @@ pub(crate) fn turn_about(f: &mut Frame, size: Size, rotation: Mdeg) {
     f.translate(Vector::new(-c.x, -c.y));
 }
 
-/// The light box of a map with no content: the SVG's “harita”.
+/// The light box of a viewport with no content: the SVG's “görünüm”.
 pub fn placeholder(frame: &mut Frame, rect: Rectangle, alpha: f32) {
     placeholder_shaped(frame, rect, alpha, &kentos_sheet::clip::Clip::Frame);
 }
@@ -1310,7 +1316,7 @@ mod tests {
         );
     }
 
-    /// A picture stands between two layers, as a map does: what is drawn after it is over it.
+    /// A picture stands between two layers, as a viewport does: what is drawn after it is over it.
     #[test]
     fn a_picture_has_a_layer_of_its_own() {
         use kentos_sheet::display::{ImagePrim, RectPrim};
@@ -1350,10 +1356,10 @@ mod tests {
             p.layers.iter().map(prims).collect::<Vec<_>>(),
             [vec![0], vec![2]]
         );
-        assert_eq!(p.maps.iter().map(|e| e.prim).collect::<Vec<_>>(), [1]);
+        assert_eq!(p.viewports.iter().map(|e| e.prim).collect::<Vec<_>>(), [1]);
     }
 
-    /// A turned clip (a turned map frame's box, where its karelaj is drawn)
+    /// A turned clip (a turned viewport's box, where its karelaj is drawn)
     /// cuts a fill and a line to the turned box: not to the upright one, nor
     /// to the box around it.
     #[test]
@@ -1504,9 +1510,9 @@ mod tests {
     }
 
     #[test]
-    fn the_plan_cuts_the_list_at_its_maps_and_carries_clips_and_opacity() {
-        use kentos_sheet::display::{ClipPrim, GroupPrim, ItemTag, MapViewPrim, RectPrim};
-        use kentos_sheet::kinds::MapLayers;
+    fn the_plan_cuts_the_list_at_its_viewports_and_carries_clips_and_opacity() {
+        use kentos_sheet::display::{CameraPrim, ClipPrim, GroupPrim, ItemTag, RectPrim};
+        use kentos_sheet::kinds::ViewportLayers;
         let rect = |id: &str| {
             Prim::Rect(RectPrim {
                 item: id.into(),
@@ -1517,7 +1523,7 @@ mod tests {
                 stroke: None,
             })
         };
-        let map = Prim::Map(MapPrim {
+        let viewport = Prim::Viewport(ViewportPrim {
             clip_shape: Default::default(),
             layer_overrides: Vec::new(),
             phase: None,
@@ -1530,15 +1536,14 @@ mod tests {
             item: "m".into(),
             clip: RectUm::new(0, 0, 100, 100),
             rotation: 0,
-            view: MapViewPrim {
+            view: CameraPrim {
                 annotation_scale: None,
                 center: None,
                 scale: 1000.0,
                 rotation: 0,
             },
-            layers: MapLayers::default(),
+            layers: ViewportLayers::default(),
             level: None,
-            crs: None,
             extent: None,
         });
         let list = DisplayList {
@@ -1554,7 +1559,7 @@ mod tests {
                     item: "g".into(),
                     opacity: 50,
                 }),
-                map,
+                viewport,
                 Prim::PushClip(ClipPrim {
                     item: "m".into(),
                     rect: RectUm::new(10, 10, 50, 50),
@@ -1568,10 +1573,10 @@ mod tests {
             master_items: Vec::new(),
         };
         let p = plan(&list);
-        assert_eq!(p.maps.len(), 1);
+        assert_eq!(p.viewports.len(), 1);
         assert_eq!(p.layers.len(), 2);
         assert_eq!(p.layers[0].iter().map(|e| e.prim).collect::<Vec<_>>(), [0]);
-        assert_eq!(p.maps[0].alpha, 0.5);
+        assert_eq!(p.viewports[0].alpha, 0.5);
         let after: Vec<_> = p.layers[1]
             .iter()
             .map(|e| (e.prim, e.clip.map(|c| c.rect), e.alpha))

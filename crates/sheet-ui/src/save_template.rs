@@ -1,21 +1,19 @@
 //! “Şablon olarak kaydet” (docs/sheet/design.md §12): the sheet in front as a template on this device. The core
-//! extracts it (maps lose their place and keep their scale, the pictures used go with it, the questions are listed);
-//! this asks for its name, description, kind, tags and the project types it is for (design §11a), and shows the paper
-//! it suits. A sheet made from one of the user's templates may update it instead (its revision goes up).
+//! extracts it (viewports lose their place and keep their scale, the pictures used go with it, the questions are listed);
+//! this asks for its name, description, kind and tags, and shows the paper it suits. A sheet made from one of the user's templates may update it instead (its revision goes up).
 
-use iced::widget::{button, column, row};
+use iced::widget::{button, column};
 use iced::{Element, Fill};
-use kentos_contracts::{ProjectType, Workspace};
 use kentos_sheet::model::Paper;
 use kentos_sheet::template::{
     AssetWithBytes, PaperChoice, TemplateMeta, base64_encode, extract, system_templates,
 };
 use kentos_ui::label;
 use kentos_ui::style;
-use kentos_ui::widget::{Choice, Dialog, InputField, Segmented, Select, Switch};
+use kentos_ui::widget::{Choice, Dialog, InputField, Segmented, Select};
 
 use crate::designer::{Designer, Dialog as Window, Effect, Say};
-use crate::gallery::{category_label, paper_text, type_label};
+use crate::gallery::{category_label, paper_text};
 use crate::message::Message;
 
 /// The user's template the sheet was made from.
@@ -26,9 +24,6 @@ pub struct Origin {
     pub revision: u32,
 }
 
-/// The project types a template may be for.
-pub const PROJECT_TYPES: [ProjectType; 2] = [ProjectType::Architecture, ProjectType::Cad];
-
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SaveDialog {
     pub name: String,
@@ -36,8 +31,6 @@ pub struct SaveDialog {
     pub category: String,
     /// Comma-separated.
     pub tags: String,
-    pub workspaces: Vec<Workspace>,
-    pub project_types: Vec<ProjectType>,
     pub origin: Option<Origin>,
     /// Update the origin (true) or save a new template.
     pub replace: bool,
@@ -52,7 +45,6 @@ pub enum SaveMessage {
     Description(String),
     Category(String),
     Tags(String),
-    ProjectType(ProjectType, bool),
     Replace(bool),
     Save,
 }
@@ -96,11 +88,6 @@ impl Designer {
                     .origin
                     .as_ref()
                     .and_then(|o| self.kept(&o.template_id));
-                // An older project's mode has no templates of its own: the common one's.
-                let ws = match self.ctx.workspace {
-                    Some(Workspace::Cad) => vec![Workspace::Cad],
-                    _ => vec![Workspace::Cad, Workspace::Gis],
-                };
                 let dialog = match origin {
                     Some(r) => {
                         let m = &r.template.meta;
@@ -109,12 +96,6 @@ impl Designer {
                             description: m.description.clone(),
                             category: m.category.clone(),
                             tags: m.tags.join(", "),
-                            workspaces: if m.workspaces.is_empty() {
-                                ws
-                            } else {
-                                m.workspaces.clone()
-                            },
-                            project_types: m.project_types.clone(),
                             replace: true,
                             update_label: format!("“{}” güncellensin", m.name),
                             origin: Some(Origin {
@@ -127,8 +108,6 @@ impl Designer {
                     None => SaveDialog {
                         name: sheet.name.clone(),
                         category: categories().first().cloned().unwrap_or_default(),
-                        workspaces: ws,
-                        project_types: self.ctx.project_type.into_iter().collect(),
                         ..SaveDialog::default()
                     },
                 };
@@ -138,14 +117,6 @@ impl Designer {
             (SaveMessage::Description(v), Some(d)) => d.description = v,
             (SaveMessage::Category(v), Some(d)) => d.category = v,
             (SaveMessage::Tags(v), Some(d)) => d.tags = v,
-            (SaveMessage::ProjectType(t, on), Some(d)) => {
-                d.project_types.retain(|x| *x != t);
-                if on {
-                    d.project_types.push(t);
-                    d.project_types
-                        .sort_by_key(|t| PROJECT_TYPES.iter().position(|x| x == t));
-                }
-            }
             (SaveMessage::Replace(on), Some(d)) => d.replace = on && d.origin.is_some(),
             (SaveMessage::Save, Some(d)) => {
                 let d = d.clone();
@@ -195,8 +166,6 @@ impl Designer {
             } else {
                 vec![paper]
             },
-            workspaces: d.workspaces.clone(),
-            project_types: d.project_types.clone(),
             created: kept
                 .as_ref()
                 .map_or_else(|| today.clone(), |r| r.template.meta.created.clone()),
@@ -298,21 +267,6 @@ impl Designer {
                 ]
                 .spacing(3),
             );
-        // The project types it is for (design §11a).
-        let mut types = row![].spacing(14);
-        for t in PROJECT_TYPES {
-            types = types.push(
-                Switch::new(d.project_types.contains(&t), move |on| {
-                    sm(SaveMessage::ProjectType(t, on))
-                })
-                .label(type_label(t)),
-            );
-        }
-        let mut col = column![caption("İş türleri"), types].spacing(3);
-        if d.project_types.is_empty() {
-            col = col.push(caption("Hiçbiri: her iş türüne."));
-        }
-        body = body.push(col);
         if let Some(s) = self.open_sheet() {
             body = body.push(
                 column![

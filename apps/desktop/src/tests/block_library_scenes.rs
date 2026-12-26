@@ -19,7 +19,6 @@ use serde_json::{Value, json};
 use crate::app::{App, Message};
 use crate::tool_settings::Commit;
 use crate::blocks_library::{self, Event};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -70,7 +69,6 @@ fn bedroom(app: &mut App, unit: &str, blocks: Option<Value>) {
             d["blocks"] = blocks;
         }
     });
-    make_cad(app);
     app.draft.snap = false;
     app.command_expanded = true;
     app.viewport.camera.fit(

@@ -1,4 +1,4 @@
-//! Paper sizes and standard map scales: data (`data/papers.json`), the same
+//! Paper sizes and standard viewport scales: data (`data/papers.json`), the same
 //! file on every platform.
 
 use std::sync::OnceLock;

@@ -1,6 +1,6 @@
 //! The CAD layer's part of the shell: the drawing's tools' windows and panels — blocks,
-//! tables, text, styles, sheets, references, layers' windows — held in `App::cad`, as the GIS layer's are in
-//! `App::gis`; their messages under `Message::Cad`. A new CAD window or panel keeps its state here and its message
+//! tables, text, styles, sheets, references, layers' windows — held in
+//! `App::cad`; their messages under `Message::Cad`. A new CAD window or panel keeps its state here and its message
 //! in [`Event`], not in `App` and `Message`.
 
 use iced::Task;
@@ -112,7 +112,7 @@ pub struct CadState {
     pub(crate) table_update: Option<crate::tables::update::Run>,
     /// The label spots the magnifier's window drew last (view.rs `lens_view`).
     pub(crate) lens_spots: crate::labels::Spots,
-    pub(crate) sheet_maps: crate::sheets::SheetMaps,
+    pub(crate) sheet_viewports: crate::sheets::SheetViewports,
     /// The open project's book as the designer shows it (docs/adr/0251; sheets.rs `follow_sheets`).
     pub(crate) sheet_book: crate::sheet_book::BookLink,
     /// Blok ekle's Öznitelik değerleri, while it asks (attribute_values.rs).

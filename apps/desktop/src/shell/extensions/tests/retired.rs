@@ -37,16 +37,16 @@ fn a_retired_extension_says_so_and_leads_to_its_replacement() {
     );
     // Installed retired, its replacement looked for: the catalogs' list on its id.
     let root = temp("emekli");
-    let mut gis = app(&root);
+    let mut app = app(&root);
     install(
-        &mut gis,
+        &mut app,
         "ornek-altlik.kek",
         package("ornek-altlik", |m| {
             m["deprecation"] = serde_json::json!({
                 "message": "Kent Rehberi'ne taşındı.", "replacedBy": "tr.ornek.kent-rehberi" });
         }),
     );
-    let manifest = gis
+    let manifest = app
         .extensions
         .registry
         .as_ref()
@@ -54,9 +54,9 @@ fn a_retired_extension_says_so_and_leads_to_its_replacement() {
         .cloned()
         .expect("installed");
     assert_eq!(manifest.deprecation.as_ref(), Some(&d));
-    let _ = gis.extensions_view();
-    let _ = gis.extensions_event(Event::Find("tr.ornek.kent-rehberi".into()));
-    assert_eq!(gis.extensions.part, Part::Available);
-    assert_eq!(gis.extensions.query, "tr.ornek.kent-rehberi");
+    let _ = app.extensions_view();
+    let _ = app.extensions_event(Event::Find("tr.ornek.kent-rehberi".into()));
+    assert_eq!(app.extensions.part, Part::Available);
+    assert_eq!(app.extensions.query, "tr.ornek.kent-rehberi");
     let _ = std::fs::remove_dir_all(&root);
 }

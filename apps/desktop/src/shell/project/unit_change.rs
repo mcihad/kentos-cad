@@ -173,7 +173,6 @@ mod tests {
 
     /// A local CAD project in millimetres with a 4 × 3 m room, or empty.
     fn room(app: &mut App, with_room: bool) {
-        crate::files_testing::make_cad(app);
         let doc = app.document.as_mut().expect("a drawing");
         // The sample's objects go: the question counts this drawing's.
         let slots: Vec<_> = doc

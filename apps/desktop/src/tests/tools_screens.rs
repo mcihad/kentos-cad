@@ -246,7 +246,6 @@ fn ribbon_scenes() -> Vec<Scene> {
         ("serit-belge", |app| app.tab = "archDocs"),
         // docs/adr/0165's 12 Oct addendum: a CAD project's axes stay at the bottom left with 0,0 in the view's middle.
         ("cad-eksen-simgesi", |app| {
-            crate::files_testing::make_cad(app);
             app.viewport.camera.fit(
                 &kentos_render_wgpu::Bounds {
                     min_x: -60.0,

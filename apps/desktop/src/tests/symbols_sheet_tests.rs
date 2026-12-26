@@ -139,7 +139,7 @@ fn marks_read_their_sheets_numbers_print_with_embedded_fonts_and_break_when_the_
         .iter_mut()
         .enumerate()
     {
-        item["id"] = json!(format!("p2-harita-{k}"));
+        item["id"] = json!(format!("p2-gorunum-{k}"));
     }
     command(
         &mut app,
@@ -161,7 +161,7 @@ fn marks_read_their_sheets_numbers_print_with_embedded_fonts_and_break_when_the_
         "cad.viewmarks.create",
         json!({ "layerId": layer, "marks": [{
         "form": "section", "points": [{ "x": 1.0, "y": 1.2 }, { "x": 7.0, "y": 1.2 }], "mark": "1",
-        "target": { "sheet": "pafta-1", "item": "harita-2" } }] }),
+        "target": { "sheet": "pafta-1", "item": "gorunum-2" } }] }),
     );
     let mark = made["output"]["uids"][0]
         .as_str()

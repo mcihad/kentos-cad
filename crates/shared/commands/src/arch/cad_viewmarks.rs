@@ -194,7 +194,7 @@ pub struct MarkReference {
     pub at: Vec2,
 }
 
-/// A target as `cad.viewmarks.references` lists it: a named view, or a map frame on a sheet.
+/// A target as `cad.viewmarks.references` lists it: a named view, or a viewport on a sheet.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -219,7 +219,7 @@ pub struct TargetReference {
 pub struct ViewMarksReferenced {
     /// In the drawing's order.
     pub marks: Vec<MarkReference>,
-    /// The named views in the project's order, then the sheets' map frames in the book's order.
+    /// The named views in the project's order, then the sheets' viewports in the book's order.
     pub targets: Vec<TargetReference>,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,

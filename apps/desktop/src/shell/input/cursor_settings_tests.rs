@@ -7,7 +7,6 @@ fn wall_started() -> App {
     let mut objects = crate::tools_scenes::Objects::new();
     objects.line("cizim", [0., 0.], [2., 0.]);
     crate::tools_scenes::open(&mut app, objects);
-    crate::files_testing::make_cad(&mut app);
     let _ = app.update(Message::DialogClosed);
     let _ = app.update(Message::Run("tool.wall"));
     crate::tools_scenes::click(&mut app, [0., 5.]);

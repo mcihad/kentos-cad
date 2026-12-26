@@ -167,7 +167,7 @@
         "examples": "audits/parsel-cakisma.examples.json"
       }
     ],
-    "mapTools": [
+    "drawingTools": [
       {
         "id": "yapi-yerlestir",
         "title": "Yapı yerleştir",
@@ -239,7 +239,7 @@
             "label": "Çizim",
             "items": [
               {
-                "mapTool": "yapi-yerlestir",
+                "drawingTool": "yapi-yerlestir",
                 "size": "large",
                 "icon": "assets/yapi.svg"
               }
@@ -311,7 +311,7 @@
       "reason": "Numarasız yapılara sıradaki numarayı önerir; çakışan ve arasında boşluk kalan parselleri söyler."
     },
     {
-      "id": "mapTool",
+      "id": "drawingTool",
       "scope": "plugin-owned",
       "reason": "Çizime yapı yerleştirme aracı ekler."
     },

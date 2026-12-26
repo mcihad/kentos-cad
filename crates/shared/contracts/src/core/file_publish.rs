@@ -58,8 +58,6 @@ pub struct PublishSheets {
     #[cfg_attr(feature="schema",schemars(extend("x-unit"="dpi")))]
     pub dpi: Option<u16>,
     #[serde(default = "yes")]
-    pub geo: bool,
-    #[serde(default = "yes")]
     pub layers: bool,
     /// PDF/A-2b (ISO 19005-2; docs/adr/8037): every file archival, as the 2026 digital project regulation asks a
     /// drawing (RG 5.8.2026/33331 Md. 4/2): XMP metadata and an sRGB output intent; a CMYK JPEG picture is refused.
@@ -310,7 +308,7 @@ pub struct SheetsPublished {
 pub struct SheetPublishFrame {
     pub item: String,
     pub name: String,
-    /// model / paper; none for an atlas frame.
+    /// model / paper; none for a viewport not placed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "scale")))]
     pub denominator: Option<f64>,
@@ -382,7 +380,7 @@ pub struct SheetPublishedPage {
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub images: u32,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
-    pub raster_maps: u32,
+    pub raster_viewports: u32,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub placeholders: u32,
     /// The page's audit findings (none an error by itself: the preflight's errors block publication).
@@ -446,7 +444,7 @@ pub struct SheetPublishStatus {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub date: Option<String>,
     /// What changed in its sources since the delivery (docs/adr/1320 §2); none when the delivery did not list them
-    /// (made before, or a page with an atlas or unplaced viewport) or the sheet is gone.
+    /// (made before, or a page with an unplaced viewport) or the sheet is gone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub changes: Option<SheetSourceChanges>,
 }

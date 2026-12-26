@@ -2131,10 +2131,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -4916,10 +4913,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -6343,10 +6337,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -7770,10 +7761,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -9196,10 +9184,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -10622,10 +10607,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -12049,10 +12031,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -13476,10 +13455,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -14903,10 +14879,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [
@@ -20268,10 +20241,7 @@
               "blocks": 1,
               "revision": "$current"
             },
-            "warnings": [
-              {
-              }
-            ]
+            "warnings": []
           },
           "expect": {
             "ids": [

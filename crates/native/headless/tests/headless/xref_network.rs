@@ -144,16 +144,15 @@ fn dimension(s: &Session, uid: &str) -> Value {
 }
 
 /// What the model is: the definitions and the drawing's objects (no revision, no history).
-/// A sheet with one fixed map frame named Harita whose own layer overrides are `overrides` (docs/adr/0314 §1).
+/// A sheet with one fixed viewport frame named Görünüm whose own layer overrides are `overrides` (docs/adr/0314 §1).
 fn vp_sheet(id: &str, name: &str, item: &str, overrides: Value) -> Value {
     json!({ "export": { "dpi": 300, "fileName": "[% @pafta_adi %]", "format": "png" }, "guides": [], "id": id,
         "items": [{ "bindings": [], "constraints": { "h": "left", "relativeTo": "margins", "v": "top" },
             "frame": { "height": 120000, "left": 20000, "top": 10000, "width": 180000 }, "hidden": false, "id": item,
-            "kind": { "clipToAtlasFeature": false, "grids": [], "labelBand": 0, "layers": { "type": "all" },
+            "kind": { "grids": [], "labelBand": 0, "layers": { "type": "all" },
                 "layerOverrides": overrides,
-                "overviewFrame": { "cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500 },
-                "type": "map", "view": { "center": { "x": 5.0, "y": 4.0 }, "rotation": 0, "scale": 100, "type": "fixed" } },
-            "locked": false, "name": "Harita", "opacity": 100, "padding": 0, "printable": true, "rotation": 0 }],
+                "type": "viewport", "view": { "center": { "x": 5.0, "y": 4.0 }, "rotation": 0, "scale": 100 } },
+            "locked": false, "name": "Görünüm", "opacity": 100, "padding": 0, "printable": true, "rotation": 0 }],
         "name": name,
         "page": { "margins": { "bottom": 10000, "left": 20000, "right": 10000, "top": 10000 }, "orientation": "landscape",
             "paper": "a3", "size": { "height": 297000, "width": 420000 } },
@@ -377,8 +376,8 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
         .map(|n| n.name.clone())
         .expect("named");
     let want_viewports = json!([
-        { "sheet": "A-101 Plan", "item": "plan-a", "viewport": "Harita", "layer": format!("Dış başvuru: Plan / {plan_path}"), "frozen": true },
-        { "sheet": "A-102 Renkli", "item": "plan-b", "viewport": "Harita", "layer": format!("Dış başvuru: Plan / {plan_path}"),
+        { "sheet": "A-101 Plan", "item": "plan-a", "viewport": "Görünüm", "layer": format!("Dış başvuru: Plan / {plan_path}"), "frozen": true },
+        { "sheet": "A-102 Renkli", "item": "plan-b", "viewport": "Görünüm", "layer": format!("Dış başvuru: Plan / {plan_path}"),
           "color": "#FF0000", "lineWeight": 700 }
     ]);
     assert_eq!(viewports(&review(&mut s, &project)), want_viewports);

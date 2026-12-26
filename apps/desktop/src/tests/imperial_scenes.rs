@@ -14,7 +14,6 @@ use kentos_commands::{DrawingUnit, LengthStyle};
 use kentos_domain::Slot;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::project::settings::Section;
 use crate::project::{Event, SettingsEvent};
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
@@ -35,7 +34,6 @@ fn ground() -> Objects {
 /// An inch drawing, architectural, sixteenths.
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     let doc = app.document.as_mut().expect("a drawing");
     let mut s = doc.settings().clone();
     s.srid = 0;

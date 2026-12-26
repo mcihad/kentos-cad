@@ -13,7 +13,6 @@
 use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -40,7 +39,6 @@ fn ground() -> Objects {
 
 fn drawn(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 3.0,

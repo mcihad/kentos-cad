@@ -26,7 +26,7 @@ fn a_dash_pattern_cuts_a_polyline_into_its_pieces() {
     assert_eq!(pieces[1].len(), 3, "the second piece turns the corner");
 }
 
-/// A stroked and a filled path, and a text, go anchored on the map where the canvas draws them.
+/// A stroked and a filled path, and a text, go anchored on the drawing where the canvas draws them.
 #[test]
 fn paths_and_texts_go_to_the_glyph_layer() {
     crate::drawing_fonts::load();
@@ -149,7 +149,7 @@ fn the_marks_letters_in_the_interface_face_go_as_glyphs() {
     assert_eq!(texts[0].at, [300.0, 280.0]);
 }
 
-/// The 0,0 mark among the screen's marks moves with the drawing: anchored on the map, the others on the screen.
+/// The 0,0 mark among the screen's marks moves with the drawing: anchored on the drawing, the others on the screen.
 #[test]
 fn a_mark_of_a_place_goes_on_the_map_among_the_screens() {
     let mut view = Camera::default();
@@ -157,7 +157,7 @@ fn a_mark_of_a_place_goes_on_the_map_among_the_screens() {
     let mut frame = GpuFrame::on_screen(Size::new(400.0, 300.0));
     let dot = Path::circle(Point::new(20.0, 20.0), 3.0);
     frame.fill(&dot, Color::BLACK);
-    frame.on_map_of(&view, |f| f.fill(&dot, Color::BLACK));
+    frame.on_drawing_of(&view, |f| f.fill(&dot, Color::BLACK));
     frame.fill(&dot, Color::BLACK);
     let units: Vec<GlyphUnit> = frame.finish().iter().map(|t| t.unit).collect();
     assert_eq!(

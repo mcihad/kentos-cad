@@ -222,12 +222,11 @@ fn numbers_are_read_as_parsefloat_reads_them() {
 
 #[test]
 fn cad_room_height_respects_explicit_units_and_invalid_suffixes_are_atomic() {
-    use kentos_commands::{DrawingUnit, SpaceEntity, SpaceFields, SpacePart, SpaceRing, Workspace};
+    use kentos_commands::{DrawingUnit, SpaceEntity, SpaceFields, SpacePart, SpaceRing};
     let setup = |unit| {
         let mut app = objects();
         let doc = &mut app.document.as_mut().unwrap().model;
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(Workspace::Cad);
         settings.srid = 0;
         settings.drawing_unit = Some(unit);
         doc.set_settings(settings);
@@ -331,7 +330,7 @@ fn cad_room_height_respects_explicit_units_and_invalid_suffixes_are_atomic() {
 
 #[test]
 fn cad_wall_and_opening_lengths_use_explicit_units_and_one_undo() {
-    use kentos_commands::{DrawingUnit, Workspace};
+    use kentos_commands::DrawingUnit;
     use serde_json::json;
     for unit in [
         DrawingUnit::Mm,
@@ -343,7 +342,6 @@ fn cad_wall_and_opening_lengths_use_explicit_units_and_one_undo() {
         let mut app = objects();
         let doc = &mut app.document.as_mut().unwrap().model;
         let mut settings = doc.settings().clone();
-        settings.workspace = Some(Workspace::Cad);
         settings.srid = 0;
         settings.drawing_unit = Some(unit);
         doc.set_settings(settings);
@@ -543,13 +541,11 @@ fn cad_wall_and_opening_lengths_use_explicit_units_and_one_undo() {
 
 #[test]
 fn a_niches_depth_and_a_flues_inset_are_written_from_the_rows_one_step_each() {
-    use kentos_commands::Workspace;
     use serde_json::json;
     let mut app = objects();
     // A CAD drawing: its length cells read explicit units.
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let wall = add(
@@ -638,12 +634,11 @@ fn a_niches_depth_and_a_flues_inset_are_written_from_the_rows_one_step_each() {
 
 #[test]
 fn a_revolving_doors_drum_and_a_pocket_doors_lip_are_written_from_the_rows() {
-    use kentos_commands::{OpeningOperation, OpeningTypeField, Workspace};
+    use kentos_commands::{OpeningOperation, OpeningTypeField};
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let wall = add(
@@ -751,12 +746,11 @@ fn a_revolving_doors_drum_and_a_pocket_doors_lip_are_written_from_the_rows() {
 /// Odası's word), and Duvarınki gives it its wall's again.
 #[test]
 fn an_openings_renovation_row_writes_its_own_phase() {
-    use kentos_commands::{ArchPhase, Workspace};
+    use kentos_commands::ArchPhase;
     use serde_json::json;
     let mut app = objects();
     let doc = &mut app.document.as_mut().unwrap().model;
     let mut settings = doc.settings().clone();
-    settings.workspace = Some(Workspace::Cad);
     settings.srid = 0;
     doc.set_settings(settings);
     let wall = add(

@@ -152,7 +152,7 @@ pub(crate) fn rule_problem(doc: &Document, rule: &ConstraintRule) -> Option<Stri
                 "referans düz bir kenar olmalı: bir çizgi ya da bir yolun veya alanın düz kenarı"
                     .into()
             }),
-            _ => Err("kenar bağı bir düz kenardan sınır kenarına uzaklıktır".into()),
+            _ => Err("sınır bağı bir düz kenardan sınır kenarına uzaklıktır".into()),
         }
     };
     let (ua, ub) = match (line_of(a), line_of(b)) {

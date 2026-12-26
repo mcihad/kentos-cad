@@ -218,7 +218,7 @@ fn settings() -> Vec<SettingDescriptor> {
             "snap.node",
             true,
             "Nokta",
-            "Poligon, kot ve tekil noktalar.",
+            "Kot ve tekil noktalar.",
         ),
         // docs/adr/0269 §1: the desktop's.
         snap_kind(
@@ -282,16 +282,16 @@ fn settings() -> Vec<SettingDescriptor> {
             .unit("m")
             .hosts(&[Desktop])
             .text(
-                "Karelaj aralığı Y",
-                "Karelaj düğümleri arasındaki doğu (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
+                "Karelaj aralığı X",
+                "Karelaj düğümleri arasındaki doğu (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
             ),
         number("snap.gridNorth", 1)
             .range(0.001, 100_000.0)
             .unit("m")
             .hosts(&[Desktop])
             .text(
-                "Karelaj aralığı X",
-                "Karelaj düğümleri arasındaki kuzey (X) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
+                "Karelaj aralığı Y",
+                "Karelaj düğümleri arasındaki kuzey (Y) uzaklığı; düğümler bu aralığın katı olan koordinatlardadır.",
             ),
         boolean("snap.self", true)
             .hosts(&[Desktop])

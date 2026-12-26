@@ -18,7 +18,7 @@ class Viewports(unittest.TestCase):
                     continue
                 with doc.group('Görünüm penceresi'):
                     output=cad.sheets.edit(doc,ops=[case['operation']])
-                self.assertAlmostEqual(output.sheets[0].maps[0].scale,case['expected']['denominator'],places=9)
+                self.assertAlmostEqual(output.sheets[0].viewports[0].scale,case['expected']['denominator'],places=9)
                 current=cad.sheets.set(doc,details=True)
                 for a,b in zip(current.sheets[0].frames[0].bounds,case['expected']['bounds']):self.assertAlmostEqual(a,b,places=8)
                 item=current.book.to_json()['sheets'][0]['items'][0]
@@ -56,7 +56,7 @@ class Viewports(unittest.TestCase):
                     warnings.simplefilter('ignore',cad.CommandWarning)
                     cad.file.import_.dxf(other,path=str(output))
                 saved=cad.sheets.set(other,details=True).book.to_json()['sheets'][0]['items']
-                imported=next(i['kind'] for i in saved if i['kind']['type']=='map')
+                imported=next(i['kind'] for i in saved if i['kind']['type']=='viewport')
                 self.assertTrue(imported['viewLocked'])
                 self.assertAlmostEqual(imported['view']['ratio']['model']/imported['view']['ratio']['paper'],denominator/numerator)
                 self.assertEqual(doc.entity(line.uid).entity.to_json(),entity)
@@ -67,7 +67,7 @@ class Viewports(unittest.TestCase):
                     binary_doc=cad.Document.new('DWG yeniden oku')
                     cad.file.import_.dwg(binary_doc,path=str(binary))
                 binary_items=cad.sheets.set(binary_doc,details=True).book.to_json()['sheets'][0]['items']
-                binary_map=next(i['kind'] for i in binary_items if i['kind']['type']=='map')
-                self.assertTrue(binary_map['viewLocked'])
-                pair=binary_map['view']['ratio'];self.assertAlmostEqual(pair['model']/pair['paper'],denominator/numerator)
+                binary_viewport=next(i['kind'] for i in binary_items if i['kind']['type']=='viewport')
+                self.assertTrue(binary_viewport['viewLocked'])
+                pair=binary_viewport['view']['ratio'];self.assertAlmostEqual(pair['model']/pair['paper'],denominator/numerator)
 

@@ -51,7 +51,7 @@ const BUILDING_TABS: [&str; 5] = [
     "ctx.arch",
 ];
 
-/// The kinds a one-shot snap offers, in the order surveyors reach for them.
+/// The kinds a one-shot snap offers, in the order they are reached for.
 const SNAP_ORDER: [SnapKind; 14] = [
     SnapKind::Endpoint,
     SnapKind::Midpoint,
@@ -727,7 +727,6 @@ mod tests {
             let mut o = Objects::new();
             o.line("cizim", [0.0, 0.0], [20.0, 0.0]);
             open(&mut app, o);
-            crate::files_testing::make_cad(&mut app);
             app.draft.snap = false;
             app.viewport.camera.fit(
                 &kentos_render_wgpu::Bounds {
@@ -772,7 +771,6 @@ mod tests {
                 .choose(&[("appearance.theme", serde_json::Value::from(theme))]);
             app.apply_settings();
             open(&mut app, Objects::new());
-            crate::files_testing::make_cad(&mut app);
             app.draft.snap = false;
             app.viewport.camera.fit(
                 &kentos_render_wgpu::Bounds {

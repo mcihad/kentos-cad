@@ -237,7 +237,7 @@ impl Console {
         })
     }
 
-    /// The console's first line (gis-usage-report GIS-018, docs/adr/1083): ready only once the chosen Python opened
+    /// The console's first line (docs/adr/1083): ready only once the chosen Python opened
     /// KentOS's session; being checked while it starts; else what the first expression will start.
     pub fn greeting(&self) -> String {
         match (&self.ready, &self.host) {
@@ -833,7 +833,7 @@ impl App {
         let was_ready = self.python.ready.is_some();
         self.python.host = None;
         self.python.ready = None;
-        // A Python that never opened KentOS's session did not close unexpectedly: it did not start (GIS-018). One
+        // A Python that never opened KentOS's session did not close unexpectedly: it did not start. One
         // message says which Python, where to choose another and how to try again.
         let start = format!(
             "Python başlatılamadı ({}): KentOS oturumu açılmadı; kentos paketi bu Python'da kurulu olmayabilir. Ayarlar › Python ve eklentiler'den başka bir Python seçin ya da kurun, sonra Yeniden başlat'a basın.",

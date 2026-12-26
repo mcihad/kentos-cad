@@ -40,10 +40,10 @@ impl Showcase {
             entry(
                 "3B nesne tarayıcısı",
                 "kentos_ui::widget::ObjectBrowser",
-                "Yapılar, kent mobilyası, bitkiler, altyapı ve afet donatısı. Önizleme \
+                "Yapılar, dış mekân mobilyası, bitkiler ve altyapı. Önizleme \
                  nesnenin ağından çizilir; seçilen nesne yanda sürükleyerek döner, çift tık \
                  ilk bakışa döndürür. Zeminde ölçü ızgarası, kenarlarda genişlik, derinlik ve \
-                 yükseklik vardır. Ayrıntı düzeyi CityGML'in LOD kademeleridir; süzgeç yalnız \
+                 yükseklik vardır. Ayrıntı düzeyi kademelidir (LOD); süzgeç yalnız \
                  kitaplıkta bulunan kademeleri gösterir. Çift tık ya da Yerleştir nesneyi \
                  çizime yerleştirir; bileşen yalnız görüntüleyicidir.",
                 container(self.demo_objects()).height(typography::scaled(600.0)),
@@ -63,7 +63,7 @@ impl Showcase {
                 "kentos_ui::widget::material::{preview, Look}",
                 "Işık sol üstten gelir. Pürüzlülük arttıkça parlama büyür ve söner; \
                  metaliklik parlamayı malzemenin rengine boyar, gölgeyi derinleştirir. Desen \
-                 küreye enlem ve boylam çizgileriyle oturur, karoda gerçek ölçüsü okunur.",
+                 küreye kutuptan kutba oturur, karoda gerçek ölçüsü okunur.",
                 lighting_chart(),
                 Some(
                     "material::preview(\n    \

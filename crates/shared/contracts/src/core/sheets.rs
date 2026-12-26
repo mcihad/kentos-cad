@@ -56,7 +56,7 @@ pub enum SheetsFault {
 /// bytes' or that is given twice. The book's own rules are the sheet core's.
 pub fn sheets_problem(sheets: &ProjectSheets) -> Option<(SheetsFault, &'static str)> {
     if !sheets.book.is_object() {
-        return Some((SheetsFault::Book, "pafta kitabı bir nesne (harita) olmalı"));
+        return Some((SheetsFault::Book, "pafta kitabı bir nesne olmalı"));
     }
     let mut seen = std::collections::BTreeSet::new();
     for (i, p) in sheets.pictures.iter().enumerate() {

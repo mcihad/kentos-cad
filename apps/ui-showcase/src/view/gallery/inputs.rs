@@ -1,7 +1,7 @@
-//! Girdiler sayfası: birimli sayı, vektör ve açı girişleri; renk seçici ve
-//! renk rampası.
+//! Girdiler sayfası: birimli sayı, vektör ve açı girişleri, renk seçici
+//! ve temel kontroller.
 
-use iced::widget::{Column, Row, column, container, row, space, text};
+use iced::widget::{Column, column, container, row, space, text};
 use iced::{Center, Element, Fill};
 
 use kentos_ui::attribute::number::real;
@@ -13,22 +13,19 @@ use kentos_ui::widget::color::{self, ColorPicker};
 use kentos_ui::widget::number::{self, Dial, units};
 use kentos_ui::widget::property_grid::value;
 use kentos_ui::widget::range::histogram;
-use kentos_ui::widget::timeline::{self, Marker, Scale};
 use kentos_ui::widget::{
     Cell, ChipInput, Choice, Form, InputField, NumberInput, PropertySheet, RadioGroup, RangeSlider,
-    Segmented, Select, Switch, Timeline,
+    Segmented, Select, Switch,
 };
 
 use super::{entry, pressed};
 use crate::app::Showcase;
-use crate::gallery::{self, Demo, KEYFRAMES, MILESTONES};
+use crate::gallery::{Demo, ROOM_AREAS};
 use crate::message::Message;
-use crate::sample;
-use crate::view::gallery::scene::{self, Camera, Scene, Shading};
 
-/// Nüfus aralığı örneğinin sınırları ve histogramın aralık sayısı.
-const POPULATION: std::ops::RangeInclusive<f64> = 0.0..=16_000_000.0;
-const POPULATION_BINS: usize = 32;
+/// Alan aralığı örneğinin sınırları (m²) ve histogramın aralık sayısı.
+const AREAS: std::ops::RangeInclusive<f64> = 0.0..=48.0;
+const AREA_BINS: usize = 24;
 
 /// Form satırlarındaki etiket sütunu (12 piksellik gövde metnine göre).
 const LABEL: f32 = 96.0;
@@ -149,35 +146,6 @@ impl Showcase {
         .spacing(8)
         .max_width(typography::scaled(520.0));
 
-        // Rampadan eşit aralıklı beş sınıf: derecelendirilmiş sembolojide
-        // olduğu gibi.
-        let classes = (0..5).fold(Row::new().spacing(4), |row, class| {
-            let t = class as f32 / 4.0;
-
-            row.push(
-                column![
-                    container(space::horizontal())
-                        .width(typography::scaled(44.0))
-                        .height(typography::scaled(18.0))
-                        .style(style::container::swatch(gallery.ramp.color_at(t))),
-                    label::caption(format!("%{:.0}", t * 100.0)),
-                ]
-                .spacing(2)
-                .align_x(Center),
-            )
-        });
-
-        let ramp = column![
-            color::ramp(&gallery.ramp, gallery.stop, |ramp, stop| {
-                Message::Gallery(Demo::RampChanged(ramp, stop))
-            }),
-            row![label::caption("Beş sınıf:"), classes]
-                .spacing(12)
-                .align_y(Center),
-        ]
-        .spacing(12)
-        .max_width(typography::scaled(720.0));
-
         let demo = |message| Message::Gallery(message);
 
         let switches = row![
@@ -203,44 +171,25 @@ impl Showcase {
         ]
         .spacing(48);
 
-        // Şehirlerin nüfus dağılımı; seçili aralıktaki şehirler sayılır.
-        let populations: Vec<f64> = self
-            .layers
-            .iter()
-            .find(|layer| layer.name == sample::CITIES)
-            .map(|layer| {
-                layer
-                    .features
-                    .iter()
-                    .filter_map(|feature| feature.value(2).as_f64())
-                    .collect()
-            })
-            .unwrap_or_default();
-        let (low, high) = gallery.population;
-        let inside = populations
+        // Mahal alanlarının dağılımı; seçili aralıktaki mahaller sayılır.
+        let (low, high) = gallery.areas;
+        let inside = ROOM_AREAS
             .iter()
             .filter(|value| **value >= low && **value <= high)
             .count();
 
         let range = column![
-            RangeSlider::new(POPULATION, gallery.population, move |range| {
-                demo(Demo::Population(range))
+            RangeSlider::new(AREAS, gallery.areas, move |range| {
+                demo(Demo::Areas(range))
             })
-            .step(100_000.0)
-            .histogram(&histogram(
-                populations.iter().copied(),
-                POPULATION,
-                POPULATION_BINS
-            )),
+            .step(0.5)
+            .histogram(&histogram(ROOM_AREAS, AREAS, AREA_BINS)),
             row![
-                label::mono_caption(real(low, 0)),
+                label::mono_caption(format!("{} m²", real(low, 1))),
                 space::horizontal(),
-                label::caption(format!(
-                    "{inside} / {} şehir bu aralıkta",
-                    populations.len()
-                )),
+                label::caption(format!("{inside} / {} mahal bu aralıkta", ROOM_AREAS.len())),
                 space::horizontal(),
-                label::mono_caption(real(high, 0)),
+                label::mono_caption(format!("{} m²", real(high, 1))),
             ],
         ]
         .spacing(6)
@@ -248,14 +197,7 @@ impl Showcase {
 
         let tags = column![
             ChipInput::new(&gallery.tags, move |tags| demo(Demo::Tags(tags)))
-                .suggestions([
-                    "park",
-                    "yeşil alan",
-                    "kentsel dönüşüm",
-                    "okul",
-                    "sağlık tesisi",
-                    "kıyı",
-                ])
+                .suggestions(["konut", "ruhsat", "uygulama", "tadilat", "rölöve"])
                 .placeholder("Etiket yazın"),
             label::caption(
                 "Enter ya da virgül ekler; boş alanda Backspace son etiketi siler; Tab öneriyi \
@@ -294,17 +236,18 @@ impl Showcase {
                     .option(2, "A1", "")
                     .horizontal(),
             )
-            .section("Konum")
+            .section("Yerleşim")
             .field(
-                "Merkez enlemi",
-                NumberInput::new(gallery.latitude, move |value| demo(Demo::Latitude(value)))
-                    .units(units::ANGLE)
-                    .range(-90.0..=90.0)
-                    .step(0.01)
-                    .decimals(5)
-                    .width(typography::scaled(200.0)),
+                "Dönüklük",
+                NumberInput::new(gallery.sheet_rotation, move |value| {
+                    demo(Demo::SheetRotation(value))
+                })
+                .units(units::ANGLE)
+                .range(-180.0..=180.0)
+                .step(1.0)
+                .width(typography::scaled(200.0)),
             )
-            .help("Derece, dakika ve saniye de yazılabilir: 40°59'24\"")
+            .help("Derece, dakika ve saniye de yazılabilir: 12°30'00\"")
             .section("Seçenekler")
             .row(
                 Switch::new(gallery.title_block, move |on| demo(Demo::TitleBlock(on)))
@@ -333,9 +276,9 @@ impl Showcase {
                          .on_input(Message::SearchChanged)\n    \
                          .icon(Icon::Search)\n    \
                          .clear(Message::SearchChanged(String::new()))\n\n\
-                     InputField::new(\"\", &self.easting)\n    \
-                         .on_input(Message::EastingTyped)\n    \
-                         .prefix(\"Y\", Some(number::axis_color(0, &theme))) // doğu\n    \
+                     InputField::new(\"\", &self.x)\n    \
+                         .on_input(Message::XTyped)\n    \
+                         .prefix(\"X\", Some(number::axis_color(0, &theme)))\n    \
                          .suffix(\"m\")\n    \
                          .mono()",
                 ),
@@ -398,20 +341,6 @@ impl Showcase {
                 ),
             ),
             entry(
-                "Renk rampası",
-                "kentos_ui::widget::color::ramp",
-                "Sürekli verilerin ve sınıfların renkleri için. Çubuğa tıklamak o noktanın \
-                 rengiyle durak ekler; durak sürüklenerek taşınır, çubuğun altına uzağa \
-                 sürüklenip bırakılınca silinir. Seçili durağın rengi ve yeri alttaki satırda \
-                 düzenlenir; rampa ters çevrilir ya da hazır rampalardan biri seçilir. \
-                 Ramp::color_at rampanın herhangi bir noktasındaki rengi verir.",
-                ramp,
-                Some(
-                    "color::ramp(&self.ramp, self.stop, Message::RampChanged)\n\
-                     self.ramp.color_at(0.25)",
-                ),
-            ),
-            entry(
                 "Anahtar",
                 "kentos_ui::widget::Switch",
                 "Hemen uygulanan açık/kapalı ayarlar için (ör. ızgarayı açmak); onay kutusu ise \
@@ -437,13 +366,13 @@ impl Showcase {
                 "kentos_ui::widget::RangeSlider",
                 "İki tutamakla alt ve üst sınır; aradaki parça sürüklenince aralık bütün olarak \
                  kayar, rayın boş yerine basmak en yakın tutamağı taşır. Histogram verinin \
-                 dağılımını gösterir, seçili aralıktaki çubuklar vurgu rengindedir. Burada örnek \
-                 verideki illerin nüfusu.",
+                 dağılımını gösterir, seçili aralıktaki çubuklar vurgu rengindedir. Burada bir \
+                 projenin mahal alanları.",
                 range,
                 Some(
-                    "RangeSlider::new(0.0..=16e6, self.population, Message::PopulationRange)\n    \
-                         .step(100_000.0)\n    \
-                         .histogram(&range::histogram(values, 0.0..=16e6, 32))",
+                    "RangeSlider::new(0.0..=48.0, self.areas, Message::AreaRange)\n    \
+                         .step(0.5)\n    \
+                         .histogram(&range::histogram(values, 0.0..=48.0, 24))",
                 ),
             ),
             entry(
@@ -455,37 +384,7 @@ impl Showcase {
                 tags,
                 Some(
                     "ChipInput::new(&self.tags, Message::TagsChanged)\n    \
-                         .suggestions([\"park\", \"okul\", \"kentsel dönüşüm\"])",
-                ),
-            ),
-            entry(
-                "Zaman çizelgesi",
-                "kentos_ui::widget::Timeline",
-                "Zamanlı verinin oynatma başı, aralığı ve olayları: burada bir kentsel dönüşüm \
-                 projesinin takvimi. Eksene tıklayın ya da sürükleyin; tekerlek imlecin altındaki \
-                 ana göre yakınlaştırır, Shift ile kaydırır, ⤢ tümünü gösterir. Aralık şeridinde \
-                 sürükleyerek aralık seçin; oynatma aralıkta döner. Yakınlaştıkça etiketler \
-                 yıldan aya, güne ve saate iner. ◆ işaretlerine tıklamak o aşamaya gider.",
-                self.project_timeline(),
-                Some(
-                    "Timeline::new(&self.playback, Message::Timeline)\n    \
-                         .scale(Scale::Calendar { offset: 180 })\n    \
-                         .marker(Marker::new(permit, \"Yapı ruhsatı\"))\n\n\
-                     // update\n\
-                     Message::Timeline(event) => self.playback.update(event),\n\
-                     Message::Tick(elapsed) => self.playback.advance(elapsed),",
-                ),
-            ),
-            entry(
-                "Animasyon",
-                "kentos_ui::widget::timeline::Scale::Number",
-                "Aynı çizelge kare sayısıyla: 24 kare/saniye, 10 saniye. Oynatın ya da oynatma \
-                 başını sürükleyin; ev modeli kareye göre döner. ◆ anahtar karelerdir; hız \
-                 menüsü ve döngü düğmesi oynatmayı değiştirir.",
-                self.animation_timeline(),
-                Some(
-                    "Timeline::new(&self.animation, Message::Animation)\n    \
-                         .markers(KEYFRAMES.map(|frame| Marker::new(frame, \"Anahtar kare\")))",
+                         .suggestions([\"konut\", \"ruhsat\", \"tadilat\"])",
                 ),
             ),
             entry(
@@ -505,65 +404,6 @@ impl Showcase {
                 ),
             ),
         ]
-    }
-}
-
-impl Showcase {
-    /// Proje takvimi: aşamalar işaret, oynatma saniyede bir ay.
-    fn project_timeline(&self) -> Element<'_, Message> {
-        let gallery = &self.gallery;
-        let phase = MILESTONES
-            .iter()
-            .rev()
-            .find(|(day, month, year, _)| {
-                gallery::unix(*day, *month, *year) <= gallery.project.current
-            })
-            .map_or("Hazırlık", |(_, _, _, name)| name);
-
-        column![
-            Timeline::new(&gallery.project, |event| {
-                Message::Gallery(Demo::Project(event))
-            })
-            .scale(Scale::Calendar { offset: 180 })
-            .markers(MILESTONES.iter().map(|(day, month, year, name)| {
-                Marker::new(gallery::unix(*day, *month, *year), *name)
-            })),
-            label::caption(format!("Aşama: {phase}")),
-        ]
-        .spacing(8)
-        .into()
-    }
-
-    /// Animasyon: kare sayılı çizelge ve kareye göre dönen ev.
-    fn animation_timeline(&self) -> Element<'_, Message> {
-        let gallery = &self.gallery;
-        let frame = gallery.animation.current;
-        let yaw = scene::YAW + (frame / f64::from(gallery::ANIMATION_FRAMES) * 360.0) as f32;
-
-        column![
-            container(
-                iced::widget::canvas(Scene {
-                    camera: Camera::Perspective,
-                    shading: Shading::ShadedEdges,
-                    yaw,
-                })
-                .width(Fill)
-                .height(typography::scaled(180.0)),
-            )
-            .style(style::container::field),
-            Timeline::new(&gallery.animation, |event| {
-                Message::Gallery(Demo::Animation(event))
-            })
-            .markers(KEYFRAMES.map(|frame| Marker::new(f64::from(frame), "Anahtar kare")),),
-            label::caption(format!(
-                "Kare {} / {}, {} saniye",
-                timeline::format(frame, Scale::Number, 1.0),
-                gallery::ANIMATION_FRAMES,
-                real(frame / 24.0, 2)
-            )),
-        ]
-        .spacing(8)
-        .into()
     }
 }
 
@@ -589,7 +429,6 @@ fn sample<'a>(stroke: iced::Color, fill: iced::Color) -> Element<'a, Message> {
     .into()
 }
 
-/// Form satırı: solda ad, ortada giriş, sağda uygulamadaki değer.
 impl Showcase {
     /// Metin alanı örnekleri: yan yana kontroller, koordinat, hatalı değer,
     /// salt okunur alan ve özellik hücreleri.
@@ -602,7 +441,7 @@ impl Showcase {
             .split('/')
             .all(|part| !part.is_empty() && part.chars().all(|c| c.is_ascii_digit()));
 
-        let regions: Vec<Choice> = ["Marmara", "Ege", "Akdeniz", "İç Anadolu", "Karadeniz"]
+        let levels: Vec<Choice> = ["Bodrum", "Zemin kat", "1. kat", "2. kat", "Çatı"]
             .into_iter()
             .map(Choice::new)
             .collect();
@@ -615,8 +454,8 @@ impl Showcase {
                     .clear(Message::Gallery(Demo::FieldText(0, String::new())))
             )
             .width(Fill),
-            container(Select::new(regions, gallery.picked_region, |index| {
-                Message::Gallery(Demo::RegionPicked(Some(index)))
+            container(Select::new(levels, gallery.picked_level, |index| {
+                Message::Gallery(Demo::LevelPicked(Some(index)))
             }))
             .width(typography::scaled(150.0)),
             container(
@@ -638,18 +477,18 @@ impl Showcase {
         let coordinates = row![
             InputField::new("", &fields[1])
                 .on_input(typed(1))
-                .prefix("Y", Some(number::axis_color(0, &theme)))
+                .prefix("X", Some(number::axis_color(0, &theme)))
                 .suffix("m")
                 .mono(),
             InputField::new("", &fields[2])
                 .on_input(typed(2))
-                .prefix("X", Some(number::axis_color(1, &theme)))
+                .prefix("Y", Some(number::axis_color(1, &theme)))
                 .suffix("m")
                 .mono(),
             InputField::new("Nesne seçilmedi", "Parsel 1204/7")
                 .on_input(|_| Message::Gallery(Demo::Pressed("Başvuru")))
                 .icon(Icon::Link)
-                .action(Icon::Target, "Haritadan seç", pressed("Haritadan seç")),
+                .action(Icon::Target, "Çizimden seç", pressed("Çizimden seç")),
         ]
         .spacing(8)
         .align_y(Center);
@@ -676,8 +515,7 @@ impl Showcase {
 
         let states = row![
             container(parcel).width(Fill),
-            container(InputField::new("", "TUREF / TM30 (EPSG:5254)").icon(Icon::Globe))
-                .width(Fill),
+            container(InputField::new("", "Zemin kat planı.dwg").icon(Icon::Document)).width(Fill),
         ]
         .spacing(8);
 
@@ -699,12 +537,12 @@ impl Showcase {
                     ),
                 )
                 .row(
-                    "Bölge",
+                    "Kat",
                     Cell::new(
                         Select::new(
-                            ["Marmara", "Ege", "Akdeniz"].map(Choice::new),
+                            ["Zemin kat", "1. kat", "2. kat"].map(Choice::new),
                             Some(0),
-                            |_| pressed("Bölge"),
+                            |_| pressed("Kat"),
                         )
                         .cell(),
                     ),
@@ -738,6 +576,7 @@ impl Showcase {
     }
 }
 
+/// Form satırı: solda ad, ortada giriş, sağda uygulamadaki değer.
 fn field<'a>(
     name: &'a str,
     input: impl Into<Element<'a, Message>>,

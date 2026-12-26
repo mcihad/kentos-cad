@@ -15,7 +15,6 @@ use kentos_ui::widget::docking;
 use std::f64::consts::TAU;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run, typed};
 use crate::tools_screens::Scene;
 
@@ -28,7 +27,6 @@ fn cad(app: &mut App, objects: Objects, min: [f64; 2], max: [f64; 2]) {
         ]);
         d["activeLayer"] = serde_json::json!("tarama");
     });
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();

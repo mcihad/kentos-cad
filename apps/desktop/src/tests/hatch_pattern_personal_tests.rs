@@ -4,7 +4,7 @@
 //! `.run/gui-evidence/kullanim-9389/`.
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 use crate::hatch_pattern_editor::Edit;
 use crate::hatch_patterns_personal::Personal;
 use crate::hatch_patterns_window::{Event as PatternsEvent, Lower};
@@ -16,7 +16,6 @@ fn send(app: &mut App, e: PatternsEvent) {
 /// A drawing whose personal library is `file`, the patterns window open.
 fn opened(file: &std::path::Path) -> App {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     app.cad.personal_patterns = Some(file.to_path_buf());
     let _ = app.update(Message::Run("hatchPatterns.manage"));
     app
@@ -100,7 +99,6 @@ fn a_personal_file_that_does_not_read_is_said_and_left() {
     assert_eq!(std::fs::read_to_string(&path).expect("still there"), "{ bozuk", "not written over");
     // No user folder: said, nothing written.
     let mut lost = app_with_drawing();
-    make_cad(&mut lost);
     let _ = lost.update(Message::Run("hatchPatterns.manage"));
     let why = lost.cad.hatch_patterns_window.as_ref().and_then(|w| w.personal.clone().err()).expect("said");
     assert!(why.contains("kullanıcı klasörü"), "{why}");

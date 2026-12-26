@@ -3,7 +3,7 @@
 //! §4): an object takes from its layer what it has no value of its own for; a text and a dimension take each field
 //! of their style that they still hold (`follow_text_style`); a block piece on a layer takes from it what its
 //! `byLayer` names, and an insert shows it. A layer state that kept a look of its own brings it back when applied; a
-//! sheet map that overrides the layer draws it otherwise (docs/adr/0314 §1). KentOS keeps no external reference.
+//! sheet viewport that overrides the layer draws it otherwise (docs/adr/0314 §1). KentOS keeps no external reference.
 //! The shared cases are `fixtures/commands/v1/cad.styles.impact.json` (`scripts/fixtures/style_impact_cases.py`).
 
 use std::collections::HashSet;
@@ -109,8 +109,8 @@ fn shown(doc: &Document, ids: &HashSet<BlockId>) -> u32 {
         .count() as u32
 }
 
-/// The sheet maps (by item id) whose overrides `pick` says touch it.
-fn sheet_maps(
+/// The sheet viewports (by item id) whose overrides `pick` says touch it.
+fn sheet_viewports(
     doc: &Document,
     pick: impl Fn(&kentos_sheet::kinds::LayerOverride) -> bool,
 ) -> Vec<String> {
@@ -123,7 +123,7 @@ fn sheet_maps(
     let mut out = Vec::new();
     for s in &book.sheets {
         for item in &s.items {
-            if let kentos_sheet::kinds::ItemKind::Map(m) = &item.kind
+            if let kentos_sheet::kinds::ItemKind::Viewport(m) = &item.kind
                 && m.layer_overrides.iter().any(&pick)
             {
                 out.push(item.id.clone());
@@ -152,7 +152,7 @@ fn impact(doc: &Document, input: &StylesImpact) -> Result<StyleImpact, Stop> {
         block_pieces: 0,
         inserts: 0,
         layer_states: Vec::new(),
-        sheet_maps: Vec::new(),
+        sheet_viewports: Vec::new(),
         external_references: 0,
         notes: Vec::new(),
         revision: doc.revision().to_string(),
@@ -209,7 +209,7 @@ fn impact(doc: &Document, input: &StylesImpact) -> Result<StyleImpact, Stop> {
                     out.layer_states.push(s.name.clone());
                 }
             }
-            out.sheet_maps = sheet_maps(doc, |o| o.layer == id);
+            out.sheet_viewports = sheet_viewports(doc, |o| o.layer == id);
         }
         ImpactTarget::LineType => {
             let def = doc
@@ -278,7 +278,7 @@ fn impact(doc: &Document, input: &StylesImpact) -> Result<StyleImpact, Stop> {
                     out.layer_states.push(s.name.clone());
                 }
             }
-            out.sheet_maps = sheet_maps(doc, |o| named(o.line_pattern.as_deref()));
+            out.sheet_viewports = sheet_viewports(doc, |o| named(o.line_pattern.as_deref()));
         }
         ImpactTarget::TextStyle => {
             let style = doc
@@ -494,10 +494,10 @@ fn notes(o: &StyleImpact, target: ImpactTarget) -> Vec<String> {
             o.layer_states.join(", ")
         ));
     }
-    if !o.sheet_maps.is_empty() {
+    if !o.sheet_viewports.is_empty() {
         n.push(format!(
             "{} pafta penceresi onu kendi geçersiz kılmasıyla çizer.",
-            o.sheet_maps.len()
+            o.sheet_viewports.len()
         ));
     }
     n.push("Dış başvuru (xref) yok: KentOS dış başvuru taşımaz.".into());

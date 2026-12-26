@@ -13,7 +13,6 @@
 use kentos_domain::Slot;
 
 use crate::app::{App, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run, typed};
 use crate::tools_screens::Scene;
 
@@ -29,7 +28,6 @@ fn ground() -> Objects {
 /// The drawing in a CAD project at 1:500, Paralel kaydır running.
 fn opened(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();

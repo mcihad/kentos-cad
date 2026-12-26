@@ -350,8 +350,6 @@ def build():
         deflected_case("90° turns left of an edge east", (0, 0), (10, 0), 90, False),
         deflected_case("−45° turns right", (0, 0), (10, 0), -45, False),
         deflected_case("30° left of an edge (3, 4)", (1, 1), (4, 5), 30, False),
-        deflected_case("TM coordinates: 50 grads left of an edge (3, 4)", (E0, N0), (E0 + 30, N0 + 40), 50, True),
-        deflected_case("0, straight on", (0, 0), (3, 4), 0, True),
         deflected_case("180° back the way it came", (2, 2), (5, 6), 180, False),
         deflected_case("no previous edge: none", (4, 4), (4, 4), 30, False),
     ]

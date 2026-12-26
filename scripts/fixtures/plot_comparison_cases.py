@@ -24,7 +24,7 @@ for n,(name,mode) in enumerate([('Renkli','object'),('Tek renk','black'),('Gri',
  s=copy.deepcopy(base['sheet']);s['id']=f'comparison-{n}';s['name']=name;s['items']=[dict(id=f'heading-{n}',name='Başlık',frame=dict(left=30000,top=20000,width=360000,height=20000),kind=dict(type='text',content=f'{name} — baskı karşılaştırması',style=dict(size=6000))),dict(id=f'footer-{n}',name='Kontrol',frame=dict(left=30000,top=270000,width=360000,height=10000),kind=dict(type='text',content='1:50 · Raster pikselleri renklerini korur · Beyaz alanlar maske boyasıdır',style=dict(size=3000)))]
  for i,label in enumerate(['Tarama + yazı maskesi','Wipeout + ön çizgi','Tarama sırası','Raster altlık','PDF altlık']):
   s['items'].append(dict(id=f'label-{n}-{i}',name=label,frame=dict(left=30000+i*70000,top=90000,width=68000,height=15000),kind=dict(type='text',content=label,style=dict(size=3500))))
- s['items'].append(dict(id=f'map-{n}',name=name,frame=dict(left=30000,top=60000,width=360000,height=200000),kind=dict(type='map',view=dict(type='fixed',center=pt(8,2.5),scale=50,rotation=0))))
+ s['items'].append(dict(id=f'gorunum-{n}',name=name,frame=dict(left=30000,top=60000,width=360000,height=200000),kind=dict(type='viewport',view=dict(center=pt(8,2.5),scale=50,rotation=0))))
  p=dict(id=f'profile-{n}',name=name,kind='named',entries=[dict(key=dict(type='named',name='Ink'),style=dict(color=dict(type=mode),opacity=100))],assignments=[],defaultStyle='Ink');profiles.append(p)
  s['plot']=dict(settings=dict(profile=p['id'],profileSnapshot=p));book['sheets'].append(s)
 book['plotProfiles']=profiles

@@ -15,7 +15,6 @@ use kentos_domain::Slot;
 use serde_json::json;
 
 use crate::app::App;
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{E, N, Objects, click, hover, open, run};
 use crate::tools_screens::Scene;
 
@@ -52,7 +51,6 @@ fn fitted(app: &mut App, min: [f64; 2], max: [f64; 2]) {
 /// Yeniden bağla, the dimension picked, the cursor on the wall at 30 % of it with En yakın on.
 fn nearest(app: &mut App) {
     open(app, wall_ground());
-    make_cad(app);
     fitted(app, [-4.0, -8.0], [34.0, 16.0]);
     run(app, "draft.snap.nearest");
     run(app, "tool.dimensionReassociate");
@@ -88,7 +86,6 @@ fn block_ground(app: &mut App) {
         json!({}),
     );
     open(app, o);
-    make_cad(app);
     let block = |v| serde_json::from_value::<BlockDefinition>(v).expect("a block");
     let doc = app.document.as_mut().expect("a drawing");
     doc.model

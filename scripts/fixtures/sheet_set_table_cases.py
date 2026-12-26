@@ -16,7 +16,7 @@ and ADR 0347 §1 give them:
   drawing's visibility; a frame's layer override `frozen` leaves it out of that frame only); the frame's `uids` gain
   the objects the shown tables read, its `tables` the shown tables in the drawing's order;
 - reasons in the order shows, table, marked, unknown; a frame's objects in the input's order, each once; a frame of no
-  known ground (atlas) is `unknown` with any object and never `table`.
+  known ground (not placed) is `unknown` with any object and never `table`.
 """
 
 import argparse
@@ -166,11 +166,9 @@ W, H = 180000, 120000
 
 
 def frame(item, name, *, center=None, scale=50, left=20000, frozen=()):
-    view = ({"policy": {"scale": 500, "type": "fixed"}, "rotation": 0, "type": "atlas"} if center is None else
-            {"center": center, "rotation": 0, "scale": scale, "type": "fixed"})
-    kind = {"clipToAtlasFeature": False, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-            "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-            "type": "map", "view": view}
+    view = {**({"center": center} if center else {}), "rotation": 0, "scale": scale}
+    kind = {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+            "type": "viewport", "view": view}
     if frozen:
         kind["layerOverrides"] = [{"layer": ly, "frozen": True} for ly in frozen]
     return {"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
@@ -217,7 +215,7 @@ def series_of(name):
 
 def ground(item):
     view = item["kind"]["view"]
-    if view["type"] != "fixed":
+    if "center" not in view:
         return None
     c, s = view["center"], view["scale"]
     hw, hh = W / 2 * s / 1e6, H / 2 * s / 1e6
@@ -241,10 +239,7 @@ class Drawing:
         for s in self.sheets:
             frames = []
             for item in s["items"]:
-                f = {"item": item["id"], "name": item["name"]}
-                view = item["kind"]["view"]
-                if view["type"] == "fixed":
-                    f["scale"] = view["scale"]
+                f = {"item": item["id"], "name": item["name"], "scale": item["kind"]["view"]["scale"]}
                 c = ground(item)
                 if c:
                     f["corners"] = c

@@ -1696,34 +1696,25 @@
        "width": 390000
       },
       "hidden": false,
-      "id": "bati-500-harita",
+      "id": "bati-500-gorunum",
       "kind": {
-       "clipToAtlasFeature": false,
        "grids": [],
        "labelBand": 0,
        "layers": {
         "type": "all"
        },
-       "overviewFrame": {
-        "cap": "butt",
-        "color": "#d0021b",
-        "dash": [],
-        "join": "miter",
-        "width": 500
-       },
-       "type": "map",
+       "type": "viewport",
        "view": {
         "center": {
          "x": 500090.0,
          "y": 4540030.0
         },
         "rotation": 0,
-        "scale": 500,
-        "type": "fixed"
+        "scale": 500
        }
       },
       "locked": false,
-      "name": "Harita",
+      "name": "Görünüm",
       "opacity": 100,
       "padding": 0,
       "printable": true,
@@ -1800,34 +1791,25 @@
        "width": 390000
       },
       "hidden": false,
-      "id": "dogu-500-harita",
+      "id": "dogu-500-gorunum",
       "kind": {
-       "clipToAtlasFeature": false,
        "grids": [],
        "labelBand": 0,
        "layers": {
         "type": "all"
        },
-       "overviewFrame": {
-        "cap": "butt",
-        "color": "#d0021b",
-        "dash": [],
-        "join": "miter",
-        "width": 500
-       },
-       "type": "map",
+       "type": "viewport",
        "view": {
         "center": {
          "x": 500310.0,
          "y": 4540030.0
         },
         "rotation": 0,
-        "scale": 500,
-        "type": "fixed"
+        "scale": 500
        }
       },
       "locked": false,
-      "name": "Harita",
+      "name": "Görünüm",
       "opacity": 100,
       "padding": 0,
       "printable": true,
@@ -1904,34 +1886,25 @@
        "width": 390000
       },
       "hidden": false,
-      "id": "genel-1000-harita",
+      "id": "genel-1000-gorunum",
       "kind": {
-       "clipToAtlasFeature": false,
        "grids": [],
        "labelBand": 0,
        "layers": {
         "type": "all"
        },
-       "overviewFrame": {
-        "cap": "butt",
-        "color": "#d0021b",
-        "dash": [],
-        "join": "miter",
-        "width": 500
-       },
-       "type": "map",
+       "type": "viewport",
        "view": {
         "center": {
          "x": 500100.0,
          "y": 4540030.0
         },
         "rotation": 0,
-        "scale": 1000,
-        "type": "fixed"
+        "scale": 1000
        }
       },
       "locked": false,
-      "name": "Harita",
+      "name": "Görünüm",
       "opacity": 100,
       "padding": 0,
       "printable": true,
@@ -2008,34 +1981,25 @@
        "width": 390000
       },
       "hidden": false,
-      "id": "butun-5000-harita",
+      "id": "butun-5000-gorunum",
       "kind": {
-       "clipToAtlasFeature": false,
        "grids": [],
        "labelBand": 0,
        "layers": {
         "type": "all"
        },
-       "overviewFrame": {
-        "cap": "butt",
-        "color": "#d0021b",
-        "dash": [],
-        "join": "miter",
-        "width": 500
-       },
-       "type": "map",
+       "type": "viewport",
        "view": {
         "center": {
          "x": 500200.0,
          "y": 4540030.0
         },
         "rotation": 0,
-        "scale": 5000,
-        "type": "fixed"
+        "scale": 5000
        }
       },
       "locked": false,
-      "name": "Harita",
+      "name": "Görünüm",
       "opacity": 100,
       "padding": 0,
       "printable": true,
@@ -2332,55 +2296,25 @@
   ]
  },
  "acceptance": {
-  "frame": {
-   "left": 20.0,
-   "top": 10.0,
-   "width": 390.0,
-   "height": 230.0
-  },
   "sheets": [
    {
     "sheet": "bati-500",
     "scale": 500,
-    "ground": [
-     499992.5,
-     4539972.5,
-     500187.5,
-     4540087.5
-    ],
     "edge": 40.0
    },
    {
     "sheet": "dogu-500",
     "scale": 500,
-    "ground": [
-     500212.5,
-     4539972.5,
-     500407.5,
-     4540087.5
-    ],
     "edge": 40.0
    },
    {
     "sheet": "genel-1000",
     "scale": 1000,
-    "ground": [
-     499905.0,
-     4539915.0,
-     500295.0,
-     4540145.0
-    ],
     "edge": 20.0
    },
    {
     "sheet": "butun-5000",
     "scale": 5000,
-    "ground": [
-     499225.0,
-     4539455.0,
-     501175.0,
-     4540605.0
-    ],
     "edge": 4.0
    }
   ]
@@ -4074,79 +4008,6 @@
     "input": {
      "dpi": 150
     },
-    "sheets": [
-     "bati-500",
-     "dogu-500",
-     "genel-1000",
-     "butun-5000"
-    ],
-    "carried": [],
-    "regenerated": [
-     "bati-500",
-     "dogu-500",
-     "genel-1000",
-     "butun-5000"
-    ],
-    "notes": [],
-    "result": {
-     "status": "completed"
-    }
-   }
-  },
-  {
-   "name": "a delivery without geo-reference carries nothing into a geo-referenced one",
-   "first": {
-    "geo": false
-   },
-   "edits": [],
-   "tamper": {},
-   "status": {
-    "stale": [],
-    "sheets": {
-     "bati-500": {
-      "state": "current",
-      "changes": {
-       "changed": [],
-       "added": [],
-       "removed": [],
-       "sheet": false,
-       "parts": []
-      }
-     },
-     "dogu-500": {
-      "state": "current",
-      "changes": {
-       "changed": [],
-       "added": [],
-       "removed": [],
-       "sheet": false,
-       "parts": []
-      }
-     },
-     "genel-1000": {
-      "state": "current",
-      "changes": {
-       "changed": [],
-       "added": [],
-       "removed": [],
-       "sheet": false,
-       "parts": []
-      }
-     },
-     "butun-5000": {
-      "state": "current",
-      "changes": {
-       "changed": [],
-       "added": [],
-       "removed": [],
-       "sheet": false,
-       "parts": []
-      }
-     }
-    }
-   },
-   "update": {
-    "input": {},
     "sheets": [
      "bati-500",
      "dogu-500",

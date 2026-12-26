@@ -18,7 +18,7 @@ use kentos_ui::snapshot::Snapshot;
 use serde_json::json;
 
 use crate::app::{App, Message};
-use crate::files_testing::{find_texts, make_cad};
+use crate::files_testing::find_texts;
 use crate::tools_scenes::{E, N, Objects, at, click, hover, open, run, typed};
 use crate::tools_screens::{
     Pointed, Scene, open_folded, open_ribbon_menu, press_caption, press_keys,
@@ -55,7 +55,6 @@ fn ground() -> Objects {
 /// The drawing in a CAD project at 1:500, Giriş's tab open, the view about it.
 fn shown(app: &mut App) {
     open(app, ground());
-    make_cad(app);
     {
         let doc = app.document.as_mut().expect("a drawing");
         let mut settings = doc.settings().clone();
@@ -141,7 +140,6 @@ fn large(app: &mut App) {
         o.line("cizim", [x, y], [x + 0.6, y + 0.4]);
     }
     open(app, o);
-    make_cad(app);
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds { min_x: E - 10.0, min_y: N - 10.0, max_x: E + 310.0, max_y: N + 110.0 },
         24.0,

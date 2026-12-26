@@ -6,17 +6,17 @@ frames and their recipes (`view_recipe_sheet_cases.py`, ADR 0347 and 0774, whose
 reuses):
 
 - a level: its id, name and elevation, the objects on it (an opening on its wall's, a tag on its object's level), the
-  named views whose recipe names it (in the views' order) and the maps that draw it (a frame's `level`: its view's
+  named views whose recipe names it (in the views' order) and the viewports that draw it (a frame's `level`: its view's
   recipe's, else its own; in the book's order); `unleveled` counts the objects on no level or on a level the project
   does not have;
-- a view: its stable id and name, its recipe's level, version and scale (none without a recipe), the maps linked to it
+- a view: its stable id and name, its recipe's level, version and scale (none without a recipe), the viewports linked to it
   (a frame's `view`, kept when the view is gone);
-- a sheet: its id, name, series and maps (item, name, view, missing, level, scale: the set's);
+- a sheet: its id, name, series and viewports (item, name, view, missing, level, scale: the set's);
 - a schedule: a table reading the model (here a column schedule `cad.schedules.create` writes, every column of the
   drawing a row), what it lists and how many objects;
 - given `uid`: its kind; its level (none when on no level or on one the project does not have); the views drawing it
   (the box of the view's area, its corners turned by its twist, meets the object's box, and its recipe, or none, keeps
-  it: level, phase, category); the maps drawing it (the set's `shows`); the schedules listing it; the tags naming it.
+  it: level, phase, category); the viewports drawing it (the set's `shows`); the schedules listing it; the tags naming it.
   The objects' boxes are kept off the frames' and views' edges by at least half a metre (asserted), so a box needs no
   exact metric; a tag's box is its anchor's neighbourhood.
 - refusals: an id not in the drawing, at `uid`.
@@ -118,7 +118,7 @@ class Nav:
                 "id": l["id"], "name": l["name"], "elevation": l["elevation"],
                 "objects": sum(1 for i in IDS if OBJECTS[i][2] == l["id"]),
                 "views": [v["id"] for v in self.views if ((v.get("recipe") or {}).get("level") or {}).get("id") == l["id"]],
-                "maps": [{"sheet": s["id"], "item": item["id"]} for s, item, f, lv, *_ in self.frames() if lv == l["id"]],
+                "viewports": [{"sheet": s["id"], "item": item["id"]} for s, item, f, lv, *_ in self.frames() if lv == l["id"]],
             })
         unleveled = sum(1 for i in IDS if OBJECTS[i][2] not in KNOWN)
         views = []
@@ -131,18 +131,18 @@ class Nav:
                 x["recipe"] = r["version"]
                 if r.get("scale"):
                     x["scale"] = r["scale"]
-            x["maps"] = [{"sheet": s["id"], "item": item["id"]} for s, item, f, *_ in self.frames() if f.get("view") == v["id"]]
+            x["viewports"] = [{"sheet": s["id"], "item": item["id"]} for s, item, f, *_ in self.frames() if f.get("view") == v["id"]]
             views.append(x)
         sheets = []
         for s in out["sheets"]:
-            maps = []
+            viewports = []
             for f in s["frames"]:
                 m = {"item": f["item"], "name": f["name"]}
                 for k in ("view", "missing", "level", "scale"):
                     if k in f:
                         m[k] = float(f[k]) if k == "scale" else f[k]
-                maps.append(m)
-            sheets.append({"id": s["id"], "name": s["name"], "series": s["series"], "maps": maps})
+                viewports.append(m)
+            sheets.append({"id": s["id"], "name": s["name"], "series": s["series"], "viewports": viewports})
         schedules = [{"uid": f"$uidOf:{TABLE}", "of": "columns", "objects": len(COLUMNS)}]
         res = {"levels": levels, "unleveled": unleveled, "views": views, "sheets": sheets, "schedules": schedules}
         if uid is not None:
@@ -159,7 +159,7 @@ class Nav:
                             if ssc.meets(box, view_box(v))
                             and keeps(((v.get("recipe") or {}).get("level") or {}).get("id"),
                                       (v.get("recipe") or {}).get("phase"), (v.get("recipe") or {}).get("hidden", []), uid)]
-            obj["maps"] = [{"sheet": s["id"], "item": item["id"]} for s, item, f, lv, hidden, phase in self.frames()
+            obj["viewports"] = [{"sheet": s["id"], "item": item["id"]} for s, item, f, lv, hidden, phase in self.frames()
                            if "bounds" in f and ssc.meets(box, f["bounds"]) and keeps(lv, phase, hidden, uid)]
             obj["schedules"] = [f"$uidOf:{TABLE}"] if uid in COLUMNS else []
             obj["tags"] = [uid_of(t) for t, of in TAGS.items() if of == uid]
@@ -191,25 +191,25 @@ def cases():
         out.append({"name": name, "steps": copy.deepcopy(PRELUDE) + steps})
 
     add("Ağaç: katlar, görünümler, paftalar ve çizelge bağlarıyla", [step(Nav())])
-    add("Zemin kolonu: zemin görünümleri ve haritaları, çizelgesi ve etiketi", [step(Nav(), 1)])
-    add("1. kat kolonu: 1. kat görünümü ve haritaları, katsız tarifli görünüm", [step(Nav(), 2)])
-    add("Katsız çizgi: her görünümde ve kutusundaki her haritada", [step(Nav(), 3)])
-    add("Tarama: taramayı gizleyen zemin görünümünde ve haritasında yok", [step(Nav(), 4)])
-    add("Uzaktaki kolon: yalnız alanı onu kapsayan görünümlerde, hiçbir haritada", [step(Nav(), 5)])
+    add("Zemin kolonu: zemin görünümleri ve pencereleri, çizelgesi ve etiketi", [step(Nav(), 1)])
+    add("1. kat kolonu: 1. kat görünümü ve pencereleri, katsız tarifli görünüm", [step(Nav(), 2)])
+    add("Katsız çizgi: her görünümde ve kutusundaki her pencerede", [step(Nav(), 3)])
+    add("Tarama: taramayı gizleyen zemin görünümünde ve penceresinde yok", [step(Nav(), 4)])
+    add("Uzaktaki kolon: yalnız alanı onu kapsayan görünümlerde, hiçbir pencerede", [step(Nav(), 5)])
     add("Projede olmayan katın kolonu: katı yok, her görünümde", [step(Nav(), 6)])
-    add("İptal edilen kolon: yeni durum görünümünde ve haritasında yok", [step(Nav(), 7)])
+    add("İptal edilen kolon: yeni durum görünümünde ve penceresinde yok", [step(Nav(), 7)])
     add("Yeni kolon: yıkım planında yok", [step(Nav(), 8)])
     add("Etiket: nesnesinin katında, etiketler kategorisi", [step(Nav(), 9)])
     add("Dönük görünüm: kutusu dar, yanındaki kolonu çizmez", [step(Nav(), 10)])
     add("Çizelge tablosu: katsız, alanı hiçbir görünümde değil", [step(Nav(), TABLE)])
     gone = [v for v in VIEWS if v["name"] != "Zemin"]
-    add("Silinen görünüm: bağlı harita kayıp, zemini bilinmez, katı yok",
+    add("Silinen görünüm: bağlı pencere kayıp, zemini bilinmez, katı yok",
         [vrs.views_edit({"kind": "delete", "name": "Zemin"}), step(Nav(gone))])
-    add("Silinen görünüm: zemin kolonu kayıp haritada sayılmaz",
+    add("Silinen görünüm: zemin kolonu kayıp pencerede sayılmaz",
         [vrs.views_edit({"kind": "delete", "name": "Zemin"}), step(Nav(gone), 1)])
     up = copy.deepcopy(VIEWS)
     up[0]["recipe"] = {"version": 2, "level": {"id": "kat-1"}, "hidden": ["hatches"], "scale": 100}
-    add("Tarifin katı değişince görünüm ve haritası 1. kat altında",
+    add("Tarifin katı değişince görünüm ve penceresi 1. kat altında",
         [vrs.views_edit({"kind": "recipe", "name": "Zemin",
                          "recipe": {"level": {"id": "kat-1"}, "hidden": ["hatches"], "scale": 100}}), step(Nav(up))])
     add("Tarifin katı değişince zemin kolonu o görünümde değil, 1. kat kolonu var",
@@ -217,7 +217,7 @@ def cases():
                          "recipe": {"level": {"id": "kat-1"}, "hidden": ["hatches"], "scale": 100}}), step(Nav(up), 2)])
     up2 = copy.deepcopy(VIEWS)
     up2[0]["recipe"] = {"version": 2, "level": {"id": "zemin"}, "scale": 100}
-    add("Gizlenen tür kalkınca tarama zemin görünümünde ve haritasında",
+    add("Gizlenen tür kalkınca tarama zemin görünümünde ve penceresinde",
         [vrs.views_edit({"kind": "recipe", "name": "Zemin", "recipe": {"level": {"id": "zemin"}, "scale": 100}}),
          step(Nav(up2), 4)])
     up3 = copy.deepcopy(VIEWS)

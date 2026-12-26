@@ -135,7 +135,7 @@ STEPS = [
     # 10 × 6 m of ground at 1:50 is 200 × 120 mm of paper: inside the A3 template's 370 × 208 mm drawing area.
     {"name": "1:50 detay paftası: plakanın görünümü kilitli, ölçeği 1/50", "command": "cad.sheets.details",
      "input": {"details": [{"name": "Plaka", "bounds": [-0.5, -0.5, 9.5, 5.5], "ratio": {"paper": 1.0, "model": 50.0}}]},
-     "output": {"sheets.0.maps.0.scale": 50.0, "details.0.denominator": 50.0, "details.0.name": "Plaka"},
+     "output": {"sheets.0.viewports.0.scale": 50.0, "details.0.denominator": 50.0, "details.0.name": "Plaka"},
      "expect": at(9.0, 5.0)},
 ]
 

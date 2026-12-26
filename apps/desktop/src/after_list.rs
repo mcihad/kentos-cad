@@ -53,9 +53,9 @@ pub(crate) static AFTER: &[Hook] = &[
     hook!(image_file_tasks),
     // The attachments' photos the shell shows, decoded off the thread (attachments.rs).
     hook!(photo_tasks),
-    // An extension's map tool: the shape drawn, run through its code (extensions/runner.rs).
+    // An extension's drawing tool: the shape drawn, run through its code (extensions/runner.rs).
     hook!(ext_capture_tasks),
-    // A panel's point picked on the map: its field's onChange command (extensions/panel_points.rs).
+    // A panel's point picked on the drawing: its field's onChange command (extensions/panel_points.rs).
     hook!(ext_point_tasks),
     // The Python environment of an extension the manager chose itself (extensions/environment.rs).
     hook!(ext_look_tasks),

@@ -185,7 +185,7 @@ pub struct SnapExtras {
     /// The user coordinate system Karelaj's nodes follow: origin and angle,
     /// radians (docs/adr/0261 §4); none: the world's.
     pub grid_frame: Option<(Vec2, f64)>,
-    /// Only these layers' objects (their ids) are snapped to: an extension's map tool's `snapLayers` (docs/adr/8057
+    /// Only these layers' objects (their ids) are snapped to: an extension's drawing tool's `snapLayers` (docs/adr/8057
     /// §9); a layer the drawing does not have takes none. None: every layer, as its snap kinds say.
     pub layers: Option<Vec<String>>,
 }
@@ -1327,7 +1327,7 @@ mod tests {
 
     #[test]
     fn only_the_layers_asked_for_are_snapped_to() {
-        // An extension's map tool snaps to its snapLayers only (docs/adr/8057 §9).
+        // An extension's drawing tool snaps to its snapLayers only (docs/adr/8057 §9).
         let mut s = Store::new();
         s.put(
             1.0,

@@ -8,11 +8,9 @@ use iced::{Center, Element, Fill, Theme};
 use kentos_ui::attribute::number;
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
-use kentos_ui::spatial::Tool;
 use kentos_ui::style;
 use kentos_ui::theme::{metrics, typography};
 use kentos_ui::widget::assets::Asset;
-use kentos_ui::widget::color::Ramp;
 use kentos_ui::widget::legend::{self, Symbol};
 use kentos_ui::widget::ribbon::{self, AppButton, Field, Group, Preview, Ribbon, Stack, Tile};
 use kentos_ui::widget::table::{self, Table};
@@ -24,23 +22,23 @@ use kentos_ui::widget::{
 
 use super::{entry, pressed};
 use crate::app::Showcase;
-use crate::gallery::{self, Crs, Demo, Gallery, PARCELS, PROJECT_FILES, ProjectRow};
+use crate::gallery::{self, Demo, Gallery, LAYERS, PROJECT_FILES, PlotScale, ProjectRow, ROOMS};
 use crate::message::Message;
-use crate::view::library;
+use crate::view::blocks;
 
 type ButtonStyle = Box<dyn Fn(&Theme, button::Status) -> button::Style>;
 
 impl Showcase {
-    /// Veri tablosu örneği: sıralanan, sütunları sürüklenen örnek parseller.
-    fn parcels_table(&self) -> Element<'_, Message> {
+    /// Veri tablosu örneği: sıralanan, sütunları sürüklenen örnek mahaller.
+    fn rooms_table(&self) -> Element<'_, Message> {
         use kentos_ui::widget::table::SortOrder;
 
-        use crate::gallery::{Demo, PARCEL_COLUMNS, parcel_cells};
+        use crate::gallery::{Demo, ROOM_COLUMNS, room_cells};
 
         let gallery = &self.gallery;
-        let cells = parcel_cells();
+        let cells = room_cells();
         let mut order: Vec<usize> = (0..cells.len()).collect();
-        if let Some((column, descending)) = gallery.parcel_sort {
+        if let Some((column, descending)) = gallery.room_sort {
             // Alanlar sayı olarak; öbürleri doğal sırayla.
             let key = |row: usize| -> f64 {
                 cells[row][column]
@@ -55,24 +53,25 @@ impl Showcase {
                 if descending { found.reverse() } else { found }
             });
         }
-        let columns =
-            PARCEL_COLUMNS.iter().enumerate().map(|(i, title)| {
-                let sorted = gallery.parcel_sort.filter(|(column, _)| *column == i).map(
-                    |(_, descending)| {
+        let columns = ROOM_COLUMNS.iter().enumerate().map(|(i, title)| {
+            let sorted =
+                gallery
+                    .room_sort
+                    .filter(|(column, _)| *column == i)
+                    .map(|(_, descending)| {
                         if descending {
                             SortOrder::Descending
                         } else {
                             SortOrder::Ascending
                         }
-                    },
-                );
-                let column = table::Column::new(*title)
-                    .width(gallery.parcel_widths[i])
-                    .sortable(sorted, Message::Gallery(Demo::ParcelSort(i)))
-                    .resizable(move |width| Message::Gallery(Demo::ParcelWidth(i, width)))
-                    .on_fit(Message::Gallery(Demo::ParcelFit(i)));
-                if i == 2 { column } else { column.align_right() }
-            });
+                    });
+            let column = table::Column::new(*title)
+                .width(gallery.room_widths[i])
+                .sortable(sorted, Message::Gallery(Demo::RoomSort(i)))
+                .resizable(move |width| Message::Gallery(Demo::RoomWidth(i, width)))
+                .on_fit(Message::Gallery(Demo::RoomFit(i)));
+            if i == 2 { column } else { column.align_right() }
+        });
         let rows = order.into_iter().map(|row| {
             table::Row::new(cells[row].iter().enumerate().map(|(i, value)| {
                 if i == 2 {
@@ -81,8 +80,8 @@ impl Showcase {
                     table::number(value.clone()).into()
                 }
             }))
-            .selected(gallery.parcel_row == Some(row))
-            .on_press(Message::Gallery(Demo::ParcelRow(row)))
+            .selected(gallery.room_row == Some(row))
+            .on_press(Message::Gallery(Demo::RoomRow(row)))
         });
         Table::new(columns).grid().extend(rows).into()
     }
@@ -239,15 +238,15 @@ impl Showcase {
                 "kentos_ui::widget::ribbon::{Button::menu, Gallery}",
                 "Eylemi olan menülü düğme bölünür: üst (küçükte sol) kısım eylemi yapar, ok \
                  menüyü açar; eylemsiz düğmenin tamamı menüdür. Galeri seçeneklerin \
-                 önizlemelerini (renk, rampa, ikon, çizgi) dizer; satır seçili karoyu içerecek \
+                 önizlemelerini (renk, ikon, çizgi) dizer; satır seçili karoyu içerecek \
                  kadar kayar, ⌄ hepsini ızgarada açar. Sekme şeridinde uygulama düğmesinin \
                  yanında hızlı erişim düğmeleri durur; sağ uçtaki ok şeridi daraltır.",
                 self.ribbon_extras(),
                 Some(
                     "ribbon::Button::large(Icon::Export, \"Dışa aktar\")\n    \
-                         .on_press(Message::Export(Format::GeoJson))\n    \
+                         .on_press(Message::Export(Format::Dxf))\n    \
                          .menu(|| formats_menu())\n\n\
-                     ribbon::Gallery::new(tiles, Some(selected), Message::RampSelected)\n\n\
+                     ribbon::Gallery::new(tiles, Some(selected), Message::TileSelected)\n\n\
                      Ribbon::new()\n    \
                          .quick(Icon::Undo, \"Geri al\", Some(Message::Undo))\n    \
                          .collapsible(self.collapsed, Message::RibbonToggled)",
@@ -272,8 +271,8 @@ impl Showcase {
                             .on_press(pressed("Araç ipucu"))
                             .padding(metrics::padding(metrics::control(), 10.0))
                             .style(style::button::secondary),
-                        Tip::new(Tool::Line.label())
-                            .body(Tool::Line.description())
+                        Tip::new("Çizgi")
+                            .body("Art arda doğru parçaları çizer.")
                             .detail("Komut: CIZGI"),
                         tooltip::Position::Bottom,
                     ),
@@ -289,7 +288,7 @@ impl Showcase {
     }
 
     /// Hızlı erişimli, daraltılabilen küçük bir şerit: menülü düğmeler ve
-    /// rampa galerisi.
+    /// ikon galerisi.
     fn ribbon_extras(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
         let menu = || {
@@ -299,7 +298,6 @@ impl Showcase {
                 .item("Yerinde yapıştır", pressed("Yerinde yapıştır"))
                 .item("Blok olarak yapıştır", pressed("Blok olarak yapıştır"))
         };
-        let ramps = Ramp::presets();
 
         let ribbon = Ribbon::new()
             .application(AppButton::new("Örnek").on_press(pressed("Uygulama menüsü")))
@@ -347,15 +345,11 @@ impl Showcase {
                             })),
                     ),
             )
-            .group(
-                Group::new("Renk rampası").push(ribbon::Gallery::new(
-                    ramps
-                        .iter()
-                        .map(|(name, ramp)| Tile::new(*name, Preview::Ramp(ramp.clone()))),
-                    Some(gallery.ribbon_ramp),
-                    |ramp| Message::Gallery(Demo::RibbonRamp(ramp)),
-                )),
-            );
+            .group(Group::new("Semboller").push(ribbon::Gallery::new(
+                gallery::RADIAL_TOOLS.map(|(glyph, name)| Tile::new(name, Preview::Icon(glyph))),
+                Some(gallery.ribbon_tile),
+                |tile| Message::Gallery(Demo::RibbonTile(tile)),
+            )));
 
         container(ribbon)
             .padding(1)
@@ -366,28 +360,22 @@ impl Showcase {
 
     /// Tek başına çizilmiş şerit grupları.
     fn ribbon_sample(&self) -> Element<'_, Message> {
-        let current = self.gallery.crs;
-        let crs = ribbon::Choice::new(
-            current.map_or_else(|| "Koordinat sistemi".to_owned(), |crs| crs.to_string()),
+        let current = self.gallery.plot_scale;
+        let scale = ribbon::Choice::new(
+            current.map_or_else(|| "Ölçek".to_owned(), |scale| scale.to_string()),
             move || {
-                Crs::ALL
+                PlotScale::ALL
                     .into_iter()
-                    .fold(Menu::new().header("Koordinat sistemi"), |menu, crs| {
+                    .fold(Menu::new().header("Ölçek"), |menu, scale| {
                         menu.radio(
-                            crs.to_string(),
-                            current == Some(crs),
-                            Message::Gallery(Demo::CrsSelected(crs)),
+                            scale.to_string(),
+                            current == Some(scale),
+                            Message::Gallery(Demo::ScaleSelected(scale)),
                         )
                     })
             },
         )
         .width(typography::scaled(222.0));
-
-        let color = self
-            .layers
-            .get(1)
-            .map(|layer| layer.color)
-            .unwrap_or_default();
 
         container(
             row![
@@ -417,7 +405,7 @@ impl Showcase {
                 Group::new("Alan ve satır").push(
                     Stack::new()
                         .width(260)
-                        .push(Field::new(swatch(color), crs))
+                        .push(Field::new(swatch(LAYERS[0].2), scale))
                         .push(
                             ribbon::Row::new()
                                 .push(
@@ -448,16 +436,14 @@ impl Showcase {
             Table::new([
                 table::Column::new("").width(11),
                 table::Column::new("Ad").width(Fill),
-                table::Column::new("Tür").width(50),
-                table::Column::new("Öğe").width(30).align_right(),
+                table::Column::new("Nesne").width(48).align_right(),
             ])
-            .extend(self.layers.iter().enumerate().skip(1).take(4).map(
-                |(index, layer)| {
+            .extend(LAYERS.iter().enumerate().take(4).map(
+                |(index, (name, count, color))| {
                     table::Row::new([
-                        swatch(layer.color),
-                        label::body(layer.name.as_str()).into(),
-                        label::muted(layer.kind.label()).into(),
-                        label::mono(layer.features.len().to_string()).into(),
+                        swatch(*color),
+                        label::body(*name).into(),
+                        label::mono(count.to_string()).into(),
                     ])
                     .selected(self.gallery.row == index)
                     .on_press(Message::Gallery(Demo::RowSelected(index)))
@@ -466,7 +452,7 @@ impl Showcase {
 
         let properties = PropertyGrid::new()
             .category("Genel")
-            .property("Katman", "Şehirler")
+            .property("Katman", "Mahaller")
             .property("Geometri", "Nokta")
             .figure("Merkez", "41.00820, 28.97840")
             .category("Öznitelikler")
@@ -476,8 +462,8 @@ impl Showcase {
 
         // Öznitelikler ızgarası: katlanan bölümlerde değişenler (liste, hücre), altında salt okunanlar.
         const SHEET_LAYERS: [(&str, u32); 3] = [
-            ("Kadastro / Parsel", 0xe5_48_4d),
-            ("Kadastro / Bina", 0x4f_8e_f7),
+            ("Mimari / Duvar", 0xe5_48_4d),
+            ("Mimari / Mahal", 0x4f_8e_f7),
             ("Çizim", 0x8c_9a_aa),
         ];
         let sheet_layer = self.gallery.sheet_layer;
@@ -592,7 +578,7 @@ impl Showcase {
                  bütün hücresi basılır: ok sıralı sütunda vurgu renginde, öbürlerinde imleç üstündeyken \
                  soluktur; sağa hizalı başlıkta yazının solundadır, yazı sayıların hizasından ayrılmaz. \
                  Sütunun sağ kenarını sürükleyin, çift tık içeriğe sığdırır. Sığmayan yazı “…” ile biter.",
-                container(self.parcels_table()).width(620),
+                container(self.rooms_table()).width(620),
                 Some(
                     "Table::new([\n    \
                      table::Column::new(\"Kullanım\")\n        \
@@ -631,7 +617,7 @@ impl Showcase {
                  görünenler kurulur, kaydırma hep akıcıdır. Satır numarası yazıp Enter'a \
                  basın; seçilen satır görünür yapılır (reveal). Aynı yapı TreeView::virtualized \
                  ve VirtualList ile ağaçlarda ve listelerde de kullanılır.",
-                self.parcel_table(),
+                self.room_table(),
                 Some(
                     "Table::new(columns)\n    \
                      .virtualized(records.len(), |index| {\n        \
@@ -665,20 +651,19 @@ impl Showcase {
             entry(
                 "Lejant",
                 "kentos_ui::widget::Legend",
-                "Harita katmanlarının simgeleri: nokta, çizgi, alan, renk kutusu ya da ikon; \
-                 bölüm başlıkları, girintili alt satırlar ve sürekli renk ölçeği. Satıra \
+                "Çizimdeki katmanların simgeleri: nokta, çizgi, alan, renk kutusu ya da ikon; \
+                 bölüm başlıkları ve girintili alt satırlar. Satıra \
                  tıklamak gizler ya da gösterir, gizli satırlar sönüktür; başlığa tıklamak \
-                 lejantı daraltır. Giriş sekmesinde Görünüm → Pencereler → Lejant.",
+                 lejantı daraltır.",
                 self.legend_sample(),
                 Some(
                     "Legend::new()\n    \
                      .title(\"Lejant\")\n    \
-                     .section(\"Ulaşım\")\n    \
-                     .item(Symbol::line(road_color, 2.0), \"Karayolları\")\n    \
-                     .detail(\"7\")\n    \
+                     .section(\"Mimari\")\n    \
+                     .item(Symbol::line(wall_color, 2.0), \"Duvarlar\")\n    \
+                     .detail(\"128\")\n    \
                      .on_press(Message::LayerToggled(3))\n    \
-                     .sub(Symbol::line(highway, 2.0), \"Otoyol\")\n    \
-                     .ramp(\"Nüfus\", &ramp, \"0\", \"16 M\")",
+                     .sub(Symbol::line(outer, 2.0), \"Dış duvar\")",
                 ),
             ),
             entry(
@@ -705,8 +690,8 @@ impl Showcase {
                 container(properties).width(380),
                 Some(
                     "PropertyGrid::new()\n    .category(\"Genel\")\n    \
-                     .property(\"Katman\", \"Şehirler\")\n    \
-                     .figure(\"Merkez\", \"41.00820, 28.97840\")",
+                     .property(\"Katman\", \"Mahaller\")\n    \
+                     .figure(\"Merkez\", \"12.250, 8.500\")",
                 ),
             ),
             entry(
@@ -754,7 +739,7 @@ impl Showcase {
                     "kentos_ui::widget::text_field(\"Katman adı\", &value)\n    \
                      .padding(metrics::padding(metrics::control(), 8.0)) // 28 piksel\n    \
                      .style(style::field::input)\n\
-                     pick_list(Crs::ALL, selected, on_select)\n    \
+                     pick_list(PlotScale::ALL, selected, on_select)\n    \
                      .padding(metrics::padding(metrics::control(), 8.0))\n    \
                      .style(style::field::pick_list)\n    \
                      .menu_style(style::field::menu)",
@@ -778,41 +763,43 @@ impl Showcase {
                 gallery.legend_collapsed,
                 Message::Gallery(Demo::LegendCollapsed),
             )
-            .section("Yerleşim")
-            .item(Symbol::point(rgb(0xe8_59_4c)), "Şehirler")
-            .detail("16")
+            .section("Mimari")
+            .item(Symbol::line(rgb(0xe8_59_4c), 2.5), "Duvarlar")
+            .detail("128")
             .muted(hidden[0])
             .on_press(toggle(0))
-            .item(Symbol::Icon(Icon::Target, rgb(0x9b_7b_e8)), "Önemli yerler")
-            .detail("10")
+            .sub(Symbol::line(rgb(0xf0_8a_3c), 2.5), "Dış duvar")
+            .sub(Symbol::line(rgb(0xe2_c1_3b), 2.0), "Bölme duvar")
+            .item(Symbol::area(rgb(0x8f_c9_5a)), "Mahaller")
+            .detail("21")
             .muted(hidden[1])
             .on_press(toggle(1))
-            .section("Ulaşım")
-            .item(Symbol::line(rgb(0xe2_a9_3b), 2.5), "Karayolları")
-            .detail("7")
+            .item(
+                Symbol::Icon(Icon::Target, rgb(0x9b_7b_e8)),
+                "Kot işaretleri",
+            )
+            .detail("10")
             .muted(hidden[2])
             .on_press(toggle(2))
-            .sub(Symbol::line(rgb(0xf0_8a_3c), 2.5), "Otoyol")
-            .sub(Symbol::line(rgb(0xe2_c1_3b), 2.0), "Devlet yolu")
-            .item(Symbol::line(rgb(0x4c_9b_e8), 1.5), "Nehirler")
-            .detail("12")
+            .section("Taşıyıcı")
+            .item(Symbol::Swatch(rgb(0xa0_a4_ab)), "Kolonlar")
+            .detail("24")
             .muted(hidden[3])
             .on_press(toggle(3))
-            .section("İdari")
-            .item(Symbol::area(rgb(0x8f_c9_5a)), "İlçeler")
-            .detail("24")
+            .section("Tesisat")
+            .item(Symbol::line(rgb(0x4c_9b_e8), 1.5), "Temiz su")
+            .detail("12")
             .muted(hidden[4])
             .on_press(toggle(4))
-            .item(Symbol::Swatch(rgb(0xa0_a4_ab)), "Kıyı şeridi")
+            .item(Symbol::point(rgb(0xe2_a9_3b)), "Armatürler")
             .muted(hidden[5])
             .on_press(toggle(5))
-            .ramp("Nüfus yoğunluğu (kişi/km²)", &gallery.ramp, "0", "3.000")
             .width(260);
 
         row![
             legend::frame(legend),
             label::muted(
-                "Harita üstünde lejant::frame ile yarı saydam kutuda durur; kâğıt \
+                "Çizimin üstünde legend::frame ile yarı saydam kutuda durur; kâğıt \
                  düzeninde çerçevesiz kullanılır."
             )
             .width(260),
@@ -825,11 +812,11 @@ impl Showcase {
     fn assets_sample(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
         let size = typography::scaled(44.0).round();
-        let assets = library::BLOCKS
+        let assets = blocks::BLOCKS
             .iter()
             .enumerate()
             .map(|(index, (name, category, lines))| {
-                Asset::new(*name, *category, library::preview(index, size))
+                Asset::new(*name, *category, blocks::preview(index, size))
                     .detail(format!("{lines} çizgi"))
             });
 
@@ -850,29 +837,29 @@ impl Showcase {
         .into()
     }
 
-    /// Sanal tablo örneği: 100.000 parsel ve satır numarasıyla gitme.
-    fn parcel_table(&self) -> Element<'_, Message> {
-        let selected = self.gallery.parcel;
+    /// Sanal tablo örneği: 100.000 mahal ve satır numarasıyla gitme.
+    fn room_table(&self) -> Element<'_, Message> {
+        let selected = self.gallery.room;
 
         let table = Table::new([
             table::Column::new("No").width(56).align_right(),
-            table::Column::new("Ada/parsel").width(76),
-            table::Column::new("Mahalle").width(Fill),
+            table::Column::new("Kat/no").width(76),
+            table::Column::new("Mahal").width(Fill),
             table::Column::new("Kullanım").width(72),
             table::Column::new("Alan").width(84).align_right(),
         ])
-        .virtualized(PARCELS, move |index| {
-            let parcel = gallery::parcel(index);
+        .virtualized(ROOMS, move |index| {
+            let room = gallery::room(index);
 
             table::Row::new([
                 label::mono_caption(number::integer(index as i64 + 1)).into(),
-                label::body(format!("{}/{}", parcel.block, parcel.lot)).into(),
-                label::body(parcel.district).into(),
-                label::muted(parcel.usage).into(),
-                label::mono(format!("{} m²", number::real(parcel.area, 2))).into(),
+                label::body(format!("{}/{}", room.storey, room.number)).into(),
+                label::body(room.name).into(),
+                label::muted(room.usage).into(),
+                label::mono(format!("{} m²", number::real(room.area, 2))).into(),
             ])
             .selected(index == selected)
-            .on_press(Message::Gallery(Demo::ParcelSelected(index)))
+            .on_press(Message::Gallery(Demo::RoomSelected(index)))
         })
         .reveal(Some(selected))
         .height(typography::scaled(300.0));
@@ -880,18 +867,18 @@ impl Showcase {
         let jump = row![
             label::muted("Satıra git"),
             NumberInput::new((selected + 1) as f64, |value| {
-                Message::Gallery(Demo::ParcelSelected(
+                Message::Gallery(Demo::RoomSelected(
                     (value.round().max(1.0) as usize).saturating_sub(1),
                 ))
             })
-            .range(1.0..=PARCELS as f64)
+            .range(1.0..=ROOMS as f64)
             .step(1.0)
             .decimals(0)
             .width(typography::scaled(110.0)),
             space::horizontal(),
             label::caption(format!(
                 "{} kayıt, seçili: {}",
-                number::integer(PARCELS as i64),
+                number::integer(ROOMS as i64),
                 number::integer(selected as i64 + 1)
             )),
         ]
@@ -913,7 +900,7 @@ impl Showcase {
             .into()
     }
 
-    /// Ağaç örneği: bir imar planı projesinin klasörleri ve dosyaları.
+    /// Ağaç örneği: bir yapı projesinin klasörleri ve dosyaları.
     fn project_tree(&self) -> Element<'_, Message> {
         let gallery = &self.gallery;
 
@@ -980,7 +967,7 @@ impl Showcase {
         ])
         .push(folder(
             0,
-            "Kadıköy imar planı",
+            "Kuleli iş merkezi",
             vec![
                 folder(
                     1,
@@ -994,7 +981,7 @@ impl Showcase {
                     2,
                     "Dış referanslar",
                     vec![
-                        file(2, "Halihazır harita.dxf", Icon::Polyline, "DXF", "4,2 MB"),
+                        file(2, "Vaziyet planı.dxf", Icon::Polyline, "DXF", "4,2 MB"),
                         file(3, "Ortofoto 2025.tif", Icon::Grid, "TIFF", "182 MB"),
                     ],
                 ),
@@ -1028,8 +1015,8 @@ impl Showcase {
             .align_y(Center),
             row![
                 label::muted("Açılır liste").width(110),
-                pick_list(Crs::ALL, gallery.crs, |crs| {
-                    Message::Gallery(Demo::CrsSelected(crs))
+                pick_list(PlotScale::ALL, gallery.plot_scale, |scale| {
+                    Message::Gallery(Demo::ScaleSelected(scale))
                 })
                 .placeholder("Koordinat sistemi")
                 .font(typography::ui())
@@ -1066,16 +1053,16 @@ impl Showcase {
             .align_y(Center),
             field(
                 "Rozet",
-                row![badge("PDF"), badge("DXF"), badge("GeoJSON")]
+                row![badge("PDF"), badge("DXF"), badge("DWG")]
                     .spacing(6)
                     .into(),
             ),
             field(
                 "Renk örneği",
                 Row::with_children(
-                    self.layers
+                    LAYERS
                         .iter()
-                        .map(|layer| swatch(layer.color))
+                        .map(|(_, _, color)| swatch(*color))
                         .collect::<Vec<_>>(),
                 )
                 .spacing(6)

@@ -1,7 +1,7 @@
 //! CAD-ADV-11: output must report the pattern actually selected by the style
 //! compiler, not every definition in a drawing. All inspections are read-only.
 use kentos_domain::Document;
-use kentos_plot::{book, maps::MapSource};
+use kentos_plot::{book, viewports::ViewportSource};
 use kentos_scene_query::Spatial;
 use kentos_sheet::{
     SheetBook,
@@ -157,16 +157,22 @@ fn complex_marks_without_any_gap_still_refuse_preview_vector_and_direct_cpu_outp
     );
     let render = book::base_inputs(&doc, "Test", "2026-11-04");
     let list = display::display_list(&book, "ground", &render).unwrap();
-    let map = list
+    let viewport = list
         .prims
         .iter()
-        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+        .find_map(|p| {
+            if let Prim::Viewport(m) = p {
+                Some(m)
+            } else {
+                None
+            }
+        })
         .unwrap();
     let mut spatial = Spatial::new();
     spatial.reload(&doc);
     let library = book::library_of(&doc);
-    let c = map.view.center.unwrap();
-    let src = MapSource {
+    let c = viewport.view.center.unwrap();
+    let src = ViewportSource {
         doc: &doc,
         store: spatial.store(),
         library: &library,
@@ -180,17 +186,17 @@ fn complex_marks_without_any_gap_still_refuse_preview_vector_and_direct_cpu_outp
         options: &[],
     };
     assert!(
-        kentos_plot::maps::vector_content(
+        kentos_plot::viewports::vector_content(
             &src,
-            &map.layers,
-            &map.layer_overrides,
-            map.view.scale,
-            map.extent.unwrap(),
+            &viewport.layers,
+            &viewport.layer_overrides,
+            viewport.view.scale,
+            viewport.extent.unwrap(),
             &[]
         )
         .is_err()
     );
-    let error = kentos_plot::render_map_image(&src, map, &[], [64, 64], None)
+    let error = kentos_plot::render_viewport_image(&src, viewport, &[], [64, 64], None)
         .err()
         .unwrap();
     assert!(
@@ -275,16 +281,22 @@ fn named_patterns_keep_either_paper_size_or_drawing_length_across_viewports() {
                     let before = doc.to_snapshot_v2();
                     let render = book::base_inputs(&doc, "Test", "2026-11-04");
                     let list = display::display_list(&book, "ground", &render).unwrap();
-                    let map = list
+                    let viewport = list
                         .prims
                         .iter()
-                        .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+                        .find_map(|p| {
+                            if let Prim::Viewport(m) = p {
+                                Some(m)
+                            } else {
+                                None
+                            }
+                        })
                         .unwrap();
                     let mut spatial = Spatial::new();
                     spatial.reload(&doc);
                     let library = book::library_of(&doc);
-                    let c = map.view.center.unwrap();
-                    let src = MapSource {
+                    let c = viewport.view.center.unwrap();
+                    let src = ViewportSource {
                         doc: &doc,
                         store: spatial.store(),
                         library: &library,
@@ -297,13 +309,13 @@ fn named_patterns_keep_either_paper_size_or_drawing_length_across_viewports() {
                         mono: false,
                         options: &[],
                     };
-                    let kentos_sheet::pdf::MapContent::Vector(v) =
-                        kentos_plot::maps::vector_content(
+                    let kentos_sheet::pdf::ViewportContent::Vector(v) =
+                        kentos_plot::viewports::vector_content(
                             &src,
-                            &map.layers,
-                            &map.layer_overrides,
+                            &viewport.layers,
+                            &viewport.layer_overrides,
                             scale,
-                            map.extent.unwrap(),
+                            viewport.extent.unwrap(),
                             &[],
                         )
                         .unwrap()
@@ -493,15 +505,21 @@ fn curved_shx_anchors_use_exact_arc_distance_in_actual_vector_and_pdf_output() {
             assert!(losses(&doc, &book).is_empty(), "{scale}/{kind}");
             let render = book::base_inputs(&doc, "Test", "2026-11-04");
             let list = display::display_list(&book, "ground", &render).unwrap();
-            let map = list
+            let viewport = list
                 .prims
                 .iter()
-                .find_map(|p| if let Prim::Map(m) = p { Some(m) } else { None })
+                .find_map(|p| {
+                    if let Prim::Viewport(m) = p {
+                        Some(m)
+                    } else {
+                        None
+                    }
+                })
                 .unwrap();
             let mut spatial = Spatial::new();
             spatial.reload(&doc);
             let library = book::library_of(&doc);
-            let src = MapSource {
+            let src = ViewportSource {
                 doc: &doc,
                 store: spatial.store(),
                 library: &library,
@@ -514,15 +532,17 @@ fn curved_shx_anchors_use_exact_arc_distance_in_actual_vector_and_pdf_output() {
                 mono: false,
                 options: &[],
             };
-            let kentos_sheet::pdf::MapContent::Vector(v) = kentos_plot::maps::vector_content(
-                &src,
-                &map.layers,
-                &map.layer_overrides,
-                scale as f64,
-                map.extent.unwrap(),
-                &[],
-            )
-            .unwrap() else {
+            let kentos_sheet::pdf::ViewportContent::Vector(v) =
+                kentos_plot::viewports::vector_content(
+                    &src,
+                    &viewport.layers,
+                    &viewport.layer_overrides,
+                    scale as f64,
+                    viewport.extent.unwrap(),
+                    &[],
+                )
+                .unwrap()
+            else {
                 panic!("expected vectors")
             };
             let marks: Vec<_> = v

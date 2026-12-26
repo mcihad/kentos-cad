@@ -1,7 +1,7 @@
 //! Python ve eklentiler (docs/adr/8057 §5): the user's choice to use Python and Python
 //! extensions, off by default, uv found for it, and KentOS's own Python installed when the user asks.
 //!
-//! - **Off** (P01, P02): nothing looks for uv or Python and nothing is downloaded; CAD, GIS and KentOS's own tools work;
+//! - **Off** (P01, P02): nothing looks for uv or Python and nothing is downloaded; KentOS's own tools work;
 //!   an extension's Python button stays shown, not pressable, and says why.
 //! - **On:** uv is looked for in the background (the window never waits for it): the chosen path; else the uv KentOS's
 //!   installation carries (the owner's decision, 13 November 2026), `PATH`, the user folders a session started from
@@ -514,7 +514,7 @@ impl App {
             Some(msg(PythonEdit::Enable(!p.settings.enabled))),
         ));
         page = page.push(label::caption(
-            "Kapalıyken Python ve uv aranmaz, hiçbir şey indirilmez; CAD, CBS ve KentOS'un kendi araçları her zaman \
+            "Kapalıyken Python ve uv aranmaz, hiçbir şey indirilmez; KentOS'un kendi araçları her zaman \
              çalışır. Python isteyen eklentilerin o düğmeleri nedenini söyleyerek pasif kalır.",
         ));
         if p.settings.enabled {

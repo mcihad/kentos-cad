@@ -1,9 +1,6 @@
-//! PDF and GeoPDF (design §9a): a sheet becomes a page of
-//! its paper's exact size with its faces embedded as subsets, its pictures
-//! and its map's vectors in layers, a geographic viewport per map frame,
-//! and the same bytes every time. The golden digest in
-//! `fixtures/sheet/v1/pdf/ifraz.json` holds the file (`KENTOS_WRITE_SHEET=1`
-//! rewrites it).
+//! PDF (design §9a): a sheet becomes a page of its paper's exact size with its faces embedded as subsets, its
+//! pictures and its viewport's vectors in layers, and the same bytes every time. The golden digest in
+//! `fixtures/sheet/v1/pdf/genel-a3.json` holds the file (`KENTOS_WRITE_SHEET=1` rewrites it).
 //! `pdf_files` (ignored) writes the files the acceptance tools read into
 //! `.run/shots/sheet-pdf`.
 
@@ -15,32 +12,18 @@ use kentos_sheet::pdf::*;
 use kentos_sheet::*;
 use sha2::{Digest, Sha256};
 
-fn tm33_crs() -> PdfCrs {
-    PdfCrs {
-        wkt: tm_wkt(&TmCrs {
-            name: "TUREF / TM33".into(),
-            datum: "TUREF".into(),
-            ellipsoid: "GRS80".into(),
-            epsg: Some(5255),
-            tm: tm33(),
-        }),
-        epsg: Some(5255),
-    }
-}
-
-/// What a host gives: the screen's inputs, the faces, the maps' vectors, the system.
+/// What a host gives: the screen's inputs, the faces, the viewports' vectors.
 fn inputs_for(book: &SheetBook) -> PdfInputs {
     let render: RenderInputs = sample_inputs(book, "s1", true);
     let list = display_list(book, "s1", &render).expect("the display list");
-    let maps = list
+    let viewports = list
         .prims
         .iter()
         .filter_map(|p| match p {
-            Prim::Map(m) => map_vector(m).map(|content| PdfMap {
+            Prim::Viewport(m) => viewport_vector(m).map(|content| PdfViewport {
                 sheet: None,
                 item: m.item.clone(),
                 content,
-                corners: None,
             }),
             _ => None,
         })
@@ -49,8 +32,7 @@ fn inputs_for(book: &SheetBook) -> PdfInputs {
         render,
         fonts: pdf_fonts(),
         assets: Vec::new(),
-        maps,
-        crs: Some(tm33_crs()),
+        viewports,
         keywords: None,
     }
 }
@@ -67,8 +49,8 @@ fn sha(bytes: &[u8]) -> String {
 }
 
 #[test]
-fn the_ifraz_sheet_is_a_page_of_its_paper_with_its_faces_layers_and_place() {
-    let book = parcel_book();
+fn a_sheet_is_a_page_of_its_paper_with_its_faces_and_layers() {
+    let book = general_book();
     let inputs = inputs_for(&book);
     let pdf = to_pdf(&book, &inputs, &PdfOptions::default()).expect("a PDF");
     let t = text(&pdf);
@@ -88,25 +70,18 @@ fn the_ifraz_sheet_is_a_page_of_its_paper_with_its_faces_layers_and_place() {
     assert!(t.contains("/FontFile2"));
     assert!(t.contains("/ToUnicode"));
     assert!(t.contains("+Barlow-"), "a tagged subset name");
-    // The map's layers and its place.
+    // The viewport's layers.
     assert!(t.contains("/OCProperties"));
     assert!(t.contains("(Parseller)"));
-    assert!(t.contains("/Subtype /GEO"));
-    assert!(t.contains("/EPSG 5255"));
-    assert!(!t.contains("KENTOSGPTS"), "every coordinate set in");
-    assert!(
-        t.contains("/GPTS [39.8933201015 32.8482460680 "),
-        "latitude first, ten decimals"
-    );
     assert!(t.contains("/Producer (KentOS)"));
     // The same inputs, the same bytes.
     assert_eq!(to_pdf(&book, &inputs, &PdfOptions::default()).unwrap(), pdf);
 }
 
-/// The faces the sheet and its map write with: what `pdfFonts` tells the host to load.
+/// The faces the sheet and its viewport write with: what `pdfFonts` tells the host to load.
 #[test]
-fn the_fonts_needed_are_the_sheet_s_and_the_map_s() {
-    let book = parcel_book();
+fn the_fonts_needed_are_the_sheet_s_and_the_viewport_s() {
+    let book = general_book();
     let mut inputs = inputs_for(&book);
     inputs.fonts.clear();
     let faces = fonts_needed(&book, &inputs, &PdfOptions::default()).expect("faces");
@@ -125,18 +100,16 @@ fn the_fonts_needed_are_the_sheet_s_and_the_map_s() {
 }
 
 #[test]
-fn the_options_choose_sheets_layers_and_the_place() {
-    let book = parcel_book();
+fn the_options_choose_sheets_and_layers() {
+    let book = general_book();
     let inputs = inputs_for(&book);
     let plain = PdfOptions {
         sheets: vec!["s1".into()],
-        geo: false,
         layers: false,
         pdfa: false,
     };
     let t = text(&to_pdf(&book, &inputs, &plain).unwrap());
     assert!(!t.contains("/OCProperties") && !t.contains("/OC /oc"));
-    assert!(!t.contains("/VP"));
     let e = to_pdf(
         &book,
         &inputs,
@@ -154,21 +127,21 @@ fn the_options_choose_sheets_layers_and_the_place() {
     assert_eq!(e.code, "pdf_no_sheets");
 }
 
-/// A map's picture that is not a PNG is refused; a map without content is the “harita” box.
+/// A viewport's picture that is not a PNG is refused; a viewport without content is the “görünüm penceresi” box.
 #[test]
-fn a_map_s_picture_must_be_a_png_and_a_map_without_content_is_a_box() {
-    let book = parcel_book();
+fn a_viewport_s_picture_must_be_a_png_and_a_viewport_without_content_is_a_box() {
+    let book = general_book();
     let mut inputs = inputs_for(&book);
-    let item = inputs.maps[0].item.clone();
-    inputs.maps[0].content = MapContent::Raster(RasterMap {
+    let item = inputs.viewports[0].item.clone();
+    inputs.viewports[0].content = ViewportContent::Raster(RasterViewport {
         png: b"not a png".to_vec(),
     });
     let e = to_pdf(&book, &inputs, &PdfOptions::default()).unwrap_err();
     assert_eq!(
         (e.code.as_str(), e.path.as_deref()),
-        ("pdf_map_bad", Some(item.as_str()))
+        ("pdf_viewport_bad", Some(item.as_str()))
     );
-    inputs.maps.clear();
+    inputs.viewports.clear();
     let pdf = to_pdf(&book, &inputs, &PdfOptions::default()).expect("a PDF");
     assert!(!text(&pdf).contains("/OCProperties"));
 }
@@ -177,7 +150,7 @@ fn a_map_s_picture_must_be_a_png_and_a_map_without_content_is_a_box() {
 /// the host did not give is the light box.
 #[test]
 fn pictures_go_in_as_images_with_their_masks() {
-    let mut book = parcel_book();
+    let mut book = general_book();
     let mut png = Vec::new();
     {
         let mut e = png::Encoder::new(&mut png, 8, 8);
@@ -245,12 +218,11 @@ fn pictures_go_in_as_images_with_their_masks() {
     );
 }
 
-/// PDF/A-2b (docs/adr/8037): the ifraz sheet (its faces, its map's layers as optional content, a geographic viewport)
-/// with a picture and its soft mask, written archival, reads back as PDF/A-2 by the PDF reader's rules; the same sheet
+/// PDF/A-2b (docs/adr/8037): a sheet (its faces, its viewport's layers as optional content) with a picture and its soft mask, written archival, reads back as PDF/A-2 by the PDF reader's rules; the same sheet
 /// written plainly lacks the metadata and the output intent; a CMYK JPEG is refused by name.
 #[test]
 fn an_archival_sheet_reads_back_as_pdf_a_2() {
-    let mut book = parcel_book();
+    let mut book = general_book();
     let mut png = Vec::new();
     {
         let mut e = png::Encoder::new(&mut png, 4, 4);
@@ -312,7 +284,7 @@ fn an_archival_sheet_reads_back_as_pdf_a_2() {
     let t = text(&pdf);
     assert!(
         t.contains("/OCProperties"),
-        "the map's layers stay (part 1 would forbid them)"
+        "the viewport's layers stay (part 1 would forbid them)"
     );
     assert!(t.contains("/SMask"), "the picture's transparency stays");
     assert!(t.contains("/S /GTS_PDFA1"));
@@ -348,7 +320,7 @@ fn an_archival_sheet_reads_back_as_pdf_a_2() {
 #[test]
 fn an_svg_picture_goes_in_as_the_png_the_host_drew() {
     use kentos_sheet::preflight::Severity;
-    let mut book = parcel_book();
+    let mut book = general_book();
     let svg = br##"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#c00000"/></svg>"##.to_vec();
     let sha_svg = sha(&svg);
     book.assets.push(AssetMeta {
@@ -455,8 +427,8 @@ fn an_svg_picture_goes_in_as_the_png_the_host_drew() {
 
 /// The golden file's digest: the same on every target.
 #[test]
-fn the_ifraz_pdf_is_the_golden_one() {
-    let book = parcel_book();
+fn the_general_sheet_s_pdf_is_the_golden_one() {
+    let book = general_book();
     let inputs = inputs_for(&book);
     let pdf = to_pdf(&book, &inputs, &PdfOptions::default()).unwrap();
     let dir = fixtures().join("pdf");
@@ -464,17 +436,9 @@ fn the_ifraz_pdf_is_the_golden_one() {
         "sha256": sha(&pdf),
         "size": pdf.len(),
     });
-    let file = dir.join("ifraz.json");
+    let file = dir.join("genel-a3.json");
     if writing() {
         std::fs::create_dir_all(&dir).unwrap();
-        // The inputs without the faces' bytes; the book is an older one, never written again.
-        let mut light = inputs.clone();
-        light.fonts.iter_mut().for_each(|f| f.data.clear());
-        std::fs::write(
-            dir.join("ifraz-inputs.json"),
-            serde_json::to_string(&light).unwrap(),
-        )
-        .unwrap();
         std::fs::write(&file, serde_json::to_string_pretty(&record).unwrap() + "\n").unwrap();
     }
     let golden: serde_json::Value =
@@ -490,26 +454,11 @@ fn the_ifraz_pdf_is_the_golden_one() {
 fn pdf_files() {
     let out = root().join(".run/shots/sheet-pdf");
     std::fs::create_dir_all(&out).unwrap();
-    let book = parcel_book();
+    let book = general_book();
     let inputs = inputs_for(&book);
     let pdf = to_pdf(&book, &inputs, &PdfOptions::default()).unwrap();
-    let file = out.join("cekirdek-ifraz.pdf");
+    let file = out.join("cekirdek-genel-a3.pdf");
     std::fs::write(&file, &pdf).unwrap();
-    // The map frames as the sheet places them, for the corner check against `gdalinfo`.
-    let list = display_list(&book, "s1", &inputs.render).unwrap();
-    let maps: Vec<&kentos_sheet::display::MapPrim> = list
-        .prims
-        .iter()
-        .filter_map(|p| match p {
-            Prim::Map(m) => Some(m),
-            _ => None,
-        })
-        .collect();
-    std::fs::write(
-        out.join("cekirdek-ifraz-haritalar.json"),
-        serde_json::to_string_pretty(&maps).unwrap(),
-    )
-    .unwrap();
     println!("{}", file.display());
     // The missing-glyph sheet (fixtures `glyphs/sheet.json`): a borrowed arrow, a “?”, a lira sign.
     let fx: serde_json::Value = serde_json::from_str(
@@ -521,8 +470,7 @@ fn pdf_files() {
         render: serde_json::from_value(fx["inputs"].clone()).unwrap(),
         fonts: pdf_fonts(),
         assets: Vec::new(),
-        maps: Vec::new(),
-        crs: None,
+        viewports: Vec::new(),
         keywords: None,
     };
     let file = out.join("eksik-karakter.pdf");
@@ -534,13 +482,26 @@ fn pdf_files() {
     println!("{}", file.display());
 }
 
+/// The general sheet with a variable of its own, `ada`.
+fn book_with_ada() -> SheetBook {
+    use kentos_sheet::model::{VarKind, VarValue, Variable};
+    let mut book = general_book();
+    book.sheets[0].variables.push(Variable {
+        name: "ada".into(),
+        label: "Ada".into(),
+        kind: VarKind::Text,
+        value: VarValue::Text("1234".into()),
+    });
+    book
+}
+
 /// A sheet's export file name (`display::export_name`): the default template
 /// writes the sheet's name, a template reads the sheet's values, a missing one is its mark, a
 /// fixed name is kept, an empty one is the sheet's name.
 #[test]
 fn a_sheet_s_export_name_is_written_in_its_scope() {
     use kentos_sheet::display::export_name;
-    let mut book = parcel_book();
+    let mut book = book_with_ada();
     let inputs = sample_inputs(&book, "s1", true);
     let name = book.sheets[0].name.clone();
     assert_eq!(export_name(&book, "s1", &inputs).unwrap(), name);
@@ -566,7 +527,7 @@ fn a_sheet_s_export_name_is_written_in_its_scope() {
 fn the_drawing_s_variables_are_read_after_the_book_s() {
     use kentos_sheet::display::export_name;
     use kentos_sheet::model::{VarKind, VarValue, Variable};
-    let mut book = parcel_book();
+    let mut book = book_with_ada();
     let mut inputs = sample_inputs(&book, "s1", true);
     let var = |name: &str, value: &str| Variable {
         name: name.into(),
@@ -587,7 +548,7 @@ fn the_drawing_s_variables_are_read_after_the_book_s() {
 }
 
 #[test]
-fn two_raster_versions_of_a_shared_master_map_are_selected_and_embedded_per_sheet() {
+fn two_raster_versions_of_a_shared_master_viewport_are_selected_and_embedded_per_sheet() {
     let data: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../../fixtures/sheet/v1/multipage-sets.json"
     ))
@@ -610,11 +571,10 @@ fn two_raster_versions_of_a_shared_master_map_are_selected_and_embedded_per_shee
     };
     let mut inputs = PdfInputs::default();
     for (sheet, rgb) in [("small", [240, 20, 40]), ("large", [20, 40, 240])] {
-        inputs.maps.push(PdfMap {
+        inputs.viewports.push(PdfViewport {
             sheet: Some(sheet.into()),
-            item: "shared-map".into(),
-            content: MapContent::Raster(RasterMap { png: png(rgb) }),
-            corners: None,
+            item: "shared-viewport".into(),
+            content: ViewportContent::Raster(RasterViewport { png: png(rgb) }),
         });
     }
     let bytes = to_pdf(&book, &inputs, &PdfOptions::default()).unwrap();
@@ -656,7 +616,7 @@ fn two_raster_versions_of_a_shared_master_map_are_selected_and_embedded_per_shee
 /// Exercise all 29 frozen faces with actual GIDs, including composed clusters.
 fn frozen_glyph_inputs() -> (SheetBook, PdfInputs) {
     use kentos_geometry_core::text::shaping::{FontId, font_count, font_key};
-    let book = parcel_book();
+    let book = general_book();
     let mut inputs = inputs_for(&book);
     let oracle: serde_json::Value =
         serde_json::from_str(include_str!("../../../../../fixtures/text/v1/shaping.json")).unwrap();
@@ -706,7 +666,7 @@ fn frozen_glyph_inputs() -> (SheetBook, PdfInputs) {
                 }
             })
             .collect();
-        let t = MapText {
+        let t = ViewportText {
             glyphs: Some(GlyphText {
                 profile: "unicode-v1".into(),
                 glyphs,
@@ -728,8 +688,8 @@ fn frozen_glyph_inputs() -> (SheetBook, PdfInputs) {
         labels.push(t);
     }
     assert_eq!(labels.len(), 29);
-    inputs.maps[0].content = MapContent::Vector(VectorMap {
-        layers: vec![MapLayerContent {
+    inputs.viewports[0].content = ViewportContent::Vector(VectorViewport {
+        layers: vec![ViewportLayerContent {
             id: "text".into(),
             name: "Frozen Unicode".into(),
             paths: Vec::new(),
@@ -781,7 +741,7 @@ fn frozen_glyph_pdf_rejects_unknown_profiles_missing_glyphs_and_invalid_placemen
     let (book, inputs) = frozen_glyph_inputs();
     for kind in 0..8 {
         let mut inputs = inputs.clone();
-        let MapContent::Vector(v) = &mut inputs.maps[0].content else {
+        let ViewportContent::Vector(v) = &mut inputs.viewports[0].content else {
             panic!()
         };
         let plan = v.layers[0].texts[0].glyphs.as_mut().unwrap();
@@ -806,11 +766,11 @@ fn frozen_glyph_pdf_rejects_unknown_profiles_missing_glyphs_and_invalid_placemen
 }
 
 /// docs/adr/1124's addendum picture: a paper line with dots (4 mm on, 1.5 off, a dot, 1.5 off; 0.7 mm, butt ends) on the
-/// ifraz sheet, written to `.run/gui-evidence/adr1124-kagit-nokta.pdf`. Run by hand; render with pdftoppm.
+/// general sheet, written to `.run/gui-evidence/adr1124-kagit-nokta.pdf`. Run by hand; render with pdftoppm.
 #[test]
 #[ignore = "a picture for the eye, run by hand"]
 fn a_paper_line_with_dots_picture() {
-    let book = parcel_book();
+    let book = general_book();
     let mut v = serde_json::to_value(&book).unwrap();
     for (i, y) in [(0, 200_000), (1, 230_000)] {
         let dash = if i == 0 {

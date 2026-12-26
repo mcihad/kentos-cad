@@ -17,7 +17,7 @@ use crate::app::App;
 use crate::files_testing::{app_with_drawing, find_texts};
 
 /// A layer's name longer than any box it is shown in.
-const LONG: &str = "Kadastro sınırları (2026 güncellemesi, düzeltilmiş ve onaylı)";
+const LONG: &str = "Bağımsız bölüm sınırları (2026 güncellemesi, düzeltilmiş ve onaylı)";
 
 fn booted(mode: &str, corners: &str, shadows: &str) -> App {
     let mut app = app_with_drawing();

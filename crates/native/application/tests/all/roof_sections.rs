@@ -473,7 +473,7 @@ fn the_permit_set_gives_a_roof_no_storey_draws_whole_a_roof_plan() {
         .items
         .iter()
         .find_map(|i| match &i.kind {
-            kentos_sheet::ItemKind::Map(m) => m.level.clone(),
+            kentos_sheet::ItemKind::Viewport(m) => m.level.clone(),
             _ => None,
         })
         .expect("its map's level");

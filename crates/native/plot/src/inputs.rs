@@ -1,16 +1,12 @@
 //! What the sheet mode needs of the drawing to draw a sheet
-//! (docs/sheet/design.md §8 `RenderInputs`):
-//! the coordinate system with its transverse Mercator parameters (the core
-//! works out the meridian convergence itself), the rows of the layer tables
-//! (each object's attributes, area and length as the drawing measures them,
-//! whether it is inside the map the table names), the coordinate lists'
-//! points (the chosen objects', or a layer's), and the legends' rows: the
-//! layers their map shows, as the Lejant window lists them
-//! (`kentos_native_style::legend`), each symbol drawn as a patch, a line or a
-//! marker of its colours. The
-//! core filters, sorts, lays out and writes them; this only reads the
-//! drawing. “Inside the map” is asked of the drawing's index with the ground
-//! each map frame covers, which the core gives (`MapPrim.extent`).
+//! (docs/sheet/design.md §8 `RenderInputs`): the coordinate lists' points (the
+//! chosen objects', or a layer's), the meridian convergence at each viewport's
+//! centre (a north arrow's true north), and the legends' rows: the layers their
+//! viewport shows, as the Lejant window lists them (`kentos_native_style::legend`),
+//! each symbol drawn as a patch, a line or a marker of its colours. The core
+//! lays out and writes them; this only reads the drawing. “Inside the viewport” is
+//! asked of the drawing's index with the ground each viewport covers, which
+//! the core gives (`ViewportPrim.extent`).
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -21,62 +17,20 @@ use kentos_native_style::legend::{LegendLayer, LegendSources, legend_layers, leg
 use kentos_native_style::library::StyleLibrary;
 use kentos_scene_query::{Spatial, spatial};
 use kentos_sheet::display::{
-    Attribute, CoordPoint, CoordinateInput, CrsInfo, DisplayList, FeatureInput, LegendEntryInput,
-    LegendInput, LegendSymbol, LineSymbol, MarkerShape, MarkerSymbol, PatchSymbol, Prim,
-    TableInput,
+    CoordPoint, CoordinateInput, DisplayList, LegendEntryInput, LegendInput, LegendSymbol,
+    LineSymbol, MarkerShape, MarkerSymbol, PatchSymbol, Prim, ViewportInput,
 };
-use kentos_sheet::geodesy::TmParams;
-use kentos_sheet::kinds::{CoordSource, ItemKind, MapLayers, TableSource};
+use kentos_sheet::kinds::{CoordSource, ItemKind, ViewportLayers};
 use kentos_sheet::model::{Item, Sheet, SheetBook, VarValue};
 use kentos_sheet::style::Stroke;
 use serde_json::Value;
 
-/// The host's part of a sheet's inputs: tables, coordinate lists, legends.
+/// The host's part of a sheet's inputs: its viewports' convergence, coordinate lists, legends.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SheetData {
-    pub tables: Vec<TableInput>,
+    pub viewports: Vec<ViewportInput>,
     pub coordinates: Vec<CoordinateInput>,
     pub legends: Vec<LegendInput>,
-}
-
-/// A coordinate system with its transverse Mercator parameters, from the
-/// shared registry (fixtures/crs/v1/registry.json).
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Registry {
-    systems: Vec<System>,
-}
-
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct System {
-    srid: u32,
-    name: String,
-    #[serde(default)]
-    datum: String,
-    /// Empty for the local system (no coordinate system, docs/adr/0165 §2).
-    #[serde(default)]
-    ellipsoid: String,
-    projection: Option<String>,
-    central_meridian: Option<f64>,
-    scale_factor: Option<f64>,
-    false_easting: Option<f64>,
-    false_northing: Option<f64>,
-}
-
-/// The CRS registry's systems (`fixtures/crs/v1/registry.json`).
-fn system(srid: u32) -> Option<&'static System> {
-    static SYSTEMS: std::sync::OnceLock<Vec<System>> = std::sync::OnceLock::new();
-    SYSTEMS
-        .get_or_init(|| {
-            serde_json::from_str::<Registry>(include_str!(
-                "../../../../fixtures/crs/v1/registry.json"
-            ))
-            .map(|r| r.systems)
-            .unwrap_or_default()
-        })
-        .iter()
-        .find(|s| s.srid == srid)
 }
 
 /// A drawing's variable as a sheet keeps one: the same shape.
@@ -126,68 +80,7 @@ pub fn drawing_variables(doc: &kentos_domain::Document) -> Vec<kentos_sheet::mod
     out
 }
 
-/// The project's system for a sheet PDF's GeoPDF: its WKT (the core's `tm_wkt` from the
-/// registry's values) and its EPSG code; none for a system the core cannot invert (not TM).
-pub fn pdf_crs(srid: u32) -> Option<kentos_sheet::pdf::PdfCrs> {
-    let s = system(srid)?;
-    let tm = crs_info(srid)?.tm?;
-    Some(kentos_sheet::pdf::PdfCrs {
-        wkt: kentos_sheet::pdf::tm_wkt(&kentos_sheet::pdf::TmCrs {
-            name: s.name.clone(),
-            datum: s.datum.clone(),
-            ellipsoid: s.ellipsoid.clone(),
-            epsg: Some(srid),
-            tm,
-        }),
-        epsg: Some(srid),
-    })
-}
-
-pub fn crs_info(srid: u32) -> Option<CrsInfo> {
-    let s = system(srid)?;
-    // The ellipsoids by name: semi-major axis and inverse flattening (GRS80: IUGG 1979;
-    // WGS 84: NIMA TR8350.2; International 1924: Hayford).
-    let ellipsoid = match s.ellipsoid.as_str() {
-        "GRS80" => Some((6_378_137.0, 298.257_222_101)),
-        "WGS84" => Some((6_378_137.0, 298.257_223_563)),
-        "International 1924" => Some((6_378_388.0, 297.0)),
-        _ => None,
-    };
-    let tm = matches!(s.projection.as_deref(), Some("Transverse Mercator" | "UTM"));
-    let params = match (tm, s.central_meridian, ellipsoid) {
-        (true, Some(cm), Some((a, f))) => Some(TmParams {
-            central_meridian: cm,
-            scale_factor: s.scale_factor.unwrap_or(1.0),
-            false_easting: s.false_easting.unwrap_or(0.0),
-            false_northing: s.false_northing.unwrap_or(0.0),
-            semi_major: a,
-            inverse_flattening: f,
-        }),
-        _ => None,
-    };
-    Some(CrsInfo {
-        name: s.name.clone(),
-        tm: params,
-    })
-}
-
-/// An attribute's text as the core's value: a plain decimal number is a number (a table's decimals
-/// apply to it), as the web's `attrValue` (`/^-?\d+(\.\d+)?$/`).
-pub(crate) fn attr_value(text: &str) -> VarValue {
-    let t = text.trim();
-    let unsigned = t.strip_prefix('-').unwrap_or(t);
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let plain = match unsigned.split_once('.') {
-        Some((whole, frac)) => digits(whole) && digits(frac),
-        None => digits(unsigned),
-    };
-    match t.parse::<f64>() {
-        Ok(v) if plain && v.is_finite() => VarValue::Number(v),
-        _ => VarValue::Text(text.to_owned()),
-    }
-}
-
-/// A layer a table or a list names: by its id, else by its name (Turkish letters folded).
+/// A layer a list names: by its id, else by its name (Turkish letters folded).
 pub(crate) fn layer_of(doc: &Document, name: &str) -> Option<String> {
     let layers = doc.layers();
     if layers
@@ -217,12 +110,12 @@ fn items_of<'a>(book: &'a SheetBook, sheet: &'a Sheet) -> Vec<&'a Item> {
         .collect()
 }
 
-/// The ground each map frame covers, by item id (from a list drawn before).
+/// The ground each viewport covers, by item id (from a list drawn before).
 pub fn extents_of(list: Option<&DisplayList>) -> BTreeMap<String, [f64; 4]> {
     list.into_iter()
         .flat_map(|l| l.prims.iter())
         .filter_map(|p| match p {
-            Prim::Map(m) => m.extent.map(|e| (m.item.clone(), e)),
+            Prim::Viewport(m) => m.extent.map(|e| (m.item.clone(), e)),
             _ => None,
         })
         .collect()
@@ -253,7 +146,7 @@ impl LegendSources for Sources<'_> {
     }
 }
 
-/// A symbol's colour as the paper draws it (docs/adr/0312 §5): a theme colour the paper's, as the map beside it
+/// A symbol's colour as the paper draws it (docs/adr/0312 §5): a theme colour the paper's, as the viewport beside it
 /// draws it; a true colour as it is; any other word the paper's ink.
 fn ink(v: Option<&Value>) -> Option<String> {
     match v.and_then(Value::as_str) {
@@ -355,67 +248,19 @@ fn symbol_of(symbol: Option<&Value>) -> LegendSymbol {
     }
 }
 
-/// The objects whose boxes touch the ground of a map, or none (no map named, or it is not drawn yet).
+/// The objects whose boxes touch the ground of a viewport, or none (no viewport named, or it is not drawn yet).
 fn inside(
     spatial: &Spatial,
     extents: &BTreeMap<String, [f64; 4]>,
-    map: Option<&str>,
+    viewport: Option<&str>,
 ) -> Option<HashSet<Slot>> {
-    let e = extents.get(map?)?;
+    let e = extents.get(viewport?)?;
     Some(
         spatial
             .in_rect(Vec2::new(e[0], e[1]), Vec2::new(e[2], e[3]), true)
             .into_iter()
             .collect(),
     )
-}
-
-/// What a sheet's tables and legends may read of the drawing besides what is shown: the
-/// attribute names no output carries.
-#[derive(Clone, Debug, Default)]
-pub struct Permit {
-    /// Attribute names of every layer that are kept out.
-    pub redacted: HashSet<String>,
-}
-
-impl Permit {
-    /// Whether the attribute `name` may be read.
-    pub fn allows(&self, name: &str) -> bool {
-        !self.redacted.contains(name)
-    }
-}
-
-/// A layer table's rows: every object of the layer the view shows, with the attributes that may go out, its
-/// measures and whether it is in the table's map.
-fn features(
-    doc: &Document,
-    spatial: &Spatial,
-    layer: &str,
-    shown: Option<&HashSet<Slot>>,
-    permit: &Permit,
-) -> Vec<FeatureInput> {
-    doc.by_layer(layer)
-        .filter(|e| spatial.view_shown(Slot(e.base().id)))
-        .map(|e| {
-            let base = e.base();
-            let (area, length) = spatial::measures(e);
-            FeatureInput {
-                id: base.id.to_string(),
-                attributes: base
-                    .attrs
-                    .iter()
-                    .filter(|(name, _)| permit.allows(name))
-                    .map(|(name, value)| Attribute {
-                        name: name.clone(),
-                        value: attr_value(value),
-                    })
-                    .collect(),
-                area: area.filter(|a| *a > 0.0),
-                length: length.filter(|l| *l > 0.0),
-                in_map: shown.is_none_or(|s| s.contains(&Slot(base.id))),
-            }
-        })
-        .collect()
 }
 
 /// A coordinate list's objects (docs/adr/0206 §2): the drawing's
@@ -508,12 +353,12 @@ fn coordinates_of(item: &str, list: &[&Entity]) -> CoordinateInput {
     }
 }
 
-/// A legend's rows: the layers its map shows, as the Lejant window lists them.
+/// A legend's rows: the layers its viewport shows, as the Lejant window lists them.
 fn legend_entries(
     doc: &Document,
     library: &StyleLibrary,
     spatial: &Spatial,
-    layers: &MapLayers,
+    layers: &ViewportLayers,
     shown: Option<&HashSet<Slot>>,
 ) -> Vec<LegendEntryInput> {
     let tree = doc.layers();
@@ -521,7 +366,7 @@ fn legend_entries(
         .leaves()
         .into_iter()
         .filter(|l| match layers {
-            MapLayers::List(list) => list.layers.contains(&l.id),
+            ViewportLayers::List(list) => list.layers.contains(&l.id),
             _ => true,
         })
         .map(|n| {
@@ -549,7 +394,7 @@ fn legend_entries(
             .parent(&g.layer_id)
             .filter(|p| p.kind == kentos_contracts::LayerNodeType::Group)
             .map(|p| p.name.clone());
-        let in_map = shown.is_none_or(|s| {
+        let in_viewport = shown.is_none_or(|s| {
             doc.by_layer(&g.layer_id)
                 .any(|e| s.contains(&Slot(e.base().id)))
         });
@@ -568,14 +413,36 @@ fn legend_entries(
                     parent.clone()
                 },
                 symbol: symbol_of(entry.symbol.as_ref()),
-                in_map,
+                in_viewport,
             });
         }
     }
     out
 }
 
-/// The host's data for a sheet's tables, coordinate lists and legends.
+/// The meridian convergence at each placed viewport's centre, degrees, positive where the plan's north is east of true
+/// north; none for a project without a coordinate system.
+fn convergences(doc: &Document, list: Option<&DisplayList>) -> Vec<ViewportInput> {
+    let Some(system) = kentos_project::systems::own(doc.settings()).and_then(|n| n.system) else {
+        return Vec::new();
+    };
+    list.into_iter()
+        .flat_map(|l| l.prims.iter())
+        .filter_map(|p| match p {
+            Prim::Viewport(m) => {
+                let c = m.view.center?;
+                let north = system.true_north(Vec2::new(c.x, c.y))?;
+                Some(ViewportInput {
+                    item: m.item.clone(),
+                    convergence: Some(north.to_degrees()),
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// The host's data for a sheet's viewports, coordinate lists and legends.
 pub fn sheet_data(
     doc: &Document,
     spatial: &Spatial,
@@ -585,46 +452,14 @@ pub fn sheet_data(
     sheet: &Sheet,
     list: Option<&DisplayList>,
 ) -> SheetData {
-    sheet_data_in(
-        doc,
-        spatial,
-        library,
-        selection,
-        book,
-        sheet,
-        list,
-        &Permit::default(),
-    )
-}
-
-/// [`sheet_data`] for an output that keeps attributes out.
-#[allow(clippy::too_many_arguments)]
-pub fn sheet_data_in(
-    doc: &Document,
-    spatial: &Spatial,
-    library: &StyleLibrary,
-    selection: &[Slot],
-    book: &SheetBook,
-    sheet: &Sheet,
-    list: Option<&DisplayList>,
-    permit: &Permit,
-) -> SheetData {
     let items = items_of(book, sheet);
     let extents = extents_of(list);
-    let mut out = SheetData::default();
+    let mut out = SheetData {
+        viewports: convergences(doc, list),
+        ..SheetData::default()
+    };
     for it in &items {
         match &it.kind {
-            ItemKind::Table(t) => {
-                if let TableSource::Layer(src) = &t.source
-                    && let Some(layer) = layer_of(doc, &src.layer)
-                {
-                    let shown = inside(spatial, &extents, src.only_in_map.as_deref());
-                    out.tables.push(TableInput {
-                        item: it.id.clone(),
-                        features: features(doc, spatial, &layer, shown.as_ref(), permit),
-                    });
-                }
-            }
             ItemKind::CoordinateList(c) => {
                 let (slots, missing) = coordinate_objects(doc, selection, &c.source);
                 let list: Vec<&Entity> = slots.iter().filter_map(|s| doc.get(*s)).collect();
@@ -635,15 +470,15 @@ pub fn sheet_data_in(
                 });
             }
             ItemKind::Legend(l) => {
-                let map = l
-                    .map
+                let viewport = l
+                    .viewport
                     .as_deref()
                     .and_then(|m| items.iter().find(|x| x.id == m));
-                let layers = match map.map(|m| &m.kind) {
-                    Some(ItemKind::Map(m)) => m.layers.clone(),
-                    _ => MapLayers::default(),
+                let layers = match viewport.map(|m| &m.kind) {
+                    Some(ItemKind::Viewport(m)) => m.layers.clone(),
+                    _ => ViewportLayers::default(),
                 };
-                let shown = inside(spatial, &extents, l.map.as_deref());
+                let shown = inside(spatial, &extents, l.viewport.as_deref());
                 out.legends.push(LegendInput {
                     item: it.id.clone(),
                     entries: legend_entries(doc, library, spatial, &layers, shown.as_ref()),
@@ -669,28 +504,6 @@ mod tests {
     }
 
     #[test]
-    fn an_attribute_is_a_number_only_when_it_reads_as_one() {
-        assert_eq!(attr_value("12.50"), VarValue::Number(12.5));
-        assert_eq!(attr_value("-3"), VarValue::Number(-3.0));
-        assert_eq!(attr_value("1245"), VarValue::Number(1245.0));
-        assert_eq!(attr_value("12,5"), VarValue::Text("12,5".into()));
-        assert_eq!(attr_value("1e3"), VarValue::Text("1e3".into()));
-        assert_eq!(attr_value("A-12"), VarValue::Text("A-12".into()));
-        assert_eq!(attr_value(""), VarValue::Text(String::new()));
-    }
-
-    #[test]
-    fn a_transverse_mercator_system_gives_its_parameters() {
-        let tm27 = crs_info(5253).expect("TUREF / TM27");
-        let p = tm27.tm.expect("TM parameters");
-        assert_eq!(
-            (p.central_meridian, p.false_easting, p.semi_major),
-            (27.0, 500_000.0, 6_378_137.0)
-        );
-        assert!(crs_info(1).is_none());
-    }
-
-    #[test]
     fn a_library_symbol_becomes_a_patch_a_line_or_a_marker() {
         let fill: Value = serde_json::json!({"type": "fill", "layers": [
             {"id": "f", "type": "simpleFill", "color": "#E1575933"},
@@ -699,7 +512,7 @@ mod tests {
             panic!("a patch");
         };
         assert_eq!(p.fill.as_deref(), Some("#E1575933"));
-        // The theme's ink as the map beside it draws it (docs/adr/0312 §5).
+        // The theme's ink as the viewport beside it draws it (docs/adr/0312 §5).
         assert_eq!(
             p.stroke.map(|s| (s.color, s.width)),
             Some(("#111111".into(), 350))
@@ -754,33 +567,6 @@ mod tests {
             live,
             [parcels[1]],
             "an object the drawing lacks is left out"
-        );
-    }
-
-    /// The sample drawing's parcel layer as a table, its parcels in the map or not.
-    #[test]
-    fn a_layer_table_lists_its_objects_with_their_fields_and_measures() {
-        let doc = &sample();
-        let mut spatial = Spatial::new();
-        spatial.reload(doc);
-        let layer = doc
-            .layers()
-            .leaves()
-            .into_iter()
-            .find(|l| doc.by_layer(&l.id).any(|e| matches!(e, Entity::Polygon(_))))
-            .map(|l| l.id.clone())
-            .expect("a layer of areas");
-        let all = features(doc, &spatial, &layer, None, &Permit::default());
-        assert!(!all.is_empty());
-        assert!(all.iter().any(|f| f.area.is_some_and(|a| a > 0.0)));
-        assert!(all.iter().all(|f| f.in_map));
-        // A map far from the drawing holds none of them.
-        let far = BTreeMap::from([("m".to_owned(), [0.0, 0.0, 10.0, 10.0])]);
-        let shown = inside(&spatial, &far, Some("m"));
-        assert!(
-            features(doc, &spatial, &layer, shown.as_ref(), &Permit::default(),)
-                .iter()
-                .all(|f| !f.in_map)
         );
     }
 }

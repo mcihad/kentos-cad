@@ -320,7 +320,7 @@ where
         }
 
         // Pencerenin üzerindeki basış ve tekerlek arkadaki içeriğe geçmez.
-        // Bırakma geçer: haritada başlayan sürükleme pencerenin üstünde de
+        // Bırakma geçer: çizimde başlayan sürükleme pencerenin üstünde de
         // biter.
         if hovered.is_some()
             && matches!(
@@ -489,7 +489,7 @@ where
             };
 
             // Her pencere kendi katmanındadır: arkadaki pencerenin ve
-            // haritanın yazıları öndeki pencerenin üstüne çıkmaz.
+            // çizimin yazıları öndeki pencerenin üstüne çıkmaz.
             renderer.with_layer(clip, |renderer| {
                 draw_frame(renderer, &t, geometry, entry, lifted);
 

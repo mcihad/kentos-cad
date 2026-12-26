@@ -644,12 +644,12 @@
           487219.0,
           4417869.0
         ],
-        "item": "harita",
+        "item": "gorunum",
         "layers": {
           "type": "all"
         },
         "rotation": 0,
-        "type": "map",
+        "type": "viewport",
         "view": {
           "center": {
             "x": 487150.0,
@@ -660,7 +660,7 @@
         }
       },
       {
-        "item": "harita",
+        "item": "gorunum",
         "rect": {
           "height": 98000,
           "left": 26000,
@@ -672,7 +672,7 @@
       },
       {
         "evenOdd": false,
-        "item": "harita",
+        "item": "gorunum",
         "segments": [
           {
             "m": [
@@ -829,7 +829,7 @@
         "type": "path"
       },
       {
-        "item": "harita",
+        "item": "gorunum",
         "type": "popClip"
       },
       {
@@ -840,7 +840,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487100",
@@ -856,7 +856,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487150",
@@ -872,7 +872,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487200",
@@ -888,7 +888,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 270000,
         "size": 1800,
         "text": "X=4417850",
@@ -904,7 +904,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 270000,
         "size": 1800,
         "text": "X=4417800",
@@ -920,7 +920,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487100",
@@ -936,7 +936,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487150",
@@ -952,7 +952,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 0,
         "size": 1800,
         "text": "Y=487200",
@@ -968,7 +968,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 270000,
         "size": 1800,
         "text": "X=4417850",
@@ -984,7 +984,7 @@
         "color": "#000000",
         "font": "barlow",
         "italic": false,
-        "item": "harita",
+        "item": "gorunum",
         "rotation": 270000,
         "size": 1800,
         "text": "X=4417800",
@@ -993,7 +993,7 @@
         "width": 8397
       },
       {
-        "item": "harita",
+        "item": "gorunum",
         "radius": 0,
         "rect": {
           "height": 98000,
@@ -1008,107 +1008,6 @@
           "dash": [],
           "join": "miter",
           "width": 350
-        },
-        "type": "rect"
-      },
-      {
-        "clip": {
-          "height": 40000,
-          "left": 180000,
-          "top": 20000,
-          "width": 60000
-        },
-        "extent": [
-          487000.0,
-          4417720.0,
-          487300.0,
-          4417920.0
-        ],
-        "item": "ozet",
-        "layers": {
-          "type": "all"
-        },
-        "rotation": 0,
-        "type": "map",
-        "view": {
-          "center": {
-            "x": 487150.0,
-            "y": 4417820.0
-          },
-          "rotation": 0,
-          "scale": 5000
-        }
-      },
-      {
-        "item": "ozet",
-        "rect": {
-          "height": 40000,
-          "left": 180000,
-          "top": 20000,
-          "width": 60000
-        },
-        "rotation": 0,
-        "type": "pushClip"
-      },
-      {
-        "evenOdd": false,
-        "item": "ozet",
-        "segments": [
-          {
-            "m": [
-              196200,
-              30200
-            ]
-          },
-          {
-            "l": [
-              223800,
-              30200
-            ]
-          },
-          {
-            "l": [
-              223800,
-              49800
-            ]
-          },
-          {
-            "l": [
-              196200,
-              49800
-            ]
-          },
-          "z"
-        ],
-        "stroke": {
-          "cap": "butt",
-          "color": "#d0021b",
-          "dash": [],
-          "join": "miter",
-          "width": 500
-        },
-        "type": "path"
-      },
-      {
-        "item": "ozet",
-        "type": "popClip"
-      },
-      {
-        "item": "ozet",
-        "radius": 0,
-        "rect": {
-          "height": 40000,
-          "left": 180000,
-          "top": 20000,
-          "width": 60000
-        },
-        "rotation": 0,
-        "stroke": {
-          "cap": "butt",
-          "color": "#000000",
-          "dash": [],
-          "join": "miter",
-          "width": 250
         },
         "type": "rect"
       },
@@ -1292,14 +1191,14 @@
           },
           {
             "l": [
-              266959,
-              48823
+              267548,
+              50983
             ]
           },
           {
             "l": [
               260000,
-              43024
+              44693
             ]
           },
           "z"
@@ -1309,7 +1208,7 @@
           "color": "#000000",
           "dash": [],
           "join": "miter",
-          "width": 464
+          "width": 503
         },
         "type": "path"
       },
@@ -1325,14 +1224,14 @@
           },
           {
             "l": [
-              253041,
-              48823
+              252452,
+              50983
             ]
           },
           {
             "l": [
               260000,
-              43024
+              44693
             ]
           },
           "z"
@@ -1342,7 +1241,7 @@
           "color": "#000000",
           "dash": [],
           "join": "miter",
-          "width": 464
+          "width": 503
         },
         "type": "path"
       },
@@ -1364,23 +1263,7 @@
       },
       {
         "at": [
-          255762,
-          51481
-        ],
-        "color": "#000000",
-        "font": "barlow",
-        "italic": false,
-        "item": "kuzey",
-        "rotation": 0,
-        "size": 1800,
-        "text": "Grid kuzeyi",
-        "type": "text",
-        "weight": 400,
-        "width": 8476
-      },
-      {
-        "at": [
-          252076,
+          255677,
           53641
         ],
         "color": "#000000",
@@ -1389,10 +1272,10 @@
         "item": "kuzey",
         "rotation": 0,
         "size": 1800,
-        "text": "Yakınsama −0°05'47\"",
+        "text": "Plan kuzeyi",
         "type": "text",
         "weight": 400,
-        "width": 15847
+        "width": 8645
       },
       {
         "at": [
@@ -2555,7 +2438,6 @@
       "b4467f0dd939cb7b8af870bf39e79c2433610e765485791c8524ca7a245577b8"
     ],
     "capabilities": {
-      "attributeLayers": true,
       "georeferenced": true
     },
     "coordinates": [
@@ -2582,17 +2464,6 @@
         ]
       }
     ],
-    "crs": {
-      "name": "TUREF / TM33",
-      "tm": {
-        "centralMeridian": 33,
-        "falseEasting": 500000,
-        "falseNorthing": 0,
-        "inverseFlattening": 298.257222101,
-        "scaleFactor": 1,
-        "semiMajor": 6378137
-      }
-    },
     "legends": [
       {
         "entries": [

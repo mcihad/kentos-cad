@@ -115,7 +115,7 @@ pub fn group_paths(doc: &Document, group: &str) -> Vec<(String, String)> {
     out
 }
 
-/// The sheet viewports' own overrides of the layers under `group` (docs/adr/1110 §2): each map item's
+/// The sheet viewports' own overrides of the layers under `group` (docs/adr/1110 §2): each viewport item's
 /// `layerOverrides` row naming one of them, in the book's order of sheets, items and rows. The drawing's own look of
 /// the layers (what `resetLayers` sets back) is not among them.
 pub fn viewport_overrides(doc: &Document, group: Option<&str>) -> Vec<XrefViewportOverride> {
@@ -130,7 +130,7 @@ pub fn viewport_overrides(doc: &Document, group: Option<&str>) -> Vec<XrefViewpo
     let mut out = Vec::new();
     for sheet in &book.sheets {
         for item in &sheet.items {
-            let kentos_sheet::kinds::ItemKind::Map(map) = &item.kind else {
+            let kentos_sheet::kinds::ItemKind::Viewport(map) = &item.kind else {
                 continue;
             };
             for o in &map.layer_overrides {

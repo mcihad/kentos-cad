@@ -228,7 +228,7 @@ fn real_paper_space_becomes_a_sheet_book_and_undo_restores_both_model_and_book()
     assert_eq!(items.len(), 3);
     let view = items
         .iter()
-        .find(|i| i["kind"]["type"] == "map")
+        .find(|i| i["kind"]["type"] == "viewport")
         .expect("real view frame");
     assert_eq!(
         view["frame"],

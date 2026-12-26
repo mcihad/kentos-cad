@@ -33,34 +33,6 @@ fn georeferenced(id: &str) -> bool {
     )
 }
 
-/// A sheet from a template, as a host makes it: ids from the template's, the sample answers, the sample place.
-pub fn instance(t: &Template, paper: Option<PaperChoice>, answers: bool) -> SheetBook {
-    let ids = InstanceIds {
-        sheet: "s1".into(),
-        master: t.master.as_ref().map(|_| "m1".into()),
-        items: t.sheet.items.iter().map(|i| i.id.clone()).collect(),
-        master_items: t
-            .master
-            .iter()
-            .flat_map(|m| m.items.iter().map(|i| format!("m-{}", i.id)))
-            .collect(),
-    };
-    let options = InstanceOptions {
-        paper,
-        name: None,
-        center: answers.then_some(CENTER),
-        scale: None,
-        values: if answers { sample_values() } else { Vec::new() },
-    };
-    let inst = instantiate(t, &ids, &options).expect("instantiate");
-    SheetBook {
-        sheets: vec![inst.sheet],
-        masters: inst.master.into_iter().collect(),
-        assets: inst.assets,
-        ..SheetBook::default()
-    }
-}
-
 #[test]
 fn system_templates_read() {
     assert!(
@@ -93,7 +65,6 @@ fn system_templates_pass_preflight_on_every_paper() {
                 let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
                 // A template as it is: no legend, table or coordinate data, no answers, no place.
                 inputs.legends.clear();
-                inputs.tables.clear();
                 inputs.coordinates.clear();
                 for f in preflight(&book, "s1", &inputs).unwrap() {
                     if f.severity == Severity::Error && !PLACEHOLDERS.contains(&f.code.as_str()) {
@@ -142,19 +113,18 @@ fn system_templates_are_clean_on_their_papers() {
 }
 
 /// The SVG of a system template on its recommended paper, with the sample answers and data;
-/// `maps`: the synthetic map pictures in the map frames (the renders), or the writer's grey placeholder (the goldens: what the core makes, not what a host paints).
-fn render(t: &Template, answers: bool, maps: bool) -> (String, f64, f64) {
+/// `viewports`: the synthetic viewport pictures in the viewports (the renders), or the writer's grey placeholder (the goldens: what the core makes, not what a host paints).
+fn render(t: &Template, answers: bool, viewports: bool) -> (String, f64, f64) {
     let book = instance(t, None, answers);
     let mut inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
     if !answers {
         inputs.legends.clear();
-        inputs.tables.clear();
         inputs.coordinates.clear();
     }
     let list = display_list(&book, "s1", &inputs).unwrap();
     let options = SvgOptions {
-        maps: if answers && maps {
-            map_images(&list)
+        viewports: if answers && viewports {
+            viewport_images(&list)
         } else {
             Vec::new()
         },
@@ -195,7 +165,7 @@ fn render_on(t: &Template, paper: PaperChoice) -> (String, f64, f64) {
     let inputs = sample_inputs(&book, "s1", georeferenced(&t.meta.id));
     let list = display_list(&book, "s1", &inputs).unwrap();
     let options = SvgOptions {
-        maps: map_images(&list),
+        viewports: viewport_images(&list),
         title: Some(t.meta.name.clone()),
         ..SvgOptions::default()
     };
@@ -286,7 +256,7 @@ fn every_character_of_the_templates_is_measured() {
     );
 }
 
-/// “Şablon olarak kaydet” and back: the maps lose their place (not their scale), the sheet's
+/// “Şablon olarak kaydet” and back: the viewports lose their place (not their scale), the sheet's
 /// answers become questions, the pictures travel with their bytes, the master page goes along;
 /// the template reads as a user's, and used with the same ids, place and answers it gives the
 /// sheet again.
@@ -303,11 +273,6 @@ fn a_sheet_saved_as_a_template_comes_back() {
             paper: Paper::A4,
             orientation: Orientation::Landscape,
         }],
-        workspaces: vec![
-            kentos_contracts::Workspace::Cad,
-            kentos_contracts::Workspace::Gis,
-        ],
-        project_types: Vec::new(),
         created: "2026-10-02T09:00:00Z".into(),
         updated: "2026-10-02T09:00:00Z".into(),
         author: "M. Demir".into(),
@@ -318,10 +283,7 @@ fn a_sheet_saved_as_a_template_comes_back() {
     };
     let center = |s: &Sheet| {
         s.items.iter().find_map(|i| match &i.kind {
-            ItemKind::Map(m) => match &m.view {
-                MapView::Fixed(f) => f.center,
-                _ => None,
-            },
+            ItemKind::Viewport(m) => m.view.center,
             _ => None,
         })
     };
@@ -457,15 +419,6 @@ fn every_template_on_every_paper_both_ways() {
     );
 }
 
-/// Every north arrow of a book made the north diagram, magnetic (design §8a): the sheet's own
-/// and its master page's.
-fn with_north_diagram(book: &SheetBook) -> SheetBook {
-    with_north(
-        book,
-        serde_json::json!({ "type": "northArrow", "style": "diagram", "north": "magnetic" }),
-    )
-}
-
 /// Every north arrow of a book changed by `kind` (a merge of its kind's properties).
 fn with_north(book: &SheetBook, kind: serde_json::Value) -> SheetBook {
     use kentos_sheet::ops::{Op, SetItemProps, apply};
@@ -487,42 +440,21 @@ fn with_north(book: &SheetBook, kind: serde_json::Value) -> SheetBook {
     book
 }
 
-/// The same matrix with every north arrow of magnetic north, with its note and as the north
-/// diagram: the note and the angles fit the arrow's frame on every paper (wrapped, at worst made
+/// The same matrix with every north arrow of the geographic north, with its note: the note fits the arrow's frame on every paper (wrapped, at worst made
 /// smaller to the legible size).
 #[test]
-fn every_template_on_every_paper_both_ways_with_the_north_diagram() {
+fn every_template_on_every_paper_both_ways_with_the_true_north_noted() {
     let mut failures = Vec::new();
     let mut arrows = 0;
     for t in system_templates() {
         for paper in MATRIX {
             for orientation in [Orientation::Portrait, Orientation::Landscape] {
                 let (book, inputs) = filled(t, PaperChoice { paper, orientation });
-                // The arrow with its note of magnetic north, then the diagram.
                 let noted = with_north(
                     &book,
-                    serde_json::json!({ "type": "northArrow", "north": "magnetic", "note": true }),
+                    serde_json::json!({ "type": "northArrow", "north": "true", "note": true }),
                 );
                 for f in preflight(&noted, "s1", &inputs).unwrap() {
-                    if f.severity != Severity::Info {
-                        failures.push(format!(
-                            "{} {} {} (not): {} {} {}",
-                            t.meta.id,
-                            paper.id(),
-                            orientation_tag(orientation),
-                            f.code,
-                            f.item.as_deref().unwrap_or("-"),
-                            f.message
-                        ));
-                    }
-                }
-                let book = with_north_diagram(&book);
-                arrows += book.sheets[0]
-                    .items
-                    .iter()
-                    .filter(|i| matches!(&i.kind, ItemKind::NorthArrow(n) if n.style == NorthArrowStyle::Diagram))
-                    .count();
-                for f in preflight(&book, "s1", &inputs).unwrap() {
                     if f.severity != Severity::Info {
                         failures.push(format!(
                             "{} {} {}: {} {} {}",
@@ -535,6 +467,11 @@ fn every_template_on_every_paper_both_ways_with_the_north_diagram() {
                         ));
                     }
                 }
+                arrows += noted.sheets[0]
+                    .items
+                    .iter()
+                    .filter(|i| matches!(&i.kind, ItemKind::NorthArrow(n) if n.note))
+                    .count();
             }
         }
     }
@@ -545,53 +482,6 @@ fn every_template_on_every_paper_both_ways_with_the_north_diagram() {
         failures.len(),
         failures.join("\n")
     );
-}
-
-/// Every template on its recommended paper with the north diagram of magnetic north, for review:
-/// `.run/shots/sheet/templates/north-diagram/<id>.html` (and the narrowest papers, A4 both ways).
-#[test]
-#[ignore]
-fn north_diagram_shots() {
-    let dir = root().join(".run/shots/sheet/templates/north-diagram");
-    std::fs::create_dir_all(&dir).unwrap();
-    let mut list = String::new();
-    for t in system_templates() {
-        let name = t.meta.id.trim_start_matches("sys:");
-        let mut choices = vec![(name.to_owned(), t.meta.papers[0])];
-        for o in [Orientation::Portrait, Orientation::Landscape] {
-            choices.push((
-                format!("{name}-a4-{}", orientation_tag(o)),
-                PaperChoice {
-                    paper: Paper::A4,
-                    orientation: o,
-                },
-            ));
-        }
-        for (file, choice) in choices {
-            let (book, inputs) = filled(t, choice);
-            let book = with_north_diagram(&book);
-            let list_ = display_list(&book, "s1", &inputs).unwrap();
-            let options = SvgOptions {
-                maps: map_images(&list_),
-                title: Some(t.meta.name.clone()),
-                ..SvgOptions::default()
-            };
-            let svg = to_svg(&list_, &options);
-            let size = book.sheets[0].page.size;
-            let (w, h) = (
-                f64::from(size.width) / 1000.0,
-                f64::from(size.height) / 1000.0,
-            );
-            std::fs::write(dir.join(format!("{file}.svg")), &svg).unwrap();
-            std::fs::write(dir.join(format!("{file}.html")), html(&svg, w, h)).unwrap();
-            list.push_str(&format!(
-                "{file} {} {}\n",
-                (w * 10.0).round(),
-                (h * 10.0).round()
-            ));
-        }
-    }
-    std::fs::write(dir.join("list.txt"), list).unwrap();
 }
 
 /// The pages of the matrix for the coordinator's review: `.run/shots/sheet/templates/matrix/<id>-<paper>-<yön>.html`.
@@ -608,7 +498,7 @@ fn template_matrix_shots() {
                 let (book, inputs) = filled(t, PaperChoice { paper, orientation });
                 let list_ = display_list(&book, "s1", &inputs).unwrap();
                 let options = SvgOptions {
-                    maps: map_images(&list_),
+                    viewports: viewport_images(&list_),
                     title: Some(t.meta.name.clone()),
                     ..SvgOptions::default()
                 };

@@ -275,7 +275,6 @@ mod tests {
     #[test]
     fn architecture_split_follows_the_tool_started_from_the_command_line() {
         let mut app = app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         let entries = catalog()
             .tabs()
             .flat_map(|tab| &tab.panels)
@@ -307,7 +306,6 @@ mod tests {
     #[test]
     fn a_split_follows_its_tool_started_from_the_keyboard() {
         let mut app = app_with_drawing();
-        crate::files_testing::make_cad(&mut app);
         let (tab, key, entries) = catalog()
             .tabs()
             .flat_map(|tab| tab.panels.iter().map(move |panel| (tab, panel)))
@@ -395,7 +393,6 @@ mod tests {
         use kentos_ui::snapshot::{Input, Snapshot};
         for (face, name) in [("Elips", "elips"), ("Dikdörtgen", "dikdortgen")] {
             let mut app = app_with_drawing();
-            crate::files_testing::make_cad(&mut app);
             let _ = app.update(Message::RibbonTab("home"));
             let mut snapshot = Snapshot::new(iced::Size::new(1440.0, 900.0)).expect("a renderer");
             let mut update = |app: &mut crate::app::App, message| {
@@ -429,7 +426,6 @@ mod tests {
         typography::load();
         let places = |choose: bool| {
             let mut app = app_with_drawing();
-            crate::files_testing::make_cad(&mut app);
             let _ = app.update(Message::RibbonTab("home"));
             let size = iced::Size::new(1440.0, 860.0);
             let _ = app.update(Message::WindowResized(size));

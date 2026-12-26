@@ -16,7 +16,6 @@ fn open(app: &mut App) {
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_value(fx["setup"].clone()).expect("a drawing");
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
 }
 
 fn table(name: &str) -> std::path::PathBuf {

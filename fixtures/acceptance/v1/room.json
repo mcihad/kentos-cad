@@ -1883,8 +1883,8 @@
        },
        "items": [
         {
-         "id": "kat-plani-harita",
-         "name": "Harita",
+         "id": "kat-plani-gorunum",
+         "name": "Görünüm",
          "frame": {
           "left": 20000,
           "top": 10000,
@@ -1892,9 +1892,8 @@
           "height": 230000
          },
          "kind": {
-          "type": "map",
+          "type": "viewport",
           "view": {
-           "type": "fixed",
            "center": {
             "x": 2.0,
             "y": 1.0
@@ -2018,8 +2017,8 @@
        },
        "items": [
         {
-         "id": "vaziyet-harita",
-         "name": "Harita",
+         "id": "vaziyet-gorunum",
+         "name": "Görünüm",
          "frame": {
           "left": 20000,
           "top": 10000,
@@ -2027,9 +2026,8 @@
           "height": 230000
          },
          "kind": {
-          "type": "map",
+          "type": "viewport",
           "view": {
-           "type": "fixed",
            "center": {
             "x": 2.0,
             "y": 1.0
@@ -2142,10 +2140,10 @@
       "width": 420.0,
       "height": 297.0,
       "items": 2,
-      "maps": [
+      "viewports": [
        {
-        "item": "kat-plani-harita",
-        "name": "Harita",
+        "item": "kat-plani-gorunum",
+        "name": "Görünüm",
         "scale": 50
        }
       ]
@@ -2156,10 +2154,10 @@
       "width": 420.0,
       "height": 297.0,
       "items": 2,
-      "maps": [
+      "viewports": [
        {
-        "item": "vaziyet-harita",
-        "name": "Harita",
+        "item": "vaziyet-gorunum",
+        "name": "Görünüm",
         "scale": 100
        }
       ]
@@ -2652,10 +2650,10 @@
       "width": 420.0,
       "height": 297.0,
       "items": 2,
-      "maps": [
+      "viewports": [
        {
-        "item": "kat-plani-harita",
-        "name": "Harita",
+        "item": "kat-plani-gorunum",
+        "name": "Görünüm",
         "scale": 50
        }
       ]
@@ -2666,10 +2664,10 @@
       "width": 420.0,
       "height": 297.0,
       "items": 2,
-      "maps": [
+      "viewports": [
        {
-        "item": "vaziyet-harita",
-        "name": "Harita",
+        "item": "vaziyet-gorunum",
+        "name": "Görünüm",
         "scale": 100
        }
       ]

@@ -1,19 +1,18 @@
 //! Long menus (usage review G30-45, docs/adr/9391): the commands last run come first in a list of more than twelve,
 //! every row is found by its typed names too, and the kit lays such a list out in one column under its search row.
 //! `screens` draws Mimari › Proje's corner panel whole, narrowed by typing and with the pointer in its second column,
-//! CBS's Veri ekle ▾ and the drawing's right-click menu, into `.run/gui-evidence/kullanim-9391/`.
+//! and the drawing's right-click menu, into `.run/gui-evidence/kullanim-9391/`.
 
 use iced::Size;
 use kentos_ui::snapshot::{Input, Snapshot};
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 /// The commands run from the ribbon, a menu or a key are kept, the latest first, each once.
 #[test]
 fn the_commands_last_run_are_kept_latest_first() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     for id in ["view.zoomExtents", "view.previous", "view.zoomExtents", "tool.cancel"] {
         let _ = app.update(Message::Run(id));
     }
@@ -58,10 +57,7 @@ fn proje_open(snapshot: &mut Snapshot, app: &mut App) {
 }
 
 fn mimari() -> App {
-    let mut app = crate::ribbon_grid_tests::module_app(
-        kentos_commands::Workspace::Cad,
-        Some(kentos_commands::CadWork::Architecture),
-    );
+    let mut app = crate::ribbon_grid_tests::light_app();
     app.tab = "arch";
     app
 }
@@ -90,7 +86,7 @@ fn typing_into_a_long_panel_narrows_it() {
     assert!(find(&mut snapshot, &app, "Oda modülleri"), "Esc clears what is typed, the panel stays");
 }
 
-/// The pictures: Proje's corner panel whole and narrowed, CBS's Veri ekle ▾.
+/// The pictures: Proje's corner panel whole and narrowed, the longest lists.
 #[test]
 #[ignore = "pictures: cargo test -p kentos-desktop --lib long_menu_tests::screens -- --ignored --nocapture"]
 fn screens() {
@@ -115,14 +111,6 @@ fn screens() {
     snapshot.input(&mut app, App::view, &mut update, Input::Type("tip".into()));
     snapshot.settle(&mut app, App::view, &mut update);
     save(&mut snapshot, &app, "02-proje-aranan");
-    let mut gis = crate::ribbon_grid_tests::module_app(kentos_commands::Workspace::Gis, None);
-    gis.tab = "map";
-    let _ = gis.update(Message::WindowResized(size));
-    let mut snapshot = Snapshot::new(size).expect("a renderer");
-    snapshot.settle(&mut gis, App::view, &mut update);
-    crate::tools_screens::open_ribbon_menu(&mut snapshot, &mut gis, "Veri ekle");
-    snapshot.settle(&mut gis, App::view, &mut update);
-    save(&mut snapshot, &gis, "03-veri-ekle");
     // The longest lists at 1372 × 760: Seçim süzgeci's 33 kinds and Ölçülendirme's family, one column each (a list
     // taller than the window scrolls).
     let size = Size::new(1372.0, 760.0);

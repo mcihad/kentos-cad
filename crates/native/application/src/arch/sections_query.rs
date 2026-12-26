@@ -154,7 +154,7 @@ pub fn stale_on_sheets(
             let Some(c) = kentos_sheet::display::fixed_corners(item) else {
                 continue;
             };
-            let kentos_sheet::ItemKind::Map(m) = &item.kind else {
+            let kentos_sheet::ItemKind::Viewport(m) = &item.kind else {
                 continue;
             };
             // A layer the map does not draw (frozen in it, or left out of its list) prints nothing of it.
@@ -163,7 +163,7 @@ pub fn stale_on_sheets(
                     .iter()
                     .any(|o| o.frozen && o.layer == layer)
                     && match &m.layers {
-                        kentos_sheet::kinds::MapLayers::List(l) => {
+                        kentos_sheet::kinds::ViewportLayers::List(l) => {
                             l.layers.iter().any(|x| x == layer)
                         }
                         _ => true,

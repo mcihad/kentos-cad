@@ -74,7 +74,7 @@ const PAD: f32 = 3.0;
 const SEPARATOR: f32 = 9.0;
 const MARGIN: f32 = 8.0;
 const TIP_GAP: f32 = 6.0;
-/// A picture narrower than this has its bar without the zoom's label (the 260 px plan of Enkesit had it over 70 % of
+/// A picture narrower than this has its bar without the zoom's label (the 260 px plan had it over 70 % of
 /// its width).
 const COMPACT: f32 = 360.0;
 /// A scrollbar's thickness, its gap from the picture's edge and its thumb's least length.

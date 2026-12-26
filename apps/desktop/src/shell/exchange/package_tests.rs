@@ -138,7 +138,7 @@ fn open_file_screens() {
     }
 }
 
-/// GIS-046 (docs/adr/1103): a package with a parcel's document not found says it is not whole: no “finds its
+/// docs/adr/1103: a package with a parcel's document not found says it is not whole: no “finds its
 /// sources”, the missing file by its path with the object that keeps it and how to bind it again; one without a missing
 /// file says the sources are found.
 #[test]

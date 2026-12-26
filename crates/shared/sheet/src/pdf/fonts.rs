@@ -1,7 +1,7 @@
 //! The drawing's faces in the PDF (design §9a): each face the document
 //! writes with is embedded once, as a subset of the glyphs it shows
 //! (`subsetter`), a CID font with `Identity-H` encoding and a `ToUnicode`
-//! map, so the text is selectable and searchable, Turkish letters
+//! viewport, so the text is selectable and searchable, Turkish letters
 //! included. A glyph's advance (`/W`) is the core's own from its metrics
 //! table, so every line sits where the core laid it out and the screen
 //! drew it. A text is written in the pieces its faces draw

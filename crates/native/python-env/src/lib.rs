@@ -1,6 +1,6 @@
 //! The user's optional Python (docs/adr/8057).
 //!
-//! KentOS runs without Python: CAD, GIS and every Rust tool work for a user who never turns it on, and while it is off
+//! KentOS runs without Python: every Rust tool works for a user who never turns it on, and while it is off
 //! nothing looks for uv or Python and nothing is downloaded (P01). Turned on, uv is found and checked against one
 //! compatibility manifest; the environments it prepares are the user's own.
 //!

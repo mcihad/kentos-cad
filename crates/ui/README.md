@@ -1,10 +1,10 @@
 # kentos-ui
 
 **KentOS UI**: [iced](https://github.com/iced-rs/iced) 0.14 üzerine
-kurulu, CBS ve CAD uygulamaları için bileşen kütüphanesi.
+kurulu, CAD uygulamaları için bileşen kütüphanesi.
 
 ```sh
-make showcase                   # vitrin uygulaması: KentOS CAD (apps/ui-showcase)
+make showcase                   # vitrin uygulaması: bileşen galerisi (apps/ui-showcase)
 make test-desktop               # kütüphane ve vitrin testleri
 cargo doc -p kentos-ui --open   # API belgeleri
 cargo run -p kentos-ui-showcase -- snapshot ekran.png   # pencere açmadan ekran görüntüsü
@@ -17,7 +17,6 @@ src/                     kentos-ui kütüphanesi
 ├── attribute/           öznitelik veri modeli (arayüzden bağımsız)
 │   ├── value.rs         Value (metin, sayı, evet/hayır, tarih, saat, başvuru), ObjectId
 │   ├── field.rs         Field ve FieldKind: tür, birim, zorunluluk, kodlu değer, aralık
-│   ├── query.rs         Query: "öznitelikle seç" ve tablo filtresi koşulları
 │   ├── time.rs          Date, Time, DateTime (harici bağımlılık olmadan)
 │   └── text.rs, number.rs  Türkçe arama, sıralama ve sayı yazımı
 ├── theme/               renk belirteçleri (Tokens), vurgu rengi (Accent), yazı ayarı, hareket, iced teması;
@@ -26,96 +25,78 @@ src/                     kentos-ui kütüphanesi
 ├── icon/                16×16 ızgarada çizilmiş vektör ikon seti
 ├── label.rs             tip ölçeğine bağlı hazır metin biçimleri
 ├── snapshot.rs          ekransız görüntü (`snapshot` özelliği)
-├── widget/              uygulama çerçevesi
-│   ├── ribbon/          şerit: sekmeler, gruplar, düğmeler, alanlar
-│   ├── rulers.rs        cetveller ve kılavuzlar: birimli çizgiler, sürüklenen kılavuzlar
-│   ├── timeline.rs      zaman çizelgesi: oynatma başı, aralık, işaretler, takvim ölçeği
-│   ├── compass.rs       pusula ve pafta kuzey oku
-│   ├── compare.rs       karşılaştırma perdesi: iki içerik, sürüklenen ayraç
-│   ├── app_menu.rs      uygulama menüsü (Office "Dosya" menüsü gibi)
-│   ├── dock.rs          yan panel yuvası: açılıp kapanan paneller, sürüklenen kenar
-│   ├── floating.rs      kayan araç pencereleri: sürükle, yakala, daralt, boyutlandır
-│   ├── tabs.rs          belge sekmeleri: kapatma, sürükleyerek sıralama, taşma listesi
-│   ├── docking.rs       sekmeli yuva: alanlar, yığınlar, sürükle-bırak, yüzen paneller
-│   ├── viewports.rs     görünüm alanları: 1–4 görünüm, etkin görünüm, büyütme, bölme
-│   ├── number.rs        sayı girişi: birim, ifade, sürükleme (verniyerli); vektör, açı ve kadran
-│   ├── input_field.rs   çerçeveli metin alanı: ikon ya da etiket, birim, temizle, eylem; hücre türü
-│   ├── scrub.rs         sürükleyerek değer değiştirme tutamağı ve verniyer ölçeği
-│   ├── hover_edge.rs    üzerine gelince ince kenar (şeridin bölünmüş düğmesi)
-│   ├── color.rs         renk seçici (HSV, onaltılık, saydamlık) ve renk rampası
-│   ├── switch.rs, radio.rs  anahtar ve radyo grubu
-│   ├── range.rs         çift uçlu aralık kaydırıcısı, isteğe bağlı histogramla
-│   ├── chips.rs         etiket girişi: Enter/virgülle ekleme, öneri tamamlama
-│   ├── form.rs          form düzeni: etiket sütunu, bölümler, yardım ve hata
-│   ├── toast.rs         bildirimler: önem düzeyi, eylem, üst üste dizilme, süre
-│   ├── progress.rs      ilerleme çubuğu, dönen gösterge, iptal edilebilen görev listesi
-│   ├── notice.rs        uyarı şeridi, boş ve hata durumları
-│   ├── wizard.rs        adımlı sihirbaz: adım göstergesi, seçenek satırları
-│   ├── properties.rs    solunda bölüm listesi olan özellikler penceresi
-│   ├── severity.rs      geri bildirimin önem düzeyleri (bilgi, başarı, uyarı, hata)
-│   ├── sash.rs          boyutlandırma tutamağı (sürükle, çift tıkla sıfırla)
-│   ├── table.rs         veri tablosu: sıralama, çoklu seçim, yatay kaydırma, sanal satırlar
-│   ├── tree_view.rs     ağaç tablo: üç durumlu onay kutusu, sürükleyerek taşıma, adlandırma
-│   ├── virtual_list.rs  sanal liste: yalnızca görünen satırları kurar
-│   ├── context_menu.rs  sağ tık menüsü ve menü düğmesi: alt menü, kısayol, klavye, açık kalan
-│   │                    işaret satırları (art arda işaretlenen liste)
-│   ├── inspector.rs     nesne inceleyici: nesne başlığı, arama, kategoriler, yalnız değişenler,
-│   │                    çoklu seçimde “Çeşitli”, özel satırlar, sürüklenen ad sütunu, sağ tık, yardım
-│   ├── legend.rs        lejant: nokta, çizgi, alan simgeleri, bölümler, renk ölçeği
-│   ├── material.rs      malzeme: görünüş (renk, pürüzlülük, metaliklik, desen), küre ve karo önizlemesi
-│   ├── material_browser.rs  malzeme tarayıcısı: arama, kategoriler, küre/karo, ayrıntı (görüntüleyici)
-│   ├── mesh.rs          hafif 3B ağ ve yapı taşları; döndürülebilir, ölçülü tuval önizlemesi
-│   ├── object_browser.rs    3B nesne tarayıcısı: LOD süzgeci, ölçüler, döner önizleme (görüntüleyici)
-│   ├── floor_picker.rs  kat seçici: kesit gibi katlar, zemin çizgisi, kotlar, kat rengi
-│   ├── class_scale.rs   sınıf ölçeği: hasar sınıfı, su derinliği; paylı bantlar, işaret, seçim
-│   ├── stat_card.rs     gösterge kartı: değer, anlamına göre renkli değişim, eğilim çizgisi
-│   ├── assets.rs        varlık tarayıcısı: aranabilir, kategorili ızgara ya da liste
-│   ├── mini_toolbar.rs  seçimin üstünde beliren, uzaklaştıkça soluklaşan araç çubuğu
-│   ├── radial.rs        dairesel menü: yöne göre seçim, basılı tutup bırakma
-│   ├── date_picker.rs   tarih, tarih-saat ve saat seçicileri (açılır takvim)
-│   ├── select.rs        aranabilir, açılır seçim kutusu
-│   ├── query_builder.rs sorgu oluşturucu
-│   ├── toolbar.rs       araç çubuğu: arama, eylemler, anahtarlar
-│   ├── segmented.rs     parçalı seçim: ikonlu, yalnız ikon, sıkışık, vurgulu, seçimsiz
-│   ├── property_grid.rs salt okunur özellik ızgarası
-│   ├── command_line.rs  komut kutusu: geçmiş, istem, otomatik tamamlama
-│   ├── python/          JetBrains Mono editör, renklendirilmiş REPL, girinti ve geçmiş
-│   ├── ai/              konuşma, prompt, karakter akışı, düşünme özeti, soru ve araç kartları
-│   ├── status_bar.rs    durum çubuğu: menülü göstergeler ve anahtarlar
-│   ├── dialog.rs        iletişim kutusu, onay kutusu, kısayol listesi
-│   ├── navigation_bar.rs, overlay.rs, tip.rs
-└── spatial/             CBS ve CAD (`spatial` özelliği, varsayılan açık)
-    ├── projection.rs    LonLat, Bounds, Viewport (Web Mercator)
-    ├── feature.rs       Geometry, Feature, Layer, Sublayer, FeatureRef
-    ├── measure.rs       jeodezik mesafe, Measurement
-    ├── query.rs         öğe seçimi (tıklama, pencere, kesişen) ve nesne yakalama
-    ├── selection.rs     çoklu seçim ve seçim yöntemleri (yeni, ekle, çıkar, kesişim)
-    ├── tool.rs          araçlar
-    ├── draft.rs         çizim araçlarının durum makinesi
-    ├── format.rs        Türkçe koordinat, mesafe ve sayı yazımı
-    ├── model_space/     etkileşimli harita/çizim alanı
-    └── view_cube.rs     wgpu ile çizilen yön küpü
+└── widget/              uygulama çerçevesi
+    ├── ribbon/          şerit: sekmeler, gruplar, düğmeler, alanlar
+    ├── rulers.rs        cetveller ve kılavuzlar: birimli çizgiler, sürüklenen kılavuzlar
+    ├── compass.rs       pusula ve pafta kuzey oku
+    ├── compare.rs       karşılaştırma perdesi: iki içerik, sürüklenen ayraç
+    ├── app_menu.rs      uygulama menüsü
+    ├── dock.rs          yan panel yuvası: açılıp kapanan paneller, sürüklenen kenar
+    ├── floating.rs      kayan araç pencereleri: sürükle, yakala, daralt, boyutlandır
+    ├── tabs.rs          belge sekmeleri: kapatma, sürükleyerek sıralama, taşma listesi
+    ├── docking.rs       sekmeli yuva: alanlar, yığınlar, sürükle-bırak, yüzen paneller
+    ├── viewports.rs     görünüm alanları: 1–4 görünüm, etkin görünüm, büyütme, bölme
+    ├── number.rs        sayı girişi: birim, ifade, sürükleme (verniyerli); vektör, açı ve kadran
+    ├── input_field.rs   çerçeveli metin alanı: ikon ya da etiket, birim, temizle, eylem; hücre türü
+    ├── scrub.rs         sürükleyerek değer değiştirme tutamağı ve verniyer ölçeği
+    ├── hover_edge.rs    üzerine gelince ince kenar (şeridin bölünmüş düğmesi)
+    ├── color.rs         renk seçici (HSV, onaltılık, saydamlık)
+    ├── switch.rs, radio.rs  anahtar ve radyo grubu
+    ├── range.rs         çift uçlu aralık kaydırıcısı, isteğe bağlı histogramla
+    ├── chips.rs         etiket girişi: Enter/virgülle ekleme, öneri tamamlama
+    ├── form.rs          form düzeni: etiket sütunu, bölümler, yardım ve hata
+    ├── toast.rs         bildirimler: önem düzeyi, eylem, üst üste dizilme, süre
+    ├── progress.rs      ilerleme çubuğu, dönen gösterge, iptal edilebilen görev listesi
+    ├── notice.rs        uyarı şeridi, boş ve hata durumları
+    ├── wizard.rs        adımlı sihirbaz: adım göstergesi, seçenek satırları
+    ├── properties.rs    solunda bölüm listesi olan özellikler penceresi
+    ├── severity.rs      geri bildirimin önem düzeyleri (bilgi, başarı, uyarı, hata)
+    ├── sash.rs          boyutlandırma tutamağı (sürükle, çift tıkla sıfırla)
+    ├── table.rs         veri tablosu: sıralama, çoklu seçim, yatay kaydırma, sanal satırlar
+    ├── tree_view.rs     ağaç tablo: üç durumlu onay kutusu, sürükleyerek taşıma, adlandırma
+    ├── virtual_list.rs  sanal liste: yalnızca görünen satırları kurar
+    ├── context_menu.rs  sağ tık menüsü ve menü düğmesi: alt menü, kısayol, klavye, açık kalan
+    │                    işaret satırları (art arda işaretlenen liste)
+    ├── inspector.rs     nesne inceleyici: nesne başlığı, arama, kategoriler, yalnız değişenler,
+    │                    çoklu seçimde “Çeşitli”, özel satırlar, sürüklenen ad sütunu, sağ tık, yardım
+    ├── legend.rs        lejant: nokta, çizgi, alan simgeleri, bölümler
+    ├── material.rs      malzeme: görünüş (renk, pürüzlülük, metaliklik, desen), küre ve karo önizlemesi
+    ├── material_browser.rs  malzeme tarayıcısı: arama, kategoriler, küre/karo, ayrıntı (görüntüleyici)
+    ├── mesh.rs          hafif 3B ağ ve yapı taşları; döndürülebilir, ölçülü tuval önizlemesi
+    ├── object_browser.rs    3B nesne tarayıcısı: LOD süzgeci, ölçüler, döner önizleme (görüntüleyici)
+    ├── floor_picker.rs  kat seçici: kesit gibi katlar, zemin çizgisi, kotlar, kat rengi
+    ├── stat_card.rs     gösterge kartı: değer, anlamına göre renkli değişim, eğilim çizgisi
+    ├── assets.rs        varlık tarayıcısı: aranabilir, kategorili ızgara ya da liste
+    ├── mini_toolbar.rs  seçimin üstünde beliren, uzaklaştıkça soluklaşan araç çubuğu
+    ├── radial.rs        dairesel menü: yöne göre seçim, basılı tutup bırakma
+    ├── date_picker.rs   tarih, tarih-saat ve saat seçicileri (açılır takvim)
+    ├── select.rs        aranabilir, açılır seçim kutusu
+    ├── toolbar.rs       araç çubuğu: arama, eylemler, anahtarlar
+    ├── segmented.rs     parçalı seçim: ikonlu, yalnız ikon, sıkışık, vurgulu, seçimsiz
+    ├── property_grid.rs salt okunur özellik ızgarası
+    ├── command_line.rs  komut kutusu: geçmiş, istem, otomatik tamamlama
+    ├── python/          JetBrains Mono editör, renklendirilmiş REPL, girinti ve geçmiş
+    ├── ai/              konuşma, prompt, karakter akışı, düşünme özeti, soru ve araç kartları
+    ├── status_bar.rs    durum çubuğu: menülü göstergeler ve anahtarlar
+    ├── dialog.rs        iletişim kutusu, onay kutusu, kısayol listesi
+    └── navigation_bar.rs, overlay.rs, tip.rs
 
 assets/fonts/            gömülü yazı tipleri ve lisansları (SIL Open Font License)
 
-../../apps/ui-showcase/  KentOS CAD: kütüphanenin vitrin uygulaması (paket kentos-ui-showcase)
+../../apps/ui-showcase/  kütüphanenin vitrin uygulaması: bileşen galerisi (paket kentos-ui-showcase)
 ├── app.rs               durum ve güncelleme mantığı
 ├── message.rs           mesajlar, sekmeler, menü komutları
 ├── command.rs           komut kataloğu ve yazılanın çözümlenmesi
 ├── gallery.rs           galeri sayfaları ve örneklerin durumu
-├── table.rs             öznitelik tablosunun görünüm modeli: filtre, arama, sıralama
-├── layer_tree.rs        katman ağacı: iç içe gruplar ve görünürlük
-├── sheets.rs            model ve düzen (pafta) sekmeleri
-├── sample.rs            örnek veri ve öznitelik şemaları
-├── settings.rs          kalıcı ayarlar: tema, yazı ve yuva (~/.config/kentos-cad/ayarlar)
-├── snapshot.rs          `snapshot` alt komutu ve senaryolar
+├── settings.rs          kalıcı ayarlar: tema, vurgu ve yazı (~/.config/kentos-cad/ayarlar)
+├── snapshot.rs          `snapshot` alt komutu
 └── view/                bileşenlerin yerleşimi
-    └── gallery/         bileşen kataloğu (Galeri sekmesi)
+    └── gallery/         bileşen kataloğu
 ```
 
 Vitrindeki **Galeri** sekmesi kütüphanenin kataloğudur: renkler, yazı, ikonlar,
 düğmeler, veri bileşenleri, çerçeve, yerleşim, girdiler, geri bildirim,
-Python, AI Surface, öznitelikler ve CBS/CAD bileşenleri; her biri canlı örneği, modül yolu ve
+Python, AI Surface, öznitelikler, kitaplıklar ve yapı; her biri canlı örneği, modül yolu ve
 kullanım koduyla.
 
 ## Python editörü ve REPL
@@ -240,49 +221,11 @@ başka bir bileşene dönüşmez. Köşe dolguları, ışık izleri ve tablo sat
 korur; AI sahnesi ve prompt düğmeleri yeniden yerleşirken soluklaşmaz.
 
 ```sh
-cargo run -p kentos-ui-showcase -- snapshot python.png --senaryo galeri --sayfa python --boyut 1440x1050
-cargo run -p kentos-ui-showcase -- snapshot ai.png --senaryo galeri --sayfa ai --boyut 1440x1050
+cargo run -p kentos-ui-showcase -- snapshot python.png --sayfa python --boyut 1440x1050
+cargo run -p kentos-ui-showcase -- snapshot ai.png --sayfa ai --boyut 1440x1050
 cargo test -p kentos-ui -p kentos-ui-showcase --offline
 cargo clippy -p kentos-ui -p kentos-ui-showcase --all-targets --offline -- -D warnings
 ```
-
-## Öznitelikler ve seçim
-
-Vitrindeki **Giriş** sekmesi ArcGIS ve AutoCAD'deki iş akışını izler:
-
-- **Seçim.** Seç aracında tıklama öğeyi seçer; soldan sağa sürüklemek pencere
-  seçimi (tamamı içeride kalanlar), sağdan sola sürüklemek kesişen seçimdir.
-  Shift seçime ekler, Ctrl seçimden çıkarır.
-- **Öznitelik tablosu.** Model alanının altında aktif katmanın kayıtları:
-  arama, filtre, "yalnızca seçili", sütuna göre sıralama. Satıra tıklamak seçer;
-  Shift aralık seçer, Ctrl satırı ekler ya da çıkarır.
-- **Öznitelikle seç ve filtre.** Sorgu oluşturucuyla koşullar kurulur; seçimde
-  yeni seçim, ekle, çıkar ve kesişim yöntemleri vardır. Eşleşen kayıt sayısı
-  yazarken görünür.
-- **Katman ağacı.** Katmanlar iç içe gruplarda durur; derinlik sınırsızdır.
-  Grubun ve katmanın kendi görünürlüğü vardır; katman, kendisi ve bütün üst
-  grupları açıksa çizilir. Katmanlar bir alanın değerine göre alt
-  katmanlara ayrılır (şehirler bölgeye, yollar türe göre); her alt katmanın
-  rengi ve görünürlüğü ayrıdır. Gruplar ve katmanlar sürüklenerek taşınır,
-  F2 ile yerinde adlandırılır; kilitli katmana çizilmez, seçilemeyen katmanın
-  öğeleri haritada seçilmez (bkz. [Veri](#veri)).
-- **Yuva.** Katmanlar ve Özellikler (arkasında Kitaplık) sağda, Öznitelik
-  tablosu ve Görevler altta sekmeli yığınlardadır; sekmeler sürüklenerek başka yığına, kenara ya
-  da ortaya (yüzen pencere) taşınır. Yerleşim ayar dosyasında saklanır;
-  kapatılan panel Görünüm sekmesindeki Paneller grubundan geri açılır.
-- **Bağlam menüleri.** Ağaçtaki gruplara, katmanlara ve alt katmanlara,
-  model alanına ve tablo satırlarına sağ tıklanınca ilgili komutlar açılır:
-  yakınlaştır, seç, yalnızca bunu göster, opaklık, koordinatı kopyala...
-- **Nesne inceleyici.** Seçimin birincil öğesi türlerine göre düzenlenir:
-  metin ve uzun metin, tam sayı ve ondalık (birim, artırma okları), evet/hayır
-  (parçalı seçim), kodlu değer (aranabilir liste), aralık (kaydırıcı ve sayı),
-  tarih (takvim), saat (saat ızgarası), tarih ve saat (ikisi yan yana), nesne
-  başvurusu. Başvuru alanı aranabilir listeden (nesne seçici) ya da haritada
-  tıklanarak (varlık seçici) doldurulur; başvurulan nesneye gidilebilir.
-  Üstte alan araması, kategorili/alfabetik görünüm ve boş alanları gizleme;
-  kategoriler daraltılır. Değişen alanlar işaretlenir ve ilk değerine
-  döndürülür. Alttaki yardım bölümü alanın türünü, kısıtlarını ve açıklamasını
-  gösterir.
 
 ## Veri
 
@@ -295,9 +238,8 @@ akıcıdır.
 - **Sanal tablo.** `Table::virtualized(sayı, |i| satır)` satırı sıra
   numarasından ister; başlık, sütun hizası ve satır stilleri sıradan
   tabloyla aynıdır. `reveal(Some(i))` satırı bir kez görünür yapar (ör.
-  haritada seçilen öğenin satırı), kullanıcının kaydırmasını geri almaz.
-  Vitrindeki öznitelik tablosu ve galerinin 100.000 kayıtlık örneği böyle
-  kurulur.
+  çizimde seçilen öğenin satırı), kullanıcının kaydırmasını geri almaz.
+  Galerinin 100.000 kayıtlık örneği böyle kurulur.
 - **Sanal ağaç.** `TreeView::virtualized(sayı, |i| (derinlik, düğüm))` açık
   düğümlerin düzleştirilmiş sırasından yalnızca görünenleri kurar.
 - **Sanal liste.** `VirtualList` aynı işi herhangi bir satırla yapar:
@@ -327,21 +269,17 @@ Table::new(columns)
 - **Satır düğmeleri.** `Node::toggle` adın sağına göz, kilit ya da
   seçilebilirlik düğmesi ekler (`Toggle::visible`, `locked`, `selectable`);
   kapalı düğmenin ikonu sönüktür.
-- **Vitrinde.** Katman ağacında gruplar ve katmanlar sürüklenerek taşınır;
-  F2 (son tıklanan yer ağaçsa) ya da sağ tık menüsündeki "Yeniden adlandır"
-  seçili düğümü adlandırır. Kilitli katmana çizilmez, öğeleri silinmez ve
-  özellikleri değişmez; seçilemeyen katmanın öğeleri haritada seçilmez.
 
 ```rust
 TreeView::new([tree_view::Column::new("Katman").width(Fill)])
     .on_move(Message::TreeMoved)
     .push(
-        Node::new("Yerleşim")
+        Node::new("Mimari")
             .id(group_key)
             .folder()
             .expanded(open, Message::GroupToggled(0))
             .push(
-                Node::new("Şehirler")
+                Node::new("Duvarlar")
                     .id(layer_key)
                     .toggle(Toggle::locked(locked, Message::LayerLocked(0)))
                     .toggle(Toggle::selectable(selectable, Message::LayerSelectable(0))),
@@ -360,29 +298,23 @@ node.editor(tree_view::rename(
 ### Lejant ve varlık tarayıcısı
 
 - **Lejant.** `Legend` katmanların simgelerini (nokta, çizgi, alan, renk
-  kutusu, ikon), adlarını ve sayılarını sıralar; bölüm başlıkları, girintili
-  alt satırlar ve sürekli renk ölçekleri (rampa ve uç değerler) vardır.
+  kutusu, ikon), adlarını ve sayılarını sıralar; bölüm başlıkları ve
+  girintili alt satırlar vardır.
   Satıra tıklanabilir (ör. katmanı gizle), gizli satırlar sönüktür; başlığa
-  tıklamak lejantı daraltır. `legend::frame` harita üstü için yarı saydam
+  tıklamak lejantı daraltır. `legend::frame` çizim üstü için yarı saydam
   kutudur.
 - **Varlık tarayıcısı.** `AssetBrowser` sembol, blok ve malzeme kitaplıkları
   içindir: arama Türkçe harf ayırmaz, kategoriler öğelerden çıkarılır,
   ızgara ile liste arasında geçilir. Tıklamak seçer, çift tıklamak kullanır.
   Önizlemeler uygulamanındır (ikon, tuval, resim).
-- **Vitrinde.** Görünüm → Pencereler → Lejant (`LEJANT`) görünür katmanları
-  ve alt katmanları gösterir; satıra tıklamak gizler. Sağdaki Kitaplık
-  paneli kentsel donatı, bitki, altyapı ve trafik bloklarını plan
-  sembolleriyle gösterir; çift tıklanan blok Nokta aracıyla haritaya
-  yerleştirilir ve noktaya adını verir.
 
 ```rust
 Legend::new()
     .title("Lejant")
-    .section("Ulaşım")
-    .item(Symbol::line(road_color, 2.0), "Karayolları")
-    .detail("7")
+    .section("Mimari")
+    .item(Symbol::line(wall_color, 2.0), "Duvarlar")
+    .detail("128")
     .on_press(Message::LayerToggled(3))
-    .ramp("Nüfus", &ramp, "0", "16 M")
 
 AssetBrowser::new(assets, self.selected, Message::AssetSelected)
     .on_activate(Message::AssetInserted)
@@ -393,9 +325,9 @@ AssetBrowser::new(assets, self.selected, Message::AssetSelected)
 
 ## Kayan araç pencereleri
 
-Ölçüm, koordinata git ve katman stili harita üstünde kayan küçük
-pencerelerdir; arkadaki işi kilitlemezler. Ölçüm sürerken haritaya tıklanır,
-stil değişiklikleri haritaya anında yansır.
+Ölçüm, koordinata git ve katman stili çizim üstünde kayan küçük
+pencerelerdir; arkadaki işi kilitlemezler. Ölçüm sürerken çizime tıklanır,
+stil değişiklikleri çizime anında yansır.
 
 - **Sürükle ve yakala.** Pencere başlığından sürüklenir. Alanın kenarlarına
   ve öbür pencerelere yaklaşınca yakalanır: kenarlardan 8 piksel içeride durur,
@@ -413,11 +345,6 @@ stil değişiklikleri haritaya anında yansır.
 - **Kenara tutunma.** Konum pencerenin yakın olduğu kenarlara göre saklanır:
   sağ alta bırakılan pencere, yuvanın alanları genişleyince ya da tablo
   açılınca sağ alt köşeyle birlikte kayar.
-- **Vitrinde.** Ölç aracı ölçüm penceresini açar; pencereyi kapatmak araçtan
-  çıkar. Koordinata git (`GIT`) enlem ve boylamı doğrular, görünümü ortalar ya
-  da süren çizime nokta ekler. Katman stili (`STIL`, katman menüsünde "Stil…")
-  rengi, opaklığı ve çizgi kalınlığını değiştirir. Pencereler Görünüm
-  sekmesindeki Pencereler grubundan açılıp kapanır.
 
 ```rust
 use kentos_ui::widget::floating::{self, Floating, Placement, ToolWindow, Windows};
@@ -425,7 +352,7 @@ use kentos_ui::widget::floating::{self, Floating, Placement, ToolWindow, Windows
 // Durum: açık pencereler, konumları ve sıraları.
 self.windows.open(Pane::Measure, Placement::top_left(8.0, 8.0));
 
-Floating::new(map, &self.windows, Message::Window, |pane| match pane {
+Floating::new(drawing, &self.windows, Message::Window, |pane| match pane {
     Pane::Measure => ToolWindow::new("Ölçüm", self.measure_body())
         .icon(Icon::Measure)
         .meta(total)          // daraltılmışken de görünür
@@ -442,28 +369,23 @@ Message::Window(event) => self.windows.update(event),
 - **Mini araç çubuğu.** `MiniToolbar` içeriği (ör. model alanı) sarar ve
   seçimin ekrandaki kutusunun üst ortasında küçük bir çubuk gösterir; üstte
   yer yoksa altına geçer, alanın kenarlarından taşmaz, seçim görünür alanın
-  dışındaysa gizlenir. Office'teki gibi imleç uzaklaştıkça soluklaşır ve
+  dışındaysa gizlenir. İmleç uzaklaştıkça soluklaşır ve
   çizimi kapatmaz, yaklaşınca belirginleşir. Düğmenin adı ve kısayolu
   çubuğun seçimden uzak yanında yazar; açık ayarlar (`active`) vurgulu,
   yıkıcı işler (`danger`) kırmızıdır. Çubuğun altına tıklanmaz.
 - **Dairesel menü.** `RadialMenu` içeriği sarar ve imlecin yerinde en çok
-  sekiz komutu çevrede, tepeden saat yönünde dizer (Blender'daki pasta,
-  Maya'daki işaretleme menüsü gibi): yönler hep aynıdır, kas hafızası
+  sekiz komutu çevrede, tepeden saat yönünde dizer: yönler hep aynıdır, kas hafızası
   oluşur. İmleci bir yöne kaydırmak o komutu seçer, tıklamak çalıştırır.
   Menüyü açan tuş (`hold`) ya da fare basılı tutulup bir yöne çekilerek
   bırakılırsa komut hemen çalışır; kısa basış menüyü açık bırakır. Ortaya
   tıklamak, sağ tık ya da Esc kapatır; kenara yakın açılan menü içeri
   kaydırılır.
-- **Vitrinde.** Seç aracında seçimin üstünde çubuk belirir: seçime
-  yakınlaştır, özellikler, öznitelik tablosu, katmanı kilitle, sil (yalnızca
-  Çizimler katmanında) ve seçimi bırak. Boşluk tuşu model alanında araç
-  menüsünü açar; komut yazılırken ve pencereler açıkken açılmaz.
 - **Hareket.** Çubuğun belirmesi ve menünün açılması kısa geçişlerdir;
   `theme::motion::set_reduced(true)` geçişleri kapatır (hareketi azaltmak
   isteyen kullanıcılar ve ekransız görüntü için).
 
 ```rust
-let map = MiniToolbar::new(model_space, self.selection_bounds())
+let drawing = MiniToolbar::new(drawing, self.selection_bounds())
     .button(Icon::Target, "Seçime yakınlaştır", Message::FocusSelection)
     .button(Icon::Lock, "Katmanı kilitle", Message::LayerLocked(layer))
     .active(locked)
@@ -472,7 +394,7 @@ let map = MiniToolbar::new(model_space, self.selection_bounds())
     .shortcut("Delete")
     .danger();
 
-RadialMenu::new(map, self.radial_open, Message::RadialClosed)
+RadialMenu::new(drawing, self.radial_open, Message::RadialClosed)
     .hold(keyboard::Key::Named(key::Named::Space))
     .item(Icon::Select, "Seç", Message::ToolSelected(Tool::Select))
     .item(Icon::Line, "Çizgi", Message::ToolSelected(Tool::Line))
@@ -483,22 +405,19 @@ RadialMenu::new(map, self.radial_open, Message::RadialClosed)
 ### Karşılaştırma perdesi
 
 `Compare` iki içeriği üst üste koyar; aradaki perde birinin solunu (üstünü),
-öbürünün sağını (altını) gösterir. CBS'deki kaydırma (swipe) aracı ve
-önce/sonra görüntüleri gibi: iki zemin, iki tarih ya da iki çizim stili aynı
-yerde karşılaştırılır.
+öbürünün sağını (altını) gösterir. İki seçenek, iki tarih ya da iki
+çizim stili aynı yerde karşılaştırılır.
 
 - Perde tutamağından ya da çizgisinden sürüklenir, çift tıklamak ortaya
   alır; `vertical()` yatay perde (üst ve alt) kurar. Köşelerde iki yanın adı
   yazar.
 - Fare olayları imlecin olduğu yana gider; bir yanda başlayan sürükleme
-  (ör. haritayı kaydırmak) perdeyi geçse de o yanda sürer. İki içerik aynı
+  (ör. çizimi kaydırmak) perdeyi geçse de o yanda sürer. İki içerik aynı
   görünümü paylaşırsa biri kaydırılınca öbürü de kayar.
-- **Vitrinde.** Görünüm → Harita zemini → Karşılaştır haritayı iki zeminle
-  çizer: solda seçili zemin, sağda kâğıt (zemin kâğıtsa arduvaz).
 
 ```rust
-Compare::new(self.map(Backdrop::Slate), self.map(Backdrop::Paper), self.split, Message::Split)
-    .labels("Arduvaz", "Kâğıt")
+Compare::new(self.plan(Before), self.plan(After), self.split, Message::Split)
+    .labels("Önce", "Sonra")
 ```
 
 ### Cetveller, kılavuzlar ve pusula
@@ -516,10 +435,6 @@ Compare::new(self.map(Backdrop::Slate), self.map(Backdrop::Paper), self.split, M
 - **Pusula.** `Compass` görünüm döndükçe kuzeyi gösterir, harf hep dik kalır;
   tıklanınca `on_press` (ör. kuzeye döndür) gönderir. `plain()` zeminsiz,
   klasik pafta kuzey okudur.
-- **Vitrinde.** Düzen (pafta) sekmelerinde kâğıdın üstünde ve solunda
-  milimetre cetvelleri durur; her düzen kendi kılavuzlarını saklar. Görünüm
-  sekmesindeki Pafta grubu (Ctrl+R) cetvelleri açıp kapatır, kılavuzları
-  siler. Harita çerçevesinin sağ üst köşesinde kuzey oku vardır.
 
 ```rust
 Rulers::new(desk, Transform::new(paper_origin, pixels_per_mm))
@@ -528,8 +443,6 @@ Rulers::new(desk, Transform::new(paper_origin, pixels_per_mm))
 
 // update
 Message::SheetGuide(event) => sheet.guides.update(event),
-
-Compass::new(self.rotation).on_press(Message::NorthReset)
 ```
 
 ### Belge sekmeleri
@@ -539,7 +452,7 @@ görünümleri.
 
 - **Etkin sekme içeriğe bağlanır.** İçerikle aynı zemindedir, kenarında vurgu
   çizgisi taşır; şeridin kenar çizgisi etkin sekmenin altında kesilir.
-  `.content(..)` bağlanılan içeriğin rengini verir (ör. harita zemini).
+  `.content(..)` bağlanılan içeriğin rengini verir (ör. çizim zemini).
 - **Kapatma.** × düğmesi etkin sekmede ve üzerine gelinen sekmede görünür;
   orta tık da kapatır. Kaydedilmemiş sekmede (`.dirty(true)`) yerinde bir nokta
   durur. Kapatılamayan sekmeler `.closable(false)` ile verilir.
@@ -550,14 +463,8 @@ görünümleri.
   kalır. Okunur genişliğin altına inmeleri gerekirse sığmayanlar sağdaki
   listeye taşar; etkin sekme her zaman görünür, şerit yalnızca etkin sekme
   dışarıda kalınca kayar. Uzun başlıkların sonu solar.
-- **Altta şerit.** `.bottom()` şeridi içeriğin altına asar (AutoCAD'in Model /
-  Düzen sekmeleri gibi).
-- **Vitrinde.** Haritanın altında Model ve Düzen sekmeleri: model alanı
-  kapanmaz ve yeri değişmez; + yeni düzen açar. Düzen, masanın ortasında A3
-  bir kâğıttır: harita çerçevesi kendi görünümüyle gezinilir, altında antet
-  kutusu durur. Kâğıt her temada beyazdır; üzerindeki yazılar `themer` ile
-  aydınlık temada çizilir. Galerinin Yerleşim sayfasında açık çizimlerle
-  kapatma, sıralama ve taşma denenir.
+- **Altta şerit.** `.bottom()` şeridi içeriğin altına asar (Model ve Düzen
+  sekmeleri gibi).
 
 ```rust
 use kentos_ui::widget::{Tab, Tabs};
@@ -574,7 +481,7 @@ Tabs::new(
 
 ### Sekmeli yuva
 
-`DockSpace`, panelleri ortadaki içeriğin (harita, belgeler) kenarlarına
+`DockSpace`, panelleri ortadaki içeriğin (çizim, belgeler) kenarlarına
 yerleştirir. Yan alanlar tam yüksekliktedir, alt alan ortanın altındadır.
 Her alan yığınlardan oluşur; yığın aynı yeri sekmelerle paylaşan
 panellerdir.
@@ -609,7 +516,7 @@ docks.dock(Panel::Layers, Side::Right);
 docks.split(Panel::Properties, Side::Right);
 docks.dock(Panel::Table, Side::Bottom);
 
-DockSpace::new(map, &self.docks, Message::Dock, |panel| match panel {
+DockSpace::new(drawing, &self.docks, Message::Dock, |panel| match panel {
     Panel::Layers => Pane::new("Katmanlar", || self.layers())
         .icon(Icon::Layers)
         .actions(self.layer_actions()),
@@ -627,7 +534,7 @@ let docks = Docks::load(&text, Panel::parse);
 
 ### Görünüm alanları
 
-`Viewports` aynı modeli ya da haritayı birden çok görünümde gösterir.
+`Viewports` aynı modeli birden çok görünümde gösterir.
 
 - **Düzen.** Tek, iki (yan yana ya da alt alta), üç (solda büyük) ya da dört
   görünüm; `viewports::arrangements` düzen seçicisidir.
@@ -638,8 +545,6 @@ let docks = Docks::load(&text, Panel::parse);
   başlığa çift tık görünümü büyütür, yeniden basınca düzene dönülür.
 - **Bölme.** Görünümler arasındaki çizgiler sürüklenir; oranlar `Views`'ta
   saklanır.
-- **Vitrinde.** Galerinin Yerleşim sayfasında örnek bir evin üst, ön, sağ ve
-  perspektif görünümleri; tel kafes, gizli çizgi ve gölgeli stiller.
 
 ```rust
 use kentos_ui::widget::viewports::{self, View, Viewports, Views};
@@ -693,24 +598,17 @@ number::vector(self.position, Message::Moved, units::LENGTH, 0.01, &theme)
 number::angle(self.rotation, Message::Rotated)
 ```
 
-### Renk seçici ve rampa
+### Renk seçici
 
 `ColorPicker` alanın altında açılan panelde rengi seçtirir: doygunluk ve
 parlaklık düzlemi, ton şeridi, isteğe bağlı saydamlık şeridi, onaltılık giriş
 (#RGB, #RRGGBB, #RRGGBBAA), hazır renkler ve uygulamanın verdiği son
 kullanılanlar. Panel açıldığındaki renk yanda durur; tıklamak geri döndürür.
 
-`color::ramp` renk rampası düzenleyicisidir: çubuğa tıklamak o noktanın
-rengiyle durak ekler, durak sürüklenerek taşınır ve çubuğun altına uzağa
-bırakılınca silinir. Seçili durağın rengi ve yeri alttaki satırda düzenlenir;
-rampa ters çevrilir ya da hazır rampalardan (Viridis, Magma, Spektral, Arazi…)
-biri seçilir. `Ramp::color_at(t)` herhangi bir noktadaki rengi verir.
-
 ```rust
-use kentos_ui::widget::color::{self, ColorPicker, Ramp};
+use kentos_ui::widget::ColorPicker;
 
 ColorPicker::new(layer.color, Message::ColorChanged).alpha()
-color::ramp(&self.ramp, self.stop, Message::RampChanged)
 ```
 
 ### Temel kontroller ve form
@@ -740,41 +638,8 @@ Form::new()
         .option(Paper::A4, "A4", "").option(Paper::A3, "A3", "").horizontal())
     .row(Switch::new(self.title_block, Message::TitleBlock).label("Antet kutusunu göster"))
 
-RangeSlider::new(0.0..=16e6, self.population, Message::PopulationRange)
-    .histogram(&range::histogram(values, 0.0..=16e6, 32))
-```
-
-### Zaman çizelgesi
-
-`Timeline` zamanlı verinin ya da animasyonun oynatma başını, seçili aralığını
-ve işaretlerini gösterir; üstünde oynatma denetimleri durur (başa, geri,
-oynat/duraklat, ileri, sona, döngü, hız, tümünü göster).
-
-- **Durum uygulamanındır.** `Playback` tüm süreyi, görünen pencereyi,
-  oynatma başını, aralığı, hızı ve döngüyü tutar; çizelge her değişikliği
-  `timeline::Event` ile bildirir. Oynatılırken uygulama bir zamanlayıcıyla
-  `advance(geçen)` çağırır: oynatma aralıkta (yoksa baştan sona) döner ya da
-  sonda durur, pencere oynatma başını izler.
-- **Eksen.** Tıklamak ve sürüklemek oynatma başını taşır; tekerlek imlecin
-  altındaki ana göre yakınlaştırır, Shift ile kaydırır. `Scale::Number`
-  1, 2, 5 × 10ⁿ adımlarla sayar (kare, saniye); `Scale::Calendar` Unix
-  saniyesini yerel saatle yazar ve yakınlaştıkça yıldan aya, haftaya
-  (pazartesi), güne, saate ve dakikaya iner. Ay adları Türkçedir.
-- **Aralık ve işaretler.** Aralık şeridinde sürüklemek aralık seçer, uçları
-  ve gövdesi sürüklenir, boş yere tıklamak kaldırır. İşaretlerin üzerine
-  gelince adı yazar, tıklamak oynatma başını oraya taşır.
-- **Vitrinde.** Girdiler sayfasında bir kentsel dönüşüm projesinin takvimi
-  (aşamalar işaret) ve kareye göre dönen ev modeliyle 24 kare/saniyelik bir
-  animasyon.
-
-```rust
-Timeline::new(&self.playback, Message::Timeline)
-    .scale(Scale::Calendar { offset: 180 })
-    .marker(Marker::new(permit, "Yapı ruhsatı"))
-
-// update
-Message::Timeline(event) => self.playback.update(event),
-Message::Tick(elapsed) => self.playback.advance(elapsed),
+RangeSlider::new(0.0..=48.0, self.areas, Message::AreaRange)
+    .histogram(&range::histogram(values, 0.0..=48.0, 24))
 ```
 
 ## Geri bildirim
@@ -805,28 +670,9 @@ Message::Tick(elapsed) => self.playback.advance(elapsed),
   adım tamamlanmadıysa devre dışıdır ve alttaki not nedenini söyler; son düğme
   işin adını taşır ("İçe aktar"). Arkasına tıklamak ilerlemeyi kaybettirmez
   (`overlay::blocking`).
-- **Özellikler penceresi.** Solunda bölüm listesi, sağında bölümün içeriği
-  (QGIS'in katman özellikleri gibi). Değişiklikler taslakta tutulur: Uygula
+- **Özellikler penceresi.** Solunda bölüm listesi, sağında bölümün içeriği. Değişiklikler taslakta tutulur: Uygula
   yazar ve açık kalır, Tamam yazar ve kapatır, İptal atar; taslak farklıyken
   altta not görünür.
-- **Vitrinde.** Çizim silmek geri alınabilir: bildirimdeki "Geri al" çizimleri
-  numaralarıyla geri koyar. Örnek veri silinmeye çalışılınca haritanın
-  üstünde salt okunur şeridi açılır; ayarlar yazılamayınca kalıcı hata
-  bildirimi çıkar; kopyalamalar bilgi bildirir. "Çizimleri temizle" ve çizim
-  varken çıkış onay ister. Bütün katmanlar gizliyken harita, satırı olmayan
-  öznitelik tablosu (filtre, arama, seçili yok, boş katman) nedenini ve
-  düzeltecek düğmeyi gösterir. Ekle sekmesindeki "Veri içe aktar" (`ICEAKTAR`)
-  örnek bir CSV ya da GeoJSON dosyasını adım adım katman olarak ekler: CSV'de
-  koordinat sütunları seçilir ve değerleri denetlenir, bozuk dosyada hata
-  durumu görünür, metre bekleyen koordinat sistemi reddedilir; iş arka planda
-  sürer ve bitince katman ağacın en üstüne eklenir. Katman menüsündeki
-  "Özellikler…" adı, görünürlüğü, opaklığı, rengi ve etiketleri düzenler;
-  kaynağı ve alanları gösterir.
-  Dışa aktarma (uygulama menüsü ya da Yönet sekmesi) ve dizin oluşturma arka
-  planda sürer: durum çubuğunda dönen gösterge ve yüzde görünür, tıklanınca
-  Görevler paneli açılır; biten iş bildirilir. DXF'e dışa aktarma ilk
-  denemede başarısız olur; hata bildirimi ve görev satırı "Yeniden dene"
-  sunar.
 
 ```rust
 use kentos_ui::widget::{Toast, Toaster, Toasts};
@@ -843,8 +689,8 @@ Message::ToastClosed(id) => self.toasts.dismiss(id),
 
 // Görevler ve durum çubuğundaki gösterge
 TaskList::new().push(
-    Task::new("GeoJSON olarak dışa aktar")
-        .detail("Türkiye.geojson: 27 / 60 öğe")
+    Task::new("DXF olarak dışa aktar")
+        .detail("Zemin kat planı.dxf: 27 / 60 nesne")
         .running(Some(0.45))
         .on_cancel(Message::Cancel(id)),
 )
@@ -853,7 +699,7 @@ Readout::new(row![progress::spinner().size(12.0), label::caption("Dışa aktarı
 
 // Sihirbaz ve özellikler penceresi; arkasına tıklamak kapatmaz
 overlay::blocking(
-    Wizard::new("Veri içe aktar", ["Kaynak", "Alanlar", "Koordinat sistemi", "Özet"])
+    Wizard::new("Veri içe aktar", ["Kaynak", "Alanlar", "Birim", "Özet"])
         .current(step)
         .body(self.step_body())
         .hint(problem.unwrap_or(note))
@@ -896,18 +742,14 @@ satırlık ızgaraya oturur.
 - **Menülü ve bölünmüş düğme.** `Button::menu(..)` düğmeye menü ekler.
   Eylemi de olan düğme bölünür: büyük düğmede üst kısım, küçükte sol kısım
   eylemi yapar; ok menüyü açar. Eylemsiz düğmenin tamamı menüdür.
-- **Galeri.** `ribbon::Gallery` seçeneklerin önizlemelerini (renk, rampa,
-  ikon, çizgi) dizer; satır seçili karoyu içerecek kadar kayar, ⌄ bütün
+- **Galeri.** `ribbon::Gallery` seçeneklerin önizlemelerini (renk, ikon,
+  çizgi) dizer; satır seçili karoyu içerecek kadar kayar, ⌄ bütün
   karoları ızgarada açar.
 - **Hızlı erişim.** `Ribbon::quick(..)` uygulama düğmesinin yanına küçük
   ikon düğmeleri koyar; `quick_menu` sonlarına ⌄ menüsü ekler (ör. hangi
   düğmelerin görüneceği).
 - **Daraltma.** `Ribbon::collapsible(..)` sekme şeridinin sağ ucuna şeridi
   daraltan düğmeyi koyar; daraltılmış şeritte yalnızca sekmeler görünür.
-- **Vitrinde.** Hızlı erişimde dışa aktarma, geri alma, tümünü görme ve
-  kısayollar (⌄ menüsünden gizlenir); Ctrl+F1 şeridi daraltır. Yönet
-  sekmesindeki "Dışa aktar" bölünmüş düğmedir; Açıklama sekmesinde aktif
-  katmanın rengi ve çizgi kalınlığı galeriden seçilir.
 
 ```rust
 Ribbon::new()
@@ -915,7 +757,7 @@ Ribbon::new()
     .collapsible(self.ribbon_collapsed, Message::RibbonToggled)
     .group(Group::new("Dışa aktar").push(
         Button::large(Icon::Export, "Dışa aktar")
-            .on_press(Message::Export(Format::GeoJson))
+            .on_press(Message::Export(Format::Dxf))
             .menu(|| formats_menu()),
     ))
     .group(Group::new("Renk").push(Gallery::new(tiles, selected, Message::ColorPicked)))
@@ -923,27 +765,26 @@ Ribbon::new()
 
 ## Komut kutusu ve durum çubuğu
 
-Pencerenin altı AutoCAD'deki gibi klavyeyle çalışır. Yazı tipinin bir anlamı
+Pencerenin altı klavyeyle çalışır. Yazı tipinin bir anlamı
 vardır: yazılabilen her şey (komutlar, koordinatlar, ölçek) eş aralıklı Plex
 Mono ile, uygulamanın yanıtları ve talimatları Plex Sans ile yazılır.
 
 - **Her yerden yazılır.** Bir metin kutusu odakta değilken yazılanlar komut
   kutusuna gider: `l` yazıp Enter'a basmak çizgi aracını seçer.
-- **Öneriler.** Yazarken komutlar adlarına, AutoCAD kısaltmalarına (L, PL, ZE)
+- **Öneriler.** Yazarken komutlar adlarına, yaygın kısaltmalarına (L, PL, ZE)
   ve Türkçe başlıklarına göre önerilir; eşleşen kısım vurgulanır, altta
   komutun ne yaptığı yazar. ↑ ↓ gezinir, Tab tamamlar, Enter çalıştırır. Giriş
   boşken ↑ önceki komutları getirir, ↓ bütün komutları listeler.
 - **İstem.** Çizim ve ölçüm sürerken kutu beklenen adımı ve seçenekleri
   gösterir: `CCIZGI  Sonraki noktayı belirtin  [Geri al] [Bitir]`. Seçenekler
-  tıklanarak ya da yazılarak ("g", "geri") seçilir. "enlem, boylam" yazmak nokta
-  ekler; çizim yokken görünümü oraya ortalar. Boşken Enter çizimi bitirir, etkin
+  tıklanarak ya da yazılarak ("g", "geri") seçilir. "x, y" yazmak nokta
+  ekler. Boşken Enter çizimi bitirir, etkin
   komut yokken son komutu yineler; Esc etkin komuttan çıkar.
 - **Geçmiş.** Yazılan komutlar `›` işaretiyle, hatalar kırmızıyla gösterilir;
-  eski satırlar soluklaşır. F2 bütün geçmişi açar (son tıklanan yer katman
-  ağacıysa seçili düğümü adlandırır).
+  eski satırlar soluklaşır. F2 bütün geçmişi açar.
 - **Durum çubuğu.** Göstergeler tıklanınca yukarı doğru menü açar: koordinat
-  biçimi (ondalık derece, DMS, Web Mercator metre) ve kopyalama, seçimle
-  yapılacak işler, standart harita ölçekleri (1:1.000 halihazırdan 1:5.000.000'a).
+  biçimi (mutlak ya da son noktaya göre) ve kopyalama, seçimle
+  yapılacak işler, standart ölçekler (1:20, 1:50, 1:100…).
   Anahtarlar açıkken ikonlarıyla vurgulanır. İmleç model alanından çıkınca son
   koordinat soluk kalır; değerler sabit genişliktedir, çubuk kıpırdamaz.
 
@@ -990,14 +831,14 @@ StatusBar::new()
   - Koyu: CAD programlarının grafit arayüzü (varsayılan).
   - Aydınlık: kâğıt zeminli.
   - Gece: çok koyu, mavimsi, az parlak yazılı; karanlık odada ekran parlamaz.
-    Vurgu biraz kısılır, haritada katman renkleri kısılır.
+    Vurgu biraz kısılır.
   - Yüksek karşıtlık: siyah zemin, beyaz yazı, parlak kenarlar. Bölgeler zemin
     tonlarıyla değil kenarlarla ayrılır; yazı ve vurgu en az 7:1
     karşıtlıktadır, vurgu zeminindeki yazı daha okunaklı olan renktir.
-  Her temanın kendi harita zemini vardır. Bileşenler temayı iced paletinden
+  Bileşenler temayı iced paletinden
   tanır; bir alt ağaca `iced::widget::themer` ile başka tema verilebilir.
 - **Vurgu rengi.** Etkin araç, seçim, odak, birincil düğmeler, öndeki
-  pencerenin çizgisi ve haritadaki seçim ve tutamaçlar vurgu rengindedir.
+  pencerenin çizgisi vurgu rengindedir.
   Sekiz hazır renk vardır: mavi, turkuaz, yeşil, kehribar, turuncu, pembe,
   mor, gri. Her birinin koyu ve aydınlık tema için ayrı tonu seçilmiştir.
   Kendi renginiz `VURGU` komutuyla `#RRGGBB` olarak yazılır; renk temanın
@@ -1005,19 +846,8 @@ StatusBar::new()
   koyulaştırılır. Vurgu zeminindeki yazı, rengin açıklığına göre beyaz ya da
   koyudur. iced'in kendi bileşenleri (onay kutusu, kaydırıcı) de aynı rengi
   alır: vurgu, temanın `primary` rengidir.
-- **Harita zemini.** Arayüzün temasından bağımsız seçilir: temaya uyan (koyu
-  temada arduvaz, aydınlıkta kâğıt, gecede gece haritası, yüksek karşıtlıkta
-  siyah), arduvaz, klasik AutoCAD siyahı ya da kâğıt. Koyu arayüzde kâğıt
-  zeminli harita da olur.
-- **Vitrinde.** Görünüm sekmesindeki Tema grubunda dört temanın önizleme
-  karoları, renk düğmeleri ve "Özel renk…"; yanında Harita zemini karoları
-  var. `KOYU`, `AYDINLIK`, `GECE`, `KARSITLIK`, `VURGU` ve `ZEMIN` komutları da
-  aynı seçenekleri sunar. Seçim ayar dosyasında saklanır (`tema = gece`,
-  `vurgu = turuncu`, `harita-zemini = siyah`). Galerinin Renkler sayfası dört
-  temayı gerçek bileşenlerle yan yana gösterir.
 
 ```rust
-use kentos_ui::spatial::model_space::Backdrop;
 use kentos_ui::theme::{self, Accent, Mode};
 
 iced::application(App::new, App::update, App::view)
@@ -1027,14 +857,12 @@ Accent::parse("#e8618c"); // Some(Accent::Custom(0xe8618c))
 
 // Bir alt ağaca başka tema: belirteçler onu izler.
 themer(Some(theme::theme(Mode::HighContrast, accent)), preview)
-
-ModelSpace::new(viewport, &layers, Message::ModelSpace).backdrop(Backdrop::Black)
 ```
 
 ## Yazı tipleri ve boyut
 
-Yazı ailesi ve boyutu çalışırken değişir; bütün bileşenler, harita etiketleri
-dahil, yeni ayarla kurulur. Aileler kütüphaneye gömülüdür (`fonts` özelliği,
+Yazı ailesi ve boyutu çalışırken değişir; bütün bileşenler
+yeni ayarla kurulur. Aileler kütüphaneye gömülüdür (`fonts` özelliği,
 varsayılan açık), makinede kurulu olmaları gerekmez:
 
 | Arayüz metni       | Eş aralıklı (koordinat, ölçü, komut) |
@@ -1106,41 +934,19 @@ ya da kilitliyken, hatta hiç ekran yokken (CI) de çalışır: iced'in ekran d�
 gerçek olaylarla sürülür; bağlam menüsü gibi durumunu kendi tutan bileşenler
 de sağ tıkla açılır.
 
-Vitrin bunu bir alt komutla sunar. Senaryo uygulamayı mesajlarla hazırlar;
+Vitrin bunu bir alt komutla sunar. `--sayfa` galeri sayfasını seçer;
 girdiler ardından verildikleri sırayla uygulanır. Konumlar pencere
 koordinatıdır, görüntüdeki piksellerle aynıdır:
 
 ```sh
-cargo run -p kentos-ui-showcase -- snapshot ekran.png
-cargo run -p kentos-ui-showcase -- snapshot menu.png --senaryo agac --sag-tikla 1233,329 --imlec 1100,546
-cargo run -p kentos-ui-showcase -- snapshot takvim.png --senaryo yol --tikla 1418,778
-cargo run -p kentos-ui-showcase -- snapshot galeri.png --senaryo galeri --sayfa veri --boyut 1440x1500
-cargo run -p kentos-ui-showcase -- snapshot secim.png --senaryo secim --tema acik --olcek 2
-cargo run -p kentos-ui-showcase -- snapshot oneri.png --senaryo cizim --tikla 800,851 --yaz c
-cargo run -p kentos-ui-showcase -- snapshot olcek.png --senaryo cizim --tikla 1255,884
-cargo run -p kentos-ui-showcase -- snapshot yazi.png --senaryo secim --yazi inter --esaralikli jetbrains-mono --punto 15
-cargo run -p kentos-ui-showcase -- snapshot panel.png --senaryo secim --surukle 1077,400,877,400 --tikla 1140,483
-cargo run -p kentos-ui-showcase -- snapshot pencereler.png --senaryo pencereler --bas 400,158 --imlec 406,163
-cargo run -p kentos-ui-showcase -- snapshot bildirim.png --senaryo bildirimler --tikla 903,463
-cargo run -p kentos-ui-showcase -- snapshot gorevler.png --senaryo gorevler
-cargo run -p kentos-ui-showcase -- snapshot onay.png --senaryo onay
-cargo run -p kentos-ui-showcase -- snapshot bos.png --senaryo bos-durumlar
-cargo run -p kentos-ui-showcase -- snapshot sihirbaz.png --senaryo sihirbaz --sayfa 2
-cargo run -p kentos-ui-showcase -- snapshot ozellikler.png --senaryo ozellikler
-cargo run -p kentos-ui-showcase -- snapshot duzen.png --senaryo duzen
-cargo run -p kentos-ui-showcase -- snapshot yuva.png --senaryo yuva --bas 1150,153 --imlec 700,300
-cargo run -p kentos-ui-showcase -- snapshot mini.png --senaryo mini --imlec 437,272
-cargo run -p kentos-ui-showcase -- snapshot daire.png --senaryo daire --imlec 600,250
-cargo run -p kentos-ui-showcase -- snapshot kilavuz.png --senaryo kilavuz --bas 10,350 --imlec 300,352
-cargo run -p kentos-ui-showcase -- snapshot lejant.png --senaryo lejant
-cargo run -p kentos-ui-showcase -- snapshot karsilastir.png --senaryo karsilastir --imlec 700,300
-cargo run -p kentos-ui-showcase -- snapshot sekmeler.png --senaryo galeri --sayfa yerlesim
-cargo run -p kentos-ui-showcase -- snapshot girdiler.png --senaryo galeri --sayfa girdiler --boyut 1440x1700 --tikla 222,1190
-cargo run -p kentos-ui-showcase -- snapshot renk.png --senaryo pencereler --vurgu turuncu --zemin siyah
-cargo run -p kentos-ui-showcase -- snapshot mor.png --senaryo secim --tema acik --vurgu "#7c5cff" --zemin arduvaz
-cargo run -p kentos-ui-showcase -- snapshot gece.png --senaryo pencereler --tema gece
-cargo run -p kentos-ui-showcase -- snapshot karsitlik.png --senaryo secim --tema karsitlik
-cargo run -p kentos-ui-showcase -- snapshot --yardim   # senaryolar, girdiler ve galeri sayfaları
+cargo run -p kentos-ui-showcase -- snapshot renkler.png
+cargo run -p kentos-ui-showcase -- snapshot veri.png --sayfa veri --boyut 1440x1500
+cargo run -p kentos-ui-showcase -- snapshot sekmeler.png --sayfa yerlesim --tema acik --olcek 2
+cargo run -p kentos-ui-showcase -- snapshot girdiler.png --sayfa girdiler --boyut 1440x1700 --tikla 222,1190
+cargo run -p kentos-ui-showcase -- snapshot yazi.png --sayfa yazi --yazi inter --esaralikli jetbrains-mono --punto 15
+cargo run -p kentos-ui-showcase -- snapshot mor.png --tema acik --vurgu "#7c5cff"
+cargo run -p kentos-ui-showcase -- snapshot gece.png --sayfa cerceve --tema gece
+cargo run -p kentos-ui-showcase -- snapshot --yardim   # girdiler ve galeri sayfaları
 ```
 
 `KENTOS_SNAPSHOT_BACKEND=tiny-skia` yazılım çiziciyi zorlar. Alt komut
@@ -1158,13 +964,9 @@ geçişleri kapatır (`theme::motion::set_reduced`); bileşenler son hâlleriyle
   dışında da verilebilir: `button("Kaydet").style(style::button::primary)`.
 - **İkonlar düğmenin rengini miras alır**; etkin, üzerine gelinmiş ve devre
   dışı durumlar ikona kendiliğinden yansır.
-- **Hesap arayüzden ayrıdır.** `spatial` içindeki veri ve hesap türleri
-  (projeksiyon, ölçüm, sorgu, çizim durum makinesi) arayüz olmadan test edilir.
-- **Model alanı durum tutmaz.** Görünüm, seçim ve ölçüm uygulamanındır; model
-  alanı olanları `model_space::Event` olarak bildirir.
-- **Düzenleyiciler değeri değiştirmez.** Nesne inceleyici ve sorgu oluşturucu
-  değişikliği mesaj olarak bildirir (`inspector::Action`, `query::Edit`);
-  değeri uygulama kendi verisine yazar.
+- **Düzenleyiciler değeri değiştirmez.** Nesne inceleyici
+  değişikliği mesaj olarak bildirir (`inspector::Action`); değeri
+  uygulama kendi verisine yazar.
 - **Türkçe öncelikli.** Sayılar 15.840.900 ve 1.234,5; tarihler 24.09.2026;
   arama Türkçe harf ve büyük/küçük harf duyarsız; sıralama Türk alfabesine göre.
 
@@ -1215,15 +1017,15 @@ TreeView::new([
     tree_view::Column::new("Öğe").width(28).align_right(),
 ])
 .push(
-    Node::new("Ulaşım")
+    Node::new("Mimari")
         .check(group.visible, Message::GroupChecked(id))
         .expanded(group.expanded, Message::GroupToggled(id))
-        .push(Node::new("Karayolları").cells([count]))
+        .push(Node::new("Duvarlar").cells([count]))
         .menu(move |_| Menu::new().item("Gruba yakınlaştır", Message::ZoomToGroup(id))),
 )
 
 // Herhangi bir öğeye sağ tık menüsü.
-ContextMenu::new(model_space, |position| {
+ContextMenu::new(drawing, |position| {
     Menu::new()
         .item("Koordinatı kopyala", Message::Copy(position))
         .icon(Icon::Copy)

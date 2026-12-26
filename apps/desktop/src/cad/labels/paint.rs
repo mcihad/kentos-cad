@@ -57,7 +57,7 @@ impl Labels<'_> {
         x > -reach && y > -reach && x < area.width + reach && y < area.height + reach
     }
 
-    /// Draws a piece, unless a map frame's text is anchored outside the frame (design §9a: one
+    /// Draws a piece, unless a viewport frame's text is anchored outside the frame (design §9a: one
     /// anchored inside is drawn and cut at the frame's edge).
     pub(super) fn draw(&self, frame: &mut impl Ink, piece: &Piece<'_>, halo: Color) {
         // A word of the level drawn faint under the active one (docs/adr/0715 §2), as faint as its lines.
@@ -268,7 +268,7 @@ impl Labels<'_> {
         self.paint_marks(frame);
     }
 
-    /// The coordinate axes over the text (map_marks.rs); a sheet's map has its own, a twisted view draws them on its
+    /// The coordinate axes over the text (drawing_marks.rs); a sheet's viewport has its own, a twisted view draws them on its
     /// own camera.
     pub(super) fn paint_marks(&self, frame: &mut impl Ink) {
         if self.fence.is_none() && self.turned.is_none() {
@@ -285,14 +285,14 @@ impl Labels<'_> {
             }
             return;
         }
-        let marks = crate::map_marks::Marks {
+        let marks = crate::drawing_marks::Marks {
             ucs: self.format.ucs,
             ghost: self.ghost_axes,
         };
         match &self.marks {
             Some(slot) => {
                 let mut gpu = crate::gpu_frame::GpuFrame::on_screen(frame.size());
-                crate::map_marks::paint(&mut gpu, camera, &self.colors, &marks);
+                crate::drawing_marks::paint(&mut gpu, camera, &self.colors, &marks);
                 slot.put(gpu.finish(), camera.scale);
             }
             None => frame.marks(camera, &self.colors, &marks),
@@ -327,7 +327,7 @@ impl Labels<'_> {
     /// The texts; under true sizes those `margin` pixels round the view too (docs/adr/0626 §7, labels/layer.rs).
     pub(super) fn paint_texts(&self, frame: &mut impl Ink, margin: f32) {
         self.margin.set(margin);
-        // A map frame's labels keep apart on the camera's own picture.
+        // A viewport frame's labels keep apart on the camera's own picture.
         let size = match self.fence {
             Some(_) => Size::new(self.view.width as f32, self.view.height as f32),
             None => frame.size(),

@@ -51,16 +51,15 @@ fn call(app: &mut App, command: &str, input: serde_json::Value) {
     assert!(matches!(answer.result, kentos_commands::CommandResult::Completed { .. }), "{command}: {answer:?}");
 }
 
-/// A sheet of one fixed map frame named Harita whose own layer overrides are `overrides`.
+/// A sheet of one fixed viewport frame named Görünüm whose own layer overrides are `overrides`.
 fn sheet(id: &str, name: &str, item: &str, overrides: serde_json::Value) -> serde_json::Value {
     serde_json::json!({ "export": { "dpi": 300, "fileName": "[% @pafta_adi %]", "format": "png" }, "guides": [], "id": id,
         "items": [{ "bindings": [], "constraints": { "h": "left", "relativeTo": "margins", "v": "top" },
             "frame": { "height": 120000, "left": 20000, "top": 10000, "width": 180000 }, "hidden": false, "id": item,
-            "kind": { "clipToAtlasFeature": false, "grids": [], "labelBand": 0, "layers": { "type": "all" },
+            "kind": { "grids": [], "labelBand": 0, "layers": { "type": "all" },
                 "layerOverrides": overrides,
-                "overviewFrame": { "cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500 },
-                "type": "map", "view": { "center": { "x": 5.0, "y": 4.0 }, "rotation": 0, "scale": 100, "type": "fixed" } },
-            "locked": false, "name": "Harita", "opacity": 100, "padding": 0, "printable": true, "rotation": 0 }],
+                "type": "viewport", "view": { "center": { "x": 5.0, "y": 4.0 }, "rotation": 0, "scale": 100 } },
+            "locked": false, "name": "Görünüm", "opacity": 100, "padding": 0, "printable": true, "rotation": 0 }],
         "name": name,
         "page": { "margins": { "bottom": 10000, "left": 20000, "right": 10000, "top": 10000 }, "orientation": "landscape",
             "paper": "a3", "size": { "height": 297000, "width": 420000 } },
@@ -171,7 +170,6 @@ fn detail_window(app: &mut App) {
         .expect("opens");
     let doc = crate::document::Document::from_v2(model.to_snapshot_v2(), None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    crate::files_testing::make_cad(app);
     let at = |paper: f64, model: f64| ratios().iter().position(|r| *r == (paper, model)).unwrap_or(0);
     let add = |app: &mut App, slot: u32, ratio: usize| {
         crate::elevation_scenes::select(app, &[kentos_domain::Slot(slot)]);

@@ -92,7 +92,7 @@ fn app_with(n: usize) -> (App, Harness, Parts) {
     });
     harness.settle(&mut app);
     let open = memory();
-    // CBS-42's memory (docs/adr/0597): what the drawing and what its showing take.
+    // The memory (docs/adr/0597): what the drawing and what its showing take.
     println!(
         "{n} parsel: bellek açılışta {:.0} MB, belge {:.0} MB daha, gösterilince {:.0} MB daha (tepe {:.0} MB)",
         booted.0,
@@ -475,7 +475,7 @@ fn view_parts() {
     );
 }
 
-/// One object deleted, the step undone and done again on a large drawing (CBS-42, docs/adr/0742): each frame's parts.
+/// One object deleted, the step undone and done again on a large drawing (docs/adr/0742): each frame's parts.
 /// `KENTOS_PERF_SIZES` sets the parcels (250 000).
 ///
 /// `cargo test --release -p kentos-desktop perf::frame::edit_parts -- --ignored --nocapture --test-threads=1`

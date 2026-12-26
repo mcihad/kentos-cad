@@ -453,7 +453,6 @@ pub(crate) mod tests {
 
     /// [`bound`] with the line's end at `x` (a new revision of the tool when it differs).
     pub(crate) fn bound_at(app: &mut App, x: f64) {
-        crate::files_testing::make_cad(app);
         let doc = app.document.as_mut().expect("a drawing");
         let layer = doc.model.layers().active().to_owned();
         let package = json!({"format": "kentos.drawing-standard", "version": 2, "id": "ofis-a", "revision": "2026.1",

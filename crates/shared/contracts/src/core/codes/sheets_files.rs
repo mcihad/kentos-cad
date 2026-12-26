@@ -1,4 +1,4 @@
-//! The sheet book and the sheet core's refusals, the change set, files and the atlas.
+//! The sheet book and the sheet core's refusals, the change set and files.
 //!
 //! A part of the codes' table (`codes.rs`), in the table's order.
 
@@ -66,7 +66,6 @@ codes! {
     /// Forwarded from the shared sheet core.
     SHEET_BAD_ASSET = "bad_asset", Failed, false, "Pafta resim kaynağı, özeti veya baytları geçersiz.";
     /// Forwarded from the shared sheet core.
-    SHEET_BAD_ATLAS = "bad_atlas", Failed, false, "Atlas tanımı geçersiz.";
     /// Forwarded from the shared sheet core.
     SHEET_BAD_BINDING = "bad_binding", Failed, false, "Pafta öğesinin veri bağı geçersiz.";
     /// Forwarded from the shared sheet core.
@@ -130,7 +129,7 @@ codes! {
     /// Fit was given both explicit bounds and object identifiers.
     SHEET_AMBIGUOUS_SOURCE = "ambiguous_source", Failed, false, "Sığdırmak için ya kapsam ya nesne kimlikleri verilmeli.";
     /// The target is not a fixed map frame.
-    SHEET_NOT_FIXED_MAP = "not_fixed_map", Failed, false, "Bu işlem sabit görünüm penceresi gerektiriyor.";
+    SHEET_NOT_FIXED_MAP = "not_fixed_viewport", Failed, false, "Bu işlem sabit görünüm penceresi gerektiriyor.";
     /// Kat planı paftaları with every level asked already on a sheet (docs/adr/0718).
     LEVELS_HAVE_SHEETS = "levels_have_sheets", Failed, false, "Seçilen katların hepsinin planı bir paftada var; yeniden yapmak için Yeniden'i (again) seçin.";
     /// Detay paftaları: a model table's part it does not have (docs/adr/1090 §3).
@@ -253,7 +252,7 @@ codes! {
     PUBLISH_BLOCKED = "publish_blocked", Failed, false, "Pafta seti eksik kaynak veya ön denetim hatası nedeniyle yayınlanmadı; pafta bazlı plan raporunu düzeltip yeniden deneyin.";
     PDF_UNWRITABLE = "pdf_unwritable", Failed, false, "PDF yapılamadı.";
 
-    // ── The atlas ───────────────────────────────────────
+    // ── Pinned sources ──────────────────────────────────
     /// The drawing or a bound source is not the state a plan pinned.
     PIN_MISMATCH = "pin_mismatch", Conflict, true, "Çizim ya da bağlı kaynak, planın sabitlediği hâlden değişti; planı yeniden alıp çıktıyı yenileyin.";
 }

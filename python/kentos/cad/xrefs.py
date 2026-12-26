@@ -215,7 +215,7 @@ class _XrefsList(LocalCommand[XrefsList, XrefsListed, XrefsListed]):
     kendisi, cached kaynak yok ya da başka revizyon, son yüklenen kopya; none
     boşaltılmış), getirdikleri (brings), katmanlarını adlandıran katman durumları
     (layerStates), pafta pencerelerinin katmanları için kendi ezmeleri
-    (viewportOverrides: pafta, harita öğesinin kimliği ve adı, katmanın ağaçtaki yolu,
+    (viewportOverrides: pafta, pencere öğesinin kimliği ve adı, katmanın ağaçtaki yolu,
     dondurma, yazdırma, renk, çizgi tipi, desen, kalınlık µm; hiçbir dış başvuru işlemi,
     Katmanları kaynağa döndür de, onlara dokunmaz) ve bulunamayan ya da değişen için
     izinli yerlerdeki (kayıtlı yolun, göreli yolun ve çizimin klasörü, arama yolları;
@@ -257,7 +257,7 @@ class _XrefsList(LocalCommand[XrefsList, XrefsListed, XrefsListed]):
         ağdaki derinlik (depth), çizimin gösterdiği (content: source kaynağın kendisi,
         cached kaynak yok ya da başka revizyon, son yüklenen kopya; none boşaltılmış),
         getirdikleri (brings), katmanlarını adlandıran katman durumları (layerStates), pafta
-        pencerelerinin katmanları için kendi ezmeleri (viewportOverrides: pafta, harita
+        pencerelerinin katmanları için kendi ezmeleri (viewportOverrides: pafta, pencere
         öğesinin kimliği ve adı, katmanın ağaçtaki yolu, dondurma, yazdırma, renk, çizgi
         tipi, desen, kalınlık µm; hiçbir dış başvuru işlemi, Katmanları kaynağa döndür de,
         onlara dokunmaz) ve bulunamayan ya da değişen için izinli yerlerdeki (kayıtlı yolun,

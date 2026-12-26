@@ -348,12 +348,12 @@ mod tests {
     const RIGHT: Constraints = Constraints::new(HConstraint::Right, VConstraint::TopBottom);
     const BOTTOM: Constraints = Constraints::new(HConstraint::LeftRight, VConstraint::Bottom);
 
-    /// A landscape sheet (400 × 280) with a map and a strip on the right, and a portrait variant
+    /// A landscape sheet (400 × 280) with a viewport and a strip on the right, and a portrait variant
     /// (200 × 280) with the strip along the bottom.
     fn sheet() -> (Vec<Item>, Vec<LayoutVariant>) {
         let items = vec![
             shape(
-                "harita",
+                "gorunum",
                 RectUm::new(10_000, 10_000, 290_000, 260_000),
                 STRETCH,
             ),
@@ -379,7 +379,7 @@ mod tests {
             },
             frames: vec![
                 frame(
-                    "harita",
+                    "gorunum",
                     RectUm::new(10_000, 10_000, 180_000, 180_000),
                     STRETCH,
                 ),
@@ -398,7 +398,7 @@ mod tests {
         let (mut items, mut variants) = sheet();
         let (mut active, mut base) = (None, None);
         let land = page(Orientation::Landscape, 400_000, 280_000);
-        // A4-like portrait, larger than the reference: the strip keeps its height at the bottom, the map stretches.
+        // A4-like portrait, larger than the reference: the strip keeps its height at the bottom, the viewport stretches.
         let port = page(Orientation::Portrait, 210_000, 297_000);
         let original = items.clone();
         let mut l = LayoutMut {
@@ -409,7 +409,7 @@ mod tests {
         };
         settle(&mut l, &land, &port);
         assert_eq!(l.active.as_deref(), Some("dikey"));
-        // harita: both edges kept from the margins: 10..200 across, 10..207 down (297 − 10 − (280 − 10 − 190)).
+        // pencere: both edges kept from the margins: 10..200 across, 10..207 down (297 − 10 − (280 − 10 − 190)).
         assert_eq!(
             l.items[0].frame,
             RectUm::new(10_000, 10_000, 190_000, 197_000)

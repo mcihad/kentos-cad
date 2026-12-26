@@ -1,7 +1,6 @@
-//! Where each project was last looked at on this device: its view when it was left or saved, by its place (a file's
-//! path, a cloud project's id), so a project opened again comes back where it was. Its start view alone is not enough:
-//! a CBS project of data layers has no objects of its own to fit, and a start view made before its coordinate system
-//! was chosen lies at the system's origin. History the program keeps beside Son dosyalar (`son-gorunumler.json` in the
+//! Where each project was last looked at on this device: its view when it was left or saved, by its
+//! path, so a project opened again comes back where it was. Its start view alone is not enough: one made before its
+//! coordinate system was chosen lies at the system's origin. History the program keeps beside Son dosyalar (`son-gorunumler.json` in the
 //! same folder), not a setting and not the drawing: the project file does not change for it. The file is written
 //! whole and renamed into place; an unreadable one is an empty list.
 

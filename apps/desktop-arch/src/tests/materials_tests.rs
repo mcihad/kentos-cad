@@ -1,7 +1,7 @@
 use super::*;
 use crate::arch;
 use crate::arch::ArchState;
-use crate::files_testing::{app_with_drawing, make_cad};
+use crate::files_testing::app_with_drawing;
 
 const CASES: &str = include_str!("../../../../fixtures/commands/v1/cad.materials.edit.json");
 
@@ -13,7 +13,6 @@ fn app() -> App {
         serde_json::from_value(file["setup"].clone()).unwrap();
     let doc = crate::document::Document::from_v2(snapshot, None).unwrap();
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    make_cad(&mut app);
     app
 }
 

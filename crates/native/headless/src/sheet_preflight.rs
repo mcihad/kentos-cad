@@ -97,7 +97,7 @@ pub(crate) fn work(
                 message: f.message,
                 fix: f.fix,
                 error: f.severity == kentos_sheet::preflight::Severity::Error
-                    || f.code == "map_unplaced",
+                    || f.code == "viewport_unplaced",
             });
         }
         // Resolve live tables/labels, embed fonts and decode every used asset through the real writer too.
@@ -125,7 +125,7 @@ pub(crate) fn work(
                                 message: f.message,
                                 fix: f.fix,
                                 error: f.severity == kentos_sheet::preflight::Severity::Error
-                                    || f.code == "map_unplaced",
+                                    || f.code == "viewport_unplaced",
                             });
                         }
                     }

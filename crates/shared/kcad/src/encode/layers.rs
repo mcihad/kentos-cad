@@ -502,7 +502,7 @@ impl<'d> Encoder<'d> {
             + usize::from(s.point.is_some())
             + usize::from(s.pick_interior.is_some());
         self.open(n, true)?;
-        // fill (4), color point (5lineType (8), lineWeight (10), linePattern (11), pickInterior (12).
+        // fill (4), color point (5), lineType (8), lineWeight (10), linePattern (11), pickInterior (12).
         if let Some(fill) = &s.fill {
             self.key("fill");
             self.at(Seg::Name("fill"), |e| e.text(fill))?;

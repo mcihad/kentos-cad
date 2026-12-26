@@ -22,8 +22,8 @@
     },
     "items": [
      {
-      "id": "harita",
-      "name": "Harita",
+      "id": "gorunum",
+      "name": "Görünüm",
       "frame": {
        "left": 24000,
        "top": 14000,
@@ -36,9 +36,8 @@
        "relativeTo": "margins"
       },
       "kind": {
-       "type": "map",
+       "type": "viewport",
        "view": {
-        "type": "fixed",
         "scale": 1000
        }
       }
@@ -238,7 +237,7 @@
  "sheet": "s1",
  "cases": [
   {
-   "description": "A3 → A1 yatay: antet sağ altta, harita ve lejant büyür",
+   "description": "A3 → A1 yatay: antet sağ altta, pencere ve lejant büyür",
    "page": {
     "paper": "a1",
     "orientation": "landscape",
@@ -254,7 +253,7 @@
     }
    },
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 24000,
      "top": 14000,
      "width": 713000,
@@ -311,7 +310,7 @@
    }
   },
   {
-   "description": "A3 → A4 dikey: şerit sağda, harita daralır",
+   "description": "A3 → A4 dikey: şerit sağda, pencere daralır",
    "page": {
     "paper": "a4",
     "orientation": "portrait",
@@ -327,7 +326,7 @@
     }
    },
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 24000,
      "top": 14000,
      "width": 82000,
@@ -400,7 +399,7 @@
     }
    },
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 19000,
      "top": 19000,
      "width": 372000,
@@ -473,7 +472,7 @@
     }
    },
    "expect": {
-    "harita": {
+    "gorunum": {
      "left": 24000,
      "top": 14000,
      "width": 169000,

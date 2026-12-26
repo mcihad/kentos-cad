@@ -8,11 +8,11 @@ def make():
  base=json.loads((ROOT/'fixtures/sheet/v1/delivery.json').read_text());book=copy.deepcopy(base['book']);book['sheets']=book['sheets'][:1];book['sheets'][0]['items'][0]['kind']['viewLocked']=True
  cases=[]
  def add(name,**kw):cases.append(dict(name=name,**kw))
- add('locked-visible-map',expect=[],absent=['viewport_scale_unlocked','plot_provider_unsupported'])
- add('unlocked-map',patch={'viewLocked':False},expect=['viewport_scale_unlocked'])
+ add('locked-visible-viewport',expect=[],absent=['viewport_scale_unlocked','plot_provider_unsupported'])
+ add('unlocked-viewport',patch={'viewLocked':False},expect=['viewport_scale_unlocked'])
  add('item-lock-also-protects-scale',patch={'viewLocked':False},item={'locked':True},expect=[],absent=['viewport_scale_unlocked'])
- add('hidden-map-not-a-warning',patch={'viewLocked':False},item={'hidden':True},expect=[],absent=['viewport_scale_unlocked'])
- add('unprinted-map-not-a-warning',patch={'viewLocked':False},item={'printable':False},expect=[],absent=['viewport_scale_unlocked'])
+ add('hidden-viewport-not-a-warning',patch={'viewLocked':False},item={'hidden':True},expect=[],absent=['viewport_scale_unlocked'])
+ add('unprinted-viewport-not-a-warning',patch={'viewLocked':False},item={'printable':False},expect=[],absent=['viewport_scale_unlocked'])
  width,height=struct.unpack('>II',(ROOT/'fixtures/interaction/v1/logo.png').read_bytes()[16:24])
  for unit in ['mm','cm','m']:
   for ppi,scale,factor in [(149,50,1),(150,50,1),(151,50,1),(74.5,100,2),(300,25,.5)]:

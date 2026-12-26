@@ -1,11 +1,11 @@
-//! Kayan araç pencereleri: harita üstünde sürüklenen, arkadaki işi
+//! Kayan araç pencereleri: çizim üstünde sürüklenen, arkadaki işi
 //! kilitlemeyen küçük pencereler (ölçüm, koordinata git, katman stili).
 //!
 //! ```text
 //! ┌ Model alanı ──────────────────────────────────────────────┐
 //! │ ┊┏━ Ölçüm ─────────── 12,4 km ˄ × ┓                         │
 //! │ ┊┃ …                              ┃   pencerelerin dışında  │
-//! │ ┊┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛   harita çalışmayı      │
+//! │ ┊┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛   çizim çalışmayı      │
 //! │ ┊┌ Koordinata git ───────── ˄ × ┐     sürdürür              │
 //! │ ┊│ …                            │◢                          │
 //! │ ┊└──────────────────────────────┘                           │

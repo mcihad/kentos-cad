@@ -1,7 +1,7 @@
 //! A book PDF without a window (docs/adr/0252 §3): the acceptance drawing's
 //! sheets (fixtures/acceptance/v1/room.json) over a drawing that holds the
 //! scenario's 5000 mm line, read back without KentOS code: A3 pages, the line
-//! 100 mm long at 1:50 and 50 mm at 1:100, where its map puts it.
+//! 100 mm long at 1:50 and 50 mm at 1:100, where its viewport puts it.
 
 use kentos_contracts::{DocumentSnapshotV1, DrawingFont, DrawingUnit, Entity};
 use kentos_domain::Document;
@@ -55,7 +55,7 @@ fn drawing(scenario: &Value) -> Document {
 }
 
 #[test]
-fn a_book_s_sheets_print_their_maps_at_scale() {
+fn a_book_s_sheets_print_their_viewports_at_scale() {
     let scenario: Value = serde_json::from_str(SCENARIO).expect("the scenario");
     let doc = drawing(&scenario);
     let made = book_pdf(&doc, &[], "kabul", "2026-10-13").expect("a PDF");
@@ -71,8 +71,8 @@ fn a_book_s_sheets_print_their_maps_at_scale() {
         actual,
         [
             ("no_kerning", None),
-            ("viewport_scale_unlocked", Some("kat-plani-harita")),
-            ("viewport_scale_unlocked", Some("vaziyet-harita"))
+            ("viewport_scale_unlocked", Some("kat-plani-gorunum")),
+            ("viewport_scale_unlocked", Some("vaziyet-gorunum"))
         ]
     );
     assert!(made.findings.iter().all(|f| f.severity
@@ -110,8 +110,8 @@ fn a_project_without_sheets_says_so() {
     assert_eq!(e.code, "no_sheets");
 }
 
-/// A gradient and a dense hatch on a sheet go to the PDF as vectors (docs/adr/0333 §1): the map is not left blank as a
-/// map with no vector form was.
+/// A gradient and a dense hatch on a sheet go to the PDF as vectors (docs/adr/0333 §1): the viewport is not left blank as a
+/// viewport with no vector form was.
 #[test]
 fn a_gradient_and_a_dense_hatch_go_to_the_pdf_as_vectors() {
     let scenario: Value = serde_json::from_str(SCENARIO).expect("the scenario");
@@ -158,7 +158,7 @@ fn a_gradient_and_a_dense_hatch_go_to_the_pdf_as_vectors() {
         )
         .expect("written");
     }
-    // The bands and the lines are in it: the map grew by them (it would not if they were outside its frame).
+    // The bands and the lines are in it: the viewport grew by them (it would not if they were outside its frame).
     assert!(
         made.bytes.len() > plain + 20_000,
         "{} against {plain}",
@@ -230,7 +230,7 @@ fn model_text_never_silently_exports_question_mark_substitutions() {
         let result = book_pdf(&doc, &[], "kabul", "2026-11-04");
         if rejected {
             let error = result.expect_err(text);
-            assert_eq!(error.code, "map_text_unsupported", "{text}: {error:?}");
+            assert_eq!(error.code, "viewport_text_unsupported", "{text}: {error:?}");
             assert!(error.message.contains("U+"));
         } else {
             result.unwrap_or_else(|e| panic!("{text}: {e:?}"));
@@ -262,7 +262,7 @@ fn unicode_profile_prints_combining_marks_symbols_and_bidi_without_mutating_text
         !made
             .findings
             .iter()
-            .any(|f| f.code == "map_text_unsupported" || f.code == "text_layout_unsupported")
+            .any(|f| f.code == "viewport_text_unsupported" || f.code == "text_layout_unsupported")
     );
     let fallback: Vec<_> = made
         .findings
@@ -331,7 +331,7 @@ fn unicode_profile_preview_matches_pdf_ink_at_two_scales_and_large_coordinates()
     let mut value = serde_json::to_value(&book).unwrap();
     for sheet in value["sheets"].as_array_mut().unwrap() {
         for item in sheet["items"].as_array_mut().unwrap() {
-            if item["kind"]["type"] == "map" {
+            if item["kind"]["type"] == "viewport" {
                 item["kind"]["view"]["center"] = json!({"x":offset[0]+2.,"y":offset[1]+1.});
                 item["kind"]["view"]["rotation"] = json!(17_000);
             }

@@ -74,7 +74,7 @@ fn a_new_project_saved_under_a_file_name_is_called_by_it_everywhere() {
 #[test]
 fn a_file_that_kept_the_new_projects_name_is_shown_by_its_file() {
     let dir = scratch("eski-proje-adi");
-    let path = dir.join("Kadastro-2025.dxf");
+    let path = dir.join("Konut-2025.dxf");
     // Written without the window's save: the project kept “Yeni proje”.
     let app = new_project();
     let snapshot = app.document.as_ref().expect("open").model.to_snapshot_v2();
@@ -84,9 +84,9 @@ fn a_file_that_kept_the_new_projects_name_is_shown_by_its_file() {
     drive(&mut app, task);
     let doc = app.document.as_ref().expect("open");
     assert_eq!(doc.name(), "Yeni proje", "its own name is left as it is");
-    assert_eq!(inspector_name(&app), "Kadastro-2025");
+    assert_eq!(inspector_name(&app), "Konut-2025");
     assert!(
-        last_said(&app).starts_with("Kadastro-2025 açıldı:"),
+        last_said(&app).starts_with("Konut-2025 açıldı:"),
         "{}",
         last_said(&app)
     );

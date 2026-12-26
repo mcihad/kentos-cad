@@ -552,7 +552,7 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     .expect("written");
     let mut s = crate::open(&project).expect("opens");
     let out = dir.join("teslim");
-    let input = json!({ "path": out.display().to_string(), "name": "kadastro", "from": work.display().to_string() });
+    let input = json!({ "path": out.display().to_string(), "name": "proje", "from": work.display().to_string() });
     let planned = s
         .call(json!({ "command": "file.package", "op": "plan", "input": input }))
         .expect("answers");
@@ -603,7 +603,7 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     assert_eq!(again["error"]["code"], "file_exists", "{again}");
     let moved = dir.join("baska-bilgisayar");
     std::fs::rename(&out, &moved).expect("moved");
-    let opened = crate::open(&moved.join("kadastro.dwg")).expect("opens");
+    let opened = crate::open(&moved.join("proje.dwg")).expect("opens");
     let pictures: Vec<String> = opened
         .document()
         .to_snapshot_v2()

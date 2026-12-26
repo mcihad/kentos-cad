@@ -692,40 +692,6 @@
    ]
   },
   {
-   "name": "TM coordinates: 50 grads left of an edge (3, 4)",
-   "prev": [
-    487000.0,
-    4420000.0
-   ],
-   "from": [
-    487030.0,
-    4420040.0
-   ],
-   "angle": 50,
-   "grads": true,
-   "expect": [
-    -0.1414213562373095,
-    0.9899494936611666
-   ]
-  },
-  {
-   "name": "0, straight on",
-   "prev": [
-    0.0,
-    0.0
-   ],
-   "from": [
-    3.0,
-    4.0
-   ],
-   "angle": 0,
-   "grads": true,
-   "expect": [
-    0.6,
-    0.8
-   ]
-  },
-  {
    "name": "180° back the way it came",
    "prev": [
     2.0,

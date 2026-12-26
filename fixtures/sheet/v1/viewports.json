@@ -28,32 +28,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -155,32 +146,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -282,32 +264,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -409,32 +382,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -536,32 +500,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -663,32 +618,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -790,32 +736,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -917,32 +854,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1044,32 +972,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1176,32 +1095,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1308,32 +1218,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1440,32 +1341,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1572,32 +1464,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1702,32 +1585,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1832,32 +1706,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -1962,32 +1827,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2092,32 +1948,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2240,32 +2087,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2388,32 +2226,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2536,32 +2365,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2660,33 +2480,24 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               },
               "viewLocked": true
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2755,33 +2566,24 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               },
               "viewLocked": true
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -2884,20 +2686,12 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
@@ -2905,7 +2699,6 @@
                 },
                 "rotation": 0,
                 "scale": 100,
-                "type": "fixed",
                 "ratio": {
                   "paper": 2,
                   "model": 1
@@ -2913,7 +2706,7 @@
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3012,28 +2805,19 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               },
               "source": {
                 "type": "viewSnapshot",
@@ -3051,7 +2835,7 @@
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3152,32 +2936,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3246,32 +3021,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3340,32 +3106,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3434,32 +3191,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3534,32 +3282,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3629,32 +3368,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3725,32 +3455,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3821,32 +3542,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -3929,32 +3641,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4060,32 +3763,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4191,32 +3885,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4322,32 +4007,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4453,32 +4129,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4584,32 +4251,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4715,32 +4373,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4846,32 +4495,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -4977,32 +4617,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5108,32 +4739,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5239,32 +4861,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5370,32 +4983,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5501,32 +5105,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5632,32 +5227,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5763,32 +5349,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -5894,32 +5471,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6025,32 +5593,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6156,32 +5715,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6287,32 +5837,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6418,32 +5959,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6549,32 +6081,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6680,32 +6203,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6811,32 +6325,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,
@@ -6942,32 +6447,23 @@
             "hidden": false,
             "id": "viewport",
             "kind": {
-              "clipToAtlasFeature": false,
               "grids": [],
               "labelBand": 3000,
               "layers": {
                 "type": "all"
               },
-              "overviewFrame": {
-                "cap": "butt",
-                "color": "#d0021b",
-                "dash": [],
-                "join": "miter",
-                "width": 500
-              },
-              "type": "map",
+              "type": "viewport",
               "view": {
                 "center": {
                   "x": 2.5,
                   "y": 0.0
                 },
                 "rotation": 0,
-                "scale": 100,
-                "type": "fixed"
+                "scale": 100
               }
             },
             "locked": false,
-            "name": "Harita",
+            "name": "Görünüm",
             "opacity": 100,
             "padding": 2000,
             "printable": true,

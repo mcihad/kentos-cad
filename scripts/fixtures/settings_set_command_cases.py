@@ -492,13 +492,13 @@ def cases():
     return out
 
 
-# A level an object names by its own level or a sheet's map shows stays (docs/adr/0339 §3, 0720 §3): the refusal says
-# the level by its name, how many of each kind name it (in this order) and the maps that show it; the objects' ids go
+# A level an object names by its own level or a sheet's viewport shows stays (docs/adr/0339 §3, 0720 §3): the refusal says
+# the level by its name, how many of each kind name it (in this order) and the viewports that show it; the objects' ids go
 # with it. Only the levels the input takes away are looked at. A Kot bound to a level names it for its value
 # (docs/adr/0721 §2): it counts too, last.
 KINDS = ["duvar", "mahal", "mahal ayırıcı", "kolon", "aks", "merdiven", "rampa", "kot işareti"]
 FIX_OBJECTS = "Önce bu nesnelere başka kat verin (seçip Öznitelikler › Kat) ya da katı bırakın."
-FIX_MAPS = "Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın."
+FIX_VIEWPORTS = "Önce görünüm penceresinin katını değiştirin (paftada Görünüm penceresi › Kat) ya da katı bırakın."
 FIX_BOTH = "Önce nesnelere ve görünüm pencerelerine başka kat verin ya da katı bırakın."
 
 
@@ -525,22 +525,22 @@ def in_use_words(doc, level):
             counts[k] += 1
             ids.append(e["id"])
     book = (doc.get("sheets") or {}).get("book") or {}
-    maps = sum(1 for sheet in book.get("sheets", []) + book.get("masters", []) for it in sheet.get("items", [])
-               if it.get("kind", {}).get("type") == "map" and (it["kind"].get("level") or {}).get("id") == level["id"])
+    viewports = sum(1 for sheet in book.get("sheets", []) + book.get("masters", []) for it in sheet.get("items", [])
+               if it.get("kind", {}).get("type") == "viewport" and (it["kind"].get("level") or {}).get("id") == level["id"])
     objects = [f"{n} {name}" for n, name in zip(counts, KINDS) if n]
-    if not objects and not maps:
+    if not objects and not viewports:
         return None, []
-    if objects and not maps:
+    if objects and not viewports:
         what, fix = f"{listed(objects)} anıyor", FIX_OBJECTS
-    elif maps and not objects:
-        what, fix = f"{maps} pafta penceresi gösteriyor", FIX_MAPS
+    elif viewports and not objects:
+        what, fix = f"{viewports} pafta penceresi gösteriyor", FIX_VIEWPORTS
     else:
-        what, fix = f"{listed(objects)} anıyor, {maps} pafta penceresi gösteriyor", FIX_BOTH
+        what, fix = f"{listed(objects)} anıyor, {viewports} pafta penceresi gösteriyor", FIX_BOTH
     return f"“{level['name']}” katını {what}; kaldırılmadı. {fix}", ids
 
 
 def book_with_map(level_id):
-    """A sheet book of one sheet whose map shows `level_id` (docs/adr/0716), the preflight cases' book's form."""
+    """A sheet book of one sheet whose viewport shows `level_id` (docs/adr/0716), the preflight cases' book's form."""
     book = copy.deepcopy(json.loads((ROOT / "fixtures/commands/v1/file.preflight.sheets.json").read_text(encoding="utf-8"))["book"])
     book["sheets"][0]["items"][0]["kind"]["level"] = {"id": level_id}
     return book
@@ -590,16 +590,16 @@ def level_state_cases(levels, walled):
     c["steps"][0]["result"]["error"]["uids"] = [f"$uidOf:{i}" for i in ids]
     c["steps"][0]["expect"].pop("ids")
     out.append(c)
-    # A sheet's map shows 1. kat; nothing else names it.
+    # A sheet's viewport shows 1. kat; nothing else names it.
     mapped = as_v2(setup(arch={"levels": levels}))
     mapped["sheets"] = {"book": book_with_map("k1")}
     words, _ = in_use_words(mapped, k1)
-    assert words == "“1. kat” katını 1 pafta penceresi gösteriyor; kaldırılmadı. " + FIX_MAPS
-    c = refused("pafta haritasının gösterdiği kat kaldırılmaz", {"arch": {"levels": levels[:1]}}, "level_in_use", words,
+    assert words == "“1. kat” katını 1 pafta penceresi gösteriyor; kaldırılmadı. " + FIX_VIEWPORTS
+    c = refused("pafta penceresinin gösterdiği kat kaldırılmaz", {"arch": {"levels": levels[:1]}}, "level_in_use", words,
                 "arch.levels", mapped)
     c["steps"][0]["expect"]["settings"] = {"arch": {"levels": levels}}
     out.append(c)
-    # A wall and a map on the same level.
+    # A wall and a viewport on the same level.
     both = copy.deepcopy(mapped)
     wall = {"kind": "wall", "id": 5, "layerId": "yazi", "attrs": {}, "pts": [{"x": X, "y": Y + 20}, {"x": X + 5, "y": Y + 20}],
             "width": 0.2, "justify": "center", "arch": {"level": "k1"}}
@@ -607,7 +607,7 @@ def level_state_cases(levels, walled):
     both["uids"].append("0192f5a1-7171-7000-8000-0000005e7005")
     words, ids = in_use_words(both, k1)
     assert words == "“1. kat” katını 1 duvar anıyor, 1 pafta penceresi gösteriyor; kaldırılmadı. " + FIX_BOTH
-    c = refused("hem duvar hem pafta haritası", {"arch": {"levels": levels[:1]}}, "level_in_use", words, "arch.levels", both)
+    c = refused("hem duvar hem pafta penceresi", {"arch": {"levels": levels[:1]}}, "level_in_use", words, "arch.levels", both)
     c["steps"][0]["result"]["error"]["uids"] = ["$uidOf:5"]
     c["steps"][0]["expect"]["ids"] = IDS + [5]
     c["steps"][0]["expect"]["settings"] = {"arch": {"levels": levels}}
@@ -626,8 +626,8 @@ def level_state_cases(levels, walled):
     c["steps"][0]["expect"]["ids"] = IDS + [5, 6]
     c["steps"][0]["expect"]["settings"] = {"arch": {"levels": levels}}
     out.append(c)
-    # The map's level kept, another taken away: written.
-    out.append({"name": "haritanın katı kaldıkça öbür kat kaldırılır", "setup": mapped,
+    # The viewport's level kept, another taken away: written.
+    out.append({"name": "pencerenin katı kaldıkça öbür kat kaldırılır", "setup": mapped,
                 "steps": [step("execute", {"arch": {"levels": levels[1:]}}, done(["arch"]),
                                {**FLAGS, "settings": {"arch": {"levels": levels[1:]}}})]})
     # A level the project lacked before is not looked at: a wall on “eski” does not keep other changes out.

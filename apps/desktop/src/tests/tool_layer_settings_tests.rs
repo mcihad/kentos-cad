@@ -11,7 +11,7 @@ use kentos_commands::{AnnotationTool, ToolLayer};
 use kentos_ui::snapshot::{Input, Snapshot};
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, find_texts, make_cad, offscreen};
+use crate::files_testing::{app_with_drawing, find_texts, offscreen};
 use crate::project::settings::Section;
 use crate::project::{SettingsEvent, settings_message};
 
@@ -35,7 +35,6 @@ fn saved(app: &App) -> Vec<ToolLayer> {
 #[test]
 fn a_tools_layer_is_chosen_saved_and_reset() {
     let mut app = app_with_drawing();
-    make_cad(&mut app);
     units(&mut app);
     send(&mut app, SettingsEvent::ToolLayer(AnnotationTool::Text, Some("bina".into())));
     send(&mut app, SettingsEvent::ToolLayer(AnnotationTool::Dimension, Some("cizim".into())));
@@ -80,7 +79,6 @@ fn tool_layer_screens() {
         let mut app = app_with_drawing();
         let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
-        make_cad(&mut app);
         units(&mut app);
         send(&mut app, SettingsEvent::ToolLayer(AnnotationTool::Text, Some("bina".into())));
         let size = Size::new(1280.0, 800.0);

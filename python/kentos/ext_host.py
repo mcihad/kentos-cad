@@ -257,12 +257,12 @@ def run(channel: Channel, streams: tuple[Stream, Stream], message: dict[str, Any
             if stop.is_set():
                 raise ext.Stopped()
             result = findings_of(fn(facts))
-        elif kind == "mapTool":
+        elif kind == "drawingTool":
             # What the user drew, given to the tool with a command's context: its writes are one undo step.
             doc = cad.Document(DesktopSession(channel)) if message.get("document") else None  # type: ignore[arg-type]
             params = dict(message.get("params") or {})
             shape = ext.Shape(dict(params.pop("shape", None) or {}))
-            mctx = ext.MapToolContext(link, doc, message.get("settings"), params, source=channel.source)
+            mctx = ext.DrawingToolContext(link, doc, message.get("settings"), params, source=channel.source)
             if stop.is_set():
                 raise ext.Stopped()
             result = result_of(fn(mctx, shape))

@@ -45,10 +45,7 @@ impl Showcase {
                     .model("Etkileşimli akış örneği")
                     .attachments(true)
                     .output_id(OUTPUT)
-                    .suggestion(
-                        "Parselleri incele",
-                        event(Event::Scenario(Scenario::Stream)),
-                    )
+                    .suggestion("Odaları incele", event(Event::Scenario(Scenario::Stream)))
                     .suggestion("Bir soru sor", event(Event::Scenario(Scenario::Question)))
                     .height(typography::scaled(550.0));
             let rail = column![

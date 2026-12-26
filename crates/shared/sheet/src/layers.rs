@@ -2,15 +2,17 @@
 use kentos_contracts::{LayerNode, LayerNodeType};
 use std::collections::HashMap;
 
-pub fn map_layers<'a>(
+pub fn viewport_layers<'a>(
     nodes: &'a [LayerNode],
     states: &[kentos_contracts::LayerState],
-    layers: &crate::kinds::MapLayers,
+    layers: &crate::kinds::ViewportLayers,
     overrides: &[crate::kinds::LayerOverride],
 ) -> Vec<std::borrow::Cow<'a, LayerNode>> {
     use std::borrow::Cow;
     let state = match layers {
-        crate::kinds::MapLayers::Theme(t) => states.iter().find(|s| s.name.trim() == t.name.trim()),
+        crate::kinds::ViewportLayers::Theme(t) => {
+            states.iter().find(|s| s.name.trim() == t.name.trim())
+        }
         _ => None,
     };
     let kept: HashMap<&str, &kentos_contracts::LayerStateNode> = state
@@ -72,7 +74,7 @@ pub fn map_layers<'a>(
     let mut out = Vec::new();
     walk(&Walk { kept, overrides }, nodes, true, &mut out);
     out.reverse();
-    if let crate::kinds::MapLayers::List(list) = layers {
+    if let crate::kinds::ViewportLayers::List(list) = layers {
         out.retain(|n| list.layers.contains(&n.id));
     }
     out

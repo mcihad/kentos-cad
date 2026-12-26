@@ -12,7 +12,7 @@
 //! - **Output intent** (6.2.3): `GTS_PDFA1` with an sRGB ICC profile made here (version 2.1, display class), so the
 //!   device RGB and gray the pages paint are device independent (6.2.4.2).
 //! - **No device CMYK** (6.2.4.3): a CMYK JPEG is refused with its picture named; this file has no CMYK profile.
-//! - What the writer already does: every face embedded as a subset with its widths and ToUnicode map (6.2.11), the
+//! - What the writer already does: every face embedded as a subset with its widths and ToUnicode viewport (6.2.11), the
 //!   file's id (6.1.3), the binary comment after the header (6.1.2), named optional content configurations (6.9), no
 //!   encryption, actions, scripts, annotations or embedded files.
 

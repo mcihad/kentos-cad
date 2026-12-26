@@ -7,10 +7,10 @@
 //!      │  ▲  │           ╱█╲
 //!      │  ▼  │          ╱██ ╲
 //!      ╰─────╯         ╱▀▀ ▀▀╲
-//!   harita düğmesi    pafta oku (sade)
+//!   görünüm düğmesi   pafta oku (sade)
 //! ```
 //!
-//! Harita ve 3B görünümlerin köşesinde durur: görünüm döndükçe iğne kuzeyi
+//! 3B görünümün köşesinde durur: görünüm döndükçe iğne kuzeyi
 //! gösterir, harf hep dik kalır. Tıklanınca `on_press` (ör. kuzeye döndür)
 //! gönderilir. [`Compass::plain`] zeminsiz, klasik pafta kuzey okunu çizer;
 //! kâğıt düzenlerinde kullanılır. Harf Türkçede "K"dir, [`Compass::letter`]
@@ -51,7 +51,7 @@ pub struct Compass<Message> {
 
 impl<Message: Clone> Compass<Message> {
     /// `north`: kuzeyin ekrandaki yönü, yukarıdan saat yönünde derece (ör.
-    /// harita 30° saat yönünde döndürüldüyse 30).
+    /// görünüm 30° saat yönünde döndürüldüyse 30).
     pub fn new(north: f32) -> Self {
         Self {
             north,

@@ -4,7 +4,7 @@
   "command": "cad.sheets.details",
   "commandVersion": 1,
   "title": "Detay paftaları: aynı modelin kesin oranlı detayları, yerleşim, set paftaları, tablo parçaları, retler",
-  "note": "ADR 1090. Beklenenler scripts/fixtures/sheet_details_cases.py'nin ADR'den yazılmış kurallarından, KentOS kodu olmadan; şablonun sayfası, öğeleri ve haritası kendi dosyasından okunur.",
+  "note": "ADR 1090. Beklenenler scripts/fixtures/sheet_details_cases.py'nin ADR'den yazılmış kurallarından, KentOS kodu olmadan; şablonun sayfası, öğeleri ve penceresi kendi dosyasından okunur.",
   "setup": {
     "format": "kentos.document",
     "version": 1,
@@ -250,7 +250,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 13,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -355,7 +355,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 13,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Bulon",
@@ -467,7 +467,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 13,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -678,7 +678,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Kaynak dikişi",
@@ -729,7 +729,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Kaynak dikişi",
@@ -787,7 +787,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Ankraj",
@@ -838,7 +838,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Ankraj",
@@ -911,7 +911,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 9,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -980,7 +980,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 9,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Bulon",
@@ -1044,7 +1044,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -1095,7 +1095,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Bulon",
@@ -1179,7 +1179,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Kesit 1",
@@ -1202,7 +1202,7 @@
                   "height": 297.0,
                   "id": "detay-2",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-2-detay-2",
                       "name": "Kesit 2",
@@ -1225,7 +1225,7 @@
                   "height": 297.0,
                   "id": "detay-3",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-3-detay-3",
                       "name": "Kesit 3",
@@ -1312,7 +1312,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Kesit 1",
@@ -1335,7 +1335,7 @@
                 "height": 297.0,
                 "id": "detay-2",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-2-detay-2",
                     "name": "Kesit 2",
@@ -1358,7 +1358,7 @@
                 "height": 297.0,
                 "id": "detay-3",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-3-detay-3",
                     "name": "Kesit 3",
@@ -1468,7 +1468,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 15,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "D1",
@@ -1591,7 +1591,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 15,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "D1",
@@ -1695,7 +1695,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 11,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Pim 1",
@@ -1782,7 +1782,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 11,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Pim 1",
@@ -1850,7 +1850,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -1901,7 +1901,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Bulon",
@@ -1954,7 +1954,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Bulon",
@@ -1977,7 +1977,7 @@
                   "height": 297.0,
                   "id": "detay-2",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-2-detay-1",
                       "name": "Levha",
@@ -2028,7 +2028,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Bulon",
@@ -2051,7 +2051,7 @@
                 "height": 297.0,
                 "id": "detay-2",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-2-detay-1",
                     "name": "Levha",
@@ -2138,7 +2138,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 9,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Ölçülü",
@@ -2207,7 +2207,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 9,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Ölçülü",
@@ -2271,7 +2271,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Levha",
@@ -2322,7 +2322,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Levha",
@@ -2378,7 +2378,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Poz listesi 1",
@@ -2429,7 +2429,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Poz listesi 1",
@@ -2507,7 +2507,7 @@
                   "height": 297.0,
                   "id": "detay-1",
                   "items": 7,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-1-detay-1",
                       "name": "Poz listesi 1",
@@ -2530,7 +2530,7 @@
                   "height": 297.0,
                   "id": "detay-2",
                   "items": 9,
-                  "maps": [
+                  "viewports": [
                     {
                       "item": "detay-2-detay-2",
                       "name": "Poz listesi 2",
@@ -2617,7 +2617,7 @@
                 "height": 297.0,
                 "id": "detay-1",
                 "items": 7,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-1-detay-1",
                     "name": "Poz listesi 1",
@@ -2640,7 +2640,7 @@
                 "height": 297.0,
                 "id": "detay-2",
                 "items": 9,
-                "maps": [
+                "viewports": [
                   {
                     "item": "detay-2-detay-2",
                     "name": "Poz listesi 2",

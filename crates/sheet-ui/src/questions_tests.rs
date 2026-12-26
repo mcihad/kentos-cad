@@ -1,12 +1,13 @@
 //! Yeni pafta's picture and the template that asks nothing (docs/adr/9187): the window draws the page with the main
-//! map's frame and the drawing's box as the choice places them (past the frame at the fixed scale: the cut; inside it
-//! once fitted); a template without questions asks Kapsam alone when it has a main map, and one with neither (a print
+//! viewport's frame and the drawing's box as the choice places them (past the frame at the fixed scale: the cut; inside it
+//! once fitted); a template without questions asks Kapsam alone when it has a main viewport, and one with neither (a print
 //! calibration sheet) is made at once.
 
 use kentos_sheet::kinds::{GroundPoint, ItemKind};
 use kentos_sheet::profile::Capabilities;
 
 use crate::designer::{Context, Designer, Effect};
+use crate::gallery::GalleryMessage;
 use crate::message::Message;
 use crate::new_extent::Extent;
 use crate::questions::QuestionsMessage;
@@ -17,7 +18,6 @@ fn context() -> Context {
     Context {
         capabilities: Capabilities {
             georeferenced: true,
-            attribute_layers: true,
             plot_scale: Some(1000),
         },
         center: Some(GroundPoint {
@@ -26,13 +26,22 @@ fn context() -> Context {
         }),
         view_size: Some([200.0, 120.0]),
         drawing_bounds: Some([500_000.0, 4_420_000.0, 500_600.0, 4_420_300.0]),
-        layers: vec![("parsel".into(), "Kadastro / Parsel".into())],
+        layers: vec![("parsel".into(), "Arsa / Parsel".into())],
         layer_bounds: vec![(
             "parsel".into(),
             [500_100.0, 4_420_100.0, 500_180.0, 4_420_160.0],
         )],
         ..Context::default()
     }
+}
+
+/// Yeni pafta from the general A3 sheet: picked in the gallery, its questions asked.
+fn new_a3(d: &mut Designer) -> Vec<Effect> {
+    let _ = d.update(Message::Gallery(GalleryMessage::Open));
+    let _ = d.update(Message::Gallery(GalleryMessage::Pick(
+        "sys:genel-a3-yatay".into(),
+    )));
+    d.update(Message::Gallery(GalleryMessage::Use))
 }
 
 /// Whether `inner` lies within `outer` (left, top, width, height, millimetres).
@@ -44,9 +53,9 @@ fn within(inner: [f64; 4], outer: [f64; 4]) -> bool {
 }
 
 #[test]
-fn the_picture_shows_the_main_maps_frame_with_the_cut_or_the_fit() {
+fn the_picture_shows_the_main_viewports_frame_with_the_cut_or_the_fit() {
     let mut d = Designer::new(context());
-    let _ = d.update(Message::NewSheet);
+    let _ = new_a3(&mut d);
     let p = d
         .questions()
         .expect("the questions")
@@ -100,11 +109,11 @@ fn the_picture_shows_the_main_maps_frame_with_the_cut_or_the_fit() {
 #[test]
 fn a_template_that_asks_nothing_asks_kapsam_alone_and_a_calibration_sheet_is_made_at_once() {
     let mut d = Designer::new(context());
-    let _ = d.update(Message::NewSheet);
+    let _ = new_a3(&mut d);
     let mut t = d.questions().expect("the questions").template.clone();
     d.dialog = None;
     t.variables.clear();
-    // No question, a main map: Kapsam alone, nothing made yet.
+    // No question, a main viewport: Kapsam alone, nothing made yet.
     let effects = d.ask_then_use(&t, None, "Yeni pafta".into());
     assert!(effects.is_empty(), "{effects:?}");
     let q = d.questions().expect("Kapsam alone");
@@ -117,9 +126,9 @@ fn a_template_that_asks_nothing_asks_kapsam_alone_and_a_calibration_sheet_is_mad
         d.update(Message::Questions(QuestionsMessage::Make)),
         [Effect::ShowSheet]
     );
-    // No question and no map (a print calibration sheet): made at once.
+    // No question and no viewport (a print calibration sheet): made at once.
     let mut calibration = t.clone();
-    // (Its texts and border alone: what tied to a map goes with the maps.)
+    // (Its texts and border alone: what tied to a viewport goes with the viewports.)
     calibration
         .sheet
         .items
@@ -127,9 +136,8 @@ fn a_template_that_asks_nothing_asks_kapsam_alone_and_a_calibration_sheet_is_mad
     calibration.sheet.variants.clear();
     calibration.sheet.active_variant = None;
     calibration.sheet.base_layout = None;
-    calibration.sheet.atlas = None;
     calibration.master = None;
-    assert!(!crate::new_extent::has_main_map(&calibration));
+    assert!(!crate::new_extent::has_main_viewport(&calibration));
     d.dialog = None;
     let made = d.ask_then_use(&calibration, None, "Kalibrasyon".into());
     assert_eq!(made, [Effect::ShowSheet], "{:?}", d.error);

@@ -112,10 +112,10 @@ impl App {
         .into()
     }
 
-    /// The maps' painter of the open drawing (its scene and its text).
+    /// The viewports' painter of the open drawing (its scene and its text).
     pub(crate) fn sheet_painter(&self) -> SheetPainter<'_> {
         let mut painter = painter_of(
-            &self.cad.sheet_maps,
+            &self.cad.sheet_viewports,
             self.document.as_ref(),
             &self.spatial,
             &self.cad.styles.library,
@@ -127,30 +127,23 @@ impl App {
         painter
     }
 
-    /// The project as the sheet mode sees it: its mode and type, whether it
-    /// has a coordinate system and attributes, its plot scale, its name, the
+    /// The project as the sheet mode sees it: whether it has a
+    /// coordinate system, its plot scale, its name, the
     /// user and today, and where the drawing area looks.
     pub fn sheet_context(&self) -> Context {
         let doc = self.document.as_ref();
         let settings = doc.map(Document::settings);
-        let srid = settings.map_or(0, |s| s.srid);
-        // The registry's system or the project's own definition (docs/adr/0168 §1); the
-        // latter without the registry's transverse Mercator values.
+        // The registry's system or the project's own definition (docs/adr/0168 §1).
         let crs = settings
             .filter(|s| s.has_system())
             .map(crate::crs::project_name);
         let c = self.viewport.camera.center;
         Context {
-            workspace: doc.map(|_| kentos_commands::Workspace::Cad),
-            // The gallery's templates: a building's first.
-            project_type: Some(kentos_commands::ProjectType::Architecture),
-            project_types: vec![kentos_commands::ProjectType::Architecture],
             exact_plot_scale: settings
                 .map(|s| s.plot_scale)
                 .filter(|s| s.is_finite() && (1e-6..=1e8).contains(s)),
             capabilities: Capabilities {
                 georeferenced: crs.is_some(),
-                attribute_layers: self.sheet_attributes.get(),
                 plot_scale: settings
                     .map(|s| s.plot_scale.round())
                     .filter(|s| *s >= 1.0)
@@ -187,14 +180,8 @@ impl App {
                     }
                 })
             },
-            // With its transverse Mercator parameters: the core works out the meridian convergence.
-            crs: crs.map(|name| {
-                kentos_plot::inputs::crs_info(srid)
-                    .filter(|_| srid != crate::crs::LOCAL_SRID)
-                    .unwrap_or(CrsInfo { name, tm: None })
-            }),
             center: doc.map(|_| GroundPoint { x: c.x, y: c.y }),
-            annotation_scales: self.cad.sheet_maps.annotation_scales.borrow().clone(),
+            annotation_scales: self.cad.sheet_viewports.annotation_scales.borrow().clone(),
             named_views: settings.map_or_else(Vec::new, |s| s.drawn_views()),
             drawing_bounds: self.sheet_extent.get(),
             level_bounds: self.sheet_level_extent.get(),
@@ -216,7 +203,7 @@ impl App {
             }),
             // The layers a coordinate list may read (docs/adr/0206 §2).
             // By their paths: an external reference's Duvar (`Dış başvuru: Plan / Mimari / Duvar`) is told from the
-            // drawing's own when a map's own override names it (docs/adr/1110 §4).
+            // drawing's own when a viewport's own override names it (docs/adr/1110 §4).
             layers: doc.map_or_else(Vec::new, |d| {
                 d.model
                     .layers()
@@ -237,14 +224,14 @@ impl App {
                 .map(|_| &self.viewport.camera)
                 .filter(|cam| cam.scale > 0.0 && cam.width > 0.0 && cam.height > 0.0)
                 .map(|cam| [cam.width / cam.scale, cam.height / cam.scale]),
-            // A map's own layers (docs/adr/0314 §1): the project's layer states and patterns by name.
+            // A viewport's own layers (docs/adr/0314 §1): the project's layer states and patterns by name.
             layer_states: settings.map_or_else(Vec::new, |s| {
                 s.layer_states.iter().map(|l| l.name.clone()).collect()
             }),
             line_types: settings.map_or_else(Vec::new, |s| {
                 s.line_types.iter().map(|t| t.name.clone()).collect()
             }),
-            // A map's level (docs/adr/0716): the project's levels.
+            // A viewport's level (docs/adr/0716): the project's levels.
             levels: settings.map_or_else(Vec::new, |s| {
                 s.arch.as_ref().map_or_else(Vec::new, |a| {
                     a.levels
@@ -276,7 +263,7 @@ impl App {
 
     /// After every message: the book follows the project (the drawing's own,
     /// docs/adr/0251; sheet_book.rs), the mode follows the project's values,
-    /// the maps follow the drawing.
+    /// the viewports follow the drawing.
     pub(crate) fn follow_sheets(&mut self) {
         if let Some(store) = self.sheet_store.clone()
             && !self.sheets.has_store()
@@ -289,23 +276,18 @@ impl App {
         if !self.sheets.is_active() && !self.sheets.gallery_open() {
             return;
         }
-        // What only a changed drawing changes: its objects' attributes, the maps' scene.
+        // What only a changed drawing changes: the viewports' scene.
         let generation = self
             .document
             .as_ref()
             .map(|d| (d.session, d.model.generation()));
         if generation != self.sheet_generation {
             self.sheet_generation = generation;
-            self.sheet_attributes.set(
-                self.document
-                    .as_ref()
-                    .is_some_and(|d| d.model.entities().any(|e| !e.base().attrs.is_empty())),
-            );
             self.refresh_sheet_extents();
-            self.cad.sheet_maps.sync(self.document.as_ref());
+            self.cad.sheet_viewports.sync(self.document.as_ref());
         }
         let ctx = self.sheet_context();
-        // The drawing area's centre changes as it is looked around; it matters only to a new map.
+        // The drawing area's centre changes as it is looked around; it matters only to a new viewport.
         let same = {
             let mut a = ctx.clone();
             let mut b = self.sheets.context().clone();
@@ -320,9 +302,9 @@ impl App {
         self.follow_sheet_data();
     }
 
-    /// The sheet's tables, coordinate lists and legends follow the drawing,
+    /// The sheet's coordinate lists, legends and convergence follow the drawing,
     /// the chosen objects and the sheet's own items (what they name, where its
-    /// maps look): worked out again only when one of these changed.
+    /// viewports look): worked out again only when one of these changed.
     pub(super) fn follow_sheet_data(&mut self) {
         let (Some(doc), Some(sheet)) = (self.document.as_ref(), self.sheets.open_sheet()) else {
             return;
@@ -351,7 +333,7 @@ impl App {
                 kentos_sheet::kinds::ItemKind::Table(_)
                     | kentos_sheet::kinds::ItemKind::CoordinateList(_)
                     | kentos_sheet::kinds::ItemKind::Legend(_)
-                    | kentos_sheet::kinds::ItemKind::Map(_)
+                    | kentos_sheet::kinds::ItemKind::Viewport(_)
             ) {
                 serde_json::to_string(&it.kind)
                     .unwrap_or_default()
@@ -384,7 +366,7 @@ impl App {
             self.sheets.display_list(),
         );
         let inputs = kentos_sheet::display::RenderInputs {
-            tables: data.tables,
+            viewports: data.viewports,
             coordinates: data.coordinates,
             legends: data.legends,
             ..kentos_sheet_ui::empty_inputs()
@@ -431,17 +413,17 @@ impl App {
     }
 
     pub(crate) fn sheet_message(&mut self, m: kentos_sheet_ui::Message) -> Task<Message> {
-        // A new map looks where the drawing area does now; a map takes its place and scale from
+        // A new viewport looks where the drawing area does now; a viewport takes its place and scale from
         // it (docs/adr/0206 §1).
         if matches!(
             &m,
             kentos_sheet_ui::Message::Stage(_)
                 | kentos_sheet_ui::Message::NewSheet
                 | kentos_sheet_ui::Message::Gallery(_)
-                | kentos_sheet_ui::Message::MapFitDrawing
-                | kentos_sheet_ui::Message::MapFitSelection
-                | kentos_sheet_ui::Message::MapFitView
-                | kentos_sheet_ui::Message::MapCentreFromView
+                | kentos_sheet_ui::Message::ViewportFitDrawing
+                | kentos_sheet_ui::Message::ViewportFitSelection
+                | kentos_sheet_ui::Message::ViewportFitView
+                | kentos_sheet_ui::Message::ViewportCentreFromView
         ) {
             let ctx = self.sheet_context();
             let now = self.sheets.context();
@@ -514,7 +496,7 @@ impl App {
         }
         // The gallery's pictures show the drawing as it is now.
         if matches!(&m, kentos_sheet_ui::Message::Gallery(_)) {
-            self.cad.sheet_maps.sync(self.document.as_ref());
+            self.cad.sheet_viewports.sync(self.document.as_ref());
         }
         let effects = self.sheets.update(m);
         if self.sheets.model_scope().is_none()
@@ -586,11 +568,11 @@ impl App {
                         PointerAction::RightClick => crate::viewport::Event::RightClick(at),
                     };
                     task = self.pointer(event);
-                    self.cad.sheet_maps.sync(self.document.as_ref());
+                    self.cad.sheet_viewports.sync(self.document.as_ref());
                 }
                 Effect::ShowSheet => {
                     self.sheet_tab = true;
-                    self.cad.sheet_maps.sync(self.document.as_ref());
+                    self.cad.sheet_viewports.sync(self.document.as_ref());
                 }
                 Effect::ShowModel => {
                     self.sheet_tab = false;

@@ -276,7 +276,7 @@ fn ring_query(pts: &[Vec2]) -> Bounds {
 }
 
 impl Store {
-    /// Every object touching a simple ring, whatever the view shows now (a sheet map's model scope, docs/adr/0716):
+    /// Every object touching a simple ring, whatever the view shows now (a sheet viewport's model scope, docs/adr/0716):
     /// the view's phase, level, layers, filter and time are read with it ([`Store::view_shown`]), so what a view
     /// hides or draws faint now and shows later is in it already. A ring [`ring_problem`] refuses holds nothing.
     pub fn touching_ring(&self, pts: &[Vec2]) -> Vec<f64> {

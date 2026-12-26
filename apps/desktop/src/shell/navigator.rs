@@ -189,7 +189,7 @@ impl App {
                         0,
                         Some(msg(Event::Objects(vec![o.uid.clone()]))),
                     ));
-                    if o.views.is_empty() && o.maps.is_empty() {
+                    if o.views.is_empty() && o.viewports.is_empty() {
                         out = out.push(note("Hiçbir görünümde ve paftada çizilmiyor."));
                     }
                     for v in &o.views {
@@ -202,13 +202,13 @@ impl App {
                             Some(msg(Event::View(name.clone()))),
                         ));
                     }
-                    for m in &o.maps {
+                    for m in &o.viewports {
                         let Some(k) = sheet_at(&m.sheet) else {
                             continue;
                         };
                         let sheet = &nav.sheets[k];
                         let map = sheet
-                            .maps
+                            .viewports
                             .iter()
                             .find(|x| x.item == m.item)
                             .map_or(m.item.as_str(), |x| x.name.as_str());
@@ -260,7 +260,7 @@ impl App {
                     f.length(l.elevation),
                     l.objects,
                     l.views.len(),
-                    l.maps.len()
+                    l.viewports.len()
                 );
                 let on = active.as_deref() == Some(l.id.as_str());
                 out = out.push(entry(
@@ -299,7 +299,7 @@ impl App {
                     Some(n) => format!("tarif {n}"),
                     None => "tarifsiz".to_owned(),
                 });
-                parts.push(format!("{} görünüm penceresi", v.maps.len()));
+                parts.push(format!("{} görünüm penceresi", v.viewports.len()));
                 out = out.push(entry(
                     &v.name,
                     parts.join(" · "),
@@ -321,12 +321,12 @@ impl App {
             for (k, s) in nav.sheets.iter().enumerate() {
                 out = out.push(entry(
                     &s.name,
-                    format!("{} · {} görünüm penceresi", s.series, s.maps.len()),
+                    format!("{} · {} görünüm penceresi", s.series, s.viewports.len()),
                     false,
                     0,
                     Some(msg(Event::Sheet(k))),
                 ));
-                for m in &s.maps {
+                for m in &s.viewports {
                     let mut parts = Vec::new();
                     if let Some(scale) = m.scale {
                         parts.push(format!("1:{}", scale.round()));

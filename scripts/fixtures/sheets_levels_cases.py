@@ -7,18 +7,18 @@ wall 0.2 m thick on Zemin kat, a straight 12 m wall on 1. kat, a line on no leve
 
 The rules (ADR 0718 §1):
 - One sheet per level asked (all of the project's in its order without `levels`; each once), from the template
-  (a custom one here, an A3 sheet with one 390 × 230 mm map; the system ones read from their files), each named
+  (a custom one here, an A3 sheet with one 390 × 230 mm viewport; the system ones read from their files), each named
   “<number> <level name> planı”, its id `kat-plani-<level>` (then `-2`, `-3` … while taken), its items
   `<id>-item-<n>`, its drawing information the number, “<level name> planı” and Mimari › Kat planları.
 - Numbers from `first` (A-101 without one): its last digits count on, keeping their width; a number a sheet has is
   skipped.
-- Every map shows the chosen levels' objects' box (a level's objects: its walls), the whole drawing's when they have
+- Every viewport shows the chosen levels' objects' box (a level's objects: its walls), the whole drawing's when they have
   none; without `options.scale` and `options.center`, at the smallest standard scale not below
-  ceil(max(w/frame w, h/frame h) × 1.1) (5 % each side), a view-locked map keeping its scale; its level the sheet's,
+  ceil(max(w/frame w, h/frame h) × 1.1) (5 % each side), a view-locked viewport keeping its scale; its level the sheet's,
   `below` with it.
-- A level some map shows already is left out unless `again`; none left: levels_have_sheets.
+- A level some viewport shows already is left out unless `again`; none left: levels_have_sheets.
 - Refusals in order: invalid_revision, revision_conflict, level_not_found, unknown_template, invalid_options,
-  levels_have_sheets, not_fixed_map, bad_drawing_info.
+  levels_have_sheets, not_fixed_viewport, bad_drawing_info.
 """
 import argparse
 import copy
@@ -79,26 +79,25 @@ def union(boxes):
     return (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
 
 
-def map_item(view_locked=False, with_map=True):
-    kind = {"clipToAtlasFeature": False, "grids": [], "labelBand": 0, "layers": {"type": "all"},
-            "overviewFrame": {"cap": "butt", "color": "#d0021b", "dash": [], "join": "miter", "width": 500},
-            "type": "map", "view": {"rotation": 0, "scale": 50, "type": "fixed"}}
+def viewport_item(view_locked=False, with_viewport=True):
+    kind = {"grids": [], "labelBand": 0, "layers": {"type": "all"},
+            "type": "viewport", "view": {"rotation": 0, "scale": 50}}
     if view_locked:
         kind["viewLocked"] = True
-    if not with_map:
+    if not with_viewport:
         kind = {"type": "border", "style": "single", "stroke": {"width": 500}}
     return {"bindings": [], "constraints": {"h": "left", "relativeTo": "margins", "v": "top"},
             "frame": {"height": 230000, "left": 20000, "top": 10000, "width": 390000}, "hidden": False,
-            "id": "plan-harita", "kind": kind, "locked": False, "name": "Harita", "opacity": 100, "padding": 0,
+            "id": "plan-gorunum", "kind": kind, "locked": False, "name": "Görünüm", "opacity": 100, "padding": 0,
             "printable": True, "rotation": 0}
 
 
-def custom(view_locked=False, with_map=True):
+def custom(view_locked=False, with_viewport=True):
     return {"type": "custom", "template": {
         "schema": "kentos.sheet.template/1",
-        "meta": {"id": "user:kat-plani", "revision": 1, "name": "Kat planı", "workspaces": ["cad"]},
+        "meta": {"id": "user:kat-plani", "revision": 1, "name": "Kat planı"},
         "sheet": {"export": {"dpi": 300, "fileName": "[% @pafta_adi %]", "format": "svg"}, "guides": [],
-                  "id": "plan", "items": [map_item(view_locked, with_map)], "name": "Kat planı",
+                  "id": "plan", "items": [viewport_item(view_locked, with_viewport)], "name": "Kat planı",
                   "page": {"margins": {"bottom": 10000, "left": 20000, "right": 10000, "top": 10000},
                            "orientation": "landscape", "paper": "a3", "size": {"height": 297000, "width": 420000}},
                   "snapGrid": {"enabled": False, "spacing": 5000, "visible": False}, "variables": [],
@@ -107,16 +106,16 @@ def custom(view_locked=False, with_map=True):
 
 
 def system(name):
-    """A system template's sheet as its file has it: its page, its items, its map's place among them."""
+    """A system template's sheet as its file has it: its page, its items, its viewport's place among them."""
     t = json.loads((ROOT / f"crates/shared/sheet/templates/{name}.json").read_text())
     items = t["sheet"]["items"]
-    at = next(i for i, it in enumerate(items) if it["kind"]["type"] == "map")
+    at = next(i for i, it in enumerate(items) if it["kind"]["type"] == "viewport")
     return t, at
 
 
 def template_facts(source):
-    """(page width mm, height mm, items, map index, map name, frame w µm, h µm, the map's own scale, locked view,
-    has a map)."""
+    """(page width mm, height mm, items, viewport index, viewport name, frame w µm, h µm, the viewport's own scale, locked view,
+    has a viewport)."""
     if source is None:
         source = {"type": "system", "id": "sys:cad-mimari"}
     if source["type"] == "system":
@@ -124,7 +123,7 @@ def template_facts(source):
         sheet = t["sheet"]
     else:
         sheet = source["template"]["sheet"]
-        at = next((i for i, it in enumerate(sheet["items"]) if it["kind"]["type"] == "map"), None)
+        at = next((i for i, it in enumerate(sheet["items"]) if it["kind"]["type"] == "viewport"), None)
     size = sheet["page"]["size"]
     if at is None:
         return (size["width"] / 1000, size["height"] / 1000, len(sheet["items"]), None, None, 0, 0, None, False, False)
@@ -189,13 +188,13 @@ def run(doc, book, inp):
         return refusal("invalid_options", "options"), book
     if "name" in options:
         return refusal("invalid_options", "options.name"), book
-    shown = {m["level"] for s in book for m in s["maps"] if "level" in m}
+    shown = {m["level"] for s in book for m in s["viewports"] if "level" in m}
     todo = [l for l in chosen if inp.get("again") or l not in shown]
     if not todo:
         return refusal("levels_have_sheets", "levels"), book
-    width, height, items, at, map_name, fw, fh, own_scale, locked, has_map = template_facts(source)
-    if not has_map:
-        return refusal("not_fixed_map", "source"), book
+    width, height, items, at, viewport_name, fw, fh, own_scale, locked, has_viewport = template_facts(source)
+    if not has_viewport:
+        return refusal("not_fixed_viewport", "source"), book
     first = inp.get("first", "A-101")
     cut = numbered(first)
     if cut is None:
@@ -223,12 +222,12 @@ def run(doc, book, inp):
             sid, k = f"kat-plani-{lid}-{k}", k + 1
         taken.add(sid)
         title = f"{names[lid]} planı"
-        m = {"item": f"{sid}-item-{at}", "name": map_name, "scale": scale, "level": lid}
+        m = {"item": f"{sid}-item-{at}", "name": viewport_name, "scale": scale, "level": lid}
         if inp.get("below"):
             m["below"] = True
         new.append({"drawingInfo": {"number": number, "title": title, "revision": "", "status": "",
                                     "subset": SUBSET},
-                    "height": height, "id": sid, "items": items, "maps": [m], "name": f"{number} {title}",
+                    "height": height, "id": sid, "items": items, "viewports": [m], "name": f"{number} {title}",
                     "width": width})
     after_book = book + new
     return ({"status": "completed",
@@ -258,21 +257,21 @@ def cases():
         out.append(c)
 
     t = custom()
-    case("Bütün katlar: her kat için pafta, haritalar katların kutusuna sığdığı standart ölçekte", [{"source": t}])
-    case("options.scale 50: her harita 1:50", [{"source": t, "options": {"scale": 50}}])
+    case("Bütün katlar: her kat için pafta, pencereler katların kutusuna sığdığı standart ölçekte", [{"source": t}])
+    case("options.scale 50: her pencere 1:50", [{"source": t, "options": {"scale": 50}}])
     case("Plan yazmaz: aynı paftalar", [{"source": t}], op="plan")
     out.append({"name": "Doğrulama: girdi geçerli", "steps": [
         {"op": "validate", "input": {"source": t}, "result": {"status": "completed", "output": None, "warnings": []},
          "expect": {"revision": "same"}}]})
     case("Seçilen katlar verilen sırayla numaralanır", [{"source": t, "levels": ["kat-1", "zemin"]}])
     case("Aynı kat iki kez: bir kez", [{"source": t, "levels": ["zemin", "zemin"]}])
-    case("Alt kat soluk: her harita", [{"source": t, "below": True}])
+    case("Alt kat soluk: her pencere", [{"source": t, "below": True}])
     case("İlk numara A-201", [{"source": t, "first": "A-201"}])
     case("İlk numara P-07: genişlik korunur", [{"source": t, "first": "P-07"}])
     case("İlk numara 9: 9, 10, 11", [{"source": t, "first": "9"}])
     case("Paftası olan numara atlanır", [{"source": t, "levels": ["kat-2"], "first": "A-102"},
                                           {"source": t, "levels": ["zemin", "kat-1"]}])
-    case("Haritası olan kat atlanır", [{"source": t, "levels": ["zemin"]}, {"source": t}])
+    case("Penceresi olan kat atlanır", [{"source": t, "levels": ["zemin"]}, {"source": t}])
     case("Yeniden: aynı kat ikinci pafta, kimliği -2", [{"source": t, "levels": ["zemin"]},
                                                        {"source": t, "levels": ["zemin"], "again": True}])
     case("Bütün katların paftası var: ret", [{"source": t}, {"source": t}])
@@ -280,7 +279,7 @@ def cases():
     case("Nesnesiz ve dolu kat: dolu katın kutusu", [{"source": t, "levels": ["zemin", "kat-2"]}])
     case("Yalnız 1. kat: o katın kutusu", [{"source": t, "levels": ["kat-1"]}])
     case("Merkez verilince ölçek şablonunki", [{"source": t, "options": {"center": P(5, 4)}}])
-    case("Görünümü kilitli harita: ölçek şablonunki, kat verilir", [{"source": custom(view_locked=True)}])
+    case("Görünümü kilitli pencere: ölçek şablonunki, kat verilir", [{"source": custom(view_locked=True)}])
     case("Sistem şablonu sys:cad-teknik", [{"source": {"type": "system", "id": "sys:cad-teknik"}}])
     case("Şablon verilmeyince sys:cad-mimari", [{}])
     # Refusals.
@@ -290,7 +289,7 @@ def cases():
     case("Olmayan sistem şablonu", [{"source": {"type": "system", "id": "sys:yok"}}])
     case("Okunmayan seçenek", [{"source": t, "options": {"bogus": 1}}])
     case("Adı verilen seçenek", [{"source": t, "options": {"name": "Plan"}}])
-    case("Haritasız şablon", [{"source": custom(with_map=False)}])
+    case("Penceresiz şablon", [{"source": custom(with_viewport=False)}])
     case("Rakamla bitmeyen ilk numara", [{"source": t, "first": "A-"}])
     case("Geçersiz sürüm", [{"source": t, "expectedRevision": "01"}])
     case("Eski sürüm: hiçbir şey yazılmaz", [{"source": t, "expectedRevision": "9999"}])
@@ -299,10 +298,10 @@ def cases():
 
 def document():
     return {"format": "kentos.command-cases", "version": 1, "command": COMMAND, "commandVersion": 1,
-            "title": "Kat planı paftaları: her kat için pafta, haritası o katı çizer; numaralar, ortak zemin ve "
-                     "ölçek, haritası olan kat, retler",
+            "title": "Kat planı paftaları: her kat için pafta, penceresi o katı çizer; numaralar, ortak zemin ve "
+                     "ölçek, penceresi olan kat, retler",
             "note": "ADR 0718. Beklenenler scripts/fixtures/sheets_levels_cases.py'nin ADR'den yazılmış kurallarından, "
-                    "KentOS kodu olmadan; sistem şablonlarının sayfası, öğeleri ve haritası kendi dosyalarından okunur.",
+                    "KentOS kodu olmadan; sistem şablonlarının sayfası, öğeleri ve penceresi kendi dosyalarından okunur.",
             "setup": drawing(), "cases": cases()}
 
 

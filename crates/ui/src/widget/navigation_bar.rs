@@ -1,4 +1,4 @@
-//! AutoCAD'deki gezinme çubuğu gibi dar, dikey görünüm denetimleri.
+//! Dar, dikey görünüm denetimleri.
 
 use iced::widget::{Column, button, container, tooltip};
 use iced::{Element, Fill};

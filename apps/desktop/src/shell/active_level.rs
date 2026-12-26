@@ -430,7 +430,7 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::files_testing::{app_with_drawing, make_cad};
+    use crate::files_testing::app_with_drawing;
     use crate::tools_scenes::{click, typed};
 
     fn with_levels(app: &mut App) {
@@ -686,7 +686,6 @@ mod tests {
     #[test]
     fn a_level_gone_from_the_project_gives_way_to_the_ground() {
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         with_levels(&mut app);
         let _ = app.update(Message::ActiveLevel(Some("kat-1".into())));
         let doc = app.document.as_mut().expect("a drawing");
@@ -703,7 +702,6 @@ mod tests {
     #[test]
     fn kat_planlari_make_a_sheet_per_level_from_the_drawing() {
         let mut app = app_with_drawing();
-        make_cad(&mut app);
         with_levels(&mut app);
         wall(&mut app);
         let task = app.run("sheet.levels");

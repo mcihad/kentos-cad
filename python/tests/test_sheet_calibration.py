@@ -22,8 +22,8 @@ class SheetCalibration(unittest.TestCase):
  def test_calibration_template_is_typed_reopenable_and_one_undo(self):
   doc=cad.Document.from_bytes(json.dumps(DATA['cases'][6]['model']).encode())
   with doc.group('Kalibrasyon'):cad.sheets.create(doc,id='cal',source=cad.SystemSheetTemplateSource(id='sys:baski-kalibrasyonu'),options={'center':{'x':0,'y':0},'scale':200})
-  book=cad.sheets.set(doc,details=True).book.to_json();viewport=next(i for i in book['sheets'][0]['items'] if i['kind']['type']=='map')
-  self.assertTrue(viewport['kind']['viewLocked']);self.assertEqual(viewport['bindings'],[{'property':'map.scale','expression':'50'}])
+  book=cad.sheets.set(doc,details=True).book.to_json();viewport=next(i for i in book['sheets'][0]['items'] if i['kind']['type']=='viewport')
+  self.assertTrue(viewport['kind']['viewLocked']);self.assertEqual(viewport['bindings'],[{'property':'viewport.scale','expression':'50'}])
   self.assertEqual(cad.sheets.set(cad.Document.from_bytes(doc.to_bytes()),details=True).book.to_json(),book)
   self.assertIsNotNone(doc.undo());self.assertEqual(doc.sheets(),[])
   self.assertIsNotNone(doc.redo());self.assertEqual(cad.sheets.set(doc,details=True).book.to_json(),book)

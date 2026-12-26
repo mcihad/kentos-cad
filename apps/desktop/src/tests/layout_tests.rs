@@ -212,7 +212,7 @@ fn screens() {
                     _ => json!({
                         "dockWidth": 480,
                         "layersFraction": 0.4,
-                        "dockTab": "processing",
+                        "dockTab": "blocks",
                         "bottomExpanded": true,
                         "bottomHeight": 300,
                         "bottomTab": "messages",
@@ -228,7 +228,7 @@ fn screens() {
                 app.layout = Keeper::open(&dir);
                 app.apply_layout();
                 let _ = app.update(Message::WindowResized(Size::new(width, height)));
-                app.warn("“yollar.shp” içinde alınmayanlar: Kısa halka: 1, üçten az köşesi var; alınmadı.");
+                app.warn("“vaziyet.dxf” içinde alınmayanlar: Kısa halka: 1, üçten az köşesi var; alınmadı.");
                 let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
                 let mut update = |app: &mut App, message| {
                     let _ = app.update(message);

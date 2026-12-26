@@ -29,7 +29,7 @@ for n,(family,file,weight,italic) in enumerate(faces):
   ('ellipse',240000,70000,50000,30000,dict(type='ellipse',center=[25000,15000],major=[20000,10000],ratio=.4,start=0,sweep=6.283185307179586),'#dd6600')]:
   s['items'].append(dict(id=f'{tag}-{n}',name=tag,frame=dict(left=left,top=top,width=width,height=height),kind=dict(type='shape',shape=dict(type='cad',reference=dict(width=width,height=height),geometry=geometry),stroke=dict(color=color,width=250))))
  s['items'].append(dict(id=f'caption-{n}',name='Eğri kontrolü',frame=dict(left=30000,top=120000,width=350000,height=10000),kind=dict(type='text',content=f'R = {n+1} mm · Model dairesi R = 1000 mm · 1:50',style=dict(size=3000))))
- m=copy.deepcopy(base['sheet']['items'][-1]);m['id']=f'map-{n}';s['items'].append(m)
+ m=copy.deepcopy(base['sheet']['items'][-1]);m['id']=f'viewport-{n}';s['items'].append(m)
  fontfile=f'{file}-{weight}'+('-italic' if italic else '')+'.ttf'
  cases.append(dict(name=s['name'],sheet=s,expected=dict(text=text,postscript=postscript(ROOT/'paket/fonts/cizim'/fontfile),paperCircle=dict(center=[60.,207.],radius=n+1),modelCircle=dict(center=[130.,97.],radius=20.),pageMm=[420.,297.])))
 p=ROOT/'fixtures/sheet/v1/plot-document.json';dpi_cases=[]

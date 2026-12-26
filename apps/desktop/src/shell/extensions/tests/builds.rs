@@ -45,8 +45,8 @@ fn the_review_says_what_is_built_on_this_computer() {
         Os::Macos => "macosx",
     };
     let root = temp("derleme");
-    let mut gis = app(&root);
-    gis.open_extensions();
+    let mut app = app(&root);
+    app.open_extensions();
     // This system's wheels gone from the lock.
     let without = with_lock(|lock| {
         lock.lines()
@@ -54,8 +54,8 @@ fn the_review_says_what_is_built_on_this_computer() {
             .map(|l| format!("{l}\n"))
             .collect()
     });
-    let _ = gis.extensions_event(Event::Picked(Some(("altlik.kek".into(), without))));
-    let on = gis
+    let _ = app.extensions_event(Event::Picked(Some(("altlik.kek".into(), without))));
+    let on = app
         .extensions
         .review
         .as_ref()
@@ -80,7 +80,7 @@ fn the_review_says_what_is_built_on_this_computer() {
         );
     }
     // The lint's sentences, about every computer, are not repeated under Uyarılar; the window draws.
-    let codes: Vec<&str> = gis
+    let codes: Vec<&str> = app
         .extensions
         .review
         .as_ref()
@@ -95,14 +95,14 @@ fn the_review_says_what_is_built_on_this_computer() {
         !on.supported || codes.contains(&"python_source_build"),
         "{codes:?}"
     );
-    let _ = gis.extension_review_window();
-    let _ = gis.extensions_event(Event::CancelReview);
+    let _ = app.extension_review_window();
+    let _ = app.extensions_event(Event::CancelReview);
     // The demo extension's own lock: nothing built here.
-    let _ = gis.extensions_event(Event::Picked(Some((
+    let _ = app.extensions_event(Event::Picked(Some((
         "altlik.kek".into(),
         with_lock(str::to_owned),
     ))));
-    let on = gis
+    let on = app
         .extensions
         .review
         .as_ref()

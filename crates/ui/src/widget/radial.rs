@@ -8,8 +8,7 @@
 //!                      ( ⟷ Ölç )
 //! ```
 //!
-//! Blender'daki pasta menüleri ve Maya'daki işaretleme menüleri gibi: menü
-//! imlecin olduğu yerde açılır, komutlar çevrede hep aynı yönlerde durur ve
+//! Menü imlecin olduğu yerde açılır, komutlar çevrede hep aynı yönlerde durur ve
 //! kas hafızası oluşur ("sağ üst: çizgi"). İmleci bir yöne kaydırmak o
 //! yöndeki komutu seçer (ortadaki ölü bölgenin dışında), tıklamak
 //! çalıştırır. Menüyü açan tuş ([`RadialMenu::hold`]) basılı tutulup imleç

@@ -125,18 +125,12 @@ pub enum ExtensionKind {
 #[serde(rename_all = "camelCase")]
 pub enum Module {
     Mimari,
-    Harita,
-    Cbs,
-    Yol,
 }
 
 impl Module {
     pub fn id(self) -> &'static str {
         match self {
             Module::Mimari => "mimari",
-            Module::Harita => "harita",
-            Module::Cbs => "cbs",
-            Module::Yol => "yol",
         }
     }
 }
@@ -273,7 +267,7 @@ pub struct Entrypoints {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub commands: Vec<CommandEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub map_tools: Vec<MapToolEntry>,
+    pub drawing_tools: Vec<DrawingToolEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub audits: Vec<AuditEntry>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -283,7 +277,7 @@ pub struct Entrypoints {
 impl Entrypoints {
     pub fn is_empty(&self) -> bool {
         self.commands.is_empty()
-            && self.map_tools.is_empty()
+            && self.drawing_tools.is_empty()
             && self.audits.is_empty()
             && self.panels.is_empty()
     }
@@ -305,7 +299,7 @@ pub struct CommandEntry {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct MapToolEntry {
+pub struct DrawingToolEntry {
     pub id: String,
     pub title: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -322,7 +316,7 @@ pub struct MapToolEntry {
     pub handler: String,
 }
 
-/// What a map tool asks the user to draw.
+/// What a drawing tool asks the user to draw.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -414,7 +408,7 @@ pub struct RibbonItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map_tool: Option<String>,
+    pub drawing_tool: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -450,7 +444,7 @@ pub struct ContextMenuItem {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub command: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub map_tool: Option<String>,
+    pub drawing_tool: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub audit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -520,8 +514,8 @@ pub enum Capability {
     UiContextMenu,
     #[serde(rename = "audit.provider")]
     AuditProvider,
-    #[serde(rename = "mapTool")]
-    MapTool,
+    #[serde(rename = "drawingTool")]
+    DrawingTool,
     #[serde(rename = "files.userSelected")]
     FilesUserSelected,
     /// A file written where the user chose (a panel's save picker, docs/adr/8057 §44): apart from reading, so a user
@@ -540,7 +534,7 @@ impl Capability {
         Capability::UiPanel,
         Capability::UiContextMenu,
         Capability::AuditProvider,
-        Capability::MapTool,
+        Capability::DrawingTool,
         Capability::FilesUserSelected,
         Capability::FilesUserSelectedWrite,
         Capability::Network,
@@ -555,7 +549,7 @@ impl Capability {
             Capability::UiPanel => "ui.panel",
             Capability::UiContextMenu => "ui.contextMenu",
             Capability::AuditProvider => "audit.provider",
-            Capability::MapTool => "mapTool",
+            Capability::DrawingTool => "drawingTool",
             Capability::FilesUserSelected => "files.userSelected",
             Capability::FilesUserSelectedWrite => "files.userSelectedWrite",
             Capability::Network => "network",
@@ -571,7 +565,7 @@ impl Capability {
             Capability::UiPanel => "Panel ekler",
             Capability::UiContextMenu => "Sağ tık menüsüne öğe ekler",
             Capability::AuditProvider => "Denetim ekler",
-            Capability::MapTool => "Harita aracı ekler",
+            Capability::DrawingTool => "Çizim aracı ekler",
             Capability::FilesUserSelected => "Sizin seçtiğiniz dosyaları okur",
             Capability::FilesUserSelectedWrite => "Sizin seçtiğiniz yere dosya yazar",
             Capability::Network => "İnternete bağlanır",
@@ -592,7 +586,7 @@ impl Capability {
             | Capability::UiPanel
             | Capability::UiContextMenu
             | Capability::AuditProvider
-            | Capability::MapTool
+            | Capability::DrawingTool
             | Capability::Network => &[Scope::PluginOwned],
         }
     }
@@ -605,7 +599,7 @@ impl Capability {
                 | Capability::UiPanel
                 | Capability::UiContextMenu
                 | Capability::AuditProvider
-                | Capability::MapTool
+                | Capability::DrawingTool
         )
     }
 }
@@ -686,7 +680,7 @@ pub struct Reference {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 enum Kind {
     Command,
-    MapTool,
+    DrawingTool,
     Audit,
     Panel,
 }
@@ -695,7 +689,7 @@ impl Kind {
     fn field(self) -> &'static str {
         match self {
             Kind::Command => "command",
-            Kind::MapTool => "mapTool",
+            Kind::DrawingTool => "drawingTool",
             Kind::Audit => "audit",
             Kind::Panel => "panel",
         }
@@ -704,7 +698,7 @@ impl Kind {
     fn words(self) -> &'static str {
         match self {
             Kind::Command => "komut",
-            Kind::MapTool => "harita aracı",
+            Kind::DrawingTool => "çizim aracı",
             Kind::Audit => "denetim",
             Kind::Panel => "panel",
         }
@@ -714,13 +708,13 @@ impl Kind {
 /// The targets a ribbon or menu item may point at, as (field, value).
 fn targets<'a>(
     command: &'a Option<String>,
-    map_tool: &'a Option<String>,
+    drawing_tool: &'a Option<String>,
     audit: &'a Option<String>,
     panel: &'a Option<String>,
 ) -> [(Kind, Option<&'a str>); 4] {
     [
         (Kind::Command, command.as_deref()),
-        (Kind::MapTool, map_tool.as_deref()),
+        (Kind::DrawingTool, drawing_tool.as_deref()),
         (Kind::Audit, audit.as_deref()),
         (Kind::Panel, panel.as_deref()),
     ]
@@ -1197,7 +1191,7 @@ impl Checker<'_> {
                 "manifest_item_target",
                 at,
                 format!(
-                    "Öğe {} hedef gösteriyor; tam bir tanesini yazın: command, mapTool, audit, panel ya da builtin.",
+                    "Öğe {} hedef gösteriyor; tam bir tanesini yazın: command, drawingTool, audit, panel ya da builtin.",
                     if count == 0 { "hiçbir".to_owned() } else { count.to_string() }
                 ),
             );
@@ -1334,9 +1328,9 @@ impl Manifest {
                 x.handler.as_str(),
             )
         }));
-        out.extend(e.map_tools.iter().enumerate().map(|(i, x)| {
+        out.extend(e.drawing_tools.iter().enumerate().map(|(i, x)| {
             (
-                format!("/entrypoints/mapTools/{i}/handler"),
+                format!("/entrypoints/drawingTools/{i}/handler"),
                 x.handler.as_str(),
             )
         }));
@@ -1405,10 +1399,10 @@ impl Manifest {
                 );
             }
         }
-        for (i, x) in e.map_tools.iter().enumerate() {
+        for (i, x) in e.drawing_tools.iter().enumerate() {
             if let Some(icon) = x.icon.as_deref().filter(|i| is_file(i)) {
                 add(
-                    format!("/entrypoints/mapTools/{i}/icon"),
+                    format!("/entrypoints/drawingTools/{i}/icon"),
                     icon,
                     FileRole::Icon,
                 );

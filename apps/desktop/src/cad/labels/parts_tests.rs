@@ -66,7 +66,7 @@ fn bands(
     let canvas = Canvas::Slate;
     let labels = Labels {
         doc,
-        map_layer_colors: None,
+        viewport_layer_colors: None,
         own_colors: true,
         spots,
         view: camera,

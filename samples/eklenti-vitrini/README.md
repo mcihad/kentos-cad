@@ -17,7 +17,7 @@ olduğu gibi okur.
 |---|---|---|
 | Katalogdan kurma, yetenek onayı | manifest, `requestedCapabilities` | Eklentiler › Bulunabilir › Gözden geçir ve kur |
 | Eklentinin kendi Python ortamı | `pyproject.toml`, `uv.lock` | Eklentiler › Python ortamı › Ortamı hazırla: önce paketler gösterilir |
-| Çizimde şekil isteyen araç | `mapTools` (yönlü dikdörtgen, 10 × 12 m) | Vitrin › Yapı yerleştir: ortası, sonra uzun kenarın yönü; Esc'e kadar sürer |
+| Çizimde şekil isteyen araç | `drawingTools` (yönlü dikdörtgen, 10 × 12 m) | Vitrin › Yapı yerleştir: ortası, sonra uzun kenarın yönü; Esc'e kadar sürer |
 | Çizimi okuyan komut, rapor | Katman özeti | Vitrin › Katman özeti; katmanın sağ tık menüsünde de |
 | Çizime yazan komut, ilerleme, soru | Yapıları numarala (`ctx.progress`, `ctx.dialog`, `calculate`, `row`, `required`, `ctx.open_panel`) | Öneki ve ilk numarayı sorar; Durdur yazdıklarını geri alır; bitince tek geri alma adımı ve Yapı ara paneli |
 | Hata veren komut | Hata örneği | Bildirim, Ayrıntı (Python iz kaydı) ve eklentinin günlüğü; çizim değişmez |
@@ -52,7 +52,7 @@ ortamı bir sonraki çalıştırmada onu alır.
 - `kentos kek test samples/eklenti-vitrini/eklenti`: paketi geçici bir kayıt defterine kurar, Python ortamını kilidinden
   hazırlar, iki kuralın örneklerini ve `eklenti/tests/`'i çalıştırır.
 - Yeni bir eklentiye Vitrin'i kopyalayarak değil iskeletle başlayın: `kentos kek new KLASÖR --id … --name … --with
-  command,audit,mapTool` (ajanlarda `extension.blueprint`).
+  command,audit,drawingTool` (ajanlarda `extension.blueprint`).
 - SDK'nın rehberi ve `kentos.ext` imzaları: `kentos kek sdk` (ajanlarda `extension.sdk`, MCP'de
   `kentos://sdk/ai-kek-pack`). Yerleşik ikonların adları: `kentos kek sdk --part icons`.
 - Bir eklentinin hatası eklentinin günlüğüne (`<eklenti klasörü>/logs/tr.ornek.vitrin.jsonl`) iz kaydıyla yazılır.

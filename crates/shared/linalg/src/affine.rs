@@ -1,8 +1,8 @@
 //! The plane's affine maps (docs/adr/9406 §2), as the drawing writes them.
 //!
 //! A map is an array, `[a, b, c, d, e, f]` with x′ = a·x + c·y + e and y′ = b·x + d·y + f: the contracts, the JSON and
-//! the symbols' SVG carry it so. Each operation is written in one order
-//!, so its answer is the same double on every platform.
+//! the symbols' SVG carry it so. Each operation is written in one order,
+//! so its answer is the same double on every platform.
 
 use kentos_num::{cos, given_or, sin};
 

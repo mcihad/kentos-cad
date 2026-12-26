@@ -1,44 +1,37 @@
-//! Lejant: haritadaki katmanların simgeleri ve adları.
+//! Lejant: çizimdeki katmanların ya da sınıfların simgeleri ve adları.
 //!
 //! ```text
 //! Lejant                      ⌃
-//! Yerleşim
-//!   ●  Şehirler              16
-//!      ●  Marmara             2
-//!      ●  Ege                 1
-//! Ulaşım
-//!   ━  Karayolları            7
-//!   ▭  İlçeler               12
-//! Nüfus
-//!   ▕▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▏
-//!   0             16 M
+//! Mimari
+//!   ━  Duvarlar             128
+//!      ━  Dış duvar          42
+//!   ▭  Mahaller              21
+//! Tesisat
+//!   ●  Armatürler            12
 //! ```
 //!
 //! Her satırda bir simge ([`Symbol`]: nokta, çizgi, alan, renk kutusu ya da
 //! ikon), ad ve isteğe bağlı sayı durur. Bölüm başlıkları satırları
-//! gruplar, alt satırlar girintilidir; sürekli renk ölçekleri rampa ve uç
-//! değerleriyle gösterilir. Satıra tıklanabilir (ör. katmanı gizlemek);
-//! gizli katmanlar sönük yazılır. Lejant başlığına tıklayınca daralabilir.
+//! gruplar, alt satırlar girintilidir. Satıra tıklanabilir (ör. katmanı
+//! gizlemek); gizli katmanlar sönük yazılır. Lejant başlığına tıklayınca daralabilir.
 //!
 //! ```ignore
 //! Legend::new()
 //!     .title("Lejant")
-//!     .section("Ulaşım")
-//!     .item(Symbol::line(road_color, 2.0), "Karayolları")
-//!     .detail("7")
+//!     .section("Mimari")
+//!     .item(Symbol::line(wall_color, 2.0), "Duvarlar")
+//!     .detail("128")
 //!     .on_press(Message::LayerToggled(3))
-//!     .ramp("Nüfus", &ramp, "0", "16 M")
 //! ```
 
 use iced::widget::text::Wrapping;
-use iced::widget::{Column, button, column, container, row, space};
+use iced::widget::{Column, button, container, row, space};
 use iced::{Background, Border, Center, Color, Element, Fill, Length, Theme};
 
 use crate::icon::{Icon, Tone, icon};
 use crate::label;
 use crate::style;
 use crate::theme::{Tokens, typography};
-use crate::widget::color::{self, Ramp};
 
 /// Simgenin kutusu (12 piksellik gövde metnine göre).
 const SYMBOL: f32 = 18.0;
@@ -145,7 +138,7 @@ fn symbol<'a, Message: 'a>(symbol: Symbol, muted: bool) -> Element<'a, Message> 
 }
 
 /// Lejantın satırı.
-enum Line<'a, Message> {
+enum Line<Message> {
     Section(String),
     Item {
         symbol: Symbol,
@@ -155,29 +148,23 @@ enum Line<'a, Message> {
         muted: bool,
         on_press: Option<Message>,
     },
-    Ramp {
-        title: String,
-        ramp: &'a Ramp,
-        low: String,
-        high: String,
-    },
 }
 
 /// Lejant.
-pub struct Legend<'a, Message> {
+pub struct Legend<Message> {
     title: Option<String>,
     collapse: Option<(bool, Message)>,
-    lines: Vec<Line<'a, Message>>,
+    lines: Vec<Line<Message>>,
     width: Length,
 }
 
-impl<'a, Message: Clone + 'a> Default for Legend<'a, Message> {
+impl<Message: Clone> Default for Legend<Message> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl<'a, Message: Clone + 'a> Legend<'a, Message> {
+impl<Message: Clone> Legend<Message> {
     pub fn new() -> Self {
         Self {
             title: None,
@@ -259,27 +246,10 @@ impl<'a, Message: Clone + 'a> Legend<'a, Message> {
         }
         self
     }
-
-    /// Sürekli renk ölçeği: başlık, rampa ve uç değerler.
-    pub fn ramp(
-        mut self,
-        title: impl Into<String>,
-        ramp: &'a Ramp,
-        low: impl Into<String>,
-        high: impl Into<String>,
-    ) -> Self {
-        self.lines.push(Line::Ramp {
-            title: title.into(),
-            ramp,
-            low: low.into(),
-            high: high.into(),
-        });
-        self
-    }
 }
 
-impl<'a, Message: Clone + 'a> From<Legend<'a, Message>> for Element<'a, Message> {
-    fn from(legend: Legend<'a, Message>) -> Self {
+impl<'a, Message: Clone + 'a> From<Legend<Message>> for Element<'a, Message> {
+    fn from(legend: Legend<Message>) -> Self {
         let collapsed = legend
             .collapse
             .as_ref()
@@ -362,29 +332,6 @@ impl<'a, Message: Clone + 'a> From<Legend<'a, Message>> for Element<'a, Message>
                             None => container(content).padding([1, 4]).into(),
                         }
                     }
-                    Line::Ramp {
-                        title,
-                        ramp,
-                        low,
-                        high,
-                    } => column![
-                        label::caption(title),
-                        color::preview(ramp, typography::scaled(160.0), 10.0),
-                        row![
-                            label::mono_caption(low),
-                            space::horizontal(),
-                            label::mono_caption(high),
-                        ]
-                        .width(typography::scaled(160.0)),
-                    ]
-                    .spacing(3)
-                    .padding(iced::Padding {
-                        top: 8.0,
-                        right: 4.0,
-                        bottom: 2.0,
-                        left: 4.0,
-                    })
-                    .into(),
                 };
 
                 body = body.push(line);
@@ -395,7 +342,7 @@ impl<'a, Message: Clone + 'a> From<Legend<'a, Message>> for Element<'a, Message>
     }
 }
 
-/// Lejantın saydam zeminli kutusu: harita üstünde durur.
+/// Lejantın saydam zeminli kutusu: çizimin üstünde durur.
 pub fn frame<'a, Message: 'a>(legend: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     container(legend)
         .padding([6, 6])

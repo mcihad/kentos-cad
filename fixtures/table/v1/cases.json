@@ -4135,7 +4135,7 @@
    }
   },
   {
-   "name": "koordinat: CAD projesi, milimetre, kotsuz",
+   "name": "koordinat: milimetre, kotsuz",
    "kind": "coordinates",
    "objects": [
     {
@@ -4898,7 +4898,7 @@
    }
   },
   {
-   "name": "alan: CAD projesi, santimetre",
+   "name": "alan: santimetre",
    "kind": "areas",
    "objects": [
     {

@@ -156,7 +156,7 @@ impl<'a, Message: Clone + 'a> AiPrompt<'a, Message> {
         let content = &state.content;
         let placeholder = self.placeholder;
         // The box is as tall as its lines as they wrap in the panel's width, the placeholder's while it is empty: a narrow
-        // panel does not cut them (CBS review, docs/adr/9337); two at least, six at most, then it scrolls.
+        // panel does not cut them (docs/adr/9337); two at least, six at most, then it scrolls.
         let input = crate::widget::Responsive::new(move |bounds| {
             let room = (bounds.width - 28.0).max(40.0);
             let text = content.text();
@@ -248,7 +248,7 @@ impl<'a, Message: Clone + 'a> AiPrompt<'a, Message> {
                 style::button::primary
             });
             // A narrow panel keeps the model and Gönder on one row: the box and the button stay in reach in a short
-            // panel too (CBS review, docs/adr/9337); Shift+Enter is said where there is room.
+            // panel too (docs/adr/9337); Shift+Enter is said where there is room.
             if bounds.width < typography::scaled(530.0) {
                 // Gönder takes its own width first; the model's tag wraps in what is left.
                 row![model.width(Fill), send]
@@ -1088,7 +1088,7 @@ impl<'a, Message: Clone + 'a> AiConversation<'a, Message> {
             .busy(self.state.pending().is_some())
             .model(self.model)
             .attachments(self.attachments);
-        // A short panel leaves the header out: the chat and the box with Gönder stay in sight (CBS review,
+        // A short panel leaves the header out: the chat and the box with Gönder stay in sight (,
         // docs/adr/9337). The header's name and model are the box's tag too.
         let mut column = Column::new().height(Fill);
         if with_header {

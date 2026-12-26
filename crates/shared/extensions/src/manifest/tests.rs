@@ -84,7 +84,7 @@ fn the_golden_manifests_pass_and_round_trip() {
     }
     let m = Manifest::parse(MEBIS).unwrap();
     assert_eq!(m.kind, ExtensionKind::Vertical);
-    // init-schema, search (its panel's button, docs/adr/8057 §24), the map tool, the audit.
+    // init-schema, search (its panel's button, docs/adr/8057 §24), the drawing tool, the audit.
     assert_eq!(m.handlers().len(), 4);
     assert!(!m.is_preview());
     assert_eq!(m.capabilities().len(), 7);
@@ -213,7 +213,7 @@ fn missing_fields_wrong_types_and_unknown_values_say_so_in_turkish() {
         "/kind",
     );
     refused(
-        &with(mebis(), "/modules/0", json!("kadastro")),
+        &with(mebis(), "/modules/0", json!("peyzaj")),
         "manifest_bad_value",
         "/modules/0",
     );
@@ -525,11 +525,6 @@ fn contributions_point_at_what_exists() {
     );
     refused(&bad_id, "manifest_local_id", "/entrypoints/commands/2/id");
     refused(
-        &with(mebis(), "/contributions/ribbonTabs/0/module", json!("yol")),
-        "manifest_tab_module",
-        "/contributions/ribbonTabs/0/module",
-    );
-    refused(
         &with(mebis(), "/kind", json!("utility")),
         "manifest_utility_tab",
         "/contributions/ribbonTabs",
@@ -546,11 +541,11 @@ fn contributions_point_at_what_exists() {
     refused(
         &with(
             mebis(),
-            "/entrypoints/mapTools/0/templateLengthM",
+            "/entrypoints/drawingTools/0/templateLengthM",
             json!(-2),
         ),
-        "manifest_map_tool",
-        "/entrypoints/mapTools/0",
+        "manifest_drawing_tool",
+        "/entrypoints/drawingTools/0",
     );
     refused(
         &with(

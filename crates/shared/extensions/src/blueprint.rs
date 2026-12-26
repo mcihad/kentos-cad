@@ -1,7 +1,7 @@
 //! `extension.blueprint` (docs/adr/8057 §19): a new extension's working folder, valid by
 //! construction (`verify` passes it without a problem or a warning), with one small example of each contribution
 //! asked for: a command that reads the layers, an audit rule with a fix and its examples (`kentos kek test` runs them,
-//! §75), a map tool and a panel. An agent or a person grows it from there.
+//! §75), a drawing tool and a panel. An agent or a person grows it from there.
 //!
 //! KentOS gives the files; the caller writes them (an agent's read-only tool writes nothing). The Python project has
 //! no dependency and its lock is uv's own for that (uv 0.11): adding a library is `uv add` in the folder, which writes
@@ -34,18 +34,18 @@ pub struct Ask {
 pub enum Contribution {
     Command,
     Audit,
-    MapTool,
+    DrawingTool,
     /// A panel (`ui/nesne-ara.panel.json`, docs/adr/8057 §24) whose button runs a search command.
     Panel,
 }
 
 impl Contribution {
-    /// Its name in an agent's call (`command`, `audit`, `mapTool`, `panel`).
+    /// Its name in an agent's call (`command`, `audit`, `drawingTool`, `panel`).
     pub fn parse(name: &str) -> Option<Contribution> {
         match name {
             "command" => Some(Contribution::Command),
             "audit" => Some(Contribution::Audit),
-            "mapTool" => Some(Contribution::MapTool),
+            "drawingTool" => Some(Contribution::DrawingTool),
             "panel" => Some(Contribution::Panel),
             _ => None,
         }
@@ -54,7 +54,7 @@ impl Contribution {
     pub const ALL: [Contribution; 4] = [
         Contribution::Command,
         Contribution::Audit,
-        Contribution::MapTool,
+        Contribution::DrawingTool,
         Contribution::Panel,
     ];
 }
@@ -79,7 +79,7 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     asked.sort();
     asked.dedup();
     if asked.is_empty() {
-        return Err("En az bir katkı seçin: command, audit, mapTool, panel.".to_owned());
+        return Err("En az bir katkı seçin: command, audit, drawingTool, panel.".to_owned());
     }
     let last = ask.id.rsplit('.').next().unwrap_or("eklenti");
     let package = last.replace('-', "_");
@@ -165,16 +165,16 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
     if !commands.is_empty() {
         entrypoints.insert("commands".into(), Value::Array(commands));
     }
-    let map_tool = has(Contribution::MapTool);
-    if map_tool {
+    let drawing_tool = has(Contribution::DrawingTool);
+    if drawing_tool {
         entrypoints.insert(
-            "mapTools".into(),
+            "drawingTools".into(),
             json!([{ "id": "isaret-koy", "title": "İşaret koy", "capture": "point", "handler": format!("{package}.logic:isaret_koy") }]),
         );
-        capabilities.push(json!({ "id": "mapTool", "scope": "plugin-owned",
+        capabilities.push(json!({ "id": "drawingTool", "scope": "plugin-owned",
                                   "reason": "Çizime “İşaret koy” aracını ekler." }));
         items.push(
-            json!({ "mapTool": "isaret-koy", "size": "large", "icon": "assets/eklenti.svg" }),
+            json!({ "drawingTool": "isaret-koy", "size": "large", "icon": "assets/eklenti.svg" }),
         );
         python.push(MAP_TOOL.to_owned());
     }
@@ -182,7 +182,7 @@ pub fn blueprint(ask: &Ask) -> Result<BTreeMap<String, String>, String> {
         items.push(json!({ "panel": "nesne-paneli", "size": "large", "icon": "search" }));
     }
     // Reading and writing the drawing: one capability, the stronger when anything writes.
-    if map_tool {
+    if drawing_tool {
         capabilities.retain(|c| c["id"] != "document.read");
         capabilities.insert(
             0,
@@ -389,8 +389,8 @@ def nesne_ara(ctx: ext.CommandContext) -> ext.CommandResult:
 
 const MAP_TOOL: &str = r#"
 
-@ext.map_tool("isaret-koy")
-def isaret_koy(ctx: ext.MapToolContext, sekil: ext.Shape) -> ext.CommandResult:
+@ext.drawing_tool("isaret-koy")
+def isaret_koy(ctx: ext.DrawingToolContext, sekil: ext.Shape) -> ext.CommandResult:
     """Kullanıcının gösterdiği noktaya bir işaret yazar: bir çizim aracının örneği (şekli KentOS çizer, kod
     yerleştirir)."""
     return ctx.add_feature("taslak", sekil, {"ad": "işaret"})
@@ -472,7 +472,7 @@ mod tests {
             "{}",
             String::from_utf8_lossy(&out.stderr)
         );
-        assert!(logic.contains("@ext.map_tool(\"isaret-koy\")"));
+        assert!(logic.contains("@ext.drawing_tool(\"isaret-koy\")"));
     }
 
     #[test]
@@ -483,7 +483,10 @@ mod tests {
         let mut a = ask(true, &[]);
         a.contributions.clear();
         assert!(blueprint(&a).unwrap_err().contains("En az bir katkı"));
-        assert_eq!(Contribution::parse("mapTool"), Some(Contribution::MapTool));
+        assert_eq!(
+            Contribution::parse("drawingTool"),
+            Some(Contribution::DrawingTool)
+        );
         assert_eq!(Contribution::parse("panel"), Some(Contribution::Panel));
         assert_eq!(Contribution::parse("dialog"), None);
     }

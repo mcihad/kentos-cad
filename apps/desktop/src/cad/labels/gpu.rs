@@ -10,7 +10,7 @@
 //!
 //! The canvas draws its picture in the frame's draw, before the scene is prepared (Iced draws the widgets, then
 //! prepares and renders their primitives): a painting leaves its texts in the [`GlyphSlot`] and the scene draws them
-//! in the same frame. A text is anchored on the map where the canvas puts it and placed from there in pixels, turning
+//! in the same frame. A text is anchored on the drawing where the canvas puts it and placed from there in pixels, turning
 //! with the view as the canvas's twisted picture turns, and growing with a zoom as the canvas's moved picture grows
 //! until the labels are placed again.
 
@@ -336,7 +336,7 @@ impl Ink for Split<'_, '_> {
         <Frame as Ink>::stroke_segments(self.frame, segments, color, width);
     }
 
-    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::drawing_marks::Marks) {
         <Frame as Ink>::marks(self.frame, camera, colors, marks);
     }
 

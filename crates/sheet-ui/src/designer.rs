@@ -10,9 +10,8 @@ use std::rc::Rc;
 
 use iced::Size;
 use iced::widget::canvas;
-use kentos_contracts::{ProjectType, Workspace};
 use kentos_sheet::display::{
-    self, DisplayList, MapPrim, Prim, ProjectInfo, RenderInputs, RenderMode,
+    self, DisplayList, Prim, ProjectInfo, RenderInputs, RenderMode, ViewportPrim,
 };
 use kentos_sheet::kinds::GroundPoint;
 use kentos_sheet::model::{Item, ItemId, Owner, Sheet, SheetBook, SheetId};
@@ -57,7 +56,7 @@ pub enum Effect {
     /// name and bytes back as [`crate::Message::PictureFile`].
     AskPicturePath,
     /// An action of the host a preflight fix names (`project.crs`; the sheet mode does
-    /// `map.placeFromView` and `sheet.variables` itself).
+    /// `viewport.placeFromView` and `sheet.variables` itself).
     HostAction(String),
     /// Something to tell the user, Turkish.
     Notice(String),
@@ -82,7 +81,6 @@ pub(crate) enum Renaming {
 pub(crate) struct PdfChoice {
     pub scope: crate::message::PdfScope,
     pub chosen: BTreeSet<kentos_sheet::model::SheetId>,
-    pub geo: bool,
     pub layers: bool,
 }
 
@@ -91,7 +89,6 @@ impl Default for PdfChoice {
         PdfChoice {
             scope: crate::message::PdfScope::This,
             chosen: BTreeSet::new(),
-            geo: true,
             layers: true,
         }
     }
@@ -106,20 +103,14 @@ pub enum Say {
     Error,
 }
 
-/// What the host knows of the project: its mode, type and capabilities (design §11a), its data for the sheets' values.
+/// What the host knows of the project: its capabilities (design §11a), its data for the sheets' values.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Context {
-    pub workspace: Option<Workspace>,
-    pub project_type: Option<ProjectType>,
-    /// The catalog types of the program's projects (a KentOS module's program): a new sheet starts
-    /// with its own template and the gallery shows its types' templates; empty: every type (kentos-cad, as before).
-    pub project_types: Vec<ProjectType>,
     pub capabilities: Capabilities,
-    /// Exact project plotting denominator; the profile capability retains legacy integer defaults.
+    /// Exact project plotting denominator; the profile's is the whole number a new viewport takes.
     pub exact_plot_scale: Option<f64>,
     pub project: ProjectInfo,
-    pub crs: Option<display::CrsInfo>,
-    /// Where a new map looks (the drawing area's centre).
+    /// Where a new viewport looks (the drawing area's centre).
     pub center: Option<GroundPoint>,
     /// How much ground the drawing area shows, metres across and down
     /// (Görünüme sığdır, docs/adr/0206 §1).
@@ -135,11 +126,11 @@ pub struct Context {
     pub layer_bounds: Vec<(String, [f64; 4])>,
     pub named_views: Vec<kentos_sheet::viewport::NamedModelView>,
     pub annotation_scales: Vec<f64>,
-    /// The project's layer states by name and its line types with patterns, for a map's own layers
+    /// The project's layer states by name and its line types with patterns, for a viewport's own layers
     /// (docs/adr/0314 §1).
     pub layer_states: Vec<String>,
     pub line_types: Vec<String>,
-    /// The project's levels (id, name), low to high as the project lists them, for a map's level (docs/adr/0716).
+    /// The project's levels (id, name), low to high as the project lists them, for a viewport's level (docs/adr/0716).
     pub levels: Vec<(String, String)>,
     /// The box of the objects on the project's levels, the ground every level's plan shows (docs/adr/0718).
     pub level_bounds: Option<[f64; 4]>,
@@ -205,9 +196,9 @@ pub(crate) struct Preview {
     pub spacing: Vec<SpacingMark>,
 }
 
-/// A map's content on its own canvas: kept while what it shows stays the same.
+/// A viewport's content on its own canvas: kept while what it shows stays the same.
 #[derive(Debug, Default)]
-pub(crate) struct MapCache {
+pub(crate) struct ViewportCache {
     pub cache: canvas::Cache,
     /// What the cache holds: a hash of the view, the size on the screen and the painter's revision.
     pub key: Cell<u64>,
@@ -293,9 +284,6 @@ pub struct Designer {
     pub(crate) inspector: inspector::State,
     /// The kind's own properties of the chosen items: their fields and values (`inspect.rs`).
     pub(crate) kind_fields: Vec<crate::inspect::KindField>,
-    /// The north arrow chosen alone and what it shows (the core's `north_info`): its id, and
-    /// none when it could not be read.
-    pub(crate) north_info: Option<(String, Option<kentos_sheet::display::NorthInfo>)>,
     /// The chosen items' constraints, in their order (the constraint editor's).
     pub(crate) chosen_constraints: Vec<kentos_sheet::model::Constraints>,
     pub(crate) closed_sections: BTreeSet<&'static str>,
@@ -313,7 +301,7 @@ pub struct Designer {
     pub(crate) layer_caches: Vec<canvas::Cache>,
     /// How many times the paper's caches were emptied (a new book, a new view).
     pub(crate) paper_resets: u64,
-    pub(crate) map_caches: BTreeMap<ItemId, MapCache>,
+    pub(crate) viewport_caches: BTreeMap<ItemId, ViewportCache>,
     pub(crate) pictures: RefCell<BTreeMap<String, Option<Rc<Raster>>>>,
     /// Pictures' bytes by their SHA-256 (the book keeps only their metadata).
     pub(crate) asset_bytes: BTreeMap<String, Vec<u8>>,
@@ -346,8 +334,7 @@ impl Default for Designer {
 
 impl Designer {
     pub fn new(ctx: Context) -> Self {
-        let profile =
-            profile::profile_for_types(ctx.workspace, &ctx.capabilities, &ctx.project_types);
+        let profile = profile::profile_for(&ctx.capabilities);
         let mut d = Designer {
             book: SheetBook::default(),
             open: None,
@@ -377,7 +364,6 @@ impl Designer {
             inspector_tab: InspectorTab::Item,
             inspector: inspector::State::new(),
             kind_fields: Vec::new(),
-            north_info: None,
             chosen_constraints: Vec::new(),
             closed_sections: BTreeSet::new(),
             expanded: BTreeSet::new(),
@@ -388,7 +374,7 @@ impl Designer {
             pdf: PdfChoice::default(),
             layer_caches: Vec::new(),
             paper_resets: 0,
-            map_caches: BTreeMap::new(),
+            viewport_caches: BTreeMap::new(),
             pictures: RefCell::new(BTreeMap::new()),
             asset_bytes: BTreeMap::new(),
             store: None,
@@ -440,12 +426,6 @@ impl Designer {
         &self.findings
     }
 
-    /// What the north arrow chosen alone shows (the inspector's declination part): none for no
-    /// such arrow or one the core could not read.
-    pub fn north_info(&self) -> Option<&display::NorthInfo> {
-        self.north_info.as_ref().and_then(|(_, i)| i.as_ref())
-    }
-
     /// The names of the kind's fields the inspector shows for the chosen items, in order.
     pub fn kind_field_names(&self) -> Vec<&str> {
         self.kind_fields.iter().map(|k| k.prop.label).collect()
@@ -460,7 +440,7 @@ impl Designer {
         self.list.as_ref()
     }
 
-    /// The undo step's name, if there is one (“Geri al: Taşı: Harita”).
+    /// The undo step's name, if there is one (“Geri al: Taşı: Görünüm”).
     pub fn undo_label(&self) -> Option<&str> {
         self.undo.last().map(|s| s.label.as_str())
     }
@@ -476,15 +456,11 @@ impl Designer {
 
     // ── What the host gives ──
 
-    /// The project's mode, type, capabilities and values: the profile and the values follow.
+    /// The project's capabilities and values: the profile and the values follow.
     pub fn set_context(&mut self, ctx: Context) {
         if ctx != self.ctx {
             self.ctx = ctx;
-            self.profile = profile::profile_for_types(
-                self.ctx.workspace,
-                &self.ctx.capabilities,
-                &self.ctx.project_types,
-            );
+            self.profile = profile::profile_for(&self.ctx.capabilities);
             self.refresh();
             // An open gallery's cards: what a template needs that the project lacks may have changed.
             self.ensure_thumbs();
@@ -501,7 +477,7 @@ impl Designer {
             .map(|s| self.view.percent(self.stage, s.page.size))
     }
 
-    /// The host's data for the sheets' legends, tables and coordinate lists (its maps, layers and objects).
+    /// The host's data for the sheets' legends, tables and coordinate lists (its viewports, layers and objects).
     /// The source of the one chosen coordinate list (docs/adr/0206 §2): what
     /// “Çizimde göster” shows.
     pub fn chosen_coordinate_source(&self) -> Option<kentos_sheet::kinds::CoordSource> {
@@ -722,9 +698,6 @@ impl Designer {
         i.named_views = self.ctx.named_views.clone();
         i.project = self.ctx.project.clone();
         i.capabilities = self.ctx.capabilities.clone();
-        if self.ctx.crs.is_some() {
-            i.crs = self.ctx.crs.clone();
-        }
         i
     }
 
@@ -768,7 +741,7 @@ impl Designer {
                 preflight::preflight(&self.book, id, &self.inputs(RenderMode::Design)).ok()
             })
             .unwrap_or_default();
-        // A map that leaves part of the drawing out (UR-011): said beside the layout's findings, errors first.
+        // A viewport that leaves part of the drawing out (UR-011): said beside the layout's findings, errors first.
         if let (Some(id), Some(bounds)) = (self.open.as_deref(), self.ctx.drawing_bounds)
             && let Some(sheet) = self.book.sheet(id)
         {
@@ -792,7 +765,7 @@ impl Designer {
         self.paper_resets
     }
 
-    /// The paper's caches emptied (the book or the view changed); a map's only when what it shows did.
+    /// The paper's caches emptied (the book or the view changed); a viewport's only when what it shows did.
     pub(crate) fn reset_caches(&mut self) {
         let layers = self
             .preview
@@ -804,20 +777,20 @@ impl Designer {
             c.clear();
         }
         self.paper_resets += 1;
-        let live: BTreeSet<ItemId> = self.maps().iter().map(|m| m.item.clone()).collect();
-        self.map_caches.retain(|id, _| live.contains(id));
+        let live: BTreeSet<ItemId> = self.viewports().iter().map(|m| m.item.clone()).collect();
+        self.viewport_caches.retain(|id, _| live.contains(id));
         for id in live {
-            self.map_caches.entry(id).or_default();
+            self.viewport_caches.entry(id).or_default();
         }
     }
 
-    /// The map primitives shown now (the drag's preview, else the sheet's).
-    pub(crate) fn maps(&self) -> Vec<&MapPrim> {
+    /// The viewport primitives shown now (the drag's preview, else the sheet's).
+    pub(crate) fn viewports(&self) -> Vec<&ViewportPrim> {
         let (list, plan) = self.shown();
-        plan.maps
+        plan.viewports
             .iter()
             .filter_map(|e| match list.and_then(|l| l.prims.get(e.prim)) {
-                Some(Prim::Map(m)) => Some(m),
+                Some(Prim::Viewport(m)) => Some(m),
                 _ => None,
             })
             .collect()
@@ -909,10 +882,8 @@ pub fn empty_inputs() -> RenderInputs {
         mode: RenderMode::Design,
         project: ProjectInfo::default(),
         capabilities: Capabilities::default(),
-        crs: None,
-        maps: Vec::new(),
+        viewports: Vec::new(),
         legends: Vec::new(),
-        tables: Vec::new(),
         coordinates: Vec::new(),
         page: None,
         fonts: None,

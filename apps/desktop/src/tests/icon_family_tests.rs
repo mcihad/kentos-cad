@@ -6,34 +6,32 @@ use std::collections::BTreeMap;
 
 use crate::catalog::{Item, Size, catalog};
 
-/// The icons of every large button of every module's ribbon, by their markup, with where one stands.
+/// The icons of every large button of the ribbon, by their markup, with where one stands.
 fn large_icons() -> BTreeMap<&'static str, String> {
     let mut out = BTreeMap::new();
-    for (module, workspace, work) in crate::ribbon_grid_tests::MODULES {
-        let app = crate::ribbon_grid_tests::module_app(workspace, work);
-        for tab in app.ribbon_tabs() {
-            for panel in &tab.panels {
-                for item in &panel.items {
-                    let (size, id, icon) = match item {
-                        Item::Command { id, size } => (*size, *id, None),
-                        Item::Split { entries, size, .. } => (*size, entries[0].id, entries[0].icon),
-                        Item::Menu { ids, size, .. } => (*size, ids[0], None),
-                        Item::Builtin(_) => continue,
-                    };
-                    if size == Size::Small {
-                        continue;
-                    }
-                    let Some(command) = catalog().get(id) else { continue };
-                    let markup = match icon.and_then(crate::icons::web_markup) {
-                        Some(markup) => markup,
-                        None => match command.icon {
-                            kentos_ui::icon::Icon::Svg(markup) => markup,
-                            _ => continue,
-                        },
-                    };
-                    out.entry(markup)
-                        .or_insert_with(|| format!("{module} › {} › {} › {}", tab.label, panel.label, command.title));
+    let app = crate::ribbon_grid_tests::light_app();
+    for tab in app.ribbon_tabs() {
+        for panel in &tab.panels {
+            for item in &panel.items {
+                let (size, id, icon) = match item {
+                    Item::Command { id, size } => (*size, *id, None),
+                    Item::Split { entries, size, .. } => (*size, entries[0].id, entries[0].icon),
+                    Item::Menu { ids, size, .. } => (*size, ids[0], None),
+                    Item::Builtin(_) => continue,
+                };
+                if size == Size::Small {
+                    continue;
                 }
+                let Some(command) = catalog().get(id) else { continue };
+                let markup = match icon.and_then(crate::icons::web_markup) {
+                    Some(markup) => markup,
+                    None => match command.icon {
+                        kentos_ui::icon::Icon::Svg(markup) => markup,
+                        _ => continue,
+                    },
+                };
+                out.entry(markup)
+                    .or_insert_with(|| format!("{} › {} › {}", tab.label, panel.label, command.title));
             }
         }
     }

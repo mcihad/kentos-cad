@@ -453,7 +453,7 @@ impl App {
     /// How wide the drafting aids' lamps are, `compact` once the bar is tight: each its name as the interface's
     /// face sets it (measured, two pixels more for its rounding, as Yardımcılar's), its lamp, the gap, its padding
     /// and the row's spacing (kentos-ui's `Toggle`: 9 px a side and a 6 px gap, 6 and 4 compact). Guessed from their letters the names came out some 40 px too wide at 13 px,
-    /// and KentOS Harita's bar folded its lamps into Yardımcılar at 1440 px where they fit.
+    /// and the bar folded its lamps into Yardımcılar at 1440 px where they fit.
     pub fn status_aids_width(&self, compact: bool) -> f32 {
         let size = kentos_ui::theme::typography::body();
         let (pad, gap) = if compact { (6.0, 4.0) } else { (9.0, 6.0) };

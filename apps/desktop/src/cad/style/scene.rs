@@ -34,7 +34,7 @@ use kentos_native_style::program::{BuildOptions, build_layer};
 use kentos_render_wgpu::Bounds;
 use kentos_render_wgpu::styled::{StyledLayerPart, StyledScene};
 
-// How a layer is built for the drawing and for a sheet's map is the plotter's: the headless host's
+// How a layer is built for the drawing and for a sheet's viewport is the plotter's: the headless host's
 // PDF builds the same (docs/adr/0252).
 pub use kentos_plot::layers::Look;
 pub(crate) use kentos_plot::layers::{build_whole, shown_layers};

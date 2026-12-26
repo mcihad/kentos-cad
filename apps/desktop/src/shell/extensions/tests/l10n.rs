@@ -40,15 +40,15 @@ fn translated() -> Vec<u8> {
 #[test]
 fn a_translated_package_is_reviewed_in_the_interfaces_language() {
     let root = temp("ceviri");
-    let mut gis = app(&root);
-    gis.open_extensions();
-    let _ = gis.extensions_event(Event::Picked(Some(("altlik.kek".into(), translated()))));
-    let review = &gis.extensions.review.as_ref().expect("reviewed").review;
+    let mut app = app(&root);
+    app.open_extensions();
+    let _ = app.extensions_event(Event::Picked(Some(("altlik.kek".into(), translated()))));
+    let review = &app.extensions.review.as_ref().expect("reviewed").review;
     let manifest = review.inspection.manifest.as_ref().expect("its manifest");
     assert_eq!(
         (manifest.name.as_str(), manifest.summary.as_str()),
         ("Altlık", "Altlığı ekler.")
     );
     assert_eq!(review.capabilities[0].reason, "Türkçe gerekçe.");
-    let _ = gis.extensions_view();
+    let _ = app.extensions_view();
 }

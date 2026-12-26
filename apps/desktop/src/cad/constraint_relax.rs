@@ -1,5 +1,5 @@
 //! Gevşeterek düzenle (docs/adr/0337 §1): the next write that changes constrained objects relaxes their constraints
-//! instead of keeping them (AutoCAD's Shift while editing); pressed again, it does not.
+//! instead of keeping them; pressed again, it does not.
 
 use kentos_domain::Relax;
 

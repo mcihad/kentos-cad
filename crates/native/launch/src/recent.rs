@@ -184,20 +184,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A list an older version wrote, each file naming the program it was worked in, reads the same.
-    #[test]
-    fn a_list_that_names_programs_still_reads() {
-        let dir = scratch("module");
-        std::fs::create_dir_all(&dir).expect("a folder");
-        std::fs::write(
-            dir.join(FILE),
-            r#"{"format":"kentos.recent-files","version":1,"files":[{"path":"/a/eski.kcad","name":"eski.kcad","at":1,"info":"2 nesne","module":"harita"}]}"#,
-        )
-        .expect("written");
-        assert_eq!(RecentFiles::open(&dir).list()[0].name, "eski.kcad");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
     #[test]
     fn in_memory_nothing_is_written() {
         let mut recent = RecentFiles::memory();

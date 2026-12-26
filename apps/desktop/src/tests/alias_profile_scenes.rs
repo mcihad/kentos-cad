@@ -12,14 +12,12 @@ use iced::advanced::widget::operation;
 use kentos_ui::snapshot::Snapshot;
 
 use crate::app::{App, COMMAND_INPUT, Message};
-use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, open};
 use crate::tools_screens::Pointed;
 
 /// A CAD drawing.
 fn with_drawing(app: &mut App) {
     open(app, Objects::new());
-    make_cad(app);
 }
 
 fn typed_jog(app: &mut App) {

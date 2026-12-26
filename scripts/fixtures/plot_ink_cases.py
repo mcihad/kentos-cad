@@ -21,7 +21,7 @@ for n,c in enumerate(profiles):
  if n%4==3:style['color']=dict(type='color',value='#cc3333')
  s=copy.deepcopy(page['sheet']);s['items'][0]['kind']['fill']='#2255aa';s['items'][1]['frame'].update(left=180000,top=50000)
  model=copy.deepcopy(page['model']);model['layers'][0]['style']['color']='#000000';model['entities'].append(dict(kind='polyline',id=2,layerId='cizim',attrs={},pts=[dict(x=0,y=1),dict(x=2.5,y=2.5),dict(x=5,y=1)],closed=False))
- s['items'].append(dict(id='map',name='5 m çizgi ve birleşim',frame=dict(left=30000,top=150000,width=200000,height=100000),kind=dict(type='map',view=dict(type='fixed',center=dict(x=2.5,y=1.25),scale=50,rotation=0))))
+ s['items'].append(dict(id='viewport',name='5 m çizgi ve birleşim',frame=dict(left=30000,top=150000,width=200000,height=100000),kind=dict(type='viewport',view=dict(center=dict(x=2.5,y=1.25),scale=50,rotation=0))))
  if n%3==2:
   for entity in model['entities']:
    for name in ['a','b','p']:

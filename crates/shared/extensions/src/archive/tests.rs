@@ -67,7 +67,7 @@ fn the_demo_extension_packs_and_passes_its_check() {
     assert_eq!(manifest.id, "tr.ornek.vitrin");
     let e = &manifest.entrypoints;
     assert_eq!(
-        (e.commands.len(), e.map_tools.len(), e.panels.len()),
+        (e.commands.len(), e.drawing_tools.len(), e.panels.len()),
         (14, 1, 5),
         "commands (one sets up its layer schema, seven answer its panels, three run from a layer's menu), a drawing tool \
          and five panels"
@@ -435,7 +435,7 @@ fn the_manifest_and_everything_it_names_are_judged() {
             "manifest_utility_tab",
         ),
         (
-            mebis_with(|m| m["modules"][0] = json!("kadastro")),
+            mebis_with(|m| m["modules"][0] = json!("peyzaj")),
             "manifest_bad_value",
         ),
         (

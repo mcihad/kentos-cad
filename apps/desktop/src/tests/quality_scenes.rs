@@ -221,7 +221,7 @@ mod tests {
 
     /// docs/adr/0793 §1: at 0.1 mm a pixel (1:0.38) the drawing area holds every paper width of the 1:100 detail to
     /// its paper width at 1:100, so the walls' 0.5 mm cut lines stay a couple of pixels and the millimetre between
-    /// the two lines (ten pixels) stays clear; a sheet's map holds nothing. Before, a 0.25 mm pen was 25 mm in the
+    /// the two lines (ten pixels) stays clear; a sheet's viewport holds nothing. Before, a 0.25 mm pen was 25 mm in the
     /// world and drew 250 pixels wide here.
     #[test]
     fn a_paper_width_is_held_where_the_millimetre_is_ten_pixels() {
