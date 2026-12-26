@@ -176,6 +176,13 @@ impl Store {
             .collect()
     }
 
+    /// Whether a click at `p` lies on the object itself, a point, a text or an edge of it within reach, and not only
+    /// inside it (docs/adr/9506).
+    pub fn on_edge(&self, id: f64, p: Vec2, tol: f64) -> bool {
+        self.get(id)
+            .is_some_and(|it| self.score(it, p, tol).edge.is_some())
+    }
+
     /// How an object answers a click at `p`: its nearest point or edge
     /// within reach, and the smallest of its areas around `p` when its
     /// layer picks interiors. An insert by its pieces (docs/adr/0144), each
