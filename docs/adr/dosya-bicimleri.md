@@ -137,6 +137,10 @@ Kaynak: DXF başvurusunun nesne, sözlük ve öznitelik (ATTRIB, ATTDEF: 70, 280
   bütün yazılır, neden raporda söylenir. Önceki dosya `<ad>.asil.bak`'tır (adı doluysa `<ad>.2.asil.bak`…): içindeki okunmayan
   veriler yalnız orada kaldığı için sonraki kayıtlar ona dokunmaz (9516). Öbür kayıtlarda önceki dosya `<ad>.bak`'tır.
 - Kapalı çoklu çizgi, bloktaki de, tek kapalı nesne olarak açılır; sınaması bütün örnek dosyalarda koşar.
+- Ölçüm (26 Aralık 2026, release, 13th Gen Intel(R) Core(TM) i5-13500, 190.000 nesne, 20.000'i öznitelikli blok, üç
+  düzenleme; tek koşu): 40 MB DXF 1,8 sn'de açılır, 4,8 sn'de içine kaydedilir; aynı çizimin 9,3 MB DWG'si 2,3 sn'de açılır,
+  9,2 sn'de kaydedilir ve içindeki KentOS belgesiyle 19,1 MB olur. Açma, kaydetme ve karşılaştırmanın en yüksek belleği DXF'te
+  1,4 GB, DWG'de 1,7 GB'tır.
 - Gruplar da kayıt kayıt girer: yapılan grup dosyanın ACAD_GROUP sözlüğüne eklenir (yoksa sözlük kurulur), üyesi, adı ya da
   açıklaması değişenin yalnız o parçası değişir, dağıtılanın kaydı ve üyelerindeki bağı kalkar. Değişmeyen grup ve grubun
   KentOS'un okumadığı üyeleri olduğu gibi kalır.
