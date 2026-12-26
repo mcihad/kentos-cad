@@ -36,6 +36,7 @@ fn ask(server: &mut Server, id: u64, method: &str, mut params: Value) -> Value {
 
 /// A tool call's result.
 fn call(server: &mut Server, name: &str, arguments: Value) -> Value {
+    let arguments = crate::with_files(arguments);
     let answer = ask(
         server,
         7,

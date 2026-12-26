@@ -547,9 +547,19 @@ impl App {
                     },
                 );
             }
-            return Task::none();
+            return self.line_answered();
         }
         self.run_typed(text)
+    }
+
+    /// After the running command took what the line held: the line keeps the keyboard where the next step asks for
+    /// words, else the drawing has it again, so that a digit opens the value field beside the cursor.
+    fn line_answered(&mut self) -> Task<Message> {
+        if self.session.takes_words() {
+            return widget_operation::focus(COMMAND_INPUT);
+        }
+        self.line_focused = false;
+        super::release_keyboard()
     }
 
     /// An option of the running command, from its letter or its button.
@@ -567,10 +577,10 @@ impl App {
                     self.warn(format!("“{key}” seçeneği şu adımda kullanılamıyor."));
                 }
                 // The words the next step asks for are typed in the command line.
-                if self.session.takes_words() || !self.session.settings(&self.format()).is_empty() {
+                if !self.session.settings(&self.format()).is_empty() {
                     widget_operation::focus(COMMAND_INPUT)
                 } else {
-                    Task::none()
+                    self.line_answered()
                 }
             }
         }

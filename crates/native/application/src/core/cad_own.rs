@@ -4,7 +4,11 @@
 //! A saved file says what drawing it held (`digest`). Read back the same, its KentOS document is the drawing: walls,
 //! rooms, relations, sheets and settings come back whole. Read back different, another program changed it, and the
 //! file's own drawing is what the user sees: the kept document never replaces it in silence.
-use kentos_commands::{ClosedPolylines, DrawingUnit, DxfReadOptions, ImportResult};
+use std::path::Path;
+
+use kentos_commands::{
+    ClosedPolylines, DocumentSnapshotV2, DrawingUnit, DxfReadOptions, ImportResult,
+};
 use kentos_domain::Document;
 use serde_json::Value;
 
@@ -102,11 +106,59 @@ pub enum Kept {
     Cut,
 }
 
-/// The document of a `.kcad` kept in a file.
-pub(crate) fn document(kcad: &[u8]) -> Result<Document, String> {
-    let snapshot =
-        kentos_kcad::decode(kcad).map_err(|e| format!("Dosyadaki KentOS verisi okunamadı: {e}"))?;
-    Document::from_snapshot_v2(snapshot)
+/// The KentOS document kept in a file.
+pub(crate) fn snapshot(kept: &[u8]) -> Result<DocumentSnapshotV2, String> {
+    kentos_kcad::decode(kept).map_err(|e| format!("Dosyadaki KentOS verisi okunamadı: {e}"))
+}
+
+pub(crate) fn document(kept: &[u8]) -> Result<Document, String> {
+    Document::from_snapshot_v2(snapshot(kept)?)
+}
+
+/// What a drawing's file is not, said the same everywhere (docs/adr/9502).
+pub const NOT_A_DRAWING: &str =
+    "DWG ya da DXF çizimi değil. KentOS çizimleri DWG ve DXF dosyasıdır.";
+
+/// A drawing file another drawing reads (a reference, a block's source, the other side of a comparison): the KentOS
+/// document it keeps while the file still draws it, else the file's own objects.
+pub fn drawing(bytes: &[u8], path: &Path) -> Result<DocumentSnapshotV2, String> {
+    match whole(bytes)? {
+        Found::Own(snapshot) => Ok(*snapshot),
+        Found::Foreign(decoded) => crate::cad_source::drawing(bytes, path, decoded.as_ref()),
+    }
+}
+
+/// What [`whole`] found.
+pub(crate) enum Found {
+    /// The KentOS document, the file still drawing it.
+    Own(Box<DocumentSnapshotV2>),
+    /// Another program's drawing, or a KentOS one changed since; a DWG's text as decoded.
+    Foreign(Option<kentos_dwg::Bridge>),
+}
+
+/// The KentOS document `bytes` keep, if the file still draws it; refused when they are no DWG or DXF.
+pub(crate) fn whole(bytes: &[u8]) -> Result<Found, String> {
+    let mut quiet = kentos_formats::watch::Quiet;
+    let bridge = if bytes.starts_with(b"AC1") {
+        Some(kentos_dwg::bridge(bytes, &mut quiet).map_err(|e| e.message)?)
+    } else if kentos_kcad::sniff(bytes) == kentos_kcad::Sniff::Foreign {
+        None
+    } else {
+        return Err(NOT_A_DRAWING.to_owned());
+    };
+    let own = kentos_formats::dxf::own::read(bridge.as_ref().map_or(bytes, |b| b.dxf()));
+    if let Some(Ok(own)) = own {
+        let now = match &bridge {
+            Some(made) => {
+                kentos_dwg::read_bridge(made, &options(), &mut quiet).map_err(|e| e.message)?
+            }
+            None => kentos_formats::dxf::read(bytes, &options())?,
+        };
+        if digest(&now) == own.digest {
+            return Ok(Found::Own(Box::new(snapshot(&own.document)?)));
+        }
+    }
+    Ok(Found::Foreign(bridge))
 }
 
 #[cfg(test)]

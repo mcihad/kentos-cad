@@ -480,7 +480,7 @@ impl App {
         if self.session.is_running() {
             return Vec::new();
         }
-        all_line_commands(self.classic_names())
+        all_line_commands()
             // The user's own names too (keymap.rs, docs/adr/9308).
             .map(|(id, line)| {
                 crate::keymap::user_line(id, crate::module_names::names().line(id, line))
@@ -492,37 +492,25 @@ impl App {
 /// A row of the command line's list with the id of the command it runs.
 type Line = (&'static str, LineCommand<'static>);
 
-/// Every command as the command line lists it, with its command's id, made once; with the classic CAD
-/// names too when that profile is on (alias_profile.rs, docs/adr/0282).
-fn all_line_commands(classic: bool) -> impl Iterator<Item = Line> {
+/// Every command as the command line lists it, with its command's id, made once: by its own names and the standard
+/// ones (alias_profile.rs, docs/adr/9504), then the tools' methods that have a name.
+fn all_line_commands() -> impl Iterator<Item = Line> {
     static ALL: std::sync::OnceLock<Vec<Line>> = std::sync::OnceLock::new();
-    static CLASSIC: std::sync::OnceLock<Vec<Line>> = std::sync::OnceLock::new();
-    let list = if classic {
-        CLASSIC.get_or_init(|| {
-            catalog()
-                .commands()
-                .iter()
-                .map(|c| (c.id, crate::alias_profile::line_command(c, line_command(c))))
-                .chain(crate::alias_profile::method_lines())
-                .collect()
-        })
-    } else {
-        ALL.get_or_init(|| {
-            catalog()
-                .commands()
-                .iter()
-                .map(|c| (c.id, line_command(c)))
-                .collect()
-        })
-    };
-    list.iter().copied()
+    ALL.get_or_init(|| {
+        catalog()
+            .commands()
+            .iter()
+            .map(|c| (c.id, crate::alias_profile::line_command(c, line_command(c))))
+            .chain(crate::alias_profile::method_lines())
+            .collect()
+    })
+    .iter()
+    .copied()
 }
 
 fn line_command(command: &Command) -> LineCommand<'static> {
-    let others: &'static [&'static str] = command.aliases.get(1..).unwrap_or(&[]);
     // Listed like the ribbon's buttons: dimmed where the desktop does not run it yet.
     LineCommand::new(command.name(), command.title)
-        .aliases(others)
         .description(command.line_note)
         .icon(command.icon)
         .dimmed(command.standing != Standing::Runs)

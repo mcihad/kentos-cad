@@ -1,4 +1,4 @@
-//! What a zoning plan's project keeps beside its drawing (`.kcad` schema 250):
+//! What a zoning plan's project keeps beside its drawing:
 //! the user's symbol choices for a plan level and a use, which Sembolü karardan ver and the zoning check read before
 //! KentOS's table, and plan change drafts. A draft names the plan it changes, the drawing's revision it was made from,
 //! its reason (the plan report's justification) and, for each decision area it changes, a field's value before and
@@ -299,7 +299,7 @@ pub struct ZoningPlanData {
     pub symbols: Vec<ZoningSymbolPick>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drafts: Vec<PlanDraft>,
-    /// How the plan is worked out from its roads (the `.kcad`'s named extension `kentos.plan-parts`);
+    /// How the plan is worked out from its roads (the document's named extension `kentos.plan-parts`);
     /// absent: no plan was drawn so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub design: Option<PlanDesign>,

@@ -157,13 +157,14 @@ fn a_name_without_a_kind_gets_the_suggested_one() {
     assert_eq!(given("plan", "ev.dwg"), "plan.dwg");
     assert_eq!(given("A-101.v2", "ev.dxf"), "A-101.v2.dxf");
     assert_eq!(given("plan.DXF", "ev.dwg"), "plan.DXF");
+    // An earlier KentOS's project file is not made a drawing's name: the save refuses it.
     assert_eq!(given("plan.kcad", "ev.dwg"), "plan.kcad");
     // A new drawing is a DWG; one on a file keeps its kind.
     let mut app = app_with_drawing();
     let doc = app.document.as_mut().expect("a drawing");
     assert!(doc.suggested_file().1.ends_with(".dwg"));
-    doc.path = Some("/tmp/x/plan.kcad".into());
-    assert!(doc.suggested_file().1.ends_with(".kcad"));
+    doc.path = Some("/tmp/x/plan.dxf".into());
+    assert!(doc.suggested_file().1.ends_with(".dxf"));
 }
 
 /// “Kaydet ve kapat” whose save is refused at once must not close the drawing at a later, ordinary save.
@@ -196,9 +197,7 @@ fn what_other_programs_do_not_see_is_said_once() {
     let dir = scratch("cad-save-unseen");
     let sample = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/kcad/v2/modules.kcad");
     let mut app = app_with_drawing();
-    let mut doc = Document::read(&sample).expect("the sample");
-    doc.path = None;
-    app.document = Some(doc);
+    app.document = Some(crate::files_testing::fixture(sample));
     app.picker = Picker::File(dir.join("ev.dwg"));
     let said = |app: &App| {
         app.log
@@ -213,5 +212,76 @@ fn what_other_programs_do_not_see_is_said_once() {
     save(&mut app);
     assert!(!app.document.as_ref().expect("a drawing").dirty());
     assert_eq!(said(&app), 1, "not again");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A project file of an earlier KentOS is no drawing: refused where a file is opened (Aç, a tab, a recent file, the
+/// command line, a reference) and where one is saved, with what to do; nothing is written or replaced.
+#[test]
+fn a_kcad_is_neither_opened_nor_saved() {
+    use crate::opening::{Event as Opening, Purpose};
+    let dir = scratch("cad-save-kcad");
+    let old = dir.join("plan.kcad");
+    let bytes = include_bytes!("../../../../fixtures/kcad/v2/blocks.kcad");
+    std::fs::write(&old, bytes).expect("a copy");
+    let refused = "açılabilir bir DWG, DXF ya da NCZ çizimi değil";
+
+    let mut app = app_with_drawing();
+    let front = app.document.as_ref().map(|d| d.session);
+    // Aç, answered by the dialog and by a file already chosen.
+    let opens: [fn(&mut App, std::path::PathBuf) -> iced::Task<Message>; 4] = [
+        |app, path| app.update(Message::Opening(Opening::Picked(Some(path)))),
+        |app, path| app.update(Message::Opening(Opening::PickedTab(Some(path)))),
+        |app, path| app.start_opening(path, Purpose::File),
+        |app, path| {
+            app.picker = Picker::File(path);
+            app.update(Message::Run("file.open"))
+        },
+    ];
+    for open in opens {
+        let task = open(&mut app, old.clone());
+        drive(&mut app, task);
+        assert!(last_said(&app).contains(refused), "{}", last_said(&app));
+        assert!(app.opening_view().is_some(), "Çizim açılamadı");
+        let _ = app.update(Message::Opening(Opening::Cancel));
+        assert_eq!(app.document.as_ref().map(|d| d.session), front);
+        assert_eq!(app.doc_tabs.count(true), 1, "no tab for it");
+    }
+    // Dropped on the window.
+    let task = app.update(Message::FileDropped(old.clone()));
+    drive(&mut app, task);
+    assert!(
+        last_said(&app).contains("“plan.kcad” açılmaz") && last_said(&app).contains("DWG, DXF, NCZ"),
+        "{}",
+        last_said(&app)
+    );
+    assert_eq!(app.document.as_ref().map(|d| d.session), front);
+    // Named on the command line.
+    let (mut started, task) = App::boot(Some(old.clone()));
+    drive(&mut started, task);
+    assert!(started.document.is_none());
+    assert!(
+        last_said(&started).contains(refused),
+        "{}",
+        last_said(&started)
+    );
+
+    // Farklı kaydet: over it, and as a new one.
+    edit(&mut app);
+    for path in [old.clone(), dir.join("yeni.kcad"), dir.join("yeni.KCAD")] {
+        app.picker = Picker::File(path);
+        let task = app.update(Message::Run("file.saveAs"));
+        drive(&mut app, task);
+        assert!(
+            last_said(&app).contains("KentOS çizimi DWG ya da DXF olarak yazar"),
+            "{}",
+            last_said(&app)
+        );
+        assert!(app.saving.is_none());
+        let doc = app.document.as_ref().expect("a drawing");
+        assert!(doc.dirty() && doc.path.is_none());
+    }
+    assert_eq!(names(&dir), ["plan.kcad"]);
+    assert!(std::fs::read(&old).expect("there") == bytes);
     let _ = std::fs::remove_dir_all(&dir);
 }

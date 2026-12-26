@@ -48,7 +48,7 @@ class TagLevels(unittest.TestCase):
                 doc.undo();self.assertEqual(doc.to_bytes(),before)
                 doc.redo();self.assertEqual(doc.to_bytes(),after)
                 with tempfile.TemporaryDirectory() as folder:
-                    path=Path(folder)/'levels.kcad';doc.save(path)
+                    path=Path(folder)/'levels.dxf';doc.save(path)
                     self.assertEqual(cad.Document.open(path).to_bytes(),after)
 
     def test_missing_floor_atomic_even_with_explicit_tags_and_unknown_host_excluded(self):

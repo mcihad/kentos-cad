@@ -518,7 +518,7 @@ pub fn pins_problem(pins: &[LabelPin]) -> Option<String> {
 
 impl LabelStyle {
     /// Whether it has any of the label engine's fields
-    /// (`.kcad` schema 36): only such a style is checked whole (an old one
+    ///: only such a style is checked whole (an old one
     /// keeps the old readers' leniency).
     pub fn has_engine_fields(&self) -> bool {
         self.text.is_some()

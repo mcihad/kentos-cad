@@ -220,10 +220,10 @@ fn pointed_scenes() -> Vec<Pointed> {
             |app| app.tab = "home",
             |s, app| open_split(s, app, "select"),
         ),
-        // docs/adr/0142: Kot ver's three ways, the list of its split button (Düzenle, a CBS project's).
+        // docs/adr/0142: Kot ver's three ways, the list of its split button (Ek araçlar).
         (
             "kot-ver-yontemler",
-            |app| app.tab = "edit",
+            |app| app.tab = "extras",
             |s, app| open_split(s, app, "setElevation"),
         ),
     ];
@@ -232,15 +232,18 @@ fn pointed_scenes() -> Vec<Pointed> {
 }
 
 #[cfg(test)]
-/// The ribbon tabs the new tools sit in: a CAD project's Değiştir, a CBS
-/// project's Düzenle and Harita.
+/// The ribbon's tabs.
 fn ribbon_scenes() -> Vec<Scene> {
     vec![
-        ("serit-degistir", |app| {
-            crate::files_testing::make_cad(app);
-            app.tab = "modify";
-        }),
-        ("serit-duzenle", |app| app.tab = "edit"),
+        ("serit-giris", |app| app.tab = "home"),
+        ("serit-ekle", |app| app.tab = "insert"),
+        ("serit-aciklama", |app| app.tab = "annotate"),
+        ("serit-parametrik", |app| app.tab = "parametric"),
+        ("serit-yonet", |app| app.tab = "manage"),
+        ("serit-cikti", |app| app.tab = "output"),
+        ("serit-ek-araclar", |app| app.tab = "extras"),
+        ("serit-mimari", |app| app.tab = "arch"),
+        ("serit-belge", |app| app.tab = "archDocs"),
         // docs/adr/0165's 12 Oct addendum: a CAD project's axes stay at the bottom left with 0,0 in the view's middle.
         ("cad-eksen-simgesi", |app| {
             crate::files_testing::make_cad(app);
@@ -256,7 +259,6 @@ fn ribbon_scenes() -> Vec<Scene> {
         }),
         // docs/adr/0165's “ifadeler çizim biriminde” addendum: a label's `$alan` in mm² beside Öznitelikler.
         ("cad-mm-etiket", mm_labels),
-        ("serit-harita", |app| app.tab = "map"),
         // docs/adr/0141: two zooms in and a step back, so that Önceki and Sonraki görünüm are both on.
         ("serit-gorunum", |app| {
             app.tab = "view";
@@ -380,7 +382,6 @@ fn scenes() -> Vec<Scene> {
     all.extend(crate::explode_scenes::scenes());
     all.extend(crate::open_health::scenes());
     all.extend(crate::import_decision_scenes::scenes());
-    all.extend(crate::recover_file::scenes());
     all.extend(crate::office_palettes::scenes());
     all.extend(crate::standard_install::scenes());
     all.extend(crate::table_style_window::scenes());

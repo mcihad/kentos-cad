@@ -2652,6 +2652,7 @@ dependencies = [
  "kentos-formats",
  "kentos-formula",
  "kentos-geometry-core",
+ "kentos-headless",
  "kentos-ifc",
  "kentos-image-edit",
  "kentos-kcad",

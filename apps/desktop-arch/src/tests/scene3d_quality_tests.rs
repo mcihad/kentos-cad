@@ -197,14 +197,17 @@ fn measured_roof(app: &mut App) {
     m.done.push(Measured::Angle { a, at: c, b: d });
 }
 
-/// A drawing's 3D bodies by size (a probe run by hand: `KENTOS_PROBE_KCAD=<file>`), with the IFC written beside it.
+/// A drawing's 3D bodies by size (a probe run by hand: `KENTOS_PROBE_DRAWING=<file>`), with the IFC written beside it.
 #[test]
 #[ignore = "a probe of a drawing given by hand"]
 fn probe_bodies() {
-    let Ok(path) = std::env::var("KENTOS_PROBE_KCAD") else {
+    let Ok(path) = std::env::var("KENTOS_PROBE_DRAWING") else {
         return;
     };
-    let snapshot = kentos_kcad::decode(&std::fs::read(&path).expect("the file")).expect("decodes");
+    let snapshot = crate::document::Document::read(std::path::Path::new(&path))
+        .expect("the file")
+        .model
+        .to_snapshot_v2();
     let mut app = open(snapshot);
     let doc = &app.document.as_ref().expect("the drawing").model;
     let (building, _) = kentos_native_application::arch_ifc::building(doc, "", "KentOS Mimari");

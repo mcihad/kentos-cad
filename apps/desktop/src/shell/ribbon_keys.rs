@@ -552,12 +552,12 @@ mod tests {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.keyTips"));
         assert_eq!(app.key_tips.as_ref().map(|t| t.level), Some(Level::Tabs));
-        // Kaydet is the only usable one of the fixed three (nothing to undo yet).
-        assert_eq!(tip(&app, TipKey::Quick("file.save")), Some("1".into()));
+        // Yeni, Aç, Kaydet: the usable ones are numbered in the bar's order (nothing to undo yet).
+        assert_eq!(tip(&app, TipKey::Quick("file.save")), Some("3".into()));
         assert_eq!(tip(&app, TipKey::Quick("edit.undo")), None);
-        // Dosya and Değiştir share D, Mimari and the rest have a letter of their own.
-        assert_eq!(tip(&app, TipKey::Tab("file")), Some("DO".into()));
-        assert_eq!(tip(&app, TipKey::Tab("modify")), Some("DE".into()));
+        // Ekle and Ek araçlar share E, Mimari and the rest have a letter of their own.
+        assert_eq!(tip(&app, TipKey::Tab("insert")), Some("EK".into()));
+        assert_eq!(tip(&app, TipKey::Tab("extras")), Some("EA".into()));
         assert_eq!(tip(&app, TipKey::Tab("arch")), Some("M".into()));
         assert_eq!(tip(&app, TipKey::Tab("output")), Some("C".into()));
         assert_eq!(tip(&app, TipKey::Tab("view")), Some("GO".into()));
@@ -581,11 +581,11 @@ mod tests {
             app.key_tips.as_ref().map(|t| t.level),
             Some(Level::Controls)
         );
-        // Çizgi is its family's button (usage review G30-44): its top runs the line, its arrow lists the family.
-        let line = tip(&app, TipKey::SplitTop("lines")).expect("Çizgi has a tip");
+        // Çizgi runs at once; Daire is a family: its arrow lists the ways.
+        let line = tip(&app, TipKey::Command("tool.line")).expect("Çizgi has a tip");
         assert!(
-            tip(&app, TipKey::SplitArrow("lines")).is_some(),
-            "Çizgi ▾ has a tip"
+            tip(&app, TipKey::SplitArrow("circle")).is_some(),
+            "Daire ▾ has a tip"
         );
         for c in line.chars() {
             letter(&mut app, &c.to_string());
@@ -600,11 +600,11 @@ mod tests {
     fn esc_backspace_and_a_click_go_back_or_away() {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.keyTips"));
-        // D: Dosya and Değiştir both start with it.
-        letter(&mut app, "d");
-        assert_eq!(app.key_tips.as_ref().map(|t| t.typed.as_str()), Some("D"));
+        // E: Ekle and Ek araçlar both start with it.
+        letter(&mut app, "e");
+        assert_eq!(app.key_tips.as_ref().map(|t| t.typed.as_str()), Some("E"));
         let dim = app.key_tip(&TipKey::Tab("arch")).expect("Mimari's tip");
-        assert!(dim.dim, "what does not start with D dims");
+        assert!(dim.dim, "what does not start with E dims");
         named(&mut app, Named::Backspace);
         assert_eq!(app.key_tips.as_ref().map(|t| t.typed.as_str()), Some(""));
         letter(&mut app, "c");
@@ -644,10 +644,10 @@ mod tests {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("view.ribbonCollapse"));
         assert!(app.ribbon_collapsed);
-        let _ = app.update(Message::RibbonTab("modify"));
+        let _ = app.update(Message::RibbonTab("extras"));
         assert!(app.ribbon_peek, "the tab opens over the drawing");
-        assert_eq!(app.shown_tab(), "modify");
-        let _ = app.update(Message::RibbonTab("modify"));
+        assert_eq!(app.shown_tab(), "extras");
+        let _ = app.update(Message::RibbonTab("extras"));
         assert!(!app.ribbon_peek, "the same tab closes it");
         let _ = app.update(Message::RibbonTab("view"));
         let _ = app.update(Message::Run("tool.line"));
@@ -737,7 +737,7 @@ mod screens {
                         }
                         "katli-acik" => {
                             let _ = app.update(Message::Run("view.ribbonCollapse"));
-                            let _ = app.update(Message::RibbonTab("modify"));
+                            let _ = app.update(Message::RibbonTab("extras"));
                         }
                         _ => {
                             let _ = app.update(Message::Run("view.ribbonCollapse"));

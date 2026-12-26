@@ -759,7 +759,7 @@ mod tests {
     fn a_drawing_opens_on_the_level_and_view_it_was_saved_with() {
         use crate::files_testing::{drive, scratch};
         let dir = scratch("active-level");
-        let path = dir.join("katlar.kcad");
+        let path = dir.join("katlar.dxf");
         let mut app = levelled();
         wall(&mut app);
         let save = |app: &mut App| {
@@ -767,9 +767,10 @@ mod tests {
             drive(app, task);
         };
         let kept = |path: &std::path::Path| {
-            let arch = kentos_kcad::decode(&std::fs::read(path).expect("file"))
+            let arch = crate::document::Document::read(path)
                 .expect("reads")
-                .settings
+                .settings()
+                .clone()
                 .arch
                 .expect("arch");
             (arch.active_level, arch.level_view)

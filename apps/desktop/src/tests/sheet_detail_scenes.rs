@@ -72,7 +72,7 @@ fn sheet(id: &str, name: &str, item: &str, overrides: serde_json::Value) -> serd
 fn plan_with_overrides(app: &mut App) -> Option<kentos_domain::Slot> {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
-    send(app, Event::Picked(Purpose::Attach, Some(fixture("xref/v1/plan.kcad"))));
+    send(app, Event::Picked(Purpose::Attach, Some(crate::files_testing::drawing_file(fixture("xref/v1/plan.kcad")))));
     send(app, Event::Name("Plan".into()));
     send(app, Event::Mode(Mode::Attach));
     send(app, Event::InPlace);

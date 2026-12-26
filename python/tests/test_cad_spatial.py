@@ -51,7 +51,7 @@ class CadSpatial(unittest.TestCase):
                     self.compare(self.entities(doc),case['expected'])
                     doc.redo()
                     self.compare(self.entities(doc),moved)
-                    native = Path(folder)/f"{case['name']}.kcad"
+                    native = Path(folder)/f"{case['name']}.dxf"
                     doc.save(native)
                     back = cad.Document.open(native)
                     self.compare(self.entities(back),moved)

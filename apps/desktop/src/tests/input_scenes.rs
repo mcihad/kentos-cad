@@ -321,6 +321,8 @@ fn grip_mode_keys(app: &mut App) {
         text: Some("d".into()),
         repeat: false,
     }));
+    // The letter is in the command line; Enter gives it.
+    let _ = app.update(Message::CommandSubmitted);
 }
 
 /// docs/adr/0281: names typed in the command line: “ci” several commands start with (said with them), “orta ha”

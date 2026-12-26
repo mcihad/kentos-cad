@@ -26,7 +26,14 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 
 ## Şerit
 
-- Bir komut ana sekmelerde bir kez geçer; Giriş en sık işleri taşır, uzman sekme tam takımı taşır. (0622 §3)
+- Sekmeler yaygın CAD düzenindedir: Giriş, Ekle, Açıklama, Parametrik, Görünüm, Yönet, Çıktı, Ek araçlar; sonra
+  Mimari ve Belge ve teslim. Giriş'in grupları Çizim, Değiştir, Açıklama, Katmanlar, Blok, Özellikler, Yardımcı
+  araçlar, Pano'dur. (9504)
+- Bir komut Giriş'te ve uzman sekmesinde birlikte bulunabilir. Bir sekmede en çok 40 düğme görünür; köşe listeleri
+  sayılmaz. (9504, 0622 §3'ün yerine)
+- Dosya işleri uygulama menüsündedir. Hızlı erişim: Yeni, Aç, Kaydet, Farklı kaydet, Yazdır, Geri al, Yinele. (9504)
+- Çizgi, yazı, ölçü, blok ve karışık seçimde ekrandaki sekme değişmez, seçimin sekmesi yanında durur. Tarama, resim ve
+  Mimari'nin nesneleri kendi sekmesini öne getirir: araçları yalnız oradadır. (9504)
 - Düğme yazılıdır: ikon ve ad birlikte görünür. (0622 §3)
 - Seçim, türüne göre bağlamsal sekme açar; seçimin sayısını ve komutlarını da orası taşır. (0622 §4, 0089)
 - Mimari'nin iki sekmesi vardır: Mimari (Duvar, Yerleştir, Mahal ve donatı, Düzenle, Proje) ve Belge ve teslim. (0658,
@@ -93,3 +100,20 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 - Hakkında penceresi modülün adını, logosunu ve sürümünü gösterir; ikon ve logo tek kaynaktandır. (0819)
 - Yaklaşık alınacak nesneler birincil düğmenin basışıyla kabul edilir; pasif düğme nedenini yanında söyler. (9405)
 - Kullanıcının okuduğu metinde başka uygulama adı ve ADR atfı yoktur; bekçi sınaması denetler. (9304)
+
+## Standart CAD düzeni (9504)
+
+Başka bir CAD programından gelen kişi komut adlarını, tuşları ve şeridi bildiği yerde bulur (sahibin isteği, 26 Aralık
+2026). Arayüzde başka programın adı geçmez.
+
+**Kaynaklar:** AutoCAD 2026 yardımı, kökü `https://help.autodesk.com/cloudhelp/2026/ENU/`: kısayol tuşları
+`AutoCAD-Customization/files/GUID-B6A9C126-230D-47F5-8973-464BC80E3736.htm`, takma ad dosyası
+`AutoCAD-DidYouKnow/files/GUID-D2B4BF16-B1F7-4EF2-89AF-88ACE85FAD73.htm`, komut penceresi
+`AutoCAD-Core/files/GUID-BB0C3E79-66AF-4557-9140-D31B4CF3C9CF.htm`. Yardım takma ad listesinin kendisini yazmaz; liste
+herkese açık üç kopyanın karşılaştırılmasından çıkarıldı. Türkçe sekme ve grup adları KentOS'un çevirisidir, resmî bir
+Türkçe sürüm yoktur.
+
+| Kanal | Var/yok | Gerekçe |
+|---|---|---|
+| Masaüstü | var | ad, tuş ve şerit |
+| Python, MCP, ajan, eklenti | yok | komutlar anlamsal kimliğiyle çağrılır; ad ve tuş yalnız arayüzündür, yapılan iş değişmez |

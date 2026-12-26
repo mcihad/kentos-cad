@@ -21,7 +21,7 @@ fn opened(server: &mut Server, tag: &str) -> (Value, Vec<String>) {
     setup["uids"] = json!(uids);
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_value(setup).unwrap();
     let path = std::env::temp_dir().join(format!(
-        "kentos-vertex-join-{tag}-{}.kcad",
+        "kentos-vertex-join-{tag}-{}.dxf",
         std::process::id()
     ));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();

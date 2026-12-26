@@ -251,7 +251,7 @@ impl App {
             None => container(
                 EmptyState::new(Icon::Document, "Açık çizim yok")
                     .description(
-                        "Kaydedilmiş bir KentOS çizimini (.kcad) açın. Orta tuşla \
+                        "Bir DWG ya da DXF çizimi açın. Orta tuşla \
                          sürükleyerek kaydırın, tekerlekle imlecin olduğu yere yakınlaştırın; orta tuşa \
                          çift tıklamak tümünü gösterir.",
                     )

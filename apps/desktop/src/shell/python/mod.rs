@@ -730,11 +730,9 @@ impl App {
         )?;
         if method == "summary"
             && let Some(fields) = answer.as_object_mut()
+            && let Some(path) = &doc.path
         {
-            if let Some(path) = &doc.path {
-                fields.insert("path".into(), json!(path.display().to_string()));
-            }
-            fields.insert("legacy".into(), json!(doc.legacy));
+            fields.insert("path".into(), json!(path.display().to_string()));
         }
         Ok(answer)
     }

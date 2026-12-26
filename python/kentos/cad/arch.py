@@ -1060,12 +1060,12 @@ class _ArchExceptions(LocalCommand[ArchExceptions, ArchExceptionsEdited, ArchExc
     değişince düşer), unmark (İstisnayı kaldır: keys istisnaların anahtarları), prune
     (İstisnaları temizle: bulgusu artık olmayanlar). audit bulguları bulan denetimin
     girdisidir (yok: bütün gruplar, varsayılan eşikler, profilsiz); within ve exceptions
-    okunmaz. İstisnalar projenin ayarıdır (arch.auditExceptions, KCAD 130). Retler:
-    invalid_input (anahtar yok ya da yineleniyor, not 1000 karakterden uzun), denetimin
-    retleri audit. yoluyla, finding_not_found (keys[i]: bulgu ya da istisna yok). Zaten
-    öyle olanlar değişmez, değişen yoksa adım yazılmaz. Çıktı değişen anahtarlar
-    (changed), istisna sayısı ve revizyon. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    okunmaz. İstisnalar projenin ayarıdır (arch.auditExceptions). Retler: invalid_input
+    (anahtar yok ya da yineleniyor, not 1000 karakterden uzun), denetimin retleri audit.
+    yoluyla, finding_not_found (keys[i]: bulgu ya da istisna yok). Zaten öyle olanlar
+    değişmez, değişen yoksa adım yazılmaz. Çıktı değişen anahtarlar (changed), istisna
+    sayısı ve revizyon. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir
+    şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.arch.exceptions"
@@ -1097,8 +1097,8 @@ class _ArchExceptions(LocalCommand[ArchExceptions, ArchExceptionsEdited, ArchExc
         (İstisnayı kaldır: keys istisnaların anahtarları), prune (İstisnaları temizle:
         bulgusu artık olmayanlar). audit bulguları bulan denetimin girdisidir (yok: bütün
         gruplar, varsayılan eşikler, profilsiz); within ve exceptions okunmaz. İstisnalar
-        projenin ayarıdır (arch.auditExceptions, KCAD 130). Retler: invalid_input (anahtar
-        yok ya da yineleniyor, not 1000 karakterden uzun), denetimin retleri audit. yoluyla,
+        projenin ayarıdır (arch.auditExceptions). Retler: invalid_input (anahtar yok ya da
+        yineleniyor, not 1000 karakterden uzun), denetimin retleri audit. yoluyla,
         finding_not_found (keys[i]: bulgu ya da istisna yok). Zaten öyle olanlar değişmez,
         değişen yoksa adım yazılmaz. Çıktı değişen anahtarlar (changed), istisna sayısı ve
         revizyon. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey

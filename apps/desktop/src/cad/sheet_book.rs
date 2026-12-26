@@ -1,5 +1,5 @@
 //! The open project's sheet book (docs/adr/0251): the book is the project's,
-//! in its file (`.kcad` schema 44), not this device's.
+//! in its file (the document's schema 44), not this device's.
 //!
 //! - A drawing opened, or its book changed by something else (a sync, a
 //!   script): the designer shows the drawing's book. One the sheet core does

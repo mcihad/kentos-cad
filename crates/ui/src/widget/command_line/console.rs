@@ -57,6 +57,8 @@ pub(super) struct Console<'a, Message> {
     pub(super) space_submits: bool,
     /// Öneriler açıkken Esc yazılanı da siler.
     pub(super) escape_clears: bool,
+    /// Yazılan tam bir addır (`CommandLine::exact`).
+    pub(super) exact: bool,
 }
 
 impl<'a, Message: Clone + 'a> Console<'a, Message> {
@@ -124,6 +126,8 @@ impl<'a, Message: Clone + 'a> Console<'a, Message> {
         shell: &mut Shell<'_, Message>,
     ) -> bool {
         let open = self.is_open(state);
+        // The name as typed, not the row the list put first.
+        let as_typed = self.exact && state.highlighted.is_none();
 
         match key {
             Named::ArrowDown | Named::ArrowUp if open => {
@@ -171,7 +175,7 @@ impl<'a, Message: Clone + 'a> Console<'a, Message> {
                 let text = self.suggestions[self.highlighted(state)].text();
                 self.set_value(state, text, shell);
             }
-            Named::Enter if open => {
+            Named::Enter if open && !as_typed => {
                 accept(
                     &self.suggestions[self.highlighted(state)],
                     &self.callbacks,
@@ -179,7 +183,7 @@ impl<'a, Message: Clone + 'a> Console<'a, Message> {
                 );
                 state.close_list();
             }
-            Named::Space if open && self.space_submits => {
+            Named::Space if open && self.space_submits && !as_typed => {
                 accept(
                     &self.suggestions[self.highlighted(state)],
                     &self.callbacks,

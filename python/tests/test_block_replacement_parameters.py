@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def drawing():
-    doc = cad.Document.open(ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad")
+    doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad").read_bytes())
     return doc, doc.blocks()[0], next(doc.entities()).uid
 
 

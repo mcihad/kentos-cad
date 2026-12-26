@@ -98,9 +98,9 @@ fn marks_read_their_sheets_numbers_print_with_embedded_fonts_and_break_when_the_
         "name": "İşaretler", "srid": 0, "drawingUnit": "m", "plotScale": 100
     }))
     .expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("isaretler.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("isaretler.dxf");
+    made.save(Some(&path)).expect("written");
     let (mut app, _) = App::boot(None);
     let doc = Document::read(&path).expect("opens");
     let task = app.update(Message::Opened(Some(Ok(Box::new(doc)))));

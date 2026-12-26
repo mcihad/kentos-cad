@@ -21,10 +21,10 @@ fn data_extraction_reads_its_sources_only_and_its_table_keeps_the_recipe() {
         &folder.display().to_string(),
     );
     let snapshot = serde_json::from_str(&setup).expect("the drawing reads");
-    let path = dir.join("kat1.kcad");
+    let path = dir.join("kat1.dxf");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).expect("encodes")).unwrap();
-    let saved = dir.join("saved.kcad");
-    let sources = [folder.join("kat2.kcad"), folder.join("aciklama.csv")];
+    let saved = dir.join("saved.dxf");
+    let sources = [folder.join("kat2.dxf"), folder.join("aciklama.csv")];
     let before_sources: Vec<Vec<u8>> = sources.iter().map(|p| std::fs::read(p).unwrap()).collect();
     let mut server = Server::new();
     let drawing =

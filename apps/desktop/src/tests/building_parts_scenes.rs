@@ -371,11 +371,11 @@ mod pdf {
     fn the_reveal_and_the_tee_on_paper() {
         let dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
         std::fs::create_dir_all(&dir).expect("the shots directory");
-        let project = json!({ "name": "Söve", "workspace": "cad", "coords": "local", "drawingUnit": "m", "plotScale": 50 });
+        let project = json!({ "name": "Söve", "drawingUnit": "m", "plotScale": 50 });
         let choices = kentos_headless::new_drawing(&project).expect("the choices");
-        let made = kentos_headless::Session::new(&choices).expect("a new project");
-        let path = dir.join("yapi-bilesen-pdf.kcad");
-        std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+        let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+        let path = dir.join("yapi-bilesen-pdf.dxf");
+        made.save(Some(&path)).expect("written");
         let (mut app, _) = App::boot(None);
         let doc = Document::read(&path).expect("opens");
         let task = app.update(Message::Opened(Some(Ok(Box::new(doc)))));

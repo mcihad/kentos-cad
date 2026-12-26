@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The ribbon's rules, read from the catalog (docs/adr/arayuz.md). Every tab of the ribbon:
 
-- holds at most 40 commands: its buttons (a split or a drop-down is one) and the commands under its groups' corners;
+- shows at most 40 buttons (a split or a drop-down is one); what its groups keep under their corners is not counted;
 - has no group of a single button: a group is large buttons or full columns of three small ones;
 - has no run of small buttons that leaves a column half empty (the kit gives the first one or two the large form, the
   catalog says so itself);
@@ -120,7 +120,7 @@ class Ribbon:
 
 
 def count(tab):
-    return sum(len(g["items"]) + sum(1 for k, _ in g["corner"] if k == "command") for g in tab["groups"])
+    return sum(len(g["items"]) for g in tab["groups"])
 
 
 def broken(ribbon, contextual=False):
@@ -130,7 +130,7 @@ def broken(ribbon, contextual=False):
         where = f"{tab['label']}"
         total = count(tab)
         if not contextual and total > MOST:
-            out.append(f"{where}: {total} komut (en çok {MOST})")
+            out.append(f"{where}: {total} düğme (en çok {MOST})")
         labels = Counter(i["label"] for g in tab["groups"] for i in g["items"] if i["kind"] != "builtin")
         for label, n in labels.items():
             if n > 1:
@@ -163,7 +163,7 @@ def broken(ribbon, contextual=False):
 
 def report(ribbon):
     for tab in ribbon.tabs:
-        print(f"  {tab['label']:14} {count(tab):3} komut, {len(tab['groups'])} grup")
+        print(f"  {tab['label']:14} {count(tab):3} düğme, {len(tab['groups'])} grup")
         for g in tab["groups"]:
             corner = sum(1 for k, _ in g["corner"] if k == "command")
             names = ", ".join(i["label"] + ("*" if i["size"] in ("large", "lead") else "") for i in g["items"])

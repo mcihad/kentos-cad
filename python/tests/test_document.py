@@ -10,6 +10,7 @@ import warnings
 from pathlib import Path
 
 import kentos.cad as cad
+from drawing_files import kcad, read_file
 
 SQUARE = [(423500, 4512300), (423520, 4512300), (423520, 4512312.5), (423500, 4512312.5)]
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,7 +57,7 @@ class Acceptance(unittest.TestCase):
         self.assertEqual(doc.entity(made.uid).entity.layer_id, target.id)
 
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "ada.kcad"
+            path = Path(tmp) / "ada.dxf"
             saved = doc.save(path)
             self.assertEqual(saved.path, path)
             self.assertGreater(saved.bytes, 0)
@@ -72,19 +73,14 @@ class Acceptance(unittest.TestCase):
     def test_the_sheet_book_is_kept_by_open_and_save(self) -> None:
         """The project's sheet book (docs/adr/0251) goes with the drawing: opened, edited and saved, the file still
         holds it bit for bit, as the independent reader (tools/kcad/kcad.py) reads it."""
-        import sys
-
-        sys.path.insert(0, str(ROOT / "tools/kcad"))
-        import kcad  # noqa: PLC0415  (the independent reader)
-
         sample = ROOT / "fixtures/kcad/v2/sheets.kcad"
         want = kcad.read(sample.read_bytes())[1]["sheets"]
-        doc = cad.Document.open(sample)
+        doc = cad.Document.from_bytes(sample.read_bytes())
         cad.point.create(doc, layer_id=doc.active_layer, p=(500010, 4400010))
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "paftali.kcad"
+            path = Path(tmp) / "paftali.dxf"
             doc.save(path)
-            got = kcad.read(path.read_bytes())[1]
+            got = read_file(path)[1]
         self.assertEqual(got["sheets"], want)
         self.assertEqual(len(got["entities"]), 2)
 
@@ -123,7 +119,7 @@ class Groups(unittest.TestCase):
                 with doc.group("İç"):
                     pass
             with self.assertRaises(cad.Busy):
-                doc.save(Path(tempfile.gettempdir()) / "kentos-hic-yazilmaz.kcad")
+                doc.save(Path(tempfile.gettempdir()) / "kentos-hic-yazilmaz.dxf")
 
 
 class Refusals(unittest.TestCase):
@@ -160,20 +156,24 @@ class Refusals(unittest.TestCase):
         self.assertEqual(caught.exception.code, "layer_locked")
         self.assertEqual(doc.revision, before)
 
-    def test_an_old_file_is_read_and_saved_only_to_a_new_path(self) -> None:
-        setup = FIXTURE["setup"]
+    def test_a_kcad_file_is_neither_opened_nor_written(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            old = Path(tmp) / "eski.kcad"
-            old.write_text(json.dumps(setup), encoding="utf-8")
-            doc = cad.Document.open(old)
-            self.assertTrue(doc.info().legacy)
-            with self.assertRaises(cad.FileError) as caught:
-                doc.save()
-            self.assertEqual(caught.exception.code, "legacy_file")
-            saved = doc.save(Path(tmp) / "yeni.kcad")
-            self.assertFalse(doc.info().legacy)
-            self.assertEqual(doc.save().path, saved.path, "then it saves where it went")
-            self.assertEqual(old.read_text(encoding="utf-8"), json.dumps(setup), "the old file is as it was")
+            path = Path(tmp) / "eski.kcad"
+            path.write_bytes(new().to_bytes())
+            held = path.read_bytes()
+            with self.assertRaises(cad.FileError) as opened:
+                cad.Document.open(path)
+            self.assertEqual(opened.exception.code, "file_unreadable")
+            self.assertIn("DWG, DXF ve NCZ", str(opened.exception))
+            doc = new()
+            for target in (path, Path(tmp) / "yeni.kcad"):
+                with self.subTest(target=target.name), self.assertRaises(cad.FileError) as saved:
+                    doc.save(target)
+                self.assertEqual(saved.exception.code, "invalid_file_path")
+                self.assertIn("DWG ya da DXF", str(saved.exception))
+            self.assertIsNone(doc.info().path, "a refused save gives the drawing no file")
+            self.assertEqual(path.read_bytes(), held)
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["eski.kcad"])
 
     def test_the_hosts_refusals_are_typed(self) -> None:
         doc = new()
@@ -192,7 +192,7 @@ class Refusals(unittest.TestCase):
         with self.assertRaises(cad.UnknownSystem):
             cad.Document.new(srid=4)
         with self.assertRaises(cad.FileError):
-            cad.Document.open("/yok/boyle/bir/dosya.kcad")
+            cad.Document.open("/yok/boyle/bir/dosya.dxf")
         with self.assertRaises(cad.FileError):
             cad.Document.from_bytes(b"bu bir cizim degil")
 

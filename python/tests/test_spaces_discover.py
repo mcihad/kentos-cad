@@ -31,7 +31,7 @@ class DiscoverSpaces(unittest.TestCase):
         self.assertFalse(cad.spaces.discover(doc,layer_id='cizim',level='zemin').uids)
         doc.undo();self.assertEqual(len(doc),2);doc.redo()
         with tempfile.TemporaryDirectory() as temp:
-            path=Path(temp)/'rooms.kcad';doc.save(path);opened=cad.Document.open(path)
+            path=Path(temp)/'rooms.dxf';doc.save(path);opened=cad.Document.open(path)
             self.assertEqual({u:opened.entity(u).entity for u in rooms},rooms)
             self.assertEqual({u:opened.entity(u).entity for u in original},original)
             self.assertEqual(opened.info().units.drawing.value,'mm')

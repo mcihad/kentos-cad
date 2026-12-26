@@ -42,7 +42,7 @@ class WallContours(unittest.TestCase):
             doc.undo();self.assertEqual([doc.entity(u).entity for u in sources],original)
             doc.redo();self.assertEqual([doc.entity(u).entity for u in made.uids],expected)
             with tempfile.TemporaryDirectory() as tmp:
-                path=Path(tmp)/'mixed.kcad';doc.save(path);back=cad.Document.open(path)
+                path=Path(tmp)/'mixed.dxf';doc.save(path);back=cad.Document.open(path)
                 # KCAD preserves UUIDs; local numeric slots compact after deletion.
                 semantic=lambda e:{k:v for k,v in e.to_json().items() if k!='id'}
                 self.assertEqual(set(r.uid for r in back.entities()),set(made.uids)|(set(sources) if keep else set()))
@@ -83,7 +83,7 @@ class WallContours(unittest.TestCase):
                     doc.undo();self.assertEqual(len(doc),1)
                     doc.redo();self.assertEqual(doc.entity(first.output.uids[0]).entity,made)
                     with tempfile.TemporaryDirectory() as tmp:
-                        path=Path(tmp)/'contour.kcad';doc.save(path);back=cad.Document.open(path)
+                        path=Path(tmp)/'contour.dxf';doc.save(path);back=cad.Document.open(path)
                         self.assertEqual(back.entity(source).entity,original)
                         self.assertEqual(back.entity(first.output.uids[0]).entity,made)
                         self.assertEqual(back.info().settings.plot_scale,100)
@@ -118,7 +118,7 @@ class WallContours(unittest.TestCase):
         door=cad.openings.create(doc,layer_id=doc.active_layer,openings=[cad.NewOpening(host=divider,at=1.5,width=.9,form='door')]).uids[0]
         self.assertEqual(doc.entity(door).entity.host,divider)
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'shared.kcad';doc.save(path);back=cad.Document.open(path)
+            path=Path(tmp)/'shared.dxf';doc.save(path);back=cad.Document.open(path)
             self.assertEqual(back.entity(door).entity.host,divider)
             self.assertEqual([back.entity(u).entity for u in sources],before)
             unchanged=back.to_bytes()
@@ -156,7 +156,7 @@ class WallContours(unittest.TestCase):
         self.assertEqual(error.exception.code,'level_not_found')
         self.assertEqual(doc.to_bytes(),before)
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'levels.kcad';doc.save(path);back=cad.Document.open(path)
+            path=Path(tmp)/'levels.dxf';doc.save(path);back=cad.Document.open(path)
             self.assertEqual(back.entity(source).entity,original)
             self.assertEqual([back.entity(u).entity for u in made],[doc.entity(u).entity for u in made])
             self.assertEqual(back.info().settings.arch,doc.info().settings.arch)

@@ -41,19 +41,8 @@ fn measure_probe() {
     } else {
         "file.import.dxf"
     };
-    if path.ends_with(".kcad") {
-        let bytes = std::fs::read(&path).expect("the drawing");
-        let snapshot = kentos_kcad::decode(&bytes)
-            .map_err(|e| e.message)
-            .expect("decodes");
-        let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
-        let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-        let _ = app.update(Message::WindowResized(size));
-    }
     let t = Instant::now();
-    let answer = if path.ends_with(".kcad") {
-        Ok(serde_json::json!("açıldı"))
-    } else {
+    let answer = {
         let doc = app.document.as_mut().expect("a drawing");
         kentos_native_application::registry::run(
             &mut kentos_native_application::ExecutionContext::new(&mut doc.model),

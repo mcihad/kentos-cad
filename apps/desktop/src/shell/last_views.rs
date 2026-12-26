@@ -128,25 +128,25 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let mut views = LastViews::open(&dir);
         for i in 0..(MAX + 3) {
-            views.keep(view(&format!("dosya:/p/{i}.kcad"), i as f64));
+            views.keep(view(&format!("dosya:/p/{i}.dxf"), i as f64));
         }
-        views.keep(view("dosya:/p/7.kcad", 486_500.0));
+        views.keep(view("dosya:/p/7.dxf", 486_500.0));
         let again = LastViews::open(&dir);
         assert_eq!(again.list.len(), MAX);
-        assert_eq!(again.list[0].place, "dosya:/p/7.kcad");
-        assert_eq!(again.of("dosya:/p/7.kcad").map(|k| k.x), Some(486_500.0));
-        assert!(again.of("dosya:/p/0.kcad").is_none(), "the oldest went");
+        assert_eq!(again.list[0].place, "dosya:/p/7.dxf");
+        assert_eq!(again.of("dosya:/p/7.dxf").map(|k| k.x), Some(486_500.0));
+        assert!(again.of("dosya:/p/0.dxf").is_none(), "the oldest went");
         // Not a view: not kept.
         let mut views = again;
         views.keep(Kept {
             width: 0.0,
-            ..view("dosya:/p/bos.kcad", 1.0)
+            ..view("dosya:/p/bos.dxf", 1.0)
         });
         views.keep(Kept {
             x: f64::NAN,
-            ..view("dosya:/p/nan.kcad", 1.0)
+            ..view("dosya:/p/nan.dxf", 1.0)
         });
-        assert!(views.of("dosya:/p/bos.kcad").is_none() && views.of("dosya:/p/nan.kcad").is_none());
+        assert!(views.of("dosya:/p/bos.dxf").is_none() && views.of("dosya:/p/nan.dxf").is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

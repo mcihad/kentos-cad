@@ -17,7 +17,7 @@ fn each_point_s_areas_of_use_are_said_over_mcp() {
     let snapshot = kentos_commands::migrate_v1(v1).unwrap();
     let dir = std::env::temp_dir().join(format!("kentos-crs-point-notes-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("donustur.kcad");
+    let path = dir.join("donustur.dxf");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

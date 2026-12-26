@@ -50,10 +50,7 @@ pub(crate) mod texts {
 
 /// Offered in the quick access bar's menu besides what the user added from
 /// the ribbon, in this order.
-pub(crate) const QUICK_ACCESS_OFFERS: [&str; 9] = [
-    "file.new",
-    "file.open",
-    "file.saveAs",
+pub(crate) const QUICK_ACCESS_OFFERS: [&str; 6] = [
     "edit.paste",
     "view.zoomExtents",
     "tool.zoomWindow",

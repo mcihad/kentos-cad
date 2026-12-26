@@ -118,7 +118,7 @@ fn sheet_preflight_independent_physics_visibility_resources_and_output_free_prot
         let mut doc = source(&fx, c, &root);
         let before = doc.to_snapshot_v2();
         let file_count = fs::read_dir(&root).unwrap().count();
-        let mut input = json!({"drawing":root.join("source.kcad"),"sheets":["ground"]});
+        let mut input = json!({"drawing":root.join("source.dxf"),"sheets":["ground"]});
         if let Some(p) = c["input"].as_object() {
             input.as_object_mut().unwrap().extend(p.clone());
         }

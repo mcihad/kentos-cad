@@ -2,7 +2,7 @@
 //! components, the shared Rust contracts and KentOS's own wgpu drawing area
 //! (docs/adr/0019), as a library its program runs (docs/adr/9500).
 //!
-//! `kentos-cad [dosya]` opens the program; `kentos-cad snapshot çıktı.png [çizim.kcad]` draws the window into an image
+//! `kentos-cad [dosya]` opens the program; `kentos-cad snapshot çıktı.png [çizim.dwg]` draws the window into an image
 //! without opening it, `kentos-cad kullan <iz>` plays a usage scenario and pictures it.
 
 // The test suites' declarations (docs/adr/8054 §7: lib.rs passed 2 000 lines).

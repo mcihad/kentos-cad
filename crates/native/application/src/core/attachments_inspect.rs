@@ -125,7 +125,6 @@ fn by_extension(name: &str) -> Option<&'static str> {
         "json" => "application/json",
         "xml" => "application/xml",
         "dxf" => "image/vnd.dxf",
-        "kcad" => "application/vnd.kentos.kcad",
         "doc" => "application/msword",
         "xls" => "application/vnd.ms-excel",
         "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

@@ -1,4 +1,4 @@
-# M44 1. bölüm (docs/adr/8044 §1, §3, §4), on fixtures/arch/v1/facade-building.kcad
+# M44 1. bölüm (docs/adr/8044 §1, §3, §4), on fixtures/arch/v1/facade-building.dxf
 # ("Görünüş binası"): 1. kat active (Ctrl+Up). Çatı from the menu search: Binadan, the click inside the walls near the
 # south one: the preview's tag "Kırma çatı · %33", "Mahya +7.69 · 1.691 m yüksek", "Saçak 0.500 m"; written: "Kırma çatı
 # çizildi; mahya +7.69. Kat planında saçağı kesikli; bütünü Bütün katlar'da." Bütün katlar draws it whole; Yalnız etkin

@@ -53,7 +53,7 @@ pub(super) fn cad_photos_edit() -> CommandDescriptor {
                 input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "index": 0, "edits": [
                     { "op": "turn", "quarters": 1 },
                     { "op": "crop", "x": 0, "y": 200, "width": 1200, "height": 900 }
-                ], "drawing": "/home/kullanici/proje/kent.kcad" }),
+                ], "drawing": "/home/kullanici/proje/kent.dwg" }),
                 output: None,
             },
             CommandExample {

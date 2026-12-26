@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 const SCENARIO: &str = include_str!("../../../../../fixtures/acceptance/v1/detail.json");
 
 fn tool(server: &mut Server, name: &str, arguments: Value) -> Value {
+    let arguments = crate::with_files(arguments);
     let request = json!({
         "jsonrpc": "2.0", "id": 1, "method": "tools/call",
         "params": {
@@ -213,7 +214,7 @@ fn the_plate_follows_its_parameters_and_refusals_write_nothing_as_the_scenario_s
             let undone = call(&mut server, "drawing.undo", json!({ "drawing": drawing }));
             assert_eq!(undone["step"], label, "{name}");
         } else if step["reopen"] == true {
-            let path = dir.join(format!("plaka-{n}.kcad"));
+            let path = dir.join(format!("plaka-{n}.dxf"));
             call(
                 &mut server,
                 "drawing.save",

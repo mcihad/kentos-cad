@@ -3,8 +3,8 @@
 //! docs/adr/0798), each worked out without KentOS code (scripts/fixtures/acceptance_flat.py, acceptance_corpus.py)
 //! and replayed as a model would, tool call after tool call: every write step undone and redone (one step, its name,
 //! the drawing back), every refusal's code the scenario's, every bound object the same by the same id after the
-//! drawing is saved and opened. With `KENTOS_ACCEPTANCE_OUT` each drawing is saved there (`mcp.kcad`,
-//! `<id>/mcp.kcad`) for the hosts' comparison (`acceptance_flat.py --compare`, `acceptance_corpus.py --compare`).
+//! drawing is saved and opened. With `KENTOS_ACCEPTANCE_OUT` each drawing is saved there (`mcp.dxf`,
+//! `<id>/mcp.dxf`) for the hosts' comparison (`acceptance_flat.py --compare`, `acceptance_corpus.py --compare`).
 //! Python and the desktop's agent link replay the same files.
 
 use std::collections::BTreeMap;
@@ -33,6 +33,7 @@ const CORPUS: [(&str, &str); 4] = [
 ];
 
 fn tool_result(server: &mut Server, name: &str, arguments: Value) -> Value {
+    let arguments = crate::with_files(arguments);
     let request = json!({
         "jsonrpc": "2.0", "id": 1, "method": "tools/call",
         "params": {
@@ -165,14 +166,14 @@ impl Run {
 
 #[test]
 fn the_apartment_is_drawn_changed_scheduled_and_reopened_as_the_scenario_says() {
-    replay(SCENARIO, "mcp.kcad");
+    replay(SCENARIO, "mcp.dxf");
 }
 
-/// The acceptance corpus's other samples (docs/adr/0798): each its own scenario, saved as `<id>/mcp.kcad`.
+/// The acceptance corpus's other samples (docs/adr/0798): each its own scenario, saved as `<id>/mcp.dxf`.
 #[test]
 fn every_corpus_sample_is_drawn_changed_and_reopened_as_its_scenario_says() {
     for (id, text) in CORPUS {
-        replay(text, &format!("{id}/mcp.kcad"));
+        replay(text, &format!("{id}/mcp.dxf"));
     }
 }
 
@@ -253,7 +254,7 @@ fn replay(text: &str, out_name: &str) {
             bound(&output, &step["as"], &mut names);
         } else if step["reopen"] == true {
             let shown = run.entities(&names);
-            let path = dir.join(format!("daire-{n}.kcad"));
+            let path = dir.join(format!("daire-{n}.dxf"));
             run.on("drawing.save", json!({ "path": path }));
             let opened = call(&mut run.server, "drawing.open", json!({ "path": path }));
             run.drawing = opened["drawing"].as_str().expect("a handle").to_owned();

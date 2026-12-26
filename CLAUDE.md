@@ -5,8 +5,8 @@ geri kalanının haritası. Ayrıntılı bölümler [docs/kilavuz/](docs/kilavuz
 [TODOS.md](TODOS.md), görsel kurallar [DESIGN.md](DESIGN.md), kararlar [docs/adr/README.md](docs/adr/README.md)
 içindedir.
 
-Ürün yalnız **KentOS Mimari**'dir: mimarlık için masaüstü CAD programı ve CAD çekirdeği, Python ve eklentiler, `.kcad`,
-DXF, DWG, PDF ve NCZ ([ADR 9500](docs/adr/9500-only-mimari.md)). Kaldırılan kısımlar geri eklenmez; onlara ait adım,
+Ürün yalnız **KentOS Mimari**'dir: mimarlık için masaüstü CAD programı ve CAD çekirdeği, Python ve eklentiler, DWG,
+DXF, PDF ve NCZ ([ADR 9500](docs/adr/9500-only-mimari.md)). Kaldırılan kısımlar geri eklenmez; onlara ait adım,
 not ve atıf yazılmaz.
 
 Mevcut özellik ile hedefi ayırın. Kodun bulunması testlerin bu oturumda çalıştırıldığı ya da üretim kabulünün
@@ -32,7 +32,7 @@ Kaldırılan bölümler (konusu gitti, ADR 9500): 10 yol haritası, 13 backend, 
 
 Öbür başvurular: bir maddeyi baştan sona yapma sırası [docs/MADDE-TARIFI.md](docs/MADDE-TARIFI.md); GUI resimlerinin
 kuralı [docs/baseline/README.md](docs/baseline/README.md); sayısal temel
-[docs/specs/numeric-policy.md](docs/specs/numeric-policy.md); `.kcad` belirtimi
+[docs/specs/numeric-policy.md](docs/specs/numeric-policy.md); DWG ve DXF içindeki KentOS belgesinin belirtimi
 [docs/specs/kcad-v2.md](docs/specs/kcad-v2.md); bağımlılıklar [docs/deps/README.md](docs/deps/README.md).
 
 **Bu dosyaya ne yazılır:** yalnız her oturumda gereken kural ve haritanın satırı. Bir özelliğin kararı ve ölçümü
@@ -183,7 +183,7 @@ kalır). Karar: ADR 8047.
 
 Analitik CAD tanımı (yay, spline, blok, ölçü, ilişki) kaynaktır; ondan üretilen çizgi ve çokgen türevdir, kaynağın
 yerine geçmez. Kaynak türü, türetmenin sürümü/toleransı ve revision birlikte korunur. Blok, ölçü, ilişki ve proje
-metadata'sı `.kcad` round-trip sözleşmesine dahildir. Aynı veriye iki bağımsız yazılabilir otorite kurmayın.
+metadata'sı DWG ve DXF gidiş dönüş sözleşmesine dahildir. Aynı veriye iki bağımsız yazılabilir otorite kurmayın.
 
 ## 18. Command, Python/AI ve ağır işler
 
@@ -267,7 +267,8 @@ Harita, CBS ve Yol modülleri ile modül ve istemci ayrımının kuralları kald
    (`scripts/dev/module_deps.py --check`) yeşil kalmadan iş bitmez; tabanı yalnız azalır.
 3. **Veri yalnız komutla değişir.** Masaüstü, Python, MCP ya da eklenti fark etmez: çizim komutla yazılır, hiçbiri kuralı
    atlayarak dosyaya yazmaz.
-4. **Projenin tamamı proje dosyasındadır** (`.kcad`).
+4. **Projenin tamamı proje dosyasındadır:** Kaydet'in yazdığı DWG ya da DXF (ADR 9501, 9502). `.kcad` dosyası yoktur;
+   açılmaz, yazılmaz, anılmaz.
 
 ## 26. Kurulum paketi ve dizinler (kesin kural, 26 Kasım 2026)
 

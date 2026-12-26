@@ -21,7 +21,6 @@ use std::time::{Duration, Instant};
 use iced::futures::channel::mpsc;
 use iced::widget::{button, column};
 use iced::{Element, Task};
-use kentos_commands::DocumentSnapshotV1;
 use kentos_commands::{FileUnit, UnitDecision, UnitSource};
 use kentos_kcad::{Code, Sniff, Step};
 use kentos_ui::widget::select::{Choice, Select};
@@ -65,7 +64,7 @@ pub enum Stage {
     SourceUnit(UnitDecision, Option<[f64; 4]>),
 }
 
-/// The largest file an open reads (a KCAD v2 payload is at most 2³⁰ bytes):
+/// The largest file an open reads (the KentOS document kept in one is at most 2³⁰ bytes):
 /// a larger one is refused before memory is taken for it.
 const LARGEST: u64 = (1 << 30) + (1 << 20);
 /// Bytes read between two looks at the stop flag.
@@ -115,8 +114,12 @@ fn read_bytes(
     Ok(Some(data))
 }
 
-/// Reads a `.kcad` file, v2 or v1, whatever its name says, in stages told to
-/// `tell`; `stop` ends it (`Ok(None)`). Anything else is refused with the reason.
+/// Whether `path` is a crash copy's (`<n>.kurtarma`).
+fn kept_copy(path: &Path) -> bool {
+    path.extension().is_some_and(|e| e == "kurtarma")
+}
+
+/// Reads a drawing's file in stages told to `tell`; `stop` ends it (`Ok(None)`). Anything else is refused with the reason.
 pub fn read(
     path: &Path,
     stop: &AtomicBool,
@@ -136,7 +139,8 @@ fn read_source(
         return Ok(None);
     };
     match kentos_kcad::sniff(&data) {
-        Sniff::Kcad | Sniff::KcadDamaged => {
+        // The crash copy of an unsaved drawing, the one place KentOS's document stands alone (recovery.rs).
+        Sniff::Kcad | Sniff::KcadDamaged if kept_copy(path) => {
             let mut watch = |s: Step<'_>| {
                 match s {
                     Step::Checking { done, total } => tell(Stage::Checking { done, total }),
@@ -169,24 +173,10 @@ fn read_source(
                 .map(Some)
                 .map_err(at)
         }
-        Sniff::Json => {
-            tell(Stage::Building);
-            let text = std::str::from_utf8(&data).map_err(|_| {
-                at("metin UTF-8 değil; eski (v1) bir KentOS çizimi okunamadı.".to_owned())
-            })?;
-            let snapshot = DocumentSnapshotV1::from_json(text).map_err(at)?;
-            drop(data);
-            if stop.load(Ordering::Relaxed) {
-                return Ok(None);
-            }
-            Document::new(snapshot, Some(path.to_path_buf()))
-                .map(Some)
-                .map_err(at)
-        }
         Sniff::Empty => Err(at("dosya boş; içinde çizim yok.".to_owned())),
-        Sniff::Foreign => {
+        Sniff::Foreign | Sniff::Json | Sniff::Kcad | Sniff::KcadDamaged => {
             let Some(format) = kentos_native_application::cad_open::Format::of(path) else {
-                return Err(at("Bu dosya açılabilir bir KCAD, DWG, DXF veya NCZ çizimi değil. Diğer veri türleri için İçe aktar kullanın.".into()));
+                return Err(at("Bu dosya açılabilir bir DWG, DXF ya da NCZ çizimi değil. Diğer veri türleri için İçe aktar kullanın.".into()));
             };
             let mut watch = kentos_formats::watch::Steps(|done, total| {
                 tell(Stage::Reading {
@@ -205,7 +195,7 @@ fn read_source(
             if stop.load(Ordering::Relaxed) {
                 return Ok(None);
             }
-            // A DWG or DXF KentOS saved is the drawing's own file, as a .kcad is.
+            // A DWG or DXF KentOS saved is the drawing's own file.
             if opened.kept == kentos_native_application::cad_own::Kept::Whole {
                 return Ok(Some(Document::of_file(opened.document, path.to_path_buf())));
             }
@@ -631,7 +621,6 @@ impl App {
         if let Purpose::Recovery { id, name } = &purpose {
             // Unsaved work, not a file: Save asks where; no file is written over by itself.
             doc.path = None;
-            doc.legacy = false;
             doc.model.mark_unsaved();
             let task = self.update(Message::Opened(Some(Ok(doc))));
             self.recovered(id, name);
@@ -844,7 +833,7 @@ fn quoted(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::files_testing::{app_with_drawing, drive, last_said, saved, scratch};
+    use crate::files_testing::{app_with_drawing, drawing, drive, last_said, saved, scratch};
 
     /// A file that declares an imperial unit is asked its unit, with that unit offered (ADR 8053): confirmed, the
     /// drawing read in it opens as it is; another chosen, the file is read again in that one.
@@ -1050,10 +1039,10 @@ mod tests {
             assert!(doc.path.is_none());
             assert!(doc.model.is_dirty());
             assert!(doc.entity_count() > 0);
-            app.picker = crate::app::Picker::File(dir.join("kayit.kcad"));
+            app.picker = crate::app::Picker::File(dir.join("kayit.dwg"));
             let task = app.run("file.save");
             drive(&mut app, task);
-            let back = Document::read(&dir.join("kayit.kcad")).expect("native reopen");
+            let back = Document::read(&dir.join("kayit.dwg")).expect("opens again");
             assert_eq!(
                 back.model.to_snapshot_v2(),
                 app.document.as_ref().expect("open").model.to_snapshot_v2()
@@ -1080,8 +1069,8 @@ mod tests {
             let objects = doc.entity_count();
             let saved = dir
                 .join(path.file_name().expect("name"))
-                .with_extension("kcad");
-            kentos_headless::files::write(&doc.model, &saved).expect("native save");
+                .with_extension("dwg");
+            crate::document::write(&doc.model.to_snapshot_v2(), &saved).expect("saves");
             let back = Document::read(&saved).expect("reopen");
             assert_eq!(back.model.to_snapshot_v2(), doc.model.to_snapshot_v2());
             assert_eq!(std::fs::read(&path).expect("source unchanged"), before);
@@ -1106,45 +1095,74 @@ mod tests {
         }
     }
 
+    /// A crash copy of the sample drawing with `extra` points more: the KentOS document alone, as recovery.rs keeps it.
+    fn crash_copy(dir: &Path, extra: usize) -> PathBuf {
+        let snapshot = drawing(extra).model.to_snapshot_v2();
+        let path = dir.join("1.kurtarma");
+        let bytes = kentos_kcad::encode_verified(&snapshot).expect("encodes");
+        std::fs::write(&path, bytes).expect("written");
+        path
+    }
+
     #[test]
     fn a_file_is_read_in_stages_the_project_before_its_objects() {
         let dir = scratch("stages");
-        let path = saved(&dir, "büyük.kcad", 5000);
-        let mut seen: Vec<Stage> = Vec::new();
-        let doc = read(&path, &AtomicBool::new(false), &mut |s| seen.push(s))
-            .expect("reads")
-            .expect("not stopped");
-        assert_eq!(doc.entity_count(), 5013);
-        let mut kinds: Vec<&str> = seen.iter().map(kind).collect();
-        kinds.dedup();
+        let stages = |path: &Path| {
+            let mut seen: Vec<Stage> = Vec::new();
+            let doc = read(path, &AtomicBool::new(false), &mut |s| seen.push(s))
+                .expect("reads")
+                .expect("not stopped");
+            assert_eq!(doc.entity_count(), 5013);
+            let mut kinds: Vec<&str> = seen.iter().map(kind).collect();
+            kinds.dedup();
+            let reads = seen.iter().filter(|s| kind(s) == "reading").count();
+            assert!(reads >= 3, "{reads} reports while reading 5013 objects");
+            (kinds, seen)
+        };
+        for name in ["büyük.dxf", "büyük.dwg"] {
+            let (kinds, _) = stages(&saved(&dir, name, 5000));
+            assert_eq!(kinds, ["file", "reading"], "{name}");
+        }
+        let (kinds, seen) = stages(&crash_copy(&dir, 5000));
         assert_eq!(
             kinds,
             ["file", "checking", "project", "reading", "building"]
         );
         assert!(seen.contains(&Stage::Project {
-            name: "Örnek pafta.kcad".into(),
+            name: "Örnek pafta".into(),
             layers: 2,
             objects: 5013
         }));
-        let reads = seen.iter().filter(|s| kind(s) == "reading").count();
-        assert!(reads >= 3, "{reads} reports while reading 5013 objects");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn a_read_stopped_at_any_stage_gives_nothing() {
         let dir = scratch("stopped");
-        let path = saved(&dir, "büyük.kcad", 5000);
-        for at in ["file", "checking", "project", "reading", "building"] {
+        let copy = crash_copy(&dir, 5000);
+        let (dxf, dwg) = (
+            saved(&dir, "büyük.dxf", 5000),
+            saved(&dir, "büyük.dwg", 5000),
+        );
+        let cases = ["file", "checking", "project", "reading", "building"]
+            .map(|at| (&copy, at))
+            .into_iter()
+            .chain(
+                [&dxf, &dwg]
+                    .into_iter()
+                    .flat_map(|p| [(p, "file"), (p, "reading")]),
+            );
+        for (path, at) in cases {
             let stop = AtomicBool::new(false);
-            let got = read(&path, &stop, &mut |s| {
+            let got = read(path, &stop, &mut |s| {
                 if kind(&s) == at {
                     stop.store(true, Ordering::Relaxed);
                 }
             });
             assert!(
                 matches!(got, Ok(None)),
-                "{at}: {:?}",
+                "{} {at}: {:?}",
+                path.display(),
                 got.map(|d| d.map(|d| d.entity_count()))
             );
         }
@@ -1154,7 +1172,7 @@ mod tests {
     #[test]
     fn an_open_replaces_the_drawing_once_off_the_ui_thread() {
         let dir = scratch("open");
-        let path = saved(&dir, "pafta.kcad", 3000);
+        let path = saved(&dir, "pafta.dxf", 3000);
         let mut app = app_with_drawing();
         let before = app.document.as_ref().expect("a drawing").session;
         let _ = app.update(Message::Run("tool.polygon"));
@@ -1185,7 +1203,7 @@ mod tests {
     #[test]
     fn vazgec_or_esc_stops_it_and_the_drawing_stays() {
         let dir = scratch("cancel");
-        let path = saved(&dir, "pafta.kcad", 3000);
+        let path = saved(&dir, "pafta.dxf", 3000);
         for how in ["button", "esc"] {
             let mut app = app_with_drawing();
             let before = app.document.as_ref().expect("a drawing").session;
@@ -1222,8 +1240,8 @@ mod tests {
     #[test]
     fn a_later_open_overtakes_an_earlier_one() {
         let dir = scratch("overtaken");
-        let first = saved(&dir, "birinci.kcad", 10);
-        let second = saved(&dir, "ikinci.kcad", 20);
+        let first = saved(&dir, "birinci.dxf", 10);
+        let second = saved(&dir, "ikinci.dxf", 20);
         let mut app = app_with_drawing();
         let early = app.start_opening(first.clone(), Purpose::File);
         let late = app.start_opening(second.clone(), Purpose::File);
@@ -1251,7 +1269,7 @@ mod tests {
     #[test]
     fn an_open_gives_way_when_the_drawing_on_screen_changed_meanwhile() {
         let dir = scratch("changed");
-        let path = saved(&dir, "pafta.kcad", 10);
+        let path = saved(&dir, "pafta.dxf", 10);
         let mut app = app_with_drawing();
         let task = app.start_opening(path, Purpose::File);
         // Changed by something that is not a command (a layer toggle straight on the document).
@@ -1277,7 +1295,7 @@ mod tests {
     #[test]
     fn a_broken_file_never_becomes_the_drawing() {
         let dir = scratch("broken");
-        let path = saved(&dir, "pafta.kcad", 10);
+        let path = crash_copy(&dir, 10);
         let mut bytes = std::fs::read(&path).expect("written");
         let at = bytes.len() / 2;
         bytes[at] ^= 0x40;

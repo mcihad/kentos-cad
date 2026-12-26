@@ -565,17 +565,18 @@ fn root() -> PathBuf {
 
 /// The drawing's file: made by this code from the seed, kept in `.run/perf/` between runs.
 pub(super) fn file_of(n: usize) -> PathBuf {
-    root().join(format!(".run/perf/karma-{n}-s{}.kcad", mixed::SEED))
+    root().join(format!(".run/perf/karma-{n}-s{}.dxf", mixed::SEED))
 }
 
-/// Makes the drawing of `n` objects and writes it as the app saves (`saving::write_shared`).
+/// Makes the drawing of `n` objects and writes it as the app saves (`saving::write_cad`).
 fn make(n: usize, file: &Path) -> Value {
     let t = Instant::now();
     let (snapshot, print) = mixed::drawing(n, mixed::SEED);
     let kinds = mixed::kinds(&snapshot);
     let doc = Document::from_v2(snapshot, None).expect("the drawing opens");
     let (head, objects) = doc.model.to_snapshot_v2_shared();
-    crate::saving::write_shared(
+    crate::saving::write_cad(
+        &doc.model,
         &head,
         &objects,
         file,

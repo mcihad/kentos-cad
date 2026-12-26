@@ -263,9 +263,7 @@ fn an_office_storey_s_distances_people_exits_and_corridor_are_said() {
     // The real window's drawing (fixtures/interaction/real/yangin-kacisi.txt): the office storey.
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("buro-yangin.kcad"), bytes)
-            .expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("buro-yangin.dxf")).expect("written");
     }
     // With a sprinkler system an office's one-way walk may be 30 m, a dead end 20 m: only the corridor stays.
     set_arch(&mut app, |a| a.sprinklers = true);
@@ -431,9 +429,7 @@ fn a_tall_dwelling_building_s_walks_and_stairs_are_said() {
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         set_arch(&mut app, |a| a.sprinklers = false);
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("konut-yangin.kcad"), bytes)
-            .expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("konut-yangin.dxf")).expect("written");
     }
 }
 

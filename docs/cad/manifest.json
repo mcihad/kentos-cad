@@ -150,7 +150,7 @@
    "operation": null,
    "python": "kentos.cad.delivery.edit, kentos.cad.review.notes.edit",
    "mcp": "cad.delivery.edit, cad.review.notes.edit",
-   "note": "Teslim ekle, Cevabı yaz ve Kaydı sil cad.delivery.edit'e, Seçilenlere bağla cad.review.notes.edit'e gider; Öncekiyle karşılaştır iki yayın klasörünü okur (delivery_compare: yayin.json, kaynaklar/cizim.kcad) ve yazmaz (ADR 8099).",
+   "note": "Teslim ekle, Cevabı yaz ve Kaydı sil cad.delivery.edit'e, Seçilenlere bağla cad.review.notes.edit'e gider; Öncekiyle karşılaştır iki yayın klasörünü okur (delivery_compare: yayin.json, kaynaklar/cizim.dwg) ve yazmaz (ADR 8099).",
    "scope": "ribbon",
    "desktop": "implemented"
   },
@@ -2409,7 +2409,7 @@
    "python": null,
    "mcp": null,
    "note": "Çizimi kapat: masaüstünün sekmesi (ADR 0351 §3).",
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2541,7 +2541,7 @@
    "python": "Document.new",
    "mcp": "drawing.new",
    "note": null,
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2567,7 +2567,7 @@
    "python": "Document.open",
    "mcp": "drawing.open",
    "note": null,
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2593,7 +2593,7 @@
    "python": null,
    "mcp": null,
    "note": "Yeni sekmede aç: çizim bu masaüstünün kendi sekmesinde; Python ve MCP çizimi kendi tutamacıyla açar (Document.open, drawing.open), masaüstündeki çizim hello'nun document numarasıyla (ADR 0351 §3).",
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2655,21 +2655,6 @@
    "desktop": "implemented"
   },
   {
-   "id": "file.recover",
-   "kind": "command",
-   "title": "Bozuk çizimi kurtar…",
-   "level": "semantic",
-   "via": [
-    "file.recover"
-   ],
-   "operation": null,
-   "python": "kentos.cad.file.recover",
-   "mcp": "file.recover",
-   "note": "Kurtar file.recover'ı yürütür (ADR 1013): kopyayı kaynağın yanına yazar, sonucu Komut geçmişine yazar ve kopyayı açar.",
-   "scope": "ribbon",
-   "desktop": "implemented"
-  },
-  {
    "id": "file.save",
    "kind": "command",
    "title": "Kaydet",
@@ -2679,7 +2664,7 @@
    "python": "Document.save",
    "mcp": "drawing.save",
    "note": null,
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2692,7 +2677,7 @@
    "python": "Document.save",
    "mcp": "drawing.save",
    "note": null,
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2734,7 +2719,7 @@
    "python": null,
    "mcp": null,
    "note": null,
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -2874,7 +2859,7 @@
    "python": "kentos.cad.layers.edit",
    "mcp": "cad.layers.edit",
    "note": null,
-   "scope": "none",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -2889,7 +2874,7 @@
    "python": "kentos.cad.layers.edit",
    "mcp": "cad.layers.edit",
    "note": null,
-   "scope": "none",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -2919,7 +2904,7 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": null,
-   "scope": "none",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -3824,7 +3809,7 @@
    "python": "kentos.cad.sheets.edit",
    "mcp": "cad.sheets.edit",
    "note": "Pafta çekirdeğinin işlemi cad.sheets.edit'le (ADR 0252 §2).",
-   "scope": "none",
+   "scope": "ribbon",
    "desktop": "implemented"
   },
   {
@@ -6305,7 +6290,7 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır (ADR 0311 §1).",
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -6350,7 +6335,7 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -6380,7 +6365,7 @@
    "python": "kentos.cad.layers.set",
    "mcp": "cad.layers.set",
    "note": "Araç tıklanan nesnenin katmanını bulur; komut katmanın kimliğini alır.",
-   "scope": "ribbon",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -9145,6 +9130,19 @@
    "mcp": null,
    "note": "Görünüm; cad.session.* yok.",
    "scope": "ribbon",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.layers",
+   "kind": "command",
+   "title": "Katman paneli",
+   "level": "host",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Mevcut Öznitelikler panelini gösterir; belgeyi, seçimi veya etkin aracın taslağını yazmaz (ARCH-UX-02).",
+   "scope": "none",
    "desktop": "implemented"
   },
   {

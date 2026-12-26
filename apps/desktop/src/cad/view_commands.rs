@@ -10,10 +10,11 @@ use kentos_ui::widget::docking::Side;
 use crate::app::{App, Message, Panel};
 
 /// The web command ids this module runs.
-pub const COMMANDS: [&str; 5] = [
+pub const COMMANDS: [&str; 6] = [
     "view.rightPanel",
     "view.assistant",
     "view.properties",
+    "view.layers",
     "view.fullscreen",
     "view.commandSearch",
 ];
@@ -43,6 +44,7 @@ impl App {
             // Asistan (docs/adr/8056 §4): its tab in front, the side panels shown; the composer takes the keyboard.
             "view.assistant" => return self.show_assistant(),
             "view.properties" => self.docks.show(Panel::Properties, Side::Right),
+            "view.layers" => self.docks.show(Panel::Layers, Side::Right),
             "view.fullscreen" => return self.toggle_fullscreen(),
             // Komut ara in the tab row takes the keyboard (ribbon_search.rs).
             "view.commandSearch" => return self.search_focus(),

@@ -26,6 +26,8 @@ import json
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drawing_compare_cases as dc  # noqa: E402
@@ -458,7 +460,7 @@ def main():
         OUT / "cad.review.notes.list.json": doc("cad.review.notes.list", "İnceleme notlarını listele", NOTE, d, list_cases()),
         OUT / "cad.drawing.take.json": doc("cad.drawing.take", "Seçilen farkları al", NOTE, d, take_cases(d, files)),
     }
-    texts = {p: json.dumps(v, ensure_ascii=False, indent=1) + "\n" for p, v in texts.items()}
+    texts = {p: as_dxf(json.dumps(v, ensure_ascii=False, indent=1) + "\n") for p, v in texts.items()}
     if "--check" in sys.argv[1:]:
         bad = [p for p, b in outputs.items() if not p.exists() or p.read_bytes() != b]
         bad += [p for p, t in texts.items() if not p.exists() or p.read_text("utf-8") != t]

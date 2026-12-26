@@ -46,7 +46,7 @@ fn dxf_recipe_note_counts_only_groups_with_selected_active_members() {
     assert_eq!(notes.len(), 1);
     assert_eq!(notes[0].count, 2);
     assert_eq!(notes[0].severity, Some(ReportSeverity::Warning));
-    assert!(notes[0].reason.contains("KCAD"));
+    assert!(notes[0].reason.contains("DWG ve DXF"));
     assert!(notes[0].reason.contains("otomatik üye ekleme/kaldırma"));
     let subset = export::dxf_input(
         &doc,
@@ -125,7 +125,7 @@ fn real_dxf_plan_and_write_report_loss_and_keep_ordinary_measurable_dimensions()
 fn wblock_owned_member_refuses_validate_plan_execute_without_writing_or_replacing_files() {
     let mut session = session();
     let folder = super::scratch("dimension-group-wblock");
-    let path = folder.join("must-stay.kcad");
+    let path = folder.join("must-stay.dxf");
     let original = b"existing file bytes";
     std::fs::write(&path, original).unwrap();
     let source = model();
@@ -154,7 +154,7 @@ fn wblock_owned_member_refuses_validate_plan_execute_without_writing_or_replacin
             );
         }
     }
-    let absent = folder.join("must-not-exist.kcad");
+    let absent = folder.join("must-not-exist.dxf");
     let refused = session
         .call(json!({"command":"file.export.block","input":{"path":absent,"uids":[member]}}))
         .unwrap();
@@ -172,7 +172,7 @@ fn wblock_owned_member_refuses_validate_plan_execute_without_writing_or_replacin
         .unwrap();
     assert_eq!(written["status"], "completed", "{written}");
     assert_eq!(written["output"]["sha256"], plan["output"]["sha256"]);
-    let opened = kentos_kcad::decode(&std::fs::read(&absent).unwrap()).unwrap();
+    let opened = crate::drawing_file::document(&std::fs::read(&absent).unwrap());
     assert!(opened.dimension_sets.is_empty());
     assert_eq!(opened.entities.len(), 1);
     let _ = std::fs::remove_dir_all(folder);

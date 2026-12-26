@@ -239,7 +239,6 @@ macro_rules! command_table {
             FILE_REVIEW_PACKAGE(crate::FILE_REVIEW_PACKAGE_VERSION) file: crate::ReviewPackage => crate::PackageReviewed, crate::PackageReviewed;
             FILE_EXPORT_BLOCK(crate::FILE_EXPORT_BLOCK_VERSION) file: crate::ExportBlock => crate::BlockFileExported, crate::BlockFileExported;
             FILE_PACKAGE(crate::FILE_PACKAGE_VERSION) file: crate::PackageProject => crate::ProjectPackaged, crate::ProjectPackaged;
-            FILE_RECOVER(crate::FILE_RECOVER_VERSION) file: crate::RecoverKcad => crate::KcadRecovered, crate::KcadRecovered;
             FILE_EXCHANGE_CHECK(crate::FILE_EXCHANGE_CHECK_VERSION) file: crate::ExchangeCheck => crate::ExchangeChecked, crate::ExchangeChecked;
             FILE_EXCHANGE_MATRIX(crate::FILE_EXCHANGE_MATRIX_VERSION) file: crate::ExchangeMatrix => crate::ExchangeMatrixed, crate::ExchangeMatrixed;
             FILE_EXPORT_TABLE(crate::FILE_EXPORT_TABLE_VERSION) file: crate::ExportTable => crate::TableExported, crate::TableExported;
@@ -338,6 +337,6 @@ mod tests {
             assert!(*version >= 1 && *runner <= FILE, "{id}");
         }
         assert_eq!(DESKTOP_COMMANDS.len() + FILE_COMMANDS.len(), ALL.len());
-        assert_eq!(FILE_COMMANDS.len(), 13);
+        assert_eq!(FILE_COMMANDS.len(), 12);
     }
 }

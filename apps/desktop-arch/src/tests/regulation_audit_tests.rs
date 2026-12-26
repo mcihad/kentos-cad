@@ -263,8 +263,11 @@ fn a_small_dwelling_s_rooms_corridor_kitchen_and_storey_are_said() {
     // The real window's drawing (fixtures/interaction/real/mevzuat-denetimi.txt): the small dwelling.
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("konut.kcad"), bytes).expect("written");
+        crate::document::write(
+            &doc.to_snapshot_v2(),
+            &std::path::Path::new(&out).join("konut.dxf"),
+        )
+        .expect("written");
     }
     // Not a dwelling: an office keeps none of 29/1's rooms, nor 28/1-c's storey (the package's, out of scope); its 0.85 m
     // corridor is the fire regulation's escape route, 1.10 m asked (BYKHY 33/1, M35).
@@ -542,8 +545,11 @@ fn a_four_storey_building_s_stairs_ramp_shafts_and_elevator_are_said() {
     // The real window's drawing (fixtures/interaction/real/mevzuat-merdiven.txt): PAİY alone, four storeys, no elevator.
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("bina.kcad"), bytes).expect("written");
+        crate::document::write(
+            &doc.to_snapshot_v2(),
+            &std::path::Path::new(&out).join("bina.dxf"),
+        )
+        .expect("written");
     }
     // Sivas's regulation over PAİY: its stair and landing bind with PAİY's beside them; the air shaft keeps Sivas's
     // looser value, not PAİY's: a conflict the administration decides. The toilet's door: still the application date's.

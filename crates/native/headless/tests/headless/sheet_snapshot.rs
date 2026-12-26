@@ -49,7 +49,7 @@ fn sheet_snapshot_request_bookkeeping_does_not_invalidate_a_full_plan_but_a_chan
     let book: kentos_sheet::SheetBook = serde_json::from_value(fx["book"].clone()).unwrap();
     doc.set_sheets(kentos_sheet::project::project_sheets(&book, |_| None).unwrap())
         .unwrap();
-    let a = json!({"path":root.join("a"),"drawing":root.join("source.kcad")});
+    let a = json!({"path":root.join("a"),"drawing":root.join("source.dxf")});
     let planned = done(call(&mut doc, a.clone(), CallOp::Plan, None));
     assert!(planned["source"]["resourcesSha256"].is_string());
     assert!(planned["source"]["contextSha256"].is_string());
@@ -57,7 +57,7 @@ fn sheet_snapshot_request_bookkeeping_does_not_invalidate_a_full_plan_but_a_chan
     assert_eq!(issued["source"], planned["source"]);
     assert!(!doc.to_snapshot_v2().requests.is_empty());
     let b =
-        json!({"path":root.join("b"),"drawing":root.join("source.kcad"),"pin":planned["source"]});
+        json!({"path":root.join("b"),"drawing":root.join("source.dxf"),"pin":planned["source"]});
     let repeated = done(call(&mut doc, b.clone(), CallOp::Plan, None));
     assert_eq!(repeated["source"], planned["source"]);
     fs::copy(

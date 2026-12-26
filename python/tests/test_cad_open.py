@@ -26,7 +26,7 @@ class CadOpening(unittest.TestCase):
                                      for n in info.opened_cad['report']['notes']))
                 with self.assertRaises(cad.HostError):
                     doc.save(source)
-                output = Path(tmp) / 'room.kcad'
+                output = Path(tmp) / 'room.dxf'
                 doc.save(output)
                 back = cad.Document.open(output)
                 self.assertEqual(back.info().objects, info.objects)

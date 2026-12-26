@@ -272,7 +272,7 @@ fn a_block_is_written_to_a_file_and_read_into_another_drawing() {
         .expect("answers");
     assert_eq!(defined["status"], "completed", "{defined}");
     let block = defined["output"]["block"].clone();
-    let path = dir.join("kare.kcad");
+    let path = dir.join("kare.dxf");
     let p = path.display().to_string();
     // Planned: nothing written; written: the plan's bytes.
     let planned = s
@@ -287,7 +287,7 @@ fn a_block_is_written_to_a_file_and_read_into_another_drawing() {
     assert_eq!(written["status"], "completed", "{written}");
     assert_eq!(written["output"]["sha256"], planned["output"]["sha256"]);
     let bytes = std::fs::read(&path).expect("written");
-    let drawing = kentos_kcad::decode(&bytes).expect("a .kcad v2 drawing");
+    let drawing = crate::drawing_file::document(&bytes);
     assert_eq!(drawing.entities.len(), 1);
     // The base at the origin: the square's corner is (0, 0) in the file.
     let first = serde_json::to_value(&drawing.entities[0]).expect("JSON");
@@ -311,7 +311,7 @@ fn a_block_is_written_to_a_file_and_read_into_another_drawing() {
         .expect("answers");
     assert_eq!(again["error"]["code"], "file_exists", "{again}");
     // The objects named, with their own base.
-    let q = dir.join("secilen.kcad").display().to_string();
+    let q = dir.join("secilen.dxf").display().to_string();
     let chosen = s
         .call(json!({ "command": "file.export.block", "input": {
             "path": q, "uids": [], "base": { "x": 423510.0, "y": 4512300.0 } } }))
@@ -329,7 +329,7 @@ fn a_block_is_written_to_a_file_and_read_into_another_drawing() {
             "entity_not_found",
         ),
         (
-            json!({ "path": "kare.kcad", "block": block }),
+            json!({ "path": "kare.dxf", "block": block }),
             "invalid_file_path",
         ),
     ] {
@@ -561,13 +561,13 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     ]);
     let typed: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a snapshot");
-    let project = work.join("proje.kcad");
+    let project = work.join("proje.dxf");
     std::fs::write(
         &project,
         kentos_kcad::encode_verified(&typed).expect("encoded"),
     )
     .expect("written");
-    let mut s = Session::open(&project).expect("opens");
+    let mut s = crate::open(&project).expect("opens");
     let out = dir.join("teslim");
     let input = json!({ "path": out.display().to_string(), "name": "kadastro", "from": work.display().to_string() });
     let planned = s
@@ -625,7 +625,7 @@ fn a_project_is_packed_with_its_files_and_opens_where_the_folder_goes() {
     assert_eq!(again["error"]["code"], "file_exists", "{again}");
     let moved = dir.join("baska-bilgisayar");
     std::fs::rename(&out, &moved).expect("moved");
-    let opened = Session::open(&moved.join("kadastro.kcad")).expect("opens");
+    let opened = crate::open(&moved.join("kadastro.dwg")).expect("opens");
     let pictures: Vec<String> = opened
         .document()
         .to_snapshot_v2()
@@ -672,14 +672,14 @@ fn a_package_carries_the_references_sources_and_says_the_fonts() {
     let work = dir.join("is");
     std::fs::create_dir_all(work.join("mimari")).expect("folders");
     std::fs::create_dir_all(dir.join("ortak")).expect("folders");
-    let plan = work.join("mimari/plan.kcad");
-    std::fs::copy(fixtures.join("xref/v1/plan.kcad"), &plan).expect("copied");
+    let plan = work.join("mimari/plan.dxf");
+    std::fs::copy(fixtures.join("xref/v1/plan.dxf"), &plan).expect("copied");
     std::fs::copy(
         fixtures.join("interaction/v1/logo.png"),
         dir.join("ortak/logo.png"),
     )
     .expect("copied");
-    let project = work.join("ofis.kcad");
+    let project = work.join("ofis.dxf");
     let mut s = new_drawing();
     let layer =
         serde_json::to_value(s.document().to_snapshot_v2()).expect("json")["activeLayer"].clone();
@@ -708,7 +708,7 @@ fn a_package_carries_the_references_sources_and_says_the_fonts() {
         kentos_kcad::encode_verified(&typed).expect("encoded"),
     )
     .expect("written");
-    let mut s = Session::open(&project).expect("opens");
+    let mut s = crate::open(&project).expect("opens");
     let out = dir.join("teslim");
     let done = s
         .call(json!({ "command": "file.package", "input": {
@@ -730,7 +730,7 @@ fn a_package_carries_the_references_sources_and_says_the_fonts() {
         kinds,
         [
             ("veri/logo.png".to_owned(), "picture".to_owned()),
-            ("veri/plan.kcad".to_owned(), "xref".to_owned())
+            ("veri/plan.dxf".to_owned(), "xref".to_owned())
         ],
         "{done}"
     );
@@ -738,7 +738,7 @@ fn a_package_carries_the_references_sources_and_says_the_fonts() {
     assert_eq!(
         done["output"]["left"],
         json!([
-            { "kind": "xref", "path": "/proje/detay.kcad", "why": "missing", "at": "xref:plan|Detay" },
+            { "kind": "xref", "path": "/proje/detay.dxf", "why": "missing", "at": "xref:plan|Detay" },
             { "kind": "font", "path": "romans.shx", "why": "substituted", "at": "stil:Pafta" }
         ])
     );
@@ -755,9 +755,9 @@ fn a_package_carries_the_references_sources_and_says_the_fonts() {
     let moved = dir.join("baska-bilgisayar");
     std::fs::rename(&out, &moved).expect("moved");
     std::fs::remove_file(&plan).expect("old source gone");
-    let mut opened = Session::open(&moved.join("ofis.kcad")).expect("opens");
+    let mut opened = crate::open(&moved.join("ofis.dwg")).expect("opens");
     let checked = opened
-        .call(json!({ "command": "cad.assets.check", "input": { "drawing": moved.join("ofis.kcad").display().to_string() } }))
+        .call(json!({ "command": "cad.assets.check", "input": { "drawing": moved.join("ofis.dwg").display().to_string() } }))
         .expect("answers");
     let states: Vec<(String, String, String)> = checked["output"]["assets"]
         .as_array()
@@ -870,6 +870,6 @@ fn arch_dxf_goes_round() {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/formats/v1/dxf-arch");
         std::fs::create_dir_all(&root).expect("the folder");
         std::fs::copy(&file, root.join("mimari.dxf")).expect("kept");
-        s.save(Some(&root.join("mimari.kcad"))).expect("saved");
+        s.save(Some(&root.join("mimari.dxf"))).expect("saved");
     }
 }

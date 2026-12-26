@@ -29,6 +29,8 @@ import math
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exchange_cases as x  # noqa: E402  (the exchange's own reference, no KentOS code)
 import kcad_v2_reference as k  # noqa: E402  (the independent KCAD v2 writer)
@@ -1604,6 +1606,7 @@ def main():
         OUT / "cad.xrefs.edit.json": build("cad.xrefs.edit", "Dış başvuru: ekle, yeniden yükle, yolu değiştir, boşalt, kaldır, bağla", NOTE, edit_cases),
         OUT / "cad.xrefs.list.json": build("cad.xrefs.list", "Dış başvurular: durumları dosyalarından", NOTE, list_cases),
     }
+    texts = {path: as_dxf(text) for path, text in texts.items()}
     binaries = {SRC / name: b for name, b in FILES.items()}
     if "--check" in sys.argv[1:]:
         for path, text in texts.items():

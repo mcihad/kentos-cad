@@ -1,4 +1,4 @@
-# M45 1. bölüm (docs/adr/8045 §2), on fixtures/arch/v1/facade-building.kcad: a 1.20 m L Merdiven with
+# M45 1. bölüm (docs/adr/8045 §2), on fixtures/arch/v1/facade-building.dxf: a 1.20 m L Merdiven with
 # Balansman 7 right of the building (14.5,1 → 17,1 → 17,4); Kesit across its first flight and its turn (14,0.9 →
 # 18.5,0.9); Kesit çıkar on it, placed under the plan; the whole view, then a close view of the section's winders.
 fit KentOS Mimari — Görünüş binası

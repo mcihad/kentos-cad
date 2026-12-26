@@ -121,7 +121,7 @@ fn a_save_that_finishes_after_another_drawing_was_opened_leaves_that_one_alone()
     app.document.as_mut().expect("open").model.mark_unsaved();
     let _ = app.update(Message::Saved(Some(Ok(Written {
         session: first,
-        path: PathBuf::from("ilk.kcad"),
+        path: PathBuf::from("ilk.dxf"),
         revision: 0,
     }))));
     let doc = app.document.as_ref().expect("open");
@@ -130,7 +130,7 @@ fn a_save_that_finishes_after_another_drawing_was_opened_leaves_that_one_alone()
         "Ctrl+S must not write this drawing over the first one's file"
     );
     assert!(doc.dirty());
-    assert_eq!(last_output(&app), "Kaydedildi: ilk.kcad.");
+    assert_eq!(last_output(&app), "Kaydedildi: ilk.dxf.");
 }
 
 /// Another editor's deletion comes in from outside: the
@@ -332,8 +332,8 @@ fn a_tool_needs_an_open_drawing_and_says_so() {
     assert!(!app.session.is_running());
 }
 
-/// The line and polyline tools (docs/adr/0027) start from their web
-/// shortcuts (L, P) and from their names in the command line.
+/// The line and polyline tools (docs/adr/0027) start from their standard short names typed over the drawing (L, PL,
+/// then Enter; docs/adr/9504) and from their names in the command line. A letter alone starts nothing.
 #[test]
 fn the_line_and_polyline_tools_start_from_their_keys_and_names() {
     use keyboard::key::{Code, Physical};
@@ -349,10 +349,15 @@ fn the_line_and_polyline_tools_start_from_their_keys_and_names() {
     };
     let mut app = with_demo();
     let _ = app.update(letter("l", Code::KeyL));
+    assert_eq!(
+        app.session.tool_id(),
+        "select",
+        "a letter waits in the line"
+    );
+    assert_eq!(app.command_input, "l");
+    let _ = app.update(Message::CommandSubmitted);
     assert_eq!(app.session.tool_id(), "line");
     let _ = app.run("tool.cancel");
-    let _ = app.update(letter("p", Code::KeyP));
-    assert_eq!(app.session.tool_id(), "polyline");
     for (name, tool) in [
         ("çizgi", "line"),
         ("PL", "polyline"),

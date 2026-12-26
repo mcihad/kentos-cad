@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 
+from drawing_files import read_file
 from kentos import cad
 from kentos.cad.errors import CommandFailed
 
@@ -51,9 +52,9 @@ class ActiveLevel(unittest.TestCase):
         for active, view in [('kat-1', 'below'), (None, 'active')]:
             cad.settings.set(doc, arch=replace(arch, active_level=active, level_view=view))
             with tempfile.TemporaryDirectory() as tmp:
-                path = Path(tmp) / 'katlar.kcad'
+                path = Path(tmp) / 'katlar.dxf'
                 doc.save(path)
-                written = kcad.read(path.read_bytes())[1]['settings']['arch']
+                written = read_file(path)[1]['settings']['arch']
                 self.assertEqual((written['activeLevel'], written['levelView']), (active, view))
                 back = cad.Document.open(path).info().settings.arch
                 self.assertEqual((back.active_level, str(back.level_view)), (active, view))

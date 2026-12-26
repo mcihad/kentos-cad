@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from drawing_files import kept_bytes
 from kentos import cad
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -81,14 +82,14 @@ class RoomChoices(unittest.TestCase):
                     self.assertTrue(answer.error.path.startswith('arch.'))
                     self.assertEqual(doc.to_bytes(), before)
 
-    def test_real_kcad_keeps_lists_order_and_unlisted_source_values(self):
+    def test_a_saved_file_keeps_lists_order_and_unlisted_source_values(self):
         doc = self.drawing()
         cad.settings.set(doc, arch=self.choices(doc))
         expected = {r.uid: r.entity.to_json() for r in doc.entities()}
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'room-choices.kcad'
+            path = Path(folder) / 'room-choices.dxf'
             doc.save(path)
-            _, payload = kcad.read_header(path.read_bytes())
+            _, payload = kcad.read_header(kept_bytes(path))
             self.assertEqual(kcad.decode_payload(payload)['version'], 112)
             back = cad.Document.open(path)
             self.assertEqual(back.info().settings.arch, doc.info().settings.arch)
@@ -105,7 +106,7 @@ class RoomChoices(unittest.TestCase):
             warnings = [n for n in exported.report['notes'] if n['what'] == 'Mahal proje tercihleri']
             self.assertEqual(len(warnings), 1)
             self.assertEqual(warnings[0]['severity'], 'warning')
-            self.assertIn('KCAD', warnings[0]['reason'])
+            self.assertIn('DWG ve DXF dosyaları korur', warnings[0]['reason'])
             self.assertFalse(any(n['what'] == 'Mahal proje tercihleri' for n in old_report['notes']))
             self.assertEqual(exported.path.read_bytes(), original.read_bytes())
             self.assertEqual(doc.to_bytes(), before)

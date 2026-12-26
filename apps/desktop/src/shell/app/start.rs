@@ -10,7 +10,7 @@ impl App {
         Self::start(path, Settings::memory())
     }
 
-    /// The shell with these settings, opening `path` at once when given (`kentos-cad cizim.kcad`).
+    /// The shell with these settings, opening `path` at once when given (`kentos-cad cizim.dxf`).
     pub fn start(path: Option<PathBuf>, settings: Settings) -> (Self, Task<Message>) {
         Self::start_with(path, settings, Recovery::off())
     }
@@ -34,6 +34,7 @@ impl App {
                 .map_or("home", |tab| tab.id),
             ribbon_context: false,
             selection_tab_cache: std::cell::Cell::new(None),
+            selected_look_cache: std::cell::RefCell::new(None),
             ribbon_follows: None,
             ribbon_collapsed: false,
             mode: Mode::Dark,

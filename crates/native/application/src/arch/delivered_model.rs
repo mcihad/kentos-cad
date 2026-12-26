@@ -266,7 +266,7 @@ fn model_of(d: &Delivery, folder: &Path) -> Result<Option<Delivered>, String> {
     let source = match listed(&list["resources"]["files"], "path", DRAWING) {
         Some(sha) => {
             let b = checked(folder, DRAWING, &sha, n)?;
-            crate::file_import_block::read_drawing(&b)
+            crate::cad_own::drawing(&b, Path::new(DRAWING))
                 .ok()
                 .and_then(|s| Document::from_snapshot_v2(s).ok())
         }

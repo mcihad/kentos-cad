@@ -3,7 +3,7 @@
 //! shared scenario (fixtures/acceptance/v1/flat.json, worked out by scripts/fixtures/acceptance_flat.py without
 //! KentOS code) replayed in the app through the agent link an MCP client attaches to (`desktop.attach`), undone and
 //! redone as Ctrl+Z and Ctrl+Y do it, saved and opened as the app's own; every bound object the same by its id after
-//! the reopening. With `KENTOS_ACCEPTANCE_OUT` the drawing is saved there as `desktop.kcad` for the hosts'
+//! the reopening. With `KENTOS_ACCEPTANCE_OUT` the drawing is saved there as `desktop.dxf` for the hosts'
 //! comparison (`acceptance_flat.py --compare`). The mouse-and-keyboard trace draws the same apartment
 //! (fixtures/interaction/v1/acceptance-flat.json); `perf::flat` measures it, copied.
 // The core's test kit (`testing`, docs/adr/9199 §4.11): a module package's tests use its helpers; what only the
@@ -83,9 +83,9 @@ pub(crate) fn opened_with(text: &str, dir_name: &str) -> (App, std::path::PathBu
     let scenario: Value = serde_json::from_str(text).expect("the scenario");
     let dir = scratch(dir_name);
     let choices = kentos_headless::new_drawing(&scenario["project"]).expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("daire.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("daire.dxf");
+    made.save(Some(&path)).expect("written");
     let (mut app, _) = App::boot(None);
     open(&mut app, &path);
     let (link, _task) = crate::python::link::Link::open(&dir.join("m.sock"), |heard| {
@@ -142,15 +142,15 @@ fn first_names(app: &App, scenario: &Value) -> BTreeMap<String, String> {
 #[cfg(unix)]
 #[test]
 fn the_apartment_is_drawn_changed_scheduled_and_reopened_as_the_scenario_says() {
-    replay(SCENARIO, "desktop.kcad");
+    replay(SCENARIO, "desktop.dxf");
 }
 
-/// The acceptance corpus's other samples (docs/adr/0798), each saved as `<id>/desktop.kcad`.
+/// The acceptance corpus's other samples (docs/adr/0798), each saved as `<id>/desktop.dxf`.
 #[cfg(unix)]
 #[test]
 fn every_corpus_sample_is_drawn_changed_and_reopened_as_its_scenario_says() {
     for (id, text) in CORPUS {
-        replay(text, &format!("{id}/desktop.kcad"));
+        replay(text, &format!("{id}/desktop.dxf"));
     }
 }
 
@@ -206,7 +206,7 @@ fn replay(text: &str, out_name: &str) {
             bound(&output, &step["as"], &mut names);
         } else if step["reopen"] == true {
             let objects = shown(&mut app, &names);
-            let file = dir.join(format!("daire-{n}.kcad"));
+            let file = dir.join(format!("daire-{n}.dxf"));
             let snapshot = app.document.as_ref().expect("a drawing").model.to_snapshot_v2();
             crate::document::write(&snapshot, &file).expect("saved");
             open(&mut app, &file);

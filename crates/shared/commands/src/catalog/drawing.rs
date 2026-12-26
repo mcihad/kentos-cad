@@ -1078,7 +1078,7 @@ fn cad_drawing_compare() -> CommandDescriptor {
     CommandDescriptor {
         title: "Revizyonları karşılaştır".into(),
         summary: "Çizimin şimdiki hâliyle aynı çizimin başka bir hâli arasında ne değiştiğini söyler; çizimi değiştirmez. \
-                  Öbür hâl (against) açık çizimin geri alma geçmişinde steps adım gerisi (history) ya da bir çizim dosyasıdır (file: mutlak yol, .kcad v2 ya da v1 JSON). \
+                  Öbür hâl (against) açık çizimin geri alma geçmişinde steps adım gerisi (history) ya da bir çizim dosyasıdır (file: mutlak yol, .dwg ya da .dxf). \
                   Nesneler kalıcı kimlikleriyle eşlenir: şimdi olup öbüründe olmayan eklenmiş (added), öbüründe olup şimdi olmayan silinmiş (removed), ikisinde olup ayrılan değişmiş (changed). \
                   Değişim, veri karşılaştırmanın kuralıyla bulunur: geometri tolerance (metre; varsayılan 0,001) içinde aynıysa ve öznitelikler eşitse aynı; katman bir öznitelik gibi sayılır (fields'ta layer). \
                   Cevap sayıları (same, changed, added, removed) ve kimlik listelerini verir; her liste limit'te kesilir ve truncated bunu söyler. \
@@ -1101,7 +1101,7 @@ fn cad_drawing_compare() -> CommandDescriptor {
             },
             CommandExample {
                 title: "İndirilmiş bir revizyonla karşılaştır, 1 cm toleransla".into(),
-                input: json!({ "against": { "kind": "file", "path": "/veri/mahalle (revizyon 12).kcad" }, "tolerance": 0.01 }),
+                input: json!({ "against": { "kind": "file", "path": "/veri/mahalle (revizyon 12).dwg" }, "tolerance": 0.01 }),
                 output: None,
             },
         ],
@@ -1152,7 +1152,7 @@ fn cad_drawing_take() -> CommandDescriptor {
         capabilities: None,
         examples: vec![CommandExample {
             title: "Bir revizyon dosyasından iki nesneyi geri al".into(),
-            input: json!({ "against": { "kind": "file", "path": "/veri/plan (revizyon B).kcad" },
+            input: json!({ "against": { "kind": "file", "path": "/veri/plan (revizyon B).dwg" },
                 "uids": ["0192f5b0-0000-7000-8000-000000000101", "0192f5b0-0000-7000-8000-000000000102"] }),
             output: None,
         }],

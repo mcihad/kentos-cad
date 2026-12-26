@@ -71,14 +71,14 @@ pub struct AlignmentDef {
     /// Its km; absent: from 0 with no equation. A parallel axis has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stationing: Option<AlignmentStationing>,
-    /// The road's design speed (proje hızı, km/h, KCAD schema 193): what its curves are designed for
+    /// The road's design speed (proje hızı, km/h): what its curves are designed for
     /// and the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre
     /// seçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis
     /// has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "km/h")))]
     pub design_speed: Option<f64>,
-    /// Where the road leads beyond its start (KCAD schema 194): the place KGM's 2024 sample sheets name
+    /// Where the road leads beyond its start: the place KGM's 2024 sample sheets name
     /// on a red arrow at the plan's end toward it ("← KAMAN"). At most 80 characters. A parallel axis has its source's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub start_place: Option<String>,

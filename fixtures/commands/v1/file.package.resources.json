@@ -2629,8 +2629,8 @@
             },
             "units": "m",
             "xref": {
-              "path": "$fixture:package/v1/kaynaklar/kadastro.kcad",
-              "digest": "6c8cf84d74d5c988d7880696e0db3e5ebd8bd5f0552efb19578ef8a778b3be95",
+              "path": "$fixture:package/v1/kaynaklar/kadastro.dxf",
+              "digest": "d7891ec724050d2f9f081a39fee009eba9ac4436ecb5fdadfe19f1efd2a18f32",
               "group": "xr",
               "objects": [
                 "0192f5c1-8a02-7000-8000-000000000800"
@@ -2807,8 +2807,8 @@
             },
             "units": "m",
             "xref": {
-              "path": "$fixture:package/v1/kaynaklar/kadastro.kcad",
-              "digest": "6c8cf84d74d5c988d7880696e0db3e5ebd8bd5f0552efb19578ef8a778b3be95",
+              "path": "$fixture:package/v1/kaynaklar/kadastro.dxf",
+              "digest": "d7891ec724050d2f9f081a39fee009eba9ac4436ecb5fdadfe19f1efd2a18f32",
               "group": "xr",
               "objects": [
                 "0192f5c1-8a02-7000-8000-000000000800"
@@ -2969,8 +2969,8 @@
             },
             "units": "m",
             "xref": {
-              "path": "$fixture:package/v1/kaynaklar/kadastro.kcad",
-              "digest": "6c8cf84d74d5c988d7880696e0db3e5ebd8bd5f0552efb19578ef8a778b3be95",
+              "path": "$fixture:package/v1/kaynaklar/kadastro.dxf",
+              "digest": "d7891ec724050d2f9f081a39fee009eba9ac4436ecb5fdadfe19f1efd2a18f32",
               "group": "xr",
               "objects": [
                 "0192f5c1-8a02-7000-8000-000000000800",
@@ -3208,8 +3208,8 @@
             },
             "units": "m",
             "xref": {
-              "path": "/yok/kadastro.kcad",
-              "digest": "6c8cf84d74d5c988d7880696e0db3e5ebd8bd5f0552efb19578ef8a778b3be95",
+              "path": "/yok/kadastro.dxf",
+              "digest": "d7891ec724050d2f9f081a39fee009eba9ac4436ecb5fdadfe19f1efd2a18f32",
               "group": "xr",
               "objects": [
                 "0192f5c1-8a02-7000-8000-000000000800"

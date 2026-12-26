@@ -34,7 +34,10 @@ fn source(fx: &Value, c: &Value, work: &Path) -> Document {
         } else {
             f["text"].as_str().unwrap().as_bytes().to_vec()
         };
-        fs::write(path, bytes).unwrap();
+        fs::write(&path, bytes).unwrap();
+        if path.extension().is_some_and(|e| e == "dxf") {
+            crate::drawing_file::drawing_file(&path);
+        }
     }
     let mut model = fx["model"].clone();
     model["entities"]
@@ -167,7 +170,7 @@ fn inventory(fx: &Value, c: &Value, target: &Path, r: &SheetsPublished) {
     assert_eq!(manifest["resources"], serde_json::to_value(assets).unwrap());
     assert_eq!(manifest["source"], serde_json::to_value(&r.source).unwrap());
     let bytes = fs::read(target.join(&assets.project)).unwrap();
-    let doc = kentos_kcad::decode(&bytes).unwrap();
+    let doc = crate::drawing_file::document(&bytes);
     assert!(doc.sheets.is_some());
 }
 /// The fixture's cases of what KentOS no longer has (docs/adr/9500): the project's data profiles, bound sources.
@@ -198,7 +201,7 @@ fn sheet_package_independent_complete_deliveries_keep_resources_hashes_and_repla
                 fs::write(target.join("keep.txt"), b"keep").unwrap();
             }
         }
-        let input = json!({"path":target,"drawing":work.join("source.kcad"),"resources":c["resources"]!=false});
+        let input = json!({"path":target,"drawing":work.join("source.dxf"),"resources":c["resources"]!=false});
         let plan = publish(&mut doc, &input, CallOp::Plan, None);
         if let Some(code) = c["code"].as_str() {
             let CommandResult::Failed { error } = plan.result else {
@@ -303,7 +306,7 @@ fn sheet_package_independent_complete_deliveries_keep_resources_hashes_and_repla
                 let moved = dir.join("moved");
                 fs::rename(&target, &moved).unwrap();
                 fs::remove_dir_all(&work).unwrap();
-                let opened = kentos_headless::Session::open(&moved.join(&assets.project)).unwrap();
+                let opened = crate::open(&moved.join(&assets.project)).unwrap();
                 assert_eq!(opened.document().len(), doc.len());
                 // Source paths are portable even after both the output folder and original data have moved away.
                 let snapshot = serde_json::to_value(opened.document().to_snapshot_v2()).unwrap();

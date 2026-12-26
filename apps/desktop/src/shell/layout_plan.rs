@@ -310,7 +310,15 @@ pub(crate) fn dragged_layers_fraction(start: f64, dy: f64, height: f64) -> f64 {
 }
 
 /// Always on the quick access bar; the user may add more (and remove what they added).
-pub(crate) const QUICK_ACCESS: [&str; 3] = ["file.save", "edit.undo", "edit.redo"];
+pub(crate) const QUICK_ACCESS: [&str; 7] = [
+    "file.new",
+    "file.open",
+    "file.save",
+    "file.saveAs",
+    "file.print",
+    "edit.undo",
+    "edit.redo",
+];
 
 /// The quick access bar from the kept list (`ribbonQuickAccess`): the fixed
 /// commands, then the ones the user added that this app has, once each, in

@@ -238,7 +238,7 @@ fn the_catalog_file_holds() {
 /// The running commands that have no place of their own: they run by their name, their key or a place the program
 /// builds itself (the account's menu, a tool's own bar). A new command is placed in the ribbon, or is added here on
 /// purpose; one that gets a place leaves the list.
-const BY_NAME: [&str; 22] = [
+const BY_NAME: [&str; 20] = [
     "arch.colorPlan.off",
     "arch.moduleAddMembers",
     "arch.moduleExcept",
@@ -247,10 +247,9 @@ const BY_NAME: [&str; 22] = [
     // The coordinate system is the status bar's; the layers' own commands are the layer panel's menu.
     "crs.set",
     "layer.duplicate",
-    "layer.new",
-    "layer.newGroup",
-    "layer.showAll",
     "template.apply",
+    // The drawings' tab strip opens one by its +.
+    "file.openTab",
     "template.draw",
     "template.fromSelection",
     "template.new",
@@ -302,6 +301,8 @@ fn every_running_command_has_a_place() {
     now.extend(crate::view::STATUS_AIDS.iter().map(|(id, _)| *id));
     now.extend(catalog.menu("help").iter().flatten().copied());
     now.extend(catalog.quick().iter().copied());
+    now.extend(crate::app_menu::commands());
+    now.extend(crate::ribbon_panels::LAYER_BUTTONS);
     now.insert("view.commandSearch");
     // The ribbon's own corner: folding it, and the theme.
     now.extend(["view.ribbonCollapse", "view.theme.toggle"]);

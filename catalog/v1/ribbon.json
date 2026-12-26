@@ -4,113 +4,6 @@
  "note": "Şerit: sekmeler ve seçilen nesnelerin türüne göre açılan sekmeler. Elle düzenlenir; komutlar ve anahtarıyla anılan bölünmüş düğmeler (layout.splits) desktop.json’dadır. Kurallarını scripts/dev/ribbon_rules.py denetler.",
  "tabs": [
   {
-   "id": "file",
-   "label": "Dosya",
-   "panels": [
-    {
-     "label": "Proje",
-     "icon": "fileNew",
-     "items": [
-      {
-       "command": "file.new",
-       "size": "large"
-      },
-      {
-       "command": "file.open",
-       "size": "large"
-      },
-      {
-       "menu": "İçe aktar",
-       "size": "large",
-       "blocks": [
-        {
-         "label": "Çizim",
-         "items": [
-          "file.import.dwg",
-          "file.import.dxf",
-          "file.import.ncz",
-          "file.import.pdf"
-         ]
-        },
-        {
-         "label": "Bina modeli",
-         "items": [
-          "ifc.view"
-         ]
-        }
-       ]
-      },
-      {
-       "command": "file.start",
-       "size": "small"
-      },
-      {
-       "command": "file.openReport",
-       "size": "small"
-      },
-      {
-       "command": "file.takeFrom",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Kaydet",
-     "icon": "save",
-     "items": [
-      {
-       "command": "file.save",
-       "size": "large"
-      },
-      {
-       "command": "file.saveAs",
-       "size": "small"
-      },
-      {
-       "command": "file.saveSelection",
-       "size": "small"
-      },
-      {
-       "command": "file.recover",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Çizimler",
-     "icon": "docTabOpen",
-     "items": [
-      {
-       "command": "file.openTab",
-       "size": "small"
-      },
-      {
-       "command": "file.nextTab",
-       "size": "small"
-      },
-      {
-       "command": "file.closeTab",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Ayarlar",
-     "icon": "folder",
-     "items": [
-      {
-       "command": "file.settings",
-       "size": "large"
-      },
-      {
-       "command": "tools.options",
-       "size": "large"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "id": "home",
    "label": "Giriş",
    "panels": [
@@ -119,119 +12,16 @@
      "icon": "line",
      "items": [
       {
-       "key": "lines",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.line",
-         "title": "Çizgi",
-         "label": "Çizgi"
-        },
-        {
-         "command": "tool.parallel",
-         "title": "Çizgi",
-         "label": "Paralel çizgi"
-        },
-        {
-         "command": "tool.perpIn",
-         "title": "Çizgi",
-         "label": "Dik in"
-        },
-        {
-         "command": "tool.perpOut",
-         "title": "Çizgi",
-         "label": "Dik çık"
-        },
-        {
-         "command": "tool.tangentLine",
-         "title": "Çizgi",
-         "label": "İki daireye teğet"
-        },
-        {
-         "command": "tool.ray",
-         "title": "Çizgi",
-         "label": "Işın"
-        },
-        {
-         "command": "tool.xline",
-         "title": "Çizgi",
-         "label": "İki noktadan",
-         "group": "Yardımcı çizgi"
-        }
-       ]
+       "command": "tool.line",
+       "size": "large"
       },
       {
        "command": "tool.polyline",
        "size": "large"
       },
       {
-       "key": "intersectPoint",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.point",
-         "title": "Nokta",
-         "label": "Nokta"
-        },
-        {
-         "command": "tool.divide",
-         "title": "Nokta",
-         "label": "Böl"
-        },
-        {
-         "command": "tool.pointsBetween",
-         "title": "Nokta",
-         "label": "Eşit aralık",
-         "group": "Ara nokta"
-        },
-        {
-         "command": "tool.pointsBetween",
-         "option": "U",
-         "title": "Nokta",
-         "label": "Uzaklıkla",
-         "description": "İlk noktadan verilen uzaklıklarda",
-         "icon": "pointsBetweenDistance",
-         "group": "Ara nokta"
-        },
-        {
-         "command": "tool.pointsBetween",
-         "option": "O",
-         "title": "Nokta",
-         "label": "Oranla",
-         "description": "İki nokta arasının oranında (0 ile 1 arası)",
-         "icon": "pointsBetweenRatio",
-         "group": "Ara nokta"
-        },
-        {
-         "command": "tool.intersectPoint",
-         "title": "Nokta",
-         "label": "İki uzaklık",
-         "group": "Kesişim noktası"
-        },
-        {
-         "command": "tool.intersectPoint",
-         "option": "D",
-         "title": "Nokta",
-         "label": "İki doğrultu",
-         "description": "İki noktadan okunan doğrultular",
-         "icon": "intersectDirections",
-         "group": "Kesişim noktası"
-        },
-        {
-         "command": "tool.intersectPoint",
-         "option": "L",
-         "title": "Nokta",
-         "label": "İki doğru",
-         "description": "İki noktayla verilen iki doğru",
-         "icon": "intersectLines",
-         "group": "Kesişim noktası"
-        },
-        {
-         "command": "tool.fourthCorner",
-         "title": "Nokta",
-         "label": "Dördüncü köşe"
-        }
-       ]
+       "command": "tool.polygon",
+       "size": "large"
       },
       {
        "key": "circle",
@@ -296,10 +86,6 @@
        "size": "large"
       },
       {
-       "command": "tool.polygon",
-       "size": "large"
-      },
-      {
        "split": "rectangle",
        "size": "small"
       },
@@ -308,26 +94,47 @@
        "size": "small"
       },
       {
-       "key": "curves",
+       "key": "hatching",
        "size": "small",
        "split": [
         {
-         "command": "tool.spline",
-         "title": "Eğri",
-         "label": "Eğri"
+         "command": "tool.hatch",
+         "label": "Tarama",
+         "title": "Tarama"
         },
         {
-         "command": "tool.nurbs",
-         "title": "Eğri",
-         "label": "NURBS eğrisi"
+         "command": "tool.boundary",
+         "label": "İçine tıklayarak alan",
+         "title": "Tarama"
+        },
+        {
+         "command": "tool.hatchSelected",
+         "label": "Çoklu tara",
+         "title": "Tarama"
         }
        ]
       }
      ],
-     "keep": true,
      "overflow": [
-      "tool.boundary"
-     ]
+      {
+       "header": "Eğri ve yardımcı çizgi"
+      },
+      "tool.spline",
+      "tool.nurbs",
+      "tool.xline",
+      "tool.ray",
+      {
+       "header": "Nokta"
+      },
+      "tool.point",
+      "tool.divide",
+      {
+       "header": "Alan ve örtü"
+      },
+      "tool.revcloud",
+      "tool.wipeout"
+     ],
+     "keep": true
     },
     {
      "label": "Değiştir",
@@ -338,15 +145,15 @@
        "size": "small"
       },
       {
-       "command": "tool.rotate",
-       "size": "small"
-      },
-      {
-       "split": "trim",
-       "size": "small"
-      },
-      {
        "command": "tool.copy",
+       "size": "small"
+      },
+      {
+       "command": "tool.stretch",
+       "size": "small"
+      },
+      {
+       "command": "tool.rotate",
        "size": "small"
       },
       {
@@ -354,26 +161,80 @@
        "size": "small"
       },
       {
+       "command": "tool.scale",
+       "size": "small"
+      },
+      {
+       "key": "trimExtend",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.trim",
+         "label": "Buda",
+         "title": "Buda"
+        },
+        {
+         "command": "tool.trim",
+         "label": "Çitle buda",
+         "option": "C",
+         "title": "Buda"
+        },
+        {
+         "command": "tool.extend",
+         "label": "Uzat",
+         "title": "Buda"
+        },
+        {
+         "command": "tool.extend",
+         "label": "Çitle uzat",
+         "option": "C",
+         "title": "Buda"
+        }
+       ]
+      },
+      {
        "split": "corner",
        "size": "small"
       },
       {
-       "command": "tool.offset",
-       "size": "small"
-      },
-      {
-       "command": "tool.scale",
+       "split": "array",
        "size": "small"
       },
       {
        "command": "tool.erase",
        "size": "small"
+      },
+      {
+       "command": "tool.explode",
+       "size": "small"
+      },
+      {
+       "command": "tool.offset",
+       "size": "small"
       }
      ],
-     "launcher": {
-      "tab": "modify",
-      "title": "Tüm araçlar: Değiştir sekmesi"
-     },
+     "overflow": [
+      {
+       "header": "Düzenle"
+      },
+      "tool.lengthen",
+      "tool.curveEdit",
+      "tool.hatchEdit",
+      "tool.arrayEdit",
+      {
+       "header": "Böl ve birleştir"
+      },
+      "tool.align",
+      "tool.break",
+      "tool.split",
+      "tool.join",
+      "tool.reverse",
+      {
+       "header": "Sıra"
+      },
+      "edit.bringToFront",
+      "edit.sendToBack"
+     ],
      "keep": true
     },
     {
@@ -381,30 +242,121 @@
      "icon": "text",
      "items": [
       {
-       "command": "tool.text",
-       "size": "large"
+       "key": "texts",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.mtext",
+         "label": "Çok satırlı yazı",
+         "title": "Yazı"
+        },
+        {
+         "command": "tool.text",
+         "label": "Tek satır yazı",
+         "title": "Yazı"
+        }
+       ]
       },
       {
        "split": "dimension",
        "size": "lead"
       },
       {
-       "command": "tool.leader",
-       "size": "small"
+       "key": "dimLinear",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.dimension",
+         "label": "Doğrusal",
+         "option": "D",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Hizalı",
+         "option": "H",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Açı",
+         "option": "A",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Yay uzunluğu",
+         "option": "U",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Yarıçap",
+         "option": "R",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Çap",
+         "option": "Ç",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Kırıklı yarıçap",
+         "option": "I",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Koordinat",
+         "option": "O",
+         "title": "Doğrusal"
+        }
+       ]
       },
       {
-       "command": "tool.hatch",
-       "size": "small"
+       "key": "leaders",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.leader",
+         "label": "Kılavuz",
+         "title": "Kılavuz"
+        },
+        {
+         "command": "leader.addArm",
+         "label": "Kol ekle",
+         "title": "Kılavuz"
+        },
+        {
+         "command": "leader.removeArm",
+         "label": "Kol sil",
+         "title": "Kılavuz"
+        },
+        {
+         "command": "leader.align",
+         "label": "Hizala",
+         "title": "Kılavuz"
+        },
+        {
+         "command": "leader.collect",
+         "label": "Topla",
+         "title": "Kılavuz"
+        }
+       ]
       },
       {
        "command": "table.insert",
        "size": "small"
       }
      ],
-     "launcher": {
-      "tab": "annotate",
-      "title": "Tüm araçlar: Açıklama sekmesi"
-     }
+     "overflow": [
+      "style.textStyles",
+      "style.dimensionStyles",
+      "leader.styles",
+      "style.tableStyles"
+     ]
     },
     {
      "label": "Katmanlar",
@@ -418,16 +370,16 @@
       {
        "header": "Tıklanan nesnenin katmanı"
       },
-      "tool.layerOff",
       "tool.layerIsolate",
       "tool.layerLock",
-      "tool.layerFreeze",
-      "tool.layerMakeActive",
       "tool.layerMatch",
       "tool.copyToLayer",
       {
        "header": "Bütün katmanlar"
       },
+      "layer.new",
+      "layer.newGroup",
+      "layer.showAll",
       "layer.unisolate",
       "layer.thawAll",
       "layer.merge",
@@ -441,17 +393,1643 @@
      ]
     },
     {
+     "label": "Blok",
+     "icon": "blockInsert",
+     "items": [
+      {
+       "key": "blockInsert",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.blockInsert",
+         "title": "Blok ekle",
+         "label": "Blok ekle"
+        },
+        {
+         "command": "block.insertFile",
+         "title": "Blok ekle",
+         "label": "Dosyadan blok"
+        },
+        {
+         "command": "block.import",
+         "title": "Blok ekle",
+         "label": "Blokları al"
+        },
+        {
+         "command": "block.redefineFromFile",
+         "title": "Blok ekle",
+         "label": "Başka çizimden yeniden tanımla"
+        }
+       ]
+      },
+      {
+       "command": "tool.blockDefine",
+       "size": "small"
+      },
+      {
+       "command": "block.edit",
+       "size": "small"
+      },
+      {
+       "command": "block.attributes",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "block.panel",
+      "block.sync"
+     ]
+    },
+    {
      "label": "Özellikler",
      "icon": "styles",
      "items": [
       {
+       "command": "tool.matchProperties",
+       "size": "large"
+      },
+      {
        "builtin": "properties"
       }
      ],
+     "overflow": [
+      "tool.identify"
+     ]
+    },
+    {
+     "label": "Yardımcı araçlar",
+     "icon": "measure",
+     "items": [
+      {
+       "key": "archQuery",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.measure",
+         "title": "Mesafe ölç",
+         "label": "Mesafe ölç"
+        },
+        {
+         "command": "tool.area",
+         "title": "Alan hesapla",
+         "label": "Alan hesapla"
+        },
+        {
+         "command": "crs.query",
+         "title": "Koordinat oku",
+         "label": "Koordinat oku"
+        },
+        {
+         "command": "tool.measureAngle",
+         "title": "Açı ölç",
+         "label": "Açı ölç"
+        },
+        {
+         "command": "tool.identify",
+         "title": "Bilgi",
+         "label": "Bilgi"
+        }
+       ]
+      },
+      {
+       "split": "select",
+       "size": "small"
+      },
+      {
+       "key": "selection",
+       "size": "small",
+       "split": [
+        {
+         "command": "edit.selectAll",
+         "title": "Tümünü seç",
+         "label": "Tümünü seç"
+        },
+        {
+         "command": "edit.invertSelection",
+         "title": "Tümünü seç",
+         "label": "Seçimi ters çevir"
+        },
+        {
+         "command": "edit.deselect",
+         "title": "Tümünü seç",
+         "label": "Seçimi kaldır"
+        },
+        {
+         "command": "edit.previousSelection",
+         "title": "Tümünü seç",
+         "label": "Önceki seçim"
+        },
+        {
+         "command": "edit.cycleSelection",
+         "title": "Tümünü seç",
+         "label": "Sıradakini seç"
+        }
+       ]
+      },
+      {
+       "menu": "Seçim süzgeci",
+       "size": "small",
+       "blocks": [
+        {
+         "label": "",
+         "items": [
+          "edit.selectFilter"
+         ]
+        },
+        {
+         "label": "Nokta, çizgi ve alan",
+         "items": [
+          "edit.selectFilter.point",
+          "edit.selectFilter.line",
+          "edit.selectFilter.polyline",
+          "edit.selectFilter.polygon",
+          "edit.selectFilter.circle",
+          "edit.selectFilter.arc",
+          "edit.selectFilter.ellipse",
+          "edit.selectFilter.spline",
+          "edit.selectFilter.xline",
+          "edit.selectFilter.ray"
+         ]
+        },
+        {
+         "label": "Açıklama",
+         "items": [
+          "edit.selectFilter.text",
+          "edit.selectFilter.dimension",
+          "edit.selectFilter.leader",
+          "edit.selectFilter.table",
+          "edit.selectFilter.hatch"
+         ]
+        },
+        {
+         "label": "Blok ve resim",
+         "items": [
+          "edit.selectFilter.insert",
+          "edit.selectFilter.image"
+         ]
+        },
+        {
+         "label": "Mimari nesneler",
+         "items": [
+          "edit.selectFilter.wall",
+          "edit.selectFilter.opening",
+          "edit.selectFilter.space",
+          "edit.selectFilter.grid",
+          "edit.selectFilter.column",
+          "edit.selectFilter.beam",
+          "edit.selectFilter.stair",
+          "edit.selectFilter.ramp",
+          "edit.selectFilter.tag",
+          "edit.selectFilter.viewmark",
+          "edit.selectFilter.slab",
+          "edit.selectFilter.roof",
+          "edit.selectFilter.railing"
+         ]
+        },
+        {
+         "label": "",
+         "items": [
+          "edit.selectFilterAll",
+          "edit.selectFilterNone"
+         ]
+        }
+       ],
+       "checklist": true
+      }
+     ],
+     "overflow": [
+      "edit.autoSelect"
+     ]
+    },
+    {
+     "label": "Pano",
+     "icon": "paste",
+     "items": [
+      {
+       "key": "paste",
+       "size": "large",
+       "split": [
+        {
+         "command": "edit.paste",
+         "title": "Yapıştır",
+         "label": "Yapıştır"
+        },
+        {
+         "command": "edit.pasteOriginal",
+         "title": "Yapıştır",
+         "label": "Yerine yapıştır"
+        },
+        {
+         "command": "edit.pasteBlock",
+         "title": "Yapıştır",
+         "label": "Blok olarak yapıştır"
+        }
+       ]
+      },
+      {
+       "command": "edit.cut",
+       "size": "small"
+      },
+      {
+       "command": "edit.copy",
+       "size": "small"
+      },
+      {
+       "command": "tool.copyBase",
+       "size": "small"
+      }
+     ],
+     "overflow": [],
+     "steady": true
+    }
+   ]
+  },
+  {
+   "id": "insert",
+   "label": "Ekle",
+   "panels": [
+    {
+     "label": "Blok",
+     "icon": "blockInsert",
+     "items": [
+      {
+       "key": "blockInsert",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.blockInsert",
+         "title": "Blok ekle",
+         "label": "Blok ekle"
+        },
+        {
+         "command": "block.insertFile",
+         "title": "Blok ekle",
+         "label": "Dosyadan blok"
+        },
+        {
+         "command": "block.import",
+         "title": "Blok ekle",
+         "label": "Blokları al"
+        },
+        {
+         "command": "block.redefineFromFile",
+         "title": "Blok ekle",
+         "label": "Başka çizimden yeniden tanımla"
+        }
+       ]
+      },
+      {
+       "command": "block.library",
+       "size": "small"
+      },
+      {
+       "command": "tool.symbolPlace",
+       "size": "small"
+      },
+      {
+       "command": "block.panel",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Blok tanımı",
+     "icon": "blockDefine",
+     "items": [
+      {
+       "key": "blockMake",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.blockDefine",
+         "label": "Blok oluştur",
+         "title": "Blok oluştur"
+        },
+        {
+         "command": "block.writeFile",
+         "label": "Dosyaya yaz",
+         "title": "Blok oluştur"
+        },
+        {
+         "command": "block.find",
+         "label": "Tekrarları bul",
+         "title": "Blok oluştur"
+        },
+        {
+         "command": "array.find",
+         "label": "Dizileri bul",
+         "title": "Blok oluştur"
+        }
+       ]
+      },
+      {
+       "command": "block.attributes",
+       "size": "large"
+      },
+      {
+       "command": "block.edit",
+       "size": "large"
+      }
+     ],
+     "overflow": [
+      "block.sync",
+      "block.card",
+      "block.schedule",
+      "block.freeze",
+      "block.export"
+     ]
+    },
+    {
+     "label": "Başvuru",
+     "icon": "xrefAttach",
+     "items": [
+      {
+       "key": "attach",
+       "size": "large",
+       "split": [
+        {
+         "command": "xref.attach",
+         "label": "Dış başvuru ekle",
+         "title": "Ekle"
+        },
+        {
+         "command": "tool.imageInsert",
+         "label": "Resim ekle",
+         "title": "Ekle"
+        }
+       ]
+      },
+      {
+       "key": "clip",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.xclip",
+         "label": "Kırp",
+         "title": "Kırp"
+        },
+        {
+         "command": "tool.imageClip",
+         "label": "Resmi kırp",
+         "title": "Kırp"
+        }
+       ]
+      },
+      {
+       "command": "xref.manager",
+       "size": "large"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "İçe aktar",
+     "icon": "importPdf",
+     "items": [
+      {
+       "command": "file.import.pdf",
+       "size": "large"
+      },
+      {
+       "command": "text.combine",
+       "size": "large"
+      },
+      {
+       "command": "file.import.dwg",
+       "size": "small"
+      },
+      {
+       "command": "file.import.dxf",
+       "size": "small"
+      },
+      {
+       "command": "file.import.ncz",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Veri",
+     "icon": "textField",
+     "items": [
+      {
+       "command": "text.fieldInsert",
+       "size": "large"
+      },
+      {
+       "command": "text.fieldsUpdate",
+       "size": "small"
+      },
+      {
+       "command": "attachment.add",
+       "size": "small"
+      },
+      {
+       "command": "attachment.addLink",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Bağlama ve çıkarma",
+     "icon": "tableLink",
+     "items": [
+      {
+       "command": "table.link",
+       "size": "large"
+      },
+      {
+       "command": "table.update",
+       "size": "small"
+      },
+      {
+       "command": "table.extract",
+       "size": "small"
+      },
+      {
+       "command": "table.export",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Şablonlar",
+     "icon": "templates",
+     "items": [
+      {
+       "builtin": "templates"
+      }
+     ],
+     "overflow": []
+    }
+   ]
+  },
+  {
+   "id": "annotate",
+   "label": "Açıklama",
+   "panels": [
+    {
+     "label": "Yazı",
+     "icon": "text",
+     "items": [
+      {
+       "key": "texts",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.mtext",
+         "label": "Çok satırlı yazı",
+         "title": "Yazı"
+        },
+        {
+         "command": "tool.text",
+         "label": "Tek satır yazı",
+         "title": "Yazı"
+        }
+       ]
+      },
+      {
+       "command": "text.check",
+       "size": "small"
+      },
+      {
+       "command": "style.textStyles",
+       "size": "small"
+      },
+      {
+       "command": "text.findReplace",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "tool.placeTextFile",
+      "tool.readable"
+     ]
+    },
+    {
+     "label": "Ölçüler",
+     "icon": "dimension",
+     "items": [
+      {
+       "split": "dimension",
+       "size": "lead"
+      },
+      {
+       "key": "dimLinear",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.dimension",
+         "label": "Doğrusal",
+         "option": "D",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Hizalı",
+         "option": "H",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Açı",
+         "option": "A",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Yay uzunluğu",
+         "option": "U",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Yarıçap",
+         "option": "R",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Çap",
+         "option": "Ç",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Kırıklı yarıçap",
+         "option": "I",
+         "title": "Doğrusal"
+        },
+        {
+         "command": "tool.dimension",
+         "label": "Koordinat",
+         "option": "O",
+         "title": "Doğrusal"
+        }
+       ]
+      },
+      {
+       "command": "tool.quickDimension",
+       "size": "small"
+      },
+      {
+       "key": "dimMore",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.dimContinue",
+         "label": "Zincir ölçü",
+         "title": "Zincir ölçü"
+        },
+        {
+         "command": "tool.dimBaseline",
+         "label": "Baz ölçü",
+         "title": "Zincir ölçü"
+        }
+       ]
+      },
+      {
+       "command": "style.dimensionStyles",
+       "size": "small"
+      },
+      {
+       "command": "dimension.break",
+       "size": "small"
+      },
+      {
+       "command": "dimension.space",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "dimension.unbreak",
+      "tool.dimensionReassociate",
+      "tool.dimElevation"
+     ]
+    },
+    {
+     "label": "Merkez çizgileri",
+     "icon": "centerMark",
+     "items": [
+      {
+       "command": "tool.centerMark",
+       "size": "large"
+      },
+      {
+       "command": "tool.dimCenterLine",
+       "size": "large"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Kılavuzlar",
+     "icon": "leader",
+     "items": [
+      {
+       "command": "tool.leader",
+       "size": "large"
+      },
+      {
+       "command": "leader.styles",
+       "size": "small"
+      },
+      {
+       "command": "leader.addArm",
+       "size": "small"
+      },
+      {
+       "command": "leader.removeArm",
+       "size": "small"
+      },
+      {
+       "command": "leader.align",
+       "size": "small"
+      },
+      {
+       "command": "leader.collect",
+       "size": "small"
+      },
+      {
+       "command": "leader.blocks",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "leader.bindTip"
+     ]
+    },
+    {
+     "label": "Tablolar",
+     "icon": "table",
+     "items": [
+      {
+       "key": "tableInsert",
+       "size": "large",
+       "split": [
+        {
+         "command": "table.insert",
+         "title": "Tablo ekle",
+         "label": "Tablo ekle"
+        },
+        {
+         "command": "table.extract",
+         "title": "Tablo ekle",
+         "label": "Veri çıkarımı"
+        },
+        {
+         "command": "table.blockSchedule",
+         "title": "Tablo ekle",
+         "label": "Blok çizelgesi tablosu"
+        }
+       ]
+      },
+      {
+       "command": "table.edit",
+       "size": "small"
+      },
+      {
+       "command": "style.tableStyles",
+       "size": "small"
+      },
+      {
+       "command": "table.update",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "İşaretleme",
+     "icon": "wipeout",
+     "items": [
+      {
+       "command": "tool.wipeout",
+       "size": "large"
+      },
+      {
+       "command": "tool.revcloud",
+       "size": "large"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Açıklama ölçekleme",
+     "icon": "annotationMake",
+     "items": [
+      {
+       "command": "annotation.make",
+       "size": "large"
+      },
+      {
+       "command": "annotation.unmake",
+       "size": "small"
+      },
+      {
+       "command": "tool.annotativePlace",
+       "size": "small"
+      },
+      {
+       "command": "annotation.reset",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    }
+   ]
+  },
+  {
+   "id": "parametric",
+   "label": "Parametrik",
+   "panels": [
+    {
+     "label": "Kısıtlar",
+     "icon": "constraint",
+     "items": [
+      {
+       "key": "constraint",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.constraint",
+         "title": "Kısıt",
+         "label": "Kısıt"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Çakışık",
+         "option": "ÇK",
+         "icon": "constraintCoincident",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Yatay",
+         "option": "Y",
+         "icon": "constraintHorizontal",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Düşey",
+         "option": "D",
+         "icon": "constraintVertical",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Paralel",
+         "option": "P",
+         "icon": "constraintParallel",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Dik",
+         "option": "DK",
+         "icon": "constraintPerpendicular",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Teğet",
+         "option": "T",
+         "icon": "constraintTangent",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Eş merkezli",
+         "option": "EM",
+         "icon": "constraintConcentric",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Doğrudaş",
+         "option": "DO",
+         "icon": "constraintCollinear",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Eşit",
+         "option": "E",
+         "icon": "constraintEqual",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Simetrik",
+         "option": "S",
+         "icon": "constraintSymmetric",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Sabit",
+         "option": "SB",
+         "icon": "constraintFix",
+         "group": "Geometrik"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Uzaklık",
+         "option": "U",
+         "icon": "constraintDistance",
+         "group": "Ölçülü"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Yatay uzaklık",
+         "option": "YU",
+         "icon": "constraintHorizontalDistance",
+         "group": "Ölçülü"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Düşey uzaklık",
+         "option": "DU",
+         "icon": "constraintVerticalDistance",
+         "group": "Ölçülü"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Açı",
+         "option": "A",
+         "icon": "constraintAngle",
+         "group": "Ölçülü"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Yarıçap",
+         "option": "R",
+         "icon": "constraintRadius",
+         "group": "Ölçülü"
+        },
+        {
+         "title": "Kısıt",
+         "command": "tool.constraint",
+         "label": "Çap",
+         "option": "C",
+         "icon": "constraintDiameter",
+         "group": "Ölçülü"
+        }
+       ]
+      },
+      {
+       "command": "constraint.show",
+       "size": "small"
+      },
+      {
+       "command": "constraint.relaxNext",
+       "size": "small"
+      },
+      {
+       "command": "constraint.parameters",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    }
+   ]
+  },
+  {
+   "id": "view",
+   "label": "Görünüm",
+   "panels": [
+    {
+     "label": "Gezinme",
+     "icon": "zoomExtents",
+     "items": [
+      {
+       "command": "view.zoomExtents",
+       "size": "large"
+      },
+      {
+       "command": "tool.zoomWindow",
+       "size": "small"
+      },
+      {
+       "command": "view.zoomSelection",
+       "size": "small"
+      },
+      {
+       "command": "view.zoomLayer",
+       "size": "small"
+      },
+      {
+       "command": "tool.pan",
+       "size": "small"
+      },
+      {
+       "command": "view.previous",
+       "size": "small"
+      },
+      {
+       "command": "view.next",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "view.zoomIn",
+      "view.zoomOut",
+      "view.extentCheck"
+     ]
+    },
+    {
+     "label": "Adlı görünümler",
+     "icon": "namedViews",
+     "items": [
+      {
+       "command": "view.namedViews",
+       "size": "large"
+      },
+      {
+       "command": "tool.viewTwist",
+       "size": "small"
+      },
+      {
+       "command": "view.northUp",
+       "size": "small"
+      },
+      {
+       "command": "view.twistUcs",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Model görünümleri",
+     "icon": "viewSplit",
+     "items": [
+      {
+       "command": "view.split",
+       "size": "large"
+      },
+      {
+       "command": "view.splitAdd",
+       "size": "small"
+      },
+      {
+       "command": "view.splitLink",
+       "size": "small"
+      },
+      {
+       "command": "view.swipe",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Koordinatlar",
+     "icon": "ucsWorld",
+     "items": [
+      {
+       "command": "ucs.world",
+       "size": "small"
+      },
+      {
+       "command": "ucs.previous",
+       "size": "small"
+      },
+      {
+       "command": "tool.ucsObject",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "tool.ucsTwoPoints",
+      "tool.ucsOrigin",
+      "tool.ucsRotate",
+      "tool.ucsNamed"
+     ]
+    },
+    {
+     "label": "Görünüş",
+     "icon": "colorModeColor",
+     "items": [
+      {
+       "menu": "Renk kipi",
+       "size": "small",
+       "blocks": [
+        {
+         "label": "",
+         "items": [
+          "view.colorMode.color",
+          "view.colorMode.mono",
+          "view.colorMode.gray"
+         ]
+        }
+       ]
+      },
+      {
+       "menu": "Yazı ve sembol boyu",
+       "size": "small",
+       "blocks": [
+        {
+         "label": "Yazılar",
+         "items": [
+          "view.annotationSize.legible",
+          "view.annotationSize.true",
+          "view.annotationSize.screen"
+         ]
+        },
+        {
+         "label": "Semboller",
+         "items": [
+          "view.symbols.plot",
+          "view.symbols.screen"
+         ]
+        }
+       ]
+      },
+      {
+       "menu": "Çizgi kalınlığı",
+       "size": "small",
+       "blocks": [
+        {
+         "label": "",
+         "items": [
+          "view.lineWeights"
+         ]
+        },
+        {
+         "label": "Boyu",
+         "items": [
+          "view.lineWeightSize.paper",
+          "view.lineWeightSize.true",
+          "view.lineWeightSize.screen"
+         ]
+        },
+        {
+         "label": "Çarpan",
+         "items": [
+          "view.lineWeightScale.half",
+          "view.lineWeightScale.one",
+          "view.lineWeightScale.oneHalf",
+          "view.lineWeightScale.two",
+          "view.lineWeightScale.three"
+         ]
+        }
+       ]
+      },
+      {
+       "command": "view.fills",
+       "size": "small"
+      },
+      {
+       "command": "view.areaEdges",
+       "size": "small"
+      },
+      {
+       "command": "view.transparency",
+       "size": "small"
+      }
+     ],
      "launcher": {
-      "command": "file.settings",
-      "title": "Proje ayarları…"
+      "command": "view.engineSettings",
+      "title": "Görünüş ayarları…"
      }
+    },
+    {
+     "label": "Paletler",
+     "icon": "panelRight",
+     "items": [
+      {
+       "command": "view.properties",
+       "size": "large"
+      },
+      {
+       "command": "block.panel",
+       "size": "large"
+      },
+      {
+       "command": "template.panel",
+       "size": "small"
+      },
+      {
+       "command": "sheet.drawingSet",
+       "size": "small"
+      },
+      {
+       "command": "xref.manager",
+       "size": "small"
+      },
+      {
+       "command": "file.takeFrom",
+       "size": "small"
+      },
+      {
+       "command": "review.notes",
+       "size": "small"
+      },
+      {
+       "command": "view.assistant",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "view.coords",
+      "view.overview",
+      "view.magnifier",
+      "arch.navigator"
+     ]
+    },
+    {
+     "label": "Arayüz",
+     "icon": "docTabNext",
+     "items": [
+      {
+       "command": "file.nextTab",
+       "size": "large"
+      },
+      {
+       "command": "view.rightPanel",
+       "size": "small"
+      },
+      {
+       "command": "view.bottomPanel",
+       "size": "small"
+      },
+      {
+       "command": "view.fullscreen",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    }
+   ]
+  },
+  {
+   "id": "manage",
+   "label": "Yönet",
+   "panels": [
+    {
+     "label": "Özelleştirme",
+     "icon": "settings",
+     "items": [
+      {
+       "command": "tools.options",
+       "size": "large"
+      },
+      {
+       "command": "file.settings",
+       "size": "large"
+      }
+     ],
+     "overflow": [
+      "view.keyTips",
+      "commandline.focus"
+     ]
+    },
+    {
+     "label": "Uygulamalar",
+     "icon": "extensions",
+     "items": [
+      {
+       "command": "extensions.manage",
+       "size": "large"
+      },
+      {
+       "command": "extensions.install",
+       "size": "large"
+      },
+      {
+       "command": "python.console",
+       "size": "large"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Çizim standartları",
+     "icon": "layersTranslate",
+     "items": [
+      {
+       "command": "layer.translate",
+       "size": "small"
+      },
+      {
+       "command": "standards.check",
+       "size": "small"
+      },
+      {
+       "command": "standards.apply",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Stiller",
+     "icon": "lineTypesManage",
+     "items": [
+      {
+       "command": "lineTypes.manage",
+       "size": "large"
+      },
+      {
+       "command": "hatchPatterns.manage",
+       "size": "large"
+      }
+     ],
+     "overflow": [
+      "layer.impact"
+     ]
+    },
+    {
+     "label": "Temizlik",
+     "icon": "layerPurge",
+     "items": [
+      {
+       "command": "layer.purge",
+       "size": "large"
+      },
+      {
+       "command": "tool.cleanup",
+       "size": "small"
+      },
+      {
+       "command": "tool.audit",
+       "size": "small"
+      },
+      {
+       "command": "cad.inspect",
+       "size": "small"
+      },
+      {
+       "command": "data.search",
+       "size": "small"
+      },
+      {
+       "command": "file.exchangeCheck",
+       "size": "small"
+      },
+      {
+       "command": "file.openReport",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "block.purge",
+      "data.unmark"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "output",
+   "label": "Çıktı",
+   "panels": [
+    {
+     "label": "Çizdir",
+     "icon": "print",
+     "items": [
+      {
+       "command": "file.print",
+       "size": "large"
+      },
+      {
+       "command": "file.publish.sheets",
+       "size": "large"
+      },
+      {
+       "command": "file.package",
+       "size": "large"
+      },
+      {
+       "command": "sheet.pageSetup",
+       "size": "small"
+      },
+      {
+       "command": "sheet.plotStyles",
+       "size": "small"
+      },
+      {
+       "command": "file.preflight.sheets",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Dışa aktar",
+     "icon": "exportPdf",
+     "items": [
+      {
+       "command": "file.export.pdf",
+       "size": "large"
+      },
+      {
+       "command": "file.export.dwg",
+       "size": "small"
+      },
+      {
+       "command": "file.export.dxf",
+       "size": "small"
+      },
+      {
+       "command": "arch.ifcExport",
+       "size": "small"
+      }
+     ],
+     "overflow": [
+      "arch.ifcExportCut"
+     ]
+    },
+    {
+     "label": "Pafta",
+     "icon": "sheetNew",
+     "items": [
+      {
+       "command": "sheet.new",
+       "size": "large"
+      },
+      {
+       "command": "sheet.drawingSet",
+       "size": "large"
+      },
+      {
+       "command": "sheet.levels",
+       "size": "large"
+      },
+      {
+       "command": "sheet.fromTemplate",
+       "size": "large"
+      }
+     ],
+     "overflow": [
+      "sheet.details"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "extras",
+   "label": "Ek araçlar",
+   "panels": [
+    {
+     "label": "Yazı",
+     "icon": "textAlong",
+     "items": [
+      {
+       "split": "textAlong",
+       "size": "large"
+      },
+      {
+       "command": "text.number",
+       "size": "small"
+      },
+      {
+       "command": "text.split",
+       "size": "small"
+      },
+      {
+       "command": "text.fonts",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Değiştir",
+     "icon": "arrangeLeft",
+     "items": [
+      {
+       "command": "tool.alignDistribute",
+       "size": "large"
+      },
+      {
+       "command": "tool.vertex",
+       "size": "large"
+      },
+      {
+       "command": "tool.edgeShift",
+       "size": "small"
+      },
+      {
+       "command": "tool.reshape",
+       "size": "small"
+      },
+      {
+       "command": "tool.simplify",
+       "size": "small"
+      },
+      {
+       "command": "tool.continue",
+       "size": "small"
+      },
+      {
+       "split": "setElevation",
+       "size": "small"
+      },
+      {
+       "command": "cad.flatten",
+       "size": "small"
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Alan",
+     "icon": "areaUnion",
+     "items": [
+      {
+       "command": "tool.areaUnion",
+       "size": "large"
+      },
+      {
+       "command": "tool.areaSplit",
+       "size": "large"
+      },
+      {
+       "command": "tool.areaSubtract",
+       "size": "small"
+      },
+      {
+       "command": "tool.areaIntersect",
+       "size": "small"
+      },
+      {
+       "command": "tool.toArea",
+       "size": "small"
+      },
+      {
+       "command": "tool.toPolyline",
+       "size": "small"
+      },
+      {
+       "key": "holes",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.holeAdd",
+         "label": "Delik ekle",
+         "title": "Delik"
+        },
+        {
+         "command": "tool.holeRemove",
+         "label": "Deliği sil",
+         "title": "Delik"
+        },
+        {
+         "command": "tool.holeFill",
+         "label": "Deliği doldur",
+         "title": "Delik"
+        }
+       ]
+      },
+      {
+       "key": "parts",
+       "size": "small",
+       "split": [
+        {
+         "command": "tool.partsJoin",
+         "label": "Parçaları birleştir",
+         "title": "Parça"
+        },
+        {
+         "command": "tool.partsSplit",
+         "label": "Parçalara ayır",
+         "title": "Parça"
+        }
+       ]
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Çizim",
+     "icon": "parallel",
+     "items": [
+      {
+       "key": "drawLines",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.parallel",
+         "label": "Paralel çizgi",
+         "title": "Yardımcı doğru"
+        },
+        {
+         "command": "tool.perpIn",
+         "label": "Dik in",
+         "title": "Yardımcı doğru"
+        },
+        {
+         "command": "tool.perpOut",
+         "label": "Dik çık",
+         "title": "Yardımcı doğru"
+        },
+        {
+         "command": "tool.tangentLine",
+         "label": "İki daireye teğet",
+         "title": "Yardımcı doğru"
+        }
+       ]
+      },
+      {
+       "key": "drawPoints",
+       "size": "large",
+       "split": [
+        {
+         "command": "tool.pointsBetween",
+         "label": "Eşit aralık",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.pointsBetween",
+         "label": "Uzaklıkla",
+         "option": "U",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.pointsBetween",
+         "label": "Oranla",
+         "option": "O",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.intersectPoint",
+         "label": "İki uzaklık",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.intersectPoint",
+         "label": "İki doğrultu",
+         "option": "D",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.intersectPoint",
+         "label": "İki doğru",
+         "option": "L",
+         "title": "Ara ve kesişim noktası"
+        },
+        {
+         "command": "tool.fourthCorner",
+         "label": "Dördüncü köşe",
+         "title": "Ara ve kesişim noktası"
+        }
+       ]
+      }
+     ],
+     "overflow": []
+    },
+    {
+     "label": "Sıra",
+     "icon": "drawOrderAbove",
+     "items": [
+      {
+       "command": "tool.drawOrderAbove",
+       "size": "small"
+      },
+      {
+       "command": "tool.drawOrderUnder",
+       "size": "small"
+      },
+      {
+       "command": "edit.textsToFront",
+       "size": "small"
+      },
+      {
+       "command": "edit.hatchesToBack",
+       "size": "small"
+      },
+      {
+       "command": "edit.browseScene",
+       "size": "small"
+      },
+      {
+       "command": "tool.selectSimilar",
+       "size": "small"
+      }
+     ],
+     "overflow": []
     }
    ]
   },
@@ -1259,1539 +2837,6 @@
       {
        "command": "tool.walkRoute",
        "size": "large"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "insert",
-   "label": "Ekle",
-   "panels": [
-    {
-     "label": "Blok ve sembol",
-     "icon": "blockInsert",
-     "items": [
-      {
-       "key": "blockInsert",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.blockInsert",
-         "title": "Blok ekle",
-         "label": "Blok ekle"
-        },
-        {
-         "command": "block.insertFile",
-         "title": "Blok ekle",
-         "label": "Dosyadan blok"
-        },
-        {
-         "command": "block.import",
-         "title": "Blok ekle",
-         "label": "Blokları al"
-        },
-        {
-         "command": "block.redefineFromFile",
-         "title": "Blok ekle",
-         "label": "Başka çizimden yeniden tanımla"
-        }
-       ]
-      },
-      {
-       "command": "tool.symbolPlace",
-       "size": "small"
-      },
-      {
-       "key": "blockMake",
-       "size": "small",
-       "split": [
-        {
-         "command": "tool.blockDefine",
-         "title": "Blok oluştur",
-         "label": "Blok oluştur"
-        },
-        {
-         "command": "block.find",
-         "title": "Blok oluştur",
-         "label": "Tekrarlanan bileşenleri bul"
-        },
-        {
-         "command": "array.find",
-         "title": "Blok oluştur",
-         "label": "Dizi örüntülerini bul"
-        }
-       ]
-      },
-      {
-       "command": "block.library",
-       "size": "small"
-      },
-      {
-       "command": "block.panel",
-       "size": "small"
-      },
-      {
-       "command": "block.edit",
-       "size": "small"
-      },
-      {
-       "command": "block.attributes",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      {
-       "header": "Öznitelikler"
-      },
-      "block.sync",
-      {
-       "header": "Bilgi"
-      },
-      "block.card",
-      "block.schedule",
-      {
-       "header": "Dosya"
-      },
-      "block.writeFile",
-      "block.export",
-      {
-       "header": "Temizlik"
-      },
-      "block.freeze",
-      "block.purge"
-     ]
-    },
-    {
-     "label": "Dış başvuru ve ekler",
-     "icon": "xrefAttach",
-     "items": [
-      {
-       "command": "xref.attach",
-       "size": "large"
-      },
-      {
-       "command": "tool.imageInsert",
-       "size": "large"
-      },
-      {
-       "key": "attachments",
-       "size": "large",
-       "split": [
-        {
-         "command": "attachment.add",
-         "title": "Dosya ekle",
-         "label": "Dosya ekle"
-        },
-        {
-         "command": "attachment.addLink",
-         "title": "Dosya ekle",
-         "label": "Adres ekle"
-        }
-       ]
-      },
-      {
-       "command": "xref.manager",
-       "size": "small"
-      },
-      {
-       "command": "tool.xclip",
-       "size": "small"
-      },
-      {
-       "command": "tool.imageClip",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Tablo",
-     "icon": "table",
-     "items": [
-      {
-       "key": "tableInsert",
-       "size": "large",
-       "split": [
-        {
-         "command": "table.insert",
-         "title": "Tablo ekle",
-         "label": "Tablo ekle"
-        },
-        {
-         "command": "table.extract",
-         "title": "Tablo ekle",
-         "label": "Veri çıkarımı"
-        },
-        {
-         "command": "table.blockSchedule",
-         "title": "Tablo ekle",
-         "label": "Blok çizelgesi tablosu"
-        }
-       ]
-      },
-      {
-       "command": "table.edit",
-       "size": "small"
-      },
-      {
-       "command": "table.update",
-       "size": "small"
-      },
-      {
-       "command": "style.tableStyles",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "table.link",
-      "table.export"
-     ]
-    },
-    {
-     "label": "Şablonlar",
-     "icon": "templates",
-     "items": [
-      {
-       "builtin": "templates"
-      }
-     ],
-     "launcher": {
-      "command": "template.panel",
-      "title": "Şablonlar paneli"
-     }
-    }
-   ]
-  },
-  {
-   "id": "annotate",
-   "label": "Açıklama",
-   "panels": [
-    {
-     "label": "Yazı",
-     "icon": "text",
-     "items": [
-      {
-       "command": "tool.text",
-       "size": "large"
-      },
-      {
-       "command": "tool.mtext",
-       "size": "large"
-      },
-      {
-       "split": "textAlong",
-       "size": "small"
-      },
-      {
-       "command": "text.findReplace",
-       "size": "small"
-      },
-      {
-       "command": "style.textStyles",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      {
-       "header": "Ekle"
-      },
-      "tool.placeTextFile",
-      {
-       "header": "Alanlar"
-      },
-      "text.fieldInsert",
-      "text.fieldsUpdate",
-      {
-       "header": "Düzenle"
-      },
-      "text.number",
-      "text.combine",
-      "text.split",
-      {
-       "header": "Denetim"
-      },
-      "text.check",
-      "text.fonts"
-     ]
-    },
-    {
-     "label": "Ölçü",
-     "icon": "dimension",
-     "items": [
-      {
-       "key": "dimension",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.dimension",
-         "option": "H",
-         "title": "Ölçülendirme",
-         "label": "Hizalı",
-         "description": "İki nokta arası, kendi doğrultusunda",
-         "aliases": [
-          "DIMALIGNED",
-          "DAL"
-         ],
-         "icon": "dimAligned",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "D",
-         "title": "Ölçülendirme",
-         "label": "Doğrusal",
-         "description": "Yatay ya da düşey",
-         "aliases": [
-          "DIMLIN",
-          "DIMLINEAR",
-          "DLI"
-         ],
-         "icon": "dimLinear",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "A",
-         "title": "Ölçülendirme",
-         "label": "Açı",
-         "description": "İki kenar ya da iki kol arası",
-         "aliases": [
-          "DIMANG",
-          "DIMANGULAR",
-          "DAN"
-         ],
-         "icon": "dimAngular",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "R",
-         "title": "Ölçülendirme",
-         "label": "Yarıçap",
-         "description": "Daire ya da yayın yarıçapı",
-         "aliases": [
-          "DIMRAD",
-          "DIMRADIUS",
-          "DRA"
-         ],
-         "icon": "dimRadius",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "Ç",
-         "title": "Ölçülendirme",
-         "label": "Çap",
-         "description": "Daire ya da yayın çapı",
-         "aliases": [
-          "DIMDIA",
-          "DIMDIAMETER",
-          "DDI"
-         ],
-         "icon": "dimDiameter",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "O",
-         "title": "Ölçülendirme",
-         "label": "Koordinat",
-         "description": "Noktanın Y ya da X koordinatı",
-         "aliases": [
-          "KOORDINATOLCU",
-          "DIMORDINATE",
-          "DOR"
-         ],
-         "icon": "dimOrdinate",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "U",
-         "title": "Ölçülendirme",
-         "label": "Yay uzunluğu",
-         "description": "Yayın ya da iki noktasının arası",
-         "aliases": [
-          "YAYUZUNLUGU",
-          "DIMARC",
-          "DAR"
-         ],
-         "icon": "dimArcLength",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "I",
-         "title": "Ölçülendirme",
-         "label": "Kırıklı yarıçap",
-         "description": "Merkezi uzak yayın yarıçapı",
-         "aliases": [
-          "KIRIKLI",
-          "DIMJOGGED",
-          "DJO"
-         ],
-         "icon": "dimJogged",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimension",
-         "option": "E",
-         "title": "Ölçülendirme",
-         "label": "Eğim",
-         "description": "İki kot arası eğim, yüzde",
-         "aliases": [
-          "EGIM",
-          "EGIMOLCU",
-          "SLOPE"
-         ],
-         "icon": "dimSlope",
-         "group": "Ölçü türü"
-        },
-        {
-         "command": "tool.dimContinue",
-         "title": "Ölçülendirme",
-         "label": "Zincir ölçü",
-         "group": "Art arda"
-        },
-        {
-         "command": "tool.dimBaseline",
-         "title": "Ölçülendirme",
-         "label": "Baz ölçü",
-         "group": "Art arda"
-        },
-        {
-         "command": "tool.quickDimension",
-         "title": "Ölçülendirme",
-         "label": "Hızlı ölçü",
-         "group": "Art arda"
-        },
-        {
-         "command": "tool.dimElevation",
-         "title": "Ölçülendirme",
-         "label": "Kot",
-         "group": "İşaretler"
-        },
-        {
-         "command": "tool.centerMark",
-         "title": "Ölçülendirme",
-         "label": "Merkez işareti",
-         "group": "İşaretler"
-        },
-        {
-         "command": "tool.dimCenterLine",
-         "title": "Ölçülendirme",
-         "label": "Eksen çizgisi",
-         "group": "İşaretler"
-        }
-       ]
-      },
-      {
-       "command": "tool.dimContinue",
-       "size": "small"
-      },
-      {
-       "command": "tool.dimBaseline",
-       "size": "small"
-      },
-      {
-       "command": "style.dimensionStyles",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "tool.dimensionReassociate",
-      "dimension.space",
-      "dimension.break",
-      "dimension.unbreak"
-     ]
-    },
-    {
-     "label": "Kılavuz",
-     "icon": "leader",
-     "items": [
-      {
-       "command": "tool.leader",
-       "size": "large"
-      },
-      {
-       "key": "leaderArms",
-       "size": "small",
-       "split": [
-        {
-         "command": "leader.addArm",
-         "title": "Kol ekle",
-         "label": "Kol ekle"
-        },
-        {
-         "command": "leader.removeArm",
-         "title": "Kol ekle",
-         "label": "Kol sil"
-        },
-        {
-         "command": "leader.bindTip",
-         "title": "Kol ekle",
-         "label": "Ucu bağla"
-        }
-       ]
-      },
-      {
-       "key": "leaderArrange",
-       "size": "small",
-       "split": [
-        {
-         "command": "leader.align",
-         "title": "Kılavuzları hizala",
-         "label": "Kılavuzları hizala"
-        },
-        {
-         "command": "leader.collect",
-         "title": "Kılavuzları hizala",
-         "label": "Kılavuzları topla"
-        }
-       ]
-      },
-      {
-       "command": "leader.styles",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "leader.blocks"
-     ]
-    },
-    {
-     "label": "Tarama",
-     "icon": "hatch",
-     "items": [
-      {
-       "command": "tool.hatch",
-       "size": "large"
-      },
-      {
-       "command": "tool.hatchSelected",
-       "size": "small"
-      },
-      {
-       "command": "tool.hatchEdit",
-       "size": "small"
-      },
-      {
-       "command": "hatchPatterns.manage",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "İşaretleme",
-     "icon": "revcloud",
-     "items": [
-      {
-       "command": "tool.revcloud",
-       "size": "small"
-      },
-      {
-       "command": "tool.wipeout",
-       "size": "small"
-      },
-      {
-       "command": "review.notes",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Ölçek",
-     "icon": "annotationMake",
-     "items": [
-      {
-       "command": "annotation.make",
-       "size": "small"
-      },
-      {
-       "command": "tool.annotativePlace",
-       "size": "small"
-      },
-      {
-       "command": "annotation.unmake",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "annotation.reset"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "modify",
-   "label": "Değiştir",
-   "panels": [
-    {
-     "label": "Pano",
-     "icon": "paste",
-     "items": [
-      {
-       "key": "paste",
-       "size": "large",
-       "split": [
-        {
-         "command": "edit.paste",
-         "title": "Yapıştır",
-         "label": "Yapıştır"
-        },
-        {
-         "command": "edit.pasteOriginal",
-         "title": "Yapıştır",
-         "label": "Yerine yapıştır"
-        },
-        {
-         "command": "edit.pasteBlock",
-         "title": "Yapıştır",
-         "label": "Blok olarak yapıştır"
-        }
-       ]
-      },
-      {
-       "command": "edit.cut",
-       "size": "small"
-      },
-      {
-       "command": "edit.copy",
-       "size": "small"
-      },
-      {
-       "command": "tool.copyBase",
-       "size": "small"
-      }
-     ],
-     "steady": true
-    },
-    {
-     "label": "Seçim",
-     "icon": "select",
-     "items": [
-      {
-       "split": "select",
-       "size": "small"
-      },
-      {
-       "key": "selection",
-       "size": "small",
-       "split": [
-        {
-         "command": "edit.selectAll",
-         "title": "Tümünü seç",
-         "label": "Tümünü seç"
-        },
-        {
-         "command": "edit.invertSelection",
-         "title": "Tümünü seç",
-         "label": "Seçimi ters çevir"
-        },
-        {
-         "command": "edit.deselect",
-         "title": "Tümünü seç",
-         "label": "Seçimi kaldır"
-        },
-        {
-         "command": "edit.previousSelection",
-         "title": "Tümünü seç",
-         "label": "Önceki seçim"
-        },
-        {
-         "command": "edit.cycleSelection",
-         "title": "Tümünü seç",
-         "label": "Sıradakini seç"
-        }
-       ]
-      },
-      {
-       "menu": "Seçim süzgeci",
-       "size": "small",
-       "blocks": [
-        {
-         "label": "",
-         "items": [
-          "edit.selectFilter"
-         ]
-        },
-        {
-         "label": "Nokta, çizgi ve alan",
-         "items": [
-          "edit.selectFilter.point",
-          "edit.selectFilter.line",
-          "edit.selectFilter.polyline",
-          "edit.selectFilter.polygon",
-          "edit.selectFilter.circle",
-          "edit.selectFilter.arc",
-          "edit.selectFilter.ellipse",
-          "edit.selectFilter.spline",
-          "edit.selectFilter.xline",
-          "edit.selectFilter.ray"
-         ]
-        },
-        {
-         "label": "Açıklama",
-         "items": [
-          "edit.selectFilter.text",
-          "edit.selectFilter.dimension",
-          "edit.selectFilter.leader",
-          "edit.selectFilter.table",
-          "edit.selectFilter.hatch"
-         ]
-        },
-        {
-         "label": "Blok ve resim",
-         "items": [
-          "edit.selectFilter.insert",
-          "edit.selectFilter.image"
-         ]
-        },
-        {
-         "label": "Mimari nesneler",
-         "items": [
-          "edit.selectFilter.wall",
-          "edit.selectFilter.opening",
-          "edit.selectFilter.space",
-          "edit.selectFilter.grid",
-          "edit.selectFilter.column",
-          "edit.selectFilter.beam",
-          "edit.selectFilter.stair",
-          "edit.selectFilter.ramp",
-          "edit.selectFilter.tag",
-          "edit.selectFilter.viewmark",
-          "edit.selectFilter.slab",
-          "edit.selectFilter.roof",
-          "edit.selectFilter.railing"
-         ]
-        },
-        {
-         "label": "",
-         "items": [
-          "edit.selectFilterAll",
-          "edit.selectFilterNone"
-         ]
-        }
-       ],
-       "checklist": true
-      }
-     ],
-     "overflow": [
-      "edit.browseScene",
-      "edit.autoSelect"
-     ]
-    },
-    {
-     "label": "Dönüştür",
-     "icon": "move",
-     "items": [
-      {
-       "command": "tool.move",
-       "size": "large"
-      },
-      {
-       "command": "tool.copy",
-       "size": "large"
-      },
-      {
-       "command": "tool.rotate",
-       "size": "large"
-      },
-      {
-       "split": "array",
-       "size": "large"
-      },
-      {
-       "command": "tool.scale",
-       "size": "small"
-      },
-      {
-       "command": "tool.mirror",
-       "size": "small"
-      },
-      {
-       "command": "tool.stretch",
-       "size": "small"
-      },
-      {
-       "command": "tool.align",
-       "size": "small"
-      },
-      {
-       "command": "tool.alignDistribute",
-       "size": "small"
-      },
-      {
-       "command": "tool.arrayEdit",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Kenar",
-     "icon": "offset",
-     "items": [
-      {
-       "command": "tool.offset",
-       "size": "large"
-      },
-      {
-       "split": "trim",
-       "size": "large"
-      },
-      {
-       "key": "extend",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.extend",
-         "title": "Uzat",
-         "label": "Tıklayarak",
-         "group": "Uzat"
-        },
-        {
-         "command": "tool.extend",
-         "option": "C",
-         "title": "Uzat",
-         "label": "Çit",
-         "description": "Çizilen çitin kestiği her nesnenin ucunu uzatır",
-         "icon": "extendFence",
-         "group": "Uzat"
-        },
-        {
-         "command": "tool.lengthen",
-         "title": "Uzat",
-         "label": "Uzat-kısalt"
-        }
-       ]
-      },
-      {
-       "command": "tool.break",
-       "size": "small"
-      },
-      {
-       "split": "split",
-       "size": "small"
-      },
-      {
-       "command": "tool.reshape",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "tool.edgeShift",
-      "tool.continue"
-     ]
-    },
-    {
-     "label": "Köşe",
-     "icon": "fillet",
-     "items": [
-      {
-       "split": "corner",
-       "size": "large"
-      },
-      {
-       "command": "tool.vertex",
-       "size": "small"
-      },
-      {
-       "command": "tool.curveEdit",
-       "size": "small"
-      },
-      {
-       "command": "tool.simplify",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Nesne",
-     "icon": "join",
-     "items": [
-      {
-       "command": "tool.join",
-       "size": "small"
-      },
-      {
-       "command": "tool.explode",
-       "size": "small"
-      },
-      {
-       "command": "tool.reverse",
-       "size": "small"
-      },
-      {
-       "command": "tool.readable",
-       "size": "small"
-      },
-      {
-       "command": "tool.matchProperties",
-       "size": "small"
-      },
-      {
-       "command": "cad.flatten",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Kot ve sıra",
-     "icon": "setElevation",
-     "items": [
-      {
-       "split": "setElevation",
-       "size": "small"
-      },
-      {
-       "key": "toFront",
-       "size": "small",
-       "split": [
-        {
-         "command": "edit.bringToFront",
-         "title": "Öne getir",
-         "label": "Öne getir"
-        },
-        {
-         "command": "tool.drawOrderAbove",
-         "title": "Öne getir",
-         "label": "Üstüne"
-        },
-        {
-         "command": "edit.textsToFront",
-         "title": "Öne getir",
-         "label": "Yazılar öne"
-        }
-       ]
-      },
-      {
-       "key": "toBack",
-       "size": "small",
-       "split": [
-        {
-         "command": "edit.sendToBack",
-         "title": "Arkaya gönder",
-         "label": "Arkaya gönder"
-        },
-        {
-         "command": "tool.drawOrderUnder",
-         "title": "Arkaya gönder",
-         "label": "Altına"
-        },
-        {
-         "command": "edit.hatchesToBack",
-         "title": "Arkaya gönder",
-         "label": "Taramalar arkaya"
-        }
-       ]
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "view",
-   "label": "Görünüm",
-   "panels": [
-    {
-     "label": "Gezinme ve sorgu",
-     "icon": "zoomExtents",
-     "items": [
-      {
-       "command": "view.zoomExtents",
-       "size": "large"
-      },
-      {
-       "key": "archQuery",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.measure",
-         "title": "Mesafe ölç",
-         "label": "Mesafe ölç"
-        },
-        {
-         "command": "tool.area",
-         "title": "Alan hesapla",
-         "label": "Alan hesapla"
-        },
-        {
-         "command": "crs.query",
-         "title": "Koordinat oku",
-         "label": "Koordinat oku"
-        },
-        {
-         "command": "tool.measureAngle",
-         "title": "Açı ölç",
-         "label": "Açı ölç"
-        },
-        {
-         "command": "tool.identify",
-         "title": "Bilgi",
-         "label": "Bilgi"
-        }
-       ]
-      },
-      {
-       "command": "tool.zoomWindow",
-       "size": "small"
-      },
-      {
-       "command": "view.zoomSelection",
-       "size": "small"
-      },
-      {
-       "command": "view.zoomLayer",
-       "size": "small"
-      },
-      {
-       "command": "tool.pan",
-       "size": "small"
-      },
-      {
-       "command": "view.previous",
-       "size": "small"
-      },
-      {
-       "command": "view.next",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "view.zoomIn",
-      "view.zoomOut",
-      "view.extentCheck"
-     ]
-    },
-    {
-     "label": "Görünümler",
-     "icon": "namedViews",
-     "items": [
-      {
-       "command": "view.namedViews",
-       "size": "large"
-      },
-      {
-       "command": "view.split",
-       "size": "small"
-      },
-      {
-       "command": "view.splitAdd",
-       "size": "small"
-      },
-      {
-       "command": "view.splitLink",
-       "size": "small"
-      },
-      {
-       "command": "view.swipe",
-       "size": "small"
-      },
-      {
-       "command": "tool.viewTwist",
-       "size": "small"
-      },
-      {
-       "command": "view.northUp",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Koordinatlar",
-     "icon": "ucsWorld",
-     "items": [
-      {
-       "command": "ucs.world",
-       "size": "small"
-      },
-      {
-       "command": "ucs.previous",
-       "size": "small"
-      },
-      {
-       "command": "tool.ucsObject",
-       "size": "small"
-      }
-     ],
-     "overflow": [
-      "tool.ucsTwoPoints",
-      "tool.ucsOrigin",
-      "tool.ucsRotate",
-      "tool.ucsNamed",
-      "view.twistUcs"
-     ]
-    },
-    {
-     "label": "Görünüş",
-     "icon": "colorModeColor",
-     "items": [
-      {
-       "menu": "Renk kipi",
-       "size": "small",
-       "blocks": [
-        {
-         "label": "",
-         "items": [
-          "view.colorMode.color",
-          "view.colorMode.mono",
-          "view.colorMode.gray"
-         ]
-        }
-       ]
-      },
-      {
-       "menu": "Yazı ve sembol boyu",
-       "size": "small",
-       "blocks": [
-        {
-         "label": "Yazılar",
-         "items": [
-          "view.annotationSize.legible",
-          "view.annotationSize.true",
-          "view.annotationSize.screen"
-         ]
-        },
-        {
-         "label": "Semboller",
-         "items": [
-          "view.symbols.plot",
-          "view.symbols.screen"
-         ]
-        }
-       ]
-      },
-      {
-       "menu": "Çizgi kalınlığı",
-       "size": "small",
-       "blocks": [
-        {
-         "label": "",
-         "items": [
-          "view.lineWeights"
-         ]
-        },
-        {
-         "label": "Boyu",
-         "items": [
-          "view.lineWeightSize.paper",
-          "view.lineWeightSize.true",
-          "view.lineWeightSize.screen"
-         ]
-        },
-        {
-         "label": "Çarpan",
-         "items": [
-          "view.lineWeightScale.half",
-          "view.lineWeightScale.one",
-          "view.lineWeightScale.oneHalf",
-          "view.lineWeightScale.two",
-          "view.lineWeightScale.three"
-         ]
-        }
-       ]
-      },
-      {
-       "command": "view.fills",
-       "size": "small"
-      },
-      {
-       "command": "view.areaEdges",
-       "size": "small"
-      },
-      {
-       "command": "view.transparency",
-       "size": "small"
-      }
-     ],
-     "launcher": {
-      "command": "view.engineSettings",
-      "title": "Görünüş ayarları…"
-     }
-    },
-    {
-     "label": "Paneller",
-     "icon": "panelRight",
-     "items": [
-      {
-       "command": "view.fullscreen",
-       "size": "large"
-      },
-      {
-       "command": "view.rightPanel",
-       "size": "small"
-      },
-      {
-       "command": "view.bottomPanel",
-       "size": "small"
-      },
-      {
-       "command": "view.assistant",
-       "size": "small"
-      },
-      {
-       "command": "view.coords",
-       "size": "small"
-      },
-      {
-       "command": "view.overview",
-       "size": "small"
-      },
-      {
-       "command": "view.magnifier",
-       "size": "small"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "manage",
-   "label": "Yönet",
-   "panels": [
-    {
-     "label": "Stiller",
-     "icon": "styles",
-     "items": [
-      {
-       "command": "lineTypes.manage",
-       "size": "large"
-      },
-      {
-       "command": "hatchPatterns.manage",
-       "size": "large"
-      }
-     ],
-     "overflow": [
-      "layer.impact"
-     ]
-    },
-    {
-     "label": "Denetim ve temizlik",
-     "icon": "cleanup",
-     "items": [
-      {
-       "menu": "Denetimler",
-       "size": "large",
-       "blocks": [
-        {
-         "label": "Çizim",
-         "items": [
-          "tool.audit",
-          "cad.inspect",
-          "file.exchangeCheck"
-         ]
-        },
-        {
-         "label": "Standart",
-         "items": [
-          "standards.check",
-          "standards.apply"
-         ]
-        },
-        {
-         "label": "Mimari",
-         "items": [
-          "arch.audit",
-          "arch.tagsCheck",
-          "arch.wallJoinCheck"
-         ]
-        }
-       ]
-      },
-      {
-       "command": "data.search",
-       "size": "large"
-      },
-      {
-       "command": "tool.cleanup",
-       "size": "large"
-      },
-      {
-       "command": "layer.purge",
-       "size": "large"
-      }
-     ],
-     "overflow": [
-      "data.unmark"
-     ]
-    },
-    {
-     "label": "Otomasyon ve eklentiler",
-     "icon": "terminal",
-     "items": [
-      {
-       "command": "python.console",
-       "size": "large"
-      },
-      {
-       "command": "extensions.manage",
-       "size": "large"
-      },
-      {
-       "command": "commandline.focus",
-       "size": "small"
-      },
-      {
-       "command": "extensions.install",
-       "size": "small"
-      },
-      {
-       "command": "view.keyTips",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Kısıtlar",
-     "icon": "constraint",
-     "items": [
-      {
-       "key": "constraint",
-       "size": "large",
-       "split": [
-        {
-         "command": "tool.constraint",
-         "title": "Kısıt",
-         "label": "Kısıt"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Çakışık",
-         "option": "ÇK",
-         "icon": "constraintCoincident",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Yatay",
-         "option": "Y",
-         "icon": "constraintHorizontal",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Düşey",
-         "option": "D",
-         "icon": "constraintVertical",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Paralel",
-         "option": "P",
-         "icon": "constraintParallel",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Dik",
-         "option": "DK",
-         "icon": "constraintPerpendicular",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Teğet",
-         "option": "T",
-         "icon": "constraintTangent",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Eş merkezli",
-         "option": "EM",
-         "icon": "constraintConcentric",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Doğrudaş",
-         "option": "DO",
-         "icon": "constraintCollinear",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Eşit",
-         "option": "E",
-         "icon": "constraintEqual",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Simetrik",
-         "option": "S",
-         "icon": "constraintSymmetric",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Sabit",
-         "option": "SB",
-         "icon": "constraintFix",
-         "group": "Geometrik"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Uzaklık",
-         "option": "U",
-         "icon": "constraintDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Yatay uzaklık",
-         "option": "YU",
-         "icon": "constraintHorizontalDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Düşey uzaklık",
-         "option": "DU",
-         "icon": "constraintVerticalDistance",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Açı",
-         "option": "A",
-         "icon": "constraintAngle",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Yarıçap",
-         "option": "R",
-         "icon": "constraintRadius",
-         "group": "Ölçülü"
-        },
-        {
-         "title": "Kısıt",
-         "command": "tool.constraint",
-         "label": "Çap",
-         "option": "C",
-         "icon": "constraintDiameter",
-         "group": "Ölçülü"
-        }
-       ]
-      },
-      {
-       "command": "constraint.show",
-       "size": "small"
-      },
-      {
-       "command": "constraint.parameters",
-       "size": "small"
-      },
-      {
-       "command": "constraint.relaxNext",
-       "size": "small"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "output",
-   "label": "Çıktı",
-   "panels": [
-    {
-     "label": "Pafta",
-     "icon": "sheet",
-     "items": [
-      {
-       "command": "sheet.new",
-       "size": "large"
-      },
-      {
-       "command": "sheet.drawingSet",
-       "size": "large"
-      },
-      {
-       "command": "sheet.levels",
-       "size": "large"
-      },
-      {
-       "command": "sheet.fromTemplate",
-       "size": "small"
-      },
-      {
-       "command": "sheet.details",
-       "size": "small"
-      },
-      {
-       "command": "sheet.plotStyles",
-       "size": "small"
-      }
-     ]
-    },
-    {
-     "label": "Yayınla",
-     "icon": "print",
-     "items": [
-      {
-       "command": "file.print",
-       "size": "large"
-      },
-      {
-       "command": "file.publish.sheets",
-       "size": "large"
-      },
-      {
-       "menu": "Dışa aktar",
-       "size": "large",
-       "blocks": [
-        {
-         "label": "Çizim",
-         "items": [
-          "file.export.dwg",
-          "file.export.dxf"
-         ]
-        },
-        {
-         "label": "Bina modeli",
-         "items": [
-          "arch.ifcExport",
-          "arch.ifcExportCut"
-         ]
-        },
-        {
-         "label": "Denetim",
-         "items": [
-          "file.exchangeCheck"
-         ]
-        }
-       ]
-      },
-      {
-       "command": "file.package",
-       "size": "small"
-      },
-      {
-       "command": "file.preflight.sheets",
-       "size": "small"
-      },
-      {
-       "command": "file.export.pdf",
-       "size": "small"
       }
      ]
     }

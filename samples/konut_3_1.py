@@ -5,7 +5,7 @@ Run from the repository root:
 
     .run/py/bin/python samples/konut_3_1.py
 
-It writes ``samples/konut-3-1.kcad`` and ``samples/konut-3-1.dxf``.
+It writes ``samples/konut-3-1.dwg`` and ``samples/konut-3-1.dxf``.
 Geometry is in metres (the project's drawing unit is cm, 1/100).
 """
 
@@ -641,9 +641,9 @@ def dimension(p: Plan) -> None:
 
 def main() -> None:
     p = build()
-    p.doc.save(HERE / "konut-3-1.kcad")
+    p.doc.save(HERE / "konut-3-1.dwg")
     p.doc.export_dxf(HERE / "konut-3-1.dxf")
-    print("yazıldı:", HERE / "konut-3-1.kcad")
+    print("yazıldı:", HERE / "konut-3-1.dwg")
 
 
 if __name__ == "__main__":

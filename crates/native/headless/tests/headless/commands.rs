@@ -49,12 +49,12 @@ fn a_polygon_is_made_measured_moved_to_a_layer_saved_and_read_back() {
     assert_eq!(s.entity(&uid).expect("found")["entity"]["layerId"], target);
 
     let dir = scratch("save");
-    let path = dir.join("ada.kcad");
+    let path = dir.join("ada.dxf");
     let saved = s.save(Some(&path)).expect("saves");
     assert!(saved["bytes"].as_u64().unwrap_or(0) > 0);
     assert_eq!(s.summary()["dirty"], false);
 
-    let back = Session::open(&path).expect("reads back");
+    let back = crate::open(&path).expect("reads back");
     assert_eq!(back.summary()["objects"], 1);
     assert_eq!(back.measure(&uid).expect("same id").area, Some(250.0));
     assert_eq!(

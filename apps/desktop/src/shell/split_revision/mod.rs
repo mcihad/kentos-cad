@@ -424,7 +424,7 @@ impl App {
             async {
                 rfd::AsyncFileDialog::new()
                     .set_title("Görünümde gösterilecek çizim")
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
+                    .add_filter("Çizimler (.dwg, .dxf)", &["dwg", "dxf"])
                     .pick_file()
                     .await
                     .map(|f| f.path().to_path_buf())

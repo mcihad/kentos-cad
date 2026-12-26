@@ -31,7 +31,7 @@ class ViewsTests(unittest.TestCase):
         self.assertEqual(doc.named_views[1].twist, 0.0)
 
         with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "ada.kcad"
+            path = Path(d) / "ada.dxf"
             doc.save(path)
             again = cad.Document.open(path)
             self.assertEqual(again.named_views, doc.named_views)

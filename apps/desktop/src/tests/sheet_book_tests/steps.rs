@@ -45,7 +45,7 @@ fn screens() {
 
     // A sheet made over the demo drawing and saved in its file.
     let dir = scratch("pafta-kitabi-resim");
-    let path = dir.join("ada-101.kcad");
+    let path = dir.join("ada-101.dxf");
     let mut app = crate::files_testing::app_with_drawing();
     app.sheet_store =
         Some(kentos_sheet_ui::Store::open(&scratch("pafta-kitabi-depo")).expect("a store"));
@@ -112,13 +112,13 @@ fn screens() {
 
     // The same drawing without its book, the book where an older build kept it: moved in.
     let (mut moved, store) = app_with_store("pafta-kitabi-resim-goc");
-    let bare_path = dir.join("ada-102.kcad");
+    let bare_path = dir.join("ada-102.dxf");
     let mut bare = snapshot.clone();
     bare.sheets = None;
     bare.project_id = None;
     crate::document::write(&bare, &bare_path).expect("saved");
     store
-        .save_book(&key_of(&bare, "ada-102.kcad"), &book)
+        .save_book(&key_of(&bare, "ada-102.dxf"), &book)
         .expect("kept");
     open(&mut moved, &bare_path);
     look_at_drawing(&mut moved);
@@ -127,7 +127,7 @@ fn screens() {
 
     // A book of a newer build: kept as it is, said once.
     let (mut newer, _) = app_with_store("pafta-kitabi-resim-yeni");
-    let newer_path = dir.join("ada-103.kcad");
+    let newer_path = dir.join("ada-103.dxf");
     let mut later = snapshot;
     if let Some(s) = later.sheets.as_mut() {
         s.book["schema"] = "kentos.sheet/9".into();
@@ -158,7 +158,7 @@ fn transaction_screens() {
             ("appearance.textSize", serde_json::json!(text)),
         ]);
         app.apply_settings();
-        open(&mut app, std::path::Path::new(SAMPLE));
+        open(&mut app, &crate::files_testing::drawing_file(SAMPLE));
         combine(&mut app);
         app.follow_sheet_book();
         sheet(

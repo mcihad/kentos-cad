@@ -1,5 +1,5 @@
 //! A map bond through a real AI host (docs/adr/2580): the schema 208 sample (a parcel's front
-//! edge kept 5 m from a road's edge) opened as a .kcad file over MCP; the road moved 2 m south, the bonded edge follows
+//! edge kept 5 m from a road's edge) opened from a file over MCP; the road moved 2 m south, the bonded edge follows
 //! and the saved file still holds the bond. Then Paralel kaydır with a kept reference writes a second bond, the
 //! setback's distance, as the shared cases do.
 use crate::call;
@@ -10,17 +10,15 @@ const PARCEL: &str = "0192f5a6-2580-7000-8000-000000000001";
 const ROAD: &str = "0192f5a6-2580-7000-8000-000000000002";
 
 fn saved(server: &mut Server, drawing: &Value, name: &str) -> kentos_commands::DocumentSnapshotV2 {
-    let path = std::env::temp_dir().join(format!(
-        "kentos-map-bond-{name}-{}.kcad",
-        std::process::id()
-    ));
+    let path =
+        std::env::temp_dir().join(format!("kentos-map-bond-{name}-{}.dxf", std::process::id()));
     let written = call(
         server,
         "drawing.save",
         json!({"drawing": drawing, "path": path}),
     );
     assert_eq!(written["isError"], false, "{written}");
-    let snapshot = kentos_kcad::decode(&std::fs::read(&path).unwrap()).unwrap();
+    let snapshot = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     let _ = std::fs::remove_file(path);
     snapshot
 }

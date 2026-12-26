@@ -593,7 +593,7 @@ impl DimensionLook {
         )
     }
 
-    /// Whether it has one of the line fields (`.kcad` schema 30, docs/adr/0205 §6).
+    /// Whether it has one of the line fields (docs/adr/0205 §6).
     pub fn has_lines(&self) -> bool {
         self.dim_line_color.is_some()
             || self.dim_line_weight.is_some()
@@ -636,7 +636,7 @@ pub struct TextStyleDef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_file: Option<String>,
     /// The Big Font (SHX) a DXF STYLE named beside its font (group 4), written
-    /// back as it came (docs/adr/1120 §4; KCAD schema 184).
+    /// back as it came (docs/adr/1120 §4).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub big_font_file: Option<String>,
 }
@@ -981,7 +981,7 @@ impl DimensionStyleDef {
         .map(|(_, why)| format!("“{name}” ölçü stili: {why}"))
     }
 
-    /// Whether it has one of the line fields (`.kcad` schema 30).
+    /// Whether it has one of the line fields.
     pub fn has_lines(&self) -> bool {
         self.look().has_lines()
     }

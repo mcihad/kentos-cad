@@ -31,7 +31,7 @@ impl App {
         // Every command; none is suggested while one runs: what is typed is
         // the running command's (line_commands).
         // The catalog's commands, then the user's models (borrowed from the library).
-        let commands: Vec<LineCommand<'_>> = all_line_commands(self.classic_names())
+        let commands: Vec<LineCommand<'_>> = all_line_commands()
             .map(|(id, line)| crate::module_names::names().line(id, line))
             .collect::<Vec<_>>();
         let line = line
@@ -51,7 +51,8 @@ impl App {
         } else {
             line.space_submits()
         };
-        line.escape_clears()
+        line.exact(self.typed_exactly())
+            .escape_clears()
             .on_cancel(Message::CommandCancelled)
             .on_focus(Message::CommandFocus)
             // Geçmiş opens the panel on Komut geçmişi, or closes it (UR2-006: it opened Noktalar when left there).

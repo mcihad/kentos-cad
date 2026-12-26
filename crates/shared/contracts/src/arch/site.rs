@@ -19,8 +19,7 @@ pub enum SiteEdgeKind {
     Public,
     /// Bitişik (docs/adr/8142): the building stands against the neighbouring parcel's building on this edge (bitişik
     /// nizam, or a blok or ikiz nizam's attached side; PAİY 4/1-pppp): no garden, its wall a fire wall (BYKHY 25) with no
-    /// window or door (PAİY 39/4). In ayrık nizam, attached to no neighbour (4/1-pppp-1), a side garden. `.kcad`
-    /// architecture data 29.
+    /// window or door (PAİY 39/4). In ayrık nizam, attached to no neighbour (4/1-pppp-1), a side garden.
     Party,
 }
 

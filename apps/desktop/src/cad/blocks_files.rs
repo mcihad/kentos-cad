@@ -210,7 +210,7 @@ impl App {
                     .set_file_name(format!("{name}.kblok"))
                     .save_file()
                     .await?;
-                Some(file.path().to_path_buf())
+                Some(crate::document::with_kind(file.path().to_path_buf(), "dwg"))
             },
             move |path| Message::Cad(crate::cad::Event::BlocksPanel(Event::Exported(id, path))),
         )
@@ -427,8 +427,9 @@ impl App {
             async move {
                 let file = rfd::AsyncFileDialog::new()
                     .set_title("Bloğu dosyaya yaz")
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .set_file_name(format!("{name}.kcad"))
+                    .add_filter("DWG çizimi (.dwg)", &["dwg"])
+                    .add_filter("DXF çizimi (.dxf)", &["dxf"])
+                    .set_file_name(format!("{name}.dwg"))
                     .save_file()
                     .await?;
                 Some(file.path().to_path_buf())
@@ -480,7 +481,7 @@ impl App {
             async move {
                 let file = rfd::AsyncFileDialog::new()
                     .set_title("Başka çizimden yeniden tanımla")
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
+                    .add_filter("Çizimler (.dwg, .dxf)", &["dwg", "dxf"])
                     .pick_file()
                     .await?;
                 Some(file.path().to_path_buf())

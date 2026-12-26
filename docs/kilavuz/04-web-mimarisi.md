@@ -45,7 +45,7 @@ tek geri alma adımıdır. Katman ve grup eklemek ve silmek de geri alınır (AD
 - Kaydedildi işareti yalnız gerçekten kaydedilen sürümü temizler; kaydetme sürerken yapılan değişiklik kirli kalır.
 - Yazılan baytlar geri okunup doğrulanmadan dosyaya yazılmaz. v1 JSON okunur, üzerine yazılmaz.
 - Aday belge doğrulanmadan açık çizimin yerine geçmez; açılış aşamalı ve durdurulabilirdir (ADR 0030).
-- Kurtarma kopyası hiçbir `.kcad` dosyasının içinde ya da yanında değildir.
+- Kurtarma kopyası hiçbir çizim dosyasının içinde ya da yanında değildir.
 - Her nesnenin kalıcı `uid`'i vardır (ADR 0014): düzenleme ve geri alma korur, dosya yazar.
 
 ### 4.9 Çizim hattı

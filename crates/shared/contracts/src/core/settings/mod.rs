@@ -57,7 +57,7 @@ pub enum SettingScope {
     User,
     /// This device only (the GPU, the window); a project never carries it to another device.
     Device,
-    /// Saved with the project (`.kcad`); no preference overrides it.
+    /// Saved with the project; no preference overrides it.
     Project,
     /// Until the app closes; never saved.
     Session,

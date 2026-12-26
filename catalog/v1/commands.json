@@ -5404,7 +5404,7 @@
       "id": "cad.drawing.compare",
       "version": 1,
       "title": "Revizyonları karşılaştır",
-      "summary": "Çizimin şimdiki hâliyle aynı çizimin başka bir hâli arasında ne değiştiğini söyler; çizimi değiştirmez. Öbür hâl (against) açık çizimin geri alma geçmişinde steps adım gerisi (history) ya da bir çizim dosyasıdır (file: mutlak yol, .kcad v2 ya da v1 JSON). Nesneler kalıcı kimlikleriyle eşlenir: şimdi olup öbüründe olmayan eklenmiş (added), öbüründe olup şimdi olmayan silinmiş (removed), ikisinde olup ayrılan değişmiş (changed). Değişim, veri karşılaştırmanın kuralıyla bulunur: geometri tolerance (metre; varsayılan 0,001) içinde aynıysa ve öznitelikler eşitse aynı; katman bir öznitelik gibi sayılır (fields'ta layer). Cevap sayıları (same, changed, added, removed) ve kimlik listelerini verir; her liste limit'te kesilir ve truncated bunu söyler. Pafta, viewport, kayıtlı görünüş ve şablon farkları model sayılarından ayrı projectChanges listesindedir. matchSearch verilirse farklı UUID'li eşlenmemiş nesneler için matchCandidates önerilir; kimlikler ve model sayıları değişmez. search metre, key kaynak kimliği özniteliği, oldUids/newUids isteğe bağlı aday kapsamıdır. Birden çok karşılık ambiguous olarak kalır; liste kesilse de belirsizlik bütün aramadan hesaplanır. Arama her tarafta en çok 5000 nesne ve iki milyon hesap birimiyle sınırlı, native Job'da durdurulabilir. Retler: invalid_tolerance, invalid_limit, no_such_step (geri alma geçmişi o kadar adım tutmuyor), invalid_file_path, file_not_found, import_unreadable.",
+      "summary": "Çizimin şimdiki hâliyle aynı çizimin başka bir hâli arasında ne değiştiğini söyler; çizimi değiştirmez. Öbür hâl (against) açık çizimin geri alma geçmişinde steps adım gerisi (history) ya da bir çizim dosyasıdır (file: mutlak yol, .dwg ya da .dxf). Nesneler kalıcı kimlikleriyle eşlenir: şimdi olup öbüründe olmayan eklenmiş (added), öbüründe olup şimdi olmayan silinmiş (removed), ikisinde olup ayrılan değişmiş (changed). Değişim, veri karşılaştırmanın kuralıyla bulunur: geometri tolerance (metre; varsayılan 0,001) içinde aynıysa ve öznitelikler eşitse aynı; katman bir öznitelik gibi sayılır (fields'ta layer). Cevap sayıları (same, changed, added, removed) ve kimlik listelerini verir; her liste limit'te kesilir ve truncated bunu söyler. Pafta, viewport, kayıtlı görünüş ve şablon farkları model sayılarından ayrı projectChanges listesindedir. matchSearch verilirse farklı UUID'li eşlenmemiş nesneler için matchCandidates önerilir; kimlikler ve model sayıları değişmez. search metre, key kaynak kimliği özniteliği, oldUids/newUids isteğe bağlı aday kapsamıdır. Birden çok karşılık ambiguous olarak kalır; liste kesilse de belirsizlik bütün aramadan hesaplanır. Arama her tarafta en çok 5000 nesne ve iki milyon hesap birimiyle sınırlı, native Job'da durdurulabilir. Retler: invalid_tolerance, invalid_limit, no_such_step (geri alma geçmişi o kadar adım tutmuyor), invalid_file_path, file_not_found, import_unreadable.",
       "aliases": [
         "revizyonkarsilastir",
         "farkbul"
@@ -5679,7 +5679,7 @@
           "input": {
             "against": {
               "kind": "file",
-              "path": "/veri/mahalle (revizyon 12).kcad"
+              "path": "/veri/mahalle (revizyon 12).dwg"
             },
             "tolerance": 0.01
           }
@@ -6068,7 +6068,7 @@
           "input": {
             "against": {
               "kind": "file",
-              "path": "/veri/plan (revizyon B).kcad"
+              "path": "/veri/plan (revizyon B).dwg"
             },
             "uids": [
               "0192f5b0-0000-7000-8000-000000000101",
@@ -9705,7 +9705,7 @@
       "id": "cad.spaces.separators",
       "version": 1,
       "title": "Mahal ayırıcı",
-      "summary": "Sıfır kalınlıklı açık mahal sınırları. operation.create: layerId ve paths (pts metre, bulges kenar başına tan(açı/4), closed, arch açık kat ve tadilat durumu); 1–10000 yol, toplam en çok 100000 köşe, yol başına 2–10000 köşe. Duvar malzemesi/metrajı oluşturmaz; net/eksen/brüt ayırıcıyı ötelemez. operation.set uygun tek parçalı, düzlemsel, genişliksiz çoklu çizgilere açık spaceSeparator rolü ve tam arch bilgisi verir; clear yalnız rolü kaldırır, geometriyi ve görünüşü korur. Set/clear operation.uids kalıcı nesne kimlikleridir; düz çizgi dahil diğer türler reddedilir. Sıradan çizgi, katman adı, renk veya kesikli görünüş kendiliğinden sınır değildir. Kaynak değişiminde mahal/etiket/çizelge aynı undo adımında güncellenir; açık kaynak UUID listesi ayırıcıyı yalnız listede ise kullanır. Plan yazmaz, execute tek adım, expectedRevision eski önizlemenin yazılmasını engeller. KCAD 106 rolü korur; eski dosyalar değiştirilmez.",
+      "summary": "Sıfır kalınlıklı açık mahal sınırları. operation.create: layerId ve paths (pts metre, bulges kenar başına tan(açı/4), closed, arch açık kat ve tadilat durumu); 1–10000 yol, toplam en çok 100000 köşe, yol başına 2–10000 köşe. Duvar malzemesi/metrajı oluşturmaz; net/eksen/brüt ayırıcıyı ötelemez. operation.set uygun tek parçalı, düzlemsel, genişliksiz çoklu çizgilere açık spaceSeparator rolü ve tam arch bilgisi verir; clear yalnız rolü kaldırır, geometriyi ve görünüşü korur. Set/clear operation.uids kalıcı nesne kimlikleridir; düz çizgi dahil diğer türler reddedilir. Sıradan çizgi, katman adı, renk veya kesikli görünüş kendiliğinden sınır değildir. Kaynak değişiminde mahal/etiket/çizelge aynı undo adımında güncellenir; açık kaynak UUID listesi ayırıcıyı yalnız listede ise kullanır. Plan yazmaz, execute tek adım, expectedRevision eski önizlemenin yazılmasını engeller. Çizim dosyası rolü korur; eski dosyalar değiştirilmez.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -14549,7 +14549,7 @@
       "id": "cad.xrefs.edit",
       "version": 1,
       "title": "Dış başvuru",
-      "summary": "Başka bir çizim dosyasını dış başvuru olarak bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path mutlak .kcad ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü) kalır. diff: true ile reload ve repath (planı önizlemedir) değişeni söyler: parçalar yerel kimlikleriyle same, changed, added, removed; getirdiği tanımlardan gelen ve giden; parçalara bağlı ölçü, kılavuz, tarama, yazı alanı ve tablo hücreleri followers'ta (follows, breaks, unties); kopan bağ ties_break uyarısıyla söylenir. Kaynağın kalıcı kimliğini tanımadığı nesne içeriğiyle bulunur; kaynakta silinen parçanın yeri ve yerel kimliği başka nesneye geçmez. PDF altlığı: sayfanın çizgileri, dolguları ve yazıları kâğıt metresinde (1 pt = 0,0254/72 m) sol alt köşesinden bir çizim olarak okunur, katmanları PDF'in isteğe bağlı içerik grupları; resimler ve gölgelemeler alınmaz (pdf_left_out); kenet ve ölçü onun çizgilerine olur ama sonuç kâğıttan okunmuştur, kanıtlanmış CAD geometrisi değildir (underlay_measure). Kaynağın attach dış başvuruları iç içe gelir, overlay olanlar gelmez; döngü xref_cycle. drawing açık çizimin dosya yolu: göreli yol ve döngü için. İç içe gelen dış başvuru kendi başına değiştirilemez (nested_xref). Plan yazmadan ne olacağını söyler.",
+      "summary": "Başka bir çizim dosyasını dış başvuru olarak bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path mutlak .dwg, .dxf ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü) kalır. diff: true ile reload ve repath (planı önizlemedir) değişeni söyler: parçalar yerel kimlikleriyle same, changed, added, removed; getirdiği tanımlardan gelen ve giden; parçalara bağlı ölçü, kılavuz, tarama, yazı alanı ve tablo hücreleri followers'ta (follows, breaks, unties); kopan bağ ties_break uyarısıyla söylenir. Kaynağın kalıcı kimliğini tanımadığı nesne içeriğiyle bulunur; kaynakta silinen parçanın yeri ve yerel kimliği başka nesneye geçmez. PDF altlığı: sayfanın çizgileri, dolguları ve yazıları kâğıt metresinde (1 pt = 0,0254/72 m) sol alt köşesinden bir çizim olarak okunur, katmanları PDF'in isteğe bağlı içerik grupları; resimler ve gölgelemeler alınmaz (pdf_left_out); kenet ve ölçü onun çizgilerine olur ama sonuç kâğıttan okunmuştur, kanıtlanmış CAD geometrisi değildir (underlay_measure). Kaynağın attach dış başvuruları iç içe gelir, overlay olanlar gelmez; döngü xref_cycle. drawing açık çizimin dosya yolu: göreli yol ve döngü için. İç içe gelen dış başvuru kendi başına değiştirilemez (nested_xref). Plan yazmadan ne olacağını söyler.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -14829,7 +14829,7 @@
             "operation": {
               "kind": "attach",
               "layerId": "0",
-              "path": "/proje/mimari/plan.kcad"
+              "path": "/proje/mimari/plan.dwg"
             }
           }
         },
@@ -14846,7 +14846,7 @@
           "title": "Yeniden yüklemenin farkı (plan ile önizleme)",
           "input": {
             "diff": true,
-            "drawing": "/proje/ofis.kcad",
+            "drawing": "/proje/ofis.dwg",
             "operation": {
               "kind": "reload",
               "name": "plan"
@@ -14860,7 +14860,7 @@
             "operation": {
               "kind": "repath",
               "name": "plan",
-              "path": "/arsiv/plan-tasindi.kcad"
+              "path": "/arsiv/plan-tasindi.dwg"
             }
           }
         },
@@ -14968,21 +14968,21 @@
         {
           "title": "Dış başvurular ve durumları",
           "input": {
-            "drawing": "/proje/ofis.kcad"
+            "drawing": "/proje/ofis.dwg"
           }
         },
         {
           "title": "Etkilenen paftalar ve görünümlerle",
           "input": {
             "affected": true,
-            "drawing": "/proje/ofis.kcad"
+            "drawing": "/proje/ofis.dwg"
           }
         },
         {
           "title": "Kaynak ağının incelemesi ve taşınan kaynağın adayları",
           "input": {
             "affected": true,
-            "drawing": "/proje/ofis.kcad",
+            "drawing": "/proje/ofis.dwg",
             "review": true
           }
         }
@@ -15123,7 +15123,7 @@
         {
           "title": "Bütün bağlı resimleri göm",
           "input": {
-            "drawing": "/proje/ofis.kcad",
+            "drawing": "/proje/ofis.dwg",
             "operation": {
               "kind": "embed"
             }
@@ -15132,7 +15132,7 @@
         {
           "title": "Resmi başka dosyaya bağla",
           "input": {
-            "drawing": "/proje/ofis.kcad",
+            "drawing": "/proje/ofis.dwg",
             "operation": {
               "file": "fotograflar/cephe.jpg",
               "kind": "relink",
@@ -15440,14 +15440,14 @@
         {
           "title": "Bütün bağlı dosyalar",
           "input": {
-            "drawing": "/proje/ofis.kcad"
+            "drawing": "/proje/ofis.dwg"
           }
         },
         {
           "title": "Yalnız dış başvurular ve resimler, özetsiz",
           "input": {
             "digests": false,
-            "drawing": "/proje/ofis.kcad",
+            "drawing": "/proje/ofis.dwg",
             "kinds": [
               "xref",
               "image"
@@ -15684,7 +15684,7 @@
       "id": "cad.extract.run",
       "version": 1,
       "title": "Veri çıkarımı",
-      "summary": "Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .kcad ya da KentOS JSON yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır: nested iç içe blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. Sütunlar (columns): drawing, kind, block, layer, variant, attribute (tag), count (adet), length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar; sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar; hücreler en sonda yuvarlanır. join: CSV/XLSX/ODS dosyasının key başlıklı sütunu tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched, kullanılmayanlar notes.unused. table verilince stale tablonun kaynaklarının değişip değişmediğini söyler. drawingPath açık çizimin kendi dosyasıdır: tarif onu okursa reddedilir. Okunan dosyalar yalnız okunur, özetleri read'de.",
+      "summary": "Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .dwg ya da .dxf yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır: nested iç içe blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. Sütunlar (columns): drawing, kind, block, layer, variant, attribute (tag), count (adet), length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar; sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar; hücreler en sonda yuvarlanır. join: CSV/XLSX/ODS dosyasının key başlıklı sütunu tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched, kullanılmayanlar notes.unused. table verilince stale tablonun kaynaklarının değişip değişmediğini söyler. drawingPath açık çizimin kendi dosyasıdır: tarif onu okursa reddedilir. Okunan dosyalar yalnız okunur, özetleri read'de.",
       "aliases": [],
       "effect": "query",
       "hosts": [
@@ -15975,7 +15975,7 @@
                 }
               ],
               "drawings": [
-                "kat2.kcad"
+                "kat2.dwg"
               ],
               "group": true,
               "join": {
@@ -19761,7 +19761,7 @@
       "id": "cad.arch.exceptions",
       "version": 1,
       "title": "Denetim istisnası",
-      "summary": "Mimari denetimin bulgularını bilerek bırakılmış sayar ya da işareti kaldırır; tek geri alma adımı. operation: mark (İstisna yap: keys cad.arch.audit'in verdiği anahtarlar, note isteğe bağlı not; istisna bulgunun o anki kodu, nesneleri, iletisi ve yerinin özetine bağlanır, bulgu değişince düşer), unmark (İstisnayı kaldır: keys istisnaların anahtarları), prune (İstisnaları temizle: bulgusu artık olmayanlar). audit bulguları bulan denetimin girdisidir (yok: bütün gruplar, varsayılan eşikler, profilsiz); within ve exceptions okunmaz. İstisnalar projenin ayarıdır (arch.auditExceptions, KCAD 130). Retler: invalid_input (anahtar yok ya da yineleniyor, not 1000 karakterden uzun), denetimin retleri audit. yoluyla, finding_not_found (keys[i]: bulgu ya da istisna yok). Zaten öyle olanlar değişmez, değişen yoksa adım yazılmaz. Çıktı değişen anahtarlar (changed), istisna sayısı ve revizyon. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Mimari denetimin bulgularını bilerek bırakılmış sayar ya da işareti kaldırır; tek geri alma adımı. operation: mark (İstisna yap: keys cad.arch.audit'in verdiği anahtarlar, note isteğe bağlı not; istisna bulgunun o anki kodu, nesneleri, iletisi ve yerinin özetine bağlanır, bulgu değişince düşer), unmark (İstisnayı kaldır: keys istisnaların anahtarları), prune (İstisnaları temizle: bulgusu artık olmayanlar). audit bulguları bulan denetimin girdisidir (yok: bütün gruplar, varsayılan eşikler, profilsiz); within ve exceptions okunmaz. İstisnalar projenin ayarıdır (arch.auditExceptions). Retler: invalid_input (anahtar yok ya da yineleniyor, not 1000 karakterden uzun), denetimin retleri audit. yoluyla, finding_not_found (keys[i]: bulgu ya da istisna yok). Zaten öyle olanlar değişmez, değişen yoksa adım yazılmaz. Çıktı değişen anahtarlar (changed), istisna sayısı ve revizyon. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [],
       "effect": "document",
       "hosts": [
@@ -30689,7 +30689,7 @@
       "id": "file.import.block",
       "version": 1,
       "title": "Dosyadan blok al",
-      "summary": "path'teki .kcad çizimini (v2 ya da eski v1 JSON), DXF ya da DWG dosyasını bloklar olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.kcad”. mode drawing (varsayılan): çizimin nesneleri (resim ve tablo hariç) tek blok olur, adı name ya da dosyanın adı (çizimde varsa “(2)”), taban noktası nesnelerin sol alt köşesi; iç bloklar ve nesnelerin katmanları yollarıyla gelir. mode blocks: dosyanın names'teki (yoksa bütün) blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok varsa korunur (skipped), replace ile dosyanınkiyle yeniden tanımlanır ve bütün yerleştirmeleri yenisini gösterir. DXF ve DWG'nin sayıları dosyanın bildirdiği birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya sourceUnit'siz reddedilir (source_unit_unknown), blok kimsenin seçmediği bir boyda gelmez. KentOS çizimi birimini taşır, sourceUnit almaz. category, alınan bloklardan kategorisi olmayanların kartına yazılır (kitaplığın klasörleri, “/” ile). Cevabın sizes'ı eklenen ve yeniden tanımlanan blokların en (x) ve boyunu (y) metre olarak verir; unit dosyanın birim kararıdır. plan okur, hiçbir şey yazmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Bloğu dosyaya yazmak file.export.block'tur.",
+      "summary": "path'teki DXF ya da DWG çizimini bloklar olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.dwg”. mode drawing (varsayılan): çizimin nesneleri (resim ve tablo hariç) tek blok olur, adı name ya da dosyanın adı (çizimde varsa “(2)”), taban noktası nesnelerin sol alt köşesi; iç bloklar ve nesnelerin katmanları yollarıyla gelir. mode blocks: dosyanın names'teki (yoksa bütün) blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok varsa korunur (skipped), replace ile dosyanınkiyle yeniden tanımlanır ve bütün yerleştirmeleri yenisini gösterir. DXF ve DWG'nin sayıları dosyanın bildirdiği birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya sourceUnit'siz reddedilir (source_unit_unknown), blok kimsenin seçmediği bir boyda gelmez. KentOS çizimi birimini taşır, sourceUnit almaz. category, alınan bloklardan kategorisi olmayanların kartına yazılır (kitaplığın klasörleri, “/” ile). Cevabın sizes'ı eklenen ve yeniden tanımlanan blokların en (x) ve boyunu (y) metre olarak verir; unit dosyanın birim kararıdır. plan okur, hiçbir şey yazmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Bloğu dosyaya yazmak file.export.block'tur.",
       "aliases": [
         "insertfile"
       ],
@@ -30705,7 +30705,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a `.kcad` drawing (v2, or v1 JSON), a DXF or a DWG\nfile taken in, as one undo step “Dosyadan blok: ad.kcad”: as one block (`drawing`: named `name`, else after the\nfile; a name the drawing has gets “(2)”), or its blocks by name (`blocks`: `names`, every one when absent; a name\nthe drawing has is kept, or with `replace` redefined: every insert shows the file's). The layers the objects are\non come with them by path. A CAD file's numbers are in the unit it names, or `sourceUnit`; one that names none\nwithout `sourceUnit` is refused, so no block comes in at a size nobody chose. `category` goes on the cards of the\nblocks taken that have none. Refusals, in order: `invalid_file_path` (empty, relative), `invalid_block_card`\n(`category`), `invalid_field` (`sourceUnit` for a KentOS drawing, which carries its unit), `file_not_found`,\n`import_unreadable`, `unsupported_cad_version`, `source_unit_unknown`, `invalid_revision`, `revision_conflict`,\n`nothing_to_import` (no object a block may hold; no block of the names), `unknown_block` (a name the file has\nnot), `block_refused` (the drawing's block rules), `layer_locked`.",
+        "description": "Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a DXF or a DWG\nfile taken in, as one undo step “Dosyadan blok: ad.dwg”: as one block (`drawing`: named `name`, else after the\nfile; a name the drawing has gets “(2)”), or its blocks by name (`blocks`: `names`, every one when absent; a name\nthe drawing has is kept, or with `replace` redefined: every insert shows the file's). The layers the objects are\non come with them by path. A CAD file's numbers are in the unit it names, or `sourceUnit`; one that names none\nwithout `sourceUnit` is refused, so no block comes in at a size nobody chose. `category` goes on the cards of the\nblocks taken that have none. Refusals, in order: `invalid_file_path` (empty, relative), `invalid_block_card`\n(`category`), `invalid_field` (`sourceUnit` for a KentOS drawing, which carries its unit), `file_not_found`,\n`import_unreadable`, `unsupported_cad_version`, `source_unit_unknown`, `invalid_revision`, `revision_conflict`,\n`nothing_to_import` (no object a block may hold; no block of the names), `unknown_block` (a name the file has\nnot), `block_refused` (the drawing's block rules), `layer_locked`.",
         "properties": {
           "category": {
             "description": "The category written on the cards of the blocks taken that have none (docs/adr/0726 §1): a library's folders,\n`/` between them (`Kitaplık/Mobilya`).",
@@ -30946,7 +30946,7 @@
           "title": "Bir çizimi tek blok olarak al",
           "input": {
             "name": "Kapı 90",
-            "path": "/tmp/kapi-90.kcad"
+            "path": "/tmp/kapi-90.dwg"
           }
         },
         {
@@ -30957,7 +30957,7 @@
               "Kapı 90",
               "Pencere"
             ],
-            "path": "/tmp/ofis-bloklari.kcad",
+            "path": "/tmp/ofis-bloklari.dwg",
             "replace": true
           }
         },
@@ -38736,7 +38736,7 @@
         {
           "title": "Fotoğrafı sağa döndür ve kırp",
           "input": {
-            "drawing": "/home/kullanici/proje/kent.kcad",
+            "drawing": "/home/kullanici/proje/kent.dwg",
             "edits": [
               {
                 "op": "turn",
@@ -47032,7 +47032,7 @@
             "type": "array"
           },
           "name": {
-            "description": "The project file's name in it (`.kcad` added when missing); none: the drawing's name.",
+            "description": "The project file's name in it (`.dwg` added when it names neither `.dwg` nor `.dxf`); none: the drawing's name.",
             "type": [
               "string",
               "null"
@@ -48338,180 +48338,10 @@
       ]
     },
     {
-      "id": "file.recover",
-      "version": 1,
-      "title": "Bozuk çizimi kurtar",
-      "summary": "Normal okuyucunun açmadığı bir .kcad dosyasından (path) okunabilen her şeyi ayrı bir kopyaya yazar (target; verilmezse kaynağın yanında <ad>-kurtarilan.kcad). Kaynak yalnız okunur, üzerine hiçbir zaman yazılmaz; kopya var olan bir dosyanın üzerine yazılmaz (file_exists). Özeti tutmayan, kesik ya da sonunda fazla baytı olan dosya da okunur; yük kesildiği yere kadar okunur. Kurtarılan her parça normal okuyucunun bütün kurallarından geçer: okunmasını engelleyen çizim bölümü (document.<anahtar>) ve tek başına okunmayan nesne (entities[i], kalıcı kimliğiyle) çıkarılır, okuyucunun kendi koduyla ve sözüyle lost'ta listelenir. Kesik dosyada kaybolan zorunlu bölümler (ayarlar, etkin katman) boş çizimin değeriyle konur ve söylenir: koordinat sistemi bilinmez, yeniden atanmalıdır. Sağlam okunan dosya whole: true ile söylenir, kopya yazılmaz. plan yazmadan söyler. Açık çizimi değiştirmez, geri alma adımı değildir. Retler: invalid_file_path, file_not_found, file_exists, kcad_unrecoverable, file_unwritable.",
-      "aliases": [
-        "kurtar",
-        "recover"
-      ],
-      "effect": "query",
-      "hosts": [
-        "desktop"
-      ],
-      "headless": true,
-      "requires": [],
-      "undo": "none",
-      "cost": "interactive",
-      "input": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false,
-        "description": "Input of `file.recover` v1. Refusals, in order: `invalid_file_path` (`path` or `target` not an absolute `.kcad`\npath, or `target` the source itself), `file_not_found` (`path`), `file_exists` (`target`), `kcad_unrecoverable`\n(nothing of a drawing can be read), `file_unwritable`.",
-        "properties": {
-          "path": {
-            "description": "The damaged file: an absolute `.kcad` path.",
-            "type": "string"
-          },
-          "target": {
-            "description": "Where the recovered copy goes: an absolute `.kcad` path that is not there yet; absent: `<name>-kurtarilan.kcad`\nbeside the source.",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "path"
-        ],
-        "title": "RecoverKcad",
-        "type": "object"
-      },
-      "output": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Output of `file.recover` v1.",
-        "properties": {
-          "container": {
-            "description": "What was wrong with the container, in words.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "lost": {
-            "description": "Each part left out or put in place, the drawing's parts first, then the objects in the file's order.",
-            "items": {
-              "$ref": "#/$defs/RecoveredLoss"
-            },
-            "type": "array"
-          },
-          "objectsKept": {
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
-          "objectsRead": {
-            "description": "The objects the file held (as far as it could be read), and how many came back.",
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
-          "target": {
-            "description": "The copy's path (written by an execute, unless the file was whole).",
-            "type": "string"
-          },
-          "whole": {
-            "description": "The file read whole: nothing to recover, no copy written.",
-            "type": "boolean"
-          },
-          "written": {
-            "description": "Whether this call wrote the copy.",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "target",
-          "whole",
-          "written",
-          "container",
-          "objectsRead",
-          "objectsKept",
-          "lost"
-        ],
-        "title": "KcadRecovered",
-        "type": "object"
-      },
-      "plan": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Output of `file.recover` v1.",
-        "properties": {
-          "container": {
-            "description": "What was wrong with the container, in words.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "lost": {
-            "description": "Each part left out or put in place, the drawing's parts first, then the objects in the file's order.",
-            "items": {
-              "$ref": "#/$defs/RecoveredLoss"
-            },
-            "type": "array"
-          },
-          "objectsKept": {
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
-          "objectsRead": {
-            "description": "The objects the file held (as far as it could be read), and how many came back.",
-            "format": "uint32",
-            "minimum": 0,
-            "type": "integer",
-            "x-unit": "count"
-          },
-          "target": {
-            "description": "The copy's path (written by an execute, unless the file was whole).",
-            "type": "string"
-          },
-          "whole": {
-            "description": "The file read whole: nothing to recover, no copy written.",
-            "type": "boolean"
-          },
-          "written": {
-            "description": "Whether this call wrote the copy.",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "target",
-          "whole",
-          "written",
-          "container",
-          "objectsRead",
-          "objectsKept",
-          "lost"
-        ],
-        "title": "KcadRecovered",
-        "type": "object"
-      },
-      "capabilities": {
-        "refusals": [
-          "invalid_file_path",
-          "file_not_found",
-          "file_exists",
-          "kcad_unrecoverable",
-          "file_unwritable"
-        ]
-      },
-      "examples": [
-        {
-          "title": "Bozuk çizimin kurtarılan kopyası",
-          "input": {
-            "path": "/tmp/pafta.kcad"
-          }
-        }
-      ]
-    },
-    {
       "id": "file.export.block",
       "version": 1,
       "title": "Bloğu dosyaya yaz",
-      "summary": "Bir bloğu (block) ya da kalıcı kimlikleriyle verilen nesneleri (uids) yeni bir .kcad çizimi olarak yazar: kullandıkları katmanlar, iç içe bloklar, stiller, kitaplık öğeleri ve proje ayarlarıyla. base çizimin başlangıcına (0, 0) gelir; blokta verilmezse bloğun taban noktasıdır, nesnelerde verilmezse nesneler yerinde kalır. Bloğun kendi katmanındaki nesneler 0 katmanına yazılır. Dosya yarım kalmaz: geçici adla yazılır, geri okunup denetlenir, tek adımda yerine konur; overwrite verilmezse var olan dosya reddedilir (file_exists). plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir. Dosyadan blok almak file.import.block'tur.",
+      "summary": "Bir bloğu (block) ya da kalıcı kimlikleriyle verilen nesneleri (uids) yeni bir DWG ya da DXF çizimi olarak yazar: kullandıkları katmanlar, iç içe bloklar, stiller, kitaplık öğeleri ve proje ayarlarıyla. base çizimin başlangıcına (0, 0) gelir; blokta verilmezse bloğun taban noktasıdır, nesnelerde verilmezse nesneler yerinde kalır. Bloğun kendi katmanındaki nesneler 0 katmanına yazılır. Dosya yarım kalmaz: geçici adla yazılır, geri okunup denetlenir, tek adımda yerine konur; overwrite verilmezse var olan dosya reddedilir (file_exists). plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir. Dosyadan blok almak file.import.block'tur.",
       "aliases": [
         "wblock",
         "blokyaz"
@@ -48528,7 +48358,7 @@
       "cost": "interactive",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `file.export.block` v1 (docs/adr/0316 §3): a block's objects, or the objects named by their\npersistent ids, as a new `.kcad` drawing with the layers, blocks, styles, library items and settings they use;\n`base` (a block's own base point by default) goes to the drawing's origin. Refusals, in order:\n`invalid_file_path`, `file_exists`, `no_block` (neither `block` nor `uids`), `unknown_block`, `invalid_uid`,\n`entity_not_found`, `nothing_to_export` (a block without objects), `not_finite` (`base`), `file_unwritable`.",
+        "description": "Input of `file.export.block` v1 (docs/adr/0316 §3): a block's objects, or the objects named by their\npersistent ids, as a new DWG or DXF drawing with the layers, blocks, styles, library items and settings they use;\n`base` (a block's own base point by default) goes to the drawing's origin. Refusals, in order:\n`invalid_file_path`, `file_exists`, `no_block` (neither `block` nor `uids`), `unknown_block`, `invalid_uid`,\n`entity_not_found`, `nothing_to_export` (a block without objects), `not_finite` (`base`), `file_unwritable`.",
         "properties": {
           "base": {
             "anyOf": [
@@ -48559,7 +48389,7 @@
             "type": "boolean"
           },
           "path": {
-            "description": "The file to write, an absolute path (`.kcad`).",
+            "description": "The file to write, an absolute path (`.dwg` or `.dxf`).",
             "type": "string"
           },
           "uids": {
@@ -48690,7 +48520,7 @@
           "title": "Kapı bloğu kendi dosyasına",
           "input": {
             "block": "01925f3e-7c1c-7b22-8d33-4c5e6f708192",
-            "path": "/tmp/kapi-90.kcad"
+            "path": "/tmp/kapi-90.dwg"
           }
         }
       ]
@@ -52861,12 +52691,6 @@
       "meaning": "Blok kitaplığı okunamadı: kentos.blocks (.kblok) biçiminde değil ya da 16 MiB sınırını aşıyor."
     },
     {
-      "code": "kcad_unrecoverable",
-      "kind": "failed",
-      "retryable": false,
-      "meaning": "Dosyadan bir çizim okunamıyor: başlığı ya da çizimin zorunlu bir bölümü bozuk; kurtarılacak bir şey yok."
-    },
-    {
       "code": "polyline_geometry_loss",
       "kind": "failed",
       "retryable": false,
@@ -55264,7 +55088,7 @@
       "code": "file_unreadable",
       "kind": "host",
       "retryable": false,
-      "meaning": "Dosya okunamadı ya da bir KentOS çizimi (.kcad) değil."
+      "meaning": "Dosya okunamadı ya da DWG, DXF veya NCZ çizimi değil."
     },
     {
       "code": "invalid_extraction_recipe",
@@ -55415,12 +55239,6 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Tablonun bazı alanları KentOS'ta aynı basılmıyor; rapor her birini adıyla söylüyor."
-    },
-    {
-      "code": "legacy_file",
-      "kind": "host",
-      "retryable": false,
-      "meaning": "Eski (v1) çizimin üzerine yazılmaz; kaydı yeni bir yola yapın."
     },
     {
       "code": "no_path",
@@ -56229,7 +56047,7 @@
       "description": "A horizontal alignment's definition: its PIs, or the alignment it is parallel to; its km.",
       "properties": {
         "designSpeed": {
-          "description": "The road's design speed (proje hızı, km/h, KCAD schema 193): what its curves are designed for\nand the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre\nseçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis\nhas its source's.",
+          "description": "The road's design speed (proje hızı, km/h): what its curves are designed for\nand the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre\nseçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis\nhas its source's.",
           "format": "double",
           "type": [
             "number",
@@ -56278,7 +56096,7 @@
           "x-unit": "version"
         },
         "startPlace": {
-          "description": "Where the road leads beyond its start (KCAD schema 194): the place KGM's 2024 sample sheets name\non a red arrow at the plan's end toward it (\"← KAMAN\"). At most 80 characters. A parallel axis has its source's.",
+          "description": "Where the road leads beyond its start: the place KGM's 2024 sample sheets name\non a red arrow at the plan's end toward it (\"← KAMAN\"). At most 80 characters. A parallel axis has its source's.",
           "type": [
             "string",
             "null"
@@ -56330,7 +56148,7 @@
           "type": "string"
         },
         "ove": {
-          "description": "The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (KCAD\nschema 192): both curves turn the same way, of different radii, with no clothoid on the side they share.",
+          "description": "The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs: both curves turn the same way, of different radii, with no clothoid on the side they share.",
           "type": "boolean"
         },
         "radius": {
@@ -56340,7 +56158,7 @@
           "x-unit": "m"
         },
         "speed": {
-          "description": "The design speed at this PI's curve (km/h), when it is not the alignment's (KCAD schema 193):\nKGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road.",
+          "description": "The design speed at this PI's curve (km/h), when it is not the alignment's:\nKGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road.",
           "format": "double",
           "type": [
             "number",
@@ -57620,7 +57438,7 @@
               "type": "null"
             }
           ],
-          "description": "The project's element type it follows (docs/adr/8106; `.kcad` Mimari data 19): a column's, beam's, slab's,\nroof's, railing's or stair's, the version it took and the fields it keeps its own value of. Absent: none."
+          "description": "The project's element type it follows (docs/adr/8106): a column's, beam's, slab's,\nroof's, railing's or stair's, the version it took and the fields it keeps its own value of. Absent: none."
         },
         "exit": {
           "anyOf": [
@@ -57862,7 +57680,7 @@
           "type": "boolean"
         },
         "runs": {
-          "description": "Its kitchen runs (docs/adr/8050 §5, KCAD 245).",
+          "description": "Its kitchen runs (docs/adr/8050 §5).",
           "items": {
             "$ref": "#/$defs/ModuleRun"
           },
@@ -58421,7 +58239,7 @@
           ]
         },
         "auditExceptions": {
-          "description": "Mimari denetim's findings left on purpose (docs/adr/0732 §3, KCAD 130), in the order they were marked.",
+          "description": "Mimari denetim's findings left on purpose (docs/adr/0732 §3), in the order they were marked.",
           "items": {
             "$ref": "#/$defs/ArchAuditException"
           },
@@ -58436,10 +58254,10 @@
               "type": "null"
             }
           ],
-          "description": "Mahal renk planı (docs/adr/8176; `.kcad` Mimari data 44): the plan's rooms filled by a scheme's colours. Absent:\nnone."
+          "description": "Mahal renk planı (docs/adr/8176): the plan's rooms filled by a scheme's colours. Absent:\nnone."
         },
         "cutHeight": {
-          "description": "The plan's cut height above each level's floor, metres (docs/adr/8012, KCAD 217): what crosses it is cut, a\nwindow over it is seen from above, dashed; absent: [`crate::PLAN_CUT_HEIGHT`] (1.10). A new Mimari project\nwrites 1.20 (İTÜ, Teknik Çizim İlkeleri: 1.20–1.50).",
+          "description": "The plan's cut height above each level's floor, metres (docs/adr/8012): what crosses it is cut, a\nwindow over it is seen from above, dashed; absent: [`crate::PLAN_CUT_HEIGHT`] (1.10). A new Mimari project\nwrites 1.20 (İTÜ, Teknik Çizim İlkeleri: 1.20–1.50).",
           "format": "double",
           "type": [
             "number",
@@ -58448,7 +58266,7 @@
           "x-unit": "length"
         },
         "deliveries": {
-          "description": "Teslim kaydı (docs/adr/8099; `.kcad` Mimari data 17): each package that went to an authority and what came back,\nin the order they went. Empty: none recorded.",
+          "description": "Teslim kaydı (docs/adr/8099): each package that went to an authority and what came back,\nin the order they went. Empty: none recorded.",
           "items": {
             "$ref": "#/$defs/Delivery"
           },
@@ -58465,7 +58283,7 @@
           ]
         },
         "elementTypes": {
-          "description": "Eleman tipleri (docs/adr/8106; `.kcad` Mimari data 19): the project's column, beam, slab, roof, railing and\nstair types, in the order they were made. Empty: none.",
+          "description": "Eleman tipleri (docs/adr/8106): the project's column, beam, slab, roof, railing and\nstair types, in the order they were made. Empty: none.",
           "items": {
             "$ref": "#/$defs/ElementType"
           },
@@ -58487,7 +58305,7 @@
               "type": "null"
             }
           ],
-          "description": "Yapı nizamı (docs/adr/8141; `.kcad` Mimari data 28): the building's layout the plan sets (PAİY 4/1-pppp), as\nPAİY 5/6 reads the TAKS and BYKHY 26/4 and 28/3 their scope by it. Absent: not said (where the plan sets none,\nayrık applies, PAİY 8/5: the architect says so)."
+          "description": "Yapı nizamı (docs/adr/8141): the building's layout the plan sets (PAİY 4/1-pppp), as\nPAİY 5/6 reads the TAKS and BYKHY 26/4 and 28/3 their scope by it. Absent: not said (where the plan sets none,\nayrık applies, PAİY 8/5: the architect says so)."
         },
         "levelView": {
           "anyOf": [
@@ -58515,7 +58333,7 @@
               "type": "null"
             }
           ],
-          "description": "How the plan's lines are weighted (docs/adr/8013, KCAD 218): `byScale` takes the line group of the scale the\nplan is drawn at (TS 88-23 / ISO 128-23 Tablo 2: 1:200 0.25, 1:100 0.35, 1:50 0.5, 1:20 0.7 mm for the wide\nline, the narrow one half), each object's pen read as its 1:50 width; `own` or absent draws every object at its\nown pen whatever the scale. A new Mimari project writes `byScale`."
+          "description": "How the plan's lines are weighted (docs/adr/8013): `byScale` takes the line group of the scale the\nplan is drawn at (TS 88-23 / ISO 128-23 Tablo 2: 1:200 0.25, 1:100 0.35, 1:50 0.5, 1:20 0.7 mm for the wide\nline, the narrow one half), each object's pen read as its 1:50 width; `own` or absent draws every object at its\nown pen whatever the scale. A new Mimari project writes `byScale`."
         },
         "localRules": {
           "anyOf": [
@@ -58526,38 +58344,38 @@
               "type": "null"
             }
           ],
-          "description": "Yerel imar yönetmeliği (docs/adr/8034; `.kcad` schema 225): the municipality's regulation Mimari denetim's\nMevzuat group reads over Planlı Alanlar İmar Yönetmeliği. Absent: the national regulation alone."
+          "description": "Yerel imar yönetmeliği (docs/adr/8034): the municipality's regulation Mimari denetim's\nMevzuat group reads over Planlı Alanlar İmar Yönetmeliği. Absent: the national regulation alone."
         },
         "materials": {
-          "description": "The project's building materials (docs/adr/0785, KCAD 150), in the order they were made.",
+          "description": "The project's building materials (docs/adr/0785), in the order they were made.",
           "items": {
             "$ref": "#/$defs/ArchMaterial"
           },
           "type": "array"
         },
         "modules": {
-          "description": "The project's room modules and their instances (docs/adr/0775, KCAD 142).",
+          "description": "The project's room modules and their instances (docs/adr/0775).",
           "items": {
             "$ref": "#/$defs/ArchModule"
           },
           "type": "array"
         },
         "openingTypes": {
-          "description": "The project's door and window types (docs/adr/0772, KCAD 137), in the order they were made.",
+          "description": "The project's door and window types (docs/adr/0772), in the order they were made.",
           "items": {
             "$ref": "#/$defs/OpeningType"
           },
           "type": "array"
         },
         "optionCombos": {
-          "description": "The project's combinations of its sets' options (docs/adr/0808, KCAD 154): named proposals a view may show.",
+          "description": "The project's combinations of its sets' options (docs/adr/0808): named proposals a view may show.",
           "items": {
             "$ref": "#/$defs/OptionCombo"
           },
           "type": "array"
         },
         "options": {
-          "description": "The project's design option sets (docs/adr/0788, KCAD 153): alternatives for a part of the plan, one primary.",
+          "description": "The project's design option sets (docs/adr/0788): alternatives for a part of the plan, one primary.",
           "items": {
             "$ref": "#/$defs/OptionSet"
           },
@@ -58586,7 +58404,7 @@
           "description": "The phases the drawing shows (docs/adr/0346 §2, schema 82); absent: all, as they are."
         },
         "planNotes": {
-          "description": "Plan notları (docs/adr/8084; `.kcad` Mimari data 11): the parcel's plan notes that give a value the regulation's\nrules read over the municipality's and the national one (PAİY 69/3), as the architect writes them from the\nplan, each with where it stands. Empty: none given.",
+          "description": "Plan notları (docs/adr/8084): the parcel's plan notes that give a value the regulation's\nrules read over the municipality's and the national one (PAİY 69/3), as the architect writes them from the\nplan, each with where it stands. Empty: none given.",
           "items": {
             "$ref": "#/$defs/PlanNote"
           },
@@ -58594,7 +58412,7 @@
         },
         "program": {
           "$ref": "#/$defs/BuildingProgram",
-          "description": "The building's program (docs/adr/0773, KCAD 140): buildings, wings, units and the design brief."
+          "description": "The building's program (docs/adr/0773): buildings, wings, units and the design brief."
         },
         "site": {
           "anyOf": [
@@ -58605,7 +58423,7 @@
               "type": "null"
             }
           ],
-          "description": "Vaziyet planı (docs/adr/8032; `.kcad` schema 224): the parcel's boundary, its edges' kinds and setbacks, the\nabsolute elevation of ±0.00 and the setback line the document keeps. Absent: none given."
+          "description": "Vaziyet planı (docs/adr/8032): the parcel's boundary, its edges' kinds and setbacks, the\nabsolute elevation of ±0.00 and the setback line the document keeps. Absent: none given."
         },
         "spaceMethod": {
           "anyOf": [
@@ -58640,7 +58458,7 @@
           "type": "array"
         },
         "sprinklers": {
-          "description": "Yağmurlama sistemi (docs/adr/8035; `.kcad` schema 226): the building has an automatic sprinkler system, so the\nfire regulation's sprinklered escape distances are read (BYKHY Ek-5/B, 48/2). Absent: none.",
+          "description": "Yağmurlama sistemi (docs/adr/8035): the building has an automatic sprinkler system, so the\nfire regulation's sprinklered escape distances are read (BYKHY Ek-5/B, 48/2). Absent: none.",
           "type": "boolean"
         },
         "structure": {
@@ -58652,10 +58470,10 @@
               "type": "null"
             }
           ],
-          "description": "Taşıyıcı sistem (docs/adr/8094; `.kcad` Mimari data 15): the building's structural system as the project\ndeclares it and whether it holds traditional architectural elements; Planlı Alanlar İmar Yönetmeliği 22/1-m and\n28/1-d read a traditional cut stone masonry building of up to three storeys. Absent: not said."
+          "description": "Taşıyıcı sistem (docs/adr/8094): the building's structural system as the project\ndeclares it and whether it holds traditional architectural elements; Planlı Alanlar İmar Yönetmeliği 22/1-m and\n28/1-d read a traditional cut stone masonry building of up to three storeys. Absent: not said."
         },
         "underlays": {
-          "description": "Altlık modeller (docs/adr/8101; `.kcad` Mimari data 18): other disciplines' IFC models shown read-only under the\ndrawing, by their files. Empty: none.",
+          "description": "Altlık modeller (docs/adr/8101): other disciplines' IFC models shown read-only under the\ndrawing, by their files. Empty: none.",
           "items": {
             "$ref": "#/$defs/ModelUnderlay"
           },
@@ -58670,7 +58488,7 @@
               "type": "null"
             }
           ],
-          "description": "Bölge (docs/adr/8085; `.kcad` Mimari data 12): what the parcel's plan uses its area for, as PAİY 28/1 reads a\nstorey's height by it (a, b, c, ç). Absent: not said; a dwelling's project is read in a dwelling area."
+          "description": "Bölge (docs/adr/8085): what the parcel's plan uses its area for, as PAİY 28/1 reads a\nstorey's height by it (a, b, c, ç). Absent: not said; a dwelling's project is read in a dwelling area."
         },
         "zoning": {
           "anyOf": [
@@ -58681,7 +58499,7 @@
               "type": "null"
             }
           ],
-          "description": "İmar durumu (docs/adr/8030; `.kcad` schema 222): the parcel's area and the plan's coefficients the floor area\nratio and the coverage are read against. Absent: none given."
+          "description": "İmar durumu (docs/adr/8030): the parcel's area and the plan's coefficients the floor area\nratio and the coverage are read against. Absent: none given."
         }
       },
       "type": "object"
@@ -62418,7 +62236,7 @@
     },
     "BuildingProgram": {
       "additionalProperties": false,
-      "description": "A building's program (docs/adr/0773, `.kcad` schema 138).",
+      "description": "A building's program (docs/adr/0773).",
       "properties": {
         "briefs": {
           "items": {
@@ -62439,7 +62257,7 @@
           "type": "array"
         },
         "landTotal": {
-          "description": "Arsa payı paydası (docs/adr/8031; `.kcad` schema 223): the whole the land shares are written over; none: the\nparcel's area in whole m² when the project has a zoning, else the units' weighted areas in whole m² summed.",
+          "description": "Arsa payı paydası (docs/adr/8031): the whole the land shares are written over; none: the\nparcel's area in whole m² when the project has a zoning, else the units' weighted areas in whole m² summed.",
           "format": "uint64",
           "maximum": 100000000,
           "minimum": 1,
@@ -62974,7 +62792,7 @@
         },
         {
           "const": "road",
-          "description": "Yol projesi: terrain, alignments, profiles, sections and earthworks (`.kcad` schema 158).",
+          "description": "Yol projesi: terrain, alignments, profiles, sections and earthworks.",
           "type": "string"
         }
       ]
@@ -65508,7 +65326,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "A drawing file: its absolute path (`.kcad`, v2 or a v1 JSON file).",
+          "description": "A drawing file: its absolute path (DWG or DXF).",
           "properties": {
             "kind": {
               "const": "file",
@@ -67083,7 +66901,7 @@
     },
     "CorridorRegionDef": {
       "additionalProperties": false,
-      "description": "A corridor's region: the alignment's stations it spans (m) and its template; and an optional\nslope transition (KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go\nlinearly from the region before's template's to its own. The region before ends where it starts.",
+      "description": "A corridor's region: the alignment's stations it spans (m) and its template; and an optional\nslope transition: over its first `transition` m the sides' cut and fill slopes go\nlinearly from the region before's template's to its own. The region before ends where it starts.",
       "properties": {
         "from": {
           "format": "double",
@@ -71347,7 +71165,7 @@
           ]
         },
         "edge": {
-          "description": "The straight edge of the wall's path measured: vertex `edge` to `edge + 1` (a closed wall's last edge back to\nits first vertex; docs/adr/0700). None: a two-point wall's only edge, as before (KCAD schema 113).",
+          "description": "The straight edge of the wall's path measured: vertex `edge` to `edge + 1` (a closed wall's last edge back to\nits first vertex; docs/adr/0700). None: a two-point wall's only edge, as before.",
           "format": "uint32",
           "minimum": 0,
           "type": [
@@ -71997,7 +71815,7 @@
       ]
     },
     "DimensionStyle": {
-      "description": "A dimension's kind (none: aligned). The last five came with KCAD schema 9\n(docs/adr/0147): what `a`, `b`, `c`, `offset`, `angle`, `za` and `zb`\nmean for each is the ADR's table.",
+      "description": "A dimension's kind (none: aligned). The last five came with document schema 9\n(docs/adr/0147): what `a`, `b`, `c`, `offset`, `angle`, `za` and `zb`\nmean for each is the ADR's table.",
       "oneOf": [
         {
           "enum": [
@@ -72036,7 +71854,7 @@
         },
         {
           "const": "centerMark",
-          "description": "Merkez işareti (KCAD schema 62, docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`\nacross, turned `angle` degrees from `a`→`b`; its axis lines reach `offset` past the curve.",
+          "description": "Merkez işareti (docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`\nacross, turned `angle` degrees from `a`→`b`; its axis lines reach `offset` past the curve.",
           "type": "string"
         },
         {
@@ -77476,7 +77294,7 @@
           "type": "boolean"
         },
         "drawings": {
-          "description": "Other drawings read (read only: never saved nor changed): `.kcad` or KentOS JSON paths, absolute or from the\ndrawing's folder; each once, at most [`MAX_EXTRACT_DRAWINGS`].",
+          "description": "Other drawings read (read only: never saved nor changed): DWG or DXF paths, absolute or from the\ndrawing's folder; each once, at most [`MAX_EXTRACT_DRAWINGS`].",
           "items": {
             "type": "string"
           },
@@ -82132,7 +81950,7 @@
               "type": "null"
             }
           ],
-          "description": "Its plan as approved (KCAD schema 174): a plan read later against it says what changed."
+          "description": "Its plan as approved: a plan read later against it says what changed."
         },
         "balance": {
           "format": "double",
@@ -82140,7 +81958,7 @@
           "x-unit": "volume"
         },
         "barriers": {
-          "description": "What the haul road crosses (KCAD schema 171).",
+          "description": "What the haul road crosses.",
           "items": {
             "$ref": "#/$defs/HaulBarrierDef"
           },
@@ -82187,7 +82005,7 @@
               "type": "null"
             }
           ],
-          "description": "Its haul road network, by which its sites off the road are reached (KCAD schema 175)."
+          "description": "Its haul road network, by which its sites off the road are reached."
         },
         "revision": {
           "format": "uint32",
@@ -82202,7 +82020,7 @@
           "type": "array"
         },
         "unsuitable": {
-          "description": "The cut unsuitable for fill, by stations (KCAD schema 171).",
+          "description": "The cut unsuitable for fill, by stations.",
           "items": {
             "$ref": "#/$defs/HaulUnsuitableDef"
           },
@@ -82221,7 +82039,7 @@
     },
     "HaulNetworkDef": {
       "additionalProperties": false,
-      "description": "A mass haul diagram's haul road network (KCAD schema 175): the line and polyline objects on these\nlayers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the\nalignment where an end lies within `reach` (m) of its centre line (none: `connect`).",
+      "description": "A mass haul diagram's haul road network: the line and polyline objects on these\nlayers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the\nalignment where an end lies within `reach` (m) of its centre line (none: `connect`).",
       "properties": {
         "connect": {
           "format": "double",
@@ -82262,7 +82080,7 @@
               "type": "null"
             }
           ],
-          "description": "Where it lies off the road, in plan (KCAD schema 175): it is reached along the diagram's haul\nroad network, which says where it meets the alignment and how far; `station` is then that station as last\nwritten. None: on the road at `station`.",
+          "description": "Where it lies off the road, in plan: it is reached along the diagram's haul\nroad network, which says where it meets the alignment and how far; `station` is then that station as last\nwritten. None: on the road at `station`.",
           "x-unit": "length"
         },
         "kind": {
@@ -83856,7 +83674,7 @@
         },
         "arch": {
           "$ref": "#/$defs/ArchInfo",
-          "description": "Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a\nlevel view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema\n131)."
+          "description": "Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a\nlevel view, a sheet's map and a phase view read them; absent: on no level, shown on every one."
         },
         "attachments": {
           "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
@@ -85727,7 +85545,7 @@
               "type": "null"
             }
           ],
-          "description": "An extension's tool's extension as it ran (docs/adr/8057 §15, PY-TOOL-22): its id, version and package\ndigest, which name the code that made the layer. The KCAD file's GIS data version 1."
+          "description": "An extension's tool's extension as it ran (docs/adr/8057 §15, PY-TOOL-22): its id, version and package\ndigest, which name the code that made the layer."
         },
         "inputs": {
           "items": {
@@ -86950,7 +86768,7 @@
           ]
         },
         "recordedStart": {
-          "description": "The attribute holding when the object's version was recorded (its system time's start):\nwhat was known on a day is the versions recorded by then and not yet superseded. `.kcad` schema 90.",
+          "description": "The attribute holding when the object's version was recorded (its system time's start):\nwhat was known on a day is the versions recorded by then and not yet superseded.",
           "type": [
             "string",
             "null"
@@ -87037,7 +86855,7 @@
       "type": "object"
     },
     "LeaderArrow": {
-      "description": "A leader's arrowhead other than the filled triangle (Dolu üçgen,\nClosed filled), which is no value but the field's absence: a\nleader has one spelling (docs/adr/0146 §1). The first three are the\nfirst leaders'; the others the DXF arrowheads (docs/adr/0205 §7, `.kcad`\nschema 30).",
+      "description": "A leader's arrowhead other than the filled triangle (Dolu üçgen,\nClosed filled), which is no value but the field's absence: a\nleader has one spelling (docs/adr/0146 §1). The first three are the\nfirst leaders'; the others the DXF arrowheads (docs/adr/0205 §7).",
       "oneOf": [
         {
           "const": "open",
@@ -90538,7 +90356,7 @@
     },
     "ModuleRun": {
       "additionalProperties": false,
-      "description": "A kitchen run a module holds (docs/adr/8050 §5, KCAD 245): its recipe about the definition's base\n(`cad.casework.run`'s input without an expected revision), laid again by each instance with its matrix (a mirror\nturns its side and its single doors' hands over) among the instance's walls: each instance's run is a run of its own,\nfollowing its own walls; its objects are the run's, not the module's members.",
+      "description": "A kitchen run a module holds (docs/adr/8050 §5): its recipe about the definition's base\n(`cad.casework.run`'s input without an expected revision), laid again by each instance with its matrix (a mirror\nturns its side and its single doors' hands over) among the instance's walls: each instance's run is a run of its own,\nfollowing its own walls; its objects are the run's, not the module's members.",
       "properties": {
         "key": {
           "description": "Its key: the id of the run it was taken from.",
@@ -95992,7 +95810,7 @@
           ]
         },
         "code": {
-          "description": "Its joinery code (docs/adr/8028; doğrama kodu, as Mimarlar Odası's and İTÜ's notes write it: K01 a door, GK01 a\ndoor in the building's outer wall, P01 a window, B01 a bare opening): the same on every opening of the type;\nunique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none (KCAD schema 220).",
+          "description": "Its joinery code (docs/adr/8028; doğrama kodu, as Mimarlar Odası's and İTÜ's notes write it: K01 a door, GK01 a\ndoor in the building's outer wall, P01 a window, B01 a bare opening): the same on every opening of the type;\nunique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none.",
           "type": [
             "string",
             "null"
@@ -96048,7 +95866,7 @@
           "x-unit": "count"
         },
         "material": {
-          "description": "Its frame's and leaves' make (kasa ve kanat; docs/adr/8038, Planlı Alanlar İmar Yönetmeliği 57(29)): “PVC, 5\nodacıklı; çift camlı Low-E 4+16+4”, as the joinery list says it. One line, at most 200 letters; absent: not said\n(KCAD schema 229).",
+          "description": "Its frame's and leaves' make (kasa ve kanat; docs/adr/8038, Planlı Alanlar İmar Yönetmeliği 57(29)): “PVC, 5\nodacıklı; çift camlı Low-E 4+16+4”, as the joinery list says it. One line, at most 200 letters; absent: not said\n.",
           "type": [
             "string",
             "null"
@@ -96088,7 +95906,7 @@
           "x-unit": "deg"
         },
         "uValue": {
-          "description": "Its thermal transmittance, W/m²K (a window's Up; the maker's figure, TS EN ISO 10077): a window's above TS\n825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said (KCAD schema 229).",
+          "description": "Its thermal transmittance, W/m²K (a window's Up; the maker's figure, TS EN ISO 10077): a window's above TS\n825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said.",
           "format": "double",
           "type": [
             "number",
@@ -108924,7 +108742,7 @@
           "x-unit": "version"
         },
         "crossings": {
-          "description": "What the road crosses (KCAD schema 172).",
+          "description": "What the road crosses.",
           "items": {
             "$ref": "#/$defs/ProfileCrossingDef"
           },
@@ -109113,7 +108931,7 @@
           "type": "string"
         },
         "planNotes": {
-          "description": "Its own plan notes (docs/adr/8163; `.kcad` Mimari data 35): the plan's values for the area of the parcel it\nstands in, where a kademe hattı (PAİY 4/1-mm) gives the parcel's areas different storeys, heights or other\nvalues. A measure it notes takes the place of the project's note on that measure; the others are the\nproject's (Proje ayarları › Mimari › Plan notları). Checked as the project's notes are.",
+          "description": "Its own plan notes (docs/adr/8163): the plan's values for the area of the parcel it\nstands in, where a kademe hattı (PAİY 4/1-mm) gives the parcel's areas different storeys, heights or other\nvalues. A measure it notes takes the place of the project's note on that measure; the others are the\nproject's (Proje ayarları › Mimari › Plan notları). Checked as the project's notes are.",
           "items": {
             "$ref": "#/$defs/PlanNote"
           },
@@ -109128,7 +108946,7 @@
               "type": "null"
             }
           ],
-          "description": "Its own structural system and traditional elements (docs/adr/8145; `.kcad` Mimari data 31): a block built\notherwise than the others, PAİY 22/1-m, 28/1-d, 5/8 and 20/8-j read its storeys by it. None: the project's\n(Proje ayarları › Mimari › Taşıyıcı sistem)."
+          "description": "Its own structural system and traditional elements (docs/adr/8145): a block built\notherwise than the others, PAİY 22/1-m, 28/1-d, 5/8 and 20/8-j read its storeys by it. None: the project's\n(Proje ayarları › Mimari › Taşıyıcı sistem)."
         },
         "usage": {
           "description": "What it is used for (Kullanım türü; EK-6 Tablo 6.7 `OccupancyType`), as the project writes it.",
@@ -109161,7 +108979,7 @@
               "type": "null"
             }
           ],
-          "description": "Its own Bölge (docs/adr/8144; `.kcad` Mimari data 30): where the parcel's blocks stand on decisions of different\nuses, PAİY 28/1 reads its storeys' heights by it. None: the project's (Proje ayarları › Mimari › İmar durumu)."
+          "description": "Its own Bölge (docs/adr/8144): where the parcel's blocks stand on decisions of different\nuses, PAİY 28/1 reads its storeys' heights by it. None: the project's (Proje ayarları › Mimari › İmar durumu)."
         }
       },
       "required": [
@@ -109542,7 +109360,7 @@
           ]
         },
         "nature": {
-          "description": "Niteliği (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 12/a: \"kat, daire, iş bürosu gibi nevi\"):\nwhat the deed calls it (“Daire”, “Dükkân”, “İş bürosu”; an annex's “Depo”, “Garaj”).",
+          "description": "Niteliği (docs/adr/8031; Kat Mülkiyeti Kanunu 12/a: \"kat, daire, iş bürosu gibi nevi\"):\nwhat the deed calls it (“Daire”, “Dükkân”, “İş bürosu”; an annex's “Depo”, “Garaj”).",
           "type": [
             "string",
             "null"
@@ -110113,7 +109931,7 @@
               "type": "null"
             }
           ],
-          "description": "A map project's GNSS campaign archive: campaigns, sessions, solutions,\naccepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`\nschema 194)."
+          "description": "A map project's GNSS campaign archive: campaigns, sessions, solutions,\naccepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it."
         },
         "mapWork": {
           "anyOf": [
@@ -110124,10 +109942,10 @@
               "type": "null"
             }
           ],
-          "description": "A map project's work structure: its items and what the objects were\nderived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188)."
+          "description": "A map project's work structure: its items and what the objects were\nderived from; absent: none. Only a CAD project drawn for a map has it."
         },
         "monitoringReviews": {
-          "description": "The reviews the project keeps of its monitoring jobs; absent: none\n(`.kcad` schema 253).",
+          "description": "The reviews the project keeps of its monitoring jobs; absent: none\n.",
           "items": {
             "$ref": "#/$defs/MonitoringReview"
           },
@@ -110163,10 +109981,10 @@
               "type": "null"
             }
           ],
-          "description": "The parcel register: the documents that made and closed parcels, each\nparcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;\nabsent: none (`.kcad` schema 216)."
+          "description": "The parcel register: the documents that made and closed parcels, each\nparcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;\nabsent: none."
         },
         "pens": {
-          "description": "The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`\nextension `kentos.pens`).",
+          "description": "The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the document's\nextension `kentos.pens`).",
           "items": {
             "$ref": "#/$defs/Pen"
           },
@@ -110208,7 +110026,7 @@
               "type": "null"
             }
           ],
-          "description": "A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD\nproject drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,\nnothing else of a road (`.kcad` schema 195)."
+          "description": "A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD\nproject drawn for a road has them; a map project's terrain surfaces are kept here too,\nnothing else of a road."
         },
         "secondCustomCrs": {
           "anyOf": [
@@ -110259,7 +110077,7 @@
           "type": "array"
         },
         "standardExceptions": {
-          "description": "The standards findings the project accepts, each with its reason (docs/adr/1129; `.kcad` schema 190): bound to\nthe finding, the standard's source and revision and what the drawing had; a change of either lapses it.",
+          "description": "The standards findings the project accepts, each with its reason (docs/adr/1129): bound to\nthe finding, the standard's source and revision and what the drawing had; a change of either lapses it.",
           "items": {
             "$ref": "#/$defs/StandardException"
           },
@@ -110277,14 +110095,14 @@
           "description": "The project's survey constants and tolerances;\nabsent: k = [`REFRACTION`] and no tolerance."
         },
         "surveyAdjustments": {
-          "description": "The adjustments the project keeps; absent: none (`.kcad` schema 252).",
+          "description": "The adjustments the project keeps; absent: none.",
           "items": {
             "$ref": "#/$defs/KeptAdjustment"
           },
           "type": "array"
         },
         "tableStyles": {
-          "description": "The project's named table styles (docs/adr/1126 §2; `.kcad` schema 185), in the order they were made.",
+          "description": "The project's named table styles (docs/adr/1126 §2), in the order they were made.",
           "items": {
             "$ref": "#/$defs/TableStyleDef"
           },
@@ -110298,7 +110116,7 @@
           "type": "array"
         },
         "toolLayers": {
-          "description": "The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).",
+          "description": "The layer each annotation tool draws on (usage review UR-003); absent: the active layer.",
           "items": {
             "$ref": "#/$defs/ToolLayer"
           },
@@ -110348,7 +110166,7 @@
           "type": "array"
         },
         "workingElevation": {
-          "description": "The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a\ncommand joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the\ndrawing's unit (the `.kcad` extension `kentos.working-elevation`).",
+          "description": "The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a\ncommand joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the\ndrawing's unit (the document's extension `kentos.working-elevation`).",
           "format": "double",
           "type": [
             "number",
@@ -110383,7 +110201,7 @@
               "type": "null"
             }
           ],
-          "description": "A zoning plan's kept symbol choices and plan change drafts; absent: none\n(`.kcad` schema 250)."
+          "description": "A zoning plan's kept symbol choices and plan change drafts; absent: none\n."
         }
       },
       "required": [
@@ -112619,31 +112437,6 @@
       ],
       "type": "object"
     },
-    "RecoveredLoss": {
-      "description": "One part the recovery left out.",
-      "properties": {
-        "part": {
-          "description": "`document.<key>` for a part of the drawing, `entities[i]` for an object at its place in the file.",
-          "type": "string"
-        },
-        "reason": {
-          "description": "Why: the strict reader's code and words, or what was put in place.",
-          "type": "string"
-        },
-        "uid": {
-          "description": "The object's persistent id (32 hex digits) when it could be read.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "required": [
-        "part",
-        "reason"
-      ],
-      "type": "object"
-    },
     "RectangleCorners": {
       "description": "A rectangle's corners: sharp, rounded or cut, every one alike.",
       "oneOf": [
@@ -114472,7 +114265,7 @@
           "type": "array"
         },
         "rebuildWhole": {
-          "description": "Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless\nchosen, only what changed is written. Since `.kcad` schema 238.",
+          "description": "Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless\nchosen, only what changed is written.",
           "type": "boolean"
         },
         "sections": {
@@ -115281,7 +115074,7 @@
         },
         {
           "const": "code",
-          "description": "An opening's type's joinery code (docs/adr/8028; KCAD schema 220): grouped by it, the joinery list.",
+          "description": "An opening's type's joinery code (docs/adr/8028): grouped by it, the joinery list.",
           "type": "string"
         },
         {
@@ -115356,17 +115149,17 @@
         },
         {
           "const": "paiyNet",
-          "description": "Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029; `.kcad` schema 221): its\nnet area, its gross (outer contour: the façade's outer face, a shared wall's axis), its part of the common\nareas' gross and its general gross (gross and part).",
+          "description": "Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029): its\nnet area, its gross (outer contour: the façade's outer face, a shared wall's axis), its part of the common\nareas' gross and its general gross (gross and part).",
           "type": "string"
         },
         {
           "const": "nature",
-          "description": "Kat irtifakı (docs/adr/8031; `.kcad` schema 223): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:\ndaire, dükkân, iş bürosu …), its annexes' net and gross areas, its annexes said (their nature or name and gross),\nits total gross (PAİY 4/ğ-4: its gross and its annexes') and its land share (“225/450”).",
+          "description": "Kat irtifakı (docs/adr/8031): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:\ndaire, dükkân, iş bürosu …), its annexes' net and gross areas, its annexes said (their nature or name and gross),\nits total gross (PAİY 4/ğ-4: its gross and its annexes') and its land share (“225/450”).",
           "type": "string"
         },
         {
           "const": "sillFinish",
-          "description": "Mahal listesi (docs/adr/8038; `.kcad` schema 228; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window\nsills' and parapets', its stair's treads' and risers', and its handrails' and railings' finishes; the doors and the\nwindows that serve it, by their joinery codes (“K01, P01 (2)”).",
+          "description": "Mahal listesi (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window\nsills' and parapets', its stair's treads' and risers', and its handrails' and railings' finishes; the doors and the\nwindows that serve it, by their joinery codes (“K01, P01 (2)”).",
           "type": "string"
         }
       ]
@@ -118011,7 +117804,7 @@
         },
         {
           "const": "party",
-          "description": "Bitişik (docs/adr/8142): the building stands against the neighbouring parcel's building on this edge (bitişik\nnizam, or a blok or ikiz nizam's attached side; PAİY 4/1-pppp): no garden, its wall a fire wall (BYKHY 25) with no\nwindow or door (PAİY 39/4). In ayrık nizam, attached to no neighbour (4/1-pppp-1), a side garden. `.kcad`\narchitecture data 29.",
+          "description": "Bitişik (docs/adr/8142): the building stands against the neighbouring parcel's building on this edge (bitişik\nnizam, or a blok or ikiz nizam's attached side; PAİY 4/1-pppp): no garden, its wall a fire wall (BYKHY 25) with no\nwindow or door (PAİY 39/4). In ayrık nizam, attached to no neighbour (4/1-pppp-1), a side garden.",
           "type": "string"
         }
       ]
@@ -119663,7 +119456,7 @@
               "type": "null"
             }
           ],
-          "description": "How its rooms count for the floor area ratio (docs/adr/8030; `.kcad` schema 222). Absent: by their name and\nuse (`emsal_by_use`)."
+          "description": "How its rooms count for the floor area ratio (docs/adr/8030). Absent: by their name and\nuse (`emsal_by_use`)."
         },
         "minPassage": {
           "description": "The least net passage: the widest a body may be and still go between all the space's doors (a corridor's).",
@@ -119846,13 +119639,13 @@
               "type": "null"
             }
           ],
-          "description": "Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those."
+          "description": "Its own emsal state (docs/adr/8125) over its brief's and its words'; absent: those."
         },
         "finishes": {
           "$ref": "#/$defs/SpaceFinishes"
         },
         "floorOffset": {
-          "description": "Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;\na wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.",
+          "description": "Döşeme kot farkı (docs/adr/8040 §3): its finished floor over its storey's elevation, metres;\na wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.",
           "format": "double",
           "type": [
             "number",
@@ -119999,7 +119792,7 @@
           ]
         },
         "suspendedCeiling": {
-          "description": "Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,\nmetres; its inside height. Absent: none.",
+          "description": "Asma tavan (docs/adr/8040 §3): its suspended ceiling's underside over its finished floor,\nmetres; its inside height. Absent: none.",
           "format": "double",
           "type": [
             "number",
@@ -120048,7 +119841,7 @@
           "x-unit": "1"
         },
         "unit": {
-          "description": "The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor\narea of the building's program, by its id. Absent: none.",
+          "description": "The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor\narea of the building's program, by its id. Absent: none.",
           "type": [
             "string",
             "null"
@@ -120113,13 +119906,13 @@
               "type": "null"
             }
           ],
-          "description": "Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those."
+          "description": "Its own emsal state (docs/adr/8125) over its brief's and its words'; absent: those."
         },
         "finishes": {
           "$ref": "#/$defs/SpaceFinishes"
         },
         "floorOffset": {
-          "description": "Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;\na wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.",
+          "description": "Döşeme kot farkı (docs/adr/8040 §3): its finished floor over its storey's elevation, metres;\na wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.",
           "format": "double",
           "type": [
             "number",
@@ -120186,7 +119979,7 @@
           ]
         },
         "suspendedCeiling": {
-          "description": "Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,\nmetres; its inside height. Absent: none.",
+          "description": "Asma tavan (docs/adr/8040 §3): its suspended ceiling's underside over its finished floor,\nmetres; its inside height. Absent: none.",
           "format": "double",
           "type": [
             "number",
@@ -120195,7 +119988,7 @@
           "x-unit": "elevation"
         },
         "unit": {
-          "description": "The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor\narea of the building's program, by its id. Absent: none.",
+          "description": "The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor\narea of the building's program, by its id. Absent: none.",
           "type": [
             "string",
             "null"
@@ -120222,7 +120015,7 @@
       "description": "A space's finishes: its floor's, walls' and ceiling's, and its base's (the skirting's, docs/adr/0733 §3); the room\nlist's others (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): its window sills' and parapets', its stair's\ntreads' and risers', and its handrails' and railings'.",
       "properties": {
         "base": {
-          "description": "The skirting's finish (`.kcad` schema 131).",
+          "description": "The skirting's finish.",
           "type": [
             "string",
             "null"
@@ -120241,21 +120034,21 @@
           ]
         },
         "railing": {
-          "description": "Küpeşte ve korkuluk: its handrails and railings (`.kcad` schema 228).",
+          "description": "Küpeşte ve korkuluk: its handrails and railings.",
           "type": [
             "string",
             "null"
           ]
         },
         "sill": {
-          "description": "Denizlik ve parapet: its window sills' and parapets' (`.kcad` schema 228).",
+          "description": "Denizlik ve parapet: its window sills' and parapets'.",
           "type": [
             "string",
             "null"
           ]
         },
         "stair": {
-          "description": "Merdiven basamak ve rıht: its stair's treads and risers (`.kcad` schema 228).",
+          "description": "Merdiven basamak ve rıht: its stair's treads and risers.",
           "type": [
             "string",
             "null"
@@ -123410,7 +123203,7 @@
         },
         {
           "additionalProperties": false,
-          "description": "Yüzey yapıştır (`.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go\nand its corners and edges come in; the rest is triangulated anew round it.",
+          "description": "Yüzey yapıştır: another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go\nand its corners and edges come in; the rest is triangulated anew round it.",
           "properties": {
             "op": {
               "const": "paste",
@@ -125721,7 +125514,7 @@
               "type": "null"
             }
           ],
-          "description": "Its parts (Tabloyu böl, docs/adr/1030 §7, `.kcad` schema 182); absent: one part."
+          "description": "Its parts (Tabloyu böl, docs/adr/1030 §7); absent: one part."
         },
         "byLayer": {
           "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -125987,7 +125780,7 @@
           "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
         },
         "tableStyle": {
-          "description": "The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does\nnot set itself the style gives its drawing (`styled`); absent: none.",
+          "description": "The project's table style it follows, by its id (docs/adr/1126 §3): what the table does\nnot set itself the style gives its drawing (`styled`); absent: none.",
           "type": [
             "string",
             "null"
@@ -126306,7 +126099,7 @@
           "description": "Kapı ve pencere, mahal, kolon ya da duvar çizelgesi (docs/adr/0344 §3): the objects of `of` that the filter\ntakes, a row each (alike ones one row when grouped), in the columns' order, sorted, with a total; written again\nby the document at every step, which writes `members` too: each data row's objects by their persistent ids.",
           "properties": {
             "byLevel": {
-              "description": "Kat kat (docs/adr/8029; `.kcad` schema 221): a units schedule's row for each group on each storey it has\nrooms on, storey by storey, its areas the storey's part (the metrekare cetveli's rows).",
+              "description": "Kat kat (docs/adr/8029): a units schedule's row for each group on each storey it has\nrooms on, storey by storey, its areas the storey's part (the metrekare cetveli's rows).",
               "type": "boolean"
             },
             "columns": {
@@ -126418,7 +126211,7 @@
           "type": "object"
         },
         {
-          "description": "Emsal ve TAKS tablosu (docs/adr/8030; `.kcad` schema 222): the parcel's zoning against the drawing as PAİY 57/3\nasks the approved project to show it (the parcel, the emsal and TAKS with the areas they allow beside the\ndrawing's, the construction area) and each storey's area counted in and out; written again by the document at\nevery step and when the project's settings change.",
+          "description": "Emsal ve TAKS tablosu (docs/adr/8030): the parcel's zoning against the drawing as PAİY 57/3\nasks the approved project to show it (the parcel, the emsal and TAKS with the areas they allow beside the\ndrawing's, the construction area) and each storey's area counted in and out; written again by the document at\nevery step and when the project's settings change.",
           "properties": {
             "kind": {
               "const": "zoning",
@@ -126431,7 +126224,7 @@
           "type": "object"
         },
         {
-          "description": "Otopark hesabı (docs/adr/8036; `.kcad` schema 227): the independent units' parking need by Otopark Yönetmeliği\nEk-1 against the drawing's places; written again by the document as Emsal ve TAKS tablosu is.",
+          "description": "Otopark hesabı (docs/adr/8036): the independent units' parking need by Otopark Yönetmeliği\nEk-1 against the drawing's places; written again by the document as Emsal ve TAKS tablosu is.",
           "properties": {
             "kind": {
               "const": "parking",
@@ -126444,7 +126237,7 @@
           "type": "object"
         },
         {
-          "description": "Sığınak hesabı (docs/adr/8036; `.kcad` schema 227): the units' shelter people by Sığınak Yönetmeliği 8/a against\nthe drawing's shelter; written again by the document as Emsal ve TAKS tablosu is.",
+          "description": "Sığınak hesabı (docs/adr/8036): the units' shelter people by Sığınak Yönetmeliği 8/a against\nthe drawing's shelter; written again by the document as Emsal ve TAKS tablosu is.",
           "properties": {
             "kind": {
               "const": "shelter",
@@ -127119,7 +126912,7 @@
         },
         {
           "const": "ellipse",
-          "description": "Round the first line only (docs/adr/8027): a room's number in its ellipse, its name and area below, as\nMimarlar Odası's room tag (KCAD schema 219).",
+          "description": "Round the first line only (docs/adr/8027): a room's number in its ellipse, its name and area below, as\nMimarlar Odası's room tag.",
           "type": "string"
         }
       ]
@@ -127411,7 +127204,7 @@
               "type": "null"
             }
           ],
-          "description": "The cut slope's benches (berme; KCAD schema 177)."
+          "description": "The cut slope's benches (berme)."
         },
         "components": {
           "items": {
@@ -127448,7 +127241,7 @@
               "type": "null"
             }
           ],
-          "description": "The fill slope's benches (KCAD schema 177)."
+          "description": "The fill slope's benches."
         }
       },
       "required": [
@@ -127564,7 +127357,7 @@
           "type": "array"
         },
         "edits": {
-          "description": "The edits made on it, in their order (`.kcad` schema 196): a point added, a point's height set,\nan edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an\nedit that no longer fits is said back, not dropped.",
+          "description": "The edits made on it, in their order: a point added, a point's height set,\nan edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an\nedit that no longer fits is said back, not dropped.",
           "items": {
             "$ref": "#/$defs/SurfaceEdit"
           },
@@ -128559,7 +128352,7 @@
       "description": "A named text style (docs/adr/0183 §2).",
       "properties": {
         "bigFontFile": {
-          "description": "The Big Font (SHX) a DXF STYLE named beside its font (group 4), written\nback as it came (docs/adr/1120 §4; KCAD schema 184).",
+          "description": "The Big Font (SHX) a DXF STYLE named beside its font (group 4), written\nback as it came (docs/adr/1120 §4).",
           "type": [
             "string",
             "null"
@@ -129127,7 +128920,7 @@
               "type": "null"
             }
           ],
-          "description": "The institution's or the job's quality profile (`.kcad` schema 189): its name, the storage\nprecision of the coordinates and the acceptance threshold, apart from the check's tolerance above."
+          "description": "The institution's or the job's quality profile: its name, the storage\nprecision of the coordinates and the acceptance threshold, apart from the check's tolerance above."
         },
         "rules": {
           "description": "The rules, in the order they are checked and listed.",
@@ -130381,7 +130174,7 @@
         },
         {
           "const": "annex",
-          "description": "Eklenti (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,\nallocated to it (a storage room, a garage, a coal room; `annexOf`); its gross counts into its unit's total gross\n(PAİY 4/ğ-4), never into the common areas.",
+          "description": "Eklenti (docs/adr/8031; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,\nallocated to it (a storage room, a garage, a coal room; `annexOf`); its gross counts into its unit's total gross\n(PAİY 4/ğ-4), never into the common areas.",
           "type": "string"
         }
       ]
@@ -131707,7 +131500,7 @@
               "type": "null"
             }
           ],
-          "description": "The soil's densities from the soil report (KCAD schema 176): the factors follow from them, the\ncut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a\nrow with densities writes no factor of its own."
+          "description": "The soil's densities from the soil report: the factors follow from them, the\ncut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a\nrow with densities writes no factor of its own."
         },
         "fill": {
           "format": "double",
@@ -134822,7 +134615,7 @@
     },
     "Zoning": {
       "additionalProperties": false,
-      "description": "İmar durumu (docs/adr/8030; Planlı Alanlar İmar Yönetmeliği 4 tt, cccc): the parcel's area, m², and the plan's\nemsal (KAKS: the floors' area over the parcel's) and TAKS (the footprint over the parcel's), each when the plan\ngives it, with where each is read from when that is said (docs/adr/8140; `.kcad` architecture data 27).",
+      "description": "İmar durumu (docs/adr/8030; Planlı Alanlar İmar Yönetmeliği 4 tt, cccc): the parcel's area, m², and the plan's\nemsal (KAKS: the floors' area over the parcel's) and TAKS (the footprint over the parcel's), each when the plan\ngives it, with where each is read from when that is said (docs/adr/8140).",
       "properties": {
         "coverage": {
           "description": "TAKS.",
@@ -134880,7 +134673,7 @@
               "type": "null"
             }
           ],
-          "description": "How the plan is worked out from its roads (the `.kcad`'s named extension `kentos.plan-parts`);\nabsent: no plan was drawn so."
+          "description": "How the plan is worked out from its roads (the document's named extension `kentos.plan-parts`);\nabsent: no plan was drawn so."
         },
         "drafts": {
           "items": {

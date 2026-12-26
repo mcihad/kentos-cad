@@ -579,8 +579,8 @@ pub enum BlockFileMode {
     Blocks,
 }
 
-/// Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a `.kcad` drawing (v2, or v1 JSON), a DXF or a DWG
-/// file taken in, as one undo step “Dosyadan blok: ad.kcad”: as one block (`drawing`: named `name`, else after the
+/// Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a DXF or a DWG
+/// file taken in, as one undo step “Dosyadan blok: ad.dwg”: as one block (`drawing`: named `name`, else after the
 /// file; a name the drawing has gets “(2)”), or its blocks by name (`blocks`: `names`, every one when absent; a name
 /// the drawing has is kept, or with `replace` redefined: every insert shows the file's). The layers the objects are
 /// on come with them by path. A CAD file's numbers are in the unit it names, or `sourceUnit`; one that names none

@@ -47,10 +47,10 @@ pub struct TemplateSideDef {
     pub fill: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ditch: Option<TemplateDitchDef>,
-    /// The cut slope's benches (berme; KCAD schema 177).
+    /// The cut slope's benches (berme).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bench: Option<TemplateBenchDef>,
-    /// The fill slope's benches (KCAD schema 177).
+    /// The fill slope's benches.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fill_bench: Option<TemplateBenchDef>,
 }
@@ -302,7 +302,7 @@ impl SuperelevationPivot {
 }
 
 /// A corridor's region: the alignment's stations it spans (m) and its template; and an optional
-/// slope transition (KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
+/// slope transition: over its first `transition` m the sides' cut and fill slopes go
 /// linearly from the region before's template's to its own. The region before ends where it starts.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -420,7 +420,7 @@ pub struct VolumeFactorDef {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
     pub fill: Option<f64>,
-    /// The soil's densities from the soil report (KCAD schema 176): the factors follow from them, the
+    /// The soil's densities from the soil report: the factors follow from them, the
     /// cut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a
     /// row with densities writes no factor of its own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -667,7 +667,7 @@ pub struct HaulSiteDef {
     pub station: f64,
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "volume")))]
     pub volume: f64,
-    /// Where it lies off the road, in plan (KCAD schema 175): it is reached along the diagram's haul
+    /// Where it lies off the road, in plan: it is reached along the diagram's haul
     /// road network, which says where it meets the alignment and how far; `station` is then that station as last
     /// written. None: on the road at `station`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -675,7 +675,7 @@ pub struct HaulSiteDef {
     pub at: Option<crate::Vec2>,
 }
 
-/// A mass haul diagram's haul road network (KCAD schema 175): the line and polyline objects on these
+/// A mass haul diagram's haul road network: the line and polyline objects on these
 /// layers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the
 /// alignment where an end lies within `reach` (m) of its centre line (none: `connect`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -744,19 +744,19 @@ pub struct HaulDef {
     /// Its prices and the truck's payload.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cost: Option<HaulCostDef>,
-    /// The cut unsuitable for fill, by stations (KCAD schema 171).
+    /// The cut unsuitable for fill, by stations.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unsuitable: Vec<HaulUnsuitableDef>,
-    /// What the haul road crosses (KCAD schema 171).
+    /// What the haul road crosses.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub barriers: Vec<HaulBarrierDef>,
-    /// Its plan as approved (KCAD schema 174): a plan read later against it says what changed.
+    /// Its plan as approved: a plan read later against it says what changed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<HaulApprovalDef>,
     /// Its approvals that ended, oldest first, as they were: never changed nor removed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub history: Vec<HaulApprovalDef>,
-    /// Its haul road network, by which its sites off the road are reached (KCAD schema 175).
+    /// Its haul road network, by which its sites off the road are reached.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<HaulNetworkDef>,
 }

@@ -1,6 +1,6 @@
 //! Farkları al (docs/adr/1000 §5–§6): the revision view's differences in a table the user ticks, and the ticked ones
 //! taken into the open drawing by `cad.drawing.take`, one undo step. The state taken from is the revision exactly as
-//! the view shows it: written to the app's temporary folder as a `.kcad` and named by its path, so later edits of the
+//! the view shows it: written to the app's temporary folder as a DXF and named by its path, so later edits of the
 //! open drawing (which move the history's “steps back”) cannot change what is taken.
 
 use std::collections::BTreeSet;
@@ -83,7 +83,7 @@ impl Revision {
 fn revision_file(session: u64, i: usize) -> PathBuf {
     std::env::temp_dir()
         .join("kentos-revision-take")
-        .join(format!("revizyon-{session}-{i}.kcad"))
+        .join(format!("revizyon-{session}-{i}.dxf"))
 }
 
 impl App {
@@ -149,8 +149,11 @@ impl App {
             .map_or(Ok(()), std::fs::create_dir_all)
             .map_err(|e| e.to_string())
             .and_then(|()| {
-                kentos_kcad::encode_verified(&r.doc.model.to_snapshot_v2())
-                    .map_err(|e| e.to_string())
+                kentos_headless::cad_save::of_snapshot(
+                    r.doc.model.to_snapshot_v2(),
+                    kentos_headless::cad_save::CadFile::Dxf,
+                )
+                .map_err(|e| e.message)
             })
             .and_then(|bytes| std::fs::write(&path, bytes).map_err(|e| e.to_string()));
         if let Err(why) = written {

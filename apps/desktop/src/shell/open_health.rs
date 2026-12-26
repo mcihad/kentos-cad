@@ -261,7 +261,7 @@ fn opened_scene(app: &mut App) {
     d["entities"] = Value::Array(o.0);
     d["settings"]["workspace"] = json!("cad");
     let dir = crate::files_testing::scratch("acilis-saglik-resim");
-    let path = dir.join("kat-plani.kcad");
+    let path = dir.join("kat-plani.dxf");
     std::fs::write(&path, d.to_string()).expect("the file");
     let snapshot = kentos_commands::DocumentSnapshotV1::from_json(&d.to_string()).expect("reads");
     let doc = crate::document::Document::new(snapshot, Some(path)).expect("opens");
@@ -343,7 +343,7 @@ mod tests {
     #[test]
     fn an_opened_drawing_is_checked_once_and_the_same_file_takes_the_kept_answer() {
         let dir = scratch("acilis-saglik");
-        let path = dir.join("t.kcad");
+        let path = dir.join("t.dxf");
         let mut app = app(true);
         let task = app.update(Message::Opened(Some(Ok(Box::new(drawing(&path, true))))));
         let before = app
@@ -409,7 +409,7 @@ mod tests {
         let dir = scratch("acilis-saglik-kapali");
         let mut app = app(false);
         let task = app.update(Message::Opened(Some(Ok(Box::new(drawing(
-            &dir.join("t.kcad"),
+            &dir.join("t.dxf"),
             true,
         ))))));
         drive(&mut app, task);
@@ -422,11 +422,11 @@ mod tests {
         let dir = scratch("acilis-saglik-gec");
         let mut app = app(true);
         let first = app.update(Message::Opened(Some(Ok(Box::new(drawing(
-            &dir.join("a.kcad"),
+            &dir.join("a.dxf"),
             true,
         ))))));
         let second = app.update(Message::Opened(Some(Ok(Box::new(drawing(
-            &dir.join("b.kcad"),
+            &dir.join("b.dxf"),
             false,
         ))))));
         drive(&mut app, first);
@@ -443,7 +443,7 @@ mod tests {
     #[test]
     fn the_time_runs_out_into_a_partial_answer_said_so() {
         let dir = scratch("acilis-saglik-sure");
-        let doc = drawing(&dir.join("t.kcad"), true);
+        let doc = drawing(&dir.join("t.dxf"), true);
         let answer = kentos_native_application::drawing_inspect::inspect_until(
             &doc.model,
             &input(doc.model.revision().to_string()),

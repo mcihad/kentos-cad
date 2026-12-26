@@ -1,4 +1,4 @@
-//! The layer an annotation tool draws on (usage review UR-003, `.kcad` schema 255): a project may name, for its dimensions,
+//! The layer an annotation tool draws on (usage review UR-003): a project may name, for its dimensions,
 //! its texts and its hatches, the layer each goes to instead of the active one. None named: the active layer, as
 //! always. A new CAD project names its Ölçü, Yazı and Tarama layers; a project made before keeps drawing on the
 //! active layer until the user names them.

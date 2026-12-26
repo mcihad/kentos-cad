@@ -1107,8 +1107,8 @@ class _SpacesSeparators(LocalCommand[SpacesSeparators, SpaceSeparatorsChanged, S
     renk veya kesikli görünüş kendiliğinden sınır değildir. Kaynak değişiminde
     mahal/etiket/çizelge aynı undo adımında güncellenir; açık kaynak UUID listesi
     ayırıcıyı yalnız listede ise kullanır. Plan yazmaz, execute tek adım,
-    expectedRevision eski önizlemenin yazılmasını engeller. KCAD 106 rolü korur; eski
-    dosyalar değiştirilmez.
+    expectedRevision eski önizlemenin yazılmasını engeller. Çizim dosyası rolü korur;
+    eski dosyalar değiştirilmez.
     """
     __slots__ = ()
     id = "cad.spaces.separators"
@@ -1139,7 +1139,7 @@ class _SpacesSeparators(LocalCommand[SpacesSeparators, SpaceSeparatorsChanged, S
         reddedilir. Sıradan çizgi, katman adı, renk veya kesikli görünüş kendiliğinden sınır
         değildir. Kaynak değişiminde mahal/etiket/çizelge aynı undo adımında güncellenir;
         açık kaynak UUID listesi ayırıcıyı yalnız listede ise kullanır. Plan yazmaz, execute
-        tek adım, expectedRevision eski önizlemenin yazılmasını engeller. KCAD 106 rolü
+        tek adım, expectedRevision eski önizlemenin yazılmasını engeller. Çizim dosyası rolü
         korur; eski dosyalar değiştirilmez.
 
         Args:

@@ -9,6 +9,7 @@ fn request(server: &mut Server, method: &str, mut params: Value) -> Value {
         .clone()
 }
 fn call(server: &mut Server, name: &str, args: Value) -> Value {
+    let args = crate::with_files(args);
     let r = request(server, "tools/call", json!({"name":name,"arguments":args}));
     assert_eq!(r["resultType"], "complete", "{r}");
     r
@@ -113,7 +114,7 @@ fn opening_jamb_dimension_plan_follow_history_and_file_use_the_same_agent_comman
     assert_eq!(model(&mut s, &drawing), created);
     call(&mut s, "drawing.redo", json!({"drawing":drawing}));
     assert_eq!(model(&mut s, &drawing), wide);
-    let path = std::env::temp_dir().join(format!("kentos-opening-dim-{}.kcad", std::process::id()));
+    let path = std::env::temp_dir().join(format!("kentos-opening-dim-{}.dxf", std::process::id()));
     assert_eq!(
         call(
             &mut s,

@@ -1245,7 +1245,7 @@ fn a_circular_path_edge_radius_shares_mcp_plan_persistence_query_and_undo() {
             .iter()
             .all(|r| r["holds"] == true)
     );
-    let saved = dir.join("new.kcad");
+    let saved = dir.join("new.dxf");
     let result = call(
         &mut server,
         "drawing.save",
@@ -1310,8 +1310,8 @@ fn parameter_units_mcp_legacy_audit_is_readonly_and_repair_is_explicit() {
     let doc = kentos_domain::Document::from_snapshot_v2(snapshot).unwrap();
     let dir = std::env::temp_dir().join(format!("kentos-mcp-unit-legacy-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("legacy.kcad");
-    kentos_headless::files::write(&doc, &path).unwrap();
+    let path = dir.join("legacy.dxf");
+    crate::drawing_file::write(&path, doc.to_snapshot_v2());
     let before = std::fs::read(&path).unwrap();
     let mut server = Server::new();
     let drawing =
@@ -1383,7 +1383,7 @@ fn full_ellipse_seam_survives_axis_swap_plan_save_and_undo_through_mcp() {
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("ellipse.kcad");
+    let path = dir.join("ellipse.dxf");
     let mut raw: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/interaction/v1/objects.kcad"
     ))
@@ -1482,12 +1482,11 @@ fn named_ellipse_axis_grip_keeps_measure_follower_save_and_single_undo_through_m
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("ellipse.kcad");
-    std::fs::write(
+    let path = dir.join("ellipse.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/interaction/v1/constraint-ellipse-axis.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -1557,7 +1556,7 @@ fn technical_plate_parameters_grip_lock_and_explicit_relax_share_atomic_mcp_path
     let dir =
         std::env::temp_dir().join(format!("kentos-mcp-technical-plate-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("plate.kcad");
+    let path = dir.join("plate.dxf");
     let baseline =
         include_bytes!("../../../../../../fixtures/interaction/v1/constraint-technical-plate.kcad");
     let check = |server: &mut Server, drawing: &Value, count, dof| {
@@ -1581,7 +1580,7 @@ fn technical_plate_parameters_grip_lock_and_explicit_relax_share_atomic_mcp_path
         ("delik_araligi", "8"),
         ("grip", ""),
     ] {
-        std::fs::write(&path, baseline).unwrap();
+        let baseline = crate::drawing_file::put(&path, baseline);
         let mut server = Server::new();
         let drawing = call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]
             ["drawing"]
@@ -1662,6 +1661,8 @@ fn technical_plate_parameters_grip_lock_and_explicit_relax_share_atomic_mcp_path
         );
         assert_eq!(std::fs::read(&path).unwrap(), baseline);
     }
+    // The file as it stands, a DXF: the last undone save.
+    let baseline = std::fs::read(&path).unwrap();
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -1734,7 +1735,7 @@ fn technical_plate_parameters_grip_lock_and_explicit_relax_share_atomic_mcp_path
 fn curved_tapered_polyline_recognition_uses_the_same_read_only_plan_for_agents() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-repeat-path-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("source.kcad");
+    let path = dir.join("source.dxf");
     let mut server = Server::new();
     let made =
         call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
@@ -1792,12 +1793,11 @@ fn curved_tapered_polyline_recognition_uses_the_same_read_only_plan_for_agents()
 fn default_visibility_and_nested_static_export_share_the_mcp_command_path() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-nested-static-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("doors.kcad");
-    std::fs::write(
+    let path = dir.join("doors.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]

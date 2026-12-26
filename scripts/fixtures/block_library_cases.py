@@ -31,6 +31,8 @@ import math
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dxf_units_cases as units  # noqa: E402  (the DXF writer's pairs and the units' exact ratios)
 
@@ -528,7 +530,7 @@ def cases():
                     "(sourceUnit: mm, cm, m, in, ft).", "sourceUnit"),
         failed_case("KentOS çizimi birimini taşır: sourceUnit verilmez", "$fixture:blocks/v1/ofis-bloklari.kcad",
                     "invalid_input",
-                    "ofis-bloklari.kcad bir KentOS çizimi; birimini kendisi taşır. sourceUnit yalnız DXF ve DWG "
+                    "ofis-bloklari.kcad KentOS'un kaydettiği bir çizim; birimini kendisi taşır. sourceUnit yalnız başka programların DXF ve DWG "
                     "dosyasında verilir.", "sourceUnit", extra={"sourceUnit": "mm"}),
         failed_case("kategorinin boş parçası", f"{FIX}/{bed}", "invalid_block_card",
                     "Kategori kurallarına uymuyor: “Kitaplık//Mobilya” kategorisinin bir parçası boş; “/” iki ad "
@@ -664,7 +666,7 @@ def main():
         check_written()
         return
     check = "--check" in sys.argv
-    text = build()
+    text = as_dxf(build())
     stale = []
     for path, content in files().items():
         if check:

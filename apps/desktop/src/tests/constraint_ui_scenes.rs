@@ -26,7 +26,7 @@ use crate::viewport::Event;
 fn marked(app: &mut App) {
     drawn(app);
     rectangle(app);
-    let _ = app.update(Message::RibbonTab("modify"));
+    let _ = app.update(Message::RibbonTab("parametric"));
 }
 
 /// The pointer on the first Paralel mark.

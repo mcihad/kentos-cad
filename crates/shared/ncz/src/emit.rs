@@ -1664,9 +1664,6 @@ pub fn read(
     opts: &NczReadOptions,
     watch: &mut dyn Watch,
 ) -> Result<ImportResult, String> {
-    if bytes.starts_with(b"KCAD") {
-        return Err("Bu bir KentOS çizimi (.kcad); içe aktarılmaz, Dosya → Aç ile açılır.".into());
-    }
     let mut em = Emitter::new(opts);
     let mut header = Header::default();
     match format::read(bytes, &mut em, &mut header, watch) {

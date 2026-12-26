@@ -152,7 +152,7 @@ fn screens() {
                 let _ = app.update(Message::CommandInput("@12.5<100".into()));
                 let _ = app.update(Message::CommandSubmitted);
                 let _ = app.update(Message::Run("tool.cancel"));
-                app.say(Level::Success, "Kaydedildi: Örnek pafta.kcad (13 nesne).");
+                app.say(Level::Success, "Kaydedildi: Örnek pafta.dwg (13 nesne).");
                 app.warn("“yollar.shp” içinde alınmayanlar: Kısa halka: 1, üçten az köşesi var; alınmadı.");
                 app.error(
                     "“ABC” adında bir komut yok. Tüm komutlar ve kısayollar için F1’e basın.",

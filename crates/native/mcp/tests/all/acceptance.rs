@@ -17,6 +17,7 @@ mod files;
 const SCENARIO: &str = include_str!("../../../../../fixtures/acceptance/v1/room.json");
 
 fn tool_result(server: &mut Server, name: &str, arguments: Value) -> Value {
+    let arguments = crate::with_files(arguments);
     let request = json!({
         "jsonrpc": "2.0", "id": 1, "method": "tools/call",
         "params": {
@@ -204,7 +205,7 @@ fn the_room_is_drawn_corrected_dimensioned_and_hatched_as_the_scenario_says() {
                 json!({ "drawing": drawing }),
             );
             rows.extend(journal["calls"].as_array().cloned().unwrap_or_default());
-            let path = dir.join(format!("oda-{n}.kcad"));
+            let path = dir.join(format!("oda-{n}.dxf"));
             call(
                 &mut server,
                 "drawing.save",
@@ -752,7 +753,7 @@ fn twenty_agent_viewport_queries_return_source_uids_and_ignore_clipped_snap_poin
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet16-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     for (index, c) in data["cases"].as_array().unwrap().iter().enumerate() {
-        let path = dir.join(format!("{index}.kcad"));
+        let path = dir.join(format!("{index}.dxf"));
         std::fs::write(&path, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
         let mut server = Server::new();
         let opened = call(&mut server, "drawing.open", json!({"path":path}));
@@ -812,7 +813,7 @@ fn an_agent_creates_a_six_page_architectural_set_and_exports_each_shared_master_
     let c = &data["cases"][8];
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet17-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
+    let source = dir.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -878,7 +879,7 @@ fn an_agent_saves_applies_and_exports_a_named_page_setup() {
     let c = &data["cases"][3];
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet18-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
+    let source = dir.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -917,7 +918,7 @@ fn an_agent_keeps_twenty_native_plot_profiles_before_any_sheet_exists() {
     .unwrap();
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet19-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("source.kcad");
+    let path = dir.join("source.dxf");
     std::fs::write(
         &path,
         serde_json::to_vec(&source["cases"][0]["model"]).unwrap(),
@@ -959,7 +960,7 @@ fn an_agent_exports_a_real_ink_profile_with_the_common_pen_fields() {
     let c = &data["cases"][17];
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet20-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
+    let source = dir.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1003,7 +1004,7 @@ fn an_agent_exports_searchable_unicode_and_analytic_paper_curves() {
     let c = &data["cases"][21];
     let dir = std::env::temp_dir().join(format!("kentos-mcp-sheet22-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
+    let source = dir.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&data["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1045,7 +1046,7 @@ fn an_agent_creates_the_calibration_template_and_measures_real_pdf_marks() {
     .unwrap();
     let folder = std::env::temp_dir().join(format!("kentos-mcp-sheet24-{}", std::process::id()));
     std::fs::create_dir_all(&folder).unwrap();
-    let source = folder.join("source.kcad");
+    let source = folder.join("source.dxf");
     std::fs::write(
         &source,
         serde_json::to_vec(&data["cases"][6]["model"]).unwrap(),
@@ -1093,7 +1094,7 @@ fn an_agent_plans_and_publishes_a_pinned_sheet_delivery() {
         "../../../../../fixtures/commands/v1/file.publish.sheets.json"
     ))
     .unwrap();
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&fx["setup"]).unwrap()).unwrap();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
     let drawing = opened["drawing"].as_str().unwrap();
@@ -1144,7 +1145,7 @@ fn an_agent_edits_drawing_set_fields_and_queries_the_persisted_standard_identity
     .unwrap();
     let root = std::env::temp_dir().join(format!("kentos-mcp-sheet26-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&fx["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1202,7 +1203,7 @@ fn sheet_package_agent_delivers_real_fonts_and_refuses_a_changed_recorded_delive
         std::env::temp_dir().join(format!("kentos-mcp-sheet-package-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&fx["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1250,7 +1251,7 @@ fn sheet_preflight_agent_reads_native_source_errors_without_an_output_path() {
     std::fs::create_dir_all(&root).unwrap();
     let mut model = fx["model"].clone();
     model["entities"].as_array_mut().unwrap().push(json!({"kind":"image","id":20,"layerId":"cizim","attrs":{},"file":root.join("missing.png"),"p":{"x":0,"y":0},"width":1,"height":1,"rotation":0}));
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&model).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1293,7 +1294,7 @@ fn sheet_snapshot_agent_plan_guard_and_pdf_source_are_the_same_revision() {
     let root = std::env::temp_dir().join(format!("kentos-mcp-snapshot-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&fx["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1357,7 +1358,7 @@ fn sheet_host_pdf_twenty_physical_pages_work_without_a_window_or_printer() {
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(&root).unwrap();
     for (n, c) in data["cases"].as_array().unwrap().iter().enumerate() {
-        let source = root.join(format!("source-{n}.kcad"));
+        let source = root.join(format!("source-{n}.dxf"));
         std::fs::write(&source, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
         let mut server = Server::new();
         let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1426,7 +1427,7 @@ fn import_scale_agent_uses_the_same_physical_reference_and_undo_in_a_project_wit
     model["settings"]["workspace"] = json!("cad");
     let root = std::env::temp_dir().join(format!("kentos-mcp-import-scale-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&model).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
@@ -1486,9 +1487,9 @@ fn sheet_preflight_agent_reports_visible_linetype_loss_without_writing_or_mutati
         {"length":2.}, {"length":-1.}, {"length":0.,"text":{"text":"HW","style":"MISSING_FONT_STYLE","scale":0.1}}, {"length":-1.}
     ]}]);
     model["entities"][0]["linePattern"] = json!("HW");
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     let bytes = serde_json::to_vec(&model).unwrap();
-    std::fs::write(&source, &bytes).unwrap();
+    let bytes = crate::drawing_file::put(&source, &bytes);
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
     let drawing = opened["drawing"].as_str().unwrap();
@@ -1542,9 +1543,9 @@ fn agent_can_attach_portable_shx_and_clear_only_the_resolved_resource_finding() 
     model["settings"]["textStyles"] = json!([{"id":style,"name":"UtilityText","font":"barlow"}]);
     model["settings"]["lineTypes"].as_array_mut().unwrap().push(json!({"name":"GAS","unit":"paper","elements":[{"length":5.},{"length":-1.},{"length":0.,"text":{"text":"GAS","style":"utilitytext"}},{"length":-2.}]}));
     model["entities"][0]["linePattern"] = json!("FENCE");
-    let source = root.join("source.kcad");
+    let source = root.join("source.dxf");
     let bytes = serde_json::to_vec(&model).unwrap();
-    std::fs::write(&source, &bytes).unwrap();
+    let bytes = crate::drawing_file::put(&source, &bytes);
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
     let drawing = opened["drawing"].as_str().unwrap();
@@ -1678,7 +1679,7 @@ fn an_agent_imports_a_ctb_and_publishes_with_its_pen() {
     let c = &data["cases"][17];
     let dir = std::env::temp_dir().join(format!("kentos-mcp-ctb-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
+    let source = dir.join("source.dxf");
     std::fs::write(&source, serde_json::to_vec(&c["model"]).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));

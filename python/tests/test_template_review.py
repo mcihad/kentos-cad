@@ -28,7 +28,7 @@ class TemplateReview(unittest.TestCase):
                 self.assertEqual(after.units.drawing.value, unit)
                 self.assertEqual(after.settings.plot_scale, 100)
                 with tempfile.TemporaryDirectory() as folder:
-                    path = Path(folder) / 'office.kcad'
+                    path = Path(folder) / 'office.dxf'
                     doc.save(path)
                     back = cad.Document.open(path)
                     self.assertEqual(back.entity(made.uids[0]).entity, wall)

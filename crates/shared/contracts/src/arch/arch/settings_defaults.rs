@@ -8,7 +8,7 @@ impl ArchSettings {
         self.cut_height.unwrap_or(crate::PLAN_CUT_HEIGHT)
     }
 
-    /// Whether it says its own plan cut height (KCAD 217, docs/adr/8012).
+    /// Whether it says its own plan cut height (docs/adr/8012).
     pub fn has_plan_cut(&self) -> bool {
         self.cut_height.is_some()
     }
@@ -22,17 +22,17 @@ impl ArchSettings {
         }
     }
 
-    /// Whether it says how its lines are weighted (KCAD 218, docs/adr/8013).
+    /// Whether it says how its lines are weighted (docs/adr/8013).
     pub fn has_line_groups(&self) -> bool {
         self.line_groups.is_some()
     }
 
-    /// Whether it gives the parcel's zoning (KCAD 222, docs/adr/8030).
+    /// Whether it gives the parcel's zoning (docs/adr/8030).
     pub fn has_zoning(&self) -> bool {
         self.zoning.is_some()
     }
 
-    /// Whether it gives a site plan (KCAD 224, docs/adr/8032).
+    /// Whether it gives a site plan (docs/adr/8032).
     pub fn has_site(&self) -> bool {
         self.site.is_some()
     }
@@ -44,12 +44,12 @@ impl ArchSettings {
             .is_some_and(|s| s.edges.iter().any(|e| e.kind == SiteEdgeKind::Party))
     }
 
-    /// Whether it names a municipality's regulation (KCAD 225, docs/adr/8034).
+    /// Whether it names a municipality's regulation (docs/adr/8034).
     pub fn has_local_rules(&self) -> bool {
         self.local_rules.is_some()
     }
 
-    /// Whether it says the building has a sprinkler system (KCAD 226, docs/adr/8035).
+    /// Whether it says the building has a sprinkler system (docs/adr/8035).
     pub fn has_sprinklers(&self) -> bool {
         self.sprinklers
     }
@@ -187,7 +187,7 @@ impl ArchSettings {
         self.structure.is_some_and(|s| s.traditional_cut_stone())
     }
 
-    /// Whether it keeps building materials (KCAD 150, docs/adr/0785).
+    /// Whether it keeps building materials (docs/adr/0785).
     pub fn has_materials(&self) -> bool {
         !self.materials.is_empty()
     }
@@ -206,42 +206,42 @@ impl ArchSettings {
         self == &ArchSettings::default()
     }
 
-    /// Whether it says the level and view the drawing opens with (KCAD 120, docs/adr/0720 §1).
+    /// Whether it says the level and view the drawing opens with (docs/adr/0720 §1).
     pub fn has_level_state(&self) -> bool {
         self.active_level.is_some() || self.level_view.is_some()
     }
 
-    /// Whether it keeps Mimari denetim's exceptions (KCAD 130, docs/adr/0732 §3).
+    /// Whether it keeps Mimari denetim's exceptions (docs/adr/0732 §3).
     pub fn has_audit_exceptions(&self) -> bool {
         !self.audit_exceptions.is_empty()
     }
 
-    /// Whether it keeps door and window types (KCAD 137, docs/adr/0772).
+    /// Whether it keeps door and window types (docs/adr/0772).
     pub fn has_opening_types(&self) -> bool {
         !self.opening_types.is_empty()
     }
 
-    /// Whether a door or window type has a joinery code (KCAD 220, docs/adr/8028).
+    /// Whether a door or window type has a joinery code (docs/adr/8028).
     pub fn has_opening_codes(&self) -> bool {
         self.opening_types.iter().any(|t| t.code.is_some())
     }
 
-    /// Whether a door or window type says its frame and leaves or its U value (KCAD 229, docs/adr/8038).
+    /// Whether a door or window type says its frame and leaves or its U value (docs/adr/8038).
     pub fn has_opening_specs(&self) -> bool {
         self.opening_types.iter().any(crate::OpeningType::has_specs)
     }
 
-    /// Whether it keeps combinations of design options (KCAD 154, docs/adr/0808).
+    /// Whether it keeps combinations of design options (docs/adr/0808).
     pub fn has_option_combos(&self) -> bool {
         !self.option_combos.is_empty()
     }
 
-    /// Whether it keeps design option sets (KCAD 153, docs/adr/0788).
+    /// Whether it keeps design option sets (docs/adr/0788).
     pub fn has_options(&self) -> bool {
         !self.options.is_empty()
     }
 
-    /// Whether it keeps room modules (KCAD 142, docs/adr/0775).
+    /// Whether it keeps room modules (docs/adr/0775).
     pub fn has_modules(&self) -> bool {
         !self.modules.is_empty()
     }

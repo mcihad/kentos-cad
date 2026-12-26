@@ -276,7 +276,7 @@ impl App {
                         let classic = crate::alias_profile::classic()
                             .find(&name)
                             .and_then(|n| catalog().get(n.command))
-                            .map(|c| format!(" Klasik CAD komut adlarında “{name}” {} idi; sizin adınız önce gelir.", c.title))
+                            .map(|c| format!(" Standart komut adlarında “{name}” {} idi; sizin adınız önce gelir.", c.title))
                             .unwrap_or_default();
                         page.note = Some((
                             Severity::Success,

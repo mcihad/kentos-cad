@@ -19,8 +19,10 @@ use crate::tools_screens::Scene;
 use crate::wall_scenes::opened;
 use crate::xrefs_window::{Event, Mode, Purpose};
 
+/// A sample plan as the DXF the architect sends.
 fn fixture(name: &str) -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/xref/v1").join(name)
+    let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/xref/v1");
+    crate::files_testing::drawing_file(samples.join(name).with_extension("kcad"))
 }
 
 /// A copy of `name` of the scenes' own, which a scene may change under the drawing.
@@ -68,13 +70,13 @@ fn on_inserts(app: &mut App) {
 fn attach_window(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
-    asked(app, fixture("plan.kcad"));
+    asked(app, fixture("plan.dxf"));
 }
 
 fn attached_plan(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
-    attached(app, fixture("plan.kcad"), "Plan", Mode::Attach);
+    attached(app, fixture("plan.dxf"), "Plan", Mode::Attach);
     on_inserts(app);
 }
 
@@ -82,12 +84,12 @@ fn attached_plan(app: &mut App) {
 fn three(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
-    let plan = copy("plan.kcad", "plan.kcad");
+    let plan = copy("plan.dxf", "plan.dxf");
     attached(app, plan.clone(), "Plan", Mode::Attach);
-    let gone = copy("plan2.kcad", "tasiyici.kcad");
+    let gone = copy("plan2.dxf", "tasiyici.dxf");
     attached(app, gone.clone(), "Taşıyıcı", Mode::Overlay);
     let _ = std::fs::remove_file(&gone);
-    let _ = std::fs::copy(fixture("plan2.kcad"), &plan);
+    let _ = std::fs::copy(fixture("plan2.dxf"), &plan);
     on_inserts(app);
 }
 
@@ -104,7 +106,7 @@ fn opened_changed(app: &mut App) {
 /// The plan attached from a copy, a named view on it; the copy then changes and the drawing looks at its files.
 fn notice(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
-    let plan = copy("plan.kcad", "bildirim.kcad");
+    let plan = copy("plan.dxf", "bildirim.dxf");
     attached(app, plan.clone(), "Plan", Mode::Attach);
     if let Some(doc) = app.document.as_mut() {
         let mut settings = doc.model.settings().clone();
@@ -122,7 +124,7 @@ fn notice(app: &mut App) {
     on_inserts(app);
     // A moment later the architect saves the next version.
     std::thread::sleep(std::time::Duration::from_millis(20));
-    let _ = std::fs::copy(fixture("plan2.kcad"), &plan);
+    let _ = std::fs::copy(fixture("plan2.dxf"), &plan);
     let _ = app.update(Message::Cad(crate::cad::Event::XrefWatch(crate::xrefs_watch::Event::Tick)));
 }
 
@@ -141,15 +143,15 @@ fn network(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
     let dir = folder("ag");
-    attached(app, fixture("zincir.kcad"), "Zincir", Mode::Attach);
-    let plan = dir.join("mimari/plan.kcad");
+    attached(app, fixture("zincir.dxf"), "Zincir", Mode::Attach);
+    let plan = dir.join("mimari/plan.dxf");
     let _ = std::fs::create_dir_all(dir.join("mimari"));
-    let _ = std::fs::copy(fixture("plan.kcad"), &plan);
+    let _ = std::fs::copy(fixture("plan.dxf"), &plan);
     attached(app, plan.clone(), "Plan", Mode::Attach);
     let _ = std::fs::create_dir_all(dir.join("arsiv"));
     let _ = std::fs::create_dir_all(dir.join("ortak"));
-    let _ = std::fs::rename(&plan, dir.join("arsiv/plan-2026-11.kcad"));
-    let _ = std::fs::copy(fixture("plan2.kcad"), dir.join("ortak/plan.kcad"));
+    let _ = std::fs::rename(&plan, dir.join("arsiv/plan-2026-11.dxf"));
+    let _ = std::fs::copy(fixture("plan2.dxf"), dir.join("ortak/plan.dxf"));
     send(app, Event::PathPicked(Some(dir.join("ortak"))));
     send(app, Event::PathPicked(Some(dir.join("arsiv"))));
     on_inserts(app);
@@ -166,8 +168,8 @@ fn preview(app: &mut App) {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
     let dir = folder("onizleme");
-    let plan = dir.join("plan.kcad");
-    let _ = std::fs::copy(fixture("plan.kcad"), &plan);
+    let plan = dir.join("plan.dxf");
+    let _ = std::fs::copy(fixture("plan.dxf"), &plan);
     attached(app, plan.clone(), "Plan", Mode::Attach);
     if let Some(doc) = app.document.as_mut() {
         let layer = doc.model.layers().active().to_owned();
@@ -187,7 +189,7 @@ fn preview(app: &mut App) {
             let _ = doc.model.add(dim);
         }
     }
-    let _ = std::fs::copy(fixture("plan2.kcad"), &plan);
+    let _ = std::fs::copy(fixture("plan2.dxf"), &plan);
     on_inserts(app);
     let _ = app.run("xref.manager");
     send(app, Event::Reload);

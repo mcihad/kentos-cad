@@ -7,7 +7,11 @@
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
+#[path = "../../headless/tests/support/drawing_file.rs"]
+mod drawing_file;
+
 fn call(s: &mut Server, name: &str, args: Value) -> Value {
+    let args = drawing_file::with_files(args);
     s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"package-grids-found-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
 }
 
@@ -56,7 +60,7 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
     drawing["settings"]["heights"] = json!({ "kind": "orthometric", "verticalSrid": 5775, "geoid": { "name": "TG-20 (paket)", "sha256": geoid } });
     drawing["settings"]["datumTransforms"] = json!([{ "from": "ED50", "to": "TUREF", "name": "Bölge 7", "grid": { "id": ntv2, "file": "tr.gsb", "size": ntv2_bytes.len() } }]);
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_value(drawing).unwrap();
-    let path = dir.join("ada.kcad");
+    let path = dir.join("ada.dxf");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));
@@ -80,11 +84,11 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
     // The project file alone: both missing.
     let alone = dir.join("tek");
     std::fs::create_dir_all(&alone).unwrap();
-    std::fs::copy(out.join("ada.kcad"), alone.join("ada.kcad")).unwrap();
+    std::fs::copy(out.join("ada.dwg"), alone.join("ada.dwg")).unwrap();
     let opened = call(
         &mut server,
         "drawing.open",
-        json!({"path": alone.join("ada.kcad")}),
+        json!({"path": alone.join("ada.dwg")}),
     );
     assert_eq!(
         places(&opened),
@@ -97,7 +101,7 @@ fn the_package_s_grids_are_found_when_it_is_opened_over_mcp() {
     let opened = call(
         &mut server,
         "drawing.open",
-        json!({"path": out.join("ada.kcad")}),
+        json!({"path": out.join("ada.dwg")}),
     );
     assert_eq!(opened["isError"], false, "{opened}");
     assert_eq!(

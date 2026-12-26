@@ -7,9 +7,7 @@
 //! in, all as ONE undo step named after the file (CLAUDE.md §4.8, §7): undo
 //! takes the objects and the layers made for them (docs/adr/0076).
 //!
-//! The web also checks each object again here, as it checks a `.kcad` file's,
-//! because they reach it from the formats worker as plain data. The desktop
-//! gets the reader's typed objects; the one check left, that every number is
+//! The reader gives typed objects; the one check left, that every number is
 //! finite, runs where the file is read, off the UI thread ([`unusable`]).
 
 use std::collections::{HashMap, HashSet};

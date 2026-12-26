@@ -18,7 +18,7 @@ KentOS yalnız Mimari CAD'dir.
 
 - Mimari ve CAD çekirdeği: çizim, katman, çizgi tipi, tarama, blok, ölçü, yazı, pafta, 3B, IFC ve denetim.
 - Python ve eklenti sistemi.
-- `.kcad`, DXF, DWG, PDF ve NCZ.
+- DWG, DXF, PDF ve NCZ (`.kcad` 9502 ile iptal edildi).
 
 **Formül:** dinamik bloğun formülü, antet alanı ve eklenti panelinin koşulu ifade motorunu kullanıyordu. Onun yerini
 küçük `kentos-formula` crate'i alır (`crates/shared/formula`).
@@ -28,7 +28,7 @@ küçük `kentos-formula` crate'i alır (`crates/shared/formula`).
 
 ## Sonuçlar
 
-- Eski `.kcad` dosyaları ve eklenti manifestleri okunmaya devam eder; giden kısımların alanları bu yüzden sözleşmede
+- Eklenti manifestleri okunmaya devam eder; giden kısımların alanları bu yüzden sözleşmede
   kalır.
 - Eski dosyada bir nesnenin etiketini yazan yazı (`labelOf` ile `labelScale`) çizilmeye devam eder. Nesnesi silinince
   silinir; nesnesi ya da kendisi değişince bağı kopar ve olduğu yerde kalır. Noktanın adı (`labelScale`'siz bağ, ADR

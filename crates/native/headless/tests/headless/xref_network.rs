@@ -170,13 +170,13 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
     let root = scratch("xref-network");
     let pt = 0.0254 / 72.0;
     // The network: A attaches B, B attaches C (C in a folder of its own); and two different drawings named plan.kcad.
-    let c = root.join("kaynak/detay/c.kcad");
-    let b = root.join("kaynak/b.kcad");
-    let a = root.join("kaynak/a.kcad");
+    let c = root.join("kaynak/detay/c.dxf");
+    let b = root.join("kaynak/b.dxf");
+    let a = root.join("kaynak/a.dxf");
     lines_at(&c, &[[0.0, 0.0, 1.0, 0.0]], &[]);
     lines_at(&b, &[[0.0, 0.0, 2.0, 0.0]], &[(&c, "C")]);
     lines_at(&a, &[[0.0, 0.0, 3.0, 0.0]], &[(&b, "B")]);
-    let plan = root.join("x/plan.kcad");
+    let plan = root.join("x/plan.dxf");
     lines_at(
         &plan,
         &[
@@ -186,7 +186,7 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
         ],
         &[],
     );
-    let other = root.join("y/plan.kcad");
+    let other = root.join("y/plan.dxf");
     lines_at(&other, &[[0.0, 0.0, 3.0, 3.0]], &[]);
     let kat = root.join("altlik/kat.pdf");
     std::fs::create_dir_all(kat.parent().expect("folder")).expect("folder");
@@ -202,7 +202,7 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
     }
     let sources_before: Vec<String> = [&a, &b, &c, &other].iter().map(|f| sha(f)).collect();
 
-    let project = root.join("proje/ana.kcad");
+    let project = root.join("proje/ana.dxf");
     std::fs::create_dir_all(project.parent().expect("folder")).expect("folder");
     let mut s = cad_drawing();
     let layer = active(&s);
@@ -406,7 +406,7 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
 
     // Plan's file moved and renamed beside a different drawing of its old name: not found by the name, found by its
     // content as a candidate, bound only when asked.
-    let moved = root.join("z/plan-tasindi.kcad");
+    let moved = root.join("z/plan-tasindi.dxf");
     std::fs::create_dir_all(moved.parent().expect("folder")).expect("folder");
     std::fs::rename(&plan, &moved).expect("moved");
     let search = [
@@ -684,8 +684,8 @@ fn a_reference_network_moves_changes_and_packs_without_losing_its_ties() {
     for gone in ["kaynak", "x", "y", "z", "altlik", "proje"] {
         std::fs::remove_dir_all(root.join(gone)).expect("removed");
     }
-    let opened_at = elsewhere.join("ana.kcad");
-    let mut there = Session::open(&opened_at).expect("the package opens");
+    let opened_at = elsewhere.join("ana.dwg");
+    let mut there = crate::open(&opened_at).expect("the package opens");
     let listed = review(&mut there, &opened_at);
     assert!(
         listed.iter().all(|x| x["state"] == "loaded"),

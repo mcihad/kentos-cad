@@ -84,8 +84,8 @@ fn publish(app: &App, dir: &Path, files: &[(&str, &[&str], &[u8])]) -> PathBuf {
         serde_json::to_vec_pretty(&manifest).expect("json"),
     )
     .expect("writes");
-    let kcad = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-    std::fs::write(dir.join("kaynaklar/cizim.kcad"), kcad).expect("writes");
+    crate::document::write(&doc.to_snapshot_v2(), &dir.join("kaynaklar/cizim.dwg"))
+        .expect("writes");
     dir.to_path_buf()
 }
 

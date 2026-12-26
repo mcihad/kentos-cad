@@ -182,7 +182,7 @@ class Host(unittest.TestCase):
         done, _, _ = self.desktop.run("doc.undo()")
         self.assertEqual(done["exception"], "NotRunHere")
         self.assertIn("not_in_console", done["error"])
-        self.assertEqual(self.desktop.run("doc.save('x.kcad')")[0]["exception"], "NotRunHere")
+        self.assertEqual(self.desktop.run("doc.save('x.dxf')")[0]["exception"], "NotRunHere")
         self.assertEqual(self.desktop.run("input('?')")[0]["exception"], "RuntimeError")
 
     def test_a_group_is_asked_of_the_desktop(self) -> None:

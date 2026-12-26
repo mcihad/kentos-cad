@@ -71,9 +71,9 @@ fn state(doc: &mut Document, drawing: &Path) -> String {
 #[test]
 fn a_reload_follows_the_ties_into_the_pieces() {
     let dir = scratch("reload");
-    let file = dir.join("plan.kcad");
-    std::fs::copy(fixtures().join("plan.kcad"), &file).expect("copy");
-    let drawing = dir.join("ana.kcad");
+    let file = dir.join("plan.dxf");
+    std::fs::copy(fixtures().join("plan.dxf"), &file).expect("copy");
+    let drawing = dir.join("ana.dxf");
     let mut d = doc();
     let answer = attach(&mut d, &file, Some(&drawing));
     let insert = ok(&answer)["insert"].as_str().expect("insert").to_owned();
@@ -90,7 +90,7 @@ fn a_reload_follows_the_ties_into_the_pieces() {
     let slot: Slot = d.add(dimension).expect("added");
     assert_eq!(state(&mut d, &drawing), "loaded");
     // The architect's next version: the second wall gone, so the circle is the second piece now, its radius 1.
-    std::fs::copy(fixtures().join("plan2.kcad"), &file).expect("copy");
+    std::fs::copy(fixtures().join("plan2.dxf"), &file).expect("copy");
     assert_eq!(state(&mut d, &drawing), "changed");
     let answer = run(
         &mut d,
@@ -134,10 +134,10 @@ fn a_reload_follows_the_ties_into_the_pieces() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// `plan.kcad` with its Detay reference's path set to `to`, written at `at`.
+/// `plan.dxf` with its Detay reference's path set to `to`, written at `at`.
 fn pointing(at: &Path, to: &Path) {
-    let bytes = std::fs::read(fixtures().join("plan.kcad")).expect("read");
-    let mut snapshot = kentos_kcad::decode(&bytes).expect("decode");
+    let bytes = std::fs::read(fixtures().join("plan.dxf")).expect("read");
+    let mut snapshot = kentos_native_application::cad_own::drawing(&bytes, at).expect("reads");
     for b in &mut snapshot.blocks {
         if let Some(x) = b.xref.as_mut()
             && b.name == "Detay"
@@ -145,13 +145,15 @@ fn pointing(at: &Path, to: &Path) {
             x.path = to.to_string_lossy().into_owned();
         }
     }
-    std::fs::write(at, kentos_kcad::encode_verified(&snapshot).expect("encode")).expect("write");
+    let made =
+        kentos_headless::cad_save::of_snapshot(snapshot, kentos_headless::cad_save::CadFile::Dxf);
+    std::fs::write(at, made.expect("written")).expect("write");
 }
 
 #[test]
 fn a_source_pointing_back_is_a_cycle() {
     let dir = scratch("cycle");
-    let file = dir.join("dongu.kcad");
+    let file = dir.join("dongu.dxf");
     pointing(&file, &file);
     let mut d = doc();
     let answer = attach(&mut d, &file, None);
@@ -164,8 +166,8 @@ fn a_source_pointing_back_is_a_cycle() {
         "{answer}"
     );
     // Back at the open drawing.
-    let drawing = dir.join("ana.kcad");
-    let other = dir.join("plan.kcad");
+    let drawing = dir.join("ana.dxf");
+    let other = dir.join("plan.dxf");
     pointing(&other, &drawing);
     let answer = attach(&mut d, &other, Some(&drawing));
     assert_eq!(answer["error"]["code"], "xref_cycle", "{answer}");
@@ -177,28 +179,28 @@ fn a_source_pointing_back_is_a_cycle() {
 fn a_save_writes_the_relative_path() {
     let dir = scratch("save");
     std::fs::create_dir_all(dir.join("mimari")).expect("folder");
-    let file = dir.join("mimari").join("plan.kcad");
-    std::fs::copy(fixtures().join("plan.kcad"), &file).expect("copy");
+    let file = dir.join("mimari").join("plan.dxf");
+    std::fs::copy(fixtures().join("plan.dxf"), &file).expect("copy");
     let mut d = doc();
     ok(&attach(&mut d, &file, None));
     let mut snapshot = d.to_snapshot_v2();
-    kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, &dir.join("ana.kcad"));
+    kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, &dir.join("ana.dxf"));
     let plan = snapshot
         .blocks
         .iter()
         .find(|b| b.name == "Plan")
         .and_then(|b| b.xref.clone())
         .expect("the reference");
-    assert_eq!(plan.relative.as_deref(), Some("mimari/plan.kcad"));
+    assert_eq!(plan.relative.as_deref(), Some("mimari/plan.dxf"));
     // The source moved with the drawing to another folder: found by its relative path.
     let moved = scratch("moved");
     std::fs::create_dir_all(moved.join("mimari")).expect("folder");
-    std::fs::copy(&file, moved.join("mimari").join("plan.kcad")).expect("copy");
+    std::fs::copy(&file, moved.join("mimari").join("plan.dxf")).expect("copy");
     let _ = std::fs::remove_dir_all(&dir);
     let bytes = kentos_kcad::encode_verified(&snapshot).expect("encode");
     let mut opened =
         Document::from_snapshot_v2(kentos_kcad::decode(&bytes).expect("decode")).expect("open");
-    assert_eq!(state(&mut opened, &moved.join("ana.kcad")), "loaded");
+    assert_eq!(state(&mut opened, &moved.join("ana.dxf")), "loaded");
     let _ = std::fs::remove_dir_all(&moved);
 }
 

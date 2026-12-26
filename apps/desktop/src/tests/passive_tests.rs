@@ -101,7 +101,7 @@ fn screens() {
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let size = iced::Size::new(1372.0, 300.0);
     let mut app = empty(Workspace::Cad, Some(CadWork::Architecture));
-    app.tab = "modify";
+    app.tab = "extras";
     let _ = app.update(Message::WindowResized(size));
     let mut snapshot = Snapshot::new(size).expect("a renderer");
     let mut update = |app: &mut App, message: Message| {

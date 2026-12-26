@@ -12,7 +12,7 @@ fn blocks_tables_and_relations_over_mcp() {
     ))
     .unwrap();
     let path =
-        std::env::temp_dir().join(format!("kentos-exchange-parts-{}.kcad", std::process::id()));
+        std::env::temp_dir().join(format!("kentos-exchange-parts-{}.dxf", std::process::id()));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

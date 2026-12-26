@@ -370,7 +370,7 @@ mod tests {
     fn sample() -> Document {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/document/v1/sample.json");
-        Document::read(&path).expect("the sample reads")
+        crate::files_testing::fixture(path)
     }
 
     /// The highlights are scene parts built when what they show changes; a

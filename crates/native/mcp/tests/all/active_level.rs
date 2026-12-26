@@ -62,7 +62,7 @@ fn levels_are_explicit_kept_while_named_and_the_opening_level_is_saved() {
         "arch":{"levels":levels,"activeLevel":"kat-1","levelView":"below"}}),
     );
     assert_eq!(set["isError"], false, "{set}");
-    let saved = dir.join("katlar.kcad");
+    let saved = dir.join("katlar.dxf");
     let written = call(
         &mut server,
         "drawing.save",

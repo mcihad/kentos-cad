@@ -50,7 +50,7 @@ pub struct TerrainSurfaceDef {
     /// record's; the drawing's points stay as they are.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub excluded: Vec<SurfaceExclusion>,
-    /// The edits made on it, in their order (`.kcad` schema 196): a point added, a point's height set,
+    /// The edits made on it, in their order: a point added, a point's height set,
     /// an edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an
     /// edit that no longer fits is said back, not dropped.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -101,7 +101,7 @@ pub enum SurfaceEdit {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
         y: f64,
     },
-    /// Yüzey yapıştır (`.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
+    /// Yüzey yapıştır: another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
     /// and its corners and edges come in; the rest is triangulated anew round it.
     #[serde(rename_all = "camelCase")]
     Paste { terrain: String },
@@ -345,11 +345,10 @@ pub struct AlignmentPi {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "m")))]
     pub spiral_out: f64,
-    /// The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (KCAD
-    /// schema 192): both curves turn the same way, of different radii, with no clothoid on the side they share.
+    /// The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs: both curves turn the same way, of different radii, with no clothoid on the side they share.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ove: bool,
-    /// The design speed at this PI's curve (km/h), when it is not the alignment's (KCAD schema 193):
+    /// The design speed at this PI's curve (km/h), when it is not the alignment's:
     /// KGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "km/h")))]

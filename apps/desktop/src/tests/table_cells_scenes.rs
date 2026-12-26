@@ -277,7 +277,7 @@ mod qa {
         };
         let worked = doc.table_worked_out(&table);
         doc.add(kentos_commands::Entity::Table(Box::new(worked))).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-block-attributes.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-block-attributes.dxf");
         crate::document::write(&doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
     }
@@ -310,7 +310,7 @@ mod qa {
         }))
         .unwrap();
         doc.add(table).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-row-move.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-row-move.dxf");
         crate::document::write(&doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
 
@@ -330,7 +330,7 @@ mod qa {
         })).unwrap();
         let mut span_doc = kentos_domain::Document::from_snapshot_v2(conflict_doc.to_snapshot_v2()).unwrap();
         span_doc.add(table).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-style-span.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-style-span.dxf");
         crate::document::write(&span_doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
 
@@ -349,7 +349,7 @@ mod qa {
         })).unwrap();
         let mut merge_doc = kentos_domain::Document::from_snapshot_v2(conflict_doc.to_snapshot_v2()).unwrap();
         merge_doc.add(table).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-merge-row.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-merge-row.dxf");
         crate::document::write(&merge_doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
 
@@ -371,7 +371,7 @@ mod qa {
         let kentos_commands::Entity::Table(table) = table else { unreachable!() };
         let table = field_doc.table_worked_out(&table);
         field_doc.add(kentos_commands::Entity::Table(Box::new(table))).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-field-row.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-field-row.dxf");
         crate::document::write(&field_doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
 
@@ -394,7 +394,7 @@ mod qa {
         let kentos_commands::Entity::Table(table) = table else { unreachable!() };
         let table = formula_doc.table_worked_out(&table);
         formula_doc.add(kentos_commands::Entity::Table(Box::new(table))).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-formula-row.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-formula-row.dxf");
         crate::document::write(&formula_doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
 
@@ -412,7 +412,7 @@ mod qa {
         }))
         .unwrap();
         conflict_doc.add(table).unwrap();
-        let path = std::env::temp_dir().join("kentos-cad-adv13-cell-conflict.kcad");
+        let path = std::env::temp_dir().join("kentos-cad-adv13-cell-conflict.dxf");
         crate::document::write(&conflict_doc.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
     }

@@ -3,7 +3,7 @@
 //! a circle on a segment …) and dimensions that drive them (a distance, an angle, a radius) from a table of named
 //! parameters. They name the objects by their persistent ids and the parts by their places, as an associative
 //! dimension does (`SubPlace`); the geometry core solves them (`ops::constraints`), the document keeps them
-//! (`DocumentSnapshotV2.constraints`, `.kcad` schema 73) and every step that changes them is one undo step.
+//! (`DocumentSnapshotV2.constraints`) and every step that changes them is one undo step.
 //!
 //! These are a drawing's constraints, not the sheet layout's (`kentos-sheet`) nor the settings' bounds.
 

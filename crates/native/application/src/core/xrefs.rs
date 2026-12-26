@@ -124,7 +124,7 @@ fn read(path: &str, page: Option<u32>, at: &str) -> Result<Source, Stop> {
         return Err(fail(
             codes::INVALID_FILE_PATH,
             format!(
-                "“{path}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad)."
+                "“{path}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg)."
             ),
             at,
         ));
@@ -176,19 +176,10 @@ fn read(path: &str, page: Option<u32>, at: &str) -> Result<Source, Stop> {
             "operation.page",
         ));
     }
-    let drawing = match kentos_kcad::sniff(&bytes) {
-        kentos_kcad::Sniff::Kcad | kentos_kcad::Sniff::Json => {
-            crate::file_import_block::read_drawing(&bytes)
-        }
-        _ => crate::cad_source::drawing(&bytes, p),
-    }
-    .map_err(|why| {
+    let drawing = crate::cad_own::drawing(&bytes, p).map_err(|why| {
         fail(
             codes::IMPORT_UNREADABLE,
-            format!(
-                "{} bir KentOS çizimi olarak okunamadı: {why}",
-                file_name(path)
-            ),
+            format!("{} çizim olarak okunamadı: {why}", file_name(path)),
             at,
         )
     })?;

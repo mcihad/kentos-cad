@@ -40,7 +40,7 @@ fn cad_sources_open_without_new_project_and_are_never_saved_over() {
             }
         );
         let target = dir.join(format!(
-            "{}.kcad",
+            "{}.dxf",
             path.file_stem().unwrap().to_string_lossy()
         ));
         let expected = s.document().to_snapshot_v2();
@@ -95,7 +95,7 @@ fn an_nczs_circles_arcs_and_texts_open_at_their_zs_and_keep_them_saved() {
     ];
     let mut s = Session::open(&source("ncz/09-kotlar.ncz")).expect("NCZ opens");
     assert_eq!(zs(&s), want);
-    let target = dir.join("09-kotlar.kcad");
+    let target = dir.join("09-kotlar.dxf");
     s.save(Some(&target)).expect("native save");
     assert_eq!(zs(&Session::open(&target).expect("native reopen")), want);
     let _ = std::fs::remove_dir_all(dir);

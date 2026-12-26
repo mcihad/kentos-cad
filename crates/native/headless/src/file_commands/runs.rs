@@ -63,12 +63,6 @@ pub(crate) fn run_typed_with_progress(
             serde_json::from_value(input).map_err(|e| e.to_string())?;
         return Ok((crate::exchange_matrix::run(doc, &typed, op), None));
     }
-    if command == kentos_commands::FILE_RECOVER {
-        // Kurtar (docs/adr/1013): from file to file; the open drawing is not read or written.
-        let typed: kentos_commands::RecoverKcad =
-            serde_json::from_value(input).map_err(|e| e.to_string())?;
-        return Ok((crate::recover::run(&typed, op), None));
-    }
     if command == kentos_commands::FILE_PUBLISH_STATUS {
         let typed: kentos_commands::PublishStatus =
             serde_json::from_value(input).map_err(|e| e.to_string())?;

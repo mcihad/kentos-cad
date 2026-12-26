@@ -80,14 +80,13 @@ fn a_recorded_key_goes_to_its_command_and_runs_it_after_kaydet() {
     assert!(app.settings_draft.as_ref().is_some_and(|d| d.keys.recording));
     ctrl_shift_k(&mut app);
     assert!(!app.settings_draft.as_ref().is_some_and(|d| d.keys.recording));
-    assert_eq!(draft_value(&app, SHORTCUTS_SETTING), json!({ "tool.rectangle": ["R", "Ctrl+Shift+K"] }));
+    assert_eq!(draft_value(&app, SHORTCUTS_SETTING), json!({ "tool.rectangle": ["Ctrl+Shift+K"] }));
     assert!(note(&app).contains("Dikdörtgen komutuna verildi"), "{}", note(&app));
     // Nothing is used before Kaydet.
     assert_eq!(app.shortcut("Ctrl+Shift+K"), None);
     let _ = app.update(Message::Settings(Edit::Save));
     assert_eq!(app.dialog, None);
     assert_eq!(app.shortcut("Ctrl+Shift+K"), Some("tool.rectangle"), "in use at once, no restart");
-    assert_eq!(app.shortcut("R"), Some("tool.rectangle"), "its own key stays");
     ctrl_shift_k(&mut app);
     assert_eq!(app.session.tool_id(), "rectangle");
     // Kept with the other settings, so in the settings file and its export.
@@ -111,14 +110,14 @@ fn a_key_another_command_has_is_said_and_moves_only_on_tasi() {
     let _ = app.update(Message::Settings(Edit::Save));
     assert_eq!(app.shortcut("F7"), Some("tool.rectangle"));
     let grid = catalog().get("draft.grid").expect("Izgara");
-    assert!(crate::keymap::keys(grid).is_empty(), "Izgara lost F7 while the user's stands");
+    assert_eq!(crate::keymap::keys(grid), ["Ctrl+G"], "Izgara lost F7 while the user's stands");
     // The user's own key moved on: taken from their entry, the command back to its own keys.
     section_on(&mut app, "tool.circle");
     keys(&mut app, KeysEdit::Recorded("F7".into()));
     let pending = app.settings_draft.as_ref().and_then(|d| d.keys.pending.clone());
     assert_eq!(pending, Some(Pending::Key { chord: "F7".into(), from: "tool.rectangle" }));
     keys(&mut app, KeysEdit::Move);
-    assert_eq!(draft_value(&app, SHORTCUTS_SETTING), json!({ "tool.circle": ["C", "F7"] }));
+    assert_eq!(draft_value(&app, SHORTCUTS_SETTING), json!({ "tool.circle": ["F7"] }));
 }
 
 #[test]
@@ -192,7 +191,7 @@ fn a_name_kentos_or_a_module_uses_is_refused_and_another_users_moves_on_tasi() {
     let mut app = app_with_drawing();
     section_on(&mut app, "tool.rectangle");
     for (typed, why) in [
-        ("L", "KentOS'ta Çizgi komutunun adı"),
+        ("cizgi", "KentOS'ta Çizgi komutunun adı"),
         ("3d", "harfle başlar"),
         ("iki ad", "yalnız harf ve rakam"),
         ("DU", "KentOS'ta Duvar komutunun adı"),
@@ -222,9 +221,7 @@ fn the_users_names_run_in_the_command_line_before_the_classic_names() {
     let _ = app.update(Message::CommandRun("dkg".into()));
     assert_eq!(app.session.tool_id(), "rectangle", "folded as KentOS's names are");
     let _ = app.run("tool.cancel");
-    // The classic profile's LA is Katman's; the user's own name comes first.
-    let _ = app.settings.choose(&[(crate::alias_profile::SETTING, Value::Bool(true))]);
-    app.apply_settings();
+    // The standard LA is Katman paneli's; the user's own name comes first.
     let _ = app.update(Message::CommandRun("LA".into()));
     assert_eq!(app.session.tool_id(), "circle");
     let _ = app.run("tool.cancel");
@@ -272,10 +269,10 @@ fn a_key_the_user_gave_is_its_command_s_alone() {
 fn the_keymap_keeps_what_it_cannot_use_and_says_why() {
     let map = Keymap::new(
         &json!({ "tool.yok": ["F9"], "tool.line": ["Esc", "Ctrl+Ş", "Ctrl+Shift+L"], "sheet.zoomIn": ["F9"], "file.save": ["Ctrl+Shift+K"] }),
-        &json!({ "L": "tool.rectangle", "3D": "tool.line", "ÇZ2": "tool.line", "BOŞ": "tool.olmayan" }),
+        &json!({ "ÇİZGİ": "tool.rectangle", "3D": "tool.line", "ÇZ2": "tool.line", "BOŞ": "tool.olmayan" }),
     );
     let unused: Vec<(&str, &str)> = map.unused_entries().iter().map(|u| (u.setting, u.entry.as_str())).collect();
-    for entry in ["tool.yok", "Çizgi: Esc", "Çizgi: Ctrl+Ş", "L", "3D", "BOŞ"] {
+    for entry in ["tool.yok", "Çizgi: Esc", "Çizgi: Ctrl+Ş", "ÇİZGİ", "3D", "BOŞ"] {
         assert!(unused.iter().any(|(_, e)| *e == entry), "{entry} in {unused:?}");
     }
     assert!(unused.iter().any(|(s, e)| *s == SHORTCUTS_SETTING && e.contains("Yakınlaştır")), "{unused:?}");
@@ -288,7 +285,7 @@ fn the_keymap_keeps_what_it_cannot_use_and_says_why() {
     // Unread entries stay in the setting through an edit.
     let edited = map.shortcuts_with("tool.rectangle", "F11");
     assert_eq!(edited["tool.yok"], json!(["F9"]));
-    assert_eq!(edited["tool.rectangle"], json!(["R", "F11"]));
+    assert_eq!(edited["tool.rectangle"], json!(["F11"]));
 }
 
 #[test]
@@ -346,7 +343,7 @@ fn screens() {
             for name in ["kullanici", "cakisma", "klavye-penceresi"] {
                 let mut app = app_with_drawing();
                 let _ = app.settings.choose(&[("appearance.theme", Value::from(mode))]);
-                with(&mut app, json!({ "tool.rectangle": ["R", "Ctrl+Shift+K"] }), json!({ "DKG": "tool.rectangle" }));
+                with(&mut app, json!({ "tool.rectangle": ["Ctrl+Shift+K"] }), json!({ "DKG": "tool.rectangle" }));
                 let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
                 let mut update = |app: &mut App, message| {
                     let _ = app.update(message);

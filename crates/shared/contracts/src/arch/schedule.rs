@@ -116,7 +116,7 @@ impl ScheduleOf {
 pub enum ScheduleField {
     #[default]
     Number,
-    /// An opening's type's joinery code (docs/adr/8028; KCAD schema 220): grouped by it, the joinery list.
+    /// An opening's type's joinery code (docs/adr/8028): grouped by it, the joinery list.
     Code,
     Type,
     Form,
@@ -183,14 +183,14 @@ pub enum ScheduleField {
     Wing,
     RecordedArea,
     ShareWeight,
-    /// Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029; `.kcad` schema 221): its
+    /// Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029): its
     /// net area, its gross (outer contour: the façade's outer face, a shared wall's axis), its part of the common
     /// areas' gross and its general gross (gross and part).
     PaiyNet,
     PaiyGross,
     PaiyShare,
     GeneralGross,
-    /// Kat irtifakı (docs/adr/8031; `.kcad` schema 223): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:
+    /// Kat irtifakı (docs/adr/8031): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:
     /// daire, dükkân, iş bürosu …), its annexes' net and gross areas, its annexes said (their nature or name and gross),
     /// its total gross (PAİY 4/ğ-4: its gross and its annexes') and its land share (“225/450”).
     Nature,
@@ -199,7 +199,7 @@ pub enum ScheduleField {
     Annexes,
     TotalGross,
     LandShare,
-    /// Mahal listesi (docs/adr/8038; `.kcad` schema 228; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window
+    /// Mahal listesi (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window
     /// sills' and parapets', its stair's treads' and risers', and its handrails' and railings' finishes; the doors and the
     /// windows that serve it, by their joinery codes (“K01, P01 (2)”).
     SillFinish,
@@ -590,24 +590,24 @@ impl ScheduleField {
         )
     }
 
-    /// Whether it is one of the fields docs/adr/0777 added (`.kcad` schema 144).
+    /// Whether it is one of the fields docs/adr/0777 added.
     pub fn is_special(self) -> bool {
         use ScheduleField::*;
         matches!(self, Operation | Leaves | Drum | Pocket)
     }
 
-    /// Whether it is one of the fields docs/adr/0792 added (`.kcad` schema 157).
+    /// Whether it is one of the fields docs/adr/0792 added.
     pub fn is_multi_slide(self) -> bool {
         matches!(self, ScheduleField::Tracks | ScheduleField::Panels)
     }
 
-    /// Whether it is one of an opening's widths docs/adr/0772 added (`.kcad` schema 137).
+    /// Whether it is one of an opening's widths docs/adr/0772 added.
     pub fn is_sized(self) -> bool {
         use ScheduleField::*;
         matches!(self, RoughWidth | UnitWidth | LeafWidth | ClearWidth)
     }
 
-    /// Whether it is one of the fields docs/adr/0733 added (`.kcad` schema 131).
+    /// Whether it is one of the fields docs/adr/0733 added.
     pub fn is_extra(self) -> bool {
         use ScheduleField::*;
         matches!(
@@ -616,24 +616,24 @@ impl ScheduleField {
         )
     }
 
-    /// Whether it is one of the building program's fields (docs/adr/0773, `.kcad` schema 138).
+    /// Whether it is one of the building program's fields (docs/adr/0773).
     pub fn is_program(self) -> bool {
         use ScheduleField::*;
         matches!(self, Unit | Target | TargetDiff | Share | Gross)
     }
 
-    /// Whether it is one of the shares' fields (docs/adr/0784, `.kcad` schema 147).
+    /// Whether it is one of the shares' fields (docs/adr/0784).
     pub fn is_share(self) -> bool {
         matches!(self, ScheduleField::Share | ScheduleField::Gross)
     }
 
-    /// Whether it is one of Planlı Alanlar İmar Yönetmeliği 4's areas (docs/adr/8029, `.kcad` schema 221).
+    /// Whether it is one of Planlı Alanlar İmar Yönetmeliği 4's areas (docs/adr/8029).
     pub fn is_paiy(self) -> bool {
         use ScheduleField::*;
         matches!(self, PaiyNet | PaiyGross | PaiyShare | GeneralGross)
     }
 
-    /// Whether it is one of kat irtifakı's fields (docs/adr/8031, `.kcad` schema 223).
+    /// Whether it is one of kat irtifakı's fields (docs/adr/8031).
     pub fn is_land(self) -> bool {
         use ScheduleField::*;
         matches!(
@@ -642,7 +642,7 @@ impl ScheduleField {
         )
     }
 
-    /// Whether it is one of the room list's fields (docs/adr/8038, `.kcad` schema 228).
+    /// Whether it is one of the room list's fields (docs/adr/8038).
     pub fn is_room_list(self) -> bool {
         use ScheduleField::*;
         matches!(
@@ -651,12 +651,12 @@ impl ScheduleField {
         )
     }
 
-    /// Whether it is an opening's type's joinery code (docs/adr/8028, `.kcad` schema 220).
+    /// Whether it is an opening's type's joinery code (docs/adr/8028).
     pub fn is_opening_code(self) -> bool {
         self == ScheduleField::Code
     }
 
-    /// Whether it is one of a units schedule's own fields (docs/adr/0795, `.kcad` schema 151).
+    /// Whether it is one of a units schedule's own fields (docs/adr/0795).
     pub fn is_unit_field(self) -> bool {
         use ScheduleField::*;
         matches!(
@@ -750,7 +750,7 @@ pub struct ScheduleSort {
     pub footer: bool,
 }
 
-/// Whether a schedule uses what docs/adr/0733 added (`.kcad` schema 131): the fixtures, a new field, a type filter, a
+/// Whether a schedule uses what docs/adr/0733 added: the fixtures, a new field, a type filter, a
 /// heading or a subtotal.
 pub fn schedule_extras(
     of: ScheduleOf,
@@ -764,7 +764,7 @@ pub fn schedule_extras(
         || sort.iter().any(|k| k.header || k.footer)
 }
 
-/// Whether a schedule is one docs/adr/0795 added (`.kcad` schema 151): of the program's units, a units field, a
+/// Whether a schedule is one docs/adr/0795 added: of the program's units, a units field, a
 /// building, wing or kind filter, or the rows' units.
 pub fn schedule_units(
     of: ScheduleOf,

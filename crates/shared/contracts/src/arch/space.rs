@@ -180,16 +180,16 @@ pub struct SpaceFinishes {
     pub wall: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ceiling: Option<String>,
-    /// The skirting's finish (`.kcad` schema 131).
+    /// The skirting's finish.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<String>,
-    /// Denizlik ve parapet: its window sills' and parapets' (`.kcad` schema 228).
+    /// Denizlik ve parapet: its window sills' and parapets'.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sill: Option<String>,
-    /// Merdiven basamak ve rıht: its stair's treads and risers (`.kcad` schema 228).
+    /// Merdiven basamak ve rıht: its stair's treads and risers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stair: Option<String>,
-    /// Küpeşte ve korkuluk: its handrails and railings (`.kcad` schema 228).
+    /// Küpeşte ve korkuluk: its handrails and railings.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub railing: Option<String>,
 }
@@ -199,7 +199,7 @@ impl SpaceFinishes {
         self == &SpaceFinishes::default()
     }
 
-    /// Whether it has one of the room list's finishes (docs/adr/8038, `.kcad` schema 228).
+    /// Whether it has one of the room list's finishes (docs/adr/8038).
     pub fn has_room_list(&self) -> bool {
         self.sill.is_some() || self.stair.is_some() || self.railing.is_some()
     }
@@ -241,12 +241,12 @@ pub struct SpaceFields {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub height: Option<f64>,
-    /// Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;
+    /// Döşeme kot farkı (docs/adr/8040 §3): its finished floor over its storey's elevation, metres;
     /// a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub floor_offset: Option<f64>,
-    /// Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,
+    /// Asma tavan (docs/adr/8040 §3): its suspended ceiling's underside over its finished floor,
     /// metres; its inside height. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
@@ -259,11 +259,11 @@ pub struct SpaceFields {
     pub void: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub broken: Option<SpaceBreak>,
-    /// The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor
+    /// The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor
     /// area of the building's program, by its id. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<String>,
-    /// Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those.
+    /// Its own emsal state (docs/adr/8125) over its brief's and its words'; absent: those.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub emsal: Option<crate::SpaceEmsal>,
 }

@@ -6,7 +6,11 @@
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
+#[path = "../../headless/tests/support/drawing_file.rs"]
+mod drawing_file;
+
 fn call(s: &mut Server, name: &str, args: Value) -> Value {
+    let args = drawing_file::with_files(args);
     s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"package-grids-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
 }
 
@@ -34,7 +38,7 @@ fn the_package_carries_the_grids_the_project_names_over_mcp() {
     drawing["settings"]["datumTransforms"] = json!([{ "from": "ED50", "to": "TUREF", "name": "Bölge 7", "grid": { "id": ntv2, "file": "tr.gsb", "size": ntv2_bytes.len() } }]);
     drawing["settings"]["mapSurvey"] = json!({ "campaigns": [{ "id": "kp-1", "name": "Bir", "velocity": { "name": "Hız ızgarası", "sha256": "a".repeat(64) } }] });
     let snapshot: kentos_commands::DocumentSnapshotV2 = serde_json::from_value(drawing).unwrap();
-    let path = dir.join("ada.kcad");
+    let path = dir.join("ada.dxf");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

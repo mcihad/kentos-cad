@@ -97,7 +97,7 @@ class PackageOpenFiles(unittest.TestCase):
                 self.assertEqual(WORDS[first], cell["state"], f"{row['aspect']} {cell['format']}: {word}")
 
     def test_each_check_is_the_package_project_s_own(self) -> None:
-        packed = cad.Document.from_bytes((self.out / "ada.kcad").read_bytes())
+        packed = cad.Document.open(self.out / "ada.dwg")
         check = cad.command("file.exchange.check")
         for c in self.manifest()["exchange"]["checks"]:
             alone = check.run(packed, check.input_type.from_json({"format": c["format"]}), op="execute")

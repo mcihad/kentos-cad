@@ -56,7 +56,21 @@ fn stopped() -> HeadlessError {
     HeadlessError::new(codes::CANCELLED, kentos_formats::watch::STOPPED)
 }
 
-/// `doc` as a DWG or DXF that keeps `kcad`, its `.kcad` bytes. `watch` hears the thousandths done and stops it.
+/// Why a path is no place for a drawing (docs/adr/9502).
+pub const NOT_SAVED: &str =
+    "KentOS çizimi DWG ya da DXF olarak yazar; .dwg ya da .dxf uzantılı bir dosya verin.";
+
+/// A drawing on no file (a block written out, a package's project) as the bytes of `file`.
+pub fn of_snapshot(
+    drawing: kentos_commands::DocumentSnapshotV2,
+    file: CadFile,
+) -> Result<Vec<u8>, HeadlessError> {
+    let kept = kentos_kcad::encode_verified(&drawing).map_err(|e| unwritable(e.message))?;
+    let doc = Document::from_snapshot_v2(drawing).map_err(unwritable)?;
+    Ok(make(&doc, kept, file, &mut Quiet)?.bytes)
+}
+
+/// `doc` as a DWG or DXF that keeps `kcad`, its KentOS document's bytes. `watch` hears the thousandths done and stops it.
 pub fn make(
     doc: &Document,
     kcad: Vec<u8>,
@@ -89,7 +103,7 @@ pub fn make(
     let (digest, back) = look(&bytes, file)?;
     if digest != own.digest || back.as_ref() != Some(&own) {
         return Err(unwritable(
-            "Yazılan dosya geri okununca çizimle aynı çıkmadı; dosya yazılmadı. Çizimi .kcad olarak kaydedin.",
+            "Yazılan dosya geri okununca çizimle aynı çıkmadı; dosya yazılmadı.",
         ));
     }
     step(1000)?;
@@ -161,18 +175,20 @@ pub fn keep_backup(path: &Path) -> std::io::Result<()> {
     done
 }
 
-/// Runs `write` with the shape files the drawing's line types name written beside `path` first; they go again when it
-/// fails. The window writes its checked bytes this way.
+/// Runs `write` with the shape files the drawing names written beside `path` first; they go again when it fails. One
+/// that cannot be written is left out and said in the answer: the drawing keeps it, so the save goes on. The window
+/// writes its checked bytes this way.
 pub fn with_shapes(
     doc: &Document,
     path: &Path,
     write: impl FnOnce() -> Result<(), String>,
-) -> Result<(), String> {
-    let sources = crate::cad_shape_files::plan(doc, path).map_err(|r| r.message.clone())?;
+) -> Result<Vec<kentos_commands::ReportItem>, String> {
+    let (sources, left) = crate::cad_shape_files::plan_save(doc, path);
     crate::cad_shape_files::commit(&sources, || {
         write().map_err(|m| crate::file_commands::refuse(codes::FILE_UNWRITABLE, m, "path"))
     })
-    .map_err(|r| r.message.clone())
+    .map_err(|r| r.message.clone())?;
+    Ok(left)
 }
 
 /// Writes `doc` to `path` as the CAD file its name says, the file there kept as `.bak`. The bytes written and what
@@ -190,7 +206,13 @@ pub fn write(
             path.display()
         ))
     })?;
-    crate::file_commands::write_cad_bytes(doc, path, &made.bytes, true)
-        .map_err(|r| unwritable(r.message))?;
-    Ok((made.bytes.len(), made.report))
+    let left = with_shapes(doc, path, || {
+        crate::files::write_bytes_with_overwrite(&made.bytes, path, true)
+            .map(|_| ())
+            .map_err(|e| e.message)
+    })
+    .map_err(unwritable)?;
+    let mut report = made.report;
+    report.notes.extend(left);
+    Ok((made.bytes.len(), report))
 }

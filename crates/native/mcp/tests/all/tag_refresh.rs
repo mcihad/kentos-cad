@@ -17,7 +17,7 @@ fn planned_refresh_keeps_manual_place_and_single_undo_with_new_tag_and_reopen() 
     ))
     .unwrap();
     let path = std::env::temp_dir().join(format!("kentos-tag-refresh-{}.json", std::process::id()));
-    let saved = path.with_extension("kcad");
+    let saved = path.with_extension("kayit.dxf");
     std::fs::write(&path, fixture["setup"].to_string()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":path}));
@@ -133,7 +133,7 @@ fn source_floor_scopes_plan_write_and_refresh_through_real_ai_host() {
     ))
     .unwrap();
     let path = std::env::temp_dir().join(format!("kentos-tag-levels-{}.json", std::process::id()));
-    let saved = path.with_extension("kcad");
+    let saved = path.with_extension("kayit.dxf");
     let mut setup = fixture["setup"].clone();
     setup["entities"][3]["arch"]["level"] = json!("kat-1");
     std::fs::write(&path, setup.to_string()).unwrap();

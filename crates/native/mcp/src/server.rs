@@ -24,7 +24,7 @@ const CAPABILITIES_KEY: &str = "/_meta/io.modelcontextprotocol~1clientCapabiliti
 /// What every message of a `subscriptions/listen` stream carries in `_meta`: the listen request's id.
 const SUBSCRIPTION: &str = "io.modelcontextprotocol/subscriptionId";
 
-pub(crate) const INSTRUCTIONS: &str = "KentOS CAD çizimleri (.dwg, .dxf, .kcad) üzerinde çalışır. \
+pub(crate) const INSTRUCTIONS: &str = "KentOS CAD çizimleri (.dwg, .dxf) üzerinde çalışır. \
 Önce drawing.open (bir dosya) ya da drawing.new (koordinat sistemiyle yeni proje) ile bir çizim açın; \
 dönen `drawing` tutamacını sonraki her çağrıya verin. Komut araçları (cad.polygon.create …) kataloğun \
 ürün komutlarıdır: op=plan yazılacak olanı gösterir ve hiçbir şey yazmaz, op=execute tek geri alma \

@@ -22,6 +22,8 @@ import math
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kcad_v2_reference as kr  # noqa: E402
@@ -434,7 +436,7 @@ def build(files):
 def main():
     files = revision_files()
     outputs = {FILES / name: kr.container(kr.document(doc)) for name, doc in files.items()}
-    text = json.dumps(build(files), ensure_ascii=False, indent=1) + "\n"
+    text = as_dxf(json.dumps(build(files), ensure_ascii=False, indent=1) + "\n")
     if "--check" in sys.argv[1:]:
         bad = [p for p, b in outputs.items() if not p.exists() or p.read_bytes() != b]
         if not OUT.exists() or OUT.read_text("utf-8") != text:

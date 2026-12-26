@@ -110,9 +110,9 @@ pub fn read_sources(
                 path: format!("recipe.drawings[{i}]"),
             });
         };
-        let snapshot = crate::file_import_block::read_drawing(&bytes).map_err(|why| Unread {
+        let snapshot = crate::cad_own::drawing(&bytes, &at).map_err(|why| Unread {
             code: codes::EXTRACTION_SOURCE_UNREADABLE,
-            words: format!("“{d}” bir KentOS çizimi olarak okunamadı: {why}"),
+            words: format!("“{d}” çizim olarak okunamadı: {why}"),
             path: format!("recipe.drawings[{i}]"),
         })?;
         read.push(ExtractRead {

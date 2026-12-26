@@ -37,13 +37,13 @@ Steps:
   output's ``uid``, ``set`` or first of ``uids`` (a name) or its ``uids``/``created`` (a list); ``label`` the undo
   step's name: every write step is undone and redone by the runner, the object count and the bound objects back.
 - ``refuse``: the command must fail with this code, the drawing unchanged.
-- ``reopen``: the drawing written to ``.kcad`` and read back; every bound object the same, by the same id.
+- ``reopen``: the drawing saved and read back; every bound object the same, by the same id.
 - ``expect``: ``count``, ``kinds`` (objects by kind), ``objects`` (bound objects' fields), ``measures`` (area and
   length), ``output`` (fields of the command's answer).
 
     python3 scripts/fixtures/acceptance_flat.py              # write
     python3 scripts/fixtures/acceptance_flat.py --check      # compare
-    python3 scripts/fixtures/acceptance_flat.py --compare D  # the hosts' saved drawings (D/*.kcad) alike
+    python3 scripts/fixtures/acceptance_flat.py --compare D  # the hosts' saved drawings (D/*.dxf) alike
 """
 
 from __future__ import annotations
@@ -367,17 +367,18 @@ def scene() -> dict:
 
 
 def compare(folder: Path) -> list[str]:
-    """The hosts' saved drawings (``folder/*.kcad``, each written at the scenario's end) read without KentOS code
-    (tools/kcad/kcad.py) and held to each other and to the plan: the same objects by kind, the same walls and
+    """The hosts' saved drawings (``folder/*.dxf``, each written at the scenario's end) read without KentOS code
+    (dxf_document.py, tools/kcad/kcad.py) and held to each other and to the plan: the same objects by kind, the same walls and
     openings, the rooms' areas from their own rings."""
     sys.path.insert(0, str(ROOT / "tools/kcad"))
+    import dxf_document  # noqa: E402
     import kcad  # noqa: E402
 
     want = scenario()["rooms"]["after"]
     seen: dict[str, dict] = {}
     problems: list[str] = []
-    for path in sorted(folder.glob("*.kcad")):
-        _, doc = kcad.read(path.read_bytes())
+    for path in sorted(folder.glob("*.dxf")):
+        _, doc = kcad.read(dxf_document.document(path.read_bytes()))
         ents = doc["entities"]
         kinds: dict[str, int] = {}
         for e in ents:

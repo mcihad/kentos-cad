@@ -9,7 +9,7 @@ use kentos_ui::snapshot::Snapshot;
 use crate::app::{App, Message};
 
 /// A group's seldom tools are announced by a word in its caption row, “Diğer ▾” (docs/adr/9395): on Giriş at 1372 px
-/// each of Çizim, Değiştir, Açıklama and Katmanlar says it, and no other text does.
+/// each of Çizim and Değiştir says it (the others are folded), and no other text does.
 #[test]
 fn a_groups_corner_says_diger() {
     let size = Size::new(1372.0, 420.0);
@@ -25,7 +25,7 @@ fn a_groups_corner_says_diger() {
     };
     snapshot.settle(&mut app, App::view, &mut update);
     let corners = crate::files_testing::find_texts(&mut snapshot, &app, "Diğer");
-    assert_eq!(corners.len(), 4, "{corners:?}");
+    assert_eq!(corners.len(), 2, "{corners:?}");
     // In the caption row, at each group's right end: below the buttons.
     assert!(corners.iter().all(|at| at.y > 100.0), "{corners:?}");
 }

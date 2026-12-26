@@ -557,10 +557,22 @@ impl Trace {
     pub fn read(path: &Path) -> Result<Self, String> {
         let text = std::fs::read_to_string(path)
             .map_err(|e| format!("{} okunamadı: {e}", path.display()))?;
-        let trace: Trace =
+        let mut trace: Trace =
             serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         if trace.format != "kentos.interaction-trace" || trace.version != 1 {
             return Err(format!("{}: v1 etkileşim izi değil", path.display()));
+        }
+        // A sample drawing the trace picks is handed over as a DXF (player.rs): the messages name that file.
+        if let Some(sample) = trace.open_file.as_deref()
+            && let Some(name) = sample.strip_suffix(".kcad")
+        {
+            let picked = format!("{name}.dxf");
+            for step in &mut trace.steps {
+                let logged = step.expect.as_mut().and_then(|e| e.logged.as_mut());
+                for line in logged.into_iter().flatten() {
+                    *line = line.replace(sample, &picked);
+                }
+            }
         }
         Ok(trace)
     }

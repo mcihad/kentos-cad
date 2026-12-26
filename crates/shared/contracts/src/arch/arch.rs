@@ -605,7 +605,7 @@ pub struct ArchInfo {
     /// A wall's or a slab's declared fire stop role (docs/adr/8136, BYKHY 4/pp, Ek-3/B 10); absent: not declared.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fire_stop: Option<crate::DeclaredFireStop>,
-    /// The project's element type it follows (docs/adr/8106; `.kcad` Mimari data 19): a column's, beam's, slab's,
+    /// The project's element type it follows (docs/adr/8106): a column's, beam's, slab's,
     /// roof's, railing's or stair's, the version it took and the fields it keeps its own value of. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub element_type: Option<crate::TypeLink>,
@@ -1422,13 +1422,13 @@ pub struct ArchSettings {
     pub levels: Vec<ArchLevel>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub detail: Option<WallDetail>,
-    /// The plan's cut height above each level's floor, metres (docs/adr/8012, KCAD 217): what crosses it is cut, a
+    /// The plan's cut height above each level's floor, metres (docs/adr/8012): what crosses it is cut, a
     /// window over it is seen from above, dashed; absent: [`crate::PLAN_CUT_HEIGHT`] (1.10). A new Mimari project
     /// writes 1.20 (İTÜ, Teknik Çizim İlkeleri: 1.20–1.50).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub cut_height: Option<f64>,
-    /// How the plan's lines are weighted (docs/adr/8013, KCAD 218): `byScale` takes the line group of the scale the
+    /// How the plan's lines are weighted (docs/adr/8013): `byScale` takes the line group of the scale the
     /// plan is drawn at (TS 88-23 / ISO 128-23 Tablo 2: 1:200 0.25, 1:100 0.35, 1:50 0.5, 1:20 0.7 mm for the wide
     /// line, the narrow one half), each object's pen read as its 1:50 width; `own` or absent draws every object at its
     /// own pen whatever the scale. A new Mimari project writes `byScale`.
@@ -1461,36 +1461,36 @@ pub struct ArchSettings {
     /// Kat görünümü when the drawing was saved (docs/adr/0720 §1), the one it opens with; absent: Bütün katlar.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level_view: Option<LevelView>,
-    /// Mimari denetim's findings left on purpose (docs/adr/0732 §3, KCAD 130), in the order they were marked.
+    /// Mimari denetim's findings left on purpose (docs/adr/0732 §3), in the order they were marked.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub audit_exceptions: Vec<ArchAuditException>,
-    /// The project's door and window types (docs/adr/0772, KCAD 137), in the order they were made.
+    /// The project's door and window types (docs/adr/0772), in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub opening_types: Vec<crate::OpeningType>,
-    /// The building's program (docs/adr/0773, KCAD 140): buildings, wings, units and the design brief.
+    /// The building's program (docs/adr/0773): buildings, wings, units and the design brief.
     #[serde(default, skip_serializing_if = "crate::BuildingProgram::is_empty")]
     pub program: crate::BuildingProgram,
-    /// The project's room modules and their instances (docs/adr/0775, KCAD 142).
+    /// The project's room modules and their instances (docs/adr/0775).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub modules: Vec<crate::ArchModule>,
-    /// The project's building materials (docs/adr/0785, KCAD 150), in the order they were made.
+    /// The project's building materials (docs/adr/0785), in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub materials: Vec<crate::ArchMaterial>,
-    /// The project's design option sets (docs/adr/0788, KCAD 153): alternatives for a part of the plan, one primary.
+    /// The project's design option sets (docs/adr/0788): alternatives for a part of the plan, one primary.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<crate::OptionSet>,
-    /// The project's combinations of its sets' options (docs/adr/0808, KCAD 154): named proposals a view may show.
+    /// The project's combinations of its sets' options (docs/adr/0808): named proposals a view may show.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub option_combos: Vec<crate::OptionCombo>,
-    /// İmar durumu (docs/adr/8030; `.kcad` schema 222): the parcel's area and the plan's coefficients the floor area
+    /// İmar durumu (docs/adr/8030): the parcel's area and the plan's coefficients the floor area
     /// ratio and the coverage are read against. Absent: none given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoning: Option<Zoning>,
-    /// Vaziyet planı (docs/adr/8032; `.kcad` schema 224): the parcel's boundary, its edges' kinds and setbacks, the
+    /// Vaziyet planı (docs/adr/8032): the parcel's boundary, its edges' kinds and setbacks, the
     /// absolute elevation of ±0.00 and the setback line the document keeps. Absent: none given.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub site: Option<SitePlan>,
-    /// Yerel imar yönetmeliği (docs/adr/8034; `.kcad` schema 225): the municipality's regulation Mimari denetim's
+    /// Yerel imar yönetmeliği (docs/adr/8034): the municipality's regulation Mimari denetim's
     /// Mevzuat group reads over Planlı Alanlar İmar Yönetmeliği. Absent: the national regulation alone.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub local_rules: Option<LocalRules>,
@@ -1503,42 +1503,42 @@ pub struct ArchSettings {
     /// with its note, by question; the printed form and the BIM package read them. Empty: none given.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub form_answers: Vec<crate::FormAnswer>,
-    /// Yağmurlama sistemi (docs/adr/8035; `.kcad` schema 226): the building has an automatic sprinkler system, so the
+    /// Yağmurlama sistemi (docs/adr/8035): the building has an automatic sprinkler system, so the
     /// fire regulation's sprinklered escape distances are read (BYKHY Ek-5/B, 48/2). Absent: none.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub sprinklers: bool,
-    /// Plan notları (docs/adr/8084; `.kcad` Mimari data 11): the parcel's plan notes that give a value the regulation's
+    /// Plan notları (docs/adr/8084): the parcel's plan notes that give a value the regulation's
     /// rules read over the municipality's and the national one (PAİY 69/3), as the architect writes them from the
     /// plan, each with where it stands. Empty: none given.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub plan_notes: Vec<PlanNote>,
-    /// Bölge (docs/adr/8085; `.kcad` Mimari data 12): what the parcel's plan uses its area for, as PAİY 28/1 reads a
+    /// Bölge (docs/adr/8085): what the parcel's plan uses its area for, as PAİY 28/1 reads a
     /// storey's height by it (a, b, c, ç). Absent: not said; a dwelling's project is read in a dwelling area.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<Zone>,
-    /// Yapı nizamı (docs/adr/8141; `.kcad` Mimari data 28): the building's layout the plan sets (PAİY 4/1-pppp), as
+    /// Yapı nizamı (docs/adr/8141): the building's layout the plan sets (PAİY 4/1-pppp), as
     /// PAİY 5/6 reads the TAKS and BYKHY 26/4 and 28/3 their scope by it. Absent: not said (where the plan sets none,
     /// ayrık applies, PAİY 8/5: the architect says so).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layout: Option<BuildingLayout>,
-    /// Taşıyıcı sistem (docs/adr/8094; `.kcad` Mimari data 15): the building's structural system as the project
+    /// Taşıyıcı sistem (docs/adr/8094): the building's structural system as the project
     /// declares it and whether it holds traditional architectural elements; Planlı Alanlar İmar Yönetmeliği 22/1-m and
     /// 28/1-d read a traditional cut stone masonry building of up to three storeys. Absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub structure: Option<BuildingStructure>,
-    /// Teslim kaydı (docs/adr/8099; `.kcad` Mimari data 17): each package that went to an authority and what came back,
+    /// Teslim kaydı (docs/adr/8099): each package that went to an authority and what came back,
     /// in the order they went. Empty: none recorded.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub deliveries: Vec<crate::Delivery>,
-    /// Altlık modeller (docs/adr/8101; `.kcad` Mimari data 18): other disciplines' IFC models shown read-only under the
+    /// Altlık modeller (docs/adr/8101): other disciplines' IFC models shown read-only under the
     /// drawing, by their files. Empty: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub underlays: Vec<crate::ModelUnderlay>,
-    /// Eleman tipleri (docs/adr/8106; `.kcad` Mimari data 19): the project's column, beam, slab, roof, railing and
+    /// Eleman tipleri (docs/adr/8106): the project's column, beam, slab, roof, railing and
     /// stair types, in the order they were made. Empty: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub element_types: Vec<crate::ElementType>,
-    /// Mahal renk planı (docs/adr/8176; `.kcad` Mimari data 44): the plan's rooms filled by a scheme's colours. Absent:
+    /// Mahal renk planı (docs/adr/8176): the plan's rooms filled by a scheme's colours. Absent:
     /// none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color_plan: Option<ColorPlan>,

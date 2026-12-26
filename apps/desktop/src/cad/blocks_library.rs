@@ -1,4 +1,4 @@
-//! Bloklar › Kitaplık (docs/adr/0726 §1): the device's block libraries, folders of DWG, DXF and KCAD drawings, under
+//! Bloklar › Kitaplık (docs/adr/0726 §1): the device's block libraries, folders of DWG and DXF drawings, under
 //! the libraries KentOS gives that the project's module lists. A library shows its folders and drawings in the natural order; a
 //! drawing opened shows itself as one block (Dosyanın tamamı) and its blocks with their pictures, real sizes and
 //! units, read off the drawing's thread. Yerleştir takes a block in through `file.import.block` with the library's
@@ -198,14 +198,8 @@ fn msg(e: Event) -> Message {
     ))
 }
 
-/// Whether `path` is a drawing a library offers: DWG, DXF or KCAD.
+/// Whether `path` is a drawing a library offers: DWG or DXF.
 pub(crate) fn is_drawing(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "dwg" | "dxf" | "kcad"))
-}
-
-fn is_cad(path: &Path) -> bool {
     path.extension()
         .and_then(|e| e.to_str())
         .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "dwg" | "dxf"))
@@ -262,23 +256,21 @@ pub(crate) fn listing(folder: &Path) -> (Vec<String>, Vec<String>) {
 pub fn read_file(path: &Path, unit: Option<DrawingUnit>) -> Result<FileBlocks, String> {
     let bytes = std::fs::read(path)
         .map_err(|_| format!("{} okunamadı: dosya yok ya da açılamıyor.", name_of(path)))?;
-    let (doc, known) = if is_cad(path) {
-        let format = kentos_native_application::cad_open::Format::of(path)
-            .ok_or_else(|| format!("{} bir CAD çizimi değil.", name_of(path)))?;
-        let opened = kentos_native_application::cad_open::read_in(
-            path,
-            &bytes,
-            format,
-            unit.map(file_unit),
-            &mut kentos_formats::watch::Quiet,
-        )
-        .map_err(|r| r.message)?;
-        let known = unit.is_some() || opened.unit.as_ref().is_some_and(|u| !u.assumed);
-        (opened.document, known)
-    } else {
-        let snapshot = file_import_block::read_drawing(&bytes)?;
-        (kentos_domain::Document::from_snapshot_v2(snapshot)?, true)
-    };
+    let format = kentos_native_application::cad_open::Format::of(path)
+        .ok_or_else(|| format!("{} bir CAD çizimi değil.", name_of(path)))?;
+    let opened = kentos_native_application::cad_open::open_in(
+        path,
+        &bytes,
+        format,
+        unit.map(file_unit),
+        &mut kentos_formats::watch::Quiet,
+    )
+    .map_err(|r| r.message)?;
+    // A drawing KentOS saved knows its unit.
+    let known = opened.kept == kentos_native_application::cad_own::Kept::Whole
+        || unit.is_some()
+        || opened.unit.as_ref().is_some_and(|u| !u.assumed);
+    let doc = opened.document;
     let spatial = kentos_interaction::Spatial::of(&doc);
     let blocks = doc
         .blocks()
@@ -516,7 +508,7 @@ impl App {
             name: None,
             names: block.clone().map(|n| vec![n]),
             replace: None,
-            source_unit: source_unit.filter(|_| is_cad(path)),
+            source_unit: source_unit.filter(|_| kentos_headless::file_commands::foreign_cad(path)),
             category,
             expected_revision: None,
         };
@@ -578,7 +570,7 @@ impl App {
                 .padding(kentos_ui::theme::metrics::icon(14.0))
                 .style(style::button::ghost),
             Tip::new("Kitaplık ekle…")
-                .body("DWG, DXF ya da KCAD çizimlerinin bulunduğu bir klasörü kitaplık yapar."),
+                .body("DWG ya da DXF çizimlerinin bulunduğu bir klasörü kitaplık yapar."),
             tooltip::Position::Bottom,
         );
         let bar = container(row![search, add].spacing(2).align_y(Center))
@@ -805,7 +797,7 @@ impl App {
             return column![
                 builtin,
                 container(label::caption(
-                    "Kitaplık yok. + ile DWG, DXF ya da KCAD blok çizimlerinin bulunduğu bir klasörü ekleyin; alt klasörler kategori olur.",
+                    "Kitaplık yok. + ile DWG ya da DXF blok çizimlerinin bulunduğu bir klasörü ekleyin; alt klasörler kategori olur.",
                 ))
                 .padding([8, 12])
                 .width(Fill)
@@ -879,7 +871,7 @@ impl App {
             .collect();
         if lines.is_empty() {
             return container(label::caption(if query.is_empty() {
-                "Bu klasörde DWG, DXF ya da KCAD çizimi yok."
+                "Bu klasörde DWG ya da DXF çizimi yok."
             } else {
                 "Aramayla eşleşen klasör ya da çizim yok."
             }))

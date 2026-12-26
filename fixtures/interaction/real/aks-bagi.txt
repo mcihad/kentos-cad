@@ -1,4 +1,4 @@
-# M49 2. bölüm (docs/adr/8049 §2), on fixtures/arch/v1/section-building.kcad emptied and an 8 x 5 m room drawn with
+# M49 2. bölüm (docs/adr/8049 §2), on fixtures/arch/v1/section-building.dxf emptied and an 8 x 5 m room drawn with
 # grid A 1.40 m south of the south wall's axis, grid 1 west of it and a column where they cross (the drawing made by
 # the Python SDK: cad.walls.rectangle, cad.grids.create, cad.columns.create with grids). The south wall selected: the
 # grid side's padlock; clicked: the bond (d1); grid A moved 0.5 m south with Taşı: the wall and column A-1 follow;

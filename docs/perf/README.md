@@ -4,7 +4,7 @@
 
 ```bash
 KENTOS_PERF_LABEL=after KENTOS_PERF_OUT=docs/perf \
-  cargo test --release -p kentos-desktop perf::kcad -- --ignored --nocapture --test-threads=1   # KCAD v2 kaydet/aç, 1–200 000 parsel × 3 koşu
+  cargo test --release -p kentos-desktop perf::files_saved -- --ignored --nocapture --test-threads=1   # DWG kaydet/aç, 1–200 000 parsel × 3 koşu
 EXPRESSION_PERF_OUT=$PWD/docs/perf EXPRESSION_PERF_LABEL=yeni \
   cargo test --release -p kentos-expression --test perf -- --ignored --nocapture   # ifade motoru native: eski ve yeni, 10⁵ ve 10⁶ nesne
 ```

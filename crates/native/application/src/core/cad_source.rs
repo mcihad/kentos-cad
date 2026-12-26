@@ -3,13 +3,19 @@ use kentos_commands::{DocumentSnapshotV2, DrawingFont, DrawingUnit, DxfReadOptio
 use kentos_domain::Document;
 use std::path::Path;
 
-pub fn drawing(bytes: &[u8], path: &Path) -> Result<DocumentSnapshotV2, String> {
+/// Another program's DXF or DWG as a drawing; `decoded` is the DWG's text when it was decoded already.
+pub(crate) fn drawing(
+    bytes: &[u8],
+    path: &Path,
+    decoded: Option<&kentos_dwg::Bridge>,
+) -> Result<DocumentSnapshotV2, String> {
     let opts = DxfReadOptions {
         unit: Some(DrawingUnit::M),
         ..Default::default()
     };
-    let mut read = if bytes.starts_with(b"AC1") {
-        kentos_dwg::read(bytes, &opts).map_err(|e| e.message)?
+    let mut read = if let Some(made) = decoded {
+        kentos_dwg::read_bridge(made, &opts, &mut kentos_formats::watch::Quiet)
+            .map_err(|e| e.message)?
     } else {
         kentos_formats::dxf::read(bytes, &opts)?
     };

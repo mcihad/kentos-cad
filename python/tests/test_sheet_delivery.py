@@ -1,10 +1,9 @@
-"""Complete source delivery: the independent inventory and KCAD reader, typed API, portable links and tamper refusal."""
-import copy,hashlib,json,os,shutil,sys,tempfile,unittest
+"""Complete source delivery: the independent inventory and document reader, typed API, portable links and tamper refusal."""
+import copy,hashlib,json,os,shutil,tempfile,unittest
 from pathlib import Path
 import kentos.cad as cad
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'tools/kcad'))
-import kcad
+from drawing_files import read_file,write_drawing
 FX=json.loads((ROOT/'fixtures/sheet/v1/delivery.json').read_text())
 # The fixture's cases of what KentOS no longer has: the project's data profiles, bound sources.
 GONE=('project data profile and mapping','bound GeoPackage stays portable')
@@ -18,8 +17,8 @@ def source(c,work):
  work.mkdir()
  for f in c['files']:
   path=work/f['to'];path.parent.mkdir(parents=True,exist_ok=True)
-  data=(ROOT/'fixtures'/f['fixture']).read_bytes() if 'fixture' in f else json.dumps(FX['model']).encode() if f.get('sourceModel') else f['text'].encode()
-  path.write_bytes(data)
+  if f.get('sourceModel'):write_drawing(path,json.dumps(FX['model']).encode());continue
+  path.write_bytes((ROOT/'fixtures'/f['fixture']).read_bytes() if 'fixture' in f else f['text'].encode())
  model=copy.deepcopy(FX['model']);model['entities']+=resolve(c['entities'],work)
  if c.get('fontMissing'):model['settings']['textStyles']=[dict(id='font-style',name='Özgün',font='barlow',fontFile='romans.shx')]
  if c.get('service'):model['layers'][1]['service']=dict(kind='xyz',url='https://invalid.example/{z}/{x}/{y}.png')
@@ -51,7 +50,7 @@ def inventory(c,target,report):
  assert len(bykind.get('plotProfile',[]))==c.get('plotFiles',0)
  for f in bykind.get('plotProfile',[]):assert json.loads((target/f['path']).read_text())['schema']=='kentos.plot/1'
  manifest=json.loads((target/'yayin.json').read_text());assert manifest['source']==report['source'];assert manifest['resources']==resources
- _,saved=kcad.read((target/resources['project']).read_bytes());assert saved.get('sheets')
+ _,saved=read_file(target/resources['project']);assert saved.get('sheets')
 
 def local_links(saved,folder):
  def entities(values):
@@ -75,7 +74,7 @@ class SheetDelivery(unittest.TestCase):
     if c.get('target') in ('empty','nonempty'):target.mkdir()
     if c.get('target')=='nonempty':(target/'keep.txt').write_bytes(b'keep')
     before=[r.entity.to_json() for r in doc.entities()];before_book=cad.sheets.set(doc,details=True).book.to_json()
-    wrapper=cad.command('file.publish.sheets');inp=wrapper.input_type.from_json(dict(path=str(target),drawing=str(work/'source.kcad'),resources=c.get('resources',True)))
+    wrapper=cad.command('file.publish.sheets');inp=wrapper.input_type.from_json(dict(path=str(target),drawing=str(work/'source.dxf'),resources=c.get('resources',True)))
     plan=wrapper.run(doc,inp,op='plan')
     if c.get('code'):
      self.assertEqual(plan.error.code,c['code']);self.assertEqual((target/'keep.txt').read_bytes(),b'keep');continue
@@ -95,6 +94,6 @@ class SheetDelivery(unittest.TestCase):
       result=wrapper.run(doc,inp,request_id=request);self.assertTrue(result.replayed);self.assertEqual(result.error.code,'integrity_failed')
      elif resources:=issued.get('resources'):
       moved=root/'moved';target.rename(moved);shutil.rmtree(work)
-      _,saved=kcad.read((moved/resources['project']).read_bytes());local_links(saved,moved/'kaynaklar')
+      _,saved=read_file(moved/resources['project']);local_links(saved,moved/'kaynaklar')
       opened=cad.Document.open(moved/resources['project']);self.assertEqual(opened.info().objects,doc.info().objects)
     self.assertEqual([r.entity.to_json() for r in doc.entities()],before);self.assertEqual(cad.sheets.set(doc,details=True).book.to_json(),before_book);self.assertFalse(list(root.glob('.kentos-yayin-*')))

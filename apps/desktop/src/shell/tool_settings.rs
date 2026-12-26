@@ -342,10 +342,9 @@ mod tests {
             for (width, height) in [(1440.0, 900.0), (1100.0, 650.0)] {
                 for font in [13, 18] {
                     let mut app = app_with_drawing();
-                    let drawing = crate::document::Document::read(
-                        &root.join("docs/baseline/2026-10-25-architecture-openings/after.kcad"),
-                    )
-                    .unwrap();
+                    let drawing = crate::files_testing::fixture(
+                        root.join("docs/baseline/2026-10-25-architecture-openings/after.kcad"),
+                    );
                     let _ = app.update(Message::Opened(Some(Ok(Box::new(drawing)))));
                     let _ = app.update(Message::DialogClosed);
                     app.window_size = Size::new(width, height);
@@ -531,10 +530,9 @@ mod tests {
         use kentos_interaction::{SnapKind, Vec2};
         let mut app = app_with_drawing();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let doc = crate::document::Document::read(
-            &root.join("docs/baseline/2026-10-25-architecture-pointer-batches/created.kcad"),
-        )
-        .unwrap();
+        let doc = crate::files_testing::fixture(
+            root.join("docs/baseline/2026-10-25-architecture-pointer-batches/created.kcad"),
+        );
         let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
         let _ = app.update(Message::DialogClosed);
         let _ = app.update(Message::Viewport(Event::Resized(Rectangle::new(

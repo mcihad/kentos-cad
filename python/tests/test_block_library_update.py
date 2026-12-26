@@ -46,7 +46,7 @@ class BlockPublicationUpgrade(unittest.TestCase):
         doc.redo()
         self.assertEqual(doc.to_bytes(), after)
         with tempfile.TemporaryDirectory() as folder:
-            path=Path(folder)/'upgraded.kcad';doc.save(path)
+            path=Path(folder)/'upgraded.dxf';doc.save(path)
             self.assertEqual(cad.Document.open(path).to_bytes(),after)
 
     def test_publication_reuses_target_and_keeps_old_definition_for_the_rest(self):
@@ -88,7 +88,7 @@ class BlockPublicationUpgrade(unittest.TestCase):
 
 
 def drawing(name="dynamic-blocks"):
-    doc = cad.Document.open(ROOT / f"fixtures/kcad/v2/{name}.kcad")
+    doc = cad.Document.from_bytes((ROOT / f"fixtures/kcad/v2/{name}.kcad").read_bytes())
     library = json.loads(cad.blocks.edit(doc, operation="export").library)
     return doc, library
 
@@ -137,7 +137,7 @@ class BlockLibraryUpdate(unittest.TestCase):
         cad.blocks.edit(source, operation="dynamic", block=source.blocks()[0].id, dynamic=None)
         before = doc.to_bytes()
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "plain.kcad"
+            path = Path(folder) / "plain.dxf"
             source.save(path)
             for operation in ("validate", "plan", "execute"):
                 answer = cad.file.import_.block.answer(
@@ -244,7 +244,7 @@ class BlockLibraryBatchUpdate(unittest.TestCase):
         doc, _ = drawing()
         before = doc.to_bytes()
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "nested.kcad"
+            path = Path(folder) / "nested.dxf"
             source.save(path)
             arguments = dict(path=str(path), mode="blocks", replace=True)
             plan = cad.file.import_.block.answer(doc, **arguments, op="plan")
@@ -278,7 +278,7 @@ class BlockLibraryBatchUpdate(unittest.TestCase):
         parent["entities"].append(nested)
         cad.blocks.edit(source, operation="import", library=json.dumps(library), replace=True)
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "renamed.kcad"
+            path = Path(folder) / "renamed.dxf"
             source.save(path)
             arguments = dict(path=str(path), mode="blocks", replace=True)
             plan = cad.file.import_.block.answer(doc, **arguments, op="plan")
@@ -378,7 +378,7 @@ class BlockLibraryFormulaUpdate(unittest.TestCase):
         cad.blocks.edit(source, operation="dynamic", block=source.blocks()[0].id,
                         dynamic=cad.DynamicBlock.from_json(dynamic))
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "formulas.kcad"
+            path = Path(folder) / "formulas.dxf"
             source.save(path)
             arguments = dict(path=str(path), mode="blocks", replace=True)
             plan = cad.file.import_.block.answer(doc, **arguments, op="plan")
@@ -395,7 +395,7 @@ class BlockLibraryFormulaUpdate(unittest.TestCase):
 
 class BlockPublicationMetadata(unittest.TestCase):
     def published(self):
-        return cad.Document.open(ROOT / "fixtures/kcad/v2/block-publication.kcad")
+        return cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-publication.kcad").read_bytes())
 
     def test_publication_plan_and_single_undo_keep_geometry_and_local_counter(self):
         doc = self.published()
@@ -440,7 +440,7 @@ class BlockPublicationMetadata(unittest.TestCase):
         self.assertEqual(other.blocks()[0].card.publication.to_json(), identity)
         self.assertEqual(other.blocks()[0].card.version, 8)
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "published.kcad"
+            path = Path(folder) / "published.dxf"
             doc.save(path)
             target, _ = drawing()
             cad.file.import_.block(target, path=str(path), mode="blocks", replace=True)

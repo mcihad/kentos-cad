@@ -87,7 +87,7 @@ fn screens() {
         let mut settings = app.document.as_ref().expect("a drawing").model.settings().clone();
         settings.workspace = Some(kentos_commands::Workspace::Gis);
         app.document.as_mut().expect("a drawing").model.set_settings(settings);
-        let _ = app.update(Message::RibbonTab("map"));
+        let _ = app.update(Message::RibbonTab("view"));
         let mut shot = crate::files_testing::pictured(iced::Size::new(1440.0, 900.0));
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);

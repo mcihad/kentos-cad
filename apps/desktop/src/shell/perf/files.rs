@@ -16,7 +16,7 @@
 //! (`files-desktop-<label>-<date>.json`). Not a correctness test and not run by default:
 //!
 //! ```text
-//! KENTOS_PERF_FILES=/yol/sivas.kcad,/yol/plan.NCZ KENTOS_PERF_LABEL=once KENTOS_PERF_OUT=docs/perf \
+//! KENTOS_PERF_FILES=/yol/sivas.dwg,/yol/plan.NCZ KENTOS_PERF_LABEL=once KENTOS_PERF_OUT=docs/perf \
 //!   cargo test --release -p kentos-desktop --lib perf::files::files -- --ignored --nocapture --test-threads=1
 //! ```
 

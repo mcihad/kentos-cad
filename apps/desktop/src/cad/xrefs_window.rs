@@ -302,7 +302,7 @@ impl App {
         };
         let (kind, extensions): (&str, &[&str]) = match purpose {
             Purpose::Image(_) => ("PNG ya da JPEG resmi", &["png", "jpg", "jpeg"]),
-            _ => ("KentOS çizimi (.kcad) ya da PDF", &["kcad", "pdf"]),
+            _ => ("DWG, DXF ya da PDF", &["dwg", "dxf", "pdf"]),
         };
         Task::perform(
             async move {

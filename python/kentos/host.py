@@ -213,7 +213,7 @@ class DesktopSession(_document.SessionBase):
     def to_bytes(self) -> bytes:
         raise _native.HostError(
             "not_in_console",
-            "Açık çizimin dosyasını masaüstü yazar; Farklı kaydet ile bir .kcad olarak kaydedin.",
+            "Açık çizimin dosyasını masaüstü yazar; Farklı kaydet ile DWG ya da DXF olarak kaydedin.",
         )
 
     def export_dxf(self, path: str) -> str:

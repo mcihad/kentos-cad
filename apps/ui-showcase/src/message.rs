@@ -692,12 +692,12 @@ pub const EXPORT_FORMATS: [(&str, &str); 4] = [
 /// Son kullanılan çizimler: ad, klasör, zaman. İlki şu an açık olan örnek
 /// veridir; diğerleri menünün görünümünü tamamlayan örneklerdir.
 pub const RECENT_DRAWINGS: [(&str, &str, &str); 5] = [
-    ("Türkiye örnek verisi.kcad", "Örnekler", "Açık"),
-    ("Ankara imar planı.kcad", "Projeler / Ankara", "Dün"),
-    ("İzmir altyapı ağı.kcad", "Projeler / İzmir", "3 gün önce"),
-    ("Bursa kadastro paftaları.kcad", "Kadastro", "Geçen hafta"),
+    ("Türkiye örnek verisi.dwg", "Örnekler", "Açık"),
+    ("Ankara imar planı.dwg", "Projeler / Ankara", "Dün"),
+    ("İzmir altyapı ağı.dwg", "Projeler / İzmir", "3 gün önce"),
+    ("Bursa kadastro paftaları.dwg", "Kadastro", "Geçen hafta"),
     (
-        "Kayseri ulaşım ana planı.kcad",
+        "Kayseri ulaşım ana planı.dwg",
         "Projeler / Kayseri",
         "12 Ağustos",
     ),

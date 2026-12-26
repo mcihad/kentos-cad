@@ -102,9 +102,9 @@ fn the_room_is_drawn_corrected_dimensioned_and_hatched_as_the_scenario_says() {
     let dir = scratch("kabul-oda");
     // The project as the wizard makes it (the headless session's own rules, docs/adr/0245).
     let choices = kentos_headless::new_drawing(&scenario["project"]).expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("oda.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("oda.dxf");
+    made.save(Some(&path)).expect("written");
     let (mut app, _) = App::boot(None);
     open(&mut app, &path);
     let (link, _task) = crate::python::link::Link::open(&dir.join("m.sock"), |heard| {
@@ -173,7 +173,7 @@ fn the_room_is_drawn_corrected_dimensioned_and_hatched_as_the_scenario_says() {
                     .cloned()
                     .unwrap_or_default(),
             );
-            let file = dir.join(format!("oda-{n}.kcad"));
+            let file = dir.join(format!("oda-{n}-kayit.dxf"));
             let snapshot = app
                 .document
                 .as_ref()
@@ -344,7 +344,7 @@ fn the_room_is_drawn_corrected_dimensioned_and_hatched_as_the_scenario_says() {
             let path = entry.path();
             if matches!(
                 path.extension().and_then(|e| e.to_str()),
-                Some("pdf" | "dxf" | "kcad")
+                Some("pdf" | "dxf")
             ) {
                 std::fs::copy(
                     &path,

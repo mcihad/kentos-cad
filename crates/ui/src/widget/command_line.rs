@@ -558,6 +558,7 @@ pub struct CommandLine<'a, Message> {
     id: Option<widget::Id>,
     space_submits: bool,
     escape_clears: bool,
+    exact: bool,
 }
 
 impl<'a, Message: Clone + 'a> CommandLine<'a, Message> {
@@ -583,7 +584,16 @@ impl<'a, Message: Clone + 'a> CommandLine<'a, Message> {
             id: None,
             space_submits: false,
             escape_clears: false,
+            exact: false,
         }
+    }
+
+    /// Yazılan, uygulamanın tam olarak tanıdığı bir addır: listeden bir satır ok tuşlarıyla seçilmedikçe Enter (ve
+    /// [`CommandLine::space_submits`] ile boşluk) ilk öneriyi değil, yazılanı iletir. Uygulama bir adı komutun
+    /// yöntemiyle de tanıyabilir; önerinin kendi adı o yöntemi söylemez.
+    pub fn exact(mut self, exact: bool) -> Self {
+        self.exact = exact;
+        self
     }
 
     /// Boşluk Enter gibi çalışır: vurgulanan öneriyi çalıştırır, öneri yoksa
@@ -707,6 +717,7 @@ impl<'a, Message: Clone + 'a> From<CommandLine<'a, Message>> for Element<'a, Mes
             id,
             space_submits,
             escape_clears,
+            exact,
         } = line;
 
         let id = id.unwrap_or_else(widget::Id::unique);
@@ -749,6 +760,7 @@ impl<'a, Message: Clone + 'a> From<CommandLine<'a, Message>> for Element<'a, Mes
             panel: None,
             space_submits,
             escape_clears,
+            exact,
         })
     }
 }

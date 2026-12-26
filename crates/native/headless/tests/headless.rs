@@ -9,6 +9,14 @@ use kentos_commands::DrawingFont;
 use kentos_headless::{NewDrawing, Op, Session, catalog};
 use serde_json::{Value, json};
 
+#[path = "support/drawing_file.rs"]
+mod drawing_file;
+
+/// The drawing at `path` opened, a shared sample as the DXF it is written to (support/drawing_file.rs).
+fn open(path: &std::path::Path) -> Result<Session, kentos_headless::HeadlessError> {
+    Session::open(&drawing_file::drawing_file(path))
+}
+
 // The tests by topic.
 #[path = "headless/commands.rs"]
 mod commands;
@@ -71,8 +79,6 @@ mod package_leave;
 #[path = "headless/package_resources.rs"]
 mod package_resources;
 
-#[path = "headless/recover_cases.rs"]
-mod recover_cases;
 #[path = "headless/xref_network.rs"]
 mod xref_network;
 

@@ -33,7 +33,7 @@ pub struct ArchitectureFacts {
     pub units: Vec<UnitFacts>,
     /// Each dwelling unit's door: the walk from its outer side to the nearest storey exit (BYKHY 48/4).
     pub doors: Vec<DoorEscape>,
-    /// The building has an automatic sprinkler system, as the project's settings say (`.kcad` 226): the fire
+    /// The building has an automatic sprinkler system, as the project's settings say: the fire
     /// regulation's sprinklered distances are the ones read (BYKHY 48/2, Ek-5/B; docs/adr/8057 §53).
     #[serde(default)]
     pub sprinklers: bool,

@@ -17,7 +17,7 @@ def drawing():
 
 class BlockAttributeRenames(unittest.TestCase):
     def test_explicit_nested_scope_preserves_combined_component_and_one_undo(self):
-        d=cad.Document.open(ROOT/'fixtures/interaction/v1/block-parametric-component.kcad')
+        d=cad.Document.from_bytes((ROOT/'fixtures/interaction/v1/block-parametric-component.kcad').read_bytes())
         block=d.blocks()[0];before=d.to_bytes()
         attributes=[cad.AttributeDefinition.from_json(dict(block.to_json()['attributes'][0],tag='ODA'))]
         args=dict(operation='attributes',block=block.id,attributes=attributes,renames={'NO':'ODA'},rename_nested=True)
@@ -35,7 +35,7 @@ class BlockAttributeRenames(unittest.TestCase):
         d.undo();self.assertEqual(d.to_bytes(),before);d.redo();self.assertEqual(d.to_bytes(),after)
 
     def test_a_root_only_plan_cannot_authorize_nested_scope(self):
-        d=cad.Document.open(ROOT/'fixtures/interaction/v1/block-parametric-component.kcad')
+        d=cad.Document.from_bytes((ROOT/'fixtures/interaction/v1/block-parametric-component.kcad').read_bytes())
         block=d.blocks()[0];before=d.to_bytes()
         args=dict(operation='attributes',block=block.id,
                   attributes=[cad.AttributeDefinition.from_json(dict(block.to_json()['attributes'][0],tag='ODA'))],renames={'NO':'ODA'})

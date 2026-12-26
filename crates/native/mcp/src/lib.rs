@@ -1,5 +1,5 @@
 //! KentOS's MCP server (docs/adr/0133): the drawing commands of the command
-//! catalog, a drawing's queries and its `.kcad` files as tools an AI agent
+//! catalog, a drawing's queries and its DWG and DXF files as tools an AI agent
 //! calls over stdio, on the headless command host (`kentos-headless`).
 //!
 //! - [`Server::handle`] answers one JSON-RPC message: MCP 2026-07-28's

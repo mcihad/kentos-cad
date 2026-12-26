@@ -21,7 +21,8 @@
     { "click": [0, 0] },
     { "click": [10, 0] },
     { "click": [10, 10], "expect": { "points": 3 } },
-    { "key": "G", "note": "Seçenek harfi aracın kısayolundan önce gelir: G son noktayı geri alır, aracı yeniden başlatmaz.", "expect": { "tool": "polygon", "points": 2 } },
+    { "key": "G" },
+    { "key": "Enter", "note": "Seçenek harfi aracın kısayolundan önce gelir: G son noktayı geri alır, aracı yeniden başlatmaz.", "expect": { "tool": "polygon", "points": 2 } },
     { "click": [0, 10], "expect": { "points": 3 } },
     { "rightClick": [0, 10], "note": "Kısa sağ tık Enter'dır.", "expect": { "entities": 1, "points": 0, "tool": "polygon", "newest": { "kind": "polygon", "points": [[0, 0], [10, 0], [0, 10]] } } },
 

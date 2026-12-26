@@ -1,12 +1,28 @@
-# Dosya biçimleri: KCAD, DXF, DWG, PDF, NCZ ve paket
+# Dosya biçimleri: DWG, DXF, KentOS belgesi, PDF, NCZ ve paket
 
-Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'in bayt düzeni
-[kcad-v2.md](../specs/kcad-v2.md)'dedir. Kaydet DWG, DXF ve KCAD yazar (9501, aşağıda).
+Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Kaydet yalnız DWG ve DXF yazar
+(9501, 9502); içlerindeki KentOS belgesinin bayt düzeni [kcad-v2.md](../specs/kcad-v2.md)'dedir.
 
-## KCAD
+## `.kcad` dosyası yok (9502)
 
-- `.kcad` yalnız kayıt ve yükleme için sürümlü binary anlık görüntüdür; içinde veritabanı, sorgu indeksi ya da işlem
-  günlüğü yoktur. Tür uzantıdan bağımsız koklanır. Eski v1 JSON açılmaya devam eder. (0011)
+- 26 Aralık 2026'da sahibin kararıyla `.kcad` biçimi iptal edildi: program henüz dağıtılmadı, açılacak eski dosya yoktur.
+  Pencere, komut, Python, MCP ve eklenti `.kcad` ya da eski JSON proje dosyasını açmaz, yazmaz ve anmaz; Dosyayı kurtar
+  komutu (`file.recover`) kaldırıldı. Kaydet, blok yazma, paket ve yayın klasörü DWG ya da DXF yazar.
+- KentOS belgesinin kodlaması iç kodlama olarak kalır: Kaydet'in yazdığı DWG ve DXF onu taşır (9501), kurtarma kopyası
+  (`*.kurtarma`) onunla yazılır. Python'un `to_bytes` ve `from_bytes`'ı bellekteki durumdur, dosya değildir.
+- Ortak durumların kaynak çizimleri bağımsız üreteçlerin yazdığı belgelerdir (`fixtures/**/*.kcad`); kullanıcının açtığı
+  hâlleri yanlarındaki `.dxf`'tir (`cargo run -p kentos-headless --example ornek_dxf`).
+
+| Kanal | DWG ve DXF aç, kaydet | `.kcad` |
+|---|---|---|
+| Pencere | var | yok, karar |
+| Python (`Document.open`, `save`) | var | yok, karar |
+| MCP (`drawing.open`, `drawing.save`) | var | yok, karar |
+| Eklenti | yok: dosya işleri eklentiye kapalıdır | yok |
+
+## KentOS belgesinin kodlaması
+
+- Sürümlü binary anlık görüntüdür; içinde veritabanı, sorgu indeksi ya da işlem günlüğü yoktur. (0011)
 - Yük KentOS CBOR profilidir ve belirlenimlidir: en kısa tam sayı, sıralı anahtar, float her zaman binary64. Okuyucu
   katıdır; bilinmeyen zorunlu uzantı açık hatadır. (0025)
 - Sınırlar: yük 2³⁰ bayt, derinlik 64, dizi ve harita 2²⁴ öğe. (0025)
@@ -24,7 +40,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 - Okuyucunun birim, düzlem, blok, katman ve kâğıt kararları raporun yapılı bir bölümündedir. (1010)
 - Çoklu çizginin kaybı (genişlik, düşey kenar) açık kabul ister; kabul “Kabul et ve içe aktar” düğmesinin basışıdır.
   Pasif düğme nedenini yanında söyler. (0588, 9405)
-- Aç, yeni proje gerektirmeden KCAD, DWG, DXF ve NCZ açar; dış dosya kendi çiziminde açılır ve ilk kayıt
+- Aç, yeni proje gerektirmeden DWG, DXF ve NCZ açar; dış dosya kendi çiziminde açılır ve ilk kayıt
   yeni bir dosya adı sorar. (0624, 9501)
 - Dışa aktarma kaybı denetimi (`file.exchange.check`) dosyayı bir kopyadan yazıp boş bir kopyaya geri okur; köşe konumu,
   eğri biçimi, uzunluk ve alan ayrı ölçülür, anlamsal kayıp ayrıca sayılır. Açık çizim değişmez. (1660, 1096)
@@ -48,8 +64,8 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 
 ## DWG ve DXF'e kaydetmek (9501)
 
-- Kaydet ve Farklı kaydet DWG, DXF ve KCAD yazar; yeni çizimde ilk önerilen DWG'dir. Dosya iki şeyi birlikte taşır: her
-  programın okuduğu sıradan nesneler ve kök sözlüğün `KENTOS` sözlüğünde `.kcad` belgesinin bütün baytları (`BELGE` künyesi ve
+- Kaydet ve Farklı kaydet DWG ve DXF yazar; yeni çizimde ilk önerilen DWG'dir. Dosya iki şeyi birlikte taşır: her
+  programın okuduğu sıradan nesneler ve kök sözlüğün `KENTOS` sözlüğünde KentOS belgesinin bütün baytları (`BELGE` künyesi ve
   256 KiB'lik `BELGE_0001`… parçaları).
 - Künyede çizimin dosyadan geri okunan hâlinin özeti durur (sayılar 7 ondalıkla). Açarken özet yeniden hesaplanır: aynıysa
   belge KentOS verisidir ve birebir döner; değişikse çizim başka programın bıraktığı hâliyle açılır ve bu söylenir. Nesne nesne
@@ -61,10 +77,13 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
   yazılmaz. Farklı kaydet kaynağın yanında “<ad> (KentOS)” önerir. NCZ yalnız okunur.
 - Öbür programların eksik ya da farklı göreceği veriler türleriyle bir kez, liste değişince yeniden söylenir; Python ve MCP'de
   cevabın `report`'undadır.
+- Çizgi tiplerinin ve yazı stillerinin gömülü SHX dosyaları çizimin yanına yazılır. Yazılamayanı (bozuk dosya, dosyada
+  olmayan şekil, klasörde aynı adlı başka dosya) kayıt durdurmaz: atlanır ve raporda söylenir, çizim onu kendi içinde korur.
+  Dışa aktarma aynı durumda reddeder.
 - Dış başvurunun kendi nesneleri DWG'ye yazılmaz, yalnız adı ve yolu yazılır; yazım denetimi onları saymaz.
 - Ölçüm (26 Aralık 2026, release, 13th Gen Intel(R) Core(TM) i5-13500, 100.000 çizgi; tek koşu): DWG kaydet 2,2 sn, aç 0,8 sn, 3,8 MB; DXF kaydet
   1,3 sn, aç 0,6 sn, 33 MB. Kayıt arayüz iş parçacığında koşmaz ve durdurulur. (`cad_save::timing`)
-- Kurtarma kopyası KCAD kalır. Dışa aktarma ayrı iştir ve KentOS belgesini taşımaz.
+- Kurtarma kopyası KentOS belgesinin kodlamasıyla yazılır. Dışa aktarma ayrı iştir ve KentOS belgesini taşımaz.
 - Sınama: `fixtures/kcad/v2`'nin bütün çizimleri DXF ve DWG'ye yazılıp birebir geri açılır; kodekle üç sürümde yeniden kaydedilen
   sekiz çizim de belgesini korur. Başka bir CAD programında denenmedi (DWG-07).
 

@@ -14,7 +14,7 @@ Steps:
 - ``command``: a catalog command and its input; ``"$name"`` in the input is the persistent id an earlier step bound;
   ``as`` binds the output's ``uid`` (a name) or its ``created`` ids (a list).
 - ``undo``: the drawing's undo; the step's name it must say.
-- ``reopen``: the drawing written to ``.kcad`` bytes and read back.
+- ``reopen``: the drawing saved and read back.
 - ``expect``: after the step, ``objects`` (named objects' fields, numbers to 1e-9 m), ``measures`` (area and length
   from the source geometry) and ``count`` (objects in the drawing).
 

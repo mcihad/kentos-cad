@@ -263,7 +263,7 @@ fn discovery_readonly_plan_numeric_sources_stable_members_and_save_open() {
         made["set"].as_str().unwrap()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("dimensions.kcad");
+    let path = dir.join("dimensions.dxf");
     tool(
         &mut server,
         "drawing.save",

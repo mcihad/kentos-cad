@@ -166,7 +166,7 @@ impl Copies {
     }
 }
 
-/// The project file's name: `name`, else the drawing's, with `.kcad`.
+/// The project file's name: `name`, else the drawing's; a DWG unless the name says DXF.
 fn file_name(input: &PackageProject, doc: &Document) -> Result<String, Refused> {
     let given = input.name.as_deref().map(str::trim);
     let base = match given {
@@ -200,10 +200,10 @@ fn file_name(input: &PackageProject, doc: &Document) -> Result<String, Refused> 
             }
         }
     };
-    let name = if base.to_lowercase().ends_with(".kcad") {
+    let name = if crate::cad_save::CadFile::of(Path::new(&base)).is_some() {
         base
     } else {
-        format!("{base}.kcad")
+        format!("{base}.dwg")
     };
     if name.chars().count() > MAX_PACKAGE_NAME {
         return Err(refuse(
@@ -426,10 +426,12 @@ fn plan_at(
             "path",
         )
     })?;
-    let project = kentos_kcad::encode_verified(&packed).map_err(|e| {
+    let kind = crate::cad_save::CadFile::of(Path::new(&name))
+        .ok_or_else(|| refuse(codes::INVALID_FILE_PATH, crate::cad_save::NOT_SAVED, "name"))?;
+    let project = crate::cad_save::of_snapshot(packed, kind).map_err(|e| {
         refuse(
             codes::FILE_UNWRITABLE,
-            format!("paketin projesi KCAD v2'ye yazılamadı: {e}"),
+            format!("paketin projesi yazılamadı: {}", e.message),
             "path",
         )
     })?;

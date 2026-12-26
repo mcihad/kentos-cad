@@ -22,7 +22,11 @@ impl App {
             .header(self.menu_header());
         for (i, nav) in NAV.iter().enumerate() {
             let current = s.focus == Some(Focus::Nav(i));
-            let entry = Entry::new(nav.icon, nav.label, self.nav_line(nav)).current(current);
+            let icon = nav.icon.unwrap_or_else(|| match nav.target {
+                Target::Command(id) => catalog().get(id).map_or(Icon::Document, |c| c.icon),
+                Target::Pane(_) => Icon::Document,
+            });
+            let entry = Entry::new(icon, nav.label, self.nav_line(nav)).current(current);
             let entry = match nav.target {
                 Target::Command(id) => {
                     let entry = entry
@@ -106,9 +110,9 @@ impl App {
         }
         match nav.label {
             "Yeni" => "Bina projesi: metre, 1:100, yerel koordinatlar".to_owned(),
-            "Aç" => ".kcad çizim dosyası".to_owned(),
+            "Aç" => "DWG, DXF ya da NCZ çizimi".to_owned(),
             "Kaydet" => self.save_where(),
-            "Farklı kaydet" => "Yeni bir .kcad dosyasına".to_owned(),
+            "Farklı kaydet" => "Yeni bir DWG ya da DXF dosyasına".to_owned(),
             "İçe aktar" => "DWG, DXF, NCZ, PDF".to_owned(),
             "Dışa aktar" => "DWG, DXF, PDF".to_owned(),
             "Yazdır ve pafta" => "Pafta düzeni ve çıktı".to_owned(),

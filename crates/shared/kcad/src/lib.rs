@@ -43,7 +43,6 @@ mod encode;
 mod error;
 mod header;
 mod opening;
-pub mod salvage;
 mod schemas;
 mod space;
 mod watch;

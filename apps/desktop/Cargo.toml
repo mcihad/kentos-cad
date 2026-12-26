@@ -28,7 +28,7 @@ kentos-num = { path = "../../crates/shared/num" }
 kentos-launch = { path = "../../crates/native/launch" }
 kentos-ui = { path = "../../crates/ui", default-features = false, features = ["fonts", "snapshot"] }
 kentos-commands = { path = "../../crates/shared/commands", default-features = false }
-# The project file, .kcad v2 (docs/specs/kcad-v2.md, docs/adr/0025): the shared codec.
+# The KentOS document a DWG or DXF keeps, and a crash copy's (docs/specs/kcad-v2.md, docs/adr/9501): the shared codec.
 kentos-kcad = { path = "../../crates/shared/kcad" }
 # The drawing document (docs/adr/0020).
 kentos-domain = { path = "../../crates/native/domain" }

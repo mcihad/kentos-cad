@@ -74,7 +74,6 @@ pub(crate) mod python;
 pub(crate) mod python_personal;
 pub(crate) mod python_setup;
 pub(crate) mod recent;
-pub(crate) mod recover_file;
 pub mod recovery;
 pub mod review_window;
 pub(crate) mod ribbon_bar;

@@ -67,7 +67,7 @@ fn refused(app: &mut App) {
 fn relaxed(app: &mut App) {
     drawn(app);
     rectangle(app);
-    let _ = app.update(Message::RibbonTab("modify"));
+    let _ = app.update(Message::RibbonTab("parametric"));
     let _ = app.update(Message::Run("constraint.relaxNext"));
     let top = middle(app, 3);
     click(app, top);

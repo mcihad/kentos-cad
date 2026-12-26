@@ -40,7 +40,7 @@ class ShxTexts(unittest.TestCase):
     def issues(self, doc, code):
         query = cad.command('file.preflight.sheets')
         with tempfile.TemporaryDirectory(prefix='kentos-shx-text-') as folder:
-            request = query.input_type.from_json(dict(drawing=str(Path(folder) / 'source.kcad')))
+            request = query.input_type.from_json(dict(drawing=str(Path(folder) / 'source.dxf')))
             reports = [query.run(doc, request, op=op).unwrap() for op in ['plan', 'execute']]
             self.assertEqual(reports[0].to_json(), reports[1].to_json())
         return [i for i in reports[0].issues if i.code == code]

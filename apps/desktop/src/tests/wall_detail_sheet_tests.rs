@@ -64,9 +64,9 @@ fn sheet(scale: f64) -> Value {
 fn walls_on_sheets(dir: &std::path::Path) -> App {
     let project = json!({ "name": "Duvar", "srid": 0, "drawingUnit": "m", "plotScale": 100 });
     let choices = kentos_headless::new_drawing(&project).expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("duvar.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("duvar.dxf");
+    made.save(Some(&path)).expect("written");
     let (mut app, _) = App::boot(None);
     let doc = Document::read(&path).expect("opens");
     let task = app.update(Message::Opened(Some(Ok(Box::new(doc)))));

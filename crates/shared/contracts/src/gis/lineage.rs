@@ -1,7 +1,7 @@
 //! What an object came from (docs/adr/0598): a split's pieces from the object split, a merge's object from the
 //! ones merged into it. The drawing keeps the records in its undo history (a split undone takes its records with
 //! it) and a bound layer's write puts the records of the objects it writes beside its rows, in the same transaction
-//! (`kentos_lineage`). A project setting (`.kcad` schema 101, `lineage`), in the order the steps made them.
+//! (`kentos_lineage`). A project setting (`lineage`), in the order the steps made them.
 
 use serde::{Deserialize, Serialize};
 

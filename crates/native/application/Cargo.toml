@@ -69,3 +69,5 @@ serde_json = { workspace = true }
 # The command catalog (tests/catalog.rs) needs the contracts' JSON Schema feature, as
 # the server's catalog test does.
 kentos-commands = { path = "../../shared/commands", default-features = false, features = ["schema"] }
+# A source drawing written as the DXF a user has (tests/all/xrefs.rs, review_take.rs).
+kentos-headless = { path = "../headless" }

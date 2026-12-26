@@ -3,16 +3,14 @@ at its own size and turn as the window's tool does; a second size leaves the fir
 the required extension `kentos.symbol-places` (read back by the independent reader); as a drawing the symbol is
 objects of its own; a line symbol is refused with the command's words."""
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
+from drawing_files import read_file  # the independent reader of a saved file
 from kentos import cad
 from kentos.cad.errors import CommandFailed
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'tools/kcad'))
-import kcad  # Independent saved-file reader.
 
 TREE = 'genel.nokta.doga.agac'
 
@@ -28,9 +26,9 @@ class SymbolPlace(unittest.TestCase):
         self.assertEqual((a.symbol, a.symbol_place.size, a.symbol_place.angle), (TREE, 3.0, 30.0))
         self.assertEqual((b.symbol_place.size, b.symbol_place.unit), (6.0, cad.types.SymbolSizeUnit.PAPER))
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'semboller.kcad'
+            path = Path(tmp) / 'semboller.dxf'
             doc.save(path)
-            header, written = kcad.read(path.read_bytes())
+            header, written = read_file(path)
             self.assertEqual(header['extensions'], ['kentos.symbol-places'])
             places = [e.get('symbolPlace') for e in written['entities'] if e.get('symbol') == TREE]
             self.assertEqual(places, [{'size': 3.0, 'unit': 'paper', 'angle': 30.0}, {'size': 6.0, 'unit': 'paper'}])

@@ -1,5 +1,5 @@
-//! Saving and opening a large drawing on the desktop, measured (docs/adr/0025, 0030): the app's own save (`saving::write_shared`: the
-//! verified KCAD v2 bytes through a temporary file, flushed and read back)
+//! Saving and opening a large drawing on the desktop, measured (docs/adr/0025, 0030): the app's own save (`saving::write_cad`: the
+//! drawing as a DWG with its KentOS document, through a temporary file, flushed and read back)
 //! and open (`Document::read`: the file read, decoded and made the
 //! document), for drawings of parcels with 20 vertices, three attributes and
 //! a label (`crates/shared/kcad/tests/measure.rs`), up to about 100 MB.
@@ -12,12 +12,12 @@
 //!
 //! ```text
 //! KENTOS_PERF_LABEL=before KENTOS_PERF_OUT=docs/perf \
-//!   cargo test --release -p kentos-desktop perf::kcad -- --ignored --nocapture --test-threads=1
+//!   cargo test --release -p kentos-desktop perf::files_saved -- --ignored --nocapture --test-threads=1
 //! ```
 //!
 //! `KENTOS_PERF_SIZES` (parcels, comma separated) and `KENTOS_PERF_RUNS`
 //! change what is measured; `KENTOS_PERF_OUT` writes
-//! `kcad-desktop-<label>-<date>.{json,md}` there instead of printing.
+//! `cad-desktop-<label>-<date>.{json,md}` there instead of printing.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -273,7 +273,7 @@ fn ms(t: Instant) -> f64 {
 
 /// One operation in this process: `save:<n>:<file>` or `open:<n>:<file>`; prints one line of JSON.
 #[test]
-#[ignore = "run by perf::kcad in a process of its own"]
+#[ignore = "run by perf::files_saved in a process of its own"]
 fn child() {
     let Ok(task) = std::env::var("KENTOS_PERF_CHILD") else {
         return;
@@ -300,8 +300,8 @@ fn child() {
             let t = Instant::now();
             // As the app saves (docs/adr/0654): the objects shared with the document, not copied.
             let (head, objects) = model.to_snapshot_v2_shared();
-            drop(model);
-            crate::saving::write_shared(
+            crate::saving::write_cad(
+                &model,
                 &head,
                 &objects,
                 &file,
@@ -448,7 +448,7 @@ fn median(mut xs: Vec<f64>) -> f64 {
 
 #[test]
 #[ignore = "a measurement, run by hand in release mode"]
-fn kcad() {
+fn files_saved() {
     let sizes: Vec<usize> = std::env::var("KENTOS_PERF_SIZES")
         .unwrap_or_else(|_| "25000,50000,100000,200000".into())
         .split(',')
@@ -464,7 +464,7 @@ fn kcad() {
     std::fs::create_dir_all(&dir).expect("a folder for the files");
     let mut rows = Vec::new();
     for &n in &sizes {
-        let file = dir.join(format!("olcum-{n}.kcad"));
+        let file = dir.join(format!("olcum-{n}.dwg"));
         let mut all = Vec::new();
         for run in 1..=runs {
             let _ = std::fs::remove_file(&file);
@@ -507,7 +507,7 @@ fn kcad() {
     };
     let mut md = vec![
         format!(
-            "# KCAD v2 masaüstünde kaydet ve aç: {label} ({date}, {commit}{})",
+            "# DWG masaüstünde kaydet ve aç: {label} ({date}, {commit}{})",
             if dirty {
                 ", kaydedilmemiş değişiklikle"
             } else {
@@ -519,7 +519,7 @@ fn kcad() {
             "{machine}, `--release` (lto thin). {runs} koşu, her hücre ortanca. Test `apps/desktop/src/perf.rs`: her işlem kendi sürecinde çalışır, bellek o sürecin en yüksek yerleşik belleğinin (VmHWM) işlemden önceki düzeyin üstündeki payıdır. Dosyalar `.run/perf`'e yazılır (yerel disk, `fsync` dahil)."
         ),
         String::new(),
-        "Çizim: parsel başına 20 köşeli bir alan, üç öznitelik ve etiket, tek katman (`crates/shared/kcad/tests/measure.rs` ile aynı). “Arayüzde” kaydın arayüz iş parçacığındaki payıdır (nesneleri paylaşan kopya `Document::clone`); “yazma” kaydın kendi iş parçacığındaki payıdır: anlık görüntü, doğrulamalı kodlama, geçici dosya, `fsync`, geri okuma ve yer değiştirme (`saving::write_shared`; nesneler kopyalanmadan). “Açma” dosyanın okunması, çözülmesi ve belgenin kurulmasıdır (`Document::read`); “sahne” ilk karenin arayüz iş parçacığında kurulan sahnesidir (çizgiler ve eğriler, bütün çizim görünürken).".to_owned(),
+        "Çizim: parsel başına 20 köşeli bir alan, üç öznitelik ve etiket, tek katman (`crates/shared/kcad/tests/measure.rs` ile aynı). “Arayüzde” kaydın arayüz iş parçacığındaki payıdır (nesneleri paylaşan kopya `Document::clone`); “yazma” kaydın kendi iş parçacığındaki payıdır: anlık görüntü, doğrulamalı kodlama, DWG'nin yazılıp geri okunması, geçici dosya, `fsync`, geri okuma ve yer değiştirme (`saving::write_cad`; nesneler kopyalanmadan). “Açma” dosyanın okunması, çözülmesi ve belgenin kurulmasıdır (`Document::read`); “sahne” ilk karenin arayüz iş parçacığında kurulan sahnesidir (çizgiler ve eğriler, bütün çizim görünürken).".to_owned(),
         String::new(),
         "| Parsel | Dosya | Arayüzde | Yazma | Kayıtta bellek artışı | Açma | Açışta bellek artışı | Sahne | Açık çizimle süreç |".to_owned(),
         "|---|---|---|---|---|---|---|---|---|".to_owned(),
@@ -540,7 +540,7 @@ fn kcad() {
     }
     match std::env::var("KENTOS_PERF_OUT") {
         Ok(out) => {
-            let base = root.join(out).join(format!("kcad-desktop-{label}-{date}"));
+            let base = root.join(out).join(format!("cad-desktop-{label}-{date}"));
             std::fs::write(
                 base.with_extension("json"),
                 format!("{}\n", serde_json::to_string_pretty(&report).expect("JSON")),

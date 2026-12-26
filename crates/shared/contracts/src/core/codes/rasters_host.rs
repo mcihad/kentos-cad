@@ -55,7 +55,7 @@ codes! {
     /// A point beyond what the project's system reaches (docs/adr/0256 §4).
     OUT_OF_SYSTEM = "out_of_system", Host, false, "Ölçülen yerin bir noktası projenin sisteminin ulaştığı yerin dışında.";
     /// A file that cannot be read, or is not a KentOS drawing.
-    FILE_UNREADABLE = "file_unreadable", Host, false, "Dosya okunamadı ya da bir KentOS çizimi (.kcad) değil.";
+    FILE_UNREADABLE = "file_unreadable", Host, false, "Dosya okunamadı ya da DWG, DXF veya NCZ çizimi değil.";
     // Veri çıkarımı (docs/adr/1030).
     /// A data extraction recipe against its rules: an empty name, an unknown kind, a column, a sort or a join.
     INVALID_EXTRACTION_RECIPE = "invalid_extraction_recipe", Failed, false, "Veri çıkarımı tarifi kurallarına uymuyor: adı, türleri, sütunları, sıralaması ya da eşlemesi.";
@@ -108,8 +108,6 @@ codes! {
     BAD_PLOT_ASSIGNMENT = "bad_plot_assignment", Failed, false, "Atamanın hedefi tek olmalı; atanan kalem ya da stil tabloda bulunmalı.";
     /// What a plot style table's reading could not carry as the table's own pens plot it.
     PLOT_STYLE_LOSSES = "plot_style_losses", Warning, false, "Tablonun bazı alanları KentOS'ta aynı basılmıyor; rapor her birini adıyla söylüyor.";
-    /// An old v1 file a save would write over.
-    LEGACY_FILE = "legacy_file", Host, false, "Eski (v1) çizimin üzerine yazılmaz; kaydı yeni bir yola yapın.";
     /// A save with nowhere to go.
     NO_PATH = "no_path", Host, false, "Kaydın gideceği yol yok; bir dosya yolu verin.";
     /// The drawing refuses it as it is: a group is open.

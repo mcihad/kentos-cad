@@ -228,12 +228,7 @@ fn the_parking_and_shelter_tables_count_the_units_against_the_drawing() {
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let fresh = building(10, true);
         let doc = &fresh.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(
-            std::path::Path::new(&out).join("otopark-siginak.kcad"),
-            bytes,
-        )
-        .expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("otopark-siginak.dxf")).expect("written");
     }
 }
 

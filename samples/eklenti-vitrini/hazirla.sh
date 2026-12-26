@@ -18,5 +18,5 @@ cat <<SAY
 
 Hazır. KentOS Mimari'yi örnek çizimle açmak için:
   KENTOS_EXTENSIONS_CATALOG=$out/katalog KENTOS_EXTENSIONS_DIR=$out/eklentiler \\
-    cargo run -p kentos-cad --bin kentos-cad -- $here/vitrin.kcad
+    cargo run -p kentos-cad --bin kentos-cad -- $here/vitrin.dwg
 SAY

@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 import kentos.cad as cad
+from drawing_files import write_drawing
 
 ROOT = Path(__file__).resolve().parents[2]
 EDITS = ROOT / "fixtures/interaction/v1/edits.kcad"
@@ -25,8 +26,8 @@ class DrawingCompare(unittest.TestCase):
         cad.line.create(new, layer_id=new.active_layer, a=(0, 0), b=(1, 0))
         cad.line.create(new, layer_id=new.active_layer, a=(0, 0.005), b=(1, 0.005))
         with tempfile.TemporaryDirectory() as folder:
-            baseline = Path(folder) / "baseline.kcad"
-            baseline.write_bytes(old.to_bytes())
+            baseline = Path(folder) / "baseline.dxf"
+            write_drawing(baseline, old.to_bytes())
             against = cad.FileCompareAgainst(path=str(baseline))
             before = new.info()
             default = cad.drawing.compare(new, against=against)
@@ -49,8 +50,8 @@ class DrawingCompare(unittest.TestCase):
         new = cad.Document.new("Dış sürüm", drawing_unit="m")
         new_line = cad.line.create(new, layer_id=new.active_layer, a=(100, 0), b=(101, 0), attrs={"sourceHandle":"AB"})
         with tempfile.TemporaryDirectory() as folder:
-            baseline = Path(folder) / "baseline.kcad"
-            baseline.write_bytes(old.to_bytes())
+            baseline = Path(folder) / "baseline.dxf"
+            write_drawing(baseline, old.to_bytes())
             got = cad.drawing.compare(new, against=cad.FileCompareAgainst(path=str(baseline)),
                 match_search=cad.DrawingMatchSearch(search=0.001, key="sourceHandle"))
             candidate = got.match_candidates[0]
@@ -64,8 +65,8 @@ class DrawingCompare(unittest.TestCase):
         doc = cad.Document.new("Revizyon paftası", drawing_unit="mm")
         cad.sheets.edit(doc, ops=[dict(op="addSheet", sheet=sheet)])
         with tempfile.TemporaryDirectory() as folder:
-            baseline = Path(folder) / "baseline.kcad"
-            baseline.write_bytes(doc.to_bytes())
+            baseline = Path(folder) / "baseline.dxf"
+            write_drawing(baseline, doc.to_bytes())
             with doc.group("Görünüş ölçeği"):
                 cad.sheets.edit(doc, ops=[dict(op="setViewport", id="viewport", ratio=dict(paper=1, model=20))])
             before = doc.info()
@@ -96,12 +97,12 @@ class DrawingCompare(unittest.TestCase):
 
     def test_a_file_and_the_refusals(self) -> None:
         doc = cad.Document.from_bytes((REVISIONS / "ayni.kcad").read_bytes())
-        got = cad.drawing.compare(doc, against=cad.FileCompareAgainst(path=str(REVISIONS / "tasindi.kcad")))
+        got = cad.drawing.compare(doc, against=cad.FileCompareAgainst(path=str(REVISIONS / "tasindi.dxf")))
         self.assertEqual((got.changed, got.added, got.removed, got.same), (1, 1, 1, 5))
         cases = [
             (cad.HistoryCompareAgainst(steps=1), "no_such_step"),
-            (cad.FileCompareAgainst(path="goreli.kcad"), "invalid_file_path"),
-            (cad.FileCompareAgainst(path=str(REVISIONS / "yok.kcad")), "file_not_found"),
+            (cad.FileCompareAgainst(path="goreli.dxf"), "invalid_file_path"),
+            (cad.FileCompareAgainst(path=str(REVISIONS / "yok.dxf")), "file_not_found"),
         ]
         for against, code in cases:
             with self.subTest(code=code):

@@ -1,4 +1,4 @@
-# M44 3. bölüm (docs/adr/8044 §6), on fixtures/arch/v1/facade-building.kcad: the roof, a chimney typed
+# M44 3. bölüm (docs/adr/8044 §6), on fixtures/arch/v1/facade-building.dxf: the roof, a chimney typed
 # at (5.2, 6.5) and a vent at (9.5, 2); Görünüş çıkar on the north mark, placed right of the plan: the chimney over the
 # ridge (its front face from where it meets the roof, the ridge hidden behind it), the vent over the roof, their tops
 # among the levels.

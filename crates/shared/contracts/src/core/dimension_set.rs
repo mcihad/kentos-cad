@@ -198,7 +198,7 @@ pub struct DimensionSet {
     pub id: DimensionSetId,
     pub wall: EntityId,
     /// The straight edge of the wall's path measured: vertex `edge` to `edge + 1` (a closed wall's last edge back to
-    /// its first vertex; docs/adr/0700). None: a two-point wall's only edge, as before (KCAD schema 113).
+    /// its first vertex; docs/adr/0700). None: a two-point wall's only edge, as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub edge: Option<u32>,

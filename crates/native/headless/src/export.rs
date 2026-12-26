@@ -12,7 +12,7 @@ use kentos_domain::Document;
 use kentos_project::format::Format;
 
 /// Shared wording for the desktop's preview and the native export report.
-pub const DXF_SPACE_CHOICES_WARNING: &str = "Mahal ad/kullanım listeleri ve kat numara önekleri DXF'e yazılmaz; yeniden açıldığında öneri olarak gelmez. Bu proje tercihlerini Kaydet'in yazdığı KCAD, DWG ve DXF dosyaları korur.";
+pub const DXF_SPACE_CHOICES_WARNING: &str = "Mahal ad/kullanım listeleri ve kat numara önekleri DXF'e yazılmaz; yeniden açıldığında öneri olarak gelmez. Bu proje tercihlerini Kaydet'in yazdığı DWG ve DXF dosyaları korur.";
 
 /// Objects by layer: the tree's order, then layers the tree does not have
 /// (their objects go to DXF layer 0), empty ones left out.
@@ -146,7 +146,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             severity: Some(kentos_commands::ReportSeverity::Warning), details: Vec::new(),
             what: "İlişkili duvar ölçü grubu".into(),
             count: u32::try_from(recipe_count).unwrap_or(u32::MAX),
-            reason: "Ölçülerin mevcut geometrisi yazıldı; duvar ölçü grubunun kaynak tarifi ve otomatik üye ekleme/kaldırma davranışı DXF'e yazılmaz. Grubu Kaydet'in yazdığı KCAD, DWG ve DXF dosyaları korur.".into(),
+            reason: "Ölçülerin mevcut geometrisi yazıldı; duvar ölçü grubunun kaynak tarifi ve otomatik üye ekleme/kaldırma davranışı DXF'e yazılmaz. Grubu Kaydet'in yazdığı DWG ve DXF dosyaları korur.".into(),
             lines: Vec::new(),
         });
     }
@@ -169,7 +169,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             details: Vec::new(),
             what: "Birincil olmayan tasarım seçeneği".into(),
             count: u32::try_from(left_out_options).unwrap_or(u32::MAX),
-            reason: "Çizim her kümenin birincil seçeneğini gösterir; öbür seçeneklerin nesneleri DXF'e yazılmadı, seçenek kümeleri de yazılmaz. Seçenekleri Kaydet'in yazdığı KCAD, DWG ve DXF dosyaları korur.".into(),
+            reason: "Çizim her kümenin birincil seçeneğini gösterir; öbür seçeneklerin nesneleri DXF'e yazılmadı, seçenek kümeleri de yazılmaz. Seçenekleri Kaydet'in yazdığı DWG ve DXF dosyaları korur.".into(),
             lines: Vec::new(),
         });
     }
@@ -219,7 +219,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             details: Vec::new(),
             what: "Oda modülü örneği".into(),
             count: u32::try_from(instances.len()).unwrap_or(u32::MAX),
-            reason: "Örneklerin nesneleri çizildiği gibi yazıldı; modülün kaynak tanımı, örneklerin bağı, yerel istisnaları ve numara kuralı DXF'e yazılmaz. Modülü Kaydet'in yazdığı KCAD, DWG ve DXF dosyaları korur.".into(),
+            reason: "Örneklerin nesneleri çizildiği gibi yazıldı; modülün kaynak tanımı, örneklerin bağı, yerel istisnaları ve numara kuralı DXF'e yazılmaz. Modülü Kaydet'in yazdığı DWG ve DXF dosyaları korur.".into(),
             lines: Vec::new(),
         });
     }

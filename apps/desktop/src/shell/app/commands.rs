@@ -184,19 +184,35 @@ impl App {
         said.or_else(|| self.selection_misfit(id))
     }
 
+    /// Whether the line holds a whole name [`run_typed`](Self::run_typed) knows: Enter runs what it names, not the
+    /// list's first row, which cannot say a tool's method. What is typed while a command runs is that command's.
+    pub(crate) fn typed_exactly(&self) -> bool {
+        let text = self.command_input.trim();
+        !text.is_empty()
+            && !self.session.is_running()
+            && !self.session.grip_active()
+            && (crate::keymap::active().command_named(text).is_some()
+                || crate::alias_profile::classic().find(text).is_some()
+                || crate::module_names::names().find(text).is_some()
+                || catalog().method_by_alias(text).is_some()
+                || matches!(
+                    crate::typed_names::named(text, self.sheet_tab),
+                    crate::typed_names::Named::One(_, false)
+                ))
+    }
+
     /// A name typed in the command line: an alias, the command's name or its
     /// title. A tool started from there gets the keyboard for the drawing.
     pub(crate) fn run_typed(&mut self, text: &str) -> Task<Message> {
         if text.is_empty() {
             return Task::none();
         }
-        // The program's own names first (module_names.rs, docs/adr/8002): PENCERE is the window.
-        if let Some(task) = self.run_module_name(text) {
+        // The user's own names, then the standard command names (alias_profile.rs, docs/adr/9504).
+        if let Some(task) = self.run_profile_name(text) {
             return task;
         }
-        // Klasik CAD komut adları, when the preference is on (alias_profile.rs, docs/adr/0282):
-        // the profile holds no name of KentOS's, which keep their meaning.
-        if let Some(task) = self.run_profile_name(text) {
+        // The program's own names (module_names.rs, docs/adr/8002): PENCERE is the window.
+        if let Some(task) = self.run_module_name(text) {
             return task;
         }
         // A tool's method by its own name (DOR: Ölçülendirme as Koordinat; docs/adr/0147 §7),

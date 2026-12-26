@@ -36,7 +36,7 @@ pub(crate) fn opened(app: &mut App) {
         .join("../../fixtures/interaction/v1/attachments.kcad");
     let doc = Document::new(snapshot, Some(path)).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
-    app.tab = "data";
+    app.tab = "insert";
     app.command_expanded = false;
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
@@ -80,7 +80,7 @@ fn rollover(app: &mut App) {
 /// Bilgi on 101/5: the layer's card, its photos, the deed and the address, the actions.
 fn card(app: &mut App) {
     opened(app);
-    app.tab = "map";
+    app.tab = "insert";
     run(app, "tool.identify");
     click(app, [-6.0, 2.0]);
     app.photos_now();
@@ -90,7 +90,7 @@ fn card(app: &mut App) {
 /// Bilgi on a photo's point: the Fotoğraflar layer's card.
 fn photo_card(app: &mut App) {
     opened(app);
-    app.tab = "map";
+    app.tab = "insert";
     run(app, "tool.identify");
     click(app, [8.0, 17.5]);
     app.photos_now();

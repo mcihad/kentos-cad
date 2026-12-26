@@ -338,7 +338,7 @@ mod tests {
         assert!(first.enabled && first.revealable);
         assert!(first.detail.contains(" › "), "{}", first.detail);
         let _ = app.update(Message::RibbonSearchReveal(0));
-        assert_ne!(app.tab, "file");
+        assert_eq!(app.tab, "home");
         assert_eq!(app.ribbon_flash, Some("tool.rotate"));
         assert!(app.ribbon_search.is_empty());
         let _ = app.update(Message::RibbonFlashEnd("tool.rotate"));

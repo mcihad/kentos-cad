@@ -39,7 +39,7 @@ def run_fixture(fx):
  for case in fx['cases']:
   try:
    with tempfile.TemporaryDirectory(prefix='kentos-preflight-python-') as name:
-    root=Path(name);doc=source(fx,case,root);before=doc.to_bytes();files=sorted(p.relative_to(root).as_posix() for p in root.rglob('*'));inp=wrapper.input_type.from_json(dict(drawing=str(root/'source.kcad'),sheets=['ground'])|case.get('input',{}))
+    root=Path(name);doc=source(fx,case,root);before=doc.to_bytes();files=sorted(p.relative_to(root).as_posix() for p in root.rglob('*'));inp=wrapper.input_type.from_json(dict(drawing=str(root/'source.dxf'),sheets=['ground'])|case.get('input',{}))
     first=None
     for op in ['plan','execute']:
      result=wrapper.run(doc,inp,op=op)

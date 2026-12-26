@@ -91,7 +91,7 @@ derleme dağıtılmaz (TODOS.md `NCZ-01`).
 Bozuk/kötücül girdide panic yok; boyut, nesting/karmaşıklık ve iptal sınırı vardır.
 CRS sorulur, kayıp raporlanır, import tek undo olur; okuyucu fixture'larla ve
 bağımsız başvuruyla sınanır. Ayrıntı ADR 0009. Dosyanın dediği koordinat sistemi gösterilir, projeninkinden başkaysa içe aktarma kapalıdır,
-dönüşüm yoktur. Proje dosyası değişim biçimi değildir: kodek `crates/shared/kcad`,
+dönüşüm yoktur. Kaydet DWG ve DXF yazar; içlerindeki KentOS belgesinin kodeki `crates/shared/kcad`,
 spesifikasyon `docs/specs/kcad-v2.md`, karar ADR 0025; değişiklik spesifikasyon,
 `fixtures/kcad/v2` (bağımsız Python yazıcısıyla), Rust kodeği ve `tools/kcad/kcad.py`
 ile birlikte yapılır.

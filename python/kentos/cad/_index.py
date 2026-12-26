@@ -238,7 +238,6 @@ COMMANDS: dict[str, Any] = {
     "file.preflight.sheets": file.preflight.sheets,
     "file.publish.sheets": file.publish.sheets,
     "file.publish.status": file.publish.status,
-    "file.recover": file.recover,
     "file.review.package": file.review.package,
 }
 """The command id → its wrapper (``kentos.cad.polygon.create`` …)."""

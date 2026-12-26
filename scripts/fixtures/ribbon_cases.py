@@ -21,8 +21,8 @@ OUT = 'fixtures/shell/v1/ribbon.json'
 
 # ── Words and tables ─────────────────────────────────────────────────
 
-QUICK_ACCESS = ['file.save', 'edit.undo', 'edit.redo']
-OFFERS = ['file.new', 'file.open', 'file.saveAs', 'edit.paste', 'view.zoomExtents', 'tool.zoomWindow', 'tool.pan', 'tools.options', 'view.theme.toggle']
+QUICK_ACCESS = ['file.new', 'file.open', 'file.save', 'file.saveAs', 'file.print', 'edit.undo', 'edit.redo']
+OFFERS = ['edit.paste', 'view.zoomExtents', 'tool.zoomWindow', 'tool.pan', 'tools.options', 'view.theme.toggle']
 TEXTS = {
     'quickAccess': 'Hızlı erişim',
     'customize': 'Hızlı erişimi özelleştir',
@@ -215,9 +215,9 @@ STEPS = [
     ('tabs', '', 'ArrowDown', False), ('tabs', '', ' ', False), ('tabs', '', 'd', True), ('tabs', '', 'Tab', False),
 ]
 BARS = [
-    ('the fixed three only', QUICK_ACCESS, OFFERS + QUICK_ACCESS),
+    ('the fixed ones only', QUICK_ACCESS, OFFERS + QUICK_ACCESS),
     ('two added, one of them an offer', QUICK_ACCESS + ['view.zoomExtents', 'tool.line'], OFFERS + QUICK_ACCESS + ['tool.line']),
-    ('an offer this app does not have is not listed', QUICK_ACCESS + ['tool.pan'], [c for c in OFFERS if c != 'file.saveAs'] + QUICK_ACCESS),
+    ('an offer this app does not have is not listed', QUICK_ACCESS + ['tool.pan'], [c for c in OFFERS if c != 'tool.zoomWindow'] + QUICK_ACCESS),
 ]
 TOGGLES = [
     ([], 'view.zoomExtents', True), (['view.zoomExtents'], 'tool.line', True), (['view.zoomExtents', 'tool.line'], 'view.zoomExtents', False),

@@ -83,7 +83,6 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
     crate::navigation_cards::ROWS,
     crate::navigator::ROWS,
     crate::open_report_window::ROWS,
-    crate::recover_file::ROWS,
     crate::review_window::ROWS,
     crate::ribbon_keys::ROWS,
     crate::scene3d_window::ROWS,

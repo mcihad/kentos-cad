@@ -44,7 +44,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
     let source = dir.join("set.dxf");
     std::fs::copy(set(), &source).expect("copied");
     let original = std::fs::read(&source).expect("reads");
-    let mut s = Session::open(&source).expect("opens");
+    let mut s = crate::open(&source).expect("opens");
     let all = objects(&s);
     // Z is kept on opening: nothing sets it to 0 or drops it unasked. Each point carries its Z (docs/adr/9407
     // decision 16).
@@ -252,7 +252,7 @@ fn the_exchange_set_opens_edits_and_goes_back_with_every_loss_said() {
 
     // Read again: every kind the export wrote is a kind KentOS reads back, the elevations kept; what changed on the
     // way is in the export's report.
-    let back = Session::open(&copy).expect("reads back");
+    let back = crate::open(&copy).expect("reads back");
     let kinds = |v: &[Value]| {
         let mut k: Vec<String> = v
             .iter()

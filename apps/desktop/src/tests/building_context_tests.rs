@@ -861,7 +861,7 @@ fn ek3_numbers_the_storey_s_rooms_kat_bolum_sira_clockwise_from_north() {
 }
 
 /// The MO room tag (M27, docs/adr/8027): Etiket's all-at-once with Elips içinde numara frames the room's number in an
-/// ellipse, its name and net area below it; the drawing then writes KCAD schema 219 or later, and reads back the same.
+/// ellipse, its name and net area below it; the drawing then writes document schema 219 or later, and reads back the same.
 #[test]
 fn a_room_tag_in_an_ellipse_writes_schema_207() {
     let (mut app, _) = building();

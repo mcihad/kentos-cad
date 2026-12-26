@@ -275,13 +275,6 @@
    ],
    "note": "Dışa aktar › DXF penceresi aynı yazıcıyı doğrudan kullanır, komut kaydına düşmez; komuttan geçmesi ayrı iş (ADR 0622 §8)."
   },
-  "file.recover": {
-   "level": "semantic",
-   "via": [
-    "file.recover"
-   ],
-   "note": "Kurtar file.recover'ı yürütür (ADR 1013): kopyayı kaynağın yanına yazar, sonucu Komut geçmişine yazar ve kopyayı açar."
-  },
   "file.package": {
    "level": "semantic",
    "via": [
@@ -1632,7 +1625,7 @@
     "cad.delivery.edit",
     "cad.review.notes.edit"
    ],
-   "note": "Teslim ekle, Cevabı yaz ve Kaydı sil cad.delivery.edit'e, Seçilenlere bağla cad.review.notes.edit'e gider; Öncekiyle karşılaştır iki yayın klasörünü okur (delivery_compare: yayin.json, kaynaklar/cizim.kcad) ve yazmaz (ADR 8099)."
+   "note": "Teslim ekle, Cevabı yaz ve Kaydı sil cad.delivery.edit'e, Seçilenlere bağla cad.review.notes.edit'e gider; Öncekiyle karşılaştır iki yayın klasörünü okur (delivery_compare: yayin.json, kaynaklar/cizim.dwg) ve yazmaz (ADR 8099)."
   },
   "arch.underlays": {
    "level": "semantic",
@@ -1996,6 +1989,10 @@
     "file.preflight.sheets"
    ],
    "note": "Masaüstü tam baskı denetimi, Python ve MCP dosya yazmayan aynı kaynak/yerleşim denetimini kullanır."
+  },
+  "view.layers": {
+   "level": "host",
+   "note": "Mevcut Öznitelikler panelini gösterir; belgeyi, seçimi veya etkin aracın taslağını yazmaz (ARCH-UX-02)."
   },
   "view.properties": {
    "level": "host",

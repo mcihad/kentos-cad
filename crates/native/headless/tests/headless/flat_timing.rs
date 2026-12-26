@@ -185,7 +185,7 @@ fn flat_timing() {
         let each = std::env::var("KENTOS_PERF_SCHEDULES").is_ok_and(|v| v == "each");
         copied_with(&mut s, n, each);
         if let Ok(dir) = std::env::var("KENTOS_PERF_SAVE") {
-            let path = std::path::Path::new(&dir).join(format!("flats-{n}.kcad"));
+            let path = std::path::Path::new(&dir).join(format!("flats-{n}.dxf"));
             s.save(Some(&path))
                 .unwrap_or_else(|e| panic!("{}: {e:?}", path.display()));
             println!("SAVED {} (Bölme 3: {})", path.display(), names["p3"]);

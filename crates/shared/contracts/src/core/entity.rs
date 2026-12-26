@@ -1092,7 +1092,7 @@ impl TextAlign {
     }
 }
 
-/// A dimension's kind (none: aligned). The last five came with KCAD schema 9
+/// A dimension's kind (none: aligned). The last five came with document schema 9
 /// (docs/adr/0147): what `a`, `b`, `c`, `offset`, `angle`, `za` and `zb`
 /// mean for each is the ADR's table.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1114,7 +1114,7 @@ pub enum DimensionStyle {
     Azimuth,
     /// Eğim: the slope between `a` at `za` and `b` at `zb`.
     Slope,
-    /// Merkez işareti (KCAD schema 62, docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`
+    /// Merkez işareti (docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`
     /// across, turned `angle` degrees from `a`→`b`; its axis lines reach `offset` past the curve.
     CenterMark,
     /// Eksen çizgisi (docs/adr/0322): the axis between two straight edges, from `a` to `b` (the middles of their
@@ -1430,8 +1430,7 @@ pub use wire::zs_beside;
 /// A leader's arrowhead other than the filled triangle (Dolu üçgen,
 /// Closed filled), which is no value but the field's absence: a
 /// leader has one spelling (docs/adr/0146 §1). The first three are the
-/// first leaders'; the others the DXF arrowheads (docs/adr/0205 §7, `.kcad`
-/// schema 30).
+/// first leaders'; the others the DXF arrowheads (docs/adr/0205 §7).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -1502,7 +1501,7 @@ impl LeaderArrow {
     }
 
     /// Whether it is one of the DXF arrowheads the first leaders did not
-    /// have (`.kcad` schema 30).
+    /// have.
     pub fn is_added(self) -> bool {
         !matches!(
             self,

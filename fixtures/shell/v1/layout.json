@@ -824,7 +824,11 @@
  ],
  "ribbon": {
   "quickAccessFixed": [
+   "file.new",
+   "file.open",
    "file.save",
+   "file.saveAs",
+   "file.print",
    "edit.undo",
    "edit.redo"
   ],
@@ -835,7 +839,11 @@
      "tool.line"
     ],
     "bar": [
+     "file.new",
+     "file.open",
      "file.save",
+     "file.saveAs",
+     "file.print",
      "edit.undo",
      "edit.redo"
     ]
@@ -850,7 +858,11 @@
      "tool.line"
     ],
     "bar": [
+     "file.new",
+     "file.open",
      "file.save",
+     "file.saveAs",
+     "file.print",
      "edit.undo",
      "edit.redo",
      "view.zoomExtents",
@@ -871,7 +883,11 @@
      "edit.undo"
     ],
     "bar": [
+     "file.new",
+     "file.open",
      "file.save",
+     "file.saveAs",
+     "file.print",
      "edit.undo",
      "edit.redo",
      "tool.line",

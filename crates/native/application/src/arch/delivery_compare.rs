@@ -4,7 +4,7 @@
 //!
 //! The files pair by the sheets they hold, else by their name, else by their content, else — one left on each side with
 //! the same extension — as the same file renamed (the model's EK-2 name carries the revision number). The drawings
-//! (`kaynaklar/cizim.kcad`, when both packages carry one) compare by the objects' persistent ids
+//! (`kaynaklar/cizim.dwg`, when both packages carry one) compare by the objects' persistent ids
 //! ([`crate::drawing_compare::diff`]); for each review note of the previous answer, how many of the objects it is bound
 //! to changed. It writes nothing and reads only the two folders.
 
@@ -15,12 +15,11 @@ use kentos_commands::{COMPARE_TOLERANCE, Delivery, DeliveryPackage, ReviewNote};
 use kentos_domain::{Document, Uuid};
 
 use crate::drawing_compare;
-use crate::file_import_block::read_drawing;
 
 /// The publication's manifest in its folder.
 pub const MANIFEST: &str = "yayin.json";
 /// The drawing a publication with its sources carries.
-pub const DRAWING: &str = "kaynaklar/cizim.kcad";
+pub const DRAWING: &str = "kaynaklar/cizim.dwg";
 /// The manifest's format.
 const FORMAT: &str = "kentos.publish/1";
 
@@ -267,10 +266,10 @@ fn load(path: &Path) -> Result<Document, String> {
     let name = path.display();
     let bytes = std::fs::read(path)
         .map_err(|_| format!("{name} okunamadı: dosya yok ya da açılamıyor."))?;
-    let snapshot = read_drawing(&bytes)
-        .map_err(|why| format!("{name} bir KentOS çizimi olarak okunamadı: {why}"))?;
+    let snapshot = crate::cad_own::drawing(&bytes, path)
+        .map_err(|why| format!("{name} çizim olarak okunamadı: {why}"))?;
     Document::from_snapshot_v2(snapshot)
-        .map_err(|why| format!("{name} bir KentOS çizimi olarak okunamadı: {why}"))
+        .map_err(|why| format!("{name} çizim olarak okunamadı: {why}"))
 }
 
 /// `chosen`'s package beside `previous`'s, the previous answer's notes found among `notes` (the drawing's review

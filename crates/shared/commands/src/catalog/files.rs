@@ -12,7 +12,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         file_export_dwg(),
         file_exchange_check(),
         file_exchange_matrix(),
-        file_recover(),
         file_export_block(),
         file_export_pdf(),
         file_preflight_sheets(),
@@ -174,36 +173,11 @@ fn file_exchange_matrix() -> CommandDescriptor {
     }
 }
 
-// Kurtar (docs/adr/1013), held by fixtures/commands/v1/file.recover.json.
-fn file_recover() -> CommandDescriptor {
-    CommandDescriptor {
-        title: "Bozuk çizimi kurtar".into(),
-        summary: "Normal okuyucunun açmadığı bir .kcad dosyasından (path) okunabilen her şeyi ayrı bir kopyaya yazar (target; verilmezse kaynağın yanında <ad>-kurtarilan.kcad). Kaynak yalnız okunur, üzerine hiçbir zaman yazılmaz; kopya var olan bir dosyanın üzerine yazılmaz (file_exists). \
-                  Özeti tutmayan, kesik ya da sonunda fazla baytı olan dosya da okunur; yük kesildiği yere kadar okunur. Kurtarılan her parça normal okuyucunun bütün kurallarından geçer: okunmasını engelleyen çizim bölümü (document.<anahtar>) ve tek başına okunmayan nesne (entities[i], kalıcı kimliğiyle) çıkarılır, okuyucunun kendi koduyla ve sözüyle lost'ta listelenir. Kesik dosyada kaybolan zorunlu bölümler (ayarlar, etkin katman) boş çizimin değeriyle konur ve söylenir: koordinat sistemi bilinmez, yeniden atanmalıdır. \
-                  Sağlam okunan dosya whole: true ile söylenir, kopya yazılmaz. plan yazmadan söyler. Açık çizimi değiştirmez, geri alma adımı değildir. \
-                  Retler: invalid_file_path, file_not_found, file_exists, kcad_unrecoverable, file_unwritable."
-            .into(),
-        aliases: vec!["kurtar".into(), "recover".into()],
-        effect: CommandEffect::Query,
-        headless: true,
-        requires: vec![],
-        undo: CommandUndo::None,
-        cost: CommandCost::Interactive,
-        capabilities: None,
-        examples: vec![CommandExample {
-            title: "Bozuk çizimin kurtarılan kopyası".into(),
-            input: json!({ "path": "/tmp/pafta.kcad" }),
-            output: None,
-        }],
-        ..types::of(crate::FILE_RECOVER)
-    }
-}
-
 // WBLOCK (docs/adr/0316 §3).
 fn file_export_block() -> CommandDescriptor {
     CommandDescriptor {
         title: "Bloğu dosyaya yaz".into(),
-        summary: "Bir bloğu (block) ya da kalıcı kimlikleriyle verilen nesneleri (uids) yeni bir .kcad çizimi olarak yazar: kullandıkları katmanlar, iç içe bloklar, stiller, kitaplık öğeleri ve proje ayarlarıyla. \
+        summary: "Bir bloğu (block) ya da kalıcı kimlikleriyle verilen nesneleri (uids) yeni bir DWG ya da DXF çizimi olarak yazar: kullandıkları katmanlar, iç içe bloklar, stiller, kitaplık öğeleri ve proje ayarlarıyla. \
                   base çizimin başlangıcına (0, 0) gelir; blokta verilmezse bloğun taban noktasıdır, nesnelerde verilmezse nesneler yerinde kalır. Bloğun kendi katmanındaki nesneler 0 katmanına yazılır. \
                   Dosya yarım kalmaz: geçici adla yazılır, geri okunup denetlenir, tek adımda yerine konur; overwrite verilmezse var olan dosya reddedilir (file_exists). \
                   plan yazmadan söyler. Çizimi değiştirmez ve geri alma adımı değildir. Dosyadan blok almak file.import.block'tur."
@@ -217,7 +191,7 @@ fn file_export_block() -> CommandDescriptor {
         capabilities: None,
         examples: vec![CommandExample {
             title: "Kapı bloğu kendi dosyasına".into(),
-            input: json!({ "path": "/tmp/kapi-90.kcad", "block": "01925f3e-7c1c-7b22-8d33-4c5e6f708192" }),
+            input: json!({ "path": "/tmp/kapi-90.dwg", "block": "01925f3e-7c1c-7b22-8d33-4c5e6f708192" }),
             output: None,
         }],
         ..types::of(crate::FILE_EXPORT_BLOCK)

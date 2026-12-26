@@ -8,8 +8,8 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 
 ## 1. DWG ve DXF ile çalışmak (öncelik)
 
-Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet bugün DWG,
-DXF ve KCAD yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501](docs/adr/dosya-bicimleri.md)).
+Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Kaydet yalnız
+DWG ve DXF yazar; KentOS'un kaydettiği dosya birebir geri açılır ([9501, 9502](docs/adr/dosya-bicimleri.md)).
 
 - [ ] `DWG-04` Açılan dosyanın nesne kimlikleri ve özgün verisi taşınır; değişmeyen nesne olduğu gibi geri yazılır.
 - [ ] `DWG-07` Kabul: gerçek ofis çizimleri başka CAD programlarında açılıp gözle ve ölçüyle denetlenir. Yalnız kendi
@@ -75,7 +75,8 @@ kabulün sağlandığı söylenir.
 
 - [ ] `FILE-26` Kurtarma kopyası bütün çizim yerine değişiklik günlüğüyle yazılır; kayıt sürerken de kopya yazılır.
 - [ ] `FILE-27` Akarak yazma ve doğrulama: kaydın bellek artışı bugün dosyanın yaklaşık 6,6 katı.
-- [ ] `BAK-01` Bağımsız Python `.kcad` okuyucusu (`tools/kcad/kcad.py`) mimari verinin bütün sürümlerini okur.
+- [ ] `BAK-01` DWG ve DXF içindeki KentOS belgesinin kodlaması sadeleşir: eski şema sürümleri, v1 göçü ve kaldırılan
+  modüllerin alanları gider (dosyası dağıtılmadı); bağımsız okuyucu (`tools/kcad/kcad.py`) onu izler.
 - [ ] `BAK-02` Kod yorumlarında ve dosya adlarında kalan başka uygulama adları (dokunuldukça).
 - [ ] `BAK-03` “the web” anan yorumlar (dokunuldukça; `make guard` sayar, sayı yalnız azalır).
 - [ ] `BAK-04` Vitrin örnek eklentisi (`samples/eklenti-vitrini`) parsel örneğinden Mimari örneğine çevrilir.
@@ -92,7 +93,7 @@ Hedefler [performans kararındadır](docs/adr/performans.md); ölçüm donanım,
 ## 22. Bir işin bitmesi
 
 1. Hesap tek Rust kaynağındadır; arayüz, Python, MCP ve eklenti aynı komutu çağırır (CLAUDE.md §9.2).
-2. Komutun girdisi, sonucu, hatası, iptali ve geri alması sınanır; `.kcad`, DWG ve DXF etkisi ve kaybı bilinir.
+2. Komutun girdisi, sonucu, hatası, iptali ve geri alması sınanır; DWG ve DXF etkisi ve kaybı bilinir.
 3. Görünen iş gerçek pencerede, fare ve klavyeyle denenir; resmine bakılır.
 4. İlgili sınamalar ve `make guard` yeşildir; koşulmayan sınama nedeniyle söylenir.
 5. Karar alanın karar dosyasına, komut kataloğa yazılır.

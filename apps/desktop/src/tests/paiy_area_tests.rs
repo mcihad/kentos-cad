@@ -119,8 +119,7 @@ fn a_units_schedule_writes_the_regulation_s_net_gross_share_and_general_gross() 
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let _ = app.update(Message::Run("edit.undo"));
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("alan.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("alan.dxf")).expect("written");
     }
 }
 
@@ -226,8 +225,7 @@ fn a_metrekare_cetveli_lists_each_storey_s_units_and_common_areas() {
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let _ = app.update(Message::Run("edit.undo"));
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("kat.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("kat.dxf")).expect("written");
     }
 }
 
@@ -468,8 +466,7 @@ fn an_emsal_and_taks_table_follows_the_zoning_and_the_rooms() {
     assert_eq!(after, before, "one undo takes the wall and the table back");
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("imar.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("imar.dxf")).expect("written");
     }
 }
 
@@ -646,7 +643,6 @@ fn a_kat_irtifaki_table_lists_the_units_with_their_annexes_and_land_shares() {
         let _ = app.update(Message::Run("edit.undo"));
         let _ = app.update(Message::Run("edit.undo"));
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("irtifak.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("irtifak.dxf")).expect("written");
     }
 }

@@ -34,7 +34,7 @@ pub enum UnitKind {
     Common,
     /// Dış alan: a garden, a car park; summed apart.
     Outdoor,
-    /// Eklenti (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,
+    /// Eklenti (docs/adr/8031; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,
     /// allocated to it (a storage room, a garage, a coal room; `annexOf`); its gross counts into its unit's total gross
     /// (PAİY 4/ğ-4), never into the common areas.
     Annex,
@@ -108,16 +108,16 @@ pub struct ProgramBuilding {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub zero: Option<f64>,
-    /// Its own Bölge (docs/adr/8144; `.kcad` Mimari data 30): where the parcel's blocks stand on decisions of different
+    /// Its own Bölge (docs/adr/8144): where the parcel's blocks stand on decisions of different
     /// uses, PAİY 28/1 reads its storeys' heights by it. None: the project's (Proje ayarları › Mimari › İmar durumu).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<crate::Zone>,
-    /// Its own structural system and traditional elements (docs/adr/8145; `.kcad` Mimari data 31): a block built
+    /// Its own structural system and traditional elements (docs/adr/8145): a block built
     /// otherwise than the others, PAİY 22/1-m, 28/1-d, 5/8 and 20/8-j read its storeys by it. None: the project's
     /// (Proje ayarları › Mimari › Taşıyıcı sistem).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub structure: Option<crate::BuildingStructure>,
-    /// Its own plan notes (docs/adr/8163; `.kcad` Mimari data 35): the plan's values for the area of the parcel it
+    /// Its own plan notes (docs/adr/8163): the plan's values for the area of the parcel it
     /// stands in, where a kademe hattı (PAİY 4/1-mm) gives the parcel's areas different storeys, heights or other
     /// values. A measure it notes takes the place of the project's note on that measure; the others are the
     /// project's (Proje ayarları › Mimari › Plan notları). Checked as the project's notes are.
@@ -173,7 +173,7 @@ pub struct ProgramUnit {
         schemars(regex(pattern = r"^[0-9]{1,12}(\.[0-9]{1,6})?$"))
     )]
     pub share_weight: Option<String>,
-    /// Niteliği (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 12/a: "kat, daire, iş bürosu gibi nevi"):
+    /// Niteliği (docs/adr/8031; Kat Mülkiyeti Kanunu 12/a: "kat, daire, iş bürosu gibi nevi"):
     /// what the deed calls it (“Daire”, “Dükkân”, “İş bürosu”; an annex's “Depo”, “Garaj”).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nature: Option<String>,
@@ -220,7 +220,7 @@ pub struct SpaceBrief {
     /// An outdoor space of a unit (a balcony, a terrace): summed apart from its unit's rooms.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub outdoor: bool,
-    /// How its rooms count for the floor area ratio (docs/adr/8030; `.kcad` schema 222). Absent: by their name and
+    /// How its rooms count for the floor area ratio (docs/adr/8030). Absent: by their name and
     /// use (`emsal_by_use`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub emsal: Option<crate::EmsalCount>,
@@ -261,7 +261,7 @@ pub struct FixtureClearance {
     pub depth: f64,
 }
 
-/// A building's program (docs/adr/0773, `.kcad` schema 138).
+/// A building's program (docs/adr/0773).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -280,7 +280,7 @@ pub struct BuildingProgram {
     /// How the common areas are shared out to the independent units (docs/adr/0784 §2); none: they are not.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub share_rule: Option<crate::ShareRule>,
-    /// Arsa payı paydası (docs/adr/8031; `.kcad` schema 223): the whole the land shares are written over; none: the
+    /// Arsa payı paydası (docs/adr/8031): the whole the land shares are written over; none: the
     /// parcel's area in whole m² when the project has a zoning, else the units' weighted areas in whole m² summed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(range(min = 1, max = 100000000)))]
@@ -343,7 +343,7 @@ fn positive(v: Option<f64>, at: &str, what: &str, unit: &str) -> Option<(String,
 }
 
 impl BuildingProgram {
-    /// Whether a brief says how its rooms count for the floor area ratio (KCAD 222, docs/adr/8030).
+    /// Whether a brief says how its rooms count for the floor area ratio (docs/adr/8030).
     pub fn has_emsal(&self) -> bool {
         self.briefs.iter().any(|b| b.emsal.is_some())
     }

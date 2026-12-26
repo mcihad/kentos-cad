@@ -1,4 +1,4 @@
-//! The pictures of docs/adr/0792 (three- and four-leaf sliding doors and windows): the `.kcad` sample's drawing
+//! The pictures of docs/adr/0792 (three- and four-leaf sliding doors and windows): the sample's drawing
 //! (`fixtures/kcad/v2/multi-slide.json`): S3 three leaves on three tracks stacking at its start (OXX), S4 four leaves
 //! parting to both jambs on its rails (OXXO), the window P3 three leaves on two tracks (OXO); S4 near at 1:20 with its
 //! arrows; Kapı with Açılış Sürme, four leaves, İki yana under the cursor (the command's plan) and its settings; S4's

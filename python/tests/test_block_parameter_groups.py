@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class BlockParameterGroups(unittest.TestCase):
     def drawing(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/block-publication.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-publication.kcad").read_bytes())
         return doc, doc.blocks()[0]
 
     def test_guarded_group_edit_preserves_all_geometry_and_values_roundtrips_and_undo(self):
@@ -54,7 +54,7 @@ class BlockParameterGroups(unittest.TestCase):
                 self.assertEqual(doc.to_bytes(), before)
 
     def test_clearing_groups_restores_automatic_presentation_without_a_geometry_version(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad").read_bytes())
         before = doc.to_bytes()
         block = doc.blocks()[0]
         dynamic = block.to_json()["dynamic"]

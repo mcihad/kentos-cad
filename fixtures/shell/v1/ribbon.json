@@ -40,14 +40,15 @@
   }
  },
  "quickAccessFixed": [
+  "file.new",
+  "file.open",
   "file.save",
+  "file.saveAs",
+  "file.print",
   "edit.undo",
   "edit.redo"
  ],
  "quickAccessOffers": [
-  "file.new",
-  "file.open",
-  "file.saveAs",
   "edit.paste",
   "view.zoomExtents",
   "tool.zoomWindow",
@@ -58,20 +59,8 @@
  "tabs": {
   "cad": [
    {
-    "id": "file",
-    "label": "Dosya"
-   },
-   {
     "id": "home",
     "label": "Giriş"
-   },
-   {
-    "id": "arch",
-    "label": "Mimari"
-   },
-   {
-    "id": "archDocs",
-    "label": "Belge ve teslim"
    },
    {
     "id": "insert",
@@ -82,8 +71,8 @@
     "label": "Açıklama"
    },
    {
-    "id": "modify",
-    "label": "Değiştir"
+    "id": "parametric",
+    "label": "Parametrik"
    },
    {
     "id": "view",
@@ -96,6 +85,18 @@
    {
     "id": "output",
     "label": "Çıktı"
+   },
+   {
+    "id": "extras",
+    "label": "Ek araçlar"
+   },
+   {
+    "id": "arch",
+    "label": "Mimari"
+   },
+   {
+    "id": "archDocs",
+    "label": "Belge ve teslim"
    },
    {
     "id": "selection",
@@ -1143,9 +1144,13 @@
  },
  "quickAccessMenus": [
   {
-   "title": "the fixed three only",
+   "title": "the fixed ones only",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo"
    ],
@@ -1155,6 +1160,7 @@
     "edit.undo",
     "file.new",
     "file.open",
+    "file.print",
     "file.save",
     "file.saveAs",
     "tool.pan",
@@ -1170,7 +1176,35 @@
     },
     {
      "kind": "quick",
+     "command": "file.new",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.open",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
      "command": "file.save",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.saveAs",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.print",
      "checked": true,
      "disabled": true,
      "hint": "sabit"
@@ -1188,24 +1222,6 @@
      "checked": true,
      "disabled": true,
      "hint": "sabit"
-    },
-    {
-     "kind": "quick",
-     "command": "file.new",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "file.open",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "file.saveAs",
-     "checked": false,
-     "set": true
     },
     {
      "kind": "quick",
@@ -1255,7 +1271,11 @@
   {
    "title": "two added, one of them an offer",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo",
     "view.zoomExtents",
@@ -1267,6 +1287,7 @@
     "edit.undo",
     "file.new",
     "file.open",
+    "file.print",
     "file.save",
     "file.saveAs",
     "tool.line",
@@ -1283,7 +1304,35 @@
     },
     {
      "kind": "quick",
+     "command": "file.new",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.open",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
      "command": "file.save",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.saveAs",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.print",
      "checked": true,
      "disabled": true,
      "hint": "sabit"
@@ -1313,24 +1362,6 @@
      "command": "tool.line",
      "checked": true,
      "set": false
-    },
-    {
-     "kind": "quick",
-     "command": "file.new",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "file.open",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "file.saveAs",
-     "checked": false,
-     "set": true
     },
     {
      "kind": "quick",
@@ -1374,7 +1405,11 @@
   {
    "title": "an offer this app does not have is not listed",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo",
     "tool.pan"
@@ -1385,9 +1420,10 @@
     "edit.undo",
     "file.new",
     "file.open",
+    "file.print",
     "file.save",
+    "file.saveAs",
     "tool.pan",
-    "tool.zoomWindow",
     "tools.options",
     "view.theme.toggle",
     "view.zoomExtents"
@@ -1399,7 +1435,35 @@
     },
     {
      "kind": "quick",
+     "command": "file.new",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.open",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
      "command": "file.save",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.saveAs",
+     "checked": true,
+     "disabled": true,
+     "hint": "sabit"
+    },
+    {
+     "kind": "quick",
+     "command": "file.print",
      "checked": true,
      "disabled": true,
      "hint": "sabit"
@@ -1426,18 +1490,6 @@
     },
     {
      "kind": "quick",
-     "command": "file.new",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "file.open",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
      "command": "edit.paste",
      "checked": false,
      "set": true
@@ -1445,12 +1497,6 @@
     {
      "kind": "quick",
      "command": "view.zoomExtents",
-     "checked": false,
-     "set": true
-    },
-    {
-     "kind": "quick",
-     "command": "tool.zoomWindow",
      "checked": false,
      "set": true
     },
@@ -1532,7 +1578,11 @@
   {
    "command": "file.save",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo"
    ],
@@ -1556,7 +1606,11 @@
   {
    "command": "edit.redo",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo"
    ],
@@ -1580,7 +1634,11 @@
   {
    "command": "view.zoomExtents",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo"
    ],
@@ -1604,7 +1662,11 @@
   {
    "command": "view.zoomExtents",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo",
     "view.zoomExtents"
@@ -1629,7 +1691,11 @@
   {
    "command": "tool.circle",
    "bar": [
+    "file.new",
+    "file.open",
     "file.save",
+    "file.saveAs",
+    "file.print",
     "edit.undo",
     "edit.redo",
     "tool.line"

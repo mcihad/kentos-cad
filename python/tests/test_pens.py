@@ -3,16 +3,14 @@
 it, the pens go into the file under the required extension `kentos.pens` (read back by the independent reader), and a
 name twice is refused with the window's words."""
 from pathlib import Path
-import sys
 import tempfile
 import unittest
 
+from drawing_files import read_file  # the independent reader of a saved file
 from kentos import cad
 from kentos.cad.errors import CommandFailed
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'tools/kcad'))
-import kcad  # Independent saved-file reader.
 
 
 class Pens(unittest.TestCase):
@@ -30,9 +28,9 @@ class Pens(unittest.TestCase):
         self.assertFalse(changed.pen_layers)  # none: left out of the answer
         self.assertEqual(doc.entity(uid).entity.line_weight, 0.5)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'kalemler.kcad'
+            path = Path(tmp) / 'kalemler.dxf'
             doc.save(path)
-            header, written = kcad.read(path.read_bytes())
+            header, written = read_file(path)
             self.assertEqual(header['extensions'], ['kentos.pens'])
             self.assertEqual(written['settings']['pens'][1], {'name': 'orta', 'weight': 0.5})
         with self.assertRaises(CommandFailed) as refused:

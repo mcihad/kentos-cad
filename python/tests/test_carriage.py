@@ -45,7 +45,7 @@ class CarriageTests(unittest.TestCase):
             if not content:
                 continue
             sample = json.loads((DIR / content).read_text(encoding="utf-8"))
-            doc = cad.Document.open(DIR / case["file"])
+            doc = cad.Document.from_bytes((DIR / case["file"]).read_bytes())
             records = list(doc.entities())
             self.assertEqual([r.uid for r in records], sample.get("uids", [r.uid for r in records]), content)
             for record, want in zip(records, wire(sample["entities"])):
@@ -69,8 +69,8 @@ class CarriageTests(unittest.TestCase):
             for case in expected["files"]:
                 if not case.get("content"):
                     continue
-                doc = cad.Document.open(DIR / case["file"])
-                path = Path(tmp) / "kopya.kcad"
+                doc = cad.Document.from_bytes((DIR / case["file"]).read_bytes())
+                path = Path(tmp) / "kopya.dxf"
                 doc.save(path)
                 again = cad.Document.open(path)
                 with self.subTest(file=case["file"]):

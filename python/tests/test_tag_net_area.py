@@ -58,7 +58,7 @@ class TagNetArea(unittest.TestCase):
                         self.assertEqual(self.text(doc,tag),expected)
                         self.assertEqual(self.rows(doc)[source],original)
                         with tempfile.TemporaryDirectory() as folder:
-                            path=Path(folder)/'net.kcad';doc.save(path)
+                            path=Path(folder)/'net.dxf';doc.save(path)
                             self.assertEqual(self.rows(cad.Document.open(path)),self.rows(doc))
 
     def test_net_only_column_change_leaves_gross_room_identical_and_single_history(self):

@@ -55,7 +55,6 @@ mod rasters;
 mod recesses;
 mod requests;
 mod robustness;
-mod salvage;
 mod schedule_columns;
 mod schemas;
 mod services;

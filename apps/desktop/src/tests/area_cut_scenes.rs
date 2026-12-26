@@ -22,7 +22,7 @@ fn opened(app: &mut App, shot: &mut kentos_ui::snapshot::Snapshot) {
         settings.plot_scale = 500.0;
         doc.model.set_settings(settings);
     }
-    app.tab = "plan";
+    app.tab = "extras";
     app.command_expanded = false;
     // The drawing area sized first, so that the clicks land where the camera shows.
     shot.settle(app, App::view, &mut |app: &mut App, m| drop(app.update(m)));

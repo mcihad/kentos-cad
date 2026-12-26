@@ -12,7 +12,7 @@ fn an_agent_answers_the_form_and_publishes_the_bim_package() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-bim-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("kesit-binasi-tam.kcad");
+    let source = dir.join("kesit-binasi-tam.dxf");
     // The künye's family name of the architect, which the IFC model's person takes apart from the whole name
     // (docs/adr/8124: no guess is written); no command writes the künye, so the copy is given it here.
     let bytes = std::fs::read(concat!(

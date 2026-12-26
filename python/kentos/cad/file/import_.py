@@ -41,22 +41,22 @@ if TYPE_CHECKING:
 
 
 class _FileImportBlock(LocalCommand[ImportBlock, BlockFileImported, BlockFileImported]):
-    """``file.import.block`` v1. Dosyadan blok al: path'teki .kcad çizimini (v2 ya da eski
-    v1 JSON), DXF ya da DWG dosyasını bloklar olarak alır; tek geri alma adımı, adı
-    “Dosyadan blok: ad.kcad”. mode drawing (varsayılan): çizimin nesneleri (resim ve
-    tablo hariç) tek blok olur, adı name ya da dosyanın adı (çizimde varsa “(2)”), taban
-    noktası nesnelerin sol alt köşesi; iç bloklar ve nesnelerin katmanları yollarıyla
-    gelir. mode blocks: dosyanın names'teki (yoksa bütün) blokları, yerleştirdikleriyle
-    gelir; çizimde aynı adlı blok varsa korunur (skipped), replace ile dosyanınkiyle
-    yeniden tanımlanır ve bütün yerleştirmeleri yenisini gösterir. DXF ve DWG'nin
-    sayıları dosyanın bildirdiği birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur;
-    birim bildirmeyen dosya sourceUnit'siz reddedilir (source_unit_unknown), blok
-    kimsenin seçmediği bir boyda gelmez. KentOS çizimi birimini taşır, sourceUnit almaz.
-    category, alınan bloklardan kategorisi olmayanların kartına yazılır (kitaplığın
-    klasörleri, “/” ile). Cevabın sizes'ı eklenen ve yeniden tanımlanan blokların en (x)
-    ve boyunu (y) metre olarak verir; unit dosyanın birim kararıdır. plan okur, hiçbir
-    şey yazmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
-    yazılmaz, sonuç conflict olur. Bloğu dosyaya yazmak file.export.block'tur.
+    """``file.import.block`` v1. Dosyadan blok al: path'teki DXF ya da DWG çizimini bloklar
+    olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.dwg”. mode drawing
+    (varsayılan): çizimin nesneleri (resim ve tablo hariç) tek blok olur, adı name ya da
+    dosyanın adı (çizimde varsa “(2)”), taban noktası nesnelerin sol alt köşesi; iç
+    bloklar ve nesnelerin katmanları yollarıyla gelir. mode blocks: dosyanın names'teki
+    (yoksa bütün) blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok varsa
+    korunur (skipped), replace ile dosyanınkiyle yeniden tanımlanır ve bütün
+    yerleştirmeleri yenisini gösterir. DXF ve DWG'nin sayıları dosyanın bildirdiği
+    birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya
+    sourceUnit'siz reddedilir (source_unit_unknown), blok kimsenin seçmediği bir boyda
+    gelmez. KentOS çizimi birimini taşır, sourceUnit almaz. category, alınan bloklardan
+    kategorisi olmayanların kartına yazılır (kitaplığın klasörleri, “/” ile). Cevabın
+    sizes'ı eklenen ve yeniden tanımlanan blokların en (x) ve boyunu (y) metre olarak
+    verir; unit dosyanın birim kararıdır. plan okur, hiçbir şey yazmaz. expectedRevision
+    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    Bloğu dosyaya yazmak file.export.block'tur.
     """
     __slots__ = ()
     id = "file.import.block"
@@ -83,20 +83,20 @@ class _FileImportBlock(LocalCommand[ImportBlock, BlockFileImported, BlockFileImp
         request_id: str | None = None,
         expected: Expected | None = None,
     ) -> BlockFileImported:
-        """Dosyadan blok al: path'teki .kcad çizimini (v2 ya da eski v1 JSON), DXF ya da DWG
-        dosyasını bloklar olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.kcad”.
-        mode drawing (varsayılan): çizimin nesneleri (resim ve tablo hariç) tek blok olur,
-        adı name ya da dosyanın adı (çizimde varsa “(2)”), taban noktası nesnelerin sol alt
-        köşesi; iç bloklar ve nesnelerin katmanları yollarıyla gelir. mode blocks: dosyanın
-        names'teki (yoksa bütün) blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok
-        varsa korunur (skipped), replace ile dosyanınkiyle yeniden tanımlanır ve bütün
-        yerleştirmeleri yenisini gösterir. DXF ve DWG'nin sayıları dosyanın bildirdiği
-        birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya
-        sourceUnit'siz reddedilir (source_unit_unknown), blok kimsenin seçmediği bir boyda
-        gelmez. KentOS çizimi birimini taşır, sourceUnit almaz. category, alınan bloklardan
-        kategorisi olmayanların kartına yazılır (kitaplığın klasörleri, “/” ile). Cevabın
-        sizes'ı eklenen ve yeniden tanımlanan blokların en (x) ve boyunu (y) metre olarak
-        verir; unit dosyanın birim kararıdır. plan okur, hiçbir şey yazmaz. expectedRevision
+        """Dosyadan blok al: path'teki DXF ya da DWG çizimini bloklar olarak alır; tek geri
+        alma adımı, adı “Dosyadan blok: ad.dwg”. mode drawing (varsayılan): çizimin
+        nesneleri (resim ve tablo hariç) tek blok olur, adı name ya da dosyanın adı (çizimde
+        varsa “(2)”), taban noktası nesnelerin sol alt köşesi; iç bloklar ve nesnelerin
+        katmanları yollarıyla gelir. mode blocks: dosyanın names'teki (yoksa bütün)
+        blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok varsa korunur (skipped),
+        replace ile dosyanınkiyle yeniden tanımlanır ve bütün yerleştirmeleri yenisini
+        gösterir. DXF ve DWG'nin sayıları dosyanın bildirdiği birimde ya da sourceUnit'te
+        (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya sourceUnit'siz reddedilir
+        (source_unit_unknown), blok kimsenin seçmediği bir boyda gelmez. KentOS çizimi
+        birimini taşır, sourceUnit almaz. category, alınan bloklardan kategorisi
+        olmayanların kartına yazılır (kitaplığın klasörleri, “/” ile). Cevabın sizes'ı
+        eklenen ve yeniden tanımlanan blokların en (x) ve boyunu (y) metre olarak verir;
+        unit dosyanın birim kararıdır. plan okur, hiçbir şey yazmaz. expectedRevision
         verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
         Bloğu dosyaya yazmak file.export.block'tur.
 

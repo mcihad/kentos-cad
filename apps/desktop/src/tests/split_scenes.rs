@@ -27,7 +27,6 @@ use kentos_geometry_core::tools::view_link::Link;
 use kentos_native_application::{ExecutionContext, registry};
 
 use crate::app::{App, Message};
-use crate::document::Document;
 use crate::split_view::{Event, Source};
 use crate::tools_screens::Scene;
 use crate::viewport::Event as ViewEvent;
@@ -143,12 +142,12 @@ pub(crate) fn scenes() -> Vec<Scene> {
                     .join("../../fixtures/compare/v1/revisions")
                     .join(name)
             };
-            let open = Document::read(&path("ayni.kcad")).expect("reads");
+            let open = crate::files_testing::fixture(path("ayni.kcad"));
             let _ = app.update(Message::Opened(Some(Ok(Box::new(open)))));
-            app.tab = "map";
+            app.tab = "extras";
             run(app, "view.zoomExtents");
             run(app, "view.split");
-            app.revision_from_file(0, &path("tasindi.kcad"));
+            app.revision_from_file(0, &crate::files_testing::drawing_file(path("tasindi.kcad")));
             let _ = app.update(Message::Run("view.zoomExtents"));
         }),
         // Four views in two rows, linked on the centre: each its own scale and theme.

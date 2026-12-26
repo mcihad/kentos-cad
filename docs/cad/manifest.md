@@ -16,13 +16,13 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 | Düzey | ribbon | none | Toplam |
 |---|---|---|---|
-| semantic | 408 | 48 | 456 |
+| semantic | 404 | 51 | 455 |
 | geometry | 1 | 0 | 1 |
 | none | 4 | 0 | 4 |
 | query | 18 | 1 | 19 |
 | session | 102 | 58 | 160 |
-| host | 14 | 12 | 26 |
-| **toplam** | 547 | 119 | 666 |
+| host | 11 | 16 | 27 |
+| **toplam** | 540 | 126 | 666 |
 
 Kapsam: `ribbon` şeritte, `none` şeritte değil (kısayol, menü, komut satırı).
 

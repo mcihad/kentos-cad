@@ -128,7 +128,6 @@ impl Section {
                 "drafting.cursorInput",
                 "drafting.commandBar",
                 "drafting.hoverInfo",
-                "drafting.autocadAliases",
                 "drafting.contextualTabs",
                 "drafting.rightClickEnter",
                 "drafting.pythonEcho",
@@ -456,12 +455,6 @@ impl App {
             .fold(rest.section("Şerit ve fare"), |form, key| {
                 f.switch_field(form, key, None)
             });
-        // The classic CAD command names in the command line (alias_profile.rs, docs/adr/0282).
-        let rest = f.switch_field(
-            rest.section("Komut satırı"),
-            crate::alias_profile::SETTING,
-            None,
-        );
         // The operations' Python in the console (docs/adr/0622 §7).
         let rest = f.switch_field(rest.section("Python konsolu"), "drafting.pythonEcho", None);
         let rest = f.switch_field(rest.section("Açılış"), "appearance.startScreen", None);

@@ -338,6 +338,7 @@ fn option_q_types_the_at_of_a_relative_point_on_a_mac() {
 fn a_shifted_letter_is_the_running_commands_option() {
     let mut app = wall_chain();
     press(&mut app, "E", Code::KeyE, Modifiers::SHIFT);
+    let _ = app.update(Message::CommandSubmitted);
     assert_eq!(app.session.tool_id(), "wall");
     assert_eq!(app.session.point_count(), 2, "the corners stay");
     assert!(
@@ -354,6 +355,7 @@ fn e_is_the_stairs_width() {
     let _ = app.run("tool.stair");
     click(&mut app, Point::new(300.0, 400.0));
     press(&mut app, "e", Code::KeyE, Modifiers::empty());
+    let _ = app.update(Message::CommandSubmitted);
     assert_eq!(app.session.tool_id(), "stair");
     assert!(
         app.session.prompt().step.contains("genişli"),
@@ -362,58 +364,32 @@ fn e_is_the_stairs_width() {
     );
 }
 
-/// A letter the step does not offer leaves the command running and says why (docs/adr/8003); with no command it
-/// starts its tool as before, and a tool that runs over a command (Pencere yakınlaştır) still does.
+/// A letter goes to the command line and starts nothing by itself (docs/adr/9504): with a command running, one its step
+/// does not offer is said and the command stays with its points; with none, the standard name starts its tool on Enter.
 #[test]
-fn a_letter_that_is_not_an_option_keeps_the_command() {
+fn a_letter_waits_for_enter_and_never_drops_the_command() {
     let mut app = wall_chain();
-    let offered: BTreeSet<String> = app
-        .session
-        .prompt()
-        .options
-        .iter()
-        .map(|o| o.key.to_owned())
-        .collect();
-    let (id, chord) = catalog()
-        .commands()
-        .iter()
-        .filter(|c| app.offers(c.id))
-        .filter_map(|c| {
-            let tool = c.id.strip_prefix("tool.")?;
-            let chord = c
-                .shortcuts
-                .iter()
-                .find(|s| s.chars().count() == 1 && s.chars().all(char::is_alphabetic))?;
-            (Session::tools().contains(&tool)
-                && !Session::is_transparent(tool)
-                && !offered.contains(*chord))
-            .then_some((c.id, *chord))
-        })
-        .next()
-        .expect("a letter that starts another tool");
-    let lower = chord.to_lowercase();
-    press(&mut app, &lower, Code::KeyA, Modifiers::empty());
+    press(&mut app, "c", Code::KeyC, Modifiers::empty());
+    assert_eq!(app.command_input, "c", "typed over the drawing");
+    assert_eq!(
+        (app.session.tool_id(), app.session.point_count()),
+        ("wall", 2)
+    );
+    let _ = app.update(Message::CommandSubmitted);
     assert_eq!(
         (app.session.tool_id(), app.session.point_count()),
         ("wall", 2),
-        "{chord} ({id}) left the wall running"
+        "C is no option of the wall"
     );
     assert_eq!(app.last_level, Some(Level::Warn));
-    assert!(
-        last_said(&app).starts_with("Duvar sürüyor:"),
-        "{}",
-        last_said(&app)
-    );
-    // With nothing running, the letter starts its tool.
+    assert!(last_said(&app).contains("anlaşılamadı"), "{}", last_said(&app));
     let _ = app.run("tool.cancel");
     let _ = app.run("tool.cancel");
     assert_eq!(app.session.tool_id(), "select");
-    press(&mut app, &lower, Code::KeyA, Modifiers::empty());
-    assert_eq!(
-        app.session.tool_id(),
-        id.strip_prefix("tool.").unwrap(),
-        "{chord} starts {id} when nothing runs"
-    );
+    press(&mut app, "c", Code::KeyC, Modifiers::empty());
+    assert_eq!(app.session.tool_id(), "select", "not before Enter");
+    let _ = app.update(Message::CommandSubmitted);
+    assert_eq!(app.session.tool_id(), "circle");
 }
 
 /// The tag beside the cursor reads the direction as Açı, east 0 and counter-clockwise (docs/adr/0165 §4).

@@ -1,6 +1,6 @@
 [package]
 name = "kentos-mcp"
-description = "KentOS's MCP server: the command catalog's drawing commands, a drawing's queries and its .kcad files as tools for AI agents, over stdio, on the headless command host"
+description = "KentOS's MCP server: the command catalog's drawing commands, a drawing's queries and its DWG and DXF files as tools for AI agents, over stdio, on the headless command host"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

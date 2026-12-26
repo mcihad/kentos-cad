@@ -16,13 +16,13 @@ fn opened(work: &Path) -> Session {
     let text = include_str!("../../../../../fixtures/exchange/v1/devir.json");
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_str(text).expect("the sample");
-    let project = work.join("devir.kcad");
+    let project = work.join("devir.dxf");
     std::fs::write(
         &project,
         kentos_kcad::encode_verified(&snapshot).expect("encoded"),
     )
     .expect("written");
-    Session::open(&project).expect("opens")
+    crate::open(&project).expect("opens")
 }
 
 fn call(s: &mut Session, command: &str, op: &str, input: Value) -> Value {
@@ -88,7 +88,7 @@ fn the_package_delivers_the_open_files_with_their_matrix() {
         "the manifest carries the answer's matrix"
     );
     // The matrix is the package's own project's: opened from the folder, `file.exchange.matrix` gives the same rows.
-    let mut packed = Session::open(&out.join("ada.kcad")).expect("the package opens");
+    let mut packed = crate::open(&out.join("ada.dwg")).expect("the package opens");
     let m = call(&mut packed, "file.exchange.matrix", "execute", json!({}));
     assert_eq!(m["status"], "completed", "{m}");
     assert_eq!(m["output"]["rows"], o["exchange"]["rows"]);

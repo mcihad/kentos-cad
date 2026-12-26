@@ -85,7 +85,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         // Düzenle's Parçaları birleştir on the parcel and its neighbour: one area of four parts.
         ("parcalari-birlestir", |app| {
             open(app, parts_ground());
-            app.tab = "edit";
+            app.tab = "extras";
             app.selection.set([PARCEL, NEIGHBOUR]);
             run(app, "tool.partsJoin");
             panel_room(app);

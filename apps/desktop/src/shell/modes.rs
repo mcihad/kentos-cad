@@ -91,16 +91,36 @@ impl App {
             self.settings.effective("drafting.contextualTabs") != serde_json::Value::Bool(false);
         if self.selection.is_empty() {
             self.ribbon_context = false;
-        } else if follow && self.regular_tab() == self.starting_tab() {
+        } else if follow && self.regular_tab() == self.starting_tab() && self.selection_leads() {
             // Only over the starting tab (UR-010): a tab the user opened keeps the front, so its buttons stay where
             // they were seen; the selection's tab shows beside it, its colour marking it, one click away.
             self.ribbon_context = true;
         }
     }
 
-    /// The tab the ribbon starts on: the first after Dosya.
+    /// Whether the selection's tab comes to the front by itself (docs/adr/9504): for a hatch, a picture and Mimari's
+    /// objects, whose tools are only there. Lines, texts and the other drawing objects keep Giriş, where a CAD user
+    /// looks for their tools; their tab shows beside it.
+    fn selection_leads(&self) -> bool {
+        self.selection_tab().is_some_and(|t| {
+            !matches!(
+                t.id,
+                "selection"
+                    | "ctx.point"
+                    | "ctx.line"
+                    | "ctx.area"
+                    | "ctx.text"
+                    | "ctx.dimension"
+                    | "ctx.leader"
+                    | "ctx.block"
+                    | "ctx.table"
+            )
+        })
+    }
+
+    /// The tab the ribbon starts on: the first.
     fn starting_tab(&self) -> &'static str {
-        self.ribbon_tabs().nth(1).map_or("home", |t| t.id)
+        self.ribbon_tabs().next().map_or("home", |t| t.id)
     }
 
     /// The tab shown: the selection's contextual tab while it is open and
@@ -146,8 +166,8 @@ mod tests {
     #[test]
     fn contextual_cache_is_scoped_to_the_open_document() {
         let mut app = app_with_drawing();
-        app.selection.set([kentos_domain::Slot(4)]);
-        let tab = app.selection_tab().expect("selected area").id;
+        app.selection.set([kentos_domain::Slot(13)]);
+        let tab = app.selection_tab().expect("selected hatch").id;
         let cached = app.selection_tab_cache.get().expect("cached");
         app.follow_selection_tab();
         // Back on the starting tab, where a selection's tab comes forward (UR-010).
@@ -156,7 +176,7 @@ mod tests {
         assert_eq!(app.shown_tab(), start);
         // A parked drawing may have the same selection/change counters. Its session must invalidate the cache.
         app.document.as_mut().expect("open").session += 1;
-        assert_eq!(app.selection_tab().expect("selected area").id, tab);
+        assert_eq!(app.selection_tab().expect("selected hatch").id, tab);
         assert_ne!(
             app.selection_tab_cache.get().expect("refreshed").0,
             cached.0

@@ -39,12 +39,12 @@ fn the_mimari_names_read_and_each_starts_a_command_kentos_mimari_runs() {
         );
     }
     for n in [
-        "DU", "DD", "OB", "KP", "PN", "MH", "DS", "KL", "AK", "MR", "RM", "MD", "ET",
+        "DU", "DD", "OB", "KP", "PN", "MH", "DSM", "KL", "AK", "MR", "RM", "MD", "ET",
     ] {
         assert_eq!(
             names.find(n).map(|n| n.name.chars().count()),
-            Some(2),
-            "{n} is a two-letter name"
+            Some(if n == "DSM" { 3 } else { 2 }),
+            "{n} is a short name"
         );
     }
 }
@@ -112,7 +112,7 @@ fn the_command_line_lists_pencere_under_the_window_only() {
         rows[0].name, "PENCERE",
         "the row is named by the name it takes"
     );
-    assert_eq!(rows[0].aliases, ["PENCEREKOY", "WINDOW", "PN"]);
+    assert_eq!(rows[0].aliases, ["PENCEREKOY", "WINDOW", "WINDOWADD", "PN"]);
     let zoom = app
         .line_commands()
         .into_iter()

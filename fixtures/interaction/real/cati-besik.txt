@@ -1,4 +1,4 @@
-# M44 1. bölüm (docs/adr/8044 §4), on fixtures/arch/v1/facade-building.kcad: Beşik from the ribbon's Çatı (Mimari ›
+# M44 1. bölüm (docs/adr/8044 §4), on fixtures/arch/v1/facade-building.dxf: Beşik from the ribbon's Çatı (Mimari ›
 # Yerleştir), its Tür typed (T, no Enter: the letter is the option; Enter ends the tool), the click near the west wall:
 # the ridge runs north–south between gable ends on the north and south, the arrows down to the west and the east; "Mahya
 # +8.19 · 2.186 m yüksek".

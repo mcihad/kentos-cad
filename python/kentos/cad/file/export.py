@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 class _FileExportBlock(LocalCommand[ExportBlock, BlockFileExported, BlockFileExported]):
     """``file.export.block`` v1. Bloğu dosyaya yaz: Bir bloğu (block) ya da kalıcı
-    kimlikleriyle verilen nesneleri (uids) yeni bir .kcad çizimi olarak yazar:
+    kimlikleriyle verilen nesneleri (uids) yeni bir DWG ya da DXF çizimi olarak yazar:
     kullandıkları katmanlar, iç içe bloklar, stiller, kitaplık öğeleri ve proje
     ayarlarıyla. base çizimin başlangıcına (0, 0) gelir; blokta verilmezse bloğun taban
     noktasıdır, nesnelerde verilmezse nesneler yerinde kalır. Bloğun kendi katmanındaki
@@ -67,18 +67,18 @@ class _FileExportBlock(LocalCommand[ExportBlock, BlockFileExported, BlockFileExp
         expected: Expected | None = None,
     ) -> BlockFileExported:
         """Bloğu dosyaya yaz: Bir bloğu (block) ya da kalıcı kimlikleriyle verilen nesneleri
-        (uids) yeni bir .kcad çizimi olarak yazar: kullandıkları katmanlar, iç içe bloklar,
-        stiller, kitaplık öğeleri ve proje ayarlarıyla. base çizimin başlangıcına (0, 0)
-        gelir; blokta verilmezse bloğun taban noktasıdır, nesnelerde verilmezse nesneler
-        yerinde kalır. Bloğun kendi katmanındaki nesneler 0 katmanına yazılır. Dosya yarım
-        kalmaz: geçici adla yazılır, geri okunup denetlenir, tek adımda yerine konur;
-        overwrite verilmezse var olan dosya reddedilir (file_exists). plan yazmadan söyler.
-        Çizimi değiştirmez ve geri alma adımı değildir. Dosyadan blok almak
+        (uids) yeni bir DWG ya da DXF çizimi olarak yazar: kullandıkları katmanlar, iç içe
+        bloklar, stiller, kitaplık öğeleri ve proje ayarlarıyla. base çizimin başlangıcına
+        (0, 0) gelir; blokta verilmezse bloğun taban noktasıdır, nesnelerde verilmezse
+        nesneler yerinde kalır. Bloğun kendi katmanındaki nesneler 0 katmanına yazılır.
+        Dosya yarım kalmaz: geçici adla yazılır, geri okunup denetlenir, tek adımda yerine
+        konur; overwrite verilmezse var olan dosya reddedilir (file_exists). plan yazmadan
+        söyler. Çizimi değiştirmez ve geri alma adımı değildir. Dosyadan blok almak
         file.import.block'tur.
 
         Args:
             doc: The drawing it works on.
-            path: The file to write, an absolute path (`.kcad`).
+            path: The file to write, an absolute path (`.dwg` or `.dxf`).
             base: The point that goes to the drawing's origin; a block's base point by default, none for objects. Unit: length.
             block: The block, by id.
             overwrite: Write over a file that is there.

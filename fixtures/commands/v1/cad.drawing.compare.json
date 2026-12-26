@@ -1392,13 +1392,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/ayni.kcad"
+       "path": "$fixture:compare/v1/revisions/ayni.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "ayni.kcad",
+       "against": "ayni.dxf",
        "same": 7,
        "changed": 0,
        "added": 0,
@@ -1426,13 +1426,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/tasindi.kcad"
+       "path": "$fixture:compare/v1/revisions/tasindi.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "tasindi.kcad",
+       "against": "tasindi.dxf",
        "same": 5,
        "changed": 1,
        "added": 1,
@@ -1471,13 +1471,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/oznitelik.kcad"
+       "path": "$fixture:compare/v1/revisions/oznitelik.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "oznitelik.kcad",
+       "against": "oznitelik.dxf",
        "same": 4,
        "changed": 3,
        "added": 0,
@@ -1531,13 +1531,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/yapi.kcad"
+       "path": "$fixture:compare/v1/revisions/yapi.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "yapi.kcad",
+       "against": "yapi.dxf",
        "same": 5,
        "changed": 2,
        "added": 0,
@@ -1577,13 +1577,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/kucuk.kcad"
+       "path": "$fixture:compare/v1/revisions/kucuk.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "kucuk.kcad",
+       "against": "kucuk.dxf",
        "same": 6,
        "changed": 1,
        "added": 0,
@@ -1618,13 +1618,13 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/donuk.kcad"
+       "path": "$fixture:compare/v1/revisions/donuk.dxf"
       }
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "donuk.kcad",
+       "against": "donuk.dxf",
        "same": 7,
        "changed": 0,
        "added": 0,
@@ -1652,14 +1652,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/kucuk.kcad"
+       "path": "$fixture:compare/v1/revisions/kucuk.dxf"
       },
       "tolerance": 0.0
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "kucuk.kcad",
+       "against": "kucuk.dxf",
        "same": 4,
        "changed": 3,
        "added": 0,
@@ -1706,14 +1706,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/oznitelik.kcad"
+       "path": "$fixture:compare/v1/revisions/oznitelik.dxf"
       },
       "limit": 1
      },
      "result": {
       "status": "completed",
       "output": {
-       "against": "oznitelik.kcad",
+       "against": "oznitelik.dxf",
        "same": 4,
        "changed": 3,
        "added": 0,
@@ -1751,14 +1751,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "revizyon.kcad"
+       "path": "revizyon.dxf"
       }
      },
      "result": {
       "status": "failed",
       "error": {
        "code": "invalid_file_path",
-       "message": "“revizyon.kcad” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad).",
+       "message": "“revizyon.dxf” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg).",
        "path": "against.path"
       }
      }
@@ -1773,14 +1773,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:compare/v1/revisions/yok.kcad"
+       "path": "$fixture:compare/v1/revisions/yok.dxf"
       }
      },
      "result": {
       "status": "failed",
       "error": {
        "code": "file_not_found",
-       "message": "$fixture:compare/v1/revisions/yok.kcad okunamadı: dosya yok ya da açılamıyor.",
+       "message": "$fixture:compare/v1/revisions/yok.dxf okunamadı: dosya yok ya da açılamıyor.",
        "path": "against.path"
       }
      }

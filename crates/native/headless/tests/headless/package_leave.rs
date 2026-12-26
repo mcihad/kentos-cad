@@ -29,13 +29,13 @@ fn with_pictures(work: &std::path::Path) -> Session {
     }
     let typed: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(snapshot).expect("a snapshot");
-    let project = work.join("proje.kcad");
+    let project = work.join("proje.dxf");
     std::fs::write(
         &project,
         kentos_kcad::encode_verified(&typed).expect("encoded"),
     )
     .expect("written");
-    Session::open(&project).expect("opens")
+    crate::open(&project).expect("opens")
 }
 
 fn package(s: &mut Session, work: &std::path::Path, op: &str, extra: Value) -> Value {

@@ -270,14 +270,14 @@ Tek kabuktur (ADR 0155). Sekmeleri katalogdan gelir (`catalog/v1/ribbon.json`, `
 Düzenin kuralları [ADR 9390](docs/adr/arayuz.md)'dadır ve `make guard` onları katalogdan
 denetler (`scripts/dev/ribbon_rules.py`).
 
-- **Sekme satırı** (`--menubar-h`, `--c-menubar` zemini): logo ve KentOS; **hızlı erişim** (Kaydet, Geri al, Yinele her
+- **Sekme satırı** (`--menubar-h`, `--c-menubar` zemini): logo ve KentOS; **hızlı erişim** (Yeni, Aç, Kaydet, Farklı kaydet, Yazdır, Geri al, Yinele her
   zaman; şeritteki bir düğmeye sağ tıklayarak eklenen komutlar ve ▾ özelleştir menüsü); sekmeler; proje adı ve
   kaydedilmemiş noktası; **Menülerde ara** kutusu (`Alt+Q`), koordinat sistemi (tıklayınca Proje ayarları → Koordinat
   sistemi), **Tam ekran**, Yardım (?) ve daraltma düğmesi.
-- **Sekmeler** §7.3.2'dedir. Mimari'nin kendi sekmeleri (Mimari, Belge ve teslim) Giriş'ten hemen sonra gelir. Açık sekme ana metin rengi, 600 ağırlık ve 2 px amber
+- **Sekmeler** §7.3.2'dedir. Sıra: Giriş, Ekle, Açıklama, Parametrik, Görünüm, Yönet, Çıktı, Ek araçlar; Mimari'nin kendi sekmeleri (Mimari, Belge ve teslim) onlardan sonra gelir (ADR 9504). Açık sekme ana metin rengi, 600 ağırlık ve 2 px amber
   alt çizgidir (dok sekmeleriyle aynı, §7.5).
-- **Sekmenin yükü:** bir sekmede görünür düğmeler (bölünmüş düğme ve açılır menü birer) ile grupların köşe listelerindeki
-  komutlar toplam 40'ı geçmez. Bir sekmede aynı ad iki kez geçmez.
+- **Sekmenin yükü:** bir sekmede görünür düğmeler (bölünmüş düğme ve açılır menü birer) 40'ı geçmez; grupların köşe
+  listeleri sayılmaz (ADR 9504). Bir sekmede aynı ad iki kez geçmez.
 - **Bağlamsal sekmeler:** yalnız seçili nesne varken sekmelerin sonunda görünür; seçimin rengindedir (amber metin, üstte
   amber çizgi, sayı yumuşak amber hapta). Seçim bitince kaybolur ve önceki sekmeye dönülür.
 - **Çalışan araç noktası:** çalışan araç açık olmayan bir sekmede de bulunuyorsa o sekmenin sağ üstünde 5 px amber nokta
@@ -328,7 +328,8 @@ denetler (`scripts/dev/ribbon_rules.py`).
   alt menü yoktur. Yalnız simge basamağı yoktur. Genişlik kazandırmayan adım atlanır. Son adımdan artan yer geri verilir:
   önce korunan gruplar, sonra soldan sağa her grup hâlâ sığan en büyük hâline döner. Sekmenin ana araçları (korunan
   gruplar: Giriş'te Çizim ve Değiştir) büyük düğmelerini öbür gruplar tek
-  düğmeye katlanana kadar korur (sahibin kuralı, 24 Kasım 2026). 1440 px'te bir sekmede en çok bir grup katlanır; 1024
+  düğmeye katlanana kadar korur (sahibin kuralı, 24 Kasım 2026). 1440 px'te bir sekmede en çok bir grup katlanır; sekiz gruplu Giriş'te Çizim, Değiştir ve
+  Katmanlar açık kalır, öbürleri adlı düğmelerindedir; Görünüm'de Paletler ve Arayüz katlanır (ADR 9504); 1024
   px'te her sekme kaydırmasız sığar.
 - **Sekme satırı daralınca** sekmeler yerini en son verir: önce proje adı “…” ile kısalır, `Alt+Q` etiketi ve koordinat
   sisteminin adı gider, Menülerde ara büyütece döner. Ancak ondan sonra sığmayan sekmeler sayılı taşma düğmesine (“+4 ▾”)

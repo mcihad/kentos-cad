@@ -30,7 +30,7 @@ pub struct ProfileDef {
     /// The terrain surface's id; absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub surface: Option<String>,
-    /// What the road crosses (KCAD schema 172).
+    /// What the road crosses.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub crossings: Vec<ProfileCrossingDef>,
 }

@@ -1,9 +1,6 @@
-//! `.kcad` files, read and written as the desktop does (docs/adr/0025,
-//! 0030): a v2 file or an old v1 JSON one is read, whatever its name says;
-//! a save writes v2 whose bytes were read back to the same drawing
-//! (`encode_verified`), into a new temporary file beside the target that is
-//! flushed to the disk and only then renamed over it. A save that fails
-//! leaves the previous file as it was.
+//! A drawing's KentOS document as bytes, read and written back to the same drawing (docs/adr/0030), and the writer of
+//! every file the host makes: a new temporary file beside the target, flushed to the disk, read back and only then
+//! renamed over it. A write that fails leaves the previous file as it was.
 
 use std::fs;
 use std::io::Write;
@@ -15,68 +12,46 @@ use kentos_kcad::Sniff;
 
 use crate::HeadlessError;
 
-/// Reads a drawing from a file's bytes; `legacy` is true for a v1 JSON file.
-pub fn read(path: &Path) -> Result<(Document, bool), HeadlessError> {
-    let bytes = fs::read(path).map_err(|e| {
-        HeadlessError::new(
-            "file_unreadable",
-            format!(
-                "{} okunamadı: {e}. Yolu ve izinleri denetleyin.",
-                path.display()
-            ),
-        )
-    })?;
-    from_bytes(&bytes)
-        .map_err(|e| HeadlessError::new(e.code, format!("{}: {}", path.display(), e.message)))
-}
-
-/// Reads a drawing from bytes: `.kcad` v2, or v1 JSON.
-pub fn from_bytes(bytes: &[u8]) -> Result<(Document, bool), HeadlessError> {
+/// A drawing from its state in memory ([`crate::Session::to_bytes`]), or a project's JSON. No file holds this alone:
+/// drawings are DWG and DXF (docs/adr/9502).
+pub fn from_bytes(bytes: &[u8]) -> Result<Document, HeadlessError> {
     match kentos_kcad::sniff(bytes) {
         Sniff::Kcad => {
             let snapshot = kentos_kcad::decode(bytes).map_err(|e| {
-                HeadlessError::new("file_unreadable", format!("KCAD v2 dosyası okunamadı: {e}"))
+                HeadlessError::new("file_unreadable", format!("Çizim verisi okunamadı: {e}"))
             })?;
             let doc = Document::from_snapshot_v2(snapshot)
                 .map_err(|e| HeadlessError::new("file_unreadable", e))?;
-            Ok((doc, false))
+            Ok(doc)
         }
         Sniff::Json => {
             let text = std::str::from_utf8(bytes)
-                .map_err(|_| HeadlessError::new("file_unreadable", "JSON dosyası UTF-8 değil."))?;
+                .map_err(|_| HeadlessError::new("file_unreadable", "Çizim verisi UTF-8 değil."))?;
             let snapshot = DocumentSnapshotV1::from_json(text)
                 .map_err(|e| HeadlessError::new("file_unreadable", e))?;
             let doc = Document::from_snapshot(snapshot)
                 .map_err(|e| HeadlessError::new("file_unreadable", e))?;
-            Ok((doc, true))
+            Ok(doc)
         }
         Sniff::KcadDamaged => Err(HeadlessError::new(
             "file_unreadable",
-            "KCAD imzası bozuk: dosya metin olarak aktarılırken bozulmuş olabilir. Özgün kopyayı kullanın.",
+            "Çizim verisinin imzası bozuk: metin olarak aktarılırken bozulmuş olabilir.",
         )),
-        Sniff::Empty => Err(HeadlessError::new("file_unreadable", "Dosya boş.")),
+        Sniff::Empty => Err(HeadlessError::new("file_unreadable", "Veri boş.")),
         Sniff::Foreign => Err(HeadlessError::new(
             "file_unreadable",
-            "Bu bir KentOS çizimi (.kcad) değil. Başka biçimdeki dosyalar içe aktarılır, açılmaz.",
+            "Bu, bellekteki bir KentOS çiziminin verisi değil. Dosya açmak için yolunu verin.",
         )),
     }
 }
 
-/// Writes `doc` as `.kcad` v2 to `path`; the bytes written. External references get
-/// their path from the file's folder (docs/adr/0348).
-pub fn write(doc: &Document, path: &Path) -> Result<usize, HeadlessError> {
-    write_bytes(&encoded(doc, path)?, path)
-}
-
-/// The bytes [`write`] writes: `doc` as `.kcad` v2 for a file at `path`, read back to the same drawing.
+/// `doc`'s KentOS document for a file at `path`, read back to the same drawing. External references get their path
+/// from the file's folder (docs/adr/0348).
 pub fn encoded(doc: &Document, path: &Path) -> Result<Vec<u8>, HeadlessError> {
     let mut snapshot = doc.to_snapshot_v2();
     kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
     kentos_kcad::encode_verified(&snapshot).map_err(|e| {
-        HeadlessError::new(
-            "file_unwritable",
-            format!("çizim KCAD v2'ye yazılamadı: {e}"),
-        )
+        HeadlessError::new("file_unwritable", format!("çizimin verisi yazılamadı: {e}"))
     })
 }
 

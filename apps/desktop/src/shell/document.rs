@@ -1,14 +1,9 @@
 //! The open drawing: a native document (`kentos_domain::Document`,
 //! docs/adr/0020) and the file it came from.
 //!
-//! Opening tells the file's kind by its content (docs/specs/kcad-v2.md §8):
-//! a `.kcad` v2 (binary, `kentos-kcad`) opens with every object's persistent
-//! id; a v1 (JSON, `DocumentSnapshotV1`) opens with ids derived from its
-//! content (docs/adr/0014) and is kept read-only: Save asks where to write the
-//! v2 file and never replaces the v1 original by itself (docs/adr/0025).
-//! Saving writes v2 as the web does, so the desktop reads what the web saves
-//! and the other way round. Every change goes through the document, with the
-//! web's rules: undo, the dirty flag and the saved revision.
+//! A drawing is a DWG or a DXF (docs/adr/9502). One KentOS saved keeps its whole document in itself and opens as it was,
+//! every object with its persistent id; another program's opens as a drawing of its own, and Save asks where to write it
+//! (docs/adr/9501). Every change goes through the document: undo, the dirty flag and the saved revision.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -28,9 +23,6 @@ pub struct Document {
     /// that finishes after another drawing was opened applies to its own
     /// drawing only (CLAUDE.md §21.2).
     pub session: u64,
-    /// Opened from a `.kcad` v1 file: Save asks where to write the v2 file
-    /// instead of replacing the old one (docs/adr/0025).
-    pub legacy: bool,
     /// Its file as this drawing last read or wrote it (its time and size): a save over a file that changed since
     /// (another tab, another program) is refused rather than losing that work.
     pub disk: Option<DiskStamp>,
@@ -42,14 +34,24 @@ pub struct Document {
 }
 
 /// The files Kaydet writes, the usual one first.
-pub const SAVED_KINDS: [&str; 3] = ["dwg", "dxf", "kcad"];
+pub const SAVED_KINDS: [&str; 2] = ["dwg", "dxf"];
 
-/// `path` with one of the kinds Kaydet writes: a name typed without one gets `suggested`'s.
+/// A drawing's name without the kind of its file.
+pub fn stem(name: &str) -> &str {
+    name.rsplit_once('.')
+        .filter(|(_, kind)| SAVED_KINDS.iter().any(|k| kind.eq_ignore_ascii_case(k)))
+        .map_or(name, |(stem, _)| stem)
+}
+
+/// `path` with one of the kinds Kaydet writes: a name typed without one gets `suggested`'s. One typed as the project
+/// file of an earlier KentOS stays as it is, for the save to refuse in words: no “plan.kcad.dwg” behind the user's back.
 pub fn with_kind(path: PathBuf, suggested: &str) -> PathBuf {
-    let known = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| SAVED_KINDS.iter().any(|k| e.eq_ignore_ascii_case(k)));
+    let known = path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        SAVED_KINDS
+            .iter()
+            .chain(&["kcad"])
+            .any(|k| e.eq_ignore_ascii_case(k))
+    });
     if known {
         return path;
     }
@@ -76,11 +78,9 @@ fn session() -> u64 {
 impl Document {
     /// A drawing from a v1 snapshot; refused when the document cannot hold it
     /// (a repeated object id, an object on a layer the file does not have).
-    /// With a path it came from a v1 file, which Save does not write over.
     pub fn new(snapshot: DocumentSnapshotV1, path: Option<PathBuf>) -> Result<Self, String> {
         Ok(Self {
             model: kentos_domain::Document::from_snapshot(snapshot)?,
-            legacy: path.is_some(),
             path,
             session: session(),
             disk: None,
@@ -93,7 +93,6 @@ impl Document {
     pub fn from_v2(snapshot: DocumentSnapshotV2, path: Option<PathBuf>) -> Result<Self, String> {
         Ok(Self {
             model: kentos_domain::Document::from_snapshot_v2(snapshot)?,
-            legacy: false,
             path,
             session: session(),
             disk: None,
@@ -102,7 +101,7 @@ impl Document {
         })
     }
 
-    /// Reads a `.kcad` file, v2 or v1, whatever its name says, at once (the
+    /// Reads a drawing's file at once (the
     /// app opens in stages, opening.rs); anything else is refused with the reason.
     pub fn read(path: &Path) -> Result<Self, String> {
         crate::opening::read(path, &AtomicBool::new(false), &mut |_| {})?
@@ -116,7 +115,6 @@ impl Document {
             model,
             path: None,
             session: session(),
-            legacy: false,
             disk: None,
             source: None,
             unseen: Vec::new(),
@@ -149,14 +147,10 @@ impl Document {
             );
         }
         let name = self.name();
-        let stem = SAVED_KINDS
-            .iter()
-            .find_map(|k| name.strip_suffix(&format!(".{k}")))
-            .unwrap_or(name);
+        let stem = stem(name);
         let kind = self
             .path
             .as_deref()
-            .filter(|_| !self.legacy)
             .and_then(kind)
             .unwrap_or_else(|| "dwg".to_owned());
         (
@@ -169,11 +163,10 @@ impl Document {
     }
 
     /// A save of `revision` to `path` finished: the drawing is clean unless it
-    /// changed meanwhile (CLAUDE.md §4.8), and it lives in a v2 file now.
+    /// changed meanwhile (CLAUDE.md §4.8), and it lives in that file now.
     pub fn saved(&mut self, path: PathBuf, revision: u64) {
         self.disk = disk_stamp(&path);
         self.path = Some(path);
-        self.legacy = false;
         self.model.mark_saved(revision);
     }
 
@@ -202,8 +195,8 @@ impl Document {
             .map(|name| name.to_string_lossy())
     }
 
-    /// The project's name as the inspector and the opening's words say it: its own, but a file of an older KentOS
-    /// whose project kept a new project's name is called by its file (docs/adr/9138).
+    /// The project's name as the inspector and the opening's words say it: its own, but a file whose
+    /// project kept a new project's name is called by its file (docs/adr/9138).
     pub(crate) fn shown_name(&self) -> std::borrow::Cow<'_, str> {
         let stem = self
             .path
@@ -265,14 +258,8 @@ impl Document {
     }
 }
 
-/// Writes a drawing as a `.kcad` v2 file, as the web does:
-/// the bytes are read back to the same drawing before anything touches the
-/// disk (`encode_verified`); they go to a new temporary file beside the
-/// target, which is flushed to the disk and read back, and only then renamed
-/// over the target in one step. A save that fails anywhere leaves the
-/// previous file as it was and removes the temporary one. At once; the app
-/// saves off its UI thread with a panel and a stop (saving.rs); tests and
-/// measurements write with this.
+/// Writes a drawing as the DWG or DXF `path` names, at once: the app saves off its UI thread with a panel and a stop
+/// (saving.rs), and tests and measurements write with this.
 #[cfg(any(test, feature = "testing"))]
 pub fn write(snapshot: &DocumentSnapshotV2, path: &Path) -> Result<(), String> {
     use crate::saving::{self, SaveError};
@@ -317,33 +304,14 @@ pub fn in_step(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::files_testing::{fixture, scratch};
 
     const DEMO: &str = include_str!("../../../../fixtures/document/v1/sample.json");
     const KCAD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/kcad/v2/");
 
-    /// A fresh directory under the system's temporary one; never the user's files.
-    fn scratch(name: &str) -> PathBuf {
-        let dir =
-            std::env::temp_dir().join(format!("kentos-desktop-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).expect("temporary directory");
-        dir
-    }
-
-    fn uids(doc: &Document) -> Vec<kentos_domain::Uuid> {
-        doc.model
-            .entities()
-            .map(|e| {
-                doc.model
-                    .uid(kentos_domain::Slot(e.base().id))
-                    .expect("an id")
-            })
-            .collect()
-    }
-
     // ── Drawings another writer of the format made ──
 
-    /// The persistent id the web gave its new point.
+    /// The persistent id the other writer gave its new point.
     const NEW_POINT: &str = "0192f5a0-7c3e-7000-8000-00000000e001";
 
     fn decode_fixture(name: &str) -> DocumentSnapshotV2 {
@@ -384,7 +352,7 @@ mod tests {
         s.uids.remove(i);
     }
 
-    /// The web's edits, applied by hand to the drawing before them: what the web must have saved.
+    /// The other writer's edits, applied by hand to the drawing before them: what its document must hold.
     fn web_edits(mut s: DocumentSnapshotV2) -> DocumentSnapshotV2 {
         use kentos_commands::{Entity, EntityBase, EntityId, PointEntity, Vec2};
         let i = index_of(&s, "point");
@@ -439,19 +407,13 @@ mod tests {
         s
     }
 
-    /// The desktop opens what the web saved of the desktop's drawing
-    /// (`exchange/web-edited.kcad`), finds the web's edits and nothing else
-    /// changed, edits it and saves it: `exchange/desktop-edited.kcad`, which the
-    /// web reads back. `KENTOS_WRITE_EXCHANGE=1` writes that file instead of
-    /// comparing it.
+    /// A document another writer edited is read with its edits and nothing else changed; edited here and saved as a
+    /// DXF, it comes back from the file the same, and its bytes are the committed ones.
     #[test]
-    fn the_desktop_reads_the_webs_edits_without_loss_and_saves_its_own() {
+    fn another_writers_edits_are_read_without_loss_and_saved_with_ours() {
         use kentos_commands::Entity;
         let dir = scratch("exchange");
-        let from_web = dir.join("web-edited.kcad");
-        std::fs::copy(format!("{KCAD}exchange/web-edited.kcad"), &from_web).expect("copies");
-        let mut doc = Document::read(&from_web).expect("the web's file reads");
-        assert!(!doc.legacy);
+        let mut doc = fixture(format!("{KCAD}exchange/web-edited.kcad"));
         let want = web_edits(decode_fixture("migrated.kcad"));
         assert_eq!(
             without_slots(&doc.model.to_snapshot_v2()),
@@ -471,59 +433,37 @@ mod tests {
         assert_eq!(doc.model.remove(&[slot("text")]), 1);
         doc.model.toggle_layer_visible("cizim");
 
-        let out = dir.join("desktop-edited.kcad");
+        let out = dir.join("duzenlenen.dxf");
         write(&doc.model.to_snapshot_v2(), &out).expect("writes");
-        let bytes = std::fs::read(&out).expect("written");
-        let back = kentos_kcad::decode(&bytes).expect("reads back");
+        let back = Document::read(&out).expect("reads back");
+        assert_eq!(back.path.as_deref(), Some(out.as_path()), "its own file");
+        let back = back.model.to_snapshot_v2();
         assert_eq!(
             without_slots(&back),
             without_slots(&desktop_edits(decode_fixture("exchange/web-edited.kcad")))
         );
+        let bytes = kentos_kcad::encode_verified(&back).expect("encodes");
         let committed = format!("{KCAD}exchange/desktop-edited.kcad");
-        if std::env::var_os("KENTOS_WRITE_EXCHANGE").is_some() {
-            std::fs::write(&committed, &bytes).expect("writes the fixture");
-        }
         assert!(bytes == std::fs::read(&committed).expect("fixture"));
+        // No temporary file is left beside the saved one.
+        assert_eq!(names(&dir), ["duzenlenen.dxf"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[test]
-    fn a_web_v1_file_opens_read_only_and_saves_as_the_reference_v2() {
-        let dir = scratch("v1");
-        let old = dir.join("örnek.kcad");
-        std::fs::write(&old, DEMO).expect("a v1 file");
-        let doc = Document::read(&old).expect("the web's v1 file reads");
-        assert!(doc.legacy, "a v1 file is not written over");
-        assert!(doc.layer_count() > 0);
-        assert_eq!(doc.entity_count(), 13);
-
-        // Saved as v2: exactly the bytes the independent writer made of the same file
-        // (fixtures/kcad/v2/migrated.kcad): ids, project id and source record included.
-        let new = dir.join("örnek-v2.kcad");
-        write(&doc.model.to_snapshot_v2(), &new).expect("writes");
-        let bytes = std::fs::read(&new).expect("written");
-        assert!(bytes == std::fs::read(format!("{KCAD}migrated.kcad")).expect("fixture"));
-        assert_eq!(std::fs::read_to_string(&old).expect("still there"), DEMO);
-
-        let again = Document::read(&new).expect("reads back");
-        assert!(!again.legacy);
-        assert_eq!(uids(&again), uids(&doc));
-        assert_eq!(again.model.project_id(), doc.model.project_id());
-        assert_eq!(again.model.migrated_from(), doc.model.migrated_from());
-        assert_eq!(again.model.to_snapshot(), doc.model.to_snapshot());
-        // No temporary file is left beside the saved one.
-        let names: Vec<String> = std::fs::read_dir(&dir)
+    /// The files in `dir`, sorted.
+    fn names(dir: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(dir)
             .expect("lists")
             .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
             .collect();
-        assert_eq!(names.len(), 2, "{names:?}");
-        let _ = std::fs::remove_dir_all(&dir);
+        names.sort();
+        names
     }
 
     #[test]
     fn a_failed_save_leaves_the_previous_file_as_it_was() {
         let dir = scratch("failed");
-        let path = dir.join("cizim.kcad");
+        let path = dir.join("cizim.dxf");
         let doc = Document::new(DocumentSnapshotV1::from_json(DEMO).expect("reads"), None)
             .expect("opens");
         write(&doc.model.to_snapshot_v2(), &path).expect("writes");
@@ -538,7 +478,7 @@ mod tests {
 
         // The disk refuses the last step (the target is a directory now): the temporary file
         // goes, the target stays.
-        let blocked = dir.join("dolu.kcad");
+        let blocked = dir.join("dolu.dxf");
         std::fs::create_dir_all(blocked.join("içerik")).expect("a directory in the way");
         let error = write(&doc.model.to_snapshot_v2(), &blocked).expect_err("refused");
         assert!(
@@ -546,34 +486,26 @@ mod tests {
             "{error}"
         );
         assert!(blocked.join("içerik").is_dir());
-        let left: Vec<String> = std::fs::read_dir(&dir)
-            .expect("lists")
-            .map(|e| e.expect("entry").file_name().to_string_lossy().into_owned())
-            .filter(|n| n.ends_with(".yaziliyor"))
-            .collect();
-        assert!(left.is_empty(), "{left:?}");
+        let left = names(&dir);
+        assert!(!left.iter().any(|n| n.ends_with(".yaziliyor")), "{left:?}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn what_is_not_a_drawing_is_refused_with_the_reason() {
         let dir = scratch("foreign");
+        // The project file of an earlier KentOS, whole or damaged, and a project's JSON are no drawings any more.
+        let not_opened = "açılabilir bir DWG, DXF ya da NCZ çizimi değil";
+        let sample = |name: &str| std::fs::read(format!("{KCAD}{name}")).expect("fixture");
         let cases = [
-            ("bos.kcad", Vec::new(), "dosya boş"),
+            ("bos.dwg", Vec::new(), "dosya boş"),
+            ("cizim.kcad", sample("blocks.kcad"), not_opened),
+            ("bozuk.kcad", sample("broken/bad-hash.kcad"), not_opened),
+            ("eski.kcad", DEMO.as_bytes().to_vec(), not_opened),
             (
-                "cizim.dxf.kcad",
+                "cizim.dxf.txt",
                 b"  0\nSECTION\n".to_vec(),
                 "İçe aktar kullanın",
-            ),
-            (
-                "bozuk.kcad",
-                std::fs::read(format!("{KCAD}broken/bad-hash.kcad")).expect("fixture"),
-                "SHA-256",
-            ),
-            (
-                "stil.kcad",
-                br#"{"format":"kentos-style","version":1}"#.to_vec(),
-                "KentOS çizim dosyası değil",
             ),
         ];
         for (name, data, says) in cases {
@@ -585,7 +517,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// As on the web (fixtures/document-ops/v1/layers.json): showing every
+    /// As the shared cases say (fixtures/document-ops/v1/layers.json): showing every
     /// layer is an edit even when all were shown, and not an undo step.
     #[test]
     fn showing_all_layers_is_an_edit_but_not_undoable() {
@@ -603,7 +535,7 @@ mod tests {
         assert!(!doc.model.can_undo());
 
         let revision = doc.model.revision();
-        doc.saved(PathBuf::from("cizim.kcad"), revision);
+        doc.saved(PathBuf::from("cizim.dxf"), revision);
         assert!(!doc.dirty());
         doc.model.show_all_layers();
         assert!(
@@ -620,14 +552,14 @@ mod tests {
         doc.model.toggle_layer_locked(&layer);
         let writing = doc.model.revision();
         doc.model.toggle_layer_locked(&layer);
-        doc.saved(PathBuf::from("cizim.kcad"), writing);
+        doc.saved(PathBuf::from("cizim.dxf"), writing);
         assert!(
             doc.dirty(),
             "the change made while saving is not in the file"
         );
-        assert_eq!(doc.path.as_deref(), Some(Path::new("cizim.kcad")));
+        assert_eq!(doc.path.as_deref(), Some(Path::new("cizim.dxf")));
         let current = doc.model.revision();
-        doc.saved(PathBuf::from("cizim.kcad"), current);
+        doc.saved(PathBuf::from("cizim.dxf"), current);
         assert!(!doc.dirty());
     }
 }

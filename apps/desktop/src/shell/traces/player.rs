@@ -11,7 +11,7 @@ use iced::keyboard::Modifiers;
 use iced::time::Instant;
 use iced::{Point, Rectangle, Task, event, mouse, window};
 
-use kentos_commands::{DocumentSnapshotV1, Entity};
+use kentos_commands::Entity;
 use kentos_geometry_core::text::paragraph::Toggle;
 use kentos_render_wgpu::Vec2;
 
@@ -24,7 +24,6 @@ use crate::viewport::{self, Gesture};
 use super::answers::Control;
 use super::command_line::CommandLine;
 use super::compare::compare;
-use super::folder;
 use super::format::{Step, Trace};
 use super::keyboard::{Stroke, Variant, chord_stroke, stroke_for};
 
@@ -529,6 +528,8 @@ pub struct Player<'a> {
     /// The command line's own state: its keyboard, its suggestion list, its focus reports.
     line: CommandLine,
     file: PathBuf,
+    /// The sample drawing the trace picks, written as a DXF in a folder of its own.
+    picked: Option<PathBuf>,
     /// Where Yazı's field over the drawing was open after the last step, and
     /// whether it opened since and nothing was typed in it yet: Artır's
     /// number in it is chosen, and typing replaces it (the widget's `select_all`).
@@ -551,19 +552,14 @@ impl<'a> Player<'a> {
         file: PathBuf,
     ) -> Result<Self, String> {
         let d = &trace.draft;
-        let bytes = std::fs::read(folder().join(&trace.document))
-            .map_err(|e| format!("{}: {e}", trace.document))?;
-        // Opened as a new drawing: no path, so a save goes to the picker's file. A KCAD v2 file (its constraints, a
-        // drawing's bonds: docs/adr/0790) or the v1 JSON.
-        let doc = if bytes.starts_with(b"\x89KCAD") {
-            let snapshot =
-                kentos_kcad::decode(&bytes).map_err(|e| format!("{}: {e}", trace.document))?;
-            Document::from_v2(snapshot, None)?
-        } else {
-            let text = String::from_utf8(bytes).map_err(|e| format!("{}: {e}", trace.document))?;
-            let snapshot = DocumentSnapshotV1::from_json(&text)
-                .map_err(|e| format!("{}: {e}", trace.document))?;
-            Document::new(snapshot, None)?
+        // Opened as a new drawing: no path, so a save goes to the picker's file.
+        let doc = super::sample(&super::folder().join(&trace.document))?;
+        // A drawing the trace picks is a sample too: picked as the file the program opens.
+        let picked = match &trace.open_file {
+            Some(name) if name.ends_with(".kcad") => {
+                Some(super::sample_file(&super::folder().join(name))?)
+            }
+            _ => None,
         };
         let mut player = Self {
             app,
@@ -575,13 +571,15 @@ impl<'a> Player<'a> {
             clock: Instant::now(),
             line: CommandLine::default(),
             file,
+            picked,
             field_at: None,
             field_fresh: false,
             exact: false,
         };
-        player.app.picker = Picker::File(match &trace.open_file {
-            Some(name) => super::folder().join(name),
-            None => player.file.clone(),
+        player.app.picker = Picker::File(match (&player.picked, &trace.open_file) {
+            (Some(file), _) => file.clone(),
+            (None, Some(name)) => super::folder().join(name),
+            (None, None) => player.file.clone(),
         });
         // Object tracking's dwell passes on the player's clock (`rest`), never
         // on a thread's: a move that crosses a snap acquires nothing (docs/adr/0085).
@@ -987,7 +985,7 @@ impl<'a> Player<'a> {
         }
         if step.save_and_reopen == Some(true) {
             // An import's openFile answers only its source picker. Save/reopen
-            // must use the scratch KCAD, not silently reopen the source DXF.
+            // must use the scratch file, not silently reopen the source DXF.
             let session = self.app.document.as_ref().map(|d| d.session);
             self.app.picker = Picker::File(self.file.clone());
             self.press(&chord_stroke("Ctrl+S", self.variant.layout)?)?;
@@ -1003,7 +1001,7 @@ impl<'a> Player<'a> {
             {
                 Ok(())
             } else {
-                Err("Kaydedilen KCAD yeni bir belge oturumunda yeniden açılmadı".to_owned())
+                Err("Kaydedilen çizim yeni bir belge oturumunda yeniden açılmadı".to_owned())
             };
         }
         if let Some(title) = &step.dialog {
@@ -1559,6 +1557,12 @@ fn layer_paths(
 impl Drop for Player<'_> {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.file);
+        let mut backup = self.file.clone().into_os_string();
+        backup.push(".bak");
+        let _ = std::fs::remove_file(backup);
+        if let Some(folder) = self.picked.as_deref().and_then(std::path::Path::parent) {
+            let _ = std::fs::remove_dir_all(folder);
+        }
     }
 }
 

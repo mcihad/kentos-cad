@@ -173,7 +173,7 @@ fn a_modern_client_discovers_lists_and_draws_a_measured_polygon_it_saves_and_rea
     let dir = std::env::temp_dir().join(format!("kentos-mcp-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a folder");
-    let path = dir.join("ada.kcad");
+    let path = dir.join("ada.dxf");
     let saved = call(
         &mut server,
         "drawing.save",

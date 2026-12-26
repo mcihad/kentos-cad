@@ -110,7 +110,7 @@ class SheetLineTypes(unittest.TestCase):
                 ]))).unwrap()
                 before = doc.to_bytes()
                 query = cad.command('file.preflight.sheets')
-                request = query.input_type.from_json(dict(drawing=str(Path(folder) / 'source.kcad')))
+                request = query.input_type.from_json(dict(drawing=str(Path(folder) / 'source.dxf')))
                 reports = [query.run(doc, request, op=op).unwrap() for op in ['plan', 'execute']]
                 for report in reports:
                     issues = [i for i in report.issues if i.code == 'linetype_unsupported']

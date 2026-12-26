@@ -47,7 +47,7 @@ fn an_area_raised_by_a_reference_over_mcp_is_the_case_s() {
         .clone();
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).unwrap();
-    let path = std::env::temp_dir().join(format!("kentos-raise-{}.kcad", std::process::id()));
+    let path = std::env::temp_dir().join(format!("kentos-raise-{}.dxf", std::process::id()));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     // Listed as one that writes over what is there.
@@ -96,16 +96,17 @@ fn an_area_raised_by_a_reference_over_mcp_is_the_case_s() {
     args["drawing"] = drawing.clone();
     let r = call(&mut server, "cad.entities.raise", args);
     assert_eq!(r["isError"], false, "{r}");
-    let saved =
-        std::env::temp_dir().join(format!("kentos-raise-saved-{}.kcad", std::process::id()));
+    let saved = std::env::temp_dir().join(format!("kentos-raise-saved-{}.dxf", std::process::id()));
     let s = call(
         &mut server,
         "drawing.save",
         json!({"drawing": drawing, "path": saved}),
     );
     assert_eq!(s["isError"], false, "{s}");
-    let back = serde_json::to_value(kentos_kcad::decode(&std::fs::read(&saved).unwrap()).unwrap())
-        .unwrap();
+    let back = serde_json::to_value(crate::drawing_file::document(
+        &std::fs::read(&saved).unwrap(),
+    ))
+    .unwrap();
     let area = back["entities"]
         .as_array()
         .unwrap()
@@ -144,7 +145,7 @@ fn a_hole_s_vertex_raised_by_a_reference_over_mcp_is_the_case_s() {
         .clone();
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).unwrap();
-    let path = std::env::temp_dir().join(format!("kentos-raise-hole-{}.kcad", std::process::id()));
+    let path = std::env::temp_dir().join(format!("kentos-raise-hole-{}.dxf", std::process::id()));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

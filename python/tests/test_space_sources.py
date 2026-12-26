@@ -39,6 +39,6 @@ class SpaceSources(unittest.TestCase):
             result=cad.spaces.edit.answer(doc,uids=done.uids,operation=op)
             self.assertFalse(result.ok);self.assertEqual(doc.entity(done.uids[0]).entity,room)
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'sources.kcad';doc.save(path);opened=cad.Document.open(path)
+            path=Path(tmp)/'sources.dxf';doc.save(path);opened=cad.Document.open(path)
             self.assertEqual(opened.entity(done.uids[0]).entity,room)
             self.assertAlmostEqual(cad.spaces.quantities(opened).spaces[0].area,72.44,places=6)

@@ -1,5 +1,5 @@
 //! `file.import.block` v1 (docs/adr/0316 §3): blocks from a drawing file as one undo step
-//! “Dosyadan blok: ad.kcad”, the semantic API of Çizimler arası alışveriş's block works (docs/adr/0193 §2, §3):
+//! “Dosyadan blok: ad.dwg”, the semantic API of Çizimler arası alışveriş's block works (docs/adr/0193 §2, §3):
 //!
 //! - `drawing`: the file's objects but pictures and tables as one block (Dosyadan blok ekle), its base the lower
 //!   left of their extent, named `name` or after the file;
@@ -7,9 +7,9 @@
 //!   has is kept, or with `replace` redefined (Başka çizimden yeniden tanımla): every insert shows the file's.
 //!
 //! The rules are `kentos_domain::exchange`'s (`file_block`, `take`), the writing `exchange_write`'s (`put_nodes`,
-//! `put_blocks`), as the desktop's windows have them. The file is a `.kcad` drawing (v2, or a v1 JSON file), or a
-//! DXF or DWG file read as Aç reads it (`cad_open`, docs/adr/0726 §2): in the unit it names, or `sourceUnit`; one
-//! naming none without `sourceUnit` is refused. `category` goes on the cards of the blocks taken that have none, and
+//! `put_blocks`), as the desktop's windows have them. The file is a DXF or DWG
+//! read as Aç reads it (`cad_open`, docs/adr/0726 §2, 9502): one KentOS saved as the drawing it keeps, another in the
+//! unit it names, or `sourceUnit`; one naming none without `sourceUnit` is refused. `category` goes on the cards of the blocks taken that have none, and
 //! the answer gives each block's size.
 
 use std::collections::HashSet;
@@ -17,7 +17,7 @@ use std::path::Path;
 
 use kentos_commands::{
     BlockCard, BlockFileImported, BlockFileMode, BlockId, BlockSize, CommandResult,
-    DocumentSnapshotV1, DocumentSnapshotV2, DrawingUnit, FileUnit, ImportBlock, UnitDecision,
+    DocumentSnapshotV2, DrawingUnit, FileUnit, ImportBlock, UnitDecision,
 };
 use kentos_domain::exchange::{self, Picks, Same, block_key};
 use kentos_domain::{Document, Slot};
@@ -27,7 +27,7 @@ use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::exchange_write::{Counts, put_blocks, put_nodes};
 
-/// The undo step's name: “Dosyadan blok: ad.kcad”.
+/// The undo step's name: “Dosyadan blok: ad.dwg”.
 pub fn step_name(file: &str) -> String {
     format!("Dosyadan blok: {file}")
 }
@@ -42,18 +42,6 @@ fn stem(path: &str) -> String {
     Path::new(path)
         .file_stem()
         .map_or_else(|| path.to_owned(), |n| n.to_string_lossy().into_owned())
-}
-
-/// A drawing file's content: a `.kcad` v2, or a v1 JSON file.
-pub fn read_drawing(bytes: &[u8]) -> Result<DocumentSnapshotV2, String> {
-    match kentos_kcad::decode(bytes) {
-        Ok(doc) => Ok(doc),
-        Err(v2) => {
-            let text = std::str::from_utf8(bytes).map_err(|_| v2.to_string())?;
-            let v1 = DocumentSnapshotV1::from_json(text).map_err(|_| v2.to_string())?;
-            Ok(Document::from_snapshot(v1)?.to_snapshot_v2())
-        }
-    }
 }
 
 /// The CAD format `path` names by its extension: a DXF or a DWG; none for a KentOS drawing.
@@ -99,7 +87,7 @@ fn input_checks(input: &ImportBlock) -> Result<(), Stop> {
         return Err(Stop::failed(error(
             codes::INVALID_FILE_PATH,
             format!(
-                "“{}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad).",
+                "“{}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg).",
                 input.path
             ),
             Some("path".into()),
@@ -125,16 +113,6 @@ fn input_checks(input: &ImportBlock) -> Result<(), Stop> {
             )));
         }
     }
-    if input.source_unit.is_some() && cad_format(&input.path).is_none() {
-        return Err(Stop::failed(error(
-            codes::INVALID_INPUT,
-            format!(
-                "{} bir KentOS çizimi; birimini kendisi taşır. sourceUnit yalnız DXF ve DWG dosyasında verilir.",
-                file_name(&input.path)
-            ),
-            Some("sourceUnit".into()),
-        )));
-    }
     Ok(())
 }
 
@@ -148,23 +126,34 @@ fn read(input: &ImportBlock) -> Result<Read, Stop> {
             Some("path".into()),
         ))
     })?;
+    let unreadable = |why: String| {
+        Stop::failed(error(
+            codes::IMPORT_UNREADABLE,
+            format!("{} okunamadı: {why}", file_name(&input.path)),
+            Some("path".into()),
+        ))
+    };
     let Some(format) = cad_format(&input.path) else {
-        let drawing = read_drawing(&bytes).map_err(|why| {
-            Stop::failed(error(
-                codes::IMPORT_UNREADABLE,
+        return Err(unreadable(crate::cad_own::NOT_A_DRAWING.to_owned()));
+    };
+    // A drawing KentOS saved comes with its blocks as they are, in its own units.
+    if let Ok(crate::cad_own::Found::Own(drawing)) = crate::cad_own::whole(&bytes) {
+        if input.source_unit.is_some() {
+            return Err(Stop::failed(error(
+                codes::INVALID_INPUT,
                 format!(
-                    "{} bir KentOS çizimi olarak okunamadı: {why}",
+                    "{} KentOS'un kaydettiği bir çizim; birimini kendisi taşır. sourceUnit yalnız başka programların DXF ve DWG dosyasında verilir.",
                     file_name(&input.path)
                 ),
-                Some("path".into()),
-            ))
-        })?;
+                Some("sourceUnit".into()),
+            )));
+        }
         return Ok(Read {
-            drawing,
+            drawing: *drawing,
             unit: None,
             unread: Vec::new(),
         });
-    };
+    }
     let opened = crate::cad_open::read_in(
         Path::new(&input.path),
         &bytes,

@@ -3,6 +3,7 @@ use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
 fn tool_result(server: &mut Server, name: &str, args: Value) -> Value {
+    let args = crate::with_files(args);
     server
         .handle(
             &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{

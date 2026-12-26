@@ -412,15 +412,10 @@ impl App {
             .map_or_else(Format::default, |d| Format::of(d.settings()))
     }
 
-    /// The file name an export suggests: the drawing's name without `.kcad`
+    /// The file name an export suggests: the drawing's name without its file's kind
     /// and the format's extension.
     fn export_name(&self, extension: &str) -> String {
-        let name = self
-            .document
-            .as_ref()
-            .map_or("", |d| d.name())
-            .trim_end_matches(".kcad")
-            .trim_end_matches(".KCAD");
+        let name = crate::document::stem(self.document.as_ref().map_or("", |d| d.name()));
         format!(
             "{}{extension}",
             if name.is_empty() { "cizim" } else { name }

@@ -40,7 +40,7 @@ pub const MAX_PACKAGE_NAME: usize = 255;
 pub struct PackageProject {
     /// The folder to make, an absolute path; it must not be there, or be an empty folder.
     pub path: String,
-    /// The project file's name in it (`.kcad` added when missing); none: the drawing's name.
+    /// The project file's name in it (`.dwg` added when it names neither `.dwg` nor `.dxf`); none: the drawing's name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// The project file's folder, an absolute path: linked files written relative to it are read from there. None:

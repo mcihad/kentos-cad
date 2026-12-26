@@ -46,7 +46,7 @@ pub use writer::{WriteInput, input_from_json, write, write_with};
 
 /// Current export keeps a dimension's measured geometry, but does not encode its object association.
 /// Shared by the writer's loss report and the desktop's pre-export disclosure.
-pub const DIMENSION_REFERENCE_LOSS: &str = "Ölçünün mevcut değeri ve çizimi korunur; ölçülen nesneye bağlı güncellenme ilişkisi aktarılmaz. Yeniden açıldığında geometri değişirse ölçü kendiliğinden izlemez. İlişkiyi korumak için kaynak çizimi KCAD olarak saklayın.";
+pub const DIMENSION_REFERENCE_LOSS: &str = "Ölçünün mevcut değeri ve çizimi korunur; ölçülen nesneye bağlı güncellenme ilişkisi aktarılmaz. Yeniden açıldığında geometri değişirse ölçü kendiliğinden izlemez. İlişkiyi Kaydet'in yazdığı DWG ve DXF dosyaları korur.";
 
 use kentos_contracts::ImportDecisionTopic as Topic;
 use std::collections::{BTreeMap, HashMap, HashSet};

@@ -14,8 +14,14 @@ pub(crate) fn meta() -> Value {
         "io.modelcontextprotocol/clientCapabilities":{}})
 }
 
+#[path = "../../../headless/tests/support/drawing_file.rs"]
+pub(crate) mod drawing_file;
+
+pub(crate) use drawing_file::with_files;
+
 /// A tool called as a test client calls it: the JSON-RPC result as it comes.
 pub(crate) fn call(server: &mut Server, name: &str, args: Value) -> Value {
+    let args = with_files(args);
     server
         .handle(
             &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{

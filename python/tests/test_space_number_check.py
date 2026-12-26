@@ -68,7 +68,7 @@ class SpaceNumberCheck(unittest.TestCase):
         cad.settings.set(doc,drawing_unit='mm',plot_scale=200)
         self.assertEqual(self.findings(doc,missing_space_numbers=True),expected)
         with tempfile.TemporaryDirectory()as folder:
-            path=Path(folder)/'identities.kcad';doc.save(path);opened=cad.Document.open(path)
+            path=Path(folder)/'identities.dxf';doc.save(path);opened=cad.Document.open(path)
             self.assertEqual(self.findings(opened,missing_space_numbers=True),expected)
         self.assertEqual(doc.entity(ids[7]).entity.to_json()['number'],'Z-001 ')
         self.assertEqual(doc.entity(ids[9]).entity.to_json()['number'],'000000000000000000000000000001')

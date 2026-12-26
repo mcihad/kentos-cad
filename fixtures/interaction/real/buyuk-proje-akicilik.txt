@@ -1,5 +1,5 @@
 # Büyük projede akıcılık (docs/adr/8051), 100 daire ve 200 çizelge: the drawing flat_timing writes with
-# KENTOS_PERF_SAVE (flats-100.kcad), opened in the window and zoomed on the first flat. Duvarı kaydır takes Bölme 3's
+# KENTOS_PERF_SAVE (flats-100.dxf), opened in the window and zoomed on the first flat. Duvarı kaydır takes Bölme 3's
 # face and the pointer moves 1 m in 40 steps 50 ms apart (each a plan of the shift, its effects card beside it); 0,05
 # typed writes it (the rooms, the dimensions and the 200 schedules in the same step); Kapı moves along Bölme 1 in 60
 # steps. `cpu` marks the app's processor time, `settle` waits until it is idle (under a tenth of a core).
@@ -8,7 +8,7 @@
 #   13.1 s, 3.8 s. Both end with Yatak odası 1 15.98 m² and Yatak odası 2 11.93 m². The processor's total is no
 #   measure here: the new build draws every frame, and lavapipe draws on the processor.
 # Played at 1920×1080: KENTOS_REAL_SIZE=1920x1080 KENTOS_BIN=target/release/kentos-cad KENTOS_REAL_START=20
-#   scripts/usage/real/session.sh fixtures/interaction/real/buyuk-proje-akicilik.txt OUT flats-100.kcad
+#   scripts/usage/real/session.sh fixtures/interaction/real/buyuk-proje-akicilik.txt OUT flats-100.dxf
 fit Daire — KentOS CAD
 wait 4000
 wheel 510 770 3

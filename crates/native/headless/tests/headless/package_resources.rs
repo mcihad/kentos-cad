@@ -19,7 +19,11 @@ fn fixtures() -> PathBuf {
 fn placed(v: &Value) -> Value {
     match v {
         Value::String(s) => match s.strip_prefix("$fixture:") {
-            Some(rest) => Value::String(fixtures().join(rest).display().to_string()),
+            Some(rest) => Value::String(
+                crate::drawing_file::drawing_file(&fixtures().join(rest))
+                    .display()
+                    .to_string(),
+            ),
             None => v.clone(),
         },
         Value::Array(list) => Value::Array(list.iter().map(placed).collect()),
@@ -52,13 +56,13 @@ fn opened(setup: &Value, work: &Path) -> Session {
     std::fs::create_dir_all(work).expect("a work folder");
     let typed: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(placed(setup)).expect("a snapshot");
-    let project = work.join("proje.kcad");
+    let project = work.join("proje.dxf");
     std::fs::write(
         &project,
         kentos_kcad::encode_verified(&typed).expect("encoded"),
     )
     .expect("written");
-    Session::open(&project).expect("opens")
+    crate::open(&project).expect("opens")
 }
 
 #[test]

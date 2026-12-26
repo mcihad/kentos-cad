@@ -49,7 +49,7 @@ class OpeningArray(unittest.TestCase):
                         doc.redo()
                         self.assertEqual([doc.entity(u).entity for u in uids], entities)
                         with tempfile.TemporaryDirectory() as tmp:
-                            path = Path(tmp)/'array.kcad'
+                            path = Path(tmp)/'array.dxf'
                             doc.save(path)
                             back = cad.Document.open(path)
                             self.assertEqual([back.entity(u).entity for u in uids], entities)

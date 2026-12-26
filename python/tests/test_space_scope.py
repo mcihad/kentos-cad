@@ -37,7 +37,7 @@ class SpaceScope(unittest.TestCase):
         self.assertAlmostEqual(changed.area,33.44,places=6)
         doc.undo();self.assertEqual(doc.entity(done.uids[0]).entity,entity)
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'scope.kcad';doc.save(path)
+            path=Path(tmp)/'scope.dxf';doc.save(path)
             opened=cad.Document.open(path)
             self.assertEqual(opened.entity(done.uids[0]).entity,entity)
             self.assertAlmostEqual(cad.spaces.quantities(opened).spaces[0].area,72.44,places=6)

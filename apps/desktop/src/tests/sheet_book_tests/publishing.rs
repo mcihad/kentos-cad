@@ -1026,7 +1026,7 @@ fn sheet_package_desktop_publishes_the_complete_source_without_editing_model_or_
     assert!(!path.exists());
     let _ = app.sheet_publish_event(E::Publish);
     wait_sheet_publication(&mut app);
-    assert!(path.join("kaynaklar/cizim.kcad").is_file());
+    assert!(path.join("kaynaklar/cizim.dwg").is_file());
     let after = app.document.as_ref().unwrap().model.to_snapshot_v2();
     assert_eq!(after.entities, before.entities);
     assert_eq!(after.layers, before.layers);

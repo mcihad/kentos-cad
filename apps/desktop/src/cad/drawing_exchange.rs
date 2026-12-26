@@ -452,7 +452,7 @@ impl App {
                     .map(|d| d.model.name().to_owned())
                     .unwrap_or_default();
                 let suggested = format!(
-                    "{} - seçim.kcad",
+                    "{} - seçim.dwg",
                     if name.is_empty() {
                         "Çizim"
                     } else {
@@ -463,11 +463,12 @@ impl App {
                     async move {
                         let file = rfd::AsyncFileDialog::new()
                             .set_title("Seçilenleri dosyaya kaydet")
-                            .add_filter("KentOS çizimi (.kcad)", &["kcad"])
+                            .add_filter("DWG çizimi (.dwg)", &["dwg"])
+                            .add_filter("DXF çizimi (.dxf)", &["dxf"])
                             .set_file_name(suggested)
                             .save_file()
                             .await?;
-                        Some(file.path().to_path_buf())
+                        Some(crate::document::with_kind(file.path().to_path_buf(), "dwg"))
                     },
                     |path| msg(Event::SaveTo(path)),
                 )
@@ -492,14 +493,7 @@ impl App {
         Task::perform(
             async move {
                 let dialog = rfd::AsyncFileDialog::new().set_title(title);
-                // A block comes from a DWG or a DXF too (docs/adr/0726 §2).
-                let dialog = match purpose {
-                    Purpose::Block => dialog
-                        .add_filter("Çizimler (.kcad, .dwg, .dxf)", &["kcad", "dwg", "dxf"])
-                        .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                        .add_filter("DWG ve DXF çizimleri (.dwg, .dxf)", &["dwg", "dxf"]),
-                    Purpose::Take => dialog.add_filter("KentOS çizimi (.kcad)", &["kcad"]),
-                };
+                let dialog = dialog.add_filter("Çizimler (.dwg, .dxf)", &["dwg", "dxf"]);
                 let file = dialog.pick_file().await?;
                 Some(file.path().to_path_buf())
             },
@@ -938,8 +932,7 @@ mod tests {
     /// The traces' open drawing on screen; the file picker answers with `file`.
     fn app(file: PathBuf) -> App {
         let (mut app, _) = App::boot(None);
-        let doc = crate::document::Document::read(&crate::traces::folder().join("exchange.kcad"))
-            .expect("the drawing reads");
+        let doc = crate::files_testing::fixture(crate::traces::folder().join("exchange.kcad"));
         let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
         app.picker = Picker::File(file);
         app
@@ -964,14 +957,14 @@ mod tests {
 
     #[test]
     fn the_selection_is_written_as_a_drawing_of_its_own_and_the_open_one_stays() {
-        let path = scratch("secim").join("secim.kcad");
+        let path = scratch("secim").join("secim.dxf");
         let mut app = app(path.clone());
         // Parcel 101 and the Direk insert.
         app.selection.set([Slot(1), Slot(4)]);
         run(&mut app, "file.saveSelection");
         assert_eq!(
             last_said(&app),
-            "Seçilenler kaydedildi: 2 nesne, 1 blok → “secim.kcad”. Açık çizim değişmedi."
+            "Seçilenler kaydedildi: 2 nesne, 1 blok → “secim.dxf”. Açık çizim değişmedi."
         );
         let written = crate::document::Document::read(&path).expect("the written file reads");
         let snapshot = written.model.to_snapshot_v2();
@@ -988,7 +981,7 @@ mod tests {
 
     #[test]
     fn without_a_selection_nothing_is_asked() {
-        let path = scratch("secimsiz").join("secim.kcad");
+        let path = scratch("secimsiz").join("secim.dxf");
         let mut app = app(path.clone());
         run(&mut app, "file.saveSelection");
         assert_eq!(
@@ -1000,7 +993,9 @@ mod tests {
 
     #[test]
     fn the_window_lists_what_the_other_drawing_offers_the_settings_unchecked() {
-        let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
+        let mut app = app(crate::files_testing::drawing_file(
+            crate::traces::folder().join("altyapi-projesi.kcad"),
+        ));
         run(&mut app, "file.takeFrom");
         assert!(app.shows(&super::TAKE_FROM));
         let w = app.cad.take_from.as_ref().expect("the window");
@@ -1040,7 +1035,9 @@ mod tests {
 
     #[test]
     fn the_project_settings_come_only_when_checked() {
-        let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
+        let mut app = app(crate::files_testing::drawing_file(
+            crate::traces::folder().join("altyapi-projesi.kcad"),
+        ));
         run(&mut app, "file.takeFrom");
         let _ = app.update(msg(Event::Check("settings:settings".into(), true)));
         let _ = app.update(msg(Event::Take));

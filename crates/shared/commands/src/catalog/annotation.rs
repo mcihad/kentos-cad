@@ -1170,7 +1170,7 @@ fn cad_blocks_edit() -> CommandDescriptor {
 fn file_import_block() -> CommandDescriptor {
     CommandDescriptor {
         title: "Dosyadan blok al".into(),
-        summary: "path'teki .kcad çizimini (v2 ya da eski v1 JSON), DXF ya da DWG dosyasını bloklar olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.kcad”. \
+        summary: "path'teki DXF ya da DWG çizimini bloklar olarak alır; tek geri alma adımı, adı “Dosyadan blok: ad.dwg”. \
                   mode drawing (varsayılan): çizimin nesneleri (resim ve tablo hariç) tek blok olur, adı name ya da dosyanın adı (çizimde varsa “(2)”), taban noktası nesnelerin sol alt köşesi; iç bloklar ve nesnelerin katmanları yollarıyla gelir. \
                   mode blocks: dosyanın names'teki (yoksa bütün) blokları, yerleştirdikleriyle gelir; çizimde aynı adlı blok varsa korunur (skipped), replace ile dosyanınkiyle yeniden tanımlanır ve bütün yerleştirmeleri yenisini gösterir. \
                   DXF ve DWG'nin sayıları dosyanın bildirdiği birimde ya da sourceUnit'te (mm, cm, m, in, ft) okunur; birim bildirmeyen dosya sourceUnit'siz reddedilir (source_unit_unknown), blok kimsenin seçmediği bir boyda gelmez. KentOS çizimi birimini taşır, sourceUnit almaz. \
@@ -1187,12 +1187,12 @@ fn file_import_block() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "Bir çizimi tek blok olarak al".into(),
-                input: json!({ "path": "/tmp/kapi-90.kcad", "name": "Kapı 90" }),
+                input: json!({ "path": "/tmp/kapi-90.dwg", "name": "Kapı 90" }),
                 output: None,
             },
             CommandExample {
                 title: "Ofis kitaplığından blokları yeniden tanımla".into(),
-                input: json!({ "path": "/tmp/ofis-bloklari.kcad", "mode": "blocks", "names": ["Kapı 90", "Pencere"], "replace": true }),
+                input: json!({ "path": "/tmp/ofis-bloklari.dwg", "mode": "blocks", "names": ["Kapı 90", "Pencere"], "replace": true }),
                 output: None,
             },
             CommandExample {

@@ -149,7 +149,7 @@ fn four_bathrooms_three_follow_the_source_one_detached_does_not() {
         .find(|n| n.what == "Oda modülü örneği")
         .expect("the DXF report says it");
     assert_eq!(note.count, 3);
-    assert!(note.reason.contains("KCAD"));
+    assert!(note.reason.contains("DWG ve DXF"));
 }
 
 #[test]

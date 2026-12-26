@@ -3,7 +3,7 @@
 //! the providers' solutions (a receiver's, a processed baseline's, a PPP service's), the points the project accepted
 //! from them, and the objects made from accepted points. A raw observation, a provider's solution and an accepted point
 //! carry ids of their own; a solution is excluded with a reason, never deleted; an accepted point keeps its older
-//! results when it is made again. A project setting (`.kcad` schema 194, `mapSurvey`), a map project's only; a campaign
+//! results when it is made again. A project setting (`mapSurvey`), a map project's only; a campaign
 //! names the map's work item by its id alone.
 
 use std::collections::BTreeSet;

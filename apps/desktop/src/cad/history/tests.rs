@@ -224,7 +224,7 @@ fn block_only_file_update_does_not_claim_the_drawing_was_unchanged() {
         .expect("new piece"),
     );
     let folder = crate::files_testing::scratch("history-block-outcome");
-    let path = folder.join("updated.kcad");
+    let path = folder.join("updated.dxf");
     crate::document::write(&source, &path).expect("source file");
     app.blocks_redefine_chosen(id, Some(path.clone()));
     let _ = app.update(Message::LogFrame);

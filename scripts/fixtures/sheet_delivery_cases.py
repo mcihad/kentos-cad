@@ -34,7 +34,7 @@ add('attachment is carried',[f('tutanak.pdf',text='%PDF-1.4\n% source attachment
 las=(ROOT/'fixtures/sheet/v1/files/tile-a.las').read_bytes();n=struct.unpack_from('<I',las,107)[0];b=struct.unpack_from('<6d',las,179);bounds=[b[1],b[3],b[5],b[0],b[2],b[4]]
 cloud=dict(kind='pointcloud',id=100,layerId='resources',attrs={},sources=[dict(file='cloud.las',format='las',count=n,bounds=bounds)],bounds=bounds,count=n,srid=0,style=dict(render='rgb',size=3))
 add('local pointcloud source',[f('cloud.las','sheet/v1/files/tile-a.las')],[cloud],['veri/cloud.las'])
-add('external CAD reference source',[f('plan.kcad',source_model=True)],deps=['veri/plan.kcad'],commands=[dict(command='cad.xrefs.edit',input=dict(drawing='$work/source.kcad',operation=dict(kind='attach',path='$work/plan.kcad',layerId='resources')))])
+add('external CAD reference source',[f('plan.dxf',source_model=True)],deps=['veri/plan.dxf'],commands=[dict(command='cad.xrefs.edit',input=dict(drawing='$work/source.dxf',operation=dict(kind='attach',path='$work/plan.dxf',layerId='resources')))])
 add('library plot profile',profile='library',plotFiles=1)
 add('captured profile differs from edited library',profile='snapshot',plotFiles=2)
 add('page setup also carries its captured profile',profile='setup',plotFiles=2)

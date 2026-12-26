@@ -102,7 +102,7 @@ fn above(app: &mut App) {
 /// A CBS project's Düzenle: Maske and the drawing order's buttons in Nesne.
 fn gis(app: &mut App) {
     drawn(app, false);
-    app.tab = "edit";
+    app.tab = "annotate";
     hover(app, [34.0, -2.5]);
 }
 

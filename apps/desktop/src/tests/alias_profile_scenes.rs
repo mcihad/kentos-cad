@@ -1,9 +1,9 @@
-//! The pictures of docs/adr/0282 (AutoCAD takma adları): Uygulama ayarları › Görünüm with Komut satırı's switch on;
-//! the command line with `JOG` typed, its row Ölçülendirme › Kırıklı yarıçap; `LA` typed, Katman ve öznitelik paneli
-//! first; the shortcuts window's AutoCAD group. `tools_screens` takes them in both themes at 1440×900 and 1100×650:
+//! The pictures of docs/adr/9504 (Standart komut adları): the command line with `JOG` typed, its row Ölçülendirme ›
+//! Kırıklı yarıçap; `LA` typed, Katman paneli first; the shortcuts window's group of standard names. `tools_screens`
+//! takes them in both themes at 1440×900 and 1100×650:
 //!
 //! ```text
-//! KENTOS_SHOTS_ONLY=autocad-ayar,autocad-satir-jog,autocad-satir-la,autocad-kisayollar cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
+//! KENTOS_SHOTS_ONLY=standart-satir-jog,standart-satir-la,standart-kisayollar cargo test -p kentos-desktop tools_screens -- --ignored --nocapture
 //! ```
 //!
 //! Test code only.
@@ -16,33 +16,24 @@ use crate::files_testing::make_cad;
 use crate::tools_scenes::{Objects, open};
 use crate::tools_screens::Pointed;
 
-/// A CAD drawing with the profile on.
-fn with_profile(app: &mut App) {
+/// A CAD drawing.
+fn with_drawing(app: &mut App) {
     open(app, Objects::new());
     make_cad(app);
-    let _ = app
-        .settings
-        .choose(&[(crate::alias_profile::SETTING, serde_json::Value::Bool(true))]);
-    app.apply_settings();
-}
-
-fn settings(app: &mut App) {
-    with_profile(app);
-    let _ = app.update(Message::Run("tools.options"));
 }
 
 fn typed_jog(app: &mut App) {
-    with_profile(app);
+    with_drawing(app);
     app.command_input = "JOG".into();
 }
 
 fn typed_la(app: &mut App) {
-    with_profile(app);
+    with_drawing(app);
     app.command_input = "LA".into();
 }
 
 fn shortcuts(app: &mut App) {
-    with_profile(app);
+    with_drawing(app);
     let _ = app.update(Message::Run("help.shortcuts"));
 }
 
@@ -61,9 +52,8 @@ fn focus_line(s: &mut Snapshot, app: &mut App) {
 
 pub(crate) fn pointed() -> Vec<Pointed> {
     vec![
-        ("autocad-ayar", settings, to_end),
-        ("autocad-satir-jog", typed_jog, focus_line),
-        ("autocad-satir-la", typed_la, focus_line),
-        ("autocad-kisayollar", shortcuts, to_end),
+        ("standart-satir-jog", typed_jog, focus_line),
+        ("standart-satir-la", typed_la, focus_line),
+        ("standart-kisayollar", shortcuts, to_end),
     ]
 }

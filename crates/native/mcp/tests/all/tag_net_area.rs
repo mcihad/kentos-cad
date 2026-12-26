@@ -32,8 +32,10 @@ fn net_tag_plan_matches_write_and_wall_change_is_one_undo() {
             .as_array()
             .unwrap()
             .iter()
-            .find(|r| r["entity"]["id"].as_u64() == Some(slot))
-            .unwrap()["uid"]
+            .zip(setup["entities"].as_array().unwrap())
+            .find(|(_, was)| was["id"].as_u64() == Some(slot))
+            .unwrap()
+            .0["uid"]
             .clone()
     };
     let args = json!({"drawing":drawing,"layerId":"etiket","tags":[{"of":id(18),"at":{"x":10.,"y":5.},"content":"{area}/{netArea}","leader":true}]});

@@ -1,10 +1,10 @@
 //! Birleşik görünüm: a read-only view of a layer's records each beside the records of
 //! another layer whose key matches its own, computed from the drawing whenever it is read. A project
-//! setting (`.kcad` schema 89, `joinViews`): what joins with what, never the rows; the rows are the
+//! setting (`joinViews`): what joins with what, never the rows; the rows are the
 //! drawing's at the moment they are read, so a view whose layer or key is gone says so instead of
 //! showing a copy. Its joined records may be a source's table instead of a layer (a GeoPackage's or a PostGIS
 //! database's, read whole through the provider whenever the view is), and it may sum each record's joined records in
-//! columns of its own (`.kcad` schema 105).
+//! columns of its own.
 
 use serde::{Deserialize, Serialize};
 

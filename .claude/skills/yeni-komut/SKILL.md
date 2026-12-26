@@ -28,7 +28,7 @@ Bu liste sıradır; bir satırı eksik komut bitmiş sayılmaz.
 9. **Eklenti:** `run`/`call`, `document.read`/`document.write`; `kentos.ext` değiştiyse
    `KENTOS_WRITE_SDK=1 cargo test -p kentos-extensions --lib -- sdk_pack`.
 10. **Manifest:** `python3 scripts/cad/manifest.py` ve `--check`.
-11. **`.kcad`:** belge şeması 257'de dondu; yeni kalıcı alan modül sürümüyle ya da adlı uzantıyla gelir (ADR 9404).
+11. **Belge kodlaması** (DWG ve DXF'in taşıdığı KentOS belgesi): şema 257'de dondu; yeni kalıcı alan modül sürümüyle ya da adlı uzantıyla gelir (ADR 9404).
 12. **Karar tablosu:** alanın karar dosyasında kanallar (Python, MCP, ajan, eklenti), her satır var ya da gerekçeli yok.
 13. **Kanıt:** komutla çalışan aracın resmi (`resim-cek` skill'i); arayüz metninde başka uygulamanın adı ve ADR atfı
     yok. Kapanış `dilim-kapat` skill'iyle.

@@ -48,7 +48,7 @@ class TagPlacement(unittest.TestCase):
                 doc.undo(); self.assertEqual(self.rows(doc),before)
                 doc.redo(); self.assertEqual(self.rows(doc),expected)
                 with tempfile.TemporaryDirectory() as folder:
-                    path = Path(folder)/'tag.kcad'
+                    path = Path(folder)/'tag.dxf'
                     doc.save(path)
                     self.assertEqual(self.rows(cad.Document.open(path)),expected)
 
@@ -91,7 +91,7 @@ class TagPlacement(unittest.TestCase):
         doc.undo(); self.assertEqual(self.rows(doc),before)
         doc.redo(); self.assertEqual(self.rows(doc),after)
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder)/'broken.kcad'; doc.save(path)
+            path = Path(folder)/'broken.dxf'; doc.save(path)
             reopened = self.rows(cad.Document.open(path))
             # Numeric slots compact on reopen; persistent UUIDs and source links do not.
             for rows in (reopened,after):

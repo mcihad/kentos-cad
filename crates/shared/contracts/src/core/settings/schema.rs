@@ -72,7 +72,7 @@ fn groups() -> Vec<SettingGroup> {
         group(
             "project",
             "Proje",
-            "Projeyle kaydedilen ayarlar (.kcad); tercihler onları değiştirmez.",
+            "Projeyle kaydedilen ayarlar; tercihler onları değiştirmez.",
         ),
     ]
 }
@@ -149,14 +149,6 @@ fn settings() -> Vec<SettingDescriptor> {
             .text(
                 "Nesne bilgi kartı",
                 "Seçim aracında bir nesnenin üzerinde durunca türü, katmanı, uzunluğu ya da alanı gösterilir.",
-            ),
-        // Off by default (docs/adr/0282): the classic English CAD command names typed in the
-        // command line, beside KentOS's own; the desktop only while the web waits.
-        boolean("drafting.autocadAliases", false)
-            .hosts(&[Desktop])
-            .text(
-                "Klasik CAD komut adları",
-                "Komut satırına klasik İngilizce CAD komut adları ve kısaltmaları da yazılabilir (RECTANG, LA, JOG, DT…). KentOS'un kendi adları ve tek harf kısayolları her zaman önce gelir: KentOS'ta başka bir işi olan ad (T, S, P, CP, POLYGON…) eklenmez.",
             ),
         // Off by default (docs/adr/0622 §6): the right button opens the menu of what is going on, as
         // the classic CAD programs do by default; on, a quick click is Enter (a time-sensitive right click).

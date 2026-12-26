@@ -418,7 +418,6 @@ pub fn summary(doc: &Document) -> Value {
         "homeView": doc.home_view(),
         "origin": doc.origin(),
         "activeLayer": doc.layers().active(),
-        "legacy": false,
         "canUndo": doc.can_undo(),
         "canRedo": doc.can_redo(),
         // The sheet book's sheets (docs/adr/0252 §2); null for a book the core cannot read.

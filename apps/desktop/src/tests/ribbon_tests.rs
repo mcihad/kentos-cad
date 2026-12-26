@@ -47,7 +47,9 @@ fn every_tab_fits_1100_pixels_without_scrolling() {
             let (levels, overflow) = fitted(&app, tab, 1100.0);
             assert!(!overflow, "{tab}: does not fit 1100 px ({levels:?})");
             // At 1440 every button keeps its name: no panel down to icons (docs/adr/0622 §3); the tab's main tools are
-            // large, and at most one less important panel folds into its named button.
+            // large, and at most one less important panel folds into its named button. Giriş holds eight panels
+            // (docs/adr/9504): its drawing, changing and layer tools stay, the others wait in their named buttons;
+            // Görünüm's seven leave Paletler and Arayüz.
             let (levels, _) = fitted(&app, tab, 1440.0);
             let keep: Vec<bool> = groups(&app, tab).iter().map(Group::keeps).collect();
             assert!(
@@ -58,8 +60,14 @@ fn every_tab_fits_1100_pixels_without_scrolling() {
                 levels.iter().zip(&keep).all(|(&l, &kept)| !kept || l == 0),
                 "{tab}: main tools small at 1440 px ({levels:?})"
             );
+            let folded = levels.iter().filter(|&&l| l == 3).count();
             assert!(
-                levels.iter().filter(|&&l| l == 3).count() <= 1,
+                folded
+                    <= match tab {
+                        "home" => 5,
+                        "view" => 2,
+                        _ => 1,
+                    },
                 "{tab}: panels folded at 1440 px ({levels:?})"
             );
             // Wide windows show every panel as designed.
@@ -107,11 +115,10 @@ fn panels_step_down_from_the_right_and_giris_keeps_its_drawing_tools() {
     let keep: Vec<bool> = groups.iter().map(Group::keeps).collect();
     assert!(keep.iter().any(|&k| k), "Giriş keeps Çizim and Değiştir");
     let total: f32 = widths.iter().map(|w| w[0]).sum();
-    // A little narrower than the full layout: only the rightmost panel steps down.
+    // A little narrower than the full layout: one panel steps down, the rightmost that has a step.
     let (levels, _) = ribbon::fit(&widths, &keep, total - 10.0);
-    let last = levels.len() - 1;
-    assert!(levels[last] > 0, "{levels:?}");
-    assert!(levels[..last].iter().all(|&l| l == 0), "{levels:?}");
+    let stepped: Vec<usize> = (0..levels.len()).filter(|&i| levels[i] > 0).collect();
+    assert!(stepped.len() == 1 && !keep[stepped[0]], "{levels:?}");
     // Narrow: the kept panels are the last to lose their large buttons (the owner's rule of 24 November 2026: the most
     // important tools are large): every other panel is folded into its named button first (no icon-only step,
     // DESIGN.md §7.3.1).
@@ -119,7 +126,15 @@ fn panels_step_down_from_the_right_and_giris_keeps_its_drawing_tools() {
     for (i, &kept) in keep.iter().enumerate() {
         if kept && levels[i] > 0 {
             // A panel whose fold saves nothing stays as it is: `fit` takes no step that saves less than half a pixel.
-            let folded = |j: usize| levels[j] == 3 || widths[j][3] > widths[j][usize::from(levels[j])] - 0.5;
+            // One opened again took only what was left: folding it would not have let the kept one back.
+            let used: f32 = levels.iter().zip(&widths).map(|(&l, w)| w[usize::from(l)]).sum();
+            let back = widths[i][..usize::from(levels[i])].iter().copied().fold(f32::MAX, f32::min);
+            let folded = |j: usize| {
+                let now = widths[j][usize::from(levels[j])];
+                levels[j] == 3
+                    || widths[j][3] > now - 0.5
+                    || used - now + widths[j][3] - widths[i][usize::from(levels[i])] + back > 1100.0
+            };
             assert!(
                 (0..levels.len()).all(|j| keep[j] || folded(j)),
                 "a kept panel shrank before the others folded: {levels:?}"
@@ -328,7 +343,7 @@ fn tip_screens() {
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let mut app = app_with_drawing();
     crate::files_testing::make_cad(&mut app);
-    app.tab = "modify";
+    app.tab = "extras";
     let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
     let mut update = |app: &mut App, message| {
         let _ = app.update(message);

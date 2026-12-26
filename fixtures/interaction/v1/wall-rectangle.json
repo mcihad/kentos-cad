@@ -13,6 +13,7 @@
   "steps": [
     { "run": "tool.wallRectangle", "expect": { "tool": "wallRectangle", "entities": 0 } },
     { "key": "B" },
+    { "key": "Enter" },
     { "focus": "commandLine" },
     { "text": "4m,3m" },
     { "key": "Enter" },
@@ -28,7 +29,9 @@
     { "key": "Ctrl+Z", "expect": { "entities": 0 } },
     { "key": "Ctrl+Y", "expect": { "entities": 1 } },
     { "key": "K" },
+    { "key": "Enter" },
     { "key": "R" },
+    { "key": "Enter" },
     { "focus": "commandLine" },
     { "text": "Dış ölçü" },
     { "key": "Enter" },
@@ -44,6 +47,7 @@
     { "run": "tool.wallRectangle" },
     { "click": [6, 0] },
     { "key": "B" },
+    { "key": "Enter" },
     { "key": "Esc", "expect": { "points": 1, "entities": 1 } },
     { "key": "Esc", "expect": { "tool": "select", "entities": 1 } }
   ]

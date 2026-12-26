@@ -228,8 +228,6 @@ pub enum Message {
     BottomTab(crate::bottom::BottomTab),
     /// Model kalite kontrol formu's rows (docs/adr/8074), answered off the window: its table is placed, or why not.
     QualityFormRows(Result<Vec<Vec<String>>, String>),
-    /// Kurtar's file, picked (docs/adr/1013).
-    Recover(Option<std::path::PathBuf>),
     /// The bottom panel's top edge dragged: the open history's new height.
     BottomResized(f32),
     /// The bottom panel's top edge double-clicked: its first height again.
@@ -409,6 +407,8 @@ pub struct App {
     /// The contextual tab the selection opens, kept by the selection's and
     /// the drawing's change counts (docs/adr/0622 §4): the view asks it often.
     pub(crate) selection_tab_cache: std::cell::Cell<Option<crate::modes::SelectionTab>>,
+    /// The selected objects' shared look, which Katmanlar and Özellikler show.
+    pub(crate) selected_look_cache: crate::ribbon_panels::selected::Cache,
     /// The selection's change count the ribbon last followed: a new
     /// selection brings its tab to the front, none takes it away.
     pub(crate) ribbon_follows: Option<(u64, u64)>,
@@ -704,7 +704,7 @@ pub struct App {
 }
 
 impl App {
-    /// The window's title: “KentOS Mimari — Konut.kcad”.
+    /// The window's title: “KentOS Mimari — Konut.dxf”.
     pub fn title(&self) -> String {
         let title = crate::program::TITLE;
         let Some(doc) = &self.document else {
@@ -751,13 +751,11 @@ impl App {
         Task::perform(
             async move {
                 let dialog = rfd::AsyncFileDialog::new().set_title("Çizim aç");
-                let dialog = dialog.add_filter(
-                    "CAD çizimleri (.kcad, .dwg, .dxf, .ncz)",
-                    &["kcad", "dwg", "dxf", "ncz"],
-                );
+                let dialog =
+                    dialog.add_filter("Çizimler (.dwg, .dxf, .ncz)", &["dwg", "dxf", "ncz"]);
                 let dialog = dialog
-                    .add_filter("KentOS çizimi (.kcad)", &["kcad"])
-                    .add_filter("DWG ve DXF çizimleri (.dwg, .dxf)", &["dwg", "dxf"])
+                    .add_filter("DWG çizimi (.dwg)", &["dwg"])
+                    .add_filter("DXF çizimi (.dxf)", &["dxf"])
                     .add_filter("NCZ çizimi (.ncz)", &["ncz"]);
                 let file = dialog.pick_file().await?;
                 Some(file.path().to_path_buf())
@@ -769,29 +767,17 @@ impl App {
         )
     }
 
-    /// Saves to the drawing's file as `.kcad` v2, or asks where (always, with
-    /// `choose`, and for a drawing opened from a v1 file, which is never
-    /// written over by itself; docs/adr/0025). The drawing of this moment is
-    /// written, off the UI thread (saving.rs): a change made while the file is
-    /// written stays unsaved.
+    /// Saves to the drawing's DWG or DXF, or asks where (always, with `choose`). The drawing of this moment is written,
+    /// off the UI thread (saving.rs): a change made while the file is written stays unsaved.
     fn save(&mut self, choose: bool) -> Task<Message> {
         let Some(doc) = &self.document else {
             self.output("Kaydedilecek çizim yok. Önce bir çizim açın (Ctrl+O).");
             return Task::none();
         };
-        let title = if doc.legacy && !choose {
-            "Yeni biçimde kaydet"
-        } else {
-            "Farklı kaydet"
-        };
-        let known = doc
-            .path
-            .clone()
-            .filter(|_| !choose && !doc.legacy)
-            .or(match &self.picker {
-                Picker::File(path) => Some(path.clone()),
-                Picker::Dialog => None,
-            });
+        let known = doc.path.clone().filter(|_| !choose).or(match &self.picker {
+            Picker::File(path) => Some(path.clone()),
+            Picker::Dialog => None,
+        });
         if let Some(path) = known {
             return self.start_saving(path);
         }
@@ -800,14 +786,10 @@ impl App {
         Task::perform(
             async move {
                 // The suggested name's kind first: it is the filter the dialog opens with.
-                let mut kinds = [
-                    ("DWG çizimi (.dwg)", "dwg"),
-                    ("DXF çizimi (.dxf)", "dxf"),
-                    ("KentOS çizimi (.kcad)", "kcad"),
-                ];
+                let mut kinds = [("DWG çizimi (.dwg)", "dwg"), ("DXF çizimi (.dxf)", "dxf")];
                 kinds.sort_by_key(|(_, k)| *k != kind);
                 let mut dialog = rfd::AsyncFileDialog::new()
-                    .set_title(title)
+                    .set_title("Farklı kaydet")
                     .set_file_name(&suggested);
                 for (words, k) in kinds {
                     dialog = dialog.add_filter(words, &[k]);

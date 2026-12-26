@@ -1,4 +1,4 @@
-# M44 5. bölüm, çatının mevzuat denetimi (docs/adr/8044 §9), on fixtures/arch/v1/facade-building.kcad: 1. kat active; Çatı by Binadan with the command line (clicked right of its chips): Eğim 45, Saçak 1.2, Kar
+# M44 5. bölüm, çatının mevzuat denetimi (docs/adr/8044 §9), on fixtures/arch/v1/facade-building.dxf: 1. kat active; Çatı by Binadan with the command line (clicked right of its chips): Eğim 45, Saçak 1.2, Kar
 # siperliği yok; Çatı bacası with Yükseklik 0.5 over the ridge; Proje ayarları › Mimari › Yerel imar yönetmeliği: Sivas;
 # Denetim › Mevzuat, the panel taller and scrolled: the eaves (PAİY 42/1), the chimney (BYKHY 58/2), the slope (Sivas
 # 40/5-g) and the snow guard (Sivas 42/5); the snow guard's row and Düzelt: the roof gets 30 cm, the finding goes.

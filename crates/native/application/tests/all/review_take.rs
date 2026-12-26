@@ -42,7 +42,11 @@ fn written(doc: &Document, name: &str) -> String {
     let path = dir.join(name);
     std::fs::write(
         &path,
-        kentos_kcad::encode_verified(&doc.to_snapshot_v2()).unwrap(),
+        kentos_headless::cad_save::of_snapshot(
+            doc.to_snapshot_v2(),
+            kentos_headless::cad_save::CadFile::Dxf,
+        )
+        .unwrap(),
     )
     .unwrap();
     path.to_string_lossy().into_owned()
@@ -89,7 +93,7 @@ fn changed_definition(doc: &Document) -> kentos_commands::BlockDefinition {
 #[test]
 fn a_changed_definition_makes_the_insert_note_stale_and_the_take_warns() {
     let mut doc = drawing();
-    let old = written(&doc, "eski.kcad");
+    let old = written(&doc, "eski.dxf");
     assert!(matches!(
         edit(&mut doc, add(NOTE, vec![INSERT.into()])),
         CommandResult::Completed { .. }
@@ -142,7 +146,7 @@ fn a_changed_definition_makes_the_insert_note_stale_and_the_take_warns() {
 #[test]
 fn an_insert_whose_definition_the_drawing_lost_is_not_taken() {
     let mut doc = drawing();
-    let old = written(&doc, "tanimli.kcad");
+    let old = written(&doc, "tanimli.dxf");
     let slot = doc.slot_of(Uuid::parse_str(INSERT).unwrap()).unwrap();
     doc.remove(&[slot]);
     let id = doc.blocks()[0].id;

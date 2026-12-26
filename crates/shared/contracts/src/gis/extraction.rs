@@ -2,7 +2,7 @@
 //! one and, read only, others), takes their objects by kind, block and layer within a declared counting scope (nested
 //! blocks, associative arrays, hidden parts, external references), writes each occurrence's fields (its words, or a
 //! quantity with its unit), groups, sorts, totals and joins a description table by a key. The recipe is kept on the
-//! table it wrote (`TableSource::Extraction`, `.kcad` schema 182) with what that table was written from: the sources'
+//! table it wrote (`TableSource::Extraction`) with what that table was written from: the sources'
 //! digests, each data row's key and the cells last extracted, so Tabloyu güncelle tells a cell changed by hand from
 //! a source that changed.
 //!
@@ -88,7 +88,7 @@ pub struct ExtractionRecipe {
     /// The open drawing is read (default yes).
     #[serde(default = "yes", skip_serializing_if = "is_true")]
     pub current: bool,
-    /// Other drawings read (read only: never saved nor changed): `.kcad` or KentOS JSON paths, absolute or from the
+    /// Other drawings read (read only: never saved nor changed): DWG or DXF paths, absolute or from the
     /// drawing's folder; each once, at most [`MAX_EXTRACT_DRAWINGS`].
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub drawings: Vec<String>,

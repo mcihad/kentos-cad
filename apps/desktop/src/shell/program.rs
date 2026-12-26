@@ -20,7 +20,7 @@ pub const NEW_NOTE: &str = "Bina projesi; metre, 1:100 ve yerel koordinatlarla h
 pub const OPEN_NOTE: &str = "KentOS projesi, DWG, DXF ya da NCZ çizimi";
 
 /// The drawings a drop on the window opens; a PDF is imported.
-const DROPPED_DRAWINGS: [&str; 4] = ["kcad", "dwg", "dxf", "ncz"];
+const DROPPED_DRAWINGS: [&str; 3] = ["dwg", "dxf", "ncz"];
 
 /// The file's extension, lower case (`plan.DWG` → `dwg`).
 fn extension(path: &Path) -> String {
@@ -35,7 +35,7 @@ impl App {
         catalog().get(id).is_some()
     }
 
-    /// A file dropped on the window: a drawing (KCAD, DWG, DXF, NCZ) opens in a tab of its own, the drawing on screen
+    /// A file dropped on the window: a drawing (DWG, DXF, NCZ) opens in a tab of its own, the drawing on screen
     /// kept; a PDF opens PDF içe aktar with it; any other file is refused.
     pub(crate) fn drop_drawing(&mut self, path: PathBuf) -> Task<Message> {
         let ext = extension(&path);
@@ -58,9 +58,8 @@ impl App {
             )));
         }
         let name = path.file_name().unwrap_or_default().to_string_lossy();
-        let said = format!(
-            "“{name}” açılmaz: {TITLE} çizimleri (KCAD, DWG, DXF, NCZ) açar, PDF'i içe aktarır."
-        );
+        let said =
+            format!("“{name}” açılmaz: {TITLE} çizimleri (DWG, DXF, NCZ) açar, PDF'i içe aktarır.");
         self.warn(said);
         Task::none()
     }

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class BlockUnitRescale(unittest.TestCase):
     def test_guarded_correction_keeps_defaults_overrides_rules_and_subsequent_edits_consistent(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad").read_bytes())
         block = doc.blocks()[0]
         records = list(doc.entities())
         uid = records[1].uid
@@ -39,7 +39,7 @@ class BlockUnitRescale(unittest.TestCase):
         self.assertEqual(cad.Document.from_bytes(corrected).to_bytes(), corrected)
 
     def test_unit_label_only_keeps_physical_geometry_and_values(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-parameter-groups.kcad").read_bytes())
         block = doc.blocks()[0]
         records = [r.entity.to_json() for r in doc.entities()]
         cad.blocks.edit(doc, operation="units", block=block.id, units=cad.BlockUnits.MM, rescale=False)

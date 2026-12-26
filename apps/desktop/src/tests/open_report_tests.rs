@@ -56,7 +56,7 @@ fn a_lossy_file_brings_its_report_and_it_comes_back() {
 }
 
 #[test]
-fn a_clean_file_brings_no_window_and_a_kcad_has_no_report() {
+fn a_clean_file_brings_no_window_and_a_kentos_drawing_has_no_report() {
     let app = opened(dxf("temiz.dxf", false));
     assert_eq!(app.dialog, None, "nothing left out: no window");
     assert!(app.open_report().is_some_and(|r| !r.lossy()));
@@ -90,7 +90,7 @@ fn open_report_screens() {
         println!("{}", file.display());
         // Its place on the ribbon: Dosya › Proje.
         let _ = app.update(crate::open_report_window::msg(Event::Close));
-        let _ = app.update(Message::RibbonTab("file"));
+        let _ = app.update(Message::RibbonTab("insert"));
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("serit-yeri-{name}.png"));
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes");

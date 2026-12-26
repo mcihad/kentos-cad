@@ -68,7 +68,7 @@ const THEMED: [&str; 3] = ["fg", "fg-dim", "paper"];
 fn dynamic_loss_warning(doc: &kentos_domain::Document) -> Option<String> {
     let count = doc.blocks().iter().filter(|b| b.dynamic.is_some()).count();
     (count > 0).then(|| format!(
-        "{count} dinamik blok tanımı statik aktarılacak. Parametreler, formüller, görünüş seçenekleri ve katalog davranışı korunmaz. Mevcut boyut ve görünüş yazılır; iç içe kullanımlar kendi değerleriyle sabitlenir. Yeniden açıldığında dinamik düzenlenemez. Kullanılmayan kitaplık tanımları da statik yazılır. Düzenlenebilir kaynağı KCAD olarak saklayın."
+        "{count} dinamik blok tanımı statik aktarılacak. Parametreler, formüller, görünüş seçenekleri ve katalog davranışı korunmaz. Mevcut boyut ve görünüş yazılır; iç içe kullanımlar kendi değerleriyle sabitlenir. Yeniden açıldığında dinamik düzenlenemez. Kullanılmayan kitaplık tanımları da statik yazılır. Düzenlenebilir kaynak için çizimi Kaydet ile DWG ya da DXF olarak saklayın."
     ))
 }
 
@@ -984,7 +984,7 @@ mod tests {
         let parent = doc.entities().find(|e| e.base().id == 3).unwrap();
         let warning = super::dynamic_loss_warning(&doc).unwrap();
         assert!(warning.contains("1 dinamik blok tanımı"));
-        assert!(warning.contains("KCAD"));
+        assert!(warning.contains("Kaydet ile DWG ya da DXF"));
         let chosen = kentos_headless::export::by_layer(&doc, [parent]);
         assert!(!super::has_dimension_references(&doc, &chosen));
         let input = kentos_headless::export::dxf_input(&doc, &chosen);

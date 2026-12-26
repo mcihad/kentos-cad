@@ -52,7 +52,7 @@ sahibin son kararı geçerlidir.
      iyi kontrol listesidir.
 2. **Adları ve numaraları ayır:**
    - Ayrı ADR gerekiyorsa numarası (`docs/adr/README.md`).
-   - Gerekiyorsa `.kcad` şeması ve `FORMATS_VERSION`.
+   - Gerekiyorsa belge şeması ve `FORMATS_VERSION`.
    - Yeni fixture, iz, modül ve dosya adları. Her adın boş olduğunu denetle; ADR 0181'in `navigation.json`'u bir kez başka bir izin
      üstüne yazılmıştı.
    - Paralel çalışmada §14'teki kurallara uy.
@@ -67,7 +67,7 @@ Kod yazılmadan önce kararlar yazılır. Kurallar, bağımsız başvuru yalnız
 eşitlikte hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
 
 - Karar, alanının dosyasına kısa maddelerle yazılır (dizin: [docs/adr/README.md](adr/README.md)). Bir madde bir karardır.
-- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9502'den sürer ve dizine eklenir. Bölümleri: Karar
+- Alan dosyasına sığmayan, ayrı gerekçe isteyen karar yeni ADR olur; numaralar 9503'ten sürer ve dizine eklenir. Bölümleri: Karar
   (kapsam ve kapsam dışı, veri modeli, kesin kurallar, arayüz, komutlar ve otomasyon, performans) ve Doğrulama.
 - Bağlamın hikâyesi, ölçüm günlüğü ve dosya listesi yazılmaz; onlar commit'tedir.
 
@@ -75,7 +75,7 @@ Aşağıda “ADR” bu kararın yazıldığı dosyadır.
 
 ## 3. Sözleşme (`crates/shared/contracts`, `crates/shared/commands`)
 
-- **Nereye:** verinin modeli (nesne, katman, proje ayarı, form gövdesi, `.kcad`'in taşıdığı her şey) `kentos-contracts`'ta;
+- **Nereye:** verinin modeli (nesne, katman, proje ayarı, form gövdesi, belgenin taşıdığı her şey) `kentos-contracts`'ta;
   ürün komutlarının girdi, çıktı ve plan türleri (`cad_*.rs`), katalog (`catalog()`) ve yetenekler `kentos-commands`'ta (ADR 0540).
   Alt crate'lerin (belge, biçimler, `kcad`, formlar) kullandığı tür, komutun türü olsa da `kentos-contracts`'ta kalır.
 - **Türler:** `serde` (`rename_all = "camelCase"`) ve `schemars` ile tanımlanır.
@@ -95,7 +95,7 @@ Aşağıda “ADR” bu kararın yazıldığı dosyadır.
   tablosu yoktur.
 - **Ayar şeması** (kullanıcı ayarı eklendiyse): `KENTOS_WRITE_SETTINGS=1 cargo test -p kentos-contracts settings`.
 
-## 4. Dosya biçimi (`.kcad`), gerekiyorsa
+## 4. KentOS belgesinin kodlaması (DWG ve DXF'in içinde), gerekiyorsa
 
 Belge şeması 257'de dondu ([ADR 9404](adr/dosya-bicimleri.md), `make guard` denetler): yeni şema numarası
 yazılmaz.
@@ -283,7 +283,7 @@ Davranış ortak fixture'larla ve izlerle tutulur; programın yüzeyi modülün 
    pnpm rust:test:desktop       # KentOS UI, çizim hattı, masaüstü (izler dahil): test + clippy
    pnpm py:test                 # Python SDK ve ortak komut durumları (komut ya da Python değiştiyse)
    python3 scripts/fixtures/<dokunulan>_cases.py --check   # dokunulan her bağımsız başvuru
-   python3 scripts/fixtures/kcad_v2_reference.py --check   # .kcad değiştiyse
+   python3 scripts/fixtures/kcad_v2_reference.py --check   # belge kodlaması değiştiyse
    python3 scripts/cad/manifest.py --check   # komut, araç, yöntem ya da ürün komutu değiştiyse (ADR 0244)
    ```
 
@@ -328,7 +328,7 @@ Birden çok ajan aynı makinede çalışırken:
   ya da iki ölçüm koşmaz.
 - **Numaralar:**
   - **ADR numarası** işe başlarken ayrılır (sahip ya da ana ajan verir). Atlanan numara sorun değildir, çakışan numara sorundur.
-  - **`.kcad` şeması ve `FORMATS_VERSION`** birleşme sırasıyla verilir. Okuyucu “şema ≥ N” diye karar verdiği için `main`'de 34
+  - **Belge şeması ve `FORMATS_VERSION`** birleşme sırasıyla verilir. Okuyucu “şema ≥ N” diye karar verdiği için `main`'de 34
     varken 33 olamaz. Dalda geçici numarayla çalışılır; `main`'e ilk giren sıradaki numarayı alır, sonra gelen yeniden numaralar. O
     zaman şunlar güncellenir: `SCHEMA_WITH_*`, `SCHEMAS`, `broken/schema-version-*.kcad`, `expected.json`, Python okuyucusu ve yazıcısı,
     spesifikasyon, iki `FORMATS_VERSION`.
@@ -363,7 +363,7 @@ Birden çok ajan aynı makinede çalışırken:
 - [ ] TODOS maddesi, ilgili ADR'ler ve önceki benzer commit okundu; numaralar ve adlar ayrıldı
 - [ ] Karar alanının dosyasında (kapsam, veri modeli, kesin kurallar, arayüz, otomasyon, performans)
 - [ ] Sözleşme ve kuralları; katalog üretildi
-- [ ] `.kcad` (gerekiyorsa): kodek, spesifikasyon, Python okuyucusu ve yazıcısı, örnek ve bozuk dosyalar, `FORMATS_VERSION`
+- [ ] Belge kodlaması (gerekiyorsa): kodek, spesifikasyon, Python okuyucusu ve yazıcısı, örnek ve bozuk dosyalar, `FORMATS_VERSION`
 - [ ] Çekirdek hesap ve testleri; bağımsız başvuru (`--check`) ve `fixtures/<konu>/v1`
 - [ ] Ürün komutu (gerekiyorsa): masaüstü işleyicisi, ortak durumlar, masaüstü ve Python oynatıcıları, SDK, MCP
 - [ ] Masaüstü arayüzü: araçlar, pencereler, şerit, menü, ikonlar, Öznitelikler, alt panel; yeni komutların kaydı

@@ -56,7 +56,8 @@
     { "click": [0, 5] },
     { "click": [10, 5] },
     { "click": [10, 15], "expect": { "points": 3 } },
-    { "key": "Y", "note": "Yay kipi: sonraki kenar son doğrultuya teğet yaydır.", "expect": { "options": ["D", "A", "M", "R", "İ", "T", "G", "Enter"] } },
+    { "key": "Y" },
+    { "key": "Enter", "note": "Yay kipi: sonraki kenar son doğrultuya teğet yaydır.", "expect": { "options": ["D", "A", "M", "R", "İ", "T", "G", "Enter"] } },
     {
       "click": [0, 5],
       "note": "Yay kipinde ilk köşeye tıklamak alanı o yayla kapatır.",

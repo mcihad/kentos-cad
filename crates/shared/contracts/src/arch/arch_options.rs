@@ -6,7 +6,7 @@
 //! boundary among the main model's walls and its own option's. Accepting an option keeps it as the main model and
 //! deletes the others. Phases (docs/adr/0346) are not used for this: an option is not a construction phase.
 //!
-//! The project keeps its sets in `settings.arch.options` (KCAD 149; docs/adr/0788 §6).
+//! The project keeps its sets in `settings.arch.options` (docs/adr/0788 §6).
 
 use serde::{Deserialize, Serialize};
 

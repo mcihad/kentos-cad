@@ -25,6 +25,8 @@ import posixpath
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.assets.check.json"
 FIX = ROOT / "fixtures"
@@ -450,7 +452,7 @@ def build():
 
 
 def main():
-    text = build()
+    text = as_dxf(build())
     if "--check" in sys.argv[1:]:
         if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
             sys.exit(f"{OUT.relative_to(ROOT)} güncel değil")

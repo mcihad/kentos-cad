@@ -4,9 +4,9 @@
 //! level, phase, numbering), which version it took, which of its objects stands for which key, and which keys it
 //! keeps as its own (local exceptions). The objects are ordinary drawing objects: nothing hides in a block.
 //!
-//! The project keeps its modules in `settings.arch.modules` (KCAD 142); an instance's building-program group (`unit`)
-//! came after its first slice (docs/adr/0779, KCAD 145): a flat placed again takes its own flat. A member's storey
-//! (docs/adr/0796, KCAD 152): a module may span several levels (a duplex, a stair core), each member on its storey above
+//! The project keeps its modules in `settings.arch.modules`; an instance's building-program group (`unit`)
+//! came after its first slice (docs/adr/0779): a flat placed again takes its own flat. A member's storey
+//! (docs/adr/0796): a module may span several levels (a duplex, a stair core), each member on its storey above
 //! the instance's base level.
 
 use serde::{Deserialize, Serialize};
@@ -45,7 +45,7 @@ pub struct ModuleObject {
     pub uid: String,
 }
 
-/// A kitchen run a module holds (docs/adr/8050 §5, KCAD 245): its recipe about the definition's base
+/// A kitchen run a module holds (docs/adr/8050 §5): its recipe about the definition's base
 /// (`cad.casework.run`'s input without an expected revision), laid again by each instance with its matrix (a mirror
 /// turns its side and its single doors' hands over) among the instance's walls: each instance's run is a run of its own,
 /// following its own walls; its objects are the run's, not the module's members.
@@ -160,7 +160,7 @@ pub struct ArchModule {
     pub version: u32,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub members: Vec<ModuleMember>,
-    /// Its kitchen runs (docs/adr/8050 §5, KCAD 245).
+    /// Its kitchen runs (docs/adr/8050 §5).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub runs: Vec<ModuleRun>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -169,28 +169,28 @@ pub struct ArchModule {
     pub removed: bool,
 }
 
-/// Whether a member of `modules` stands on a storey above its instance's base level (KCAD 152, docs/adr/0796 §1).
+/// Whether a member of `modules` stands on a storey above its instance's base level (docs/adr/0796 §1).
 pub fn modules_have_storeys(modules: &[ArchModule]) -> bool {
     modules
         .iter()
         .any(|m| m.members.iter().any(|x| x.storey > 0))
 }
 
-/// Whether an instance of `modules` holds one storey only (KCAD 155, docs/adr/0811).
+/// Whether an instance of `modules` holds one storey only (docs/adr/0811).
 pub fn modules_have_instance_storeys(modules: &[ArchModule]) -> bool {
     modules
         .iter()
         .any(|m| m.instances.iter().any(|i| i.storey.is_some()))
 }
 
-/// Whether a module of `modules` holds a kitchen run (KCAD 245, docs/adr/8050 §5).
+/// Whether a module of `modules` holds a kitchen run (docs/adr/8050 §5).
 pub fn modules_have_runs(modules: &[ArchModule]) -> bool {
     modules
         .iter()
         .any(|m| !m.runs.is_empty() || m.instances.iter().any(|i| !i.runs.is_empty()))
 }
 
-/// Whether `modules` hold what came with the module scope (KCAD 245, docs/adr/8050): a column, a stair, a ramp, a slab
+/// Whether `modules` hold what came with the module scope (docs/adr/8050): a column, a stair, a ramp, a slab
 /// or a room separator as a member, or a kitchen run.
 pub fn modules_have_scope(modules: &[ArchModule]) -> bool {
     modules_have_runs(modules)
@@ -208,7 +208,7 @@ pub fn modules_have_scope(modules: &[ArchModule]) -> bool {
         })
 }
 
-/// Whether any instance of `modules` names a building-program group (KCAD 145, docs/adr/0779 §4).
+/// Whether any instance of `modules` names a building-program group (docs/adr/0779 §4).
 pub fn modules_have_units(modules: &[ArchModule]) -> bool {
     modules
         .iter()

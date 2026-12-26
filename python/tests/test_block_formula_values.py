@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class BlockFormulaValues(unittest.TestCase):
     def source(self):
-        doc = cad.Document.open(ROOT / 'fixtures/kcad/v2/block-parameter-groups.kcad')
+        doc = cad.Document.from_bytes((ROOT / 'fixtures/kcad/v2/block-parameter-groups.kcad').read_bytes())
         return doc, doc.blocks()[0]
 
     def dynamic(self, block, expression='@Genişlik * 2 + 0.1'):

@@ -63,6 +63,7 @@ pub use player::Player;
 
 #[cfg(any(test, feature = "testing"))]
 use crate::app::App;
+use crate::document::Document;
 #[cfg(any(test, feature = "testing"))]
 use player::AREA;
 
@@ -100,6 +101,40 @@ pub fn flat() -> App {
     app
 }
 
+/// The sample drawing kept at `path` (a KentOS document or a project's JSON: test data, no file the program opens), on no
+/// file.
+pub fn sample(path: &Path) -> Result<Document, String> {
+    let at = |e: String| format!("{}: {e}", path.display());
+    let bytes = std::fs::read(path).map_err(|e| at(e.to_string()))?;
+    if kentos_kcad::sniff(&bytes) == kentos_kcad::Sniff::Kcad {
+        let snapshot = kentos_kcad::decode(&bytes).map_err(|e| at(e.message))?;
+        return Document::from_v2(snapshot, None).map_err(at);
+    }
+    let text = String::from_utf8(bytes).map_err(|e| at(e.to_string()))?;
+    let snapshot = kentos_commands::DocumentSnapshotV1::from_json(&text).map_err(at)?;
+    Document::new(snapshot, None).map_err(at)
+}
+
+/// The sample drawing at `path` as a file the program opens: a DXF of its name in a temporary folder of its own.
+pub fn sample_file(path: &Path) -> Result<PathBuf, String> {
+    static MADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let snapshot = sample(path)?.model.to_snapshot_v2();
+    let bytes =
+        kentos_headless::cad_save::of_snapshot(snapshot, kentos_headless::cad_save::CadFile::Dxf)
+            .map_err(|e| e.message)?;
+    let folder = std::env::temp_dir().join(format!(
+        "kentos-ornek-{}-{}",
+        std::process::id(),
+        MADE.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let file = folder
+        .join(path.file_name().unwrap_or_default())
+        .with_extension("dxf");
+    std::fs::write(&file, bytes).map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
 /// A temporary file for a trace's saves.
 pub fn scratch_file(trace: &Trace, variant: Variant) -> PathBuf {
     // A file of its own for each play: two tests playing the same trace in the same variant at once (every trace's
@@ -107,7 +142,7 @@ pub fn scratch_file(trace: &Trace, variant: Variant) -> PathBuf {
     static PLAYS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let play = PLAYS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     std::env::temp_dir().join(format!(
-        "kentos-iz-{}-{}-{}-{play}.kcad",
+        "kentos-iz-{}-{}-{}-{play}.dxf",
         std::process::id(),
         trace.id,
         variant.id

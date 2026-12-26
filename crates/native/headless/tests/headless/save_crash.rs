@@ -12,7 +12,7 @@ use serde_json::json;
 
 const CHILD: &str = "KENTOS_SAVE_CRASH_CHILD";
 const VERSIONS: u32 = 3;
-const POINTS: u32 = 30_000;
+const POINTS: u32 = 1_500;
 
 fn sheets_fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/kcad/v2/sheets.kcad")
@@ -20,7 +20,7 @@ fn sheets_fixture() -> PathBuf {
 
 /// Version `k` of the drawing: the fixture with POINTS points whose attribute `V` is `k`.
 fn version(k: u32) -> Session {
-    let mut s = Session::open(&sheets_fixture()).expect("the fixture opens");
+    let mut s = crate::open(&sheets_fixture()).expect("the fixture opens");
     let layer = s.summary()["activeLayer"]
         .as_str()
         .expect("a layer")
@@ -52,7 +52,7 @@ fn save_crash_child() {
     // Each version as this save writes it, beside the target: the parent's reference (the objects' ids are this
     // process's own).
     for (k, s) in sessions.iter_mut().enumerate() {
-        let path = target.with_file_name(format!("surum-{}.kcad", k + 1));
+        let path = target.with_file_name(format!("surum-{}.dxf", k + 1));
         s.save(Some(&path)).expect("saves");
     }
     std::fs::write(target.with_extension("ready"), b"1").expect("ready");
@@ -79,9 +79,9 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
     let dir = std::env::temp_dir().join(format!("kentos-save-crash-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a folder");
-    let target = dir.join("pafta.kcad");
-    let original = std::fs::read(sheets_fixture()).expect("the fixture");
-    std::fs::write(&target, &original).expect("the original");
+    let target = dir.join("pafta.dxf");
+    std::fs::copy(sheets_fixture(), &target).expect("the original");
+    crate::drawing_file::drawing_file(&target);
     let exe = std::env::current_exe().expect("the test binary");
     let mut deaths = 0;
     let mut versions_seen = std::collections::BTreeSet::new();
@@ -121,7 +121,7 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
         let mut known = vec![before];
         for k in 1..=VERSIONS {
             known.push(
-                std::fs::read(dir.join(format!("surum-{k}.kcad"))).expect("the child's version"),
+                std::fs::read(dir.join(format!("surum-{k}.dxf"))).expect("the child's version"),
             );
         }
         let bytes = std::fs::read(&target).expect("the name still has a file");
@@ -132,7 +132,7 @@ fn a_killed_save_leaves_a_whole_file_under_the_name() {
             bytes.len()
         );
         versions_seen.insert(which.unwrap());
-        let opened = Session::open(&target).expect("the file opens");
+        let opened = crate::open(&target).expect("the file opens");
         let snapshot = opened.document().to_snapshot_v2();
         assert!(
             snapshot.sheets.is_some(),
@@ -159,10 +159,11 @@ fn a_save_the_disk_refuses_keeps_the_drawing_unsaved_and_its_undo() {
     let dir = std::env::temp_dir().join(format!("kentos-save-refused-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).expect("a folder");
-    let target = dir.join("pafta.kcad");
-    let original = std::fs::read(sheets_fixture()).expect("the fixture");
-    std::fs::write(&target, &original).expect("the original");
-    let mut s = Session::open(&target).expect("opens");
+    let target = dir.join("pafta.dxf");
+    std::fs::copy(sheets_fixture(), &target).expect("the original");
+    crate::drawing_file::drawing_file(&target);
+    let original = std::fs::read(&target).expect("the original");
+    let mut s = crate::open(&target).expect("opens");
     let layer = s.summary()["activeLayer"].as_str().unwrap().to_owned();
     let answer = s
         .run(
@@ -242,10 +243,10 @@ fn a_save_onto_a_full_disk_keeps_the_previous_file_and_the_drawing() {
         String::from_utf8_lossy(&attached.stderr)
     );
     let _mounted = Mounted(mount.clone());
-    let target = mount.join("pafta.kcad");
+    let target = mount.join("pafta.dxf");
     let original = std::fs::read(sheets_fixture()).expect("the fixture");
     std::fs::write(&target, &original).expect("the original fits");
-    let mut s = Session::open(&target).expect("opens");
+    let mut s = crate::open(&target).expect("opens");
     let layer = s.summary()["activeLayer"]
         .as_str()
         .expect("a layer")

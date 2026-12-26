@@ -36,7 +36,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)).
 
 ## Kitaplık
 
-- Kitaplıklar klasördür: `.kcad`, DXF ve DWG'den blok alınır; birimi bildirmeyen dosyanın birimi sorulur. (0726)
+- Kitaplıklar klasördür: DWG ve DXF'ten blok alınır; birimi bildirmeyen dosyanın birimi sorulur. (0726)
 - KentOS'un bloklarının taban noktası duvara dayanan kenarındadır, ön boşluk zarfı kesiklidir; `scripts/blocks/library.py`
   üretir. (0702)
 - Ofis, okul, sağlık, erişilebilir ıslak hacim ve peyzaj aileleri metre cinsinden, gerçek boydadır. (9307)

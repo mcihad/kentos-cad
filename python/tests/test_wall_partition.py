@@ -45,7 +45,7 @@ class MeasuredPartitions(unittest.TestCase):
                     doc.redo()
                     self.assertAlmostEqual(cad.spaces.quantities(doc).spaces[0].area, 24, delta=1e-7)
                     with tempfile.TemporaryDirectory() as tmp:
-                        path = Path(tmp)/'partition.kcad'
+                        path = Path(tmp)/'partition.dxf'
                         doc.save(path)
                         back = cad.Document.open(path)
                         self.assertEqual(back.entity(part).entity, doc.entity(part).entity)

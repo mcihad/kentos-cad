@@ -226,7 +226,7 @@ fn the_lines_print_by_the_line_group_of_their_maps_scale() {
     }
     if let Some(keep) = &keep {
         // The drawing with its four sheets, for the real window (fixtures/interaction/real/cizgi-grubu.txt).
-        s.save(Some(&std::path::Path::new(keep).join("cizgi-grubu.kcad")))
+        s.save(Some(&std::path::Path::new(keep).join("cizgi-grubu.dxf")))
             .expect("kept");
     }
     let print = |s: &mut Session, name: &str, scale: u32, id: &str| {
@@ -486,7 +486,7 @@ fn a_window_over_the_cut_leaves_its_wall_whole_on_paper() {
     if let Ok(keep) = std::env::var("KENTOS_SCALE_PDF_DIR") {
         std::fs::copy(&pdf, std::path::Path::new(&keep).join("kesme-1-50.pdf")).expect("kept");
         // The drawing too, for the real window (fixtures/interaction/real/kesme-yuksekligi.txt).
-        s.save(Some(&std::path::Path::new(&keep).join("kesme.kcad")))
+        s.save(Some(&std::path::Path::new(&keep).join("kesme.dxf")))
             .expect("kept");
     }
     let page = kentos_formats::pdf::read_page(&std::fs::read(&pdf).expect("written"), 1)
@@ -650,7 +650,7 @@ fn an_upper_slab_shows_dashed_on_the_plan_below_it() {
             s.call(json!({ "command": "cad.settings.set", "input": { "arch": arch } }))
                 .expect("answers"),
         );
-        s.save(Some(&std::path::Path::new(&keep).join("cikma.kcad")))
+        s.save(Some(&std::path::Path::new(&keep).join("cikma.dxf")))
             .expect("kept");
     }
     let bytes = std::fs::read(&pdf).expect("written");
@@ -776,7 +776,7 @@ fn the_materials_print_by_ts_5319() {
         ));
     }
     if let Some(keep) = &keep {
-        s.save(Some(&std::path::Path::new(keep).join("malzeme.kcad")))
+        s.save(Some(&std::path::Path::new(keep).join("malzeme.dxf")))
             .expect("kept");
     }
     for (scale, page) in &pages {

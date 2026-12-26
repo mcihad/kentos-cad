@@ -51,7 +51,7 @@ class TagRefresh(unittest.TestCase):
         doc.undo(); self.assertEqual(doc.to_bytes(), before)
         doc.redo(); self.assertEqual(doc.to_bytes(), after)
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / 'refresh.kcad'; doc.save(path)
+            path = Path(folder) / 'refresh.dxf'; doc.save(path)
             self.assertEqual(cad.Document.open(path).to_bytes(), after)
         repeated = cad.tags.create.answer(doc, layer_id='etiket', all=al)
         self.assertFalse(repeated.ok)

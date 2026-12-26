@@ -168,8 +168,7 @@ class UnknownObject(HostError):
 
 class FileError(HostError):
     """A file that cannot be read or written (``file_unreadable``,
-    ``file_unwritable``), an old v1 file a save would write over
-    (``legacy_file``), another program's drawing it would write over
+    ``file_unwritable``), another program's drawing a save would write over
     (``source_overwrite``), a path of a kind that is not written
     (``invalid_file_path``), a save with nowhere to go (``no_path``)."""
 
@@ -196,7 +195,6 @@ _HOST: dict[str, type[HostError]] = {
     "unknown_object": UnknownObject,
     "file_unreadable": FileError,
     "file_unwritable": FileError,
-    "legacy_file": FileError,
     "no_path": FileError,
     "source_overwrite": FileError,
     "invalid_file_path": FileError,

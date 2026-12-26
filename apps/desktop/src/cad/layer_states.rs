@@ -1,7 +1,7 @@
 //! Katman durumları (docs/adr/0177 §4; the web's `app/layerStates.ts` and
 //! `ui/layers/LayerStatesDialog.ts`): named records of the layers'
 //! visibility, and when asked their locks and styles, kept in the project's
-//! settings (`layer_states`, KCAD schema 19), by the shared rules
+//! settings (`layer_states`, the document's schema 19), by the shared rules
 //! (`kentos_domain::layer_states`).
 //!
 //! Every change goes through `cad.layers.states` (docs/adr/0248 §3), as

@@ -1,12 +1,12 @@
 //! Local recovery copies of unsaved work on the desktop (docs/adr/0030): while the drawing has changes no save wrote, a copy of it
-//! is kept in the app's data folder, apart from any `.kcad` file, so a crash
+//! is kept in the app's data folder, apart from any drawing file, so a crash
 //! or a power cut does not lose the work.
 //!
 //! - The folder is `kurtarma` among this computer's own files
 //!   (`kentos_launch::folders`); each running KentOS has a folder of
 //!   its own there and holds a lock on its `kilit` file while it runs. `App::boot`
 //!   (tests, snapshots, the trace player) keeps no copies at all.
-//! - A copy is the drawing's verified KCAD v2 bytes (`<n>.kurtarma`) and a few
+//! - A copy is the drawing's verified document bytes (`<n>.kurtarma`) and a few
 //!   facts about it (`<n>.json`), each written to a temporary file and renamed,
 //!   on a thread of its own: a few seconds after the drawing changes and at
 //!   most every half minute while it keeps changing; never while a save or an
@@ -72,7 +72,7 @@ pub struct Offer {
     /// When it was written (seconds since the epoch).
     pub saved_at: u64,
     pub objects: usize,
-    /// The drawing: KCAD v2 bytes.
+    /// The drawing: its document's bytes.
     pub data: PathBuf,
     facts: PathBuf,
     /// The folder of the KentOS that left it (removed once empty).
@@ -627,7 +627,7 @@ mod tests {
         // Written once per change: nothing new, nothing written.
         assert!(app.recovery.written.is_some());
 
-        let file = root.join("pafta.kcad");
+        let file = root.join("pafta.dxf");
         app.picker = Picker::File(file);
         let task = app.update(Message::Run("file.save"));
         drive(&mut app, task);
@@ -671,7 +671,7 @@ mod tests {
         assert_eq!(next.offers.len(), 1);
         assert_eq!(
             (next.offers[0].name.as_str(), next.offers[0].objects),
-            ("Örnek pafta.kcad", 13)
+            ("Örnek pafta", 13)
         );
         let (mut app, _) = App::start_with(None, Settings::memory(), next);
         assert!(app.shows(&RECOVERY));

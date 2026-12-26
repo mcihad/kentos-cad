@@ -1,4 +1,4 @@
-# M44 5. bölüm, iniş borusu (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.kcad:
+# M44 5. bölüm, iniş borusu (docs/adr/8044 §8), on fixtures/arch/v1/facade-building.dxf:
 # 1. kat active; Çatı by Binadan near the south wall (Oluk 15 cm by default); İniş borusu from the menu search: its
 # preview near the south-west corner, two downpipes clicked near the south eaves' ends; a close view of the south-west
 # corner: the pipe's circle under the gutter, "Ø100" beside it; the roof selected: Öznitelikler's "İniş borusu 1/2".

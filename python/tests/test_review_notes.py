@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 import kentos.cad as cad
+from drawing_files import write_drawing
 
 NOTE = "0192f5b0-5000-7000-8000-0000000000aa"
 
@@ -19,8 +20,8 @@ class ReviewNotes(unittest.TestCase):
         doc = cad.Document.new("İnceleme", drawing_unit="m")
         line = cad.line.create(doc, layer_id=doc.active_layer, a=(0, 0), b=(4, 0))
         with tempfile.TemporaryDirectory() as folder:
-            saved = Path(folder) / "rev-a.kcad"
-            saved.write_bytes(doc.to_bytes())
+            saved = Path(folder) / "rev-a.dxf"
+            write_drawing(saved, doc.to_bytes())
             edited = cad.review.notes.edit(doc, change=cad.AddReviewNoteOp(
                 id=NOTE, text="Uzunluk 4 m olmalı.", anchors=[line.uid], revision="A", author="Ayşe"))
             self.assertEqual((edited.id, edited.number, edited.notes), (NOTE, 1, 1))

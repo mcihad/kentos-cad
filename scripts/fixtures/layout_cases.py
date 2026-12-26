@@ -76,7 +76,7 @@ FIELDS = {
     'magnifierX': {'kind': 'number', 'min': -8000, 'max': 8000},
     'magnifierY': {'kind': 'number', 'min': -8000, 'max': 8000},
 }
-QUICK_FIXED = ['file.save', 'edit.undo', 'edit.redo']
+QUICK_FIXED = ['file.new', 'file.open', 'file.save', 'file.saveAs', 'file.print', 'edit.undo', 'edit.redo']
 
 # ── Answers ─────────────────────────────────────────────────────────
 

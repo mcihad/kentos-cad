@@ -147,7 +147,7 @@ fn an_attachment_wants_one_object_on_an_open_layer() {
 #[test]
 fn files_are_linked_beside_the_drawing_and_a_photo_is_embedded() {
     let dir = scratch("ekler");
-    let drawing = dir.join("cizim.kcad");
+    let drawing = dir.join("cizim.dxf");
     let photos = dir.join("foto");
     std::fs::create_dir_all(&photos).expect("a folder");
     let photo = photos.join("cephe.jpg");
@@ -255,7 +255,7 @@ fn a_card_opens_in_a_frame() {
 #[test]
 fn a_moved_linked_file_is_said_missing_and_linked_again_where_it_is() {
     let dir = scratch("ek-yol");
-    let drawing = dir.join("cizim.kcad");
+    let drawing = dir.join("cizim.dxf");
     let doc_path = dir.join("rapor.txt");
     std::fs::write(&doc_path, "rapor").expect("a document");
     let mut app = scene();

@@ -82,14 +82,14 @@ pub struct TableEntity {
     /// Its cells bound to a source: their words are its value (docs/adr/0327 §3).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<crate::CellField>,
-    /// Its parts (Tabloyu böl, docs/adr/1030 §7, `.kcad` schema 182); absent: one part.
+    /// Its parts (Tabloyu böl, docs/adr/1030 §7); absent: one part.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub breaks: Option<TableBreaks>,
     /// Its plane's Z (docs/adr/9407 decision 18): the level its points lie at; absent: an XY object.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub z: Option<f64>,
-    /// The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does
+    /// The project's table style it follows, by its id (docs/adr/1126 §3): what the table does
     /// not set itself the style gives its drawing (`styled`); absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub table_style: Option<String>,
@@ -276,7 +276,7 @@ pub enum TableSource {
         /// spaces is still a data row); a heading's and a subtotal's none. Written by the document; absent elsewhere.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         units: Vec<Vec<String>>,
-        /// Kat kat (docs/adr/8029; `.kcad` schema 221): a units schedule's row for each group on each storey it has
+        /// Kat kat (docs/adr/8029): a units schedule's row for each group on each storey it has
         /// rooms on, storey by storey, its areas the storey's part (the metrekare cetveli's rows).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         by_level: bool,
@@ -285,15 +285,15 @@ pub enum TableSource {
     /// they were written from (the sources' digests, the rows' keys, the cells last extracted); written again by
     /// Tabloyu güncelle, never at every step (a drawing it reads is a file).
     Extraction(Box<crate::extraction::ExtractionSource>),
-    /// Emsal ve TAKS tablosu (docs/adr/8030; `.kcad` schema 222): the parcel's zoning against the drawing as PAİY 57/3
+    /// Emsal ve TAKS tablosu (docs/adr/8030): the parcel's zoning against the drawing as PAİY 57/3
     /// asks the approved project to show it (the parcel, the emsal and TAKS with the areas they allow beside the
     /// drawing's, the construction area) and each storey's area counted in and out; written again by the document at
     /// every step and when the project's settings change.
     Zoning {},
-    /// Otopark hesabı (docs/adr/8036; `.kcad` schema 227): the independent units' parking need by Otopark Yönetmeliği
+    /// Otopark hesabı (docs/adr/8036): the independent units' parking need by Otopark Yönetmeliği
     /// Ek-1 against the drawing's places; written again by the document as Emsal ve TAKS tablosu is.
     Parking {},
-    /// Sığınak hesabı (docs/adr/8036; `.kcad` schema 227): the units' shelter people by Sığınak Yönetmeliği 8/a against
+    /// Sığınak hesabı (docs/adr/8036): the units' shelter people by Sığınak Yönetmeliği 8/a against
     /// the drawing's shelter; written again by the document as Emsal ve TAKS tablosu is.
     Shelter {},
 }

@@ -97,7 +97,7 @@ class Settings(unittest.TestCase):
         changed = cad.settings.set(doc, heights=heights, coordinate_epoch=2023.5)
         self.assertEqual(changed.changed, ["heights", "coordinateEpoch"])
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "kotlar.kcad"
+            path = Path(tmp) / "kotlar.dxf"
             doc.save(path)
             back = cad.Document.open(path)
         self.assertEqual(back.settings.heights, heights)

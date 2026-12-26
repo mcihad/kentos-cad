@@ -4,13 +4,18 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Görsel k
 
 ## Tuş ve komut satırı
 
-- Tuş sırayla ilk sahibine gider: açık metin alanı ya da pencere, IME, çalışan aracın seçenek harfi, kısayollar, değer
-  başlatan karakter. (0018)
+- Tuş sırayla ilk sahibine gider: açık metin alanı ya da pencere, IME, kısayollar, değer başlatan karakter, komut
+  satırı. (0018, 9504)
+- Harf araç başlatmaz: çizim alanında yazılan harf komut satırına gider, Enter ya da Boşluk çalıştırır. Çalışan komutun
+  seçeneği de böyle verilir; seçenek alınınca klavye çizime döner. (9504, 0018'in harf kuralının yerine)
 - İlk karakter değer alanına tam bir kez girer; Enter ya da Boşluk boştayken son komutu yineler. (0018)
 - Araç oturumu belgeden, ekrandan ve çizim yardımlarından ayrıdır; istem veri olarak gelir, metin ayrıştırılmaz. (0021)
 - Komut satırı sırasıyla yöntem adını, tam takma adı, tam başlığı ve adın başını dener; bir bağlamda bir ad iki şeyi
   anlatamaz. (0281)
-- Başka programlardan gelenler için takma ad profili kapalı başlar; KentOS'un adları ve tuşları önce gelir. (0282)
+- Standart komut adları (`aliases-classic.json`, 396 ad) her zaman açıktır. Sıra: kullanıcının adı, standart ad,
+  Mimari'nin adı, KentOS'un adı. Yazılan ad aynen eşleşiyorsa listenin önerdiği değil o çalışır. (9504, 0282'nin yerine)
+- Standart tuşlar: F3 kenet, F7 ızgara, F8 dik, F9 ızgaraya kenet, F10 kutupsal, F11 izleme; Ctrl+1 özellikler, Ctrl+9
+  komut satırı, Ctrl+0 tam ekran, Ctrl+N yeni, Ctrl+J yinele. (9504)
 - Kullanıcı tuş ve takma ad verebilir: bir tuş bir komutundur, tutulan tuşlar ve işletim sisteminin tuşları verilmez. (9308)
 - Şeffaf komut (kaydır, yakınlaştır, ölç) çalışan komutu bozmaz; bitince komut kaldığı yerden sürer. (0283)
 - Nokta hesaplayıcı çalışan komutu askıya alır; bulunan nokta komuta tıklanmış gibi gider. (0083, 0188)

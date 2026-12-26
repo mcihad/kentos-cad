@@ -582,7 +582,7 @@ impl HatchPattern {
     }
 
     /// Whether it is more than the first three kinds wrote: a pattern, a
-    /// gradient or one of their fields (`.kcad` schema 23).
+    /// gradient or one of their fields.
     pub fn has_definition(&self) -> bool {
         matches!(
             self.kind,

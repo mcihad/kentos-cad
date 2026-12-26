@@ -25,7 +25,7 @@ use crate::walkthrough_scenes::{upper_floor, view};
 fn reopened(app: &mut App) {
     upper_floor(app);
     let _ = app.update(Message::LevelView(LevelView::Below));
-    let path = crate::files_testing::scratch("kat-dosya").join("daire.kcad");
+    let path = crate::files_testing::scratch("kat-dosya").join("daire.dxf");
     let task = app.start_saving(path.clone());
     crate::files_testing::drive(app, task);
     let task = app.start_opening(path, crate::opening::Purpose::File);

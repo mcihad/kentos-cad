@@ -12,7 +12,7 @@
 #
 # Değiştirilebilir değerler:
 #   LABEL         ölçüm raporunun etiketi (latest)
-#   FILE          desktop-snapshot'ın çizeceği .kcad dosyası (boşsa açık çizim yok)
+#   FILE          desktop-snapshot'ın çizeceği DWG ya da DXF dosyası (boşsa açık çizim yok)
 
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
@@ -136,7 +136,7 @@ GUARDS := "node scripts/arch/deps.mjs" \
 	"python3 scripts/dev/ribbon_rules.py" \
 	"cargo fmt --all -- --check -l"
 
-guard: ## Derleme istemeyen bütün bekçiler: bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform matematiği, geometrinin ortak temelden kopyaları, .kcad şemasının donması, şeridin kuralları, biçim (ADR 9390, 9400, 9402, 9403, 9404, 9406)
+guard: ## Derleme istemeyen bütün bekçiler: bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform matematiği, geometrinin ortak temelden kopyaları, belge şemasının donması, şeridin kuralları, biçim (ADR 9390, 9400, 9402, 9403, 9404, 9406)
 	@fail=0; \
 	for step in $(GUARDS); do \
 	  echo "• $$step"; $$step || fail=1; \
@@ -149,7 +149,7 @@ ui-snapshots: ## Arayüz vitrinini ekransız çizer, başvuru görüntüleriyle 
 	$(HEAVY) cargo build -q -p kentos-ui-showcase
 	$(HEAVY) node scripts/ui/snapshots.mjs
 
-desktop-snapshot: ## Masaüstü penceresini görüntüye çizer: .run/desktop.png (FILE=çizim.kcad; çizim alanı wgpu ister)
+desktop-snapshot: ## Masaüstü penceresini görüntüye çizer: .run/desktop.png (FILE=çizim.dwg; çizim alanı wgpu ister)
 	$(HEAVY) cargo build -q -p kentos-cad
 	mkdir -p .run && KENTOS_SNAPSHOT_BACKEND=wgpu target/debug/kentos-cad snapshot .run/desktop.png $(FILE)
 	@echo "• .run/desktop.png"

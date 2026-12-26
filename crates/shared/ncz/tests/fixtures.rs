@@ -610,11 +610,6 @@ fn what_is_not_an_ncz_is_refused_with_the_reason() {
             .is_err_and(|e| e.starts_with("Bu dosyada NCZ çizimi bulunamadı")),
         "{dxf:?}"
     );
-    let kcad = kentos_ncz::read(b"KCAD\x02\x00", &NczReadOptions::default(), &mut Quiet);
-    assert!(
-        kcad.as_ref().is_err_and(|e| e.contains("Dosya → Aç")),
-        "{kcad:?}"
-    );
 }
 
 #[test]

@@ -457,8 +457,6 @@ class DocumentInfo:
     settings: ProjectSettings
     active_layer: str
     path: Path | None
-    legacy: bool
-    """Read from an old v1 JSON file: a save needs a new path."""
     can_undo: bool
     can_redo: bool
     units: Units
@@ -542,14 +540,14 @@ class Document:
 
     @classmethod
     def open(cls, path: str | os.PathLike[str], *, file_unit: FileUnit | FileUnitName | None = None) -> Document:
-        """Open KCAD (v2/v1), DWG, DXF or NCZ. A DWG or DXF saved here opens
+        """Open a DWG, DXF or NCZ drawing. A DWG or DXF saved here opens
         as the same drawing and saves over itself. Another program's file opens as its own drawing; save it to a new
         path, its source is not replaced.
 
         ``file_unit`` explicitly interprets the external source's numbers, overriding
         its declaration once. Unitless sources raise ``HostError`` with code
         ``source_unit_required`` until a unit is supplied; no size is guessed.
-        Native KCAD has metre-based geometry and refuses a source-unit override.
+        A DWG or DXF saved here opens in its own unit whatever ``file_unit`` says.
         To preview a source or calibrate a known length, use ``file.import_.dxf.plan``.
         """
         return cls(_host(_native.Session.open, os.fspath(path),
@@ -557,22 +555,22 @@ class Document:
 
     @classmethod
     def from_bytes(cls, data: bytes | bytearray | memoryview) -> Document:
-        """A drawing from a ``.kcad`` file's bytes."""
+        """A drawing from the bytes :meth:`to_bytes` gave, in memory; a file is opened with :meth:`open`."""
         return cls(_host(_native.Session.from_bytes, bytes(data)))
 
     # ------------------------------------------------------------ keeping
 
     def save(self, path: str | os.PathLike[str] | None = None) -> Saved:
-        """Saves to ``path``, or where it was read from, as the kind its name says: ``.dwg``, ``.dxf`` or ``.kcad``.
-        A DWG or DXF keeps the whole KentOS drawing in itself, so it opens here as it was; the file before it stays
+        """Saves to ``path``, or where it was read from, as the kind its name says: ``.dwg`` or ``.dxf``.
+        The file keeps the whole KentOS drawing in itself, so it opens here as it was; the file before it stays
         beside it as ``.bak``. The bytes are read back before they replace the old ones; a failed save leaves them as
-        they were. Another program's DWG or DXF is not replaced (``source_overwrite``) and an NCZ is only read
-        (``invalid_file_path``). Saved to a path, the drawing is that file's from then on."""
+        they were. Another program's DWG or DXF is not replaced (``source_overwrite``); an NCZ is only read and
+        no other kind of file is written (``invalid_file_path``). Saved to a path, the drawing is that file's from then on."""
         raw = json.loads(_host(self._session.save, None if path is None else os.fspath(path)))
         return Saved(Path(raw["path"]), int(raw["bytes"]), str(raw["revision"]), raw.get("report"))
 
     def to_bytes(self) -> bytes:
-        """The ``.kcad`` v2 bytes of the drawing as it is now, verified."""
+        """The drawing's state as it is now, verified, for :meth:`from_bytes`. No drawing file: :meth:`save` writes that."""
         return _host(self._session.to_bytes)
 
     def export_dxf(self, path: str | os.PathLike[str]) -> Exported:
@@ -645,7 +643,6 @@ class Document:
             settings=decode(ProjectSettings, s["settings"], "Document.info"),
             active_layer=s["activeLayer"],
             path=Path(s["path"]) if s.get("path") else None,
-            legacy=s["legacy"],
             can_undo=s["canUndo"],
             can_redo=s["canRedo"],
             units=_units(s.get("units")),

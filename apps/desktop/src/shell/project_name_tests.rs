@@ -1,7 +1,7 @@
 //! One name for a project (docs/adr/9138), the municipal report's case: a new project accepted as “Yeni proje” and saved
-//! as Ankara-Mahalle-Hizmetleri.kcad is called so in the file; reopened, the inspector's Proje adı and the opening's
-//! words say the same name as the title. A file of an older KentOS whose project kept the new project's name is shown
-//! by its file's name, its own name left as it is.
+//! as Ankara-Mahalle-Hizmetleri.dxf is called so in the file; reopened, the inspector's Proje adı and the opening's
+//! words say the same name as the title. A file whose project kept the new project's name (a script's save) is shown by
+//! its file's name, its own name left as it is.
 
 use crate::app::{App, Message};
 use crate::files_testing::{drive, last_said, scratch};
@@ -32,7 +32,7 @@ fn inspector_name(app: &App) -> String {
 #[test]
 fn a_new_project_saved_under_a_file_name_is_called_by_it_everywhere() {
     let dir = scratch("proje-adi");
-    let path = dir.join("Ankara-Mahalle-Hizmetleri.kcad");
+    let path = dir.join("Ankara-Mahalle-Hizmetleri.dxf");
     let mut app = new_project();
     assert_eq!(app.document.as_ref().expect("open").name(), "Yeni proje");
     let task = app.start_saving(path.clone());
@@ -62,7 +62,7 @@ fn a_new_project_saved_under_a_file_name_is_called_by_it_everywhere() {
     if let Some(doc) = app.document.as_mut() {
         doc.model.set_name("Mahalle hizmetleri 2026");
     }
-    let task = app.start_saving(dir.join("kopya.kcad"));
+    let task = app.start_saving(dir.join("kopya.dxf"));
     drive(&mut app, task);
     assert_eq!(
         app.document.as_ref().expect("open").name(),
@@ -72,17 +72,13 @@ fn a_new_project_saved_under_a_file_name_is_called_by_it_everywhere() {
 }
 
 #[test]
-fn an_older_file_that_kept_the_new_projects_name_is_shown_by_its_file() {
+fn a_file_that_kept_the_new_projects_name_is_shown_by_its_file() {
     let dir = scratch("eski-proje-adi");
-    let path = dir.join("Kadastro-2025.kcad");
-    // Written as an older KentOS wrote it: the project kept “Yeni proje”.
+    let path = dir.join("Kadastro-2025.dxf");
+    // Written without the window's save: the project kept “Yeni proje”.
     let app = new_project();
     let snapshot = app.document.as_ref().expect("open").model.to_snapshot_v2();
-    std::fs::write(
-        &path,
-        kentos_kcad::encode_verified(&snapshot).expect("written"),
-    )
-    .expect("on disk");
+    crate::document::write(&snapshot, &path).expect("on disk");
     let mut app = new_project();
     let task = app.start_opening(path.clone(), crate::opening::Purpose::File);
     drive(&mut app, task);

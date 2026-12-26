@@ -6,8 +6,7 @@
 //! engine at the map's scale on the paper's palette, the same paths its PDF
 //! writes (sheet_pdf.rs, map_vectors.rs), and where a
 //! layer has no vector form the drawing pipeline's plain scene. The books
-//! are kept in the data folder by the project's key until `.kcad` carries
-//! them (design §10).
+//! are in the drawing's file (sheet_book.rs).
 
 use std::cell::{Cell, RefCell};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -244,7 +243,6 @@ impl SheetMaps {
                         model,
                         path: None,
                         session: drawing.session,
-                        legacy: false,
                         disk: None,
                         source: None,
                         unseen: Vec::new(),

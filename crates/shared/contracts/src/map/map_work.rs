@@ -4,7 +4,7 @@
 //! when it is a file the project rests on (a GNSS log, an orthophoto, a CAD reference), the file with the SHA-256 of the
 //! content the project last accepted. A derivation names objects by persistent id, the item they came from, that item's
 //! revision when they were made and the operation that made them: the derivation is out of date when the item's
-//! revision moved on. A project setting (`.kcad` schema 188, `mapWork`), a map project's only.
+//! revision moved on. A project setting (`mapWork`), a map project's only.
 //!
 //! An item without a file has a content revision (schema 206): the digest of the objects its layers
 //! hold, worked out when read (`kentos-native-application`'s `map_work::content_revision`), so objects can be derived

@@ -1,6 +1,6 @@
 [package]
 name = "kentos-headless"
-description = "The headless command host: a drawing without a window, its product commands by name with JSON in and out, the catalog, queries, measures and .kcad files; what the Python SDK (kentos.cad) and the MCP server stand on"
+description = "The headless command host: a drawing without a window, its product commands by name with JSON in and out, the catalog, queries, measures and DWG and DXF files; what the Python SDK (kentos.cad) and the MCP server stand on"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

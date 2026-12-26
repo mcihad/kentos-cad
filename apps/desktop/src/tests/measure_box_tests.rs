@@ -187,7 +187,7 @@ fn measured(tool: &'static str, enter: bool) -> App {
         max_x: E + 50.0,
         max_y: N + 50.0,
     });
-    let _ = app.update(Message::RibbonTab("survey"));
+    let _ = app.update(Message::RibbonTab("home"));
     run(&mut app, tool);
     let order = if tool == "tool.measureAngle" {
         [C, A, B]

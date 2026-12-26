@@ -43,7 +43,7 @@ fn the_high_point_over_mcp_is_the_case_s() {
         .clone();
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).unwrap();
-    let path = std::env::temp_dir().join(format!("kentos-grade-peak-{}.kcad", std::process::id()));
+    let path = std::env::temp_dir().join(format!("kentos-grade-peak-{}.dxf", std::process::id()));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));
@@ -80,7 +80,7 @@ fn the_high_point_over_mcp_is_the_case_s() {
     let r = call(&mut server, "cad.entities.grade", args);
     assert_eq!(r["isError"], false, "{r}");
     let saved = std::env::temp_dir().join(format!(
-        "kentos-grade-peak-saved-{}.kcad",
+        "kentos-grade-peak-saved-{}.dxf",
         std::process::id()
     ));
     let s = call(
@@ -89,8 +89,10 @@ fn the_high_point_over_mcp_is_the_case_s() {
         json!({"drawing": drawing, "path": saved}),
     );
     assert_eq!(s["isError"], false, "{s}");
-    let back = serde_json::to_value(kentos_kcad::decode(&std::fs::read(&saved).unwrap()).unwrap())
-        .unwrap();
+    let back = serde_json::to_value(crate::drawing_file::document(
+        &std::fs::read(&saved).unwrap(),
+    ))
+    .unwrap();
     let polyline = back["entities"]
         .as_array()
         .unwrap()
@@ -123,7 +125,7 @@ fn a_range_on_a_further_parts_hole_over_mcp() {
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(cases["setup"].clone()).unwrap();
     let uid = cases["setup"]["uids"][5].as_str().unwrap().to_owned();
-    let path = std::env::temp_dir().join(format!("kentos-grade-part-{}.kcad", std::process::id()));
+    let path = std::env::temp_dir().join(format!("kentos-grade-part-{}.dxf", std::process::id()));
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

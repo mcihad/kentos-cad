@@ -147,9 +147,9 @@ fn library_blocks_come_in_at_their_real_size_and_go_round() {
         assert!(close(x0, 10.0) && close(x1, 12.0), "{unit:?}: {x0} … {x1}");
 
         // Saved and opened: the blocks' units and categories, the insert's turn and mirror kept.
-        let path = dir.join(format!("daire-{unit:?}.kcad"));
+        let path = dir.join(format!("daire-{unit:?}.dxf"));
         s.save(Some(&path)).expect("saved");
-        let again = Session::open(&path).expect("opened");
+        let again = crate::open(&path).expect("opened");
         let bed_block = again
             .blocks()
             .into_iter()

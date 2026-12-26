@@ -5,7 +5,7 @@ from kentos import cad
 ROOT=Path(__file__).resolve().parents[2]
 class BlockTypeValues(unittest.TestCase):
     def drawing(self):
-        doc=cad.Document.open(ROOT/'fixtures/kcad/v2/block-type-values.kcad')
+        doc=cad.Document.from_bytes((ROOT/'fixtures/kcad/v2/block-type-values.kcad').read_bytes())
         return doc,doc.blocks()[0]
     def test_guarded_common_edit_nested_roundtrip_and_exact_undo(self):
         doc,block=self.drawing();before=doc.to_bytes();records=[r.entity.to_json() for r in doc.entities()]
@@ -111,7 +111,7 @@ class BlockTypeValues(unittest.TestCase):
         nested = json.loads(cad.blocks.edit(doc, operation='export', blocks=[doc.blocks()[1].id]).library)
         self.assertEqual(nested['version'], 3)
         self.assertEqual(len(nested['blocks']), 2)
-        legacy = cad.Document.open(ROOT/'fixtures/kcad/v2/block-publication.kcad')
+        legacy = cad.Document.from_bytes((ROOT/'fixtures/kcad/v2/block-publication.kcad').read_bytes())
         self.assertEqual(json.loads(cad.blocks.edit(legacy, operation='export').library)['version'], 2)
         before = doc.to_bytes()
         other = cad.Document.new()

@@ -309,7 +309,7 @@ impl App {
             Message::Sheet(m) => return self.sheet_message(m),
 
             Message::SheetExportTo(kind, path) => self.sheet_export_to(kind, path),
-            Message::RibbonPanel(event) => self.ribbon_panel_event(event),
+            Message::RibbonPanel(event) => return self.ribbon_panel_event(event),
             Message::WeightAsk(event) => return self.weight_ask_event(event),
             Message::CommandInput(text) => self.command_input = text,
             Message::CommandSubmitted => {
@@ -332,9 +332,6 @@ impl App {
             Message::Cad(inner) => return self.cad_event(inner),
 
             Message::QualityFormRows(rows) => self.quality_form_rows(rows),
-
-            Message::Recover(Some(path)) => return self.recover_path(path),
-            Message::Recover(None) => {}
 
             Message::BottomResized(height) => self.bottom_dragged(Some(height), Instant::now()),
             Message::BottomReset => self.bottom_dragged(None, Instant::now()),
@@ -480,11 +477,6 @@ impl App {
                     doc.entity_count(),
                     doc.layer_count()
                 ));
-                if doc.legacy {
-                    self.output(
-                        "Dosya eski biçimde (KCAD v1). Kaydet, yeni biçimde (v2) yazmak için yer sorar; eski dosyanın üzerine kendiliğinden yazmaz.",
-                    );
-                }
                 self.show_document(*doc);
                 // The level and view the drawing was saved with (docs/adr/0720 §1).
                 self.say_level_state();

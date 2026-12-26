@@ -144,7 +144,7 @@ impl OpeningOperation {
         }
     }
 
-    /// One docs/adr/0777 added (`.kcad` schema 144): a door only.
+    /// One docs/adr/0777 added: a door only.
     pub fn is_special(self) -> bool {
         matches!(
             self,

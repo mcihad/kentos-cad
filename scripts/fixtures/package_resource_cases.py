@@ -39,6 +39,8 @@ import json
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kcad_v2_reference as k  # noqa: E402  (the independent KCAD v2 writer)
 
@@ -485,7 +487,7 @@ def main():
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
     assert len(cases) >= 20, len(cases)
-    text_ = json.dumps(doc(), ensure_ascii=False, indent=2) + "\n"
+    text_ = as_dxf(json.dumps(doc(), ensure_ascii=False, indent=2) + "\n")
     if args.check:
         stale = [p for p, b in [(OUT, text_.encode())] + [(SRC / n, b) for n, b in FILES.items()]
                  if not p.exists() or p.read_bytes() != b]

@@ -64,10 +64,11 @@ fn deliver(app: &mut App, dir: &Path, carried: bool) -> String {
         "bim": {"model": name, "form": {"name": "kalite-kontrol-formu.json", "bytes": record.len(), "sha256": sha256_hex(&record)}}
     });
     if carried {
-        let kcad = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(dir.join("kaynaklar/cizim.kcad"), &kcad).expect("writes");
-        list["resources"] = json!({"project": "kaynaklar/cizim.kcad", "bytes": kcad.len(), "files": [
-            {"path": "kaynaklar/cizim.kcad", "kind": "drawing", "bytes": kcad.len(), "sha256": sha256_hex(&kcad)}
+        let file = dir.join("kaynaklar/cizim.dwg");
+        crate::document::write(&doc.to_snapshot_v2(), &file).expect("writes");
+        let drawing = std::fs::read(&file).expect("reads");
+        list["resources"] = json!({"project": "kaynaklar/cizim.dwg", "bytes": drawing.len(), "files": [
+            {"path": "kaynaklar/cizim.dwg", "kind": "drawing", "bytes": drawing.len(), "sha256": sha256_hex(&drawing)}
         ]});
     }
     let bytes = serde_json::to_vec_pretty(&list).expect("json");

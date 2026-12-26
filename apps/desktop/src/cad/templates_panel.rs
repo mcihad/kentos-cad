@@ -1104,7 +1104,7 @@ mod tests {
     fn palette_gui_fixture() {
         let mut app = app();
         crate::files_testing::make_cad(&mut app);
-        let path = std::env::temp_dir().join("kentos-template-palette-qa.kcad");
+        let path = std::env::temp_dir().join("kentos-template-palette-qa.dxf");
         crate::document::write(&app.document.unwrap().model.to_snapshot_v2(), &path).unwrap();
         println!("{}", path.display());
     }

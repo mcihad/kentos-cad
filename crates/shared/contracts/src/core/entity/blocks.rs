@@ -56,8 +56,7 @@ pub struct InsertEntity {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clipping: Option<crate::InsertClip>,
     /// Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a
-    /// level view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema
-    /// 131).
+    /// level view, a sheet's map and a phase view read them; absent: on no level, shown on every one.
     #[serde(default, skip_serializing_if = "crate::ArchInfo::is_empty")]
     pub arch: crate::Lean<crate::ArchInfo>,
     /// Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part

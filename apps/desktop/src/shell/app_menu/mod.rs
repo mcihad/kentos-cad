@@ -28,7 +28,8 @@ pub enum Pane {
 /// A row of the left column: a command, or a pane to show.
 struct Nav {
     label: &'static str,
-    icon: Icon,
+    /// None: its command's own.
+    icon: Option<Icon>,
     target: Target,
 }
 
@@ -38,49 +39,78 @@ enum Target {
     Pane(Pane),
 }
 
-/// The left column, in the web's order.
-const NAV: [Nav; 8] = [
+/// The left column.
+const NAV: [Nav; 12] = [
     Nav {
         label: "Yeni",
-        icon: Icon::DocumentNew,
+        icon: Some(Icon::DocumentNew),
         target: Target::Command("file.new"),
     },
     Nav {
         label: "Aç",
-        icon: Icon::Open,
+        icon: Some(Icon::Open),
         target: Target::Command("file.open"),
     },
     Nav {
         label: "Kaydet",
-        icon: Icon::Save,
+        icon: Some(Icon::Save),
         target: Target::Command("file.save"),
     },
     Nav {
         label: "Farklı kaydet",
-        icon: Icon::SaveAs,
+        icon: Some(Icon::SaveAs),
         target: Target::Command("file.saveAs"),
     },
     Nav {
+        label: "Seçimi dosyaya kaydet",
+        icon: None,
+        target: Target::Command("file.saveSelection"),
+    },
+    Nav {
         label: "İçe aktar",
-        icon: Icon::Import,
+        icon: Some(Icon::Import),
         target: Target::Pane(Pane::Import),
     },
     Nav {
         label: "Dışa aktar",
-        icon: Icon::Export,
+        icon: Some(Icon::Export),
         target: Target::Pane(Pane::Export),
     },
     Nav {
         label: "Yazdır ve pafta",
-        icon: Icon::Print,
+        icon: Some(Icon::Print),
         target: Target::Command("file.print"),
     },
     Nav {
+        label: "Paketle",
+        icon: None,
+        target: Target::Command("file.package"),
+    },
+    Nav {
         label: "Proje ayarları",
-        icon: Icon::Folder,
+        icon: Some(Icon::Folder),
         target: Target::Command("file.settings"),
     },
+    Nav {
+        label: "Başlangıç ekranı",
+        icon: Some(Icon::Home),
+        target: Target::Command("file.start"),
+    },
+    Nav {
+        label: "Çizimi kapat",
+        icon: Some(Icon::Close),
+        target: Target::Command("file.closeTab"),
+    },
 ];
+
+/// The commands the menu's left column runs (the catalog's test of places reads them).
+#[cfg(test)]
+pub(crate) fn commands() -> impl Iterator<Item = &'static str> {
+    NAV.iter().filter_map(|n| match n.target {
+        Target::Command(id) => Some(id),
+        Target::Pane(_) => None,
+    })
+}
 
 /// A format of İçe aktar or Dışa aktar: its command and what it takes or gives.
 struct Format {
@@ -149,7 +179,10 @@ const TILES: [(&str, Icon, &str); 3] = [
 /// The recent files the menu lists (the start screen lists them all).
 const RECENT: usize = 5;
 /// Commands that need a drawing on screen.
-const NEEDS_DRAWING: [&str; 6] = [
+const NEEDS_DRAWING: [&str; 9] = [
+    "file.saveSelection",
+    "file.package",
+    "file.closeTab",
     "file.save",
     "file.saveAs",
     "file.settings",

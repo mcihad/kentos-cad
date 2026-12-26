@@ -46,7 +46,7 @@ class RectangularWalls(unittest.TestCase):
                         self.assertEqual(doc.info().settings.plot_scale, 100)
                         self.assertEqual(doc.info().units.drawing.value, unit)
                         with tempfile.TemporaryDirectory() as tmp:
-                            path = Path(tmp) / 'room.kcad'
+                            path = Path(tmp) / 'room.dxf'
                             doc.save(path)
                             back = cad.Document.open(path)
                             self.assertEqual(back.entity(made.uids[0]).entity, wall)

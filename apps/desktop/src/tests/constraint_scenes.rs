@@ -159,7 +159,7 @@ pub(crate) fn rectangle(app: &mut App) {
 /// Paralel: the top edge picked, the pointer on the bottom one; the ribbon on Değiştir, its Kısıtlar panel.
 fn parallel(app: &mut App) {
     drawn(app);
-    let _ = app.update(crate::app::Message::RibbonTab("modify"));
+    let _ = app.update(crate::app::Message::RibbonTab("parametric"));
     method(app, "tool.constraint", "P");
     click(app, [6.0, 8.1]);
     hover(app, [6.0, 0.3]);

@@ -1,4 +1,4 @@
-# M45 1. bölüm (docs/adr/8045 §1), on fixtures/arch/v1/facade-building.kcad: Merdiven with Balansman 5
+# M45 1. bölüm (docs/adr/8045 §1), on fixtures/arch/v1/facade-building.dxf: Merdiven with Balansman 5
 # (A), its L walking line typed right of the building (14.5,1 → 17,1 → 17,4; the last flight to its last riser); a
 # close view; the stair's Öznitelikler (Dönüş, Balansman basamağı, En dar iç basamak); Denetim › Mevzuat says PAİY
 # 31/2-c (0.10 m at the narrow end); its Düzelt gives the fewest winders that keep it; the plan again.

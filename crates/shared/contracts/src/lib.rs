@@ -222,8 +222,6 @@ pub mod file_pdf;
 pub mod file_preflight;
 #[path = "gis/file_publish.rs"]
 pub mod file_publish;
-#[path = "gis/file_recover.rs"]
-pub mod file_recover;
 #[path = "core/formats.rs"]
 pub mod formats;
 #[path = "gis/forms.rs"]
@@ -342,7 +340,6 @@ pub use file_package::*;
 pub use file_pdf::*;
 pub use file_preflight::*;
 pub use file_publish::*;
-pub use file_recover::*;
 pub use forms::*;
 pub use heights::*;
 pub use images::*;

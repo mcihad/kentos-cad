@@ -100,7 +100,7 @@ fn multi_part_lines_and_points_count_every_part() {
     assert!(p.parts.iter().flatten().all(|q| q.z == Some(99.0)));
 }
 
-/// The KCAD v2 blocks fixture (fixtures/kcad/v2/blocks.kcad): Rögar's attributes
+/// The blocks fixture (fixtures/kcad/v2/blocks.kcad): Rögar's attributes
 /// are NO (default "R-1") and KOT (no default); insert 1 has both, insert 2 none.
 pub(super) fn blocks_drawing() -> App {
     let (mut app, _) = App::boot(None);
@@ -108,7 +108,7 @@ pub(super) fn blocks_drawing() -> App {
         env!("CARGO_MANIFEST_DIR"),
         "/../../fixtures/kcad/v2/blocks.kcad"
     );
-    let doc = crate::document::Document::read(std::path::Path::new(path)).expect("opens");
+    let doc = crate::files_testing::fixture(path);
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app
 }
@@ -195,8 +195,7 @@ fn block_attribute_screens() {
                     .settings
                     .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
                 app.apply_settings();
-                let doc =
-                    crate::document::Document::read(std::path::Path::new(drawing)).expect("opens");
+                let doc = crate::files_testing::fixture(drawing);
                 let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
                 let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
                 let mut update = |app: &mut App, message| {

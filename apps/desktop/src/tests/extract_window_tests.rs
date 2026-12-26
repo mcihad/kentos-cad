@@ -7,23 +7,43 @@ use std::path::PathBuf;
 use crate::app::{App, Message};
 use crate::tables::extract::{Col, Event as X};
 
-const RUN: &str = include_str!("../../../../fixtures/commands/v1/cad.extract.run.json");
-
-fn folder() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/commands/v1/extract")
+/// The shared cases, their drawings named as the files the program reads.
+fn cases() -> serde_json::Value {
+    let text = include_str!("../../../../fixtures/commands/v1/cad.extract.run.json");
+    serde_json::from_str(&text.replace(".kcad", ".dxf")).expect("cases")
 }
 
-/// The shared cases' open drawing, as if saved beside kat2.kcad and aciklama.csv.
+/// The shared cases' folder, its sample drawings written as DXF.
+fn folder() -> PathBuf {
+    static FOLDER: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    FOLDER
+        .get_or_init(|| {
+            let samples = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/commands/v1/extract");
+            let folder = crate::files_testing::scratch("veri-cikarimi");
+            for entry in std::fs::read_dir(samples).expect("the samples").flatten() {
+                let path = entry.path();
+                let from = if path.extension().is_some_and(|e| e == "kcad") {
+                    crate::files_testing::drawing_file(&path)
+                } else {
+                    path
+                };
+                std::fs::copy(&from, folder.join(from.file_name().expect("a name"))).expect("copied");
+            }
+            folder
+        })
+        .clone()
+}
+
+/// The shared cases' open drawing, as if saved beside kat2.dxf and aciklama.csv.
 fn extract_app() -> App {
     let (mut app, _) = App::boot(None);
-    let cases: serde_json::Value = serde_json::from_str(RUN).expect("cases");
-    let text = cases["setup"].to_string().replace(
+    let text = cases()["setup"].to_string().replace(
         "$fixture:commands/v1/extract",
         &folder().display().to_string(),
     );
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_str(&text).expect("the drawing reads");
-    let doc = crate::document::Document::from_v2(snapshot, Some(folder().join("kat1.kcad")))
+    let doc = crate::document::Document::from_v2(snapshot, Some(folder().join("kat1.dxf")))
         .expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app
@@ -37,7 +57,7 @@ fn send(app: &mut App, e: X) {
 fn parts(app: &mut App) {
     let _ = app.update(Message::Run("table.extract"));
     send(app, X::Name("Mobilya listesi".into()));
-    send(app, X::Drawings("kat2.kcad".into()));
+    send(app, X::Drawings("kat2.dxf".into()));
     send(app, X::Xrefs(true));
     send(app, X::Column(Col::Attribute, true));
     send(app, X::Tag("KOD".into()));
@@ -66,7 +86,7 @@ fn the_window_previews_the_shared_recipe_without_writing_and_places_its_table() 
         .expect("a preview")
         .as_ref()
         .expect("rows");
-    let cases: serde_json::Value = serde_json::from_str(RUN).expect("cases");
+    let cases = cases();
     let want = &cases["cases"][0]["steps"][0]["result"]["output"];
     let rows: Vec<Vec<String>> = out.rows.iter().map(|r| r.cells.clone()).collect();
     let wanted: Vec<Vec<String>> = want["rows"]

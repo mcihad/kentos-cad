@@ -49,7 +49,8 @@
       "note": "Kart cebi yazar: sınırdaki köşeler kotunu kenardan, dıştakiler projenin çalışma kotunu (0) alır. Araç kendi yazısından sonraki gibi sürer, parsel bir sonraki hat için seçili kalır (karar 17).",
       "expect": { "mixedNotice": false, "tool": "reshape", "points": 0, "prompt": "Biçim değiştir: hattın ilk noktasını belirtin [Geri (G)]", "entities": 5, "log": "success", "logged": ["Biçim değiştir: Z'siz köşeler çalışma kotunu (0.000 m) aldı."], "objects": [{ "id": 1, "kind": "polygon", "points": [[-40, -10], [-10, -10], [-10, 0], [0, 0], [0, 10], [-10, 10], [-10, 15], [-40, 15]], "zs": [10.0, 11.0, 11.333333333333334, 0.0, 0.0, 11.666666666666668, 11.833333333333334, 12.5], "holes": 0 }] }
     },
-    { "key": "G", "note": "Geri: ilk noktadan önce parseli bırakır.", "expect": { "prompt": "Biçim değiştir: biçimi değişecek alanı ya da çizgiyi seçin" } },
+    { "key": "G" },
+    { "key": "Enter", "note": "Geri: ilk noktadan önce parseli bırakır.", "expect": { "prompt": "Biçim değiştir: biçimi değişecek alanı ya da çizgiyi seçin" } },
     { "click": [-35, -25], "note": "Delikli 52.", "expect": { "prompt": "Biçim değiştir: hattın ilk noktasını belirtin [Geri (G)]" } },
     { "text": "486955,4419975" },
     { "key": "Enter" },
@@ -76,7 +77,8 @@
       "note": "Yolun iki buluşma arası hattın biçimini alır; hattın uçları atılır.",
       "expect": { "entities": 5, "logged": ["Uzunluk 75.352 m oldu (−4.648 m)."], "objects": [{ "id": 2, "kind": "polyline", "points": [[0, -20], [30, -20], [30, -10], [40, -3.3333333333], [40, 20]], "attrs": { "Ad": "Yol" } }] }
     },
-    { "key": "G", "expect": { "prompt": "Biçim değiştir: biçimi değişecek alanı ya da çizgiyi seçin" } },
+    { "key": "G" },
+    { "key": "Enter", "expect": { "prompt": "Biçim değiştir: biçimi değişecek alanı ya da çizgiyi seçin" } },
     { "click": [20, 25], "note": "Çit çizgisi.", "expect": { "prompt": "Biçim değiştir: hattın ilk noktasını belirtin [Geri (G)]" } },
     { "text": "487035,4420020" },
     { "key": "Enter" },

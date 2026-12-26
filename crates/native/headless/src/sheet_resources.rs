@@ -70,7 +70,7 @@ impl Prepared {
             doc,
             &PackageProject {
                 path: input.path.clone(),
-                name: Some("cizim.kcad".into()),
+                name: Some("cizim.dwg".into()),
                 from: input
                     .drawing
                     .as_ref()
@@ -209,7 +209,7 @@ impl Prepared {
             })
             .collect::<Vec<_>>();
         files.push(SheetDeliveryResource {
-            path: "kaynaklar/cizim.kcad".into(),
+            path: "kaynaklar/cizim.dwg".into(),
             kind: SheetResourceKind::Drawing,
             bytes: base.output.project_bytes,
             sha256: base.output.project_sha256.clone(),
@@ -284,7 +284,7 @@ impl Prepared {
             }
         }
         let output = SheetDeliveryResources {
-            project: "kaynaklar/cizim.kcad".into(),
+            project: "kaynaklar/cizim.dwg".into(),
             bytes: files.iter().map(|f| f.bytes).sum(),
             files,
         };

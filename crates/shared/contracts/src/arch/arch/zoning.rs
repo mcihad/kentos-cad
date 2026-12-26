@@ -298,7 +298,7 @@ impl LocalRules {
 
 /// İmar durumu (docs/adr/8030; Planlı Alanlar İmar Yönetmeliği 4 tt, cccc): the parcel's area, m², and the plan's
 /// emsal (KAKS: the floors' area over the parcel's) and TAKS (the footprint over the parcel's), each when the plan
-/// gives it, with where each is read from when that is said (docs/adr/8140; `.kcad` architecture data 27).
+/// gives it, with where each is read from when that is said (docs/adr/8140).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -326,7 +326,7 @@ pub struct Zoning {
 pub const MAX_ZONING_SOURCE: usize = 200;
 
 impl Zoning {
-    /// Whether it says where its emsal or TAKS is read from (`.kcad` architecture data 27, docs/adr/8140).
+    /// Whether it says where its emsal or TAKS is read from (docs/adr/8140).
     pub fn has_sources(&self) -> bool {
         self.far_source.is_some() || self.coverage_source.is_some()
     }

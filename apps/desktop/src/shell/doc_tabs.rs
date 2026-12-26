@@ -391,7 +391,7 @@ impl App {
 }
 
 /// The tabs' names: each drawing's own, and where two say the same, what tells them apart: the file's name with its
-/// extension (a.dxf, a.dwg, a.kcad), then its folder; a drawing with no file its place among those of the name.
+/// extension (a.dxf, a.dwg), then its folder; a drawing with no file its place among those of the name.
 pub(crate) fn tab_titles(docs: &[&Document]) -> Vec<String> {
     let count = |name: &str| docs.iter().filter(|d| d.name() == name).count();
     let file = |d: &Document| {
@@ -481,22 +481,22 @@ mod tests {
         assert_eq!(titles[1], "kentos-alan-iliski.dwg");
         assert_eq!(titles[2], c.name());
         let (d, e) = (
-            named(Some("/tmp/bir/kentos-alan-iliski.kcad")),
-            named(Some("/tmp/iki/kentos-alan-iliski.kcad")),
+            named(Some("/tmp/bir/kentos-alan-iliski.dxf")),
+            named(Some("/tmp/iki/kentos-alan-iliski.dxf")),
         );
         assert_eq!(
             super::tab_titles(&[&d, &e]),
             [
-                "kentos-alan-iliski.kcad — bir",
-                "kentos-alan-iliski.kcad — iki"
+                "kentos-alan-iliski.dxf — bir",
+                "kentos-alan-iliski.dxf — iki"
             ]
         );
-        let h = named(Some("/tmp/baska/bir/kentos-alan-iliski.kcad"));
+        let h = named(Some("/tmp/baska/bir/kentos-alan-iliski.dxf"));
         assert_eq!(
             super::tab_titles(&[&d, &h]),
             [
-                "/tmp/bir/kentos-alan-iliski.kcad",
-                "/tmp/baska/bir/kentos-alan-iliski.kcad"
+                "/tmp/bir/kentos-alan-iliski.dxf",
+                "/tmp/baska/bir/kentos-alan-iliski.dxf"
             ]
         );
         let (f, g) = (named(None), named(None));
@@ -754,14 +754,14 @@ mod tests {
         let (a, b) = (dir.join("a"), dir.join("b"));
         std::fs::create_dir_all(&a).expect("a folder");
         std::fs::create_dir_all(&b).expect("a folder");
-        let theirs = b.join("Parsel.kcad");
+        let theirs = b.join("Parsel.dxf");
         std::fs::write(&theirs, "B'nin dosyası").expect("written");
-        let link = dir.join("bag.kcad");
+        let link = dir.join("bag.dxf");
         let _ = std::fs::remove_file(&link);
         #[cfg(unix)]
         std::os::unix::fs::symlink(&theirs, &link).expect("a link");
         let mut app = app_with_drawing();
-        app.document.as_mut().expect("a drawing").path = Some(a.join("Parsel.kcad"));
+        app.document.as_mut().expect("a drawing").path = Some(a.join("Parsel.dxf"));
         assert!(app.park_active());
         let mut other = drawing(2);
         other.path = Some(theirs.clone());
@@ -772,7 +772,7 @@ mod tests {
             assert!(app.saving.is_none(), "nothing is written over {over:?}");
             let said = crate::files_testing::last_said(&app);
             assert!(
-                said.contains("başka bir sekmede açık") && said.contains("Parsel.kcad"),
+                said.contains("başka bir sekmede açık") && said.contains("Parsel.dxf"),
                 "{said}"
             );
         }
@@ -781,7 +781,7 @@ mod tests {
             "B'nin dosyası"
         );
         // The same name in this drawing's own folder is another file: written.
-        let _ = app.start_save(Target::File(a.join("Parsel 2.kcad")));
+        let _ = app.start_save(Target::File(a.join("Parsel 2.dxf")));
         assert!(app.saving.is_some());
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -922,7 +922,7 @@ mod tests {
         let first = front(&app);
         assert!(app.park_active());
         let _ = app.update(Message::Opened(Some(Ok(Box::new(drawing(1))))));
-        let path = std::env::temp_dir().join("kentos-sekme-kaydi.kcad");
+        let path = std::env::temp_dir().join("kentos-sekme-kaydi.dxf");
         let _ = app.update(Message::Saved(Some(Ok(crate::app::Written {
             session: first,
             path: path.clone(),
@@ -962,7 +962,7 @@ mod same_file_tests {
     #[test]
     fn one_file_is_one_tab_and_a_changed_file_is_not_written_over() {
         let dir = scratch("same-file");
-        let path = dir.join("ayni.kcad");
+        let path = dir.join("ayni.dxf");
         let mut app: App = app_with_drawing();
         app.picker = crate::app::Picker::File(path.clone());
         let task = app.update(Message::Run("file.save"));

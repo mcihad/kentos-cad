@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kcad_v2_reference as kv  # noqa: E402  (the independent KCAD v2 writer)
+from user_files import as_dxf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1"
@@ -1194,7 +1195,7 @@ def files():
         OUT / "cad.extract.table.json": fixture("cad.extract.table", "Veri çıkarımı tablosu ve güncellemesi", note,
                                                KAT1, table_cases() + refreshes),
     }
-    return {p: (v if isinstance(v, bytes) else (json.dumps(v, ensure_ascii=False, indent=1) + "\n").encode())
+    return {p: (v if isinstance(v, bytes) else as_dxf(json.dumps(v, ensure_ascii=False, indent=1) + "\n").encode())
             for p, v in out.items()}
 
 

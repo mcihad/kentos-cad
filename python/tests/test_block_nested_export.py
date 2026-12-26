@@ -41,7 +41,7 @@ class BlockNestedExport(unittest.TestCase):
                 self.assertEqual(note["severity"], "warning")
             note = next(n for n in planned.report["notes"] if n["what"] == "Ölçü bağı")
             self.assertIn("kendiliğinden izlemez", note["reason"])
-            self.assertIn("KCAD", note["reason"])
+            self.assertIn("DWG ve DXF dosyaları korur", note["reason"])
             written = cad.file.export.dxf(doc, path=str(path))
             self.assertEqual(written.report, planned.report)
             self.assertEqual(doc.to_bytes(), baseline)

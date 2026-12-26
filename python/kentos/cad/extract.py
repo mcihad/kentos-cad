@@ -31,24 +31,24 @@ if TYPE_CHECKING:
 class _ExtractRun(LocalCommand[ExtractRun, ExtractRan, ExtractRan]):
     """``cad.extract.run`` v1. Veri çıkarımı: Bir veri çıkarımı tarifini (recipe) ya da bir
     çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi
-    (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .kcad ya da
-    KentOS JSON yolları, base klasöründen) okur; türler (kinds: insert, line, polyline,
-    polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa
-    insert), blok adları ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır:
-    nested iç içe blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla
-    sayılır), arrays items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden
-    görünürlük durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de
-    sayar; xrefs dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden
-    referansa asla bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel
-    kimlik, dış referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir.
-    Sütunlar (columns): drawing, kind, block, layer, variant, attribute (tag), count
-    (adet), length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu),
-    shown (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki
-    bir miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen
-    dış tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları
-    toplar; sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı
-    yazar; hücreler en sonda yuvarlanır. join: CSV/XLSX/ODS dosyasının key başlıklı
-    sütunu tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched,
+    (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .dwg ya da .dxf
+    yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon,
+    circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert),
+    blok adları ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır: nested iç içe
+    blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays
+    items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük
+    durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs
+    dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla
+    bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış
+    referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. Sütunlar
+    (columns): drawing, kind, block, layer, variant, attribute (tag), count (adet),
+    length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown
+    (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir
+    miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış
+    tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar;
+    sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar;
+    hücreler en sonda yuvarlanır. join: CSV/XLSX/ODS dosyasının key başlıklı sütunu
+    tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched,
     kullanılmayanlar notes.unused. table verilince stale tablonun kaynaklarının değişip
     değişmediğini söyler. drawingPath açık çizimin kendi dosyasıdır: tarif onu okursa
     reddedilir. Okunan dosyalar yalnız okunur, özetleri read'de.
@@ -77,22 +77,22 @@ class _ExtractRun(LocalCommand[ExtractRun, ExtractRan, ExtractRan]):
     ) -> ExtractRan:
         """Veri çıkarımı: Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun
         (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current,
-        varsayılan evet) ve salt okunur başka çizimleri (drawings: .kcad ya da KentOS JSON
-        yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon,
-        circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert),
-        blok adları ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır: nested iç içe
-        blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays
-        items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük
-        durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs
-        dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla
-        bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış
-        referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. Sütunlar
-        (columns): drawing, kind, block, layer, variant, attribute (tag), count (adet),
-        length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown
-        (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir
-        miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış
-        tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar;
-        sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar;
+        varsayılan evet) ve salt okunur başka çizimleri (drawings: .dwg ya da .dxf yolları,
+        base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc,
+        ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları
+        ve katman adlarıyla süzer. Sayım kapsamı (scope) açıktır: nested iç içe blokların
+        içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays items her
+        dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük durumunun
+        gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs dış
+        referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla bakmaz
+        (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış referansta
+        /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. Sütunlar (columns):
+        drawing, kind, block, layer, variant, attribute (tag), count (adet), length
+        (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown (ölçünün
+        yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir miktar sütunu
+        × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış tablonun
+        sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar; sort
+        sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar;
         hücreler en sonda yuvarlanır. join: CSV/XLSX/ODS dosyasının key başlıklı sütunu
         tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched,
         kullanılmayanlar notes.unused. table verilince stale tablonun kaynaklarının değişip

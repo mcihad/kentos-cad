@@ -57,7 +57,7 @@ class TagElevations(unittest.TestCase):
                     self.assertEqual(rows[tag]['text'],self.expect_text(unit,-3.125,height))
                     self.assertEqual(rows[tag]['of'],source)
                     with tempfile.TemporaryDirectory() as folder:
-                        path=Path(folder)/'elevation.kcad';doc.save(path)
+                        path=Path(folder)/'elevation.dxf';doc.save(path)
                         self.assertEqual(self.rows(cad.Document.open(path)),rows)
 
     def test_unknown_height_is_not_floor_to_floor_and_unknown_level_not_zero(self):
@@ -110,7 +110,7 @@ class TagElevations(unittest.TestCase):
         self.assertEqual(self.rows(doc)[tag]['text'],self.expect_text('mm',12.375,2.75,2))
         doc.redo();self.assertEqual(self.rows(doc),after)
         with tempfile.TemporaryDirectory() as folder:
-            path=Path(folder)/'current-settings.kcad';doc.save(path)
+            path=Path(folder)/'current-settings.dxf';doc.save(path)
             self.assertEqual(self.rows(cad.Document.open(path)),after)
 
     def test_source_deleted_keeps_last_words_and_tag_edit_retains_position(self):

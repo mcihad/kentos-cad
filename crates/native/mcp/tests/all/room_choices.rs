@@ -11,7 +11,7 @@ fn project_lists_remain_advisory_and_survive_room_undo_and_real_reopen() {
     .unwrap();
     let path =
         std::env::temp_dir().join(format!("kentos-room-choices-{}.json", std::process::id()));
-    let saved = path.with_extension("kcad");
+    let saved = path.with_extension("kayit.dxf");
     std::fs::write(&path, fixture["setup"].to_string()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":path}));

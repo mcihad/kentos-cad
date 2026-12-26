@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- KentOS's file types for shared-mime-info (update-mime-database): a project or drawing (.kcad) and an extension
-     package (.kek). A package double-clicked opens its review in Eklentiler; nothing is installed until Kur
-     (docs/adr/8057 §3, PY-KEK-15). -->
+<!-- KentOS's own file type for shared-mime-info (update-mime-database): an extension package (.kek). A package
+     double-clicked opens its review in Eklentiler; nothing is installed until Kur (docs/adr/8057 §3, PY-KEK-15). A
+     drawing is a DWG or a DXF, which the system's own list already names (image/vnd.dwg, image/vnd.dxf). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/x-kentos-kcad">
-    <comment>KentOS çizimi</comment>
-    <comment xml:lang="tr">KentOS çizimi</comment>
-    <glob pattern="*.kcad"/>
-  </mime-type>
   <mime-type type="application/x-kentos-kek">
     <comment>KentOS eklenti paketi</comment>
     <comment xml:lang="tr">KentOS eklenti paketi</comment>

@@ -2,7 +2,7 @@
 scenario (fixtures/acceptance/v1/flat.json, worked out by scripts/fixtures/acceptance_flat.py without KentOS code)
 replayed through kentos.cad. Every write step is undone and redone (one step, its name, the drawing back); every
 refusal's code is the scenario's; after the reopening every bound object is the same by the same id. With
-``KENTOS_ACCEPTANCE_OUT`` the drawing is saved there as ``python.kcad`` for the hosts' comparison
+``KENTOS_ACCEPTANCE_OUT`` the drawing is saved there as ``python.dxf`` for the hosts' comparison
 (``acceptance_flat.py --compare``). The MCP server replays the same file."""
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def replay(test: unittest.TestCase, scenario: dict[str, Any], out_name: str) -> 
 
 class AcceptanceFlat(unittest.TestCase):
     def test_the_apartment_is_drawn_changed_scheduled_and_reopened_as_the_scenario_says(self) -> None:
-        replay(self, SCENARIO, "python.kcad")
+        replay(self, SCENARIO, "python.dxf")
 
 if __name__ == "__main__":
     unittest.main()

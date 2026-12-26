@@ -9,7 +9,7 @@ and the plane's formulas, without KentOS code.
 
     python3 scripts/fixtures/acceptance_corpus.py              # write
     python3 scripts/fixtures/acceptance_corpus.py --check      # compare
-    python3 scripts/fixtures/acceptance_corpus.py --compare D  # the hosts' saved drawings (D/<id>/*.kcad) alike
+    python3 scripts/fixtures/acceptance_corpus.py --compare D  # the hosts' saved drawings (D/<id>/*.dxf) alike
 """
 
 from __future__ import annotations
@@ -840,10 +840,11 @@ def ring_area(ring: dict) -> float:
 
 
 def compare(folder: Path) -> list[str]:
-    """Each sample's saved drawings (``folder/<id>/*.kcad``, one per host) read without KentOS code
-    (tools/kcad/kcad.py) and held to each other and to the scenario: the same objects by kind, walls, openings and
+    """Each sample's saved drawings (``folder/<id>/*.dxf``, one per host) read without KentOS code
+    (dxf_document.py, tools/kcad/kcad.py) and held to each other and to the scenario: the same objects by kind, walls, openings and
     rooms, the rooms' areas from their own rings."""
     sys.path.insert(0, str(ROOT / "tools/kcad"))
+    import dxf_document  # noqa: E402
     import kcad  # noqa: E402
 
     problems: list[str] = []
@@ -856,8 +857,8 @@ def compare(folder: Path) -> list[str]:
                 numbers |= dict(zip(keys, (sp["number"] for sp in step["input"]["spaces"])))
         want = {numbers[k]: v for k, v in scenario["rooms"]["after"].items()}
         seen: dict[str, dict] = {}
-        for path in sorted((folder / sid).glob("*.kcad")):
-            _, doc = kcad.read(path.read_bytes())
+        for path in sorted((folder / sid).glob("*.dxf")):
+            _, doc = kcad.read(dxf_document.document(path.read_bytes()))
             ents = doc["entities"]
             kinds: dict[str, int] = {}
             for e in ents:

@@ -272,7 +272,7 @@ pub(crate) fn recent_row(
     forget: Message,
     current: bool,
 ) -> Element<'_, Message> {
-    let name = r.name.strip_suffix(".kcad").unwrap_or(&r.name).to_owned();
+    let name = crate::document::stem(&r.name).to_owned();
     let face = button(
         row![
             icon(Icon::Open).size(16.0).tone(Tone::Muted),
@@ -387,7 +387,7 @@ mod tests {
     #[test]
     fn forgetting_a_file_takes_it_off_the_list() {
         let mut app = app_with_drawing();
-        let path = std::path::PathBuf::from("/yok/Ada 12.kcad");
+        let path = std::path::PathBuf::from("/yok/Ada 12.dxf");
         app.recent.add(&path, "3 nesne · TUREF / TM36".into());
         app.open_start();
         start(&mut app, Event::Forget(path));

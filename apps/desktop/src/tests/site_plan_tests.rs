@@ -106,8 +106,7 @@ fn a_parcel_s_garden_distances_draw_the_setback_line_and_follow_the_storeys() {
     // The real window's drawing (fixtures/interaction/real/vaziyet-plani.txt): the building and its parcel.
     if let Some(out) = std::env::var_os("KENTOS_PAIY_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("parsel.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("parsel.dxf")).expect("written");
     }
     app.viewport.camera.set_size(1100.0, 600.0);
     app.viewport.camera.fit(

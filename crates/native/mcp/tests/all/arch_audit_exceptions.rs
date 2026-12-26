@@ -15,15 +15,11 @@ fn an_exception_hides_its_finding_goes_into_the_file_and_comes_back_out() {
     let dir =
         std::env::temp_dir().join(format!("kentos-mcp-arch-exceptions-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    // The cases' drawing is a v2 snapshot: written as the .kcad an agent would open.
+    // The cases' drawing is a v2 snapshot: written as the file an agent would open.
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(fixture["setup"].clone()).unwrap();
-    let source = dir.join("daire-kaynak.kcad");
-    kentos_headless::files::write(
-        &kentos_domain::Document::from_snapshot_v2(snapshot).unwrap(),
-        &source,
-    )
-    .unwrap();
+    let source = dir.join("daire-kaynak.dxf");
+    crate::drawing_file::write(&source, snapshot);
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path":source}));
     assert_eq!(opened["isError"], false, "{opened}");
@@ -78,7 +74,7 @@ fn an_exception_hides_its_finding_goes_into_the_file_and_comes_back_out() {
         "{unknown}"
     );
     // Saved and opened again: the exception is the file's.
-    let saved = dir.join("daire.kcad");
+    let saved = dir.join("daire.dxf");
     let written = call(
         &mut server,
         "drawing.save",

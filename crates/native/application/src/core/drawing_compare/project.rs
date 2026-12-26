@@ -286,7 +286,7 @@ mod tests {
             &kentos_commands::DrawingCompare {
                 against: kentos_commands::CompareAgainst::File {
                     path: std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                        .join("../../../fixtures/kcad/v2/sheets.kcad")
+                        .join("../../../fixtures/compare/v1/paftali.dxf")
                         .canonicalize()
                         .unwrap()
                         .to_string_lossy()

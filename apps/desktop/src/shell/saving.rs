@@ -165,8 +165,8 @@ pub fn disk_failure(path: &Path, e: &std::io::Error) -> String {
     }
 }
 
-/// The drawing as `.kcad` v2 bytes, read back to the same drawing before
-/// they are used (`encode_verified`), telling `tell` its stages; `stop` ends it.
+/// The KentOS document the file keeps, read back to the same drawing before
+/// it is used (`encode_verified`), telling `tell` its stages; `stop` ends it.
 pub fn encode_watched(
     snapshot: &DocumentSnapshotV2,
     stop: &AtomicBool,
@@ -210,9 +210,7 @@ fn encode_by(
     }
 }
 
-/// Writes a drawing as a `.kcad` v2 file (see the module comment), telling
-/// `tell` its stages; `stop` ends it before the file is replaced. On any
-/// failure or stop the previous file is as it was and no temporary file stays.
+/// Writes a drawing of its own (a selection) as the DWG or DXF `path` names, as [`write_cad`] writes the open one.
 pub fn write_watched(
     snapshot: &DocumentSnapshotV2,
     path: &Path,
@@ -220,47 +218,70 @@ pub fn write_watched(
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
 ) -> Result<(), SaveError> {
-    let bytes = encode_watched(snapshot, stop, tell)?;
-    write_bytes(&bytes, path, stop, tell, faults)
+    let model =
+        kentos_domain::Document::from_snapshot_v2(snapshot.clone()).map_err(SaveError::Failed)?;
+    write_kept(
+        &model,
+        &mut |tell| encode_watched(snapshot, stop, tell),
+        path,
+        stop,
+        tell,
+        faults,
+    )
+    .map(|_| ())
 }
 
-/// `write_watched` of the open document's shared objects and its head (`encode_shared`, docs/adr/0654).
-pub fn write_shared(
+/// Writes the drawing as a DWG or DXF that keeps its KentOS document (docs/adr/9501), read back before it is a file;
+/// the file it replaces stays beside it as `.bak`. Another program's drawing is not replaced: what KentOS does not read
+/// of it would be lost.
+pub fn write_cad(
+    model: &kentos_domain::Document,
     head: &DocumentSnapshotV2,
     objects: &[Arc<kentos_commands::Entity>],
     path: &Path,
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
-) -> Result<(), SaveError> {
-    let bytes = encode_shared(head, objects, stop, tell)?;
-    write_bytes(&bytes, path, stop, tell, faults)
+) -> Result<Vec<String>, SaveError> {
+    write_kept(
+        model,
+        &mut |tell| encode_shared(head, objects, stop, tell),
+        path,
+        stop,
+        tell,
+        faults,
+    )
 }
 
-/// Writes the drawing as a DWG or DXF that keeps its KentOS document (docs/adr/9501), read back before it is a file;
-/// the file it replaces stays beside it as `.bak`. Another program's drawing is not replaced: what KentOS does not read
-/// of it would be lost.
-fn write_cad(
+/// Makes the KentOS document's bytes, telling its stages.
+type Encode<'a> = &'a mut dyn FnMut(&mut dyn FnMut(Stage)) -> Result<Vec<u8>, SaveError>;
+
+/// [`write_cad`] of the document `encode` makes.
+fn write_kept(
     model: &kentos_domain::Document,
-    head: &DocumentSnapshotV2,
-    objects: &[Arc<kentos_commands::Entity>],
-    (path, file): (&Path, kentos_headless::cad_save::CadFile),
+    encode: Encode<'_>,
+    path: &Path,
     stop: &AtomicBool,
     tell: &mut dyn FnMut(Stage),
     faults: &Faults,
 ) -> Result<Vec<String>, SaveError> {
+    let Some(file) = kentos_headless::cad_save::CadFile::of(path) else {
+        return Err(SaveError::Failed(
+            kentos_headless::cad_save::NOT_SAVED.to_owned(),
+        ));
+    };
     if kentos_headless::file_commands::foreign_cad(path) {
         return Err(SaveError::Failed(format!(
             "{} başka bir programın çizimi; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Farklı kaydet ile başka bir ad verin.",
             path.display()
         )));
     }
-    let kcad = encode_shared(head, objects, stop, tell)?;
+    let kept = encode(tell)?;
     let mut watch = kentos_formats::watch::Steps(|done, total| {
         tell(Stage::Drawing { done, total });
         !stop.load(Ordering::Relaxed)
     });
-    let made = kentos_headless::cad_save::make(model, kcad, file, &mut watch).map_err(|e| {
+    let made = kentos_headless::cad_save::make(model, kept, file, &mut watch).map_err(|e| {
         if stop.load(Ordering::Relaxed) {
             SaveError::Stopped
         } else {
@@ -276,7 +297,7 @@ fn write_cad(
     })?;
     // A stop inside the write is told apart from a failure: the shape files' writer knows only words.
     let mut ended = Ok(());
-    kentos_headless::cad_save::with_shapes(model, path, || {
+    let left = kentos_headless::cad_save::with_shapes(model, path, || {
         ended = write_bytes(&made.bytes, path, stop, tell, faults);
         match &ended {
             Ok(()) => Ok(()),
@@ -289,7 +310,8 @@ fn write_cad(
         Ok(()) => SaveError::Failed(why),
     })?;
     let mut unseen: Vec<String> = Vec::new();
-    for item in made.report.notes.iter().chain(&made.report.skipped) {
+    let report = &made.report;
+    for item in report.notes.iter().chain(&report.skipped).chain(&left) {
         if !unseen.contains(&item.what) {
             unseen.push(item.what.clone());
         }
@@ -411,7 +433,7 @@ pub enum Event {
 /// Where a save goes.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Target {
-    /// A `.kcad` file on this computer.
+    /// A DWG or DXF on this computer.
     File(PathBuf),
 }
 
@@ -451,11 +473,8 @@ impl App {
     /// so the file holds the drawing of this moment and a later edit stays
     /// unsaved. One save at a time.
     pub(crate) fn start_saving(&mut self, path: PathBuf) -> Task<Message> {
-        use kentos_native_application::cad_open::Format;
-        if Format::of(&path) == Some(Format::Ncz) {
-            self.error(
-                "NCZ yalnız okunur. Çizimi .dwg, .dxf ya da .kcad uzantılı bir dosyaya kaydedin.",
-            );
+        if kentos_headless::cad_save::CadFile::of(&path).is_none() {
+            self.error(kentos_headless::cad_save::NOT_SAVED);
             self.save_then_dropped();
             return Task::none();
         }
@@ -547,22 +566,7 @@ impl App {
             // External references get their path from the file's folder (docs/adr/0348).
             let Target::File(path) = &target;
             kentos_native_application::xrefs::with_relative(&mut snapshot.blocks, path);
-            let result = match kentos_headless::cad_save::CadFile::of(path) {
-                Some(file) => write_cad(
-                    &model,
-                    &snapshot,
-                    &objects,
-                    (path, file),
-                    &stop,
-                    &mut tell,
-                    &faults,
-                ),
-                None => {
-                    drop(model);
-                    write_shared(&snapshot, &objects, path, &stop, &mut tell, &faults)
-                        .map(|()| Vec::new())
-                }
-            };
+            let result = write_cad(&model, &snapshot, &objects, path, &stop, &mut tell, &faults);
             let done = Event::Done { id, result };
             let _ = iced::futures::executor::block_on(iced::futures::SinkExt::send(
                 &mut out,
@@ -712,7 +716,7 @@ mod tests {
     #[test]
     fn a_failing_disk_leaves_the_previous_file_and_says_what_to_do() {
         let dir = scratch("disk");
-        let path = dir.join("pafta.kcad");
+        let path = dir.join("pafta.dxf");
         let snapshot = drawing(5).model.to_snapshot_v2();
         crate::document::write(&snapshot, &path).expect("a good file first");
         let good = std::fs::read(&path).expect("written");
@@ -753,7 +757,9 @@ mod tests {
                 std::fs::read(&path).expect("still there") == good,
                 "{fault:?}"
             );
-            assert_eq!(names(&dir), ["pafta.kcad"], "{fault:?}");
+            // The copy kept before the write (.bak) is the same good file.
+            assert_eq!(names(&dir), ["pafta.dxf", "pafta.dxf.bak"], "{fault:?}");
+            assert!(std::fs::read(dir.join("pafta.dxf.bak")).expect("the copy") == good);
         }
         // A disk that gives back other bytes than it was given, without an error: the reading
         // back finds it before the rename.
@@ -778,18 +784,19 @@ mod tests {
             "{why}"
         );
         assert!(std::fs::read(&path).expect("still there") == good);
-        assert_eq!(names(&dir), ["pafta.kcad"]);
+        assert_eq!(names(&dir), ["pafta.dxf", "pafta.dxf.bak"]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn a_save_stopped_at_any_stage_before_the_rename_leaves_the_previous_file() {
         let dir = scratch("stop");
-        let path = dir.join("pafta.kcad");
+        let path = dir.join("pafta.dxf");
         // Large enough to be written in more than one batch of objects.
         let snapshot = drawing(20_000).model.to_snapshot_v2();
-        std::fs::write(&path, b"onceki").expect("a previous file");
-        for stage in ["encoding", "verifying", "writing", "checking"] {
+        crate::document::write(&drawing(0).model.to_snapshot_v2(), &path).expect("a previous file");
+        let before = std::fs::read(&path).expect("written");
+        for stage in ["encoding", "verifying", "drawing", "writing", "checking"] {
             let stop = AtomicBool::new(false);
             let mut tell = |s: Stage| {
                 let now = match s {
@@ -805,8 +812,13 @@ mod tests {
             };
             let result = write_watched(&snapshot, &path, &stop, &mut tell, &Faults::NONE);
             assert_eq!(result, Err(SaveError::Stopped), "{stage}");
-            assert_eq!(std::fs::read(&path).expect("there"), b"onceki", "{stage}");
-            assert_eq!(names(&dir), ["pafta.kcad"], "{stage}");
+            assert!(std::fs::read(&path).expect("there") == before, "{stage}");
+            // Stopped before its bytes were made: not even a copy of the previous file is taken.
+            let left: &[&str] = match stage {
+                "writing" | "checking" => &["pafta.dxf", "pafta.dxf.bak"],
+                _ => &["pafta.dxf"],
+            };
+            assert_eq!(names(&dir), left, "{stage}");
         }
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -824,7 +836,7 @@ mod tests {
         };
         // A file it has: saved, then closed.
         let dir = scratch("save-and-close");
-        let path = dir.join("pafta.kcad");
+        let path = dir.join("pafta.dxf");
         let mut app = app_with_drawing();
         app.picker = Picker::File(path.clone());
         dirty(&mut app);
@@ -840,7 +852,7 @@ mod tests {
         assert!(app.document.is_none(), "then closed");
         assert!(app.save_then.is_none());
         // The disk fails: the drawing stays open, unsaved, and the user is told.
-        let path2 = dir.join("bozuk.kcad");
+        let path2 = dir.join("bozuk.dxf");
         let mut app = app_with_drawing();
         app.picker = Picker::File(path2.clone());
         dirty(&mut app);
@@ -878,7 +890,7 @@ mod tests {
     #[test]
     fn the_app_saves_off_its_thread_and_a_failed_save_keeps_the_drawing_unsaved() {
         let dir = scratch("app-save");
-        let path = dir.join("pafta.kcad");
+        let path = dir.join("pafta.dxf");
         let mut app = app_with_drawing();
         app.picker = Picker::File(path.clone());
         let layer = app.document.as_ref().expect("a drawing").layers()[0]
@@ -925,9 +937,9 @@ mod tests {
         let dir = scratch("command-line-save");
         for modifiers in [Modifiers::CTRL, Modifiers::LOGO] {
             let path = dir.join(if modifiers.logo() {
-                "command.kcad"
+                "command.dxf"
             } else {
-                "control.kcad"
+                "control.dxf"
             });
             let mut app = app_with_drawing();
             app.picker = Picker::File(path.clone());
@@ -988,7 +1000,7 @@ mod tests {
     #[test]
     fn a_stopped_save_says_so_and_the_drawing_stays_unsaved() {
         let dir = scratch("app-stop");
-        let path = dir.join("pafta.kcad");
+        let path = dir.join("pafta.dxf");
         let mut app = app_with_drawing();
         let layer = app.document.as_ref().expect("a drawing").layers()[0]
             .id
@@ -1018,7 +1030,7 @@ mod tests {
     fn a_window_closing_while_a_save_runs_waits_for_it() {
         let dir = scratch("close");
         let mut app = app_with_drawing();
-        let task = app.start_saving(dir.join("pafta.kcad"));
+        let task = app.start_saving(dir.join("pafta.dxf"));
         let _ = app.update(Message::CloseRequested(iced::window::Id::unique()));
         assert!(last_said(&app).contains("kayıt bitince pencereyi yeniden kapatın"));
         assert!(app.dialog.is_none());

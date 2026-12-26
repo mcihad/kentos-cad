@@ -202,9 +202,7 @@ impl App {
                 if left > 0 {
                     lines.push(words::text_line(
                         Kind::Error,
-                        format!(
-                            "{left} öğe çizime alınmadı: KCAD olarak kaydedilen çizimde bulunmaz."
-                        ),
+                        format!("{left} öğe çizime alınmadı: kaydedilen çizimde bulunmaz."),
                     ));
                 }
                 if changed > 0 {

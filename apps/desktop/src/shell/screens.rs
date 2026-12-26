@@ -50,7 +50,7 @@ fn screens() {
     let out = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.run/screens");
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     let dir = scratch("screens");
-    let big = saved(&dir, "Ada 101.kcad", 200_000);
+    let big = saved(&dir, "Ada 101.dxf", 200_000);
     for mode in ["dark", "light"] {
         // 1. The open's window, mid-way; 2. stopped: the drawing on screen as it was.
         let mut app = app_with_drawing();
@@ -81,7 +81,7 @@ fn screens() {
             .id
             .clone();
         let _ = app.update(Message::LayerLocked(layer));
-        let target = dir.join(format!("pafta-{mode}.kcad"));
+        let target = dir.join(format!("pafta-{mode}.dxf"));
         let task = app.start_saving(target.clone());
         std::thread::sleep(Duration::from_millis(350));
         let id = app.saving.as_ref().expect("saving").id;

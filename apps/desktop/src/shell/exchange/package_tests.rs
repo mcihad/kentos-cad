@@ -246,7 +246,7 @@ fn open_file_screens() {
 }
 
 /// A package written by hand in `folder`: the sample drawing with its heights on a geoid model of its own (TG-20 with
-/// its last node moved three millimetres: no other test, nor the device's library, holds it) as `harita.kcad`, the
+/// its last node moved three millimetres: no other test, nor the device's library, holds it) as `harita.dxf`, the
 /// model in `izgaralar/` under its SHA-256. Answers the project file and the model's SHA-256.
 fn package_with_own_geoid(folder: &std::path::Path) -> (PathBuf, String) {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -264,8 +264,8 @@ fn package_with_own_geoid(folder: &std::path::Path) -> (PathBuf, String) {
     drawing["settings"]["heights"] = serde_json::json!({ "kind": "orthometric", "verticalSrid": 5775, "geoid": { "name": "TG-20 (paket)", "sha256": sha } });
     let snapshot: kentos_commands::DocumentSnapshotV2 =
         serde_json::from_value(drawing).expect("reads");
-    let path = folder.join("harita.kcad");
-    std::fs::write(&path, kentos_kcad::encode(&snapshot).expect("encodes")).expect("writes");
+    let path = folder.join("harita.dxf");
+    crate::document::write(&snapshot, &path).expect("writes");
     (path, sha)
 }
 
@@ -276,8 +276,7 @@ fn a_package_s_grid_is_found_when_it_is_opened() {
     let folder = scratch("paket-izgara-acilis");
     let (path, sha) = package_with_own_geoid(&folder);
     let mut app = crate::files_testing::app_with_drawing();
-    let snapshot = kentos_kcad::decode(&std::fs::read(&path).expect("reads")).expect("decodes");
-    let doc = crate::document::Document::from_v2(snapshot, Some(path.clone())).expect("opens");
+    let doc = crate::document::Document::read(&path).expect("opens");
     let _ = app.update(crate::app::Message::Opened(Some(Ok(Box::new(doc)))));
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();
     assert!(
@@ -320,8 +319,7 @@ fn found_grid_screens() {
             .choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
         let _ = app.update(crate::app::Message::WindowResized(size));
-        let snapshot = kentos_kcad::decode(&std::fs::read(&path).expect("reads")).expect("decodes");
-        let doc = crate::document::Document::from_v2(snapshot, Some(path.clone())).expect("opens");
+        let doc = crate::document::Document::read(&path).expect("opens");
         let _ = app.update(crate::app::Message::Opened(Some(Ok(Box::new(doc)))));
         let _ = app.update(crate::app::Message::Run("view.zoomExtents"));
         let _ = app.update(crate::app::Message::CommandHistoryToggled);

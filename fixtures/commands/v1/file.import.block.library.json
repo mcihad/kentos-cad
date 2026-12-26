@@ -2504,14 +2504,14 @@
         {
           "op": "execute",
           "input": {
-            "path": "$fixture:blocks/v1/ofis-bloklari.kcad",
+            "path": "$fixture:blocks/v1/ofis-bloklari.dxf",
             "sourceUnit": "mm"
           },
           "result": {
             "status": "failed",
             "error": {
               "code": "invalid_input",
-              "message": "ofis-bloklari.kcad bir KentOS çizimi; birimini kendisi taşır. sourceUnit yalnız DXF ve DWG dosyasında verilir.",
+              "message": "ofis-bloklari.dxf KentOS'un kaydettiği bir çizim; birimini kendisi taşır. sourceUnit yalnız başka programların DXF ve DWG dosyasında verilir.",
               "path": "sourceUnit"
             }
           },
@@ -2591,7 +2591,7 @@
             "status": "failed",
             "error": {
               "code": "invalid_file_path",
-              "message": "“kitaplik/yatak-odasi.dxf” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad).",
+              "message": "“kitaplik/yatak-odasi.dxf” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg).",
               "path": "path"
             }
           },

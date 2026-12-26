@@ -196,7 +196,7 @@ mod tests {
         let _ = app.update(Message::DialogClosed);
         assert_eq!(app.dialog, None);
         let name = |app: &App| app.document.as_ref().expect("open").name().to_owned();
-        assert_eq!(name(&app), "Örnek pafta.kcad");
+        assert_eq!(name(&app), "Örnek pafta");
         // Asked again, and this time the work is left.
         let _ = app.update(Message::Run("file.new"));
         let _ = app.update(Message::DialogConfirmed);

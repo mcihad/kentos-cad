@@ -350,8 +350,10 @@ fn a_panels_pickers_list_the_layers_fields_and_take_the_selection() {
     let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.kcad");
-    let snapshot = kentos_kcad::decode(&std::fs::read(path).unwrap()).expect("the demo drawing");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.dwg");
+    let snapshot =
+        kentos_native_application::cad_own::drawing(&std::fs::read(&path).unwrap(), &path)
+            .expect("the demo drawing");
     gis.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
     let _ = gis.extensions_event(Event::OpenPanel(
         "tr.ornek.vitrin".into(),
@@ -939,8 +941,10 @@ fn an_inputs_change_runs_its_command_and_waits_for_a_running_one() {
     let mut gis = app(&dir);
     install(&mut gis, "vitrin.kek", vitrin_package());
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.kcad");
-    let snapshot = kentos_kcad::decode(&std::fs::read(path).unwrap()).expect("the demo drawing");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../samples/eklenti-vitrini/vitrin.dwg");
+    let snapshot =
+        kentos_native_application::cad_own::drawing(&std::fs::read(&path).unwrap(), &path)
+            .expect("the demo drawing");
     gis.document = Some(crate::document::Document::from_v2(snapshot, None).expect("opens"));
     let _ = gis.extensions_event(Event::OpenPanel(VITRIN.into(), "deger-paneli".into()));
     gis.extensions.python_reasons.insert(VITRIN.into(), None);

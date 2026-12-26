@@ -578,7 +578,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -641,7 +641,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000003"
@@ -684,7 +684,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000009"
@@ -745,7 +745,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000001"
@@ -808,7 +808,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000005"
@@ -842,7 +842,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002",
@@ -940,7 +940,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000008"
@@ -968,7 +968,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002",
@@ -997,7 +997,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/eksik-katman.kcad"
+       "path": "$fixture:review/v1/eksik-katman.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000011"
@@ -1025,7 +1025,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000001",
@@ -1054,7 +1054,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "parsel-2"
@@ -1082,7 +1082,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": []
      },
@@ -1108,7 +1108,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002",
@@ -1165,7 +1165,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/yok.kcad"
+       "path": "$fixture:review/v1/yok.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -1175,7 +1175,7 @@
       "status": "failed",
       "error": {
        "code": "file_not_found",
-       "message": "$fixture:review/v1/yok.kcad okunamadı: dosya yok ya da açılamıyor.",
+       "message": "$fixture:review/v1/yok.dxf okunamadı: dosya yok ya da açılamıyor.",
        "path": "against.path"
       }
      },
@@ -1219,14 +1219,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
       ],
       "base": {
        "kind": "file",
-       "path": "$fixture:review/v1/taban.kcad"
+       "path": "$fixture:review/v1/taban.dxf"
       }
      },
      "result": {
@@ -1277,14 +1277,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
       ],
       "base": {
        "kind": "file",
-       "path": "$fixture:review/v1/taban.kcad"
+       "path": "$fixture:review/v1/taban.dxf"
       },
       "overwrite": true
      },
@@ -1371,14 +1371,14 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000001"
       ],
       "base": {
        "kind": "file",
-       "path": "$fixture:review/v1/taban.kcad"
+       "path": "$fixture:review/v1/taban.dxf"
       }
      },
      "result": {
@@ -1409,7 +1409,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002",
@@ -1444,7 +1444,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -1470,7 +1470,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -1500,7 +1500,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/surum.kcad"
+       "path": "$fixture:review/v1/surum.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -1529,7 +1529,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "plan.kcad"
+       "path": "plan.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000002"
@@ -1539,7 +1539,7 @@
       "status": "failed",
       "error": {
        "code": "invalid_file_path",
-       "message": "“plan.kcad” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad).",
+       "message": "“plan.dxf” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg).",
        "path": "against.path"
       }
      },
@@ -1585,7 +1585,7 @@
      "input": {
       "against": {
        "kind": "file",
-       "path": "$fixture:review/v1/renk.kcad"
+       "path": "$fixture:review/v1/renk.dxf"
       },
       "uids": [
        "0192f5a3-3333-7000-8000-000000000004"

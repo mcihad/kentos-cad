@@ -281,7 +281,7 @@ fn ifc_export_menu_screens() {
             .choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
         let _ = app.update(Message::WindowResized(size));
-        app.tab = "file";
+        app.tab = "view";
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, message| {
             let _ = app.update(message);

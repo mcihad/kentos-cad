@@ -158,7 +158,7 @@ impl OpeningBuild {
         self == &OpeningBuild::default()
     }
 
-    /// Whether it has a field docs/adr/0777 added (`.kcad` schema 144).
+    /// Whether it has a field docs/adr/0777 added.
     pub fn is_special(&self) -> bool {
         self.drum.is_some()
             || self.overlap.is_some()
@@ -167,7 +167,7 @@ impl OpeningBuild {
             || self.lip.is_some()
     }
 
-    /// Whether it has a field docs/adr/0792 added (`.kcad` schema 157): a multi-leaf sliding door's tracks.
+    /// Whether it has a field docs/adr/0792 added: a multi-leaf sliding door's tracks.
     pub fn is_multi_slide(&self) -> bool {
         self.tracks.is_some()
     }
@@ -420,7 +420,7 @@ pub struct OpeningType {
     pub name: String,
     /// Its joinery code (docs/adr/8028; doğrama kodu, as Mimarlar Odası's and İTÜ's notes write it: K01 a door, GK01 a
     /// door in the building's outer wall, P01 a window, B01 a bare opening): the same on every opening of the type;
-    /// unique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none (KCAD schema 220).
+    /// unique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub code: Option<String>,
     /// Each change gives it the next; an opening that took an older one is behind (eski sürüm).
@@ -459,11 +459,11 @@ pub struct OpeningType {
     pub build: Option<OpeningBuild>,
     /// Its frame's and leaves' make (kasa ve kanat; docs/adr/8038, Planlı Alanlar İmar Yönetmeliği 57(29)): “PVC, 5
     /// odacıklı; çift camlı Low-E 4+16+4”, as the joinery list says it. One line, at most 200 letters; absent: not said
-    /// (KCAD schema 229).
+    ///.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub material: Option<String>,
     /// Its thermal transmittance, W/m²K (a window's Up; the maker's figure, TS EN ISO 10077): a window's above TS
-    /// 825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said (KCAD schema 229).
+    /// 825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "W/m2K")))]
     pub u_value: Option<f64>,
@@ -657,7 +657,7 @@ impl OpeningType {
         f.problem()
     }
 
-    /// Whether it says its frame and leaves or its U value (docs/adr/8038, `.kcad` schema 229).
+    /// Whether it says its frame and leaves or its U value (docs/adr/8038).
     pub fn has_specs(&self) -> bool {
         self.material.is_some() || self.u_value.is_some()
     }

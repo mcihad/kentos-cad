@@ -36,7 +36,7 @@ fn moving_preview() {
         .parse()
         .expect("sample count");
     assert!(samples >= 20);
-    let doc = crate::document::Document::read(&path).expect("benchmark KCAD opens");
+    let doc = crate::document::Document::read(&path).expect("the benchmark drawing opens");
     let before = doc.model.to_snapshot_v2();
     let count = doc.entity_count();
     let (mut app, _) = App::boot(None);

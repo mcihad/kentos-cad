@@ -2,7 +2,7 @@
 measured change on an existing plan, a two-storey house, a curved plan with a shaft and a renovation over a DXF
 underlay, each a shared scenario (fixtures/acceptance/v1/<id>.json, worked out by
 scripts/fixtures/acceptance_corpus.py without KentOS code) replayed as the 2+1 apartment's is
-(test_acceptance_flat.replay). With ``KENTOS_ACCEPTANCE_OUT`` each drawing is saved as ``<id>/python.kcad``; the MCP
+(test_acceptance_flat.replay). With ``KENTOS_ACCEPTANCE_OUT`` each drawing is saved as ``<id>/python.dxf``; the MCP
 server and the desktop's agent link replay the same files."""
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ class AcceptanceCorpus(unittest.TestCase):
             if not path.exists():
                 continue
             with self.subTest(sample=name):
-                replay(self, json.loads(path.read_text(encoding="utf-8")), f"{name}/python.kcad")
+                replay(self, json.loads(path.read_text(encoding="utf-8")), f"{name}/python.dxf")
 
 
 if __name__ == "__main__":

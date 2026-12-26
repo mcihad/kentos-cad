@@ -33,7 +33,7 @@
         },
         "sprinklers": {
           "default": false,
-          "description": "The building has an automatic sprinkler system, as the project's settings say (`.kcad` 226): the fire\nregulation's sprinklered distances are the ones read (BYKHY 48/2, Ek-5/B; docs/adr/8057 §53).",
+          "description": "The building has an automatic sprinkler system, as the project's settings say: the fire\nregulation's sprinklered distances are the ones read (BYKHY 48/2, Ek-5/B; docs/adr/8057 §53).",
           "type": "boolean"
         },
         "units": {

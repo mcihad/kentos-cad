@@ -437,9 +437,9 @@
      }
     ],
     "xref": {
-     "path": "$fixture:commands/v1/extract/kat2.kcad",
-     "relative": "kat2.kcad",
-     "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+     "path": "$fixture:commands/v1/extract/kat2.dxf",
+     "relative": "kat2.dxf",
+     "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
      "objects": [
       "0192f5a1-1030-7000-8200-000000000091",
       "0192f5a1-1030-7000-8200-000000000092"
@@ -766,7 +766,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -955,7 +955,7 @@
          "recipe": {
           "name": "Mobilya listesi",
           "drawings": [
-           "kat2.kcad"
+           "kat2.dxf"
           ],
           "kinds": [
            "insert"
@@ -1067,8 +1067,8 @@
          ],
          "read": [
           {
-           "path": "kat2.kcad",
-           "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820"
+           "path": "kat2.dxf",
+           "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0"
           },
           {
            "path": "aciklama.csv",
@@ -2811,7 +2811,7 @@
         "Kapı"
        ],
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "columns": [
         {
@@ -2923,7 +2923,7 @@
           "1"
          ],
          [
-          "kat2.kcad",
+          "kat2.dxf",
           "Kapı",
           "Tip=Çift",
           "1"
@@ -2947,7 +2947,7 @@
            "Kapı"
           ],
           "drawings": [
-           "kat2.kcad"
+           "kat2.dxf"
           ],
           "columns": [
            {
@@ -2989,7 +2989,7 @@
          "keys": [
           "Bu çizim\u001fKapı\u001f",
           "Bu çizim\u001fKapı\u001fTip=Çift",
-          "kat2.kcad\u001fKapı\u001fTip=Çift"
+          "kat2.dxf\u001fKapı\u001fTip=Çift"
          ],
          "copy": [
           [
@@ -3011,7 +3011,7 @@
            "1"
           ],
           [
-           "kat2.kcad",
+           "kat2.dxf",
            "Kapı",
            "Tip=Çift",
            "1"
@@ -3019,8 +3019,8 @@
          ],
          "read": [
           {
-           "path": "kat2.kcad",
-           "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820"
+           "path": "kat2.dxf",
+           "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0"
           }
          ]
         },
@@ -3907,7 +3907,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4053,7 +4053,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4181,7 +4181,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4296,7 +4296,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4409,7 +4409,7 @@
       "recipe": {
        "name": " ",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4521,7 +4521,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "yok.kcad"
+        "yok.dxf"
        ],
        "kinds": [
         "insert"
@@ -4633,7 +4633,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4693,7 +4693,7 @@
         "on": 0
        }
       },
-      "drawingPath": "kat2.kcad"
+      "drawingPath": "kat2.dxf"
      },
      "result": {
       "status": "failed",
@@ -4858,7 +4858,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -4963,7 +4963,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5076,7 +5076,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5189,7 +5189,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5297,7 +5297,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5416,7 +5416,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5524,7 +5524,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -5644,7 +5644,7 @@
       "recipe": {
        "name": "Mobilya listesi",
        "drawings": [
-        "kat2.kcad"
+        "kat2.dxf"
        ],
        "kinds": [
         "insert"
@@ -6177,9 +6177,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -6541,7 +6541,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -6645,7 +6645,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -6872,7 +6872,7 @@
          "recipe": {
           "name": "Mobilya listesi",
           "drawings": [
-           "kat2.kcad"
+           "kat2.dxf"
           ],
           "kinds": [
            "insert"
@@ -6984,8 +6984,8 @@
          ],
          "read": [
           {
-           "path": "kat2.kcad",
-           "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820"
+           "path": "kat2.dxf",
+           "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0"
           },
           {
            "path": "aciklama.csv",
@@ -7537,9 +7537,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -7901,7 +7901,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -8005,7 +8005,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -8581,9 +8581,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -8945,7 +8945,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -9049,7 +9049,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -9620,9 +9620,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -9984,7 +9984,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -10088,7 +10088,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -10730,9 +10730,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -11104,7 +11104,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -11208,7 +11208,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -11757,9 +11757,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -12121,7 +12121,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -12229,7 +12229,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -12800,9 +12800,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -13268,7 +13268,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -13839,9 +13839,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -14196,7 +14196,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "kat2.kcad"
+         "kat2.dxf"
         ],
         "kinds": [
          "insert"
@@ -14288,7 +14288,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -14837,9 +14837,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -15201,7 +15201,7 @@
        "recipe": {
         "name": "Mobilya listesi",
         "drawings": [
-         "yok.kcad"
+         "yok.dxf"
         ],
         "kinds": [
          "insert"
@@ -15305,7 +15305,7 @@
        ],
        "read": [
         {
-         "path": "kat2.kcad",
+         "path": "kat2.dxf",
          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         {
@@ -15876,9 +15876,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -16729,9 +16729,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -17584,9 +17584,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -18458,9 +18458,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -19301,9 +19301,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -20144,9 +20144,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -21006,9 +21006,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -21848,9 +21848,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"
@@ -22690,9 +22690,9 @@
        }
       ],
       "xref": {
-       "path": "$fixture:commands/v1/extract/kat2.kcad",
-       "relative": "kat2.kcad",
-       "digest": "164184475f4dfa07129048ca28e638132e421f8eb2d253030c89d8ad76207820",
+       "path": "$fixture:commands/v1/extract/kat2.dxf",
+       "relative": "kat2.dxf",
+       "digest": "8813ceeb993287e36737fb22c30063b933e930354ea5b84ef5fed1b2eb5493e0",
        "objects": [
         "0192f5a1-1030-7000-8200-000000000091",
         "0192f5a1-1030-7000-8200-000000000092"

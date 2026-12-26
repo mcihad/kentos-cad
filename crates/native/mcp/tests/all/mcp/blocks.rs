@@ -8,7 +8,7 @@ fn linear_array_search_is_read_only_and_its_reviewed_proposal_uses_the_shared_ad
     let dir = std::env::temp_dir().join(format!("kentos-mcp-array-find-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("source.json");
-    let saved = dir.join("saved.kcad");
+    let saved = dir.join("saved.dxf");
     let fixture: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/commands/v1/cad.arrays.find.json"
     ))
@@ -90,7 +90,7 @@ fn array_search_at_large_coordinates_preserves_every_root_for_agents() {
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("source.json");
-        let saved = dir.join("saved.kcad");
+        let saved = dir.join("saved.dxf");
         std::fs::write(&path, case["setup"].to_string()).unwrap();
         let mut server = Server::new();
         let drawing = call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]
@@ -169,10 +169,11 @@ fn attribute_tag_rename_keeps_existing_values_in_mcp_plan_execute_save_and_undo(
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("block.kcad");
-    let baseline =
-        include_bytes!("../../../../../../fixtures/interaction/v1/block-attribute-identity.kcad");
-    std::fs::write(&path, baseline).unwrap();
+    let path = dir.join("block.dxf");
+    let baseline = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/interaction/v1/block-attribute-identity.kcad"),
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -246,10 +247,11 @@ fn component_export_plan_discloses_static_and_association_loss_without_writing()
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("component.kcad");
-    let baseline =
-        include_bytes!("../../../../../../fixtures/interaction/v1/block-parametric-component.kcad");
-    std::fs::write(&source, baseline).unwrap();
+    let source = dir.join("kaynak.dxf");
+    let baseline = crate::drawing_file::put(
+        &source,
+        include_bytes!("../../../../../../fixtures/interaction/v1/block-parametric-component.kcad"),
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":source}))["structuredContent"]["drawing"]
@@ -313,7 +315,7 @@ fn component_export_plan_discloses_static_and_association_loss_without_writing()
 fn repeat_recognition_is_read_only_and_exposes_ordered_member_identity_maps_to_agents() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-repeat-query-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("source.kcad");
+    let path = dir.join("source.dxf");
     let mut server = Server::new();
     let made =
         call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
@@ -375,9 +377,11 @@ fn repeat_recognition_is_read_only_and_exposes_ordered_member_identity_maps_to_a
 fn a_block_definition_review_is_read_only_and_its_plan_guards_the_same_write() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-block-review-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("door.kcad");
-    let baseline = include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad");
-    std::fs::write(&path, baseline).unwrap();
+    let path = dir.join("door.dxf");
+    let baseline = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
+    );
     let raw: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/kcad/v2/dynamic-blocks.json"
     ))
@@ -445,12 +449,11 @@ fn a_block_definition_review_is_read_only_and_its_plan_guards_the_same_write() {
 fn a_named_block_parameter_reset_keeps_unrelated_visibility_in_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-block-reset-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("door.kcad");
-    std::fs::write(
+    let path = dir.join("door.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -513,12 +516,11 @@ fn block_replacement_refuses_incompatible_values_and_preserves_compatible_overri
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("door.kcad");
-    std::fs::write(
+    let path = dir.join("door.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -634,8 +636,8 @@ fn block_replacement_refuses_incompatible_values_and_preserves_compatible_overri
 fn a_closed_path_array_has_the_same_four_sides_in_agent_preview_execute_and_closure_edits() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-closed-array-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
-    let saved = dir.join("saved.kcad");
+    let source = dir.join("source.dxf");
+    let saved = dir.join("saved.dxf");
     let mut raw: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/commands/v1/cad.blocks.find.json"
     ))
@@ -769,7 +771,7 @@ fn polar_array_patterns_use_the_same_guarded_adoption_and_keep_unmatched_roots()
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("source.json");
-        let saved = dir.join("saved.kcad");
+        let saved = dir.join("saved.dxf");
         std::fs::write(&path, case["setup"].to_string()).unwrap();
         let mut server = Server::new();
         let drawing = call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]
@@ -865,7 +867,7 @@ fn path_array_patterns_preserve_the_guide_unmatched_roots_and_guarded_undo() {
         ));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("source.json");
-        let saved = dir.join("saved.kcad");
+        let saved = dir.join("saved.dxf");
         std::fs::write(&path, case["setup"].to_string()).unwrap();
         let mut server = Server::new();
         let drawing = call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]
@@ -960,7 +962,7 @@ fn reviewed_array_adoption_keeps_original_inserts_dimensions_two_gaps_and_guarde
     let dir = std::env::temp_dir().join(format!("kentos-mcp-adopt-array-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("source.json");
-    let saved = dir.join("saved.kcad");
+    let saved = dir.join("saved.dxf");
     let fixture: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/commands/v1/cad.arrays.adopt.json"
     ))
@@ -975,7 +977,8 @@ fn reviewed_array_adoption_keeps_original_inserts_dimensions_two_gaps_and_guarde
         .as_array()
         .unwrap()
         .iter()
-        .map(|r| (r["entity"]["id"].as_u64().unwrap(), r["uid"].clone()))
+        .zip(fixture["setup"]["entities"].as_array().unwrap())
+        .map(|(r, was)| (was["id"].as_u64().unwrap(), r["uid"].clone()))
         .collect();
     let measure = json!({"kind":"aligned",
         "a":{"kind":"place","uid":roots[&4],"path":[0],"place":{"kind":"start"}},
@@ -1035,8 +1038,8 @@ fn reviewed_array_adoption_keeps_original_inserts_dimensions_two_gaps_and_guarde
         json!({"drawing":drawing,"path":saved}),
     );
     let adopted = std::fs::read(&saved).unwrap();
-    let initial = kentos_native_application::file_import_block::read_drawing(&before).unwrap();
-    let after = kentos_native_application::file_import_block::read_drawing(&adopted).unwrap();
+    let initial = crate::drawing_file::document(&before);
+    let after = crate::drawing_file::document(&adopted);
     assert_eq!(initial.entities, after.entities);
     assert_eq!(initial.uids, after.uids);
     assert_eq!(initial.blocks, after.blocks);
@@ -1101,7 +1104,7 @@ fn reviewed_array_adoption_keeps_original_inserts_dimensions_two_gaps_and_guarde
         call(&mut server, "cad.arrays.adopt", guarded.clone())["structuredContent"].clone();
     assert_eq!(current["status"], "completed", "{current}");
     assert_ne!(first["planId"], current["planId"]);
-    let guarded_file = dir.join("guarded.kcad");
+    let guarded_file = dir.join("guarded.dxf");
     call(
         &mut server,
         "drawing.save",
@@ -1129,10 +1132,11 @@ fn explicit_nested_attribute_scope_is_guarded_and_preserves_every_reference() {
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("component.kcad");
-    let baseline =
-        include_bytes!("../../../../../../fixtures/interaction/v1/block-parametric-component.kcad");
-    std::fs::write(&path, baseline).unwrap();
+    let path = dir.join("component.dxf");
+    let baseline = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/interaction/v1/block-parametric-component.kcad"),
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -1192,8 +1196,8 @@ fn chosen_repeat_conversion_preserves_dimension_identity_and_a_guarded_single_un
     let dir =
         std::env::temp_dir().join(format!("kentos-mcp-repeat-convert-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
-    let after = dir.join("after.kcad");
+    let source = dir.join("source.dxf");
+    let after = dir.join("after.dxf");
     let mut server = Server::new();
     let made =
         call(&mut server, "drawing.new", json!({"drawingUnit":"mm"}))["structuredContent"].clone();
@@ -1286,8 +1290,8 @@ fn chosen_repeat_conversion_preserves_dimension_identity_and_a_guarded_single_un
 fn agents_keep_each_text_value_through_explicit_attribute_maps_guarded_conversion_and_undo() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-text-values-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let source = dir.join("source.kcad");
-    let saved = dir.join("saved.kcad");
+    let source = dir.join("source.dxf");
+    let saved = dir.join("saved.dxf");
     let mut raw: Value = serde_json::from_str(include_str!(
         "../../../../../../fixtures/commands/v1/cad.blocks.find.json"
     ))

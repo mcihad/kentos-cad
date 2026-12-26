@@ -1,6 +1,5 @@
 //! A raster's georeference record and `cad.rasters.georef` v1: Raster oturt
-//! as a persistent, reproducible operation. The record is kept on the raster (`RasterFields::georef`,
-//! `.kcad` schema 88): the method, the control and check points as given (pixels of the source, targets in `srid`), the
+//! as a persistent, reproducible operation. The record is kept on the raster (`RasterFields::georef`): the method, the control and check points as given (pixels of the source, targets in `srid`), the
 //! source the pixels are of (its file, embedded asset or address and its SHA-256), the control points' m0, the check
 //! points' error, and for a resampled raster the output grid and resampling. Run again with the same record, the
 //! command gives the same transform and the same grid; a resampling never writes over its source.

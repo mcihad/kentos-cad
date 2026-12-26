@@ -4,7 +4,7 @@ use crate::{
     file_commands::{Refused, refuse},
     files,
 };
-use kentos_commands::{codes, encoding::sha256_hex, shape_resource};
+use kentos_commands::{ReportItem, codes, encoding::sha256_hex, shape_resource};
 use kentos_domain::Document;
 use serde_json::{Value, json};
 use std::{
@@ -51,23 +51,20 @@ fn existing(path: &Path, bytes: &[u8]) -> Result<bool, Refused> {
     ))
 }
 
-pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused> {
-    let parent = target
-        .parent()
-        .ok_or_else(|| refuse(codes::INVALID_FILE_PATH, "Çıktı klasörü yok.", "path"))?;
-    let mut out = Vec::new();
-    let mut seen = BTreeSet::new();
-    let mut total = 0usize;
-    let resource_of = |id: &str| {
-        doc.styles()
-            .items
-            .iter()
-            .find(|i| shape_resource::is_resource(i) && i["id"].as_str() == Some(id))
-    };
+/// The embedded resource with `id`.
+fn resource_of<'a>(doc: &'a Document, id: &str) -> Option<&'a Value> {
+    doc.styles()
+        .items
+        .iter()
+        .find(|i| shape_resource::is_resource(i) && i["id"].as_str() == Some(id))
+}
+
+/// Every SHX file the drawing names, once, by its resource's id: its line types' shapes, then its text styles' fonts.
+fn named(doc: &Document) -> Vec<(String, String)> {
     // The SHX fonts and Big Fonts of the drawing's text styles (ADR 1125 §5): every one the project embeds goes
     // beside the drawing its STYLE table names it in. One not embedded is the receiver's font, as before: not a loss
     // of this export, and not looked up on disk.
-    let fonts: Vec<&str> = doc
+    let fonts = doc
         .settings()
         .text_styles
         .iter()
@@ -83,8 +80,9 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
             [font, big]
         })
         .flatten()
-        .filter(|f| resource_of(&shape_resource::id(shape_resource::source_name(f))).is_some())
-        .collect();
+        .filter(|f| {
+            resource_of(doc, &shape_resource::id(shape_resource::source_name(f))).is_some()
+        });
     let shapes = doc
         .settings()
         .line_types
@@ -92,73 +90,117 @@ pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused
         .flat_map(|p| &p.elements)
         .filter_map(|e| e.shape.as_ref())
         .map(|s| s.file.as_str());
-    for named in shapes.chain(fonts) {
-        let id = shape_resource::id(shape_resource::source_name(named));
-        if !seen.insert(id.clone()) {
-            continue;
+    let mut seen = BTreeSet::new();
+    shapes
+        .chain(fonts)
+        .map(|f| (shape_resource::id(shape_resource::source_name(f)), f))
+        .filter(|(id, _)| seen.insert(id.clone()))
+        .map(|(id, f)| (id, f.to_owned()))
+        .collect()
+}
+
+/// The SHX file `named` as it goes beside `target`; one the project does not embed has no bytes.
+fn source(doc: &Document, target: &Path, id: &str, named: &str) -> Result<Source, Refused> {
+    let parent = target
+        .parent()
+        .ok_or_else(|| refuse(codes::INVALID_FILE_PATH, "Çıktı klasörü yok.", "path"))?;
+    let Some(resource) = resource_of(doc, id) else {
+        return Ok(Source {
+            file: named.to_owned(),
+            path: PathBuf::new(),
+            bytes: None,
+            reused: false,
+        });
+    };
+    let bytes = shape_resource::read(resource)
+        .map_err(|e| refuse("invalid_shape_resource", e, "styles"))?;
+    let file = kentos_geometry_core::text::shx::ShapeFile::read(&bytes)
+        .map_err(|e| refuse("invalid_shape_resource", e, "styles"))?;
+    // Check every used name, not just the first name in this file.
+    for other in doc
+        .settings()
+        .line_types
+        .iter()
+        .flat_map(|p| &p.elements)
+        .filter_map(|e| e.shape.as_ref())
+        .filter(|s| shape_resource::id(shape_resource::source_name(&s.file)) == id)
+    {
+        if file.number(&other.name).is_none() {
+            return Err(refuse(
+                "shape_not_found",
+                format!(
+                    "“{}” şekli “{}” kaynağında yok; CAD dosyası yazılmadı.",
+                    other.name, other.file
+                ),
+                "lineTypes",
+            ));
         }
-        let Some(resource) = resource_of(&id) else {
-            out.push(Source {
-                file: named.to_owned(),
-                path: PathBuf::new(),
-                bytes: None,
-                reused: false,
-            });
-            continue;
-        };
-        let bytes = shape_resource::read(resource)
-            .map_err(|e| refuse("invalid_shape_resource", e, "styles"))?;
-        let file = kentos_geometry_core::text::shx::ShapeFile::read(&bytes)
-            .map_err(|e| refuse("invalid_shape_resource", e, "styles"))?;
-        // Check every used name, not just the first name in this file.
-        for other in doc
-            .settings()
-            .line_types
-            .iter()
-            .flat_map(|p| &p.elements)
-            .filter_map(|e| e.shape.as_ref())
-            .filter(|s| shape_resource::id(shape_resource::source_name(&s.file)) == id)
-        {
-            if file.number(&other.name).is_none() {
-                return Err(refuse(
-                    "shape_not_found",
-                    format!(
-                        "“{}” şekli “{}” kaynağında yok; CAD dosyası yazılmadı.",
-                        other.name, other.file
-                    ),
-                    "lineTypes",
-                ));
-            }
-        }
-        total = total.saturating_add(bytes.len());
-        if total > 64 * 1024 * 1024 {
+    }
+    let name = resource["file"].as_str().unwrap_or_default().to_owned();
+    let path = parent.join(&name);
+    if target
+        .file_name()
+        .is_some_and(|n| n.to_string_lossy().to_lowercase() == name.to_lowercase())
+    {
+        return Err(refuse(
+            "shape_resource_conflict",
+            "Çizim ve SHX kaynağı aynı dosya yoluna yazılamaz.",
+            "path",
+        ));
+    }
+    let reused = existing(&path, &bytes)?;
+    Ok(Source {
+        file: name,
+        path,
+        bytes: Some(bytes),
+        reused,
+    })
+}
+
+/// The bytes one export may put beside its drawing.
+const TOTAL: usize = 64 * 1024 * 1024;
+
+/// An export's SHX files, every one whole and usable, or the export is refused.
+pub(crate) fn plan(doc: &Document, target: &Path) -> Result<Vec<Source>, Refused> {
+    let mut out = Vec::new();
+    let mut total = 0usize;
+    for (id, named) in named(doc) {
+        let made = source(doc, target, &id, &named)?;
+        total = total.saturating_add(made.bytes.as_ref().map_or(0, Vec::len));
+        if total > TOTAL {
             return Err(refuse(
                 "shape_resource_limit",
                 "CAD aktarımındaki SHX kaynakları 64 MiB sınırını aşıyor.",
                 "styles",
             ));
         }
-        let name = resource["file"].as_str().unwrap_or_default().to_owned();
-        let path = parent.join(&name);
-        if target
-            .file_name()
-            .is_some_and(|n| n.to_string_lossy().to_lowercase() == name.to_lowercase())
-        {
-            return Err(refuse(
-                "shape_resource_conflict",
-                "Çizim ve SHX kaynağı aynı dosya yoluna yazılamaz.",
-                "path",
-            ));
-        }
-        let reused = existing(&path, &bytes)?;
-        out.push(Source {
-            file: name,
-            path,
-            bytes: Some(bytes),
-            reused,
-        });
+        out.push(made);
     }
     Ok(out)
+}
+
+/// A save's SHX files (docs/adr/9501): the ones that can go beside the drawing, and a note for each that cannot. The
+/// drawing keeps them in itself, so a damaged or conflicting one never stops the save.
+pub(crate) fn plan_save(doc: &Document, target: &Path) -> (Vec<Source>, Vec<ReportItem>) {
+    let mut out = Vec::new();
+    let mut left = Vec::new();
+    for (id, named) in named(doc) {
+        match source(doc, target, &id, &named) {
+            Ok(made) => out.push(made),
+            Err(why) => left.push(ReportItem {
+                severity: None,
+                details: Vec::new(),
+                what: format!("SHX dosyası “{named}”"),
+                count: 1,
+                reason: format!(
+                    "Çizimin yanına yazılmadı; çizim onu kendi içinde korur, başka programlar görmez. {}",
+                    why.message.replace("; CAD dosyası yazılmadı", "")
+                ),
+                lines: Vec::new(),
+            }),
+        }
+    }
+    (out, left)
 }
 
 pub(crate) fn report(sources: &[Source]) -> Value {
@@ -273,6 +315,51 @@ mod tests {
             assert_eq!(fs::read(root.join(name)).unwrap(), want, "{name}");
         }
         assert!(!root.join("romans.shx").exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    /// docs/adr/9501: a save never stops for a shape file. A name its SHX lacks, a damaged SHX and another file by its
+    /// name in the folder are each said and left out; the drawing is written and opens again whole.
+    #[test]
+    fn a_save_leaves_out_a_shape_file_it_cannot_write_and_says_so() {
+        let root =
+            std::env::temp_dir().join(format!("kentos-shx-save-{}", kentos_domain::Uuid::now_v7()));
+        fs::create_dir(&root).unwrap();
+        let save = |doc: &Document, name: &str| {
+            let path = root.join(name);
+            let file = crate::cad_save::CadFile::of(&path).unwrap();
+            let (_, report) = crate::cad_save::write(doc, &path, file).unwrap();
+            assert!(plan(doc, &path).is_err(), "an export is still refused");
+            let bytes = fs::read(&path).unwrap();
+            let back = kentos_native_application::cad_own::drawing(&bytes, &path).unwrap();
+            assert_eq!(back, doc.to_snapshot_v2(), "{name}");
+            report
+                .notes
+                .iter()
+                .filter(|n| n.what.contains("SHX dosyası"))
+                .map(|n| n.reason.clone())
+                .collect::<Vec<_>>()
+        };
+        let mut snap = doc().to_snapshot_v2();
+        for element in &mut snap.settings.line_types[0].elements {
+            if let Some(shape) = &mut element.shape {
+                shape.name = "YOK".into();
+            }
+        }
+        let missing = Document::from_snapshot_v2(snap).unwrap();
+        for name in ["a.dxf", "a.dwg"] {
+            let notes = save(&missing, name);
+            assert_eq!(notes.len(), 1, "{notes:?}");
+            assert!(notes[0].contains("“YOK” şekli"), "{notes:?}");
+        }
+        assert!(!root.join("fence.shx").exists());
+        // Another file by its name is left as it is.
+        fs::write(root.join("fence.shx"), b"Other user's source").unwrap();
+        assert_eq!(save(&doc(), "b.dxf").len(), 1);
+        assert_eq!(
+            fs::read(root.join("fence.shx")).unwrap(),
+            b"Other user's source"
+        );
         fs::remove_dir_all(root).unwrap();
     }
 

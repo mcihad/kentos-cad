@@ -117,13 +117,13 @@ fn selection_fit_screens() {
         let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);
         app.apply_settings();
         let _ = app.update(Message::Run("view.zoomExtents"));
-        let _ = app.update(Message::RibbonTab("modify"));
+        let _ = app.update(Message::RibbonTab("extras"));
         select(&mut app, &[1]);
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
         };
         let _ = app.update(Message::RibbonPanel(crate::ribbon_panels::Event::Color(None)));
-        assert_eq!(app.shown_tab(), "modify");
+        assert_eq!(app.shown_tab(), "extras");
         let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("degistir-acik-kalir-{name}.png"));

@@ -25,8 +25,8 @@ fn change(app: &mut crate::app::App) {
 #[test]
 fn a_new_tab_asks_nothing_aç_asks_after_the_file_and_closing_names_the_unsaved_tabs() {
     let dir = scratch("sekmeler");
-    let b = saved(&dir, "b", 0);
-    let c = saved(&dir, "c", 0);
+    let b = saved(&dir, "b.dxf", 0);
+    let c = saved(&dir, "c.dxf", 0);
     let mut app = app_with_drawing();
     change(&mut app);
     let a = app.document.as_ref().map(|d| d.session).expect("A");
@@ -91,7 +91,7 @@ fn a_new_tab_asks_nothing_aç_asks_after_the_file_and_closing_names_the_unsaved_
 fn screens() {
     crate::drawing_fonts::load();
     let dir = scratch("sekmeler-resim");
-    let b = saved(&dir, "ikinci.kcad", 0);
+    let b = saved(&dir, "ikinci.dxf", 0);
     crate::files_testing::usage_shots("9347", "02-kapatma-sorusu", || {
         let mut app = app_with_drawing();
         change(&mut app);

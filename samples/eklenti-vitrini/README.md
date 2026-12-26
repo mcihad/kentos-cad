@@ -7,7 +7,7 @@ ekran görüntüleri bununla yapılır (docs/adr/8057).
 | Dosya | Ne |
 |---|---|
 | `eklenti/` | Paketin kaynağı (`tr.ornek.vitrin`): manifest, Python işlevleri, İşlemler aracı tanımı, kilit, ikonlar |
-| `vitrin_cizim.py` → `vitrin.kcad` | Örnek çizim: dört imar parseli (biri yay kenarlı), beş yapı, TAKS düğmeli Parsel formu; TM36, yapay veri |
+| `vitrin_cizim.py` → `vitrin.dwg` | Örnek çizim: dört imar parseli (biri yay kenarlı), beş yapı, TAKS düğmeli Parsel formu; TM36, yapay veri |
 | `hazirla.sh` | Paketi bir katalog klasörüne koyar ve kataloğun dizinini yazar |
 | `senaryolar/*.txt` | Gerçek pencere senaryoları (`scripts/usage/real/session.sh`; 1440 × 900, açık tema) |
 
@@ -67,7 +67,7 @@ H=/tmp/vitrin
 KENTOS_EXTENSIONS_DIR=$H/eklentiler KENTOS_EXTENSIONS_CATALOG=$H/katalog \
 KENTOS_EXTENSIONS_POLICY=$H/ilke-yok.json KENTOS_PYTHON_DIR=$H/python KENTOS_REAL_DISPLAY=:93 \
   scripts/usage/real/session.sh samples/eklenti-vitrini/senaryolar/02-harita-araci.txt $H/cikti \
-  samples/eklenti-vitrini/vitrin.kcad
+  samples/eklenti-vitrini/vitrin.dwg
 ```
 
 `00-kurulum` ve `01-python-ortami` bir kez çalışır (kurulum ve ortam `KENTOS_EXTENSIONS_DIR`'da ve Python klasöründe

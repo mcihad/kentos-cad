@@ -60,7 +60,7 @@ class BlockReview(unittest.TestCase):
         self.assertEqual(doc.to_bytes(), moved)
 
     def test_plan_keeps_the_source_and_guards_the_identical_single_undo_write(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad").read_bytes())
         before = doc.to_bytes()
         block = doc.blocks()[0]
         pieces = list(block.entities)

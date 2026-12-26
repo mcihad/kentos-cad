@@ -20,12 +20,14 @@
     { "click": [-10, 29], "note": "Dokuz ölçü tek adımda: batı parselin dört, doğununki üç kenarı (ortak kenar bir kez), parsellerin dışında; yolun düz kısmına hizalı, yayına yay uzunluğu, imlecin tarafında (sol). Son yazılan yayınki: uçları saatin tersine, merkezi (10, −20).", "expect": { "entities": 13, "newest": { "kind": "dimension", "points": [[0, -25], [-10, -15], [-10, -25]], "mask": false }, "log": "success", "tool": "select" } },
     { "key": "Ctrl+Z", "note": "Tek adımda geri alınır.", "expect": { "entities": 4, "canRedo": true } },
     { "run": "tool.quickDimension", "note": "Seçim duruyor: ölçülerin yeri hemen sorulur.", "expect": { "options": ["S", "Z"], "selected": [1, 2, 3] } },
-    { "key": "Z", "note": "Zemin açılır.", "expect": { "prompt": "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): açık]" } },
+    { "key": "Z" },
+    { "key": "Enter", "note": "Zemin açılır.", "expect": { "prompt": "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): açık]" } },
     { "move": [-10, 20] },
     { "text": "3" },
     { "key": "Enter", "note": "Yazılan uzaklık: ölçüler kenarlardan 3 m'de, değerleri zeminli.", "expect": { "entities": 13, "newest": { "kind": "dimension", "points": [[0, -25], [-10, -15], [-10, -25]], "mask": true }, "log": "success", "tool": "select" } },
     { "run": "tool.quickDimension" },
-    { "key": "Z", "note": "Zemin kapanır: bellek başladığı gibi.", "expect": { "prompt": "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): kapalı]" } },
+    { "key": "Z" },
+    { "key": "Enter", "note": "Zemin kapanır: bellek başladığı gibi.", "expect": { "prompt": "Hızlı ölçü: ölçülerin yerini gösterin ya da uzaklık yazın [Stil (S): Standart / Zemin (Z): kapalı]" } },
     { "key": "Esc", "note": "Esc araçtan çıkar; çizim değişmez.", "expect": { "tool": "select", "entities": 13 } }
   ]
 }

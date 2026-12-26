@@ -119,7 +119,7 @@ pub struct RoadSettings {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub auto_rebuild: bool,
     /// Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless
-    /// chosen, only what changed is written. Since `.kcad` schema 238.
+    /// chosen, only what changed is written.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub rebuild_whole: bool,
 }
@@ -216,7 +216,7 @@ pub struct RoadDrawingDef {
 
 impl RoadSettings {
     /// Whether a grade (rise over run) is held: a template's cross slopes, a superelevation schedule, a culvert's fall,
-    /// a pad's grade or a volume's benched ground slope (KCAD schema 191 holds them as grades).
+    /// a pad's grade or a volume's benched ground slope.
     pub fn has_grades(&self) -> bool {
         !(self.templates.is_empty()
             && self.superelevations.is_empty()
@@ -260,7 +260,7 @@ impl RoadSettings {
     }
 
     /// Whether it says nothing (and is not written).
-    /// Whether it holds terrain surfaces only, as a map project's may (`.kcad` schema 195).
+    /// Whether it holds terrain surfaces only, as a map project's may.
     pub fn surfaces_only(&self) -> bool {
         Self {
             surfaces: Vec::new(),
@@ -270,7 +270,7 @@ impl RoadSettings {
     }
 
     /// Whether it holds only what a map project may: terrain surfaces and graded pads
-    /// (`.kcad` schema 197).
+    ///.
     pub fn map_part_only(&self) -> bool {
         Self {
             surfaces: Vec::new(),

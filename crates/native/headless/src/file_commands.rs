@@ -460,7 +460,7 @@ pub fn block_drawing(
                 if doc.dimension_set_of_item(u).is_some() {
                     return Err(refuse(
                         "dimension_set_owned",
-                        "Seçimde otomatik duvar ölçü grubuna ait ölçü var. WBLOCK kaynak tarifini taşımaz. Önce grubu bağımsızlaştırın veya ölçü üyelerini seçimden çıkarın. Grubu korumak için çizimi KCAD olarak kaydedin.",
+                        "Seçimde otomatik duvar ölçü grubuna ait ölçü var. WBLOCK kaynak tarifini taşımaz. Önce grubu bağımsızlaştırın veya ölçü üyelerini seçimden çıkarın. Grubu korumak için çizimin bütününü kaydedin.",
                         &format!("uids[{i}]"),
                     ));
                 }
@@ -513,9 +513,21 @@ fn block_file(
     input: &ExportBlock,
 ) -> Result<(PathBuf, bool, Vec<u8>, BlockFileExported), Refused> {
     let (path, exists) = target(&input.path, input.overwrite)?;
+    let file = crate::cad_save::CadFile::of(&path)
+        .ok_or_else(|| refuse(codes::INVALID_FILE_PATH, crate::cad_save::NOT_SAVED, "path"))?;
+    if exists && foreign_cad(&path) {
+        return Err(refuse(
+            codes::SOURCE_OVERWRITE,
+            format!(
+                "{} KentOS'un kaydetmediği bir çizim; üzerine yazılmadı. Başka bir ad verin.",
+                path.display()
+            ),
+            "path",
+        ));
+    }
     let (drawing, objects) = block_drawing(doc, input)?;
-    let bytes = kentos_kcad::encode_verified(&drawing)
-        .map_err(|e| refuse(codes::FILE_UNWRITABLE, e.to_string(), "path"))?;
+    let bytes = crate::cad_save::of_snapshot(drawing.clone(), file)
+        .map_err(|e| refuse(codes::FILE_UNWRITABLE, e.message, "path"))?;
     let output = BlockFileExported {
         path: path.display().to_string(),
         bytes: bytes.len() as u64,
@@ -602,7 +614,6 @@ fn version_of(command: &str) -> u32 {
         FILE_EXPORT_BLOCK => FILE_EXPORT_BLOCK_VERSION,
         kentos_commands::FILE_EXPORT_TABLE => kentos_commands::FILE_EXPORT_TABLE_VERSION,
         FILE_PACKAGE => FILE_PACKAGE_VERSION,
-        kentos_commands::FILE_RECOVER => kentos_commands::FILE_RECOVER_VERSION,
         kentos_commands::FILE_EXCHANGE_CHECK => kentos_commands::FILE_EXCHANGE_CHECK_VERSION,
         kentos_commands::FILE_EXCHANGE_MATRIX => kentos_commands::FILE_EXCHANGE_MATRIX_VERSION,
         _ => FILE_EXPORT_DXF_VERSION,
@@ -661,11 +672,6 @@ fn normalize(command: &str, input: &Value) -> Result<Value, String> {
         }
         kentos_commands::FILE_EXCHANGE_MATRIX => {
             serde_json::from_value::<kentos_commands::ExchangeMatrix>(input.clone())
-                .map_err(text)
-                .and_then(|t| serde_json::to_value(t).map_err(|e| e.to_string()))
-        }
-        kentos_commands::FILE_RECOVER => {
-            serde_json::from_value::<kentos_commands::RecoverKcad>(input.clone())
                 .map_err(text)
                 .and_then(|t| serde_json::to_value(t).map_err(|e| e.to_string()))
         }

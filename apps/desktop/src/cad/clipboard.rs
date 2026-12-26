@@ -233,13 +233,8 @@ mod tests {
         );
         assert_eq!(app.session.last(), None, "Yapıştır is not remembered");
 
-        // Ctrl+Shift+V: where the objects were copied.
-        chord(
-            &mut app,
-            Modifiers::CTRL | Modifiers::SHIFT,
-            "V",
-            Code::KeyV,
-        );
+        // Ctrl+Alt+V: where the objects were copied.
+        chord(&mut app, Modifiers::CTRL | Modifiers::ALT, "v", Code::KeyV);
         assert_eq!((count(&app), selected(&app)), (9, vec![9]));
 
         // Ctrl+X: the locked line stays, selected; one step brings the other back.

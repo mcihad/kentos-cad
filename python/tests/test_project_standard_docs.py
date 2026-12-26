@@ -90,7 +90,7 @@ class ProjectStandardDocuments(unittest.TestCase):
         self.assertEqual(document.to_bytes(), before)
 
     def test_office_block_unit_reports_scale_risk_without_changing_geometry(self):
-        document = cad.Document.open(ROOT / "fixtures/kcad/v2/block-publication.kcad")
+        document = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/block-publication.kcad").read_bytes())
         block = document.blocks()[0]
         self.assertEqual(block.units, cad.BlockUnits.M)
         publication = block.card.publication.to_json()

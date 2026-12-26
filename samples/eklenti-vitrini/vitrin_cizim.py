@@ -4,7 +4,7 @@ Depo kökünden çalıştırın:
 
     .run/py/bin/python samples/eklenti-vitrini/vitrin_cizim.py
 
-``samples/eklenti-vitrini/vitrin.kcad`` yazılır (KentOS Mimari ile açın). İçinde:
+``samples/eklenti-vitrini/vitrin.dwg`` yazılır (KentOS Mimari ile açın). İçinde:
 
 - **parsel**: 101/1, 101/2, 101/3 (üst kenarı yay) ve 102/1; ``ada`` ve ``parsel`` alanlı.
 - **yapi**: beş yapı; biri 101/1 ile 101/2'ye taşar, biri 102/1'de TAKS'ı tam 0,40 yapar.
@@ -20,7 +20,7 @@ from pathlib import Path
 import kentos.cad as cad
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "vitrin.kcad"
+OUT = HERE / "vitrin.dwg"
 
 # Çizimin köşesi (TM36): parseller bunun 90 × 65 m'lik çevresinde.
 X, Y = 500_000.0, 4_400_000.0

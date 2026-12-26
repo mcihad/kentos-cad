@@ -89,9 +89,9 @@ fn an_annotative_dimension_reads_the_same_on_paper_at_1_50_and_1_100() {
     let scenario: Value = serde_json::from_str(SCENARIO).expect("the scenario");
     let dir = scratch("olcekli-pafta");
     let choices = kentos_headless::new_drawing(&scenario["project"]).expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("oda.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("oda.dxf");
+    made.save(Some(&path)).expect("written");
     let (mut app, _) = App::boot(None);
     let doc = Document::read(&path).expect("opens");
     let task = app.update(Message::Opened(Some(Ok(Box::new(doc)))));

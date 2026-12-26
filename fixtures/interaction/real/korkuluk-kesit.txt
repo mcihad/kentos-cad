@@ -1,4 +1,4 @@
-# M45 2. bölüm (docs/adr/8045 §3), on fixtures/arch/v1/facade-building.kcad: 1. kat; Korkuluk
+# M45 2. bölüm (docs/adr/8045 §3), on fixtures/arch/v1/facade-building.dxf: 1. kat; Korkuluk
 # Boşluktan in the stair's void; Kesit çıkar on B-B (x 5.20, through the stair hall, square to the void's railings),
 # placed right of the plan; the whole view; a close view: each railing its top rail cut, a small square at +4.05–4.10,
 # and its balusters past the line one line down to +3.00.

@@ -96,5 +96,3 @@ ADR'nindir (bkz. [dizin](README.md)). Dosya biçimi [dosya-bicimleri.md](dosya-b
   tarifi yazar. Çoklu çizgi kenarı döndürülmez, uzak nesne kendiliğinden silinmez. (1005 §2, 1012)
 - Açılışta sağlık denetimi isteğe bağlıdır (`appearance.openHealthCheck`, kapalı başlar): salt okunurdur, arayüz iş
   parçacığının dışında en çok 2 saniye koşar. (1009)
-- Bozuk `.kcad` katı okuyucudan ayrı yolla (`kentos_kcad::salvage`), ayrı bir kopyaya kurtarılır; çizim yalnız katı
-  okuyucudan geçen parçalardan kurulur. (1013)

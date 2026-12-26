@@ -71,9 +71,9 @@ fn hundred_flats(app: &mut App) {
         serde_json::from_str(crate::acceptance_flat_tests::SCENARIO).expect("the scenario");
     let dir = crate::files_testing::scratch("yazi-100-daire");
     let choices = kentos_headless::new_drawing(&scenario["project"]).expect("the choices");
-    let made = kentos_headless::Session::new(&choices).expect("a new project");
-    let path = dir.join("daire.kcad");
-    std::fs::write(&path, made.to_bytes().expect("its bytes")).expect("written");
+    let mut made = kentos_headless::Session::new(&choices).expect("a new project");
+    let path = dir.join("daire.dxf");
+    made.save(Some(&path)).expect("written");
     let doc = crate::document::Document::read(&path).expect("opens");
     let task = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::files_testing::drive(app, task);

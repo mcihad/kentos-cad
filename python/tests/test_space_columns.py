@@ -36,7 +36,7 @@ class SpaceColumns(unittest.TestCase):
         doc.undo(); self.assertEqual(len(doc), 4)
         doc.redo()
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp)/'columns.kcad'
+            path = Path(temp)/'columns.dxf'
             doc.save(path); reopened = cad.Document.open(path)
             self.assertEqual(reopened.entity(done.uids[0]).entity, doc.entity(done.uids[0]).entity)
             self.assertAlmostEqual(cad.spaces.quantities(reopened).spaces[0].area, 70.44, places=7)

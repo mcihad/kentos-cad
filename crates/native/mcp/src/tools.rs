@@ -52,11 +52,11 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.open",
             "Çizim aç",
-            "KCAD (v2/v1), DWG, DXF ya da NCZ çizimini açar; tutamacını ve özetini verir. KentOS'un kaydettiği DWG ya da DXF aynı çizim olarak açılır ve kendi üzerine kaydedilir. Başka programın dosyası yeni bir çizimdir; kaynak üzerine yazılmaz, kaydetmek için yeni bir yol gerekir.",
+            "DWG, DXF ya da NCZ çizimini açar; tutamacını ve özetini verir. KentOS'un kaydettiği DWG ya da DXF aynı çizim olarak açılır ve kendi üzerine kaydedilir. Başka programın dosyası yeni bir çizimdir; kaynak üzerine yazılmaz, kaydetmek için yeni bir yol gerekir.",
             object(
                 json!({ "path": { "type": "string", "description": "Dosyanın yolu." },
                     "fileUnit": { "type": "string", "enum": kentos_commands::FileUnit::ALL,
-                        "description": "DWG/DXF kaynak sayılarının birimi; bildirilen birimi açıkça geçersiz kılar. Birimsiz dosyada zorunlu; KCAD için verilmez. Model uzunlukları metre, pafta ve zoom değişmez." } }),
+                        "description": "DWG/DXF kaynak sayılarının birimi; bildirilen birimi açıkça geçersiz kılar. Birimsiz dosyada zorunlu; KentOS'un kaydettiği dosyada verilmez. Model uzunlukları metre, pafta ve zoom değişmez." } }),
                 &["path"],
             ),
             annotations(false, false),
@@ -100,7 +100,7 @@ pub fn list(catalog: &Value) -> Vec<Value> {
         tool(
             "drawing.save",
             "Çizimi kaydet",
-            "Verilen yola ya da açıldığı dosyaya, uzantısının biçiminde kaydeder: .dwg, .dxf ya da .kcad. DWG ve DXF çizimin bütün KentOS verisini içinde taşır; önceki dosya .bak olarak kalır, öbür programların görmediği cevabın report'undadır. Baytlar geri okunmadan yerine konmaz; eski v1 dosyasının ve başka programın çiziminin üzerine yazılmaz.",
+            "Verilen yola ya da açıldığı dosyaya, uzantısının biçiminde kaydeder: .dwg ya da .dxf. DWG ve DXF çizimin bütün KentOS verisini içinde taşır; önceki dosya .bak olarak kalır, öbür programların görmediği cevabın report'undadır. Baytlar geri okunmadan yerine konmaz; başka programın çiziminin üzerine yazılmaz.",
             object(
                 json!({ "drawing": drawing_arg(), "path": { "type": "string", "description": "Nereye; yoksa açıldığı dosya." } }),
                 &["drawing"],

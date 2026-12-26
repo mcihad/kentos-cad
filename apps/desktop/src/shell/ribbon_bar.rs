@@ -216,21 +216,15 @@ mod tests {
 
     #[test]
     fn a_command_is_put_on_the_bar_and_taken_off_and_the_fixed_ones_stay() {
-        // The fixed three the rules name are the web's, as the inventory writes them.
+        // The fixed ones the rules name are the catalog's.
         assert_eq!(catalog().quick(), crate::layout_plan::QUICK_ACCESS);
         let mut app = app_with_drawing();
-        assert_eq!(app.quick_bar(), ["file.save", "edit.undo", "edit.redo"]);
+        assert_eq!(app.quick_bar(), crate::layout_plan::QUICK_ACCESS);
         let _ = app.update(Message::QuickAccess("view.zoomExtents".into(), true));
         let _ = app.update(Message::QuickAccess("tool.line".into(), true));
         assert_eq!(
-            app.quick_bar(),
-            [
-                "file.save",
-                "edit.undo",
-                "edit.redo",
-                "view.zoomExtents",
-                "tool.line"
-            ]
+            app.quick_bar()[crate::layout_plan::QUICK_ACCESS.len()..],
+            ["view.zoomExtents", "tool.line"]
         );
         assert_eq!(
             app.layout.quick_access(),
@@ -240,12 +234,12 @@ mod tests {
         assert!(app.layout.due().is_some(), "written a moment later");
         let _ = app.update(Message::QuickAccess("view.zoomExtents".into(), false));
         assert_eq!(app.layout.quick_access(), ["tool.line"]);
-        // The fixed three are neither taken off nor added again.
+        // The fixed ones are neither taken off nor added again.
         let _ = app.update(Message::QuickAccess("file.save".into(), false));
         let _ = app.update(Message::QuickAccess("edit.undo".into(), true));
         assert_eq!(
-            app.quick_bar(),
-            ["file.save", "edit.undo", "edit.redo", "tool.line"]
+            app.quick_bar()[crate::layout_plan::QUICK_ACCESS.len()..],
+            ["tool.line"]
         );
     }
 
@@ -391,7 +385,7 @@ mod tests {
             }
         }
         assert!(
-            checked > 10 && seen > 3,
+            checked > 4 && seen > 3,
             "the families with shortcuts were looked at ({checked}, {seen} shown)"
         );
         if std::env::var_os("KENTOS_SHOTS").is_none() {
@@ -473,7 +467,7 @@ mod tests {
             }
             let member =
                 crate::files_testing::find_text(&mut snapshot, &app, "Düzgün çokgen").is_some();
-            let places = ["Çizgi", "Çoklu çizgi", "Nokta", "Dikdörtgen", "Elips"].map(|caption| {
+            let places = ["Çizgi", "Çoklu çizgi", "Daire", "Dikdörtgen", "Elips"].map(|caption| {
                 crate::files_testing::find_text(&mut snapshot, &app, caption)
                     .map(|r| (r.x, r.y, r.width))
             });

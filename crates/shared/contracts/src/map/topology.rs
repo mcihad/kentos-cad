@@ -29,7 +29,7 @@ pub struct TopologySettings {
     /// Findings marked as left on purpose.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub exceptions: Vec<TopologyException>,
-    /// The institution's or the job's quality profile (`.kcad` schema 189): its name, the storage
+    /// The institution's or the job's quality profile: its name, the storage
     /// precision of the coordinates and the acceptance threshold, apart from the check's tolerance above.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub profile: Option<TopologyProfile>,

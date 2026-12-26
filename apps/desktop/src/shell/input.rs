@@ -961,27 +961,20 @@ impl App {
             let text = text.to_owned();
             return self.type_into_line(&text);
         }
-        // 3. An option letter of the running command beats the shortcuts.
-        // A hot grip's modes are letters too (docs/adr/0280).
+        // 3. A running command owns every letter, an option's too (docs/adr/9504): letters gather on the line and are
+        // sent with Enter or Space, so a name, a snap or an option of more than one letter can be typed.
         if (self.session.is_running() || self.session.grip_active())
-            && let Some(letter) = keys::option_letter(&press)
-            && let Some(option) = self.session.prompt().option_for_key(&letter)
+            && keys::option_letter(&press).is_some()
+            && let Some(text) = keys::typed(&press)
         {
-            // The drawing keeps the keyboard: the next letter is an option too (Blok ekle's B, B, A), a digit starts
-            // the value field; only an option chosen from the command bar hands it to the command line.
-            let _ = self.prompt_option(option.key);
-            return Task::none();
+            let text = text.to_owned();
+            return self.type_into_line(&text);
         }
         // 4. Shortcuts.
         if let Some(chord) = keys::chord(&press)
             && let Some(id) = self.shortcut(&chord)
         {
             if press.repeat {
-                return Task::none();
-            }
-            // A letter that is not the running command's option does not end it (docs/adr/8003).
-            if let Some(why) = self.letter_keeps_command(&press, &chord, id) {
-                self.warn(why);
                 return Task::none();
             }
             return self.run(id);
@@ -1003,32 +996,6 @@ impl App {
             }
             None => Task::none(),
         }
-    }
-
-    /// Why a letter's shortcut does not start its tool now (docs/adr/8003): a command runs, the letter is not one
-    /// of its options (those come first, step 3) and the tool would end it, losing its points, the wall chain or the
-    /// stair taken so far. A CAD program reads letters typed during a command as the command's input and never
-    /// starts another one by them; a KentOS letter did, so E pressed for a stair's width (G then) started Esnet. The
-    /// command stays and is told how to leave; tools that run over a command (Kaydır, Pencere yakınlaştır, the
-    /// measures) and commands that start no tool still run.
-    fn letter_keeps_command(
-        &self,
-        press: &KeyPress,
-        chord: &str,
-        id: &'static str,
-    ) -> Option<String> {
-        if !self.session.is_running() || keys::option_letter(press).is_none() {
-            return None;
-        }
-        let tool = id.strip_prefix("tool.")?;
-        if !Session::tools().contains(&tool) || self.session.can_start_over(tool) {
-            return None;
-        }
-        let running = self.session.prompt().tool.unwrap_or("Komut");
-        let target = catalog().get(id).map_or(tool, |c| c.title);
-        Some(format!(
-            "{running} sürüyor: “{chord}” bu adımın seçeneği değil. {target} için önce Esc'ye basın."
-        ))
     }
 }
 

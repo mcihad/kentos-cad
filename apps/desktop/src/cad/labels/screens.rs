@@ -96,8 +96,7 @@ fn text_extras_screens() {
                 .settings
                 .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
             app.apply_settings();
-            let doc =
-                crate::document::Document::read(std::path::Path::new(drawing)).expect("opens");
+            let doc = crate::files_testing::fixture(drawing);
             let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
             let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
             let mut update = |app: &mut App, message| {
@@ -161,8 +160,7 @@ fn leader_screens() {
                 .settings
                 .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
             app.apply_settings();
-            let doc =
-                crate::document::Document::read(std::path::Path::new(drawing)).expect("opens");
+            let doc = crate::files_testing::fixture(drawing);
             let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
             let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
             let mut update = |app: &mut App, message| {
@@ -215,8 +213,7 @@ fn dimension_screens() {
                 .settings
                 .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
             app.apply_settings();
-            let doc =
-                crate::document::Document::read(std::path::Path::new(drawing)).expect("opens");
+            let doc = crate::files_testing::fixture(drawing);
             let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
             let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
             let mut update = |app: &mut App, message| {
@@ -277,8 +274,7 @@ fn annotation_screens() {
                     .settings
                     .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
                 app.apply_settings();
-                let doc =
-                    crate::document::Document::read(std::path::Path::new(drawing)).expect("opens");
+                let doc = crate::files_testing::fixture(drawing);
                 let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
                 app
             };

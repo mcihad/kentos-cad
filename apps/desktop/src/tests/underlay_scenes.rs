@@ -47,7 +47,7 @@ fn on_inserts(app: &mut App) {
 pub(crate) fn plan(app: &mut App) -> String {
     opened(app, crate::tools_scenes::Objects::new(), 50.0);
     app.tab = "insert";
-    send(app, Event::Picked(Purpose::Attach, Some(fixture("xref/v1/plan.kcad"))));
+    send(app, Event::Picked(Purpose::Attach, Some(crate::files_testing::drawing_file(fixture("xref/v1/plan.kcad")))));
     send(app, Event::Name("Plan".to_owned()));
     send(app, Event::InPlace);
     let doc = app.document.as_ref().expect("a drawing");

@@ -29,7 +29,7 @@ class SpaceSeparators(unittest.TestCase):
         self.assertNotIn('spaceSeparator',doc.entity(made.uids[0]).entity.to_json())
         doc.undo()
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'separator.kcad';doc.save(path);opened=cad.Document.open(path)
+            path=Path(tmp)/'separator.dxf';doc.save(path);opened=cad.Document.open(path)
             self.assertEqual(opened.entity(made.uids[0]).entity,role)
             self.assertEqual(opened.entity(room).entity,doc.entity(room).entity)
             self.assertAlmostEqual(cad.spaces.quantities(opened).spaces[0].area,34.22,places=6)

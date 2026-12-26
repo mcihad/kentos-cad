@@ -34,12 +34,12 @@ fn uid(app: &App, slot: u32) -> String {
 
 /// The parcel map and, in the other view, the file with parcel 102 five metres back, parcel 103 gone and a new line.
 fn compared(app: &mut App) {
-    let open = Document::read(&path("ayni.kcad")).expect("reads");
+    let open = crate::files_testing::fixture(path("ayni.kcad"));
     let _ = app.update(Message::Opened(Some(Ok(Box::new(open)))));
-    app.tab = "map";
+    app.tab = "annotate";
     let _ = app.update(Message::Run("view.zoomExtents"));
     let _ = app.update(Message::Run("view.split"));
-    app.revision_from_file(0, &path("tasindi.kcad"));
+    app.revision_from_file(0, &crate::files_testing::drawing_file(path("tasindi.kcad")));
     let _ = app.update(Message::Run("view.zoomExtents"));
 }
 
@@ -57,7 +57,7 @@ fn ticked(app: &mut App) {
 }
 
 fn notes(app: &mut App) {
-    let open = Document::read(&path("ayni.kcad")).expect("reads");
+    let open = crate::files_testing::fixture(path("ayni.kcad"));
     let _ = app.update(Message::Opened(Some(Ok(Box::new(open)))));
     app.tab = "annotate";
     let _ = app.update(Message::Run("view.zoomExtents"));

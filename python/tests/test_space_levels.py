@@ -42,7 +42,7 @@ class SpaceLevels(unittest.TestCase):
                 self.assertAlmostEqual(cad.spaces.quantities(doc).spaces[-1].area,9.8*7.8,places=7)
                 doc.undo();self.assertEqual(doc.entity(uid).entity,saved)
             with tempfile.TemporaryDirectory() as tmp:
-                path=Path(tmp)/'rooms.kcad';doc.save(path);back=cad.Document.open(path)
+                path=Path(tmp)/'rooms.dxf';doc.save(path);back=cad.Document.open(path)
                 # KCAD compacts transient numeric IDs after an undone creation;
                 # the UUID lookup and all persistent content must survive intact.
                 reopened=back.entity(uid).entity

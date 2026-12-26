@@ -225,7 +225,7 @@ fn wide_standard_menu_keeps_natural_height_and_keyboard_reveals_hidden_commands(
     assert_eq!(nav.offset, 0.);
     assert!((nav.content.height - nav.bounds.height).abs() < 1.);
     assert!(
-        wide.text("Uygulama ayarları").y < 750.,
+        wide.text("Uygulama ayarları").y < 850.,
         "do not stretch the old menu to the window"
     );
     assert!(inside(wide.nav_text("Proje ayarları"), nav.bounds));
@@ -259,10 +259,10 @@ fn wide_standard_menu_keeps_natural_height_and_keyboard_reveals_hidden_commands(
     drive(&mut shot, &app, task);
     let task = press(&mut app, iced::keyboard::key::Named::ArrowUp);
     drive(&mut shot, &app, task);
-    assert_eq!(app.app_menu.as_ref().unwrap().focus, Some(Focus::Nav(7)));
+    assert_eq!(app.app_menu.as_ref().unwrap().focus, Some(Focus::Nav(11)));
     let last = layout(&mut shot, &app);
     assert!(last.nav().offset > 20.);
-    assert!(inside(last.nav_text("Proje ayarları"), last.nav().bounds));
+    assert!(inside(last.nav_text("Çizimi kapat"), last.nav().bounds));
     let task = press(&mut app, iced::keyboard::key::Named::ArrowDown);
     drive(&mut shot, &app, task);
     let first = layout(&mut shot, &app);

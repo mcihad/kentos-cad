@@ -7,12 +7,11 @@ fn library_replacement_refuses_invalid_scene_values_before_writing_through_mcp()
     let dir =
         std::env::temp_dir().join(format!("kentos-mcp-library-safety-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("doors.kcad");
-    std::fs::write(
+    let path = dir.join("doors.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -65,7 +64,7 @@ fn library_replacement_refuses_invalid_scene_values_before_writing_through_mcp()
             entities
         );
     }
-    let plain_path = dir.join("plain.kcad");
+    let plain_path = dir.join("plain.dxf");
     std::fs::write(&plain_path, &before).unwrap();
     let plain_drawing = call(&mut server, "drawing.open", json!({"path":plain_path}))["structuredContent"]["drawing"].clone();
     let plain = call(
@@ -132,12 +131,11 @@ fn library_replacement_refuses_invalid_scene_values_before_writing_through_mcp()
 fn coordinated_nested_library_updates_plan_execute_and_undo_through_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-library-batch-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("doors.kcad");
-    std::fs::write(
+    let path = dir.join("doors.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -204,7 +202,7 @@ fn coordinated_nested_library_updates_plan_execute_and_undo_through_mcp() {
         let reopened = call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]
             ["drawing"]
             .clone();
-        let roundtrip = dir.join("roundtrip.kcad");
+        let roundtrip = dir.join("roundtrip.dxf");
         call(
             &mut server,
             "drawing.save",
@@ -248,12 +246,11 @@ fn library_formula_refresh_uses_guarded_mcp_plan_and_refuses_a_bad_instance() {
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("doors.kcad");
-    std::fs::write(
+    let path = dir.join("doors.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/dynamic-blocks.kcad"),
-    )
-    .unwrap();
+    );
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -361,14 +358,13 @@ fn block_publication_metadata_is_a_guarded_mcp_edit_and_persists() {
         std::process::id()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("published.kcad");
-    std::fs::write(
+    let path = dir.join("published.dxf");
+    crate::drawing_file::put(
         &path,
         include_bytes!("../../../../../../fixtures/kcad/v2/block-publication.kcad"),
-    )
-    .unwrap();
+    );
     let before = std::fs::read(&path).unwrap();
-    let snapshot = kentos_native_application::file_import_block::read_drawing(&before).unwrap();
+    let snapshot = crate::drawing_file::document(&before);
     let block = snapshot.blocks[0].id;
     let mut publication = serde_json::to_value(
         snapshot.blocks[0]
@@ -406,9 +402,7 @@ fn block_publication_metadata_is_a_guarded_mcp_edit_and_persists() {
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     assert_eq!(
         after.blocks[0]
             .card
@@ -436,10 +430,12 @@ fn block_publication_metadata_is_a_guarded_mcp_edit_and_persists() {
 fn selected_publication_upgrade_is_readonly_until_guarded_apply_and_one_undo_in_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-block-upgrade-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("upgrade.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-publication.kcad");
-    std::fs::write(&path, before).unwrap();
-    let snapshot = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("upgrade.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-publication.kcad"),
+    );
+    let snapshot = crate::drawing_file::document(&before);
     let mut block = snapshot.blocks[0].clone();
     let from = block.id;
     block
@@ -476,9 +472,7 @@ fn selected_publication_upgrade_is_readonly_until_guarded_apply_and_one_undo_in_
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     assert_eq!(after.blocks.len(), 2);
     assert_eq!(after.blocks[0], snapshot.blocks[0]);
     assert_eq!(after.entities[0], snapshot.entities[0]);
@@ -498,10 +492,12 @@ fn selected_publication_upgrade_is_readonly_until_guarded_apply_and_one_undo_in_
 fn parameter_group_metadata_uses_guarded_mcp_edit_without_mutating_instances() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-block-groups-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("groups.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-publication.kcad");
-    std::fs::write(&path, before).unwrap();
-    let source = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("groups.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-publication.kcad"),
+    );
+    let source = crate::drawing_file::document(&before);
     let mut dynamic = serde_json::to_value(source.blocks[0].dynamic.as_ref().unwrap()).unwrap();
     dynamic["parameterGroups"] = json!([{"name":"Kanat","parameters":["Yön","Genişlik"]}]);
     let mut server = Server::new();
@@ -529,9 +525,7 @@ fn parameter_group_metadata_uses_guarded_mcp_edit_without_mutating_instances() {
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     assert_eq!(after.entities, source.entities);
     assert_eq!(after.blocks[0].card, source.blocks[0].card);
     assert_eq!(
@@ -552,10 +546,12 @@ fn parameter_group_metadata_uses_guarded_mcp_edit_without_mutating_instances() {
 fn guarded_block_unit_correction_updates_dynamic_values_and_undoes_exactly() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-block-units-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("units.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad");
-    std::fs::write(&path, before).unwrap();
-    let source = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("units.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad"),
+    );
+    let source = crate::drawing_file::document(&before);
     let mut server = Server::new();
     let drawing =
         call(&mut server, "drawing.open", json!({"path":path}))["structuredContent"]["drawing"]
@@ -581,9 +577,7 @@ fn guarded_block_unit_correction_updates_dynamic_values_and_undoes_exactly() {
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     let dynamic = serde_json::to_value(&after.blocks[0].dynamic).unwrap();
     assert_eq!(dynamic["parameters"][0]["to"]["x"], json!(0.0009));
     let entities = serde_json::to_value(&after.entities).unwrap();
@@ -606,10 +600,12 @@ fn guarded_block_unit_correction_updates_dynamic_values_and_undoes_exactly() {
 fn guarded_polar_formula_refreshes_empty_inserts_and_saves_points_through_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-polar-formula-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("polar.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad");
-    std::fs::write(&path, before).unwrap();
-    let source = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("polar.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad"),
+    );
+    let source = crate::drawing_file::document(&before);
     let mut dynamic = serde_json::to_value(&source.blocks[0].dynamic).unwrap();
     dynamic["parameters"].as_array_mut().unwrap().push(json!({"kind":"polar","name":"Uç","from":{"x":0,"y":0},"to":{"x":1.8,"y":0},"rule":{"expression":"@Genişlik * 2 + 0.1"}}));
     let mut server = Server::new();
@@ -628,9 +624,7 @@ fn guarded_polar_formula_refreshes_empty_inserts_and_saves_points_through_mcp() 
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     let entities = serde_json::to_value(&after.entities).unwrap();
     assert!((entities[0]["parameters"]["Uç"]["x"].as_f64().unwrap() - 1.9).abs() < 1e-12);
     assert!((entities[1]["parameters"]["Uç"]["x"].as_f64().unwrap() - 2.1).abs() < 1e-12);
@@ -649,10 +643,12 @@ fn guarded_polar_formula_refreshes_empty_inserts_and_saves_points_through_mcp() 
 fn guarded_formula_chain_orders_dependencies_and_refuses_cycles_through_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-formula-chain-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("chain.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad");
-    std::fs::write(&path, before).unwrap();
-    let source = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("chain.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-parameter-groups.kcad"),
+    );
+    let source = crate::drawing_file::document(&before);
     let mut dynamic = serde_json::to_value(&source.blocks[0].dynamic).unwrap();
     let first = dynamic["parameters"].as_array().unwrap().len();
     dynamic["parameters"].as_array_mut().unwrap().extend([
@@ -693,9 +689,7 @@ fn guarded_formula_chain_orders_dependencies_and_refuses_cycles_through_mcp() {
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     let entities = serde_json::to_value(&after.entities).unwrap();
     assert_eq!(entities[1]["parameters"]["Nihai"], json!(0.5));
     assert_eq!(entities[1]["parameters"]["Ara"], json!(2.));
@@ -713,10 +707,12 @@ fn guarded_formula_chain_orders_dependencies_and_refuses_cycles_through_mcp() {
 fn guarded_common_block_values_save_and_undo_without_writing_instance_overrides() {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-common-block-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("common.kcad");
-    let before = include_bytes!("../../../../../../fixtures/kcad/v2/block-type-values.kcad");
-    std::fs::write(&path, before).unwrap();
-    let source = kentos_native_application::file_import_block::read_drawing(before).unwrap();
+    let path = dir.join("common.dxf");
+    let before = crate::drawing_file::put(
+        &path,
+        include_bytes!("../../../../../../fixtures/kcad/v2/block-type-values.kcad"),
+    );
+    let source = crate::drawing_file::document(&before);
     let mut dynamic = serde_json::to_value(&source.blocks[0].dynamic).unwrap();
     dynamic["typeValues"]["Genişlik"] = json!(1.2);
     let mut server = Server::new();
@@ -735,9 +731,7 @@ fn guarded_common_block_values_save_and_undo_without_writing_instance_overrides(
         "drawing.save",
         json!({"drawing":drawing,"path":path}),
     );
-    let after =
-        kentos_native_application::file_import_block::read_drawing(&std::fs::read(&path).unwrap())
-            .unwrap();
+    let after = crate::drawing_file::document(&std::fs::read(&path).unwrap());
     assert_eq!(after.entities, source.entities);
     assert_eq!(after.blocks[1], source.blocks[1]);
     assert_eq!(

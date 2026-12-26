@@ -83,7 +83,7 @@ pub enum CadWork {
     Architecture,
     /// Harita / imar planı: site plans, zoning, surveys and infrastructure.
     Map,
-    /// Yol projesi: terrain, alignments, profiles, sections and earthworks (`.kcad` schema 158).
+    /// Yol projesi: terrain, alignments, profiles, sections and earthworks.
     Road,
 }
 
@@ -363,10 +363,10 @@ pub struct ProjectSettings {
     /// (docs/adr/1100 §3): which revision new sheets are made from; existing sheets keep their own origin.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub approved_sheet_templates: Vec<crate::ApprovedSheetTemplate>,
-    /// The project's named table styles (docs/adr/1126 §2; `.kcad` schema 185), in the order they were made.
+    /// The project's named table styles (docs/adr/1126 §2), in the order they were made.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub table_styles: Vec<crate::TableStyleDef>,
-    /// The standards findings the project accepts, each with its reason (docs/adr/1129; `.kcad` schema 190): bound to
+    /// The standards findings the project accepts, each with its reason (docs/adr/1129): bound to
     /// the finding, the standard's source and revision and what the drawing had; a change of either lapses it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub standard_exceptions: Vec<crate::StandardException>,
@@ -385,45 +385,44 @@ pub struct ProjectSettings {
     pub coordinate_epoch: Option<f64>,
     /// The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
     /// command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
-    /// drawing's unit (the `.kcad` extension `kentos.working-elevation`).
+    /// drawing's unit (the document's extension `kentos.working-elevation`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "elevation")))]
     pub working_elevation: Option<f64>,
     /// A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
-    /// project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
-    /// nothing else of a road (`.kcad` schema 195).
+    /// project drawn for a road has them; a map project's terrain surfaces are kept here too,
+    /// nothing else of a road.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub road: Option<crate::RoadSettings>,
     /// A map project's work structure: its items and what the objects were
-    /// derived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188).
+    /// derived from; absent: none. Only a CAD project drawn for a map has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_work: Option<crate::MapWork>,
     /// A map project's GNSS campaign archive: campaigns, sessions, solutions,
-    /// accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`
-    /// schema 194).
+    /// accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub map_survey: Option<crate::MapSurvey>,
     /// The parcel register: the documents that made and closed parcels, each
     /// parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
-    /// absent: none (`.kcad` schema 216).
+    /// absent: none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parcel_register: Option<crate::ParcelRegister>,
-    /// The adjustments the project keeps; absent: none (`.kcad` schema 252).
+    /// The adjustments the project keeps; absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub survey_adjustments: Vec<crate::KeptAdjustment>,
-    /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
+    /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tool_layers: Vec<crate::ToolLayer>,
-    /// The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`
+    /// The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the document's
     /// extension `kentos.pens`).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pens: Vec<crate::Pen>,
     /// The reviews the project keeps of its monitoring jobs; absent: none
-    /// (`.kcad` schema 253).
+    ///.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub monitoring_reviews: Vec<crate::MonitoringReview>,
     /// A zoning plan's kept symbol choices and plan change drafts; absent: none
-    /// (`.kcad` schema 250).
+    ///.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zoning_plan: Option<crate::ZoningPlanData>,
 }

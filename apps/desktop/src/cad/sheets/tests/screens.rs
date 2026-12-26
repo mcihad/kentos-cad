@@ -323,7 +323,7 @@ pub(super) fn demo_ifraz(store: &str) -> (App, String) {
     let text = std::fs::read_to_string(&path).expect("the web's demo drawing (see the comment)");
     let snapshot = kentos_commands::DocumentSnapshotV1::from_json(&text).expect("reads");
     let mut doc = Document::new(snapshot, None).expect("opens");
-    doc.model.set_name("Ornek_1244-1249_Ada.kcad");
+    doc.model.set_name("Ornek_1244-1249_Ada");
     let mut settings = doc.settings().clone();
     settings.workspace = Some(kentos_commands::Workspace::Cad);
     doc.model.set_settings(settings);

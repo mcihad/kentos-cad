@@ -3,15 +3,13 @@
 //!
 //! - **Katmanlar** (Giriş): the active layer, a drop-down of the tree's
 //!   layers under their groups, with their colours and object counts (a
-//!   locked layer cannot be chosen); Yeni katman, Yeni grup, Katmanları
-//!   göster and Katman paneli.
+//!   locked layer cannot be chosen); Katman paneli and the layer tools used most (`LAYER_BUTTONS`).
 //! - **Şablonlar** (Giriş): the object template being drawn with, or
 //!   “Şablonla çiz”, a drop-down of the last used templates and every
 //!   category's, each with its tool's icon (a choice draws with it,
 //!   docs/adr/0176 §4); Yeni şablon…, Nesneden şablon and Şablonlar.
-//! - **Özellikler** (Giriş): the colour, line type and weight new objects
-//!   take (“Katmana göre” at first; kept for the session) and
-//!   the project's plot scale.
+//! - **Özellikler** (Giriş): the colour, line type and weight of the selected objects (selected.rs), or the ones new
+//!   objects take (“Katmana göre” at first; kept for the session).
 //! - **Seçim** (the contextual Seçim tab): how many objects are selected and
 //!   of which kinds; Seçime yakınlaştır, Seçimi kaldır, Seçimi ters çevir.
 //!
@@ -25,7 +23,7 @@
 //! reads yet, on the web either.
 
 use iced::widget::{column, container, row, text};
-use iced::{Center, Color, Element, Fill};
+use iced::{Center, Color, Element, Fill, Task};
 use kentos_commands::{LayerNode, LayerNodeType, LineType};
 use kentos_interaction::DraftColor;
 use kentos_native_style::library::ItemKind;
@@ -71,14 +69,24 @@ pub(crate) const LINE_TYPES: [(LineType, &str); 4] = [
     (LineType::Dotted, "Noktalı"),
 ];
 
-/// What the fields' choices ask; the active layer goes through the layer
-/// tree's own event (`layering::Event::Activate`).
+/// The buttons under Katmanlar's field: the layer panel, and the clicked object's layer made active, off or frozen.
+/// The rest are under the group's corner.
+pub(crate) const LAYER_BUTTONS: [&str; 4] = [
+    "view.layers",
+    "tool.layerMakeActive",
+    "tool.layerOff",
+    "tool.layerFreeze",
+];
+
+/// What the fields' choices ask: of the selected objects (selected.rs), or of the ones to be drawn.
 #[derive(Debug, Clone)]
 pub enum Event {
     Color(Option<&'static str>),
     LineType(Option<LineType>),
     Weight(Option<f64>),
     Scale(f64),
+    /// Katman ▾: the selected objects' layer, or the active one.
+    Layer(String),
 }
 
 /// A line weight as the web writes it: “0.25 mm” (the display rule, docs/adr/0149).
@@ -88,11 +96,10 @@ pub(crate) fn weight_text(weight: f64) -> String {
 
 /// The current colour's name, “Katmana göre” without one; an object
 /// template's colour that is none of them by itself (`#7A5C3E`, docs/adr/0176 §3).
-fn color_text(color: Option<DraftColor>) -> String {
-    let Some(color) = color else {
+fn color_text(color: Option<&str>) -> String {
+    let Some(value) = color else {
         return "Katmana göre".to_owned();
     };
-    let value = color.as_str();
     DRAW_COLORS
         .iter()
         .find(|(_, v)| *v == value)
@@ -113,10 +120,31 @@ fn weight_value_text(pens: &[kentos_commands::Pen], weight: Option<f64>) -> Stri
 }
 
 impl App {
+    /// A field's choice as the change of the selected objects; none for the drawing's scale, which is the project's.
+    fn selection_edit(&self, event: &Event) -> Option<Message> {
+        let ids = self.chosen_objects()?;
+        let edit = match event {
+            Event::Color(color) => crate::properties::Event::Color(ids, color.map(str::to_owned)),
+            Event::LineType(line_type) => crate::properties::Event::LineType(ids, *line_type),
+            Event::Weight(weight) => crate::properties::Event::Weight(ids, *weight),
+            Event::Layer(id) => crate::properties::Event::Layer(ids, id.clone()),
+            Event::Scale(_) => return None,
+        };
+        Some(Message::Cad(crate::cad::Event::Properties(edit)))
+    }
+
     /// A field's choice: the session's current properties, or the project's
     /// plot scale (an edit of the drawing; never an undo step).
-    pub(crate) fn ribbon_panel_event(&mut self, event: Event) {
+    pub(crate) fn ribbon_panel_event(&mut self, event: Event) -> Task<Message> {
+        if let Some(edit) = self.selection_edit(&event) {
+            return self.update(edit);
+        }
         match event {
+            Event::Layer(id) => {
+                return self.update(Message::Cad(crate::cad::Event::Layer(
+                    crate::layering::Event::Activate(id),
+                )));
+            }
             Event::Color(color) => self.draft.color = color.and_then(DraftColor::new),
             Event::LineType(line_type) => self.draft.line_type = line_type,
             // New objects drawn with lines take it (docs/adr/0139).
@@ -124,6 +152,7 @@ impl App {
             // Its annotations at the old general height follow it in one step (docs/adr/0205 §3).
             Event::Scale(scale) => self.set_plot_scale(scale),
         }
+        Task::none()
     }
 
     /// A panel of the web's ribbon that the web draws itself: its group, or
@@ -174,19 +203,29 @@ impl App {
         let doc = self.document.as_ref()?;
         let menu = self.layer_menu_items(doc);
         let layers = doc.model.layers();
-        let active = layers.get(layers.active());
-        let value = active.map_or_else(String::new, |n| n.name.clone());
+        // The selected objects' layer, else the one new objects go to.
+        let look = self.selected_look();
+        let varies = look.as_ref().is_some_and(|l| l.layer.is_none());
+        let shown = look.as_ref().and_then(|l| l.layer.as_deref());
+        let active = (!varies)
+            .then(|| layers.get(shown.unwrap_or(layers.active())))
+            .flatten();
+        let value = active.map_or_else(
+            || {
+                if varies {
+                    selected::VARIES.to_owned()
+                } else {
+                    String::new()
+                }
+            },
+            |n| n.name.clone(),
+        );
         let swatch = active.map(|n| self.drawing_color(&n.style.color));
-        let tip_body = "Yeni nesnelerin çizildiği katman. Kilitli katman seçilemez; kilidi Katmanlar panelinden açın.";
-        let buttons: Vec<Button<'static, Message>> = [
-            "layer.new",
-            "layer.newGroup",
-            "layer.showAll",
-            "view.rightPanel",
-        ]
-        .into_iter()
-        .filter_map(|id| self.small(id))
-        .collect();
+        let tip_body = "Seçim varsa seçili nesnelerin katmanı, yoksa yeni nesnelerin çizildiği katman. Kilitli katman seçilemez; kilidi Katmanlar panelinden açın.";
+        let buttons: Vec<Button<'static, Message>> = LAYER_BUTTONS
+            .into_iter()
+            .filter_map(|id| self.small(id))
+            .collect();
         let s = typography::scaled;
         let field_width = move |level: Level| if level >= 2 { s(150.0) } else { s(204.0) };
         let row_width = |pair: &[Button<'static, Message>], icons: bool| {
@@ -211,7 +250,7 @@ impl App {
             let field = Choice::new(field_value.clone(), move || layer_menu(&menu))
                 .swatch(field_swatch)
                 .width(field_width(level))
-                .tip(kentos_ui::widget::Tip::new("Etkin katman").body(field_tip));
+                .tip(kentos_ui::widget::Tip::new("Katman").body(field_tip));
             let mut stack = column![field].spacing(3);
             for pair in view_buttons.chunks(2) {
                 stack = stack.push(pair.iter().fold(row![].spacing(ROW_GAP), |row, b| {
@@ -223,7 +262,7 @@ impl App {
         let folded_buttons = buttons;
         let folded = move || {
             let menu = menu.clone();
-            let title = format!("Etkin katman: {value}");
+            let title = format!("Katman: {value}");
             folded_buttons.iter().fold(
                 Menu::new().submenu(title, layer_menu(&menu)).separator(),
                 |m, b| b.menu_entry(m),
@@ -237,6 +276,10 @@ impl App {
     /// colour and object count, a locked one not to be chosen.
     fn layer_menu_items(&self, doc: &Document) -> Vec<LayerLine> {
         let layers = doc.model.layers();
+        let look = self.selected_look();
+        let marked = look
+            .as_ref()
+            .map_or(Some(layers.active()), |l| l.layer.as_deref());
         let mut out = Vec::new();
         let mut stack: Vec<&LayerNode> = layers.nodes().iter().rev().collect();
         while let Some(node) = stack.pop() {
@@ -252,7 +295,7 @@ impl App {
                     name: node.name.clone(),
                     color: self.drawing_color(&node.style.color),
                     count: doc.count_below(node),
-                    active: layers.active() == node.id,
+                    active: marked == Some(node.id.as_str()),
                     locked: layers.is_locked(&node.id),
                 }),
             }
@@ -403,13 +446,41 @@ impl App {
     /// drawing scale is the status bar's, docs/adr/0622 §2).
     fn properties_group(&self, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
         let pens = self.document.as_ref()?.settings().pens.clone();
-        let color = self.draft.color;
-        let color_swatch = color.map(|value| self.drawing_color(value.as_str()));
+        // The selected objects' own look, else what new objects take; none: the selected ones differ.
+        let look = self.selected_look();
+        let color: Option<Option<String>> = match &look {
+            Some(l) => l.color.clone(),
+            None => Some(self.draft.color.map(|c| c.as_str().to_owned())),
+        };
+        let color_swatch = color
+            .as_ref()
+            .and_then(Option::as_deref)
+            .map(|value| self.drawing_color(value));
+        let color_name = color
+            .as_ref()
+            .map_or_else(|| selected::VARIES.to_owned(), |c| color_text(c.as_deref()));
         let swatches: Vec<Color> = DRAW_COLORS
             .iter()
             .map(|(_, value)| self.drawing_color(value))
             .collect();
-        let (line_type, weight) = (self.draft.line_type, self.draft.line_weight);
+        let (line_type, pattern, weight) = match &look {
+            Some(l) => (l.line_type, l.pattern.clone(), l.weight),
+            None => (
+                Some(self.draft.line_type),
+                Some(None),
+                Some(self.draft.line_weight),
+            ),
+        };
+        // A project line type with a pattern stands before the built-in it falls back to.
+        let (line_type, type_name) = match (line_type, pattern) {
+            (_, Some(Some(name))) => (None, name),
+            (Some(t), Some(None)) => (Some(t), line_type_text(t).to_owned()),
+            _ => (None, selected::VARIES.to_owned()),
+        };
+        let weight_name = weight.map_or_else(
+            || selected::VARIES.to_owned(),
+            |w| weight_value_text(&pens, w),
+        );
         let s = typography::scaled;
         let fields_width = move |level: Level| match level {
             0 => s(188.0),
@@ -417,14 +488,16 @@ impl App {
             _ => s(136.0),
         };
         let widths = [0, 1, 2].map(|level: Level| fields_width(level) + STACK_PAD * 2.0);
-        let (pens_menu, pens_shown, pens_folded) = (pens.clone(), pens.clone(), pens);
+        let (color_folded, type_folded, weight_folded) =
+            (color_name.clone(), type_name.clone(), weight_name.clone());
+        let objects = self.chosen_objects();
         let menus = {
             let swatches = swatches.clone();
             move || {
                 (
-                    color_menu(color.as_ref().map(DraftColor::as_str), &swatches),
+                    color_menu(color.as_ref().map(Option::as_deref), &swatches),
                     line_type_menu(line_type),
-                    weight_menu(&pens_menu, weight),
+                    weight_menu(&pens, weight, objects.as_ref()),
                 )
             }
         };
@@ -434,55 +507,51 @@ impl App {
             // Narrow, the fields' icons take their names' place.
             let glyph = |name: &str| (level >= 2).then(|| crate::icons::from_web(Some(name)));
             let m = view_menus.clone();
-            let colors = Choice::new(color_text(color), move || m().0)
+            let colors = Choice::new(color_name.clone(), move || m().0)
                 .label("Renk")
                 .label_icon(glyph("color"))
                 .swatch(color_swatch)
                 .width(width)
                 .tip(
                     kentos_ui::widget::Tip::new("Renk")
-                        .body("Yeni nesnelerin rengi; “Katmana göre” katmanın rengini kullanır. Seçili nesneleri değiştirmez: onlarınki Öznitelikler panelindedir."),
+                        .body("Seçim varsa seçili nesnelerin, yoksa yeni çizilecek nesnelerin rengi. “Katmana göre” katmanın rengini kullanır."),
                 );
             let m = view_menus.clone();
-            let types = Choice::new(line_type_text(line_type), move || m().1)
+            let types = Choice::new(type_name.clone(), move || m().1)
                 .label("Tip")
                 .label_icon(glyph("lineType"))
                 .width(width)
                 .tip(
                     kentos_ui::widget::Tip::new("Çizgi tipi")
-                        .body("Yeni nesnelerin çizgi tipi; “Katmana göre” katmanınkini kullanır. Seçili nesneleri değiştirmez: onlarınki Öznitelikler panelindedir."),
+                        .body("Seçim varsa seçili nesnelerin, yoksa yeni çizilecek nesnelerin çizgi tipi. “Katmana göre” katmanınkini kullanır."),
                 );
             let m = view_menus.clone();
-            let weights = Choice::new(weight_value_text(&pens_shown, weight), move || m().2)
+            let weights = Choice::new(weight_name.clone(), move || m().2)
                 .label("Kalınlık")
                 .label_icon(glyph("lineWeight"))
                 .width(width)
                 .tip(kentos_ui::widget::Tip::new("Çizgi kalınlığı").body(
-                    "Yeni nesnelerin çizim kalınlığı; “Katmana göre” katmanınkini kullanır. Seçili nesneleri değiştirmez: onlarınki Öznitelikler panelindedir.",
+                    "Seçim varsa seçili nesnelerin, yoksa yeni çizilecek nesnelerin çizgi kalınlığı. “Katmana göre” katmanınkini kullanır.",
                 ));
             // The drawing scale is the status bar's (docs/adr/0622 §2): the panel keeps the new objects' look.
             container(column![colors, types, weights].spacing(3))
                 .padding([0.0, STACK_PAD])
                 .into()
         };
+        let selecting = look.is_some();
         let folded = move || {
             let (colors, types, weights) = menus();
             Menu::new()
-                .header("Yeni nesnelerin özellikleri")
-                .submenu(format!("Renk: {}", color_text(color)), colors)
-                .submenu(format!("Çizgi tipi: {}", line_type_text(line_type)), types)
-                .submenu(
-                    format!(
-                        "Çizgi kalınlığı: {}",
-                        weight_value_text(&pens_folded, weight)
-                    ),
-                    weights,
-                )
+                .header(if selecting {
+                    "Seçili nesnelerin özellikleri"
+                } else {
+                    "Yeni nesnelerin özellikleri"
+                })
+                .submenu(format!("Renk: {color_folded}"), colors)
+                .submenu(format!("Çizgi tipi: {type_folded}"), types)
+                .submenu(format!("Çizgi kalınlığı: {weight_folded}"), weights)
         };
-        Some(
-            Group::new(properties_title(panel.label, !self.selection.is_empty()))
-                .stepped(widths, view, folded),
-        )
+        Some(Group::new(panel.label).stepped(widths, view, folded))
     }
 
     /// Seçim: the count and the kinds of the selection, then its commands.
@@ -585,12 +654,7 @@ const ROW_GAP: f32 = 2.0;
 const STACK_PAD: f32 = 2.0;
 
 mod menus;
+pub(crate) mod selected;
 #[cfg(test)]
 mod tests;
 pub(crate) mod weights;
-
-/// The new objects' look panel's title: its own while nothing is selected; with a selection, “Yeni nesneler”, so its
-/// colour, type and weight are not read as the selected objects' (theirs are in Öznitelikler).
-pub(crate) fn properties_title(own: &'static str, selection: bool) -> &'static str {
-    if selection { "Yeni nesneler" } else { own }
-}

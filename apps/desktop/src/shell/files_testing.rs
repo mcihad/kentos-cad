@@ -63,9 +63,10 @@ pub fn python() -> std::process::Command {
 
 const DEMO: &str = include_str!("../../../../fixtures/document/v1/sample.json");
 
-/// The web's sample drawing (13 objects) with `extra` points more, as a new drawing.
+/// The sample drawing (13 objects) with `extra` points more, as a new drawing.
 pub fn drawing(extra: usize) -> Document {
     let mut snapshot = DocumentSnapshotV1::from_json(DEMO).expect("reads");
+    snapshot.name = "Örnek pafta".into();
     let layer = "cizim".to_owned();
     let first = snapshot
         .entities
@@ -108,7 +109,7 @@ pub fn drawing(extra: usize) -> Document {
     doc
 }
 
-/// The sample drawing saved as a `.kcad` v2 file in `dir`.
+/// The sample drawing saved in `dir` as the DXF or DWG `name` says.
 pub fn saved(dir: &std::path::Path, name: &str, extra: usize) -> PathBuf {
     let path = dir.join(name);
     crate::document::write(&drawing(extra).model.to_snapshot_v2(), &path).expect("writes");
@@ -363,6 +364,30 @@ pub fn import_drawing(app: &mut App, command: &'static str, path: PathBuf) {
     let run = crate::exchange::Event::DrawingImport(crate::exchange::drawing_import::Event::Run);
     let task = app.update(Message::Exchange(Box::new(run)));
     drive(app, task);
+}
+
+/// The sample at `path` (`fixtures/**/*.kcad`, a project's JSON) on no file: read as the test data it is, not opened as
+/// a file.
+pub fn fixture(path: impl AsRef<std::path::Path>) -> Document {
+    crate::traces::sample(path.as_ref()).expect("the sample reads")
+}
+
+/// The sample at `path` as a file the program opens: a temporary DXF, removed when the test's thread ends.
+pub fn drawing_file(path: impl AsRef<std::path::Path>) -> PathBuf {
+    struct Made(Vec<PathBuf>);
+    impl Drop for Made {
+        fn drop(&mut self) {
+            for folder in self.0.iter().filter_map(|f| f.parent()) {
+                let _ = std::fs::remove_dir_all(folder);
+            }
+        }
+    }
+    thread_local! {
+        static MADE: std::cell::RefCell<Made> = const { std::cell::RefCell::new(Made(Vec::new())) };
+    }
+    let file = crate::traces::sample_file(path.as_ref()).expect("the sample is written");
+    MADE.with_borrow_mut(|made| made.0.push(file.clone()));
+    file
 }
 
 /// An app with the shared parcels drawing open (fixtures/document/v1/parcels.kcad).

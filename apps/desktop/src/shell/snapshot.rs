@@ -1,4 +1,4 @@
-//! `kentos-cad snapshot çıktı.png [çizim.kcad] [--sekme <id>] [--tema acik]
+//! `kentos-cad snapshot çıktı.png [çizim.dwg] [--sekme <id>] [--tema acik]
 //! [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez X,Y]
 //! [--yakinlastir <kat>] [--iz <iz> [--adim <n>] [--yarida] [--varyant us|tr-q|hidpi]]
 //! [--tikla x,y]… [--imlec x,y]`:
@@ -41,7 +41,7 @@ use crate::document::Document;
 use crate::traces::{self, Player, Trace, VARIANTS, Variant};
 use crate::viewport::Event;
 
-const USAGE: &str = "kullanım: kentos-cad snapshot çıktı.png [çizim.kcad] [--sekme <id>] [--tema acik] \
+const USAGE: &str = "kullanım: kentos-cad snapshot çıktı.png [çizim.dwg] [--sekme <id>] [--tema acik] \
                      [--ayar anahtar=değer]… [--komut <id>]… [--tumu] [--merkez X,Y] [--yakinlastir <kat>] \
                      [--iz <iz> [--adim <n>] [--yarida] [--varyant us|tr-q|hidpi]] [--tikla x,y]… [--imlec x,y]";
 
@@ -179,12 +179,7 @@ pub fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     snapshot.settle(&mut app, App::view, &mut update);
     if let Some(trace) = &trace {
         // The trace's drawing first, so the drawing area is laid out and knows its place.
-        let text = std::fs::read_to_string(traces::folder().join(&trace.document))
-            .map_err(|e| format!("{}: {e}", trace.document))?;
-        let doc = Document::new(
-            kentos_commands::DocumentSnapshotV1::from_json(&text).map_err(|e| e.to_string())?,
-            None,
-        )?;
+        let doc = traces::sample(&traces::folder().join(&trace.document))?;
         let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
         snapshot.settle(&mut app, App::view, &mut update);
         let area = app.viewport.bounds;

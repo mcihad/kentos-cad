@@ -1,9 +1,9 @@
 """Paketle's resource report (docs/adr/1111) through the typed Python layer: fixtures/commands/v1/file.package.resources.json,
 written by scripts/fixtures/package_resource_cases.py from the ADR's rules without KentOS code, as the headless host's
-crates/native/headless/tests/headless/package_resources.rs plays it. Each case's drawing is written as a project file
-in its work folder by the independent KCAD v2 writer (scripts/fixtures/kcad_v2_reference.py), opened and its package
-planned; the answer's `resources` must be the reference's row for row and its warnings the reference's (the resources'
-warning word for word). A plan writes no package and leaves the drawing as it was."""
+crates/native/headless/tests/headless/package_resources.rs plays it. Each case's drawing, made by the independent
+writer of the KentOS document (scripts/fixtures/kcad_v2_reference.py), is saved as a project file in its work folder,
+opened and its package planned; the answer's `resources` must be the reference's row for row and its warnings the
+reference's (the resources' warning word for word). A plan writes no package and leaves the drawing as it was."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import kentos.cad as cad
+from drawing_files import write_drawing
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/fixtures"))
@@ -39,8 +40,7 @@ def told(warnings: list[Any]) -> list[dict[str, str]]:
 
 
 def play(case: dict[str, Any], work: Path) -> None:
-    project = work / "proje.kcad"
-    project.write_bytes(kr.container(kr.document(placed(case["setup"]))))
+    project = write_drawing(work / "proje.dxf", kr.container(kr.document(placed(case["setup"]))))
     doc = cad.Document.open(project)
     held = doc.info()
     target = work / "paket"

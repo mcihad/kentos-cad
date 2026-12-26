@@ -696,12 +696,8 @@ mod tests {
         let komut = catalog()
             .tabs()
             .find(|t| t.id == "manage")
-            .and_then(|t| {
-                t.panels
-                    .iter()
-                    .find(|p| p.label == "Otomasyon ve eklentiler")
-            })
-            .expect("Yönet › Otomasyon ve eklentiler");
+            .and_then(|t| t.panels.iter().find(|p| p.label == "Uygulamalar"))
+            .expect("Yönet › Uygulamalar");
         assert!(komut.items.iter().any(
             |i| matches!(i, Item::Command { id, size: crate::catalog::Size::Large } if *id == PYTHON_CONSOLE)
         ));

@@ -503,7 +503,7 @@ fn the_wheel_zooms_at_the_pointer_and_only_over_the_area() {
 fn sample() -> Document {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../fixtures/document/v1/sample.json");
-    Document::read(&path).expect("the sample reads")
+    crate::files_testing::fixture(path)
 }
 
 #[test]
@@ -734,8 +734,12 @@ fn a_move_reads_the_live_camera_and_a_press_takes_it() {
 #[test]
 fn a_drawing_opened_again_comes_back_on_the_view_it_was_left_on() {
     use crate::app::App;
+    let dir = crate::files_testing::scratch("son-gorunum");
+    let file = dir.join("pafta.dxf");
+    crate::document::write(&sample().model.to_snapshot_v2(), &file).expect("on disk");
+    let opened = || Box::new(Document::read(&file).expect("opens"));
     let (mut app, _) = App::boot(None);
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(sample())))));
+    let _ = app.update(Message::Opened(Some(Ok(opened()))));
     let _ = app.update(Message::Viewport(Event::Resized(Rectangle::new(
         Point::ORIGIN,
         Size::new(1000.0, 800.0),
@@ -753,18 +757,17 @@ fn a_drawing_opened_again_comes_back_on_the_view_it_was_left_on() {
     );
     let _ = app.proceed(crate::app::Then::CloseTab);
     // Opened again: where it was left.
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(sample())))));
+    let _ = app.update(Message::Opened(Some(Ok(opened()))));
     let back = app.viewport.camera.center;
     assert!(
         (back.x - left.x).abs() < 1e-6 && (back.y - left.y).abs() < 1e-6,
         "{back:?} {left:?}"
     );
     // A drawing never saved has no place: it opens on its start view.
-    let mut fresh = sample();
-    fresh.path = None;
-    let _ = app.update(Message::Opened(Some(Ok(Box::new(fresh)))));
+    let _ = app.update(Message::Opened(Some(Ok(Box::new(sample())))));
     let c = app.viewport.camera.center;
     assert!((c.x - (home.min_x + home.max_x) / 2.0).abs() < 1e-6);
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// The ghost axes (docs/adr/9396): built when 0,0's lines cross the view, kept while the view stays in their box and

@@ -28,7 +28,9 @@
     "ADRESEKLE",
     "BAGLANTIEKLE"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+K"
+   ],
    "category": "Ekler",
    "status": "implemented"
   },
@@ -51,7 +53,7 @@
    "title": "Dosyadan blok ekle…",
    "short": "Dosyadan blok",
    "icon": "blockInsertFile",
-   "description": "Bir .kcad dosyasının nesnelerini tek blok yapar (katmanları, blokları ve stilleriyle) ve Blok ekle ile yerleştirir; taban noktası nesnelerin sol alt köşesidir.",
+   "description": "Bir DWG ya da DXF çiziminin nesnelerini tek blok yapar (katmanları, blokları ve stilleriyle) ve Blok ekle ile yerleştirir; taban noktası nesnelerin sol alt köşesidir.",
    "aliases": [
     "DOSYADANBLOK",
     "CIZIMIBLOKEKLE",
@@ -93,7 +95,9 @@
    "title": "Komut satırına git",
    "icon": "terminal",
    "aliases": [],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+9"
+   ],
    "category": "Araçlar",
    "status": "implemented"
   },
@@ -140,10 +144,10 @@
     "LOCATE"
    ],
    "shortcuts": [
-    "Ctrl+F"
+    "Ctrl+Alt+F"
    ],
    "shortcutsInInput": [
-    "Ctrl+F"
+    "Ctrl+Alt+F"
    ],
    "category": "Görünüm",
    "status": "implemented"
@@ -167,7 +171,8 @@
    "icon": "grid",
    "aliases": [],
    "shortcuts": [
-    "F7"
+    "F7",
+    "Ctrl+G"
    ],
    "shortcutsInInput": [
     "F7"
@@ -281,7 +286,8 @@
    "description": "Yeni nokta son noktanın tam yatayına ya da dikeyine düşer. Shift basılıyken tersine döner.",
    "aliases": [],
    "shortcuts": [
-    "F8"
+    "F8",
+    "Ctrl+L"
    ],
    "shortcutsInInput": [
     "F8"
@@ -296,7 +302,8 @@
    "description": "Son noktadan açı adımlarında (ayarlardan, varsayılan 45°) kılavuz çıkar; imleç yaklaşınca yapışır.",
    "aliases": [],
    "shortcuts": [
-    "F10"
+    "F10",
+    "Ctrl+U"
    ],
    "shortcutsInInput": [
     "F10"
@@ -321,7 +328,8 @@
    "description": "İmleç uç, orta, merkez, kesişim gibi noktalara yapışır. Tek seferlik kenet için Shift + sağ tık.",
    "aliases": [],
    "shortcuts": [
-    "F3"
+    "F3",
+    "Ctrl+F"
    ],
    "shortcutsInInput": [
     "F3"
@@ -386,7 +394,10 @@
    "aliases": [
     "KARELAJ"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "F9",
+    "Ctrl+B"
+   ],
    "category": "Çizim yardımcıları",
    "status": "implemented"
   },
@@ -487,10 +498,10 @@
    "description": "Bir kenet noktasının üzerinde kısa süre bekleyin: o noktadan yatay ve dikey kılavuzlar çıkar, imleç bu hizalara ve kesişimlerine yapışır.",
    "aliases": [],
    "shortcuts": [
-    "Shift+F3"
+    "F11"
    ],
    "shortcutsInInput": [
-    "Shift+F3"
+    "F11"
    ],
    "category": "Çizim yardımcıları",
    "status": "implemented"
@@ -574,7 +585,7 @@
     "PASTEORIG"
    ],
    "shortcuts": [
-    "Ctrl+Shift+V"
+    "Ctrl+Alt+V"
    ],
    "category": "Düzen",
    "status": "implemented"
@@ -588,7 +599,9 @@
     "ONCEKISECIM",
     "SELECTPREVIOUS"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+Shift+L"
+   ],
    "category": "Düzen",
    "status": "implemented"
   },
@@ -893,10 +906,10 @@
     "NEW"
    ],
    "shortcuts": [
-    "Ctrl+Alt+N"
+    "Ctrl+N"
    ],
    "shortcutsInInput": [
-    "Ctrl+Alt+N"
+    "Ctrl+N"
    ],
    "category": "Dosya",
    "status": "implemented"
@@ -905,7 +918,7 @@
    "id": "file.open",
    "title": "Aç…",
    "icon": "fileOpen",
-   "description": "KCAD, DWG, DXF ya da NCZ çizimini doğrudan açar; önce yeni proje oluşturmak gerekmez. Dış CAD dosyası ayrı bir çizimdir; Kaydet yeni bir .kcad dosyası ister, kaynak dosyaya dokunmaz.",
+   "description": "DWG, DXF ya da NCZ çizimini doğrudan açar; önce yeni proje oluşturmak gerekmez. Başka programın dosyası ayrı bir çizimdir; Kaydet yeni bir DWG ya da DXF dosyası ister, kaynak dosyaya dokunmaz.",
    "aliases": [
     "AC",
     "OPEN"
@@ -938,7 +951,7 @@
    "id": "file.save",
    "title": "Kaydet",
    "icon": "save",
-   "description": "Çizimi dosyasına yazar: DWG, DXF ya da KCAD. Duvar, mahal ve pafta gibi KentOS verileri DWG ve DXF’in içinde saklanır; önceki dosya .bak olarak kalır. Dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
+   "description": "Çizimi dosyasına yazar: DWG ya da DXF. Duvar, mahal ve pafta gibi KentOS verileri DWG ve DXF’in içinde saklanır; önceki dosya .bak olarak kalır. Dosya yazılamazsa değişiklikler kaydedilmemiş sayılır.",
    "aliases": [
     "KAYDET",
     "SAVE"
@@ -956,7 +969,7 @@
    "id": "file.saveAs",
    "title": "Farklı kaydet…",
    "icon": "saveAs",
-   "description": "Çizimi yeni bir DWG, DXF ya da KCAD dosyasına yazar ve bundan sonra oraya kaydeder.",
+   "description": "Çizimi yeni bir DWG ya da DXF dosyasına yazar ve bundan sonra oraya kaydeder.",
    "aliases": [
     "FARKLIKAYDET",
     "SAVEAS"
@@ -1017,14 +1030,16 @@
    "title": "Başka çizimden al…",
    "short": "Başka çizimden al",
    "icon": "takeFrom",
-   "description": "Bir .kcad dosyasının katmanlarını, bloklarını, yazı ve ölçü stillerini, kitaplık öğelerini, katman durumlarını ve proje ayarlarını bu çizime alır; aynı adlı olanlar atlanır ya da değiştirilir.",
+   "description": "Bir DWG ya da DXF çiziminin katmanlarını, bloklarını, yazı ve ölçü stillerini, kitaplık öğelerini, katman durumlarını ve proje ayarlarını bu çizime alır; aynı adlı olanlar atlanır ya da değiştirilir.",
    "aliases": [
     "BASKACIZIMDENAL",
     "ADCENTER",
     "OZELLIKEKLE",
     "CIZIMDENAL"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+2"
+   ],
    "category": "Dosya",
    "status": "implemented"
   },
@@ -1934,9 +1949,7 @@
     "ARC",
     "YAY"
    ],
-   "shortcuts": [
-    "A"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -1950,9 +1963,7 @@
     "AREA",
     "ALANSOR"
    ],
-   "shortcuts": [
-    "Alt+H"
-   ],
+   "shortcuts": [],
    "category": "Ölçme",
    "status": "implemented"
   },
@@ -1966,9 +1977,7 @@
     "INTERSECT",
     "KESISTIR"
    ],
-   "shortcuts": [
-    "Alt+K"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -1981,9 +1990,7 @@
     "SLICE",
     "ALANBOL"
    ],
-   "shortcuts": [
-    "Alt+L"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -1997,9 +2004,7 @@
     "SUBTRACT",
     "CIKAR"
    ],
-   "shortcuts": [
-    "Alt+C"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -2014,9 +2019,7 @@
     "ALANBIRLESTIR",
     "TEVHIT"
    ],
-   "shortcuts": [
-    "Alt+B"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -2030,9 +2033,7 @@
     "ARRAY",
     "DIZI"
    ],
-   "shortcuts": [
-    "Shift+A"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -2117,9 +2118,7 @@
     "BOUNDARY",
     "ALANOLUSTUR"
    ],
-   "shortcuts": [
-    "Shift+B"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -2133,9 +2132,7 @@
     "BREAK",
     "KIR"
    ],
-   "shortcuts": [
-    "B"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2160,9 +2157,7 @@
     "CHAMFER",
     "PAH"
    ],
-   "shortcuts": [
-    "Shift+P"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2190,9 +2185,7 @@
     "CIRCLE",
     "DAIRE"
    ],
-   "shortcuts": [
-    "C"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2246,9 +2239,7 @@
     "COPY",
     "KOPYALA"
    ],
-   "shortcuts": [
-    "Shift+C"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -2329,9 +2320,7 @@
     "EGIMOLCU",
     "SLOPE"
    ],
-   "shortcuts": [
-    "D"
-   ],
+   "shortcuts": [],
    "category": "Açıklama",
    "status": "implemented"
   },
@@ -2347,9 +2336,7 @@
     "MEASURE",
     "BOL"
    ],
-   "shortcuts": [
-    "Shift+D"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2392,9 +2379,7 @@
     "ELLIPSE",
     "ELIPS"
    ],
-   "shortcuts": [
-    "Shift+L"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2425,9 +2410,7 @@
     "PATLAT",
     "AYRISTIR"
    ],
-   "shortcuts": [
-    "X"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2441,9 +2424,7 @@
     "EXTEND",
     "UZAT"
    ],
-   "shortcuts": [
-    "Shift+E"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2458,9 +2439,7 @@
     "YUVARLA",
     "KOSEYUVARLAT"
    ],
-   "shortcuts": [
-    "Shift+F"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2502,9 +2481,7 @@
     "TARAMA",
     "BHATCH"
    ],
-   "shortcuts": [
-    "H"
-   ],
+   "shortcuts": [],
    "category": "Açıklama",
    "status": "implemented"
   },
@@ -2627,9 +2604,7 @@
     "JOIN",
     "BIRLESTIR"
    ],
-   "shortcuts": [
-    "J"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2664,6 +2639,7 @@
   {
    "id": "tool.layerMakeActive",
    "title": "Katmanı etkin yap",
+   "short": "Etkin yap",
    "icon": "layerMakeActive",
    "description": "Tıklanan nesnenin katmanını etkin katman yapar: yeni nesneler oraya çizilir. Önceden seçim varsa ilk seçili nesnenin katmanı etkin olur.",
    "aliases": [
@@ -2692,6 +2668,7 @@
   {
    "id": "tool.layerOff",
    "title": "Katmanı gizle",
+   "short": "Gizle",
    "icon": "layerOff",
    "description": "Tıklanan nesnenin katmanını gizler; her tıklama bir katman. Önceden seçim varsa seçili nesnelerin katmanları hemen gizlenir. Geri alma adımı değildir: katman Katmanlar panelinde gözüyle ya da Tüm katmanları göster ile geri gelir.",
    "aliases": [
@@ -2730,9 +2707,7 @@
     "LENGTHEN",
     "UZATKISALT"
    ],
-   "shortcuts": [
-    "Shift+U"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2746,9 +2721,7 @@
     "LINE",
     "CIZGI"
    ],
-   "shortcuts": [
-    "L"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2779,9 +2752,7 @@
     "MESAFE",
     "CETVEL"
    ],
-   "shortcuts": [
-    "Alt+M"
-   ],
+   "shortcuts": [],
    "category": "Ölçme",
    "status": "implemented"
   },
@@ -2809,9 +2780,7 @@
     "MIRROR",
     "AYNALA"
    ],
-   "shortcuts": [
-    "Shift+I"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -2825,9 +2794,7 @@
     "MOVE",
     "TASI"
    ],
-   "shortcuts": [
-    "Shift+M"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -2856,9 +2823,7 @@
     "OFFSET",
     "OTELE"
    ],
-   "shortcuts": [
-    "Shift+O"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -2871,9 +2836,7 @@
     "PAN",
     "KAYDIR"
    ],
-   "shortcuts": [
-    "Shift+H"
-   ],
+   "shortcuts": [],
    "category": "Seçim",
    "status": "implemented"
   },
@@ -2889,9 +2852,7 @@
     "MLINE",
     "DLINE"
    ],
-   "shortcuts": [
-    "Y"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2930,9 +2891,7 @@
     "DIKIN",
     "DIK"
    ],
-   "shortcuts": [
-    "I"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2944,9 +2903,7 @@
    "aliases": [
     "DIKCIK"
    ],
-   "shortcuts": [
-    "O"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -2974,9 +2931,7 @@
     "POINT",
     "NOKTA"
    ],
-   "shortcuts": [
-    "N"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3002,9 +2957,7 @@
     "ALAN",
     "POLYGON"
    ],
-   "shortcuts": [
-    "G"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3019,9 +2972,7 @@
     "COKLUCIZGI",
     "COKLUDOGRU"
    ],
-   "shortcuts": [
-    "P"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3047,9 +2998,7 @@
     "RAY",
     "ISIN"
    ],
-   "shortcuts": [
-    "Alt+X"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3078,9 +3027,7 @@
     "DIKDORTGEN",
     "KUTU"
    ],
-   "shortcuts": [
-    "R"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3094,9 +3041,7 @@
     "DDIKDORTGEN",
     "UCNOKTADIKDORTGEN"
    ],
-   "shortcuts": [
-    "Alt+R"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3110,9 +3055,7 @@
     "POLYGON3",
     "COKGEN"
    ],
-   "shortcuts": [
-    "Shift+G"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3121,7 +3064,9 @@
    "title": "Son komutu yinele",
    "icon": "repeat",
    "aliases": [],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+J"
+   ],
    "category": "Komut",
    "status": "implemented"
   },
@@ -3176,9 +3121,7 @@
     "ROTATE",
     "DONDUR"
    ],
-   "shortcuts": [
-    "Shift+R"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -3192,9 +3135,7 @@
     "SCALE",
     "OLCEKLE"
    ],
-   "shortcuts": [
-    "Shift+S"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -3331,9 +3272,7 @@
     "SPLINE",
     "EGRI"
    ],
-   "shortcuts": [
-    "S"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3361,9 +3300,7 @@
     "STRETCH",
     "ESNET"
    ],
-   "shortcuts": [
-    "E"
-   ],
+   "shortcuts": [],
    "category": "Dönüştür",
    "status": "implemented"
   },
@@ -3391,9 +3328,7 @@
     "TEXT",
     "YAZI"
    ],
-   "shortcuts": [
-    "T"
-   ],
+   "shortcuts": [],
    "category": "Açıklama",
    "status": "implemented"
   },
@@ -3435,9 +3370,7 @@
     "REGION",
     "ALANACEVIR"
    ],
-   "shortcuts": [
-    "Alt+G"
-   ],
+   "shortcuts": [],
    "category": "Alan",
    "status": "implemented"
   },
@@ -3464,9 +3397,7 @@
     "TRIM",
     "BUDA"
    ],
-   "shortcuts": [
-    "Shift+T"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -3479,9 +3410,7 @@
     "KOSE",
     "VERTEX"
    ],
-   "shortcuts": [
-    "V"
-   ],
+   "shortcuts": [],
    "category": "Düzenle",
    "status": "implemented"
   },
@@ -3495,9 +3424,7 @@
     "XLINE",
     "YARDIMCI"
    ],
-   "shortcuts": [
-    "Shift+X"
-   ],
+   "shortcuts": [],
    "category": "Çizim",
    "status": "implemented"
   },
@@ -3512,9 +3439,7 @@
     "PENCERE",
     "PENCEREBUYUT"
    ],
-   "shortcuts": [
-    "Z"
-   ],
+   "shortcuts": [],
    "category": "Seçim",
    "status": "implemented"
   },
@@ -3710,7 +3635,9 @@
     "TAMEKRAN",
     "FULLSCREEN"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+0"
+   ],
    "category": "Görünüm",
    "status": "implemented"
   },
@@ -4039,9 +3966,7 @@
    "title": "Yakınlaştır",
    "icon": "zoomIn",
    "aliases": [],
-   "shortcuts": [
-    "+"
-   ],
+   "shortcuts": [],
    "category": "Görünüm",
    "status": "implemented"
   },
@@ -4050,9 +3975,7 @@
    "title": "Uzaklaştır",
    "icon": "zoomOut",
    "aliases": [],
-   "shortcuts": [
-    "-"
-   ],
+   "shortcuts": [],
    "category": "Görünüm",
    "status": "implemented"
   },
@@ -4642,7 +4565,7 @@
     "BLOKOLARAKYAPISTIR"
    ],
    "shortcuts": [
-    "Ctrl+Alt+V"
+    "Ctrl+Shift+V"
    ],
    "category": "Pano",
    "status": "implemented"
@@ -4893,7 +4816,7 @@
    "title": "Bloğu dosyaya yaz",
    "short": "Dosyaya yaz",
    "icon": "blockWrite",
-   "description": "Bir bloğun nesnelerini taban noktası başlangıçta, kullandığı katmanlar, iç bloklar ve stillerle ayrı bir .kcad çizimi olarak yazar (file.export.block). Seçili yerleştirmenin bloğu ya da Bloklar panelinde seçili blok.",
+   "description": "Bir bloğun nesnelerini taban noktası başlangıçta, kullandığı katmanlar, iç bloklar ve stillerle ayrı bir DWG ya da DXF çizimi olarak yazar (file.export.block). Seçili yerleştirmenin bloğu ya da Bloklar panelinde seçili blok.",
    "aliases": [
     "BLOKDOSYAYAZ"
    ],
@@ -4964,7 +4887,9 @@
    "aliases": [
     "BLOKKITAPLIGI"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+3"
+   ],
    "category": "Blok",
    "status": "implemented"
   },
@@ -5411,20 +5336,6 @@
    ],
    "shortcuts": [],
    "category": "Değiştir",
-   "status": "implemented"
-  },
-  {
-   "id": "file.recover",
-   "title": "Bozuk çizimi kurtar…",
-   "short": "Kurtar",
-   "icon": "audit",
-   "description": "Normal açılışın reddettiği bir .kcad dosyasından okunabilen her şeyi ayrı bir kopyaya (<ad>-kurtarilan.kcad) yazar ve açar; kaynak dosyaya dokunulmaz. Okunmayan çizim bölümleri ve nesneler kalıcı kimlikleri ve nedenleriyle Komut geçmişinde listelenir; kesik dosyada kaybolan ayarlar boş çizimin değeriyle konur ve söylenir. file.recover ile.",
-   "aliases": [
-    "RECOVER",
-    "KURTAR"
-   ],
-   "shortcuts": [],
-   "category": "Dosya",
    "status": "implemented"
   },
   {
@@ -7140,7 +7051,9 @@
     "PAFTASETİ",
     "SHEETSET"
    ],
-   "shortcuts": [],
+   "shortcuts": [
+    "Ctrl+4"
+   ],
    "category": "Mimari",
    "status": "implemented"
   },
@@ -7709,6 +7622,21 @@
    "description": "Seçili nesnenin mevcut Öznitelikler panelini açar. Duvarın kalınlığı ve stili; açıklığın eni, menteşesi ve yönü; mahalin adı, numarası ve alan yöntemi buradan düzenlenir. Belgeyi veya seçimi değiştirmez.",
    "aliases": [
     "NESNEOZELLIKLERI"
+   ],
+   "shortcuts": [
+    "Ctrl+1"
+   ],
+   "category": "Görünüm",
+   "status": "implemented"
+  },
+  {
+   "id": "view.layers",
+   "title": "Katman paneli",
+   "short": "Katmanlar",
+   "icon": "layers",
+   "description": "Katmanlar panelini açar ve öne getirir: katmanların görünürlüğü, kilidi, rengi, çizgi tipi ve kalınlığı buradan düzenlenir. Çizimi değiştirmez.",
+   "aliases": [
+    "KATMANPANELI"
    ],
    "shortcuts": [],
    "category": "Görünüm",
@@ -8322,7 +8250,11 @@
  ],
  "layout": {
   "quickAccess": [
+   "file.new",
+   "file.open",
    "file.save",
+   "file.saveAs",
+   "file.print",
    "edit.undo",
    "edit.redo"
   ],

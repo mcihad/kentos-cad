@@ -286,15 +286,15 @@ fn revision_follows_sheet_changes_without_marking_model_geometry() {
 fn a_file_revision_is_shown_and_compared() {
     let mut app = crate::files_testing::app_with_drawing();
     sized(&mut app);
-    let open = Document::read(&revisions("ayni.kcad")).expect("reads");
+    let open = crate::files_testing::fixture(revisions("ayni.kcad"));
     let _ = app.update(Message::Opened(Some(Ok(Box::new(open)))));
-    app.revision_from_file(0, &revisions("tasindi.kcad"));
+    app.revision_from_file(0, &crate::files_testing::drawing_file(revisions("tasindi.kcad")));
     let r = app
         .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision");
-    assert_eq!(r.name, "tasindi.kcad");
+    assert_eq!(r.name, "tasindi.dxf");
     // A parcel moved, a parcel the file lacks, a line the drawing lacks: 1 changed, 1 added, 1 removed, 5 equal.
     let c = r.counts;
     assert_eq!((c.changed, c.added, c.removed, c.same), (1, 1, 1, 5));
@@ -305,7 +305,7 @@ fn a_file_revision_is_shown_and_compared() {
         "a file's store holds all its objects (reloaded, not synced)"
     );
     // Another file in its place.
-    app.revision_from_file(0, &revisions("oznitelik.kcad"));
+    app.revision_from_file(0, &crate::files_testing::drawing_file(revisions("oznitelik.kcad")));
     let r = app
         .cad.split
         .as_ref()

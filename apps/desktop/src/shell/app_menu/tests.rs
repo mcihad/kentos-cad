@@ -98,10 +98,10 @@ fn the_line_says_where_the_drawing_is_kept() {
     let mut app = app_with_drawing();
     assert_eq!(app.save_where(), "İlk kayıtta yer sorulur");
     let dir = scratch("menu-lines");
-    let path = saved(&dir, "Ada 1244.kcad", 0);
+    let path = saved(&dir, "Ada 1244.dxf", 0);
     let task = app.start_opening(path, crate::opening::Purpose::File);
     drive(&mut app, task);
-    assert_eq!(app.save_where(), "Ada 1244.kcad");
+    assert_eq!(app.save_where(), "Ada 1244.dxf");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -114,14 +114,14 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     key(&mut app, Named::ArrowUp);
     assert_eq!(
         state(&app).focus,
-        Some(Focus::Nav(7)),
-        "round to Proje ayarları"
+        Some(Focus::Nav(11)),
+        "round to Çizimi kapat"
     );
-    // Down to İçe aktar: its formats show on the right.
+    // Down to İçe aktar (Seçimi dosyaya kaydet is passed: nothing is selected): its formats show on the right.
     for _ in 0..5 {
         key(&mut app, Named::ArrowDown);
     }
-    assert_eq!(state(&app).focus, Some(Focus::Nav(4)));
+    assert_eq!(state(&app).focus, Some(Focus::Nav(5)));
     assert_eq!(state(&app).pane, Pane::Import);
     key(&mut app, Named::ArrowRight);
     assert_eq!(state(&app).focus, Some(Focus::Pane(0)), "DWG");
@@ -136,7 +136,7 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     key(&mut app, Named::ArrowDown);
     assert_eq!(state(&app).focus, Some(Focus::Pane(0)), "round to DWG");
     key(&mut app, Named::ArrowLeft);
-    assert_eq!(state(&app).focus, Some(Focus::Nav(4)), "back to İçe aktar");
+    assert_eq!(state(&app).focus, Some(Focus::Nav(5)), "back to İçe aktar");
     // Enter on a command row runs it.
     for _ in 0..4 {
         key(&mut app, Named::ArrowUp);
@@ -150,8 +150,8 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
 #[test]
 fn a_recent_file_opens_again_and_a_missing_one_leaves_the_list() {
     let dir = scratch("menu-recent");
-    let path = saved(&dir, "Ada 1244.kcad", 0);
-    let gone = dir.join("taşındı.kcad");
+    let path = saved(&dir, "Ada 1244.dxf", 0);
+    let gone = dir.join("taşındı.dxf");
     let (mut app, _) = App::boot(None);
     app.recent.add(&path, "13 nesne · TUREF / TM36".into());
     app.recent.add(&gone, "2 nesne · TUREF / TM36".into());
@@ -176,7 +176,7 @@ fn a_recent_file_opens_again_and_a_missing_one_leaves_the_list() {
 #[test]
 fn a_recent_file_asks_about_unsaved_work_first() {
     let dir = scratch("menu-unsaved");
-    let path = saved(&dir, "Ada 1244.kcad", 2);
+    let path = saved(&dir, "Ada 1244.dxf", 2);
     let mut app = app_with_drawing();
     let doc = app.document.as_mut().expect("a drawing");
     doc.model.set_name("Değişen çizim");
@@ -209,8 +209,8 @@ fn a_recent_file_asks_about_unsaved_work_first() {
 #[test]
 fn opened_and_saved_files_go_first_in_the_recent_files() {
     let dir = scratch("menu-remember");
-    let a = saved(&dir, "a.kcad", 0);
-    let b = saved(&dir, "b.kcad", 2);
+    let a = saved(&dir, "a.dxf", 0);
+    let b = saved(&dir, "b.dxf", 2);
     let (mut app, _) = App::boot(None);
     let task = app.start_opening(a.clone(), crate::opening::Purpose::File);
     drive(&mut app, task);
@@ -222,7 +222,7 @@ fn opened_and_saved_files_go_first_in_the_recent_files() {
     assert_eq!(list[1].path, a);
     assert_eq!(list[1].info, "13 nesne · TUREF / TM36");
     // Farklı kaydet writes another file: it comes first.
-    let c = dir.join("c.kcad");
+    let c = dir.join("c.dxf");
     app.picker = Picker::File(c.clone());
     let task = app.update(Message::Run("file.saveAs"));
     drive(&mut app, task);
@@ -264,12 +264,12 @@ fn screens() {
             .settings
             .choose(&[("appearance.theme", serde_json::Value::from(mode))]);
         app.apply_settings();
-        let path = saved(&dir, "Ornek_1244-1249_Ada.kcad", 0);
+        let path = saved(&dir, "Ornek_1244-1249_Ada.dxf", 0);
         let task = app.start_opening(path, crate::opening::Purpose::File);
         drive(&mut app, task);
         for (name, info) in [
-            ("Kadıköy imar.kcad", "412 nesne · TUREF / TM30"),
-            ("Tevhit 118 ada.kcad", "86 nesne · TUREF / TM36"),
+            ("Kadıköy imar.dxf", "412 nesne · TUREF / TM30"),
+            ("Tevhit 118 ada.dxf", "86 nesne · TUREF / TM36"),
         ] {
             app.recent.add(&dir.join(name), info.into());
         }

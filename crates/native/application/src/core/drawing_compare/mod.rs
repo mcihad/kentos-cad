@@ -20,7 +20,6 @@ use kentos_geometry_core::ops::compare::{Attrs, Matching, Member, Settings, Stat
 use crate::ExecutionContext;
 use crate::checks::{Stop, error};
 use crate::codes;
-use crate::file_import_block::read_drawing;
 
 mod candidates;
 mod project;
@@ -363,7 +362,7 @@ pub(crate) fn other_state(
                 return Err(Stop::failed(error(
                     codes::INVALID_FILE_PATH,
                     format!(
-                        "“{path}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.kcad)."
+                        "“{path}” mutlak bir dosya yolu değil; dosyanın tam yolunu verin (/klasör/ad.dwg)."
                     ),
                     Some(format!("{prefix}.path")),
                 )));
@@ -378,21 +377,15 @@ pub(crate) fn other_state(
             let unreadable = |why: String| {
                 Stop::failed(error(
                     codes::IMPORT_UNREADABLE,
-                    format!(
-                        "{} bir KentOS çizimi olarak okunamadı: {why}",
-                        file_name(path)
-                    ),
+                    format!("{} çizim olarak okunamadı: {why}", file_name(path)),
                     Some(format!("{prefix}.path")),
                 ))
             };
-            let snapshot = read_drawing(&bytes).map_err(unreadable)?;
+            let snapshot = crate::cad_own::drawing(&bytes, p).map_err(unreadable)?;
             let drawing = Document::from_snapshot_v2(snapshot).map_err(|why| {
                 Stop::failed(error(
                     codes::IMPORT_UNREADABLE,
-                    format!(
-                        "{} bir KentOS çizimi olarak okunamadı: {why}",
-                        file_name(path)
-                    ),
+                    format!("{} çizim olarak okunamadı: {why}", file_name(path)),
                     Some(format!("{prefix}.path")),
                 ))
             })?;

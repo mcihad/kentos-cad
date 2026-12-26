@@ -1,4 +1,7 @@
-# KCAD v2: KentOS proje dosyası (`.kcad`) bayt spesifikasyonu
+# KCAD v2: KentOS belgesinin iç kodlaması
+
+> `.kcad` diye bir kullanıcı dosyası yoktur ([ADR 9502](../adr/dosya-bicimleri.md)). Bu kodlama, Kaydet'in yazdığı DWG ve
+> DXF'in taşıdığı KentOS belgesinin, kurtarma kopyasının ve sınama örneklerinin (`fixtures/**/*.kcad`) baytlarıdır.
 
 - **Sürüm:** kap 2.0, belge şeması 2 (yazıcı gerektiğinde 3–18 yazar, §6.1), KentOS CBOR profili 1.
 - **Durum:** kabul edildi (2026-09-26, [ADR 0025](../adr/dosya-bicimleri.md)). Yön [ADR 0011](../adr/dosya-bicimleri.md)'den, kimlikler [ADR 0014](../adr/cekirdek-belge.md)'ten gelir.

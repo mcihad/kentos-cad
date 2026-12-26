@@ -25,7 +25,8 @@ fn sweep(file: CadFile, name: &str) -> Vec<String> {
     let next = std::sync::atomic::AtomicUsize::new(0);
     let wrong = std::sync::Mutex::new(Vec::new());
     let one = |path: &Path| -> Result<(), String> {
-        let was = Session::open(path).map_err(|e| format!("açılmadı: {e}"))?;
+        let was = Session::from_bytes(&std::fs::read(path).expect("the sample"))
+            .map_err(|e| format!("açılmadı: {e}"))?;
         let snapshot = was.document().to_snapshot_v2();
         let kcad = kentos_kcad::encode(&snapshot).map_err(|e| format!("kcad: {e}"))?;
         let made = make(
@@ -96,7 +97,7 @@ fn sample(name: &str) -> Session {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../fixtures/kcad/v2")
         .join(name);
-    Session::open(&path).expect("the sample")
+    Session::from_bytes(&std::fs::read(&path).expect("the sample")).expect("the sample")
 }
 
 #[test]

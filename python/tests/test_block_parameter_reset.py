@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class BlockParameterReset(unittest.TestCase):
     def test_named_and_catalog_resets_preserve_unrelated_visibility_and_undo(self):
-        doc = cad.Document.open(ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad")
+        doc = cad.Document.from_bytes((ROOT / "fixtures/kcad/v2/dynamic-blocks.kcad").read_bytes())
         uid = next(doc.entities()).uid
         cad.blocks.parameters(doc, operation="set", uids=[uid],
                               values={"Genişlik": 1.05, "Görünüş": "Sade"})

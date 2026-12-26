@@ -9,6 +9,7 @@ fn request(server: &mut Server, method: &str, mut params: Value) -> Value {
         .clone()
 }
 fn call(server: &mut Server, name: &str, args: Value) -> Value {
+    let args = crate::with_files(args);
     let r = request(server, "tools/call", json!({"name":name,"arguments":args}));
     assert_eq!(r["resultType"], "complete", "{r}");
     r

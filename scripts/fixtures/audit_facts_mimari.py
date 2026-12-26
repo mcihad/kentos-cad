@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The architecture drawing of the audit facts' second slice (docs/adr/8057 §39): a small synthetic two-storey building
-drawn with KentOS's own commands (``kentos.cad``), saved as fixtures/audit-facts/v1/mimari.kcad. Its facts are measured
+drawn with KentOS's own commands (``kentos.cad``), kept as fixtures/audit-facts/v1/mimari.kcad. Its facts are measured
 by ``kentos_processing::audit_facts`` and kept byte for byte in mimari.json (that test writes them).
 
 - Storeys: Zemin kat (±0.00) and 1. kat (+3.00), 3 m each.
@@ -18,7 +18,7 @@ Names are generic; no real person, place or address.
 storeys of a 60 m corridor, each with its two escape stairs' rooms, two four-room flats and eight offices.
 
     python3 scripts/fixtures/audit_facts_mimari.py               # with kentos.cad on the path (.run/py)
-    python3 scripts/fixtures/audit_facts_mimari.py --mid plan.kcad
+    python3 scripts/fixtures/audit_facts_mimari.py --mid plan.dxf
 """
 
 from __future__ import annotations
@@ -67,7 +67,7 @@ def storey(doc: cad.Document, layer: str, level: str) -> list[str]:
 
 
 def main() -> int:
-    doc = cad.Document.new("Denetim olguları — mimari", workspace="cad", cad_work="architecture")
+    doc = cad.Document.new("Denetim olguları — mimari")
     layer = doc.active_layer
     doc.run("cad.settings.set", {"arch": {"levels": [
         {"id": "zemin", "name": "Zemin kat", "elevation": 0.0, "height": 3.0},
@@ -129,8 +129,9 @@ def main() -> int:
         (k[4], 2.0, 1.0), (k[4], 8.0, 1.0), (k[5], 12.0, 0.9),
         (k[7], 2.0, 0.9), (k[8], 2.0, 0.9),
     ])
-    saved = doc.save(OUT)
-    print(f"{saved.path}: {saved.bytes} bayt")
+    # The sample is the document itself, as the other samples; no drawing file.
+    OUT.write_bytes(doc.to_bytes())
+    print(f"{OUT}: {OUT.stat().st_size} bayt")
     return 0
 
 
@@ -138,7 +139,7 @@ def mid(out: Path) -> int:
     """Eight storeys of 19 rooms: two escape stairs' rooms at the west end of a 60 m corridor, two flats of four rooms
     in a row south of it (their doors from the corridor into the first room, inner doors between), eight offices north
     of it."""
-    doc = cad.Document.new("Denetim olguları — orta boy", workspace="cad", cad_work="architecture")
+    doc = cad.Document.new("Denetim olguları — orta boy")
     layer = doc.active_layer
     levels = [{"id": f"k{i}", "name": f"{i}. kat", "elevation": 3.0 * i, "height": 3.0} for i in range(8)]
     doc.run("cad.settings.set", {"arch": {"levels": levels}})

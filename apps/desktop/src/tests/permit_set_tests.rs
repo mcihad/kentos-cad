@@ -125,8 +125,7 @@ fn a_permit_set_is_made_from_the_drawing_and_published_as_pdf_a_named_by_ek_2() 
     let mut app = building();
     if let Some(out) = std::env::var_os("KENTOS_PERMIT_OUT") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        let bytes = kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes");
-        std::fs::write(std::path::Path::new(&out).join("ruhsat.kcad"), bytes).expect("written");
+        crate::document::write(&doc.to_snapshot_v2(), &std::path::Path::new(&out).join("ruhsat.dxf")).expect("written");
     }
     {
         let doc = &app.document.as_ref().expect("a drawing").model;

@@ -72,7 +72,7 @@ class Case:
         setup_text = re.sub(r"\$tmp:([^\s\"]+)", lambda m: json.dumps(str(TMP / m.group(1)))[1:-1], setup_text)
         if setup.get("version") == 2:
             # A drawing of the file's v2 form carries its objects' persistent ids (docs/adr/0576 §3): written by the
-            # independent KCAD v2 writer, then opened as a file.
+            # independent writer of the KentOS document.
             import sys
 
             sys.path.insert(0, str(ROOT / "scripts/fixtures"))
@@ -194,8 +194,8 @@ class Case:
                 if "returns" in step:
                     assert label == step["returns"], f"{at}: returned {label!r}"
             elif op == "reopen":
-                # The project saved as a .kcad file and opened again: what follows runs on what the
-                # file keeps, the undo chain gone.
+                # The project's document written and read again: what follows runs on what it keeps, the undo
+                # chain gone.
                 self.doc = cad.Document.from_bytes(self.doc.to_bytes())
                 before = self.doc.revision
             elif op == "captureRevision":
@@ -724,8 +724,6 @@ class CommandCases(unittest.TestCase):
                     from preflight_cases import run_fixture
                 elif fixture['command']=='file.package':
                     from file_package_cases import run_fixture
-                elif fixture['command']=='file.recover':
-                    from file_recover_cases import run_fixture
                 else:
                     # Recorded, not failed at once: a failure here stopped the loop and every file after this one in
                     # order went unchecked (the road.* files, behind file.package, for a while).

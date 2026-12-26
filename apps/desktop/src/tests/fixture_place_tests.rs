@@ -386,14 +386,10 @@ fn a_bathroom_s_fixture_zones_are_found_taken_by_a_fixture_and_a_door() {
         let zone = doc.fixture_zone(&wc_insert).expect("its zone");
         assert!((depth(zone) - 1.14).abs() < 1e-9, "{zone:?}");
     }
-    // `KENTOS_M25_KCAD=path` keeps the bathroom for the real window.
-    if let Ok(path) = std::env::var("KENTOS_M25_KCAD") {
+    // `KENTOS_M25_DXF=path` keeps the bathroom for the real window.
+    if let Ok(path) = std::env::var("KENTOS_M25_DXF") {
         let doc = &app.document.as_ref().expect("a drawing").model;
-        std::fs::write(
-            path,
-            kentos_kcad::encode(&doc.to_snapshot_v2()).expect("encodes"),
-        )
-        .expect("kept");
+        crate::document::write(&doc.to_snapshot_v2(), std::path::Path::new(&path)).expect("kept");
     }
     let audit = command(&mut app, "cad.arch.audit", json!({"checks": ["fixtures"]}));
     let findings = audit["output"]["findings"]

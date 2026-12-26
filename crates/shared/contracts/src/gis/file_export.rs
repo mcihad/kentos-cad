@@ -22,7 +22,7 @@ pub const FILE_EXPORT_TABLE_VERSION: u32 = 1;
 pub const FILE_EXPORT_BLOCK_VERSION: u32 = 1;
 
 /// Input of `file.export.block` v1 (docs/adr/0316 §3): a block's objects, or the objects named by their
-/// persistent ids, as a new `.kcad` drawing with the layers, blocks, styles, library items and settings they use;
+/// persistent ids, as a new DWG or DXF drawing with the layers, blocks, styles, library items and settings they use;
 /// `base` (a block's own base point by default) goes to the drawing's origin. Refusals, in order:
 /// `invalid_file_path`, `file_exists`, `no_block` (neither `block` nor `uids`), `unknown_block`, `invalid_uid`,
 /// `entity_not_found`, `nothing_to_export` (a block without objects), `not_finite` (`base`), `file_unwritable`.
@@ -30,7 +30,7 @@ pub const FILE_EXPORT_BLOCK_VERSION: u32 = 1;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct ExportBlock {
-    /// The file to write, an absolute path (`.kcad`).
+    /// The file to write, an absolute path (`.dwg` or `.dxf`).
     pub path: String,
     /// The block, by id.
     #[serde(default, skip_serializing_if = "Option::is_none")]

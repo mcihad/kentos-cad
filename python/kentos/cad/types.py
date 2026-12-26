@@ -1027,7 +1027,7 @@ class CadWork(_StrEnum):
 
     - ``architecture``: Mimari proje: buildings, floor plans, sections and elevations.
     - ``map``: Harita / imar planı: site plans, zoning, surveys and infrastructure.
-    - ``road``: Yol projesi: terrain, alignments, profiles, sections and earthworks (`.kcad` schema 158).
+    - ``road``: Yol projesi: terrain, alignments, profiles, sections and earthworks.
     """
     ARCHITECTURE = "architecture"
     MAP = "map"
@@ -1671,7 +1671,7 @@ DimensionSetTightName = Literal["keep", "shift"]
 
 
 class DimensionStyle(_StrEnum):
-    """A dimension's kind (none: aligned). The last five came with KCAD schema 9
+    """A dimension's kind (none: aligned). The last five came with document schema 9
     (docs/adr/0147): what `a`, `b`, `c`, `offset`, `angle`, `za` and `zb`
     mean for each is the ADR's table.
 
@@ -1685,7 +1685,7 @@ class DimensionStyle(_StrEnum):
     - ``jogged``: Kırıklı yarıçap: the radius about `a` through `b`, drawn from `c`.
     - ``azimuth``: Semt: the direction from `a` to `b`, from north clockwise.
     - ``slope``: Eğim: the slope between `a` at `za` and `b` at `zb`.
-    - ``centerMark``: Merkez işareti (KCAD schema 62, docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`
+    - ``centerMark``: Merkez işareti (docs/adr/0322): the cross at the centre `a` of the curve through `b`, `height`
     - ``centerLine``: Eksen çizgisi (docs/adr/0322): the axis between two straight edges, from `a` to `b` (the middles of their
     - ``elevation``: Kot (docs/adr/0322): the elevation `za` of the point `a`, its mark on `a` and its value on the shoulder at `b`.
     """
@@ -3022,8 +3022,7 @@ class LeaderArrow(_StrEnum):
     """A leader's arrowhead other than the filled triangle (Dolu üçgen,
     Closed filled), which is no value but the field's absence: a
     leader has one spelling (docs/adr/0146 §1). The first three are the
-    first leaders'; the others the DXF arrowheads (docs/adr/0205 §7, `.kcad`
-    schema 30).
+    first leaders'; the others the DXF arrowheads (docs/adr/0205 §7).
 
     - ``open``: Açık ok: the filled triangle's two sides (Open).
     - ``dot``: Dolu nokta: a filled dot (Dot).
@@ -5421,7 +5420,7 @@ class ScheduleField(_StrEnum):
     - ``railingFinish``
     - ``doors``
     - ``windows``
-    - ``code``: An opening's type's joinery code (docs/adr/8028; KCAD schema 220): grouped by it, the joinery list.
+    - ``code``: An opening's type's joinery code (docs/adr/8028): grouped by it, the joinery list.
     - ``attr``: The attribute the column's `attr` names.
     - ``floorFinish``: A space's finishes (docs/adr/0733 §3): its floor's, its base's (the skirting's), its walls' and its ceiling's.
     - ``baseboard``: A space's baseboard: its perimeter less the passages along it (docs/adr/0722 §5).
@@ -5436,9 +5435,9 @@ class ScheduleField(_StrEnum):
     - ``gross``: A space's unit's gross area: its own rooms and its share.
     - ``tracks``: A three- or four-leaf sliding door's or window's tracks and its leaves' layout, fixed O and sliding X from its
     - ``unitKind``: A unit's kind (Bağımsız bölüm, Ortak alan, Dış alan), its building's and its wing's names, its recorded area and
-    - ``paiyNet``: Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029; `.kcad` schema 221): its
-    - ``nature``: Kat irtifakı (docs/adr/8031; `.kcad` schema 223): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:
-    - ``sillFinish``: Mahal listesi (docs/adr/8038; `.kcad` schema 228; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window
+    - ``paiyNet``: Planlı Alanlar İmar Yönetmeliği 4's areas of a units schedule's group (docs/adr/8029): its
+    - ``nature``: Kat irtifakı (docs/adr/8031): a units schedule's group's nature (Kat Mülkiyeti Kanunu 12/a:
+    - ``sillFinish``: Mahal listesi (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): a space's window
     """
     NUMBER = "number"
     TYPE = "type"
@@ -6727,7 +6726,7 @@ class UnitKind(_StrEnum):
     - ``unit``: Bağımsız bölüm: a flat, a shop, an office; its own spaces summed for it alone.
     - ``common``: Ortak alan: a shared corridor, stairs, a shaft; summed apart, never into a unit's total.
     - ``outdoor``: Dış alan: a garden, a car park; summed apart.
-    - ``annex``: Eklenti (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,
+    - ``annex``: Eklenti (docs/adr/8031; Kat Mülkiyeti Kanunu 2/a, 6): a place outside an independent unit,
     """
     UNIT = "unit"
     COMMON = "common"
@@ -10781,7 +10780,7 @@ class AlignmentDef(_Model):
     Attributes:
         id: Unique in the project; what a profile, a corridor or a parallel axis names.
         name: Its name (“Ana aks”), unique in the project.
-        design_speed: The road's design speed (proje hızı, km/h, KCAD schema 193): what its curves are designed for
+        design_speed: The road's design speed (proje hızı, km/h): what its curves are designed for
             and the V of a curve's data on the plan (KGM 2019 şartname s. 5: “Yatay kurblar proje hızına göre
             seçilmelidir”; the 2024 sample sheets write `V = 80`). A PI's own `speed` stands for its curve. A parallel axis
             has its source's. Unit: km/h.
@@ -10789,7 +10788,7 @@ class AlignmentDef(_Model):
         offset_of: A parallel axis's source; absent for an alignment of its own.
         pis: Its start, PIs and end; empty for a parallel axis.
         revision: Grows by one with every change of its geometry or km; absent: 0. Unit: version.
-        start_place: Where the road leads beyond its start (KCAD schema 194): the place KGM's 2024 sample sheets name
+        start_place: Where the road leads beyond its start: the place KGM's 2024 sample sheets name
             on a red arrow at the plan's end toward it ("← KAMAN"). At most 80 characters. A parallel axis has its source's.
         stationing: Its km; absent: from 0 with no equation. A parallel axis has its source's.
     """
@@ -10869,10 +10868,9 @@ class AlignmentPi(_Model):
         id: Unique in the alignment; the elements' ids come from it (`p3/kurp`).
         x: Unit: m.
         y: Unit: m.
-        ove: The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs (KCAD
-            schema 192): both curves turn the same way, of different radii, with no clothoid on the side they share.
+        ove: The curve runs into the next PI's through an ove clothoid whose A is solved on the PIs: both curves turn the same way, of different radii, with no clothoid on the side they share.
         radius: The curve's radius; absent or 0: no curve (a kink). Unit: m.
-        speed: The design speed at this PI's curve (km/h), when it is not the alignment's (KCAD schema 193):
+        speed: The design speed at this PI's curve (km/h), when it is not the alignment's:
             KGM's 2019 sample sheets write V=110 for one curve and V=50 for a junction's on the same road. Unit: km/h.
         spiral_in: The entry clothoid's length; absent or 0: none. Unit: m.
         spiral_out: The exit clothoid's length; absent or 0: none. Unit: m.
@@ -12336,7 +12334,7 @@ class ArchInfo(_Model):
     """What every architectural object carries beside its geometry (`CAD-ARCH-03`): its level (by the project level's
     id), phase, construction status and discipline; absent fields are not said.
     Attributes:
-        element_type: The project's element type it follows (docs/adr/8106; `.kcad` Mimari data 19): a column's, beam's, slab's,
+        element_type: The project's element type it follows (docs/adr/8106): a column's, beam's, slab's,
             roof's, railing's or stair's, the version it took and the fields it keeps its own value of. Absent: none.
         exit: A stair's emergency exit role (docs/adr/8068, EK-6 `FireExit`), or a roof's as an escape route (docs/adr/8090,
             BYKHY Ek-3/B 4-a); absent: unknown (missing).
@@ -12508,7 +12506,7 @@ class ArchModule(_Model):
     its instances, broken, and no members.
     Attributes:
         version: Unit: count.
-        runs: Its kitchen runs (docs/adr/8050 §5, KCAD 245).
+        runs: Its kitchen runs (docs/adr/8050 §5).
     """
     id: str
     name: str
@@ -12781,57 +12779,57 @@ class ArchSettings(_Model):
     Attributes:
         active_level: Etkin kat when the drawing was saved (docs/adr/0720 §1): the level it opens on, by its id; null: Katsız (no
             level). Absent: its ground level (the one at elevation 0, else its first).
-        audit_exceptions: Mimari denetim's findings left on purpose (docs/adr/0732 §3, KCAD 130), in the order they were marked.
-        color_plan: Mahal renk planı (docs/adr/8176; `.kcad` Mimari data 44): the plan's rooms filled by a scheme's colours. Absent:
+        audit_exceptions: Mimari denetim's findings left on purpose (docs/adr/0732 §3), in the order they were marked.
+        color_plan: Mahal renk planı (docs/adr/8176): the plan's rooms filled by a scheme's colours. Absent:
             none.
-        cut_height: The plan's cut height above each level's floor, metres (docs/adr/8012, KCAD 217): what crosses it is cut, a
+        cut_height: The plan's cut height above each level's floor, metres (docs/adr/8012): what crosses it is cut, a
             window over it is seen from above, dashed; absent: [`crate::PLAN_CUT_HEIGHT`] (1.10). A new Mimari project
             writes 1.20 (İTÜ, Teknik Çizim İlkeleri: 1.20–1.50). Unit: length.
-        deliveries: Teslim kaydı (docs/adr/8099; `.kcad` Mimari data 17): each package that went to an authority and what came back,
+        deliveries: Teslim kaydı (docs/adr/8099): each package that went to an authority and what came back,
             in the order they went. Empty: none recorded.
-        element_types: Eleman tipleri (docs/adr/8106; `.kcad` Mimari data 19): the project's column, beam, slab, roof, railing and
+        element_types: Eleman tipleri (docs/adr/8106): the project's column, beam, slab, roof, railing and
             stair types, in the order they were made. Empty: none.
         form_answers: Kontrol formunun cevapları (docs/adr/8077; arch data 1): the author's answers to the model quality control form's
             questions KentOS leaves to them (EK-9 Tablo 9.1: the file size, the development level, the area tables), each
             with its note, by question; the printed form and the BIM package read them. Empty: none given.
-        layout: Yapı nizamı (docs/adr/8141; `.kcad` Mimari data 28): the building's layout the plan sets (PAİY 4/1-pppp), as
+        layout: Yapı nizamı (docs/adr/8141): the building's layout the plan sets (PAİY 4/1-pppp), as
             PAİY 5/6 reads the TAKS and BYKHY 26/4 and 28/3 their scope by it. Absent: not said (where the plan sets none,
             ayrık applies, PAİY 8/5: the architect says so).
         level_view: Kat görünümü when the drawing was saved (docs/adr/0720 §1), the one it opens with; absent: Bütün katlar.
-        line_groups: How the plan's lines are weighted (docs/adr/8013, KCAD 218): `byScale` takes the line group of the scale the
+        line_groups: How the plan's lines are weighted (docs/adr/8013): `byScale` takes the line group of the scale the
             plan is drawn at (TS 88-23 / ISO 128-23 Tablo 2: 1:200 0.25, 1:100 0.35, 1:50 0.5, 1:20 0.7 mm for the wide
             line, the narrow one half), each object's pen read as its 1:50 width; `own` or absent draws every object at its
             own pen whatever the scale. A new Mimari project writes `byScale`.
-        local_rules: Yerel imar yönetmeliği (docs/adr/8034; `.kcad` schema 225): the municipality's regulation Mimari denetim's
+        local_rules: Yerel imar yönetmeliği (docs/adr/8034): the municipality's regulation Mimari denetim's
             Mevzuat group reads over Planlı Alanlar İmar Yönetmeliği. Absent: the national regulation alone.
-        materials: The project's building materials (docs/adr/0785, KCAD 150), in the order they were made.
-        modules: The project's room modules and their instances (docs/adr/0775, KCAD 142).
-        opening_types: The project's door and window types (docs/adr/0772, KCAD 137), in the order they were made.
-        option_combos: The project's combinations of its sets' options (docs/adr/0808, KCAD 154): named proposals a view may show.
-        options: The project's design option sets (docs/adr/0788, KCAD 153): alternatives for a part of the plan, one primary.
+        materials: The project's building materials (docs/adr/0785), in the order they were made.
+        modules: The project's room modules and their instances (docs/adr/0775).
+        opening_types: The project's door and window types (docs/adr/0772), in the order they were made.
+        option_combos: The project's combinations of its sets' options (docs/adr/0808): named proposals a view may show.
+        options: The project's design option sets (docs/adr/0788): alternatives for a part of the plan, one primary.
         performance: Yangın ve performans (docs/adr/8068; arch data 1): the building's declared fire protection class (EK-6 Tablo
             6.7 `FireProtectionClass`). Absent: none declared.
         phase_view: The phases the drawing shows (docs/adr/0346 §2, schema 82); absent: all, as they are.
-        plan_notes: Plan notları (docs/adr/8084; `.kcad` Mimari data 11): the parcel's plan notes that give a value the regulation's
+        plan_notes: Plan notları (docs/adr/8084): the parcel's plan notes that give a value the regulation's
             rules read over the municipality's and the national one (PAİY 69/3), as the architect writes them from the
             plan, each with where it stands. Empty: none given.
-        program: The building's program (docs/adr/0773, KCAD 140): buildings, wings, units and the design brief.
-        site: Vaziyet planı (docs/adr/8032; `.kcad` schema 224): the parcel's boundary, its edges' kinds and setbacks, the
+        program: The building's program (docs/adr/0773): buildings, wings, units and the design brief.
+        site: Vaziyet planı (docs/adr/8032): the parcel's boundary, its edges' kinds and setbacks, the
             absolute elevation of ±0.00 and the setback line the document keeps. Absent: none given.
         space_method: The method new spaces are measured by (docs/adr/0342 §1): the office's profile; absent: net.
         space_names: Suggested room names in project order. Free text and existing rooms remain unchanged.
         space_number_prefixes: Level id -> room number prefix. Applying `prefix + 001` is an explicit tool choice.
         space_usages: Suggested room usages in project order, never a mandatory classification.
-        sprinklers: Yağmurlama sistemi (docs/adr/8035; `.kcad` schema 226): the building has an automatic sprinkler system, so the
+        sprinklers: Yağmurlama sistemi (docs/adr/8035): the building has an automatic sprinkler system, so the
             fire regulation's sprinklered escape distances are read (BYKHY Ek-5/B, 48/2). Absent: none.
-        structure: Taşıyıcı sistem (docs/adr/8094; `.kcad` Mimari data 15): the building's structural system as the project
+        structure: Taşıyıcı sistem (docs/adr/8094): the building's structural system as the project
             declares it and whether it holds traditional architectural elements; Planlı Alanlar İmar Yönetmeliği 22/1-m and
             28/1-d read a traditional cut stone masonry building of up to three storeys. Absent: not said.
-        underlays: Altlık modeller (docs/adr/8101; `.kcad` Mimari data 18): other disciplines' IFC models shown read-only under the
+        underlays: Altlık modeller (docs/adr/8101): other disciplines' IFC models shown read-only under the
             drawing, by their files. Empty: none.
-        zone: Bölge (docs/adr/8085; `.kcad` Mimari data 12): what the parcel's plan uses its area for, as PAİY 28/1 reads a
+        zone: Bölge (docs/adr/8085): what the parcel's plan uses its area for, as PAİY 28/1 reads a
             storey's height by it (a, b, c, ç). Absent: not said; a dwelling's project is read in a dwelling area.
-        zoning: İmar durumu (docs/adr/8030; `.kcad` schema 222): the parcel's area and the plan's coefficients the floor area
+        zoning: İmar durumu (docs/adr/8030): the parcel's area and the plan's coefficients the floor area
             ratio and the coverage are read against. Absent: none given.
     """
     active_level: str | None | Unset = UNSET
@@ -16741,9 +16739,9 @@ class BuildingPerformance(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class BuildingProgram(_Model):
-    """A building's program (docs/adr/0773, `.kcad` schema 138).
+    """A building's program (docs/adr/0773).
     Attributes:
-        land_total: Arsa payı paydası (docs/adr/8031; `.kcad` schema 223): the whole the land shares are written over; none: the
+        land_total: Arsa payı paydası (docs/adr/8031): the whole the land shares are written over; none: the
             parcel's area in whole m² when the project has a zoning, else the units' weighted areas in whole m² summed. Unit: count.
         share_rule: How the common areas are shared out to the independent units (docs/adr/0784 §2); none: they are not.
         shared: The levels two or more buildings span, each with the building it counts as a storey of (docs/adr/8072 §1).
@@ -19964,7 +19962,7 @@ class CorridorRefineDef(_Model):
 @dataclass(kw_only=True, slots=True)
 class CorridorRegionDef(_Model):
     """A corridor's region: the alignment's stations it spans (m) and its template; and an optional
-    slope transition (KCAD schema 178): over its first `transition` m the sides' cut and fill slopes go
+    slope transition: over its first `transition` m the sides' cut and fill slopes go
     linearly from the region before's template's to its own. The region before ends where it starts.
     Attributes:
         from_: Unit: m.
@@ -22150,7 +22148,7 @@ class DimensionSet(_Model):
         height: Unit: length.
         look: The new members' starting template; existing members retain manual looks.
         edge: The straight edge of the wall's path measured: vertex `edge` to `edge + 1` (a closed wall's last edge back to
-            its first vertex; docs/adr/0700). None: a two-point wall's only edge, as before (KCAD schema 113). Unit: count.
+            its first vertex; docs/adr/0700). None: a two-point wall's only edge, as before. Unit: count.
         scales: The sheets' scales (1:n) the members are drawn at too, as large on paper as at the drawing's own, ascending
             (docs/adr/0730 §1); none: the recipe leaves the members' annotative representations alone. Unit: scale.
         span: A façade or a space measured along a direction (docs/adr/0729); none: one wall's edge (docs/adr/0695/0700).
@@ -28722,12 +28720,12 @@ class ExchangeRow(_Model):
 @dataclass(kw_only=True, slots=True)
 class ExportBlock(_Model):
     """Input of `file.export.block` v1 (docs/adr/0316 §3): a block's objects, or the objects named by their
-    persistent ids, as a new `.kcad` drawing with the layers, blocks, styles, library items and settings they use;
+    persistent ids, as a new DWG or DXF drawing with the layers, blocks, styles, library items and settings they use;
     `base` (a block's own base point by default) goes to the drawing's origin. Refusals, in order:
     `invalid_file_path`, `file_exists`, `no_block` (neither `block` nor `uids`), `unknown_block`, `invalid_uid`,
     `entity_not_found`, `nothing_to_export` (a block without objects), `not_finite` (`base`), `file_unwritable`.
     Attributes:
-        path: The file to write, an absolute path (`.kcad`).
+        path: The file to write, an absolute path (`.dwg` or `.dxf`).
         base: The point that goes to the drawing's origin; a block's base point by default, none for objects. Unit: length.
         block: The block, by id.
         overwrite: Write over a file that is there.
@@ -29448,7 +29446,7 @@ class ExtractionRecipe(_Model):
         columns: The columns, in order; at least one, at most [`MAX_EXTRACT_COLUMNS`].
         blocks: The blocks whose inserts are taken, by name (Turkish case folded as block names are); none named: every block.
         current: The open drawing is read (default yes).
-        drawings: Other drawings read (read only: never saved nor changed): `.kcad` or KentOS JSON paths, absolute or from the
+        drawings: Other drawings read (read only: never saved nor changed): DWG or DXF paths, absolute or from the
             drawing's folder; each once, at most [`MAX_EXTRACT_DRAWINGS`].
         group: Alike rows one (Benzer satırları birleştir): rows whose word columns read the same, their quantities summed.
         join: A description table joined by a key (Dış veriyle eşle).
@@ -32383,15 +32381,15 @@ class HaulDef(_Model):
     """A mass haul diagram: an earthwork volume's mass ordinate against a balance line (m³), with a free
     haul distance (m; absent: none, every haul is overhaul) and borrow and waste sites.
     Attributes:
-        approved: Its plan as approved (KCAD schema 174): a plan read later against it says what changed.
+        approved: Its plan as approved: a plan read later against it says what changed.
         balance: Unit: volume.
-        barriers: What the haul road crosses (KCAD schema 171).
+        barriers: What the haul road crosses.
         cost: Its prices and the truck's payload.
         free: Unit: m.
         history: Its approvals that ended, oldest first, as they were: never changed nor removed.
-        network: Its haul road network, by which its sites off the road are reached (KCAD schema 175).
+        network: Its haul road network, by which its sites off the road are reached.
         revision: Unit: version.
-        unsuitable: The cut unsuitable for fill, by stations (KCAD schema 171).
+        unsuitable: The cut unsuitable for fill, by stations.
     """
     id: str
     name: str
@@ -32455,7 +32453,7 @@ class HaulDef(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class HaulNetworkDef(_Model):
-    """A mass haul diagram's haul road network (KCAD schema 175): the line and polyline objects on these
+    """A mass haul diagram's haul road network: the line and polyline objects on these
     layers are its roads; two join where an end of one lies within `connect` (m) of the other; a road joins the
     alignment where an end lies within `reach` (m) of its centre line (none: `connect`).
     Attributes:
@@ -32490,7 +32488,7 @@ class HaulSiteDef(_Model):
     Attributes:
         station: Unit: m.
         volume: Unit: volume.
-        at: Where it lies off the road, in plan (KCAD schema 175): it is reached along the diagram's haul
+        at: Where it lies off the road, in plan: it is reached along the diagram's haul
             road network, which says where it meets the alignment and how far; `station` is then that station as last
             written. None: on the road at `station`. Unit: length.
     """
@@ -33656,8 +33654,8 @@ class ImpactOwn(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ImportBlock(_Model):
-    """Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a `.kcad` drawing (v2, or v1 JSON), a DXF or a DWG
-    file taken in, as one undo step “Dosyadan blok: ad.kcad”: as one block (`drawing`: named `name`, else after the
+    """Input of `file.import.block` v1 (docs/adr/0316 §3, 0726 §2): a DXF or a DWG
+    file taken in, as one undo step “Dosyadan blok: ad.dwg”: as one block (`drawing`: named `name`, else after the
     file; a name the drawing has gets “(2)”), or its blocks by name (`blocks`: `names`, every one when absent; a name
     the drawing has is kept, or with `replace` redefined: every insert shows the file's). The layers the objects are
     on come with them by path. A CAD file's numbers are in the unit it names, or `sourceUnit`; one that names none
@@ -34057,8 +34055,7 @@ class InsertEntity(Entity):
         annotative: Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part
             in; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale.
         arch: Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a
-            level view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema
-            131).
+            level view, a sheet's map and a phase view read them; absent: on no level, shown on every one.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
         attribute_places: Where this insert shows a movable attribute (docs/adr/0317 §1): its tag's text at this point of the
@@ -34738,50 +34735,6 @@ class JunctionLegDef(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class KcadRecovered(_Model):
-    """Output of `file.recover` v1.
-    Attributes:
-        target: The copy's path (written by an execute, unless the file was whole).
-        whole: The file read whole: nothing to recover, no copy written.
-        written: Whether this call wrote the copy.
-        container: What was wrong with the container, in words.
-        objects_read: The objects the file held (as far as it could be read), and how many came back. Unit: count.
-        objects_kept: Unit: count.
-        lost: Each part left out or put in place, the drawing's parts first, then the objects in the file's order.
-    """
-    target: str
-    whole: bool
-    written: bool
-    container: list[str]
-    objects_read: int
-    objects_kept: int
-    lost: list[RecoveredLoss]
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["target"] = self.target
-        out["whole"] = self.whole
-        out["written"] = self.written
-        out["container"] = list(self.container)
-        out["objectsRead"] = self.objects_read
-        out["objectsKept"] = self.objects_kept
-        out["lost"] = [e0.to_json() for e0 in self.lost]
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> KcadRecovered:
-        return cls(
-            target=data["target"],
-            whole=data["whole"],
-            written=data["written"],
-            container=list(data["container"]),
-            objects_read=data["objectsRead"],
-            objects_kept=data["objectsKept"],
-            lost=[RecoveredLoss.from_json(e0) for e0 in data["lost"]],
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class KeptAdjustedPoint(_Model):
     """A new point as adjusted: its name, its place (horizontal) or its height (height), its standard deviation (m).
     Attributes:
@@ -35399,7 +35352,7 @@ class LayerDerivation(_Model):
         at: When it ran, UTC (`2026-10-25T09:30:00Z`).
         environment: Where an extension's tool's code ran (`Python 3.12.13 · linux-x86_64`): its packages' binaries depend on it.
         extension: An extension's tool's extension as it ran (docs/adr/8057 §15, PY-TOOL-22): its id, version and package
-            digest, which name the code that made the layer. The KCAD file's GIS data version 1.
+            digest, which name the code that made the layer.
         parameters: The values it took, but its features inputs (they are `inputs`).
     """
     tool: str
@@ -36386,7 +36339,7 @@ class LayerTime(_Model):
         key: The attribute naming an object across its versions (Zamanı karşılaştır's key).
         recorded_end: The attribute holding when the version was superseded (its system time's end); empty: still current.
         recorded_start: The attribute holding when the object's version was recorded (its system time's start):
-            what was known on a day is the versions recorded by then and not yet superseded. `.kcad` schema 90.
+            what was known on a day is the versions recorded by then and not yet superseded.
     """
     start: str
     cumulative: bool | Unset = UNSET
@@ -39677,7 +39630,7 @@ class ModuleRow(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ModuleRun(_Model):
-    """A kitchen run a module holds (docs/adr/8050 §5, KCAD 245): its recipe about the definition's base
+    """A kitchen run a module holds (docs/adr/8050 §5): its recipe about the definition's base
     (`cad.casework.run`'s input without an expected revision), laid again by each instance with its matrix (a mirror
     turns its side and its single doors' hands over) among the instance's walls: each instance's run is a run of its own,
     following its own walls; its objects are the run's, not the module's members.
@@ -43432,7 +43385,7 @@ class OpeningType(_Model):
         width: The rough opening, metres (an opening's `width`). Unit: length.
         code: Its joinery code (docs/adr/8028; doğrama kodu, as Mimarlar Odası's and İTÜ's notes write it: K01 a door, GK01 a
             door in the building's outer wall, P01 a window, B01 a bare opening): the same on every opening of the type;
-            unique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none (KCAD schema 220).
+            unique in the project, case aside; at most 16 letters, digits, `-` or `.`. Absent: none.
         depth: Unit: length.
         fire_rating: Its fire resistance class (docs/adr/8068, EK-6 Tablo 6.25 `FireRating`): every opening of the type carries it
             unless it has its own. Absent: none (missing on a door).
@@ -43441,12 +43394,12 @@ class OpeningType(_Model):
         leaves: Unit: count.
         material: Its frame's and leaves' make (kasa ve kanat; docs/adr/8038, Planlı Alanlar İmar Yönetmeliği 57(29)): “PVC, 5
             odacıklı; çift camlı Low-E 4+16+4”, as the joinery list says it. One line, at most 200 letters; absent: not said
-            (KCAD schema 229).
+            .
         sill: Unit: elevation.
         source: Where it came from: the office library's name it was taken from; absent: made in this project.
         swing: Unit: deg.
         u_value: Its thermal transmittance, W/m²K (a window's Up; the maker's figure, TS EN ISO 10077): a window's above TS
-            825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said (KCAD schema 229). Unit: W/m2K.
+            825:2024's 1.8 is a finding (docs/adr/8038). Above 0, at most 10; absent: not said. Unit: W/m2K.
     """
     id: str
     name: str
@@ -44725,7 +44678,7 @@ class PackageProject(_Model):
             taken.
         leave_out: What is not to go into the package (docs/adr/0596 §3), each an object's lasting id (its files are not copied,
             its links stay) or an external reference (`xref:` and its name: its source is not copied).
-        name: The project file's name in it (`.kcad` added when missing); none: the drawing's name.
+        name: The project file's name in it (`.dwg` added when it names neither `.dwg` nor `.dxf`); none: the drawing's name.
     """
     path: str
     databases: PackageWay | PackageWayName | None | Unset = UNSET
@@ -50270,7 +50223,7 @@ class ProfileDef(_Model):
         name: Its name (“Proje kotu”), unique in the project.
         alignment: The alignment's id.
         alignment_revision: The alignment's revision it was made or rebound against; absent: 0. Unit: version.
-        crossings: What the road crosses (KCAD schema 172).
+        crossings: What the road crosses.
         revision: Grows by one with every change; absent: 0. Unit: version.
         surface: The terrain surface's id; absent: none.
     """
@@ -50439,17 +50392,17 @@ class ProgramBuilding(_Model):
         code: Its building code (docs/adr/8072 §1; EK-2 §2.3, Tablo 2.1): two capital letters or digits, its model files'
             names carry it; "00" only for a project of one building. None: not said.
         levels: The levels it spans (docs/adr/0784 §1), by their ids, each once; a level may be another building's too.
-        plan_notes: Its own plan notes (docs/adr/8163; `.kcad` Mimari data 35): the plan's values for the area of the parcel it
+        plan_notes: Its own plan notes (docs/adr/8163): the plan's values for the area of the parcel it
             stands in, where a kademe hattı (PAİY 4/1-mm) gives the parcel's areas different storeys, heights or other
             values. A measure it notes takes the place of the project's note on that measure; the others are the
             project's (Proje ayarları › Mimari › Plan notları). Checked as the project's notes are.
-        structure: Its own structural system and traditional elements (docs/adr/8145; `.kcad` Mimari data 31): a block built
+        structure: Its own structural system and traditional elements (docs/adr/8145): a block built
             otherwise than the others, PAİY 22/1-m, 28/1-d, 5/8 and 20/8-j read its storeys by it. None: the project's
             (Proje ayarları › Mimari › Taşıyıcı sistem).
         usage: What it is used for (Kullanım türü; EK-6 Tablo 6.7 `OccupancyType`), as the project writes it.
         zero: Its ±0.00 over the project's ±0.00, metres (docs/adr/8072 §1): a block entered higher or lower than another;
             its storeys' levels are read from it. None: not said (the project's when it is the only building). Unit: length.
-        zone: Its own Bölge (docs/adr/8144; `.kcad` Mimari data 30): where the parcel's blocks stand on decisions of different
+        zone: Its own Bölge (docs/adr/8144): where the parcel's blocks stand on decisions of different
             uses, PAİY 28/1 reads its storeys' heights by it. None: the project's (Proje ayarları › Mimari › İmar durumu).
     """
     id: str
@@ -50936,7 +50889,7 @@ class ProgramUnit(_Model):
         annex_of: An annex's independent unit (docs/adr/8031): the id of the group of kind `unit` it is allocated to.
         land_factor: An independent unit's value factor in the land shares (docs/adr/8031; Kat Mülkiyeti Kanunu 3: values by
             location and size): a decimal as written (“1.15”), read exactly; 1 when absent.
-        nature: Niteliği (docs/adr/8031; `.kcad` schema 223; Kat Mülkiyeti Kanunu 12/a: "kat, daire, iş bürosu gibi nevi"):
+        nature: Niteliği (docs/adr/8031; Kat Mülkiyeti Kanunu 12/a: "kat, daire, iş bürosu gibi nevi"):
             what the deed calls it (“Daire”, “Dükkân”, “İş bürosu”; an annex's “Depo”, “Garaj”).
         recorded_area: Its recorded (official) area, m², as the user gave it (a deed's, a permit's): read beside the measured one,
             never written by a measurement. Unit: area.
@@ -51375,19 +51328,18 @@ class ProjectSettings(_Model):
         map_srid: The map's system: the view drawn in it, the objects staying in the project's; absent:
             the project's own. Changing it changes no coordinate. Unit: epsg.
         map_survey: A map project's GNSS campaign archive: campaigns, sessions, solutions,
-            accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it (`.kcad`
-            schema 194).
+            accepted points and what was made from them; absent: none. Only a CAD project drawn for a map has it.
         map_work: A map project's work structure: its items and what the objects were
-            derived from; absent: none. Only a CAD project drawn for a map has it (`.kcad` schema 188).
+            derived from; absent: none. Only a CAD project drawn for a map has it.
         monitoring_reviews: The reviews the project keeps of its monitoring jobs; absent: none
-            (`.kcad` schema 253).
+            .
         named_ucs: The project's named UCSs, in the order they were kept.
         named_views: The project's named views, in the order they were kept (docs/adr/0285 §1).
         networks: The project's networks.
         parcel_register: The parcel register: the documents that made and closed parcels, each
             parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
-            absent: none (`.kcad` schema 216).
-        pens: The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`
+            absent: none.
+        pens: The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the document's
             extension `kentos.pens`).
         profile_files: The data profiles and mappings the project carries inside its file: by name, a profile before a
             mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
@@ -51396,8 +51348,8 @@ class ProjectSettings(_Model):
         review_notes: Review notes bound to objects, a sheet or a view, kept apart from the design (docs/adr/1000 §2): never drawn,
             plotted or measured. Numbered; their stamps say which state of an object each was written for.
         road: A road project's own settings: its terrain surfaces' definitions; absent: none. Only a CAD
-            project drawn for a road has them (`.kcad` schema 158); a map project's terrain surfaces are kept here too,
-            nothing else of a road (`.kcad` schema 195).
+            project drawn for a road has them; a map project's terrain surfaces are kept here too,
+            nothing else of a road.
         second_custom_crs: The second system when it is a definition (instead of `second_srid`).
         second_srid: The project's second coordinate system (docs/adr/0167 §1): its
             coordinates are shown beside the project's own; absent: none. Never
@@ -51408,14 +51360,14 @@ class ProjectSettings(_Model):
         sources: The layers bound to a table of a file, each with the file's revision when it last matched.
         standard_docs: Ordered portable drawing standards retained with the project. Earlier
             entries take precedence; choosing a standard does not apply it.
-        standard_exceptions: The standards findings the project accepts, each with its reason (docs/adr/1129; `.kcad` schema 190): bound to
+        standard_exceptions: The standards findings the project accepts, each with its reason (docs/adr/1129): bound to
             the finding, the standard's source and revision and what the drawing had; a change of either lapses it.
         survey: The project's survey constants and tolerances;
             absent: k = [`REFRACTION`] and no tolerance.
-        survey_adjustments: The adjustments the project keeps; absent: none (`.kcad` schema 252).
-        table_styles: The project's named table styles (docs/adr/1126 §2; `.kcad` schema 185), in the order they were made.
+        survey_adjustments: The adjustments the project keeps; absent: none.
+        table_styles: The project's named table styles (docs/adr/1126 §2), in the order they were made.
         text_styles: The project's named text styles (docs/adr/0183 §2), in the order they were made.
-        tool_layers: The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
+        tool_layers: The layer each annotation tool draws on (usage review UR-003); absent: the active layer.
         topology: The project's topology rules, tolerance and exceptions.
         ucs: The drawing's user coordinate system (docs/adr/0261 §1); none: the
             world. How points are typed and shown, never where they are.
@@ -51424,14 +51376,14 @@ class ProjectSettings(_Model):
         wall_styles: The project's named wall styles (docs/adr/0339 §2), in the order they were made.
         working_elevation: The project's working elevation (Çalışma kotu, docs/adr/9407 §4): the Z a vertex without one takes when a
             command joins it with vertices that have one and is told to (`mixedDimensions: work`); absent: 0. In the
-            drawing's unit (the `.kcad` extension `kentos.working-elevation`). Unit: elevation.
+            drawing's unit (the document's extension `kentos.working-elevation`). Unit: elevation.
         workspace: The project's type; none while it is not asked (files written before
             types). The former Hibrit mode reads as written and means the same
             (see [`ProjectSettings::project_type`]).
         xref_paths: The folders external references' sources are looked for in, in order (docs/adr/0349 §1): absolute, or relative
             to the project file's folder with `/` between their parts.
         zoning_plan: A zoning plan's kept symbol choices and plan change drafts; absent: none
-            (`.kcad` schema 250).
+            .
     """
     srid: int
     length_decimals: int
@@ -53554,63 +53506,6 @@ class RecordedRing(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
-class RecoverKcad(_Model):
-    """Input of `file.recover` v1. Refusals, in order: `invalid_file_path` (`path` or `target` not an absolute `.kcad`
-    path, or `target` the source itself), `file_not_found` (`path`), `file_exists` (`target`), `kcad_unrecoverable`
-    (nothing of a drawing can be read), `file_unwritable`.
-    Attributes:
-        path: The damaged file: an absolute `.kcad` path.
-        target: Where the recovered copy goes: an absolute `.kcad` path that is not there yet; absent: `<name>-kurtarilan.kcad`
-            beside the source.
-    """
-    path: str
-    target: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["path"] = self.path
-        if self.target is not UNSET:
-            out["target"] = self.target
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecoverKcad:
-        return cls(
-            path=data["path"],
-            target=data.get("target", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
-class RecoveredLoss(_Model):
-    """One part the recovery left out.
-    Attributes:
-        part: `document.<key>` for a part of the drawing, `entities[i]` for an object at its place in the file.
-        reason: Why: the strict reader's code and words, or what was put in place.
-        uid: The object's persistent id (32 hex digits) when it could be read.
-    """
-    part: str
-    reason: str
-    uid: str | None | Unset = UNSET
-
-    def to_json(self) -> dict[str, Any]:
-        out: dict[str, Any] = {}
-        out["part"] = self.part
-        out["reason"] = self.reason
-        if self.uid is not UNSET:
-            out["uid"] = self.uid
-        return out
-
-    @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> RecoveredLoss:
-        return cls(
-            part=data["part"],
-            reason=data["reason"],
-            uid=data.get("uid", UNSET),
-        )
-
-
-@dataclass(kw_only=True, slots=True)
 class RectangleCreate(_Model):
     """Input of `cad.rectangle.create` v1. The ring is the shared core's (`rect_from_corners`, `rect_from_size`,
     `rect_from_edge`, `corners_of_ring`); it is written as `cad.polygon.create` writes, its checks after the
@@ -55011,7 +54906,7 @@ class RoadSettings(_Model):
         platforms: The graded pads, each on a terrain surface.
         profiles: The vertical alignments, each on an alignment, in the order the project tree shows them.
         rebuild_whole: Drawing again, by hand from the project tree or by itself, draws each drawing whole; unless
-            chosen, only what changed is written. Since `.kcad` schema 238.
+            chosen, only what changed is written.
         sections: The sample line sets, in the order the project tree shows them.
         sheet_sets: The plan–profile sheet sets, each along an alignment.
         superelevations: The superelevation schedules, each on an alignment, in the order the project tree shows them.
@@ -59686,7 +59581,7 @@ class SpaceBrief(_Model):
         adjacent: Usages one of its neighbours (a wall or an opening between) should have, each.
         area_max: Unit: area.
         area_min: Unit: area.
-        emsal: How its rooms count for the floor area ratio (docs/adr/8030; `.kcad` schema 222). Absent: by their name and
+        emsal: How its rooms count for the floor area ratio (docs/adr/8030). Absent: by their name and
             use (`emsal_by_use`).
         min_passage: The least net passage: the widest a body may be and still go between all the space's doors (a corridor's). Unit: length.
         min_width: The least net width: the largest circle inside the space, its diameter. Unit: length.
@@ -59826,8 +59721,8 @@ class SpaceEntity(Entity):
             never one with a value of its own.
         color: Colour override; absent = the layer's colour ("katmana göre").
         columns: Physical columns to deduct, within the same semantic level (no level: all).
-        emsal: Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those.
-        floor_offset: Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;
+        emsal: Its own emsal state (docs/adr/8125) over its brief's and its words'; absent: those.
+        floor_offset: Döşeme kot farkı (docs/adr/8040 §3): its finished floor over its storey's elevation, metres;
             a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor. Unit: elevation.
         height: Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
             first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3). Unit: elevation.
@@ -59849,7 +59744,7 @@ class SpaceEntity(Entity):
         scope: Unassigned uses only sources without an architectural level; target level must also be absent.
         seed: The point inside it its boundary is found round from the walls; absent: its boundary is drawn. Unit: length.
         sources: Explicit wall/column UUIDs, sorted and unique; absent preserves the legacy source search.
-        suspended_ceiling: Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,
+        suspended_ceiling: Asma tavan (docs/adr/8040 §3): its suspended ceiling's underside over its finished floor,
             metres; its inside height. Absent: none. Unit: elevation.
         symbol: Library symbol overriding the layer's style.
         symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
@@ -59859,7 +59754,7 @@ class SpaceEntity(Entity):
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
-        unit: The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor
+        unit: The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor
             area of the building's program, by its id. Absent: none.
         void: A void (docs/adr/0708): a shaft, a lift shaft, an opening in the floor — no floor in it. Drawn crossed, its area
             kept out of the spaces' total and summed apart (schema 116). Absent: a room.
@@ -60032,8 +59927,8 @@ class SpaceFields(_Model):
     Attributes:
         parts: Its boundary: one part or more, each an outer ring and its holes.
         columns: Physical columns to deduct, within the same semantic level (no level: all).
-        emsal: Its own emsal state (docs/adr/8125, `.kcad` architecture data 21) over its brief's and its words'; absent: those.
-        floor_offset: Döşeme kot farkı (docs/adr/8040 §3, `.kcad` schema 233): its finished floor over its storey's elevation, metres;
+        emsal: Its own emsal state (docs/adr/8125) over its brief's and its words'; absent: those.
+        floor_offset: Döşeme kot farkı (docs/adr/8040 §3): its finished floor over its storey's elevation, metres;
             a wet room 2 cm lower. Absent: the top of the floor slab under it, else its storey's floor. Unit: elevation.
         height: Its inside height typed, metres: from its finished floor to its ceiling (PAİY 4(1)(ıı)); an asma tavan comes
             first. Absent: up to the slab over it, else its storey's top (docs/adr/8040 §3). Unit: elevation.
@@ -60041,9 +59936,9 @@ class SpaceFields(_Model):
         scope: Unassigned uses only sources without an architectural level; target level must also be absent.
         seed: The point inside it its boundary is found round from the walls; absent: its boundary is drawn. Unit: length.
         sources: Explicit wall/column UUIDs, sorted and unique; absent preserves the legacy source search.
-        suspended_ceiling: Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,
+        suspended_ceiling: Asma tavan (docs/adr/8040 §3): its suspended ceiling's underside over its finished floor,
             metres; its inside height. Absent: none. Unit: elevation.
-        unit: The group it belongs to (docs/adr/0773, `.kcad` schema 138): an independent unit, a common area or an outdoor
+        unit: The group it belongs to (docs/adr/0773): an independent unit, a common area or an outdoor
             area of the building's program, by its id. Absent: none.
         void: A void (docs/adr/0708): a shaft, a lift shaft, an opening in the floor — no floor in it. Drawn crossed, its area
             kept out of the spaces' total and summed apart (schema 116). Absent: a room.
@@ -60136,10 +60031,10 @@ class SpaceFinishes(_Model):
     list's others (docs/adr/8038; Planlı Alanlar İmar Yönetmeliği 57(29)): its window sills' and parapets', its stair's
     treads' and risers', and its handrails' and railings'.
     Attributes:
-        base: The skirting's finish (`.kcad` schema 131).
-        railing: Küpeşte ve korkuluk: its handrails and railings (`.kcad` schema 228).
-        sill: Denizlik ve parapet: its window sills' and parapets' (`.kcad` schema 228).
-        stair: Merdiven basamak ve rıht: its stair's treads and risers (`.kcad` schema 228).
+        base: The skirting's finish.
+        railing: Küpeşte ve korkuluk: its handrails and railings.
+        sill: Denizlik ve parapet: its window sills' and parapets'.
+        stair: Merdiven basamak ve rıht: its stair's treads and risers.
     """
     base: str | None | Unset = UNSET
     ceiling: str | None | Unset = UNSET
@@ -64612,7 +64507,7 @@ class TableEntity(Entity):
         background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
             under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
             alone over what lies under it.
-        breaks: Its parts (Tabloyu böl, docs/adr/1030 §7, `.kcad` schema 182); absent: one part.
+        breaks: Its parts (Tabloyu böl, docs/adr/1030 §7); absent: one part.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -64651,7 +64546,7 @@ class TableEntity(Entity):
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
-        table_style: The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does
+        table_style: The project's table style it follows, by its id (docs/adr/1126 §3): what the table does
             not set itself the style gives its drawing (`styled`); absent: none.
         text_style: The project's text style it follows, by its id; absent: Standart.
         transparency: How transparent it is, 0 to 0.9; absent: its source's (none for a layer). Unit: 1.
@@ -65827,8 +65722,8 @@ class TemplateSideDef(_Model):
     Attributes:
         cut: Unit: 1.
         fill: Unit: 1.
-        bench: The cut slope's benches (berme; KCAD schema 177).
-        fill_bench: The fill slope's benches (KCAD schema 177).
+        bench: The cut slope's benches (berme).
+        fill_bench: The fill slope's benches.
     """
     cut: float
     fill: float
@@ -66037,7 +65932,7 @@ class TerrainSurfaceDef(_Model):
         breaklines: The breaklines: each line's and polyline's path, every vertex with an elevation.
         built: The digest (64 lower-case hex digits) of the sources it was last made and accepted from; absent: never.
         clouds: The ground points taken from point clouds into its point layers, each layer's record.
-        edits: The edits made on it, in their order (`.kcad` schema 196): a point added, a point's height set,
+        edits: The edits made on it, in their order: a point added, a point's height set,
             an edge put in between two corners, a triangle taken out. Made again with the surface from its sources: an
             edit that no longer fits is said back, not dropped.
         excluded: The point records left out of it (a repair: a spike, a shot twice): each place, exactly as the
@@ -66616,7 +66511,7 @@ class TextStyleDef(_Model):
         name: Its name: trimmed, one of its kind whatever its letters' case, never
             `STANDARD_STYLE`.
         big_font_file: The Big Font (SHX) a DXF STYLE named beside its font (group 4), written
-            back as it came (docs/adr/1120 §4; KCAD schema 184).
+            back as it came (docs/adr/1120 §4).
         font_file: The typeface file a DXF named for it, written back as it came.
         height: The texts' height on paper, mm; absent: the tool's height. Unit: paper-mm.
         oblique: As a text's (`TextFace::oblique`). Unit: deg.
@@ -67151,7 +67046,7 @@ class TopologySettings(_Model):
     """The project's topology rules, tolerance and exceptions.
     Attributes:
         exceptions: Findings marked as left on purpose.
-        profile: The institution's or the job's quality profile (`.kcad` schema 189): its name, the storage
+        profile: The institution's or the job's quality profile: its name, the storage
             precision of the coordinates and the acceptance threshold, apart from the check's tolerance above.
         rules: The rules, in the order they are checked and listed.
         tolerance: Metres, within [`TOPOLOGY_TOLERANCES`]; absent: [`TOPOLOGY_TOLERANCE`]. Unit: length.
@@ -68912,7 +68807,7 @@ class VolumeFactorDef(_Model):
         from_: Unit: m.
         to: Unit: m.
         cut: Unit: 1.
-        densities: The soil's densities from the soil report (KCAD schema 176): the factors follow from them, the
+        densities: The soil's densities from the soil report: the factors follow from them, the
             cut's bank over loose, the fill's compacted over loose (both volumes in loose m³, as a truck carries them); a
             row with densities writes no factor of its own.
         fill: Unit: 1.
@@ -71264,7 +71159,7 @@ class XrefsListed(_Model):
 class Zoning(_Model):
     """İmar durumu (docs/adr/8030; Planlı Alanlar İmar Yönetmeliği 4 tt, cccc): the parcel's area, m², and the plan's
     emsal (KAKS: the floors' area over the parcel's) and TAKS (the footprint over the parcel's), each when the plan
-    gives it, with where each is read from when that is said (docs/adr/8140; `.kcad` architecture data 27).
+    gives it, with where each is read from when that is said (docs/adr/8140).
     Attributes:
         parcel_area: Unit: area.
         coverage: TAKS. Unit: 1.
@@ -71307,7 +71202,7 @@ class Zoning(_Model):
 class ZoningPlanData(_Model):
     """The project's zoning plan data (schema 250): the kept symbol choices and the plan change drafts.
     Attributes:
-        design: How the plan is worked out from its roads (the `.kcad`'s named extension `kentos.plan-parts`);
+        design: How the plan is worked out from its roads (the document's named extension `kentos.plan-parts`);
             absent: no plan was drawn so.
     """
     design: PlanDesign | None | Unset = UNSET
@@ -73180,7 +73075,7 @@ class HistoryCompareAgainst(CompareAgainst):
 
 @dataclass(kw_only=True, slots=True)
 class FileCompareAgainst(CompareAgainst):
-    """A drawing file: its absolute path (`.kcad`, v2 or a v1 JSON file)."""
+    """A drawing file: its absolute path (DWG or DXF)."""
     TAG_VALUE: ClassVar[str] = "file"
     path: str
 
@@ -87752,7 +87647,7 @@ class RemoveTriangleSurfaceEdit(SurfaceEdit):
 
 @dataclass(kw_only=True, slots=True)
 class PasteSurfaceEdit(SurfaceEdit):
-    """Yüzey yapıştır (`.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
+    """Yüzey yapıştır: another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go
     and its corners and edges come in; the rest is triangulated anew round it.
     """
     TAG_VALUE: ClassVar[str] = "paste"
@@ -88497,7 +88392,7 @@ class ScheduleTableSource(TableSource):
     takes, a row each (alike ones one row when grouped), in the columns' order, sorted, with a total; written again
     by the document at every step, which writes `members` too: each data row's objects by their persistent ids.
     Attributes:
-        by_level: Kat kat (docs/adr/8029; `.kcad` schema 221): a units schedule's row for each group on each storey it has
+        by_level: Kat kat (docs/adr/8029): a units schedule's row for each group on each storey it has
             rooms on, storey by storey, its areas the storey's part (the metrekare cetveli's rows).
         units: A units schedule's (docs/adr/0795): each row's program groups by their ids, beside `members` (a unit without
             spaces is still a data row); a heading's and a subtotal's none. Written by the document; absent elsewhere.
@@ -88594,7 +88489,7 @@ class ExtractionTableSource(TableSource):
 
 @dataclass(kw_only=True, slots=True)
 class ZoningTableSource(TableSource):
-    """Emsal ve TAKS tablosu (docs/adr/8030; `.kcad` schema 222): the parcel's zoning against the drawing as PAİY 57/3
+    """Emsal ve TAKS tablosu (docs/adr/8030): the parcel's zoning against the drawing as PAİY 57/3
     asks the approved project to show it (the parcel, the emsal and TAKS with the areas they allow beside the
     drawing's, the construction area) and each storey's area counted in and out; written again by the document at
     every step and when the project's settings change.
@@ -88612,7 +88507,7 @@ class ZoningTableSource(TableSource):
 
 @dataclass(kw_only=True, slots=True)
 class ParkingTableSource(TableSource):
-    """Otopark hesabı (docs/adr/8036; `.kcad` schema 227): the independent units' parking need by Otopark Yönetmeliği
+    """Otopark hesabı (docs/adr/8036): the independent units' parking need by Otopark Yönetmeliği
     Ek-1 against the drawing's places; written again by the document as Emsal ve TAKS tablosu is.
     """
     TAG_VALUE: ClassVar[str] = "parking"
@@ -88628,7 +88523,7 @@ class ParkingTableSource(TableSource):
 
 @dataclass(kw_only=True, slots=True)
 class ShelterTableSource(TableSource):
-    """Sığınak hesabı (docs/adr/8036; `.kcad` schema 227): the units' shelter people by Sığınak Yönetmeliği 8/a against
+    """Sığınak hesabı (docs/adr/8036): the units' shelter people by Sığınak Yönetmeliği 8/a against
     the drawing's shelter; written again by the document as Emsal ve TAKS tablosu is.
     """
     TAG_VALUE: ClassVar[str] = "shelter"
@@ -92106,7 +92001,6 @@ __all__ = [
     "JunctionRepairStep",
     "JunctionRole",
     "JunctionRoleName",
-    "KcadRecovered",
     "KeptAdjustedPoint",
     "KeptAdjustment",
     "KeptAdjustmentKind",
@@ -93013,8 +92907,6 @@ __all__ = [
     "RecordedLength",
     "RecordedParcel",
     "RecordedRing",
-    "RecoverKcad",
-    "RecoveredLoss",
     "RecreateHatchEdit",
     "RectPaperShapeKind",
     "RectangleClipBoundary",

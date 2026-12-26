@@ -51,7 +51,7 @@ class OpeningPlacement(unittest.TestCase):
                         doc.undo(); self.assertEqual(model(), created)
                         doc.redo(); self.assertEqual(model(), wide)
                         with tempfile.TemporaryDirectory() as tmp:
-                            path=Path(tmp)/'opening-dimension.kcad'; doc.save(path)
+                            path=Path(tmp)/'opening-dimension.dxf'; doc.save(path)
                             back=cad.Document.open(path)
                             self.assertEqual({r.uid:r.entity.to_json() for r in back.entities()}, wide)
                         self.assertEqual(doc.info().units.drawing.value, unit)
@@ -108,7 +108,7 @@ class OpeningPlacement(unittest.TestCase):
                     self.assertAlmostEqual(window.width, 1.2, delta=1e-9)
                     self.assertAlmostEqual(window.at, 2.6, delta=1e-9)
                     with tempfile.TemporaryDirectory() as tmp:
-                        path = Path(tmp) / 'opening.kcad'
+                        path = Path(tmp) / 'opening.dxf'
                         doc.save(path)
                         back = cad.Document.open(path)
                         self.assertEqual(back.entity(made.uids[0]).entity, entity)

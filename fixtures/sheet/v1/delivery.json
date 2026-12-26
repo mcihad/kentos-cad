@@ -901,23 +901,23 @@
    "name": "external CAD reference source",
    "files": [
     {
-     "to": "plan.kcad",
+     "to": "plan.dxf",
      "sourceModel": true
     }
    ],
    "entities": [],
    "deps": [
-    "veri/plan.kcad"
+    "veri/plan.dxf"
    ],
    "ready": true,
    "commands": [
     {
      "command": "cad.xrefs.edit",
      "input": {
-      "drawing": "$work/source.kcad",
+      "drawing": "$work/source.dxf",
       "operation": {
        "kind": "attach",
-       "path": "$work/plan.kcad",
+       "path": "$work/plan.dxf",
        "layerId": "resources"
       }
      }

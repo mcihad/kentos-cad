@@ -371,26 +371,25 @@ impl App {
         if !rows.is_empty() {
             blocks.push((rows.len(), group(names.title, rows)));
         }
-        // The classic CAD command names in the command line, or where to turn them on (docs/adr/0282).
-        let classic: Vec<Element<'_, Message>> =
-            crate::alias_profile::shortcut_rows(self.classic_names())
-                .into_iter()
-                .filter(|(what, how)| {
-                    query.is_empty()
-                        || fold_turkish(what).contains(&query)
-                        || fold_turkish(how).contains(&query)
-                })
-                .map(|(what, how)| {
-                    row![label::body(what).width(Fill), kbd(how)]
-                        .spacing(12)
-                        .align_y(Center)
-                        .into()
-                })
-                .collect();
+        // The classic CAD command names in the command line (docs/adr/9504).
+        let classic: Vec<Element<'_, Message>> = crate::alias_profile::shortcut_rows()
+            .into_iter()
+            .filter(|(what, how)| {
+                query.is_empty()
+                    || fold_turkish(what).contains(&query)
+                    || fold_turkish(how).contains(&query)
+            })
+            .map(|(what, how)| {
+                row![label::body(what).width(Fill), kbd(how)]
+                    .spacing(12)
+                    .align_y(Center)
+                    .into()
+            })
+            .collect();
         if !classic.is_empty() {
             blocks.push((
                 classic.len(),
-                group("Klasik CAD komut adları (komut satırı)", classic),
+                group("Standart komut adları (komut satırı)", classic),
             ));
         }
         // Two columns, the groups dealt to the shorter one.

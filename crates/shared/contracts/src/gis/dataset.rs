@@ -128,7 +128,7 @@ pub struct LayerDerivation {
     /// When it ran, UTC (`2026-10-25T09:30:00Z`).
     pub at: String,
     /// An extension's tool's extension as it ran (docs/adr/8057 §15, PY-TOOL-22): its id, version and package
-    /// digest, which name the code that made the layer. The KCAD file's GIS data version 1.
+    /// digest, which name the code that made the layer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub extension: Option<crate::ExtensionPin>,
     /// Where an extension's tool's code ran (`Python 3.12.13 · linux-x86_64`): its packages' binaries depend on it.

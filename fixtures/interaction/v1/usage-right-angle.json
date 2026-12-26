@@ -20,7 +20,8 @@
     { "click": [-4, 2], "expect": { "points": 5 } },
     { "move": [-7, 0.5] },
     { "shot": "dik-kenar", "note": "Önizlemenin kenarı öncekine dik; istemde Dik kapat (D); durum çubuğunda Dik açı açık." },
-    { "key": "D", "note": "Dik kapat: altıncı köşe (−8, 0), alan kapanır.", "expect": { "entities": 1, "newest": { "kind": "polygon", "points": [[-4, -8], [4, -4], [2, 0], [-2, -2], [-4, 2], [-8, 0]] } } },
+    { "key": "D" },
+    { "key": "Enter", "note": "Dik kapat: altıncı köşe (−8, 0), alan kapanır.", "expect": { "entities": 1, "newest": { "kind": "polygon", "points": [[-4, -8], [4, -4], [2, 0], [-2, -2], [-4, 2], [-8, 0]] } } },
     { "shot": "kapandi" },
     { "key": "Esc" },
     { "run": "draft.rightAngle", "note": "Dik açı kapanır: bellek başladığı gibi bırakılır." }

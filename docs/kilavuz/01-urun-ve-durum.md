@@ -13,7 +13,7 @@ KentOS, başlık KentOS CAD'dir.
 | Geometri, doğru yuvarlanan işlevler, lineer cebir, XYZ | `crates/shared/geometry-core/`, `num/`, `linalg/` | [sayısal temel](../adr/sayisal-geometri.md) |
 | Sözleşme türleri, komut kataloğu, tipli ayarlar | `crates/shared/contracts/`, `commands/` | [komutlar](../adr/komutlar.md) |
 | Belge: işlem, geri alma ve yineleme | `crates/native/domain/`, `fixtures/document-ops/` | [çekirdek](../adr/cekirdek-belge.md) |
-| `.kcad` kodeki, bağımsız Python okuyucusu, kurtarma | `crates/shared/kcad/`, `tools/kcad/`, [belirtim](../specs/kcad-v2.md) | [dosya biçimleri](../adr/dosya-bicimleri.md) |
+| KentOS belgesinin kodeki (DWG ve DXF'in içinde), bağımsız Python okuyucusu | `crates/shared/kcad/`, `tools/kcad/`, [belirtim](../specs/kcad-v2.md) | [dosya biçimleri](../adr/dosya-bicimleri.md) |
 | Ürün komutları: `validate`, `plan`, `execute` | `crates/native/application/`, `fixtures/commands/` | [komutlar](../adr/komutlar.md) |
 | Araç oturumu: araçlar, kenet, tutamaçlar | `crates/native/interaction/`, `fixtures/interaction/` | [çizim araçları](../adr/cizim-araclari.md) |
 | Mimari: duvar, açıklık, mahal, merdiven, kat, aks, çizelge, ruhsat, denetim | `apps/desktop-arch/` | [dizin](../adr/README.md) |

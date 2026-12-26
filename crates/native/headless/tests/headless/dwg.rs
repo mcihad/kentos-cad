@@ -216,10 +216,11 @@ fn real_paper_space_becomes_a_sheet_book_and_undo_restores_both_model_and_book()
         .call(json!({"command":"file.import.dxf","input":{"path":source}}))
         .expect("import");
     assert_eq!(done["status"], "completed", "{done}");
-    let saved = folder.join("paper.kcad");
+    let saved = folder.join("kayit.dxf");
     session.save(Some(&saved)).expect("save");
-    let (drawing, _) = kentos_headless::files::read(&saved).expect("document with real book");
-    let book = kentos_sheet_book(&drawing);
+    let opened = crate::open(&saved).expect("document with real book");
+    let drawing = opened.document();
+    let book = kentos_sheet_book(drawing);
     assert_eq!(book["sheets"].as_array().expect("sheets").len(), 2);
     let items = book["sheets"][0]["items"]
         .as_array()

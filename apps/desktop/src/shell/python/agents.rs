@@ -416,7 +416,6 @@ impl App {
                     if let Some(path) = &doc.path {
                         fields.insert("path".into(), json!(path.display().to_string()));
                     }
-                    fields.insert("legacy".into(), json!(doc.legacy));
                 }
                 let execute = params
                     .get("op")

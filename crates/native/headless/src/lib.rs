@@ -50,7 +50,6 @@ mod publish_bim;
 mod publish_status;
 mod publish_update;
 pub mod quality_form;
-pub mod recover;
 pub mod regulation;
 pub mod sheet_preflight;
 mod sheet_resources;

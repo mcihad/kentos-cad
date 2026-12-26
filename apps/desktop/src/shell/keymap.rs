@@ -328,7 +328,11 @@ impl Keymap {
 /// Why a typed name is KentOS's (a command's own name, title or key; the program's names),
 /// none when it is free.
 fn kentos_name(kept: &str) -> Option<String> {
-    if let Some(id) = crate::alias_profile::kentos_meaning(kept) {
+    // A standard name (alias_profile.rs) may be the user's: theirs comes first.
+    if crate::alias_profile::classic().find(kept).is_some() {
+        return None;
+    }
+    if let Some(id) = crate::alias_profile::kentos_own(kept) {
         let title = catalog().get(id).map_or(id, |c| c.title);
         return Some(format!(
             "“{kept}” KentOS'ta {title} komutunun adı; başka bir ad seçin."

@@ -114,7 +114,7 @@ fn combine(app: &mut App) {
 #[test]
 fn combined_model_and_paper_undo_follows_in_the_designer_and_preserves_later_edits() {
     let (mut app, _store) = app_with_store("pafta-birlesik-geri-al");
-    open(&mut app, std::path::Path::new(SAMPLE));
+    open(&mut app, &crate::files_testing::drawing_file(SAMPLE));
     let original = app
         .document
         .as_ref()
@@ -169,8 +169,8 @@ fn combined_model_and_paper_undo_follows_in_the_designer_and_preserves_later_edi
 fn the_book_opens_from_the_file_changes_in_the_drawing_and_is_saved() {
     let (mut app, _store) = app_with_store("pafta-dosyadan");
     let dir = scratch("pafta-dosyadan-cizim");
-    let path = dir.join("pafta.kcad");
-    std::fs::copy(SAMPLE, &path).expect("copied");
+    let path = dir.join("pafta.dxf");
+    std::fs::copy(crate::files_testing::drawing_file(SAMPLE), &path).expect("copied");
     open(&mut app, &path);
     assert_eq!(names(&app), ["Büro paftası"]);
     let logo = app.sheets.book().assets[0].sha256.clone();
@@ -220,7 +220,7 @@ fn the_book_opens_from_the_file_changes_in_the_drawing_and_is_saved() {
     open(&mut again, &path);
     assert_eq!(names(&again), ["Ada 101 paftası"]);
     // A drawing without a book: an empty one; a new sheet makes the drawing's book.
-    let empty = dir.join("bos.kcad");
+    let empty = dir.join("bos.dxf");
     let mut bare = snapshot.clone();
     bare.sheets = None;
     crate::document::write(&bare, &empty).expect("saved");
@@ -240,7 +240,7 @@ fn the_book_opens_from_the_file_changes_in_the_drawing_and_is_saved() {
 fn a_book_this_device_kept_moves_into_its_project_and_is_set_aside_once_saved() {
     let (mut app, store) = app_with_store("pafta-goc");
     let dir = scratch("pafta-goc-cizim");
-    let path = dir.join("ada.kcad");
+    let path = dir.join("ada.dxf");
     // The sample's drawing without its book, and its book where an older build kept it.
     let mut doc = kentos_kcad::decode(&std::fs::read(SAMPLE).expect("sample")).expect("reads");
     let sheets = doc.sheets.take().expect("a book");
@@ -249,7 +249,7 @@ fn a_book_this_device_kept_moves_into_its_project_and_is_set_aside_once_saved() 
     for (sha, bytes) in &pictures {
         store.put_asset(sha, bytes);
     }
-    let key = key_of(&doc, "ada.kcad");
+    let key = key_of(&doc, "ada.dxf");
     store.save_book(&key, &book).expect("kept");
     open(&mut app, &path);
     assert_eq!(names(&app), ["Büro paftası"]);
@@ -300,7 +300,7 @@ fn a_book_this_device_kept_moves_into_its_project_and_is_set_aside_once_saved() 
 fn a_project_with_a_book_sets_the_devices_other_copy_aside_and_says_so() {
     let (mut app, store) = app_with_store("pafta-iki-kitap");
     let doc = kentos_kcad::decode(&std::fs::read(SAMPLE).expect("sample")).expect("reads");
-    let key = key_of(&doc, "sheets.kcad");
+    let key = key_of(&doc, "sheets.dxf");
     let mut other = kentos_sheet::model::SheetBook::default();
     other.variables.push(kentos_sheet::model::Variable {
         name: "eski".into(),
@@ -309,7 +309,7 @@ fn a_project_with_a_book_sets_the_devices_other_copy_aside_and_says_so() {
         value: kentos_sheet::model::VarValue::Text("1".into()),
     });
     store.save_book(&key, &other).expect("kept");
-    open(&mut app, std::path::Path::new(SAMPLE));
+    open(&mut app, &crate::files_testing::drawing_file(SAMPLE));
     assert_eq!(names(&app), ["Büro paftası"], "the file's book");
     assert!(!app.document.as_ref().expect("a drawing").model.is_dirty());
     assert_eq!(store.load_book(&key), None);
@@ -320,7 +320,7 @@ fn a_project_with_a_book_sets_the_devices_other_copy_aside_and_says_so() {
 fn a_book_the_core_does_not_read_is_kept_as_it_is() {
     let (mut app, _store) = app_with_store("pafta-okunamayan");
     let dir = scratch("pafta-okunamayan-cizim");
-    let path = dir.join("yeni.kcad");
+    let path = dir.join("yeni.dxf");
     let mut doc = kentos_kcad::decode(&std::fs::read(SAMPLE).expect("sample")).expect("reads");
     let mut sheets = doc.sheets.take().expect("a book");
     sheets.book["schema"] = "kentos.sheet/9".into();
@@ -356,8 +356,8 @@ mod publishing;
 fn the_drawings_tabs_show_over_a_sheet() {
     let (mut app, _store) = app_with_store("pafta-sekmeler");
     let dir = scratch("pafta-sekmeler-cizim");
-    let path = dir.join("pafta.kcad");
-    std::fs::copy(SAMPLE, &path).expect("copied");
+    let path = dir.join("pafta.dxf");
+    std::fs::copy(crate::files_testing::drawing_file(SAMPLE), &path).expect("copied");
     open(&mut app, &path);
     assert!(app.park_active());
     let _ = app.update(Message::Opened(Some(Ok(Box::new(

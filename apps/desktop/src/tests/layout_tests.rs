@@ -53,7 +53,7 @@ fn a_kept_layout_is_shown_at_start() {
             "bottomHeight": 260,
             "bottomTab": "messages",
             "dockTab": "blocks",
-            "ribbonTab": "modify",
+            "ribbonTab": "extras",
             "ribbonCollapsed": true
         })
         .to_string(),
@@ -72,7 +72,7 @@ fn a_kept_layout_is_shown_at_start() {
     assert!(app.command_expanded);
     assert_eq!(app.bottom_tab, BottomTab::Messages);
     assert_eq!(app.bottom_log(), 260.0 - kentos_ui::widget::tabs::height());
-    assert_eq!(app.tab, "modify");
+    assert_eq!(app.tab, "extras");
     assert!(app.ribbon_collapsed);
     assert!(app.right_panel_shown());
     // Nothing changed: nothing is due to be written.

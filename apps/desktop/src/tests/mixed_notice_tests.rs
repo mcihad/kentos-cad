@@ -102,7 +102,7 @@ fn the_card_follows_the_question_and_kapat_a_write_since_or_another_drawing_take
     assert!(app.mixed.asked.is_some());
     let a = app.document.as_ref().expect("a drawing").session;
     let dir = crate::files_testing::scratch("karisik-boyut");
-    let b = dir.join("b.kcad");
+    let b = dir.join("b.dxf");
     crate::document::write(&drawing(1).model.to_snapshot_v2(), &b).expect("writes");
     settle(&mut app, Message::Opening(crate::opening::Event::PickedTab(Some(b))));
     // A project type to choose for the bare file may be asked; not this test's.

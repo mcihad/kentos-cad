@@ -27,7 +27,7 @@ pub fn program_main(args: impl IntoIterator<Item = OsString>) -> ExitCode {
             .map(|a| a.to_string_lossy().into_owned())
     };
     match args.first().and_then(|a| a.to_str()) {
-        // `kentos-cad snapshot çıktı.png [çizim.kcad]`: the window without a window.
+        // `kentos-cad snapshot çıktı.png [çizim.dwg]`: the window without a window.
         Some("snapshot") => return said(snapshot::run(words())),
         // `kentos-cad kullan <iz>`: a usage scenario played and pictured step by step.
         Some("kullan") => return said(usage::run(words())),

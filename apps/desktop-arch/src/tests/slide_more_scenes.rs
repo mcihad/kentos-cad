@@ -1,4 +1,4 @@
-//! The pictures of docs/adr/0807 (XOX and two unequal sliding leaves): the `.kcad` sample's drawing
+//! The pictures of docs/adr/0807 (XOX and two unequal sliding leaves): the sample's drawing
 //! (`fixtures/kcad/v2/slide-more.json`): X3 three leaves whose outer two slide over a fixed middle (XOX), the window
 //! P3 the same on its rails, S2 two leaves meeting at 60 % of the light; X3 near at 1:20 with its arrows; Kapı with
 //! Açılış Sürme, three leaves, Ortası sabit (XOX) under the cursor and its settings; Kapı with two leaves and

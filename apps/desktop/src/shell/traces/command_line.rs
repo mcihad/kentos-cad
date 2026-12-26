@@ -160,7 +160,14 @@ impl CommandLine {
             // Space is a second Enter unless the step asks for words (view.rs, docs/adr/0183 §4).
             let space_submits = !app.session.takes_words();
             if plain
-                && let Some(messages) = list_key(*named, open, value, &suggestions, space_submits)
+                && let Some(messages) = list_key(
+                    *named,
+                    open,
+                    value,
+                    &suggestions,
+                    space_submits,
+                    app.typed_exactly(),
+                )
             {
                 return Some(messages);
             }
@@ -200,10 +207,15 @@ fn list_key(
     value: &str,
     suggestions: &[Suggested<Message>],
     space_submits: bool,
+    exact: bool,
 ) -> Option<Vec<Message>> {
     let first = suggestions.first().filter(|_| open);
     if named == Named::Space && !space_submits {
         return None;
+    }
+    // A whole name goes as typed, whatever the list puts first.
+    if exact && matches!(named, Named::Enter | Named::Space) {
+        return Some(vec![Message::CommandSubmitted]);
     }
     match (named, first) {
         // Tab writes the highlighted suggestion's name into the line.

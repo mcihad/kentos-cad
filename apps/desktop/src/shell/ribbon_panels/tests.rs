@@ -189,9 +189,23 @@ fn line_type_weight_and_scale_are_the_webs_fields() {
     assert_eq!(weight_value_text(&[], app.draft.line_weight), "0.35 mm");
     assert_eq!(weight_value_text(&[], None), "Katmana göre");
     let color = |text| kentos_interaction::DraftColor::new(text);
-    assert_eq!(color_text(color("#4F8EF7")), "Mavi");
+    assert_eq!(
+        color_text(
+            color("#4F8EF7")
+                .as_ref()
+                .map(kentos_interaction::DraftColor::as_str)
+        ),
+        "Mavi"
+    );
     // An object template's colour that is none of the drawing colours (docs/adr/0176 §3).
-    assert_eq!(color_text(color("#7a5c3e")), "#7A5C3E");
+    assert_eq!(
+        color_text(
+            color("#7a5c3e")
+                .as_ref()
+                .map(kentos_interaction::DraftColor::as_str)
+        ),
+        "#7A5C3E"
+    );
     // Ölçek is the project's: an edit of the drawing, no undo step.
     let _ = app.update(Message::RibbonPanel(Event::Scale(2000.0)));
     let doc = app.document.as_ref().expect("a drawing");
@@ -202,24 +216,26 @@ fn line_type_weight_and_scale_are_the_webs_fields() {
 #[test]
 fn a_selection_brings_its_kinds_tab_and_gives_the_ribbon_back_when_it_empties() {
     let mut app = app_with_drawing();
-    app.tab = "modify";
-    assert_eq!(app.shown_tab(), "modify");
+    app.tab = "extras";
+    assert_eq!(app.shown_tab(), "extras");
     // Nothing selected: no contextual tab to open.
     let _ = app.update(Message::RibbonTab("selection"));
-    assert_eq!(app.shown_tab(), "modify");
-    // A point and a parcel over Değiştir, a tab the user opened (UR-010): it keeps the front, so its buttons stay
+    assert_eq!(app.shown_tab(), "extras");
+    // A point and a parcel over Ek araçlar, a tab the user opened (UR-010): it keeps the front, so its buttons stay
     // where they were; Seçim shows beside it and opens with a click.
     app.selection.set(vec![Slot(1), Slot(4)]);
     let _ = app.update(Message::RibbonPanel(Event::Color(None)));
-    assert_eq!(app.shown_tab(), "modify");
+    assert_eq!(app.shown_tab(), "extras");
     assert_eq!(app.selection_tab().map(|t| t.id), Some("selection"));
     let _ = app.update(Message::RibbonTab("selection"));
     assert_eq!(app.shown_tab(), "selection");
-    // Over the starting tab the selection's tab comes to the front by itself (docs/adr/0622 §4).
+    // Over Giriş too the tools stay where they were (docs/adr/9504).
     let _ = app.update(Message::Run("edit.deselect"));
     let _ = app.update(Message::RibbonTab("home"));
     app.selection.set(vec![Slot(1), Slot(4)]);
     let _ = app.update(Message::RibbonPanel(Event::Color(None)));
+    assert_eq!(app.shown_tab(), "home");
+    let _ = app.update(Message::RibbonTab("selection"));
     assert_eq!(app.shown_tab(), "selection");
     // The summary: how many, of which kinds, the most first.
     assert_eq!(app.selection_kinds().len(), 2);
@@ -230,7 +246,7 @@ fn a_selection_brings_its_kinds_tab_and_gives_the_ribbon_back_when_it_empties() 
     assert_eq!(app.shown_tab(), "selection");
     let _ = app.update(Message::Run("edit.deselect"));
     assert_eq!(app.shown_tab(), "home", "back to the tab before it");
-    // One kind: its own tab. The parcel's Alan, the line and the polyline's Çizgi, the point's Nokta, the
+    // One kind: its own tab, beside Giriş; the hatch's comes to the front, its tools are only there. The parcel's Alan, the line and the polyline's Çizgi, the point's Nokta, the
     // hatch's Tarama.
     for (slots, tab) in [
         (vec![Slot(4)], "ctx.area"),
@@ -241,19 +257,21 @@ fn a_selection_brings_its_kinds_tab_and_gives_the_ribbon_back_when_it_empties() 
     ] {
         app.selection.set(slots);
         let _ = app.update(Message::RibbonPanel(Event::Color(None)));
-        assert_eq!(app.shown_tab(), tab);
+        assert_eq!(app.selection_tab().map(|t| t.id), Some(tab));
+        let front = if tab == "ctx.hatch" { tab } else { "home" };
+        assert_eq!(app.shown_tab(), front);
     }
     // With the preference off its tab shows but stays behind (Uygulama ayarları).
     let _ = app.update(Message::Run("edit.deselect"));
     let _ = app
         .settings
         .choose(&[("drafting.contextualTabs", serde_json::Value::Bool(false))]);
-    app.selection.set(vec![Slot(4)]);
+    app.selection.set(vec![Slot(13)]);
     let _ = app.update(Message::RibbonPanel(Event::Color(None)));
     assert_eq!(app.shown_tab(), "home");
-    assert_eq!(app.selection_tab().map(|t| t.id), Some("ctx.area"));
-    let _ = app.update(Message::RibbonTab("ctx.area"));
-    assert_eq!(app.shown_tab(), "ctx.area");
+    assert_eq!(app.selection_tab().map(|t| t.id), Some("ctx.hatch"));
+    let _ = app.update(Message::RibbonTab("ctx.hatch"));
+    assert_eq!(app.shown_tab(), "ctx.hatch");
 }
 
 #[test]
@@ -424,24 +442,6 @@ fn ozellikler_offers_the_webs_values() {
     }
 }
 
-/// UR-076: with a selection the new objects' look panel is titled “Yeni nesneler”, so its colour is not read as the
-/// selected line's; without one it keeps its own name.
-#[test]
-fn the_look_panel_says_it_is_the_new_objects_while_something_is_selected() {
-    assert_eq!(properties_title("Özellikler", false), "Özellikler");
-    assert_eq!(properties_title("Özellikler", true), "Yeni nesneler");
-    let mut app = app_with_drawing();
-    app.selection.set([Slot(1)]);
-    let p = catalog().tabs().flat_map(|t| t.panels.iter()).find(|p| {
-        p.items
-            .iter()
-            .any(|i| matches!(i, crate::catalog::Item::Builtin(b) if *b == "properties"))
-    });
-    if let Some(p) = p {
-        assert!(app.properties_group(p).is_some());
-    }
-}
-
 /// UR-076's pictures: a CAD drawing with a line selected, the look panel titled for the new objects,
 /// `.run/gui-evidence/kullanim-076/`.
 #[test]
@@ -468,4 +468,39 @@ fn look_panel_screens() {
         app.ribbon_context = false;
         app
     });
+}
+
+/// With objects selected the fields show theirs and a choice goes to them, in one undo step; new objects' values stay.
+#[test]
+fn the_fields_show_and_change_the_selected_objects() {
+    let mut app = app_with_drawing();
+    app.selection.set(vec![Slot(2), Slot(3)]);
+    let own = |app: &App| {
+        let doc = app.document.as_ref().expect("a drawing");
+        doc.model.get(Slot(2)).expect("there").base().color.clone()
+    };
+    let before = own(&app);
+    let _ = app.update(Message::RibbonPanel(Event::Color(Some("#E5484D"))));
+    let look = app.selected_look().expect("a selection");
+    assert_eq!(look.color, Some(Some("#E5484D".to_owned())), "both took it");
+    assert_eq!(app.draft.color, None, "the next object's colour stays");
+    let _ = app.update(Message::RibbonPanel(Event::Weight(Some(0.5))));
+    app.selection.set(vec![Slot(2), Slot(4)]);
+    let look = app.selected_look().expect("a selection");
+    assert_eq!(
+        (look.color.clone(), look.weight),
+        (None, None),
+        "they differ"
+    );
+    // One undo step a choice.
+    for _ in 0..2 {
+        let _ = app.update(Message::Run("edit.undo"));
+    }
+    assert_eq!(own(&app), before, "two undos bring its own colour back");
+    // Nothing selected: the active layer and the next objects' values.
+    let _ = app.update(Message::Run("edit.deselect"));
+    assert!(app.selected_look().is_none());
+    let _ = app.update(Message::RibbonPanel(Event::Layer("cizim".into())));
+    let doc = app.document.as_ref().expect("a drawing");
+    assert_eq!(doc.model.layers().active(), "cizim");
 }

@@ -115,7 +115,7 @@ fn cad_navigator_read() -> CommandDescriptor {
 fn cad_xrefs_edit() -> CommandDescriptor {
     CommandDescriptor {
         title: "Dış başvuru".into(),
-        summary: "Başka bir çizim dosyasını dış başvuru olarak bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path mutlak .kcad ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü) kalır. \
+        summary: "Başka bir çizim dosyasını dış başvuru olarak bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path mutlak .dwg, .dxf ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü) kalır. \
                   diff: true ile reload ve repath (planı önizlemedir) değişeni söyler: parçalar yerel kimlikleriyle same, changed, added, removed; getirdiği tanımlardan gelen ve giden; parçalara bağlı ölçü, kılavuz, tarama, yazı alanı ve tablo hücreleri followers'ta (follows, breaks, unties); kopan bağ ties_break uyarısıyla söylenir. Kaynağın kalıcı kimliğini tanımadığı nesne içeriğiyle bulunur; kaynakta silinen parçanın yeri ve yerel kimliği başka nesneye geçmez. \
                   PDF altlığı: sayfanın çizgileri, dolguları ve yazıları kâğıt metresinde (1 pt = 0,0254/72 m) sol alt köşesinden bir çizim olarak okunur, katmanları PDF'in isteğe bağlı içerik grupları; resimler ve gölgelemeler alınmaz (pdf_left_out); kenet ve ölçü onun çizgilerine olur ama sonuç kâğıttan okunmuştur, kanıtlanmış CAD geometrisi değildir (underlay_measure). \
                   Kaynağın attach dış başvuruları iç içe gelir, overlay olanlar gelmez; döngü xref_cycle. drawing açık çizimin dosya yolu: göreli yol ve döngü için. İç içe gelen dış başvuru kendi başına değiştirilemez (nested_xref). Plan yazmadan ne olacağını söyler."
@@ -130,7 +130,7 @@ fn cad_xrefs_edit() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "Mimari planı dış başvuru olarak ekle".into(),
-                input: json!({ "operation": { "kind": "attach", "path": "/proje/mimari/plan.kcad", "layerId": "0" } }),
+                input: json!({ "operation": { "kind": "attach", "path": "/proje/mimari/plan.dwg", "layerId": "0" } }),
                 output: None,
             },
             CommandExample {
@@ -140,12 +140,12 @@ fn cad_xrefs_edit() -> CommandDescriptor {
             },
             CommandExample {
                 title: "Yeniden yüklemenin farkı (plan ile önizleme)".into(),
-                input: json!({ "operation": { "kind": "reload", "name": "plan" }, "drawing": "/proje/ofis.kcad", "diff": true }),
+                input: json!({ "operation": { "kind": "reload", "name": "plan" }, "drawing": "/proje/ofis.dwg", "diff": true }),
                 output: None,
             },
             CommandExample {
                 title: "Taşınan kaynağı içerikle bulunan adaya bağla".into(),
-                input: json!({ "operation": { "kind": "repath", "name": "plan", "path": "/arsiv/plan-tasindi.kcad" }, "diff": true }),
+                input: json!({ "operation": { "kind": "repath", "name": "plan", "path": "/arsiv/plan-tasindi.dwg" }, "diff": true }),
                 output: None,
             },
             CommandExample {
@@ -173,17 +173,17 @@ fn cad_xrefs_list() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "Dış başvurular ve durumları".into(),
-                input: json!({ "drawing": "/proje/ofis.kcad" }),
+                input: json!({ "drawing": "/proje/ofis.dwg" }),
                 output: None,
             },
             CommandExample {
                 title: "Etkilenen paftalar ve görünümlerle".into(),
-                input: json!({ "drawing": "/proje/ofis.kcad", "affected": true }),
+                input: json!({ "drawing": "/proje/ofis.dwg", "affected": true }),
                 output: None,
             },
             CommandExample {
                 title: "Kaynak ağının incelemesi ve taşınan kaynağın adayları".into(),
-                input: json!({ "drawing": "/proje/ofis.kcad", "affected": true, "review": true }),
+                input: json!({ "drawing": "/proje/ofis.dwg", "affected": true, "review": true }),
                 output: None,
             },
         ],
@@ -206,12 +206,12 @@ fn cad_images_edit() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "Bütün bağlı resimleri göm".into(),
-                input: json!({ "operation": { "kind": "embed" }, "drawing": "/proje/ofis.kcad" }),
+                input: json!({ "operation": { "kind": "embed" }, "drawing": "/proje/ofis.dwg" }),
                 output: None,
             },
             CommandExample {
                 title: "Resmi başka dosyaya bağla".into(),
-                input: json!({ "operation": { "kind": "relink", "uids": ["018f6c1e-0000-7000-8000-000000000001"], "file": "fotograflar/cephe.jpg" }, "drawing": "/proje/ofis.kcad" }),
+                input: json!({ "operation": { "kind": "relink", "uids": ["018f6c1e-0000-7000-8000-000000000001"], "file": "fotograflar/cephe.jpg" }, "drawing": "/proje/ofis.dwg" }),
                 output: None,
             },
         ],
@@ -267,12 +267,12 @@ fn cad_assets_check() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "Bütün bağlı dosyalar".into(),
-                input: json!({ "drawing": "/proje/ofis.kcad" }),
+                input: json!({ "drawing": "/proje/ofis.dwg" }),
                 output: None,
             },
             CommandExample {
                 title: "Yalnız dış başvurular ve resimler, özetsiz".into(),
-                input: json!({ "drawing": "/proje/ofis.kcad", "kinds": ["xref", "image"], "digests": false }),
+                input: json!({ "drawing": "/proje/ofis.dwg", "kinds": ["xref", "image"], "digests": false }),
                 output: None,
             },
         ],
@@ -313,7 +313,7 @@ fn cad_schedules_create() -> CommandDescriptor {
 fn cad_extract_run() -> CommandDescriptor {
     CommandDescriptor {
         title: "Veri çıkarımı".into(),
-        summary: "Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .kcad ya da KentOS JSON yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları ve katman adlarıyla süzer. \
+        summary: "Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .dwg ya da .dxf yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları ve katman adlarıyla süzer. \
                   Sayım kapsamı (scope) açıktır: nested iç içe blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. \
                   Sütunlar (columns): drawing, kind, block, layer, variant, attribute (tag), count (adet), length (m/cm/mm/km), area (m2/donum/ha), measured (ölçünün gerçek uzunluğu), shown (ölçünün yazılan metni: sözcüktür, toplanmaz), overridden, computed (önceki bir miktar sütunu × noktalı ondalık katsayı, birimiyle), joined (join ile eşlenen dış tablonun sütunu). group yazı sütunları aynı satırları birleştirip miktarları toplar; sort sütunlara göre sıralar; total yuvarlanmamış değerlerden Toplam satırı yazar; hücreler en sonda yuvarlanır. \
                   join: CSV/XLSX/ODS dosyasının key başlıklı sütunu tarifin on sütunuyla eşlenir; eşlenmeyen anahtarlar notes.unmatched, kullanılmayanlar notes.unused. table verilince stale tablonun kaynaklarının değişip değişmediğini söyler. drawingPath açık çizimin kendi dosyasıdır: tarif onu okursa reddedilir. Okunan dosyalar yalnız okunur, özetleri read'de.".into(),
@@ -327,7 +327,7 @@ fn cad_extract_run() -> CommandDescriptor {
         examples: vec![
             CommandExample {
                 title: "İki çizimden iç içe bloklarla parça listesi, dış açıklama tablosuyla".into(),
-                input: json!({ "recipe": { "name": "Mobilya listesi", "drawings": ["kat2.kcad"], "kinds": ["insert"], "scope": { "nested": true, "xrefs": true }, "columns": [{ "label": "Blok", "value": { "of": "block" } }, { "label": "Açıklama", "value": { "of": "joined", "field": "Açıklama" } }, { "label": "Adet", "value": { "of": "count" } }], "group": true, "sort": [{ "column": 0 }], "total": true, "join": { "path": "aciklama.csv", "key": "Blok", "on": 0 } }, "base": "/proje" }),
+                input: json!({ "recipe": { "name": "Mobilya listesi", "drawings": ["kat2.dwg"], "kinds": ["insert"], "scope": { "nested": true, "xrefs": true }, "columns": [{ "label": "Blok", "value": { "of": "block" } }, { "label": "Açıklama", "value": { "of": "joined", "field": "Açıklama" } }, { "label": "Adet", "value": { "of": "count" } }], "group": true, "sort": [{ "column": 0 }], "total": true, "join": { "path": "aciklama.csv", "key": "Blok", "on": 0 } }, "base": "/proje" }),
                 output: None,
             },
             CommandExample {

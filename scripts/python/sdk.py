@@ -1291,7 +1291,7 @@ def emit_init(model: Model, commands: list[Command]) -> str:
 INIT_DOC = '''"""``kentos.cad``: KentOS CAD from Python (docs/adr/0131).
 
 - :class:`Document`: a drawing without a window, the desktop's own
-  document: ``Document.new(srid=5256)``, ``Document.open("ada.kcad")``.
+  document: ``Document.new(srid=5256)``, ``Document.open("ada.dwg")``.
 - The commands, each under its catalog name and typed from the catalog's
   schemas: ``polygon.create(doc, layer_id=…, pts=[(x, y), …])``, with
   ``.plan(…)`` and ``.validate(…)``; ``entities.set``, ``entities.edit`` …

@@ -30,7 +30,7 @@ pub struct LayerTime {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cumulative: bool,
     /// The attribute holding when the object's version was recorded (its system time's start):
-    /// what was known on a day is the versions recorded by then and not yet superseded. `.kcad` schema 90.
+    /// what was known on a day is the versions recorded by then and not yet superseded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recorded_start: Option<String>,
     /// The attribute holding when the version was superseded (its system time's end); empty: still current.

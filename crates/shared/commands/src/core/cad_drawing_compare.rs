@@ -34,7 +34,7 @@ pub enum CompareAgainst {
         #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
         steps: u32,
     },
-    /// A drawing file: its absolute path (`.kcad`, v2 or a v1 JSON file).
+    /// A drawing file: its absolute path (DWG or DXF).
     #[serde(rename_all = "camelCase")]
     File { path: String },
 }

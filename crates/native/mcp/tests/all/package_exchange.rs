@@ -15,7 +15,7 @@ fn the_package_carries_the_open_files_and_their_matrix_over_mcp() {
     let dir = std::env::temp_dir().join(format!("kentos-package-exchange-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("blok.kcad");
+    let path = dir.join("blok.dxf");
     std::fs::write(&path, kentos_kcad::encode(&snapshot).unwrap()).unwrap();
     let mut server = Server::new();
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

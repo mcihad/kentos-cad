@@ -21,6 +21,8 @@ import math
 import sys
 from pathlib import Path
 
+from user_files import as_dxf
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import exchange_cases as x  # noqa: E402  (the exchange's own reference, no KentOS code)
 
@@ -472,7 +474,7 @@ def build():
 
 
 def main():
-    files = {SOURCE: json.dumps(THEIRS, ensure_ascii=False, indent=1) + "\n", OUT: build()}
+    files = {SOURCE: json.dumps(THEIRS, ensure_ascii=False, indent=1) + "\n", OUT: as_dxf(build())}
     if "--check" in sys.argv[1:]:
         for path, text in files.items():
             if path.read_text(encoding="utf-8") != text:

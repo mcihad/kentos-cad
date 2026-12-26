@@ -28,8 +28,6 @@ pub fn new_drawing(input: &Value) -> Result<NewDrawing, HeadlessError> {
 pub struct Session {
     doc: Document,
     path: Option<PathBuf>,
-    /// Read from a v1 JSON file: saved only to a new path, never over it.
-    legacy: bool,
     selection: Vec<kentos_domain::Uuid>,
     opened_cad: Option<Value>,
     group: Option<Group>,
@@ -46,10 +44,10 @@ impl Session {
             .map_err(|e| HeadlessError::new("unknown_system", e))?;
         let doc = Document::from_snapshot(snapshot)
             .map_err(|e| HeadlessError::new("invalid_input", e))?;
-        Ok(Self::of(doc, None, false))
+        Ok(Self::of(doc, None))
     }
 
-    /// A `.kcad` file (v2/v1), a DWG or DXF KentOS saved, or another program's DWG, DXF or NCZ as a new drawing.
+    /// A DWG or DXF KentOS saved, or another program's DWG, DXF or NCZ as a new drawing.
     pub fn open(path: &Path) -> Result<Self, HeadlessError> {
         Self::open_in(path, None)
     }
@@ -60,74 +58,54 @@ impl Session {
         path: &Path,
         file_unit: Option<kentos_commands::FileUnit>,
     ) -> Result<Self, HeadlessError> {
-        let native_content = (|| {
-            use std::io::Read;
-            let mut prefix = [0u8; 64];
-            let count = std::fs::File::open(path).ok()?.read(&mut prefix).ok()?;
-            Some(matches!(
-                kentos_kcad::sniff(&prefix[..count]),
-                kentos_kcad::Sniff::Kcad
-                    | kentos_kcad::Sniff::KcadDamaged
-                    | kentos_kcad::Sniff::Json
-            ))
-        })()
-        .unwrap_or(false);
-        if let Some(format) =
-            kentos_native_application::cad_open::Format::of(path).filter(|_| !native_content)
-        {
-            let bytes = kentos_native_application::file_import::read_cad_bytes(path)
-                .map_err(|e| HeadlessError::new("file_unreadable", e.message))?;
-            let opened = kentos_native_application::cad_open::open_in(
-                path,
-                &bytes,
-                format,
-                file_unit,
-                &mut kentos_formats::watch::Quiet,
-            )
-            .map_err(|e| HeadlessError::new(e.code, e.message))?;
-            // A DWG or DXF KentOS saved: its own drawing, and a save writes the file again (docs/adr/9501).
-            if opened.kept == kentos_native_application::cad_own::Kept::Whole {
-                let grids = kentos_native_application::project_grids::find(&opened.document, path);
-                let mut session = Self::of(opened.document, Some(path.to_path_buf()), false);
-                session.grids = grids;
-                return Ok(session);
-            }
-            if opened.unit.as_ref().is_some_and(|u| u.assumed) {
-                return Err(HeadlessError::new(
-                    "source_unit_required",
-                    "Dosya güvenilir bir birim bildirmiyor. file_unit ile kaynak birimini açıkça seçin veya bilinen bir ölçüyle içe aktarın.",
-                ));
-            }
-            let source = json!({"path":path.display().to_string(), "unit":opened.unit, "report":opened.report});
-            let mut session = Self::of(opened.document, None, false);
-            session.opened_cad = Some(source);
+        let Some(format) = kentos_native_application::cad_open::Format::of(path) else {
+            return Err(HeadlessError::new(
+                "file_unreadable",
+                format!(
+                    "{} açılabilir bir çizim değil; KentOS DWG, DXF ve NCZ açar.",
+                    path.display()
+                ),
+            ));
+        };
+        let bytes = kentos_native_application::file_import::read_cad_bytes(path)
+            .map_err(|e| HeadlessError::new("file_unreadable", e.message))?;
+        let opened = kentos_native_application::cad_open::open_in(
+            path,
+            &bytes,
+            format,
+            file_unit,
+            &mut kentos_formats::watch::Quiet,
+        )
+        .map_err(|e| HeadlessError::new(e.code, e.message))?;
+        // A DWG or DXF KentOS saved: its own drawing, and a save writes the file again (docs/adr/9501).
+        if opened.kept == kentos_native_application::cad_own::Kept::Whole {
+            let grids = kentos_native_application::project_grids::find(&opened.document, path);
+            let mut session = Self::of(opened.document, Some(path.to_path_buf()));
+            session.grids = grids;
             return Ok(session);
         }
-        if file_unit.is_some() {
+        if opened.unit.as_ref().is_some_and(|u| u.assumed) {
             return Err(HeadlessError::new(
-                "invalid_input",
-                "KCAD dosyasının kaynak birimi değiştirilemez; kayıtlı model uzunlukları metredir. cad.units.change kullanın.",
+                "source_unit_required",
+                "Dosya güvenilir bir birim bildirmiyor. file_unit ile kaynak birimini açıkça seçin veya bilinen bir ölçüyle içe aktarın.",
             ));
         }
-        let (doc, legacy) = files::read(path)?;
-        // The grids it names found beside it too: a delivery package's izgaralar/ (docs/adr/3580).
-        let grids = kentos_native_application::project_grids::find(&doc, path);
-        let mut session = Self::of(doc, Some(path.to_path_buf()), legacy);
-        session.grids = grids;
+        let source =
+            json!({"path":path.display().to_string(), "unit":opened.unit, "report":opened.report});
+        let mut session = Self::of(opened.document, None);
+        session.opened_cad = Some(source);
         Ok(session)
     }
 
-    /// A drawing from a file's bytes (no path: a save names one).
+    /// A drawing from its state in memory ([`Self::to_bytes`]), or a project's JSON; a save names its file.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, HeadlessError> {
-        let (doc, legacy) = files::from_bytes(bytes)?;
-        Ok(Self::of(doc, None, legacy))
+        Ok(Self::of(files::from_bytes(bytes)?, None))
     }
 
-    fn of(doc: Document, path: Option<PathBuf>, legacy: bool) -> Self {
+    fn of(doc: Document, path: Option<PathBuf>) -> Self {
         Self {
             doc,
             path,
-            legacy,
             selection: Vec::new(),
             opened_cad: None,
             group: None,
@@ -158,9 +136,9 @@ impl Session {
     }
 
     /// Saves to `path`, or where it was read from, as the kind its name says: a DWG or a DXF that keeps the whole
-    /// KentOS document in itself (docs/adr/9501), a `.kcad` v2 otherwise. A v1 file and another program's CAD
-    /// drawing are not written over: the drawing goes to a new path. The drawing is clean afterwards; the answer
-    /// says where and how much, and for a CAD file what other programs do not see (`report`).
+    /// KentOS document in itself (docs/adr/9501); no other kind is written (docs/adr/9502). Another program's CAD
+    /// drawing is not written over: the drawing goes to a new path. The drawing is clean afterwards; the answer says
+    /// where, how much and what other programs do not see (`report`).
     pub fn save(&mut self, path: Option<&Path>) -> Result<Value, HeadlessError> {
         if self.group.is_some() {
             return Err(HeadlessError::new(
@@ -168,33 +146,21 @@ impl Session {
                 "Açık bir işlem grubu varken kaydedilmez: önce grubu bitirin ya da iptal edin.",
             ));
         }
-        if path.is_some_and(|p| {
-            kentos_native_application::cad_open::Format::of(p)
-                == Some(kentos_native_application::cad_open::Format::Ncz)
-        }) {
-            return Err(HeadlessError::new(
-                "invalid_file_path",
-                "NCZ yalnız okunur. Çizimi .dwg, .dxf ya da .kcad uzantılı bir yola kaydedin.",
-            ));
-        }
         let target = match (path, &self.path) {
             (Some(p), _) => p.to_path_buf(),
-            (None, Some(p)) if !self.legacy => p.clone(),
-            (None, Some(p)) => {
-                return Err(HeadlessError::new(
-                    "legacy_file",
-                    format!(
-                        "{} eski (v1 JSON) bir dosya; üzerine yazılmaz. KCAD v2 için yeni bir yol verin.",
-                        p.display()
-                    ),
-                ));
-            }
+            (None, Some(p)) => p.clone(),
             (None, None) => {
                 return Err(HeadlessError::new(
                     "no_path",
-                    "Çizimin dosyası henüz seçilmedi; .dwg, .dxf ya da .kcad uzantılı bir yol verin.",
+                    "Çizimin dosyası henüz seçilmedi; .dwg ya da .dxf uzantılı bir yol verin.",
                 ));
             }
+        };
+        let Some(cad) = crate::cad_save::CadFile::of(&target) else {
+            return Err(HeadlessError::new(
+                "invalid_file_path",
+                crate::cad_save::NOT_SAVED,
+            ));
         };
         let source = self
             .opened_cad
@@ -205,36 +171,25 @@ impl Session {
             return Err(HeadlessError::new("source_overwrite", why));
         }
         let revision = self.doc.revision();
-        let cad = crate::cad_save::CadFile::of(&target);
-        let (bytes, report) = match cad {
-            None => (files::write(&self.doc, &target)?, None),
-            Some(file) => {
-                // Another program's drawing holds what KentOS does not read: it is not replaced by a plain save.
-                if crate::file_commands::foreign_cad(&target) {
-                    return Err(HeadlessError::new(
-                        "source_overwrite",
-                        format!(
-                            "{} KentOS'un kaydetmediği bir çizim; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Başka bir ad verin.",
-                            target.display()
-                        ),
-                    ));
-                }
-                let (bytes, report) = crate::cad_save::write(&self.doc, &target, file)?;
-                (bytes, Some(report))
-            }
-        };
+        // Another program's drawing holds what KentOS does not read: it is not replaced by a plain save.
+        if crate::file_commands::foreign_cad(&target) {
+            return Err(HeadlessError::new(
+                "source_overwrite",
+                format!(
+                    "{} KentOS'un kaydetmediği bir çizim; KentOS'un okumadığı nesneleri kaybolurdu, üzerine yazılmadı. Başka bir ad verin.",
+                    target.display()
+                ),
+            ));
+        }
+        let (bytes, report) = crate::cad_save::write(&self.doc, &target, cad)?;
         self.doc.mark_saved(revision);
         self.path = Some(target.clone());
-        self.legacy = false;
-        let mut answer = json!({
+        Ok(json!({
             "path": target.display().to_string(),
             "bytes": bytes,
             "revision": revision.to_string(),
-        });
-        if let Some(report) = report {
-            answer["report"] = serde_json::to_value(report).unwrap_or(Value::Null);
-        }
-        Ok(answer)
+            "report": report,
+        }))
     }
 
     /// The whole drawing as a DXF R2007 (AC1021) file at `path` (docs/adr/0252),
@@ -367,13 +322,10 @@ impl Session {
         ))
     }
 
-    /// The `.kcad` v2 bytes of the drawing as it is now, verified.
+    /// The drawing's state as it is now, verified, for [`Self::from_bytes`]: a copy in memory, no file's format.
     pub fn to_bytes(&self) -> Result<Vec<u8>, HeadlessError> {
         kentos_kcad::encode_verified(&self.doc.to_snapshot_v2()).map_err(|e| {
-            HeadlessError::new(
-                "file_unwritable",
-                format!("çizim KCAD v2'ye yazılamadı: {e}"),
-            )
+            HeadlessError::new("file_unwritable", format!("çizimin verisi yazılamadı: {e}"))
         })
     }
 
@@ -397,7 +349,6 @@ impl Session {
             if let Some(path) = &self.path {
                 fields.insert("path".into(), json!(path.display().to_string()));
             }
-            fields.insert("legacy".into(), json!(self.legacy));
             if let Some(source) = &self.opened_cad {
                 fields.insert("openedCad".into(), source.clone());
             }

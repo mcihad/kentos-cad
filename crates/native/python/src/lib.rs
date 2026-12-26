@@ -71,7 +71,7 @@ impl PySession {
             .map_err(host)
     }
 
-    /// A `.kcad` file (v2, or v1 JSON).
+    /// A DWG or DXF file.
     #[staticmethod]
     #[pyo3(signature = (path, file_unit=None))]
     fn open(py: Python<'_>, path: PathBuf, file_unit: Option<String>) -> PyResult<Self> {
@@ -86,7 +86,7 @@ impl PySession {
             .map_err(host)
     }
 
-    /// A drawing from a `.kcad` file's bytes (copied once: Python's buffer
+    /// A drawing from its KentOS document's bytes (copied once: Python's buffer
     /// is not read while the GIL is released).
     #[staticmethod]
     fn from_bytes(py: Python<'_>, data: &[u8]) -> PyResult<Self> {
@@ -119,7 +119,7 @@ impl PySession {
         text(&answer.map_err(host)?)
     }
 
-    /// Saves as `.kcad` v2 to `path`, or where it was read from; the answer
+    /// Saves as DWG or DXF to `path`, or where it was read from; the answer
     /// (`path`, `bytes`, `revision`) as JSON text.
     #[pyo3(signature = (path = None))]
     fn save(&mut self, py: Python<'_>, path: Option<PathBuf>) -> PyResult<String> {
@@ -215,7 +215,7 @@ impl PySession {
         text(&report.map_err(host)?)
     }
 
-    /// The `.kcad` v2 bytes of the drawing as it is now, verified.
+    /// The KentOS document bytes of the drawing as it is now, verified.
     fn to_bytes<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyBytes>> {
         let inner = &self.inner;
         let bytes = py.detach(|| inner.to_bytes()).map_err(host)?;

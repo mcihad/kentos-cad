@@ -1,10 +1,10 @@
 """Live wall dimension sets through the public typed SDK, with independent geometric expectations."""
-import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
+from drawing_files import read_file
 from kentos import cad
 
 
@@ -123,12 +123,9 @@ class WallDimensionSets(unittest.TestCase):
         # preserves that absence as UNSET rather than inventing an empty list.
         self.assertNotIn("rowPlaces", cad.dimensionsets.query(doc).sets[0].to_json())
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "live-wall.kcad"
+            path = Path(tmp) / "live-wall.dxf"
             doc.save(path)
-            spec = importlib.util.spec_from_file_location("independent_kcad",
-                Path(__file__).resolve().parents[2] / "tools/kcad/kcad.py")
-            reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
-            _, model = reader.read(path.read_bytes())
+            _, model = read_file(path)
             self.assertEqual(model["dimensionSets"][0]["wall"], host)
             self.assertEqual(len(model["dimensionSets"][0]["members"]), 4)
             back = cad.Document.open(path)
@@ -193,11 +190,8 @@ class SheetScales(unittest.TestCase):
         doc.undo()
         self.assertEqual(doc.to_bytes(), scaled)
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "pafta-olcekleri.kcad"
+            path = Path(tmp) / "pafta-olcekleri.dxf"
             doc.save(path)
-            spec = importlib.util.spec_from_file_location("independent_kcad",
-                Path(__file__).resolve().parents[2] / "tools/kcad/kcad.py")
-            reader = importlib.util.module_from_spec(spec); spec.loader.exec_module(reader)
-            _, model = reader.read(path.read_bytes())
+            _, model = read_file(path)
             self.assertEqual(model["dimensionSets"][0]["scales"], [100.])
             self.assertEqual(model["dimensionSets"][0]["tight"], "shift")

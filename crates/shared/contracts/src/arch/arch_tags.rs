@@ -53,7 +53,7 @@ pub const TAG_PLACES: [&str; 40] = [
     // The shares (docs/adr/0784 §3): a space's unit's share of the common areas and its gross.
     "share",
     "gross",
-    // An opening's type's joinery code and its size in centimetres, 90/210 (docs/adr/8028; KCAD schema 220).
+    // An opening's type's joinery code and its size in centimetres, 90/210 (docs/adr/8028).
     "code",
     "size",
 ];
@@ -76,7 +76,7 @@ pub enum TagShape {
     Rounded,
     None,
     /// Round the first line only (docs/adr/8027): a room's number in its ellipse, its name and area below, as
-    /// Mimarlar Odası's room tag (KCAD schema 219).
+    /// Mimarlar Odası's room tag.
     Ellipse,
 }
 

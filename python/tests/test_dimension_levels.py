@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from drawing_files import kept_bytes
 from kentos import cad
 from kentos.cad.errors import CommandFailed
 
@@ -56,9 +57,9 @@ class DimensionLevels(unittest.TestCase):
         doc = cad.Document.from_bytes(LEVELLED)
         self.kot(doc, cad.DimensionLevel(id='zemin'))
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'kotlar.kcad'
+            path = Path(tmp) / 'kotlar.dxf'
             doc.save(path)
-            data = path.read_bytes()
+            data = kept_bytes(path)
             self.assertEqual(kcad.decode_payload(kcad.read_header(data)[1])['version'], 121)
             content = kcad.read(data)[1]
             kot = content['entities'][0]

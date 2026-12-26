@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from drawing_files import kept_bytes
 from kentos import cad
 from kentos.cad.errors import CommandFailed
 
@@ -67,9 +68,9 @@ class Symbols(unittest.TestCase):
         legend = cad.legends.materials(doc, at=cad.Vec2(x=-3, y=4), layer_id='plan')
         self.assertEqual([(m.name, m.walls) for m in legend.materials], [('Sıva', 1), ('Tuğla', 1)])
         with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'isaretler.kcad'
+            path = Path(tmp) / 'isaretler.dxf'
             doc.save(path)
-            data = path.read_bytes()
+            data = kept_bytes(path)
             self.assertEqual(kcad.decode_payload(kcad.read_header(data)[1])['version'], 122)
             content = kcad.read(data)[1]
             sources = [e['source'] for e in content['entities'] if e['kind'] == 'table']

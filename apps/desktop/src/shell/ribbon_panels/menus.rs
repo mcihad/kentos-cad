@@ -41,11 +41,7 @@ pub(super) fn layer_menu(lines: &[LayerLine]) -> Menu<Message> {
             .radio(
                 name.clone(),
                 *active,
-                (!*locked).then(|| {
-                    Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Activate(
-                        id.clone(),
-                    )))
-                }),
+                (!*locked).then(|| Message::RibbonPanel(Event::Layer(id.clone()))),
             )
             .swatch(*color)
             .shortcut(count.to_string()),
@@ -87,43 +83,49 @@ pub(super) fn template_menu(lines: &[TemplateLine]) -> Menu<Message> {
     })
 }
 
-/// “Katmana göre”, then the choices.
-pub(super) fn color_menu(current: Option<&str>, swatches: &[Color]) -> Menu<Message> {
+/// “Katmana göre”, then the choices; none marked where the selected objects differ.
+pub(super) fn color_menu(current: Option<Option<&str>>, swatches: &[Color]) -> Menu<Message> {
     let set = |color| Message::RibbonPanel(Event::Color(color));
     DRAW_COLORS.iter().zip(swatches).fold(
         Menu::new()
-            .radio("Katmana göre", current.is_none(), set(None))
+            .radio("Katmana göre", current == Some(None), set(None))
             .separator(),
         |menu, ((name, value), swatch)| {
-            menu.radio(*name, current == Some(*value), set(Some(*value)))
+            menu.radio(*name, current == Some(Some(*value)), set(Some(*value)))
                 .swatch(*swatch)
         },
     )
 }
 
-pub(super) fn line_type_menu(current: Option<LineType>) -> Menu<Message> {
+pub(super) fn line_type_menu(current: Option<Option<LineType>>) -> Menu<Message> {
     let set = |t| Message::RibbonPanel(Event::LineType(t));
     LINE_TYPES.iter().fold(
         Menu::new()
-            .radio("Katmana göre", current.is_none(), set(None))
+            .radio("Katmana göre", current == Some(None), set(None))
             .separator(),
-        |menu, (t, name)| menu.radio(*name, current == Some(*t), set(Some(*t))),
+        |menu, (t, name)| menu.radio(*name, current == Some(Some(*t)), set(Some(*t))),
     )
 }
 
 /// Kalınlık ▾ (docs/adr/9369): by layer, the project's pens, the ISO 128 series, DXF's others and a typed one.
-pub(super) fn weight_menu(pens: &[kentos_commands::Pen], current: Option<f64>) -> Menu<Message> {
+pub(super) fn weight_menu(
+    pens: &[kentos_commands::Pen],
+    current: Option<Option<f64>>,
+    objects: Option<&Vec<kentos_domain::Slot>>,
+) -> Menu<Message> {
     let set = |w| Message::RibbonPanel(Event::Weight(w));
     super::weights::weight_items(
         Menu::new()
-            .radio("Katmana göre", current.is_none(), set(None))
+            .radio("Katmana göre", current == Some(None), set(None))
             .separator(),
         pens,
-        current,
+        current.flatten(),
         |w| set(Some(w)),
         Some(Message::WeightAsk(crate::weight_ask::Event::Open(
-            crate::weight_ask::Target::Draft,
-            current,
+            objects.map_or(crate::weight_ask::Target::Draft, |ids| {
+                crate::weight_ask::Target::Objects(ids.clone())
+            }),
+            current.flatten(),
         ))),
     )
 }
