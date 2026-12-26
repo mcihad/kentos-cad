@@ -672,6 +672,22 @@ pub fn read_bridge(
     Ok(result)
 }
 
+/// A document's entities other than viewports, and its viewports.
+fn counted(doc: &acadrust::CadDocument) -> (usize, usize) {
+    let viewports = doc
+        .entities()
+        .filter(|e| matches!(e, acadrust::entities::EntityType::Viewport(_)))
+        .count();
+    (doc.entities().count() - viewports, viewports)
+}
+
+/// Whether what was read back holds everything written: every entity, no more, and every viewport. DWG wants each
+/// paper layout's own overall viewport, which a DXF may leave out: the codec writes the missing ones, at most one a
+/// layout.
+fn whole(got: (usize, usize), written: (usize, usize), layouts: usize) -> bool {
+    got.0 == written.0 && got.1 >= written.1 && got.1 - written.1 <= layouts
+}
+
 /// Convert the KentOS writer's DXF bytes to a selected DWG version. The
 /// caller owns atomic file replacement and combines both stages' loss reports.
 pub fn encode(dxf: &[u8], target: DwgVersion) -> Result<Vec<u8>, Error> {
@@ -694,7 +710,7 @@ pub fn encode(dxf: &[u8], target: DwgVersion) -> Result<Vec<u8>, Error> {
         }
         let mut document = outcome.document;
         document.version = codec_version(target);
-        let expected_entities = document.entities().count();
+        let (expected_entities, expected_viewports) = counted(&document);
         let expected_blocks = document.block_records.len();
         let bytes = DwgWriter::write_to_vec(&document)
             .map_err(|e| error("file_unwritable", format!("DWG yazılamadı: {e}")))?;
@@ -710,7 +726,16 @@ pub fn encode(dxf: &[u8], target: DwgVersion) -> Result<Vec<u8>, Error> {
         strict(&check.stats)?;
         if version(&bytes)? != target
             || check.stats.skipped_source_records > 0
-            || check.document.entities().count() != expected_entities
+            || !whole(
+                counted(&check.document),
+                (expected_entities, expected_viewports),
+                check
+                    .document
+                    .objects
+                    .values()
+                    .filter(|o| matches!(o, acadrust::objects::ObjectType::Layout(_)))
+                    .count(),
+            )
             || check.document.block_records.len() != expected_blocks
         {
             return Err(error(
@@ -727,6 +752,16 @@ mod tests {
     use super::*;
     use acadrust::Handle;
     use acadrust::objects::{Dictionary, ObjectType};
+
+    #[test]
+    fn a_written_dwg_may_only_gain_a_layout_s_own_viewport() {
+        assert!(whole((5, 2), (5, 2), 1));
+        assert!(whole((5, 3), (5, 2), 1), "the layout's overall viewport");
+        assert!(!whole((5, 4), (5, 2), 1), "one a layout, no more");
+        assert!(!whole((5, 1), (5, 2), 1), "a viewport lost");
+        assert!(!whole((4, 3), (5, 2), 1), "an entity lost");
+        assert!(!whole((6, 2), (5, 2), 1), "an entity made up");
+    }
 
     /// A DWG read to its end opens with the records the codec recovered; only one not read to its end is refused.
     #[test]

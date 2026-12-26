@@ -21,7 +21,7 @@ checksum = "366ffbaa4442f4684d91e2cd7c5ea7c4ed8add41959a31447066e279e432b618"
 [[package]]
 name = "acadrust"
 version = "0.6.9"
-source = "git+https://github.com/mcihad/acadrust.git?branch=main#b1576235168ecc1192b01999e5faaef6b32308fd"
+source = "git+https://github.com/mcihad/acadrust.git?branch=main#59c3e8e132fb6e92b4b1677b6d11df2e1da4caec"
 dependencies = [
  "anyhow",
  "bitflags 2.13.2",

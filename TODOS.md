@@ -11,7 +11,6 @@ Güncelleme: 26 Aralık 2026. Yalnız açık işler yazılıdır; biten işin ka
 Hedef: DWG ya da DXF açılır, düzenlenir ve aynı dosyaya kaydedilir; anlaşılmayan veri kaybolmaz. Bugün Kaydet yalnız
 `.kcad` yazar, DWG ve DXF ayrıca dışa aktarılır ([dosya biçimleri](docs/adr/dosya-bicimleri.md)).
 
-- [ ] `DWG-01` acadrust kopyasını ana projeyle güncelle; okuma ve yazma sınamaları iki sürümde karşılaştırılır.
 - [ ] `DWG-02` KentOS'un kendi verisi (duvar, oda, tip, ilişki, pafta) dosyada `KENTOS` sözlüğünde, parçalı kayıtlarla
   saklanır; başka program dosyayı açar, KentOS geri okur.
 - [ ] `DWG-03` Kaydet dosyanın bütününü yazar: nesneler, katmanlar, stiller, bloklar, ölçüler, dış başvurular, paftalar.

@@ -70,6 +70,11 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). `.kcad`'i
 ## DWG
 
 - DWG, OpenCADCodec (MPL-2.0) Git bağımlılığıyla okunur ve yazılır; codec sürümü iki yerde birlikte kilitlenir. (0586)
+- Kodek 26 Aralık 2026'da `59c3e8e1`'e güncellendi. İki sürüm depodaki DXF'lerin yedi DWG sürümüyle ve kodeğin kendi örnekleriyle
+  karşılaştırıldı (1.476 sonuç; `cargo run -p kentos-dwg --example roundtrip`): sütunlu ve çok ölçekli yazı bütün gelir, kapalı
+  eğrinin dikişi düzelir, R14 kılavuzunun son noktası düşmez, R14 yazısına uydurma 0 mm kalınlık yazılmaz. Kodek genel görünüm
+  penceresi olmayan yerleşime onu ekler; yazım denetimi yalnız bunu kabul eder, başka her fark rettir. Dört örnek iki sürümde de
+  yazılamaz.
 - Sonuna kadar okunan DWG açılır: çözülemeyen kayıt ret değil, rapor satırıdır. Dosya sınırı 256 MiB, köprünün sınırı
   1 GiB'dir; DWG olmayan dosya ne olduğuyla söylenir. (8053)
 - REGION'ın her düzlemsel yüzü delikleriyle alan, WIPEOUT maske, görüntü çerçeve olur. (9227)
