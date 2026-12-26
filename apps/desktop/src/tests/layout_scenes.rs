@@ -11,20 +11,17 @@ use kentos_domain::Slot;
 use kentos_ui::snapshot::Snapshot;
 
 use crate::app::{App, Message};
-use crate::files_testing::{app_with_drawing, drawing, find_texts, themed};
+use crate::files_testing::{app_with_drawing, drawing, themed};
 
 struct Scene {
     name: &'static str,
     prepare: fn(&mut App),
-    /// Pressed once the window stands: a text's name, the button and which of the places found (from the end: true).
-    press: Option<(&'static str, mouse::Button, bool)>,
 }
 
 const fn scene(name: &'static str, prepare: fn(&mut App)) -> Scene {
     Scene {
         name,
         prepare,
-        press: None,
     }
 }
 
@@ -78,14 +75,12 @@ const SCENES: &[Scene] = &[
     Scene {
         name: "15-uygulama-menusu",
         prepare: nothing,
-        press: None,
     },
     Scene {
         name: "16-pafta-sekmesi-menu",
         prepare: |app| {
             sheet(app);
         },
-        press: Some(("Mimari pafta", mouse::Button::Right, true)),
     },
     scene("17-tarama-sekmesi", |app| {
         let _ = app.update(Message::Run("tool.hatch"));
@@ -93,7 +88,6 @@ const SCENES: &[Scene] = &[
     Scene {
         name: "18-cizim-menu",
         prepare: |app| first_of(app, &["polyline"]),
-        press: None,
     },
 ];
 
@@ -157,14 +151,10 @@ fn screens() {
                 let _ = app.update(Message::Viewport(crate::viewport::Event::RightClick(at)));
                 snapshot.settle(&mut app, App::view, &mut update);
             }
-            if let Some((text, button, last)) = scene.press {
-                let mut found = find_texts(&mut snapshot, &app, text);
-                found.sort_by(|a, b| a.y.total_cmp(&b.y));
-                let at = if last { found.last() } else { found.first() };
-                match at {
-                    Some(at) => press(&mut snapshot, &mut app, at.center(), button),
-                    None => println!("{}: “{text}” is not shown", scene.name),
-                }
+            // The sheet's tab under the paper (its strip says no words to the finder).
+            if scene.name.contains("pafta-sekmesi") {
+                let at = Point::new(150.0, 857.0);
+                press(&mut snapshot, &mut app, at, mouse::Button::Right);
             }
             for _ in 0..3 {
                 let _ = snapshot.render(app.view(), &app.theme());
