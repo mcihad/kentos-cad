@@ -145,7 +145,7 @@ fn every_input_has_the_one_height_at_every_size() {
         }
         assert!(wrong.is_empty(), "{size} px, {want} isteniyor: {wrong:?}");
         let row = metrics::row();
-        assert_eq!(row, want, "a row is a control's height");
+        assert!(row < want, "a row is closer than a control: {row}");
         let mut wrong = Vec::new();
         for (name, cell) in cells() {
             let got = height(&snapshot, cell);

@@ -3,6 +3,9 @@
 //!
 //! - A press on a head sorts by it, a second the other way; names compare naturally (`A-2` before `A-10`). The order is
 //!   the view's only: the drawing keeps its own.
+//! - The table stays as wide as the panel (docs/adr/9519): the name takes the room left, a column that does not fit is
+//!   left out until the panel is wider, the least needed first, and the foot says how many are. “Panele sığdır” off in
+//!   the head's menu gives every chosen column its own width, and the table scrolls.
 //! - A right press on the head lists the columns to show, fits them to what they hold and puts them back as they were.
 //!   The columns, their widths and the sort are this computer's (layout_plan.rs), never the drawing's.
 //! - A press chooses a row, Ctrl adds or takes one, Shift takes a run; a double press makes the layer current. What a
@@ -13,17 +16,17 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 use std::time::Instant;
 
-use iced::widget::{button, column, container, tooltip};
-use iced::{Element, Fill, Task};
+use iced::widget::{button, column, container, row, tooltip};
+use iced::{Center, Element, Fill, Length, Task};
 use kentos_commands::{
     LayerEditOperation, LayerNode, LayerNodeType, LayerSetOperation, LayersEdit, LayersSet, colour,
 };
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
 use kentos_ui::style;
-use kentos_ui::theme::metrics;
+use kentos_ui::theme::{metrics, typography};
 use kentos_ui::widget::table::{self, SortOrder, Table};
-use kentos_ui::widget::{Menu, MenuButton, Tip, swatch, tip, tree_view};
+use kentos_ui::widget::{Menu, MenuButton, Responsive, Tip, swatch, tip, tree_view};
 
 use crate::app::{App, Message};
 use crate::document::Document;
@@ -32,6 +35,14 @@ use crate::ribbon_panels::LINE_TYPES;
 
 /// A column no narrower than an icon.
 const NARROWEST: f32 = 16.0;
+/// The least room of the name where the columns fit the panel, and what a column's pads take, in the 12 px text's units.
+const NAME_LEAST: f32 = 110.0;
+const PADS: f32 = 12.0;
+const TIGHT_PADS: f32 = 4.0;
+/// What the last column keeps free at the table's end.
+const END: f32 = 8.0;
+/// The colour's own column where only its swatch fits.
+const SWATCH: f32 = 22.0;
 
 /// A column, in the standard's order; the last two are KentOS's own and hidden at first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -112,16 +123,14 @@ impl Col {
     /// Its width at first, in the 12 px text's units.
     fn width(self) -> f32 {
         match self {
-            // The dock at its first width shows as far as the colour.
             Col::Status => 18.0,
-            Col::Name => 92.0,
+            Col::Name => 140.0,
             // Icons under an icon: a small button's width.
-            Col::On | Col::Freeze | Col::Lock | Col::Plot | Col::Snap => 22.0,
-            Col::Color => 92.0,
-            Col::LineType => 96.0,
-            Col::Weight => 76.0,
-            Col::Transparency => 78.0,
-            Col::NewViewport => 152.0,
+            Col::On | Col::Freeze | Col::Lock | Col::Plot | Col::NewViewport | Col::Snap => 22.0,
+            Col::Color => 78.0,
+            Col::LineType => 84.0,
+            Col::Weight => 70.0,
+            Col::Transparency => 74.0,
             Col::Description => 180.0,
             Col::Count => 48.0,
         }
@@ -134,10 +143,34 @@ impl Col {
             Col::Freeze => crate::icons::from_web(Some("freeze")),
             Col::Lock => Icon::Lock,
             Col::Plot => Icon::Print,
+            Col::NewViewport => crate::icons::from_web(Some("sheetViewport")),
             Col::Snap => crate::icons::from_web(Some("magnet")),
             _ => return None,
         })
     }
+
+    /// Whether its cells are an icon.
+    fn tight(self) -> bool {
+        self == Col::Status || self.icon().is_some()
+    }
+
+    /// The columns in the order the panel's room is given to them, after the name: KentOS's own first, as they show only
+    /// when they are asked for.
+    const BY_NEED: [Col; 13] = [
+        Col::Status,
+        Col::On,
+        Col::Freeze,
+        Col::Lock,
+        Col::Color,
+        Col::Plot,
+        Col::Count,
+        Col::Snap,
+        Col::LineType,
+        Col::Weight,
+        Col::Transparency,
+        Col::Description,
+        Col::NewViewport,
+    ];
 
     fn at_first(self) -> bool {
         !matches!(self, Col::Count | Col::Snap)
@@ -148,6 +181,8 @@ impl Col {
 #[derive(Debug, Clone, PartialEq)]
 pub struct LayerTable {
     columns: Vec<(Col, f32)>,
+    /// The columns kept within the panel's width.
+    fit: bool,
     sort: Col,
     descending: bool,
     /// The chosen layers' ids beside the row last pressed (`App::selected_layer`).
@@ -179,6 +214,7 @@ impl Default for LayerTable {
                 .filter(|c| c.at_first())
                 .map(|c| (c, c.width()))
                 .collect(),
+            fit: true,
             sort: Col::Name,
             descending: false,
             chosen: BTreeSet::new(),
@@ -191,7 +227,45 @@ impl Default for LayerTable {
 }
 
 impl LayerTable {
-    /// The columns and the sort as the layout keeps them: `name:128 on:44 … sort:-color`.
+    /// The columns shown in a panel `room` wide, each with its width; whether the colour has its name beside it.
+    fn within(&self, room: f32) -> (Vec<(Col, f32)>, bool) {
+        if !self.fit {
+            return (self.columns.clone(), true);
+        }
+        let width = |col: Col| {
+            let own = self.columns.iter().find(|(c, _)| *c == col).map(|c| c.1);
+            own.map(|w| w + if col.tight() { TIGHT_PADS } else { PADS })
+        };
+        let mut left = typography::unscaled(room) - NAME_LEAST - PADS - END;
+        let mut shown = vec![Col::Name];
+        let mut named = false;
+        for col in Col::BY_NEED {
+            // The colour's name comes before the columns of words.
+            if col == Col::LineType && shown.contains(&Col::Color) {
+                let more = width(Col::Color).unwrap_or(0.0) - SWATCH - TIGHT_PADS;
+                if more > left {
+                    break;
+                }
+                left -= more;
+                named = true;
+            }
+            let Some(width) = width(col) else { continue };
+            let needs = if col == Col::Color {
+                SWATCH + TIGHT_PADS
+            } else {
+                width
+            };
+            if needs > left {
+                break;
+            }
+            left -= needs;
+            shown.push(col);
+        }
+        let columns = self.columns.iter().filter(|(c, _)| shown.contains(c));
+        (columns.copied().collect(), named)
+    }
+
+    /// The columns and the sort as the layout keeps them: `name:128 on:44 … sort:-color fit:1`.
     fn kept(&self) -> String {
         let mut out: Vec<String> = self
             .columns
@@ -200,6 +274,7 @@ impl LayerTable {
             .collect();
         let sign = if self.descending { "-" } else { "" };
         out.push(format!("sort:{sign}{}", self.sort.key()));
+        out.push(format!("fit:{}", u8::from(self.fit)));
         out.join(" ")
     }
 
@@ -207,6 +282,7 @@ impl LayerTable {
     fn read(&mut self, kept: &str) {
         let named = |key: &str| Col::ALL.into_iter().find(|c| c.key() == key);
         let mut columns: Vec<(Col, f32)> = Vec::new();
+        let mut fit = None;
         for (key, value) in kept.split(' ').filter_map(|part| part.split_once(':')) {
             if key == "sort" {
                 let (descending, key) = value
@@ -215,6 +291,8 @@ impl LayerTable {
                 if let Some(col) = named(key) {
                     (self.sort, self.descending) = (col, descending);
                 }
+            } else if key == "fit" {
+                fit = Some(value != "0");
             } else if let (Some(col), Ok(width)) = (named(key), value.parse::<f32>())
                 && width.is_finite()
                 && !columns.iter().any(|(c, _)| *c == col)
@@ -223,7 +301,14 @@ impl LayerTable {
             }
         }
         if columns.iter().any(|(c, _)| *c == Col::Name) {
+            // Kept before the columns fitted the panel: their widths were another table's.
+            if fit.is_none() {
+                for (col, width) in &mut columns {
+                    *width = col.width();
+                }
+            }
             self.columns = columns;
+            self.fit = fit.unwrap_or(true);
         }
     }
 
@@ -252,6 +337,8 @@ pub enum Event {
     Resize(Col, f32),
     Fit(Col),
     FitAll,
+    /// The columns within the panel's width, or each its own and the table scrolled.
+    Within,
     /// A column shown or hidden, at its place in the standard's order.
     Show(Col),
     Defaults,
@@ -617,6 +704,7 @@ impl App {
             }
             Event::Fit(col) => self.fit_layer_columns(Some(col)),
             Event::FitAll => self.fit_layer_columns(None),
+            Event::Within => self.cad.layer_table.fit = !self.cad.layer_table.fit,
             Event::Show(col) => {
                 let table = &mut self.cad.layer_table;
                 if table.shown(col) {
@@ -634,6 +722,7 @@ impl App {
                 let first = LayerTable::default();
                 let table = &mut self.cad.layer_table;
                 table.columns = first.columns;
+                table.fit = first.fit;
                 table.sort = first.sort;
                 table.descending = first.descending;
             }
@@ -730,7 +819,7 @@ impl App {
         let rows = self.layer_table_rows(doc);
         let widest = |col: Col| {
             // Its head is an icon or nothing: the width is its own.
-            if col == Col::Status || col.icon().is_some() {
+            if col.tight() {
                 return col.width();
             }
             let letters = |text: &str| text.chars().count();
@@ -771,19 +860,26 @@ impl App {
         self.cad.layer_table.columns = widths;
     }
 
-    /// The head's menu: the columns shown, their fit and the way back.
-    fn layer_columns_menu(&self) -> Menu<Message> {
+    /// The head's menu: the columns, those the panel has no room for said so, their fit and the way back.
+    fn layer_columns_menu(&self, room: f32) -> Menu<Message> {
         let table = &self.cad.layer_table;
+        let (within, _) = table.within(room);
         let menu = Col::ALL
             .into_iter()
             .fold(Menu::new().header("Sütunlar"), |menu, col| {
                 if col == Col::Name {
                     return menu;
                 }
-                menu.check(col.title(), table.shown(col), msg(Event::Show(col)))
-                    .stay()
+                let shown = table.shown(col);
+                let menu = menu.check(col.title(), shown, msg(Event::Show(col))).stay();
+                if shown && !within.iter().any(|(c, _)| *c == col) {
+                    menu.hint("panel dar")
+                } else {
+                    menu
+                }
             });
         menu.separator()
+            .check("Panele sığdır", table.fit, msg(Event::Within))
             .item("Bütün sütunları sığdır", msg(Event::FitAll))
             .item("Varsayılan sütunlara dön", msg(Event::Defaults))
     }
@@ -861,10 +957,10 @@ impl App {
             .icon(crate::icons::from_web(Some("folderAdd")))
     }
 
-    /// Katmanlar's body as the table: the current layer's name, the rows, and how many of the layers they are.
+    /// Katmanlar's body as the table: the rows, and under them the current layer's name and how many layers there are.
     pub(crate) fn layer_table_view<'a>(&'a self, doc: &'a Document) -> Element<'a, Message> {
         let rows = self.layer_table_rows(doc);
-        let (shown, total) = (rows.len(), doc.model.layers().leaves().len());
+        let total = doc.model.layers().leaves().len();
         let reveal = if self.layers_follow {
             match self.selection_layers.as_slice() {
                 [layer] => rows.iter().position(|n| n.id == *layer),
@@ -875,57 +971,90 @@ impl App {
                 .as_ref()
                 .and_then(|id| rows.iter().position(|n| n.id == *id))
         };
+        let rows = std::rc::Rc::new(rows);
+        Responsive::new(move |size| {
+            self.layer_table_within(doc, rows.clone(), reveal, total, size.width)
+        })
+        .into()
+    }
+
+    /// The table in a panel `room` wide, and its foot.
+    fn layer_table_within<'a>(
+        &'a self,
+        doc: &'a Document,
+        rows: std::rc::Rc<Vec<&'a LayerNode>>,
+        reveal: Option<usize>,
+        total: usize,
+        room: f32,
+    ) -> Element<'a, Message> {
+        let shown = rows.len();
         let table = &self.cad.layer_table;
         let order = if table.descending {
             SortOrder::Descending
         } else {
             SortOrder::Ascending
         };
-        let columns = table.columns.iter().map(|&(col, width)| {
-            // The standard's first column is an icon's width: its title is the menu's alone.
-            let title = if col == Col::Status { "" } else { col.title() };
-            let head = table::Column::new(title)
-                .width(width)
-                .sortable((table.sort == col).then_some(order), msg(Event::Sort(col)))
-                .resizable(move |w| msg(Event::Resize(col, w)))
-                .on_fit(msg(Event::Fit(col)));
-            let head = match col.icon() {
-                Some(icon) => head.icon(icon),
-                None => head,
-            };
-            if matches!(col, Col::Count | Col::Transparency | Col::Weight) {
-                head.align_right()
-            } else {
-                head
-            }
-        });
-        let shape: Vec<Col> = table.columns.iter().map(|(c, _)| *c).collect();
+        let (within, named) = table.within(room);
+        let described = within.iter().any(|(c, _)| *c == Col::Description);
+        let columns: Vec<_> = within
+            .iter()
+            .map(|&(col, width)| {
+                // The standard's first column is an icon's width: its title is the menu's alone.
+                let title = if col == Col::Status { "" } else { col.title() };
+                let sorted = (table.sort == col).then_some(order);
+                let head = table::Column::new(title).sortable(sorted, msg(Event::Sort(col)));
+                // Within the panel the words that have no length of their own share what is left.
+                let head = match col {
+                    Col::Name if table.fit => {
+                        return head.width(Length::FillPortion(if described { 2 } else { 1 }));
+                    }
+                    Col::Description if table.fit => return head.width(Length::FillPortion(3)),
+                    Col::Color if !named => {
+                        let glyph = crate::icons::from_web(Some("color"));
+                        return head.width(SWATCH).icon(glyph);
+                    }
+                    _ => head
+                        .width(width)
+                        .resizable(move |w| msg(Event::Resize(col, w)))
+                        .on_fit(msg(Event::Fit(col))),
+                };
+                match col.icon() {
+                    Some(icon) => head.icon(icon),
+                    None if col.tight() => head.tight(),
+                    None if matches!(col, Col::Count | Col::Transparency | Col::Weight) => {
+                        head.align_right()
+                    }
+                    None => head,
+                }
+            })
+            .collect();
+        let shape: Vec<Col> = within.iter().map(|(c, _)| *c).collect();
         let filtered =
             !self.layer_query.trim().is_empty() || self.layer_props_on() || table.group.is_some();
         let list = Table::new(columns)
-            .virtualized(rows.len(), move |i| {
+            .virtualized(shown, move |i| {
                 let node = rows[i];
-                table::Row::new(shape.iter().map(|col| self.layer_cell(doc, node, *col)))
-                    .selected(self.layer_chosen(&node.id))
-                    .on_press(Message::LayerSelected(node.id.clone()))
-                    .menu(move |_| {
-                        self.layer_menu(node, doc.model.layers().active() == node.id.as_str())
-                    })
+                table::Row::new(
+                    shape
+                        .iter()
+                        .map(|col| self.layer_cell(doc, node, *col, named)),
+                )
+                .selected(self.layer_chosen(&node.id))
+                .on_press(Message::LayerSelected(node.id.clone()))
+                .menu(move |_| {
+                    self.layer_menu(node, doc.model.layers().active() == node.id.as_str())
+                })
             })
             .reveal(reveal)
-            .head_menu(move |_| self.layer_columns_menu())
+            .head_menu(move |_| self.layer_columns_menu(room))
             .empty(if filtered {
                 "Süzgeçle eşleşen katman yok."
             } else {
                 "Katman yok."
             })
-            .horizontal()
             .height(Fill);
+        let list = if table.fit { list } else { list.horizontal() };
         let layers = doc.model.layers();
-        let active = layers
-            .get(layers.active())
-            .map_or_else(String::new, |n| n.name.clone());
-        let line = |text: String| container(label::caption(text)).padding([4, 10]).width(Fill);
         let foot: Element<'a, Message> = match &table.describing {
             Some(d) if !d.cell => {
                 let name = layers.get(&d.id).map_or("", |n| n.name.as_str());
@@ -940,14 +1069,47 @@ impl App {
                 .width(Fill)
                 .into()
             }
-            _ => line(if shown == total {
-                format!("{total} katman")
-            } else {
-                format!("{total} katmanın {shown} tanesi gösteriliyor")
-            })
-            .into(),
+            _ => {
+                let active = layers
+                    .get(layers.active())
+                    .map_or_else(String::new, |n| n.name.clone());
+                let count = if shown == total {
+                    format!("{total} katman")
+                } else {
+                    format!("{shown} / {total} katman")
+                };
+                let mut line = row![
+                    container(
+                        table::text(format!("Etkin: {active}"))
+                            .size(typography::caption())
+                            .style(style::text::muted)
+                    )
+                    .width(Fill),
+                    label::caption(count),
+                ]
+                .spacing(8)
+                .align_y(Center);
+                let out = table.columns.len() - within.len();
+                if out > 0 {
+                    line = line.push(tip(
+                        MenuButton::new(label::caption(format!("+{out} sütun")), move || {
+                            self.layer_columns_menu(room)
+                        }),
+                        Tip::new("Sığmayan sütunlar").body(
+                            "Paneli genişletince görünürler. Tıklayınca sütunları seçersiniz; satırın sağ tık menüsü hepsini değiştirir.",
+                        ),
+                        tooltip::Position::Top,
+                    ));
+                }
+                container(line)
+                    .padding([0, 10])
+                    .height(metrics::row())
+                    .align_y(Center)
+                    .width(Fill)
+                    .into()
+            }
         };
-        column![line(format!("Etkin katman: {active}")), list, foot,].into()
+        column![list, foot].into()
     }
 
     /// A row's cell.
@@ -956,6 +1118,7 @@ impl App {
         doc: &'a Document,
         node: &'a LayerNode,
         col: Col,
+        named: bool,
     ) -> Element<'a, Message> {
         let layers = doc.model.layers();
         let web = |name: &str| crate::icons::from_web(Some(name));
@@ -1007,11 +1170,21 @@ impl App {
                     layer(crate::layering::Event::RenameDone),
                     layer(crate::layering::Event::RenameCancel),
                 ),
-                _ => tip(
-                    words(node.name.clone()),
-                    Tip::new(layers.path(&node.id)),
-                    tooltip::Position::Top,
-                ),
+                _ => {
+                    let name = table::text(node.name.clone());
+                    let name = if layers.active() == node.id {
+                        name.font(typography::ui_strong())
+                    } else if faint {
+                        name.style(style::text::muted)
+                    } else {
+                        name
+                    };
+                    tip(
+                        name,
+                        Tip::new(layers.path(&node.id)),
+                        tooltip::Position::Top,
+                    )
+                }
             },
             Col::On => flag(
                 if node.visible {
@@ -1084,13 +1257,21 @@ impl App {
                     set(LayerSetOperation::ViewportFrozen, !frozen),
                 )
             }
+            Col::Color if !named => tip(
+                MenuButton::new(
+                    container(swatch(self.drawing_color(&node.style.color))).padding([3, 4]),
+                    move || self.layer_colors(node),
+                ),
+                Tip::new(format!("Renk: {}", colour_words(node))),
+                tooltip::Position::Top,
+            ),
             Col::Color => {
-                let face = iced::widget::row![
+                let face = row![
                     swatch(self.drawing_color(&node.style.color)),
                     words(colour_words(node)),
                 ]
                 .spacing(6)
-                .align_y(iced::Center);
+                .align_y(Center);
                 MenuButton::new(face, move || self.layer_colors(node)).into()
             }
             Col::LineType => MenuButton::new(words(line_type_words(node)), move || {

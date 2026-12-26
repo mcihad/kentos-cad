@@ -111,7 +111,7 @@ pub fn theme(mode: Mode, accent: Accent) -> Theme {
 }
 
 fn build(name: &'static str, tokens: Tokens) -> Theme {
-    Theme::custom(
+    Theme::custom_with_fn(
         name,
         iced::theme::Palette {
             background: tokens.surface,
@@ -120,6 +120,15 @@ fn build(name: &'static str, tokens: Tokens) -> Theme {
             success: tokens.success,
             warning: tokens.warning,
             danger: tokens.danger,
+        },
+        // The strongest ground is the scrollbars' handle, the weak one their rail: they stand behind what is read, not
+        // beside the accent.
+        |palette| {
+            let mut all = iced::theme::palette::Extended::generate(palette);
+            all.background.strongest =
+                iced::theme::palette::Pair::new(tokens.border_strong(), tokens.text);
+            all.background.weak = iced::theme::palette::Pair::new(tokens.header, tokens.text);
+            all
         },
     )
 }

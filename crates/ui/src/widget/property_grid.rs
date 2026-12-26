@@ -676,15 +676,16 @@ mod tests {
                 Input::Move(Point::new(at.x + 1.0, at.y)),
             );
         };
-        // Rows of 28 px and a 1 px line: their middles at 14, 43, 72 and 101; values from 42 % of the width.
+        // Rows with a 1 px line under each; values from 42 % of the width.
+        let middle = |row: f32| row * (metrics::row() + 1.0) + metrics::row() / 2.0;
         assert_eq!(count(&mut snapshot, view(&()), LONG), 1);
-        hover(&mut snapshot, Point::new(220.0, 14.0));
+        hover(&mut snapshot, Point::new(220.0, middle(0.0)));
         assert_eq!(
             count(&mut snapshot, view(&()), LONG),
             2,
             "the cut value's tip"
         );
-        hover(&mut snapshot, Point::new(220.0, 43.0));
+        hover(&mut snapshot, Point::new(220.0, middle(1.0)));
         assert_eq!(
             count(&mut snapshot, view(&()), LONG),
             1,
@@ -695,14 +696,14 @@ mod tests {
             1,
             "a value that fits has none"
         );
-        hover(&mut snapshot, Point::new(40.0, 72.0));
+        hover(&mut snapshot, Point::new(40.0, middle(2.0)));
         assert_eq!(
             count(&mut snapshot, view(&()), NAME),
             2,
             "the cut name's tip"
         );
         let before = count(&mut snapshot, view(&()), NOTE);
-        hover(&mut snapshot, Point::new(220.0, 101.0));
+        hover(&mut snapshot, Point::new(220.0, middle(3.0)));
         assert_eq!(
             count(&mut snapshot, view(&()), NOTE),
             before + 1,

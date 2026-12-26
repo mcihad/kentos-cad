@@ -673,7 +673,7 @@ impl App {
     pub(crate) fn layers_actions(&self, count: usize) -> Element<'_, Message> {
         let add = |glyph: Icon, title: &'static str, id: &'static str| {
             tip(
-                button(icon(glyph).size(14.0))
+                button(icon(glyph).size(14.0).tone(kentos_ui::icon::Tone::Muted))
                     .on_press(Message::Run(id))
                     .padding(kentos_ui::theme::metrics::icon_small(14.0))
                     .style(style::button::ghost),
@@ -690,15 +690,10 @@ impl App {
         row![
             // The commands' own icons, as the web's panel draws them.
             new_layer,
-            add(
-                crate::icons::from_web(Some("folderAdd")),
-                "Yeni grup",
-                "layer.newGroup"
-            ),
             self.states_button(),
             self.more_button(count),
         ]
-        .spacing(4)
+        .spacing(2)
         .align_y(Center)
         .into()
     }
@@ -722,7 +717,12 @@ impl App {
             })
             .collect();
         let menu = MenuButton::new(
-            container(icon(crate::icons::from_web(Some("layerStates"))).size(14.0)).padding([2, 4]),
+            container(
+                icon(crate::icons::from_web(Some("layerStates")))
+                    .size(14.0)
+                    .tone(kentos_ui::icon::Tone::Muted),
+            )
+            .padding(kentos_ui::theme::metrics::icon_small(14.0)),
             move || {
                 let mut m = Menu::new();
                 if states.is_empty() {
@@ -757,10 +757,18 @@ impl App {
     /// the tree's layer count.
     fn more_button(&self, count: usize) -> Element<'_, Message> {
         let menu = MenuButton::new(
-            container(icon(crate::icons::from_web(Some("more"))).size(14.0)).padding([2, 4]),
+            container(
+                icon(crate::icons::from_web(Some("more")))
+                    .size(14.0)
+                    .tone(kentos_ui::icon::Tone::Muted),
+            )
+            .padding(kentos_ui::theme::metrics::icon_small(14.0)),
             move || {
                 Menu::new()
                     .header(format!("{count} katman"))
+                    .item("Yeni grup", Message::Run("layer.newGroup"))
+                    .icon(crate::icons::from_web(Some("folderAdd")))
+                    .separator()
                     .item("Katmanları birleştir…", Message::Run("layer.merge"))
                     .icon(crate::icons::from_web(Some("layerMerge")))
                     .item("Kullanılmayanları temizle…", Message::Run("layer.purge"))
@@ -777,7 +785,7 @@ impl App {
         tip(
             menu,
             Tip::new("Katman işlemleri")
-                .body("Katmanları birleştir, Kullanılmayanları temizle, Katman listesi, Katmanları çevir ve Bütün katmanları çöz."),
+                .body("Yeni grup, Katmanları birleştir, Kullanılmayanları temizle, Katman listesi, Katmanları çevir ve Bütün katmanları çöz."),
             tooltip::Position::Bottom,
         )
     }

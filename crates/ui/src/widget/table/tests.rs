@@ -78,7 +78,7 @@ fn edges() -> [f32; 3] {
 }
 
 #[test]
-fn the_head_is_a_band_of_its_own_over_a_heavier_line() {
+fn the_head_is_the_sections_band_over_a_heavier_line() {
     let mut snapshot = Snapshot::new(Size::new(480.0, 160.0)).expect("çizici kurulamadı");
     let theme = Theme::Dark;
     let t = Tokens::of(&theme);
@@ -86,7 +86,7 @@ fn the_head_is_a_band_of_its_own_over_a_heavier_line() {
     let band = metrics::row() as u32;
     let x = 470;
     assert!(near(pixel(&image, x, band / 2), t.table_head()), "the band");
-    assert!(near(pixel(&image, x, band), t.border_strong()), "its line");
+    assert!(near(pixel(&image, x, band), t.border), "its line");
     let first_row = band + 1 + band / 2;
     assert!(
         !near(pixel(&image, x, first_row), t.table_head()),
@@ -306,16 +306,16 @@ fn a_cell_fills_its_column_and_its_text_stays_where_the_cells_stands() {
     let plain = snapshot.render(table(false), &theme);
     let cell = snapshot.render(table(true), &theme);
     assert!(
-        near(pixel(&cell, start + 1, y - 10), t.cell()),
+        near(pixel(&cell, start + 1, y - 8), t.cell()),
         "a writable cell's ground from the column's start"
     );
     let end = start + (typography::scaled(120.0) + cell_pads(1, 2).0 + cell_pads(1, 2).1) as u32;
     assert!(
-        near(pixel(&cell, end - 2, y - 10), t.cell()),
+        near(pixel(&cell, end - 2, y - 8), t.cell()),
         "to the column's end but for the line's pixel"
     );
     let ink = |image: &Image| {
-        let ground = pixel(image, start + 2, y - 10);
+        let ground = pixel(image, start + 2, y - 8);
         (start..end).find(|&x| {
             (y - 6..y + 6).any(|y| {
                 let p = pixel(image, x, y);
@@ -334,6 +334,14 @@ fn a_cell_fills_its_column_and_its_text_stays_where_the_cells_stands() {
         plain_at.abs_diff(cell_at) <= 1,
         "the text does not move when it turns into a field: {plain_at} and {cell_at}"
     );
+}
+
+/// Columns of icons stand close: their pads are small, but at the end, where the scrollbar is.
+#[test]
+fn a_tight_column_s_pads_are_small_but_at_the_end() {
+    assert_eq!(super::pads(1, 3, true), (super::TIGHT, super::TIGHT));
+    assert_eq!(super::pads(2, 3, true), (super::TIGHT, super::PADDING_X));
+    assert_eq!(super::pads(1, 3, false), cell_pads(1, 3));
 }
 
 #[test]

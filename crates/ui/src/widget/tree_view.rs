@@ -56,7 +56,6 @@ use iced::advanced::overlay;
 use iced::advanced::renderer::{self, Quad, Renderer as _};
 use iced::advanced::widget::{Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell};
-use iced::alignment::Horizontal;
 use iced::keyboard::{self, key};
 use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{
@@ -509,7 +508,7 @@ impl Slots<'_> {
 fn flatten<'a, Message: Clone + 'a>(
     nodes: Vec<Node<'a, Message>>,
     depth: usize,
-    layout: &[(Length, Horizontal)],
+    layout: &[table::Place],
     flat: bool,
     rows: &mut Vec<Element<'a, Message>>,
     slots: &mut Vec<Slot>,
@@ -538,7 +537,7 @@ fn flatten<'a, Message: Clone + 'a>(
 fn node_row<'a, Message: Clone + 'a>(
     node: Node<'a, Message>,
     depth: usize,
-    layout: &[(Length, Horizontal)],
+    layout: &[table::Place],
     flat: bool,
 ) -> Element<'a, Message> {
     let Node {
@@ -1435,7 +1434,7 @@ mod tests {
 
     #[test]
     fn collapsed_nodes_hide_their_children() {
-        let layout = [(Length::Fill, Horizontal::Left)];
+        let layout = table::layout(&[table::Column::<()>::new("Ad").width(Length::Fill)]);
         let tree = vec![
             Node::<()>::new("Açık grup").expanded(true, ()).extend([
                 Node::new("Katman"),

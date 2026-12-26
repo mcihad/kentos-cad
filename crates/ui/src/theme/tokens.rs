@@ -287,8 +287,14 @@ impl Tokens {
         })
     }
 
-    /// Tablo başlığının bandı (docs/adr/0805): satırlardan açıkça ayrı, panelin başlığından bir ton belirgin.
+    /// Tablo başlığının bandı (docs/adr/9519): özellik ızgarasının bölüm başlığıyla aynı zemin, tablo panelin parçası
+    /// görünür.
     pub fn table_head(&self) -> Color {
+        self.header
+    }
+
+    /// Özellik ızgarasında bölüm başlığından bir basamak belirgin başlık.
+    pub fn part_head(&self) -> Color {
         match self.mode {
             Mode::HighContrast => self.header,
             Mode::Light => mix(self.header, self.text, 0.035),

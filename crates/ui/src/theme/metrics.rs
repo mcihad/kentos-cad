@@ -38,9 +38,9 @@ pub const CONTROL: f32 = 28.0;
 /// Satırın içinde duran küçük düğme: tablo satırındaki ve durum çubuğundaki işler.
 /// Girdi bu boyda olmaz.
 pub const INLINE: f32 = 22.0;
-/// Izgara, tablo, ağaç ve liste satırı (DESIGN.md §5.2'nin `--row-h`'ı): bütün
-/// satırlar kontrolle aynı boyda, hücrenin düzenleyicisi satırı tam doldurur.
-pub const ROW: f32 = CONTROL;
+/// Izgara, tablo, ağaç ve liste satırı (DESIGN.md §5.2'nin `--row-h`'ı, docs/adr/9519):
+/// kontrolden bir basamak sıkı; hücrenin düzenleyicisi satırı tam doldurur.
+pub const ROW: f32 = 24.0;
 /// Girdideki yazının kenara uzaklığı.
 pub const FIELD_PAD: f32 = 8.0;
 /// Eylem düğmesindeki yazının kenara uzaklığı.

@@ -112,12 +112,11 @@ impl App {
                 let pane =
                     Pane::new(panel.title(), move || self.panel_body(panel)).icon(panel.icon());
                 match (panel, &self.document) {
-                    (Panel::Layers, Some(doc)) => {
-                        pane.actions(self.layers_actions(doc.layer_count()))
-                    }
+                    // Its buttons stand beside its search (layer_tree.rs), not in a row of their own.
+                    (Panel::Layers, Some(_)) => pane,
                     // The header's meta: “#12”, “3 nesne”.
-                    (Panel::Blocks, Some(_)) => match self.blocks_panel_actions() {
-                        Some(actions) => pane.actions(actions),
+                    (Panel::Blocks, Some(_)) => match self.blocks_panel_meta() {
+                        Some(meta) => pane.meta(meta),
                         None => pane,
                     },
                     (Panel::Templates, _) => pane.actions(self.templates_panel_actions()),

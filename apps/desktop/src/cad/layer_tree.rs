@@ -231,15 +231,11 @@ impl App {
     /// panel's width, its magnifier inside on the left. ↓ takes the keyboard
     /// into the tree at its first row; Esc clears the text, and on an empty
     /// box gives the keyboard back to the drawing.
-    pub(crate) fn layer_search_view(&self) -> Element<'_, Message> {
-        let field = SearchBox::new(
-            self.layer_query.clone(),
-            "Katman ara (A-*, *duvar*)",
-            Message::LayerSearch,
-        )
-        .id(LAYER_SEARCH)
-        .fill()
-        .on_down(Message::LayerSearchDown);
+    pub(crate) fn layer_search_view(&self, count: usize) -> Element<'_, Message> {
+        let field = SearchBox::new(self.layer_query.clone(), "Katman ara", Message::LayerSearch)
+            .id(LAYER_SEARCH)
+            .fill()
+            .on_down(Message::LayerSearchDown);
         let p = self.cad.layer_props;
         let on = p.any();
         let menu = kentos_ui::widget::MenuButton::new(
@@ -252,7 +248,7 @@ impl App {
                         kentos_ui::icon::Tone::Muted
                     }),
             )
-            .padding([5, 6]),
+            .padding(kentos_ui::theme::metrics::icon_small(14.0)),
             move || {
                 let item = |m: kentos_ui::widget::Menu<Message>,
                             label: &str,
@@ -290,8 +286,8 @@ impl App {
             iced::widget::tooltip::Position::Bottom,
         );
         container(
-            iced::widget::row![field, menu]
-                .spacing(4)
+            iced::widget::row![field, menu, self.layers_actions(count)]
+                .spacing(2)
                 .align_y(iced::Center),
         )
         .padding([6, 8])

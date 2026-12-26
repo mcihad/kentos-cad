@@ -72,9 +72,9 @@ const FADE: f32 = 20.0;
 /// Sürüklemenin başladığı uzaklık.
 pub(crate) const DRAG: f32 = 5.0;
 
-/// Şeridin yüksekliği, geçerli yazı boyutunda: satırların modülü (docs/adr/0804).
+/// Şeridin yüksekliği, geçerli yazı boyutunda: kontrolün boyu (docs/adr/0804).
 pub fn height() -> f32 {
-    crate::theme::metrics::row()
+    crate::theme::metrics::control()
 }
 
 /// Şeridin bir okunun (ve listesinin) genişliği, geçerli yazı boyutunda.

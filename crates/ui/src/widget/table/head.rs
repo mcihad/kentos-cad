@@ -1,7 +1,8 @@
-//! Tablonun başlığı (docs/adr/0805): satırla aynı yükseklikte kendi bandı, altında güçlü bir çizgi.
+//! Tablonun başlığı (docs/adr/0805, 9519): satırla aynı yükseklikte, bölüm başlığının zemininde sakin bir bant; adları
+//! ikincil tonda, aralarında kısa ayraçlar, altında bir çizgi.
 //!
 //! ```text
-//! ▒ Ad ▒▒▒▒▒▒▒▒▒▒▒▒▒│▒ Tür ▒▒▒▒▒│▒▒▒▒▒ ⌃ Alan ▒▒
+//!   Ad               ╷  Tür       ╷      ⌃ Alan
 //! ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 //!   Kapalı alan       Konut         1 204.50
 //! ───────────────────────────────────────────────
@@ -25,7 +26,7 @@ use iced::{
     mouse,
 };
 
-use super::{Column, SortOrder, cell_pads, line};
+use super::{Column, Place, SortOrder, line, pads};
 use crate::icon::{Icon, Tone, icon};
 use crate::theme::{Tokens, metrics, typography};
 use crate::widget::elided::Elided;
@@ -39,12 +40,15 @@ const HEAD_ICON: f32 = 14.0;
 
 /// Sütun kenarının tutulduğu pay, çizginin iki yanında.
 const GRAB: f32 = 4.0;
+/// How far the short line between two titles stays from the band's top and foot.
+const INSET: f32 = 6.0;
 /// Sürüklenen sütunun en dar yazı alanı.
 const LEAST: f32 = 24.0;
 
 /// Sütunun başlıktaki davranışı.
 struct Part<'a, Message> {
     align: Horizontal,
+    tight: bool,
     titled: bool,
     sorted: bool,
     sort: Option<Message>,
@@ -88,7 +92,7 @@ pub(super) struct Head<'a, Message> {
 /// Sütunların başlığı.
 pub(super) fn head<'a, Message: Clone + 'a>(
     columns: Vec<Column<'a, Message>>,
-    layout: &[(Length, Horizontal)],
+    layout: &[Place],
 ) -> Head<'a, Message> {
     let mut parts = Vec::with_capacity(columns.len());
     let mut arrows = Vec::new();
@@ -113,6 +117,7 @@ pub(super) fn head<'a, Message: Clone + 'a>(
             ));
             parts.push(Part {
                 align: column.align,
+                tight: column.tight,
                 titled,
                 sorted: order.is_some(),
                 sort,
@@ -155,6 +160,7 @@ pub(super) fn head<'a, Message: Clone + 'a>(
         }
         parts.push(Part {
             align: column.align,
+            tight: column.tight,
             titled,
             sorted: order.is_some(),
             sort,
@@ -346,7 +352,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Head<'a, Mess
                                 shell.publish(fit.clone());
                             }
                         } else if let Some(cell) = cells(layout).nth(column) {
-                            let (left, right) = cell_pads(column, self.parts.len());
+                            let (left, right) = pads(column, self.parts.len(), part.tight);
                             let width = cell.width - left - right;
                             state.drag = Some(Drag {
                                 column,
@@ -462,7 +468,9 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Head<'a, Mess
                 t.layer(if pressed { 0.1 } else { 0.05 }),
             );
         }
-        let text = renderer::Style { text_color: t.text };
+        let text = renderer::Style {
+            text_color: t.soft(),
+        };
         self.line.as_widget().draw(
             &tree.children[0],
             renderer,
@@ -488,18 +496,18 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Head<'a, Mess
                 );
             }
         }
-        // A line between two titled columns; after the last one where the band goes on past it. A column whose edge
-        // is held has its line in the accent.
+        // A short line between two columns of words; after the last one where the band goes on past it. Icons stand
+        // close without one. A column whose edge is held has its line in the accent, from top to foot.
         let last = columns.len().saturating_sub(1);
         for (i, cell) in columns.iter().enumerate() {
             let right = cell.x + cell.width;
-            let titled = self.parts.get(i).is_some_and(|part| part.titled);
+            let worded = |i: usize| self.parts.get(i).is_some_and(|p| p.titled && !p.tight);
             let held = hot == Some(Hot::Edge(i));
-            let shows = titled
+            let shows = worded(i)
                 && if i == last {
                     right < bounds.x + bounds.width - 1.0
                 } else {
-                    self.parts.get(i + 1).is_some_and(|part| part.titled)
+                    worded(i + 1)
                 };
             if shows || held {
                 quad(
@@ -507,9 +515,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Head<'a, Mess
                     Rectangle {
                         x: right.round() - 1.0,
                         width: 1.0,
-                        ..band
+                        y: band.y + if held { 0.0 } else { INSET },
+                        height: band.height - if held { 0.0 } else { 2.0 * INSET },
                     },
-                    if held { t.accent } else { t.border_strong() },
+                    if held { t.accent } else { t.border },
                 );
             }
         }
@@ -520,7 +529,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Head<'a, Mess
                 height: 1.0,
                 ..bounds
             },
-            t.border_strong(),
+            t.border,
         );
     }
 

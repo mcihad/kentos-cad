@@ -94,7 +94,7 @@ Maddelerin sonundaki numara eski ADR'nindir (bkz. [dizin](README.md)). Ölçü v
 - Pencere boyutlandırılır, tam ekran olur ve boyunu hatırlar; hiçbir boyda ve yazı boyunda taşmaz. (0746, 0749)
 - Uzun gövde kayar, başlık ve eylemler yerinde kalır. (0698)
 - Girdi ve eylem düğmesi tek yüksekliktedir (`metrics::CONTROL`, 28); 22'lik boy yalnız satır içi düğmenindir. (0804
-  §1)
+  §1) Satır 24'tür (`metrics::ROW`; 9519, 0804'ün “satır kontrolle aynı boydadır” kuralının yerine).
 - Tablo kitin veri tablosudur: başlık bandı, satır çizgisi, bitişik hücre, sürüklenen sütun. (0805, 0938)
 - Sekme daralmaz; sığmayan şerit kayar ve liste sunar. (0806)
 - Tab ve Shift+Tab açık pencerenin içinde gezer; form öğeleri klavyeyle çalışır. (0400)
@@ -151,3 +151,27 @@ sayfalarıdır (9504'teki kök).
 |---|---|---|
 | Masaüstü | var | sekme, palet, menü, çubuk |
 | Python, MCP, ajan, eklenti | yok | yalnız yerleşimdir; paletin ve listelerin yazdığı her değer var olan komuttan gider (`cad.entities.set`, `cad.entities.edit`, `cad.layers.edit`), kanallar onu zaten çağırır |
+
+## Sıkı yan paneller ve tablo başlığı (9519)
+
+Sahibin isteği (26 Aralık 2026): sağdaki paneller kaba duruyor, katman tablosu yana kayıyor, tablonun başlığı arayüzün
+kalanına aykırı.
+
+- **Ölçüm (320 px panel, önce ve sonra):** katman tablosunun ilk satırından önce 121 px kontrol vardı, 65 px kaldı; on iki
+  sütunun toplamı panelin iki katından genişti, şimdi hiçbir panel genişliğinde yatay çubuk çıkmaz.
+- **Satır 24 px'tir** (28'di): tablo, ağaç, özellik ızgarası, açılır liste. Girdi, düğme ve sekme şeridi 28 kalır.
+- **Tablo başlığı** özellik ızgarasının bölüm başlığıyla aynı zemindedir; yazısı ikincil tonda, ayraçları kısa ve
+  sessizdir. Bütün tablolar bu başlığı kullanır.
+- **Katman tablosunun sütunları panele sığar.** Yer ihtiyaç sırasıyla verilir: ad, durum, açık, dondur, kilit, renk örneği,
+  yazdır, istenen öğe sayısı ve kenet, rengin adı, çizgi tipi, kalınlık, saydamlık, açıklama, yeni pencerede dondur.
+  Sığmayan sütun seçili kalır, panel genişleyince görünür; dipteki “+n sütun” ve başlığın menüsü bunu söyler. Bütün değerler
+  satırın sağ tık menüsünden de değişir. “Panele sığdır” kapatılınca her sütun kendi genişliğindedir ve tablo yana kayar.
+  Tercih bu bilgisayarındır (`fit:` anahtarı); önceki yerleşim sütunları ve sırasıyla okunur, genişlikleri yenilenir.
+- **Katmanlar'ın ve Bloklar'ın düğmeleri** arama satırındadır. Yeni grup, blok ve dizi arama, içe ve dışa aktarma, temizleme
+  `⋯` menüsündedir; komutları aynıdır.
+- **Kaydırma çubuğu** nötr tondadır, vurgu rengine yalnız üzerine gelince geçer.
+
+| Kanal | Var/yok | Gerekçe |
+|---|---|---|
+| Masaüstü | var | görünüm |
+| Python, MCP, ajan, eklenti | yok | yalnız görünüştür; komut, veri ve sonuç değişmedi |

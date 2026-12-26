@@ -186,10 +186,10 @@ Tek kabuk şerittir (sahibin kararı, ADR 0155). Menü çubuğu, araç çubuğu 
 | `--ribbon-h` | 96 | Şeridin panelleri (sekme satırı `--menubar-h`) |
 | `--status-h` | 28 | Durum çubuğu |
 | `--cmd-h` | 36 | Komut satırı |
-| `--row-h` | 28 | Tablo, ağaç, özellik ızgarası, liste ve menü satırı |
+| `--row-h` | 24 | Tablo, ağaç, özellik ızgarası ve açılır liste satırı ([ADR 9519](docs/adr/arayuz.md)) |
 | `--ctl-h` | 28 | **Bütün girdiler ve eylem düğmeleri:** metin, açılır liste, sayı, tarih, renk, arama, parçalı seçim |
 
-Masaüstünde satır ile kontrol aynı modüldür ([ADR 0804](docs/adr/arayuz.md)): bir panelde her şey 28'lik kareli kâğıda oturur. Yoğunluk bileşen başına seçilmez, girdilerin ikinci bir boyu yoktur. 22 px yalnız bir satırın içinde duran küçük düğmelerindir (`metrics::action_small`, `metrics::icon_small`). Uygulamalar iced'in `text_input`'unu kendi iç boşluğuyla kurmaz: `text_field`, kendi çerçevesi olan satırda `bare_field`; düğmeler `metrics::action`, yalnız ikonlular `metrics::icon`. `crates/ui/tests/control_heights.rs` bunu 11–18 px'te ölçer.
+Satır kontrolden bir basamak sıkıdır (24 ve 28; [ADR 9519](docs/adr/arayuz.md)): hücrenin düzenleyicisi satırı doldurur, satırın dışındaki girdi ve sekme şeridi 28'dir. Yoğunluk bileşen başına seçilmez, girdilerin ikinci bir boyu yoktur. 22 px yalnız bir satırın içinde duran küçük düğmelerindir (`metrics::action_small`, `metrics::icon_small`). Uygulamalar iced'in `text_input`'unu kendi iç boşluğuyla kurmaz: `text_field`, kendi çerçevesi olan satırda `bare_field`; düğmeler `metrics::action`, yalnız ikonlular `metrics::icon`. `crates/ui/tests/control_heights.rs` bunu 11–18 px'te ölçer.
 
 ### 5.3 Köşe yarıçapları (hiyerarşi)
 
@@ -409,6 +409,8 @@ Bir komut çalışırken çizim alanının üst ortasında yüzen şerittir (`ap
 - **Yuva sekmeleri:** bir yuvanın panelleri yan yana sekmelerdir. Sekme başlığı kadar geniştir, ikonuna inmez, daralmaz; seçilince genişliği değişmez ([ADR 0806](docs/adr/arayuz.md)). Sığmayınca şerit kayar: sağda `‹ ›` okları (her basış bir sekme), tekerlek de kaydırır, kesilen kenar zemine doğru solar; `⋯` bütün panelleri listeler; seçilen sekme görünür yapılır. Etkin sekmede 2 px vurgu alt çizgisi vardır.
 - **Eylemler:** panelin eylem düğmeleri sekmelerin yanına sığarsa başlığın sağında, sığmazsa altında kendi satırındadır: sekmelerle karışmaz. Kısa bilgi ("13 katman", "#284") sığmazsa görünmez.
 - **Başlık:** katlama oku, başlık (600), üçüncül meta ("13 katman", "#284") ve sağda simge düğmeleri.
+- **Katmanlar ve Bloklar'ın başı** ([ADR 9519](docs/adr/arayuz.md)): sık kullanılan düğmeler arama kutusunun satırındadır, seyrek olanlar `⋯` menüsünde; kendi satırları yoktur.
+- **Katman tablosu** yana kaymaz: ad kalan yeri alır, sığmayan sütun panel genişleyince görünür, dipte kaçının sığmadığı yazar (“+5 sütun”). Dar panelde renk yalnız örneğiyle durur, adı ipucundadır. Dipte etkin katman ve katman sayısı vardır.
 - **Katman ağacı:**
   - Satır sırası: girinti, katlama oku, renk örneği ya da klasör, ad, nesne sayısı, göz ve kilit.
   - **Etkin katman** solda 2 px amber çubuk ve kalın adla gösterilir.
@@ -671,7 +673,7 @@ Bir IFC dosyasının görüntüleyicisi ([ADR 8073](docs/adr/mimari-3b-ifc.md), 
 |---|---|
 | Girdi | Metin, açılır liste, sayı, tarih, renk, arama, öneri: alan zemini, 1 px çizgi; üzerine gelince güçlü çizgi, odakta vurgu çizgisi: hepsinde aynı. Metin kutularında odak halkası çizilmez; kenarlık yeterlidir. Boyları aynıdır (§5.2). |
 | Düğme | İkincil (çizgili), birincil (dolu vurgu, 600), hayalet (çizgisiz): 28 px; satır içindeki küçüğü 22 px. Yalnız ikonlu düğme aynı iki boyda karedir. |
-| Tablo | [ADR 0805](docs/adr/arayuz.md): başlık satırla aynı boyda kendi bandında, yarı kalın ana metin rengi, altında güçlü çizgi; başlıklı sütunlar arasında çizgi. Satır en az 28 px, altında ince çizgi, tıklanmasa da aydınlanır. Sayılar sağda ve eş aralıklı, başlıkları üstlerinde. Sıralanabilir başlığın bütün hücresi basılır; ok sıralıyken vurgu renginde, imleçte soluk, yazıyı kaydırmaz. Sütun kenarı sürüklenir, çift tık sığdırır. Sığmayan yazı “…” ile biter. Hücre hücre okunan tablolarda sütun çizgileri satırlardan da geçer (`Table::grid`). |
+| Tablo | [ADR 0805](docs/adr/arayuz.md): başlık satırla aynı boyda, Özellikler'in bölüm başlığıyla aynı zeminde ([ADR 9519](docs/adr/arayuz.md)): yarı kalın ikincil yazı, sütunlar arasında kısa ve sessiz ayraç, altında ince çizgi. Simge sütunları bitişiktir ve ayraçsızdır (`Column::icon`, `tight`). Satır en az 24 px, altında ince çizgi, tıklanmasa da aydınlanır. Sayılar sağda ve eş aralıklı, başlıkları üstlerinde. Sıralanabilir başlığın bütün hücresi basılır; ok sıralıyken vurgu renginde, imleçte soluk, yazıyı kaydırmaz. Sütun kenarı sürüklenir, çift tık sığdırır. Sığmayan yazı “…” ile biter. Hücre hücre okunan tablolarda sütun çizgileri satırlardan da geçer (`Table::grid`). |
 | Açılır liste satırı | Tek satır, boyu sabit (Material 3'ün tek satırlık liste öğesi). Ad genişliğini önce alır, yalnız kendisi sığmazsa “…” ile biter; sağdaki ayrıntı (sönük, eş aralıklı: “#12”, “require”) kalan yere sığar, sığmazsa “…” ile biter. Bir seçeneğin uzun açıklaması ayrıntıya değil alanın altındaki yardıma yazılır. Ölçüm (13 Kasım 2026, Uygulama ayarları › Yapay zekâ): ayrıntıya cümle yazılınca adlar “Op…”a iniyor, ayrıntı alt satıra taşıp satırlar üst üste biniyordu. |
 | Öneri alanı | Elle yazılabilen ama bilinen değerleri de olan alan (model adı, kişi): `Suggest`; odaklanınca öneriler açılır, yazdıkça süzülür. Seçenekleri düğme sırası olarak dizmek yapılmaz: düğmeler satırı taşırıyor, seçili olanın yazısı vurgu zemininde okunmuyordu. |
 | Sekme şeridi | Satırla aynı boyda. Sekmeler daralmaz; sığmayınca `‹ ›`, tekerlek ve bütün sekmelerin listesi ([ADR 0806](docs/adr/arayuz.md)). |

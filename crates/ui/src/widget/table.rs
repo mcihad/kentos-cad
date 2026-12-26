@@ -52,6 +52,9 @@ use crate::widget::elided::Elided;
 pub const PAD: f32 = 6.0;
 /// Tablonun iki ucundaki hücrenin yazısının kenara uzaklığı.
 pub const PADDING_X: f32 = 10.0;
+/// The pad of a column of icons ([`Column::icon`], [`Column::tight`]): what it holds is a small button with room of its
+/// own.
+const TIGHT: f32 = 2.0;
 /// Tablonun satır yüksekliği, geçerli yazı boyutunda: bütün satırlarınki
 /// ([`metrics::row`](crate::theme::metrics::row)).
 pub fn row_height() -> f32 {
@@ -80,6 +83,7 @@ pub struct Column<'a, Message> {
     icon: Option<Icon>,
     width: Length,
     align: Horizontal,
+    tight: bool,
     sort: Option<(Option<SortOrder>, Message)>,
     resize: Option<Box<dyn Fn(f32) -> Message + 'a>>,
     fit: Option<Message>,
@@ -92,6 +96,7 @@ impl<'a, Message> Column<'a, Message> {
             icon: None,
             width: Length::Shrink,
             align: Horizontal::Left,
+            tight: false,
             sort: None,
             resize: None,
             fit: None,
@@ -115,6 +120,12 @@ impl<'a, Message> Column<'a, Message> {
     /// place.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self.tight()
+    }
+
+    /// A column whose cells are an icon, a swatch or a small button: centred, close to its neighbours.
+    pub fn tight(mut self) -> Self {
+        self.tight = true;
         self.align = Horizontal::Center;
         self
     }
@@ -325,7 +336,7 @@ impl<'a, Message: Clone + 'a> Table<'a, Message> {
             .iter()
             .enumerate()
             .map(|(i, column)| {
-                let (left, right) = cell_pads(i, count);
+                let (left, right) = pads(i, count, column.tight);
                 let width = match column.width {
                     Length::Fixed(width) => width,
                     _ => 120.0,
@@ -347,6 +358,17 @@ pub fn cell_pads(i: usize, count: usize) -> (f32, f32) {
     )
 }
 
+/// The pads of a column's cell: a tight one's ([`Column::tight`]) are small, but at the table's end, where the rows'
+/// scrollbar stands.
+fn pads(i: usize, count: usize, tight: bool) -> (f32, f32) {
+    let (left, right) = cell_pads(i, count);
+    match tight {
+        true if i + 1 == count => (TIGHT, right),
+        true => (TIGHT, TIGHT),
+        false => (left, right),
+    }
+}
+
 /// Hücrenin genişliği, payları dahil: sabit genişlik yazı alanıdır ve yazı boyutuyla büyür.
 fn cell_width(width: Length, pads: (f32, f32)) -> Length {
     match width {
@@ -355,11 +377,23 @@ fn cell_width(width: Length, pads: (f32, f32)) -> Length {
     }
 }
 
+/// A column's place: its width, how its cells stand in it and whether they are close to its edges.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Place {
+    width: Length,
+    align: Horizontal,
+    tight: bool,
+}
+
 /// Sütunların genişliği ve hizası.
-pub(crate) fn layout<Message>(columns: &[Column<'_, Message>]) -> Vec<(Length, Horizontal)> {
+pub(crate) fn layout<Message>(columns: &[Column<'_, Message>]) -> Vec<Place> {
     columns
         .iter()
-        .map(|column| (column.width, column.align))
+        .map(|column| Place {
+            width: column.width,
+            align: column.align,
+            tight: column.tight,
+        })
         .collect()
 }
 
@@ -384,11 +418,11 @@ pub fn title<'a>(content: impl IntoFragment<'a>) -> iced::widget::Text<'a> {
         .font(typography::ui_strong())
         .wrapping(iced::widget::text::Wrapping::None)
         .style(|theme: &Theme| iced::widget::text::Style {
-            color: Some(Tokens::of(theme).text),
+            color: Some(Tokens::of(theme).soft()),
         })
 }
 
-/// Satırlarını kendisi kuran tabloların başlığı (düzenlenen alanlardan oluşan satırlar): [`Table`]'ın bandı ve güçlü
+/// Satırlarını kendisi kuran tabloların başlığı (düzenlenen alanlardan oluşan satırlar): [`Table`]'ın bandı ve
 /// çizgisi, içinde çağıranın sütunları.
 pub fn band<'a, Message: 'a>(columns: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     iced::widget::Column::new()
@@ -408,7 +442,7 @@ pub fn band<'a, Message: 'a>(columns: impl Into<Element<'a, Message>>) -> Elemen
                 .width(Fill)
                 .height(1)
                 .style(|theme: &Theme| container::Style {
-                    background: Some(Tokens::of(theme).border_strong().into()),
+                    background: Some(Tokens::of(theme).border.into()),
                     snap: true,
                     ..container::Style::default()
                 }),
@@ -420,7 +454,7 @@ pub fn band<'a, Message: 'a>(columns: impl Into<Element<'a, Message>>) -> Elemen
 /// Başlık satırı.
 pub(crate) fn header<'a, Message: Clone + 'a>(
     columns: Vec<Column<'a, Message>>,
-    layout: &[(Length, Horizontal)],
+    layout: &[Place],
 ) -> Element<'a, Message> {
     head::head(columns, layout).into()
 }
@@ -428,13 +462,13 @@ pub(crate) fn header<'a, Message: Clone + 'a>(
 /// Hücreleri sütunların genişliğine ve hizasına yerleştirir. Hücreler bitişiktir, payı kendilerindedir; bir
 /// [`Cell`](super::Cell) payını kendisi bilir ve sütunu sınırdan sınıra doldurur.
 pub(crate) fn line<'a, Message: 'a>(
-    columns: &[(Length, Horizontal)],
+    columns: &[Place],
     cells: impl IntoIterator<Item = Element<'a, Message>>,
 ) -> iced::widget::Row<'a, Message> {
     let count = columns.len();
     iced::widget::Row::with_children(columns.iter().zip(cells).enumerate().map(
-        |(i, (&(width, align), cell))| {
-            let pads = cell_pads(i, count);
+        |(i, (place, cell))| {
+            let pads = pads(i, count, place.tight);
             // A cell fills its column but for the pixel of the column's line.
             let padding = if is_cell(&cell) {
                 Padding::ZERO.right(1.0)
@@ -443,8 +477,8 @@ pub(crate) fn line<'a, Message: 'a>(
             };
 
             container(cell)
-                .width(cell_width(width, pads))
-                .align_x(align)
+                .width(cell_width(place.width, pads))
+                .align_x(place.align)
                 .padding(padding)
                 .clip(true)
                 .into()
@@ -457,7 +491,7 @@ pub(crate) fn line<'a, Message: 'a>(
 /// tıklanınca menüsü açılır. Sanal tabloda yükseklik sabittir.
 fn row_element<'a, Message: Clone + 'a>(
     row: Row<'a, Message>,
-    layout: &[(Length, Horizontal)],
+    layout: &[Place],
     height: Option<f32>,
     grid: bool,
 ) -> Element<'a, Message> {

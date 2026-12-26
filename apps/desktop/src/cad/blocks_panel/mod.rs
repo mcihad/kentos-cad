@@ -7,7 +7,7 @@
 //! (Blok ekle), F2 renames it in the row, Delete deletes an unused one; the
 //! row's menu also changes the base point, redefines it from the selection
 //! and selects its inserts. Beside the search, buttons make a block (Blok
-//! oluştur), place the chosen one and purge the unused ones. Every change goes through
+//! oluştur) and place the chosen one; ⋯ holds the finders, the files and the purge. Every change goes through
 //! `cad.blocks.edit` in the words of `kentos_interaction::blocks`, the web's.
 
 pub(crate) mod arrays;
@@ -28,9 +28,12 @@ use kentos_domain::Slot;
 use kentos_interaction::blocks::{self as actions, Said};
 use kentos_interaction::pick::PickPoint;
 use kentos_interaction::{Level, Vec2};
-use kentos_ui::icon::{Icon, icon};
+use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::{Tokens, typography};
-use kentos_ui::widget::{ContextMenu, Menu, SearchBox, Tip, VirtualList, tip, tree_view};
+use kentos_ui::widget::elided::Elided;
+use kentos_ui::widget::{
+    ContextMenu, Menu, MenuButton, SearchBox, Segmented, Tip, VirtualList, tip, tree_view,
+};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message, Panel};
@@ -73,8 +76,8 @@ const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 /// The search box's id.
 const SEARCH: &str = "blok-ara";
 /// A row's height and its picture's side, at the body text's size.
-const ROW: f32 = 46.0;
-const THUMB: f32 = 34.0;
+const ROW: f32 = 40.0;
+const THUMB: f32 = 32.0;
 /// A card's height and its picture's side (docs/adr/0317 §4).
 const CARD: f32 = 150.0;
 const CARD_THUMB: f32 = 84.0;
@@ -554,20 +557,14 @@ impl App {
         Some(Task::none())
     }
 
-    /// The header's meta: how many blocks the drawing has (the head holds the dock's tabs).
-    pub(crate) fn blocks_panel_actions(&self) -> Option<Element<'_, Message>> {
-        // Finder headers own their counts. A second block-count row steals space from
-        // the review controls in a short dock (especially on existing-block drawings).
+    /// The header's meta: how many blocks the drawing has, where it fits beside the tabs.
+    pub(crate) fn blocks_panel_meta(&self) -> Option<Element<'_, Message>> {
+        // The finders' heads own their counts.
         if self.cad.blocks_panel.find.is_some() || self.cad.blocks_panel.arrays.is_some() {
             return None;
         }
         let count = self.document.as_ref().map_or(0, |d| d.model.blocks().len());
-        let meta = if count > 0 {
-            format!("{count} blok")
-        } else {
-            String::new()
-        };
-        Some(label::caption(meta).into())
+        (count > 0).then(|| label::caption(format!("{count} blok")).into())
     }
 
     /// A button beside the search: the command's icon, its title in the tip.
@@ -576,13 +573,42 @@ impl App {
         let title = command.map_or(id, |c| c.title);
         let glyph = command.map_or(Icon::Button, |c| c.icon);
         tip(
-            button(icon(glyph).size(16.0))
+            button(icon(glyph).size(16.0).tone(Tone::Muted))
                 .on_press_maybe(self.available(id).then_some(Message::Run(id)))
                 .padding(kentos_ui::theme::metrics::icon_small(16.0))
                 .style(style::button::ghost),
             Tip::new(title.to_owned()),
             tooltip::Position::Bottom,
         )
+    }
+
+    /// The panel's ⋯: the finders, the files and the purge, each as the ribbon has it.
+    fn blocks_more(&self) -> Element<'_, Message> {
+        let menu = MenuButton::new(
+            container(
+                icon(crate::icons::from_web(Some("more")))
+                    .size(16.0)
+                    .tone(Tone::Muted),
+            )
+            .padding(kentos_ui::theme::metrics::icon_small(16.0)),
+            move || {
+                let add = |menu: Menu<Message>, id: &'static str| {
+                    let command = crate::catalog::catalog().get(id);
+                    menu.item(
+                        command.map_or(id, |c| c.title),
+                        self.available(id).then_some(Message::Run(id)),
+                    )
+                    .icon(command.map_or(Icon::Button, |c| c.icon))
+                };
+                let menu = ["block.find", "array.find"]
+                    .into_iter()
+                    .fold(Menu::new(), add)
+                    .separator();
+                let menu = ["block.import", "block.export"].into_iter().fold(menu, add);
+                add(menu.separator(), "block.purge")
+            },
+        );
+        tip(menu, Tip::new("Blok işlemleri"), tooltip::Position::Bottom)
     }
 
     /// The panel's body: the search box and the list.
@@ -595,21 +621,15 @@ impl App {
         }
         // Bu çizim | Kitaplık (docs/adr/0726 §1).
         let shown = self.cad.blocks_panel.library_shown;
-        let side = |library: bool, words: &'static str| {
-            button(container(label::caption(words)).center_x(Fill))
-                .on_press(msg(Event::Source(library)))
-                .padding([3, 8])
-                .width(Fill)
-                .style(style::button::toggle(shown == library))
-        };
-        let source = container(row![side(false, "Bu çizim"), side(true, "Kitaplık")].spacing(4))
-            .padding(iced::Padding {
-                top: 6.0,
-                right: 8.0,
-                bottom: 0.0,
-                left: 8.0,
+        const SIDES: [&str; 2] = ["Bu çizim", "Kitaplık"];
+        let source = container(
+            Segmented::new(SIDES, SIDES[usize::from(shown)], |side| {
+                msg(Event::Source(side == SIDES[1]))
             })
-            .width(Fill);
+            .width(Fill),
+        )
+        .padding(iced::Padding::from([0, 8]).top(6))
+        .width(Fill);
         if shown {
             return column![source, self.blocks_library_view()].into();
         }
@@ -623,42 +643,20 @@ impl App {
         })
         .id(SEARCH)
         .fill();
-        // Blok oluştur, Blok ekle and Blokları temizle beside the search.
+        // Blok oluştur and Blok ekle beside the search; what is done now and then under ⋯.
         let search = container(
             row![
                 search,
                 self.blocks_button("tool.blockDefine"),
                 self.blocks_button("tool.blockInsert"),
-                self.blocks_button("block.import"),
-                self.blocks_button("block.export"),
-                self.blocks_button("block.purge"),
+                self.blocks_more(),
             ]
             .spacing(2)
             .align_y(Center),
         )
         .padding([6, 8])
         .width(Fill);
-        let recognition = container(
-            row![
-                button(label::caption("Bileşenleri bul…"))
-                    .on_press_maybe(
-                        self.available("block.find")
-                            .then_some(Message::Run("block.find"))
-                    )
-                    .style(style::button::ghost)
-                    .width(Fill),
-                button(label::caption("Dizileri bul…"))
-                    .on_press_maybe(
-                        self.available("array.find")
-                            .then_some(Message::Run("array.find"))
-                    )
-                    .style(style::button::ghost)
-                    .width(Fill),
-            ]
-            .spacing(4),
-        )
-        .padding([4, 8]);
-        let search = column![search, recognition, self.blocks_view_bar()];
+        let search = column![search, self.blocks_view_bar()];
         let rows = self.listed_blocks();
         if rows.is_empty() {
             let words = if self.cad.blocks_panel.category.is_some() {
@@ -724,27 +722,25 @@ impl App {
                 } else {
                     typography::ui()
                 };
-                text(r.name.clone())
+                Elided::new(r.name.clone())
                     .font(font)
                     .size(typography::body())
-                    .wrapping(text::Wrapping::None)
                     .into()
             }
         };
         let mut words = Column::new().spacing(1).width(Fill).clip(true).push(name);
         if let Some(about) = &r.about {
             words = words.push(
-                label::caption(about.clone())
-                    .wrapping(text::Wrapping::None)
-                    .style(|t: &Theme| text::Style {
-                        color: Some(Tokens::of(t).faint),
-                    }),
+                Elided::new(about.clone())
+                    .size(typography::caption())
+                    .style(style::text::muted),
             );
         }
         let count = label::caption(r.placed.drawing.to_string());
         let face = row![picture, words, count]
             .spacing(8)
-            .padding([0, 8])
+            // The list's bar stands over the row's end.
+            .padding(iced::Padding::from([0, 8]).right(16))
             .align_y(Center)
             .height(Fill);
         let face = button(face)
@@ -818,7 +814,9 @@ impl App {
             .spacing(6)
             .align_y(Center),
         )
-        .padding([3, 8])
+        .padding([0, 8])
+        .height(kentos_ui::theme::metrics::control())
+        .align_y(Center)
         .width(Fill)
         .style(style::container::field_box);
         let now = p.category.clone();
@@ -842,11 +840,11 @@ impl App {
         let category: Element<'_, Message> = kentos_ui::widget::MenuButton::new(face, menu).into();
         container(
             row![
+                category,
                 toggle(false, "blockList", "Liste"),
                 toggle(true, "blockCards", "Kartlar"),
-                category,
             ]
-            .spacing(4)
+            .spacing(2)
             .align_y(Center),
         )
         .padding(iced::Padding {

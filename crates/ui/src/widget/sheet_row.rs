@@ -334,19 +334,21 @@ mod tests {
         let mut update = |_: &mut (), _: ()| {};
         let theme = Theme::Dark;
         let t = Tokens::of(&theme);
-        // Rows of 28 px and a 1 px line; the values from 42 % of the width and a 1 px line.
+        // Rows with a 1 px line under each; the values from 42 % of the width and a 1 px line.
         let middle_x = 250;
+        let row = crate::theme::metrics::row() as u32;
+        let (first, second) = (row / 2, row + 1 + row / 2);
         let image = snapshot.render(view(&()), &theme);
         assert!(
-            near(pixel(&image, middle_x, 14), t.cell()),
+            near(pixel(&image, middle_x, first), t.cell()),
             "a writable cell's ground at rest"
         );
         assert!(
-            !near(pixel(&image, middle_x, 43), t.cell()),
+            !near(pixel(&image, middle_x, second), t.cell()),
             "a read-only one has none"
         );
         assert!(
-            !(0..320).any(|x| near(pixel(&image, x, 14), t.accent)),
+            !(0..320).any(|x| near(pixel(&image, x, first), t.accent)),
             "no edge before the edit"
         );
         // A press on the value starts the edit: the field's ground from line to line, the accent on its edge.
@@ -354,28 +356,31 @@ mod tests {
             &mut (),
             view,
             &mut update,
-            Input::Click(Point::new(250.0, 14.0)),
+            Input::Click(Point::new(250.0, first as f32)),
         );
         let image = snapshot.render(view(&()), &theme);
         let edge_x = (120..150)
-            .find(|&x| near(pixel(&image, x, 14), t.accent))
+            .find(|&x| near(pixel(&image, x, first), t.accent))
             .expect("the edge while editing");
         assert!(
             (130..=138).contains(&edge_x),
             "at the column's line: {edge_x}"
         );
         assert!(
-            near(pixel(&image, 319, 14), t.accent),
+            near(pixel(&image, 319, first), t.accent),
             "to the cell's right end"
         );
         assert!(near(pixel(&image, middle_x, 0), t.accent), "from its top");
-        assert!(near(pixel(&image, middle_x, 27), t.accent), "to its bottom");
         assert!(
-            near(pixel(&image, 300, 14), t.field),
+            near(pixel(&image, middle_x, row - 1), t.accent),
+            "to its bottom"
+        );
+        assert!(
+            near(pixel(&image, 300, first), t.field),
             "on the field's ground"
         );
         assert!(
-            !near(pixel(&image, edge_x, 43), t.accent),
+            !near(pixel(&image, edge_x, second), t.accent),
             "the other row has none"
         );
         // Esc ends it: no edge.
@@ -384,15 +389,15 @@ mod tests {
             &mut (),
             view,
             &mut update,
-            Input::Move(Point::new(100.0, 43.0)),
+            Input::Move(Point::new(100.0, second as f32)),
         );
         let image = snapshot.render(view(&()), &theme);
         assert!(
-            !near(pixel(&image, edge_x, 14), t.accent),
+            !near(pixel(&image, edge_x, first), t.accent),
             "no edge after Esc"
         );
         // The second row is lit under the pointer, the first is not.
-        assert_ne!(pixel(&image, 60, 43), pixel(&image, 60, 14));
+        assert_ne!(pixel(&image, 60, second), pixel(&image, 60, first));
     }
 
     #[test]

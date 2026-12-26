@@ -14,6 +14,7 @@ use kentos_domain::Slot;
 use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, blocks_query};
 use kentos_ui::style;
+use kentos_ui::theme::typography;
 use kentos_ui::widget::segmented::Segmented;
 use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{Dialog as Frame, Menu};
@@ -347,10 +348,14 @@ impl App {
                         _ => table::text(cell_text(c)).into(),
                     }))
                 });
+                // As high as its rows (the head and the sideways bar beside them), and the window's buttons keep their room.
+                let natural = table::row_height() * (q.rows.len() + 1) as f32 + 9.0;
+                let room = (self.window_size.height - typography::scaled(400.0)).max(120.0);
+                let height = natural.min(260.0).min(room);
                 container(
                     Table::new(columns)
                         .horizontal()
-                        .height(260.0)
+                        .height(height)
                         .min_width(width(0) * 4.0)
                         .extend(rows),
                 )

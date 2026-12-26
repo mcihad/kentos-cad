@@ -64,6 +64,7 @@ fn the_kept_columns_are_read_back_and_nonsense_is_left() {
     table.columns.retain(|(c, _)| *c != Col::Plot);
     table.columns[1].1 = 211.0;
     (table.sort, table.descending) = (Col::Color, true);
+    table.fit = false;
     let mut read = LayerTable::default();
     read.read(&table.kept());
     assert_eq!(read, table);
@@ -72,6 +73,70 @@ fn the_kept_columns_are_read_back_and_nonsense_is_left() {
         same.read(nonsense);
         assert_eq!(same.columns, LayerTable::default().columns, "{nonsense:?}");
     }
+}
+
+/// Within the panel the table never scrolls sideways: the columns come one by one as it widens, in the order of need,
+/// each at its place, and none goes when it widens on.
+#[test]
+fn the_columns_fit_the_panel_and_come_as_it_widens() {
+    let mut table = LayerTable::default();
+    let shown = |table: &LayerTable, room: f32| -> (Vec<Col>, bool) {
+        let (columns, named) = table.within(room);
+        (columns.into_iter().map(|(c, _)| c).collect(), named)
+    };
+    let icons = [
+        Col::Status,
+        Col::Name,
+        Col::On,
+        Col::Freeze,
+        Col::Lock,
+        Col::Color,
+        Col::Plot,
+    ];
+    assert_eq!(
+        shown(&table, 312.0),
+        (icons.to_vec(), false),
+        "the dock's first width: the icons, the colour as its swatch"
+    );
+    assert!(shown(&table, 200.0).0.contains(&Col::Name));
+    assert_eq!(shown(&table, 900.0).0.len(), 12, "wide: every one");
+    let mut last = 0;
+    for room in (180..1000).step_by(5) {
+        let (now, named) = shown(&table, room as f32);
+        assert!(now.len() >= last, "{room}: a column went");
+        assert!(now.is_sorted(), "{room}: at their places");
+        last = now.len();
+        // What is not the name fits beside the name's least room.
+        let taken: f32 = table
+            .within(room as f32)
+            .0
+            .iter()
+            .map(|&(c, w)| match c {
+                Col::Name => 0.0,
+                Col::Color if !named => SWATCH + TIGHT_PADS,
+                c if c.tight() => w + TIGHT_PADS,
+                _ => w + PADS,
+            })
+            .sum();
+        assert!(
+            now.len() == 1 || typography::scaled(taken + NAME_LEAST) <= room as f32,
+            "{room}: {taken}"
+        );
+    }
+    // Turned off, every chosen column is shown at its own width.
+    table.fit = false;
+    assert_eq!(table.within(312.0), (table.columns.clone(), true));
+}
+
+/// A layout kept before the columns fitted the panel gives its columns and sort; their widths are the new ones.
+#[test]
+fn an_older_layout_fits_the_panel_too() {
+    let mut table = LayerTable::default();
+    table.read("status:18 name:92 on:44 color:192 sort:-color");
+    assert!(table.fit && table.descending && table.sort == Col::Color);
+    let widths: Vec<f32> = table.columns.iter().map(|(_, w)| *w).collect();
+    let own = [Col::Status, Col::Name, Col::On, Col::Color].map(Col::width);
+    assert_eq!(widths, own);
 }
 
 /// The sample's layers: Parsel and Bina in the group Kadastro, and Çizim.
@@ -213,8 +278,8 @@ fn screens() {
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     for mode in ["dark", "light"] {
         for name in [
-            "dar", "genis", "coklu", "ad", "kilitli", "agac", "sutunlar", "satir", "renk", "gez",
-            "aciklama",
+            "dar", "enaz", "orta", "kaydir", "genis", "coklu", "ad", "kilitli", "agac", "sutunlar",
+            "satir", "renk", "gez", "aciklama",
         ] {
             let mut app = app_with_drawing();
             crate::files_testing::themed(&mut app, mode);
@@ -231,7 +296,14 @@ fn screens() {
             dashed.transparency = Some(0.4);
             set(&mut app, "bina", dashed);
             let mut size = Size::new(1440.0, 900.0);
+            let dock = |app: &mut App, width: f32| {
+                app.docks
+                    .set_size(kentos_ui::widget::docking::Side::Right, width);
+            };
             match name {
+                "enaz" => dock(&mut app, 240.0),
+                "orta" => dock(&mut app, 480.0),
+                "kaydir" => app.cad.layer_table.fit = false,
                 "genis" => {
                     app.docks
                         .set_size(kentos_ui::widget::docking::Side::Right, 900.0);
@@ -264,8 +336,8 @@ fn screens() {
                 let _ = app.update(message);
             };
             match name {
-                "sutunlar" => snapshot.input(&mut app, App::view, &mut update, right(279.0)),
-                "satir" => snapshot.input(&mut app, App::view, &mut update, right(308.0)),
+                "sutunlar" => snapshot.input(&mut app, App::view, &mut update, right(225.0)),
+                "satir" => snapshot.input(&mut app, App::view, &mut update, right(250.0)),
                 "renk" => update(&mut app, Message::Run("edit.color")),
                 "aciklama" => {
                     update(&mut app, msg(Event::Describe("bina".to_owned(), false)));

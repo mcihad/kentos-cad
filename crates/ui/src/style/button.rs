@@ -346,7 +346,7 @@ pub fn category(theme: &Theme, status: Status) -> Style {
 }
 
 /// Özellik ızgarasının ikinci kısmının (yalnız okunanlar) başlığı: bölüm
-/// başlığından bir basamak belirgin, tablo başlığının zemininde.
+/// başlığından bir basamak belirgin.
 pub fn part(theme: &Theme, status: Status) -> Style {
     let t = Tokens::of(theme);
 
@@ -354,7 +354,7 @@ pub fn part(theme: &Theme, status: Status) -> Style {
         if is_hovered(status) {
             t.surface_hover
         } else {
-            t.table_head()
+            t.part_head()
         },
         t.text,
         Border::default(),

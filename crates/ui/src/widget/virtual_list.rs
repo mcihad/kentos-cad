@@ -448,7 +448,7 @@ impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for VirtualList<'a, Messa
                         },
                         ..Quad::default()
                     },
-                    Background::Color(t.muted.scale_alpha(0.14)),
+                    Background::Color(t.header),
                 );
                 renderer.fill_quad(
                     Quad {
@@ -459,7 +459,11 @@ impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for VirtualList<'a, Messa
                         },
                         ..Quad::default()
                     },
-                    Background::Color(t.muted.scale_alpha(if hot { 0.75 } else { 0.55 })),
+                    Background::Color(if hot {
+                        t.muted.scale_alpha(0.75)
+                    } else {
+                        t.border_strong()
+                    }),
                 );
             }
         });

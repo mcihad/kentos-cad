@@ -365,9 +365,11 @@ impl App {
                 .into();
         };
         match panel {
-            Panel::Layers if !self.cad.layer_table.tree => {
-                column![self.layer_search_view(), self.layer_table_view(doc)].into()
-            }
+            Panel::Layers if !self.cad.layer_table.tree => column![
+                self.layer_search_view(doc.layer_count()),
+                self.layer_table_view(doc)
+            ]
+            .into(),
             Panel::Layers => {
                 // The open tree as flat rows, built only as they scroll into view
                 //: a DXF can bring hundreds of layers.
@@ -411,7 +413,7 @@ impl App {
                 .reveal(reveal)
                 .empty(empty)
                 .height(Fill);
-                column![self.layer_search_view(), tree].into()
+                column![self.layer_search_view(doc.layer_count()), tree].into()
             }
             // Bloklar: the drawing's blocks (blocks_panel.rs, docs/adr/0144).
             Panel::Blocks => self.blocks_panel_view(),
