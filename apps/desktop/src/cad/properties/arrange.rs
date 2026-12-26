@@ -116,7 +116,11 @@ fn headings(kind: &str) -> &'static [(Heading, bool)] {
                 ),
                 (heading("fit", "Sığdırma", &["Sığdırma"]), false),
                 (
-                    heading("units", "Birincil birimler", &["Yuvarlama", "Sıfırlar"]),
+                    heading(
+                        "units",
+                        "Birincil birimler",
+                        &["Yuvarlama", "Sıfırlar", "Ondalık işareti", "Açı basamağı"],
+                    ),
                     false,
                 ),
                 (

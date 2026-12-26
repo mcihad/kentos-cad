@@ -612,3 +612,25 @@ fn screens() {
         }
     }
 }
+
+/// How a dimension's number is written stands under one heading, an angle's decimals too (docs/adr/9517).
+#[test]
+fn a_dimension_s_number_stands_under_its_units() {
+    let mut met = std::collections::BTreeSet::new();
+    every_object(|file, e, panel| {
+        if e.kind() != "dimension" {
+            return;
+        }
+        for s in arrange(panel.sections.clone(), panel.kind) {
+            for r in &s.rows {
+                if ["Yuvarlama", "Sıfırlar", "Ondalık işareti", "Açı basamağı"]
+                    .contains(&r.label.as_ref())
+                {
+                    assert_eq!(s.title, "Birincil birimler", "{file} {}", r.label);
+                    met.insert(r.label.to_string());
+                }
+            }
+        }
+    });
+    assert_eq!(met.len(), 4, "{met:?}");
+}
